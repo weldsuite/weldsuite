@@ -159,7 +159,15 @@
       "chart": "Diagram",
       "stats": "Cifras",
       "table": "Tabella",
-      "records": "Registraziuns"
+      "records": "Registraziuns",
+      "tasks": "Incumbensas",
+      "events": "Eveniments",
+      "tickets": "Tickets",
+      "emails": "E-mails",
+      "invoices": "Faturas",
+      "pipeline": "Pipeline",
+      "progress": "Progress",
+      "activity": "Activitad"
     },
     "replyCount": {
       "one": "{count} resposta",

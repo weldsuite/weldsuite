@@ -163,7 +163,15 @@
       "chart": "Diagrámma",
       "stats": "Lohkut",
       "table": "Dábela",
-      "records": "Dieđut"
+      "records": "Dieđut",
+      "tasks": "Barggut",
+      "events": "Dáhpáhusat",
+      "tickets": "Doarjjaášit",
+      "emails": "E-poasttat",
+      "invoices": "Fakturat",
+      "pipeline": "Vuovdinlinnjá",
+      "progress": "Ovdáneapmi",
+      "activity": "Doaibma"
     },
     "replyCount": {
       "one": "{count} vástádus",

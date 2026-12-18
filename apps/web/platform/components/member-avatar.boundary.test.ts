@@ -74,6 +74,7 @@ const NOT_A_MEMBER: Record<string, string> = {
   'components/objects/person/person-panel.tsx': 'CRM person',
   'components/objects/weldbooks-contact/weldbooks-contact-panel.tsx': 'WeldBooks contact',
   'components/objects/welddata-lead/welddata-lead-panel.tsx': 'WeldData lead',
+  'components/weldagent/visuals/visual-records.tsx': 'CRM companies and contacts in an AI record list',
   'components/welddesk/phone/desk-incoming-call-card.tsx': "caller's phone icon",
 
   // Analytics visitors

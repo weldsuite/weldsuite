@@ -398,3 +398,6 @@ function ActivityRow({ activity, userMap, isFirst }: Readonly<{ activity: Activi
     </li>
   );
 }
+
+// The timeline's pieces, for lists drawn in its style elsewhere (WeldAgent's activity in chat).
+export { getMeta as activityMeta, smartTime as activityTime, bucketLabel as activityDayLabel };

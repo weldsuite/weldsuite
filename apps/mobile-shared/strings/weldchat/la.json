@@ -159,7 +159,15 @@
       "chart": "Diagramma",
       "stats": "Numeri",
       "table": "Tabula",
-      "records": "Tabulae"
+      "records": "Tabulae",
+      "tasks": "Munera",
+      "events": "Eventus",
+      "tickets": "Tesserae auxilii",
+      "emails": "Epistulae electronicae",
+      "invoices": "Rationes",
+      "pipeline": "Canalis venditionum",
+      "progress": "Progressus",
+      "activity": "Actio"
     },
     "replyCount": {
       "one": "{count} responsum",

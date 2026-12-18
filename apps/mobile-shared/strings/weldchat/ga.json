@@ -171,7 +171,15 @@
       "chart": "Cairt",
       "stats": "Figiúirí",
       "table": "Tábla",
-      "records": "Taifid"
+      "records": "Taifid",
+      "tasks": "Tascanna",
+      "events": "Imeachtaí",
+      "tickets": "Ticéid",
+      "emails": "Ríomhphoist",
+      "invoices": "Sonraisc",
+      "pipeline": "Píblíne",
+      "progress": "Dul chun cinn",
+      "activity": "Gníomhaíocht"
     },
     "replyCount": {
       "one": "{count} freagra",

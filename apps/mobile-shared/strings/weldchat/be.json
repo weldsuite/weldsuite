@@ -167,7 +167,15 @@
       "chart": "Дыяграма",
       "stats": "Паказчыкі",
       "table": "Табліца",
-      "records": "Запісы"
+      "records": "Запісы",
+      "tasks": "Задачы",
+      "events": "Падзеі",
+      "tickets": "Звароты",
+      "emails": "Лісты",
+      "invoices": "Рахункі-фактуры",
+      "pipeline": "Воранка продажаў",
+      "progress": "Прагрэс",
+      "activity": "Актыўнасць"
     },
     "replyCount": {
       "one": "{count} адказ",

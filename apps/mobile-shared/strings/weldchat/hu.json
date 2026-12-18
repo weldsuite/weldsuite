@@ -159,7 +159,15 @@
       "chart": "Diagram",
       "stats": "Számadatok",
       "table": "Táblázat",
-      "records": "Rekordok"
+      "records": "Rekordok",
+      "tasks": "Feladatok",
+      "events": "Események",
+      "tickets": "Jegyek",
+      "emails": "E-mailek",
+      "invoices": "Számlák",
+      "pipeline": "Értékesítési csatorna",
+      "progress": "Előrehaladás",
+      "activity": "Tevékenység"
     },
     "replyCount": {
       "one": "{count} válasz",

@@ -65,7 +65,7 @@ describe('TryWithAi', () => {
     expect(chat.lastAgentId).toBeNull();
   });
 
-  it('shows the reply and the spec of each visual it showed, to copy or open in the editor', async () => {
+  it('shows the reply and the spec of each visual it showed, to copy or open in the gallery', async () => {
     chat.state.messages = [
       { id: 'u1', role: 'user', content: 'Chart my tickets' },
       { id: 'a1', role: 'assistant', content: `Here.${encodeVisualMarker(visual)}` },
@@ -78,7 +78,7 @@ describe('TryWithAi', () => {
     expect(screen.getByText('Chart my tickets')).toBeTruthy();
     expect(screen.getByTestId('reply')).toBeTruthy();
     expect(screen.getByText('Tickets per status')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Open in editor' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open in gallery' }));
     expect(onOpen).toHaveBeenCalledWith(visual);
     fireEvent.click(screen.getByRole('button', { name: 'Copy spec' }));
     await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith('Spec copied'));

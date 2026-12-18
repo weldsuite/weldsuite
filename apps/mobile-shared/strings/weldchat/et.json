@@ -159,7 +159,15 @@
       "chart": "Diagramm",
       "stats": "Arvud",
       "table": "Tabel",
-      "records": "Kirjed"
+      "records": "Kirjed",
+      "tasks": "Ülesanded",
+      "events": "Sündmused",
+      "tickets": "Piletid",
+      "emails": "E-kirjad",
+      "invoices": "Arved",
+      "pipeline": "Müügitorustik",
+      "progress": "Edenemine",
+      "activity": "Tegevus"
     },
     "replyCount": {
       "one": "{count} vastus",

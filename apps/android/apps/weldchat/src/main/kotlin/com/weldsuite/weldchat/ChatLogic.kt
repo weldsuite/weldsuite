@@ -795,13 +795,24 @@ enum class PinDuration(val key: String, val label: Int, private val length: Dura
 // MARK: Agents
 
 object AgentVisuals {
-    val kinds = setOf("chart", "stats", "table", "records")
+    val kinds = setOf(
+        "chart", "stats", "table", "records", "tasks",
+        "events", "tickets", "emails", "invoices", "pipeline", "progress", "activity",
+    )
 
     fun line(visual: AgentVisualRef): UiText {
         val kind = when (visual.kind) {
             "chart" -> R.string.weldchat_channel_visual_kinds_chart
             "stats" -> R.string.weldchat_channel_visual_kinds_stats
             "table" -> R.string.weldchat_channel_visual_kinds_table
+            "tasks" -> R.string.weldchat_channel_visual_kinds_tasks
+            "events" -> R.string.weldchat_channel_visual_kinds_events
+            "tickets" -> R.string.weldchat_channel_visual_kinds_tickets
+            "emails" -> R.string.weldchat_channel_visual_kinds_emails
+            "invoices" -> R.string.weldchat_channel_visual_kinds_invoices
+            "pipeline" -> R.string.weldchat_channel_visual_kinds_pipeline
+            "progress" -> R.string.weldchat_channel_visual_kinds_progress
+            "activity" -> R.string.weldchat_channel_visual_kinds_activity
             else -> R.string.weldchat_channel_visual_kinds_records
         }
         return UiText.res(R.string.weldchat_channel_visual_shown, UiText.Res(kind), visual.title)

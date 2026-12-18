@@ -159,7 +159,15 @@
       "chart": "Diagram",
       "stats": "Siffror",
       "table": "Tabell",
-      "records": "Poster"
+      "records": "Poster",
+      "tasks": "Uppgifter",
+      "events": "Händelser",
+      "tickets": "Ärenden",
+      "emails": "E-post",
+      "invoices": "Fakturor",
+      "pipeline": "Pipeline",
+      "progress": "Förlopp",
+      "activity": "Aktivitet"
     },
     "replyCount": {
       "one": "{count} svar",

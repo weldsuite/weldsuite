@@ -17,7 +17,39 @@ export type ExampleKey =
   | 'donut'
   | 'stats'
   | 'table'
-  | 'records';
+  | 'records'
+  | 'companies'
+  | 'people'
+  | 'tasks'
+  | 'events'
+  | 'tickets'
+  | 'emails'
+  | 'invoices'
+  | 'pipeline'
+  | 'progress'
+  | 'activity';
+
+/** A date `days` from today as `2026-12-16`, so the sample task list always has an overdue and a due-today task. */
+function dayFromToday(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** A local time `days` from today as `2026-12-16T10:30`, so the sample meetings always start today. */
+function atFromToday(days: number, time: string): string {
+  return `${dayFromToday(days)}T${time}`;
+}
+
+/** A local time `minutes` before now, for the sample inbox and timeline. */
+function minutesAgo(minutes: number): string {
+  const date = new Date(Date.now() - minutes * 60_000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+const TEAM = ['Daniel Smit', 'Sanne Bakker', 'Tom Visser', 'Lisa de Groot', 'Mark Jansen', 'Eva Smit', 'Noah Mulder', 'Julia de Vries'];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -160,6 +192,286 @@ export const EXAMPLES: Record<ExampleKey, ChatVisual> = {
       },
     ],
   },
+  // Companies and people are rows. In a chat the website, email and job title
+  // come from the live lookup; the gallery looks nothing up, so the samples
+  // carry them in the AI's own fields (`subtitle`, `status`), which stand in.
+  companies: {
+    type: 'records',
+    title: 'Most in open deals',
+    items: [
+      { entityType: 'customer', id: 'cmp_example_1', label: 'Acme BV', subtitle: 'acme.nl', status: 'Customer' },
+      { entityType: 'customer', id: 'cmp_example_2', label: 'Globex Logistics', subtitle: 'globex.com', status: 'Customer' },
+      { entityType: 'customer', id: 'cmp_example_3', label: 'Initech', subtitle: 'initech.io', status: 'Prospect' },
+      { entityType: 'customer', id: 'cmp_example_4', label: 'Umbrella Retail', subtitle: 'umbrella-retail.nl', status: 'Customer' },
+    ],
+  },
+  people: {
+    type: 'records',
+    title: 'Who to talk to at Acme',
+    items: [
+      { entityType: 'contact', id: 'per_example_1', label: 'Sanne Bakker', subtitle: 'sanne@acme.nl', status: 'Head of Finance' },
+      { entityType: 'contact', id: 'per_example_2', label: 'Tom Visser', subtitle: 'tom@acme.nl', status: 'CTO' },
+      { entityType: 'contact', id: 'per_example_3', label: 'Lisa de Groot', subtitle: 'lisa@acme.nl', status: 'Procurement lead' },
+    ],
+  },
+  tasks: {
+    type: 'tasks',
+    title: 'Do these first',
+    items: [
+      {
+        id: 'tsk_example_1042',
+        number: 1042,
+        title: 'Send the Acme rollout quote',
+        status: 'todo',
+        priority: 'urgent',
+        dueDate: dayFromToday(-1),
+        project: 'Sales pipeline',
+      },
+      {
+        id: 'tsk_example_1038',
+        number: 1038,
+        title: 'Fix the VAT number on the invoice PDF',
+        status: 'in_progress',
+        priority: 'high',
+        dueDate: dayFromToday(0),
+        project: 'WeldBooks',
+      },
+      {
+        id: 'tsk_example_1051',
+        number: 1051,
+        title: 'Prepare the Initech demo',
+        status: 'todo',
+        priority: 'high',
+        dueDate: dayFromToday(0),
+        project: 'Sales pipeline',
+      },
+      {
+        id: 'tsk_example_1029',
+        number: 1029,
+        title: 'Review the Q4 budget',
+        status: 'review',
+        priority: 'medium',
+        dueDate: dayFromToday(2),
+        project: 'Finance',
+      },
+      {
+        id: 'tsk_example_1060',
+        number: 1060,
+        title: 'Update the onboarding docs',
+        status: 'todo',
+        priority: 'low',
+        dueDate: dayFromToday(5),
+        project: 'Support',
+      },
+    ],
+  },
+  events: {
+    type: 'events',
+    title: 'Coming up',
+    items: [
+      {
+        id: 'evt_example_1',
+        title: 'Weekly sync',
+        start: atFromToday(0, '10:30'),
+        end: atFromToday(0, '11:00'),
+        location: 'WeldMeet',
+        joinUrl: 'https://meet.example.com/weekly-sync',
+        attendees: TEAM.slice(0, 5),
+        color: '#3b82f6',
+      },
+      {
+        id: 'evt_example_2',
+        title: 'Demo with Acme BV',
+        start: atFromToday(0, '14:00'),
+        end: atFromToday(0, '15:00'),
+        location: 'WeldMeet',
+        joinUrl: 'https://meet.example.com/acme-demo',
+        attendees: ['Sanne Bakker', 'Tom Visser'],
+        color: '#10b981',
+      },
+      {
+        id: 'evt_example_3',
+        title: 'Team offsite',
+        start: dayFromToday(1),
+        allDay: true,
+        location: 'Utrecht',
+        attendees: TEAM,
+        color: '#8b5cf6',
+      },
+      {
+        id: 'evt_example_4',
+        title: '1:1 with Lisa',
+        start: atFromToday(4, '09:30'),
+        end: atFromToday(4, '10:00'),
+        location: 'Office Amsterdam',
+        attendees: ['Lisa de Groot'],
+        color: '#f59e0b',
+      },
+      {
+        id: 'evt_example_5',
+        title: 'Quarterly review',
+        start: atFromToday(4, '11:00'),
+        end: atFromToday(4, '12:00'),
+        location: 'Board room',
+        attendees: TEAM,
+        color: '#3b82f6',
+      },
+    ],
+  },
+  tickets: {
+    type: 'tickets',
+    title: 'Handle these first',
+    items: [
+      {
+        id: 'cnv_example_812',
+        number: 812,
+        subject: 'Invoice PDF shows the wrong VAT number',
+        status: 'open',
+        priority: 'urgent',
+        customer: 'Acme BV',
+        updatedAt: minutesAgo(35),
+      },
+      {
+        id: 'cnv_example_809',
+        number: 809,
+        subject: 'Cannot add a second warehouse',
+        status: 'open',
+        priority: 'high',
+        customer: 'Globex Logistics',
+        updatedAt: minutesAgo(180),
+      },
+      {
+        id: 'cnv_example_801',
+        number: 801,
+        subject: 'Question about the annual plan',
+        status: 'pending',
+        priority: 'medium',
+        customer: 'Initech',
+        updatedAt: minutesAgo(60 * 26),
+      },
+      {
+        id: 'cnv_example_795',
+        number: 795,
+        subject: 'Export to Exact fails at night',
+        status: 'pending',
+        priority: 'low',
+        customer: 'Umbrella Retail',
+        updatedAt: minutesAgo(60 * 24 * 3),
+      },
+    ],
+  },
+  emails: {
+    type: 'emails',
+    title: 'Needs a reply',
+    items: [
+      {
+        id: 'msg_example_1',
+        from: 'Sanne Bakker',
+        subject: 'Re: Rollout quote',
+        snippet: 'Thanks, this looks good. Can you split the licences per site?',
+        receivedAt: minutesAgo(25),
+        unread: true,
+      },
+      {
+        id: 'msg_example_2',
+        from: 'Tom Visser',
+        subject: 'Planning the go-live',
+        snippet: 'Would the week of the 12th work for your team?',
+        receivedAt: minutesAgo(140),
+        unread: true,
+      },
+      {
+        id: 'msg_example_3',
+        from: 'Globex Logistics',
+        subject: 'Second warehouse',
+        snippet: 'We still cannot add the Rotterdam warehouse, see the screenshot.',
+        receivedAt: minutesAgo(60 * 27),
+      },
+      {
+        id: 'msg_example_4',
+        from: 'Lisa de Groot',
+        subject: 'Budget for Q1',
+        snippet: 'Here is the first draft, let me know what you think.',
+        receivedAt: minutesAgo(60 * 24 * 3),
+      },
+    ],
+  },
+  invoices: {
+    type: 'invoices',
+    title: 'Open invoices',
+    items: [
+      {
+        id: 'inv_example_14',
+        number: 'INV-2026-014',
+        customer: 'Acme BV',
+        amount: 12500,
+        currency: 'EUR',
+        dueDate: dayFromToday(-12),
+        status: 'overdue',
+      },
+      {
+        id: 'inv_example_18',
+        number: 'INV-2026-018',
+        customer: 'Globex Logistics',
+        amount: 4320.5,
+        currency: 'EUR',
+        dueDate: dayFromToday(-2),
+        status: 'overdue',
+      },
+      {
+        id: 'inv_example_21',
+        number: 'INV-2026-021',
+        customer: 'Initech',
+        amount: 8900,
+        currency: 'EUR',
+        dueDate: dayFromToday(9),
+        status: 'sent',
+      },
+      {
+        id: 'inv_example_22',
+        number: 'INV-2026-022',
+        customer: 'Umbrella Retail',
+        amount: 2150,
+        currency: 'EUR',
+        dueDate: dayFromToday(14),
+        status: 'draft',
+      },
+    ],
+  },
+  pipeline: {
+    type: 'pipeline',
+    title: 'Your pipeline',
+    currency: 'EUR',
+    stages: [
+      { name: 'Lead', count: 24, amount: 186000 },
+      { name: 'Qualified', count: 14, amount: 142000 },
+      { name: 'Proposal', count: 6, amount: 84000 },
+      { name: 'Negotiation', count: 3, amount: 51000 },
+      { name: 'Won', count: 5, amount: 38500 },
+    ],
+  },
+  progress: {
+    type: 'progress',
+    title: 'Project progress',
+    items: [
+      { label: 'Website relaunch', done: 31, total: 40, detail: 'Due Friday' },
+      { label: 'WeldBooks migration', done: 12, total: 30, detail: '3 overdue' },
+      { label: 'Onboarding docs', done: 9, total: 9, detail: 'Done' },
+      { label: 'Q1 campaign', done: 2, total: 18, detail: 'Starts in January' },
+    ],
+  },
+  activity: {
+    type: 'activity',
+    title: 'Acme this month',
+    items: [
+      { kind: 'email', title: 'Sanne replied to the rollout quote', at: minutesAgo(25), by: 'Sanne Bakker', detail: 'Wants the licences split per site.' },
+      { kind: 'deal', title: 'Rollout deal moved to Negotiation', at: minutesAgo(60 * 5), by: 'Daniel Smit' },
+      { kind: 'call', title: 'Call with Tom about the go-live', at: minutesAgo(60 * 26), by: 'Daniel Smit', detail: '20 minutes. Go-live in the week of the 12th.' },
+      { kind: 'ticket', title: 'Ticket #812 opened: wrong VAT number', at: minutesAgo(60 * 50), by: 'Sanne Bakker' },
+      { kind: 'meeting', title: 'Demo for the finance team', at: minutesAgo(60 * 24 * 6), by: 'Daniel Smit', detail: 'Six people, good questions about exports.' },
+      { kind: 'note', title: 'Budget is approved for Q1', at: minutesAgo(60 * 24 * 12), by: 'Tom Visser' },
+    ],
+  },
 };
 
 export const EXAMPLE_ORDER: ExampleKey[] = [
@@ -173,4 +485,14 @@ export const EXAMPLE_ORDER: ExampleKey[] = [
   'stats',
   'table',
   'records',
+  'companies',
+  'people',
+  'tasks',
+  'events',
+  'tickets',
+  'emails',
+  'invoices',
+  'pipeline',
+  'progress',
+  'activity',
 ];

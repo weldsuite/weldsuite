@@ -167,7 +167,15 @@
       "chart": "Grafikon",
       "stats": "Številke",
       "table": "Tabela",
-      "records": "Zapisi"
+      "records": "Zapisi",
+      "tasks": "Naloge",
+      "events": "Dogodki",
+      "tickets": "Zahtevki",
+      "emails": "E-pošta",
+      "invoices": "Računi",
+      "pipeline": "Prodajni lijak",
+      "progress": "Napredek",
+      "activity": "Dejavnost"
     },
     "replyCount": {
       "one": "{count} odgovor",

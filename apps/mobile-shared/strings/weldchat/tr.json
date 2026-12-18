@@ -159,7 +159,15 @@
       "chart": "Grafik",
       "stats": "Rakamlar",
       "table": "Tablo",
-      "records": "Kayıtlar"
+      "records": "Kayıtlar",
+      "tasks": "Görevler",
+      "events": "Olaylar",
+      "tickets": "Talepler",
+      "emails": "E-postalar",
+      "invoices": "Faturalar",
+      "pipeline": "Satış hattı",
+      "progress": "İlerleme",
+      "activity": "Etkinlik"
     },
     "replyCount": {
       "one": "{count} yanıt",

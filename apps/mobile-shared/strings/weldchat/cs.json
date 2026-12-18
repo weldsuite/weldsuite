@@ -167,7 +167,15 @@
       "chart": "Graf",
       "stats": "Údaje",
       "table": "Tabulka",
-      "records": "Záznamy"
+      "records": "Záznamy",
+      "tasks": "Úkoly",
+      "events": "Události",
+      "tickets": "Tikety",
+      "emails": "E-maily",
+      "invoices": "Faktury",
+      "pipeline": "Pipeline",
+      "progress": "Průběh",
+      "activity": "Aktivita"
     },
     "replyCount": {
       "one": "{count} odpověď",

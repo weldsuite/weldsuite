@@ -76,7 +76,8 @@ export interface ConversationListProps {
 
 export interface ConversationListItemProps {
   item: ConversationItem;
-  href: string;
+  /** Where the row goes. Leave out for a row that isn't a link: it is a button when `onClick` is set. */
+  href?: string;
   isSelected?: boolean;
   isPinned?: boolean;
   onClick?: () => void;

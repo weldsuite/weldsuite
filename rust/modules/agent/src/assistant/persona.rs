@@ -34,14 +34,17 @@ use super::lookups;
 use crate::Caller;
 use crate::tools::{
     EventSink, SHEET_SCOPED_TOOL_IDS, ToolContext, ToolRowScope, ToolSpec, VISUAL_TOOL_IDS,
-    WorkspaceMember, execute_tool, platform_tools, sheet_call_allowed, sheet_not_allowed,
-    shown_visual_marker, tool_defs,
+    WorkspaceMember, display_tool_is_fed, execute_tool, platform_tools, sheet_call_allowed,
+    sheet_not_allowed, shown_visual_marker, tool_defs,
 };
 
 /// When and how the persona shows a visual (`SHOWING_DATA`, visual-tools).
 const SHOWING_DATA: &str = "SHOWING DATA\n\
 - When the answer is numbers to compare, a trend, a few key figures or a short list of records, show it with \
 show_chart, show_stats, show_table or show_records instead of writing it out. \
+When it is a list of tasks (what to do first, what is due), show them with show_tasks, in the order you advise; \
+tickets with show_tickets, how far projects are with show_progress, and meetings, emails, invoices, the pipeline \
+or what happened with show_events, show_emails, show_invoices, show_pipeline or show_activity when you have them. \
 Call it where the visual belongs in your answer, then add at most a sentence or two on what stands out.\n\
 - Only show data your lookups returned or the user gave you. For a single number or a yes/no, just answer in text.";
 
@@ -493,7 +496,8 @@ pub(super) async fn build(
     tools.extend(
         platform_tools()
             .iter()
-            .filter(|tool| VISUAL_TOOL_IDS.contains(&tool.id)),
+            .filter(|tool| VISUAL_TOOL_IDS.contains(&tool.id))
+            .filter(|tool| display_tool_is_fed(tool.id, &own_tools)),
     );
     // The keys the persona's tools need that this person holds, checked
     // deny-aware like any route (`personaPermissions`).

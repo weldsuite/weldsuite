@@ -159,7 +159,15 @@
       "chart": "Γράφημα",
       "stats": "Στοιχεία",
       "table": "Πίνακας",
-      "records": "Εγγραφές"
+      "records": "Εγγραφές",
+      "tasks": "Εργασίες",
+      "events": "Συμβάντα",
+      "tickets": "Αιτήματα",
+      "emails": "Email",
+      "invoices": "Τιμολόγια",
+      "pipeline": "Διαδικασία πωλήσεων",
+      "progress": "Πρόοδος",
+      "activity": "Δραστηριότητα"
     },
     "replyCount": {
       "one": "{count} απάντηση",
