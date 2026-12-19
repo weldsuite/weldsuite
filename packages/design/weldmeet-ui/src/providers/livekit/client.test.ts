@@ -128,6 +128,12 @@ describe('liveKitRoomOptions', () => {
     expect(liveKitRoomOptions(capture).adaptiveStream).toBe(false);
   });
 
+  it("turns LiveKit's own page-leave disconnect off, as it also fires on beforeunload", () => {
+    // A click on a mailto: link fires beforeunload while the page stays: the
+    // call ended. LiveKitMeeting leaves on pagehide itself.
+    expect(liveKitRoomOptions(capture).disconnectOnPageLeave).toBe(false);
+  });
+
   it('keeps dynacast, the capture settings and the screen-share encoding', () => {
     expect(liveKitRoomOptions(capture)).toMatchObject({
       dynacast: true,
@@ -307,6 +313,32 @@ describe('LiveKitMeeting', () => {
     leaving.self.on('roomLeft', done);
     await leaving.leave();
     expect(done).toHaveBeenCalledWith({ state: 'left' });
+  });
+
+  it('leaves the room when the page goes, and stays on a beforeunload the page survives', async () => {
+    const page = new EventTarget();
+    vi.stubGlobal('window', page);
+    try {
+      const room = new FakeRoom('user_m~b2');
+      const m = meeting(MEMBER, room);
+      const left = vi.fn();
+      m.self.on('roomLeft', left);
+      await m.join();
+
+      // A mailto: link click, or a "Leave site?" prompt that is cancelled.
+      page.dispatchEvent(new Event('beforeunload'));
+      expect(room.disconnect).not.toHaveBeenCalled();
+
+      page.dispatchEvent(new Event('pagehide'));
+      expect(room.disconnect).toHaveBeenCalledWith(true);
+      await vi.waitFor(() => expect(left).toHaveBeenCalledWith({ state: 'left' }));
+
+      // Gone from the page once the room is left.
+      page.dispatchEvent(new Event('pagehide'));
+      expect(room.disconnect).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('keeps a waiting guest out until a host admits them, then sends', async () => {
