@@ -25,7 +25,7 @@ export const Default: Story = {
       <div className="w-[240px] space-y-2">
         <Label htmlFor="days">Annual leave days</Label>
         <NumberInput id="days" min={0} value={value} onValueChange={setValue} />
-        <p className="text-xs text-muted-foreground">Value: {value === undefined ? 'undefined' : value}</p>
+        <p className="text-xs text-muted-foreground">Value: {value ?? 'undefined'}</p>
       </div>
     );
   },
@@ -39,7 +39,7 @@ export const Stepper: Story = {
       <div className="space-y-2">
         <Label htmlFor="seats">Seats</Label>
         <NumberInput id="seats" stepper min={1} max={10} value={value} onValueChange={setValue} />
-        <p className="text-xs text-muted-foreground">Value: {value === undefined ? 'undefined' : value}</p>
+        <p className="text-xs text-muted-foreground">Value: {value ?? 'undefined'}</p>
       </div>
     );
   },

@@ -122,7 +122,7 @@ const compactVatNumber = (value: string | null | undefined) => (value ?? '').rep
  * as no number, marked invalid, as a checkout would treat it.
  */
 function answers(answer: BillingVatPreview | undefined, question: BillingVatQuestion): answer is BillingVatPreview {
-  if (!answer || answer.country !== question.country) return false;
+  if (answer?.country !== question.country) return false;
   if (!question.vatNumber) return !answer.vatNumber;
   if (!answer.vatNumber) return answer.vatNumberStatus === 'invalid';
   return compactVatNumber(answer.vatNumber) === compactVatNumber(question.vatNumber);
@@ -616,9 +616,7 @@ function SeatLimitPopover({
         </PopoverAnchor>
         {/* The popover renders here, right after the stepper in the tab order. */}
         <div ref={setSlot} />
-        <p className="sr-only" role="status">
-          {shown ? `${title} ${body}` : ''}
-        </p>
+        <output className="sr-only">{shown ? `${title} ${body}` : ''}</output>
       </div>
       <PopoverContent
         container={slot}

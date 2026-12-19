@@ -61,7 +61,7 @@ function PopoverArrow({
   width = 14,
   height = 7,
   ...props
-}: Omit<React.ComponentProps<typeof PopoverPrimitive.Arrow>, "asChild" | "children">) {
+}: Readonly<Omit<React.ComponentProps<typeof PopoverPrimitive.Arrow>, "asChild" | "children">>) {
   return (
     <PopoverPrimitive.Arrow data-slot="popover-arrow" width={width} height={height} asChild {...props}>
       <svg

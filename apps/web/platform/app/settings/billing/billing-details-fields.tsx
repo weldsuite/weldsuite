@@ -18,7 +18,7 @@ export function getBillingDetailsSchema({ t, format }: Pick<I18n, 't' | 'format'
   const required = (message: string) => z.string().trim().min(1, message);
   return z
     .object({
-      email: z.string().trim().min(1, v.emailRequired).email(v.emailRequired),
+      email: z.string().trim().min(1, v.emailRequired).pipe(z.email(v.emailRequired)),
       company: required(v.companyNameRequired),
       addressLine1: required(v.addressRequired),
       addressLine2: z.string(),
@@ -32,13 +32,20 @@ export function getBillingDetailsSchema({ t, format }: Pick<I18n, 't' | 'format'
       const check = checkVatNumber(data.vatNumber, data.country);
       if (check.valid) return;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['vatNumber'],
         message: check.example
           ? format(v.vatInvalid, { country: check.prefix, example: check.example })
           : v.taxIdInvalid,
       });
     });
+}
+
+/** A text input for a field. Its ref goes on the input, so a failed submit focuses the first wrong field. */
+function textInput(autoComplete: string, type = 'text', placeholder?: string) {
+  return function TextInput(props: FieldProps) {
+    return <Input type={type} autoComplete={autoComplete} placeholder={placeholder} {...props} />;
+  };
 }
 
 const OPTIONAL_FIELDS = new Set<keyof BillingDetails>(['addressLine2', 'state', 'vatNumber']);
@@ -110,12 +117,6 @@ export function BillingDetailsFields({ form, labels, optionalLabel, className }:
       )}
     />
   );
-
-  // The field's ref goes on the input, so a failed submit focuses the first wrong field.
-  const textInput = (autoComplete: string, type = 'text', placeholder?: string) =>
-    function TextInput(props: FieldProps) {
-      return <Input type={type} autoComplete={autoComplete} placeholder={placeholder} {...props} />;
-    };
 
   return (
     <div className={cn('@container', className)}>
