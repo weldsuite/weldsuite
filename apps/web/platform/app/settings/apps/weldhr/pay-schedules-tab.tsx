@@ -14,7 +14,6 @@ import { Button } from '@weldsuite/ui/components/button';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { HrPaySchedule } from '@weldsuite/app-api-client/domains/weldhr-payroll';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useDeleteHrPaySchedule, useHrPayrollEmployers, useHrPayrollSchedules } from '@/hooks/queries/use-weldhr-payroll-queries';
 import { errorMessage, formatDate } from '@/app/weldhr/components/shared';
 import { ScheduleDialog } from '@/app/weldhr/payroll/components/schedule-dialog';
@@ -22,6 +21,7 @@ import { periodRange } from '@/app/weldhr/payroll/lib/format';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
+import { SettingsTabTableSkeleton } from '../skeletons';
 
 export function PaySchedulesTab() {
   const t = useTranslations();
@@ -34,7 +34,7 @@ export function PaySchedulesTab() {
 
   const removeSchedule = useDeleteHrPaySchedule();
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <SettingsTabTableSkeleton />;
 
   const employerList = employers ?? [];
 

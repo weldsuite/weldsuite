@@ -31,7 +31,6 @@ import {
   FolderPlus,
   FileUp,
   FolderUp,
-  Loader2,
   UserPlus,
   type LucideIcon,
   Presentation as PresentationIcon,
@@ -71,6 +70,7 @@ import { FilterPills } from '@/components/entity-list';
 import { createDocument } from '@/lib/documents/api';
 import { plural } from '@/lib/i18n/plural';
 import { getLocale } from '@weldsuite/i18n';
+import { DriveGridContentSkeleton } from '../skeletons';
 
 type ViewMode = 'grid' | 'list';
 
@@ -2357,10 +2357,7 @@ function DriveGridView({
 
       {/* Grid content */}
       {isLoading && (
-        <div className="flex-1 flex items-center justify-center gap-2 p-12">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">{t.welddrive.page.loading}</span>
-        </div>
+        <DriveGridContentSkeleton />
       )}
       {!isLoading && isEmpty && (
         <div className="flex-1 flex flex-col items-center justify-center p-12 text-center">

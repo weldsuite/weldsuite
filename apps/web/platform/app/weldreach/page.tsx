@@ -10,7 +10,6 @@ import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { WELDREACH_SENDING_DEFAULTS } from '@weldsuite/app-api-client/schemas/reach';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Link } from '@/lib/router';
 import { useReachAccess, useReachMailboxes, useReachOverview, useReachSettings } from '@/hooks/queries/use-reach-queries';
 import { useReachFormat } from '@/lib/reach/format';
@@ -24,6 +23,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
 import { KpiCardLink } from '@/components/kpi-card-link';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
+import { ReachOverviewSkeleton } from './skeletons';
 
 /** Bounce rate above which the campaign guardrail pauses a campaign. */
 const BOUNCE_WARNING_RATE = WELDREACH_SENDING_DEFAULTS.campaignBounceRate;
@@ -39,7 +39,7 @@ export default function ReachOverviewPage() {
   const access = useReachAccess();
   const settings = useReachSettings(canReadSettings);
 
-  if (overview.isPending) return <PageLoader fullScreen={false} label={t('reach.common.loading')} />;
+  if (overview.isPending) return <ReachOverviewSkeleton />;
   if (overview.isError || !overview.data) {
     return (
       <DashboardPage title={t('reach.overview.title')}>

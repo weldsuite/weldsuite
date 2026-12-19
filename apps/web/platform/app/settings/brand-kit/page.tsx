@@ -14,7 +14,6 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FormField } from '@weldsuite/ui/components/form-field';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Section } from '@/app/settings/apps/weldforms/settings-section';
 import { FONTS } from '@/app/weldslides/editor/toolbar';
 import { SourceResolver, driveSource } from '@/app/weldslides/files';
@@ -22,6 +21,7 @@ import { useBrandKit, useBrandKitMutations } from '@/hooks/queries/use-presentat
 import { useFileUpload } from '@/hooks/use-file-upload';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n/provider';
+import { SettingsFormPageSkeleton } from '@/app/settings/skeletons';
 
 const SLOTS = ['dk1', 'lt1', 'dk2', 'lt2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'] as const;
 const VARIANTS = ['light', 'dark', 'icon'] as const;
@@ -48,7 +48,7 @@ export default function BrandKitPage() {
   const { t } = useI18n();
   const tb = t.weldslides.brandKit;
   const kit = useBrandKit();
-  if (kit.isLoading) return <PageLoader fullScreen={false} />;
+  if (kit.isLoading) return <SettingsFormPageSkeleton />;
   if (kit.error) return <ErrorState message={tb.loadFailed} onRetry={() => void kit.refetch()} retryLabel={tb.retry} />;
   // Keyed on the saved kit, so a save (or a change by someone else) resets the form to it.
   return <BrandKitForm key={kit.data?.updatedAt ?? 'new'} kit={kit.data ?? null} />;

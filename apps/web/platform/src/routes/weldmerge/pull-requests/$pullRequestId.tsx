@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { MERGE_PULL_REQUEST_PANEL_TYPE } from '@/app/weldmerge/pull-requests/pull-request-panel-type';
+import { MergePullRequestsSkeleton } from '@/app/weldmerge/skeletons';
 
 // A pull request opens in the shared object panel on the pull request list;
 // the old detail URL (inbox, chat cards, issues, releases) lands there with
@@ -11,4 +12,5 @@ export const Route = createFileRoute('/weldmerge/pull-requests/$pullRequestId')(
       replace: true,
     });
   },
+  pendingComponent: MergePullRequestsSkeleton,
 });

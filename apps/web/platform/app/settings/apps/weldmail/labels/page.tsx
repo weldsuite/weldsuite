@@ -1,10 +1,10 @@
 
 import { LabelsClient } from './labels-client';
 import { useMailAccounts, useMailLabels } from '@/hooks/queries/use-mail-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useI18n } from '@/lib/i18n/provider';
 import type { Mail } from '@/lib/api/types/apps/mail.types';
 import { isSystemLabel } from '@/app/weldmail/lib/label-config';
+import { SettingsTabListSkeleton } from '../../skeletons';
 
 /**
  * WeldMail settings → Labels: the labels people made on their default mail
@@ -19,7 +19,7 @@ export default function MailLabelsSettingsPage() {
 
   const { data: labelsData, isLoading: labelsLoading } = useMailLabels(accountId, !!accountId);
 
-  if (accountsLoading || labelsLoading) return <PageLoader fullScreen={false} />;
+  if (accountsLoading || labelsLoading) return <SettingsTabListSkeleton />;
 
   if (!accountId) {
     return (

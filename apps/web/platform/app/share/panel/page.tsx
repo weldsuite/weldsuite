@@ -17,7 +17,6 @@ import type { PanelDatePreset, PanelQuerySpec } from '@weldsuite/app-api-client/
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { cn } from '@weldsuite/ui/lib/utils';
@@ -29,6 +28,7 @@ import { ROW_UNIT_PX, normalizeLayout, orderItems } from '@/app/weldpanel/lib/da
 import { formatDate } from '@/app/weldpanel/lib/format';
 import { isFramed } from './framing';
 import { useQuietPage } from '../use-quiet-page';
+import { SharePanelSkeleton } from '../skeletons';
 
 /** A report spec as the result views read it. Public specs lack the project and filter values; the views only read the shape. */
 function viewSpec(report: PanelPublicReport): PanelQuerySpec {
@@ -179,7 +179,7 @@ export default function PanelSharePage() {
   const framed = useMemo(() => isFramed(), []);
   useQuietPage(share?.name ?? tp.title);
 
-  if (isLoading) return <PageLoader label={tp.loading} />;
+  if (isLoading) return <SharePanelSkeleton />;
   if (error || !share) {
     if (error instanceof PanelPublicShareError && error.isRateLimited) return <Problem title={tp.rateLimitedTitle} description={tp.rateLimitedDescription} />;
     if (!error || (error instanceof PanelPublicShareError && error.isNotFound)) return <Problem title={tp.notFoundTitle} description={tp.notFoundDescription} />;

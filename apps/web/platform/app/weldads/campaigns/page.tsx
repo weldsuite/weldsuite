@@ -24,6 +24,7 @@ import {
   type AdCampaignRow,
 } from '@/hooks/queries/use-weldads-queries';
 import { CampaignFormDialog } from './campaign-form-dialog';
+import { AdsCampaignsSkeleton } from '../skeletons';
 
 function campaignStatusLabel(status: string | null | undefined) {
   const statuses = getTranslations('weldads').statuses;
@@ -81,6 +82,8 @@ export default function WeldAdsCampaignsPage() {
       toast.error(error instanceof Error ? error.message : t.saveError);
     }
   };
+
+  if (campaigns.isLoading) return <AdsCampaignsSkeleton />;
 
   return (
     <div className="p-6 space-y-6">

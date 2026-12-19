@@ -17,7 +17,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { Input } from '@weldsuite/ui/components/input';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
-import { InlineSpinner, PageLoader } from '@weldsuite/ui/components/page-loader';
+import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
@@ -33,6 +33,7 @@ import { useWeldstashWarehouses } from '@/hooks/queries/use-weldstash-queries';
 import { formatDate } from '@/app/weldstash/lib/numbers';
 import { formToSettingsInput, makeSettingsFormSchema, settingsToForm, type SettingsFormValues } from '@/app/weldstash/replenishment/lib/settings-form';
 import { ImportWizard } from './import-wizard';
+import { SettingsTabFormSkeleton } from '../skeletons';
 
 /** Badge tone per import status; a running import is `warning`. */
 const IMPORT_STATUS_TONES: Readonly<Record<string, SoftTone>> = { done: 'success', failed: 'danger' };
@@ -43,7 +44,7 @@ export function SettingsTab() {
   const t = getTranslations('weldstashReplenishment').settings;
   const settings = useReplenishmentSettings();
 
-  if (settings.isLoading) return <PageLoader fullScreen={false} />;
+  if (settings.isLoading) return <SettingsTabFormSkeleton className="mx-auto p-6" />;
   if (settings.isError || !settings.data) {
     return (
       <div className="p-6">

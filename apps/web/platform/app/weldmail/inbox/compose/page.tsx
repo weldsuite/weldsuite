@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { useRouter } from '@/lib/router';
 import { useMailAccounts } from '@/hooks/queries/use-mail-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MailInboxComposeSkeleton } from '../../skeletons';
 import { useI18n } from '@/lib/i18n/provider';
 
 export default function ComposeRedirectPage() {
@@ -19,7 +19,7 @@ export default function ComposeRedirectPage() {
     }
   }, [isLoading, activeAccount, router]);
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <MailInboxComposeSkeleton />;
 
   if (!activeAccount) {
     return (
@@ -34,5 +34,5 @@ export default function ComposeRedirectPage() {
     );
   }
 
-  return <PageLoader fullScreen={false} />;
+  return <MailInboxComposeSkeleton />;
 }

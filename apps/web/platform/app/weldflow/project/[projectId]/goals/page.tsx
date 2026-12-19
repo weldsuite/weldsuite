@@ -4,8 +4,8 @@ import { GoalsCanvasView } from '@/components/weldflow/goals/goals-canvas-view';
 import { useProject, useProjectGoals, useProjectTasks } from '@/hooks/queries/use-projects-queries';
 import type { ProjectGoals } from '@/lib/api/domains/weldflow';
 import { useI18n } from '@/lib/i18n/provider';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Button } from '@weldsuite/ui/components/button';
+import { FlowProjectGoalsSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 // `useProjectTasks` returns an untyped `data: any[]` (see the matching note in
 // `hooks/queries/use-projects-queries.ts`) — narrow to just the fields read here.
@@ -38,7 +38,7 @@ export default function GoalsPage() {
   const goalsSettled = goalsFetchedAfterMount || goalsError || !goalsFetching;
   const isLoading = projectLoading || goalsLoading || tasksLoading || !goalsSettled;
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <FlowProjectGoalsSkeleton />;
 
   // Never fall back to the empty default when the load failed or returned no
   // data; that default would be autosaved over the stored goals.

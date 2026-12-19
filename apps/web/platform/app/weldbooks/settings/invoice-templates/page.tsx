@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { AlertCircle, Check, Copy, FileText, MoreVertical, Pencil, Star, Trash2 } from 'lucide-react';
@@ -31,6 +31,7 @@ import { NewTemplateDialog } from './new-template-dialog';
 import { applyTemplateFilters } from './template-filters';
 import { TemplateThumbnail } from './template-thumbnail';
 import { usePreviewData } from './use-template-preview';
+import { InvoiceTemplatesSkeleton } from './skeletons';
 
 type SampleData = ReturnType<typeof usePreviewData>['data'];
 
@@ -223,56 +224,65 @@ function InvoiceTemplates({ entityId }: Readonly<{ entityId: string }>) {
     },
   ];
 
+  let content: ReactNode;
+  if (templates.isLoading) {
+    content = <InvoiceTemplatesSkeleton />;
+  } else if (templates.isError) {
+    content = (
+      <div className="flex flex-col items-center gap-3 px-6 py-20 text-center">
+        <AlertCircle className="h-8 w-8 text-destructive" aria-hidden />
+        <p className="text-sm text-muted-foreground">{tl.loadError}</p>
+        <Button variant="outline" size="sm" onClick={() => void templates.refetch()}>
+          {tl.retry}
+        </Button>
+      </div>
+    );
+  } else {
+    content = (
+      // The standard list page (top bar, search, create button, empty state) like every other page;
+      // the templates themselves stay cards, laid out as a grid instead of rows.
+      <EntityList<InvoiceTemplate>
+        items={list}
+        isLoading={false}
+        filters={filterConfigs}
+        applyFilters={applyTemplateFilters}
+        searchFields={['name']}
+        searchPlaceholder={tl.search}
+        createButton={canCreate ? { label: tl.newTemplate, onClick: openCreate } : undefined}
+        leftActionButtons={!canCreate && !canUpdate ? <p className="text-xs text-muted-foreground">{tl.readOnly}</p> : undefined}
+        itemsClassName="grid grid-cols-[repeat(auto-fill,minmax(0,300px))] gap-4 p-4"
+        renderRow={(template) => (
+          <TemplateCard
+            key={template.id}
+            template={template}
+            data={data}
+            canUpdate={canUpdate}
+            canCreate={canCreate}
+            canDelete={canDelete}
+            busy={busy}
+            onSetDefault={(tpl) => void setDefault(tpl)}
+            onDuplicate={(tpl) => void duplicate(tpl)}
+            onDelete={setToDelete}
+          />
+        )}
+        emptyState={{
+          icon: (
+            <EmptyStateIllustration>
+              <FileText className="h-10 w-10 text-muted-foreground/60" strokeWidth={1.5} />
+            </EmptyStateIllustration>
+          ),
+          title: tl.emptyTitle,
+          description: tl.emptyDescription,
+          action: canCreate ? { label: tl.emptyAction, onClick: openCreate } : undefined,
+        }}
+        noResultsState={{ title: tl.noResultsTitle, description: tl.noResultsDescription }}
+      />
+    );
+  }
+
   return (
     <>
-      {templates.isError ? (
-        <div className="flex flex-col items-center gap-3 px-6 py-20 text-center">
-          <AlertCircle className="h-8 w-8 text-destructive" aria-hidden />
-          <p className="text-sm text-muted-foreground">{tl.loadError}</p>
-          <Button variant="outline" size="sm" onClick={() => void templates.refetch()}>
-            {tl.retry}
-          </Button>
-        </div>
-      ) : (
-        // The standard list page (top bar, search, create button, empty state) like every other page;
-        // the templates themselves stay cards, laid out as a grid instead of rows.
-        <EntityList<InvoiceTemplate>
-          items={list}
-          isLoading={templates.isLoading}
-          filters={filterConfigs}
-          applyFilters={applyTemplateFilters}
-          searchFields={['name']}
-          searchPlaceholder={tl.search}
-          createButton={canCreate ? { label: tl.newTemplate, onClick: openCreate } : undefined}
-          leftActionButtons={!canCreate && !canUpdate ? <p className="text-xs text-muted-foreground">{tl.readOnly}</p> : undefined}
-          itemsClassName="grid grid-cols-[repeat(auto-fill,minmax(0,300px))] gap-4 p-4"
-          renderRow={(template) => (
-            <TemplateCard
-              key={template.id}
-              template={template}
-              data={data}
-              canUpdate={canUpdate}
-              canCreate={canCreate}
-              canDelete={canDelete}
-              busy={busy}
-              onSetDefault={(tpl) => void setDefault(tpl)}
-              onDuplicate={(tpl) => void duplicate(tpl)}
-              onDelete={setToDelete}
-            />
-          )}
-          emptyState={{
-            icon: (
-              <EmptyStateIllustration>
-                <FileText className="h-10 w-10 text-muted-foreground/60" strokeWidth={1.5} />
-              </EmptyStateIllustration>
-            ),
-            title: tl.emptyTitle,
-            description: tl.emptyDescription,
-            action: canCreate ? { label: tl.emptyAction, onClick: openCreate } : undefined,
-          }}
-          noResultsState={{ title: tl.noResultsTitle, description: tl.noResultsDescription }}
-        />
-      )}
+      {content}
 
       {entity ? (
         <NewTemplateDialog

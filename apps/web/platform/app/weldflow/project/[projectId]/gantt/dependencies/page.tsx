@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { AlertCircle, Link2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useParams } from '@/lib/router';
@@ -16,20 +15,7 @@ import { AddDependencyDialog, FIELD_CLASS } from './_components/add-dependency-d
 import { GanttChart } from './_components/gantt-chart';
 import { KpiStrip } from './_components/kpi-strip';
 import { TaskPanel } from './_components/task-panel';
-
-function LoadingState() {
-  const { t } = useI18n();
-  return (
-    <div role="status" aria-busy="true" aria-label={t.flowSchedule.dependencies.title} className="grid gap-4">
-      <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))]">
-        {Array.from({ length: 4 }, (_, index) => (
-          <Skeleton key={index} className="h-[5.5rem] rounded-lg" />
-        ))}
-      </div>
-      <Skeleton className="h-80 rounded-lg" />
-    </div>
-  );
-}
+import { FlowGanttDependenciesSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 function ErrorState({ onRetry }: Readonly<{ onRetry: () => void }>) {
   const { t } = useI18n();
@@ -71,7 +57,7 @@ export default function DependenciesPage() {
   const rows = useMemo(() => (data ? filterRows(data.tasks, filter) : []), [data, filter]);
   const selected = data?.tasks.find((task) => task.id === selectedId) ?? null;
 
-  if (schedule.isLoading) return <LoadingState />;
+  if (schedule.isLoading) return <FlowGanttDependenciesSkeleton />;
   if (schedule.isError || !data) return <ErrorState onRetry={() => void schedule.refetch()} />;
 
   const toggleAuto = (next: boolean) => settings.mutate({ autoSchedule: next }, { onError: () => toast.error(copy.states.settingsFailed) });

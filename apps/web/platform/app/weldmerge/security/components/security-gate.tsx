@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ShieldOff } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MatchedScreenSkeleton } from '@/components/route-pending-skeleton';
 import { useFeatureFlagStatus } from '@/hooks/queries/use-feature-flags-queries';
 import { useI18n } from '@/lib/i18n/provider';
 
@@ -16,7 +16,7 @@ export function SecurityGate({ children }: Readonly<{ children: ReactNode }>) {
   const flag = useFeatureFlagStatus('weldmerge-security');
   const canRead = useCan('merge_security:read');
 
-  if (flag === undefined) return <PageLoader fullScreen={false} />;
+  if (flag === undefined) return <MatchedScreenSkeleton />;
   if (!flag) {
     return (
       <div className="p-6">

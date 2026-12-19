@@ -9,9 +9,10 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useProjectGoals } from '@/hooks/queries/use-projects-queries';
 import { useBenefit, useBenefits, useDeleteBenefit } from '@/hooks/queries/use-project-governance-queries';
 import { useFormatters, useGovernance } from '../../governance/_lib/use-governance';
-import { Bar, ConfirmDelete, EmptyBlock, ErrorBlock, LoadingBlocks, MemberLabel, Pill, type Tone } from '../../governance/_components/parts';
+import { Bar, ConfirmDelete, EmptyBlock, ErrorBlock, MemberLabel, Pill, type Tone } from '../../governance/_components/parts';
 import { SummaryTile } from '../../raid/_components/raid-parts';
 import { BenefitDialogs, type BenefitDialogState } from './_components/benefit-dialogs';
+import { FlowScopeValueSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 const STATUS_TONE: Record<BenefitStatus, Tone> = { planned: 'neutral', measuring: 'info', at_risk: 'danger', realised: 'success', closed: 'neutral' };
 
@@ -55,7 +56,7 @@ export default function BusinessValuePage() {
     />
   );
 
-  if (benefitsQuery.isLoading) return <LoadingBlocks label={copy.title} />;
+  if (benefitsQuery.isLoading) return <FlowScopeValueSkeleton />;
   if (benefitsQuery.isError) return <ErrorBlock onRetry={() => void benefitsQuery.refetch()} />;
 
   const header = (

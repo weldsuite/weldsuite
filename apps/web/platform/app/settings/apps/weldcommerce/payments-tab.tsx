@@ -19,7 +19,6 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FieldGrid } from '@weldsuite/ui/components/field-grid';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
@@ -44,6 +43,7 @@ import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { connectionStatusLabel, connectionStatusTone, httpsUrl, paymentErrorMessage } from '@/app/weldcommerce/lib/payments';
 import { fill } from '@/app/weldcommerce/lib/text';
 import { MollieKeyDialog } from './mollie-key-dialog';
+import { SettingsTabFormSkeleton } from '../skeletons';
 
 /** What Mollie sent back in the query string of the callback. */
 export interface MollieCallback {
@@ -386,7 +386,7 @@ export function PaymentsTab({
   const { notice, dismiss } = useCallbackNotice(callback, onCallbackHandled);
 
   if (!canRead) return <p className="text-sm text-muted-foreground">{t.noPermission}</p>;
-  if (connection.isPending) return <PageLoader fullScreen={false} />;
+  if (connection.isPending) return <SettingsTabFormSkeleton />;
   if (connection.isError) return <ErrorState message={t.loadFailed} onRetry={() => void connection.refetch()} />;
 
   const current = connection.data.data;

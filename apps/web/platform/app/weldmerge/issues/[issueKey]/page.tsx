@@ -6,7 +6,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Input } from '@weldsuite/ui/components/input';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MergeRecordSkeleton } from '@/app/weldmerge/skeletons';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { DetailHeader, DetailPage } from '@weldsuite/ui/components/page-layout';
 import { Textarea } from '@weldsuite/ui/components/textarea';
@@ -77,7 +77,7 @@ export default function WeldMergeIssuePage() {
     if (issue) setTitle(issue.title);
   }, [issue?.title]); // eslint-disable-line react-hooks/exhaustive-deps -- follow the server's title only
 
-  if (query.isLoading) return <PageLoader fullScreen={false} />;
+  if (query.isLoading) return <MergeRecordSkeleton />;
   if (query.isError || !issue) {
     return <ErrorState message={tm.issues.notFound} retryLabel={tm.retry} onRetry={() => void query.refetch()} />;
   }

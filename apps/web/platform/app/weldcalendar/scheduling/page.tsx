@@ -7,6 +7,7 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
 import { useBookingPages } from '@/hooks/queries/use-calendar-queries';
+import { CalendarBookingPagesSkeleton } from '../skeletons';
 
 export default function SchedulingPage() {
   const t = getTranslations('weldcalendar');
@@ -20,13 +21,6 @@ export default function SchedulingPage() {
   };
 
   const renderContent = () => {
-    if (isLoading) {
-      return (
-        <div className="flex items-center justify-center py-12 text-muted-foreground">
-          {t.scheduling.loadingBookingPages}
-        </div>
-      );
-    }
     if (bookingPages.length === 0) {
       return (
         <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
@@ -77,6 +71,8 @@ export default function SchedulingPage() {
       </div>
     );
   };
+
+  if (isLoading) return <CalendarBookingPagesSkeleton />;
 
   return (
     <div className="flex flex-col h-full">

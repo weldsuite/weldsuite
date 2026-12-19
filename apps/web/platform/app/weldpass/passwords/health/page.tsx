@@ -17,7 +17,7 @@ import type {
   WeldPassPasswordIssue,
   WeldPassVault,
 } from '@weldsuite/app-api-client/domains/weldpass-passwords';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { PassListSkeleton } from '@/app/weldpass/skeletons';
 import {
   PanelEntityList,
   type ColumnDef,
@@ -173,7 +173,7 @@ function HealthReport() {
     sortOrder: index,
   }));
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <PassListSkeleton />;
 
   // Nothing checked yet reads differently from everything checked and fine.
   const emptyState =

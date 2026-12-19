@@ -9,6 +9,7 @@ vi.mock('@/lib/i18n/provider', async () => {
   const { en: english } = await import('@weldsuite/i18n/locales/en');
   return { useI18n: () => ({ t: english, language: 'en' }) };
 });
+vi.mock('@/components/route-pending-skeleton', () => ({ MatchedScreenSkeleton: () => <div data-testid="screen-skeleton" /> }));
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => state.canRead }));
 vi.mock('@/hooks/queries/use-feature-flags-queries', () => ({ useFeatureFlagStatus: () => state.flag }));
 
@@ -37,6 +38,7 @@ describe('SecurityGate', () => {
     renderGate();
     expect(screen.queryByText('inside')).toBeNull();
     expect(screen.queryByText(ts.settings.flagOff)).toBeNull();
+    expect(screen.getByTestId('screen-skeleton')).toBeTruthy();
   });
 
   it('says the feature is off when the flag is off', () => {

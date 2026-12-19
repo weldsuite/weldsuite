@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { isApiError } from '@weldsuite/api-client';
 import { useParams, useRouter } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useI18n } from '@/lib/i18n/provider';
 import { useOptionalBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { LiveSheet } from '@/app/weldsheets/sheet/live-sheet';
 import { MissingSheet } from '@/app/weldsheets/sheet/sheet-chrome';
 import { sheetsQueryKey } from '@/app/weldsheets/store/use-sheet-store';
+import { FlowProjectSheetSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 /**
  * One sheet of a WeldFlow project, in the WeldSheets editor inside the
@@ -34,7 +34,7 @@ export default function ProjectTableEditorPage() {
   // The project header shows the sheet's name for the file id in the path.
   useOptionalBreadcrumbs(opened.data ? [{ label: opened.data.name }] : []);
 
-  if (opened.isPending) return <PageLoader fullScreen={false} />;
+  if (opened.isPending) return <FlowProjectSheetSkeleton />;
   if (!opened.data) return <MissingSheet message={t.weldsheets.home.notFound} />;
   return <LiveSheet key={opened.data.id} sheetId={opened.data.id} embedded onBack={() => router.push(`/weldflow/project/${projectId}/table`)} />;
 }

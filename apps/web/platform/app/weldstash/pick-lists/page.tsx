@@ -1,6 +1,6 @@
 import { Suspense, useMemo, useCallback } from 'react';
 import { useRouter, useSearchParams } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { StashListSkeleton } from '@/app/weldstash/skeletons';
 import { useInfiniteWeldstashPickLists, type WeldstashPickList } from '@/hooks/queries/use-weldstash-queries';
 import { PickListsList } from './components/pick-lists-list';
 
@@ -58,7 +58,7 @@ function PickListsPageContent() {
 
 export default function WeldStashPickListsPage() {
   return (
-    <Suspense fallback={<PageLoader fullScreen={false} />}>
+    <Suspense fallback={<StashListSkeleton />}>
       <PickListsPageContent />
     </Suspense>
   );

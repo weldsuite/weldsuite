@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { Input } from '@weldsuite/ui/components/input';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CommerceStoreMenusSkeleton } from '@/app/weldcommerce/skeletons';
 import { useDeleteStoreMenu, useSaveStoreMenu, useStoreMenus, type OnlineStoreSite, type StoreMenu } from '@/hooks/queries/use-online-store-queries';
 import { getTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -114,7 +114,7 @@ function MenusContent({ site, permissions }: Readonly<{ site: OnlineStoreSite; p
   const rows = menus.data?.data ?? [];
   const menu = rows.find((candidate) => candidate.handle === selected) ?? rows[0];
 
-  if (menus.isPending) return <PageLoader fullScreen={false} />;
+  if (menus.isPending) return <CommerceStoreMenusSkeleton />;
   if (menus.isError) return <ErrorState message={t.loadFailed} onRetry={() => void menus.refetch()} />;
 
   const confirmDelete = async () => {
@@ -209,7 +209,7 @@ function MenusContent({ site, permissions }: Readonly<{ site: OnlineStoreSite; p
 export default function StoreMenusPage() {
   const t = getTranslations('commerce').onlineStore.menus;
   return (
-    <StoreSubpage title={t.title} description={t.description}>
+    <StoreSubpage title={t.title} description={t.description} loading={<CommerceStoreMenusSkeleton />}>
       {(site, permissions) => <MenusContent site={site} permissions={permissions} />}
     </StoreSubpage>
   );

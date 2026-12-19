@@ -4,7 +4,6 @@ import { useParams, useRouter } from '@/lib/router';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { MemberDetailPanel } from '@/components/settings/member-detail-panel';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
@@ -13,6 +12,7 @@ import { useTeamMember, teamKeys } from '@/hooks/queries/use-team-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { Member } from '@weldsuite/core-api-client/schemas/members';
+import { SettingsMemberSkeleton } from '@/app/settings/skeletons';
 
 function toTeamMember(member: Member): TeamMember {
   return {
@@ -78,7 +78,7 @@ export default function MemberDetailPage() {
   };
 
   if (permissionsLoading || memberLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <SettingsMemberSkeleton />;
   }
 
   if (!canReadMembers) {

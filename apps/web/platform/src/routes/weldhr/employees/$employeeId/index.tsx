@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { hrEmployeePanelHref } from '@/components/objects/hr-employee/hr-employee-tabs';
+import { HrListSkeleton } from '@/app/weldhr/skeletons';
 
 // An employee opens in the shared object panel on the employee list; the old
 // detail URL (and every link to it) lands there with the panel expanded to
@@ -11,4 +12,5 @@ export const Route = createFileRoute('/weldhr/employees/$employeeId/')({
   beforeLoad: ({ params, search }) => {
     throw redirect({ href: hrEmployeePanelHref(params.employeeId, search.tab), replace: true });
   },
+  pendingComponent: HrListSkeleton,
 });

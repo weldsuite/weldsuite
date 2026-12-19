@@ -10,7 +10,6 @@ import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 import { isTimeBillingAvailable, useProjectInvoicing } from '@/hooks/queries/use-weldbooks-time-billing-queries';
 import type { FinanceAmount } from '@/lib/api/domains/weldbooks-time-billing';
@@ -18,6 +17,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { Link, useParams } from '@/lib/router';
 import { describeSums } from '@/lib/weldbooks/contact-page';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
+import { FlowFinanceInvoicingSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 /** One figure of the page: the first currency in full, the others under it. */
 function AmountCard({
@@ -46,7 +46,7 @@ export default function ProjectInvoicingPage() {
   if (!permissions || !canRead) {
     return <p className="p-6 text-center text-sm text-muted-foreground">{copy.noAccess}</p>;
   }
-  if (query.isLoading) return <PageLoader fullScreen={false} />;
+  if (query.isLoading) return <FlowFinanceInvoicingSkeleton />;
   if (query.isError || !query.data) {
     return <ErrorState message={copy.loadFailed} onRetry={() => void query.refetch()} />;
   }

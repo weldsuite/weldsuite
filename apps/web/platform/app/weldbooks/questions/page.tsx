@@ -20,7 +20,7 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
 import { PageColumn } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ListSkeleton, ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 import { QuestionStatusChip } from '@/components/accounting/questions/question-status';
 import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel';
@@ -138,7 +138,9 @@ export default function QuestionsPage() {
   if (query.isError && !query.data) {
     body = <ErrorState message={tl.loadFailed} onRetry={() => void query.refetch()} />;
   } else if (!query.data) {
-    body = <PageLoader fullScreen={false} />;
+    body = <ScreenSkeleton>
+        <ListSkeleton rows={6} lines={2} />
+      </ScreenSkeleton>;
   } else if (items.length === 0) {
     body = <EmptyState icon={MessageCircleQuestion} title={tl.emptyTitle} description={tl.emptyDescription} />;
   } else {

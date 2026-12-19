@@ -4,7 +4,7 @@ import { usePermissions } from '@weldsuite/permissions/react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { JurisdictionGate } from '@/components/accounting/jurisdiction-gate';
 import { usePayrollConnections } from '@/hooks/queries/use-weldbooks-assets-queries';
 import { useI18n } from '@/lib/i18n/provider';
@@ -53,7 +53,7 @@ function PayrollConnectionsContent() {
       </p>
 
       {isLoading ? (
-        <PageLoader fullScreen={false} />
+        <Skeleton className="h-32 w-full" />
       ) : isError ? (
         <Card>
           <CardContent className="space-y-3 py-10 text-center">

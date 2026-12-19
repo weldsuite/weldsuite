@@ -115,10 +115,10 @@ describe('WeldPanel project page', () => {
       expect(state.refetch).toHaveBeenCalledTimes(1);
     });
 
-    it('shows a loader while loading', () => {
+    it('shows the project skeleton while loading', () => {
       state.isLoading = true;
-      render(<WeldPanelProjectPage />);
-      expect(screen.getByText(en.common.labels.loading)).toBeTruthy();
+      const { container } = render(<WeldPanelProjectPage />);
+      expect(container.querySelector('[data-slot="screen-skeleton"]')).not.toBeNull();
     });
   });
 

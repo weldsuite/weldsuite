@@ -7,13 +7,13 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { usePresentationSnapshot, useShowResults } from '@/hooks/queries/use-presentation-show-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { fileNameFor, saveFile } from '@/app/weldsheets/files';
 import { pollResultsView } from '../present/poll-views';
 import { rendererLabels } from '../present/present-helpers';
 import { buildResultsWorkbook, RESPONSES_SHEET, answerText, type ExportTexts } from './results-export';
+import { WeldSlidesShowResultsSkeleton } from '../skeletons';
 
 /** `/weldslides/$presentationId/shows/$showId`: what a show's polls came to, and the download. */
 export default function ShowResultsPage() {
@@ -76,7 +76,7 @@ export default function ShowResultsPage() {
     }
   };
 
-  if (results.isLoading) return <PageLoader />;
+  if (results.isLoading) return <WeldSlidesShowResultsSkeleton />;
   if (results.isError || !data) {
     return (
       <div className="p-6">

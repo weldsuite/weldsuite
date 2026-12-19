@@ -73,7 +73,8 @@ from `@weldsuite/i18n`: add a label there, in `en`, `nl`, `es` and `fr`.
 | Need | From `@weldsuite/ui/components/…` |
 |---|---|
 | Confirm before a destructive action | `confirm-dialog` (`ConfirmDialog`) |
-| Page or inline loading | `page-loader` (`PageLoader`, `InlineSpinner`) |
+| A screen's loading state | `screen-skeleton` (`ScreenSkeleton` and its pieces; see "Every screen has a skeleton") |
+| Section or inline loading, a progress message | `page-loader` (`InlineSpinner`, `PageLoader`) |
 | Empty list, failed load | `empty-state` (`EmptyState`, `EmptyText`), `error-banner` (`ErrorBanner`, `ErrorState`, `InlineError`) |
 | Notice, warning, tip | `info-banner` (`InfoBanner`) |
 | Status pill | `soft-badge` (`SoftBadge`), `badge` |
@@ -87,6 +88,38 @@ from `@weldsuite/i18n`: add a label there, in `en`, `nl`, `es` and `fr`.
 
 New shadcn components go into the library:
 `pnpm dlx shadcn@latest add <component> -c packages/design/ui`.
+
+## Every screen has a skeleton
+
+A screen loads in its own shape, never as a spinner. Each screen has a
+skeleton built from `@weldsuite/ui/components/screen-skeleton` (`ScreenSkeleton`
+at its root, then the pieces that match the page shells: `ToolbarSkeleton`,
+`TableSkeleton`, `DashboardPageSkeleton`, `SettingsPageSkeleton`, …):
+
+- It lives in the module's `skeletons.tsx` (`app/<module>/skeletons.tsx`, or
+  one per area in a large module), one export per screen.
+- It is the screen route's `pendingComponent`, shown while the screen's code
+  downloads, **and** what the page renders until its first data arrives
+  (`if (isPending) return <XSkeleton />`), so the two look the same.
+- Skeleton files are part of the route tree that every page load downloads:
+  they import only skeleton pieces (`screen-skeleton`, `skeleton`, `cn` and
+  other skeleton files), never page code, query hooks, icons or translations
+  (router hooks such as `useMatches` are fine).
+- Part of a screen that is already drawn (a list under its real toolbar, a
+  tab's body) is wrapped in `<ScreenSkeleton inline>`, so it is still hidden
+  from screen readers and announced once.
+- Layout routes need none: the router's default
+  (`components/route-pending-skeleton.tsx`) renders the opened screen's
+  skeleton, under the module header when the whole module is loading, and
+  module layouts show `RoutePendingSkeleton` while they check access (a
+  layout that pads its content passes the same padding as
+  `contentClassName`, like WeldFlow's `FlowModuleSkeleton`). A nested layout
+  with its own chrome (a record header with tabs) draws that chrome around
+  `MatchedScreenSkeleton`, and so does a gate around a whole screen
+  (`JurisdictionGate`, `SecurityGate`, an access boundary) while it waits.
+- Spinners remain for what is not a screen's first load: a section or card
+  (`InlineSpinner`), dialogs, buttons, "load more", and progress messages
+  (`PageLoader` with "Redirecting…").
 
 ## App settings live in Settings, nowhere else
 

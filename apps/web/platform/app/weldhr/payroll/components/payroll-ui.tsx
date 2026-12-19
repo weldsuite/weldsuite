@@ -11,7 +11,6 @@ import type {
   HrPayrollIssue,
   HrPayslipStatus,
 } from '@weldsuite/app-api-client/domains/weldhr-payroll';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { cn } from '@/lib/utils';
 import { DetailPage } from '@weldsuite/ui/components/page-layout';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
@@ -23,14 +22,14 @@ import { usePayrollLabels } from '../lib/use-payroll-labels';
 
 /**
  * Payroll screens need a permission. While the permissions are still loading
- * nothing is decided, so a loader is shown instead of a flash of "no
- * permission".
+ * nothing is decided, so the page's skeleton is shown instead of a flash of
+ * "no permission".
  */
-export function PayrollGate({ permission = 'payroll:read', children }: Readonly<{ permission?: string; children: ReactNode }>) {
+export function PayrollGate({ permission = 'payroll:read', skeleton, children }: Readonly<{ permission?: string; skeleton: ReactNode; children: ReactNode }>) {
   const t = useTranslations();
   const { can, isLoading: permissionsLoading } = usePermissions();
 
-  if (permissionsLoading) return <PageLoader fullScreen={false} />;
+  if (permissionsLoading) return <>{skeleton}</>;
 
   if (!can(permission)) {
     return (

@@ -10,11 +10,11 @@ import { useCan } from '@weldsuite/permissions/react';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { ToggleRow } from '@/app/weldforms/components/prop-controls';
 import { useDriveSettings, useUpdateDriveSettings } from '@/hooks/queries/use-drive-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { Section } from '../weldforms/settings-section';
+import { AppSettingsSkeleton } from '../skeletons';
 
 export default function WeldDriveSettingsPage() {
   const { t } = useI18n();
@@ -24,7 +24,7 @@ export default function WeldDriveSettingsPage() {
   const update = useUpdateDriveSettings();
   const [confirmOff, setConfirmOff] = useState(false);
 
-  if (settings.isLoading) return <PageLoader fullScreen={false} />;
+  if (settings.isLoading) return <AppSettingsSkeleton />;
   if (settings.error || !settings.data) {
     return <ErrorState message={ts.loadFailed} onRetry={() => void settings.refetch()} retryLabel={ts.retry} />;
   }

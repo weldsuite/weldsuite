@@ -9,7 +9,7 @@ import { SequenceRunButtons, useSequenceRunActions, type SequenceRunActions } fr
 import { getLaunchReadiness, type LaunchReadiness } from './components/launch-readiness';
 import { WorkflowEditorShell } from '@/components/workflow-editor';
 import type { WorkflowEditorShellProps } from '@/components/workflow-editor/workflow-editor-shell';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CrmSequenceEditorSkeleton } from '@/app/weldcrm/skeletons';
 import { Button } from '@weldsuite/ui/components/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { CheckCircle2, XCircle } from 'lucide-react';
@@ -213,7 +213,7 @@ export default function SequenceEditorPage() {
   // param can be empty for a render and the workflow query is disabled (and so
   // not "loading") until it arrives.
   if (isLoading || !id || (!workflow && !isWorkflowError && isWorkflowFetching)) {
-    return <PageLoader />;
+    return <CrmSequenceEditorSkeleton />;
   }
 
   if (isWorkflowError || !workflow) {

@@ -16,7 +16,7 @@ import {
 } from '@weldsuite/ui/components/select';
 import type { MailSubscription } from '@weldsuite/app-api-client';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MailSubscriptionsSkeleton } from '../skeletons';
 import {
   EntityList,
   EmptyStateIllustration,
@@ -358,7 +358,7 @@ export default function SubscriptionsPage() {
     }
   };
 
-  if (accountsLoading) return <PageLoader fullScreen={false} />;
+  if (accountsLoading) return <MailSubscriptionsSkeleton />;
 
   if (!accountId) {
     return (

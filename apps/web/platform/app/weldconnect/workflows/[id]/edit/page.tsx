@@ -1,7 +1,7 @@
 
 import type { ComponentProps } from 'react';
 import { Link, useParams } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ConnectWorkflowEditorSkeleton } from '@/app/weldconnect/skeletons';
 import { Button } from '@weldsuite/ui/components/button';
 import { useWorkflowEditorData } from '@/hooks/use-workflow-editor-data';
 import { WorkflowEditorClient, WorkflowEditorShell } from '@/components/workflow-editor';
@@ -100,7 +100,7 @@ export default function WorkflowEditPage() {
   } = useWorkflowEditorData(id);
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <ConnectWorkflowEditorSkeleton />;
   }
 
   // A request failure (e.g. a workflow fetch that fired before Clerk finished

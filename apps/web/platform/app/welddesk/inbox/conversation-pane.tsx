@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useUser } from '@/lib/auth';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { DeskConversationPaneSkeleton } from '@/app/welddesk/skeletons';
 import { getTranslations } from '@/lib/i18n';
 import {
   deskKeys,
@@ -145,11 +145,7 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
   );
 
   if (isLoading) {
-    return (
-      <div className="h-full flex items-center justify-center bg-white dark:bg-background">
-        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <DeskConversationPaneSkeleton />;
   }
 
   if (isError || !conversation) {

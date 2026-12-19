@@ -7,7 +7,7 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { AccountTaxLinesSkeleton } from '../skeletons';
 import {
   useAccountingAccounts,
   useTaxLineCatalog,
@@ -135,7 +135,7 @@ function TaxLineMappingPageContent() {
     </div>
   );
 
-  if (catalogQuery.isLoading || accountsQuery.isLoading) return <PageLoader fullScreen={false} />;
+  if (catalogQuery.isLoading || accountsQuery.isLoading) return <AccountTaxLinesSkeleton />;
 
   if (catalogQuery.isError || accountsQuery.isError || !catalog) {
     return (

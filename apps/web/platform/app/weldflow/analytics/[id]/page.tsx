@@ -2,8 +2,8 @@
 import { useParams } from '@/lib/router';
 import { ReportViewClient } from './_components/report-view-client';
 import { useProjectAnalyticsReport, useProjectAnalyticsCharts } from '@/hooks/queries/use-projects-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useI18n } from '@/lib/i18n/provider';
+import { FlowAnalyticsReportSkeleton } from '@/app/weldflow/skeletons';
 
 export default function ProjectsAnalyticsReportPage() {
   const { t } = useI18n();
@@ -15,7 +15,7 @@ export default function ProjectsAnalyticsReportPage() {
 
   const isLoading = reportLoading || chartsLoading;
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <FlowAnalyticsReportSkeleton />;
 
   const report = reportResult?.data?.report;
   const charts = chartsResult?.data || reportResult?.data?.charts || [];

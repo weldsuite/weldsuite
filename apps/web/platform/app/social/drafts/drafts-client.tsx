@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Loader2, Edit, Trash2, FileText, ImageIcon, Film } from 'lucide-react';
+import { Edit, Trash2, FileText, ImageIcon, Film } from 'lucide-react';
 import { format as formatDate } from 'date-fns';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
@@ -17,6 +17,7 @@ import { ComposerDialog } from '@/app/social/components/composer-dialog';
 import { SocialPlatformIcon } from '@/components/social/social-platform-icon';
 import type { SocialAccount, SocialMedia, SocialPost } from '@weldsuite/app-api-client/domains/social';
 import { toastError } from '../lib/feedback';
+import { SocialDraftsSkeleton } from '../skeletons';
 
 // Composer still reads `accountIds`; the API stores targets as `targetAccountIds`.
 type DraftPost = SocialPost & { accountIds?: string[] };
@@ -160,11 +161,7 @@ export function DraftsClient() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <SocialDraftsSkeleton />;
   }
 
   return (

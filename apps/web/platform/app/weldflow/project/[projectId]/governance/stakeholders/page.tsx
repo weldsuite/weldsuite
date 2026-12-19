@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Grid3x3, MessageSquareText } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import type { ActiveFilter, FilterConfig } from '@weldsuite/ui/components/list-toolbar';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import type { Stakeholder } from '@weldsuite/app-api-client/domains/project-reporting';
 import { useObjectPanel } from '@/components/object-panel';
 import { useParams } from '@/lib/router';
@@ -18,6 +17,7 @@ import { RemoveStakeholderDialog, StakeholderDialog, type StakeholderDialogState
 import { StakeholderList } from './_components/stakeholder-list';
 import { STAKEHOLDER_FILTER_FIELDS, applyStakeholderFilters } from './_components/stakeholder-model';
 import { STAKEHOLDER_PANEL_TYPE } from './_components/stakeholder-panel-type';
+import { FlowGovernanceStakeholdersSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 const NO_ROWS: Stakeholder[] = [];
 
@@ -109,7 +109,7 @@ export default function StakeholdersPage() {
 
   let body: ReactNode;
   if (query.isLoading) {
-    body = <PageLoader fullScreen={false} className="min-h-[calc(100dvh-350px)]" />;
+    body = <FlowGovernanceStakeholdersSkeleton />;
   } else if (query.isError && !query.data) {
     body = <ListLoadError message={copy.error} retryLabel={t.flowGovernance.common.retry} onRetry={() => void query.refetch()} />;
   } else if (all.length === 0) {

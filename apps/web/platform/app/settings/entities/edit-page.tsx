@@ -18,7 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@weldsuite/ui/components/select';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { AddressFields } from '@/components/address/address-fields';
 import { cleanPostalAddress, toPostalAddressFormValue, type PostalAddress } from '@/components/address/postal-address';
 import {
@@ -58,6 +57,7 @@ import {
   usValuesFromEntity,
   type UsEntityValues,
 } from './components/us-entity-form';
+import { SettingsEntityFormSkeleton } from '@/app/settings/skeletons';
 
 const NO_ENTITY_TYPE = '__none__';
 
@@ -297,7 +297,7 @@ export default function EditEntityPage() {
   const terminology = jurisdiction?.terminology ?? DEFAULT_TERMINOLOGY;
   const labels = useTerminologyLabels(terminology);
 
-  if (entityQuery.isLoading) return <PageLoader fullScreen={false} />;
+  if (entityQuery.isLoading) return <SettingsEntityFormSkeleton />;
 
   if (entityQuery.isError) {
     return (

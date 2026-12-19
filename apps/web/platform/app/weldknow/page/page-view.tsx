@@ -7,7 +7,6 @@ import { useCan } from '@weldsuite/permissions/react';
 import { getTranslations } from '@/lib/i18n';
 import { interpolate } from '@/lib/i18n/provider';
 import { useUser } from '@/lib/auth';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { CollabPresence } from '@/components/collab-peer-avatar';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useMobileNavActionsOptional } from '@/contexts/mobile-nav-context';
@@ -30,6 +29,7 @@ import {
 } from '@/hooks/queries/use-knowledge-queries';
 import { DEFAULT_PAGE_TITLE } from './default-title';
 import { useLivePage, type LivePageState } from './use-live-page';
+import { WeldKnowPageSkeleton } from '../skeletons';
 
 const AUTOSAVE_DELAY_MS = 1500;
 /**
@@ -450,7 +450,7 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
   const others = useMemo(() => (livePeers ?? []).filter((peer) => peer.userId !== userId), [livePeers, userId]);
   const userName = user?.fullName || user?.username || user?.primaryEmailAddress?.emailAddress || '';
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <WeldKnowPageSkeleton />;
 
   if (isError || !page) {
     // Same layout as WeldKnow's other empty screens: icon, title, description.

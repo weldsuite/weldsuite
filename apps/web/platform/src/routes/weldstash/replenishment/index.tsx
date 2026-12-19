@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/weldstash/replenishment/page';
+import { StashReplenishmentSkeleton } from '@/app/weldstash/skeletons';
 
 /**
  * `?tab=` selects the tab (reorder, items, settings) and `?plan=` opens an
@@ -11,4 +12,5 @@ export const Route = createFileRoute('/weldstash/replenishment/')({
     plan: typeof search.plan === 'string' ? search.plan : undefined,
   }),
   component: PageComponent,
+  pendingComponent: StashReplenishmentSkeleton,
 });

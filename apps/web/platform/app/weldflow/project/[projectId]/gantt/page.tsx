@@ -12,7 +12,6 @@ import {
   GanttTreeView,
 } from '@weldsuite/ui/components/gantt';
 import { CalendarIcon, Check, ChevronDown, EyeIcon, LinkIcon, Milestone, MinusIcon, PencilIcon, PlusIcon, Search, SquarePen, TrashIcon, Trash2 } from 'lucide-react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Separator } from '@weldsuite/ui/components/separator';
 import { Calendar as CalendarPicker } from '@weldsuite/ui/components/calendar';
 import { toast } from 'sonner';
@@ -66,6 +65,7 @@ import { copyText } from '@/lib/clipboard';
 import type { TranslationsType } from '@/lib/i18n/types';
 import { useWorkspaceUrl } from '@/hooks/use-workspace-url';
 import { BaselineOverlay } from './_baseline/baseline-overlay';
+import { FlowProjectGanttSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
@@ -1059,7 +1059,7 @@ const GanttPage = () => {
   useObjectPanelNavigationSource({ type: 'task', ids: filteredFeatures.map(f => f.id) });
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <FlowProjectGanttSkeleton />;
   }
 
   if (error) {

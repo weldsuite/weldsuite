@@ -19,7 +19,6 @@ import {
 } from '@weldsuite/ui/components/dropdown-menu';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -27,6 +26,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { EmptyStateIllustration, FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
 import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
+import { DeskSettingsFormSkeleton } from '@/app/settings/apps/welddesk/skeletons';
 
 interface HelpdeskEmailAddress {
   id: string;
@@ -183,7 +183,7 @@ export function EmailSettingsClient() {
     ];
   }, [activeAddresses, ei.emailFilterDomain]);
 
-  if (addressesLoading) return <PageLoader fullScreen={false} />;
+  if (addressesLoading) return <DeskSettingsFormSkeleton />;
 
   const query = searchQuery.trim().toLowerCase();
   const shown = activeAddresses.filter(

@@ -2,7 +2,6 @@
 import * as React from 'react';
 import { useAuth } from '@/lib/auth';
 import { usePermissions } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { TeamSection, type TeamMember } from '@/components/settings';
 import {
   useTeamMembers,
@@ -21,6 +20,7 @@ import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { Member } from '@weldsuite/core-api-client/schemas/members';
+import { SettingsListPageSkeleton } from '@/app/settings/skeletons';
 
 /**
  * Map core-api member response to TeamSection's TeamMember type.
@@ -135,7 +135,7 @@ export default function TeamSettingsPage() {
   };
 
   if (loading || permissionsLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <SettingsListPageSkeleton />;
   }
 
   if (!canReadMembers) {

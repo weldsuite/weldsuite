@@ -8,7 +8,7 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MergeCycleCardsSkeleton, MergeCyclesSkeleton } from '@/app/weldmerge/skeletons';
 import { Progress } from '@weldsuite/ui/components/progress';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import type { MergeCycleDto } from '@weldsuite/app-api-client/schemas/weldmerge';
@@ -46,7 +46,7 @@ export default function WeldMergeCyclesPage() {
     [cycles.data],
   );
 
-  if (teams.isLoading) return <PageLoader fullScreen={false} />;
+  if (teams.isLoading) return <MergeCyclesSkeleton />;
   if (teams.isError) return <ErrorState message={tm.loadFailed} retryLabel={tm.retry} onRetry={() => void teams.refetch()} />;
 
   if ((teams.data ?? []).length === 0) {
@@ -78,7 +78,7 @@ export default function WeldMergeCyclesPage() {
 
   let content: ReactNode;
   if (cycles.isLoading) {
-    content = <PageLoader fullScreen={false} />;
+    content = <MergeCycleCardsSkeleton />;
   } else if (cycles.isError) {
     content = <ErrorState message={tm.loadFailed} retryLabel={tm.retry} onRetry={() => void cycles.refetch()} />;
   } else if (sorted.length === 0) {

@@ -16,7 +16,7 @@ import { DashboardPage } from '@weldsuite/ui/components/page-layout';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { TableSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Switch } from '@weldsuite/ui/components/switch';
 import {
@@ -193,7 +193,7 @@ export default function DeskReportSchedulesPage() {
   ) : null;
 
   let body: ReactNode;
-  if (isLoading) body = <PageLoader fullScreen={false} />;
+  if (isLoading) body = <TableSkeleton columns={4} avatar={false} />;
   else if (isError || !data) body = <ErrorState message={ts.loadError} onRetry={() => void refetch()} />;
   else if (data.length === 0) {
     body = <EmptyState icon={CalendarClock} title={ts.emptyTitle} description={ts.emptyDescription} action={createButton} />;

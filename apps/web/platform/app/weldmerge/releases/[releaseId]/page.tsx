@@ -5,7 +5,7 @@ import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MergeRecordSkeleton } from '@/app/weldmerge/skeletons';
 import { DetailHeader, DetailPage } from '@weldsuite/ui/components/page-layout';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import {
@@ -47,7 +47,7 @@ export default function WeldMergeReleasePage() {
 
   const release = query.data;
 
-  if (query.isLoading) return <PageLoader fullScreen={false} />;
+  if (query.isLoading) return <MergeRecordSkeleton />;
   if (query.isError || !release) {
     return <ErrorState message={td.notFound} retryLabel={tm.retry} onRetry={() => void query.refetch()} />;
   }

@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/settings/apps/weldcommerce/page';
+import { SettingsCommerceSkeleton } from '@/app/settings/apps/skeletons';
 
 export const Route = createFileRoute('/settings/apps/weldcommerce')({
   // `mollie` and `reason` are the result of the Mollie Connect callback (Payments tab); the page shows it and removes it.
@@ -12,4 +13,5 @@ export const Route = createFileRoute('/settings/apps/weldcommerce')({
     site: typeof search.site === 'string' ? search.site : undefined,
   }),
   component: PageComponent,
+  pendingComponent: SettingsCommerceSkeleton,
 });

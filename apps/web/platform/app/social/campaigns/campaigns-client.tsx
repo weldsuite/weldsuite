@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Loader2, Megaphone, Edit, Trash2, Plus } from 'lucide-react';
+import { Megaphone, Edit, Trash2, Plus } from 'lucide-react';
 import { format as formatDate } from 'date-fns';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -33,6 +33,7 @@ import type { SocialCampaign } from '@weldsuite/app-api-client/domains/social';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { toast } from 'sonner';
 import { toastError } from '../lib/feedback';
+import { SocialCampaignsSkeleton } from '../skeletons';
 
 const statusVariants: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {
   draft: 'secondary',
@@ -122,11 +123,7 @@ export function CampaignsClient() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <SocialCampaignsSkeleton />;
   }
 
   return (

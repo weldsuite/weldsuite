@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router';
 import { DrivePage } from '@/app/welddrive/components/drive-page';
+import { WeldDriveSkeleton } from '@/app/welddrive/skeletons';
 
 interface DriveSearch {
   folderId?: string;
@@ -16,6 +17,7 @@ export const Route = createFileRoute('/welddrive/')({
     new: typeof search.new === 'string' || typeof search.new === 'number' ? String(search.new) : undefined,
   }),
   component: DrivePageWrapper,
+  pendingComponent: WeldDriveSkeleton,
 });
 
 function DrivePageWrapper() {

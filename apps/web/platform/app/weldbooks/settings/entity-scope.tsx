@@ -8,7 +8,7 @@
 
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MatchedScreenSkeleton } from '@/components/route-pending-skeleton';
 import { resetEntityScopedAccountingQueries } from '@/hooks/queries/use-accounting-queries';
 import { useCurrentAccountingEntity } from '@/hooks/use-current-accounting-entity';
 import { setWeldbooksEntityId } from '@/lib/api/weldbooks-client';
@@ -34,6 +34,7 @@ export function useSelectWeldbooksEntity(entityId: string): boolean {
 /** Renders its children once the entity is the one selected in WeldBooks. */
 export function WeldbooksEntityScope({ entityId, children }: Readonly<{ entityId: string; children: React.ReactNode }>) {
   const selected = useSelectWeldbooksEntity(entityId);
-  if (!selected) return <PageLoader fullScreen={false} />;
+  // Used only around whole screens (the template list and the designer): their skeleton.
+  if (!selected) return <MatchedScreenSkeleton />;
   return <>{children}</>;
 }

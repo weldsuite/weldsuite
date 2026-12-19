@@ -4,7 +4,7 @@ import { VatNotAvailable } from './components/vat-not-available';
 import GstReturnPage from './gst-return-page';
 import BrApuracaoPage from './br-apuracao-page';
 import { toast } from 'sonner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldbooksListSkeleton } from '@/app/weldbooks/skeletons';
 import { useAccountingVatReturns, useCalculateVatReturn } from '@/hooks/queries/use-accounting-queries';
 import { accountingApi, type IcpDeclaration } from '@/lib/api/domains/weldbooks';
 import { Button } from '@weldsuite/ui/components/button';
@@ -174,7 +174,7 @@ export default function VatReturnsPage() {
     onError: (err) => toast.error(tv.icpDeleteFailed, { description: err instanceof Error ? err.message : undefined }),
   });
 
-  if (isLoading || (!isResolved && !jurisdictionError)) return <PageLoader fullScreen={false} />;
+  if (isLoading || (!isResolved && !jurisdictionError)) return <WeldbooksListSkeleton />;
 
   // India has no stored return: the GSTR-1 / GSTR-3B worksheet of a period instead.
   if (features.gstReturn) return <GstReturnPage />;

@@ -31,8 +31,8 @@ vi.mock('@/hooks/queries/use-knowledge-queries', () => ({
   useCreateKnowledgePage: () => ({ mutateAsync: createPage, isPending: false }),
 }));
 
-vi.mock('@weldsuite/ui/components/page-loader', () => ({
-  PageLoader: () => <div>loading</div>,
+vi.mock('./skeletons', () => ({
+  WeldKnowPageSkeleton: () => <div>loading</div>,
 }));
 
 vi.mock('./components/create-space-dialog', () => ({

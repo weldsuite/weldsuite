@@ -10,7 +10,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import type { ItemType, TaskAgileInput } from '@weldsuite/app-api-client/schemas/flow-agile';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SubNavSwitch, type SubNavItem } from '@/app/weldflow/components/sub-nav';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { NO_EPIC, isFiltering, nextSprintDraft, quickCreateInput, typeChangeInput, type BacklogFilter } from '@/app/weldflow/lib/backlog';
@@ -29,6 +28,7 @@ import { BulkBar } from './_components/bulk-bar';
 import { EpicMenu } from './_components/epic-menu';
 import { BacklogBoard, DeleteBacklogItemsDialog } from './_components/backlog-sections';
 import { useBacklogData } from './_components/use-backlog-data';
+import { FlowProjectBacklogSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 export default function BacklogPage() {
   const params = useParams();
@@ -180,7 +180,7 @@ export default function BacklogPage() {
     <SubNavSwitch label={copy.switchLabel} basePath={`/weldflow/project/${projectId}/tasks`} items={viewItems} activeId="backlog" />
   );
 
-  if (delivery.isLoading || !available) return <PageLoader fullScreen={false} />;
+  if (delivery.isLoading || !available) return <FlowProjectBacklogSkeleton />;
 
   const createProps = {
     canWrite,
@@ -207,7 +207,7 @@ export default function BacklogPage() {
   return (
     <BacklogEnvProvider value={env}>
       <div className="flex min-h-0 flex-1 flex-col">
-        {itemsQuery.isLoading ? <PageLoader fullScreen={false} /> : null}
+        {itemsQuery.isLoading ? <FlowProjectBacklogSkeleton /> : null}
         {itemsQuery.isError && !itemsQuery.data ? (
           <div className="px-3 pt-4 md:px-4">
             <ErrorState message={copy.backlog.loadFailed} onRetry={() => void itemsQuery.refetch()} retryLabel={t.flowAgile.shared.retry} />

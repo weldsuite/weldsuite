@@ -7,13 +7,13 @@ import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import type { MailGroupRow } from '@weldsuite/app-api-client/domains/mail-groups';
 import { useDeleteMailGroup, useMailGroups } from '@/hooks/queries/use-mail-group-queries';
 import { useMailAppSettings } from '@/hooks/queries/use-app-settings-queries';
 import { getTranslations } from '@/lib/i18n';
 import { GroupDialog, type GroupMailboxOption } from './group-dialog';
 import { memberCountLabel } from './group-form';
+import { SettingsTabListSkeleton } from '../../skeletons';
 
 type GroupLabels = ReturnType<typeof getTranslations<'settings'>>['weldmail']['groups'];
 
@@ -62,7 +62,7 @@ export default function MailGroupsSettingsPage() {
     }
   };
 
-  if (groupsQuery.isLoading || settingsQuery.isLoading) return <PageLoader fullScreen={false} />;
+  if (groupsQuery.isLoading || settingsQuery.isLoading) return <SettingsTabListSkeleton />;
   if (groupsQuery.isError) {
     return <ErrorState message={tg.messages.loadFailed} onRetry={() => void groupsQuery.refetch()} />;
   }

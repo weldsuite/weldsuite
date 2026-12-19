@@ -12,7 +12,6 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { usePermissionsMaybe } from '@weldsuite/permissions/react';
@@ -32,6 +31,7 @@ import {
 import { errorMessage, fill } from '@/app/weldcommerce/lib/text';
 import { ChannelDialog } from './channel-dialog';
 import { ChannelDetail } from './channel-detail';
+import { SettingsTabListSkeleton } from '../skeletons';
 
 function ChannelRow({
   channel,
@@ -117,7 +117,7 @@ export function ChannelsTab({
       />
     );
   }
-  if (channels.isPending) return <PageLoader fullScreen={false} />;
+  if (channels.isPending) return <SettingsTabListSkeleton />;
   if (channels.isError) return <ErrorState message={tc.loadFailed} onRetry={() => void channels.refetch()} />;
 
   const rows = channels.data.data ?? [];

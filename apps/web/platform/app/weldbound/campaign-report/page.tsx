@@ -15,7 +15,7 @@ import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { BoundCampaignReportSkeleton } from '@/app/weldbound/skeletons';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useIdleAwareRefetchInterval } from '@/hooks/use-user-idle';
@@ -66,7 +66,7 @@ export default function WeldBoundCampaignReportPage() {
   ]);
 
   if (!canRead) return <InfoBanner variant="neutral" className="m-6">{t('weldbound.noAccess')}</InfoBanner>;
-  if (campaignQuery.isLoading || reportQuery.isLoading) return <PageLoader fullScreen={false} />;
+  if (campaignQuery.isLoading || reportQuery.isLoading) return <BoundCampaignReportSkeleton />;
   if (campaignQuery.isError || !campaign) {
     return (
       <div className="p-6">

@@ -23,7 +23,6 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { redirectToSignIn, useAuth, usesPlatformSignIn } from '@/lib/auth';
 import { acceptInvitation, loadPasswordPolicy } from '@/lib/auth/oidc/sign-in-api';
 import { useAcceptInvitation } from '@/hooks/queries/use-settings-queries';
@@ -40,6 +39,7 @@ import {
 import { signInErrorCode, signInErrorMessage } from '../auth/components/provider-sign-in';
 import { AlreadyUsedView, ExpiredView, PasswordRequiredView, SuccessView } from './invite-views';
 import { InvitationLanding } from './invitation-landing';
+import { InviteSkeleton } from './skeletons';
 
 export { keptRefusal, type KeptRefusal } from './kept-refusal';
 
@@ -190,7 +190,7 @@ function JoinWorkspace({ orgId, orgName, account }: Readonly<{ orgId?: string; o
       .finally(() => enterWorkspace(orgId));
   }, [isLoaded, isSignedIn, accept, account, orgId]);
 
-  if (!isLoaded) return <PageLoader />;
+  if (!isLoaded) return <InviteSkeleton />;
   // The sign-in did not finish: the invitation is accepted all the same.
   if (!isSignedIn) return <AlreadyUsedView orgName={orgName} onSignIn={() => router.push('/')} />;
   return <SuccessView orgName={orgName} />;

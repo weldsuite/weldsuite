@@ -1,5 +1,5 @@
 import { Link, useParams, useNavigate } from '@tanstack/react-router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldbooksFormPageSkeleton } from '@/app/weldbooks/skeletons';
 import {
   useAccountingBill,
   useUpdateBill,
@@ -18,7 +18,7 @@ export default function EditBillPage() {
   const { t } = useI18n();
   const tb = t.accounting.billForm;
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <WeldbooksFormPageSkeleton />;
 
   const bill = data?.data;
   if (!bill) {

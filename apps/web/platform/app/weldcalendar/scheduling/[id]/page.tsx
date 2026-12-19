@@ -30,6 +30,7 @@ import { draftBookingPageTitleAtom } from '../../lib/draft-booking-page';
 import { LOCATION_TYPE_OPTIONS } from '../../types';
 import { toast } from 'sonner';
 import { getTranslations } from '@/lib/i18n';
+import { CalendarBookingPreviewSkeleton } from '../../skeletons';
 
 type BookingFormError = 'errorAddressRequired' | 'errorSlugEmpty';
 
@@ -430,7 +431,7 @@ export default function BookingPageDetailPage() {
   const locationLabelKey = LOCATION_LABEL_KEYS[locationType as keyof typeof LOCATION_LABEL_KEYS];
   const locationLabel = locationLabelKey ? tc.bookingDetail[locationLabelKey] : '';
 
-  if (!isDraft && isLoading) return <div className="flex items-center justify-center py-12 text-muted-foreground">{tc.bookingDetail.loadingBookingPage}</div>;
+  if (!isDraft && isLoading) return <CalendarBookingPreviewSkeleton />;
   // In draft mode `bookingPage` is always the (possibly empty) draftStub object, never null.
   if (!bookingPage) return <div className="flex items-center justify-center py-12 text-muted-foreground">{tc.bookingDetail.bookingPageNotFound}</div>;
 

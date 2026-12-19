@@ -13,7 +13,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { HrPayrollOverview } from '@weldsuite/app-api-client/domains/weldhr-payroll';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useCreateHrPayRun, useHrPayrollOverview } from '@/hooks/queries/use-weldhr-payroll-queries';
 import { useHrBreadcrumbs } from '../components/page-kit';
 import { errorMessage, formatDate } from '../components/shared';
@@ -25,10 +24,11 @@ import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
+import { HrPayrollHomeSkeleton } from '../skeletons';
 
 export default function WeldHrPayrollHomePage() {
   return (
-    <PayrollGate>
+    <PayrollGate skeleton={<HrPayrollHomeSkeleton />}>
       <PayrollHome />
     </PayrollGate>
   );
@@ -39,7 +39,7 @@ function PayrollHome() {
   useHrBreadcrumbs({ label: t('weldhr.payroll.title') });
   const { data, isLoading, error } = useHrPayrollOverview();
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <HrPayrollHomeSkeleton />;
 
   return (
     // No settings button: pay schedules are in Settings → Apps → WeldHR.

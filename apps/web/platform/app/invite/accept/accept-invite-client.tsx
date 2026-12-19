@@ -11,6 +11,7 @@ import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { workspacePath } from '@/lib/workspace-url';
+import { InviteSkeleton } from '../skeletons';
 
 interface AcceptInviteClientProps {
   token: string;
@@ -105,7 +106,7 @@ export function AcceptInviteClient({ token, initialInvitation, initialError }: R
 
   // Loading State
   if (status === 'loading') {
-    return <PageLoader label={t.invite.loadingInvitation} />;
+    return <InviteSkeleton />;
   }
 
   // Accepting State

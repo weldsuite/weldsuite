@@ -7,7 +7,7 @@ import { useInboxDocument } from '@/hooks/queries/use-weldbooks-receipts-queries
 import { BillForm, type BillPayload, type BillPrefill } from '../components/bill-form';
 import { Button } from '@weldsuite/ui/components/button';
 import { ArrowLeft, Sparkles } from 'lucide-react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldbooksFormPageSkeleton } from '@/app/weldbooks/skeletons';
 import { accountingApi } from '@/lib/api/domains/weldbooks';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCurrentEntityCurrency } from '@/hooks/use-current-entity-currency';
@@ -57,7 +57,7 @@ export default function AddBillPage() {
     });
   };
 
-  if (fromDocument && prefillQuery.isLoading) return <PageLoader fullScreen={false} />;
+  if (fromDocument && prefillQuery.isLoading) return <WeldbooksFormPageSkeleton />;
 
   const prefill = prefillQuery.data?.data as BillPrefill | undefined;
   const confidence: number | undefined = prefill?.confidence?.overall;

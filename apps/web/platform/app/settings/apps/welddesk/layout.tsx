@@ -1,7 +1,7 @@
 import { useAppAccess } from '@/hooks/use-app-access';
 import { BreadcrumbProvider } from '@/contexts/breadcrumb-context';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useI18n } from '@/lib/i18n/provider';
+import { MatchedScreenSkeleton } from '@/components/route-pending-skeleton';
 
 /**
  * Settings → Apps → WeldDesk. The WeldDesk settings pages live here, inside
@@ -13,7 +13,7 @@ export default function WeldDeskSettingsLayout({ children }: Readonly<{ children
   const { t } = useI18n();
   const { isInstalled, isLoading } = useAppAccess('welddesk');
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <MatchedScreenSkeleton />;
   if (!isInstalled) {
     return (
       <div className="flex items-center justify-center py-16 text-muted-foreground">

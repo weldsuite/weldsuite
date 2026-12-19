@@ -23,6 +23,7 @@ vi.mock('@/lib/i18n/provider', async () => {
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => state.canRead }));
 vi.mock('@/contexts/workspace-context', () => ({ useWorkspaceId: () => 'ws_1' }));
 vi.mock('@/hooks/use-app-access', () => ({ useAppAccess: () => ({ isInstalled: state.installed, isLoading: false }) }));
+vi.mock('@/components/route-pending-skeleton', () => ({ RoutePendingSkeleton: () => <div data-testid="route-pending" /> }));
 vi.mock('@/lib/edition', () => ({ isFeatureAvailable: () => state.analytics }));
 vi.mock('@/components/layout/app-header', () => ({ AppHeader: () => <header data-testid="app-header" /> }));
 vi.mock('@/components/layout/module-content', () => ({ ModuleContent: ({ children }: { children: ReactNode }) => <main>{children}</main> }));

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { InlineSpinner, PageLoader } from '@weldsuite/ui/components/page-loader';
+import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
+import { ListSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -302,7 +303,7 @@ function TransactionList({
   const { formatMoney: fmt, formatDate } = useWeldbooksFormat();
   let transactionList: ReactNode;
   if (isLoading) {
-    transactionList = <div className="p-4"><PageLoader fullScreen={false} /></div>;
+    transactionList = <ListSkeleton rows={6} avatar={false} lines={2} />;
   } else if (transactions.length === 0) {
     transactionList = (
       <p className="p-4 text-sm text-muted-foreground">

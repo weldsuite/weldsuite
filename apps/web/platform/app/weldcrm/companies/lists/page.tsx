@@ -6,7 +6,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Plus, Trash2, Building2 } from 'lucide-react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CrmCompanyListsSkeleton } from '@/app/weldcrm/skeletons';
 import {
   Dialog,
   DialogContent,
@@ -36,7 +36,7 @@ export default function CompanyListsPage() {
 
   // `isPending`, not `isLoading`: the latter is false while the persisted
   // query cache restores, which flashed "no lists yet" before they appeared.
-  if (isPending) return <PageLoader fullScreen={false} />;
+  if (isPending) return <CrmCompanyListsSkeleton />;
   const lists = data?.data ?? [];
 
   const handleCreate = async () => {

@@ -16,7 +16,7 @@ import { DashboardPage } from '@weldsuite/ui/components/page-layout';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FieldGrid } from '@weldsuite/ui/components/field-grid';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CommerceStoreCardsSkeleton } from '@/app/weldcommerce/skeletons';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { useCommerceChannels, type CommerceChannel } from '@/hooks/queries/use-commerce-channels-queries';
@@ -189,9 +189,9 @@ export default function OnlineStorePage() {
   );
 
   let body;
-  if (permissions?.isLoading) body = <PageLoader fullScreen={false} />;
+  if (permissions?.isLoading) body = <CommerceStoreCardsSkeleton />;
   else if (!canRead) body = <p className="text-sm text-muted-foreground">{t.noPermission}</p>;
-  else if (sites.isPending || (canReadChannels && channels.isPending)) body = <PageLoader fullScreen={false} />;
+  else if (sites.isPending || (canReadChannels && channels.isPending)) body = <CommerceStoreCardsSkeleton />;
   else if (sites.isError || (canReadChannels && channels.isError)) {
     body = (
       <ErrorState

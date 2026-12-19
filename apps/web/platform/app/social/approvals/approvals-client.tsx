@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Loader2, CheckCircle } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 import { format as formatDate } from 'date-fns';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
@@ -15,6 +15,7 @@ import {
   useRejectSocialApproval,
 } from '@/hooks/queries/use-social-queries';
 import type { SocialApproval, SocialPost } from '@weldsuite/app-api-client/domains/social';
+import { SocialApprovalsSkeleton } from '../skeletons';
 
 // The backend also returns `submittedAt`, not yet reflected in the shared
 // SocialApproval type.
@@ -60,11 +61,7 @@ export function ApprovalsClient() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <SocialApprovalsSkeleton />;
   }
 
   return (

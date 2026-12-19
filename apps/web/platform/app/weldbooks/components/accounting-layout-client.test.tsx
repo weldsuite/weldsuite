@@ -50,8 +50,8 @@ vi.mock('@/components/layout/module-content', () => ({
   ),
 }));
 
-vi.mock('@weldsuite/ui/components/page-loader', () => ({
-  PageLoader: () => <div data-testid="page-loader">Loading</div>,
+vi.mock('@/components/route-pending-skeleton', () => ({
+  MatchedScreenSkeleton: () => <div data-testid="screen-skeleton">Loading</div>,
 }));
 
 vi.mock('@/components/accounting/entity-empty-state', () => ({

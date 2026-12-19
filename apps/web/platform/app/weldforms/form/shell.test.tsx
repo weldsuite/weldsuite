@@ -7,6 +7,11 @@ import type { FormDetail } from '@weldsuite/app-api-client/schemas/weldforms';
 import type { FormEditor, SaveState } from './editor-context';
 import FormShell from './shell';
 
+vi.mock('@/components/route-pending-skeleton', () => ({
+  RoutePendingSkeleton: () => <div data-slot="screen-skeleton">skeleton</div>,
+  MatchedScreenSkeleton: () => <div data-slot="screen-skeleton">skeleton</div>,
+}));
+
 vi.mock('@/lib/i18n/provider', () => ({
   useI18n: () => ({ t: en }),
 }));
@@ -102,6 +107,7 @@ describe('FormShell', () => {
     render(<FormShell>child</FormShell>);
     expect(screen.queryByText('child')).toBeNull();
     expect(screen.queryByText('form actions')).toBeNull();
+    expect(document.querySelector('[data-slot="screen-skeleton"]')).not.toBeNull();
   });
 
   it('shows a not-found state with a link back on a 404', () => {

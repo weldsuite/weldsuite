@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import { usePermissionsMaybe } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CommerceNewOrderSkeleton } from '@/app/weldcommerce/skeletons';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { useCommerceSettings } from '@/hooks/queries/use-commerce-orders-queries';
 import { Link, useRouter } from '@/lib/router';
@@ -29,7 +29,7 @@ export default function NewCommerceOrderPage() {
       </div>
     );
   }
-  if (canReadSettings && settings.isLoading) return <PageLoader fullScreen={false} />;
+  if (canReadSettings && settings.isLoading) return <CommerceNewOrderSkeleton />;
 
   const defaultCurrency = settings.data?.data.defaultCurrency ?? FALLBACK_CURRENCY;
 

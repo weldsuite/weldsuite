@@ -9,7 +9,8 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { TableSkeleton } from '@weldsuite/ui/components/screen-skeleton';
+import { StashPurchaseOrdersSkeleton } from '@/app/weldstash/skeletons';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useRouter } from '@/lib/router';
@@ -155,7 +156,7 @@ function PurchaseOrdersContent() {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {orders.isLoading && <PageLoader fullScreen={false} />}
+        {orders.isLoading && <TableSkeleton columns={5} avatar={false} />}
         {orders.isError && (
           <div className="p-6">
             <ErrorState
@@ -238,7 +239,7 @@ function PurchaseOrdersContent() {
 
 export default function WeldStashPurchaseOrdersPage() {
   return (
-    <Suspense fallback={<PageLoader fullScreen={false} />}>
+    <Suspense fallback={<StashPurchaseOrdersSkeleton />}>
       <PurchaseOrdersContent />
     </Suspense>
   );

@@ -19,7 +19,6 @@ import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { ErrorState, InlineError } from '@weldsuite/ui/components/error-banner';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { Input } from '@weldsuite/ui/components/input';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SettingsSection } from '@weldsuite/ui/components/settings-layout';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
@@ -42,6 +41,7 @@ import { formatPanelDate } from '@/components/objects/_shared/simple-object-pane
 import { getTranslations } from '@/lib/i18n';
 import { useCopy } from '@/app/weldcommerce/lib/copy-box';
 import { errorMessage, fill } from '@/app/weldcommerce/lib/text';
+import { SettingsTabFormSkeleton } from '../skeletons';
 
 const STATUS_TONES: Record<HostStatus, SoftTone> = { pending: 'warning', active: 'success', failed: 'danger' };
 const SSL_TONES: Record<HostSslStatus, SoftTone> = { issuing: 'warning', active: 'success', failed: 'danger' };
@@ -322,7 +322,7 @@ export function OnlineStoreHostsSection({ site, canManage }: Readonly<{ site: On
   const config = useStorefrontHostsConfig();
   const hosts = useStorefrontHosts(site.id);
 
-  if (config.isPending || hosts.isPending) return <PageLoader fullScreen={false} />;
+  if (config.isPending || hosts.isPending) return <SettingsTabFormSkeleton sections={1} />;
   if (config.isError || hosts.isError) {
     return (
       <ErrorState

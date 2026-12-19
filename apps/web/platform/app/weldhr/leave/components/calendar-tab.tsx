@@ -7,9 +7,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useHrLeaveRequests } from '@/hooks/queries/use-weldhr-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { errorMessage, todayIso } from '../../components/shared';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
+import { HrTabCalendarSkeleton } from '../../skeletons';
 
 function monthBounds(anchor: string) {
   const [year, month] = anchor.split('-').map(Number) as [number, number];
@@ -75,7 +75,7 @@ export function CalendarTab() {
       <ErrorBanner error={error ? errorMessage(error, t('weldhr.leave.calendar.loadFailed')) : null} />
 
       {isLoading ? (
-        <PageLoader fullScreen={false} />
+        <HrTabCalendarSkeleton />
       ) : (
         // On the page background, not a card's lighter surface (it stood out in dark mode).
         <div className="overflow-hidden rounded-lg border border-border bg-background">

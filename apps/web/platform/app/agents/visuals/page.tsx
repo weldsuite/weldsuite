@@ -12,7 +12,7 @@ import { Palette } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ChatVisual as ChatVisualSpec } from '@weldsuite/app-api-client/schemas/chat-visuals';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { AgentVisualsSkeleton } from '../skeletons';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@weldsuite/ui/components/toggle-group';
 import { ChatVisual, fill } from '@/components/weldagent/visuals/chat-visual';
@@ -155,7 +155,7 @@ export default function ChatVisualsGalleryPage() {
   const enabled = useGalleryEnabled();
 
   let body;
-  if (enabled === undefined) body = <PageLoader />;
+  if (enabled === undefined) body = <AgentVisualsSkeleton />;
   else if (enabled) body = <Gallery />;
   else body = <EmptyState icon={Palette} title={t.notAvailable} className="py-24" />;
 

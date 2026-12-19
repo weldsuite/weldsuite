@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react';
 import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { DetailHeader, DetailPage } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CommerceStoreTableSkeleton } from '@/app/weldcommerce/skeletons';
 import { useOnlineStoreSites, type OnlineStoreSite } from '@/hooks/queries/use-online-store-queries';
 import { getTranslations } from '@/lib/i18n';
 import { useParams, useRouter } from '@/lib/router';
@@ -38,12 +38,15 @@ export function StoreSubpage({
   description,
   actions,
   children,
+  loading = <CommerceStoreTableSkeleton />,
 }: Readonly<{
   title: string;
   /** Gets the store's name (its channel) in `{store}`. */
   description: string;
   actions?: (site: OnlineStoreSite) => ReactNode;
   children: (site: OnlineStoreSite, permissions: StorePermissions) => ReactNode;
+  /** What the body shows until the sites load; a table by default. */
+  loading?: ReactNode;
 }>) {
   const t = getTranslations('commerce').onlineStore;
   const { siteId } = useParams<{ siteId: string }>();
@@ -53,7 +56,7 @@ export function StoreSubpage({
   const site = sites.data?.data.find((candidate) => candidate.id === siteId);
 
   let body: ReactNode;
-  if (permissions.loading || (permissions.canRead && sites.isPending)) body = <PageLoader fullScreen={false} />;
+  if (permissions.loading || (permissions.canRead && sites.isPending)) body = loading;
   else if (!permissions.canRead) body = <p className="text-sm text-muted-foreground">{t.noPermission}</p>;
   else if (!site) body = <p className="text-sm text-muted-foreground">{sites.isError ? t.loadFailed : t.editor.loadFailed}</p>;
   else body = children(site, permissions);

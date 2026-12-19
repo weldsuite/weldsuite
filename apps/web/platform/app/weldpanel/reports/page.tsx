@@ -9,7 +9,6 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { MemberAvatar } from '@/components/member-avatar';
 import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig } from '@/components/panel-entity-list';
 import { useDeleteWeldPanelReport, useUpdateWeldPanelReport, useWeldPanelReports } from '@/hooks/queries/use-weldpanel-queries';
@@ -20,6 +19,7 @@ import { NameDialog } from '../components/name-dialog';
 import { useMembers } from '../components/use-members';
 import { formatDate } from '../lib/format';
 import { reportBuilderHref } from '../lib/links';
+import { PanelListSkeleton } from '../skeletons';
 
 type Scope = 'all' | 'mine' | 'shared';
 
@@ -121,7 +121,7 @@ function ReportsList({ projectId }: Readonly<{ projectId: string }>) {
   );
 
   if (isError) return <ErrorState message={tr.loadFailed} onRetry={() => void refetch()} retryLabel={t.weldpanel.retry} />;
-  if (isLoading && !reports) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading && !reports) return <PanelListSkeleton />;
 
   const columns: ColumnDef<PanelReportDto>[] = [
     {
@@ -244,5 +244,5 @@ function ReportsList({ projectId }: Readonly<{ projectId: string }>) {
 export default function ReportsPage() {
   const { t } = useI18n();
   const tr = t.weldpanel.analytics.reports;
-  return <AnalyticsListPage title={tr.title}>{(project) => <ReportsList key={project.id} projectId={project.id} />}</AnalyticsListPage>;
+  return <AnalyticsListPage title={tr.title} skeleton={<PanelListSkeleton />}>{(project) => <ReportsList key={project.id} projectId={project.id} />}</AnalyticsListPage>;
 }

@@ -12,7 +12,6 @@ import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useOnlineStoreSites } from '@/hooks/queries/use-online-store-queries';
 import { getTranslations } from '@/lib/i18n';
@@ -21,6 +20,7 @@ import { OnlineStoreDeploymentsSection } from './online-store-deployments-sectio
 import { OnlineStoreGeneralSection } from './online-store-general-section';
 import { OnlineStoreHostsSection } from './online-store-hosts-section';
 import { OnlineStoreVisibilitySection } from './online-store-visibility-section';
+import { SettingsTabListSkeleton } from '../skeletons';
 
 export function OnlineStoreTab({ siteId, onSelectSite }: Readonly<{ siteId?: string; onSelectSite: (siteId: string) => void }>) {
   const t = getTranslations('commerce').onlineStore;
@@ -31,7 +31,7 @@ export function OnlineStoreTab({ siteId, onSelectSite }: Readonly<{ siteId?: str
   const sites = useOnlineStoreSites(canRead);
 
   if (!canRead) return <p className="text-sm text-muted-foreground">{ts.noPermission}</p>;
-  if (sites.isPending) return <PageLoader fullScreen={false} />;
+  if (sites.isPending) return <SettingsTabListSkeleton />;
   if (sites.isError) return <ErrorState message={ts.loadFailed} onRetry={() => void sites.refetch()} />;
 
   const rows = [...(sites.data.data ?? [])].sort((a, b) => a.channelName.localeCompare(b.channelName));

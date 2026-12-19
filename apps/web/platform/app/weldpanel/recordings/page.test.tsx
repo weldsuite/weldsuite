@@ -225,10 +225,10 @@ describe('Recordings list', () => {
   });
 
   describe('states', () => {
-    it('shows the page loader while loading', () => {
+    it('shows the list skeleton while loading', () => {
       state.recordings = listWith([], { data: undefined, isLoading: true });
-      render(<RecordingsPage />);
-      expect(screen.getByText(en.common.labels.loading)).toBeTruthy();
+      const { container } = render(<RecordingsPage />);
+      expect(container.querySelector('[data-slot="screen-skeleton"]')).not.toBeNull();
     });
 
     it('distinguishes no recordings from no matches', () => {

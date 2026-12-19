@@ -26,6 +26,7 @@ import {
   resolveProfileTimezone,
   validateProfile,
 } from '@/lib/profile-validation';
+import { SettingsProfileSkeleton } from '@/app/settings/skeletons';
 
 const EMPTY_PROFILE: ProfileData = {
   name: '',
@@ -146,7 +147,7 @@ export default function SettingsProfilePage() {
   };
 
   if (isPending) {
-    return <PageLoader fullScreen={false} />;
+    return <SettingsProfileSkeleton />;
   }
 
   return (

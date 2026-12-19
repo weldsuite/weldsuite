@@ -7,7 +7,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MergeRowsSkeleton } from '@/app/weldmerge/skeletons';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import {
@@ -166,7 +166,7 @@ export default function WeldMergePullRequestsPage() {
 
   let content: ReactNode;
   if (pullRequests.isLoading) {
-    content = <PageLoader fullScreen={false} />;
+    content = <MergeRowsSkeleton />;
   } else if (pullRequests.isError) {
     content = <ErrorState message={tm.loadFailed} retryLabel={tm.retry} onRetry={() => void pullRequests.refetch()} />;
   } else if (noRepositories && rows.length === 0) {

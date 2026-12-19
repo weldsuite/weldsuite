@@ -1,6 +1,6 @@
 
 import { useParams } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CrmSequencePeopleSkeleton } from '@/app/weldcrm/skeletons';
 import { useSequence } from '@/hooks/queries/use-sequences-queries';
 import { SequencePeopleClient } from './people-client';
 import { getTranslations } from '@/lib/i18n';
@@ -13,7 +13,7 @@ export default function SequencePeoplePage() {
   const { data: sequenceData, isLoading: seqLoading } = useSequence(id);
 
   if (seqLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <CrmSequencePeopleSkeleton />;
   }
 
   const sequence = sequenceData?.data;

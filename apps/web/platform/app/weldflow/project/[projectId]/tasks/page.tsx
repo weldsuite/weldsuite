@@ -4,10 +4,10 @@ import { useParams } from '@/lib/router';
 import { TasksClient } from './tasks-client';
 import { useInfiniteProjectTasks, type ProjectTaskFilters } from '@/hooks/queries/use-projects-queries';
 import { useDebounce } from '@/hooks/use-debounce';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useI18n } from '@/lib/i18n/provider';
 import { ListLoadError } from '@/app/weldflow/components/list-load-error';
 import type { ActiveFilter, SortState } from '@/components/entity-list';
+import { FlowProjectListSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 type ServerFilterKeys =
   | 'status' | 'priority' | 'dueDateBucket' | 'labelIds' | 'assigneeId'
@@ -100,7 +100,7 @@ export default function TasksPage() {
     });
   }, [data]);
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <FlowProjectListSkeleton />;
   if (isError && !data) {
     return (
       <ListLoadError

@@ -12,7 +12,6 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useReachSettings } from '@/hooks/queries/use-reach-queries';
 import { useReachBreadcrumbs } from '../components/page-kit';
 import { DoneStep } from './done-step';
@@ -21,6 +20,7 @@ import { Stepper } from './setup-shell';
 import { parseSetupStep, SETUP_STEPS, type SetupStep } from './steps';
 import { DashboardPage } from '@weldsuite/ui/components/page-layout';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
+import { ReachSetupSkeleton } from '../skeletons';
 
 export default function ReachSetupPage() {
   const t = useTranslations();
@@ -62,7 +62,7 @@ export default function ReachSetupPage() {
     );
   }
   if (!stepFromUrl || !settings.data) {
-    return <PageLoader fullScreen={false} label={t('reach.common.loading')} />;
+    return <ReachSetupSkeleton />;
   }
 
   return (

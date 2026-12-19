@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/weldreach/inbox/page';
 import '@/lib/breadcrumbs/types';
+import { ReachInboxSkeleton } from '@/app/weldreach/skeletons';
 
 /**
  * `?thread=<threadKey>` opens a conversation, so a link to a reply survives a
@@ -16,4 +17,5 @@ export const Route = createFileRoute('/weldreach/inbox/')({
         : undefined,
   }),
   component: PageComponent,
+  pendingComponent: ReachInboxSkeleton,
 });

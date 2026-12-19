@@ -23,7 +23,6 @@ import {
   type PanelVitalsSpec,
 } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Tabs, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@weldsuite/ui/components/toggle-group';
@@ -49,6 +48,7 @@ import { defaultInterval, parseRange, useDateRange } from '../lib/date-range';
 import { vitalsCsvRows, vitalsListCsvRows } from '../lib/explore-csv';
 import { countryName } from '../lib/format';
 import { PerformancePagesList } from './pages-list';
+import { PanelListSkeleton, PanelPerformanceSkeleton } from '../skeletons';
 
 const ALL = 'all';
 type DeviceChoice = typeof ALL | PanelDeviceClass;
@@ -114,7 +114,7 @@ function Builder({ projectId, path, onBack }: Readonly<{ projectId: string; path
   // The device toggle owns the device filter; the chips show the rest.
   const otherFilters = (draft.filters ?? []).filter((f) => !isDeviceFilter(f));
 
-  if (saved.isLoading) return <PageLoader fullScreen={false} label={t.weldpanel.analytics.insights.loadingReport} />;
+  if (saved.isLoading) return <PanelPerformanceSkeleton />;
 
   const actions = <ReportActions projectId={projectId} spec={spec} report={saved.wrongKindPath ? null : saved.report} defaultName={`${tx.title} ${path ?? tx.metrics[metric]}`} onSaved={saved.open} />;
   const metricTabs = (
@@ -269,11 +269,11 @@ export default function PerformancePage() {
   const page = params.get('page');
 
   if (page) {
-    return <AnalyticsListPage title={tx.title}>{(project) => <PageReport key={`${project.id}:${page}`} projectId={project.id} path={page} />}</AnalyticsListPage>;
+    return <AnalyticsListPage title={tx.title} skeleton={<PanelPerformanceSkeleton />}>{(project) => <PageReport key={`${project.id}:${page}`} projectId={project.id} path={page} />}</AnalyticsListPage>;
   }
   if (params.get('report')) {
     return (
-      <AnalyticsListPage title={tx.title}>
+      <AnalyticsListPage title={tx.title} skeleton={<PanelPerformanceSkeleton />}>
         {(project) => (
           <PanelDefinitionsProvider key={project.id} projectId={project.id}>
             <Builder projectId={project.id} />
@@ -282,5 +282,5 @@ export default function PerformancePage() {
       </AnalyticsListPage>
     );
   }
-  return <AnalyticsListPage title={tx.title}>{(project) => <PerformancePagesList key={project.id} projectId={project.id} />}</AnalyticsListPage>;
+  return <AnalyticsListPage title={tx.title} skeleton={<PanelListSkeleton />}>{(project) => <PerformancePagesList key={project.id} projectId={project.id} />}</AnalyticsListPage>;
 }

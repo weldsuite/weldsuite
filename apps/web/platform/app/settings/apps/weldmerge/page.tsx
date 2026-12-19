@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useCan, useCanAny } from '@weldsuite/permissions/react';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { WELDMERGE_READ_PERMISSIONS } from '@/app/weldmerge/layout';
 import { AccountsSection } from '@/app/weldmerge/settings/accounts-section';
@@ -15,6 +14,7 @@ import { useAppAccess } from '@/hooks/use-app-access';
 import { useI18n } from '@/lib/i18n/provider';
 import { useSearchParams } from '@/lib/router';
 import { OutsideEuNotice } from '@/components/outside-eu/outside-eu-notice';
+import { SettingsMergeSkeleton } from '../skeletons';
 
 type SettingsTab = 'providers' | 'teams' | 'labels' | 'accounts' | 'notifications' | 'security';
 
@@ -32,7 +32,7 @@ export default function WeldMergeSettingsPage() {
   const { isInstalled, isLoading } = useAppAccess('weldmerge');
   const canRead = useCanAny(WELDMERGE_READ_PERMISSIONS);
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <SettingsMergeSkeleton />;
   if (!isInstalled) {
     return <div className="flex items-center justify-center py-16 text-muted-foreground">{t.common.empty.appNotInstalled}</div>;
   }

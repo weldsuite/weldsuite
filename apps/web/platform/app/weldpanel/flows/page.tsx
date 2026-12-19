@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import type { PanelFlowsSpec } from '@weldsuite/app-api-client/schemas/weldpanel-query';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useWeldPanelFlows } from '@/hooks/queries/use-weldpanel-queries';
 import { useI18n } from '@/lib/i18n/provider';
@@ -18,6 +17,7 @@ import { useSavedReport } from '../components/use-saved-report';
 import { defaultReportName, emptyFlowsDraft, flowsDraftFromSpec, isFlowsReady, type FlowsDraft } from '../lib/builders';
 import { csvFilename } from '../lib/csv';
 import { parseRange, useDateRange } from '../lib/date-range';
+import { PanelReportSkeleton } from '../skeletons';
 
 const DEPTHS = [1, 2, 3, 4, 5] as const;
 const LIMITS = [10, 20, 30, 50] as const;
@@ -43,7 +43,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
   const spec = useMemo<PanelFlowsSpec>(() => ({ ...draft, projectId, dateRange: range }), [draft, projectId, range]);
   const { data, error, isLoading, refetch } = useWeldPanelFlows(spec, { enabled: ready });
 
-  if (saved.isLoading) return <PageLoader fullScreen={false} label={t.weldpanel.analytics.insights.loadingReport} />;
+  if (saved.isLoading) return <PanelReportSkeleton />;
 
   const direction = draft.direction ?? 'after';
 
@@ -153,7 +153,7 @@ export default function FlowsPage() {
   const { t } = useI18n();
   const tf = t.weldpanel.analytics.flows;
   return (
-    <AnalyticsListPage title={tf.title}>
+    <AnalyticsListPage title={tf.title} skeleton={<PanelReportSkeleton />}>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Builder projectId={project.id} />

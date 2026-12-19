@@ -13,7 +13,6 @@ import { useParams, useRouter, useSearchParams } from '@/lib/router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useList, useRemoveListMember, listKeys } from '@/hooks/queries/use-lists-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { ArrowLeft } from 'lucide-react';
@@ -168,7 +167,7 @@ export default function ListPage() {
 
   // `isPending`, not `isLoading`: the latter is false while the persisted
   // query cache restores, which flashed "List not found" before the list loaded.
-  if (isPending) return <PageLoader fullScreen={false} />;
+  if (isPending) return <EntityGridSkeleton />;
 
   const list = listResp?.data;
   if (!list) {
@@ -190,7 +189,7 @@ export default function ListPage() {
   return (
     <div className="flex h-full w-full flex-col">
       <div className="flex-1 min-h-0">
-        <Suspense fallback={<PageLoader fullScreen={false} />}>
+        <Suspense fallback={<EntityGridSkeleton />}>
           {list.kind === 'company' ? (
             <CompanyListView listId={list.id} listName={list.name} />
           ) : (

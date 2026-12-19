@@ -1,7 +1,6 @@
 import { CreditCard, Layers, Receipt } from 'lucide-react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
 import { UsOnlyGate } from '@/app/weldbooks/payment-runs/components/payment-runs-frame';
@@ -9,6 +8,7 @@ import DimensionsPage from './dimensions/page';
 import PaymentSettingsListPage from './payment-runs/page';
 import SalesTaxEngineSettingsPage from './sales-tax/page';
 import { WeldbooksSettingsScope } from './entity-scope';
+import { SettingsTabsLoadingSkeleton } from '../skeletons';
 
 const TABS = ['dimensions', 'sales-tax', 'payment-runs'] as const;
 type WeldbooksSettingsTab = (typeof TABS)[number];
@@ -44,7 +44,7 @@ function WeldbooksSettingsTabs() {
       : []),
   ];
 
-  if (waiting) return <PageLoader fullScreen={false} />;
+  if (waiting) return <SettingsTabsLoadingSkeleton tabs={3} />;
 
   return (
     <>

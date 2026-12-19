@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/weldreach/campaigns/[campaignId]/page';
+import { ReachCampaignSkeleton } from '@/app/weldreach/skeletons';
 
 /**
  * `?tab=<sequence|prospects|mailboxes|settings|stats>` selects the tab, so a
@@ -10,4 +11,5 @@ export const Route = createFileRoute('/weldreach/campaigns/$campaignId/')({
     tab: typeof search.tab === 'string' ? search.tab : undefined,
   }),
   component: PageComponent,
+  pendingComponent: ReachCampaignSkeleton,
 });

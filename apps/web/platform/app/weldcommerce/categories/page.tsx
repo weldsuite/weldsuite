@@ -14,7 +14,7 @@
 import { Suspense, useMemo, useCallback } from 'react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { useDebounce } from '@/hooks/use-debounce';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CommerceListSkeleton } from '@/app/weldcommerce/skeletons';
 import {
   useInfiniteCommerceCategories,
   useCommerceCategoryTree,
@@ -75,7 +75,7 @@ function CategoriesPageContent() {
 
 export default function CommerceCategoriesPage() {
   return (
-    <Suspense fallback={<PageLoader fullScreen={false} />}>
+    <Suspense fallback={<CommerceListSkeleton />}>
       <CategoriesPageContent />
     </Suspense>
   );

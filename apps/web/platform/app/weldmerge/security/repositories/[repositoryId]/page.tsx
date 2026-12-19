@@ -9,7 +9,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
 import { Label } from '@weldsuite/ui/components/label';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MergeDependenciesSkeleton, MergeRowsSkeleton } from '@/app/weldmerge/skeletons';
 import { DetailHeader } from '@weldsuite/ui/components/page-layout';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
@@ -162,7 +162,7 @@ function Dependencies() {
     },
   ];
 
-  if (overview.isLoading) return <PageLoader fullScreen={false} />;
+  if (overview.isLoading) return <MergeDependenciesSkeleton />;
   if (overview.isSuccess && !repository) {
     return (
       <div className="p-6">
@@ -172,7 +172,7 @@ function Dependencies() {
   }
 
   let content;
-  if (dependencies.isLoading) content = <PageLoader fullScreen={false} />;
+  if (dependencies.isLoading) content = <MergeRowsSkeleton dense avatar={false} />;
   else if (dependencies.isError) content = <ErrorState message={ts.loadFailed} retryLabel={tm.retry} onRetry={() => void dependencies.refetch()} />;
   else {
     const filtered = Boolean(q || ecosystem || scope || direct);

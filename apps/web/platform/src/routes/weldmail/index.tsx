@@ -5,6 +5,7 @@ import { preferencesKey, type UserPreferences } from '@/hooks/queries/use-settin
 import { resolveMailLandingPath } from '@/app/weldmail/lib/landing-redirect';
 import type { ListResponse } from '@weldsuite/app-api-client';
 import type { MailAccountRow } from '@weldsuite/app-api-client/domains/mail-accounts';
+import { MailInboxSkeleton } from '@/app/weldmail/skeletons';
 
 export const Route = createFileRoute('/weldmail/')({
   // When a previous open already left accounts + preferences in the query
@@ -22,4 +23,5 @@ export const Route = createFileRoute('/weldmail/')({
     if (to) throw redirect({ to });
   },
   component: PageComponent,
+  pendingComponent: MailInboxSkeleton,
 });

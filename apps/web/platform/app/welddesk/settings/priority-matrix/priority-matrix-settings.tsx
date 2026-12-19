@@ -10,7 +10,6 @@ import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SettingRow, SettingsPage, SettingsSection } from '@weldsuite/ui/components/settings-layout';
 import { Switch } from '@weldsuite/ui/components/switch';
 import {
@@ -35,6 +34,7 @@ import {
   useSaveDeskPriorityMatrix,
 } from '@/hooks/queries/use-desk-priority-matrix-queries';
 import { PRIORITY_DOT } from '@/app/welddesk/inbox/ticket-fields';
+import { DeskSettingsFormSkeleton } from '@/app/settings/apps/welddesk/skeletons';
 
 /** Urgency runs left to right from low, impact top to bottom from high. */
 const URGENCY_COLUMNS: DeskLevel[] = ['low', 'medium', 'high'];
@@ -55,7 +55,7 @@ export function PriorityMatrixSettings() {
     if (data) setDraft(data);
   }, [data]);
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <DeskSettingsFormSkeleton />;
   if (isError || !data || !draft) return <ErrorState message={t.loadError} onRetry={() => void refetch()} />;
 
   const setCell = (impact: DeskLevel, urgency: DeskLevel, priority: DeskPriority) =>

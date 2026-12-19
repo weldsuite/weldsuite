@@ -8,7 +8,6 @@ import type { PanelMetricTreeDto } from '@weldsuite/app-api-client/schemas/weldp
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { DropdownMenuItem } from '@weldsuite/ui/components/dropdown-menu';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
 import { useDeleteWeldPanelMetricTree, useWeldPanelMetricTrees } from '@/hooks/queries/use-weldpanel-analysis-queries';
 import { useAuth } from '@/lib/auth';
@@ -19,6 +18,7 @@ import { PanelDefinitionsProvider } from '../components/definitions';
 import { formatDate } from '../lib/format';
 import { MetricTreeEditor } from './editor';
 import { metricTreeHref } from './tree-draft';
+import { PanelListSkeleton } from '../skeletons';
 
 function TreeMenuItems({
   tree,
@@ -98,7 +98,7 @@ function TreeList({ projectId }: Readonly<{ projectId: string }>) {
   ];
 
   // The shared list words its own loading state in English only.
-  if (isLoading && !trees) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading && !trees) return <PanelListSkeleton />;
   if (isError) return <ErrorState message={tx.loadFailed} onRetry={() => void refetch()} retryLabel={t.weldpanel.retry} />;
 
   const createAction = canCreate ? { label: tx.newTree, onClick: () => setCreating(true) } : undefined;
@@ -172,7 +172,7 @@ export default function MetricTreesPage() {
   const { t } = useI18n();
   const tx = t.weldpanel.explore.metricTrees;
   return (
-    <AnalyticsListPage title={tx.title}>
+    <AnalyticsListPage title={tx.title} skeleton={<PanelListSkeleton />}>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <TreeList projectId={project.id} />

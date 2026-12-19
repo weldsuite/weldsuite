@@ -2,9 +2,9 @@
 import { useAuth } from '@/lib/auth';
 import { useRouter } from '@/lib/router';
 import { useEffect, useMemo } from 'react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { OnboardingPageClient } from './onboarding-page-client';
 import { detectUserCountry } from './types';
+import { OnboardingSkeleton } from './skeletons';
 
 export default function OnboardingPage() {
   const { userId, isLoaded } = useAuth();
@@ -21,7 +21,7 @@ export default function OnboardingPage() {
   }, [isLoaded, userId, router]);
 
   if (!isLoaded || !userId) {
-    return <PageLoader />;
+    return <OnboardingSkeleton />;
   }
 
   return <OnboardingPageClient browserCountry={browserCountry} />;

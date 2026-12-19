@@ -5,7 +5,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { KpiGrid } from '@weldsuite/ui/components/kpi-card';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MergeSecurityOverviewSkeleton } from '@/app/weldmerge/skeletons';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import {
   MERGE_FINDING_KINDS,
@@ -48,7 +48,7 @@ function SecurityOverview() {
     return { opened: days.reduce((sum, day) => sum + day.opened, 0), fixed: days.reduce((sum, day) => sum + day.fixed, 0) };
   }, [data?.trend]);
 
-  if (overview.isLoading) return <PageLoader fullScreen={false} />;
+  if (overview.isLoading) return <MergeSecurityOverviewSkeleton />;
   if (overview.isError || !data) {
     return (
       <div className="p-6">

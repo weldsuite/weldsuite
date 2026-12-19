@@ -1,5 +1,4 @@
 import { FileText, Globe } from 'lucide-react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { IntegrationDetailLayout } from '@/components/settings';
 import { useI18n } from '@/lib/i18n/provider';
@@ -7,6 +6,7 @@ import type { TranslationNamespaces } from '@/lib/i18n';
 import { workflowProviderIconUrl, type WorkflowProviderMeta } from './providers';
 import { useWorkflowConnection } from './use-workflow-connection';
 import { WorkflowConnectionDetails } from './workflow-connection-section';
+import { IntegrationDetailSkeleton } from '@/app/settings/integrations/skeletons';
 
 type ListStrings = TranslationNamespaces['settings']['integrations']['list'];
 
@@ -28,7 +28,7 @@ export function WorkflowProviderPage({ provider }: Readonly<{ provider: Workflow
   const copy = settings.workflowConnections;
   const state = useWorkflowConnection(provider.type, provider.name);
 
-  if (state.isLoading) return <PageLoader fullScreen={false} />;
+  if (state.isLoading) return <IntegrationDetailSkeleton />;
 
   if (!state.def) {
     return (

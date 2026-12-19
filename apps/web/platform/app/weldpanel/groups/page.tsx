@@ -7,7 +7,6 @@ import type { PanelGroupDto } from '@weldsuite/app-api-client/schemas/weldpanel-
 import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { memberInitials } from '@/components/member-avatar';
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
@@ -20,6 +19,7 @@ import { QueryErrorState } from '../components/query-error-state';
 import { formatDate } from '../lib/format';
 import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel';
 import { PANEL_GROUP_TYPE, panelGroupId } from '@/components/objects/panel-group/panel-group-tabs';
+import { PanelListSkeleton } from '../skeletons';
 
 /** A group's row: `id` joins type and key, so the list can key and click it. */
 type GroupRow = PanelGroupDto & { id: string };
@@ -43,7 +43,7 @@ function GroupsList({ projectId }: Readonly<{ projectId: string }>) {
   const groups = useMemo<GroupRow[]>(() => (data?.groups ?? []).map((group) => ({ ...group, id: `${group.groupType}:${group.groupKey}` })), [data]);
   const current = types?.find((g) => g.groupType === type);
 
-  if (typesLoading) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (typesLoading) return <PanelListSkeleton />;
   if (typesError) return <ErrorState message={tx.loadFailed} onRetry={() => void refetchTypes()} retryLabel={t.weldpanel.retry} />;
   if (!types || types.length === 0) return <EmptyState icon={Building2} title={tx.noTypesTitle} description={tx.noTypesDescription} />;
 
@@ -89,7 +89,7 @@ function GroupsList({ projectId }: Readonly<{ projectId: string }>) {
     },
   ];
 
-  if (isLoading && !data && !error) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading && !data && !error) return <PanelListSkeleton />;
 
   const typeLabel = (current?.namePlural ?? type).toLowerCase();
 
@@ -138,7 +138,7 @@ export default function GroupsPage() {
   const tx = t.weldpanel.explore.groups;
   const canRead = useCan('panel_people:read');
   return (
-    <AnalyticsListPage title={tx.title}>
+    <AnalyticsListPage title={tx.title} skeleton={<PanelListSkeleton />}>
       {(project) => (canRead ? <GroupsList key={project.id} projectId={project.id} /> : <EmptyState icon={Building2} title={tx.title} description={t.weldpanel.observe.common.noPermission} />)}
     </AnalyticsListPage>
   );

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Loader2, Users, Plus, Trash2, Edit } from 'lucide-react';
+import { Users, Plus, Trash2, Edit } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
@@ -29,6 +29,7 @@ import {
 } from '@/hooks/queries/use-social-queries';
 import type { SocialTeamMember } from '@weldsuite/app-api-client/domains/social';
 import { toastError } from '@/app/social/lib/feedback';
+import { SettingsTabListSkeleton } from '../skeletons';
 
 const roles = ['owner', 'admin', 'manager', 'editor', 'contributor', 'viewer'];
 
@@ -81,11 +82,7 @@ export function SocialTeamSettings() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <SettingsTabListSkeleton />;
   }
 
   return (

@@ -11,6 +11,7 @@ const api = vi.hoisted(() => ({
   appAccess: { get: vi.fn() },
 }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApi: () => api }));
+vi.mock('@/components/route-pending-skeleton', () => ({ MatchedScreenSkeleton: () => <div data-testid="screen-skeleton" /> }));
 vi.mock('@/lib/router', () => ({
   Link: ({ href, children }: { href: string; children?: React.ReactNode }) => <a href={href}>{children}</a>,
 }));

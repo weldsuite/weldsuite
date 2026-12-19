@@ -2,7 +2,6 @@
 import { useState, useRef } from 'react';
 import { useDeskWidget, useDeskWidgets, useCreateDeskWidget } from '@/hooks/queries/use-desk-queries';
 import { ChatWidgetClient, type ChatWidgetClientHandle } from './client-page';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@weldsuite/ui/components/dialog';
 import { Input } from '@weldsuite/ui/components/input';
@@ -12,6 +11,7 @@ import { Link } from '@/lib/router';
 import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
+import { DeskWidgetEditorSkeleton } from '@/app/settings/apps/welddesk/skeletons';
 
 interface WidgetEditPageProps {
   widgetId: string;
@@ -43,7 +43,7 @@ export default function WidgetEditPage({ widgetId }: Readonly<WidgetEditPageProp
     }
   };
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <DeskWidgetEditorSkeleton />;
 
   if (!data?.data) {
     return (

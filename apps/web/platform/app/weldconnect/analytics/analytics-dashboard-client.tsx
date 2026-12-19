@@ -1,4 +1,5 @@
 
+import { ConnectAnalyticsSkeleton } from '@/app/weldconnect/skeletons';
 import { useI18n } from '@/lib/i18n/provider';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
@@ -105,11 +106,7 @@ export function AnalyticsDashboardClient({
   ]);
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-24 text-sm text-muted-foreground">
-        {t.weldconnect.dashboard.loading}
-      </div>
-    );
+    return <ConnectAnalyticsSkeleton />;
   }
 
   const successRate = stats?.successRate ?? 0;

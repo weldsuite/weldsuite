@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import GeneralLedgerPage from '@/app/weldbooks/reports/general-ledger/page';
+import { ReportStatementSkeleton } from '@/app/weldbooks/reports/skeletons';
 
 interface GeneralLedgerSearch {
   /** Opens the ledger of this account. */
@@ -20,4 +21,5 @@ export const Route = createFileRoute('/weldbooks/reports/general-ledger/')({
     stack: text(search.stack),
   }),
   component: GeneralLedgerPage,
+  pendingComponent: ReportStatementSkeleton,
 });

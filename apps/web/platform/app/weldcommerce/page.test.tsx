@@ -123,10 +123,10 @@ describe('WeldCommerce overview', () => {
     expect(env.refetch).toHaveBeenCalled();
   });
 
-  it('shows placeholders while loading', () => {
+  it('shows the overview skeleton while loading', () => {
     env.isLoading = true;
-    render(<WeldCommerceOverview />);
-    expect(screen.getByText('Products')).toBeTruthy();
-    expect(screen.getByText('Open orders')).toBeTruthy();
+    const { container } = render(<WeldCommerceOverview />);
+    expect(container.querySelector('[data-slot="screen-skeleton"]')).not.toBeNull();
+    expect(screen.queryByText('Open orders')).toBeNull();
   });
 });

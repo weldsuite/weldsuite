@@ -20,7 +20,7 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FormField } from '@weldsuite/ui/components/form-field';
 import { Input } from '@weldsuite/ui/components/input';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { BoundImportsBodySkeleton } from '@/app/weldbound/skeletons';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { Textarea } from '@weldsuite/ui/components/textarea';
@@ -83,7 +83,7 @@ export function SuppressionsSection() {
         )}
       </div>
 
-      {suppressions.isPending && <PageLoader />}
+      {suppressions.isPending && <BoundImportsBodySkeleton />}
       {suppressions.isError && <ErrorState message={ts.loadFailed} onRetry={() => void suppressions.refetch()} />}
       {suppressions.isSuccess && suppressions.data.length === 0 && (
         <EmptyState icon={ShieldOff} title={ts.empty.title} description={ts.empty.description} />

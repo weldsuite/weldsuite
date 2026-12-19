@@ -3,6 +3,7 @@ import { useParams } from '@/lib/router';
 import { useBookingPage } from '@/hooks/queries/use-calendar-queries';
 import { BookingPageEditor } from '../new/page';
 import { getTranslations } from '@/lib/i18n';
+import { CalendarBookingEditorSkeleton } from '../../skeletons';
 import { DEFAULT_MAX_ADVANCE_DAYS, DEFAULT_MIN_NOTICE_MINUTES } from '../../lib/booking-editor-settings';
 
 export default function BookingPageEditPage() {
@@ -11,7 +12,7 @@ export default function BookingPageEditPage() {
   const bookingPage = data?.data;
   const t = getTranslations('weldcalendar');
 
-  if (isLoading) return <div className="flex items-center justify-center py-12 text-muted-foreground">{t.bookingDetail.loadingBookingPage}</div>;
+  if (isLoading) return <CalendarBookingEditorSkeleton />;
   if (!bookingPage) return <div className="flex items-center justify-center py-12 text-muted-foreground">{t.bookingDetail.bookingPageNotFound}</div>;
 
   return (

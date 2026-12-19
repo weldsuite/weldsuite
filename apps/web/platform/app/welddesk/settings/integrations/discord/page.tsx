@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from '@weldsuite/ui/components/select';
 import { toast } from 'sonner';
+import { IntegrationDetailSkeleton } from '@/app/settings/integrations/skeletons';
 
 export default function DiscordSettingsPage() {
   const { t } = useI18n();
@@ -135,7 +136,7 @@ export default function DiscordSettingsPage() {
   };
 
   if (isLoading && servers.length === 0) {
-    return <PageLoader fullScreen={false} />;
+    return <IntegrationDetailSkeleton />;
   }
 
   return (

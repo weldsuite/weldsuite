@@ -44,10 +44,10 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@weldsuite/ui/components/dialog';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useWorkspaceUrl } from '@/hooks/use-workspace-url';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
+import { IntegrationDetailSkeleton } from '@/app/settings/integrations/skeletons';
 
 function formatRelativeTime(dateStr: string | null): string {
   if (!dateStr) return 'Never';
@@ -470,7 +470,7 @@ export default function GithubSettingsPage() {
   const isLoading = connectionLoading;
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <IntegrationDetailSkeleton />;
   }
 
   const connected = !!connection;

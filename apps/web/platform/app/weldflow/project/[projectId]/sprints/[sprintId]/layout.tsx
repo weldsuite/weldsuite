@@ -4,13 +4,13 @@ import { isApiError } from '@weldsuite/api-client';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Link, useParams } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { ProjectSubNavLayout, type SubNavItem } from '@/app/weldflow/components/sub-nav';
 import { useProjectDelivery, useSprint } from '@/hooks/queries/use-flow-agile-queries';
 import { SprintActions } from '@/app/weldflow/project/[projectId]/pipeline/_components/sprint-actions';
 import { SprintStatusBadge, useSprintDates } from '@/app/weldflow/project/[projectId]/pipeline/_components/sprint-bar';
+import { FlowSprintLayoutSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 /**
  * One sprint: its name, status, dates, goal and Start or Complete sprint on
@@ -32,7 +32,7 @@ export default function SprintLayout({ children }: Readonly<{ children: ReactNod
   if (!delivery.isLoading && !delivery.available) {
     return <EmptyState icon={CalendarX} title={copy.unavailable} className="m-4" />;
   }
-  if (query.isLoading || delivery.isLoading) return <PageLoader fullScreen={false} />;
+  if (query.isLoading || delivery.isLoading) return <FlowSprintLayoutSkeleton />;
   if (query.isError || !query.data) {
     const notFound = isApiError(query.error) && query.error.status === 404;
     if (notFound) {

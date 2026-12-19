@@ -49,7 +49,7 @@ import { PersonDetailLayout } from '@/components/person-detail';
 import { toast } from 'sonner';
 import { membersApi } from '@/app/weldflow/lib/api-client';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { FlowProjectMemberSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 interface ProjectMember {
   id: string;
@@ -256,7 +256,7 @@ export default function MemberDetailPage() {
 
   // Loading state
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <FlowProjectMemberSkeleton />;
   }
 
   // Error state

@@ -32,7 +32,7 @@ import {
   useDeleteWeldPassProject,
   useWeldPassProjects,
 } from '@/hooks/queries/use-weldpass-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { PassListSkeleton } from '@/app/weldpass/skeletons';
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
 import { formatDateTime } from '@/lib/utils';
 import { emptyIcon, usePassBreadcrumbs } from './components/page-kit';
@@ -44,7 +44,7 @@ export default function WeldPassProjectsRoute() {
 
   // The project query needs secrets:read, so it must not mount for a member
   // who only has the password manager.
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <PassListSkeleton />;
   if (!can('secrets:read') && can('passwords:use')) {
     return <Navigate to="/weldpass" replace />;
   }

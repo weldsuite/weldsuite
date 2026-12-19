@@ -5,7 +5,6 @@ import { useCan } from '@weldsuite/permissions/react';
 import { useCreateIntent } from '@/hooks/use-create-intent';
 import { SHEET_IMPORT_MAX_BYTES } from '@weldsuite/app-api-client/schemas/sheets';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { NewFileStrip } from '@/components/office-home/new-file-strip';
 import { OfficeFileList } from '@/components/office-home/office-file-list';
@@ -14,6 +13,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { IMPORT_ACCEPT } from './files';
 import { useSheetList, useSheetMutations, type SheetMeta } from './store/use-sheet-store';
 import { announceImport, announceImportFailure, fileLocale } from './use-sheet-files';
+import { WeldSheetsHomeSkeleton } from './skeletons';
 
 const NO_SHEETS: SheetMeta[] = [];
 
@@ -37,7 +37,7 @@ export default function WeldSheetsHome() {
   };
   useCreateIntent(createBlank, { ready: canCreate });
 
-  if (sheets.isLoading) return <PageLoader fullScreen={false} />;
+  if (sheets.isLoading) return <WeldSheetsHomeSkeleton />;
 
   return (
     <div className="flex w-full flex-col">

@@ -26,7 +26,6 @@ import {
 } from '@weldsuite/ui/components/select';
 import { useCan } from '@weldsuite/permissions/react';
 import { EmptyStateIllustration } from '@/components/entity-list';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useMailAppSettings } from '@/hooks/queries/use-app-settings-queries';
 import {
   useCreateMailDomain,
@@ -42,6 +41,7 @@ import type { MailDnsRecord, MailDomainRow } from '@weldsuite/app-api-client/dom
 import { createMailDomainSchema } from '@weldsuite/app-api-client/schemas/mail-domains';
 import { isSharedWeldMailDomain } from '@weldsuite/app-api-client/schemas/outbound-mail';
 import type { EmailAccount } from '../accounts/email-accounts-list';
+import { SettingsTabListSkeleton } from '../../skeletons';
 
 type DomainLabels = TranslationNamespaces['settings']['weldmail']['domains'];
 
@@ -85,7 +85,7 @@ export default function MailDomainsSettingsPage() {
     }
   }
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <SettingsTabListSkeleton />;
 
   const empty = (
     <div className="flex flex-col items-center justify-center py-16">

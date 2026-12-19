@@ -24,6 +24,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { cn } from '@weldsuite/ui/lib/utils';
+import { ScreenSkeleton, TableSkeleton, ToolbarSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { FilterPills } from './filter-pills';
 import { useIsMobile } from '../../hooks/use-is-mobile';
 import { useMeetLabels } from '../../providers/meet-labels-provider';
@@ -436,11 +437,17 @@ export function EntityList<T extends { id: string }>({
   );
 
   if (isLoading) {
+    // The list's own shape: its toolbar, column headings and rows.
+    const columnCount = (headerColumns || columns || []).length;
     return (
-      <div className="flex flex-1 items-center justify-center gap-2 h-full min-h-[60vh]">
-        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-        <span className="text-sm text-muted-foreground">{l.loading}</span>
-      </div>
+      <ScreenSkeleton label={l.loading}>
+        {!hideTopBar && <ToolbarSkeleton filters={hideFilter ? 0 : 2} create={false} />}
+        <TableSkeleton
+          columns={Math.min(Math.max(columnCount - 1, 0), 5)}
+          header={columnCount > 0}
+          rowActions
+        />
+      </ScreenSkeleton>
     );
   }
 

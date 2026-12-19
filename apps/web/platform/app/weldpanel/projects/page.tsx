@@ -12,7 +12,6 @@ import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { PANEL_PROJECT_KINDS, PANEL_PROJECT_STATUSES, type PanelProjectDto } from '@weldsuite/app-api-client/schemas/weldpanel';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig } from '@/components/panel-entity-list';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useWeldPanelProjects } from '@/hooks/queries/use-weldpanel-queries';
@@ -21,6 +20,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { CreateProjectDialog } from '../components/create-project-dialog';
 import { ProjectKindBadge, ProjectStatusBadge } from '../components/project-badges';
+import { PanelListSkeleton } from '../skeletons';
 
 /** How many domains a row names before it says "+N more". */
 const DOMAINS_SHOWN = 2;
@@ -115,7 +115,7 @@ export default function WeldPanelProjectsPage() {
   const openCreate = () => setCreating(true);
 
   // The shared list words its own loading and error states in English only.
-  if (isLoading) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading) return <PanelListSkeleton />;
   if (isError || !projects) {
     return (
       <div className="flex flex-col items-center gap-3 p-10 text-center">

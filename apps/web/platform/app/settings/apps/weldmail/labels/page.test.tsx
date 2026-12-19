@@ -44,13 +44,13 @@ describe('MailLabelsSettingsPage', () => {
   it('shows a loader while accounts load', () => {
     accounts = { data: undefined, isLoading: true };
     render(<MailLabelsSettingsPage />);
-    expect(screen.getByTestId('page-loader')).toBeTruthy();
+    expect(document.querySelector('[data-slot="screen-skeleton"]')).toBeTruthy();
   });
 
   it('shows a loader while labels load', () => {
     labels = { data: undefined, isLoading: true };
     render(<MailLabelsSettingsPage />);
-    expect(screen.getByTestId('page-loader')).toBeTruthy();
+    expect(document.querySelector('[data-slot="screen-skeleton"]')).toBeTruthy();
   });
 
   it('shows the no-account state and does not enable the labels query', () => {

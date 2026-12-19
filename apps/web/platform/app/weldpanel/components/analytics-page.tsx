@@ -15,7 +15,6 @@ import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { DashboardPage } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
@@ -29,13 +28,15 @@ interface AnalyticsPageProps {
   className?: string;
   /** Render `children` full width without the title row (a record list; see `AnalyticsListPage`). */
   bare?: boolean;
+  /** Shown while the current project loads: the page's own skeleton, so it appears in its final shape. */
+  skeleton: ReactNode;
 }
 
-export function AnalyticsPage({ title, description, actions, children, className, bare }: Readonly<AnalyticsPageProps>) {
+export function AnalyticsPage({ title, description, actions, children, className, bare, skeleton }: Readonly<AnalyticsPageProps>) {
   const { t } = useI18n();
   const { project, isLoading, isError, refetch } = useCurrentProject();
 
-  if (isLoading) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading) return <>{skeleton}</>;
 
   if (isError) {
     return (
@@ -73,11 +74,11 @@ export function AnalyticsPage({ title, description, actions, children, className
 }
 
 /** A WeldPanel record list: the page name goes in the breadcrumb, the list fills the page. */
-export function AnalyticsListPage({ title, children }: Readonly<{ title: string; children: (project: PanelProjectDto) => ReactNode }>) {
+export function AnalyticsListPage({ title, skeleton, children }: Readonly<{ title: string; skeleton: ReactNode; children: (project: PanelProjectDto) => ReactNode }>) {
   const { t } = useI18n();
   useBreadcrumbs([{ label: t.weldpanel.breadcrumb.home, href: '/weldpanel' }, { label: title }]);
   return (
-    <AnalyticsPage title={title} bare>
+    <AnalyticsPage title={title} skeleton={skeleton} bare>
       {children}
     </AnalyticsPage>
   );

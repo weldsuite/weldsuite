@@ -1,8 +1,8 @@
 
 import { useEffect, useState } from 'react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { FeedbackClient, type FeatureRequestWithVote, type FeedbackStats } from './feedback-client';
 import { useAppApiClient } from '@/lib/api/use-app-api';
+import { SettingsPreferencesSkeleton } from '@/app/settings/skeletons';
 
 export default function FeedbackSettingsPage() {
   const { getClient } = useAppApiClient();
@@ -36,7 +36,7 @@ export default function FeedbackSettingsPage() {
   }, [getClient]);
 
   if (loading) {
-    return <PageLoader fullScreen={false} />;
+    return <SettingsPreferencesSkeleton />;
   }
 
   return <FeedbackClient initialRequests={requests} initialStats={stats} />;

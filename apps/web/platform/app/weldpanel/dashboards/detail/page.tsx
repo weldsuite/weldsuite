@@ -12,7 +12,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { DetailHeader, DetailPage } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@weldsuite/ui/components/sheet';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
@@ -40,6 +39,7 @@ import { resultCsvRows } from '../../lib/result-csv';
 import { useCurrentProject } from '../../lib/use-current-project';
 import { DashboardFiltersBar } from './filters-bar';
 import { TextTileDialog } from './text-tile-dialog';
+import { PanelDashboardDetailSkeleton } from '../../skeletons';
 
 // Loaded when opened.
 const CommentsPanel = lazy(() => import('../../components/comments-panel').then((m) => ({ default: m.CommentsPanel })));
@@ -442,7 +442,7 @@ export default function DashboardDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
 
-  if (isLoading) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading) return <PanelDashboardDetailSkeleton />;
   if (isError || !dashboard) {
     const notFound = isApiError(error) && error.status === 404;
     return (

@@ -2,10 +2,10 @@ import { useAppAccess } from '@/hooks/use-app-access';
 import { getTranslations } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCan } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { BreadcrumbProvider } from '@/contexts/breadcrumb-context';
 import { AppHeader } from '@/components/layout/app-header';
 import { ModuleContent } from '@/components/layout/module-content';
+import { RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 
 /**
  * WeldKnow layout — same shell as WeldHR / WeldStash: breadcrumb root →
@@ -19,7 +19,7 @@ export default function WeldKnowLayout({ children }: Readonly<{ children: React.
   const { isInstalled, isLoading } = useAppAccess('weldknow');
   const canRead = useCan('knowledge:read');
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <RoutePendingSkeleton />;
 
   if (!isInstalled) {
     return (

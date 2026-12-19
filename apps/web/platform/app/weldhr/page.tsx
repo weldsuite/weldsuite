@@ -9,7 +9,6 @@ import { CalendarClock, Clock, Palmtree, Users } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useHrDashboard } from '@/hooks/queries/use-weldhr-queries';
 import { HR_DASHBOARD_PERMISSIONS, MY_HR_PATHS } from './access';
 import { useHrBreadcrumbs } from './components/page-kit';
@@ -19,6 +18,7 @@ import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
+import { HrDashboardSkeleton } from './skeletons';
 
 /** The dashboard for HR; a member who only has My HR is sent there instead. */
 export default function WeldHrDashboardPage() {
@@ -31,7 +31,7 @@ export default function WeldHrDashboardPage() {
   }, [selfServiceOnly, navigate]);
 
   // Permissions are still loading, or the redirect above is in flight: do not fire the dashboard query.
-  if (isLoading || selfServiceOnly) return <PageLoader fullScreen={false} />;
+  if (isLoading || selfServiceOnly) return <HrDashboardSkeleton />;
 
   return <DashboardContent />;
 }
@@ -41,7 +41,7 @@ function DashboardContent() {
   useHrBreadcrumbs();
   const { data, isLoading, error } = useHrDashboard();
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <HrDashboardSkeleton />;
 
   return (
     <DashboardPage title={t('weldhr.title')}>

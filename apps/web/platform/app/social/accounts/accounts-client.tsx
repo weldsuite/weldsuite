@@ -1,4 +1,4 @@
-import { Loader2, Link2, Unlink } from 'lucide-react';
+import { Link2, Unlink } from 'lucide-react';
 import { format as formatDate } from 'date-fns';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/componen
 import { useSocialAccounts, useDisconnectSocialAccount } from '@/hooks/queries/use-social-queries';
 import type { SocialAccount } from '@weldsuite/app-api-client/domains/social';
 import { SocialPlatformIcon } from '@/components/social/social-platform-icon';
+import { SocialAccountsSkeleton } from '../skeletons';
 
 export function AccountsClient() {
   const { t } = useI18n();
@@ -28,11 +29,7 @@ export function AccountsClient() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <SocialAccountsSkeleton />;
   }
 
   return (

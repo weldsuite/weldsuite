@@ -1,5 +1,5 @@
 import { useParams } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { DeskAnnouncementFormSkeleton } from '@/app/welddesk/skeletons';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useDeskAnnouncement } from '@/hooks/queries/use-desk-knowledge-queries';
 import { useI18n } from '@/lib/i18n/provider';
@@ -19,5 +19,5 @@ export default function EditAnnouncementPage() {
       </div>
     );
   }
-  return <PageLoader fullScreen={false} />;
+  return <DeskAnnouncementFormSkeleton />;
 }

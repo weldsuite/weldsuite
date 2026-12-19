@@ -1,7 +1,7 @@
 import { useMailAccounts } from '@/hooks/queries/use-mail-queries';
 import { useUserPreferences } from '@/hooks/queries/use-settings-queries';
 import { MailRedirect } from '../components/mail-redirect';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MailInboxSkeleton } from '../skeletons';
 import { UNIFIED_ACCOUNT } from '../lib/mail-preferences';
 
 /**
@@ -12,7 +12,7 @@ export default function SnoozedPage() {
   const { data: accountsData, isLoading } = useMailAccounts();
   const { data: preferences, isLoading: prefsLoading } = useUserPreferences();
 
-  if (isLoading || prefsLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading || prefsLoading) return <MailInboxSkeleton />;
 
   const accounts = accountsData?.data || [];
   if (accounts.length === 0) return <MailRedirect to="/weldmail/setup" />;

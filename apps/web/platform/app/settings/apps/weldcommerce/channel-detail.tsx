@@ -9,7 +9,6 @@ import { ArrowLeft, Pencil } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SettingsSection } from '@weldsuite/ui/components/settings-layout';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { useCommerceChannel, type CommerceChannel } from '@/hooks/queries/use-commerce-channels-queries';
@@ -26,6 +25,7 @@ import {
 import { ChannelDialog } from './channel-dialog';
 import { ChannelKeysSection } from './channel-keys-section';
 import { ChannelShippingSection } from './channel-shipping-section';
+import { SettingsTabFormSkeleton } from '../skeletons';
 
 function Fact({ label, children }: Readonly<{ label: string; children: React.ReactNode }>) {
   return (
@@ -83,7 +83,7 @@ export function ChannelDetail({
     </Button>
   );
 
-  if (query.isPending) return <PageLoader fullScreen={false} />;
+  if (query.isPending) return <SettingsTabFormSkeleton />;
   if (query.isError || !query.data) {
     return (
       <div className="space-y-4">

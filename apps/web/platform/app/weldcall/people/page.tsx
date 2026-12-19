@@ -3,7 +3,7 @@ import { useSearchParams } from '@/lib/router';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { getTranslations } from '@/lib/i18n';
 import type { TranslationNamespaces } from '@/lib/i18n';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CallPeopleSkeleton } from '../skeletons';
 import {
   EntityGrid,
   type EntityGridConfig,
@@ -281,7 +281,7 @@ function CallPeopleContent() {
     [setIsDialerOpen, setInitialDialerNumber],
   );
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <CallPeopleSkeleton />;
 
   return (
     <div className="h-[calc(100vh-4rem)]">
@@ -302,7 +302,7 @@ function CallPeopleContent() {
 
 export default function CallPeoplePage() {
   return (
-    <WeldCallGate>
+    <WeldCallGate fallback={<CallPeopleSkeleton />}>
       <CallPeopleContent />
     </WeldCallGate>
   );

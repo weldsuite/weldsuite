@@ -4,7 +4,7 @@ import { useAppAccess } from '@/hooks/use-app-access';
 import { useWeldChatUserEvents } from '@/hooks/weldchat/use-weldchat-realtime';
 import { ChatLayoutClient } from './components/chat-layout-client';
 import { useRememberWeldChatPage } from './hooks/use-last-weldchat-page';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ChatModuleSkeleton } from './skeletons';
 import { ensureNotificationPermission } from '@/lib/desktop-notifications';
 import { prefetchCallSdk } from './lib/prefetch-call-sdk';
 
@@ -22,7 +22,7 @@ export default function ChatLayout({ children }: Readonly<{ children: React.Reac
   useEffect(() => {
     void ensureNotificationPermission();
   }, []);
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <ChatModuleSkeleton />;
   if (!isInstalled)
     return (
       <div className="flex items-center justify-center h-screen text-muted-foreground">

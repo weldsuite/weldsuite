@@ -13,7 +13,6 @@ import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Link } from '@/lib/router';
 import { getTranslations } from '@/lib/i18n';
@@ -31,6 +30,7 @@ import { useDeskSipTrunks } from '@/hooks/queries/use-desk-sip-trunk-queries';
 import { PhoneRouteEditor } from './phone-route-editor';
 import { SipTrunksSection } from './sip-trunks/sip-trunks-section';
 import { summarizeRoute } from './phone-route-summary';
+import { SettingsTabListSkeleton } from '@/app/settings/apps/skeletons';
 
 export function PhoneSettingsClient() {
   const i18n = getTranslations('helpdesk');
@@ -73,7 +73,7 @@ export function PhoneSettingsClient() {
 
   let body: React.ReactNode;
   if (numbers.isLoading || routes.isLoading) {
-    body = <PageLoader fullScreen={false} />;
+    body = <SettingsTabListSkeleton header={false} />;
   } else if (numbers.isError || routes.isError) {
     body = (
       <ErrorState

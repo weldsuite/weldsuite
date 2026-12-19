@@ -4,7 +4,6 @@ import { toast } from 'sonner';
 import type { PanelDashboardDto } from '@weldsuite/app-api-client/schemas/weldpanel-objects';
 import { useCan } from '@weldsuite/permissions/react';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
 import { useCreateWeldPanelDashboard, useWeldPanelDashboards } from '@/hooks/queries/use-weldpanel-queries';
@@ -14,6 +13,7 @@ import { AnalyticsListPage } from '../components/analytics-page';
 import { NameDialog } from '../components/name-dialog';
 import { formatDate } from '../lib/format';
 import { NewDashboardDialog } from './new-dashboard-dialog';
+import { PanelListSkeleton } from '../skeletons';
 
 function DashboardsList({ projectId, creating, onCreatingChange }: Readonly<{ projectId: string; creating: boolean; onCreatingChange: (open: boolean) => void }>) {
   const { t, language } = useI18n();
@@ -27,7 +27,7 @@ function DashboardsList({ projectId, creating, onCreatingChange }: Readonly<{ pr
   const [blank, setBlank] = useState(false);
 
   if (isError) return <ErrorState message={td.loadFailed} onRetry={() => void refetch()} retryLabel={t.weldpanel.retry} />;
-  if (isLoading && !dashboards) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading && !dashboards) return <PanelListSkeleton />;
 
   const columns: ColumnDef<PanelDashboardDto>[] = [
     {
@@ -108,7 +108,7 @@ export default function DashboardsPage() {
   const td = t.weldpanel.analytics.dashboards;
   const [creating, setCreating] = useState(false);
   return (
-    <AnalyticsListPage title={td.title}>
+    <AnalyticsListPage title={td.title} skeleton={<PanelListSkeleton />}>
       {(project) => <DashboardsList key={project.id} projectId={project.id} creating={creating} onCreatingChange={setCreating} />}
     </AnalyticsListPage>
   );

@@ -10,6 +10,7 @@ import {
   useUpdateWeldAdsAccount,
   useDeleteWeldAdsConnection,
 } from '@/hooks/queries/use-weldads-queries';
+import { AdsAccountsSkeleton } from '../skeletons';
 
 export default function WeldAdsAccountsPage() {
   const t = getTranslations('weldads').module;
@@ -25,6 +26,9 @@ export default function WeldAdsAccountsPage() {
     () => [...(accounts.data ?? [])].sort((a, b) => a.name.localeCompare(b.name)),
     [accounts.data],
   );
+
+  // The connection comes first, then its accounts: the list is unknown until both are in.
+  if (connections.isLoading || (connection && accounts.isLoading)) return <AdsAccountsSkeleton />;
 
   return (
     <div className="p-6 space-y-6">

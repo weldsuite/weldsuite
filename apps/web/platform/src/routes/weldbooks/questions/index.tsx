@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/weldbooks/questions/page';
+import { WeldbooksColumnPageSkeleton } from '@/app/weldbooks/skeletons';
 
 /** A search value as text; the router parses numeric-looking values, and a filter is never a number. */
 const text = (value: unknown): string | undefined =>
@@ -18,4 +19,5 @@ export const Route = createFileRoute('/weldbooks/questions/')({
     type: text(search.type),
   }),
   component: PageComponent,
+  pendingComponent: WeldbooksColumnPageSkeleton,
 });

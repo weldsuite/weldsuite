@@ -7,10 +7,10 @@ import { usePermissions } from '@weldsuite/permissions/react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
+import { SalesTaxReturnBodySkeleton } from '../../skeletons';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import {
@@ -56,17 +56,6 @@ function primaryAction(status: string, canUpdate: boolean, canFile: boolean): Pr
   if (status === 'reviewed') return canFile ? 'file' : null;
   if (status === 'filed') return canFile ? 'pay' : null;
   return null;
-}
-
-function ReturnSkeleton() {
-  const { t } = useI18n();
-  return (
-    <div className="space-y-4" role="status" aria-label={t.weldbooksUs.salesTax.center.common.loading}>
-      <Skeleton className="h-8 w-64" />
-      <Skeleton className="h-6 w-96" />
-      <Skeleton className="h-64 w-full" />
-    </div>
-  );
 }
 
 /** The return did not load: it does not exist, or the request failed and can be tried again. */
@@ -399,7 +388,7 @@ function ReturnContent({ id }: Readonly<{ id: string }>) {
     }
   };
 
-  if (returnQuery.isLoading) return <ReturnSkeleton />;
+  if (returnQuery.isLoading) return <SalesTaxReturnBodySkeleton />;
   if (returnQuery.isError || !ret) {
     return <ReturnLoadFailed error={returnQuery.error} onRetry={() => void returnQuery.refetch()} />;
   }

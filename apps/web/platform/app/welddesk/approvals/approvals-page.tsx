@@ -11,7 +11,7 @@ import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ApprovalRowsSkeleton } from '@/app/welddesk/skeletons';
 import { getTranslations } from '@/lib/i18n';
 import { Link } from '@/lib/router';
 import { useDeskWorkspaceMembers } from '@/hooks/queries/use-desk-workspace-members';
@@ -28,7 +28,7 @@ export function ApprovalsPage() {
 
   let body: React.ReactNode;
   if (isLoading) {
-    body = <PageLoader fullScreen={false} />;
+    body = <ApprovalRowsSkeleton />;
   } else if (isError) {
     body = <ErrorState message={t.loadError} onRetry={() => void refetch()} />;
   } else if (!rows || rows.length === 0) {

@@ -14,13 +14,13 @@ import { Button } from '@weldsuite/ui/components/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Input } from '@weldsuite/ui/components/input';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig } from '@/components/panel-entity-list';
 import { useUpdateWeldPanelLexicon, useWeldPanelLexicon } from '@/hooks/queries/use-weldpanel-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { AnalyticsListPage } from '../components/analytics-page';
 import { formatNumber } from '../lib/format';
+import { PanelListSkeleton } from '../skeletons';
 
 type Patch = { description?: string | null; hidden?: boolean; verified?: boolean };
 type LexiconItem = PanelLexiconEntry & { id: string };
@@ -127,7 +127,7 @@ function Lexicon({ projectId }: Readonly<{ projectId: string }>) {
   ];
 
   if (isError) return <ErrorState message={tl.loadFailed} onRetry={() => void refetch()} retryLabel={t.weldpanel.retry} />;
-  if (isLoading) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading) return <PanelListSkeleton />;
 
   const icon = <BookOpen className="size-8 text-muted-foreground" />;
   return (
@@ -165,5 +165,5 @@ function Lexicon({ projectId }: Readonly<{ projectId: string }>) {
 
 export default function LexiconPage() {
   const { t } = useI18n();
-  return <AnalyticsListPage title={t.weldpanel.analytics.lexicon.title}>{(project) => <Lexicon key={project.id} projectId={project.id} />}</AnalyticsListPage>;
+  return <AnalyticsListPage title={t.weldpanel.analytics.lexicon.title} skeleton={<PanelListSkeleton />}>{(project) => <Lexicon key={project.id} projectId={project.id} />}</AnalyticsListPage>;
 }

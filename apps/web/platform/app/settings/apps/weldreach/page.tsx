@@ -32,7 +32,6 @@ import {
   WELDREACH_SENDING_DEFAULTS,
   type ReachSettings,
 } from '@weldsuite/app-api-client/schemas/reach';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { NumberInput } from '@weldsuite/ui/components/number-input';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ReachAccessBoundary } from '@/app/weldreach/components/access-boundary';
@@ -46,6 +45,7 @@ import { createReachSchemaOptions } from '@/lib/reach/zod-error-map';
 import { isFeatureAvailable } from '@/lib/edition';
 import { TIMEZONES } from '@/lib/timezones';
 import { OutsideEuNotice } from '@/components/outside-eu/outside-eu-notice';
+import { AppSettingsSkeleton } from '../skeletons';
 
 /** The settings form: everything the PATCH accepts except the onboarding flag. */
 const settingsFormSchema = updateReachSettingsSchema.omit({ completeOnboarding: true });
@@ -78,7 +78,7 @@ export default function WeldReachSettingsPage() {
   const t = useTranslations();
   const { isInstalled, isLoading } = useAppAccess('weldreach');
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <AppSettingsSkeleton />;
   if (!isInstalled) {
     return <div className="flex items-center justify-center py-16 text-muted-foreground">{t('common.empty.appNotInstalled')}</div>;
   }
@@ -90,12 +90,11 @@ export default function WeldReachSettingsPage() {
 }
 
 export function ReachSettingsContent() {
-  const t = useTranslations();
   useBillingReturn();
 
   const settings = useReachSettings();
 
-  if (settings.isPending) return <PageLoader fullScreen={false} label={t('reach.common.loading')} />;
+  if (settings.isPending) return <AppSettingsSkeleton />;
   if (settings.isError || !settings.data) {
     return (
       <div className="p-6">

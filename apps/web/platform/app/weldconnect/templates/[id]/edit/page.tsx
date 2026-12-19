@@ -1,6 +1,6 @@
 
 import { useParams } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ConnectTemplateEditorSkeleton } from '@/app/weldconnect/skeletons';
 import { useTemplate } from '@/hooks/queries/use-automation-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import {
@@ -20,7 +20,7 @@ export default function TemplateEditPage() {
   const isLoading = isTemplateLoading || isEmailAccountsLoading || isMembersLoading;
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <ConnectTemplateEditorSkeleton />;
   }
 
   const template = templateResult?.data;

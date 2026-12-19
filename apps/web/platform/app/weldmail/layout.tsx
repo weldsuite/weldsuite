@@ -5,7 +5,7 @@ import { useAppAccess } from '@/hooks/use-app-access';
 import { installedAppsKeys } from '@/hooks/use-installed-apps';
 import type { InstalledApp } from '@/lib/api/apps';
 import { MailLayoutClient } from './components/mail-layout-client';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MailModuleSkeleton } from './skeletons';
 import { useI18n } from '@/lib/i18n/provider';
 import { markMailGatePassed } from './lib/open-timing';
 import { cachedWeldmailInstalled, canRenderMailGate } from './lib/mail-gate';
@@ -35,7 +35,7 @@ export default function MailLayout({
   }, [canRenderMail]);
 
   if (!canRenderMail) {
-    if (isLoading) return <PageLoader />;
+    if (isLoading) return <MailModuleSkeleton />;
     return <div className="flex items-center justify-center h-screen text-muted-foreground">{t.mail.layout.appNotInstalled}</div>;
   }
 

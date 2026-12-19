@@ -14,7 +14,7 @@ import {
 import { MessageDetail } from '../../../components/message-detail';
 import { getLabelDisplayName } from '../../../lib/label-config';
 import type { Mail } from '@/lib/api/types/apps/mail.types';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MailComposeSkeleton, MailMessageSkeleton } from '../../../skeletons';
 
 type EmailMessage = Mail.Email;
 
@@ -228,10 +228,10 @@ export default function UnifiedMessagePage() {
   }, [selectedMessage, messageId, threadMessages, threadId, resolvedAccountId, markThreadRead]);
 
   if (isDraft) {
-    return <PageLoader fullScreen={false} />;
+    return <MailComposeSkeleton />;
   }
 
-  if (messageLoading) return <PageLoader fullScreen={false} />;
+  if (messageLoading) return <MailMessageSkeleton />;
 
   if (!selectedMessage || !resolvedAccountId) {
     return (

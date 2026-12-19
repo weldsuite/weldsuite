@@ -1,5 +1,5 @@
 import { useParams } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CallDetailSkeleton } from '../skeletons';
 import { useVoipCall, useVoipCallTranscription } from '@/hooks/queries/use-voip-calls-queries';
 import { CallDetailClient } from './call-detail-client';
 import { AlertTriangle } from 'lucide-react';
@@ -14,7 +14,7 @@ export default function WeldCallDetailPage() {
   const { data: transcriptionData } = useVoipCallTranscription(callId);
 
   if (callLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <CallDetailSkeleton />;
   }
 
   const call = callData?.data;

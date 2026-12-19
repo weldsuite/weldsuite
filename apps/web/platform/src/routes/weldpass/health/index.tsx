@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/weldpass/passwords/health/page';
 import '@/lib/breadcrumbs/types';
+import { PassListSkeleton } from '@/app/weldpass/skeletons';
 
 /**
  * `?item=<itemId>` opens a flagged item on the report itself, so working
@@ -12,4 +13,5 @@ export const Route = createFileRoute('/weldpass/health/')({
     item: typeof search.item === 'string' && search.item ? search.item : undefined,
   }),
   component: PageComponent,
+  pendingComponent: PassListSkeleton,
 });

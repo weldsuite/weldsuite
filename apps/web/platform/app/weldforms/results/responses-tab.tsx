@@ -28,7 +28,7 @@ import {
 } from '@weldsuite/ui/components/dropdown-menu';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldformsResponsesBodySkeleton } from '@/app/weldforms/skeletons';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
@@ -181,7 +181,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
   }
 
   if (columnsQuery.isLoading || (list.isLoading && responses.length === 0)) {
-    return <PageLoader fullScreen={false} className="min-h-60" />;
+    return <WeldformsResponsesBodySkeleton />;
   }
   if (columnsQuery.error || list.error) {
     return <ErrorState message={t.weldformsResults.common.loadFailed} onRetry={() => { void columnsQuery.refetch(); void list.refetch(); }} />;

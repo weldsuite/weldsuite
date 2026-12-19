@@ -40,6 +40,7 @@ import { spanOf } from '../components/results/web-result';
 import { browserTimezone, defaultInterval, useDateRange } from '../lib/date-range';
 import { formatBucket, formatCompact, formatNumber, relativeChange } from '../lib/format';
 import { frustrationHref } from '../lib/observe-links';
+import { PanelOverviewSkeleton } from '../skeletons';
 
 export const FRUSTRATION_TYPES = ['rage', 'dead', 'quickback', 'excessive_scroll', 'errors'] as const;
 export type FrustrationKind = (typeof FRUSTRATION_TYPES)[number];
@@ -59,7 +60,7 @@ export default function FrustrationPage() {
   const { t } = useI18n();
   const tf = t.weldpanel.observe.frustration;
   return (
-    <AnalyticsListPage title={tf.title}>
+    <AnalyticsListPage title={tf.title} skeleton={<PanelOverviewSkeleton />}>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Frustration project={project} />

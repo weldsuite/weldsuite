@@ -10,7 +10,7 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Badge } from '@weldsuite/ui/components/badge';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
+import { SettingsCustomObjectDetailSkeleton } from '@/app/settings/skeletons';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import {
   Select,
@@ -87,12 +87,7 @@ export default function CustomObjectDetailPage() {
   }, [object]);
 
   if (isLoading) {
-    return (
-      <div className="space-y-4 p-6">
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-64 w-full" />
-      </div>
-    );
+    return <SettingsCustomObjectDetailSkeleton />;
   }
 
   if (!object) {

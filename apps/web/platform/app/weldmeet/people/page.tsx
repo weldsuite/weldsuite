@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { EntityGridSkeleton } from '@/components/entity-grid/components/grid-skeleton';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { getTranslations } from '@/lib/i18n';
 import {
@@ -79,7 +79,7 @@ export default function MeetPeoplePage() {
   };
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <EntityGridSkeleton />;
   }
 
   return (

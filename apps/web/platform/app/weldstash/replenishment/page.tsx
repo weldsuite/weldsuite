@@ -13,7 +13,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Settings } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { StashReplenishmentSkeleton } from '@/app/weldstash/skeletons';
 import { PageTabs } from '@weldsuite/ui/components/page-tabs';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 import { getTranslations } from '@/lib/i18n';
@@ -47,7 +47,7 @@ function ReplenishmentContent() {
       search: ((previous: Record<string, unknown>) => ({ ...previous, ...patch })) as never,
     });
 
-  if (settings.isLoading) return <PageLoader fullScreen={false} />;
+  if (settings.isLoading) return <StashReplenishmentSkeleton />;
   if (settings.isError || !settings.data) {
     return (
       <div className="p-6">
@@ -98,7 +98,7 @@ function ReplenishmentContent() {
 export default function WeldStashReplenishmentPage() {
   if (!isFeatureAvailable('stash-replenishment')) return <EditionUnavailablePage />;
   return (
-    <Suspense fallback={<PageLoader fullScreen={false} />}>
+    <Suspense fallback={<StashReplenishmentSkeleton />}>
       <ReplenishmentContent />
     </Suspense>
   );

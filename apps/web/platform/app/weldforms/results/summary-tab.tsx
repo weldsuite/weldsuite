@@ -4,7 +4,7 @@ import type { FormDetail } from '@weldsuite/app-api-client/schemas/weldforms';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldformsResultsBodySkeleton } from '@/app/weldforms/skeletons';
 import { useI18n } from '@/lib/i18n/provider';
 import { useFormSummary } from '@/hooks/queries/use-weldforms-results-queries';
 import { AiSummaryCard } from './ai-summary-card';
@@ -24,7 +24,7 @@ export function SummaryTab({ form }: Readonly<{ form: FormDetail }>) {
   const number = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
 
   let content: ReactNode;
-  if (query.isLoading) content = <PageLoader fullScreen={false} className="min-h-60" />;
+  if (query.isLoading) content = <WeldformsResultsBodySkeleton />;
   else if (query.error || !summary) content = <ErrorState onRetry={() => void query.refetch()} message={t.weldformsResults.common.loadFailed} />;
   else {
     content = (

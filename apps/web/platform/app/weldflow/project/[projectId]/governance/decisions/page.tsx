@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import type { ActiveFilter, FilterConfig } from '@weldsuite/ui/components/list-toolbar';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SubNavToolbar } from '@/app/weldflow/components/sub-nav';
 import { useObjectPanel } from '@/components/object-panel';
 import { useParams } from '@/lib/router';
@@ -20,6 +19,7 @@ import {
   deciderIdsOf,
   deciderOf,
 } from './_lib/decision-filters';
+import { FlowGovernanceListSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 /**
  * Governance › Decisions: the decision log as the standard list, under the
@@ -113,7 +113,7 @@ export default function DecisionsPage() {
       onDialog={setDialog}
     />
   );
-  if (decisionsQuery.isLoading) body = <PageLoader fullScreen={false} label={copy.title} />;
+  if (decisionsQuery.isLoading) body = <FlowGovernanceListSkeleton />;
   else if (decisionsQuery.isError && !decisionsQuery.data) {
     body = (
       <ErrorState

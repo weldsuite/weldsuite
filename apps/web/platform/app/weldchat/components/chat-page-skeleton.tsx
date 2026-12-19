@@ -1,8 +1,9 @@
+import { ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 
 export function ChatPageSkeleton() {
   return (
-    <div className="flex flex-col h-full">
+    <ScreenSkeleton>
       {/* Header skeleton */}
       <div className="flex items-center justify-between px-4 py-2.5 border-b flex-shrink-0">
         <div className="flex items-center gap-2">
@@ -37,6 +38,6 @@ export function ChatPageSkeleton() {
       <div className="px-4 pb-4">
         <Skeleton className="h-[42px] w-full rounded-lg" />
       </div>
-    </div>
+    </ScreenSkeleton>
   );
 }

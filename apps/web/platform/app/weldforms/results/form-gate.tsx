@@ -9,7 +9,6 @@ import { isApiError } from '@weldsuite/api-client';
 import type { FormDetail } from '@weldsuite/app-api-client/schemas/weldforms';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { FileQuestion } from 'lucide-react';
 import { useForm } from '@/hooks/queries/use-weldforms-queries';
 import { useI18n } from '@/lib/i18n/provider';
@@ -27,12 +26,13 @@ export function errorMessage(err: unknown, fallback: string): string {
 export function FormGate({
   formId,
   children,
-}: Readonly<{ formId: string; children: (form: FormDetail) => ReactNode }>) {
+  fallback,
+}: Readonly<{ formId: string; children: (form: FormDetail) => ReactNode; fallback: ReactNode }>) {
   const { t } = useI18n();
   const tc = t.weldformsResults.common;
   const { data: form, isLoading, error, refetch } = useForm(formId);
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return fallback;
   if (error || !form) {
     if (isApiError(error) && error.status === 404) {
       return (

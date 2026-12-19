@@ -8,10 +8,10 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { useI18n } from '@/lib/i18n/provider';
 import { useUserPreferences, useUpdateUserPreferences } from '@/hooks/queries/use-settings-queries';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { AppIcon } from '@/components/app-icon';
 import { HOME_WIDGETS, WIDGETS_BY_MODULE, emptySlots, isWidgetEnabled, isWidgetOffered, type NullableSlot } from '@/lib/home-widgets/registry';
 import { WIDGET_MODULES, type HomeWidgetDefinition, type HomeWidgetSlot, type WidgetId, type WidgetModule } from '@/lib/home-widgets/types';
+import { AppSettingsSkeleton } from '../skeletons';
 
 function readSlotsFrom(prefs: ReturnType<typeof useUserPreferences>['data']): [NullableSlot, NullableSlot] {
   const persisted = prefs?.uiPreferences?.homeWidgets?.slots;
@@ -146,7 +146,7 @@ export default function WeldsuiteSettingsForm() {
     if (!dirty) setSlots(initial);
   }, [initial, dirty]);
 
-  if (prefsQuery.isLoading) return <PageLoader fullScreen={false} />;
+  if (prefsQuery.isLoading) return <AppSettingsSkeleton />;
 
   const setSlot = (i: 0 | 1) => (next: NullableSlot) => {
     setSlots((prev) => {

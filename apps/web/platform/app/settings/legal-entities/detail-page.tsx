@@ -12,7 +12,6 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { DetailHeader, DetailPage, TabBody } from '@weldsuite/ui/components/page-layout';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { ErrorBanner, ErrorState } from '@weldsuite/ui/components/error-banner';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
@@ -28,6 +27,7 @@ import { AccessTab } from './access-tab';
 import { BankAccountsTab } from './bank-accounts-tab';
 import { GeneralTab } from './general-tab';
 import { UsageTab } from './usage-tab';
+import { SettingsLegalEntityDetailSkeleton } from '@/app/settings/skeletons';
 
 const TAB_IDS = ['general', 'registrations', 'bank-accounts', 'used-by', 'access'] as const;
 type TabId = (typeof TAB_IDS)[number];
@@ -88,7 +88,7 @@ export default function LegalEntityDetailPage() {
   }
 
   if (!canRead) return <ErrorState message={tl.noAccess} />;
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <SettingsLegalEntityDetailSkeleton />;
   if (error || !entity) {
     return <ErrorState message={td.notFound} onRetry={() => refetch()} retryLabel={tl.retry} />;
   }

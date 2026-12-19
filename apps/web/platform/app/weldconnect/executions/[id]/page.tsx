@@ -3,7 +3,7 @@ import { AlertCircle, SearchX } from 'lucide-react';
 import { isApiError } from '@weldsuite/api-client';
 import { Button } from '@weldsuite/ui/components/button';
 import { Link, useParams } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ConnectExecutionDetailSkeleton } from '@/app/weldconnect/skeletons';
 import {
   isActiveExecutionStatus,
   useExecution,
@@ -32,7 +32,7 @@ export default function ExecutionDetailPage() {
   const logsQuery = useExecutionLogs(id, !!execution, isRunning);
 
   if (executionQuery.isLoading || (execution && (stepsQuery.isLoading || logsQuery.isLoading))) {
-    return <PageLoader fullScreen={false} />;
+    return <ConnectExecutionDetailSkeleton />;
   }
 
   if (!execution) {

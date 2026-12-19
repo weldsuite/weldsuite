@@ -4,10 +4,11 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useRaidMatrix } from '@/hooks/queries/use-project-control-queries';
 import { applyRegisterFilters, itemsOfKind } from './_lib/raid';
 import { filterRisksByCell, isOpenItem, sortRisks, type MatrixCellRef } from './_lib/risk';
-import { RaidEmptyState, RaidErrorState, RaidLoadingState } from './_components/raid-states';
+import { RaidEmptyState, RaidErrorState } from './_components/raid-states';
 import { RiskMatrix } from './_components/risk-matrix';
 import { RiskRegister } from './_components/risk-register';
 import { useRaid } from './_components/raid-context';
+import { FlowRaidRisksSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 /** RAID › Risks: the 5 x 5 matrix, then the risk register as the standard list. */
 export default function RaidRisksPage() {
@@ -33,7 +34,7 @@ export default function RaidRisksPage() {
     setCell(null);
   };
 
-  if (isLoading) return <RaidLoadingState />;
+  if (isLoading) return <FlowRaidRisksSkeleton />;
   if (isError) return <RaidErrorState />;
   if (risks.length === 0) return <RaidEmptyState kind="risk" />;
 

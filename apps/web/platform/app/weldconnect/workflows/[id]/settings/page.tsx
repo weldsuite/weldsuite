@@ -6,7 +6,7 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { AlertTriangle, Loader2, GitPullRequest, History, RotateCw, Settings, type LucideIcon } from 'lucide-react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ConnectWorkflowSettingsBodySkeleton, ConnectWorkflowSettingsSkeleton } from '@/app/weldconnect/skeletons';
 import { Link, useParams } from '@/lib/router';
 import { toast } from 'sonner';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
@@ -163,7 +163,7 @@ export function WorkflowSettingsContent({ workflowId, basePath = '/weldconnect/w
   };
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return hideHeader ? <ConnectWorkflowSettingsBodySkeleton /> : <ConnectWorkflowSettingsSkeleton />;
   }
 
   if (isError || !workflow) {

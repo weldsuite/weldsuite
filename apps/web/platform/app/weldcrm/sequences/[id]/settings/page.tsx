@@ -4,7 +4,7 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { WorkflowSettingsContent } from '@/app/weldconnect/workflows/[id]/settings/page';
 import { useSequence } from '@/hooks/queries/use-sequences-queries';
 import { SequenceWizardNav } from '../components/sequence-wizard-nav';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CrmSequenceSettingsSkeleton } from '@/app/weldcrm/skeletons';
 
 export default function SequenceSettingsPage() {
   const params = useParams();
@@ -13,7 +13,7 @@ export default function SequenceSettingsPage() {
   const { data: sequenceResp, isLoading } = useSequence(workflowId);
 
   if (isLoading || !sequenceResp?.data) {
-    return <PageLoader />;
+    return <CrmSequenceSettingsSkeleton />;
   }
 
   const sequence = sequenceResp.data;

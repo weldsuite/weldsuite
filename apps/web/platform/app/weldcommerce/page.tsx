@@ -11,6 +11,7 @@ import { useCommerceOverview, type CommerceRecentOrder } from '@/hooks/queries/u
 import { Link } from '@/lib/router';
 import { getTranslations } from '@/lib/i18n';
 import { fill } from './lib/text';
+import { CommerceOverviewSkeleton } from './skeletons';
 import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 
 function statusTone(status: string | null): SoftTone {
@@ -58,6 +59,7 @@ export default function WeldCommerceOverview() {
       </div>
     );
   }
+  if (isLoading) return <CommerceOverviewSkeleton />;
 
   const columns: ListTableColumn<CommerceRecentOrder>[] = [
     {

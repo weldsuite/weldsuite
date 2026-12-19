@@ -5,7 +5,6 @@ import {
   Calendar,
   Send,
   Trash,
-  Loader2,
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
@@ -19,6 +18,7 @@ import { useCancelScheduledEmail } from '../components/cancel-scheduled-dialog';
 import { useScheduledEmails } from '@/hooks/queries/use-mail-queries';
 import { useQueryClient } from '@tanstack/react-query';
 import { useI18n } from '@/lib/i18n/provider';
+import { MailScheduledSkeleton } from '../skeletons';
 
 interface ScheduledEmail {
   id: string;
@@ -81,14 +81,7 @@ export function ScheduledClient() {
     return new Date(email.scheduledFor).toDateString() !== new Date().toDateString();
   });
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center gap-2 py-8">
-        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-        <span className="text-sm text-muted-foreground">{t.mail.shared.loading}</span>
-      </div>
-    );
-  }
+  if (isLoading) return <MailScheduledSkeleton />;
 
   const renderEmailCard = (email: ScheduledEmail, showDate: boolean) => (
     <Card key={email.id}>

@@ -23,9 +23,9 @@ import {
 
 type IntegrationConnectionWithDeals = IntegrationConnection & { opportunitiesSynced?: number };
 import { FieldMappingEditor } from '@/components/settings/field-mapping-editor';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
+import { IntegrationDetailSkeleton } from '@/app/settings/integrations/skeletons';
 
 function formatDate(dateStr: string | null): string | null {
   if (!dateStr) return null;
@@ -69,7 +69,7 @@ export default function CrmSyncSettingsPage() {
   const pendingConflicts = conflictsRes?.data || [];
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <IntegrationDetailSkeleton />;
   }
 
   if (!connection) {

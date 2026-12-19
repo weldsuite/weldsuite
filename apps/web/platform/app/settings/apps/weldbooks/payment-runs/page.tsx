@@ -3,11 +3,11 @@ import { Link } from '@tanstack/react-router';
 import { Landmark } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useI18n } from '@/lib/i18n/provider';
 import { useBankAccounts } from '@/hooks/queries/use-weldbooks-banking-queries';
 import { UsOnlyGate } from '@/app/weldbooks/payment-runs/components/payment-runs-frame';
 import { isPaymentBankAccount } from '@/app/weldbooks/payment-runs/new/new-run-model';
+import { SettingsTabCardsSkeleton } from '../../skeletons';
 
 /** The bank accounts a vendor payment can come from, each with the way to its payment settings. */
 export default function PaymentSettingsListPage() {
@@ -19,7 +19,7 @@ export default function PaymentSettingsListPage() {
 
   let body: React.ReactNode;
   if (isLoading) {
-    body = <PageLoader fullScreen={false} />;
+    body = <SettingsTabCardsSkeleton />;
   } else if (isError) {
     body = (
       <div className="space-y-2">

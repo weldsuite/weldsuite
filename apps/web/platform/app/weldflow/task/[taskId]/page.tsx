@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useParams, useRouter } from '@/lib/router';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useTaskById } from '@/components/objects/task/use-task-data';
+import { FlowMyTasksSkeleton } from '@/app/weldflow/skeletons';
 
 /**
  * Stable, project-independent task link: `/weldflow/task/{taskId}`.
@@ -35,5 +35,5 @@ export default function TaskLinkPage() {
     );
   }
 
-  return <PageLoader />;
+  return <FlowMyTasksSkeleton />;
 }

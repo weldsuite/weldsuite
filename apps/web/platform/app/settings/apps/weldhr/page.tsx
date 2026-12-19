@@ -1,7 +1,6 @@
 import { Banknote, Building2, Lock, MapPin, Plane, UserCog } from 'lucide-react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { getTranslations } from '@/lib/i18n';
 import { emptyIcon } from '@/app/weldhr/components/page-kit';
@@ -10,6 +9,7 @@ import { LeaveTypesTab } from '@/app/weldhr/settings/components/leave-types-tab'
 import { SelfServiceTab } from '@/app/weldhr/settings/components/self-service-tab';
 import { WorkLocationsTab } from '@/app/weldhr/settings/components/work-locations-tab';
 import { PaySchedulesTab } from './pay-schedules-tab';
+import { SettingsTabsLoadingSkeleton } from '../skeletons';
 
 const HR_TABS = ['departments', 'leave-types', 'work-locations', 'self-service'] as const;
 const TABS = [...HR_TABS, 'pay-schedules'] as const;
@@ -63,7 +63,7 @@ export default function WeldHrSettingsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{ts.weldhr.title}</h1>
         <p className="text-muted-foreground">{ts.weldhr.description}</p>
       </div>
-      {waitingForPayroll && <PageLoader fullScreen={false} />}
+      {waitingForPayroll && <SettingsTabsLoadingSkeleton tabs={5} />}
       {!waitingForPayroll && activeTab && (
         <>
           <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={setTab} overflow="dropdown" />

@@ -8,7 +8,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
 import { Label } from '@weldsuite/ui/components/label';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MergeRowsSkeleton } from '@/app/weldmerge/skeletons';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
 import {
   MERGE_FINDING_KINDS,
@@ -248,7 +248,7 @@ function FindingsList() {
 
   let content;
   if (findings.isLoading) {
-    content = <PageLoader fullScreen={false} />;
+    content = <MergeRowsSkeleton columns={4} dense avatar={false} />;
   } else if (findings.isError) {
     content = <ErrorState message={ts.loadFailed} retryLabel={tm.retry} onRetry={() => void findings.refetch()} />;
   } else {

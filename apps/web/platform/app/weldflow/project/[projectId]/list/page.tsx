@@ -1,9 +1,9 @@
 import { useParams } from '@/lib/router';
 import { TasksView } from '@/components/weldflow/tasks/tasks-view';
 import { useProjectTasks } from '@/hooks/queries/use-projects-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useI18n } from '@/lib/i18n/provider';
 import { ListLoadError } from '@/app/weldflow/components/list-load-error';
+import { FlowProjectListSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 export default function ProjectListPage() {
   const params = useParams();
@@ -12,7 +12,7 @@ export default function ProjectListPage() {
 
   const { data, isLoading, isError, refetch } = useProjectTasks(projectId, { pageSize: 100 });
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <FlowProjectListSkeleton />;
   if (isError && !data) {
     return (
       <ListLoadError

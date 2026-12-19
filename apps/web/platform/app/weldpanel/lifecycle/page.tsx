@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import type { PanelLifecycleSpec } from '@weldsuite/app-api-client/schemas/weldpanel-query';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useWeldPanelLifecycle } from '@/hooks/queries/use-weldpanel-analysis-queries';
 import { useI18n } from '@/lib/i18n/provider';
@@ -21,6 +20,7 @@ import { defaultReportName, emptyLifecycleDraft, isLifecycleReady, lifecycleDraf
 import { csvFilename } from '../lib/csv';
 import { parseRange, useDateRange } from '../lib/date-range';
 import { lifecycleCsvRows } from '../lib/explore-csv';
+import { PanelReportSkeleton } from '../skeletons';
 
 function Builder({ projectId }: Readonly<{ projectId: string }>) {
   const { t } = useI18n();
@@ -44,7 +44,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
   const spec = useMemo<PanelLifecycleSpec>(() => ({ ...draft, projectId, dateRange: range }), [draft, projectId, range]);
   const { data, error, isLoading, refetch } = useWeldPanelLifecycle(spec, { enabled: ready });
 
-  if (saved.isLoading) return <PageLoader fullScreen={false} label={t.weldpanel.analytics.insights.loadingReport} />;
+  if (saved.isLoading) return <PanelReportSkeleton />;
 
   return (
     <ReportLayout
@@ -112,7 +112,7 @@ export default function LifecyclePage() {
   const { t } = useI18n();
   const tx = t.weldpanel.explore.lifecycle;
   return (
-    <AnalyticsListPage title={tx.title}>
+    <AnalyticsListPage title={tx.title} skeleton={<PanelReportSkeleton />}>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Builder projectId={project.id} />

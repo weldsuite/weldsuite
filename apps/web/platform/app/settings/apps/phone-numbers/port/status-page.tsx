@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/componen
 import { Alert, AlertDescription, AlertTitle } from '@weldsuite/ui/components/alert';
 import { ArrowLeft, RefreshCw, X, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import {
   usePortingOrder,
   useRefreshPortingOrder,
@@ -15,6 +14,7 @@ import {
 import { getTranslations } from '@/lib/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
+import { PortStatusSkeleton } from '../skeletons';
 
 const STATUS_VARIANTS: Record<PortingOrderStatus, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; }> = {
   draft: { variant: 'secondary' },
@@ -38,7 +38,7 @@ export default function PortStatusPage() {
   const refresh = useRefreshPortingOrder(id);
   const cancel = useCancelPortingOrder();
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <PortStatusSkeleton />;
   if (!order) {
     return (
       <div className="mx-auto max-w-3xl p-6">

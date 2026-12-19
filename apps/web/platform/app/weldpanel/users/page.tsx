@@ -11,7 +11,6 @@ import type { PanelProjectDto } from '@weldsuite/app-api-client/schemas/weldpane
 import type { PanelPersonDto } from '@weldsuite/app-api-client/schemas/weldpanel-objects';
 import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig } from '@/components/panel-entity-list';
 import { useWeldPanelCohorts, useWeldPanelPeople } from '@/hooks/queries/use-weldpanel-queries';
 import { useI18n } from '@/lib/i18n/provider';
@@ -23,6 +22,7 @@ import { QueryErrorState } from '../components/query-error-state';
 import { csvFilename } from '../lib/csv';
 import { formatDate } from '../lib/format';
 import { personDisplayName } from '../lib/people';
+import { PanelListSkeleton } from '../skeletons';
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -49,7 +49,7 @@ export default function UsersPage() {
   const canRead = useCan('panel_people:read');
   const tu = t.weldpanel.observe.users;
   return (
-    <AnalyticsListPage title={tu.title}>
+    <AnalyticsListPage title={tu.title} skeleton={<PanelListSkeleton />}>
       {(project) => (canRead ? <UsersList project={project} /> : <EmptyState icon={Users} title={tu.title} description={t.weldpanel.observe.common.noPermission} />)}
     </AnalyticsListPage>
   );
@@ -129,7 +129,7 @@ function UsersList({ project }: Readonly<{ project: PanelProjectDto }>) {
   ];
 
   // The shared list words its own first-load state in English only.
-  if (isLoading && !data) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading && !data) return <PanelListSkeleton />;
 
   return (
     <>

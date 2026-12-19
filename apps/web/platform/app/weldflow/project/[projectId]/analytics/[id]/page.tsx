@@ -4,9 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { analyticsApi } from '@/app/weldflow/lib/api-client';
 import { projectKeys } from '@/hooks/queries/use-projects-queries';
 import { ProjectReportViewClient } from './_components/project-report-view-client';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { PageColumn } from '@weldsuite/ui/components/page-layout';
 import { useI18n } from '@/lib/i18n/provider';
+import { FlowProjectReportSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 export default function ProjectAnalyticsReportPage() {
   const { t } = useI18n();
@@ -27,7 +27,7 @@ export default function ProjectAnalyticsReportPage() {
     enabled: !!reportId,
   });
 
-  if (reportLoading || chartsLoading) return <PageLoader fullScreen={false} />;
+  if (reportLoading || chartsLoading) return <FlowProjectReportSkeleton />;
 
   // `GET /project-analytics/reports/:id` answers `{ report, charts }`, not the report itself.
   const report = reportResult?.data?.report;

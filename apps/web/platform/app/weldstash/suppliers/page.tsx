@@ -1,7 +1,7 @@
 import { Suspense, useMemo, useCallback } from 'react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { useDebounce } from '@/hooks/use-debounce';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { StashListSkeleton } from '@/app/weldstash/skeletons';
 import {
   useInfiniteWeldstashSuppliers,
   type WmsSupplier,
@@ -69,7 +69,7 @@ function SuppliersPageContent() {
 
 export default function WeldStashSuppliersPage() {
   return (
-    <Suspense fallback={<PageLoader fullScreen={false} />}>
+    <Suspense fallback={<StashListSkeleton />}>
       <SuppliersPageContent />
     </Suspense>
   );

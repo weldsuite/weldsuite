@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useI18n } from '@/lib/i18n/provider';
+import { NotFoundSkeleton } from '@/app/skeletons';
 
 export const Route = createFileRoute('/$')({
   component: NotFoundPage,
+  pendingComponent: NotFoundSkeleton,
 });
 
 function NotFoundPage() {

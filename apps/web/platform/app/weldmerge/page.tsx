@@ -7,7 +7,7 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { ListDetailLayout } from '@weldsuite/ui/components/list-detail-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MergeInboxSkeleton, MergeRowsSkeleton } from '@/app/weldmerge/skeletons';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { cn } from '@weldsuite/ui/lib/utils';
 import type { MergeInboxItem } from '@weldsuite/app-api-client/schemas/weldmerge';
@@ -94,7 +94,7 @@ export default function WeldMergeInboxPage() {
   };
 
   // The inbox itself fills the page; the snoozed and archived views load inside it, under the filter.
-  if (inbox.isLoading && view === 'active') return <PageLoader fullScreen={false} />;
+  if (inbox.isLoading && view === 'active') return <MergeInboxSkeleton />;
   if (inbox.isError && view === 'active') {
     return <ErrorState message={tm.loadFailed} retryLabel={tm.retry} onRetry={() => void inbox.refetch()} />;
   }
@@ -186,7 +186,7 @@ export default function WeldMergeInboxPage() {
     <div className="flex h-full flex-col">
       {header}
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {inbox.isLoading && <PageLoader fullScreen={false} className="min-h-40" />}
+        {inbox.isLoading && <MergeRowsSkeleton columns={0} />}
         {inbox.isError && (
           <ErrorState message={tm.loadFailed} retryLabel={tm.retry} onRetry={() => void inbox.refetch()} className="m-4" />
         )}

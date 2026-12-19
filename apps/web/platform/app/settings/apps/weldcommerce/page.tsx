@@ -10,7 +10,6 @@
 
 import { useCallback } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
@@ -21,6 +20,7 @@ import { ChannelsTab } from './channels-tab';
 import { GeneralTab } from './general-tab';
 import { PaymentsTab } from './payments-tab';
 import { OnlineStoreTab } from './online-store-tab';
+import { SettingsCommerceSkeleton } from '../skeletons';
 
 type SettingsTab = 'general' | 'channels' | 'payments' | 'online-store';
 
@@ -85,7 +85,7 @@ export default function WeldCommerceSettingsPage() {
   const { isInstalled, isLoading } = useAppAccess('weldcommerce');
 
   if (!isFeatureAvailable('commerce')) return <EditionUnavailablePage />;
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <SettingsCommerceSkeleton />;
   if (!isInstalled) {
     return <div className="flex items-center justify-center py-16 text-muted-foreground">{t.notInstalled}</div>;
   }

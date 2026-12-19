@@ -2,8 +2,8 @@
 import { useEffect } from 'react';
 import { useAuth } from '@/lib/auth';
 import { useRouter, useSearchParams } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { WelcomeClient } from './welcome-client';
+import { WelcomeSkeleton } from '../onboarding/skeletons';
 
 export default function WelcomePage() {
   const { userId, orgId, isLoaded } = useAuth();
@@ -26,7 +26,7 @@ export default function WelcomePage() {
   }, [isLoaded, userId, orgId, router]);
 
   if (!isLoaded || (userId && orgId) || (userId && !orgId)) {
-    return <PageLoader />;
+    return <WelcomeSkeleton />;
   }
 
   // Pass any error params

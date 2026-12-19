@@ -15,7 +15,6 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { HrPayRunDetail } from '@weldsuite/app-api-client/domains/weldhr-payroll';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import {
   useApproveHrPayRun,
   useCalculateHrPayRun,
@@ -41,10 +40,11 @@ import { DetailHeader, DetailPage } from '@weldsuite/ui/components/page-layout';
 import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
+import { HrPayrollRunSkeleton } from '../../../skeletons';
 
 export default function WeldHrPayrollRunPage() {
   return (
-    <PayrollGate>
+    <PayrollGate skeleton={<HrPayrollRunSkeleton />}>
       <RunDetail />
     </PayrollGate>
   );
@@ -96,7 +96,7 @@ function RunDetail() {
   const [inputsFor, setInputsFor] = useState<{ employeeId: string; name: string } | null>(null);
   const [payslipId, setPayslipId] = useState<string | null>(null);
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <HrPayrollRunSkeleton />;
   if (!run) {
     return (
       <DetailPage>

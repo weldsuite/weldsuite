@@ -10,6 +10,7 @@ import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useAuth } from '@/lib/auth';
+import { ChatConversationSkeleton } from '../skeletons';
 import { channelCrumbLabel, type CrumbChannel } from '../lib/channel-crumb';
 
 /**
@@ -46,9 +47,10 @@ export default function ThreadPage() {
     { label: t.weldchat.thread.title },
   ]);
 
-  // Nothing while the channel loads; a DM's thread, or one whose channel can't
-  // be loaded, shows on this page.
-  if (opensInPanel || (!channel && !isError)) return null;
+  // The conversation's skeleton while the channel loads (and while a channel's
+  // thread hands itself to the side panel); a DM's thread, or one whose channel
+  // can't be loaded, shows on this page.
+  if (opensInPanel || (!channel && !isError)) return <ChatConversationSkeleton />;
 
   return (
     <div className="flex flex-col h-full">

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useParams, useRouter } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CrmSequenceEditorSkeleton } from '@/app/weldcrm/skeletons';
 
 export default function SequenceEditPage() {
   const { id } = useParams<{ id: string }>();
@@ -10,5 +10,5 @@ export default function SequenceEditPage() {
     if (id) router.replace(`/weldcrm/sequences/${id}`);
   }, [id, router]);
 
-  return <PageLoader fullScreen={false} />;
+  return <CrmSequenceEditorSkeleton />;
 }

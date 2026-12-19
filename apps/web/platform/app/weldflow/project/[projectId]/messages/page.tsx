@@ -2,7 +2,7 @@
 import { useParams } from '@/lib/router';
 import { MessagesClient } from './messages-client';
 import { useProjectMessages } from '@/hooks/queries/use-projects-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { FlowProjectMessagesSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 export default function ProjectMessagesPage() {
   const params = useParams();
@@ -10,7 +10,7 @@ export default function ProjectMessagesPage() {
 
   const { data, isLoading, error } = useProjectMessages(projectId);
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <FlowProjectMessagesSkeleton />;
 
   return <MessagesClient projectId={projectId} initialMessages={data?.data || []} error={error ? String(error) : null} />;
 }

@@ -10,7 +10,6 @@ import { useState } from 'react';
 import { useParams } from '@tanstack/react-router';
 import { useCan } from '@weldsuite/permissions/react';
 import { Badge } from '@weldsuite/ui/components/badge';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { targetOf, useSignTemplate } from '@/hooks/queries/use-weldsign-queries';
@@ -20,6 +19,7 @@ import { FieldsStep } from '../../envelope/fields-step';
 import { isNotFound } from '../../lib/errors';
 import { RolesStep } from './roles-step';
 import { TemplateSettingsStep } from './settings-step';
+import { SignEditorSkeleton } from '../../skeletons';
 
 const STEPS = ['documents', 'roles', 'fields', 'settings'] as const;
 type TemplateStep = (typeof STEPS)[number];
@@ -46,7 +46,7 @@ function TemplateEditor({ templateId }: Readonly<{ templateId: string }>) {
   );
 
   if (!canRead) return <div className="p-10 text-center text-muted-foreground">{tt.noAccess}</div>;
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <SignEditorSkeleton />;
   if (error || !template) {
     return <div className="p-10 text-center text-muted-foreground">{isNotFound(error) ? tt.editor.notFound : tt.editor.loadFailed}</div>;
   }

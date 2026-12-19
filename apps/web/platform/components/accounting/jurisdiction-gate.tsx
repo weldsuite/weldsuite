@@ -4,7 +4,7 @@ import { Landmark } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MatchedScreenSkeleton } from '@/components/route-pending-skeleton';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCurrentJurisdiction, type CurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
 
@@ -51,22 +51,28 @@ interface JurisdictionGateProps {
   when: (jurisdiction: CurrentJurisdiction) => boolean;
   /** Name of the feature, for the title of the not-available screen. */
   feature: string;
+  /**
+   * Shown while the jurisdiction loads. Defaults to the opened screen's
+   * skeleton, which fits a gate around a whole screen; a gate around one part
+   * of a screen passes that part's skeleton.
+   */
+  fallback?: ReactNode;
   children: ReactNode;
 }
 
 /**
  * Shows `children` only for an entity whose jurisdiction passes `when`. Waits
- * (loader) while the jurisdiction is unknown, shows an error state when it
+ * (skeleton) while the jurisdiction is unknown, shows an error state when it
  * could not be loaded, and otherwise the shared not-available screen. Nothing
  * inside is mounted until the gate is open, so its queries never run for an
  * entity that does not have the feature.
  */
-export function JurisdictionGate({ when, feature, children }: Readonly<JurisdictionGateProps>) {
+export function JurisdictionGate({ when, feature, fallback, children }: Readonly<JurisdictionGateProps>) {
   const current = useCurrentJurisdiction();
 
   if (!current.isResolved) {
     if (current.isError) return <ErrorState className="m-4 sm:m-6" />;
-    return <PageLoader fullScreen={false} />;
+    return <>{fallback ?? <MatchedScreenSkeleton />}</>;
   }
   if (!when(current)) {
     return <JurisdictionUnavailable feature={feature} country={current.jurisdiction?.name} />;

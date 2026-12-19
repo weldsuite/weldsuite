@@ -8,7 +8,7 @@
 import { Suspense, useCallback, useMemo } from 'react';
 import { Truck } from 'lucide-react';
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { StashListSkeleton } from '@/app/weldstash/skeletons';
 import { PARCEL_STATUSES, type Parcel } from '@weldsuite/app-api-client/schemas/shipping';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel';
@@ -91,7 +91,7 @@ function ShipmentsPageContent() {
 
 export default function WeldStashShipmentsPage() {
   return (
-    <Suspense fallback={<PageLoader fullScreen={false} />}>
+    <Suspense fallback={<StashListSkeleton />}>
       <ShipmentsPageContent />
     </Suspense>
   );

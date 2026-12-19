@@ -15,7 +15,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { ListTable, type ListTableColumn, type ListTableGroup } from '@weldsuite/ui/components/list-table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { StashReplenishmentRowsSkeleton } from '@/app/weldstash/skeletons';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { useDebounce } from '@/hooks/use-debounce';
 import { getLocale, getTranslations } from '@/lib/i18n';
@@ -253,7 +253,7 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {plansQuery.isLoading && <PageLoader fullScreen={false} />}
+        {plansQuery.isLoading && <StashReplenishmentRowsSkeleton />}
         {plansQuery.isError && (
           <div className="p-6">
             <ErrorState

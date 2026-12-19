@@ -7,13 +7,12 @@ import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useParams, useRouter, useSearchParams } from '@/lib/router';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { Button } from '@weldsuite/ui/components/button';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { useActivateAgent, useAgent, useAgentMainChat, usePauseAgent } from '@/hooks/queries/use-agent-queries';
 import { useAgentRoutines } from '@/hooks/queries/use-agent-parity-queries';
 import { AgentAvatar } from '../components/agent-avatar';
 import { agentNeedsSetup } from '../components/agent-state';
 import { AgentChat } from '../components/chat/agent-chat';
-import { ChatSkeleton } from '../components/chat/chat-skeleton';
+import { AgentChatPageSkeleton } from '../skeletons';
 import { errorMessage } from '../components/chat/labels';
 import { AgentSettingsSheet, SETTINGS_TABS, type SettingsTab } from '../components/settings/agent-settings-sheet';
 import { formatNextRun } from '../components/routine-schedule';
@@ -100,19 +99,7 @@ export default function AgentDetailPage() {
 
   // Another agent's page is opening: show its loading state, never the previous agent's chat.
   if (isLoading || (agent && agent.id !== id)) {
-    return (
-      <div className="flex h-full w-full flex-col bg-background" key={id}>
-        <div className="flex h-[53px] items-center gap-2 border-b px-4">
-          <Skeleton className="h-[26px] w-[26px] rounded-lg" />
-          <Skeleton className="h-4 w-40" />
-        </div>
-        <div className="min-h-0 flex-1 overflow-hidden">
-          <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-            <ChatSkeleton />
-          </div>
-        </div>
-      </div>
-    );
+    return <AgentChatPageSkeleton key={id} />;
   }
 
   if (!agent) {

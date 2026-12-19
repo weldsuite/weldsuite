@@ -23,10 +23,10 @@ import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfi
 import { useParams, useRouter } from '@/lib/router';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { useBoardList, useBoardMutations, type BoardMeta } from '@/app/weldboard/store/use-board-store';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { FlowProjectListSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 interface WhiteboardItem {
   id: string;
@@ -256,7 +256,7 @@ export default function WhiteboardPage() {
     }
   };
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <FlowProjectListSkeleton />;
 
   if (loadFailed && items.length === 0) {
     return (

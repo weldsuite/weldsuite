@@ -9,13 +9,14 @@ import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { AnalyticsPage } from '../components/analytics-page';
 import { LivePanel } from './live-panel';
+import { PanelLiveSkeleton } from '../skeletons';
 
 export default function LivePage() {
   const { t } = useI18n();
   const tl = t.weldpanel.observe.live;
   useBreadcrumbs([{ label: t.weldpanel.breadcrumb.home, href: '/weldpanel' }, { label: tl.title }]);
   return (
-    <AnalyticsPage title={tl.title} description={tl.description} bare>
+    <AnalyticsPage title={tl.title} skeleton={<PanelLiveSkeleton />} description={tl.description} bare>
       {(project) => (
         <div className="h-full overflow-y-auto bg-background">
           <h1 className="sr-only">{tl.title}</h1>

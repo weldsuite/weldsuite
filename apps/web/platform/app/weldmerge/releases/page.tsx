@@ -5,7 +5,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MergeRowsSkeleton } from '@/app/weldmerge/skeletons';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import type { MergeReleaseDto, MergeReleaseStatus } from '@weldsuite/app-api-client/schemas/weldmerge-across';
@@ -100,7 +100,7 @@ export default function WeldMergeReleasesPage() {
 
   let content: ReactNode;
   if (releases.isLoading) {
-    content = <PageLoader fullScreen={false} />;
+    content = <MergeRowsSkeleton />;
   } else if (releases.isError) {
     content = <ErrorState message={tr.loadFailed} retryLabel={tm.retry} onRetry={() => void releases.refetch()} />;
   } else if (noRepositories && rows.length === 0) {

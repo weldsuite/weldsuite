@@ -121,10 +121,10 @@ beforeEach(() => {
 });
 
 describe('SubscriptionsPage', () => {
-  it('shows a loader while the mailboxes load', () => {
+  it('shows the screen skeleton while the mailboxes load', () => {
     state.accounts = { data: undefined, isLoading: true };
-    render(<SubscriptionsPage />);
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    const { container } = render(<SubscriptionsPage />);
+    expect(container.querySelector('[data-slot="screen-skeleton"]')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Scan mailbox' })).not.toBeInTheDocument();
   });
 
@@ -212,8 +212,8 @@ describe('SubscriptionsPage', () => {
 
   it('shows no list while the subscriptions load', () => {
     state.subscriptions = { data: undefined, isLoading: true };
-    render(<SubscriptionsPage />);
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    const { container } = render(<SubscriptionsPage />);
+    expect(container.querySelector('[data-slot="screen-skeleton"]')).toBeInTheDocument();
     expect(screen.queryByText('No subscriptions found')).not.toBeInTheDocument();
   });
 

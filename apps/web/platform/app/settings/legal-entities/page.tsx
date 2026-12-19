@@ -15,13 +15,13 @@ import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
 import { useLegalEntities } from '@/hooks/queries/use-legal-entities-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { CreateLegalEntityDialog } from './create-dialog';
 import { useLegalFormLabel } from './legal-forms';
+import { SettingsTableBodySkeleton } from '@/app/settings/skeletons';
 
 export default function LegalEntitiesSettingsPage() {
   const { t } = useI18n();
@@ -118,7 +118,7 @@ export default function LegalEntitiesSettingsPage() {
   if (!canRead) {
     content = <EmptyState icon={Lock} title={tl.noAccess} />;
   } else if (isLoading) {
-    content = <PageLoader fullScreen={false} className="min-h-[200px] pb-0" />;
+    content = <SettingsTableBodySkeleton />;
   } else if (error) {
     content = <ErrorState message={tl.loadFailed} onRetry={() => refetch()} retryLabel={tl.retry} />;
   } else {

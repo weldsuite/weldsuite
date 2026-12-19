@@ -3,7 +3,7 @@ import { useParams } from '@/lib/router';
 import { MembersClient } from './members-client';
 import { useProjectMembers, useProjectAvailableUsers } from '@/hooks/queries/use-projects-queries';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { FlowProjectMembersSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 export default function MembersPage() {
   const params = useParams();
@@ -15,7 +15,7 @@ export default function MembersPage() {
   const { data: membersData, isLoading: membersLoading } = useProjectMembers(projectId);
   const { data: availableData, isLoading: availableLoading } = useProjectAvailableUsers(projectId);
 
-  if (membersLoading || availableLoading || permissionsLoading) return <PageLoader fullScreen={false} />;
+  if (membersLoading || availableLoading || permissionsLoading) return <FlowProjectMembersSkeleton />;
 
   const members = membersData?.data || [];
   const availableUsers = availableData?.data || [];

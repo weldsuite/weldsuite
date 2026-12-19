@@ -1,26 +1,7 @@
 import { AlertCircle, FolderX, Lock } from 'lucide-react';
 import { isApiError } from '@weldsuite/api-client';
 import { Button } from '@weldsuite/ui/components/button';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { useI18n } from '@/lib/i18n/provider';
-
-/** Placeholders while the checklist loads. */
-export function CloseLoadingState() {
-  const { t } = useI18n();
-  return (
-    <div role="status" aria-busy="true" aria-label={t.flowClosing.close.states.loadingLabel} className="flex flex-col gap-4">
-      <Skeleton className="h-16 rounded-lg" />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Skeleton className="h-96 rounded-xl" />
-        <div className="flex flex-col gap-4">
-          <Skeleton className="h-56 rounded-xl" />
-          <Skeleton className="h-40 rounded-xl" />
-        </div>
-      </div>
-      <Skeleton className="h-64 rounded-xl" />
-    </div>
-  );
-}
 
 /** The checklist could not be loaded: no access, not found, or a failure that can be retried. */
 export function CloseErrorState({ error, onRetry }: Readonly<{ error: unknown; onRetry: () => void }>) {

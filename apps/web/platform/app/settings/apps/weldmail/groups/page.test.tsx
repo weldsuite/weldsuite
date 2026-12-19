@@ -69,7 +69,7 @@ describe('WeldMail groups settings', () => {
   it('shows a loader while the groups load', () => {
     state.groups = { ...state.groups, data: undefined, isLoading: true };
     render(<MailGroupsSettingsPage />);
-    expect(screen.getByTestId('page-loader')).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="screen-skeleton"]')).toBeInTheDocument();
   });
 
   it('offers a retry when the groups fail to load', () => {

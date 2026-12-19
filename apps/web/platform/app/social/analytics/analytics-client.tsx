@@ -12,6 +12,7 @@ import {
 } from '@weldsuite/ui/components/table';
 import { useSocialAnalyticsOverview, useSocialPosts } from '@/hooks/queries/use-social-queries';
 import type { SocialPost } from '@weldsuite/app-api-client/domains/social';
+import { SocialAnalyticsSkeleton } from '../skeletons';
 
 export function AnalyticsClient() {
   const { t } = useI18n();
@@ -25,11 +26,7 @@ export function AnalyticsClient() {
   const platformStats = overview?.platformStats || [];
 
   if (overviewLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <SocialAnalyticsSkeleton />;
   }
 
   return (

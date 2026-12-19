@@ -29,6 +29,7 @@ import { MarkFiledDialog } from '../components/mark-filed-dialog';
 import { FilingStatusBadge, InfoLine, PayrollGate } from '../components/payroll-ui';
 import { countryCurrency, formatDecimal, periodRange, yearOptions } from '../lib/format';
 import { useGenerateFiling } from '../lib/use-generate-filing';
+import { HrListSkeleton } from '../../skeletons';
 
 const ALL = '__all';
 const KINDS = ['nl_loonaangifte', 'us_941', 'us_940', 'us_w2', 'us_state_withholding', 'us_state_unemployment'] as const;
@@ -36,7 +37,7 @@ const STATUSES = ['open', 'ready', 'submitted', 'accepted', 'rejected', 'filed']
 
 export default function WeldHrPayrollFilingsPage() {
   return (
-    <PayrollGate>
+    <PayrollGate skeleton={<HrListSkeleton />}>
       <FilingsList />
     </PayrollGate>
   );

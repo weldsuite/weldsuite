@@ -12,6 +12,7 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { Tabs, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import { useI18n } from '@/lib/i18n/provider';
 import { FormGate, FormTabFrame } from './form-gate';
+import { WeldformsResultsSkeleton } from '@/app/weldforms/skeletons';
 import { InsightsTab } from './insights-tab';
 import { ResponsesTab } from './responses-tab';
 import { RESULTS_TABS, parseResultsSearch, type ResultsTab } from './search';
@@ -20,7 +21,7 @@ import { useOpenInSheets } from './use-open-in-sheets';
 
 export default function ResultsTabPage() {
   const { formId = '' } = useParams({ strict: false });
-  return <FormGate formId={formId}>{(form) => <ResultsContent key={form.id} form={form} />}</FormGate>;
+  return <FormGate formId={formId} fallback={<WeldformsResultsSkeleton />}>{(form) => <ResultsContent key={form.id} form={form} />}</FormGate>;
 }
 
 function ResultsContent({ form }: Readonly<{ form: FormDetail }>) {

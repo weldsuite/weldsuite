@@ -20,7 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from '@weldsuite/ui/components/table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { US_STATES } from '@/components/address/us-states';
 import { useTaxDepreciationReport } from '@/hooks/queries/use-weldbooks-assets-queries';
 import { JurisdictionGate } from '@/components/accounting/jurisdiction-gate';
@@ -289,7 +289,7 @@ function TaxDepreciationPageContent() {
   if (book === 'state' && !stateCode) {
     body = <p className="text-sm text-muted-foreground">{tt.chooseState}</p>;
   } else if (report.isLoading) {
-    body = <PageLoader fullScreen={false} />;
+    body = <Skeleton className="h-48 w-full" />;
   } else if (report.isError || !data || !form) {
     body = (
       <Card>

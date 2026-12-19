@@ -1,13 +1,13 @@
 import { Link, Navigate } from '@tanstack/react-router';
 import { AlertCircle, ArrowLeft, FileQuestion } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useAccountingEntity } from '@/hooks/queries/use-accounting-queries';
 import { useInvoiceTemplate } from '@/hooks/queries/use-invoice-template-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useParams } from '@/lib/router';
 import { WeldbooksEntityScope } from '../../entity-scope';
 import { InvoiceTemplateDesigner } from '../designer/designer';
+import { InvoiceTemplateDesignerSkeleton } from '../skeletons';
 
 /** 404 from the API: the template was deleted or never existed. */
 function isNotFound(err: unknown): boolean {
@@ -30,7 +30,7 @@ function TemplateDesigner({ entityId, templateId }: Readonly<{ entityId: string;
   const template = useInvoiceTemplate(templateId);
   const entity = useAccountingEntity(template.data?.entityId);
 
-  if (template.isLoading || (template.data && entity.isLoading)) return <PageLoader fullScreen={false} />;
+  if (template.isLoading || (template.data && entity.isLoading)) return <InvoiceTemplateDesignerSkeleton />;
 
   if (template.isError || !template.data) {
     const missing = isNotFound(template.error);
