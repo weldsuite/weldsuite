@@ -44,6 +44,7 @@ export const RESERVED_WORKSPACE_SLUGS: readonly string[] = [
   'appstore',
   'auth',
   'call-room',
+  'cli-auth',
   'documents',
   'invite',
   'new-chat',
