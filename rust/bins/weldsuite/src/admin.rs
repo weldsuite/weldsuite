@@ -132,6 +132,15 @@ without writing.
   workspaces unsuspend <workspace> [--cancel-deletion] --reason <text>
         migrates its database to this release first; a workspace scheduled
         for deletion needs --cancel-deletion, which cancels the deletion
+  analytics snapshot <workspace> [--types <type>[,<type>…]] [--again]
+        [--page-size <n>] [--pause-ms <n>] --reason <text>
+        writes one row per live record of the workspace into the app
+        analytics history (analytics.entity_events_v1), so its history starts
+        from a known state (ADR EVT-023). Once per workspace: types a run
+        finished are passed by later (a failed run resumes) unless --again.
+        Throttled: pages of 500 records (--page-size), 100 ms apart
+        (--pause-ms). --dry-run counts the rows. Needs S3_BUCKET_PANEL and
+        the S3 settings, as weldsuite consume has them
   merge-vulndb status [--json]
   merge-vulndb import <file>
         WeldMerge security scanning's vulnerability mirror: its snapshot and
@@ -204,6 +213,8 @@ enum Command {
     Weldpass(crate::admin_weldpass::WeldpassCommand),
     /// `flags …`, `apps …` and `workspaces …` (`crate::admin_platform`).
     Platform(crate::admin_platform::PlatformCommand),
+    /// `analytics …` (`crate::admin_analytics`).
+    Analytics(crate::admin_analytics::AnalyticsCommand),
 }
 
 /// [`LimitsPatch`] with `PartialEq`, for the parser's tests.
@@ -246,6 +257,7 @@ impl Options {
             Command::PhoneNumbers(numbers) => numbers.writes(),
             Command::Weldpass(weldpass) => weldpass.writes(),
             Command::Platform(platform) => platform.writes(),
+            Command::Analytics(analytics) => analytics.writes(),
             command => !matches!(
                 command,
                 Command::AccessList { .. } | Command::AccessShow { .. } | Command::StaffList
@@ -287,6 +299,9 @@ const VALUE_FLAGS: &[&str] = &[
     "--limit",
     "--number",
     "--did-id",
+    "--types",
+    "--page-size",
+    "--pause-ms",
 ];
 
 /// The words after `admin`: positionals and flags (`--flag value` or
@@ -311,7 +326,7 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
             "--dry-run" => dry_run = true,
             "--json" => json = true,
             // A switch; kept with the flags, so a command without it refuses it.
-            "--cancel-deletion" | "--default" if inline.is_none() => {
+            "--cancel-deletion" | "--default" | "--again" if inline.is_none() => {
                 if !flags.iter().any(|(f, _)| f == name) {
                     flags.push((name.to_owned(), String::new()));
                 }
@@ -458,11 +473,18 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
                 &mut take,
             )?)
         }
+        (Some("analytics"), action) => {
+            Command::Analytics(crate::admin_analytics::AnalyticsCommand::parse(
+                action,
+                words.get(2).map(String::as_str),
+                &mut take,
+            )?)
+        }
         (Some(area @ ("access" | "staff")), None) => return Err(format!("{area} needs an action")),
         (Some(area), _) => return Err(format!("unknown area {area}")),
         (None, _) => {
             return Err(
-                "name an area: access, staff, billing, outside-eu, bound, phone-numbers, weldpass, flags, apps, workspaces or                  merge-vulndb"
+                "name an area: access, staff, billing, outside-eu, bound, phone-numbers, weldpass, flags, apps, workspaces, analytics or merge-vulndb"
                     .to_owned(),
             );
         }
@@ -665,6 +687,17 @@ async fn execute(options: &Options, master_url: &str) -> StaffResult<String> {
             crate::admin_platform::execute(
                 &master,
                 platform,
+                options.actor.as_deref(),
+                &options.reason,
+                options.dry_run,
+                options.json,
+            )
+            .await
+        }
+        Command::Analytics(analytics) => {
+            crate::admin_analytics::execute(
+                &master,
+                analytics,
                 options.actor.as_deref(),
                 &options.reason,
                 options.dry_run,
@@ -1262,6 +1295,37 @@ mod tests {
             })
         );
         assert!(!run_options("workspaces list --status active").writes());
+    }
+
+    #[test]
+    fn analytics_snapshot_parses_and_again_is_its_own() {
+        let options = run_options(
+            "analytics snapshot acme --types opportunity,vat_return --again --page-size=200 --pause-ms 0 --reason seed --dry-run",
+        );
+        assert_eq!(
+            options.command,
+            Command::Analytics(crate::admin_analytics::AnalyticsCommand::Snapshot {
+                workspace: "acme".to_owned(),
+                types: vec!["opportunity".to_owned(), "vat_return".to_owned()],
+                again: true,
+                throttle: crate::admin_analytics::Throttle {
+                    page_size: 200,
+                    pause: std::time::Duration::ZERO,
+                    ..crate::admin_analytics::Throttle::default()
+                },
+            })
+        );
+        assert!(options.dry_run && options.writes());
+        assert!(parse(&args("analytics snapshot --reason seed"), None).is_err());
+        assert!(
+            parse(
+                &args("analytics snapshot acme --types helpdesk_ticket"),
+                None
+            )
+            .is_err()
+        );
+        assert!(parse(&args("workspaces list --again"), None).is_err());
+        assert!(parse(&args("analytics snapshot acme --cancel-deletion"), None).is_err());
     }
 
     #[test]

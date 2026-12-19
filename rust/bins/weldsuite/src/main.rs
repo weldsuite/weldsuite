@@ -6,6 +6,7 @@
 //! in `rust/deploy/helm/weldsuite` sets them.
 
 mod admin;
+mod admin_analytics;
 mod admin_billing;
 mod admin_bound;
 mod admin_import_global;

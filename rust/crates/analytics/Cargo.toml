@@ -11,6 +11,7 @@ publish.workspace = true
 [dependencies]
 weldsuite-core-domain = { workspace = true }
 weldsuite-db = { workspace = true }
+weldsuite-events = { workspace = true }
 weldsuite-kit = { workspace = true }
 weldsuite-schema = { workspace = true }
 async-trait = { workspace = true }
@@ -25,6 +26,7 @@ sha2 = { workspace = true }
 tracing = { workspace = true }
 
 [dev-dependencies]
+weldsuite-catalogs = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt"] }
 
 [lints]
