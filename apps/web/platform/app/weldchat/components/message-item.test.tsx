@@ -13,12 +13,12 @@ vi.mock('@/lib/i18n/provider', () => ({
         callRoom: { participant: 'Participant' },
         messageItem: { viewProfile: 'View {name}\'s profile', pinnedMessage: 'Pinned a message.' },
         callHistory: {
-          startedCall: 'Started a call.',
-          startedCallLasted: 'Started a call that lasted {duration}.',
-          calledNoAnswer: 'Called, but there was no answer.',
-          calledDeclined: 'Called, but the call was declined.',
-          missedCall: 'You missed the call.',
-          declinedCall: 'You declined the call.',
+          voiceCall: 'Voice call',
+          videoCall: 'Video call',
+          missedCall: 'Missed call',
+          noAnswer: 'No answer',
+          declined: 'Declined',
+          ongoing: 'Ongoing call',
           lastedSeconds: 'a few seconds',
           lastedMinute: 'a minute',
           lastedMinutes: '{count} minutes',
@@ -71,45 +71,47 @@ describe('call notice row', () => {
   it('tells the person it rang that they missed it, with no ring time: the call never ran', () => {
     const row = renderCall({ ...base, outcome: 'missed', duration: 0, endedAt: '2026-10-23T09:00:30Z' });
     expect(row.dataset.callState).toBe('missed');
-    expect(row.textContent).toContain('You missed the call.');
-    expect(row.textContent).not.toContain('lasted');
+    expect(row.textContent).toContain('Missed call');
+    expect(row.textContent).not.toContain('seconds');
   });
 
   it('tells the caller nobody answered: the call ended when nobody picked up', () => {
     auth.userId = 'user_gert';
     const row = renderCall({ ...base, outcome: 'missed', duration: 0, endedAt: '2026-10-23T09:00:30Z' });
     expect(row.dataset.callState).toBe('noAnswer');
-    expect(row.textContent).toContain('Called, but there was no answer.');
-    expect(row.textContent).not.toContain('lasted');
+    expect(row.textContent).toContain('Voice call');
+    expect(row.textContent).toContain('No answer · ');
+    expect(row.textContent).not.toContain('seconds');
   });
 
   it('tells each side about a declined call', () => {
     const declined: CallSummary = { ...base, outcome: 'declined', duration: 0, endedAt: '2026-10-23T09:00:05Z' };
     const callee = renderCall(declined);
     expect(callee.dataset.callState).toBe('declined');
-    expect(callee.textContent).toContain('You declined the call.');
+    expect(callee.textContent).toContain('Declined · ');
     cleanup();
     auth.userId = 'user_gert';
-    expect(renderCall(declined).textContent).toContain('Called, but the call was declined.');
+    expect(renderCall(declined).textContent).toContain('Declined · ');
   });
 
-  it('reads as a message from the caller: their name, then how long the call lasted', () => {
+  it('reads as a message from the caller: their name, the kind of call, then how long it lasted', () => {
     const row = renderCall({ ...base, outcome: 'answered', duration: 733, endedAt: '2026-10-23T09:12:13Z' });
     expect(row.dataset.callState).toBe('answered');
     expect(screen.getByRole('button', { name: 'Gert' })).toBeTruthy();
-    expect(row.textContent).toContain('Started a call that lasted 12 minutes.');
+    expect(row.textContent).toContain('Voice call');
+    expect(row.textContent).toMatch(/ · 12 minutes$/);
   });
 
   it('drops the header right under an earlier message or call from the caller', () => {
     render(<MessageItem message={startNotice} call={{ ...base, outcome: 'answered', duration: 60 }} compact />);
     expect(screen.queryByRole('button', { name: 'Gert' })).toBeNull();
-    expect(screen.getByTestId('chat-call-notice').textContent).toContain('Started a call that lasted a minute.');
+    expect(screen.getByTestId('chat-call-notice').textContent).toMatch(/ · a minute$/);
   });
 
   it('rounds from 45 minutes up to hours, as Discord does', () => {
-    expect(renderCall({ ...base, outcome: 'answered', duration: 2833 }).textContent).toContain('lasted an hour.');
+    expect(renderCall({ ...base, outcome: 'answered', duration: 2833 }).textContent).toMatch(/ · an hour$/);
     cleanup();
-    expect(renderCall({ ...base, outcome: 'answered', duration: 3 * 3600 }).textContent).toContain('lasted 3 hours.');
+    expect(renderCall({ ...base, outcome: 'answered', duration: 3 * 3600 }).textContent).toMatch(/ · 3 hours$/);
   });
 
   it('opens the caller\'s profile from their name', () => {
@@ -118,10 +120,10 @@ describe('call notice row', () => {
     expect(chat.openUserProfile).toHaveBeenCalledWith('user_gert');
   });
 
-  it('says a live call was started, and offers Join call when you are not in it', () => {
+  it('says a live call is ongoing, and offers Join call when you are not in it', () => {
     const live = renderCall(base, true, { activeCallId: 'call_1' });
     expect(live.dataset.callState).toBe('live');
-    expect(live.textContent).toContain('Started a call.');
+    expect(live.textContent).toContain('Ongoing call · ');
     fireEvent.click(screen.getByRole('button', { name: 'Join call' }));
     expect(callContext.joinCall).toHaveBeenCalledWith('call_1');
   });
@@ -130,6 +132,14 @@ describe('call notice row', () => {
     callContext.callId = 'call_1';
     renderCall(base, true, { activeCallId: 'call_1' });
     expect(screen.queryByRole('button', { name: 'Join call' })).toBeNull();
+  });
+
+  it('names a video call, and a missed one as missed whatever its kind', () => {
+    expect(renderCall({ ...base, callType: 'video', outcome: 'answered', duration: 60 }).textContent).toContain('Video call');
+    cleanup();
+    const missed = renderCall({ ...base, callType: 'video', outcome: 'missed', duration: 0 });
+    expect(missed.textContent).toContain('Missed call');
+    expect(missed.textContent).not.toContain('Video call');
   });
 });
 
