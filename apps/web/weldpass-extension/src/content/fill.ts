@@ -5,7 +5,8 @@
  * read the new value.
  */
 
-import type { LoginFields } from './detect';
+import type { FillCustomField } from '../lib/protocol';
+import { planLoginFill, type LoginFields } from './detect';
 
 export function setValue(input: HTMLInputElement, value: string): void {
   const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
@@ -16,11 +17,25 @@ export function setValue(input: HTMLInputElement, value: string): void {
   input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-/** A saved login. `password: null` fills the username only (step one of a two-step login). */
-export function fillLogin(fields: LoginFields, username: string, password: string | null): number {
+/**
+ * A saved login. `password: null` fills the username only (step one of a
+ * two-step login). Its custom fields go in the page fields named like them
+ * (`planLoginFill`), such as the customer number beside a username.
+ */
+export function fillLogin(
+  fields: LoginFields,
+  username: string,
+  password: string | null,
+  customFields: readonly FillCustomField[] = [],
+): number {
+  const plan = planLoginFill(fields, customFields);
   let filled = 0;
-  if (fields.username && username) {
-    setValue(fields.username, username);
+  if (plan.username && username) {
+    setValue(plan.username, username);
+    filled += 1;
+  }
+  for (const { input, field } of plan.custom) {
+    setValue(input, field.value);
     filled += 1;
   }
   // Password last, so it is the field left focused.

@@ -66,7 +66,7 @@ interface Harness {
   frames: Array<{ tabId: number; command: FrameCommand; target: { frameId: number; documentId?: string } }>;
   memory: Map<string, unknown>;
   local: Map<string, string>;
-  revealed: { password: string };
+  revealed: { password: string; customFields?: Array<{ id: string; label: string; kind: string; value: string }> };
   env: WorkerEnv;
   clock: { now: number };
 }
@@ -77,7 +77,7 @@ function harness(): Harness {
   const memory = new Map<string, unknown>();
   const calls: Harness['calls'] = [];
   const frames: Harness['frames'] = [];
-  const revealed = { password: 'correct horse' };
+  const revealed: Harness['revealed'] = { password: 'correct horse' };
   const clock = { now: NOW };
 
   // A signed-in session with one workspace, as the OIDC session stores it.
@@ -146,7 +146,11 @@ function harness(): Harness {
     if (reveal) {
       const item = Object.values(ITEMS).find((entry) => entry.id === reveal[2]);
       return json({
-        data: { ...item, fields: { username: 'ada@example.com', password: revealed.password, totp: '', notes: 'keep me' } },
+        data: {
+          ...item,
+          fields: { username: 'ada@example.com', password: revealed.password, totp: '', notes: 'keep me' },
+          ...(revealed.customFields ? { customFields: revealed.customFields } : {}),
+        },
       });
     }
     if (/\/totp$/.test(url.pathname)) return json({ data: { code: '123456', period: 30, expiresAt: new Date(NOW + 20_000).toISOString() } });
@@ -273,6 +277,7 @@ describe('inline menus', () => {
         itemHost: 'login.example.com',
         username: 'ada@example.com',
         password: 'correct horse',
+        customFields: [],
       },
     });
     // The menu closes, and its registration is gone.
@@ -284,7 +289,28 @@ describe('inline menus', () => {
     const { nonce } = (await h.worker.menuOpen(frame, { kind: 'login', hasPassword: false, hasUsername: true }, null))!;
     await h.worker.menuFill(frame.tabId, nonce, 'item-good', 'vault-1');
     expect(reveals(h)).toHaveLength(0);
-    expect(h.frames[0]?.command).toMatchObject({ type: 'fill:login', username: 'ada@example.com', password: null });
+    expect(h.frames[0]?.command).toMatchObject({ type: 'fill:login', username: 'ada@example.com', password: null, customFields: [] });
+  });
+
+  it("sends the login's one-line custom fields with it, for the page fields named like them", async () => {
+    h.revealed.customFields = [
+      { id: 'customer', label: 'Customer', kind: 'text', value: 'acme-42' },
+      { id: 'pin', label: 'PIN', kind: 'hidden', value: '0000' },
+      { id: 'key', label: 'SSH key', kind: 'multiline', value: 'one line still' },
+      { id: 'note', label: 'Note', kind: 'text', value: 'two\nlines' },
+      { id: 'empty', label: 'Region', kind: 'text', value: '' },
+      { id: 'later', label: 'Since', kind: 'some-future-kind', value: '2026' },
+    ];
+    const { nonce } = (await h.worker.menuOpen(frame, LOGIN_FIELD, null))!;
+    await h.worker.menuFill(frame.tabId, nonce, 'item-good', 'vault-1');
+    expect(h.frames[0]?.command).toMatchObject({
+      type: 'fill:login',
+      customFields: [
+        { label: 'Customer', value: 'acme-42' },
+        { label: 'PIN', value: '0000' },
+        { label: 'Since', value: '2026' },
+      ],
+    });
   });
 
   it('answers a menu only in the tab it was opened in', async () => {

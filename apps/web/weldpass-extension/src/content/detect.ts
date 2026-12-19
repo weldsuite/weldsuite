@@ -195,6 +195,72 @@ export function loginFields(field: HTMLInputElement): LoginFields | null {
   };
 }
 
+/** Fields a custom field's value may go in: anything typed on one line. */
+const CUSTOM_FIELD_TYPES = new Set([...TEXTLIKE, 'url', 'number', 'password']);
+
+/** Letters and digits only, lowercase: `Customer *`, `customer` and `CUSTOMER:` are one name. */
+function fieldName(text: string): string {
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+}
+
+/** Everything a page calls a field: its labels, its ARIA name, placeholder, name and id. */
+function namesOf(input: HTMLInputElement): Set<string> {
+  const names = [input.id, input.name, input.placeholder, input.getAttribute('aria-label') ?? ''];
+  for (const label of Array.from(input.labels ?? [])) names.push(label.textContent ?? '');
+  const root = input.getRootNode() as Document | ShadowRoot;
+  for (const id of (input.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean)) {
+    names.push(root.getElementById(id)?.textContent ?? '');
+  }
+  return new Set(names.map(fieldName).filter(Boolean));
+}
+
+export interface LoginFillPlan<T> {
+  /** Where the username goes. */
+  username: HTMLInputElement | null;
+  /** Where each custom field goes that the page has a field for. */
+  custom: Array<{ input: HTMLInputElement; field: T }>;
+}
+
+/**
+ * Where a login's username and custom fields go. A custom field goes in the
+ * field of the login's scope that the page calls by its label (a "Customer"
+ * field into the box labelled, named or placeheld "Customer"): an exact name
+ * only, each page field once, never the password, new-password or code fields.
+ *
+ * The username field found by its place (the last text field before the
+ * password) yields to a custom field that names it, and the username moves to
+ * the next candidate: a "User, Customer, Password" form fills right. A field
+ * the page marks as the username (`autocomplete`) stays the username's.
+ */
+export function planLoginFill<T extends { label: string }>(fields: LoginFields, custom: readonly T[]): LoginFillPlan<T> {
+  const marked = fields.username && hasUsernameHint(fields.username) ? fields.username : null;
+  const taken = new Set<HTMLInputElement>([...fields.newPasswords, ...fields.otp]);
+  if (fields.password) taken.add(fields.password);
+  if (marked) taken.add(marked);
+
+  const inputs = inputsIn(fields.scope);
+  const candidates = inputs
+    .filter((input) => !taken.has(input) && CUSTOM_FIELD_TYPES.has(input.type))
+    .map((input) => ({ input, names: namesOf(input) }));
+
+  const targets: LoginFillPlan<T>['custom'] = [];
+  for (const field of custom) {
+    const name = fieldName(field.label);
+    if (!name) continue;
+    const match = candidates.find((candidate) => !taken.has(candidate.input) && candidate.names.has(name));
+    if (!match) continue;
+    taken.add(match.input);
+    targets.push({ input: match.input, field });
+  }
+
+  let username = fields.username;
+  if (username && !marked && taken.has(username)) {
+    const rest = inputs.filter((input) => !taken.has(input));
+    username = fields.password ? usernameFor(fields.password, rest) : loneUsername(rest, null);
+  }
+  return { username, custom: targets };
+}
+
 /**
  * What a submitted form holds, for the save prompt: the new password when the
  * form sets one, else the current one, and the username before it.
