@@ -684,33 +684,27 @@ function callRowStatus(tc: CallHistoryStrings, state: CallRowState): string | nu
 }
 
 /**
- * The row of a notice drawn like a message from the person it is about (the
- * caller, who pinned): on their side, their avatar and name as beside their
- * messages. `compact` drops the name, as under an earlier message from them.
- * `bubble` draws the bubble, with the name line it is given on top.
+ * Who a notice is drawn as: the person it is about (the caller, who pinned),
+ * as beside their messages. Gives the avatar's message, what opens their
+ * profile, the row's layout and the name line for the top of the bubble
+ * (null in your own row, a one-on-one chat, or under an earlier message from
+ * them when `compact`).
  */
-function NoticeRow({
+function useNoticeAuthor({
   message,
   authorId,
   authorName,
-  mine = false,
+  mine,
   showsAuthor = true,
   compact,
-  groupEnd,
-  bubble,
-  ...rowProps
-}: Readonly<
-  Omit<ComponentProps<'div'>, 'className' | 'children'> & {
-    message: MessageItemMessage;
-    authorId?: string | null;
-    authorName: string;
-    mine?: boolean;
-    showsAuthor?: boolean;
-    compact?: boolean;
-    groupEnd?: boolean;
-    bubble: (header: ReactNode) => ReactNode;
-  }
->) {
+}: Readonly<{
+  message: MessageItemMessage;
+  authorId?: string | null;
+  authorName: string;
+  mine: boolean;
+  showsAuthor?: boolean;
+  compact?: boolean;
+}>) {
   const { openUserProfile } = useChatContext();
   // Posted under that person; drawn as them, never as a workflow.
   const author: MessageItemMessage = { ...message, authorType: 'user', authorId: authorId ?? undefined, authorName };
@@ -724,7 +718,27 @@ function NoticeRow({
         {authorName}
       </Button>
     ) : null;
+  return { author, openAuthor, layout, header };
+}
 
+type NoticeAuthor = ReturnType<typeof useNoticeAuthor>;
+
+/** A notice's row: its bubble (the children) on that person's side, their avatar beside it. */
+function NoticeRow({
+  message,
+  notice,
+  compact,
+  groupEnd,
+  children,
+  ...rowProps
+}: Readonly<
+  Omit<ComponentProps<'div'>, 'className'> & {
+    message: MessageItemMessage;
+    notice: NoticeAuthor;
+    compact?: boolean;
+    groupEnd?: boolean;
+  }
+>) {
   return (
     <div
       data-message-id={message.id}
@@ -735,9 +749,9 @@ function NoticeRow({
       )}
     >
       <MessageRowFrame
-        layout={layout}
-        avatar={(groupEnd ?? true) ? <MessageAvatar message={author} onAuthorClick={openAuthor} /> : null}
-        first={bubble(header)}
+        layout={notice.layout}
+        avatar={(groupEnd ?? true) ? <MessageAvatar message={notice.author} onAuthorClick={notice.openAuthor} /> : null}
+        first={children}
       />
     </div>
   );
@@ -829,43 +843,47 @@ function CallNoticeRow({
     .filter(Boolean)
     .join(' · ');
   const canJoin = state === 'live' && !!liveCallId && !!callContext && callContext.callId !== liveCallId;
+  const notice = useNoticeAuthor({
+    message,
+    authorId: call.initiatorId ?? message.authorId,
+    authorName: call.initiatorName || message.authorName || t.weldchat.callRoom.participant,
+    mine: isMine,
+    showsAuthor,
+    compact,
+  });
 
   return (
     <NoticeRow
       message={message}
-      authorId={call.initiatorId ?? message.authorId}
-      authorName={call.initiatorName || message.authorName || t.weldchat.callRoom.participant}
-      mine={isMine}
-      showsAuthor={showsAuthor}
+      notice={notice}
       compact={compact}
       groupEnd={groupEnd}
       data-testid="chat-call-notice"
       data-call-state={state}
-      bubble={(header) => (
-        <CallBubble
-          mine={isMine}
-          continuesRun={compact}
-          header={header}
-          icon={callRowIcon(state, video)}
-          iconClassName={CALL_ICON_COLOR[state]}
-          title={callRowTitle(tc, state, video)}
-          detail={detail}
-          fullTime={formatFullTime(createdAt)}
-          action={
-            canJoin && (
-              <Button
-                type="button"
-                variant="link"
-                onClick={() => callContext.joinCall(liveCallId)}
-                className="h-auto p-0 text-sm font-medium"
-              >
-                {tc.joinCall}
-              </Button>
-            )
-          }
-        />
-      )}
-    />
+    >
+      <CallBubble
+        mine={isMine}
+        continuesRun={compact}
+        header={notice.header}
+        icon={callRowIcon(state, video)}
+        iconClassName={CALL_ICON_COLOR[state]}
+        title={callRowTitle(tc, state, video)}
+        detail={detail}
+        fullTime={formatFullTime(createdAt)}
+        action={
+          canJoin && (
+            <Button
+              type="button"
+              variant="link"
+              onClick={() => callContext.joinCall(liveCallId)}
+              className="h-auto p-0 text-sm font-medium"
+            >
+              {tc.joinCall}
+            </Button>
+          )
+        }
+      />
+    </NoticeRow>
   );
 }
 
@@ -896,36 +914,34 @@ function PinNoticeRow({
   const { userId } = useAuth();
   const label = t.weldchat.messageItem.pinnedMessage;
   const mine = isOwnMessage(message, userId);
+  const notice = useNoticeAuthor({
+    message,
+    authorId: message.authorId,
+    authorName: message.authorName || t.weldchat.callRoom.participant,
+    mine,
+    showsAuthor,
+    compact,
+  });
   return (
-    <NoticeRow
-      message={message}
-      authorId={message.authorId}
-      authorName={message.authorName || t.weldchat.callRoom.participant}
-      mine={mine}
-      showsAuthor={showsAuthor}
-      compact={compact}
-      groupEnd={groupEnd}
-      data-testid="chat-pin-notice"
-      bubble={(header) => (
-        <MessageBubble
-          mine={mine}
-          continuesRun={compact}
-          header={header}
-          time={shortTime(message.createdAt ?? undefined)}
-          fullTime={formatFullTime(message.createdAt ?? undefined)}
-          content={message.content}
-        >
-          <Pin aria-hidden className="mr-1.5 inline-block size-4 align-[-3px] text-muted-foreground" />
-          {pinnedMessageId ? (
-            <button type="button" onClick={() => jumpToMessage(pinnedMessageId)} className="text-left hover:underline">
-              {label}
-            </button>
-          ) : (
-            <span>{label}</span>
-          )}
-        </MessageBubble>
-      )}
-    />
+    <NoticeRow message={message} notice={notice} compact={compact} groupEnd={groupEnd} data-testid="chat-pin-notice">
+      <MessageBubble
+        mine={mine}
+        continuesRun={compact}
+        header={notice.header}
+        time={shortTime(message.createdAt ?? undefined)}
+        fullTime={formatFullTime(message.createdAt ?? undefined)}
+        content={message.content}
+      >
+        <Pin aria-hidden className="mr-1.5 inline-block size-4 align-[-3px] text-muted-foreground" />
+        {pinnedMessageId ? (
+          <button type="button" onClick={() => jumpToMessage(pinnedMessageId)} className="text-left hover:underline">
+            {label}
+          </button>
+        ) : (
+          <span>{label}</span>
+        )}
+      </MessageBubble>
+    </NoticeRow>
   );
 }
 
