@@ -340,8 +340,8 @@ export function useConnectUserAppGit() {
       return result.data;
     },
     onSuccess: (_data, variables) => {
-      qc.invalidateQueries({ queryKey: userAppsKeys.detail(variables.id) });
-      qc.invalidateQueries({ queryKey: userAppsKeys.mine() });
+      void qc.invalidateQueries({ queryKey: userAppsKeys.detail(variables.id) });
+      void qc.invalidateQueries({ queryKey: userAppsKeys.mine() });
     },
   });
 }
@@ -356,8 +356,8 @@ export function useDisconnectUserAppGit() {
       return result.data;
     },
     onSuccess: (_data, id) => {
-      qc.invalidateQueries({ queryKey: userAppsKeys.detail(id) });
-      qc.invalidateQueries({ queryKey: userAppsKeys.mine() });
+      void qc.invalidateQueries({ queryKey: userAppsKeys.detail(id) });
+      void qc.invalidateQueries({ queryKey: userAppsKeys.mine() });
     },
   });
 }
