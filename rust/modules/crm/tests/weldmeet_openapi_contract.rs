@@ -155,7 +155,7 @@ async fn clean(db: &PgPool) {
          delete from person_companies where id like 'pc_meet_oc_%'; \
          delete from people where email like '%@people.meet-contract.test'; \
          delete from companies where name like 'Meet Contract %'; \
-         delete from crm_customer_statuses where slug = 'meet_contract_partner';",
+         delete from crm_customer_statuses where slug = 'meet_partner';",
     )
     .execute(db)
     .await
@@ -166,7 +166,7 @@ async fn clean(db: &PgPool) {
 /// role), one with none, and the workspace's own status.
 const PEOPLE_FIXTURES: &str = r#"
 insert into people (id, first_name, last_name, full_name, display_name, title, department, email, direct_phone, mobile_phone, avatar_url, linkedin_url, primary_address, owner_id, account_manager_id, status, lifecycle_stage, preferred_language, tags, notes) values
-    ('per_meet_oc_grace', 'Grace', 'Hopper', 'Grace Hopper', 'Grace Hopper', 'Rear admiral', 'Navy', 'grace@people.meet-contract.test', '+31 20 123 4567', '+31 6 1234 5678', 'https://example.test/grace.png', 'https://www.linkedin.com/in/grace-hopper-meet', '{"street": "Damrak", "houseNumber": "1", "postalCode": "1012 LG", "city": "Amsterdam", "country": "NL"}'::jsonb, 'user_meet_native_people', 'user_meet_native_manager', 'meet_contract_partner', 'customer', 'nl', '["champion", "navy"]'::jsonb, 'Met at the conference'),
+    ('per_meet_oc_grace', 'Grace', 'Hopper', 'Grace Hopper', 'Grace Hopper', 'Rear admiral', 'Navy', 'grace@people.meet-contract.test', '+31 20 123 4567', '+31 6 1234 5678', 'https://example.test/grace.png', 'https://www.linkedin.com/in/grace-hopper-meet', '{"street": "Damrak", "houseNumber": "1", "postalCode": "1012 LG", "city": "Amsterdam", "country": "NL"}'::jsonb, 'user_meet_native_people', 'user_meet_native_manager', 'meet_partner', 'customer', 'nl', '["champion", "navy"]'::jsonb, 'Met at the conference'),
     ('per_meet_oc_bare', null, null, null, 'bare@people.meet-contract.test', null, null, 'bare@people.meet-contract.test', null, null, null, null, null, null, null, 'active', null, null, null, null);
 insert into companies (id, name, display_name, industry) values
     ('cmp_meet_oc_acme', 'Meet Contract Acme', 'Meet Contract Acme', 'Aerospace'),
@@ -175,7 +175,7 @@ insert into person_companies (id, person_id, company_id, role, is_primary) value
     ('pc_meet_oc_acme', 'per_meet_oc_grace', 'cmp_meet_oc_acme', 'Rear admiral', true),
     ('pc_meet_oc_globex', 'per_meet_oc_grace', 'cmp_meet_oc_globex', null, false);
 insert into crm_customer_statuses (id, name, slug, color, sort_order) values
-    ('cst_meet_oc_partner', 'Meet Contract Partner', 'meet_contract_partner', '#8b5cf6', 0);
+    ('cst_meet_oc_partner', 'Meet Contract Partner', 'meet_partner', '#8b5cf6', 0);
 "#;
 
 /// The contact's notes, calls and deals.
@@ -285,7 +285,7 @@ async fn people_answer_what_the_native_meet_apps_read() {
     assert!(
         statuses["data"]
             .as_array()
-            .is_some_and(|all| all.iter().any(|s| s["slug"] == "meet_contract_partner")),
+            .is_some_and(|all| all.iter().any(|s| s["slug"] == "meet_partner")),
         "{statuses}"
     );
 
