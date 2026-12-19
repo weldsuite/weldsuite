@@ -27,6 +27,17 @@
 # has been failing" for up to 15 s more (seen in the failover of
 # 2026-12-16; a planned switchover that day took 20 s in CloudNativePG and
 # gave 35 s of 503s at the load balancer).
+#
+# Each pooler prefers the zone (Hetzner location) of its cluster's primary.
+# Every query crosses the pooler twice, server to pooler and pooler to
+# Postgres, so a pooler in another location adds two round trips of 25-35 ms
+# to each query. The server opens one tenant connection per workspace per pod
+# (TENANT_POOL_MAX_CONNECTIONS), so a page's requests queue on it, and past
+# the 5 s acquire timeout they fail with 500. On test, with the poolers in
+# Nuremberg and Postgres and the server in Helsinki, page loads did that on
+# 2026-12-19. The preference is read when a pod is scheduled: after a
+# failover moves the primary, `kubectl -n postgres rollout restart
+# deploy/<pooler>` moves the poolers after it.
 apiVersion: postgresql.cnpg.io/v1
 kind: Pooler
 metadata:
@@ -37,6 +48,20 @@ spec:
     name: master
   instances: 2
   type: rw
+  template:
+    spec:
+      # Required by the Pooler's schema; CloudNativePG adds PgBouncer itself.
+      containers: []
+      affinity:
+        podAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: topology.kubernetes.io/zone
+                labelSelector:
+                  matchLabels:
+                    cnpg.io/cluster: master
+                    cnpg.io/instanceRole: primary
   pgbouncer:
     poolMode: transaction
     parameters:
@@ -55,6 +80,19 @@ spec:
     name: tenants-1
   instances: 2
   type: rw
+  template:
+    spec:
+      containers: []
+      affinity:
+        podAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: topology.kubernetes.io/zone
+                labelSelector:
+                  matchLabels:
+                    cnpg.io/cluster: tenants-1
+                    cnpg.io/instanceRole: primary
   pgbouncer:
     poolMode: transaction
     parameters:
