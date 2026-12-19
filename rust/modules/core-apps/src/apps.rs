@@ -701,7 +701,7 @@ async fn update(
 
 /// `PUT /:id/git`: connect a GitHub repository. A run of its workflow file
 /// on its branch may then deploy versions with GitHub's OIDC token, as the
-/// caller, at `/v1/user-apps/git-deploys/:code` (ADR APPS-006). The
+/// caller, at `/v1/user-apps/git-deploys/:code` (ADR APPS-012). The
 /// repository's GitHub id, pinned by the first deploy, is kept when the same
 /// repository is connected again.
 async fn connect_git(

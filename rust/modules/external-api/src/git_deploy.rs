@@ -1,6 +1,6 @@
 //! `POST /v1/user-apps/git-deploys/{code}`: a GitHub Actions workflow in the
 //! repository connected to an app deploys a version with the run's OIDC
-//! token instead of an API key (ADR APPS-006). The route checks its own
+//! token instead of an API key (ADR APPS-012). The route checks its own
 //! credential, so it is mounted before authentication, like `/v1/oauth`.
 //! `GET /v1/user-apps/git-deploys` names the audience the token must be for:
 //! the install's canonical API origin, which a client calling the API by
