@@ -14,6 +14,7 @@ weldsuite-adapters-oss = { workspace = true }
 weldsuite-ads = { workspace = true }
 weldsuite-agent = { workspace = true }
 weldsuite-ai = { workspace = true }
+weldsuite-analytics = { workspace = true }
 weldsuite-auth = { workspace = true }
 weldsuite-call = { workspace = true }
 weldsuite-calendar = { workspace = true }

@@ -1057,6 +1057,26 @@ scripts and the self-hosted operator. The commands' rules and writes are in
   five minutes, so a suspension reaches every pod within that time.
   `crates/staff-domain/src/workspaces.rs`; the three areas' arguments are
   in `bins/weldsuite/src/admin_platform.rs`.
+- **`analytics snapshot <ws>`**: the app analytics history's starting
+  snapshot (ADR EVT-023). The `analytics` subscriber records entity events
+  from the day it starts, so a record made before then and not changed
+  since has no state in `analytics.entity_events_v1`; this writes one row
+  with action `snapshot` per live record of the workspace (event id
+  `snapshot:<type>:<id>`, source `system`, the allow-listed fields only), so
+  trend charts start from a known state. Run it once per workspace, by hand,
+  soon after recording starts; never from a cron (no tenant fan-out on a
+  timer). Which table holds each entity type's records, and why the other
+  catalog types have no snapshot, is `crates/analytics/src/snapshot/tables.rs`;
+  a page reads only a record's id and the columns the allow-list keeps,
+  never names or text. Throttled: 500 records a page by id
+  (`--page-size`), 100 ms between pages (`--pause-ms`), a commit per
+  50,000 rows, appended without a stream sequence so the subscriber's fenced
+  commits carry on. Each run records the types it finished in its audit
+  row; a later run passes them by, so a run that stopped resumes with the
+  rest, and `--types opportunity,lead` adds types mapped later. `--again`
+  writes finished types again; `--dry-run` counts the rows. It needs the
+  history's store (`S3_BUCKET_PANEL` and the `S3_*` settings, as
+  `weldsuite consume` has them). `bins/weldsuite/src/admin_analytics.rs`.
 - **`import-global`**: the move from Global (ADR OPS-025, plan
   `retire-global-edition.md`, phase 4), in steps that can each run again:
   `check` (what moves, what stays, and what stops it; writes nothing),
@@ -1082,6 +1102,8 @@ kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin access approve acm
 kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin access limits acme --max-mailboxes 20 --as you@weldsuite.org --reason "launch"
 kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin flags set weldreach-sending false --workspace acme --as you@weldsuite.org --reason "bounce spike"
 kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin workspaces suspend acme --as you@weldsuite.org --reason "unpaid since March"
+kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin analytics snapshot acme --as you@weldsuite.org --reason "history start" --dry-run
+kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin analytics snapshot acme --as you@weldsuite.org --reason "history start"
 ```
 
 The module's gate caches a workspace's status for 60 seconds per pod, so a
@@ -1398,7 +1420,9 @@ calls wait. And `analytics` writes every app's entity events from the hub
 into the app analytics history, `analytics.entity_events_v1` in the same
 bucket (ADR EVT-023): one row per event with the allow-listed fields of its
 data and changes (`weldsuite_events::history`), committed as `panel-writer`
-commits, under a lease of its own, dead letters on the hub's. The gauge
+commits, under a lease of its own, dead letters on the hub's; the records a
+workspace had before it started get their state from
+`weldsuite admin analytics snapshot` ("Staff work"). The gauge
 `weldsuite_lake_writer_lag_seconds` says how far each table is behind its
 feed. `NATS_PANEL_EVENTS_MAX_AGE_DAYS`
 (chart: 7) is how long both streams keep rows; with `NATS_ENSURE_STREAMS`

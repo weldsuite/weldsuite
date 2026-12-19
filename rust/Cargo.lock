@@ -10033,6 +10033,7 @@ dependencies = [
  "weldsuite-ads",
  "weldsuite-agent",
  "weldsuite-ai",
+ "weldsuite-analytics",
  "weldsuite-auth",
  "weldsuite-board",
  "weldsuite-books",
@@ -10253,8 +10254,10 @@ dependencies = [
  "sha2 0.11.1",
  "tokio",
  "tracing",
+ "weldsuite-catalogs",
  "weldsuite-core-domain",
  "weldsuite-db",
+ "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-schema",
 ]

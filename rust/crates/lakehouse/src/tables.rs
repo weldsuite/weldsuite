@@ -165,7 +165,7 @@ const REPLAY_CHUNKS: &[Column] = &[
 ];
 
 /// `analytics.entity_events_v1`: one row per entity event, and per record a
-/// `snapshot` row from `weldsuite admin analytics-snapshot`. `data` and
+/// `snapshot` row from `weldsuite admin analytics snapshot`. `data` and
 /// `changes` are JSON object text holding only the reportable fields
 /// (`weldsuite_events::history`); `changes` is null when the event had none.
 const ENTITY_EVENTS: &[Column] = &[

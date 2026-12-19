@@ -12,8 +12,8 @@ use std::path::Path;
 use super::fixture::{TestLake, events, file_url, fixture, test_lake, test_pool};
 use crate::pg_catalog::{CommitFault, is_commit_unknown};
 use crate::{
-    Erasure, Lakehouse, LakehouseConfig, LakehouseError, ListedFile, PanelTable, SwapOutcome,
-    rows_to_batch,
+    AnalyticsTable, Erasure, Lakehouse, LakehouseConfig, LakehouseError, ListedFile, PanelTable,
+    SwapOutcome, rows_to_batch, sizes_by_workspace,
 };
 
 async fn count(lake: &TestLake, sql: &str) -> i64 {
@@ -230,6 +230,61 @@ async fn a_table_another_writer_committed_to_is_not_appended_to() {
         data.iter().all(|path| referenced.contains(path)),
         "unreferenced data files: {data:?}"
     );
+}
+
+#[tokio::test]
+async fn an_append_without_a_sequence_leaves_the_writer_s_in_place() {
+    let lake = test_lake!();
+    let table = AnalyticsTable::EntityEvents;
+    let row = |event: &str, action: &str| {
+        serde_json::json!({
+            "event_id": event,
+            "workspace_id": "ws_1",
+            "app": "weldcrm",
+            "entity_type": "opportunity",
+            "entity_id": "opp_1",
+            "action": action,
+            "occurred_at": "2026-12-19T10:00:00.000Z",
+            "actor_id": null,
+            "source": "system",
+            "data": "{}",
+            "changes": null,
+        })
+    };
+    let schema = lake.lake.arrow_schema(table).await.expect("a schema");
+    let writer = |rows: &[Value]| rows_to_batch(&schema, rows).expect("a batch");
+    lake.lake
+        .append_after(table, &[writer(&[row("evt_1", "created")])], 10, None)
+        .await
+        .expect("an append")
+        .expect("a commit");
+    // The history's starting snapshot appends between two of the
+    // subscriber's commits, with no sequence of its own.
+    lake.lake
+        .append_rows(
+            table,
+            &[row("snapshot:opportunity:opp_1", "snapshot")],
+            None,
+        )
+        .await
+        .expect("an append")
+        .expect("a commit");
+    assert_eq!(
+        lake.lake.last_stream_seq(table).await.expect("seq"),
+        Some(10)
+    );
+    // The subscriber's next commit is not fenced by it.
+    lake.lake
+        .append_after(table, &[writer(&[row("evt_2", "updated")])], 11, Some(10))
+        .await
+        .expect("not fenced")
+        .expect("a commit");
+    assert_eq!(
+        lake.lake.last_stream_seq(table).await.expect("seq"),
+        Some(11)
+    );
+    let sizes = sizes_by_workspace(&lake.lake, table).await.expect("sizes");
+    assert_eq!(sizes["ws_1"].rows, 3);
 }
 
 /// Makes the catalog's next commit fail as `fault` does, and (with

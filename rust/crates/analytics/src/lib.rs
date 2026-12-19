@@ -31,6 +31,9 @@
 //! - Each metric's time is recorded (`weldsuite_analytics_metric_seconds`), so
 //!   one that gets slow shows up before people notice.
 //!
+//! [`snapshot`] is what the history's starting snapshot reads: which tenant
+//! table holds each entity type's records, and a page of them.
+//!
 //! This crate depends on no module; only shared crates.
 
 pub mod bucket;
@@ -43,6 +46,7 @@ pub mod range;
 pub mod response;
 pub mod run;
 pub mod scope;
+pub mod snapshot;
 pub mod value;
 pub mod zone;
 
