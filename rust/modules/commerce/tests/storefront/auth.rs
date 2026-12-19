@@ -1,5 +1,7 @@
 //! Keys, origins, CORS, the channel's status and the rate limits.
 
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
 use http::StatusCode;
 use serde_json::json;
 
@@ -155,6 +157,20 @@ async fn a_private_key_has_no_origin_check_and_no_cors() {
     }
 }
 
+/// The limiter counts per clock minute (`now / 60`), so a burst that runs into
+/// the next minute starts its count again and never reaches the limit. Waits
+/// for the next minute when this one has less than `needed` left.
+async fn room_in_this_minute(needed: Duration) {
+    let since_epoch = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("a clock after 1970");
+    let into_minute = Duration::new(since_epoch.as_secs() % 60, since_epoch.subsec_nanos());
+    let left = Duration::from_secs(60).saturating_sub(into_minute);
+    if left < needed {
+        tokio::time::sleep(left).await;
+    }
+}
+
 #[tokio::test]
 async fn requests_past_the_limit_get_429_with_retry_after() {
     let Some(env) = env().await else { return };
@@ -163,6 +179,7 @@ async fn requests_past_the_limit_get_429_with_retry_after() {
     let key = env.key(&channel, "private", &[]).await;
 
     // Checkout: 10 a minute, counted per key and shopper address.
+    room_in_this_minute(Duration::from_secs(15)).await;
     for _ in 0..10 {
         let reply = app
             .post(
