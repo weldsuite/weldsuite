@@ -1,11 +1,9 @@
-import {
-  userAppCustomFieldKey,
-  userAppCustomFieldSchema,
+import { userAppCustomFieldSchema, type UserAppCustomField } from '@weldsuite/app-api-client/schemas/user-apps';
+
+export {
+  userAppCustomFieldKey as customFieldKey,
   type UserAppCustomField,
 } from '@weldsuite/app-api-client/schemas/user-apps';
-
-export { userAppCustomFieldKey as customFieldKey };
-export type { UserAppCustomField };
 
 /**
  * The custom fields an app's live manifest declares (`customFields`). The
