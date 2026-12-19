@@ -478,6 +478,7 @@ export const navigation = {
         'vat-digipoort': 'filing VAT returns through Digipoort',
         'kvk-digipoort': 'depositing annual reports with the KvK through Digipoort',
         'payroll-digipoort': 'filing payroll returns through Digipoort',
+        'google-calendar-sync': 'Google Calendar sync',
       },
       noAccessTitle: 'No access to the App Store',
       noAccessDescription: "You don't have permission to view the App Store. Only workspace owners and admins can install or remove apps. Contact your workspace owner if you need access.",

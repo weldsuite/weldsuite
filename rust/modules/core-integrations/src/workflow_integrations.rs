@@ -1111,9 +1111,10 @@ async fn authorize(
     if let Err(refusal) = outside_eu(&caller.db, &provider).await {
         return refusal.respond("Failed to authorize");
     }
+    // The install lacks the provider's OAuth client: 503 with the reason, so
+    // the platform can say why instead of "try again".
     let Some(client_id) = env_named(&caller, &state, def, "clientIdEnv") else {
-        return ApiError::internal()
-            .with_message(format!("OAuth not configured for {provider}"))
+        return ApiError::unavailable(format!("OAuth not configured for {provider}"))
             .into_response();
     };
     let Some(org_id) = caller.org_id.clone() else {
@@ -1218,9 +1219,9 @@ async fn callback(
             env_named(&caller, &state, def, "clientIdEnv"),
             env_named(&caller, &state, def, "clientSecretEnv"),
         ) else {
-            return Err(ApiError::internal()
-                .with_message(format!("OAuth not configured for {provider}"))
-                .into());
+            return Err(
+                ApiError::unavailable(format!("OAuth not configured for {provider}")).into(),
+            );
         };
         let form: String = url::form_urlencoded::Serializer::new(String::new())
             .append_pair("code", &code)

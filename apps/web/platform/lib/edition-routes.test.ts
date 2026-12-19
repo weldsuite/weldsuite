@@ -227,6 +227,19 @@ describe('route availability', () => {
     expect(isRouteOffered('/settings/integrations/attio')).toBe(true);
   });
 
+  it("offers Google Calendar's sync return page with google-calendar-sync, whatever integration-sync says", () => {
+    const callback = '/settings/integrations/google-calendar/callback';
+    expect(routeRequirement(callback)).toEqual({ feature: 'google-calendar-sync' });
+    setRuntimeConfig({ backend: 'rust', modules: ['core'], unavailableFeatures: ['integration-sync'] });
+    expect(isRouteOffered(callback)).toBe(true);
+    setRuntimeConfig({ backend: 'rust', modules: ['core'], unavailableFeatures: ['google-calendar-sync'] });
+    expect(isRouteOffered(callback)).toBe(false);
+    // The settings page stays: its workflow connection runs everywhere.
+    expect(isRouteOffered('/settings/integrations/google-calendar')).toBe(true);
+    setRuntimeConfig(null);
+    expect(isRouteOffered(callback)).toBe(true);
+  });
+
   it('offers the connectors and workflow providers without integration-sync, and only those', () => {
     const core = [
       '/settings/integrations/callback',
@@ -244,7 +257,6 @@ describe('route availability', () => {
     const others = [
       '/settings/integrations/discord',
       '/settings/integrations/github',
-      '/settings/integrations/google-calendar/callback',
       '/settings/integrations/hubspot',
       '/settings/integrations/salesforce',
       '/settings/integrations/attio',

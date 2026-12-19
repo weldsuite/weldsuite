@@ -14,7 +14,9 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { IntegrationDetailLayout } from '@/components/settings';
 import { isFeatureAvailable } from '@/lib/edition';
+import { OutsideEuNotice } from '@/components/outside-eu/outside-eu-notice';
 import { WorkflowConnectionSection } from '../workflow/workflow-connection-section';
+import { connectErrorMessage } from '../connect-error';
 import {
   Table,
   TableBody,
@@ -126,8 +128,8 @@ export default function GoogleCalendarSettingsPage() {
       } else {
         toast.error(ts.messages.connectFailed);
       }
-    } catch {
-      toast.error(ts.messages.connectFailed);
+    } catch (err) {
+      toast.error(connectErrorMessage(err, ts.messages.connectFailed));
     }
   };
 
@@ -157,9 +159,9 @@ export default function GoogleCalendarSettingsPage() {
   }
 
   const connected = !!gcalConnection;
-  // The calendar sync runs only where `integration-sync` does (not on the
-  // Kubernetes editions); the workflow connection below runs everywhere.
-  const syncAvailable = isFeatureAvailable('integration-sync');
+  // The calendar sync needs the install's Google OAuth client
+  // (`google-calendar-sync`); the workflow connection below runs everywhere.
+  const syncAvailable = isFeatureAvailable('google-calendar-sync');
 
   return (
     <>
@@ -186,6 +188,8 @@ export default function GoogleCalendarSettingsPage() {
             : format(t.settings.integrations.workflowConnections.overview, { provider: ts.title })
         }
       >
+        {/* EU edition: the sync and the workflow steps call Google, outside the EU (ADR OPS-026). */}
+        <OutsideEuNotice services={['google_calendar']} className="mb-10" />
         {connected && gcalConnection && (
           <div>
             <hr className="border-border/70 mb-10" />

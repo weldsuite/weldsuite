@@ -4,6 +4,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useProviderCallback } from '@/hooks/queries/use-integration-queries';
+import { connectErrorMessage } from '../connect-error';
 
 export default function GoogleCalendarCallbackClient() {
   const router = useRouter();
@@ -35,7 +36,7 @@ export default function GoogleCalendarCallbackClient() {
         router.push('/settings/integrations/google-calendar');
       } catch (err) {
         console.error('[Google Calendar callback] Error:', err);
-        toast.error(err instanceof Error ? err.message : ts.failed);
+        toast.error(connectErrorMessage(err, ts.failed));
         router.push('/settings/integrations/google-calendar');
       }
     })();

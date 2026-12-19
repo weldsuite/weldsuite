@@ -21,4 +21,11 @@ describe('unavailableListedFeatures', () => {
     expect(unavailableListedFeatures('weldhost')).toEqual([]);
     expect(unavailableListedFeatures('my-custom-app')).toEqual([]);
   });
+
+  it("names WeldCalendar's Google Calendar sync while the install has no Google OAuth client", () => {
+    setRuntimeConfig({ backend: 'rust', edition: 'eu', unavailableFeatures: ['google-calendar-sync', 'integration-sync'] });
+    expect(unavailableListedFeatures('weldcalendar')).toEqual(['google-calendar-sync']);
+    setRuntimeConfig({ backend: 'rust', edition: 'eu', unavailableFeatures: ['integration-sync'] });
+    expect(unavailableListedFeatures('weldcalendar')).toEqual([]);
+  });
 });

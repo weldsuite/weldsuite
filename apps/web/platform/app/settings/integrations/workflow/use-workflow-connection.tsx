@@ -15,6 +15,7 @@ import {
   type WorkflowIntegration,
 } from '@/hooks/queries/use-workflow-integration-queries';
 import { ApiKeyDialog } from './api-key-dialog';
+import { connectErrorMessage } from '../connect-error';
 import { liveConnection } from './providers';
 
 export interface WorkflowConnection {
@@ -74,13 +75,13 @@ export function useWorkflowConnection(type: string, providerName: string): Workf
           if (result.data.status === 'needs_install') toast.info(copy.toasts.needsInstall);
           else toast.success(copy.toasts.connected);
         },
-        onError: () => toast.error(copy.toasts.connectFailed),
+        onError: (err) => toast.error(connectErrorMessage(err, copy.toasts.connectFailed)),
       });
       return;
     }
     connectOAuth.mutate(
       { provider: type, returnTo: window.location.pathname },
-      { onError: () => toast.error(copy.toasts.connectFailed) },
+      { onError: (err) => toast.error(connectErrorMessage(err, copy.toasts.connectFailed)) },
     );
   };
 
