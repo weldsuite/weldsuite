@@ -50,7 +50,7 @@
   "connecting": "Joining the meeting…",
   "reconnecting": "Веза је прекинута. Поновно повезивање…",
   "ended": {
-    "leftTitle": "You left the meeting",
+    "leftTitle": "Напустили сте састанак",
     "hostEndedTitle": "Састанак је завршен",
     "hostEnded": "The host ended the meeting for everyone.",
     "removedTitle": "You were removed from the meeting",
@@ -59,7 +59,7 @@
     "rejected": "The host didn't let you into this meeting.",
     "lostTitle": "You lost the connection",
     "lost": "Couldn't reconnect to the meeting.",
-    "rejoin": "Rejoin"
+    "rejoin": "Поново се придружи"
   },
   "errors": {
     "title": "Can't join this meeting",

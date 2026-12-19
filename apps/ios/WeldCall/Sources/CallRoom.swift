@@ -40,8 +40,29 @@ public struct CallParticipant: Identifiable {
 @MainActor
 public final class CallRoom {
     public let room = Room()
+    private let inbox = BroadcastInbox()
 
-    public init() {}
+    public init() {
+        room.add(delegate: inbox)
+    }
+
+    /// The topic of the meeting's broadcast messages, as the web's
+    /// `broadcastMessage` (weldmeet-ui's LiveKit client): hand raises, host
+    /// controls, the meeting tools, reactions.
+    public static let broadcastTopic = "weldsuite.broadcast"
+
+    /// A message to everyone in the room on the broadcast topic, as the web
+    /// sends them: `{ type, payload, timestamp }`.
+    public func broadcast(type: String, payload: [String: String]) async {
+        let body: [String: Any] = ["type": type, "payload": payload, "timestamp": Int(Date().timeIntervalSince1970 * 1000)]
+        guard let data = try? JSONSerialization.data(withJSONObject: body) else { return }
+        try? await room.localParticipant.publish(data: data, options: DataPublishOptions(topic: Self.broadcastTopic, reliable: true))
+    }
+
+    /// The broadcast messages that came in since the last call, oldest first.
+    public func takeBroadcasts() -> [CallBroadcast] {
+        inbox.take()
+    }
 
     public func connect(url: String, token: String) async throws {
         try await room.connect(url: url, token: token)
@@ -113,5 +134,43 @@ public final class CallRoom {
             camera: participant.isCameraEnabled() ? participant.firstCameraVideoTrack : nil,
             screen: participant.isScreenShareEnabled() ? participant.firstScreenShareVideoTrack : nil
         )
+    }
+}
+
+/// A message someone sent on the room's broadcast topic.
+public struct CallBroadcast: Sendable {
+    /// The sender's LiveKit identity.
+    public let identity: String?
+    public let type: String
+    /// The payload's text values.
+    public let payload: [String: String]
+}
+
+/// Keeps the broadcast messages LiveKit delivers (off the main thread)
+/// until the owner reads them on its next look at the room.
+private final class BroadcastInbox: RoomDelegate, @unchecked Sendable {
+    private let lock = NSLock()
+    private var messages: [CallBroadcast] = []
+
+    func take() -> [CallBroadcast] {
+        lock.lock()
+        defer { lock.unlock() }
+        let taken = messages
+        messages = []
+        return taken
+    }
+
+    func room(_ room: Room, participant: RemoteParticipant?, didReceiveData data: Data, forTopic topic: String, encryptionType: EncryptionType) {
+        guard topic == CallRoom.broadcastTopic,
+              let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let type = body["type"] as? String
+        else { return }
+        let payload = (body["payload"] as? [String: Any] ?? [:]).compactMapValues { $0 as? String }
+        let message = CallBroadcast(identity: participant?.identity?.stringValue, type: type, payload: payload)
+        lock.lock()
+        // A room nobody reads for a while keeps only the latest.
+        if messages.count > 50 { messages.removeFirst() }
+        messages.append(message)
+        lock.unlock()
     }
 }

@@ -204,9 +204,16 @@ enum AddAccountLogic {
 
 /// Where a `weldmail://` link goes: `message/<id>`, `compose?to=…&subject=…`,
 /// `search`, `settings`, `subscriptions` (the Expo app's links).
+///
+/// Another app answers a message with the compose link and the message's id
+/// (`compose?to=…&subject=Re: …&reply=<id>`, or `replyAll=`, `forward=`):
+/// the reply is threaded and quotes the message when it can be read, and is
+/// a new mail to `to` about `subject` when it can't (or in an older WeldMail,
+/// which reads only `to` and `subject`).
 enum MailLinkRoute: Equatable {
     case message(String)
     case compose(to: [String], subject: String)
+    case answer(String, mode: ComposeMode, to: [String], subject: String)
     case search
     case settings
     case subscriptions
@@ -219,7 +226,12 @@ enum MailLinkRoute: Equatable {
         case "message":
             return MailLogic.safeID(url.pathComponents.first { $0 != "/" }).map { .message($0) }
         case "compose":
-            return .compose(to: MailLogic.splitAddresses(query("to")), subject: query("subject"))
+            let to = MailLogic.splitAddresses(query("to"))
+            let answers: [(String, ComposeMode)] = [("reply", .reply), ("replyAll", .replyAll), ("forward", .forward)]
+            for (name, mode) in answers {
+                if let id = MailLogic.safeID(query(name)) { return .answer(id, mode: mode, to: to, subject: query("subject")) }
+            }
+            return .compose(to: to, subject: query("subject"))
         case "search":
             return .search
         case "settings":

@@ -177,3 +177,42 @@ final class MeetLogicTests: XCTestCase {
 private func date(_ text: String) -> Date {
     ISO8601DateFormatter().date(from: text) ?? Date(timeIntervalSince1970: 0)
 }
+
+/// Answering a contact's email hands it to WeldMail, with a mailto for a phone without it.
+final class MailAnswerTests: XCTestCase {
+    private let erik = EmailAddress(email: "erik@vdm.example", name: "Erik van der Meer")
+    private let me = EmailAddress(email: "daan@noorderlicht.example", name: "Daan")
+    private let sanne = EmailAddress(email: "sanne@noorderlicht.example", name: "Sanne")
+
+    private func message(from: EmailAddress, to: [EmailAddress], cc: [EmailAddress] = [], subject: String? = "Offerte") -> EmailMessage {
+        EmailMessage(id: "msg_1", from: from, to: to, cc: cc, subject: subject, preview: nil, textBody: nil, htmlBody: nil, date: nil, attachments: [])
+    }
+
+    private func query(_ url: URL) -> [String: String] {
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        return Dictionary(items.map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { first, _ in first })
+    }
+
+    func testAReplyGoesToTheSenderWithTheMessagesID() throws {
+        let links = try XCTUnwrap(MeetLogic.mailAnswer(message(from: erik, to: [me]), .reply, me: me.email))
+        XCTAssertEqual(links.app.scheme, "weldmail")
+        XCTAssertEqual(links.app.host, "compose")
+        XCTAssertEqual(query(links.app), ["to": "erik@vdm.example", "subject": "Re: Offerte", "reply": "msg_1"])
+        XCTAssertEqual(links.fallback.absoluteString, "mailto:erik@vdm.example?subject=Re:%20Offerte")
+    }
+
+    func testAReplyToOwnMailGoesToWhoItWentTo() throws {
+        let links = try XCTUnwrap(MeetLogic.mailAnswer(message(from: me, to: [erik], subject: "Re: Offerte"), .reply, me: "DAAN@noorderlicht.example"))
+        XCTAssertEqual(query(links.app)["to"], "erik@vdm.example")
+        XCTAssertEqual(query(links.app)["subject"], "Re: Offerte")
+    }
+
+    func testReplyAllLeavesTheMemberOutAndForwardGoesToNobody() throws {
+        let all = try XCTUnwrap(MeetLogic.mailAnswer(message(from: erik, to: [me, erik], cc: [sanne, me]), .replyAll, me: me.email))
+        XCTAssertEqual(query(all.app)["to"], "erik@vdm.example,sanne@noorderlicht.example")
+        XCTAssertEqual(query(all.app)["replyAll"], "msg_1")
+        XCTAssertEqual(query(all.fallback)["cc"], "sanne@noorderlicht.example")
+        let forward = try XCTUnwrap(MeetLogic.mailAnswer(message(from: erik, to: [me]), .forward, me: me.email))
+        XCTAssertEqual(query(forward.app), ["to": "", "subject": "Fwd: Offerte", "forward": "msg_1"])
+    }
+}

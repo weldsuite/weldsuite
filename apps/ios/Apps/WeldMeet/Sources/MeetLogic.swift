@@ -12,6 +12,28 @@ struct UpcomingSection: Identifiable {
 enum MeetLogic {
     static let pageSize = 25
 
+    /// An address on one line, as the platform's person panel shows it:
+    /// the street, the postal code and city, the region, the country.
+    static func formatAddress(_ address: PostalAddress?) -> String? {
+        guard let address else { return nil }
+        func text(_ value: String?) -> String? {
+            guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
+            return value
+        }
+        let streetLine = text(address.line1)
+            ?? text([text(address.street), text(address.houseNumber)].compactMap { $0 }.joined(separator: " "))
+        let cityLine = text([text(address.postalCode), text(address.city)].compactMap { $0 }.joined(separator: " "))
+        let parts = [streetLine, text(address.line2), cityLine, text(address.state), text(address.country)].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
+
+    /// A language code's name in the phone's language ("nl" → "Nederlands").
+    static func languageName(_ code: String?, locale: Locale = .current) -> String? {
+        guard let code = code?.trimmingCharacters(in: .whitespaces), !code.isEmpty else { return nil }
+        guard let name = locale.localizedString(forLanguageCode: code) else { return code }
+        return name.prefix(1).uppercased() + name.dropFirst()
+    }
+
     /// How often the room reloads its chat and waiting room.
     static let roomPoll: Duration = .seconds(4)
 
@@ -95,6 +117,57 @@ enum MeetLogic {
         return .meeting(id)
     }
 
+    /// A reaction's type on the room's broadcast topic; the payload's `emoji` is the reaction.
+    static let reactionType = "reaction"
+
+    /// The reactions the room offers, as Google Meet's.
+    static let reactions = ["💖", "👍", "🎉", "👏", "😂", "😮", "😢", "🤔"]
+
+    /// How long a reaction stays on the stage, in seconds.
+    static let reactionLife: TimeInterval = 4
+
+    /// At most this many reactions on the stage at once.
+    static let reactionLimit = 12
+
+    /// A reaction someone may send: one of the room's, nothing else.
+    static func isReaction(_ text: String) -> Bool {
+        reactions.contains(text)
+    }
+
+    /// The meetings a list's filters keep, in their order. A meeting without a
+    /// time only passes "any time"; a live one is today's and this week's.
+    static func filter(_ meetings: [Meeting], by filter: MeetingFilter, userID: String, now: Date, calendar: Calendar = .current) -> [Meeting] {
+        meetings.filter { meeting in
+            switch filter.owner {
+            case .all: break
+            case .mine: guard meeting.isOrganizer(userID) else { return false }
+            case .invited: guard !meeting.isOrganizer(userID) else { return false }
+            }
+            switch filter.recorded {
+            case .any: break
+            case .recorded: guard isRecorded(meeting) else { return false }
+            case .notRecorded: guard !isRecorded(meeting) else { return false }
+            }
+            switch filter.when {
+            case .anyTime: return true
+            case .today:
+                if meeting.status == .live { return true }
+                guard let start = meeting.start else { return false }
+                return calendar.isDate(start, inSameDayAs: now)
+            case .thisWeek:
+                if meeting.status == .live { return true }
+                guard let start = meeting.start else { return false }
+                return calendar.isDate(start, equalTo: now, toGranularity: .weekOfYear)
+            }
+        }
+    }
+
+    /// The meeting's last session was recorded (a failed recording isn't one).
+    static func isRecorded(_ meeting: Meeting) -> Bool {
+        guard let status = meeting.lastSession?.recordingStatus else { return false }
+        return status != "failed"
+    }
+
     /// The Upcoming tab's groups: live first, then by day, then what has no time; empty groups left out.
     static func groupUpcoming(_ meetings: [Meeting], now: Date, timeZone: TimeZone = .current) -> [UpcomingSection] {
         var calendar = Calendar(identifier: .gregorian)
@@ -156,6 +229,44 @@ enum MeetLogic {
         return Array((speaking + previous.filter { !now.contains($0) }).prefix(keep))
     }
 
+    /// The same sound plays at most this often, in seconds: a crowd walking in is one chime.
+    static let soundGap: TimeInterval = 1.5
+
+    /// Someone coming in or leaving chimes only while the room has at most
+    /// this many others, as Google Meet's: in a big meeting it would never stop.
+    static let chimeLimit = 8
+
+    /// Who came in and who left between two looks at the room, if it chimes at all.
+    static func chime<Key: Hashable>(before: Set<Key>, after: Set<Key>) -> Chime? {
+        guard max(before.count, after.count) <= chimeLimit else { return nil }
+        if !after.subtracting(before).isEmpty { return .arrived }
+        if !before.subtracting(after).isEmpty { return .departed }
+        return nil
+    }
+
+    enum Chime { case arrived, departed }
+
+    /// How long a chat message shows over the stage, and a mention of you.
+    static let noticeLife: Duration = .seconds(5)
+    static let mentionLife: Duration = .seconds(8)
+
+    /// Whether `content` mentions `name` as the web's chat writes it: `@` and
+    /// the whole name, or the first name, not followed by a letter or digit.
+    static func mentions(_ content: String, name: String?) -> Bool {
+        guard let name = name?.trimmingCharacters(in: .whitespaces).lowercased(), !name.isEmpty else { return false }
+        var names = [name]
+        if let first = name.split(separator: " ").first, first.count > 1, String(first) != name { names.append(String(first)) }
+        let text = content.lowercased()
+        return names.contains { candidate in
+            var rest = text[...]
+            while let range = rest.range(of: "@" + candidate) {
+                guard let next = rest[range.upperBound...].first, next.isLetter || next.isNumber else { return true }
+                rest = rest[range.upperBound...]
+            }
+            return false
+        }
+    }
+
     /// Chat messages merged by id, oldest first.
     static func mergeMessages(_ current: [ChatMessage], _ incoming: [ChatMessage]) -> [ChatMessage] {
         var byID: [String: ChatMessage] = [:]
@@ -199,5 +310,72 @@ enum MeetLogic {
     private static func encode(_ segment: String) -> String {
         let allowed = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.-*_")
         return segment.addingPercentEncoding(withAllowedCharacters: allowed) ?? segment
+    }
+}
+
+// MARK: - Answering an email in WeldMail
+
+/// Reply, Reply all or Forward, under an email on a contact's page.
+enum MailAnswer: String {
+    case reply, replyAll, forward
+}
+
+extension MeetLogic {
+    /// The answer as a WeldMail link (`compose?to=…&subject=…&reply=<id>`:
+    /// WeldMail threads it and quotes the message), and as a `mailto:` for a
+    /// phone without WeldMail. `me` is the member's own address, left out of
+    /// who an answer goes to.
+    static func mailAnswer(_ message: EmailMessage, _ answer: MailAnswer, me: String?) -> (app: URL, fallback: URL)? {
+        let own = me?.lowercased()
+        let fromMe = message.from.map { $0.email.lowercased() == own } ?? false
+        let sender = message.from.map { [$0.email] } ?? []
+        let to = message.to.map(\.email)
+        var recipients: [String]
+        var copies: [String] = []
+        switch answer {
+        case .reply:
+            recipients = fromMe ? to : sender
+        case .replyAll:
+            recipients = fromMe ? to : sender + to
+            copies = message.cc.map(\.email)
+        case .forward:
+            recipients = []
+        }
+        let unique = { (list: [String], except: Set<String>) -> [String] in
+            var seen = except
+            return list.filter { seen.insert($0.lowercased()).inserted }
+        }
+        recipients = unique(recipients, own.map { [$0] } ?? [])
+        copies = unique(copies, Set(recipients.map { $0.lowercased() } + (own.map { [$0] } ?? [])))
+        let subject = answerSubject(message.subject, reply: answer != .forward)
+
+        var app = URLComponents()
+        app.scheme = "weldmail"
+        app.host = "compose"
+        app.queryItems = [
+            URLQueryItem(name: "to", value: (recipients + copies).joined(separator: ",")),
+            URLQueryItem(name: "subject", value: subject),
+            URLQueryItem(name: answer.rawValue, value: message.id),
+        ]
+        var mail = URLComponents()
+        mail.scheme = "mailto"
+        mail.path = recipients.joined(separator: ",")
+        mail.queryItems = [URLQueryItem(name: "subject", value: subject)] + (copies.isEmpty ? [] : [URLQueryItem(name: "cc", value: copies.joined(separator: ","))])
+        guard let appURL = app.url, let mailURL = mail.url else { return nil }
+        return (appURL, mailURL)
+    }
+
+    /// "Re: …" or "Fwd: …", once: an answer to an answer keeps its prefix.
+    static func answerSubject(_ subject: String?, reply: Bool) -> String {
+        let base = subject ?? ""
+        let pattern = reply ? "^re:" : "^(fwd?|fw):"
+        if base.trimmingCharacters(in: .whitespaces).range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil { return base }
+        return "\(reply ? "Re" : "Fwd"): \(base)"
+    }
+
+    /// Who an email went to, as its header says: the names, "me" for the member.
+    static func recipientNames(_ message: EmailMessage, me: String?, meLabel: String) -> [String] {
+        let own = me?.lowercased()
+        return (message.to + message.cc).map { $0.email.lowercased() == own ? meLabel : $0.shown }
     }
 }

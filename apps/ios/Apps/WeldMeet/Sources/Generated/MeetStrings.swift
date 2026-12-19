@@ -7,16 +7,166 @@ enum MeetStrings {
     static var appName: String { tr("appName") }
     /// Video meetings on the go
     static var authSubtitle: String { tr("auth.subtitle") }
+    /// Add attachment
+    static var chatAttach: String { tr("chat.attach") }
+    /// Attach
+    static var chatAttachTitle: String { tr("chat.attachTitle") }
     /// No messages yet
     static var chatEmpty: String { tr("chat.empty") }
     /// Could not send the message
     static var chatFailed: String { tr("chat.failed") }
+    /// File
+    static var chatFile: String { tr("chat.file") }
+    /// {name} is larger than 100 MB
+    static func chatFileTooLarge(name: String) -> String { tr("chat.fileTooLarge", name) }
+    /// Mention someone
+    static var chatMention: String { tr("chat.mention") }
+    /// Photo Library
+    static var chatPhotoLibrary: String { tr("chat.photoLibrary") }
     /// Message everyone
     static var chatPlaceholder: String { tr("chat.placeholder") }
+    /// Remove attachment
+    static var chatRemoveAttachment: String { tr("chat.removeAttachment") }
     /// Send
     static var chatSend: String { tr("chat.send") }
     /// Chat
     static var chatTitle: String { tr("chat.title") }
+    /// Cancel
+    static var crmTasksCancel: String { tr("crmTasks.cancel") }
+    /// Close
+    static var crmTasksClose: String { tr("crmTasks.close") }
+    /// Delete
+    static var crmTasksDelete: String { tr("crmTasks.delete") }
+    /// Failed to delete task
+    static var crmTasksDeleteFailed: String { tr("crmTasks.deleteFailed") }
+    /// Are you sure you want to delete "{title}"?
+    static func crmTasksDeleteMessage(title: String) -> String { tr("crmTasks.deleteMessage", title) }
+    /// Delete task
+    static var crmTasksDeleteTask: String { tr("crmTasks.deleteTask") }
+    /// Delete task
+    static var crmTasksDeleteTitle: String { tr("crmTasks.deleteTitle") }
+    /// Task deleted
+    static var crmTasksDeletedToast: String { tr("crmTasks.deletedToast") }
+    /// Task Details
+    static var crmTasksDetailsTitle: String { tr("crmTasks.detailsTitle") }
+    /// Done
+    static var crmTasksDone: String { tr("crmTasks.done") }
+    /// Assignees
+    static var crmTasksFieldAssignees: String { tr("crmTasks.fieldAssignees") }
+    /// Created
+    static var crmTasksFieldCreated: String { tr("crmTasks.fieldCreated") }
+    /// Description
+    static var crmTasksFieldDescription: String { tr("crmTasks.fieldDescription") }
+    /// Due Date
+    static var crmTasksFieldDueDate: String { tr("crmTasks.fieldDueDate") }
+    /// Labels
+    static var crmTasksFieldLabels: String { tr("crmTasks.fieldLabels") }
+    /// Priority
+    static var crmTasksFieldPriority: String { tr("crmTasks.fieldPriority") }
+    /// Company or person
+    static var crmTasksFieldRecord: String { tr("crmTasks.fieldRecord") }
+    /// Repeat
+    static var crmTasksFieldRepeat: String { tr("crmTasks.fieldRepeat") }
+    /// Status
+    static var crmTasksFieldStatus: String { tr("crmTasks.fieldStatus") }
+    /// Title
+    static var crmTasksFieldTitle: String { tr("crmTasks.fieldTitle") }
+    /// Mark task as done
+    static var crmTasksMarkDone: String { tr("crmTasks.markDone") }
+    /// Mark task as not done
+    static var crmTasksMarkNotDone: String { tr("crmTasks.markNotDone") }
+    /// High
+    static var crmTasksPriorityHigh: String { tr("crmTasks.priority.high") }
+    /// Low
+    static var crmTasksPriorityLow: String { tr("crmTasks.priority.low") }
+    /// Medium
+    static var crmTasksPriorityMedium: String { tr("crmTasks.priority.medium") }
+    /// Urgent
+    static var crmTasksPriorityUrgent: String { tr("crmTasks.priority.urgent") }
+    /// Every two weeks
+    static var crmTasksRepeatBiweekly: String { tr("crmTasks.repeat.biweekly") }
+    /// Custom
+    static var crmTasksRepeatCustom: String { tr("crmTasks.repeat.custom") }
+    /// Every day
+    static var crmTasksRepeatDaily: String { tr("crmTasks.repeat.daily") }
+    /// Every month
+    static var crmTasksRepeatMonthly: String { tr("crmTasks.repeat.monthly") }
+    /// Every week
+    static var crmTasksRepeatWeekly: String { tr("crmTasks.repeat.weekly") }
+    /// Every year
+    static var crmTasksRepeatYearly: String { tr("crmTasks.repeat.yearly") }
+    /// Backlog
+    static var crmTasksStatusBacklog: String { tr("crmTasks.status.backlog") }
+    /// Cancelled
+    static var crmTasksStatusCancelled: String { tr("crmTasks.status.cancelled") }
+    /// Done
+    static var crmTasksStatusDone: String { tr("crmTasks.status.done") }
+    /// In Progress
+    static var crmTasksStatusInProgress: String { tr("crmTasks.status.inProgress") }
+    /// In Review
+    static var crmTasksStatusReview: String { tr("crmTasks.status.review") }
+    /// Testing
+    static var crmTasksStatusTesting: String { tr("crmTasks.status.testing") }
+    /// To Do
+    static var crmTasksStatusTodo: String { tr("crmTasks.status.todo") }
+    /// Today
+    static var crmTasksToday: String { tr("crmTasks.today") }
+    /// Tomorrow
+    static var crmTasksTomorrow: String { tr("crmTasks.tomorrow") }
+    /// Unknown
+    static var crmTasksUnknown: String { tr("crmTasks.unknown") }
+    /// Failed to update task
+    static var crmTasksUpdateFailed: String { tr("crmTasks.updateFailed") }
+    /// Attachment
+    static var emailAttachment: String { tr("email.attachment") }
+    /// “{name}” isn’t available to download right now.
+    static func emailAttachmentUnavailable(name: String) -> String { tr("email.attachmentUnavailable", name) }
+    /// Could not download “{name}”. Check your connection and try again.
+    static func emailDownloadFailed(name: String) -> String { tr("email.downloadFailed", name) }
+    /// Forward
+    static var emailForward: String { tr("email.forward") }
+    /// me
+    static var emailMe: String { tr("email.me") }
+    /// No content
+    static var emailNoContent: String { tr("email.noContent") }
+    /// (No sender)
+    static var emailNoSender: String { tr("email.noSender") }
+    /// Open in WeldMail
+    static var emailOpenInMail: String { tr("email.openInMail") }
+    /// Reply
+    static var emailReply: String { tr("email.reply") }
+    /// Reply all
+    static var emailReplyAll: String { tr("email.replyAll") }
+    /// to {recipients}
+    static func emailTo(recipients: String) -> String { tr("email.to", recipients) }
+    /// to me
+    static var emailToMe: String { tr("email.toMe") }
+    /// All
+    static var filterAll: String { tr("filter.all") }
+    /// Video and audio
+    static var filterAllTypes: String { tr("filter.allTypes") }
+    /// With or without recording
+    static var filterAnyRecording: String { tr("filter.anyRecording") }
+    /// Any time
+    static var filterAnyTime: String { tr("filter.anyTime") }
+    /// Clear filters
+    static var filterClear: String { tr("filter.clear") }
+    /// Invited
+    static var filterInvited: String { tr("filter.invited") }
+    /// Mine
+    static var filterMine: String { tr("filter.mine") }
+    /// No meetings match these filters
+    static var filterNoResults: String { tr("filter.noResults") }
+    /// Not recorded
+    static var filterNotRecorded: String { tr("filter.notRecorded") }
+    /// Recorded
+    static var filterRecorded: String { tr("filter.recorded") }
+    /// This week
+    static var filterThisWeek: String { tr("filter.thisWeek") }
+    /// Filter
+    static var filterTitle: String { tr("filter.title") }
+    /// Video
+    static var filterVideo: String { tr("filter.video") }
     /// No past meetings
     static var historyEmpty: String { tr("history.empty") }
     /// Meetings that are over show up here.
@@ -67,10 +217,14 @@ enum MeetStrings {
     static var meetingCopyCode: String { tr("meeting.copyCode") }
     /// Copy link
     static var meetingCopyLink: String { tr("meeting.copyLink") }
+    /// Details
+    static var meetingDetails: String { tr("meeting.details") }
     /// {hours} h {minutes} min
     static func meetingDurationHours(hours: String, minutes: String) -> String { tr("meeting.durationHours", hours, minutes) }
     /// {minutes} min
     static func meetingDurationMinutes(minutes: String) -> String { tr("meeting.durationMinutes", minutes) }
+    /// {hours} h
+    static func meetingDurationWholeHours(hours: String) -> String { tr("meeting.durationWholeHours", hours) }
     /// Enter a valid e-mail address
     static var meetingInvalidEmail: String { tr("meeting.invalidEmail") }
     /// Invite people
@@ -87,10 +241,18 @@ enum MeetStrings {
     static var meetingJoin: String { tr("meeting.join") }
     /// Join code
     static var meetingJoinCode: String { tr("meeting.joinCode") }
+    /// Link
+    static var meetingLink: String { tr("meeting.link") }
     /// Link copied
     static var meetingLinkCopied: String { tr("meeting.linkCopied") }
     /// Could not load this meeting
     static var meetingLoadError: String { tr("meeting.loadError") }
+    /// More actions
+    static var meetingMoreActions: String { tr("meeting.moreActions") }
+    /// +{count} more
+    static func meetingMoreCount(count: Int) -> String { tr("meeting.moreCount", count) }
+    /// More tabs
+    static var meetingMoreTabs: String { tr("meeting.moreTabs") }
     /// Name
     static var meetingNameLabel: String { tr("meeting.nameLabel") }
     /// Only you so far
@@ -113,6 +275,8 @@ enum MeetStrings {
     static func meetingShareText(title: String, link: String) -> String { tr("meeting.shareText", title, link) }
     /// Start meeting
     static var meetingStart: String { tr("meeting.start") }
+    /// Status
+    static var meetingStatus: String { tr("meeting.status") }
     /// Meeting
     static var meetingTitle: String { tr("meeting.title") }
     /// Waiting room
@@ -163,12 +327,72 @@ enum MeetStrings {
     static var newMeetingWaitingRoom: String { tr("newMeeting.waitingRoom") }
     /// Meetings
     static var notificationsChannel: String { tr("notifications.channel") }
+    /// Address
+    static var peopleAddress: String { tr("people.address") }
+    /// Call
+    static var peopleCall: String { tr("people.call") }
+    /// Companies
+    static var peopleCompanies: String { tr("people.companies") }
+    /// Abandoned
+    static var peopleDealStatusesAbandoned: String { tr("people.dealStatuses.abandoned") }
+    /// Lost
+    static var peopleDealStatusesLost: String { tr("people.dealStatuses.lost") }
+    /// Open
+    static var peopleDealStatusesOpen: String { tr("people.dealStatuses.open") }
+    /// Won
+    static var peopleDealStatusesWon: String { tr("people.dealStatuses.won") }
+    /// Department
+    static var peopleDepartment: String { tr("people.department") }
     /// Email
     static var peopleEmail: String { tr("people.email") }
     /// No contacts yet
     static var peopleEmpty: String { tr("people.empty") }
     /// Your workspace's contacts show up here.
     static var peopleEmptyDescription: String { tr("people.emptyDescription") }
+    /// —
+    static var peopleEmptyValue: String { tr("people.emptyValue") }
+    /// All roles
+    static var peopleFilterAllRoles: String { tr("people.filterAllRoles") }
+    /// Everyone
+    static var peopleFilterEveryone: String { tr("people.filterEveryone") }
+    /// No one matches these filters
+    static var peopleFilterNoResults: String { tr("people.filterNoResults") }
+    /// Role
+    static var peopleFilterRole: String { tr("people.filterRole") }
+    /// With an email
+    static var peopleFilterWithEmail: String { tr("people.filterWithEmail") }
+    /// With a phone number
+    static var peopleFilterWithPhone: String { tr("people.filterWithPhone") }
+    /// First name
+    static var peopleFirstName: String { tr("people.firstName") }
+    /// Incoming
+    static var peopleInbound: String { tr("people.inbound") }
+    /// Title
+    static var peopleJobTitle: String { tr("people.jobTitle") }
+    /// Language
+    static var peopleLanguage: String { tr("people.language") }
+    /// Last name
+    static var peopleLastName: String { tr("people.lastName") }
+    /// Lifecycle
+    static var peopleLifecycle: String { tr("people.lifecycle") }
+    /// Customer
+    static var peopleLifecycleStagesCustomer: String { tr("people.lifecycleStages.customer") }
+    /// Evangelist
+    static var peopleLifecycleStagesEvangelist: String { tr("people.lifecycleStages.evangelist") }
+    /// Lead
+    static var peopleLifecycleStagesLead: String { tr("people.lifecycleStages.lead") }
+    /// Marketing qualified
+    static var peopleLifecycleStagesMarketingQualified: String { tr("people.lifecycleStages.marketing_qualified") }
+    /// Opportunity
+    static var peopleLifecycleStagesOpportunity: String { tr("people.lifecycleStages.opportunity") }
+    /// Sales qualified
+    static var peopleLifecycleStagesSalesQualified: String { tr("people.lifecycleStages.sales_qualified") }
+    /// Subscriber
+    static var peopleLifecycleStagesSubscriber: String { tr("people.lifecycleStages.subscriber") }
+    /// LinkedIn
+    static var peopleLinkedin: String { tr("people.linkedin") }
+    /// Manager
+    static var peopleManager: String { tr("people.manager") }
     /// Meet now
     static var peopleMeetNow: String { tr("people.meetNow") }
     /// Starts a meeting and e-mails them the link.
@@ -177,16 +401,162 @@ enum MeetStrings {
     static func peopleMeetingWith(name: String) -> String { tr("people.meetingWith", name) }
     /// Meetings
     static var peopleMeetings: String { tr("people.meetings") }
+    /// Mobile
+    static var peopleMobile: String { tr("people.mobile") }
+    /// No activity yet
+    static var peopleNoActivity: String { tr("people.noActivity") }
+    /// No calls yet
+    static var peopleNoCalls: String { tr("people.noCalls") }
+    /// Not linked to a company
+    static var peopleNoCompanies: String { tr("people.noCompanies") }
+    /// No deals yet
+    static var peopleNoDeals: String { tr("people.noDeals") }
+    /// Add an email address to see emails.
+    static var peopleNoEmailAddress: String { tr("people.noEmailAddress") }
+    /// No emails yet
+    static var peopleNoEmails: String { tr("people.noEmails") }
+    /// No files yet
+    static var peopleNoFiles: String { tr("people.noFiles") }
+    /// No changes recorded yet
+    static var peopleNoHistory: String { tr("people.noHistory") }
     /// No meetings with this person yet
     static var peopleNoMeetings: String { tr("people.noMeetings") }
+    /// No notes yet
+    static var peopleNoNotes: String { tr("people.noNotes") }
     /// No one matches your search
     static var peopleNoResults: String { tr("people.noResults") }
+    /// (no subject)
+    static var peopleNoSubject: String { tr("people.noSubject") }
+    /// No tasks yet
+    static var peopleNoTasks: String { tr("people.noTasks") }
+    /// Notes
+    static var peopleNotes: String { tr("people.notes") }
+    /// Outgoing
+    static var peopleOutbound: String { tr("people.outbound") }
+    /// Owner
+    static var peopleOwner: String { tr("people.owner") }
     /// Phone
     static var peoplePhone: String { tr("people.phone") }
+    /// Primary
+    static var peoplePrimary: String { tr("people.primary") }
     /// Search people
     static var peopleSearchPlaceholder: String { tr("people.searchPlaceholder") }
+    /// Status
+    static var peopleStatus: String { tr("people.status") }
+    /// Active
+    static var peopleStatusesActive: String { tr("people.statuses.active") }
+    /// Blacklisted
+    static var peopleStatusesBlacklisted: String { tr("people.statuses.blacklisted") }
+    /// Churned
+    static var peopleStatusesChurned: String { tr("people.statuses.churned") }
+    /// Inactive
+    static var peopleStatusesInactive: String { tr("people.statuses.inactive") }
+    /// Prospect
+    static var peopleStatusesProspect: String { tr("people.statuses.prospect") }
+    /// Activity
+    static var peopleTabsActivity: String { tr("people.tabs.activity") }
+    /// Calls
+    static var peopleTabsCalls: String { tr("people.tabs.calls") }
+    /// Deals
+    static var peopleTabsDeals: String { tr("people.tabs.deals") }
+    /// Emails
+    static var peopleTabsEmails: String { tr("people.tabs.emails") }
+    /// Files
+    static var peopleTabsFiles: String { tr("people.tabs.files") }
+    /// Audit Log
+    static var peopleTabsHistory: String { tr("people.tabs.history") }
+    /// Notes
+    static var peopleTabsNotes: String { tr("people.tabs.notes") }
+    /// Tasks
+    static var peopleTabsTasks: String { tr("people.tabs.tasks") }
+    /// Tags
+    static var peopleTags: String { tr("people.tags") }
     /// People
     static var peopleTitle: String { tr("people.title") }
+    /// Compose email
+    static var peopleWriteEmail: String { tr("people.writeEmail") }
+    /// Call
+    static var recordActivityTypesCall: String { tr("record.activityTypes.call") }
+    /// Email
+    static var recordActivityTypesEmail: String { tr("record.activityTypes.email") }
+    /// Meeting
+    static var recordActivityTypesMeeting: String { tr("record.activityTypes.meeting") }
+    /// Note
+    static var recordActivityTypesNote: String { tr("record.activityTypes.note") }
+    /// SMS
+    static var recordActivityTypesSms: String { tr("record.activityTypes.sms") }
+    /// Task
+    static var recordActivityTypesTask: String { tr("record.activityTypes.task") }
+    /// {app} is not installed
+    static func recordAppMissing(app: String) -> String { tr("record.appMissing", app) }
+    /// Call back
+    static var recordCallBack: String { tr("record.callBack") }
+    /// Cancelled
+    static var recordCallStatusesCancelled: String { tr("record.callStatuses.cancelled") }
+    /// Completed
+    static var recordCallStatusesCompleted: String { tr("record.callStatuses.completed") }
+    /// Declined
+    static var recordCallStatusesDeclined: String { tr("record.callStatuses.declined") }
+    /// Failed
+    static var recordCallStatusesFailed: String { tr("record.callStatuses.failed") }
+    /// Missed
+    static var recordCallStatusesMissed: String { tr("record.callStatuses.missed") }
+    /// No answer
+    static var recordCallStatusesNoAnswer: String { tr("record.callStatuses.noAnswer") }
+    /// Ongoing
+    static var recordCallStatusesOngoing: String { tr("record.callStatuses.ongoing") }
+    /// Chance
+    static var recordChance: String { tr("record.chance") }
+    /// Changes
+    static var recordChanges: String { tr("record.changes") }
+    /// Closed on
+    static var recordClosedOn: String { tr("record.closedOn") }
+    /// Closing date
+    static var recordClosingDate: String { tr("record.closingDate") }
+    /// Company
+    static var recordCompany: String { tr("record.company") }
+    /// Created
+    static var recordCreated: String { tr("record.created") }
+    /// Date
+    static var recordDate: String { tr("record.date") }
+    /// Type
+    static var recordDealType: String { tr("record.dealType") }
+    /// Description
+    static var recordDescription: String { tr("record.description") }
+    /// Duration
+    static var recordDuration: String { tr("record.duration") }
+    /// Employees
+    static var recordEmployees: String { tr("record.employees") }
+    /// From
+    static var recordFrom: String { tr("record.from") }
+    /// Industry
+    static var recordIndustry: String { tr("record.industry") }
+    /// Lead source
+    static var recordLeadSource: String { tr("record.leadSource") }
+    /// Next step
+    static var recordNextStep: String { tr("record.nextStep") }
+    /// No
+    static var recordNo: String { tr("record.no") }
+    /// Open in WeldCRM
+    static var recordOpenInCrm: String { tr("record.openInCrm") }
+    /// Pipeline
+    static var recordPipeline: String { tr("record.pipeline") }
+    /// Registration number
+    static var recordRegistrationNumber: String { tr("record.registrationNumber") }
+    /// Stage
+    static var recordStage: String { tr("record.stage") }
+    /// To
+    static var recordTo: String { tr("record.to") }
+    /// Type
+    static var recordType: String { tr("record.type") }
+    /// Value
+    static var recordValue: String { tr("record.value") }
+    /// VAT number
+    static var recordVatNumber: String { tr("record.vatNumber") }
+    /// Website
+    static var recordWebsite: String { tr("record.website") }
+    /// Yes
+    static var recordYes: String { tr("record.yes") }
     /// The recording failed
     static var recordingFailed: String { tr("recording.failed") }
     /// Listen
@@ -207,6 +577,8 @@ enum MeetStrings {
     static var roomAudioRoute: String { tr("room.audioRoute") }
     /// Back to the meeting
     static var roomBackToMeeting: String { tr("room.backToMeeting") }
+    /// {name} - {status}
+    static func roomBarTitle(name: String, status: String) -> String { tr("room.barTitle", name, status) }
     /// Bluetooth
     static var roomBluetooth: String { tr("room.bluetooth") }
     /// WeldMeet can't use the camera. Turn it on in Settings.
@@ -229,10 +601,16 @@ enum MeetStrings {
     static var roomEndTitle: String { tr("room.endTitle") }
     /// The meeting has ended
     static var roomEnded: String { tr("room.ended") }
+    /// You ended the meeting for everyone
+    static var roomEndedByYou: String { tr("room.endedByYou") }
+    /// Exit full screen
+    static var roomExitFullScreen: String { tr("room.exitFullScreen") }
     /// Could not join the meeting
     static var roomFailed: String { tr("room.failed") }
     /// Switch camera
     static var roomFlipCamera: String { tr("room.flipCamera") }
+    /// Full screen
+    static var roomFullScreen: String { tr("room.fullScreen") }
     /// Headphones
     static var roomHeadset: String { tr("room.headset") }
     /// Host
@@ -241,20 +619,38 @@ enum MeetStrings {
     static var roomLeave: String { tr("room.leave") }
     /// Leave meeting
     static var roomLeaveMeeting: String { tr("room.leaveMeeting") }
+    /// You left the meeting
+    static var roomLeft: String { tr("room.left") }
     /// This meeting is locked
     static var roomLocked: String { tr("room.locked") }
+    /// {name} mentioned you
+    static func roomMentionedYou(name: String) -> String { tr("room.mentionedYou", name) }
     /// WeldMeet can't use the microphone. Turn it on in Settings to be heard.
     static var roomMicDenied: String { tr("room.micDenied") }
     /// Back to the app (the meeting goes on)
     static var roomMinimize: String { tr("room.minimize") }
+    /// More options
+    static var roomMoreOptions: String { tr("room.moreOptions") }
     /// Mute
     static var roomMute: String { tr("room.mute") }
     /// Muted
     static var roomMuted: String { tr("room.muted") }
     /// People
     static var roomPeople: String { tr("room.people") }
+    /// Pin
+    static var roomPin: String { tr("room.pin") }
+    /// Reactions
+    static var roomReactions: String { tr("room.reactions") }
     /// Reconnecting…
     static var roomReconnecting: String { tr("room.reconnecting") }
+    /// Rejoin
+    static var roomRejoin: String { tr("room.rejoin") }
+    /// Rotate
+    static var roomRotate: String { tr("room.rotate") }
+    /// Make larger
+    static var roomScreenLarger: String { tr("room.screenLarger") }
+    /// Make smaller
+    static var roomScreenSmaller: String { tr("room.screenSmaller") }
     /// {name} is sharing their screen
     static func roomSharing(name: String) -> String { tr("room.sharing", name) }
     /// Speaker
@@ -263,6 +659,8 @@ enum MeetStrings {
     static var roomUnjoinable: String { tr("room.unjoinable") }
     /// Unmute
     static var roomUnmute: String { tr("room.unmute") }
+    /// Unpin
+    static var roomUnpin: String { tr("room.unpin") }
     /// {count} waiting to join
     static func roomWaiting(_ count: Int) -> String { tr("room.waiting", count) }
     /// Waiting for the host
@@ -271,6 +669,12 @@ enum MeetStrings {
     static var roomWaitingForHostHint: String { tr("room.waitingForHostHint") }
     /// You
     static var roomYou: String { tr("room.you") }
+    /// All
+    static var searchAll: String { tr("search.all") }
+    /// Nothing matches your search
+    static var searchNoResults: String { tr("search.noResults") }
+    /// Search meetings and people
+    static var searchPlaceholder: String { tr("search.placeholder") }
     /// Meeting in progress
     static var serviceChannel: String { tr("service.channel") }
     /// Tap to go back to {title}
@@ -325,6 +729,8 @@ enum MeetStrings {
     static var upcomingNewMeeting: String { tr("upcoming.newMeeting") }
     /// Not scheduled
     static var upcomingNoDate: String { tr("upcoming.noDate") }
+    /// Return
+    static var upcomingReturn: String { tr("upcoming.return") }
     /// Upcoming
     static var upcomingTitle: String { tr("upcoming.title") }
     /// Today

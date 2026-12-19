@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import WebKit
 
 /// A received message's HTML, read-only, sized to its content (no scrolling
@@ -11,7 +12,7 @@ import WebKit
 /// data store), and a tapped link never loads in the frame: web links open in
 /// the browser, `mailto:` and `tel:` in the mail app and dialler, anything
 /// else is ignored.
-struct EmailWebView: View {
+public struct EmailWebView: View {
     let html: String
     var fontSize = 15
     var lineHeight = 1.6
@@ -21,7 +22,15 @@ struct EmailWebView: View {
     @State private var height: CGFloat?
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
+    public init(html: String, fontSize: Int = 15, lineHeight: Double = 1.6, hideQuotes: Bool = false, initialHeight: CGFloat = 200) {
+        self.html = html
+        self.fontSize = fontSize
+        self.lineHeight = lineHeight
+        self.hideQuotes = hideQuotes
+        self.initialHeight = initialHeight
+    }
+
+    public var body: some View {
         let darkCanvas = EmailHTML.darkCanvas(html, dark: colorScheme == .dark)
         EmailWebViewRepresentable(
             document: EmailHTML.document(html, fontSize: fontSize, lineHeight: lineHeight, hideQuotes: hideQuotes, darkCanvas: darkCanvas),
@@ -126,7 +135,9 @@ final class EmailWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, W
 
     private func follow(_ url: String) {
         switch EmailHTML.linkAction(url) {
-        case .browser, .system: openExternal(url)
+        case .browser, .system:
+            // The browser, the mail app, the dialler.
+            if let link = URL(string: url) { UIApplication.shared.open(link) }
         case .block: break
         }
     }

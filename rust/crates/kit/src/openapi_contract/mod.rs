@@ -98,6 +98,12 @@ pub const CHECKED_IN: &[(&str, &[&str])] = &[
         &[
             "modules/meet/tests/openapi_contract.rs",
             "modules/crm/tests/weldmeet_openapi_contract.rs",
+            "modules/flow/tests/weldmeet_openapi_contract.rs",
+            "modules/mail/tests/weldmeet_openapi_contract.rs",
+            "modules/call/tests/weldmeet_openapi_contract.rs",
+            "modules/core-files/tests/weldmeet_openapi_contract.rs",
+            "modules/core-platform/tests/openapi_contract_weldmeet.rs",
+            "modules/core-team/tests/openapi_contract_weldmeet.rs",
         ],
     ),
     (

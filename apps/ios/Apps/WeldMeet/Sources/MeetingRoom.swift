@@ -5,8 +5,10 @@ import UIKit
 import WeldCall
 import WeldCore
 
+/// Where the person is with the room. `left`: they left it themselves, and
+/// can come back in; `ended`: it ended for everyone (by them, or the host).
 enum RoomPhase: Equatable {
-    case idle, joining, waitingForHost, inRoom, ended, failed
+    case idle, joining, waitingForHost, inRoom, left, ended, failed
 }
 
 enum RoomProblem: Equatable {
@@ -28,9 +30,17 @@ final class MeetingRoom {
     private(set) var title = ""
     private(set) var joinCode: String?
     private(set) var isHost = false
-    private(set) var audioOnly = false
     private(set) var waitingRoom = false
     private(set) var problem: RoomProblem?
+    /// The meeting ended because this person ended it for everyone.
+    private(set) var endedByYou = false
+    /// Ending the meeting for everyone is on its way: the room the server
+    /// closes meanwhile is this person's own doing, not the host's.
+    @ObservationIgnored private var ending = false
+    /// Bumped when this person comes into a meeting or out of it: its status
+    /// may have changed (started, ended), so the lists and its page load
+    /// again, without waiting for the realtime event.
+    private(set) var changes = 0
     private(set) var reconnecting = false
     private(set) var micOn = true
     private(set) var cameraOn = false
@@ -42,13 +52,33 @@ final class MeetingRoom {
     private(set) var joinedAt: Date?
     private(set) var messages: [ChatMessage] = []
     private(set) var unread = 0
+    /// Someone mentioned you in the chat since you last opened it.
+    private(set) var mentioned = false
+    /// The newest message from someone else, for a moment over the stage.
+    private(set) var chatNotice: ChatNotice?
     private(set) var waiting: [WaitingGuest] = []
+    /// Emoji reactions rising over the stage, oldest first; each goes after `MeetLogic.reactionLife`.
+    private(set) var reactions: [RoomReaction] = []
 
     /// Joining, waiting for the host, or in the room.
     var inMeeting: Bool { phase == .joining || phase == .waitingForHost || phase == .inRoom }
 
     /// Whoever shares their screen (the first, when more do).
-    var sharer: CallParticipant? { participants.first { $0.screen != nil } }
+    var sharer: CallParticipant? {
+        participants.first { $0.screen != nil }
+    }
+
+    /// The signed-in person's name, on their own tile.
+    var myName: String? {
+        guard let person = env.session?.person else { return nil }
+        return person.name ?? person.email
+    }
+
+    /// The meeting's link, to share with the code.
+    var shareLink: String? {
+        guard let joinCode, let workspaceID else { return nil }
+        return MeetLogic.shareLink(origin: env.serverURL.absoluteString, workspaceID: workspaceID, code: joinCode)
+    }
 
     /// The workspace the meeting belongs to: another one leaves it.
     @ObservationIgnored private(set) var workspaceID: String?
@@ -59,9 +89,13 @@ final class MeetingRoom {
     @ObservationIgnored private var room: CallRoom?
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
     @ObservationIgnored private var chatOpen = false
+    /// The chat's first load is history, not news.
+    @ObservationIgnored private var chatLoaded = false
     /// Bumped whenever the room is torn down: a step of an older join stops there.
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var signature: [ParticipantSignature] = []
+    /// The others at the last look, to chime when someone comes or goes; nil until the first.
+    @ObservationIgnored private var others: Set<ObjectIdentifier>?
 
     /// What a participant's tile shows, to redraw only when it changes.
     private struct ParticipantSignature: Equatable {
@@ -133,7 +167,6 @@ final class MeetingRoom {
         title = meeting.title
         joinCode = meeting.joinCode
         isHost = meeting.isOrganizer(userID)
-        audioOnly = meeting.audioOnly
         waitingRoom = meeting.waitingRoom
     }
 
@@ -186,19 +219,22 @@ final class MeetingRoom {
         try await current.connect(url: url, token: token)
         guard live(generation) else { return }
         let mic = await Self.allowMicrophone()
-        var camera = false
-        if !audioOnly { camera = await Self.allowCamera() }
+        let camera = await Self.allowCamera()
         guard live(generation) else { return }
         if mic { await current.setMicrophone(enabled: true) }
         if camera { await current.setCamera(enabled: true) }
         guard live(generation) else { return }
         phase = .inRoom
+        changes += 1
         joinedAt = Date()
         micOn = mic
         cameraOn = camera
         micDenied = !mic
-        cameraDenied = !audioOnly && !camera
+        cameraDenied = !camera
         UIApplication.shared.isIdleTimerDisabled = true
+        MeetFeel.allowWhileRecording()
+        MeetSounds.play(.joined)
+        MeetFeel.success()
         refresh()
         follow(current, generation: generation)
         poll(generation: generation)
@@ -214,10 +250,18 @@ final class MeetingRoom {
                 if self.reconnecting != isReconnecting { self.reconnecting = isReconnecting }
                 // The host ended the meeting, or the server removed this person.
                 if current.isDisconnected, self.phase == .inRoom {
+                    // Ending it for everyone: `endForAll` finishes, as the one who ended it.
+                    if self.ending { continue }
                     self.finish(.ended)
                     return
                 }
                 self.refresh()
+                for message in current.takeBroadcasts() where message.type == MeetLogic.reactionType {
+                    guard let emoji = message.payload["emoji"], MeetLogic.isReaction(emoji) else { continue }
+                    let sender = self.participants.first { $0.identity != nil && $0.identity == message.identity }
+                    self.showReaction(emoji, from: sender?.name ?? message.identity ?? "")
+                }
+                self.pruneReactions()
             }
         })
     }
@@ -225,6 +269,7 @@ final class MeetingRoom {
     private func refresh() {
         guard let room else { return }
         let people = room.participants()
+        chime(people)
         let speakers = MeetLogic.rememberSpeakers(recentSpeakers, speaking: people.filter(\.isSpeaking).map(\.id))
         if speakers != recentSpeakers { recentSpeakers = speakers }
         let next = people.map { person in
@@ -242,6 +287,18 @@ final class MeetingRoom {
         participants = people
     }
 
+    /// Someone came in or left: a chime, in a small meeting.
+    private func chime(_ people: [CallParticipant]) {
+        let now = Set(people.filter { !$0.isLocal }.map(\.id))
+        defer { others = now }
+        guard phase == .inRoom, let before = others else { return }
+        switch MeetLogic.chime(before: before, after: now) {
+        case .arrived: MeetSounds.play(.arrived)
+        case .departed: MeetSounds.play(.departed)
+        case nil: break
+        }
+    }
+
     /// The chat and, for the host of a meeting with a waiting room, who's waiting.
     private func poll(generation: Int) {
         tasks.append(Task { [weak self] in
@@ -252,6 +309,12 @@ final class MeetingRoom {
                 }
                 if self.isHost, self.waitingRoom, let sessionID = self.sessionID,
                    let guests = try? await self.store.waiting(sessionID), self.live(generation), guests != self.waiting {
+                    // Someone new at the door: a knock.
+                    let known = Set(self.waiting.map(\.id))
+                    if guests.contains(where: { !known.contains($0.id) }) {
+                        MeetSounds.play(.knock)
+                        MeetFeel.firm()
+                    }
                     self.waiting = guests
                 }
                 try? await Task.sleep(for: MeetLogic.roomPoll)
@@ -263,16 +326,32 @@ final class MeetingRoom {
         let known = Set(messages.map(\.id))
         let merged = MeetLogic.mergeMessages(messages, incoming)
         guard merged != messages else { return }
-        let added = merged.filter { !known.contains($0.id) }.count
-        // The first load is history, not news.
-        let news = messages.isEmpty || chatOpen ? 0 : added
+        let mine = env.session?.person?.id
+        let fresh = merged.filter { !known.contains($0.id) && $0.authorID != mine }
+        let isNews = chatLoaded && !chatOpen
+        chatLoaded = true
         messages = merged
-        unread += news
+        guard isNews, let newest = fresh.last else { return }
+        unread += fresh.count
+        // A mention wins over a later message, so it isn't missed.
+        let shown = fresh.last { MeetLogic.mentions($0.content, name: myName) } ?? newest
+        let mention = MeetLogic.mentions(shown.content, name: myName)
+        if mention { mentioned = true }
+        MeetSounds.play(mention ? .mention : .message)
+        // Only photos or files: their names stand in for the text.
+        let text = shown.content.isEmpty ? shown.attachments.map(\.fileName).joined(separator: ", ") : shown.content
+        chatNotice = ChatNotice(id: shown.id, name: shown.authorName, text: text, mention: mention)
+    }
+
+    /// The notice for message `id` is done: its time is up or it was swiped away.
+    func dismissNotice(_ id: String) {
+        if chatNotice?.id == id { chatNotice = nil }
     }
 
     // MARK: - In the room
 
     func toggleMic() {
+        MeetFeel.toggle()
         guard let room else { return }
         Task {
             guard await Self.allowMicrophone() else {
@@ -283,10 +362,12 @@ final class MeetingRoom {
             micOn = next
             micDenied = false
             await room.setMicrophone(enabled: next)
+            MeetFeel.allowWhileRecording()
         }
     }
 
     func toggleCamera() {
+        MeetFeel.toggle()
         guard let room else { return }
         Task {
             guard await Self.allowCamera() else {
@@ -302,20 +383,54 @@ final class MeetingRoom {
     }
 
     func flipCamera() {
+        MeetFeel.toggle()
         guard let room else { return }
         Task { await room.flipCamera() }
     }
 
-    func chatVisible(_ visible: Bool) {
-        chatOpen = visible
-        if visible { unread = 0 }
+    /// An emoji reaction: rises over everyone's stage, this phone's included.
+    func react(_ emoji: String) {
+        guard phase == .inRoom, MeetLogic.isReaction(emoji) else { return }
+        MeetFeel.toggle()
+        showReaction(emoji, from: nil)
+        guard let room else { return }
+        Task { await room.broadcast(type: MeetLogic.reactionType, payload: ["emoji": emoji]) }
     }
 
-    /// Sends to the meeting chat; false when it didn't go.
-    func send(_ text: String) async -> Bool {
-        guard let meetingID, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
-        guard let sent = try? await store.send(meetingID, content: text) else { return false }
+    /// A reaction on the stage; nil `from` is this person.
+    private func showReaction(_ emoji: String, from name: String?) {
+        pruneReactions()
+        reactions.append(RoomReaction(emoji: emoji, name: name, at: Date(), lane: Double.random(in: 0 ... 1)))
+        if reactions.count > MeetLogic.reactionLimit { reactions.removeFirst(reactions.count - MeetLogic.reactionLimit) }
+    }
+
+    private func pruneReactions() {
+        let now = Date()
+        guard reactions.contains(where: { now.timeIntervalSince($0.at) > MeetLogic.reactionLife }) else { return }
+        reactions.removeAll { now.timeIntervalSince($0.at) > MeetLogic.reactionLife }
+    }
+
+    func chatVisible(_ visible: Bool) {
+        chatOpen = visible
+        if visible {
+            unread = 0
+            mentioned = false
+            chatNotice = nil
+        }
+    }
+
+    /// Sends to the meeting chat, the photos and files uploaded first; false when it didn't go.
+    func send(_ text: String, files: [PendingFile] = []) async -> Bool {
+        guard let meetingID, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !files.isEmpty else { return false }
+        var attachments: [ChatFile] = []
+        for file in files {
+            guard let uploaded = try? await store.upload(file) else { return false }
+            attachments.append(uploaded)
+        }
+        guard let sent = try? await store.send(meetingID, content: text, attachments: attachments) else { return false }
         messages = MeetLogic.mergeMessages(messages, [sent])
+        // Sent: the picked files' copies are no longer needed.
+        files.forEach(PickedFiles.discard)
         return true
     }
 
@@ -329,32 +444,50 @@ final class MeetingRoom {
             ok = false
         }
         waiting.removeAll { $0.id == guest.id }
+        if ok { admit ? MeetFeel.success() : MeetFeel.toggle() } else { MeetFeel.error() }
         return ok
     }
 
-    /// Out of the meeting; it goes on for the others.
-    func leave() {
+    /// Out of the meeting; it goes on for the others. `showingLeft`: from the
+    /// room screen, which then says so and offers the way back in; otherwise
+    /// (the band, another workspace, signing out) it's simply gone.
+    func leave(showingLeft: Bool = false) {
         let session = sessionID
         let wasIn = inMeeting
-        reset()
+        let wasInRoom = phase == .inRoom
+        if wasIn { MeetFeel.firm() }
+        if wasInRoom { MeetSounds.play(.left) }
+        if showingLeft, wasInRoom { finish(.left) } else { reset() }
         if wasIn, let session {
             Task { [store] in try? await store.leave(session) }
         }
+        if wasIn { changes += 1 }
+    }
+
+    /// Back into the meeting just left.
+    func rejoin(userID: String) {
+        guard phase == .left, let meetingID else { return }
+        enter(meetingID: meetingID, userID: userID)
     }
 
     /// The host ends the meeting for everyone.
     func endForAll() async -> Bool {
-        guard let sessionID else { return false }
+        guard let sessionID, !ending else { return false }
+        ending = true
+        defer { ending = false }
         do {
             try await store.end(sessionID)
-            reset()
+            MeetFeel.firm()
+            MeetSounds.play(.left)
+            endedByYou = true
+            finish(.ended)
             return true
         } catch {
             return false
         }
     }
 
-    /// The ended or failed screen was seen.
+    /// The left, ended or failed screen was closed.
     func dismiss() {
         if !inMeeting { reset() }
     }
@@ -362,14 +495,23 @@ final class MeetingRoom {
     // MARK: - Ending
 
     private func fail(_ problem: RoomProblem) {
+        MeetFeel.error()
         finish(.failed)
         self.problem = problem
     }
 
     private func finish(_ phase: RoomPhase) {
+        // The host ended it, or this person was removed.
+        if phase == .ended, self.phase == .inRoom, !endedByYou {
+            MeetSounds.play(.left)
+            MeetFeel.warning()
+        }
+        if phase == .ended { changes += 1 }
         tearDown()
         self.phase = phase
         participants = []
+        reactions = []
+        chatNotice = nil
         reconnecting = false
     }
 
@@ -381,9 +523,10 @@ final class MeetingRoom {
         title = ""
         joinCode = nil
         isHost = false
-        audioOnly = false
         waitingRoom = false
         problem = nil
+        endedByYou = false
+        ending = false
         reconnecting = false
         micOn = true
         cameraOn = false
@@ -394,7 +537,10 @@ final class MeetingRoom {
         joinedAt = nil
         messages = []
         unread = 0
+        mentioned = false
+        chatNotice = nil
         waiting = []
+        reactions = []
         workspaceID = nil
     }
 
@@ -403,11 +549,18 @@ final class MeetingRoom {
         tasks.forEach { $0.cancel() }
         tasks = []
         chatOpen = false
+        chatLoaded = false
         signature = []
+        others = nil
         UIApplication.shared.isIdleTimerDisabled = false
         guard let old = room else { return }
         room = nil
         Task { [weak self] in
+            // The leaving sound plays out first, the microphone already off.
+            if MeetSounds.isPlaying {
+                await old.setMicrophone(enabled: false)
+                await MeetSounds.settle()
+            }
             await old.disconnect()
             // Only once out of the room, and not when another meeting already took the audio over.
             if self?.room == nil { CallAudio.release() }

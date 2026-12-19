@@ -50,7 +50,7 @@
   "connecting": "Joining the meeting…",
   "reconnecting": "Verbindung ënnerbrach. Nei Verbindung gëtt opgebaut…",
   "ended": {
-    "leftTitle": "You left the meeting",
+    "leftTitle": "Du hues d'Reunioun verlooss",
     "hostEndedTitle": "D'Reunioun ass eriwwer",
     "hostEnded": "The host ended the meeting for everyone.",
     "removedTitle": "You were removed from the meeting",
@@ -59,7 +59,7 @@
     "rejected": "The host didn't let you into this meeting.",
     "lostTitle": "You lost the connection",
     "lost": "Couldn't reconnect to the meeting.",
-    "rejoin": "Rejoin"
+    "rejoin": "Nees deelhuelen"
   },
   "errors": {
     "title": "Can't join this meeting",

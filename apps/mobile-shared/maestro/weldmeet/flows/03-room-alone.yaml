@@ -25,6 +25,15 @@ tags: [writes]
 - assertVisible:
     id: room-alone
 - assertVisible: "You're the only one here"
+# On iOS the invitation is a sheet over the controls: swipe it away.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          from:
+            id: room-alone
+          direction: DOWN
 # Mute and unmute, camera off and on.
 - tapOn:
     id: room-mic
