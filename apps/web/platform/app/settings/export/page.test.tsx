@@ -121,7 +121,7 @@ describe('ExportSettingsPage', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(ts.start.alreadyRunning));
   });
 
-  it('disables the button while an export is pending or running, and shows a failure', async () => {
+  it('disables the button while an export is pending or running, offers no delete for it, and shows a failure', async () => {
     items = [
       makeExport({ id: 'wsexp_3', status: 'running', bytes: null, tables: null, rows: null, files: null, expiresAt: null }),
       makeExport({ id: 'wsexp_4', status: 'failed', error: 'Out of disk space', bytes: null, expiresAt: null }),
@@ -131,6 +131,8 @@ describe('ExportSettingsPage', () => {
     expect(await screen.findByText(ts.failedHint)).toBeTruthy();
     expect((screen.getByRole('button', { name: ts.start.button }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.queryByRole('button', { name: ts.actions.download })).toBeNull();
+    // Only the failed export can be deleted; the running one has no delete button.
+    expect(screen.getAllByRole('button', { name: ts.actions.delete })).toHaveLength(1);
   });
 
   it('deletes an export after confirming', async () => {
