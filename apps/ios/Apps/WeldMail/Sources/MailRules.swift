@@ -173,6 +173,33 @@ enum AddAccountLogic {
     static func cleanAddress(_ input: String) -> String {
         String(input.lowercased().filter { ($0.isASCII && ($0.isLetter || $0.isNumber)) || $0 == "." || $0 == "_" || $0 == "-" })
     }
+
+    /// One of the workspace's own mail domains, as `/api/mail-domains` lists it.
+    struct MailDomain: Equatable {
+        let name: String
+        let active: Bool
+        let verified: Bool
+    }
+
+    /// WeldMail's shared domains: the server refuses a mailbox on one of them or a subdomain.
+    private static let weldMailApexes = ["weldmail.com", "weldmail.org", "weldmail.eu"]
+
+    /// The domains a new mailbox can go on, as the platform offers them: the
+    /// mail domains that are on and verified, then the workspace's active
+    /// WeldHost domains, which the server sets up for mail when the mailbox is
+    /// created (a WeldHost domain whose mail domain is still pending or off
+    /// is offered too). WeldMail's shared domains are left out.
+    static func mailboxDomains(mail: [MailDomain], weldHost: [String]) -> [String] {
+        var seen = Set<String>()
+        return (mail.filter { $0.active && $0.verified }.map(\.name) + weldHost)
+            .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+            .filter { !$0.isEmpty && !isWeldMailDomain($0) && seen.insert($0).inserted }
+    }
+
+    static func isWeldMailDomain(_ domain: String) -> Bool {
+        let name = domain.lowercased()
+        return weldMailApexes.contains { name == $0 || name.hasSuffix(".\($0)") }
+    }
 }
 
 /// Where a `weldmail://` link goes: `message/<id>`, `compose?to=…&subject=…`,

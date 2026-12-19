@@ -483,11 +483,33 @@ final class MailRepository {
         }
     }
 
+    /// The domains a new mailbox can go on (`AddAccountLogic.mailboxDomains`):
+    /// the workspace's mail domains and its active WeldHost domains. A list
+    /// that can't be read counts as empty: WeldHost answers 403 to someone who
+    /// may not read the workspace's domains, and the other list still counts.
     func mailDomains() async throws -> [String] {
+        async let mail = ownMailDomains()
+        async let weldHost = weldHostDomains()
+        return AddAccountLogic.mailboxDomains(mail: (try? await mail) ?? [], weldHost: (try? await weldHost) ?? [])
+    }
+
+    private func ownMailDomains() async throws -> [AddAccountLogic.MailDomain] {
         try await call {
             switch try await client().listMailDomains() {
             case let .ok(ok):
-                return try ok.body.json.data.filter { $0.isActive != false }.map(\.domainName).filter { !$0.isEmpty }
+                return try ok.body.json.data.map {
+                    AddAccountLogic.MailDomain(name: $0.domainName, active: $0.isActive == true, verified: $0.dnsStatus == "verified")
+                }
+            case let .default(status, response): throw APIError(status: status, code: try? response.body.json.error.code)
+            }
+        }
+    }
+
+    private func weldHostDomains() async throws -> [String] {
+        try await call {
+            switch try await client().listHostDomains(query: .init(status: "active", pageSize: 100)) {
+            case let .ok(ok):
+                return try ok.body.json.domains.filter { $0.status == "active" }.map(\.fullDomain)
             case let .default(status, response): throw APIError(status: status, code: try? response.body.json.error.code)
             }
         }

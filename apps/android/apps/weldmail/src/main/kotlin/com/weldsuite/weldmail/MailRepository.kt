@@ -1,6 +1,8 @@
 package com.weldsuite.weldmail
 
 import com.weldsuite.weldmail.offline.FlagPatch
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.weldsuite.api.weldmail.apis.DefaultApi
 import org.weldsuite.api.weldmail.models.AiDraftInput
 import org.weldsuite.api.weldmail.models.AiImproveTextInput
@@ -340,8 +342,26 @@ class MailRepository(private val env: AppEnvironment) {
             )
         }.data.email
 
-    suspend fun mailDomains(): List<String> =
-        apiCall { api.listMailDomains() }.data.filter { it.isActive != false }.map { it.domainName }.filter { it.isNotBlank() }
+    /**
+     * The domains a new mailbox can go on ([AddAccountLogic.mailboxDomains]):
+     * the workspace's mail domains and its active WeldHost domains. A list
+     * that can't be read counts as empty: WeldHost answers 403 to someone who
+     * may not read the workspace's domains, and the other list still counts.
+     */
+    suspend fun mailDomains(): List<String> = coroutineScope {
+        val mail = async {
+            runCatching { apiCall { api.listMailDomains() }.data }.getOrDefault(emptyList()).map {
+                AddAccountLogic.MailDomain(name = it.domainName, active = it.isActive == true, verified = it.dnsStatus == "verified")
+            }
+        }
+        val weldHost = async {
+            runCatching { apiCall { api.listHostDomains(status = "active", pageSize = 100) }.domains }
+                .getOrDefault(emptyList())
+                .filter { it.status == "active" }
+                .map { it.fullDomain }
+        }
+        AddAccountLogic.mailboxDomains(mail.await(), weldHost.await())
+    }
 
     suspend fun createAccount(name: String, email: String, displayName: String): String =
         apiCall { api.createMailAccount(CreateMailAccountInput(name = name, email = email, displayName = displayName)) }.data.email

@@ -8,8 +8,10 @@ info:
     in apps/mobile-shared/README.md for what apps already on phones can read.
 
     Checked against the server in rust/modules/mail/tests/openapi_contract.rs
-    (the mail routes) and rust/modules/crm/tests/weldmail_openapi_contract.rs
-    (the contacts the composer suggests and the contact screen shows).
+    (the mail routes), rust/modules/crm/tests/weldmail_openapi_contract.rs
+    (the contacts the composer suggests and the contact screen shows) and
+    rust/modules/host/tests/weldmail_openapi_contract.rs (the WeldHost
+    domains a new mailbox can go on).
 
     Every request carries `Authorization: Bearer <WeldID access token>` and
     names its workspace in `X-Weld-Workspace`.
@@ -541,6 +543,11 @@ paths:
     get:
       operationId: listMailDomains
       summary: The workspace's own mail domains.
+      description: |
+        A new mailbox can go on one that is on (`isActive`) and verified
+        (`dnsStatus` `verified`), or on an active WeldHost domain
+        (`listHostDomains`), which the server sets up for mail when the
+        mailbox is created.
       responses:
         '200':
           description: The domains.
@@ -548,6 +555,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MailDomainList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/domains:
+    get:
+      operationId: listHostDomains
+      summary: The workspace's WeldHost domains, for the new mailbox's domain picker.
+      description: |
+        WeldHost's route, read here with `status=active`: a new mailbox can
+        go on any of them. 403 when the person may not read the workspace's
+        domains in WeldMail (`domains:read`); the picker then offers the
+        mail domains alone. Not wrapped in `{ data }`.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: "`all`, `active`, `pending`, `expired`, `suspended` or `cancelled`."
+          schema:
+            type: string
+        - name: pageSize
+          in: query
+          required: false
+          description: At most 100.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The domains.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HostDomainList'
         default:
           $ref: '#/components/responses/Error'
   /api/mail-ai/reply:
@@ -1591,6 +1629,10 @@ components:
         isActive:
           type: boolean
           nullable: true
+        dnsStatus:
+          type: string
+          nullable: true
+          description: "`pending`, `verified` or `failed`; a string, so a new value decodes."
     MailDomainList:
       type: object
       required: [data]
@@ -1599,6 +1641,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MailDomain'
+    HostDomain:
+      type: object
+      required: [id, fullDomain, status]
+      properties:
+        id:
+          type: string
+        fullDomain:
+          type: string
+        status:
+          type: string
+          description: "`active`, `pending`, `expired`, `suspended` or `cancelled`; a string, so a new value decodes."
+    HostDomainList:
+      type: object
+      required: [domains]
+      properties:
+        domains:
+          type: array
+          items:
+            $ref: '#/components/schemas/HostDomain'
     AiReplyInput:
       type: object
       required: [messageId]

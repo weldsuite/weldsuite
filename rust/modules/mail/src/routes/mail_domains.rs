@@ -339,6 +339,26 @@ async fn store(
     Ok(())
 }
 
+/// Turn `id`'s row on: a mailbox is going on an active WeldHost domain, so
+/// the domain is in use. A row added here starts active; this is for one left
+/// off, such as the rows Global wrote at sign-up without setting `is_active`
+/// (the column defaults to false). Lists that offer active domains (the
+/// native apps' account picker, WeldDesk's email settings) skip a row that
+/// stays off.
+async fn activate(db: &PgPool, id: &str, at: OffsetDateTime) -> Result<(), DbErr> {
+    mail_domains::Entity::update_many()
+        .col_expr(mail_domains::Column::IsActive, Expr::value(true))
+        .col_expr(
+            mail_domains::Column::UpdatedAt,
+            Expr::value(utc_timestamp(at)),
+        )
+        .filter(mail_domains::Column::Id.eq(id))
+        .filter(mail_domains::Column::IsActive.eq(false))
+        .exec(&orm(db))
+        .await?;
+    Ok(())
+}
+
 /// The adapter, or 503 when this deployment has none.
 fn domains_adapter(state: &MailState) -> MailResult<&Arc<dyn MailDomains>> {
     state.domains.as_ref().ok_or_else(|| {
@@ -399,7 +419,8 @@ fn ownership_proven(row: &Value) -> bool {
 
 /// `ensureManagedDomain` with an adapter: a mailbox goes on a verified mail
 /// domain, or on an active WeldHost domain of the workspace (WeldHost proved
-/// ownership), which is then registered with the adapter.
+/// ownership), which is then registered with the adapter and its row turned
+/// on ([`activate`]).
 pub(crate) async fn ensure_provisioned(
     state: &MailState,
     caller: &Caller,
@@ -478,6 +499,7 @@ pub(crate) async fn ensure_provisioned(
         at,
     )
     .await?;
+    activate(&caller.db, &id, at).await?;
     if outcome.verified() {
         register_for_reports(state, caller, &id, domain).await;
     }
@@ -1859,6 +1881,51 @@ mod db_tests {
         .expect("provisioned row");
         assert_eq!(provider.as_deref(), Some("fake"));
         assert!(metadata.is_none());
+
+        // A row Global wrote at sign-up and never turned on (pending, the
+        // column's default `is_active = false`) on an active WeldHost domain:
+        // a mailbox on it turns it on, so the lists of active domains offer it.
+        sqlx::raw_sql(
+            "insert into domains (id, name, tld, full_domain, status)
+               values ('dom_mdt_legacy', 'legacy', 'test', 'legacy.mdt.test', 'active');
+             insert into mail_domains (id, domain_name, mail_provider, send_provider, receive_provider)
+               values ('dom_mdt_legacy_mail', 'legacy.mdt.test', 'resend', 'resend', 'cloudflare');",
+        )
+        .execute(&tenant)
+        .await
+        .expect("legacy rows");
+        let (active,): (bool,) =
+            sqlx::query_as("select is_active from mail_domains where id = 'dom_mdt_legacy_mail'")
+                .fetch_one(&tenant)
+                .await
+                .expect("legacy row");
+        assert!(!active, "the column defaults to off");
+        ensure_provisioned(
+            &state,
+            &caller(&tenant),
+            fake.as_ref(),
+            "legacy.mdt.test",
+            OffsetDateTime::now_utc(),
+        )
+        .await
+        .expect("legacy weldhost domain");
+        assert!(fake.reached("legacy.mdt.test"));
+        let (active, provider): (bool, Option<String>) = sqlx::query_as(
+            "select is_active, mail_provider from mail_domains where id = 'dom_mdt_legacy_mail'",
+        )
+        .fetch_one(&tenant)
+        .await
+        .expect("legacy row");
+        assert!(active);
+        assert_eq!(provider.as_deref(), Some("fake"));
+        let (_, body) =
+            read(list(caller(&tenant), RawQuery(Some("isActive=true".to_owned()))).await).await;
+        assert!(
+            body["data"]
+                .as_array()
+                .is_some_and(|rows| rows.iter().any(|r| r["domainName"] == "legacy.mdt.test")),
+            "{body}"
+        );
 
         // Removing a verified domain nobody else sends from deregisters it…
         let (status, _) =

@@ -70,6 +70,7 @@ pub const CHECKED_IN: &[(&str, &[&str])] = &[
         &[
             "modules/mail/tests/openapi_contract.rs",
             "modules/crm/tests/weldmail_openapi_contract.rs",
+            "modules/host/tests/weldmail_openapi_contract.rs",
         ],
     ),
     (
