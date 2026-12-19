@@ -108,6 +108,17 @@ export const emails = {
     accept: 'Accept invitation',
     footer: "This invitation was sent to {email}. If you didn't expect it, you can ignore this email.",
   },
+  workspaceExport: {
+    readySubject: 'Your export of {workspace} is ready',
+    failedSubject: 'Your export of {workspace} could not be made',
+    readyPreview: 'Download all of {workspace}\'s data within 7 days.',
+    failedPreview: 'Try the export of {workspace} again.',
+    kicker: 'Data export',
+    readyBody: 'The export of all of {workspace}\'s data is ready. Download it from Settings → Data export within the next 7 days; after that it is deleted.',
+    failedBody: 'The export of {workspace}\'s data could not be made. Start it again from Settings → Data export. If it fails again, contact support.',
+    open: 'Open data export',
+    footer: 'You get this email because you asked for an export of this workspace\'s data.',
+  },
   notifications: {
     open: 'Open in WeldSuite',
     footer: "You're receiving this because email notifications are on.",

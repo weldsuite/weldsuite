@@ -16,6 +16,12 @@
 //!   its files (`weldsuite workspace export`), into another install
 //!   (`weldsuite workspace import`).
 //!
+//! An owner's export (Settings → Data export) is a workspace dump too, made
+//! in steps a durable job can journal ([`workspace::export_databases`],
+//! [`workspace::list_owner_files`], [`workspace::finish_owner_export`]),
+//! without locking the workspace and without copying its files: the
+//! download ([`archive`]) streams them into one ZIP from where they are.
+//!
 //! A dump holds data, not keys. Columns encrypted with the install's
 //! `DATABASE_ENCRYPTION_KEY` (WeldPass's with `WELDPASS_ROOT_KEY`) stay
 //! encrypted in it, so a restore or an import needs the same keys on the
@@ -31,6 +37,7 @@ use std::fmt;
 use weldsuite_migrations::Journal;
 use weldsuite_ports::{BoxFuture, DatabaseUrl, ProvisionError};
 
+pub mod archive;
 pub mod backup;
 mod copy;
 pub mod manifest;

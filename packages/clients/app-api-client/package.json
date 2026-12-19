@@ -158,6 +158,7 @@
     "./schemas/weldmerge-security": "./src/schemas/weldmerge-security.ts",
     "./schemas/bank-connection-billing": "./src/schemas/bank-connection-billing.ts",
     "./schemas/sso": "./src/schemas/sso.ts",
+    "./schemas/workspace-exports": "./src/schemas/workspace-exports.ts",
     "./schemas/outbound-mail": "./src/schemas/outbound-mail.ts",
     "./schemas/account": "./src/schemas/account.ts",
     "./schemas/onboarding": "./src/schemas/onboarding.ts",
@@ -281,6 +282,7 @@
     "./domains/weldhr": "./src/domains/weldhr.ts",
     "./domains/weldhr-payroll": "./src/domains/weldhr-payroll.ts",
     "./domains/sso": "./src/domains/sso.ts",
+    "./domains/workspace-exports": "./src/domains/workspace-exports.ts",
     "./domains/legal-entities": "./src/domains/legal-entities.ts",
     "./domains/analytics": "./src/domains/analytics.ts"
   },

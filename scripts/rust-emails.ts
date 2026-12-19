@@ -448,6 +448,16 @@ const SPECS: Spec[] = [
     }),
   },
   {
+    id: 'workspace.export',
+    flags: ['failed'],
+    fields: ['workspace_name', 'export_url'],
+    props: (f) => ({
+      workspaceName: S('workspace_name'),
+      failed: f.has('failed'),
+      exportUrl: S('export_url'),
+    }),
+  },
+  {
     id: 'hr.payslip-ready',
     flags: ['name', 'url'],
     fields: ['recipient_name', 'employer_name', 'pay_date', 'url'],

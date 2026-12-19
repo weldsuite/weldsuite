@@ -249,7 +249,13 @@ pub struct FileObject {
     /// `private` or `public`.
     pub bucket: String,
     pub key: String,
+    /// When the dump was written (an owner's export lists its files and the
+    /// download reads them from where they are: a file changed since may
+    /// differ).
     pub size: u64,
+    /// SHA-256 of the bytes, hex; empty in an owner's export, which doesn't
+    /// read its files when it is made.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub sha256: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content_type: Option<String>,

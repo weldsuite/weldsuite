@@ -3,6 +3,7 @@ import { Download, Trash } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Separator } from '@weldsuite/ui/components/separator';
+import { Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 
 export default function PrivacySettingsPage() {
@@ -42,9 +43,11 @@ export default function PrivacySettingsPage() {
       <div>
         <h3 className="text-lg font-semibold mb-4">{ts.dataManagement}</h3>
         <div className="flex items-center gap-2">
-          <Button variant="outline">
-            <Download className="h-4 w-4 mr-0.5" />
-            {ts.downloadData}
+          <Button variant="outline" asChild>
+            <Link href="/settings/export">
+              <Download className="h-4 w-4 mr-0.5" />
+              {ts.downloadData}
+            </Link>
           </Button>
           <Button variant="outline" className="text-destructive">
             <Trash className="h-4 w-4 mr-0.5 text-red-600 dark:text-red-400" />

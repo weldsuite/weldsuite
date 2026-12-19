@@ -110,6 +110,17 @@
     "accept": "Invitatioun akzeptéieren",
     "footer": "Dës Invitatioun gouf un {email} geschéckt. Wann Dir se net erwaart hutt, kënnt Dir dës E-Mail ignoréieren."
   },
+  "workspaceExport": {
+    "readySubject": "Your export of {workspace} is ready",
+    "failedSubject": "Your export of {workspace} could not be made",
+    "readyPreview": "Download all of {workspace}'s data within 7 days.",
+    "failedPreview": "Try the export of {workspace} again.",
+    "kicker": "Datenexport",
+    "readyBody": "The export of all of {workspace}'s data is ready. Download it from Settings → Data export within the next 7 days; after that it is deleted.",
+    "failedBody": "The export of {workspace}'s data could not be made. Start it again from Settings → Data export. If it fails again, contact support.",
+    "open": "Open data export",
+    "footer": "You get this email because you asked for an export of this workspace's data."
+  },
   "notifications": {
     "open": "An WeldSuite opmaachen",
     "footer": "Dir kritt dëst, well E-Mail-Notifikatioune ageschalt sinn.",

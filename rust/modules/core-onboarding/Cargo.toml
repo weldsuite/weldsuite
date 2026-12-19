@@ -28,6 +28,7 @@ sea-orm = { workspace = true }
 weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
+weldsuite-dump = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread"] }
 
 [lints]

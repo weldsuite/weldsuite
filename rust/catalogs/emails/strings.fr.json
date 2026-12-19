@@ -924,6 +924,17 @@
     "subject": "{assigner} vous a assigné : {title}",
     "view": "Voir la tâche"
   },
+  "workspaceExport": {
+    "failedBody": "L'export des données de {workspace} n'a pas pu être créé. Relancez-le depuis Paramètres → Export des données. S'il échoue à nouveau, contactez le support.",
+    "failedPreview": "Relancez l'export de {workspace}.",
+    "failedSubject": "Votre export de {workspace} n'a pas pu être créé",
+    "footer": "Vous recevez cet e-mail parce que vous avez demandé un export des données de cet espace de travail.",
+    "kicker": "Export des données",
+    "open": "Ouvrir l'export des données",
+    "readyBody": "L'export de toutes les données de {workspace} est prêt. Téléchargez-le depuis Paramètres → Export des données dans les 7 prochains jours ; il sera ensuite supprimé.",
+    "readyPreview": "Téléchargez toutes les données de {workspace} dans les 7 jours.",
+    "readySubject": "Votre export de {workspace} est prêt"
+  },
   "workspaceInvite": {
     "accept": "Accepter l’invitation",
     "body": "Vous avez été invité à rejoindre {workspace} sur WeldSuite en tant que {role}. Acceptez l’invitation pour commencer.",

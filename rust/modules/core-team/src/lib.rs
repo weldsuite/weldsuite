@@ -34,6 +34,7 @@
 //! skipped as the workers skip it without the binding.
 
 mod access;
+mod exports;
 mod groups;
 mod install_seats;
 
@@ -47,6 +48,10 @@ use weldsuite_ports::{DynCache, DynRealtimePublisher, FileStores, Identity};
 
 pub use access::{
     AccountCaller, Caller, TeamError, TeamResult, answer, now, validate, validate_query,
+};
+pub use exports::{
+    CLEANUP_JOB as WORKSPACE_EXPORT_CLEANUP_JOB, EXPORT_JOB as WORKSPACE_EXPORT_JOB, ExportState,
+    WorkspaceExportCleanupJob, WorkspaceExportJob, workspace_exports, workspace_exports_public,
 };
 
 /// What the handlers share, cloned from the app state.

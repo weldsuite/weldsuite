@@ -20,7 +20,7 @@ use weldsuite_emails::meet::MeetInvitation;
 use weldsuite_emails::portal::PortalSignIn;
 use weldsuite_emails::reach::{AccessApproved, AccessRejected, ApprovedLimits};
 use weldsuite_emails::sign::{SignCompleted, SignRequest};
-use weldsuite_emails::workspace::WorkspaceInvitation;
+use weldsuite_emails::workspace::{WorkspaceExport, WorkspaceInvitation};
 use weldsuite_emails::{
     EmailBrand, EmailLocale, EndTime, RenderedEmail, ai, auth, billing, calendar, commerce, desk,
     flow, forms, hr, meet, panel, panel_monitor, portal, reach, sign, workspace,
@@ -594,6 +594,15 @@ fn render(case: &Case) -> RenderedEmail {
                 role: s(p, "role"),
                 accept_url: s(p, "acceptUrl"),
                 recipient_email: s(p, "recipientEmail"),
+            },
+        ),
+        "workspace.export" => workspace::export(
+            locale,
+            &brand,
+            &WorkspaceExport {
+                workspace_name: s(p, "workspaceName"),
+                failed: p["failed"].as_bool().unwrap_or(false),
+                export_url: s(p, "exportUrl"),
             },
         ),
         // WeldPanel: the props deserialize as the template's props type.

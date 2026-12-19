@@ -224,6 +224,7 @@
   "workflow_variable",
   "workflow_webhook",
   "workspace_settings",
+  "workspace_export",
   "brand_kit",
   "legal_entity",
   "legal_entity_bank_account",

@@ -924,6 +924,17 @@
     "subject": "{assigner} heeft je toegewezen: {title}",
     "view": "Taak bekijken"
   },
+  "workspaceExport": {
+    "failedBody": "De export van de data van {workspace} is niet gelukt. Start hem opnieuw via Instellingen → Data-export. Lukt het weer niet, neem dan contact op met support.",
+    "failedPreview": "Start de export van {workspace} opnieuw.",
+    "failedSubject": "Je export van {workspace} is niet gelukt",
+    "footer": "Je krijgt deze e-mail omdat je een export van de data van deze workspace hebt aangevraagd.",
+    "kicker": "Data-export",
+    "open": "Data-export openen",
+    "readyBody": "De export van alle data van {workspace} staat klaar. Download hem binnen 7 dagen via Instellingen → Data-export; daarna wordt hij verwijderd.",
+    "readyPreview": "Download alle data van {workspace} binnen 7 dagen.",
+    "readySubject": "Je export van {workspace} staat klaar"
+  },
   "workspaceInvite": {
     "accept": "Uitnodiging accepteren",
     "body": "Je bent uitgenodigd voor {workspace} op WeldSuite als {role}. Accepteer de uitnodiging om te beginnen.",

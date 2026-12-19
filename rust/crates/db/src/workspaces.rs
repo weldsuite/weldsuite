@@ -328,6 +328,13 @@ impl Workspaces {
         &self.master
     }
 
+    /// The keys tenant database URLs are encrypted with
+    /// (`DATABASE_ENCRYPTION_KEY`), for work that connects to a tenant
+    /// database on its own (an owner's data export).
+    pub fn keyring(&self) -> &Keyring {
+        &self.keyring
+    }
+
     /// `select 1` on the master database, for readiness.
     #[allow(
         clippy::disallowed_methods,

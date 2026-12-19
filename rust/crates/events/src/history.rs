@@ -169,6 +169,7 @@ const APPS: &[(&str, &str)] = &[
     ("legal_entity*", WORKSPACE_APP),
     ("notification*", WORKSPACE_APP),
     ("user_app", WORKSPACE_APP),
+    ("workspace_export", WORKSPACE_APP),
     ("workspace_settings", WORKSPACE_APP),
 ];
 
@@ -1307,6 +1308,7 @@ mod tests {
             ("workflow_execution", "weldconnect"),
             ("hr_leave_request", "weldhr"),
             ("co_machine", WORKSPACE_APP),
+            ("workspace_export", WORKSPACE_APP),
             ("workspace_settings", WORKSPACE_APP),
             ("not_a_type", OTHER_APP),
         ] {

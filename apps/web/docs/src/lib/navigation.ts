@@ -481,6 +481,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Plans, billing and credits', href: '/settings/billing-and-credits' },
           { title: 'AI and services outside the EU', href: '/settings/ai' },
           { title: 'Where your data is stored', href: '/settings/data-location' },
+          { title: 'Export all your workspace data', href: '/settings/data-export' },
           { title: 'Single sign-on', href: '/settings/single-sign-on' },
           { title: 'Legal entities', href: '/settings/legal-entities' },
           { title: 'Custom fields and object templates', href: '/settings/custom-fields' },

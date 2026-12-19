@@ -54,6 +54,7 @@ import signExpired from './sign/expired';
 import signRequest from './sign/request';
 import signVoided from './sign/voided';
 import taskAssigned from './task/assigned';
+import workspaceExport from './workspace/export';
 import workspaceInvitation from './workspace/invitation';
 
 export const templates = {
@@ -61,6 +62,7 @@ export const templates = {
   'meet.invitation': meetInvitation,
   booking,
   'workspace.invitation': workspaceInvitation,
+  'workspace.export': workspaceExport,
   'auth.verify-email': authVerifyEmail,
   'auth.sign-in-code': authSignInCode,
   'auth.password-reset': authPasswordReset,
@@ -167,4 +169,5 @@ export type { SignExpiredEmailProps } from './sign/expired';
 export type { SignRequestEmailProps } from './sign/request';
 export type { SignVoidedEmailProps } from './sign/voided';
 export type { TaskAssignedEmailProps } from './task/assigned';
+export type { WorkspaceExportEmailProps } from './workspace/export';
 export type { WorkspaceInvitationEmailProps } from './workspace/invitation';

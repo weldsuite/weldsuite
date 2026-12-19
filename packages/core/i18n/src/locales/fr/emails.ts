@@ -103,6 +103,17 @@ export const emails: Strings<typeof en> = {
     accept: 'Accepter l’invitation',
     footer: 'Cette invitation a été envoyée à {email}. Si vous ne l’attendiez pas, vous pouvez ignorer cet e-mail.',
   },
+  workspaceExport: {
+    readySubject: 'Votre export de {workspace} est prêt',
+    failedSubject: 'Votre export de {workspace} n\'a pas pu être créé',
+    readyPreview: 'Téléchargez toutes les données de {workspace} dans les 7 jours.',
+    failedPreview: 'Relancez l\'export de {workspace}.',
+    kicker: 'Export des données',
+    readyBody: 'L\'export de toutes les données de {workspace} est prêt. Téléchargez-le depuis Paramètres → Export des données dans les 7 prochains jours ; il sera ensuite supprimé.',
+    failedBody: 'L\'export des données de {workspace} n\'a pas pu être créé. Relancez-le depuis Paramètres → Export des données. S\'il échoue à nouveau, contactez le support.',
+    open: 'Ouvrir l\'export des données',
+    footer: 'Vous recevez cet e-mail parce que vous avez demandé un export des données de cet espace de travail.',
+  },
   notifications: {
     open: 'Ouvrir dans WeldSuite',
     footer: 'Vous recevez ce message car les notifications par e-mail sont activées.',

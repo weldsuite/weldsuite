@@ -103,6 +103,17 @@ export const emails: Strings<typeof en> = {
     accept: 'Uitnodiging accepteren',
     footer: 'Deze uitnodiging is verstuurd naar {email}. Had je hem niet verwacht? Dan kun je deze e-mail negeren.',
   },
+  workspaceExport: {
+    readySubject: 'Je export van {workspace} staat klaar',
+    failedSubject: 'Je export van {workspace} is niet gelukt',
+    readyPreview: 'Download alle data van {workspace} binnen 7 dagen.',
+    failedPreview: 'Start de export van {workspace} opnieuw.',
+    kicker: 'Data-export',
+    readyBody: 'De export van alle data van {workspace} staat klaar. Download hem binnen 7 dagen via Instellingen → Data-export; daarna wordt hij verwijderd.',
+    failedBody: 'De export van de data van {workspace} is niet gelukt. Start hem opnieuw via Instellingen → Data-export. Lukt het weer niet, neem dan contact op met support.',
+    open: 'Data-export openen',
+    footer: 'Je krijgt deze e-mail omdat je een export van de data van deze workspace hebt aangevraagd.',
+  },
   notifications: {
     open: 'Openen in WeldSuite',
     footer: 'Je ontvangt deze e-mail omdat e-mailmeldingen aan staan.',

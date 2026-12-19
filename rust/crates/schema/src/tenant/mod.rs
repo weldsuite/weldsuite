@@ -548,6 +548,7 @@ pub mod workflow_versions;
 pub mod workflow_webhooks;
 pub mod workflows;
 pub mod workspace_api_keys;
+pub mod workspace_exports;
 pub mod workspace_installed_apps;
 pub mod workspace_members;
 pub mod workspace_settings;
@@ -1177,6 +1178,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<workflow_webhooks::Entity>(&workflow_webhooks::DDL),
         crate::snapshot::table::<workflows::Entity>(&workflows::DDL),
         crate::snapshot::table::<workspace_api_keys::Entity>(&workspace_api_keys::DDL),
+        crate::snapshot::table::<workspace_exports::Entity>(&workspace_exports::DDL),
         crate::snapshot::table::<workspace_installed_apps::Entity>(&workspace_installed_apps::DDL),
         crate::snapshot::table::<workspace_members::Entity>(&workspace_members::DDL),
         crate::snapshot::table::<workspace_settings::Entity>(&workspace_settings::DDL),
@@ -2044,6 +2046,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "workflow_webhooks" => json(Box::pin(workflow_webhooks::Entity::find().all(db)).await?),
         "workflows" => json(Box::pin(workflows::Entity::find().all(db)).await?),
         "workspace_api_keys" => json(Box::pin(workspace_api_keys::Entity::find().all(db)).await?),
+        "workspace_exports" => json(Box::pin(workspace_exports::Entity::find().all(db)).await?),
         "workspace_installed_apps" => {
             json(Box::pin(workspace_installed_apps::Entity::find().all(db)).await?)
         }

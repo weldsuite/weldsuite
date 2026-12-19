@@ -210,6 +210,10 @@ const TEMPLATE_FILES: &[(&str, &str)] = &[
         include_str!("../../../catalogs/emails/templates/sign.voided.json"),
     ),
     (
+        "workspace.export",
+        include_str!("../../../catalogs/emails/templates/workspace.export.json"),
+    ),
+    (
         "workspace.invitation",
         include_str!("../../../catalogs/emails/templates/workspace.invitation.json"),
     ),

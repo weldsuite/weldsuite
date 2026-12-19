@@ -91,6 +91,7 @@ import {
   Presentation,
   Webhook,
   Workflow,
+  FileArchive,
 } from 'lucide-react';
 import type { TranslationsType } from '@/lib/i18n/types';
 import { isFeatureAvailable, isModuleOffered } from '@/lib/edition';
@@ -764,6 +765,14 @@ export function settingsCommands(
       keywords: `${menu.activityLog} ${search.activityLog} audit`,
       href: '/settings/activity',
       icon: History,
+    },
+    {
+      id: 'settings-export',
+      title: menu.dataExport,
+      subtitle: settingsTitle,
+      keywords: `${menu.dataExport} export download backup gdpr zip`,
+      href: '/settings/export',
+      icon: FileArchive,
     },
     {
       id: 'settings-weldsuite',

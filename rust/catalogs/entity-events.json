@@ -1965,6 +1965,13 @@
     "updated",
     "deleted"
   ],
+  "workspace_export": [
+    "created",
+    "completed",
+    "failed",
+    "downloaded",
+    "deleted"
+  ],
   "workspace_settings": [
     "updated",
     "deleted"

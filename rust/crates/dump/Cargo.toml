@@ -23,8 +23,9 @@ serde_json = { workspace = true }
 sha2 = { workspace = true }
 sqlx = { workspace = true }
 time = { workspace = true, features = ["formatting", "macros"] }
-tokio = { workspace = true, features = ["fs", "rt", "time"] }
+tokio = { workspace = true, features = ["fs", "rt", "sync", "time"] }
 tracing = { workspace = true }
+zip = { workspace = true }
 
 [dev-dependencies]
 weldsuite-adapters-oss = { workspace = true }
