@@ -51,8 +51,9 @@ All workspaces on weldsuite.eu keep their data in the EU.
 A new workspace does not start on a free plan. Before you can use it, an owner or admin starts a **14-day free trial** of **Starter** or **Business** (Business is preselected):
 
 1. Choose a plan, **Monthly** or **Yearly** billing, and the number of **Seats**.
-2. Select **Start 14-day free trial** and add a payment method on the secure checkout page: a card (Visa or Mastercard, including the debit card from your bank), iDEAL or Bancontact. If WeldSuite asks for your billing details first, fill them in and continue.
-3. When you return, WeldSuite starts your trial and opens your workspace.
+2. Fill in your **Billing details** on the same screen: company name, billing email, address and country, and your VAT number if you have one. The billing email and company name start as your own email address and the workspace name. The summary below them shows what you will pay each month or year after the trial. VAT is added based on your billing details.
+3. Select **Start 14-day free trial**. WeldSuite saves your billing details and takes you to the secure checkout page, where you add a payment method: a card (Visa or Mastercard, including the debit card from your bank), iDEAL or Bancontact.
+4. When you return, WeldSuite starts your trial and opens your workspace.
 
 To check your payment method, the checkout charges €0.02, which is refunded right away. Nothing else is charged today. The plan, seats and billing period you chose are charged to that payment method when the trial ends, unless you cancel before then. With iDEAL or Bancontact, later charges are collected by SEPA direct debit.
 

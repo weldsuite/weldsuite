@@ -3,4 +3,6 @@
 export const apiErrors: Record<string, string> = {
   "This workspace can't start a trial. Choose a plan to subscribe to instead.":
     "Cet espace de travail ne peut pas démarrer d'essai. Choisissez plutôt une offre à laquelle vous abonner.",
+  "Give the country as its two-letter ISO code, such as NL.":
+    'Indiquez le pays par son code ISO à deux lettres, par exemple NL.',
 };

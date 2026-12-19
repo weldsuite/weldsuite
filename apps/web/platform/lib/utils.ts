@@ -34,6 +34,12 @@ export function formatDate(date: string | Date): string {
   }).format(d)
 }
 
+/** Day and month without the year ("Dec 25", "25 dec."), for dates a few weeks away. */
+export function formatDayMonth(date: string | Date): string {
+  const d = typeof date === "string" ? new Date(date) : date
+  return new Intl.DateTimeFormat(currentIntlLocale(), { month: "short", day: "numeric" }).format(d)
+}
+
 /** BCP 47 tag of a language code (every language `@weldsuite/i18n` ships); any other value is taken as a tag. */
 function intlTagOf(locale: string): string {
   return localeConfig[locale as keyof typeof localeConfig]?.intlLocale ?? locale

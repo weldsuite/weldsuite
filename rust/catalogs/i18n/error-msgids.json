@@ -1299,6 +1299,7 @@
     "GitHub project-sync workflow binding not configured",
     "Give a reason of at least 3 characters",
     "Give either a report or a spec",
+    "Give the country as its two-letter ISO code, such as NL.",
     "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)",
     "Give this repository a team first: imported issues belong to it",
     "Groups are not configured here",

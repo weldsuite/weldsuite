@@ -20,8 +20,9 @@
 //!   workspace's trial), `GET /checkout/:id` (how a checkout ended), `POST
 //!   /outstanding/checkout` (pay a past-due charge), `GET
 //!   /invoices/:id/document` (the printable WeldBooks invoice), `GET /vat`
-//!   (the VAT number and the VAT the next checkout charges), and the pay
-//!   links at `/public/billing/pay/:token`.
+//!   (the VAT number and the VAT the next checkout charges; with
+//!   `?country=&vatNumber=`, the VAT of billing details not saved yet), and
+//!   the pay links at `/public/billing/pay/:token`.
 //!
 //! Permissions as on Global: `billing:manage` spends, `billing:read` views;
 //! the subscription, plans and limits are open to every member.
@@ -499,19 +500,34 @@ async fn seat_price(State(state): State<BillingState>, caller: Caller) -> Respon
 /// `GET /vat`: the VAT the next checkout would charge, from the billing
 /// details and VIES (`buyer::VatPreview`). The checkout summary shows it with
 /// the VAT number before the customer goes to Mollie.
-async fn vat(State(state): State<BillingState>, caller: Caller) -> Response {
+async fn vat(
+    State(state): State<BillingState>,
+    caller: Caller,
+    RawQuery(query): RawQuery,
+) -> Response {
     answer(
         async {
+            let question = buyer::vat_question(query.as_deref())?;
             let workspace = workspace_of(&state, &caller).await?;
             let details = buyer::load(&caller.db, &workspace.name).await?;
-            let check = match &details {
-                Ok(details) => {
-                    let http = caller.http(&state);
-                    buyer::check_vat(http.as_ref(), details).await
-                }
-                Err(_) => VatCheck::None,
+            let http = caller.http(&state);
+            let seller = &state.settings.seller_country;
+            let preview = if let Some(question) = question {
+                // The form's country and number, before they are saved.
+                let check = buyer::check_vat_number(
+                    http.as_ref(),
+                    question.vat_number.as_deref(),
+                    &question.country,
+                )
+                .await;
+                buyer::preview_for(&details, question, seller, check)
+            } else {
+                let check = match &details {
+                    Ok(details) => buyer::check_vat(http.as_ref(), details).await,
+                    Err(_) => VatCheck::None,
+                };
+                buyer::preview(details, seller, check)
             };
-            let preview = buyer::preview(details, &state.settings.seller_country, check);
             Ok(no_store(data(json!(preview))))
         }
         .await,

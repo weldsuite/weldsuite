@@ -32,7 +32,7 @@ import {
   useSubscription,
 } from '@/hooks/queries/use-billing-queries';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { countryName, formatPlanPrice, vatOfCents, vatRateText } from './plan-pricing';
+import { formatPlanPrice, vatHint, vatOfCents, vatRateText } from './plan-pricing';
 import { ManageSeatsDialog } from '@/components/billing/manage-seats';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import {
@@ -46,7 +46,7 @@ import {
 } from './plan-features';
 import { useAvailableApps, useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
 import { AppIcon } from '@/components/app-icon';
-import type { BillingInvoiceResponse, BillingVatPreview } from '@/lib/api/domains/billing';
+import type { BillingInvoiceResponse } from '@/lib/api/domains/billing';
 import type { PartnerPublicInfo, PartnerTerritoryErrorDetails } from '@weldsuite/app-api-client/schemas/partners';
 import { PartnerContactLinks, PartnerLogo } from '@/components/partner/partner-contact';
 import { TerritoryDialog } from '@/components/partner/territory-screen';
@@ -304,30 +304,6 @@ const COMPARISON_SECTIONS: ComparisonSection[] = [
     ],
   },
 ];
-
-/** The VAT line under the hint: why this rate, from the billing details. */
-function vatHint(
-  preview: BillingVatPreview,
-  language: string,
-  m: { vatDomestic: string; vatReverseCharge: string; vatOss: string; vatOutsideEu: string; vatNumberNotConfirmed: string },
-  fill: (text: string, values: Record<string, string>) => string,
-): string | null {
-  const vat = preview.vat;
-  if (!vat) return null;
-  const country = countryName(vat.country, language);
-  switch (vat.treatment) {
-    case 'domestic':
-      return fill(m.vatDomestic, { country });
-    case 'reverse_charge':
-      return fill(m.vatReverseCharge, { country });
-    case 'oss':
-      return preview.vatNumberStatus === 'invalid' ? m.vatNumberNotConfirmed : fill(m.vatOss, { country });
-    case 'outside_eu':
-      return m.vatOutsideEu;
-    default:
-      return null;
-  }
-}
 
 /**
  * Mollie's checkout summary below the subtotal (ADR BILL-014, decision 6):

@@ -29,4 +29,40 @@ describe('ActivityTimeline', () => {
     expect(item.hasAttribute('data-upcoming')).toBe(true);
     expect(item.textContent).toContain('Planned: Reminder 2');
   });
+
+  it('dashes the rail that leads to an event still to come', () => {
+    render(
+      <ActivityTimeline
+        label="x"
+        items={[
+          { id: 'a', title: 'Sent' },
+          { id: 'b', title: 'Reminder', upcoming: true },
+        ]}
+      />,
+    );
+    const rail = screen.getAllByRole('listitem')[0]?.querySelector('span[aria-hidden="true"]');
+    expect(rail?.className).toContain('border-dashed');
+  });
+
+  it('keeps the rail and the rings solid in the small size', () => {
+    render(
+      <ActivityTimeline
+        label="x"
+        size="sm"
+        items={[
+          { id: 'a', title: 'Trial starts' },
+          { id: 'b', title: 'First payment', upcoming: true },
+        ]}
+      />,
+    );
+    const [first, second] = screen.getAllByRole('listitem');
+    expect(first?.querySelector('span[aria-hidden="true"]')?.className).not.toContain('border-dashed');
+    expect(second?.querySelector('span[aria-hidden="true"]')?.className).not.toContain('border-dashed');
+  });
+
+  it('puts the time on the title line in the small size', () => {
+    render(<ActivityTimeline label="x" size="sm" items={[{ id: 'a', title: 'Trial starts', time: 'Today' }]} />);
+    const title = screen.getByText('Trial starts');
+    expect(title.parentElement?.querySelector('time')?.textContent).toBe('Today');
+  });
 });

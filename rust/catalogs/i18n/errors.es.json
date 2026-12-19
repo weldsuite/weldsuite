@@ -1464,6 +1464,7 @@
   "GitHub project-sync workflow binding not configured": "El enlace del flujo de trabajo de sincronización de proyectos de GitHub no está configurado",
   "Give a reason of at least 3 characters": "Indica un motivo de al menos 3 caracteres",
   "Give either a report or a spec": "Indica un informe o una especificación",
+  "Give the country as its two-letter ISO code, such as NL.": "Indica el país con su código ISO de dos letras, como NL.",
   "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)": "Asigna primero una dirección a la tienda (Configuración → Aplicaciones → WeldCommerce → Tienda online)",
   "Give this repository a team first: imported issues belong to it": "Asigna primero un equipo a este repositorio: las incidencias importadas pertenecen a él",
   "Goal": "Objetivo",
