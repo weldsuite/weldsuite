@@ -299,7 +299,9 @@ async fn every_number_counts_the_mailboxes_the_member_opens() {
     let Some(db) = tenant() else { return };
     let member = fresh("user_ma");
     let own = fresh("macc_ma");
-    let colleague = fresh("macc_ma_colleague");
+    // Ids are varchar(30): a prefix of at most 13 characters leaves room for
+    // fresh()'s underscore and 16 hex digits.
+    let colleague = fresh("macc_mb");
     seed(&db, &own, &colleague, &member).await;
     let analyst = app(db.clone(), &member, &[ANALYTICS_READ]);
 
