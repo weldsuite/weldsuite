@@ -19,6 +19,8 @@
 //!   WeldPanel's store (`S3_BUCKET_PANEL`); [`SSO_CONNECTIONS_FEATURE`],
 //!   unless WeldID is the identity provider (`IDENTITY_PROVIDER=weldid`);
 //!   [`PHONE_NUMBER_PURCHASE_FEATURE`], without DIDWW (`DIDWW_*`);
+//!   [`GOOGLE_CALENDAR_SYNC_FEATURE`], without Google's OAuth client for it
+//!   (`GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`);
 //!   [`CALL_RECORDING_FEATURE`], without the call engine's recorder
 //!   (`LIVEKIT_EGRESS_ENABLED`) and the private bucket, and
 //!   [`CALL_TRANSCRIPTION_FEATURE`], without those or an AI provider;
@@ -112,12 +114,14 @@ pub(crate) const UNAVAILABLE_FEATURES: &[&str] = &[
     // choice to offer (onboarding's `region` only lands in the metadata).
     "data-regions",
     // Third-party integrations not offered here yet: the CRM sync (Attio,
-    // HubSpot, Salesforce), Slack, Discord, GitHub and Google Calendar. The
-    // platform hides their pages under Settings › Integrations. The core
-    // integrations' store and accounting connectors (WooCommerce, Shopify,
-    // Moneybird, Picqer) don't depend on this: `/api/connectors`, their webhooks
+    // HubSpot, Salesforce), Slack, Discord and GitHub. The platform hides
+    // their pages under Settings › Integrations. The core integrations' store
+    // and accounting connectors (WooCommerce, Shopify, Moneybird, Picqer)
+    // don't depend on this: `/api/connectors`, their webhooks
     // (`weldsuite_integrations::connectors`) and the `connector-catchup` and
-    // `moneybird-push` cron jobs run here, so their pages stay.
+    // `moneybird-push` cron jobs run here, so their pages stay. Google
+    // Calendar's sync has a feature of its own,
+    // [`GOOGLE_CALENDAR_SYNC_FEATURE`].
     "integration-sync",
     // WeldCall's live call translation (`/api/desk/phone/calls/:id/translation`)
     // ran on `@weldsuite/ai`; starting, changing and stopping one answer 503.
@@ -199,6 +203,25 @@ pub(crate) const COLLAB_ROOMS_FEATURE: &str = "collab-rooms";
 /// the routes answer 503 `TELEPHONY_UNAVAILABLE`, so the platform hides the
 /// purchase. Whether production offers it is a deploy setting.
 pub(crate) const PHONE_NUMBER_PURCHASE_FEATURE: &str = "phone-number-purchase";
+
+/// WeldCalendar's two-way Google Calendar sync (ADR CAL-002): the connect
+/// flow (`/api/integrations/connections/google_calendar/authorize` and its
+/// callback), the `integrations.crm-sync` job, Google's watch webhook
+/// (`/webhook/gcal/:id`), the `crm-due` sweep and the push of WeldCalendar's
+/// changes. All of it runs here; it needs the install's Google OAuth client
+/// (`GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`). Without
+/// one the connect answers 400 `Provider google_calendar is not configured`,
+/// so the platform hides it. Google is outside the EU: on the EU edition a
+/// workspace admin switches it on as well (`weldsuite_outside_eu`).
+pub(crate) const GOOGLE_CALENDAR_SYNC_FEATURE: &str = "google-calendar-sync";
+
+/// Whether the environment holds the OAuth client
+/// [`GOOGLE_CALENDAR_SYNC_FEATURE`] signs in with: both halves, not blank.
+fn google_calendar_sync_configured(lookup: &impl Fn(&str) -> Option<String>) -> bool {
+    ["GOOGLE_CALENDAR_CLIENT_ID", "GOOGLE_CALENDAR_CLIENT_SECRET"]
+        .iter()
+        .all(|name| lookup(name).is_some_and(|value| !value.trim().is_empty()))
+}
 
 /// WeldCall: recording calls on carrier numbers (phase 4 of
 /// `weldsuite-documentation/plans/telephony-didww-livekit.md`). `LiveKit`'s
@@ -371,6 +394,9 @@ pub(crate) struct EditionConfig {
     /// Phone numbers can be bought at DIDWW (`DIDWW_*`):
     /// [`PHONE_NUMBER_PURCHASE_FEATURE`].
     pub(crate) phone_numbers: bool,
+    /// Google Calendar's OAuth client is set (`GOOGLE_CALENDAR_CLIENT_*`):
+    /// [`GOOGLE_CALENDAR_SYNC_FEATURE`].
+    pub(crate) google_calendar_sync: bool,
     /// Calls on carrier numbers can be recorded: [`CALL_RECORDING_FEATURE`].
     pub(crate) call_recording: bool,
     /// Credits can be bought through Mollie: [`CREDIT_TOP_UP_FEATURE`].
@@ -448,6 +474,7 @@ impl Default for EditionConfig {
             mail: MailOffer::default(),
             ai: None,
             phone_numbers: false,
+            google_calendar_sync: false,
             call_recording: false,
             credit_top_up: false,
             plan_billing: false,
@@ -515,6 +542,7 @@ impl EditionConfig {
             books_public_link: lookup("PAY_PORTAL_PUBLIC_URL")
                 .is_some_and(|url| is_web_origin(url.trim())),
             phone_numbers: weldsuite_didww::Settings::from_lookup(lookup).is_some(),
+            google_calendar_sync: google_calendar_sync_configured(lookup),
             call_recording: weldsuite_video_rooms::records_calls(lookup)
                 && ["S3_ENDPOINT", "S3_BUCKET_PRIVATE"]
                     .iter()
@@ -574,7 +602,7 @@ impl EditionConfig {
     /// domains, the sandbox, WeldPanel's analytics and live editing when
     /// they aren't configured.
     pub(crate) fn unavailable_features(&self) -> Vec<&'static str> {
-        let mut features = Vec::with_capacity(UNAVAILABLE_FEATURES.len() + 19);
+        let mut features = Vec::with_capacity(UNAVAILABLE_FEATURES.len() + 20);
         if !self.sso_connections {
             features.push(SSO_CONNECTIONS_FEATURE);
         }
@@ -631,6 +659,9 @@ impl EditionConfig {
         }
         if !self.books_public_link {
             features.push(BOOKS_PUBLIC_LINK_FEATURE);
+        }
+        if !self.google_calendar_sync {
+            features.push(GOOGLE_CALENDAR_SYNC_FEATURE);
         }
         if !self.live_editing {
             features.push(COLLAB_ROOMS_FEATURE);
@@ -787,7 +818,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 19
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 20
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
@@ -1007,6 +1038,8 @@ mod tests {
             DOMAIN_PURCHASE_FEATURE,
             // No pay portal address.
             BOOKS_PUBLIC_LINK_FEATURE,
+            // No Google OAuth client.
+            GOOGLE_CALENDAR_SYNC_FEATURE,
         ]);
         assert_eq!(body["unavailableFeatures"], json!(lacks));
         // A blank list is no service.
@@ -1372,6 +1405,50 @@ mod tests {
         );
     }
 
+    /// Google Calendar's sync is offered once the install has the OAuth
+    /// client it signs in with, both halves, whatever the edition; the CRM
+    /// sync and the other integrations stay behind `integration-sync`.
+    #[test]
+    fn google_calendar_sync_follows_its_oauth_client() {
+        let lacks = |vars: &[(&str, &str)]| {
+            let (config, problems) = read(vars);
+            assert!(problems.is_empty(), "{problems:?}");
+            config
+                .unavailable_features()
+                .contains(&GOOGLE_CALENDAR_SYNC_FEATURE)
+        };
+        assert!(lacks(&[]));
+        assert!(lacks(&[(
+            "GOOGLE_CALENDAR_CLIENT_ID",
+            "id.apps.googleusercontent.com"
+        )]));
+        assert!(lacks(&[
+            ("GOOGLE_CALENDAR_CLIENT_ID", "id.apps.googleusercontent.com"),
+            ("GOOGLE_CALENDAR_CLIENT_SECRET", " "),
+        ]));
+        // The workflow integrations' client is another setting.
+        assert!(lacks(&[
+            ("GOOGLE_CLIENT_ID", "id.apps.googleusercontent.com"),
+            ("GOOGLE_CLIENT_SECRET", "secret"),
+        ]));
+        for edition in ["eu", "self-hosted"] {
+            let (on, problems) = read(&[
+                ("EDITION", edition),
+                ("GOOGLE_CALENDAR_CLIENT_ID", "id.apps.googleusercontent.com"),
+                ("GOOGLE_CALENDAR_CLIENT_SECRET", "secret"),
+            ]);
+            assert!(problems.is_empty(), "{problems:?}");
+            assert!(on.google_calendar_sync, "{edition}");
+            let offered = on.unavailable_features();
+            assert!(
+                !offered.contains(&GOOGLE_CALENDAR_SYNC_FEATURE),
+                "{edition}"
+            );
+            assert!(offered.contains(&"integration-sync"), "{edition}");
+        }
+        assert!(!UNAVAILABLE_FEATURES.contains(&GOOGLE_CALENDAR_SYNC_FEATURE));
+    }
+
     /// Recording needs the call engine with its recorder and the private
     /// bucket; transcripts need that and an AI provider.
     #[test]
@@ -1477,6 +1554,7 @@ mod tests {
             &MAIL_DMARC_REPORTS_FEATURE,
             &COLLAB_ROOMS_FEATURE,
             &PHONE_NUMBER_PURCHASE_FEATURE,
+            &GOOGLE_CALENDAR_SYNC_FEATURE,
             &CALL_RECORDING_FEATURE,
             &CALL_TRANSCRIPTION_FEATURE,
             &DOMAIN_PURCHASE_FEATURE,

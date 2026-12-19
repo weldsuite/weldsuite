@@ -190,13 +190,24 @@ export const EDITION_FEATURES = [
   'panel-analytics',
   /**
    * The third-party integrations the Kubernetes editions don't offer yet: the
-   * CRM sync (Attio, HubSpot, Salesforce), Slack, Discord, GitHub and Google
-   * Calendar. Their entries under Settings › Integrations are hidden. Not
-   * WeldConnect's store and accounting connectors (WooCommerce, Shopify,
-   * Moneybird, Picqer): the Rust backend runs their syncs, webhooks,
-   * catch-up and Moneybird push, so their pages stay (`lib/edition-routes.ts`).
+   * CRM sync (Attio, HubSpot, Salesforce), Slack, Discord and GitHub. Their
+   * entries under Settings › Integrations are hidden. Not WeldConnect's store
+   * and accounting connectors (WooCommerce, Shopify, Moneybird, Picqer): the
+   * Rust backend runs their syncs, webhooks, catch-up and Moneybird push, so
+   * their pages stay (`lib/edition-routes.ts`). Not Google Calendar's sync
+   * either: that is `google-calendar-sync`.
    */
   'integration-sync',
+  /**
+   * WeldCalendar's two-way Google Calendar sync (ADR CAL-002): the connect
+   * button on Settings › Integrations › Google Calendar, its OAuth return
+   * page, and the sync behind them. The Rust backend runs all of it and lists
+   * it as unavailable only while the install has no Google OAuth client for
+   * it (`GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`). On the
+   * EU edition a workspace admin also switches Google on under Settings ›
+   * Services outside the EU.
+   */
+  'google-calendar-sync',
   /**
    * WeldStash purchasing and replenishment: purchase-order actions and
    * receipts, product suppliers, the reorder planner, its settings and the

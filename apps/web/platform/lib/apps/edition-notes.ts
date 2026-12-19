@@ -24,6 +24,7 @@ const LISTED_FEATURES: Readonly<Record<string, readonly EditionFeature[]>> = {
   weldconnect: ['weldconnect-ai'],
   weldbooks: ['books-ocr', 'vat-digipoort', 'kvk-digipoort'],
   weldhr: ['payroll-digipoort'],
+  weldcalendar: ['google-calendar-sync'],
 };
 
 /** The features `appCode`'s listing describes that this deployment lacks (none on Global). */
