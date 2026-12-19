@@ -8,7 +8,6 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { useCurrentMember } from '@/hooks/use-current-member';
@@ -22,6 +21,7 @@ import { getAppApiUrl } from '@/lib/api/public-env';
 import { useI18n } from '@/lib/i18n/provider';
 import { useDateLocale } from '@/lib/i18n/date-locale';
 import { exportDownloadUrl, formatBytes } from './format';
+import { SettingsExportSkeleton, SettingsExportTableSkeleton } from '../skeletons';
 
 const HELP_URL = 'https://help.weldsuite.eu/settings/data-export';
 
@@ -73,7 +73,7 @@ export default function ExportSettingsPage() {
     </section>
   );
 
-  if (memberLoading) return <PageLoader fullScreen={false} />;
+  if (memberLoading) return <SettingsExportSkeleton />;
 
   if (memberError) {
     return (
@@ -158,7 +158,7 @@ function ExportList() {
 
   // What shows instead of the table while it loads, fails or is empty.
   const placeholder = () => {
-    if (isLoading) return <PageLoader fullScreen={false} />;
+    if (isLoading) return <SettingsExportTableSkeleton />;
     if (isError) return <ErrorState message={ts.list.loadFailed} onRetry={() => void refetch()} />;
     if (items.length === 0) {
       return <EmptyState icon={FileArchive} title={ts.list.emptyTitle} description={ts.list.emptyDescription} />;

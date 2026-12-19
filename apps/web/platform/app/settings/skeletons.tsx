@@ -9,6 +9,7 @@ import {
   SettingRowSkeleton,
   SettingsPageSkeleton,
   SettingsSectionSkeleton,
+  SkeletonText,
   TableSkeleton,
   TabsSkeleton,
 } from '@weldsuite/ui/components/screen-skeleton';
@@ -442,6 +443,35 @@ export function SettingsCustomObjectDetailSkeleton() {
           <TableSkeleton columns={3} rows={6} avatar={false} />
         </div>
       </DetailPageSkeleton>
+    </ScreenSkeleton>
+  );
+}
+
+/** The export list's table (`/settings/export`) while the exports load: status, who, when, size, expiry, then the row buttons. */
+export function SettingsExportTableSkeleton() {
+  return (
+    <ScreenSkeleton inline className="overflow-hidden rounded-xl border">
+      <TableSkeleton columns={4} rows={3} avatar={false} rowActions />
+    </ScreenSkeleton>
+  );
+}
+
+/** Workspace export (`/settings/export`): title, the box about what an export holds, then the export list with its button. */
+export function SettingsExportSkeleton() {
+  return (
+    <ScreenSkeleton className="max-w-4xl space-y-6">
+      <SettingsTitle />
+      <div className="space-y-3 rounded-xl border p-4">
+        <Skeleton className="h-5 w-40" />
+        <SkeletonText lines={6} className="ps-5" />
+      </div>
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <Skeleton className="h-6 w-32" />
+          <Skeleton className="h-9 w-36" />
+        </div>
+        <SettingsExportTableSkeleton />
+      </div>
     </ScreenSkeleton>
   );
 }

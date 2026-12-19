@@ -1,5 +1,6 @@
 import {
   CardGridSkeleton,
+  DashboardPageSkeleton,
   KanbanSkeleton,
   PageHeaderSkeleton,
   ScreenSkeleton,
@@ -7,6 +8,7 @@ import {
   TableSkeleton,
   ToolbarSkeleton,
 } from '@weldsuite/ui/components/screen-skeleton';
+import { AnalyticsOverviewSkeleton } from '@weldsuite/ui/components/analytics-overview';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { EntityGridSkeleton } from '@/components/entity-grid/components/grid-skeleton';
 
@@ -120,6 +122,17 @@ export function CrmSequenceSettingsSkeleton() {
         <SettingsSectionSkeleton rows={3} />
         <SettingsSectionSkeleton rows={2} />
       </div>
+    </ScreenSkeleton>
+  );
+}
+
+/** Analytics (`/weldcrm/analytics`): the title row with the range picker, then the overview's tiles, charts and breakdowns. */
+export function CrmAnalyticsSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <DashboardPageSkeleton description={false} actions={2}>
+        <AnalyticsOverviewSkeleton />
+      </DashboardPageSkeleton>
     </ScreenSkeleton>
   );
 }
