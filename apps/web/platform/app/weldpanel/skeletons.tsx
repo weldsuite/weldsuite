@@ -175,6 +175,9 @@ export function PanelRecordingDetailSkeleton() {
   );
 }
 
+/** The indent of a metric card at each depth of the tree. */
+const TREE_INDENT = ['', 'pl-6', 'pl-12'] as const;
+
 /** A metric tree (`/weldpanel/metric-trees/$treeId`): a centred column with its header and the tree of metric cards. */
 export function PanelMetricTreeSkeleton() {
   return (
@@ -183,7 +186,7 @@ export function PanelMetricTreeSkeleton() {
       <SectionCardSkeleton>
         <div className="space-y-2">
           {[0, 1, 1, 2, 2].map((depth, i) => (
-            <div key={`${depth}-${i}`} className={depth === 0 ? '' : depth === 1 ? 'pl-6' : 'pl-12'}>
+            <div key={`${depth}-${i}`} className={TREE_INDENT[depth]}>
               <Skeleton className="h-16 w-full" />
             </div>
           ))}

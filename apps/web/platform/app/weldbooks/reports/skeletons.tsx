@@ -43,6 +43,9 @@ function ReportToolbarSkeleton({ pickers = 4 }: Readonly<{ pickers?: number }>) 
 }
 
 /** A statement table: the account column, amount columns, then section headings and lines. */
+/** Line label widths, alternating so the rows read as different accounts. */
+const LINE_WIDTHS = ['w-40', 'w-48'] as const;
+
 function StatementTableSkeleton({ rows = 12 }: Readonly<{ rows?: number }>) {
   return (
     <div className="overflow-hidden rounded-md border">
@@ -57,7 +60,7 @@ function StatementTableSkeleton({ rows = 12 }: Readonly<{ rows?: number }>) {
             key={key}
             className={cn('flex items-center gap-4 border-b px-4 last:border-b-0', heading ? 'h-8 bg-muted/40' : 'h-11')}
           >
-            <Skeleton className={cn('h-4 flex-1 max-w-72', heading ? 'w-32' : i % 2 ? 'w-48' : 'w-40')} />
+            <Skeleton className={cn('h-4 flex-1 max-w-72', heading ? 'w-32' : LINE_WIDTHS[i % 2])} />
             {!heading && <Skeleton className="h-4 w-20" />}
           </div>
         );

@@ -75,15 +75,8 @@ export function ChatDirectoriesSkeleton() {
   );
 }
 
-/** Record chats (`/weldchat/records`): the list of chats about records. */
-export function ChatRecordsSkeleton() {
-  return (
-    <ScreenSkeleton>
-      <ToolbarSkeleton filters={2} actions={1} create={false} />
-      <TableSkeleton columns={3} />
-    </ScreenSkeleton>
-  );
-}
+/** Record chats (`/weldchat/records`): the list of chats about records, laid out like the activity feed. */
+export const ChatRecordsSkeleton = ChatActivitySkeleton;
 
 /** The routes that sit beside the conversation list, and whether they open a conversation. */
 const CONVERSATION_LIST_ROUTES = new Map<string, boolean>([
