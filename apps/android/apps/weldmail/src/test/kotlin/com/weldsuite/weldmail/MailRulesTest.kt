@@ -105,6 +105,25 @@ class MailRulesTest {
         assertEquals(AddAccountLogic.Check.Unavailable("taken"), AddAccountLogic.check(Availability(false, null)))
     }
 
+    @Test
+    fun aNewMailboxCanGoOnAVerifiedMailDomainOrAnActiveWeldHostDomain() {
+        val mail = listOf(
+            AddAccountLogic.MailDomain("verified.example", active = true, verified = true),
+            // Left off and pending since sign-up, but an active WeldHost domain.
+            AddAccountLogic.MailDomain("leftover.example", active = false, verified = false),
+            AddAccountLogic.MailDomain("pending.example", active = true, verified = false),
+            AddAccountLogic.MailDomain("off.example", active = false, verified = true),
+            AddAccountLogic.MailDomain("acme.weldmail.com", active = true, verified = true),
+        )
+        assertEquals(
+            listOf("verified.example", "leftover.example", "host.example"),
+            AddAccountLogic.mailboxDomains(mail, weldHost = listOf("Leftover.example", "verified.example", "host.example", " ")),
+        )
+        assertEquals(listOf("verified.example"), AddAccountLogic.mailboxDomains(mail, weldHost = emptyList()))
+        assertTrue(AddAccountLogic.isWeldMailDomain("WeldMail.eu"))
+        assertFalse(AddAccountLogic.isWeldMailDomain("weldmail.company"))
+    }
+
     // ---------------------------------------------------------------- send errors
 
     @Test
