@@ -19,7 +19,10 @@ vi.mock('@/hooks/use-current-member', () => ({
 }));
 
 const api = vi.hoisted(() => ({ workspaceExports: {} as Record<string, ReturnType<typeof vi.fn>> }));
-vi.mock('@/lib/api/use-app-api', () => ({ useAppApi: () => ({ workspaceExports: api.workspaceExports }) }));
+vi.mock('@/lib/api/use-app-api', () => ({ useAppApiClient: () => ({ getClient: () => Promise.resolve({}) }) }));
+vi.mock('@weldsuite/app-api-client/domains/workspace-exports', () => ({
+  createWorkspaceExportsApi: () => api.workspaceExports,
+}));
 vi.mock('@/lib/api/public-env', () => ({ getAppApiUrl: () => 'https://api.example.test' }));
 
 import { installPointerPolyfills, renderWithProviders } from '@/app/weldbooks/banking/feeds/test-support';

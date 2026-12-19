@@ -5,15 +5,25 @@
  * The endpoints live in the Rust backend (`/api/workspace-exports`) and answer
  * owners only. Creating an export and asking for a download link are sensitive
  * actions; the shared client handles the step-up (re-sign-in) answer.
+ *
+ * The client is built per request from the shared transport, like the
+ * analytics hooks do, so `useAppApi` doesn't build it for every screen.
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useAppApi } from '@/lib/api/use-app-api';
+import { createWorkspaceExportsApi } from '@weldsuite/app-api-client/domains/workspace-exports';
+import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useIdleAwareRefetchInterval } from '@/hooks/use-user-idle';
 import {
   isWorkspaceExportActive,
   type WorkspaceExport,
 } from '@weldsuite/app-api-client/schemas/workspace-exports';
+
+/** Builds the workspace-exports client on the shared transport, per call. */
+function useWorkspaceExportsApi() {
+  const { getClient } = useAppApiClient();
+  return async () => createWorkspaceExportsApi(await getClient());
+}
 
 export const workspaceExportKeys = {
   all: ['workspace-exports'] as const,
@@ -28,7 +38,7 @@ export const WORKSPACE_EXPORT_POLL_MS = 10_000;
  * running (and the person is there), otherwise it does not poll.
  */
 export function useWorkspaceExports(enabled = true) {
-  const { workspaceExports } = useAppApi();
+  const exportsApi = useWorkspaceExportsApi();
   const queryClient = useQueryClient();
   const key = workspaceExportKeys.list();
   const cached = queryClient.getQueryData<WorkspaceExport[]>(key);
@@ -37,7 +47,7 @@ export function useWorkspaceExports(enabled = true) {
 
   return useQuery({
     queryKey: key,
-    queryFn: async () => (await workspaceExports.list()).data,
+    queryFn: async () => (await (await exportsApi()).list()).data,
     enabled,
     refetchInterval: building ? refetchInterval : false,
   });
@@ -45,10 +55,10 @@ export function useWorkspaceExports(enabled = true) {
 
 /** Start an export. 409 `CONFLICT` when one is already pending or running. */
 export function useCreateWorkspaceExport() {
-  const { workspaceExports } = useAppApi();
+  const exportsApi = useWorkspaceExportsApi();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async () => (await workspaceExports.create()).data,
+    mutationFn: async () => (await (await exportsApi()).create()).data,
     // A 409 means the list on screen was behind: read it again either way.
     onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceExportKeys.all }),
   });
@@ -56,20 +66,20 @@ export function useCreateWorkspaceExport() {
 
 /** A short-lived link to stream the ZIP; the page navigates the browser to it. */
 export function useWorkspaceExportDownloadLink() {
-  const { workspaceExports } = useAppApi();
+  const exportsApi = useWorkspaceExportsApi();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => (await workspaceExports.download(id)).data,
+    mutationFn: async (id: string) => (await (await exportsApi()).download(id)).data,
     // 409 (not ready) and 410 (expired) mean the status moved on.
     onError: () => queryClient.invalidateQueries({ queryKey: workspaceExportKeys.all }),
   });
 }
 
 export function useDeleteWorkspaceExport() {
-  const { workspaceExports } = useAppApi();
+  const exportsApi = useWorkspaceExportsApi();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => workspaceExports.remove(id),
+    mutationFn: async (id: string) => (await exportsApi()).remove(id),
     onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceExportKeys.all }),
   });
 }
