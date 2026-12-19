@@ -1,12 +1,20 @@
-//! The `panel-writer` subscriber (ADR EVT-019): WeldPanel's rows from NATS
-//! into the five Iceberg tables.
+//! The lakehouse writer: rows from NATS into the Iceberg tables, for two
+//! subscribers.
 //!
-//! - **Feeds.** `PANEL_EVENTS` (`panel.events.v1.<ws>`, the collector's
+//! - **`panel-writer`** (ADR EVT-019): WeldPanel's rows into its five
+//!   tables. `PANEL_EVENTS` (`panel.events.v1.<ws>`, the collector's
 //!   `events_v1` rows) feeds `events_v1`; `PANEL_STATE` feeds the other four
 //!   tables, one subject each (`panel.identities.v1`, `panel.people.v1`,
-//!   `panel.groups.v1`, `panel.replays.v1` → `replay_chunks_v1`). Each table
-//!   has its own durable consumer (`panel-writer-<table>`), lease and stream
-//!   sequence.
+//!   `panel.groups.v1`, `panel.replays.v1` → `replay_chunks_v1`), with a
+//!   durable consumer each (`panel-writer-<table>`). Each message is its
+//!   row.
+//! - **`analytics`** (ADR EVT-023): every app's entity events from the hub
+//!   (`ENTITY_EVENTS`) into `analytics.entity_events_v1`, the app analytics
+//!   history (`super::analytics_writer` makes the rows).
+//!
+//! Every table has its own feed, durable consumer, lease and stream
+//! sequence, and is written the same way:
+//!
 //! - **Batching.** Rows are buffered as Arrow batches and committed at
 //!   `PANEL_WRITER_FLUSH_BYTES` of messages (64 MB) or when the oldest is
 //!   `PANEL_WRITER_FLUSH_SECONDS` old (5 minutes), whichever comes first:
@@ -25,7 +33,13 @@
 //! - **One writer per table.** A lease in Valkey (`ValkeyLease`); the other
 //!   replicas stand by and try again every third of its time to live.
 //! - **Bad rows** (not JSON, not an object, a column of the wrong type) go
-//!   to `PANEL_DLQ` (`panel-dlq.<table>.v1.<ws>`) and are terminated.
+//!   to the feed's dead letters and are terminated: WeldPanel's to
+//!   `PANEL_DLQ` (`panel-dlq.<table>.v1.<ws>`), the hub's to its own
+//!   (`entity-events-dlq.analytics.<entityType>.<action>`).
+//! - **Lag.** Every replica reports, once a minute, how long the oldest
+//!   message its table hasn't committed has waited
+//!   (`weldsuite_lake_writer_lag_seconds`), whether it holds the lease or
+//!   not.
 //!
 //! Why not `run_consumer`: it acknowledges a batch when its handler returns
 //! and runs batches side by side, while the sequence high-water mark needs
@@ -36,7 +50,7 @@
 //! anything that breaks the order: a skipped delivery, a dead letter that
 //! couldn't be stored, a commit another writer fenced off.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -48,7 +62,7 @@ use weldsuite_adapters_oss::{
     CONSUMER_MESSAGES_METRIC, ConsumerSpec, ValkeyLease, publish_dead_letter,
 };
 use weldsuite_lakehouse::{
-    Lakehouse, LakehouseError, PanelTable, RecordBatch, check_row, rows_to_batch,
+    LakeTable, Lakehouse, LakehouseError, PanelTable, RecordBatch, check_row, rows_to_batch,
 };
 use weldsuite_ports::BoxFuture;
 
@@ -58,10 +72,60 @@ use crate::panel_store::PanelStreams;
 pub(crate) const DLQ_STREAM: &str = "PANEL_DLQ";
 pub(crate) const DLQ_SUBJECT: &str = "panel-dlq";
 
-/// Rows committed, by table.
-const ROWS_METRIC: &str = "weldsuite_panel_writer_rows_total";
-/// Commits by table and outcome (`ok`, `failed`, `fenced`, `unknown`).
-const COMMITS_METRIC: &str = "weldsuite_panel_writer_commits_total";
+/// How long the oldest message a table hasn't committed has waited, by
+/// table (0 when it holds its feed).
+pub(crate) const LAG_METRIC: &str = "weldsuite_lake_writer_lag_seconds";
+
+/// How often each replica measures the lag.
+const LAG_EVERY: Duration = Duration::from_mins(1);
+
+/// Which subscriber a feed belongs to: what its messages are, and so how
+/// its rows, metrics and logs are named.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Writer {
+    /// WeldPanel's rows (`panel-writer`): each message is its row.
+    Panel,
+    /// The hub's entity events (`analytics`), made into history rows.
+    Analytics,
+}
+
+impl Writer {
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Panel => super::config::PANEL_WRITER,
+            Self::Analytics => super::config::ANALYTICS,
+        }
+    }
+
+    /// Rows committed, by table.
+    fn rows_metric(self) -> &'static str {
+        match self {
+            Self::Panel => "weldsuite_panel_writer_rows_total",
+            Self::Analytics => "weldsuite_analytics_writer_rows_total",
+        }
+    }
+
+    /// Commits by table and outcome (`ok`, `failed`, `fenced`, `unknown`).
+    fn commits_metric(self) -> &'static str {
+        match self {
+            Self::Panel => "weldsuite_panel_writer_commits_total",
+            Self::Analytics => "weldsuite_analytics_writer_commits_total",
+        }
+    }
+
+    /// A message's row, or why it has none. `workspaces` maps the hub's
+    /// Clerk org ids to `workspaces.id` (for the analytics feed).
+    fn row(
+        self,
+        message: &jetstream::Message,
+        workspaces: &HashMap<String, String>,
+    ) -> Result<Value, String> {
+        match self {
+            Self::Panel => row_of(message),
+            Self::Analytics => super::analytics_writer::row_of(&message.payload, workspaces),
+        }
+    }
+}
 
 /// How the writer batches.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -105,27 +169,49 @@ pub(crate) fn flush_after_from(lookup: &impl Fn(&str) -> Option<String>) -> Dura
         .map_or(WriterSettings::default().flush_after, Duration::from_secs)
 }
 
-/// One table's feed: the stream and the subjects its rows come on.
+/// One table's feed: the stream and the subjects its rows come on, its
+/// durable consumer and where its bad rows go.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Feed {
-    pub(crate) table: PanelTable,
+    pub(crate) writer: Writer,
+    pub(crate) table: LakeTable,
     pub(crate) stream: String,
     pub(crate) subject: String,
+    pub(crate) durable: String,
+    /// The dead letters' subject prefix (`ConsumerSpec::dead_letter_subject`).
+    pub(crate) dead_letter_subject: String,
 }
 
-/// The five feeds.
+impl Feed {
+    /// A feed of WeldPanel's: consumer `panel-writer-<table>` (`events`,
+    /// `identities`, …), dead letters on `PANEL_DLQ`.
+    pub(crate) fn panel(table: PanelTable, stream: String, subject: String) -> Self {
+        Self {
+            writer: Writer::Panel,
+            table: table.into(),
+            stream,
+            subject,
+            durable: format!("panel-writer-{}", table.name().trim_end_matches("_v1")),
+            dead_letter_subject: DLQ_SUBJECT.to_owned(),
+        }
+    }
+
+    /// The table's name in its namespace (`events_v1`).
+    pub(crate) fn table_name(&self) -> &'static str {
+        self.table.name()
+    }
+}
+
+/// WeldPanel's five feeds.
 pub(crate) fn feeds(streams: &PanelStreams) -> Vec<Feed> {
-    let state = |table, prefix: &str| Feed {
-        table,
-        stream: streams.state.clone(),
-        subject: format!("{prefix}.>"),
-    };
+    let state =
+        |table, prefix: &str| Feed::panel(table, streams.state.clone(), format!("{prefix}.>"));
     vec![
-        Feed {
-            table: PanelTable::Events,
-            stream: streams.events.clone(),
-            subject: format!("{}.>", streams.events_subject),
-        },
+        Feed::panel(
+            PanelTable::Events,
+            streams.events.clone(),
+            format!("{}.>", streams.events_subject),
+        ),
         state(PanelTable::Identities, "panel.identities.v1"),
         state(PanelTable::People, "panel.people.v1"),
         state(PanelTable::Groups, "panel.groups.v1"),
@@ -137,16 +223,20 @@ pub(crate) fn feeds(streams: &PanelStreams) -> Vec<Feed> {
     ]
 }
 
-/// The feed's consumer: `panel-writer-<table>` (`events`, `identities`, …).
+/// The feed's consumer.
 pub(crate) fn spec(feed: &Feed, settings: &WriterSettings) -> ConsumerSpec {
-    let short = feed.table.name().trim_end_matches("_v1");
+    let adr = match feed.writer {
+        Writer::Panel => "EVT-019",
+        Writer::Analytics => "EVT-023",
+    };
     ConsumerSpec {
         stream: feed.stream.clone(),
-        durable: format!("panel-writer-{short}"),
+        durable: feed.durable.clone(),
         description: format!(
-            "WeldSuite panel-writer: {} into panel.{} (EVT-019)",
+            "WeldSuite {}: {} into {} ({adr})",
+            feed.writer.name(),
             feed.subject,
-            feed.table.name()
+            feed.table
         ),
         filter_subject: feed.subject.clone(),
         deliver_new_only: false,
@@ -159,7 +249,7 @@ pub(crate) fn spec(feed: &Feed, settings: &WriterSettings) -> ConsumerSpec {
         batch_size: settings.fetch_batch,
         batch_wait: settings.fetch_wait,
         workers: 1,
-        dead_letter_subject: DLQ_SUBJECT.to_owned(),
+        dead_letter_subject: feed.dead_letter_subject.clone(),
         dedupe_capacity: 0,
     }
 }
@@ -255,20 +345,20 @@ pub(crate) fn arrival(
 pub(crate) trait TenantState: Send + Sync {
     /// Whether rows of `table` go to it (the writer then keeps them as JSON
     /// beside the Arrow batch).
-    fn wants(&self, table: PanelTable) -> bool;
+    fn wants(&self, table: LakeTable) -> bool;
     /// The rows of one commit.
-    fn committed<'a>(&'a self, table: PanelTable, rows: &'a [Value]) -> BoxFuture<'a, ()>;
+    fn committed<'a>(&'a self, table: LakeTable, rows: &'a [Value]) -> BoxFuture<'a, ()>;
 }
 
 /// The tables only.
 pub(crate) struct NoTenantState;
 
 impl TenantState for NoTenantState {
-    fn wants(&self, _table: PanelTable) -> bool {
+    fn wants(&self, _table: LakeTable) -> bool {
         false
     }
 
-    fn committed<'a>(&'a self, _table: PanelTable, _rows: &'a [Value]) -> BoxFuture<'a, ()> {
+    fn committed<'a>(&'a self, _table: LakeTable, _rows: &'a [Value]) -> BoxFuture<'a, ()> {
         Box::pin(std::future::ready(()))
     }
 }
@@ -355,17 +445,20 @@ impl From<LakehouseError> for SessionEnd {
     }
 }
 
-/// The writer of all five tables in this process.
-pub(crate) struct PanelWriter {
+/// The writer of a subscriber's tables in this process.
+pub(crate) struct LakeWriter {
     pub(crate) lake: Lakehouse,
     pub(crate) jetstream: jetstream::Context,
     pub(crate) settings: WriterSettings,
     pub(crate) tenant_state: Arc<dyn TenantState>,
+    /// The master database, where the analytics feed reads which Clerk org
+    /// id is which workspace (`None`: the ids are kept as they come).
+    pub(crate) master: Option<sqlx::PgPool>,
 }
 
-impl PanelWriter {
-    /// One task per feed, each holding its lease while it writes, until
-    /// `stop`.
+impl LakeWriter {
+    /// Per feed, one task holding its lease while it writes and one
+    /// measuring its lag, until `stop`.
     pub(crate) fn spawn(
         self: &Arc<Self>,
         feeds: Vec<(Feed, ValkeyLease)>,
@@ -373,10 +466,42 @@ impl PanelWriter {
     ) -> Vec<tokio::task::JoinHandle<()>> {
         feeds
             .into_iter()
-            .map(|(feed, lease)| {
-                tokio::spawn(Arc::clone(self).run_table(feed, lease, stop.clone()))
+            .flat_map(|(feed, lease)| {
+                [
+                    tokio::spawn(Arc::clone(self).report_lag(feed.clone(), stop.clone())),
+                    tokio::spawn(Arc::clone(self).run_table(feed, lease, stop.clone())),
+                ]
             })
             .collect()
+    }
+
+    /// Sets [`LAG_METRIC`] for the feed's table every [`LAG_EVERY`]: the age
+    /// of the first message after the table's sequence. Every replica does,
+    /// so the gauge is there whichever one holds the lease.
+    async fn report_lag(self: Arc<Self>, feed: Feed, mut stop: watch::Receiver<bool>) {
+        let table = feed.table_name();
+        loop {
+            match crate::panel_maintenance::oldest_uncommitted(
+                &self.jetstream,
+                &self.lake,
+                std::slice::from_ref(&feed),
+            )
+            .await
+            {
+                Ok(oldest) => {
+                    let now = time::OffsetDateTime::now_utc();
+                    let lag = oldest.map_or(0.0, |at| (now - at).as_seconds_f64().max(0.0));
+                    metrics::gauge!(LAG_METRIC, "table" => table).set(lag);
+                }
+                Err(error) => {
+                    tracing::debug!(table, %error, "lake-writer: could not measure the lag");
+                }
+            }
+            tokio::select! {
+                () = tokio::time::sleep(LAG_EVERY) => {}
+                _ = stop.wait_for(|stopping| *stopping) => return,
+            }
+        }
     }
 
     async fn run_table(
@@ -385,7 +510,8 @@ impl PanelWriter {
         lease: ValkeyLease,
         mut stop: watch::Receiver<bool>,
     ) {
-        let table = feed.table.name();
+        let table = feed.table_name();
+        let writer = feed.writer.name();
         let standby = (self.settings.lease_ttl / 3).max(Duration::from_secs(1));
         loop {
             if *stop.borrow() {
@@ -393,23 +519,23 @@ impl PanelWriter {
             }
             match lease.try_acquire().await {
                 Ok(true) => {
-                    tracing::info!(table, lease = lease.key(), "panel-writer: writing");
+                    tracing::info!(writer, table, lease = lease.key(), "lake-writer: writing");
                     match self.session(&feed, &lease, &stop).await {
                         Ok(()) => {}
                         Err(SessionEnd::Restart(reason)) => {
-                            tracing::warn!(table, reason, "panel-writer: starting over");
+                            tracing::warn!(writer, table, reason, "lake-writer: starting over");
                         }
                         Err(SessionEnd::Failed(reason)) => {
-                            tracing::error!(table, reason, "panel-writer: session failed");
+                            tracing::error!(writer, table, reason, "lake-writer: session failed");
                         }
                     }
                     if let Err(error) = lease.release().await {
-                        tracing::warn!(table, %error, "panel-writer: could not give the lease back");
+                        tracing::warn!(writer, table, %error, "lake-writer: could not give the lease back");
                     }
                 }
                 Ok(false) => {}
                 Err(error) => {
-                    tracing::warn!(table, %error, "panel-writer: the lease is out of reach");
+                    tracing::warn!(writer, table, %error, "lake-writer: the lease is out of reach");
                 }
             }
             tokio::select! {
@@ -445,12 +571,12 @@ impl PanelWriter {
                 stream = spec.stream,
                 committed,
                 last,
-                "panel-writer: the stream is behind the table (made anew?); reading it from the start"
+                "lake-writer: the stream is behind the table (made anew?); reading it from the start"
             );
         }
         // Gone already is fine: the first session, or another pod's reset.
         if let Err(error) = stream.delete_consumer(&spec.durable).await {
-            tracing::debug!(consumer = spec.durable, %error, "panel-writer: no consumer to delete");
+            tracing::debug!(consumer = spec.durable, %error, "lake-writer: no consumer to delete");
         }
         let consumer = stream
             .create_consumer(consumer_config(spec, &self.settings, start))
@@ -484,6 +610,12 @@ impl PanelWriter {
 
         let mut committed = self.lake.last_stream_seq(table).await?;
         let schema = self.lake.arrow_schema(table).await?;
+        let workspaces = match (feed.writer, &self.master) {
+            (Writer::Analytics, Some(master)) => super::analytics_writer::workspace_ids(master)
+                .await
+                .map_err(SessionEnd::Failed)?,
+            _ => HashMap::new(),
+        };
         let spec = spec(feed, &self.settings);
         let (consumer, mut floor) = self.reset_consumer(&spec, committed).await?;
         let progress_every = (spec.ack_wait / 3).max(Duration::from_secs(1));
@@ -498,14 +630,13 @@ impl PanelWriter {
             }
             if *stop.borrow() {
                 if !buffer.is_empty() {
-                    self.flush(table, lease, &mut buffer, &mut committed)
-                        .await?;
+                    self.flush(feed, lease, &mut buffer, &mut committed).await?;
                 }
                 return Ok(());
             }
             let now = Instant::now();
             if buffer.due(&self.settings, now) && retry_at.is_none_or(|at| at <= now) {
-                match self.flush(table, lease, &mut buffer, &mut committed).await {
+                match self.flush(feed, lease, &mut buffer, &mut committed).await {
                     Ok(()) => {
                         floor = committed;
                         failures = 0;
@@ -516,10 +647,11 @@ impl PanelWriter {
                         failures += 1;
                         let wait = Duration::from_secs(1 << failures.min(6));
                         tracing::warn!(
+                            writer = feed.writer.name(),
                             table = table.name(),
                             reason,
                             retry_in_seconds = wait.as_secs(),
-                            "panel-writer: commit failed; keeping the rows"
+                            "lake-writer: commit failed; keeping the rows"
                         );
                         retry_at = Some(now + wait);
                     }
@@ -561,8 +693,7 @@ impl PanelWriter {
                 Err(error) => {
                     // Whatever it delivered is redelivered after a restart.
                     if !buffer.is_empty() {
-                        self.flush(table, lease, &mut buffer, &mut committed)
-                            .await?;
+                        self.flush(feed, lease, &mut buffer, &mut committed).await?;
                     }
                     return Err(SessionEnd::Restart(format!("fetch failed: {error}")));
                 }
@@ -597,7 +728,7 @@ impl PanelWriter {
                             let _ = message.ack_with(AckKind::Term).await;
                         }
                     }
-                    Arrival::New => match row_of(&message) {
+                    Arrival::New => match feed.writer.row(&message, &workspaces) {
                         Ok(row) => fresh.push((stream_seq, message, row)),
                         Err(reason) => bad.push((message, reason)),
                     },
@@ -643,9 +774,10 @@ impl PanelWriter {
                     )));
                 }
                 tracing::warn!(
+                    writer = feed.writer.name(),
                     table = table.name(),
                     reason,
-                    "panel-writer: dead-lettered a row"
+                    "lake-writer: dead-lettered a row"
                 );
                 let _ = message.ack_with(AckKind::Term).await;
                 metrics::counter!(CONSUMER_MESSAGES_METRIC, "consumer" => spec.durable.clone(), "outcome" => "error")
@@ -667,8 +799,7 @@ impl PanelWriter {
                 // What is buffered came in order; commit it, then restart so
                 // the missing delivery comes again in its place.
                 if !buffer.is_empty() {
-                    self.flush(table, lease, &mut buffer, &mut committed)
-                        .await?;
+                    self.flush(feed, lease, &mut buffer, &mut committed).await?;
                 }
                 return Err(SessionEnd::Restart("a delivery was skipped".to_owned()));
             }
@@ -679,7 +810,7 @@ impl PanelWriter {
     /// acknowledges the messages and empties the buffer.
     async fn flush(
         &self,
-        table: PanelTable,
+        feed: &Feed,
         lease: &ValkeyLease,
         buffer: &mut Buffer,
         committed: &mut Option<u64>,
@@ -687,6 +818,7 @@ impl PanelWriter {
         let Some(seq) = buffer.last_seq() else {
             return Ok(());
         };
+        let table = feed.table;
         // A lease that ran out must not commit (the fence would catch a
         // commit that raced it anyway).
         match lease.renew().await {
@@ -705,27 +837,28 @@ impl PanelWriter {
             Err(LakehouseError::CommitUnknown(_)) => "unknown",
             Err(_) => "failed",
         };
-        metrics::counter!(COMMITS_METRIC, "table" => table.name(), "outcome" => label).increment(1);
+        metrics::counter!(feed.writer.commits_metric(), "table" => table.name(), "outcome" => label)
+            .increment(1);
         outcome?;
         *committed = Some(seq);
         if self.tenant_state.wants(table) {
             self.tenant_state.committed(table, &buffer.rows).await;
         }
-        let consumer = format!("panel-writer-{}", table.name().trim_end_matches("_v1"));
         for message in buffer.messages.values() {
             // A lost acknowledgement comes back below the table's sequence
             // and is acknowledged then.
             let _ = message.ack().await;
         }
-        metrics::counter!(CONSUMER_MESSAGES_METRIC, "consumer" => consumer, "outcome" => "ok")
+        metrics::counter!(CONSUMER_MESSAGES_METRIC, "consumer" => feed.durable.clone(), "outcome" => "ok")
             .increment(u64::try_from(buffer.messages.len()).unwrap_or(u64::MAX));
-        metrics::counter!(ROWS_METRIC, "table" => table.name())
+        metrics::counter!(feed.writer.rows_metric(), "table" => table.name())
             .increment(u64::try_from(rows).unwrap_or(u64::MAX));
         tracing::info!(
+            writer = feed.writer.name(),
             table = table.name(),
             rows,
             stream_seq = seq,
-            "panel-writer: committed"
+            "lake-writer: committed"
         );
         buffer.clear();
         Ok(())
@@ -760,7 +893,7 @@ pub(super) async fn fetch(
             Ok(message) => messages.push(message),
             // What arrived is in order; the gap check finds what didn't.
             Err(error) => {
-                tracing::warn!(%error, "panel-writer: a fetch ended early");
+                tracing::warn!(%error, "lake-writer: a fetch ended early");
                 break;
             }
         }
@@ -785,7 +918,7 @@ pub(super) async fn keep_lease(lease: ValkeyLease, every: Duration, lost: watch:
             // so give up at the second, before another pod can take it.
             Err(error) => {
                 misses += 1;
-                tracing::warn!(%error, misses, "panel-writer: could not renew the lease");
+                tracing::warn!(%error, misses, "lake-writer: could not renew the lease");
                 if misses >= 2 {
                     let _ = lost.send(true);
                     return;
@@ -979,11 +1112,7 @@ mod tests {
         ))
         .await
         .expect("the dead letters");
-        let feed = Feed {
-            table: PanelTable::Events,
-            stream: stream.clone(),
-            subject: format!("{subject}.>"),
-        };
+        let feed = Feed::panel(PanelTable::Events, stream.clone(), format!("{subject}.>"));
         // Each with a message id of its own, as the collector's: the dead
         // letters are deduplicated on it.
         let published = std::sync::atomic::AtomicUsize::new(0);
@@ -1031,11 +1160,12 @@ mod tests {
             .expect("valkey");
         let key = format!("test:lease:panel-writer:{tag}");
         let writer = || {
-            Arc::new(PanelWriter {
+            Arc::new(LakeWriter {
                 lake: scratch.lake.clone(),
                 jetstream: js.clone(),
                 settings: settings.clone(),
                 tenant_state: Arc::new(NoTenantState),
+                master: None,
             })
         };
         let lease =

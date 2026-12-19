@@ -128,15 +128,16 @@
 //!   notices that come due. Reads the master database and Valkey, a tenant
 //!   database only to mail a notice. Nothing without `VALKEY_URL` or while
 //!   panel is not served.
-//! - `panel-maintenance` (nightly, 02:45 UTC): WeldPanel's table upkeep
+//! - `panel-maintenance` (nightly, 02:45 UTC): the lakehouse's upkeep,
+//!   WeldPanel's tables and the app analytics history
 //!   (`crate::panel_maintenance`): the erasures in `panel_erasure_ledger`
 //!   whose rows panel-writer has committed (requested more than
 //!   `PANEL_WRITER_FLUSH_SECONDS` plus ten minutes ago, and before the
 //!   oldest row it hasn't committed, read from NATS when `NATS_URL` is set),
 //!   the rows of workspaces deleted more than 48 hours ago, retention by
-//!   plan, compaction, snapshot expiry and the orphan sweep. Nothing without
-//!   `S3_BUCKET_PANEL`.
-//! - `panel-compact` (every 15 minutes): WeldPanel's daytime table upkeep
+//!   plan (WeldPanel's), compaction, snapshot expiry, the orphan sweep and
+//!   the history's size per workspace. Nothing without `S3_BUCKET_PANEL`.
+//! - `panel-compact` (every 15 minutes): the lakehouse's daytime upkeep
 //!   (`crate::panel_compact`): today's and yesterday's small files
 //!   compacted, small manifests merged, snapshots older than an hour
 //!   expired; skipped in the nightly run's window. Nothing without
@@ -671,7 +672,7 @@ async fn panel_maintenance(config: Config) -> Result<(), Box<dyn std::error::Err
             },
         });
     let settings = crate::panel_maintenance::MaintenanceSettings {
-        writer_flush_after: crate::consume::panel_writer::flush_after_from(&|name| {
+        writer_flush_after: crate::consume::lake_writer::flush_after_from(&|name| {
             std::env::var(name).ok()
         }),
         ..crate::panel_maintenance::MaintenanceSettings::default()

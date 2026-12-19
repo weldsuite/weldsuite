@@ -1,11 +1,13 @@
-//! WeldPanel's store on the Kubernetes editions (ADR EVT-019): the five
-//! `panel.*_v1` tables as Iceberg tables on the install's S3 store, in our
-//! own Iceberg catalog on the master Postgres ([`PgCatalog`]); written from
-//! NATS with fast appends, kept up with a replace-files commit (compaction,
-//! erasure, retention), snapshot expiry and an orphan-file sweep, and queried
-//! with Apache DataFusion in the process.
+//! The lakehouse of the Kubernetes editions (ADR EVT-019): WeldPanel's five
+//! `panel.*_v1` tables and the app analytics history
+//! (`analytics.entity_events_v1`, ADR EVT-023) as Iceberg tables on the
+//! install's S3 store, in our own Iceberg catalog on the master Postgres
+//! ([`PgCatalog`]); written from NATS with fast appends, kept up with a
+//! replace-files commit (compaction, erasure, retention), snapshot expiry and
+//! an orphan-file sweep, and WeldPanel's queried with Apache DataFusion in
+//! the process.
 //!
-//! - [`tables`]: the tables, their columns and partitioning.
+//! - [`tables`]: the tables ([`LakeTable`]), their columns and partitioning.
 //! - [`Lakehouse`]: the catalog and storage, creating the tables, writing
 //!   ([`Lakehouse::append_after`]), replacing files
 //!   ([`Lakehouse::replace_files`]) and the upkeep built on it.
@@ -42,7 +44,8 @@ pub use iceberg::spec::DataFile;
 pub use json_rows::json_rows;
 pub use maintenance::{
     COMPACT_BATCH_BYTES, Compaction, Erasure, ErasureCounts, ExpireOutcome, ListedFile,
-    ORPHAN_MIN_AGE, OrphanSweep, SMALL_FILE_BYTES, partitions, workspaces_in,
+    ORPHAN_MIN_AGE, OrphanSweep, SMALL_FILE_BYTES, WorkspaceSize, partitions, sizes_by_workspace,
+    workspaces_in,
 };
 pub use pg_catalog::{PgCatalog, SwapOutcome};
 pub use query::{
@@ -55,5 +58,5 @@ pub use rows::{check_row, rows_to_batch};
 pub use storage::{
     METADATA_CACHE_BYTES, METADATA_CACHE_METRIC, STORE_REQUESTS_METRIC, StoreRequests,
 };
-pub use tables::PanelTable;
+pub use tables::{AnalyticsTable, LakeTable, PanelTable};
 pub use writer::{AppendOutcome, STREAM_SEQ_PROPERTY};

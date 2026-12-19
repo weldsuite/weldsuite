@@ -191,3 +191,14 @@ spec:
           annotations:
             summary: "Consumer {{ $labels.consumer }} fails {{ $value | humanizePercentage }} of its messages"
             runbook_url: https://github.com/weldsuite/weldsuite/blob/main/rust/deploy/flux/infrastructure/monitoring-config/ALERTS.md#consumererrors
+        # A lakehouse writer (`panel-writer`, `analytics`) whose oldest
+        # uncommitted message keeps aging: healthy, it commits every five
+        # minutes. Every consume replica reports the gauge, hence the max.
+        - alert: LakehouseWriterBehind
+          expr: max by (table) (weldsuite_lake_writer_lag_seconds) > 1800
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "The lakehouse table {{ $labels.table }} is {{ $value | humanizeDuration }} behind its feed"
+            runbook_url: https://github.com/weldsuite/weldsuite/blob/main/rust/deploy/flux/infrastructure/monitoring-config/ALERTS.md#lakehousewriterbehind

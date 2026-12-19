@@ -17,8 +17,8 @@ use crate::maintenance::{live_files, read_files};
 use crate::rows::rows_to_batch;
 use crate::writer::write_data_files;
 use crate::{
-    Erasure, LakehouseError, PanelTable, ReplaceFiles, STREAM_SEQ_PROPERTY, partitions,
-    workspaces_in,
+    AnalyticsTable, Erasure, LakehouseError, PanelTable, ReplaceFiles, STREAM_SEQ_PROPERTY,
+    partitions, sizes_by_workspace, workspaces_in,
 };
 
 pub(super) const NOV_1: i32 = 20_758;
@@ -725,6 +725,61 @@ async fn a_deleted_workspace_leaves_every_table() {
                 .is_none()
         );
     }
+}
+
+#[tokio::test]
+async fn the_app_history_is_sized_and_dropped_by_workspace() {
+    let lake = test_lake!();
+    let table = AnalyticsTable::EntityEvents;
+    let row = |workspace: &str, event: &str, at: &str| {
+        serde_json::json!({
+            "event_id": event,
+            "workspace_id": workspace,
+            "app": "weldcrm",
+            "entity_type": "opportunity",
+            "entity_id": "opp_1",
+            "action": "updated",
+            "occurred_at": at,
+            "actor_id": "user_1",
+            "source": "web",
+            "data": "{\"status\":\"won\"}",
+            "changes": null,
+        })
+    };
+    lake.lake
+        .append_rows(
+            table,
+            &[
+                row("ws_1", "evt_1", "2026-12-01T10:00:00.000Z"),
+                row("ws_1", "evt_2", "2026-12-02T10:00:00.000Z"),
+                row("ws_2", "evt_3", "2026-12-01T11:00:00.000Z"),
+            ],
+            Some(7),
+        )
+        .await
+        .expect("appended");
+    assert_eq!(
+        lake.lake
+            .last_stream_seq(table)
+            .await
+            .expect("the sequence"),
+        Some(7)
+    );
+    let sizes = sizes_by_workspace(&lake.lake, table).await.expect("sizes");
+    assert_eq!(sizes.keys().collect::<Vec<_>>(), ["ws_1", "ws_2"]);
+    // A file per workspace and day.
+    assert_eq!((sizes["ws_1"].files, sizes["ws_1"].rows), (2, 2));
+    assert_eq!((sizes["ws_2"].files, sizes["ws_2"].rows), (1, 1));
+    assert!(sizes["ws_1"].bytes > 0);
+    lake.lake
+        .drop_workspaces(table, &|workspace| workspace == "ws_1")
+        .await
+        .expect("dropped")
+        .expect("ws_1 had rows");
+    assert_eq!(
+        workspaces_in(&lake.lake, table).await.expect("workspaces"),
+        HashSet::from(["ws_2".to_owned()])
+    );
 }
 
 #[tokio::test]
