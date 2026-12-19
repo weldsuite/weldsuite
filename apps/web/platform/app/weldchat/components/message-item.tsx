@@ -14,8 +14,6 @@ import {
   Pin,
   Phone,
   PhoneMissed,
-  PhoneOff,
-  PhoneOutgoing,
   Video,
   CornerUpRight,
   Hash,
@@ -634,21 +632,20 @@ function callRowState(call: CallSummary, isLive: boolean, isMine: boolean): Call
   return isMine ? 'noAnswer' : 'missed';
 }
 
-/** Green phone for a call that ran, grey for one that didn't connect, red for a missed one. */
+/** As the mobile apps: green for a call that ran, grey for one that didn't connect, red for a missed one. */
 const CALL_ICON_COLOR: Record<CallRowState, string> = {
-  live: 'text-green-600 dark:text-green-400',
-  started: 'text-green-600 dark:text-green-400',
-  answered: 'text-green-600 dark:text-green-400',
+  live: 'text-[#16A34A] dark:text-[#4ADE80]',
+  started: 'text-[#16A34A] dark:text-[#4ADE80]',
+  answered: 'text-[#16A34A] dark:text-[#4ADE80]',
   noAnswer: 'text-muted-foreground',
   declined: 'text-muted-foreground',
-  missed: 'text-red-600 dark:text-red-400',
+  missed: 'text-[#DC2626] dark:text-[#F87171]',
 };
 
-function callRowIcon(state: CallRowState): LucideIcon {
+/** Drawn filled, as the mobile apps: the missed phone for a call you missed, else the call's kind. */
+function callRowIcon(state: CallRowState, video: boolean): LucideIcon {
   if (state === 'missed') return PhoneMissed;
-  if (state === 'declined') return PhoneOff;
-  if (state === 'noAnswer') return PhoneOutgoing;
-  return Phone;
+  return video ? Video : Phone;
 }
 
 type CallHistoryStrings = ReturnType<typeof useI18n>['t']['weldchat']['callHistory'];
@@ -672,53 +669,42 @@ function lastedText(tc: CallHistoryStrings, format: FormatFn, seconds: number): 
   return format(tc.lastedHours, { count: Math.round(minutes / 60) });
 }
 
-/** The line under the caller's name, with `{duration}` in it. */
-function callRowTemplate(tc: CallHistoryStrings, state: CallRowState, isMine: boolean, lasted: boolean): string {
-  switch (state) {
-    case 'answered':
-      return lasted ? tc.startedCallLasted : tc.startedCall;
-    case 'noAnswer':
-      return tc.calledNoAnswer;
-    case 'declined':
-      return isMine ? tc.calledDeclined : tc.declinedCall;
-    case 'missed':
-      return tc.missedCall;
-    default:
-      return tc.startedCall;
-  }
+/** The call's first line: "Missed call" for a call you missed, else its kind. */
+function callRowTitle(tc: CallHistoryStrings, state: CallRowState, video: boolean): string {
+  if (state === 'missed') return tc.missedCall;
+  return video ? tc.videoCall : tc.voiceCall;
+}
+
+/** What the line under it starts with, before the time: why it didn't run, or that it still is. */
+function callRowStatus(tc: CallHistoryStrings, state: CallRowState): string | null {
+  if (state === 'noAnswer') return tc.noAnswer;
+  if (state === 'declined') return tc.declined;
+  if (state === 'live') return tc.ongoing;
+  return null;
 }
 
 /**
- * A notice drawn like a message from the person it is about (the caller, who
- * pinned): in a bubble on their side, an icon before the line, their avatar
- * and name as beside their messages. `compact` drops the name, as under an
- * earlier message from them.
+ * Who a notice is drawn as: the person it is about (the caller, who pinned),
+ * as beside their messages. Gives the avatar's message, what opens their
+ * profile, the row's layout and the name line for the top of the bubble
+ * (null in your own row, a one-on-one chat, or under an earlier message from
+ * them when `compact`).
  */
-function NoticeRow({
+function useNoticeAuthor({
   message,
   authorId,
   authorName,
-  mine = false,
+  mine,
   showsAuthor = true,
   compact,
-  groupEnd,
-  icon: Icon,
-  iconClassName,
-  children,
-  ...rowProps
-}: Readonly<
-  Omit<ComponentProps<'div'>, 'className'> & {
-    message: MessageItemMessage;
-    authorId?: string | null;
-    authorName: string;
-    mine?: boolean;
-    showsAuthor?: boolean;
-    compact?: boolean;
-    groupEnd?: boolean;
-    icon: LucideIcon;
-    iconClassName?: string;
-  }
->) {
+}: Readonly<{
+  message: MessageItemMessage;
+  authorId?: string | null;
+  authorName: string;
+  mine: boolean;
+  showsAuthor?: boolean;
+  compact?: boolean;
+}>) {
   const { openUserProfile } = useChatContext();
   // Posted under that person; drawn as them, never as a workflow.
   const author: MessageItemMessage = { ...message, authorType: 'user', authorId: authorId ?? undefined, authorName };
@@ -732,7 +718,27 @@ function NoticeRow({
         {authorName}
       </Button>
     ) : null;
+  return { author, openAuthor, layout, header };
+}
 
+type NoticeAuthor = ReturnType<typeof useNoticeAuthor>;
+
+/** A notice's row: its bubble (the children) on that person's side, their avatar beside it. */
+function NoticeRow({
+  message,
+  notice,
+  compact,
+  groupEnd,
+  children,
+  ...rowProps
+}: Readonly<
+  Omit<ComponentProps<'div'>, 'className'> & {
+    message: MessageItemMessage;
+    notice: NoticeAuthor;
+    compact?: boolean;
+    groupEnd?: boolean;
+  }
+>) {
   return (
     <div
       data-message-id={message.id}
@@ -743,22 +749,61 @@ function NoticeRow({
       )}
     >
       <MessageRowFrame
-        layout={layout}
-        avatar={(groupEnd ?? true) ? <MessageAvatar message={author} onAuthorClick={openAuthor} /> : null}
-        first={
-          <MessageBubble
-            mine={mine}
-            continuesRun={compact}
-            header={header}
-            time={shortTime(message.createdAt ?? undefined)}
-            fullTime={formatFullTime(message.createdAt ?? undefined)}
-            content={message.content}
-          >
-            <Icon aria-hidden className={cn('mr-1.5 inline-block size-4 align-[-3px]', iconClassName)} />
-            {children}
-          </MessageBubble>
-        }
+        layout={notice.layout}
+        avatar={(groupEnd ?? true) ? <MessageAvatar message={notice.author} onAuthorClick={notice.openAuthor} /> : null}
+        first={children}
       />
+    </div>
+  );
+}
+
+/**
+ * A call as the mobile apps draw one: a bubble on the caller's side with the
+ * call's icon in a circle, the kind of call, and under it the time and how
+ * long it lasted; Join call while it runs and you're not in it.
+ */
+function CallBubble({
+  mine,
+  continuesRun,
+  header,
+  icon: Icon,
+  iconClassName,
+  title,
+  detail,
+  fullTime,
+  action,
+}: Readonly<{
+  mine: boolean;
+  continuesRun?: boolean;
+  header?: ReactNode;
+  icon: LucideIcon;
+  iconClassName: string;
+  title: string;
+  detail: string;
+  fullTime: string;
+  action?: ReactNode;
+}>) {
+  return (
+    <div
+      className={cn(
+        'relative w-fit max-w-full rounded-[24px] py-2.5 pl-2.5 pr-4',
+        mine ? BUBBLE_OWN : BUBBLE_THEIRS,
+        !mine && continuesRun && BUBBLE_CONTINUES_RUN,
+      )}
+    >
+      {header && <div className="mb-[5px] pl-1">{header}</div>}
+      <div className="flex items-center gap-2.5">
+        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-background">
+          <Icon aria-hidden fill="currentColor" className={cn('size-[17px]', iconClassName)} />
+        </span>
+        <div className="min-w-0">
+          <div className="text-[15px] font-medium leading-5 text-foreground">{title}</div>
+          <div className="text-[12.5px] leading-4 text-muted-foreground" title={fullTime}>
+            {detail}
+          </div>
+        </div>
+      </div>
+      {action && <div className="mt-[5px] pl-1">{action}</div>}
     </div>
   );
 }
@@ -787,37 +832,57 @@ function CallNoticeRow({
   const tc = t.weldchat.callHistory;
   const isMine = !!userId && call.initiatorId === userId;
   const state = callRowState(call, isLive, isMine);
+  const video = call.callType === 'video';
   const seconds = state === 'answered' ? callSeconds(call) : undefined;
-  const text = format(callRowTemplate(tc, state, isMine, seconds !== undefined), {
-    duration: seconds === undefined ? '' : lastedText(tc, format, seconds),
-  });
+  const createdAt = message.createdAt ?? undefined;
+  const detail = [
+    callRowStatus(tc, state),
+    shortTime(createdAt),
+    seconds === undefined ? null : lastedText(tc, format, seconds),
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const canJoin = state === 'live' && !!liveCallId && !!callContext && callContext.callId !== liveCallId;
+  const notice = useNoticeAuthor({
+    message,
+    authorId: call.initiatorId ?? message.authorId,
+    authorName: call.initiatorName || message.authorName || t.weldchat.callRoom.participant,
+    mine: isMine,
+    showsAuthor,
+    compact,
+  });
 
   return (
     <NoticeRow
       message={message}
-      authorId={call.initiatorId ?? message.authorId}
-      authorName={call.initiatorName || message.authorName || t.weldchat.callRoom.participant}
-      mine={isMine}
-      showsAuthor={showsAuthor}
+      notice={notice}
       compact={compact}
       groupEnd={groupEnd}
-      icon={callRowIcon(state)}
-      iconClassName={CALL_ICON_COLOR[state]}
       data-testid="chat-call-notice"
       data-call-state={state}
     >
-      <span>{text}</span>
-      {canJoin && (
-        <Button
-          type="button"
-          variant="link"
-          onClick={() => callContext.joinCall(liveCallId)}
-          className="ml-1.5 h-auto p-0 align-baseline text-[15px]"
-        >
-          {tc.joinCall}
-        </Button>
-      )}
+      <CallBubble
+        mine={isMine}
+        continuesRun={compact}
+        header={notice.header}
+        icon={callRowIcon(state, video)}
+        iconClassName={CALL_ICON_COLOR[state]}
+        title={callRowTitle(tc, state, video)}
+        detail={detail}
+        fullTime={formatFullTime(createdAt)}
+        action={
+          canJoin && (
+            <Button
+              type="button"
+              variant="link"
+              onClick={() => callContext.joinCall(liveCallId)}
+              className="h-auto p-0 text-sm font-medium"
+            >
+              {tc.joinCall}
+            </Button>
+          )
+        }
+      />
     </NoticeRow>
   );
 }
@@ -848,26 +913,34 @@ function PinNoticeRow({
   const { t } = useI18n();
   const { userId } = useAuth();
   const label = t.weldchat.messageItem.pinnedMessage;
+  const mine = isOwnMessage(message, userId);
+  const notice = useNoticeAuthor({
+    message,
+    authorId: message.authorId,
+    authorName: message.authorName || t.weldchat.callRoom.participant,
+    mine,
+    showsAuthor,
+    compact,
+  });
   return (
-    <NoticeRow
-      message={message}
-      authorId={message.authorId}
-      authorName={message.authorName || t.weldchat.callRoom.participant}
-      mine={isOwnMessage(message, userId)}
-      showsAuthor={showsAuthor}
-      compact={compact}
-      groupEnd={groupEnd}
-      icon={Pin}
-      iconClassName="text-muted-foreground"
-      data-testid="chat-pin-notice"
-    >
-      {pinnedMessageId ? (
-        <button type="button" onClick={() => jumpToMessage(pinnedMessageId)} className="text-left hover:underline">
-          {label}
-        </button>
-      ) : (
-        <span>{label}</span>
-      )}
+    <NoticeRow message={message} notice={notice} compact={compact} groupEnd={groupEnd} data-testid="chat-pin-notice">
+      <MessageBubble
+        mine={mine}
+        continuesRun={compact}
+        header={notice.header}
+        time={shortTime(message.createdAt ?? undefined)}
+        fullTime={formatFullTime(message.createdAt ?? undefined)}
+        content={message.content}
+      >
+        <Pin aria-hidden className="mr-1.5 inline-block size-4 align-[-3px] text-muted-foreground" />
+        {pinnedMessageId ? (
+          <button type="button" onClick={() => jumpToMessage(pinnedMessageId)} className="text-left hover:underline">
+            {label}
+          </button>
+        ) : (
+          <span>{label}</span>
+        )}
+      </MessageBubble>
     </NoticeRow>
   );
 }

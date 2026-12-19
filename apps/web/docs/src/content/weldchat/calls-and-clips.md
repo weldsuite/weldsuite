@@ -27,7 +27,7 @@ A call uses the same controls as a WeldMeet meeting for your microphone, camera,
 - You can be in one call or meeting at a time. Joining another asks "Switch call?": choose **Stay** or **Leave and join**.
 - A call you're alone in ends automatically after 3 minutes.
 
-When the call ends, the conversation shows how long it lasted. Calls you didn't pick up show "You missed the call." and are listed under **Activity** with the **Missed calls** filter.
+Each call shows in the conversation as a bubble with its type and time: once it ends, how long it lasted; **No answer** when nobody picked up your call; **Declined** when it was declined. Calls you didn't pick up show **Missed call** and are listed under **Activity** with the **Missed calls** filter.
 
 ---
 
