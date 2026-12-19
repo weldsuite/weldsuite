@@ -89,6 +89,8 @@ export const listActivitiesQuery = z.object({
   assignedToId: z.string().optional(),
   customerId: z.string().optional(),
   contactId: z.string().optional(),
+  /** A person's activities: linked to them as the person or as the contact. */
+  personId: z.string().optional(),
   leadId: z.string().optional(),
   opportunityId: z.string().optional(),
   search: z.string().optional(),

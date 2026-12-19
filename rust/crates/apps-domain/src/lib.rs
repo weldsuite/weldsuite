@@ -8,3 +8,11 @@
 pub mod adopt;
 pub mod schemas;
 pub mod scopes;
+
+/// The cache entry the bundle host keeps a code's bundle resolution in for a
+/// minute (`uapp-assets:v2:<code>`). Whoever publishes, deactivates or
+/// deletes an app drops it, so the next request serves the new state at once.
+#[must_use]
+pub fn asset_cache_key(code: &str) -> String {
+    format!("uapp-assets:v2:{code}")
+}

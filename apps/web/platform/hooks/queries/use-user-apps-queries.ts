@@ -8,6 +8,8 @@ import { isFeatureAvailable } from '@/lib/edition';
 import { installedAppsKeys } from '@/hooks/use-installed-apps';
 import { useIdleAwareRefetchInterval } from '@/hooks/use-user-idle';
 import { getAppApiUrl } from '@/lib/api/public-env';
+import type { z } from 'zod';
+import type { cliAuthApproveSchema } from '@weldsuite/app-api-client/schemas/cli-auth';
 
 /**
  * WeldApps — user-created apps.
@@ -475,6 +477,25 @@ export function useUserAppSessionToken() {
       const result = await client.post<{
         data: { token: string; expiresAt: string; apiBaseUrl: string };
       }>(`/user-apps/code/${code}/session-token`);
+      return result.data;
+    },
+  });
+}
+
+/** `POST /api/cli-auth/approve`'s answer. */
+export type CliLoginApproval = z.infer<typeof cliAuthApproveSchema>;
+
+/**
+ * `weld login`'s browser half: approve the code the terminal shows. The
+ * server mints the CLI a personal key in the active workspace, which the CLI
+ * picks up on its next poll.
+ */
+export function useApproveCliLogin() {
+  const { getClient } = useAppApiClient();
+  return useMutation({
+    mutationFn: async (userCode: string) => {
+      const client = await getClient();
+      const result = await client.post<{ data: CliLoginApproval }>('/cli-auth/approve', { userCode });
       return result.data;
     },
   });

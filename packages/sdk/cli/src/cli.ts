@@ -82,13 +82,13 @@ Environment:
   WELD_API_URL          External API base URL (default: https://api.weldsuite.eu)
   WELD_APP_API_URL      app-api base for weld login (default: derived from WELD_API_URL)
   WELD_LOGIN_URL        Developer portal origin for weld login
-  WELD_DEV_USER_ID      Clerk user id for weld app dev (required with workspace keys)
+  WELD_DEV_USER_ID      WeldSuite user id for weld app dev (required with workspace keys)
   WELD_PLATFORM_URL     Platform SPA origin for /apps/{code} deep links
   WELDCOMMERCE_DEPLOY_KEY  A sales channel's deploy key (wcd_…) for weld storefront deploy
   WELDCOMMERCE_API_URL     Your WeldSuite server for weld storefront deploy
 
 Auth note:
-  Prefer ${cyan('weld login')} (Clerk device code → personal wsk_…).
+  Prefer ${cyan('weld login')} (browser device code → personal wsk_…).
   For CI, set WELD_API_KEY to a workspace/personal key with user-apps:manage.
   The developer portal remains optional for the same manage flows.
 `;

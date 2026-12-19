@@ -9,19 +9,32 @@ const external = [
   'lucide-react',
 ];
 
+// One build for the three entries, so what they share (the bridge, the API
+// client) is one module in a shared chunk: `useWeldApi()` from
+// `@weldsuite/app-sdk/react` returns the same `WeldApi` class the main entry
+// exports, at runtime and in the types.
+const input = {
+  index: 'src/index.ts',
+  react: 'src/react/index.tsx',
+  ui: 'src/ui/index.ts',
+};
+
 const config = [
-  // Core build (ESM + CJS)
   {
-    input: 'src/index.ts',
+    input,
     output: [
       {
-        file: 'dist/index.js',
+        dir: 'dist',
         format: 'es',
+        entryFileNames: '[name].js',
+        chunkFileNames: 'chunks/[name]-[hash].js',
         sourcemap: true,
       },
       {
-        file: 'dist/index.cjs',
+        dir: 'dist',
         format: 'cjs',
+        entryFileNames: '[name].cjs',
+        chunkFileNames: 'chunks/[name]-[hash].cjs',
         sourcemap: true,
         exports: 'named',
       },
@@ -34,80 +47,14 @@ const config = [
     ],
     external,
   },
-  // React bindings build (ESM + CJS)
+  // Type definitions, split the same way.
   {
-    input: 'src/react/index.tsx',
-    output: [
-      {
-        file: 'dist/react.js',
-        format: 'es',
-        sourcemap: true,
-      },
-      {
-        file: 'dist/react.cjs',
-        format: 'cjs',
-        sourcemap: true,
-        exports: 'named',
-      },
-    ],
-    plugins: [
-      typescript({
-        tsconfig: './tsconfig.json',
-        declaration: false,
-      }),
-    ],
-    external,
-  },
-  // Suite UI kit (ESM + CJS)
-  {
-    input: 'src/ui/index.ts',
-    output: [
-      {
-        file: 'dist/ui.js',
-        format: 'es',
-        sourcemap: true,
-      },
-      {
-        file: 'dist/ui.cjs',
-        format: 'cjs',
-        sourcemap: true,
-        exports: 'named',
-      },
-    ],
-    plugins: [
-      typescript({
-        tsconfig: './tsconfig.json',
-        declaration: false,
-      }),
-    ],
-    external,
-  },
-  // Type definitions — core
-  {
-    input: 'src/index.ts',
+    input,
     output: {
-      file: 'dist/index.d.ts',
+      dir: 'dist',
       format: 'es',
-    },
-    plugins: [dts()],
-    external,
-  },
-  // Type definitions — react
-  {
-    input: 'src/react/index.tsx',
-    output: {
-      file: 'dist/react.d.ts',
-      format: 'es',
-    },
-    plugins: [dts()],
-    external,
-  },
-  // Type definitions — ui
-  {
-    input: 'src/ui/index.ts',
-    output: {
-      file: 'dist/ui.d.ts',
-      format: 'es',
+      entryFileNames: '[name].d.ts',
+      chunkFileNames: 'chunks/[name]-[hash].d.ts',
     },
     plugins: [dts()],
     external,

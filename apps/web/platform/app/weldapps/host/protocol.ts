@@ -134,9 +134,11 @@ function stripTrailingSlashes(value: string): string {
 /**
  * Where a proxied `fetch` goes, or null when the app may not call it.
  *
- * - Official apps (platform session) call app-api directly, under `/api/`.
- * - Community apps call external-api `/v1/*` through the app-api gateway,
- *   which swaps the member's session for the install's scoped token.
+ * - Every app calls external-api `/v1/*` through the app-api gateway, which
+ *   swaps the member's session for the install's scoped token acting as that
+ *   member (app storage lives there too).
+ * - Official apps (platform session) may also call app-api directly, under
+ *   `/api/`.
  */
 export function resolveProxyUrl(params: {
   apiBase: string;
@@ -147,9 +149,7 @@ export function resolveProxyUrl(params: {
   const { apiBase, appCode, usesPlatformSession, path } = params;
   if (!isSafeRelativePath(path)) return null;
   const base = stripTrailingSlashes(apiBase);
-  if (usesPlatformSession) {
-    return path.startsWith('/api/') ? `${base}${path}` : null;
-  }
+  if (usesPlatformSession && path.startsWith('/api/')) return `${base}${path}`;
   if (!path.startsWith('/v1/')) return null;
   return `${base}/api/user-apps/code/${encodeURIComponent(appCode)}/gateway${path}`;
 }

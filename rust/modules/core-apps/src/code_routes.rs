@@ -200,6 +200,7 @@ async fn session_token(
                 &caller.workspace_id,
                 "session",
                 &install.granted_scopes,
+                Some(&caller.user_id),
             )
             .await
             .or_internal(FAILED)?;
@@ -299,8 +300,10 @@ pub(crate) struct CachedGatewayToken {
     expires_at: f64,
 }
 
-fn gateway_cache_key(workspace_id: &str, code: &str) -> String {
-    format!("uagw:v1:{workspace_id}:{code}")
+/// One token per member: the token acts as the member who is using the app
+/// (v1 tokens were per workspace and acted as nobody).
+fn gateway_cache_key(workspace_id: &str, code: &str, user_id: &str) -> String {
+    format!("uagw:v2:{workspace_id}:{code}:{user_id}")
 }
 
 #[allow(clippy::cast_precision_loss)]
@@ -347,7 +350,8 @@ fn normalize_gateway_path(raw: &str) -> Option<&str> {
 }
 
 /// `isolate cache → KV → mint`: a valid session token for the workspace's
-/// install of `code`, or `None` when it is not (or no longer) installed.
+/// install of `code`, acting as the calling member, or `None` when it is
+/// not (or no longer) installed.
 async fn gateway_token(
     state: &CoreAppsState,
     master: &PgPool,
@@ -355,7 +359,7 @@ async fn gateway_token(
     cache: Option<&dyn DynCache>,
     code: &str,
 ) -> Result<Option<String>, DbErr> {
-    let key = gateway_cache_key(&caller.workspace_id, code);
+    let key = gateway_cache_key(&caller.workspace_id, code, &caller.user_id);
     let now = now_ms();
     let local = state
         .gateway_tokens
@@ -394,6 +398,7 @@ async fn gateway_token(
         &caller.workspace_id,
         "session",
         &install.granted_scopes,
+        Some(&caller.user_id),
     )
     .await?;
     let expires_at = minted
@@ -591,7 +596,7 @@ async fn gateway(
                 drop_gateway_token(
                     &state,
                     cache.as_deref(),
-                    &gateway_cache_key(&caller.workspace_id, &code),
+                    &gateway_cache_key(&caller.workspace_id, &code, &caller.user_id),
                 )
                 .await;
                 let token = gateway_token(&state, &master, &caller, cache.as_deref(), &code)

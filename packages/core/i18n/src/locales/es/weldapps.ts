@@ -190,6 +190,22 @@ export const weldapps = {
     submitSuccess: 'Enviada a revisión',
     submitError: 'No se pudo enviar la aplicación',
   },
+  cliAuth: {
+    pageTitle: 'Inicio de sesión en Weld CLI',
+    title: 'Inicia sesión en Weld CLI',
+    description:
+      'Comprueba que este código coincide con el de tu terminal y autoriza. La CLI recibe una clave de API personal para este espacio de trabajo que solo puede gestionar tus apps.',
+    codeLabel: 'Código de tu terminal',
+    codeHint: 'Tiene el formato ABCD-EF12 y caduca a los diez minutos.',
+    workspaceLabel: 'Espacio de trabajo',
+    signedInAs: 'Sesión iniciada como {email}',
+    authorize: 'Autorizar la CLI',
+    authorizing: 'Autorizando…',
+    doneTitle: 'La CLI ha iniciado sesión',
+    doneDescription: 'Vuelve a tu terminal. Ya puedes cerrar esta pestaña.',
+    errorTitle: 'No se pudo autorizar la CLI',
+    errorFallback: 'Puede que el código haya caducado. Ejecuta weld login de nuevo para obtener otro.',
+  },
   oauth: {
     title: 'Cliente OAuth',
     description: 'Lo usa tu aplicación para autenticar sus propias llamadas de servidor a servidor.',

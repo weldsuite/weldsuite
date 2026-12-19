@@ -39,6 +39,13 @@ pub struct Model {
     #[sea_orm(column_type = "JsonBinary")]
     #[serde(rename = "scopes")]
     pub scopes: Option<Json>,
+    /// The member a session token acts for: the app gateway mints one per
+    /// member, and external-api caps the token's scopes by what that member
+    /// may do and attributes its writes to them. `None` for an install token
+    /// (the app's own server-to-server access) and older session tokens.
+    #[sea_orm(column_type = "String(StringLen::N(255))")]
+    #[serde(rename = "actingUserId")]
+    pub acting_user_id: Option<String>,
     #[serde(rename = "expiresAt", with = "crate::js::timestamptz::option")]
     pub expires_at: Option<TimeDateTimeWithTimeZone>,
     #[serde(rename = "lastUsedAt", with = "crate::js::timestamptz::option")]

@@ -1,8 +1,9 @@
 //! A personal key acts for its owner, so it may do no more than the owner
 //! may do in the app: on every request a scope must be both on the key and
 //! within the owner's effective permissions (role, teams, extras, denies),
-//! read live, so a role change bites at once. A workspace key and an app
-//! token keep their scopes as granted.
+//! read live, so a role change bites at once. An app session token the app
+//! gateway minted for a member is capped the same way, by that member. A
+//! workspace key and an app install token keep their scopes as granted.
 //!
 //! The `/v1` scopes are coarser than the permission catalog and not all
 //! named after it, so each scope's namespace is mapped to the catalog

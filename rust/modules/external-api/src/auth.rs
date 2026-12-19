@@ -184,6 +184,10 @@ struct AppToken {
     token_type: String,
     /// ISO timestamp, or `None` for an install token (no expiry).
     expires_at: Option<String>,
+    /// The member a session token acts for (the app gateway mints one per
+    /// member); `None` for an install token and older session tokens.
+    #[serde(default)]
+    acting_user_id: Option<String>,
 }
 
 /// Why a key did not open a session: a bad key (401), or a response to give
@@ -401,7 +405,8 @@ async fn validate_api_key(
     Ok((session, tenant))
 }
 
-/// A personal key's rule: its scopes capped by what its owner may do now
+/// A personal key's rule, and a member's app token's: its scopes capped by
+/// what its owner (the member) may do now
 /// (see [`crate::owner`]).
 async fn owner_rule(tenant: &Tenant, session: &ApiSession) -> Result<MemberScopes, Refusal> {
     let owner = session.user_id.as_deref().ok_or(Refusal::Invalid)?;
@@ -572,7 +577,7 @@ async fn validate_app_token(
         key_id: entry.token_id,
         key_type: KeyType::App,
         workspace_id: entry.workspace_id,
-        user_id: None,
+        user_id: entry.acting_user_id,
         scopes: entry.scopes,
         tier: String::new(),
         requests_per_minute: None,
@@ -585,6 +590,12 @@ async fn validate_app_token(
         install_id: Some(entry.install_id),
         member: None,
     };
+    // A token that acts for a member may do no more than the member may do
+    // now, like a personal key: the install's grant caps the app, the
+    // member's permissions cap the person using it.
+    if session.user_id.is_some() {
+        session.member = Some(owner_rule(&tenant, &session).await?);
+    }
     restricted(&mut session, &tenant, &rate);
     Ok((session, tenant))
 }
@@ -600,6 +611,7 @@ struct AppTokenRow {
     workspace_id: String,
     app_id: String,
     app_code: String,
+    acting_user_id: Option<String>,
 }
 
 impl AppTokenRow {
@@ -615,6 +627,7 @@ impl AppTokenRow {
             "workspaceId": self.workspace_id,
             "appId": self.app_id,
             "appCode": self.app_code,
+            "actingUserId": self.acting_user_id,
         })
     }
 }
@@ -647,6 +660,7 @@ async fn app_token_row(state: &ExternalApiState, hash: &str) -> Result<Option<Ap
         .column(Column::WorkspaceId)
         .column_as(user_apps::Column::Id, "app_id")
         .column_as(user_apps::Column::Code, "app_code")
+        .column(Column::ActingUserId)
         .filter(Column::TokenHash.eq(hash))
         .filter(Column::RevokedAt.is_null())
         .filter(not_expired(Column::ExpiresAt))

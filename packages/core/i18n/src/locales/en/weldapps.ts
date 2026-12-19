@@ -190,6 +190,22 @@ export const weldapps = {
     submitSuccess: 'Submitted for review',
     submitError: 'Failed to submit app',
   },
+  cliAuth: {
+    pageTitle: 'Weld CLI sign-in',
+    title: 'Sign in to the Weld CLI',
+    description:
+      'Check that this code matches the one in your terminal, then authorize. The CLI gets a personal API key for this workspace that can only manage your apps.',
+    codeLabel: 'Code from your terminal',
+    codeHint: 'It looks like ABCD-EF12 and expires after ten minutes.',
+    workspaceLabel: 'Workspace',
+    signedInAs: 'Signed in as {email}',
+    authorize: 'Authorize the CLI',
+    authorizing: 'Authorizing…',
+    doneTitle: 'The CLI is signed in',
+    doneDescription: 'Go back to your terminal. You can close this tab.',
+    errorTitle: "The CLI couldn't be authorized",
+    errorFallback: 'The code may have expired. Run weld login again for a new one.',
+  },
   oauth: {
     title: 'OAuth client',
     description: 'Used by your app to authenticate its own server-to-server calls.',

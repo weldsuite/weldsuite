@@ -190,6 +190,22 @@ export const weldapps = {
     submitSuccess: 'Ingediend ter beoordeling',
     submitError: 'Indienen van de app mislukt',
   },
+  cliAuth: {
+    pageTitle: 'Aanmelden bij de Weld CLI',
+    title: 'Aanmelden bij de Weld CLI',
+    description:
+      'Controleer of deze code overeenkomt met die in je terminal en geef dan toestemming. De CLI krijgt een persoonlijke API-sleutel voor deze workspace waarmee alleen je apps beheerd kunnen worden.',
+    codeLabel: 'Code uit je terminal',
+    codeHint: 'Hij ziet eruit als ABCD-EF12 en verloopt na tien minuten.',
+    workspaceLabel: 'Workspace',
+    signedInAs: 'Aangemeld als {email}',
+    authorize: 'CLI toestemming geven',
+    authorizing: 'Toestemming geven…',
+    doneTitle: 'De CLI is aangemeld',
+    doneDescription: 'Ga terug naar je terminal. Je kunt dit tabblad sluiten.',
+    errorTitle: 'De CLI kon geen toestemming krijgen',
+    errorFallback: 'De code is misschien verlopen. Voer weld login opnieuw uit voor een nieuwe code.',
+  },
   oauth: {
     title: 'OAuth-client',
     description: 'Wordt door uw app gebruikt om eigen server-naar-server-aanroepen te authenticeren.',

@@ -88,7 +88,10 @@ pub(crate) struct MintedToken {
     pub(crate) expires_at_ms: Option<i64>,
 }
 
-/// `mintAppToken`: store the hash, hand back the token.
+/// `mintAppToken`: store the hash, hand back the token. A session token
+/// minted for a member (`acting_user_id`) acts as that member: external-api
+/// caps its scopes by the member's permissions and attributes its writes to
+/// them.
 pub(crate) async fn mint_app_token(
     master: &PgPool,
     install_id: &str,
@@ -96,6 +99,7 @@ pub(crate) async fn mint_app_token(
     workspace_id: &str,
     token_type: &str,
     scopes: &[String],
+    acting_user_id: Option<&str>,
 ) -> Result<MintedToken, DbErr> {
     let token = format!("wsat_{}", random_hex(20));
     let hash = sha256_hex(&token);
@@ -113,6 +117,7 @@ pub(crate) async fn mint_app_token(
         token_prefix: Set(prefix),
         token_type: Set(token_type.to_owned()),
         scopes: Set(Some(json!(scopes))),
+        acting_user_id: Set(acting_user_id.map(str::to_owned)),
         expires_at: Set(expiry.map(to_millis)),
         ..Default::default()
     })
@@ -299,9 +304,9 @@ pub(crate) async fn publish_app_version(
 
 const ASSET_CACHE_TTL: Duration = Duration::from_secs(60);
 
-/// `uapp-assets:v2:<code>`.
+/// `uapp-assets:v2:<code>` (shared with external-api's publish).
 pub(crate) fn asset_cache_key(code: &str) -> String {
-    format!("uapp-assets:v2:{code}")
+    weldsuite_apps_domain::asset_cache_key(code)
 }
 
 /// Drop the cached bundle resolution (publish, deactivate, review, delete).

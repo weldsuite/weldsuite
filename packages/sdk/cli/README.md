@@ -2,7 +2,7 @@
 
 `weld`, the CLI for building, deploying, and publishing **WeldSuite apps**: separate Vite frontends that run inside the WeldSuite platform in a sandboxed iframe, with per-app storage and scoped access to the WeldSuite App API (`https://api.weldsuite.eu/v1`).
 
-**CLI-first.** You can create, preview, ship, and manage apps without opening the developer portal. The portal at `developer.weldsuite.org` is optional for the same manage flows.
+**CLI-first.** You can create, preview, ship, and manage apps from the terminal. The platform's developer console (**Apps → Developer console**) offers the same manage flows in the browser.
 
 Zero-fat by design: the only runtime dependency is `zod` (for validating `weldapp.json` exactly like the server does).
 
@@ -55,8 +55,8 @@ export WELD_API_KEY=wsk_...   # always wins over the login session
 | `WELD_API_KEY` | for CI | Workspace or personal API key (`wsk_…`) with `user-apps:manage`. Overrides `weld login`. |
 | `WELD_API_URL` | no | External API base. Default: `https://api.weldsuite.eu` (test: `https://api.test.weldsuite.eu`). |
 | `WELD_APP_API_URL` | no | app-api host used by `weld login`. Derived from `WELD_API_URL` when unset. |
-| `WELD_LOGIN_URL` | no | Developer portal origin for the browser step. |
-| `WELD_DEV_USER_ID` | with workspace keys | Clerk user id that should see `weld app dev` previews. Personal keys infer this. |
+| `WELD_LOGIN_URL` | no | Platform origin for the browser step (`/cli-auth`). Derived from `WELD_API_URL` when unset; the server only accepts its own platform or `localhost`. |
+| `WELD_DEV_USER_ID` | with workspace keys | WeldSuite user id that should see `weld app dev` previews. Personal keys infer this. |
 | `WELD_PLATFORM_URL` | no | Platform SPA origin for `/apps/{code}` deep links (default derived from `WELD_API_URL`). |
 
 ### GitHub Actions (scaffolded)
@@ -106,7 +106,7 @@ weld --help | --version
 
 | Command | Purpose |
 | --- | --- |
-| `login` | Clerk browser + device-code flow; mints a personal key with `user-apps:manage`. |
+| `login` | Browser device-code flow on the platform's `/cli-auth` page; mints a personal key with `user-apps:manage`. |
 | `logout` | Delete the local credentials file. |
 | `whoami` | Print the active identity; `--check` pings the API. |
 | `app init` | Scaffold a Vite + React app wired to `@weldsuite/app-sdk`. |
@@ -195,8 +195,8 @@ API errors are rendered from the platform's `{ error: { code, message } }` envel
 ## Related
 
 - [`@weldsuite/app-sdk`](https://www.npmjs.com/package/@weldsuite/app-sdk) — runtime SDK (bridge + API client + React bindings).
-- Developer portal CLI auth: `https://developer.weldsuite.org/cli-auth` (opened by `weld login`).
-- Optional portal manage UI: `https://developer.weldsuite.org` (same manage features via Clerk).
+- CLI sign-in: `https://app.weldsuite.eu/cli-auth` (opened by `weld login`; your own install's platform with `WELD_LOGIN_URL`).
+- Developer console in the platform: `https://app.weldsuite.eu/apps/manage` (same manage features).
 
 ## License
 

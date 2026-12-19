@@ -1320,6 +1320,13 @@ fn activities_list(f: &Value) -> Condition {
         .add_option(when(f, "assignedToId", |v| Column::AssignedToId.eq(v)))
         .add_option(when(f, "customerId", |v| Column::CustomerId.eq(v)))
         .add_option(when(f, "contactId", |v| Column::ContactId.eq(v)))
+        // A person's activities as the platform lists them: linked to the
+        // person, or to them as the contact.
+        .add_option(when(f, "personId", |v| {
+            Condition::any()
+                .add(Column::PersonId.eq(v.clone()))
+                .add(Column::ContactId.eq(v))
+        }))
         .add_option(when(f, "leadId", |v| Column::LeadId.eq(v)))
         .add_option(when(f, "opportunityId", |v| Column::OpportunityId.eq(v)))
 }
@@ -1335,6 +1342,7 @@ async fn list_activities(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
         "assignedToId": text(&q, "assignedToId"),
         "customerId": text(&q, "customerId"),
         "contactId": text(&q, "contactId"),
+        "personId": text(&q, "personId"),
         "leadId": text(&q, "leadId"),
         "opportunityId": text(&q, "opportunityId"),
     });

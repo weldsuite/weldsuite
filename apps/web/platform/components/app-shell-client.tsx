@@ -124,10 +124,11 @@ function detectEmbeddedRoute(): boolean {
 
 /**
  * Workspace pages that render bare (no sidebar, no overlays) but still after
- * sign-in and workspace activation: WeldMail's link interstitial opens in its
- * own tab and calls the API as the signed-in member.
+ * sign-in and workspace activation: WeldMail's link interstitial and
+ * `weld login`'s approval page open in their own tab and call the API as the
+ * signed-in member.
  */
-const CHROMELESS_WORKSPACE_PATHS: ReadonlySet<string> = new Set(['/weldmail/link']);
+const CHROMELESS_WORKSPACE_PATHS: ReadonlySet<string> = new Set(['/weldmail/link', '/cli-auth']);
 
 /** Routes rendered without PlatformShell (no sidebar). */
 function isMinimalPath(pathname: string): boolean {

@@ -1,0 +1,34 @@
+{
+  "code": "weldcoach",
+  "name": "WeldCoach",
+  "description": "A light client CRM for personal trainers: health details, limitations, plans and who has paid, on WeldCRM people.",
+  "version": "0.1.1",
+  "icon": "Dumbbell",
+  "category": "CRM",
+  "scopes": [
+    "people:read",
+    "people:write",
+    "activities:read",
+    "activities:write"
+  ],
+  "navigation": [
+    { "id": "clients", "label": "Clients", "path": "/", "icon": "Users" },
+    { "id": "unpaid", "label": "Unpaid", "path": "/unpaid", "icon": "Flag" },
+    {
+      "id": "plans",
+      "label": "Plans",
+      "path": "/plans",
+      "icon": "ClipboardList"
+    }
+  ],
+  "collections": [
+    {
+      "name": "measurements",
+      "description": "Check-ins: personId, recordedOn, weightKg, heightCm, bodyFatPct, waistCm, note, source (team-app or trainer)."
+    },
+    {
+      "name": "plans",
+      "description": "Plans the trainer sells: name, price, currency, period (monthly or twice-monthly), description, active."
+    }
+  ]
+}

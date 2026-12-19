@@ -13,6 +13,7 @@ import {
   useWeldAppFrameSlot,
   useWeldAppFrameStatus,
 } from './frame-store';
+import { FRAME_Z_INDEX } from './frame-layering';
 import { BUNDLE_LINK_REFRESH_MARGIN_MS } from './use-bundle-link';
 import { bootstrapFrameSrc, useWeldAppSource } from './use-weld-app-source';
 
@@ -210,12 +211,13 @@ function PooledFrame({
     height: box.height,
     borderRadius: box.radius,
     overflow: 'hidden',
+    zIndex: FRAME_Z_INDEX,
     visibility: active ? 'visible' : 'hidden',
     pointerEvents: active ? 'auto' : 'none',
   };
 
   return (
-    <div style={style} className="z-[5] bg-background" data-weldapp-frame={appCode} aria-hidden={!active}>
+    <div style={style} className="bg-background" data-weldapp-frame={appCode} aria-hidden={!active}>
       <iframe
         key={bootstrapped.src}
         ref={iframeRef}

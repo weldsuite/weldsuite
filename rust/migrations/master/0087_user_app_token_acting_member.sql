@@ -1,0 +1,1 @@
+ALTER TABLE "user_app_tokens" ADD COLUMN "acting_user_id" varchar(255);

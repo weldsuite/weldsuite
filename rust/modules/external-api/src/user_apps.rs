@@ -32,7 +32,7 @@ use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::ApiError;
 use weldsuite_kit::id::generate_id;
 use weldsuite_kit::validation::{Field, Issues, json_body, query_values};
-use weldsuite_ports::{DynFileStore, PutOptions, StorageBuckets};
+use weldsuite_ports::{DynCache, DynFileStore, PutOptions, StorageBuckets};
 use weldsuite_schema::master::{
     user_app_dev_sessions, user_app_installs, user_app_oauth_clients, user_app_tokens,
     user_app_versions, user_apps,
@@ -42,7 +42,7 @@ use weldsuite_schema::tenant::workspace_installed_apps;
 use crate::session::{
     Key, KeyType, bad_request, conflict, database_error, forbidden, internal_with, not_found,
 };
-use crate::{ExternalApiState, master_db};
+use crate::{ExternalApiState, RequestApiCache, master_db};
 
 const MAX_BUNDLE_FILES: usize = 500;
 const MAX_BUNDLE_BYTES: usize = 50 * 1024 * 1024;
@@ -107,6 +107,8 @@ pub(crate) struct Developer {
     env: Option<weldsuite_kit::RequestEnv>,
     /// The public bucket (`STORAGE`), where bundles live.
     public: Option<Arc<dyn DynFileStore>>,
+    /// Where the bundle host caches a code's bundle resolution.
+    cache: Option<Arc<dyn DynCache>>,
 }
 
 impl<S: Send + Sync> axum::extract::FromRequestParts<S> for Developer
@@ -121,7 +123,12 @@ where
     ) -> Result<Self, Self::Rejection> {
         let shared = <ExternalApiState as axum::extract::FromRef<S>>::from_ref(state);
         let key = Key::from_request_parts(parts, state).await?;
+        let cache = match parts.extensions.get::<RequestApiCache>() {
+            Some(RequestApiCache(cache)) => cache.clone(),
+            None => shared.cache.clone(),
+        };
         Ok(Self {
+            cache,
             master: master_db(&shared, &parts.extensions),
             env: parts.extensions.get::<weldsuite_kit::RequestEnv>().cloned(),
             public: parts
@@ -137,6 +144,21 @@ where
 impl Developer {
     fn actor(&self) -> &str {
         self.key.session.actor()
+    }
+
+    /// Drop the bundle host's cached resolution of `code`, so a publish or a
+    /// delete shows at once rather than after the cache's minute.
+    async fn forget_bundle(&self, code: &str) {
+        if code.is_empty() {
+            return;
+        }
+        if let Some(cache) = self.cache.as_deref()
+            && let Err(error) = cache
+                .delete_boxed(&weldsuite_apps_domain::asset_cache_key(code))
+                .await
+        {
+            tracing::warn!(%error, "external-api: bundle cache not cleared");
+        }
     }
 
     fn official(&self, state: &ExternalApiState) -> bool {
@@ -469,7 +491,7 @@ pub(crate) async fn remove(developer: Developer, Path(id): Path<String>) -> Resp
     respond(
         async {
             developer_gate(&developer)?;
-            developer.owned_app(&id).await?;
+            let app = developer.owned_app(&id).await?;
             let workspace_id = developer.key.session.workspace_id.as_str();
             let master = orm(&developer.master);
             let foreign = user_app_installs::Entity::find()
@@ -485,6 +507,7 @@ pub(crate) async fn remove(developer: Developer, Path(id): Path<String>) -> Resp
             retire_app(&master, &orm(&developer.key.db), &id, now())
                 .await
                 .map_err(|error| db_error(&error))?;
+            developer.forget_bundle(text(&app, "code")).await;
             Ok(StatusCode::NO_CONTENT.into_response())
         }
         .await,
@@ -829,6 +852,7 @@ async fn upload(developer: Developer, id: String, request: Request) -> Result<Re
         publish_live(master, &app, manifest, &version_id, now)
             .await
             .map_err(|error| db_error(&error))?;
+        developer.forget_bundle(text(&app, "code")).await;
     } else {
         user_apps::Entity::update_many()
             .col_expr(user_apps::Column::ReviewStatus, Expr::value("submitted"))

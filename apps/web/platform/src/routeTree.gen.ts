@@ -15,6 +15,7 @@ import { Route as AgentsRouteRouteImport } from './routes/agents/route'
 import { Route as AppstoreRouteRouteImport } from './routes/appstore/route'
 import { Route as AuthRouteRouteImport } from './routes/auth/route'
 import { Route as CallRoomRouteImport } from './routes/call-room'
+import { Route as CliAuthRouteImport } from './routes/cli-auth'
 import { Route as NewChatRouteImport } from './routes/new-chat'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as SocialRouteRouteImport } from './routes/social/route'
@@ -812,6 +813,11 @@ const AuthRouteRoute = AuthRouteRouteImport.update({
 const CallRoomRoute = CallRoomRouteImport.update({
   id: '/call-room',
   path: '/call-room',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CliAuthRoute = CliAuthRouteImport.update({
+  id: '/cli-auth',
+  path: '/cli-auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewChatRoute = NewChatRouteImport.update({
@@ -5085,6 +5091,7 @@ export interface FileRoutesByFullPath {
   '/weldstash': typeof WeldstashRouteRouteWithChildren
   '/$': typeof SplatRoute
   '/call-room': typeof CallRoomRoute
+  '/cli-auth': typeof CliAuthRoute
   '/new-chat': typeof NewChatRoute
   '/apps/$appCode': typeof AppsAppCodeRouteRouteWithChildren
   '/preview/agents': typeof PreviewAgentsRouteRouteWithChildren
@@ -5828,6 +5835,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRouteRouteWithChildren
   '/$': typeof SplatRoute
   '/call-room': typeof CallRoomRoute
+  '/cli-auth': typeof CliAuthRoute
   '/new-chat': typeof NewChatRoute
   '/preview/objects': typeof PreviewObjectsRouteRouteWithChildren
   '/preview/weldbooks': typeof PreviewWeldbooksRouteRouteWithChildren
@@ -6557,6 +6565,7 @@ export interface FileRoutesById {
   '/weldstash': typeof WeldstashRouteRouteWithChildren
   '/$': typeof SplatRoute
   '/call-room': typeof CallRoomRoute
+  '/cli-auth': typeof CliAuthRoute
   '/new-chat': typeof NewChatRoute
   '/apps/$appCode': typeof AppsAppCodeRouteRouteWithChildren
   '/preview/agents': typeof PreviewAgentsRouteRouteWithChildren
@@ -7335,6 +7344,7 @@ export interface FileRouteTypes {
     | '/weldstash'
     | '/$'
     | '/call-room'
+    | '/cli-auth'
     | '/new-chat'
     | '/apps/$appCode'
     | '/preview/agents'
@@ -8078,6 +8088,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/$'
     | '/call-room'
+    | '/cli-auth'
     | '/new-chat'
     | '/preview/objects'
     | '/preview/weldbooks'
@@ -8806,6 +8817,7 @@ export interface FileRouteTypes {
     | '/weldstash'
     | '/$'
     | '/call-room'
+    | '/cli-auth'
     | '/new-chat'
     | '/apps/$appCode'
     | '/preview/agents'
@@ -9583,6 +9595,7 @@ export interface RootRouteChildren {
   WeldstashRouteRoute: typeof WeldstashRouteRouteWithChildren
   SplatRoute: typeof SplatRoute
   CallRoomRoute: typeof CallRoomRoute
+  CliAuthRoute: typeof CliAuthRoute
   NewChatRoute: typeof NewChatRoute
   AppsAppCodeRouteRoute: typeof AppsAppCodeRouteRouteWithChildren
   PreviewAgentsRouteRoute: typeof PreviewAgentsRouteRouteWithChildren
@@ -9681,6 +9694,13 @@ declare module '@tanstack/react-router' {
       path: '/call-room'
       fullPath: '/call-room'
       preLoaderRoute: typeof CallRoomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cli-auth': {
+      id: '/cli-auth'
+      path: '/cli-auth'
+      fullPath: '/cli-auth'
+      preLoaderRoute: typeof CliAuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/new-chat': {
@@ -17577,6 +17597,7 @@ const rootRouteChildren: RootRouteChildren = {
   WeldstashRouteRoute: WeldstashRouteRouteWithChildren,
   SplatRoute: SplatRoute,
   CallRoomRoute: CallRoomRoute,
+  CliAuthRoute: CliAuthRoute,
   NewChatRoute: NewChatRoute,
   AppsAppCodeRouteRoute: AppsAppCodeRouteRouteWithChildren,
   PreviewAgentsRouteRoute: PreviewAgentsRouteRouteWithChildren,

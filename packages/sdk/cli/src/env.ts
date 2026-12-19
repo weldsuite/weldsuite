@@ -1,5 +1,5 @@
 /**
- * Resolve app-api / developer-portal / external-api hosts for login + API calls.
+ * Resolve the app API, login and external API hosts for login + API calls.
  */
 
 const PROD_EXTERNAL = 'https://api.weldsuite.eu';
@@ -7,8 +7,9 @@ const TEST_EXTERNAL = 'https://api.test.weldsuite.eu';
 // The EU install serves the app API on the platform's own host.
 const PROD_APP_API = 'https://app.weldsuite.eu';
 const TEST_APP_API = 'https://app.test.weldsuite.eu';
-const PROD_LOGIN = 'https://developer.weldsuite.org';
-const TEST_LOGIN = 'https://developer-test.weldsuite.org';
+// `weld login` approves its code on the platform's `/cli-auth` page.
+const PROD_LOGIN = 'https://app.weldsuite.eu';
+const TEST_LOGIN = 'https://app.test.weldsuite.eu';
 const PROD_PLATFORM = 'https://app.weldsuite.eu';
 const TEST_PLATFORM = 'https://app.test.weldsuite.eu';
 

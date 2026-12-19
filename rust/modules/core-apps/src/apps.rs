@@ -1361,6 +1361,7 @@ async fn install(
                 &caller.workspace_id,
                 "install",
                 &granted,
+                None,
             )
             .await
             .or_internal(FAILED)?;
