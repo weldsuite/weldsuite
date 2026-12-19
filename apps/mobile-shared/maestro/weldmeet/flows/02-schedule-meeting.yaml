@@ -33,7 +33,13 @@ tags: [writes]
     id: meeting-copy-code
 - assertVisible:
     id: meeting-join
-# Cancelled again, so the test workspace doesn't fill up.
+# Cancelled again, so the test workspace doesn't fill up. On iOS it's in the ⋮ menu.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: meeting-actions
 - scrollUntilVisible:
     element:
       id: meeting-cancel

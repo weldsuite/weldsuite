@@ -29,9 +29,12 @@ func meetingTitle(_ meeting: Meeting) -> String {
     meeting.title.trimmingCharacters(in: .whitespaces).isEmpty ? MeetStrings.listUntitled : meeting.title
 }
 
-/// `45 min`, `1 h 5 min`.
+/// `45 min`, `1 h 5 min`, `1 h`.
 func durationText(_ seconds: Int?) -> String? {
     guard let parts = MeetLogic.durationParts(seconds) else { return nil }
+    if parts.hours > 0, parts.minutes == 0 {
+        return MeetStrings.meetingDurationWholeHours(hours: String(parts.hours))
+    }
     return parts.hours > 0
         ? MeetStrings.meetingDurationHours(hours: String(parts.hours), minutes: String(parts.minutes))
         : MeetStrings.meetingDurationMinutes(minutes: String(parts.minutes))
@@ -78,21 +81,6 @@ struct MeetingStatusBadge: View {
     }
 }
 
-/// The square at the start of a meeting's row: a camera, or a microphone for an audio meeting.
-struct MeetingIcon: View {
-    let audioOnly: Bool
-    let live: Bool
-
-    var body: some View {
-        Image(systemName: audioOnly ? "mic" : "video")
-            .font(.system(size: 15))
-            .foregroundStyle(live ? Tokens.Status.success : Tokens.Palette.mutedForeground)
-            .frame(width: 40, height: 40)
-            .background(Tokens.Palette.muted, in: RoundedRectangle(cornerRadius: Tokens.Radius.medium))
-            .accessibilityHidden(true)
-    }
-}
-
 /// A meeting in a list.
 struct MeetingRow<Trailing: View>: View {
     let meeting: Meeting
@@ -101,7 +89,6 @@ struct MeetingRow<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.m) {
-            MeetingIcon(audioOnly: meeting.audioOnly, live: meeting.status == .live)
             VStack(alignment: .leading, spacing: 2) {
                 Text(meetingTitle(meeting))
                     .font(.inter(.subheadline, weight: .medium))
@@ -120,9 +107,91 @@ struct MeetingRow<Trailing: View>: View {
     }
 }
 
+/// A meeting in one of the tabs' lists: tapping opens its page on the tab's
+/// stack, as WeldChat's rows (no disclosure arrow). The trailing control
+/// (Join) answers its own taps.
+struct MeetingListRow<Trailing: View>: View {
+    let meeting: Meeting
+    let supporting: String
+    @ViewBuilder var trailing: () -> Trailing
+
+    @Environment(MeetNavigator.self) private var nav
+
+    var body: some View {
+        HStack(spacing: Tokens.Spacing.m) {
+            Button {
+                nav.push(.meeting(meeting.id))
+            } label: {
+                HStack(spacing: Tokens.Spacing.m) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(meetingTitle(meeting))
+                            .font(.inter(.subheadline, weight: .medium))
+                            .foregroundStyle(Tokens.Palette.foreground)
+                            .lineLimit(1)
+                        if !supporting.isEmpty {
+                            Text(supporting)
+                                .font(.inter(.footnote))
+                                .foregroundStyle(Tokens.Palette.mutedForeground)
+                                .lineLimit(1)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            trailing()
+        }
+        .padding(.horizontal, Tokens.Spacing.l)
+        .padding(.vertical, 14)
+        .accessibilityIdentifier("meeting-row")
+    }
+}
+
 extension MeetingRow where Trailing == EmptyView {
     init(meeting: Meeting, supporting: String) {
         self.init(meeting: meeting, supporting: supporting) { EmptyView() }
+    }
+}
+
+/// Join, at the end of a live meeting's row: a small black button, sized to
+/// the row's two lines. On the meeting the person is in (minimized), Return
+/// instead, in the band's colours: dark, a green camera and green text.
+struct JoinPill: View {
+    var returning = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                if returning {
+                    Image("lucide-video")
+                        .renderingMode(.template)
+                        .resizable()
+                        .frame(width: 13, height: 13)
+                        .accessibilityHidden(true)
+                }
+                Text(returning ? MeetStrings.upcomingReturn : MeetStrings.meetingJoin)
+                    .font(.inter(size: 13, weight: .semibold))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(returning ? MeetBandStyle.text : Tokens.Palette.background)
+            .padding(.horizontal, 13)
+            .frame(height: 30)
+            .background(returning ? MeetBandStyle.band : Tokens.Palette.foreground, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(JoinPillStyle())
+        .fixedSize()
+    }
+}
+
+private struct JoinPillStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
@@ -166,42 +235,6 @@ extension EmptyStateView where Actions == EmptyView {
     }
 }
 
-/// A search box over a list (with the same id as on Android, which `searchable` can't carry).
-struct SearchField: View {
-    @Binding var text: String
-    let placeholder: String
-    let clearLabel: String
-    let identifier: String
-
-    var body: some View {
-        HStack(spacing: Tokens.Spacing.s) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(Tokens.Palette.mutedForeground)
-                .accessibilityHidden(true)
-            TextField(placeholder, text: $text)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
-                .accessibilityIdentifier(identifier)
-            if !text.isEmpty {
-                Button {
-                    text = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(Tokens.Palette.mutedForeground)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(clearLabel)
-            }
-        }
-        .font(.inter(.subheadline))
-        .padding(.horizontal, Tokens.Spacing.m)
-        .frame(height: 38)
-        .background(Tokens.Palette.muted, in: RoundedRectangle(cornerRadius: Tokens.Radius.large))
-        .padding(.horizontal, Tokens.Spacing.l)
-        .padding(.vertical, Tokens.Spacing.s)
-    }
-}
-
 /// A toggle chip: a meeting's length.
 struct Chip: View {
     let title: String
@@ -222,6 +255,7 @@ struct Chip: View {
                 .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.medium))
         }
         .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: selected)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier(identifier)
     }
@@ -313,6 +347,11 @@ final class Paged<Item: Identifiable> {
     /// A row came on screen: the last one asks for the next page.
     func reached(_ item: Item) {
         guard item.id == items?.last?.id else { return }
+        Task { await loadMore() }
+    }
+
+    /// The last row a filtered list shows came on screen: the next page, if there is one.
+    func reachedEnd() {
         Task { await loadMore() }
     }
 

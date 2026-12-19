@@ -1,4 +1,5 @@
 import Foundation
+import WeldUI
 
 /// What is being written, which decides whether a signature goes in on its own.
 enum SignatureMode: Equatable {

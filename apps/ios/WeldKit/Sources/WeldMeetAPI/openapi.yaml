@@ -6,14 +6,18 @@ info:
     What the native WeldMeet apps call (`rust/modules/meet`): meetings,
     their sessions (the LiveKit room a meeting runs in, ADR MEET-007), the
     meeting chat, the host's waiting room, recordings and transcripts, and
-    the workspace's contacts for the People tab (`rust/modules/crm`).
+    the workspace's contacts for the People tab (`rust/modules/crm`): the
+    list, one contact with every field the platform's person panel shows,
+    their companies, and the workspace's statuses and members that name a
+    contact's status, owner and account manager (`rust/modules/core-team`).
 
     Hand-written; the Rust server is the source of truth: change both
     together, and see "Changing the contract" in apps/mobile-shared/README.md
     for what apps already on phones can read.
 
     Checked against the server in rust/modules/meet/tests/openapi_contract.rs
-    and, for the People tab, rust/modules/crm/tests/weldmeet_openapi_contract.rs.
+    and, for the People tab, rust/modules/crm/tests/weldmeet_openapi_contract.rs
+    and rust/modules/core-team/tests/openapi_contract_weldmeet.rs.
 
     Every request carries `Authorization: Bearer <WeldID access token>` and
     names its workspace in `X-Weld-Workspace`.
@@ -436,6 +440,419 @@ paths:
                 $ref: '#/components/schemas/PersonList'
         default:
           $ref: '#/components/responses/Error'
+  /api/people/{personId}:
+    get:
+      operationId: getPerson
+      summary: One contact, with every field of the platform's person panel.
+      parameters:
+        - $ref: '#/components/parameters/PersonId'
+      responses:
+        '200':
+          description: The contact.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/companies/{companyId}:
+    get:
+      operationId: getCompany
+      summary: One of a contact's companies (WeldCRM).
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The company.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/people/{personId}/companies:
+    get:
+      operationId: listPersonCompanies
+      summary: The companies a contact works for, the primary one first.
+      parameters:
+        - $ref: '#/components/parameters/PersonId'
+      responses:
+        '200':
+          description: The links, each with its company.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonCompanyLinkList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/customer-statuses:
+    get:
+      operationId: listCustomerStatuses
+      summary: The workspace's own contact statuses, by sort order.
+      responses:
+        '200':
+          description: The statuses.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerStatusList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/team-members:
+    get:
+      operationId: listTeamMembers
+      summary: The workspace's members, who own and manage contacts.
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: The members.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamMemberList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/activities:
+    get:
+      operationId: listActivities
+      summary: A contact's activity (calls, emails, meetings, notes and tasks logged on them); `type` note for their notes.
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: personId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: contactId
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The activities, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/activities/{activityId}:
+    get:
+      operationId: getActivity
+      summary: One activity or note on a contact (WeldCRM).
+      parameters:
+        - name: activityId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The activity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/opportunities:
+    get:
+      operationId: listOpportunities
+      summary: A contact's deals.
+      parameters:
+        - name: personId
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The deals.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpportunityList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/opportunities/{opportunityId}:
+    get:
+      operationId: getOpportunity
+      summary: One of a contact's deals (WeldCRM).
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The deal.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpportunityResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/tasks:
+    get:
+      operationId: listTasks
+      summary: The tasks linked to a contact.
+      parameters:
+        - name: personId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: crmLinked
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: sortField
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: sortDirection
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: The tasks.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/tasks/{taskId}:
+    get:
+      operationId: getTask
+      summary: One of a contact's tasks.
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateTask
+      summary: Changes a task's status (a tick, or the status picker).
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskInput'
+      responses:
+        '200':
+          description: The task was changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskUpdateResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteTask
+      summary: Deletes a task.
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Deleted.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/mail-messages:
+    get:
+      operationId: listMailMessages
+      summary: The member's mail with a contact, found by their address.
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: The messages, without bodies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailMessageList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/mail-messages/{messageId}:
+    get:
+      operationId: getMailMessage
+      summary: One of the member's messages with a contact, with its bodies and attachments.
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The message.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailMessageDetailResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/calls:
+    get:
+      operationId: listCalls
+      summary: The calls with a contact (WeldCall).
+      parameters:
+        - name: contactId
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The calls, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/calls/{callId}:
+    get:
+      operationId: getCall
+      summary: One call with a contact (WeldCall).
+      parameters:
+        - name: callId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The call.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/files:
+    get:
+      operationId: listFiles
+      summary: The files attached to a contact.
+      parameters:
+        - name: entityType
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: entityId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The files.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/audit-logs/{entityType}/{entityId}:
+    get:
+      operationId: listRecordHistory
+      summary: What changed on a contact, and who changed it.
+      parameters:
+        - name: entityType
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: entityId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The changes, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditEntryList'
+        default:
+          $ref: '#/components/responses/Error'
 components:
   parameters:
     MeetingId:
@@ -446,6 +863,12 @@ components:
         type: string
     SessionId:
       name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+    PersonId:
+      name: personId
       in: path
       required: true
       schema:
@@ -896,6 +1319,30 @@ components:
           type: string
         createdAt:
           type: string
+        attachments:
+          type: array
+          nullable: true
+          description: Photos and files sent with the message.
+          items:
+            $ref: '#/components/schemas/MeetingMessageAttachment'
+    MeetingMessageAttachment:
+      type: object
+      required: [id, fileName, fileSize, mimeType, url]
+      properties:
+        id:
+          type: string
+        fileName:
+          type: string
+        fileSize:
+          type: number
+        mimeType:
+          type: string
+        url:
+          type: string
+          description: Public, so guests in the meeting portal open it too.
+        thumbnailUrl:
+          type: string
+          nullable: true
     MeetingMessagesResponse:
       type: object
       required: [data]
@@ -921,6 +1368,12 @@ components:
           type: string
         content:
           type: string
+          description: May be empty when the message has attachments.
+        attachments:
+          type: array
+          description: Uploaded through `/api/storage` (`isPublic`) first.
+          items:
+            $ref: '#/components/schemas/MeetingMessageAttachment'
     MeetingMessageResponse:
       type: object
       required: [data]
@@ -1067,6 +1520,9 @@ components:
           type: string
           nullable: true
           description: Job title.
+        department:
+          type: string
+          nullable: true
         avatarUrl:
           type: string
           nullable: true
@@ -1076,6 +1532,702 @@ components:
         mobilePhone:
           type: string
           nullable: true
+        linkedinUrl:
+          type: string
+          nullable: true
+        primaryAddress:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Address'
+        ownerId:
+          type: string
+          nullable: true
+          description: The member who owns the contact (a `TeamMember`'s `userId`).
+        accountManagerId:
+          type: string
+          nullable: true
+          description: Their account manager (a `TeamMember`'s `userId`).
+        status:
+          type: string
+          nullable: true
+          description: |
+            A built-in status (prospect, active, inactive, churned,
+            blacklisted) or the slug of one of the workspace's own
+            (`listCustomerStatuses`).
+        lifecycleStage:
+          type: string
+          nullable: true
+          description: subscriber, lead, marketing_qualified, sales_qualified, opportunity, customer or evangelist.
+        preferredLanguage:
+          type: string
+          nullable: true
+          description: A language code, such as nl or en.
+        tags:
+          type: array
+          nullable: true
+          items:
+            type: string
+        notes:
+          type: string
+          nullable: true
+    PersonResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Person'
+    Address:
+      type: object
+      description: A postal address; every part optional.
+      properties:
+        line1:
+          type: string
+          nullable: true
+        line2:
+          type: string
+          nullable: true
+        street:
+          type: string
+          nullable: true
+        houseNumber:
+          type: string
+          nullable: true
+        postalCode:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        province:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+    PersonCompanyLinkList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonCompanyLink'
+    PersonCompanyLink:
+      type: object
+      description: A contact's link to a company, with the company.
+      required: [id, companyId, isPrimary, company]
+      properties:
+        id:
+          type: string
+        companyId:
+          type: string
+        role:
+          type: string
+          nullable: true
+        isPrimary:
+          type: boolean
+        company:
+          $ref: '#/components/schemas/CompanyCard'
+    CompanyCard:
+      type: object
+      description: The company of a link.
+      required: [id]
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        industry:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+    CustomerStatusList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerStatus'
+    CustomerStatus:
+      type: object
+      description: A workspace's own status; `color` a hex value or a colour name.
+      required: [slug, name]
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+          nullable: true
+    TeamMemberList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamMember'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    TeamMember:
+      type: object
+      description: A workspace member.
+      required: [userId]
+      properties:
+        userId:
+          type: string
+        name:
+          type: string
+          nullable: true
+        picture:
+          type: string
+          nullable: true
+    ActivityList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    Activity:
+      type: object
+      description: A call, email, meeting, note or task logged on a record.
+      required: [id, type, subject, createdAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        relatedTo:
+          type: string
+          nullable: true
+        relatedToName:
+          type: string
+          nullable: true
+        assignedToId:
+          type: string
+          nullable: true
+        updatedAt:
+          type: string
+          nullable: true
+    OpportunityList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Opportunity'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    Opportunity:
+      type: object
+      description: A deal; `amount` a decimal string, `status` open, won, lost or abandoned.
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        customerName:
+          type: string
+          nullable: true
+        amount:
+          type: string
+          nullable: true
+        currency:
+          type: string
+          nullable: true
+        stage:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        closeDate:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        probability:
+          type: integer
+          nullable: true
+        pipeline:
+          type: string
+          nullable: true
+        actualCloseDate:
+          type: string
+          nullable: true
+        ownerId:
+          type: string
+          nullable: true
+        leadSource:
+          type: string
+          nullable: true
+        type:
+          type: string
+          nullable: true
+        nextStep:
+          type: string
+          nullable: true
+        tags:
+          type: array
+          nullable: true
+          items:
+            type: string
+        createdAt:
+          type: string
+          nullable: true
+    TaskList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    Task:
+      type: object
+      description: A task; `status` done when finished.
+      required: [id, title, status]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+          nullable: true
+        dueDate:
+          type: string
+          nullable: true
+        number:
+          type: integer
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        labels:
+          type: array
+          nullable: true
+          items:
+            type: string
+        assignees:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/TaskRecord'
+        linkedCompany:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/TaskRecord'
+        linkedPerson:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/TaskRecord'
+        createdAt:
+          type: string
+          nullable: true
+        repeat:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/TaskRepeat'
+    MailMessageList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MailMessage'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    MailMessage:
+      type: object
+      description: A message as the list has it (no bodies).
+      required: [id]
+      properties:
+        id:
+          type: string
+        from:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/MailAddress'
+        subject:
+          type: string
+          nullable: true
+        preview:
+          type: string
+          nullable: true
+        sentDate:
+          type: string
+          nullable: true
+        receivedDate:
+          type: string
+          nullable: true
+        isRead:
+          type: boolean
+          nullable: true
+        hasAttachments:
+          type: boolean
+          nullable: true
+    MailMessageDetailResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/MailMessageDetail'
+    MailMessageDetail:
+      type: object
+      description: One message, as the mail app reads it (`getMessage`), with what the contact's page shows.
+      required: [id]
+      properties:
+        id:
+          type: string
+        from:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/MailAddress'
+        to:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/MailAddress'
+        cc:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/MailAddress'
+        subject:
+          type: string
+          nullable: true
+        preview:
+          type: string
+          nullable: true
+        textBody:
+          type: string
+          nullable: true
+        htmlBody:
+          type: string
+          nullable: true
+        sentDate:
+          type: string
+          nullable: true
+        receivedDate:
+          type: string
+          nullable: true
+        attachments:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/MailAttachment'
+    MailAttachment:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+        fileName:
+          type: string
+          nullable: true
+        contentType:
+          type: string
+          nullable: true
+        size:
+          type: integer
+          nullable: true
+        isInline:
+          type: boolean
+          nullable: true
+    MailAddress:
+      type: object
+      description: A sender or recipient.
+      properties:
+        email:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+    CallList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Call'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    Call:
+      type: object
+      description: A phone call; `direction` inbound or outbound, `duration` in seconds.
+      required: [id, direction, status]
+      properties:
+        id:
+          type: string
+        direction:
+          type: string
+        status:
+          type: string
+        fromNumber:
+          type: string
+          nullable: true
+        toNumber:
+          type: string
+          nullable: true
+        fromNumberFormatted:
+          type: string
+          nullable: true
+        toNumberFormatted:
+          type: string
+          nullable: true
+        initiatedAt:
+          type: string
+          nullable: true
+        duration:
+          type: integer
+          nullable: true
+        answeredAt:
+          type: string
+          nullable: true
+        endedAt:
+          type: string
+          nullable: true
+        outcome:
+          type: string
+          nullable: true
+        isRecorded:
+          type: boolean
+          nullable: true
+    FileList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoredFile'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    StoredFile:
+      type: object
+      description: A file in WeldDrive; `url` opens it.
+      required: [id]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          nullable: true
+        fileName:
+          type: string
+          nullable: true
+        mimeType:
+          type: string
+          nullable: true
+        fileSize:
+          type: integer
+          format: int64
+          nullable: true
+        url:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          nullable: true
+    AuditEntryList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEntry'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    AuditEntry:
+      type: object
+      description: One change to a record.
+      required: [id, action, createdAt]
+      properties:
+        id:
+          type: string
+        action:
+          type: string
+        description:
+          type: string
+          nullable: true
+        performedByName:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        changes:
+          description: "What changed, as `{ field: { from, to } }`. Read loosely: some entries hold other shapes."
+          nullable: true
+    ActivityResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Activity'
+    OpportunityResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Opportunity'
+    TaskResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Task'
+    TaskRepeat:
+      type: object
+      description: How a task comes back once done.
+      properties:
+        frequency:
+          type: string
+          nullable: true
+          description: daily, weekly, biweekly, monthly, yearly or custom.
+    UpdateTaskInput:
+      type: object
+      description: The fields WeldMeet changes on a task.
+      properties:
+        status:
+          type: string
+    TaskUpdateResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+    TaskRecord:
+      type: object
+      description: A task's assignee, or the company or person it's linked to.
+      required: [id]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+    CallResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Call'
+    CompanyResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Company'
+    Company:
+      type: object
+      description: A company in WeldCRM; `status` and `lifecycleStage` as a person's.
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        displayName:
+          type: string
+          nullable: true
+        industry:
+          type: string
+          nullable: true
+        website:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        linkedinUrl:
+          type: string
+          nullable: true
+        vatNumber:
+          type: string
+          nullable: true
+        registrationNumber:
+          type: string
+          nullable: true
+        employeeCount:
+          type: string
+          nullable: true
+        primaryAddress:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Address'
+        ownerId:
+          type: string
+          nullable: true
+        accountManagerId:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        lifecycleStage:
+          type: string
+          nullable: true
+        preferredLanguage:
+          type: string
+          nullable: true
+        tags:
+          type: array
+          nullable: true
+          items:
+            type: string
     PersonList:
       type: object
       required: [data, pagination]

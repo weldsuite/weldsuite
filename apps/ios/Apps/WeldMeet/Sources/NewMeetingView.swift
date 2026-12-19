@@ -21,7 +21,6 @@ struct NewMeetingView: View {
     @State private var description = ""
     @State private var start = MeetLogic.defaultStart(now: Date())
     @State private var duration = 30
-    @State private var audioOnly = false
     @State private var waitingRoom = false
     @State private var tried = false
     @State private var busy = false
@@ -92,8 +91,6 @@ struct NewMeetingView: View {
                     }
                 }
                 .padding(.vertical, Tokens.Spacing.xs)
-                Toggle(MeetStrings.newMeetingAudioOnly, isOn: $audioOnly)
-                    .accessibilityIdentifier("new-audio-only")
                 Toggle(MeetStrings.newMeetingWaitingRoom, isOn: $waitingRoom)
                     .accessibilityIdentifier("new-waiting-room")
             }
@@ -123,6 +120,7 @@ struct NewMeetingView: View {
                 room.enterInstant(started, title: name, userID: userID)
                 onStarted(started.meetingID)
             } catch {
+                MeetFeel.error()
                 toaster.show(MeetStrings.newMeetingFailed)
             }
             busy = false
@@ -144,12 +142,13 @@ struct NewMeetingView: View {
                     description: notes.isEmpty ? nil : notes,
                     start: begins,
                     end: ends,
-                    audioOnly: audioOnly,
                     waitingRoom: waitingRoom
                 )
+                MeetFeel.success()
                 toaster.show(MeetStrings.newMeetingCreated)
                 onCreated(id)
             } catch {
+                MeetFeel.error()
                 toaster.show(MeetStrings.newMeetingFailed)
             }
             busy = false

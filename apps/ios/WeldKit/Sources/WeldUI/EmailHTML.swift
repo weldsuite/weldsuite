@@ -17,12 +17,12 @@ import Foundation
 /// `darkText` lightens the dark colours it set. A designed message (its own
 /// background colours or images, as newsletters) keeps its white canvas:
 /// turning it dark would break its layout. Apple Mail does the same.
-enum EmailHTML {
+public enum EmailHTML {
     private static let csp =
         "default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; font-src https: data:; media-src https: data:;"
 
     /// Where the inline document is loaded; links resolve against it and are never followed in the frame.
-    static let baseURL = URL(string: "https://email.local/")
+    public static let baseURL = URL(string: "https://email.local/")
 
     private static func replace(_ text: String, _ pattern: String, _ template: String, dotAll: Bool = false) -> String {
         var options: NSRegularExpression.Options = [.caseInsensitive]
@@ -43,7 +43,7 @@ enum EmailHTML {
     }
 
     /// Strips script, frames, forms, event handlers and `javascript:` links.
-    static func sanitize(_ html: String) -> String {
+    public static func sanitize(_ html: String) -> String {
         if html.isEmpty { return "" }
         var out = html
         out = replace(out, #"<script\b[^>]*>.*?</script\s*>"#, "", dotAll: true)
@@ -58,7 +58,7 @@ enum EmailHTML {
     }
 
     /// Empty blocks, `<br>`s and spaces at the end: they only add height under the text.
-    static func trimTrailingEmpty(_ html: String) -> String {
+    public static func trimTrailingEmpty(_ html: String) -> String {
         var out = html
         while true {
             let next = stripTrailingUnit(out)
@@ -88,7 +88,7 @@ enum EmailHTML {
     /// the quoted email instead of the reply. The quoted documents' own
     /// `<html>`, `<head>` and `<body>` tags are taken out (their styles kept),
     /// as a browser's parser drops them.
-    static func unwrap(_ html: String) -> String {
+    public static func unwrap(_ html: String) -> String {
         if html.isEmpty { return "" }
         guard let regex = try? NSRegularExpression(pattern: #"<body\b([^>]*)>"#, options: [.caseInsensitive]),
               let match = regex.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
@@ -158,7 +158,7 @@ enum EmailHTML {
     /// Whether the mail paints its own backgrounds: a colour other than
     /// white, or an image. That makes it a designed layout, which keeps its
     /// white canvas in dark mode.
-    static func hasOwnBackground(_ html: String) -> Bool {
+    public static func hasOwnBackground(_ html: String) -> Bool {
         if html.range(of: #"background-image\s*:\s*(?!none\b)"#, options: [.regularExpression, .caseInsensitive]) != nil { return true }
         if html.range(of: #"\sbackground\s*=\s*["']?[^\s"'>]"#, options: [.regularExpression, .caseInsensitive]) != nil { return true }
         let values = captures(html, #"background(?:-color)?\s*:\s*([^;"'}<>]+)"#)
@@ -170,7 +170,7 @@ enum EmailHTML {
     }
 
     /// Whether the message gets the dark canvas: dark mode, and a mail with no backgrounds of its own.
-    static func darkCanvas(_ html: String, dark: Bool) -> Bool {
+    public static func darkCanvas(_ html: String, dark: Bool) -> Bool {
         dark && !hasOwnBackground(html)
     }
 
@@ -183,7 +183,7 @@ enum EmailHTML {
 
     /// Fixed-width email layouts reflow on a phone; quotes can be hidden.
     /// On the dark canvas the page is transparent, so the screen shows through.
-    static func css(fontSize: Int, lineHeight: Double, hideQuotes: Bool, darkCanvas: Bool = false) -> String {
+    public static func css(fontSize: Int, lineHeight: Double, hideQuotes: Bool, darkCanvas: Bool = false) -> String {
         let quotes = hideQuotes ? ".gmail_quote,.yahoo_quoted{display:none;}blockquote{display:none;}" : ""
         return (darkCanvas ? "html{color-scheme:dark only;supported-color-schemes:dark;}" : "html{color-scheme:light only;supported-color-schemes:light;}")
             + "html,body{width:100% !important;max-width:100% !important;overflow-x:auto !important;"
@@ -203,7 +203,7 @@ enum EmailHTML {
 
     /// The sanitized, CSP-protected document the web view loads. On the dark
     /// canvas `<html>` is marked `data-weld-dark` for `darkText`.
-    static func document(_ html: String, fontSize: Int = 15, lineHeight: Double = 1.6, hideQuotes: Bool = false, darkCanvas: Bool = false) -> String {
+    public static func document(_ html: String, fontSize: Int = 15, lineHeight: Double = 1.6, hideQuotes: Bool = false, darkCanvas: Bool = false) -> String {
         let body = trimTrailingEmpty(sanitize(unwrap(html)))
         let scheme = darkCanvas ? "dark" : "light"
         return "<!DOCTYPE html><html\(darkCanvas ? " data-weld-dark=\"1\"" : "")><head>"
@@ -219,18 +219,18 @@ enum EmailHTML {
     /// anchor in it) rather than a link in the mail. The whole URL must match:
     /// `https://email.local@evil.com/` is another host. The bootstrap schemes
     /// pass only until the document has loaded.
-    static func isInlineDocumentLoad(_ url: String, loaded: Bool) -> Bool {
+    public static func isInlineDocumentLoad(_ url: String, loaded: Bool) -> Bool {
         if url.isEmpty || url == "about:blank" { return true }
         if url.range(of: "^(about|data|applewebdata|file):", options: [.regularExpression, .caseInsensitive]) != nil { return !loaded }
         return url.range(of: "^https://email\\.local/?(#.*)?$", options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// What a tapped link does: open in the browser, hand to the mail app or dialler, or nothing.
-    enum LinkAction: Equatable {
+    public enum LinkAction: Equatable {
         case browser, system, block
     }
 
-    static func linkAction(_ url: String) -> LinkAction {
+    public static func linkAction(_ url: String) -> LinkAction {
         if url.range(of: "^https?://", options: [.regularExpression, .caseInsensitive]) != nil { return .browser }
         if url.range(of: "^(mailto|tel):", options: [.regularExpression, .caseInsensitive]) != nil { return .system }
         return .block
@@ -238,7 +238,7 @@ enum EmailHTML {
 
     /// Reports the body's height to the app (the `weldMailHeight` handler in
     /// the app's own script world), so the web view sizes to it.
-    static let heightProbe = """
+    public static let heightProbe = """
     (function(){
       function fit(){
         try{
@@ -277,7 +277,7 @@ enum EmailHTML {
     /// blue light blue), and white backgrounds turn transparent. It runs in
     /// the app's own script world, like `heightProbe`, and does nothing on
     /// the white canvas. Android's `EmailHtml.DARK_TEXT` is the same script.
-    static let darkText = """
+    public static let darkText = """
     (function(){
       try{
         var root=document.documentElement;

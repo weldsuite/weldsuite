@@ -64,6 +64,21 @@ struct ContentView: View {
         nav.showMessage(id)
     }
 
+    /// Another app's Reply, Reply all or Forward: the message, and the
+    /// composer over it, threaded and quoting it. A message that can't be
+    /// read (another mailbox, gone) still gets a mail to the same person.
+    private func answer(_ id: String, mode: ComposeMode, otherwise: ComposePrefill) {
+        Task {
+            guard let original = try? await store.repository.message(id) else {
+                nav.compose(otherwise)
+                return
+            }
+            await store.remember(original)
+            nav.showMessage(id)
+            nav.compose(MailLogic.prefill(original, mode: mode, selfAddresses: store.ownAddresses, unknownSender: MailStrings.commonUnknown))
+        }
+    }
+
     private func takeLink() {
         guard let route = MailLinks.shared.pending else { return }
         MailLinks.shared.pending = nil
@@ -72,6 +87,8 @@ struct ContentView: View {
             nav.showMessage(id)
         case let .compose(to, subject):
             nav.compose(ComposePrefill(to: to, subject: subject))
+        case let .answer(id, mode, to, subject):
+            answer(id, mode: mode, otherwise: ComposePrefill(to: to, subject: subject))
         case .search:
             nav.path = [.search]
         case .settings:
