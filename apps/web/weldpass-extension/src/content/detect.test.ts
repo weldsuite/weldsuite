@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { loginFields, submittedLogin } from './detect';
+import { loginFields, planLoginFill, submittedLogin } from './detect';
 import { fillLogin, fillNewPasswords, fillOtp } from './fill';
 
 function page(html: string): void {
@@ -151,6 +151,89 @@ describe('filling', () => {
     const fields = loginFields(input('input'))!;
     expect(fillNewPasswords(fields, 'Generated-1')).toBe(2);
     expect([...document.querySelectorAll('input')].every((box) => box.value === 'Generated-1')).toBe(true);
+  });
+});
+
+describe('custom fields', () => {
+  const customer = { label: 'Customer', value: 'acme-42' };
+
+  it('fills a third field of a login form from the custom field named like it', () => {
+    // Realtime Register's sign-in: customer, user and password, with no name or autocomplete.
+    page(`<form>
+      <label for="customer">Customer<span>*</span></label>
+      <input id="customer" type="text" placeholder="Customer" />
+      <label for="user">User<span>*</span></label>
+      <input id="user" type="text" placeholder="User" />
+      <label>Password<span>*</span></label>
+      <input id="password" type="password" placeholder="Password" />
+      <input type="submit" value="SIGN IN" />
+    </form>`);
+    const fields = loginFields(input('#customer'))!;
+    expect(fillLogin(fields, 'ada', 's3cret', [customer])).toBe(3);
+    expect(input('#customer').value).toBe('acme-42');
+    expect(input('#user').value).toBe('ada');
+    expect(input('#password').value).toBe('s3cret');
+  });
+
+  it('moves the username off a field a custom field names, when the page does not mark it', () => {
+    page(`<form>
+      <input id="user" placeholder="User" />
+      <input id="customer" placeholder="Customer" />
+      <input type="password" />
+    </form>`);
+    const fields = loginFields(input('[type=password]'))!;
+    expect(fields.username).toBe(input('#customer'));
+    fillLogin(fields, 'ada', 's3cret', [customer]);
+    expect(input('#user').value).toBe('ada');
+    expect(input('#customer').value).toBe('acme-42');
+  });
+
+  it('knows a field by its label, ARIA name, placeholder, name or id, ignoring case and punctuation', () => {
+    page(`<form>
+      <span id="tenant-label">Tenant:</span>
+      <input name="a" aria-labelledby="tenant-label" />
+      <input name="b" aria-label="Region" />
+      <input name="c" placeholder="Account number" />
+      <input name="DOMAIN" />
+      <input id="pin" type="password" />
+      <input name="user" autocomplete="username" />
+      <input type="password" autocomplete="current-password" />
+    </form>`);
+    const fields = loginFields(input('[autocomplete=current-password]'))!;
+    const plan = planLoginFill(fields, [
+      { label: 'tenant' },
+      { label: 'REGION' },
+      { label: 'Account-number' },
+      { label: 'Domain' },
+      { label: 'PIN' },
+    ]);
+    expect(plan.custom.map(({ input: box, field }) => [box.name || box.id, field.label])).toEqual([
+      ['a', 'tenant'],
+      ['b', 'REGION'],
+      ['c', 'Account-number'],
+      ['DOMAIN', 'Domain'],
+      ['pin', 'PIN'],
+    ]);
+    expect(plan.username).toBe(input('[name=user]'));
+  });
+
+  it('fills only exact names, each field once, and never the password or a marked username', () => {
+    page(`<form>
+      <input id="customer-number" />
+      <input id="user" autocomplete="username" />
+      <input id="password" type="password" />
+    </form>`);
+    const fields = loginFields(input('#password'))!;
+    const plan = planLoginFill(fields, [
+      customer,
+      { label: 'User', value: 'not the username' },
+      { label: 'Password', value: 'not the password' },
+      { label: 'Customer number', value: 'first' },
+      { label: 'customer_number', value: 'second' },
+      { label: '  ', value: 'no name' },
+    ]);
+    expect(plan.custom.map(({ field }) => field.value)).toEqual(['first']);
+    expect(plan.username).toBe(input('#user'));
   });
 });
 

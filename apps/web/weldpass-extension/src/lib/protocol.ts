@@ -318,6 +318,12 @@ export interface PromptResponses {
 
 // ── worker → one frame ──────────────────────────────────────────────────────
 
+/** A custom field of a login, as a fill carries it: the name the page should call it, and its value. */
+export interface FillCustomField {
+  label: string;
+  value: string;
+}
+
 export type FrameCommand =
   | {
       type: 'fill:login';
@@ -329,6 +335,12 @@ export type FrameCommand =
       username: string;
       /** Null on the first step of a two-step login: no reveal was made. */
       password: string | null;
+      /**
+       * The login's custom fields that have a one-line value, each for the
+       * page field it names (a "Customer" field for the page's "Customer"
+       * box). Empty when no reveal was made.
+       */
+      customFields: FillCustomField[];
     }
   | { type: 'fill:otp'; nonce: string; expectedOrigin: string; itemHost: string; code: string }
   | { type: 'fill:new-password'; nonce: string; expectedOrigin: string; password: string }
