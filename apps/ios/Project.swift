@@ -267,7 +267,7 @@ let nativeApps: [NativeApp] = [
         backgroundModes: ["audio", "voip", "remote-notification"],
         dependencies: [.target(name: "WeldCall"), .package(product: "LiveKit")]
     ),
-    NativeApp(name: "WeldDesk", code: "welddesk", version: "3.0.0", api: "WeldDeskAPI", usage: [
+    NativeApp(name: "WeldDesk", code: "welddesk", version: "3.1.0", api: "WeldDeskAPI", usage: [
         "NSCameraUsageDescription": "WeldDesk uses the camera to take a photo to attach to a reply.",
     ]),
     NativeApp(
