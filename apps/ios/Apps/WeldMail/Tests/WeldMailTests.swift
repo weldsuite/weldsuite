@@ -380,6 +380,24 @@ final class MailRulesTests: XCTestCase {
         XCTAssertEqual(AddAccountLogic.check(Availability(available: false, reason: nil)), .unavailable("taken"))
     }
 
+    func testANewMailboxCanGoOnAVerifiedMailDomainOrAnActiveWeldHostDomain() {
+        let mail = [
+            AddAccountLogic.MailDomain(name: "verified.example", active: true, verified: true),
+            // Left off and pending since sign-up, but an active WeldHost domain.
+            AddAccountLogic.MailDomain(name: "leftover.example", active: false, verified: false),
+            AddAccountLogic.MailDomain(name: "pending.example", active: true, verified: false),
+            AddAccountLogic.MailDomain(name: "off.example", active: false, verified: true),
+            AddAccountLogic.MailDomain(name: "acme.weldmail.com", active: true, verified: true),
+        ]
+        XCTAssertEqual(
+            AddAccountLogic.mailboxDomains(mail: mail, weldHost: ["Leftover.example", "verified.example", "host.example", " "]),
+            ["verified.example", "leftover.example", "host.example"]
+        )
+        XCTAssertEqual(AddAccountLogic.mailboxDomains(mail: mail, weldHost: []), ["verified.example"])
+        XCTAssertTrue(AddAccountLogic.isWeldMailDomain("WeldMail.eu"))
+        XCTAssertFalse(AddAccountLogic.isWeldMailDomain("weldmail.company"))
+    }
+
     // MARK: Links
 
     func testLinksOpenTheirScreens() {

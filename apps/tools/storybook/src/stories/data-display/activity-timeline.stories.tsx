@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Banknote, BellRing, Eye, FilePlus2, Mail, MailWarning } from 'lucide-react';
+import { Banknote, BellRing, Check, Eye, FilePlus2, Mail, MailWarning } from 'lucide-react';
 
 import { ActivityTimeline } from '@weldsuite/ui/components/activity-timeline';
 
@@ -31,6 +31,23 @@ export const Bounced: Story = {
       { id: 'sent', icon: Mail, tone: 'info', title: 'E-mailed', description: 'To klant@example.test', time: '3 Nov 2026' },
       { id: 'bounced', icon: MailWarning, tone: 'danger', title: 'Not delivered', description: 'The mailbox does not exist', time: '3 Nov 2026' },
       { id: 'paid', icon: Banknote, tone: 'success', title: 'Paid in full', time: '9 Nov 2026' },
+    ],
+  },
+};
+
+/**
+ * `size="sm"`: a few steps in a narrow column, the time at the end of the
+ * title line. Steps still to come are empty rings on a solid rail.
+ */
+export const Small: Story = {
+  args: {
+    size: 'sm',
+    label: 'How your trial works',
+    className: 'w-64',
+    items: [
+      { id: 'today', icon: Check, tone: 'primary', title: 'Trial starts', description: 'Every app, full access', time: 'Today' },
+      { id: 'reminder', upcoming: true, title: 'Reminder email', description: 'What you will pay, and when', time: 'Dec 25', dateTime: '2026-12-25' },
+      { id: 'charge', upcoming: true, title: 'First payment, €50', description: 'Unless you cancel before then', time: 'Jan 1', dateTime: '2027-01-01' },
     ],
   },
 };

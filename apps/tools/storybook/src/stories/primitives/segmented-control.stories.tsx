@@ -29,7 +29,7 @@ export const Default: Story = {
   },
 };
 
-/** The default size is taller, for a control that is the main choice of a page. */
+/** The default size is taller, with slightly larger labels, for a control that is the main choice of a page or sits beside a 36px field. */
 export const DefaultSize: Story = { args: { size: 'default', value: 'person' } };
 
 const conversationFilters = [

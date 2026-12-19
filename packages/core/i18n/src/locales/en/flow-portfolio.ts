@@ -109,6 +109,10 @@ export const flowPortfolio = {
       approvedNote: 'Not started yet',
       none: 'None',
     },
+    list: {
+      open: 'Open requests',
+      emptyFiltered: 'No requests match.',
+    },
     table: {
       title: 'Ranked by score',
       showRejected: 'Show rejected',
@@ -132,6 +136,7 @@ export const flowPortfolio = {
       converted: 'Converted',
     },
     detail: {
+      selectTitle: 'Select a request',
       select: 'Select a request to see how it scores.',
       score: 'Score',
       cost: 'Cost',
@@ -159,7 +164,7 @@ export const flowPortfolio = {
       },
       submit: 'Submit to the board',
       submitted: 'Submitted to the portfolio board',
-      noBoard: 'Add members to the portfolio board in the scoring model card first.',
+      noBoard: 'Add members to the portfolio board first, under Filter → Scoring model.',
       myReviews: 'The board answers in My reviews.',
       createProject: 'Create project',
       converted: 'Converted into a project',
@@ -196,6 +201,7 @@ export const flowPortfolio = {
       value: 'Estimated value per year',
       start: 'Wanted start',
       end: 'Wanted end',
+      pickDate: 'Pick a date',
       skills: 'People needed',
       skillsHint: 'Skill and hours per week, like “Backend 24, PM 8”. Hours are optional.',
       submit: 'File request',

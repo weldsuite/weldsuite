@@ -43,6 +43,18 @@ describe('useBillingVat', () => {
     expect(mocks.get).toHaveBeenCalledWith('/billing/vat');
   });
 
+  it('asks about the details as typed: the country, and the VAT number only when there is one', async () => {
+    mocks.get.mockReset();
+    mocks.get.mockResolvedValue({ data: VAT });
+    const client = new QueryClient();
+    renderHook(() => useBillingVat(true, { country: 'BE', vatNumber: 'BE0123456789' }), { wrapper: wrapper(client) });
+    renderHook(() => useBillingVat(true, { country: 'NL', vatNumber: '' }), { wrapper: wrapper(client) });
+
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledTimes(2));
+    expect(mocks.get).toHaveBeenCalledWith('/billing/vat?country=BE&vatNumber=BE0123456789');
+    expect(mocks.get).toHaveBeenCalledWith('/billing/vat?country=NL');
+  });
+
   it('asks nothing while disabled (Global has no such route)', () => {
     mocks.get.mockReset();
     const client = new QueryClient();

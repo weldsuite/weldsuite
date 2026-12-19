@@ -41,6 +41,18 @@ export function defaultTrialPlan(options: readonly Billing.BillingPlan[]): Billi
   return options.find((plan) => plan.slug === DEFAULT_TRIAL_PLAN_SLUG) ?? options[0] ?? null;
 }
 
+/**
+ * The plan to offer when someone wants more seats than their plan has: the
+ * first other option, in the order shown, with room for that many.
+ */
+export function trialPlanWithRoom(
+  options: readonly Billing.BillingPlan[],
+  current: Pick<Billing.BillingPlan, 'id'> | null,
+  seats: number,
+): Billing.BillingPlan | null {
+  return options.find((plan) => plan.id !== current?.id && (!plan.maxMembers || plan.maxMembers >= seats)) ?? null;
+}
+
 /** Seats the gate starts with: the members already in the workspace, at least 1, within the plan's maximum. */
 export function defaultTrialSeats(usedSeats: number | undefined, plan: Pick<Billing.BillingPlan, 'maxMembers'> | null): number {
   const wanted = Math.max(usedSeats ?? 1, 1);
@@ -66,6 +78,24 @@ export function trialChargeDate(from: Date, trialDays: number | undefined): Date
   const end = new Date(from);
   end.setDate(end.getDate() + (trialDays && trialDays > 0 ? trialDays : DEFAULT_TRIAL_DAYS));
   return end;
+}
+
+/**
+ * Days before the trial ends that the billing owners are emailed what will be
+ * charged and when: `REMINDER_DAYS` in `rust/modules/core-billing/src/trial.rs`.
+ */
+export const TRIAL_REMINDER_DAYS = 7;
+
+/**
+ * The day the reminder email goes out, or `null` when the trial is too short
+ * to have one (it would fall on or before the day the trial starts).
+ */
+export function trialReminderDate(chargeDate: Date, trialDays: number | undefined): Date | null {
+  const days = trialDays && trialDays > 0 ? trialDays : DEFAULT_TRIAL_DAYS;
+  if (days <= TRIAL_REMINDER_DAYS) return null;
+  const reminder = new Date(chargeDate);
+  reminder.setDate(reminder.getDate() - TRIAL_REMINDER_DAYS);
+  return reminder;
 }
 
 /** How the Mollie return (`?checkout=`) the person came back with ended, as far as known. */

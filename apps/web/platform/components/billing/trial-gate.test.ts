@@ -8,6 +8,8 @@ import {
   trialChargeDate,
   trialFirstCharge,
   trialPlanOptions,
+  trialPlanWithRoom,
+  trialReminderDate,
   trialSeatPrice,
 } from './trial-gate';
 
@@ -43,6 +45,22 @@ describe('trialPlanOptions', () => {
   it('skips inactive plans and tolerates no plans', () => {
     expect(trialPlanOptions([plan({ slug: 'old', isActive: false })])).toEqual([]);
     expect(trialPlanOptions(undefined)).toEqual([]);
+  });
+});
+
+describe('trialPlanWithRoom', () => {
+  const small = plan({ slug: 'starter', maxMembers: 10, displayOrder: 1 });
+  const medium = plan({ slug: 'team', maxMembers: 25, displayOrder: 2 });
+  const unlimited = plan({ slug: 'business', displayOrder: 3 });
+
+  it('offers the first other plan with room for the seats', () => {
+    expect(trialPlanWithRoom([small, medium, unlimited], small, 11)?.slug).toBe('team');
+    expect(trialPlanWithRoom([small, medium, unlimited], small, 30)?.slug).toBe('business');
+  });
+
+  it('never offers the plan itself, and offers nothing when no plan has room', () => {
+    expect(trialPlanWithRoom([small, medium], medium, 26)).toBeNull();
+    expect(trialPlanWithRoom([small], small, 11)).toBeNull();
   });
 });
 
@@ -89,6 +107,20 @@ describe('trial charge', () => {
     expect(trialChargeDate(from, undefined).getDate()).toBe(24);
     expect(trialChargeDate(from, 7).getDate()).toBe(17);
     expect(from.getDate()).toBe(10);
+  });
+});
+
+describe('trialReminderDate', () => {
+  it('is seven days before the charge, as the backend sends it', () => {
+    const charge = new Date(2026, 11, 24);
+    expect(trialReminderDate(charge, 14)?.getDate()).toBe(17);
+    expect(trialReminderDate(charge, undefined)?.getDate()).toBe(17);
+    expect(charge.getDate()).toBe(24);
+  });
+
+  it('is null for a trial of seven days or less', () => {
+    expect(trialReminderDate(new Date(2026, 11, 24), 7)).toBeNull();
+    expect(trialReminderDate(new Date(2026, 11, 24), 3)).toBeNull();
   });
 });
 

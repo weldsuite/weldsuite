@@ -21,10 +21,17 @@ function PopoverContent({
   className,
   align = "center",
   sideOffset = 4,
+  container,
   ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+}: React.ComponentProps<typeof PopoverPrimitive.Content> & {
+  /**
+   * Where the popover is rendered (the end of the page when not set). An
+   * element right after what it points at keeps it next in the tab order.
+   */
+  container?: HTMLElement | null
+}) {
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Content
         data-slot="popover-content"
         align={align}
@@ -45,4 +52,29 @@ function PopoverAnchor({
   return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />
 }
 
-export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor }
+/**
+ * The arrow from the popover to what it points at, in the popover's fill and
+ * border. It overlaps the border by a pixel, so the two read as one shape.
+ */
+function PopoverArrow({
+  className,
+  width = 14,
+  height = 7,
+  ...props
+}: Readonly<Omit<React.ComponentProps<typeof PopoverPrimitive.Arrow>, "asChild" | "children">>) {
+  return (
+    <PopoverPrimitive.Arrow data-slot="popover-arrow" width={width} height={height} asChild {...props}>
+      <svg
+        viewBox="0 0 14 7"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className={cn("-translate-y-px overflow-visible", className)}
+      >
+        <path d="M0 0L7 7L14 0Z" className="fill-popover" />
+        <path d="M0 0L7 7L14 0" className="fill-none stroke-border" vectorEffect="non-scaling-stroke" />
+      </svg>
+    </PopoverPrimitive.Arrow>
+  )
+}
+
+export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor, PopoverArrow }

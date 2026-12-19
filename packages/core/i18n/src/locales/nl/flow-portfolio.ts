@@ -109,6 +109,10 @@ export const flowPortfolio = {
       approvedNote: 'Nog niet gestart',
       none: 'Geen',
     },
+    list: {
+      open: 'Open aanvragen',
+      emptyFiltered: 'Geen aanvragen gevonden.',
+    },
     table: {
       title: 'Gerangschikt op score',
       showRejected: 'Afgewezen tonen',
@@ -132,6 +136,7 @@ export const flowPortfolio = {
       converted: 'Omgezet',
     },
     detail: {
+      selectTitle: 'Kies een aanvraag',
       select: 'Kies een aanvraag om te zien hoe die scoort.',
       score: 'Score',
       cost: 'Kosten',
@@ -159,7 +164,7 @@ export const flowPortfolio = {
       },
       submit: 'Indienen bij de raad',
       submitted: 'Ingediend bij de portfolioraad',
-      noBoard: 'Voeg eerst leden toe aan de portfolioraad in de kaart Scoremodel.',
+      noBoard: 'Voeg eerst leden toe aan de portfolioraad, onder Filter → Scoremodel.',
       myReviews: 'De raad antwoordt in Mijn beoordelingen.',
       createProject: 'Project aanmaken',
       converted: 'Omgezet in een project',
@@ -196,6 +201,7 @@ export const flowPortfolio = {
       value: 'Geschatte waarde per jaar',
       start: 'Gewenste start',
       end: 'Gewenst einde',
+      pickDate: 'Kies een datum',
       skills: 'Benodigde mensen',
       skillsHint: 'Vaardigheid en uren per week, zoals “Backend 24, PM 8”. Uren zijn optioneel.',
       submit: 'Aanvraag indienen',

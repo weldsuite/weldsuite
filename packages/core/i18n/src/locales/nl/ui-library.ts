@@ -113,6 +113,7 @@ export const uiLibrary: typeof en = {
     upNoPercent: 'hoger dan in de vorige periode',
     downNoPercent: 'lager dan in de vorige periode',
   },
+  numberInput: { decrease: 'Verlagen', increase: 'Verhogen' },
   listTable: {
     noResults: 'Geen resultaten',
     clearFilters: 'Filters wissen',

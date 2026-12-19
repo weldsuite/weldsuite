@@ -1,26 +1,19 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
-import { Button } from '@weldsuite/ui/components/button';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { ProjectRequest } from '@weldsuite/app-api-client/domains/flow-portfolio';
 import { useAuth } from '@/lib/auth';
+import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
-import {
-  useIntakeFunnel,
-  useIntakeSettings,
-  useMemberNames,
-  useProjectRequests,
-} from '@/hooks/queries/use-flow-portfolio-queries';
-import { DetailPanel } from './_components/detail-panel';
-import { ModelCard } from './_components/model-card';
+import { useIntakeFunnel, useIntakeSettings, useMemberNames, useProjectRequest, useProjectRequests } from '@/hooks/queries/use-flow-portfolio-queries';
+import { InboxEmptyPane } from '@/app/weldflow/components/inbox-parts';
 import { CreateProjectDialog, RequestFormDialog } from './_components/request-dialogs';
-import { FunnelStrip, RequestTable } from './_components/request-table';
-import { visibleRequests } from './_lib/intake';
+import { RequestDetail } from './_components/request-detail';
+import { RequestList, filterRequests, requestGroups, type StatusFilter } from './_components/request-list';
 
-/** Intake: requests ranked by score, the request in focus, and the scoring model beside it. */
+/** Intake, laid out as WeldMail's inbox: the requests by status on the left, the selected one in the reading pane; the scoring model is in the Filter menu. */
 export default function IntakePage() {
-  const { t } = useI18n();
+  const i18n = useI18n();
+  const { t } = i18n;
   const copy = t.flowPortfolio.intake;
   const { can } = usePermissions();
   const { userId } = useAuth();
@@ -28,64 +21,68 @@ export default function IntakePage() {
   const requests = useProjectRequests();
   const funnel = useIntakeFunnel();
   const settings = useIntakeSettings();
-  const { nameOf, options } = useMemberNames();
+  const { nameOf, pictureOf, options } = useMemberNames();
+  const [filter, setFilter] = useState<StatusFilter>('open');
   const [selected, setSelected] = useState<string | null>(null);
-  const [showRejected, setShowRejected] = useState(false);
   const [form, setForm] = useState<{ open: boolean; request: ProjectRequest | null }>({ open: false, request: null });
   const [converting, setConverting] = useState<ProjectRequest | null>(null);
+  const detail = useProjectRequest(selected);
 
-  const shown = visibleRequests(requests.data ?? [], showRejected);
-  const current = selected ?? shown[0]?.id ?? null;
+  const groups = requestGroups(filterRequests(requests.data ?? [], filter), nameOf, pictureOf, i18n);
   const onBoard = !!userId && (settings.data?.portfolioBoardIds ?? []).includes(userId);
+  const paneOpen = selected !== null;
+  const select = (id: string | null) => setSelected(id);
+
+  let pane = <InboxEmptyPane title={copy.detail.selectTitle} description={copy.detail.select} />;
+  if (selected) {
+    pane = (
+      <RequestDetail
+        request={detail.data}
+        isLoading={detail.isLoading}
+        isError={detail.isError}
+        settings={settings.data}
+        canScore={canManage || onBoard}
+        canChange={(requestedBy) => canManage || requestedBy === userId}
+        nameOf={nameOf}
+        onClose={() => select(null)}
+        onEdit={(request) => setForm({ open: true, request })}
+        onCreateProject={setConverting}
+        onDeleted={() => select(null)}
+      />
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-4 p-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-semibold">{copy.title}</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">{copy.subtitle}</p>
-        </div>
-        <Button onClick={() => setForm({ open: true, request: null })}>
-          <Plus className="size-4" />
-          {copy.newRequest}
-        </Button>
-      </div>
-
-      {funnel.data ? <FunnelStrip funnel={funnel.data} /> : null}
-
-      {requests.isError ? (
-        <div role="alert" className="flex items-center gap-3 rounded-lg border border-destructive/30 p-4 text-sm">
-          {t.flowPortfolio.common.loadFailed}
-          <Button variant="outline" size="sm" onClick={() => void requests.refetch()}>
-            {t.flowPortfolio.common.retry}
-          </Button>
-        </div>
-      ) : null}
-
-      <div className="flex flex-wrap items-start gap-4">
-        <div className="min-w-0 flex-[999_1_640px]">
-          {requests.isLoading ? (
-            <Skeleton className="h-64 rounded-lg" />
-          ) : (
-            <RequestTable requests={shown} selectedId={current} onSelect={setSelected} showRejected={showRejected} onShowRejected={setShowRejected} nameOf={nameOf} />
+    <div className="-mx-3 -mt-3 flex min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-background md:-mx-4 md:-mt-4" data-testid="intake">
+      <h1 className="sr-only">{copy.title}</h1>
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <div
+          className={cn(
+            'w-full flex-shrink-0 overflow-hidden border-gray-200 dark:border-border md:block md:w-[420px] md:border-r',
+            paneOpen ? 'hidden' : 'block',
           )}
-        </div>
-        <div className="flex max-w-[400px] min-w-0 flex-[1_1_340px] flex-col gap-4">
-          <DetailPanel
-            requestId={current}
+        >
+          <RequestList
+            filter={filter}
+            onFilterChange={setFilter}
+            funnel={funnel.data}
+            groups={groups}
+            state={requests}
+            selectedId={selected}
+            onSelect={select}
             settings={settings.data}
-            canScore={canManage || onBoard}
-            canChange={(requestedBy) => canManage || requestedBy === userId}
+            isSettingsError={settings.isError}
+            onRetrySettings={() => void settings.refetch()}
+            canEditModel={canManage}
             nameOf={nameOf}
-            onEdit={(request) => setForm({ open: true, request })}
-            onCreateProject={setConverting}
-            onDeleted={() => setSelected(null)}
+            people={options}
+            onNewRequest={() => setForm({ open: true, request: null })}
           />
-          {settings.data ? <ModelCard settings={settings.data} canEdit={canManage} nameOf={nameOf} people={options} /> : null}
         </div>
+        <div className={cn('flex-1 overflow-hidden bg-white dark:bg-background md:block', paneOpen ? 'block' : 'hidden')}>{pane}</div>
       </div>
 
-      <RequestFormDialog open={form.open} request={form.request} onClose={() => setForm({ open: false, request: null })} onSaved={setSelected} />
+      <RequestFormDialog open={form.open} request={form.request} onClose={() => setForm({ open: false, request: null })} onSaved={select} />
       <CreateProjectDialog request={converting} onClose={() => setConverting(null)} />
     </div>
   );

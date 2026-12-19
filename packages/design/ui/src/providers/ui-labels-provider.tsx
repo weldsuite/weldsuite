@@ -23,6 +23,7 @@ import {
   LIST_TOOLBAR_LABELS,
   MESSAGE_INPUT_LABELS,
   MULTI_SELECT_LABELS,
+  NUMBER_INPUT_LABELS,
   PAGE_TABS_LABELS,
   SIDEBAR_LABELS,
   SIDEBAR_USER_MENU_LABELS,
@@ -98,6 +99,7 @@ export interface UiLabels {
   listToolbar: typeof LIST_TOOLBAR_LABELS
   messageInput: typeof MESSAGE_INPUT_LABELS
   multiSelect: typeof MULTI_SELECT_LABELS
+  numberInput: typeof NUMBER_INPUT_LABELS
   pageTabs: typeof PAGE_TABS_LABELS
   sidebar: typeof SIDEBAR_LABELS
   sidebarUserMenu: typeof SIDEBAR_USER_MENU_LABELS
@@ -153,6 +155,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
   listToolbar: LIST_TOOLBAR_LABELS,
   messageInput: MESSAGE_INPUT_LABELS,
   multiSelect: MULTI_SELECT_LABELS,
+  numberInput: NUMBER_INPUT_LABELS,
   pageTabs: PAGE_TABS_LABELS,
   sidebar: SIDEBAR_LABELS,
   sidebarUserMenu: SIDEBAR_USER_MENU_LABELS,
@@ -183,6 +186,7 @@ export const UI_LABEL_GROUPS = [
   "listToolbar",
   "messageInput",
   "multiSelect",
+  "numberInput",
   "pageTabs",
   "sidebar",
   "sidebarUserMenu",

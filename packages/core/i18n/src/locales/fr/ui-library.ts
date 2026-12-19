@@ -123,6 +123,7 @@ export const uiLibrary = {
     upNoPercent: 'en hausse par rapport à la période précédente',
     downNoPercent: 'en baisse par rapport à la période précédente',
   },
+  numberInput: { decrease: 'Diminuer', increase: 'Augmenter' },
   listTable: {
     noResults: 'Aucun résultat',
     clearFilters: 'Effacer les filtres',
