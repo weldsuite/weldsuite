@@ -1,25 +1,42 @@
-//! `/api/crm-analytics` (`routes/crm-analytics/index.ts`): the CRM's
-//! analytics reports and their charts (`app = 'crm'`), and the charts' data.
+//! `/api/crm-analytics`: WeldCRM's Analytics overview and metrics (ADR
+//! EVT-023), and the CRM's saved analytics reports and their charts
+//! (`app = 'crm'`, `routes/crm-analytics/index.ts`) with the charts' data.
 //!
-//! Chart data comes from Cloudflare's analytics store (R2 SQL over the
-//! Iceberg catalog), which the Kubernetes editions don't have: every series
-//! is empty, as TypeScript answers when `R2_SQL_API_TOKEN`, `CF_ACCOUNT_ID`
-//! or `R2_ANALYTICS_BUCKET` is unset (`queryAnalytics`). The platform hides
-//! analytics there (`UNAVAILABLE_FEATURES`' `analytics`).
+//! - `GET /overview?range=&compare=`: the overview page at
+//!   `/weldcrm/analytics` in one answer;
+//! - `POST /metrics`: values of the catalogue's metrics, for WeldInsights.
+//!
+//! Both need `weldcrm:analytics:read` and count only the deals, leads and
+//! activities the caller's lists show (`weldsuite_crm_domain::analytics`),
+//! with days cut in the workspace's time zone.
+//!
+//! The charts' data (`POST /chart-data`) is counted from the tenant tables
+//! too (`weldsuite_crm_domain::analytics::charts`); on Global it came from
+//! Cloudflare's analytics store, which the Kubernetes editions don't have.
 
 use axum::body::Bytes;
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 use axum::response::{IntoResponse, Response};
 use http::HeaderMap;
+use jiff::Timestamp;
 use sea_orm::sea_query::Expr;
 use sea_orm::{
     ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder,
 };
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
+use weldsuite_analytics::{
+    AccessScope, AnalyticsAllowances, AnalyticsError, MetricsRequest, OverviewParams, Preset,
+    RangeKey, Run, Via, Window, load_analytics_plan, workspace_time_zone,
+};
 use weldsuite_catalogs::entity_events::{
     ANALYTICS_REPORT_CREATED, ANALYTICS_REPORT_DELETED, ANALYTICS_REPORT_UPDATED,
 };
+use weldsuite_catalogs::permission_keys::{
+    ACTIVITIES_SCOPE_ALL, LEADS_SCOPE_ALL, OPPORTUNITIES_SCOPE_ALL,
+};
+use weldsuite_crm_domain::analytics::charts::{ChartPoint, ChartQuery, chart_points};
+use weldsuite_crm_domain::analytics::{self as domain, CrmAnalytics, SeeAll};
 use weldsuite_db::record::JsonTable;
 use weldsuite_db::{orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Field, Issues, Number, Presence};
@@ -28,7 +45,7 @@ use weldsuite_schema::tenant::{analytics_charts as charts, analytics_reports as 
 
 use crate::orm_rows::json;
 use crate::schema::{self, Kind, OPT, REQ, Spec, number_value, partial, s};
-use crate::{Answer, Caller, CrmState, answer, validate};
+use crate::{Answer, Caller, CrmState, Refusal, answer, validate};
 
 const LOG: &str = "crm-analytics";
 const APP: &str = "crm";
@@ -691,6 +708,140 @@ pub(crate) async fn duplicate_chart(
     answer(result, LOG, "Failed to duplicate chart")
 }
 
+// ── Overview and metrics (EVT-023) ─────────────────────────────────────────
+
+/// Which record types the caller sees all of.
+fn see_all(caller: &Caller) -> SeeAll {
+    SeeAll {
+        deals: caller.can(OPPORTUNITIES_SCOPE_ALL),
+        leads: caller.can(LEADS_SCOPE_ALL),
+        activities: caller.can(ACTIVITIES_SCOPE_ALL),
+    }
+}
+
+/// The caller's analytics allowances; a workspace whose plan can't be read
+/// gets the free plan's (the CRM's metrics are all live, so this only cuts
+/// history once a history metric is added).
+async fn allowances(caller: &Caller, state: &CrmState) -> AnalyticsAllowances {
+    let free = AnalyticsAllowances {
+        history_months: Some(12),
+        report_builder: false,
+        scheduled_reports: false,
+        exports: false,
+    };
+    let Some(master) = caller.master.as_ref().or(state.master.as_ref()) else {
+        return free;
+    };
+    match load_analytics_plan(master, &caller.workspace_id).await {
+        Ok(allowances) => allowances,
+        Err(error) => {
+            tracing::warn!(%error, "[crm-api/{LOG}] the plan could not be read; free plan's analytics");
+            free
+        }
+    }
+}
+
+/// What every analytics request reads first: the metrics' context, the
+/// caller's scope, the range in the workspace's zone, the plan.
+struct Asked {
+    ctx: CrmAnalytics,
+    scope: AccessScope,
+    window: Window,
+    plan: AnalyticsAllowances,
+}
+
+async fn ask(
+    caller: &Caller,
+    state: &CrmState,
+    range: Option<&str>,
+    compare: bool,
+) -> Answer<Asked> {
+    let range = RangeKey::parse(range).map_err(ApiError::from)?;
+    let zone = workspace_time_zone(&caller.db).await?;
+    let earliest = if range == RangeKey::Preset(Preset::AllTime) {
+        domain::earliest_day(&caller.db, &zone).await?
+    } else {
+        None
+    };
+    let window = Window::resolve(range, zone, Timestamp::now(), earliest, compare);
+    let see_all = see_all(caller);
+    Ok(Asked {
+        ctx: CrmAnalytics::new(caller.db.clone(), see_all),
+        scope: CrmAnalytics::scope(
+            caller.workspace_id.clone(),
+            Some(caller.user_id.clone()),
+            Via::Platform,
+            see_all,
+        ),
+        window,
+        plan: allowances(caller, state).await,
+    })
+}
+
+impl Asked {
+    fn run(&self) -> Run<'_, CrmAnalytics> {
+        Run {
+            ctx: &self.ctx,
+            scope: &self.scope,
+            window: &self.window,
+            plan: &self.plan,
+        }
+    }
+}
+
+/// An analytics failure: a refusal the caller can fix (400, 403), else the
+/// route's 500.
+fn refused(error: AnalyticsError) -> Refusal {
+    match error {
+        AnalyticsError::Database(error) => Refusal::Failed(error.to_string()),
+        other => ApiError::from(other).into(),
+    }
+}
+
+fn data(value: &impl serde::Serialize) -> Answer {
+    let value = serde_json::to_value(value).map_err(|error| Refusal::Failed(error.to_string()))?;
+    Ok(Data(value).into_response())
+}
+
+/// `GET /api/crm-analytics/overview?range=&compare=`.
+pub(crate) async fn overview(
+    caller: Caller,
+    State(state): State<CrmState>,
+    Query(params): Query<OverviewParams>,
+) -> Response {
+    let result = async {
+        let asked = ask(&caller, &state, params.range.as_deref(), params.compare()).await?;
+        let overview = domain::catalogue()
+            .overview(&asked.run(), &domain::LAYOUT)
+            .await
+            .map_err(refused)?;
+        data(&overview)
+    }
+    .await;
+    answer(result, LOG, "Failed to fetch analytics overview")
+}
+
+/// `POST /api/crm-analytics/metrics`: `{ range?, compare?, metrics: [{ id,
+/// groupBy?, limit?, filters? }] }`.
+pub(crate) async fn metrics(
+    caller: Caller,
+    State(state): State<CrmState>,
+    body: Bytes,
+) -> Response {
+    let result = async {
+        let request: MetricsRequest = serde_json::from_slice(&body)
+            .map_err(|_| ApiError::bad_request("Invalid request body"))?;
+        let asked = ask(&caller, &state, request.range.as_deref(), request.compare()).await?;
+        let answered = domain::catalogue()
+            .metrics(&asked.run(), &request)
+            .await
+            .map_err(refused)?;
+        data(&answered)
+    }
+    .await;
+    answer(result, LOG, "Failed to fetch analytics metrics")
+}
+
 // ── POST /chart-data ────────────────────────────────────────────────────────
 
 /// `String(value)` for a chart id.
@@ -714,7 +865,11 @@ fn js_key(value: Option<&Value>) -> String {
     }
 }
 
-pub(crate) async fn chart_data(body: Bytes) -> Response {
+/// `POST /api/crm-analytics/chart-data`: `{ charts: [{ chartId, entity,
+/// metric, timeRange, groupBy, aggregation, sortOrder?, limit? }] }`, each
+/// chart's points by its id, counted from the tenant tables for what the
+/// caller's lists show.
+pub(crate) async fn chart_data(caller: Caller, body: Bytes) -> Response {
     // `await c.req.json().catch(() => ({}))`, then `body?.charts ?? []`.
     let parsed: Value = serde_json::from_slice(&body).unwrap_or_else(|_| json!({}));
     let charts = match parsed.get("charts") {
@@ -723,15 +878,38 @@ pub(crate) async fn chart_data(body: Bytes) -> Response {
         // `.map` of a non-array throws inside the route's try.
         Some(_) => return failed(),
     };
-    let mut data = Map::new();
-    for config in &charts {
-        // `config.chartId` of null or undefined throws.
-        if config.is_null() {
-            return failed();
-        }
-        data.insert(js_key(config.get("chartId")), json!([]));
+    // `config.chartId` of null or undefined throws.
+    if charts.iter().any(Value::is_null) {
+        return failed();
     }
-    Data(Value::Object(data)).into_response()
+    let result = async {
+        let mut data = Map::new();
+        if charts.is_empty() {
+            return Ok(Data(Value::Object(data)).into_response());
+        }
+        let zone = workspace_time_zone(&caller.db).await?;
+        let see_all = see_all(&caller);
+        let ctx = CrmAnalytics::new(caller.db.clone(), see_all);
+        let scope = CrmAnalytics::scope(
+            caller.workspace_id.clone(),
+            Some(caller.user_id.clone()),
+            Via::Platform,
+            see_all,
+        );
+        let now = Timestamp::now();
+        // One after another: a tenant pool holds one connection.
+        for config in &charts {
+            let query = ChartQuery::from_json(config);
+            let points = chart_points(&ctx, &scope, &zone, now, &query).await?;
+            data.insert(
+                js_key(config.get("chartId")),
+                Value::Array(points.iter().map(ChartPoint::to_json).collect()),
+            );
+        }
+        Ok(Data(Value::Object(data)).into_response())
+    }
+    .await;
+    answer(result, LOG, "Failed to get charts data")
 }
 
 fn failed() -> Response {

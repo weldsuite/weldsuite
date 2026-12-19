@@ -256,6 +256,7 @@ mod tests {
                 env: Arc::default(),
             },
             chat_api,
+            master: None,
         }
     }
 

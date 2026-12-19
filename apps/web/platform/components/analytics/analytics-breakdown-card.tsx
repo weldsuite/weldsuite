@@ -15,9 +15,14 @@ export interface AnalyticsBreakdownCardProps {
   title: string;
   /** `t.analytics.other`: the row for everything past the shown rows. */
   otherLabel: string;
+  /** `t.analytics.notSet`: the row keyed `none`, for the records without a value for the dimension. */
+  notSetLabel: string;
   /** `t.analytics.noRows`. */
   emptyText: string;
 }
+
+/** The key the server gives the row of the records without a value (no owner, no stage). */
+export const NOT_SET_KEY = 'none';
 
 /** A metric per value of a dimension, the largest first, as ranked bars in a `SectionCard`. */
 export function AnalyticsBreakdownCard({
@@ -27,13 +32,14 @@ export function AnalyticsBreakdownCard({
   locale,
   title,
   otherLabel,
+  notSetLabel,
   emptyText,
 }: Readonly<AnalyticsBreakdownCardProps>) {
   const values = [...breakdown.rows.map((row) => row.value), ...(breakdown.other ? [breakdown.other] : [])];
   const currency = primaryCurrency(values);
   const items: RankedBarsItem[] = breakdown.rows.map((row) => ({
     key: row.key,
-    label: row.label,
+    label: row.key === NOT_SET_KEY ? notSetLabel : row.label,
     value: numericValue(row.value, currency) ?? 0,
     display: formatValue(locale, row.value),
   }));

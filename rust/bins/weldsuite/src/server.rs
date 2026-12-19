@@ -1474,6 +1474,7 @@ mod tests {
                     env: Arc::default(),
                 },
                 chat_api: binding,
+                master: None,
             },
             &state.permissions,
         );

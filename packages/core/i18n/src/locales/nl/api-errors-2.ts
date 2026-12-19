@@ -23,6 +23,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to fetch activity": "Activiteit ophalen mislukt",
   "Failed to fetch ad campaign": "Advertentiecampagne ophalen mislukt",
   "Failed to fetch analytics overview": "Analyseoverzicht ophalen mislukt",
+  "Failed to fetch analytics metrics": "Analysemetingen ophalen mislukt",
   "Failed to fetch analytics reports": "Analyserapporten ophalen mislukt",
   "Failed to fetch announcements": "Aankondigingen ophalen mislukt",
   "Failed to fetch article": "Artikel ophalen mislukt",

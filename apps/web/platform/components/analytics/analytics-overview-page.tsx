@@ -196,6 +196,7 @@ export function AnalyticsOverviewPage({
         locale={locale}
         title={ta.breakdownTitle}
         otherLabel={ta.other}
+        notSetLabel={ta.notSet}
         emptyText={ta.noRows}
       />
     );

@@ -146,6 +146,7 @@ fn app(db: PgPool) -> Router {
             env: Arc::default(),
         },
         chat_api: None,
+        master: None,
     };
     // The permissions are in the request, so the gate never asks.
     let gate = Arc::new(PermissionGate::new(|_| {

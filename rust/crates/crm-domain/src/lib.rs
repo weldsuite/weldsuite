@@ -8,6 +8,7 @@
 //! TypeScript types.
 
 pub mod activities;
+pub mod analytics;
 pub mod auto_add;
 pub mod companies;
 pub mod company_attributes;

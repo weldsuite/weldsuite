@@ -65,6 +65,7 @@ function fixture(overrides: Partial<AnalyticsOverview> = {}): AnalyticsOverview 
         rows: [
           { key: 'web', label: 'Website', value: { kind: 'count', value: 480 }, previous: null },
           { key: 'ref', label: 'Referral', value: { kind: 'count', value: 310 }, previous: null },
+          { key: 'none', label: 'No source', value: { kind: 'count', value: 20 }, previous: null },
         ],
         other: { kind: 'count', value: 40 },
       },
@@ -116,19 +117,22 @@ describe('AnalyticsOverviewPage', () => {
     // The change against the previous period, for screen readers and as a visible suffix.
     expect(screen.getByText('up 12.5% compared with the previous period')).toBeTruthy();
     expect(screen.getAllByText('vs previous period').length).toBeGreaterThan(0);
-    // With no label in t.analytics.metrics yet, a metric shows its id.
-    expect(screen.getAllByText('crm.new_leads').length).toBeGreaterThan(0);
+    // Each metric's label from t.analytics.metrics, by its catalogue labelKey.
+    expect(screen.getAllByText('New leads').length).toBeGreaterThan(0);
+    expect(screen.getByText('Won value')).toBeTruthy();
 
     // The series: its numbers as a table for screen readers.
     const table = screen.getByRole('table');
     expect(within(table).getByText('Dec 2')).toBeTruthy();
     expect(within(table).getByText('20')).toBeTruthy();
 
-    // The breakdown as a list, "Other" for what was left out.
-    const list = screen.getByRole('list', { name: 'crm.new_leads by source' });
+    // The breakdown as a list, "Other" for what was left out, "Not set" for the records without a source.
+    const list = screen.getByRole('list', { name: 'New leads by source' });
     expect(within(list).getByText('Website')).toBeTruthy();
     expect(within(list).getByText('480')).toBeTruthy();
     expect(within(list).getByText('Other')).toBeTruthy();
+    expect(within(list).getByText('Not set')).toBeTruthy();
+    expect(within(list).queryByText('No source')).toBeNull();
 
     // The range and the zone the days follow, and the "as of" stamp.
     expect(screen.getByText(/Nov 19 – Dec 18, 2026, compared with Oct 20 – Nov 18, 2026 \(Europe\/Amsterdam time\)/)).toBeTruthy();
@@ -193,7 +197,20 @@ describe('AnalyticsOverviewPage', () => {
       renderBreakdown: () => undefined,
     });
     expect(await screen.findByText('custom series 3')).toBeTruthy();
-    expect(screen.getByRole('list', { name: 'crm.new_leads by source' })).toBeTruthy();
+    expect(screen.getByRole('list', { name: 'New leads by source' })).toBeTruthy();
+  });
+
+  it('shows a metric nobody wrote a label for by its id', async () => {
+    const base = fixture();
+    api.get.mockResolvedValue({
+      data: fixture({
+        metrics: base.metrics.map((metric) =>
+          metric.id === 'crm.new_leads' ? { ...metric, labelKey: 'crm.notWrittenYet' } : metric,
+        ),
+      }),
+    });
+    renderPage();
+    expect((await screen.findAllByText('crm.new_leads')).length).toBeGreaterThan(0);
   });
 });
 

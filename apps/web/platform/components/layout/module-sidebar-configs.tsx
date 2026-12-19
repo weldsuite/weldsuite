@@ -157,6 +157,8 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldcrm.notes, href: '/weldcrm/notes', icon: StickyNote, permission: 'contacts:read' },
           // Sequences are drip-campaign sequences targeting contacts — backend gates them on contacts:*
           { title: t.navigation.moduleSidebar.weldcrm.sequences, href: '/weldcrm/sequences', icon: Workflow, permission: 'contacts:read' },
+          // The Analytics overview (ADR EVT-023): its own permission, which counts only the records the member's lists show.
+          { title: t.navigation.moduleSidebar.weldcrm.analytics, href: '/weldcrm/analytics', icon: BarChart3, permission: 'weldcrm:analytics:read' },
         ],
       },
     ],

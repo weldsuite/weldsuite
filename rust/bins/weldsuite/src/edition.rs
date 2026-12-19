@@ -74,8 +74,6 @@ impl Edition {
 pub(crate) const UNAVAILABLE_FEATURES: &[&str] = &[
     // Paid WeldApps: their subscriptions and developer payouts are Stripe's.
     "paid-apps",
-    // Analytics pages read Cloudflare's analytics store.
-    "analytics",
     // `POST /api/company-logos/resolve` (crm-api) fetches each company's
     // website and keeps the logo in R2; not served, so avatars keep initials.
     "company-logos",

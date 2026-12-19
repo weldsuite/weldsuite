@@ -21,6 +21,15 @@ describe('module sidebars', () => {
   });
 });
 
+describe('the WeldCRM menu', () => {
+  it('links the Analytics overview for those who may read its numbers', () => {
+    const items = MODULE_CONFIGS.weldcrm!.getMenuItems(en).flatMap((group) => group.items);
+    const analytics = items.find((item) => item.href === '/weldcrm/analytics');
+    expect(analytics?.title).toBe('Analytics');
+    expect(analytics?.permission).toBe('weldcrm:analytics:read');
+  });
+});
+
 describe('the WeldBooks menu', () => {
   const groups = () => MODULE_CONFIGS.weldbooks!.getMenuItems(en);
   const hrefs = () => groups().flatMap((group) => group.items.map((item) => item.href));

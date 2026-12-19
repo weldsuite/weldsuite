@@ -19,6 +19,7 @@ WeldCRM holds the companies and people you work with, the deals you are chasing 
 - **Plan follow-ups** as tasks linked to a record, and see yours in **My Tasks**.
 - **Send email sequences**: a series of emails and waits that runs by itself for each person you enrol.
 - **Add people automatically** from WeldMail, WeldMeet and WeldDesk.
+- **See how sales are going** in Analytics: deals won, win rate, sales cycle, the open pipeline and new leads.
 
 ---
 
@@ -28,7 +29,7 @@ The WeldCRM sidebar has three parts.
 
 | Part | What it holds |
 | --- | --- |
-| General | **My Tasks**, **Companies**, **People**, **Notes** and **Sequences** |
+| General | **My Tasks**, **Companies**, **People**, **Notes**, **Sequences** and **Analytics** |
 | **Lists** | Your saved groups of companies or people. **Add list** creates one. |
 | **Deals** | Your pipelines. **Add pipeline** creates one. |
 
@@ -46,6 +47,7 @@ WeldCRM settings (customer statuses, auto-add and task scheduling) are in **Sett
 | [Pipelines and deals](/weldcrm/sales-pipeline) | Create pipelines, set up stages and move deals to won or lost |
 | [Tasks and notes](/weldcrm/tasks-and-notes) | My Tasks, notes and follow-ups on a record |
 | [Sequences](/weldcrm/sequences) | Automated email series for the people you enrol |
+| [Analytics](/weldcrm/analytics) | Won deals, win rate, sales cycle, open pipeline and new leads over a range |
 | [WeldCRM settings](/weldcrm/settings) | Customer statuses, auto-add and task scheduling |
 
 {% callout title="Quotes are made in WeldBooks" %}
