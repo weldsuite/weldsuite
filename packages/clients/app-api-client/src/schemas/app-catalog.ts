@@ -2,7 +2,9 @@ import { z } from 'zod';
 import type { AppAccessStatus } from './reach';
 
 // ============================================================================
-// App catalog — first-party module store (master DB `app_catalog` table).
+// App catalog — the first-party App Store. Its listings are code
+// (`@weldsuite/permissions/app-store`), not rows: the Rust backend reads them
+// from `rust/catalogs/app-store.json`.
 //
 // Ported from the mobile-api-worker surface (`/v1/apps` catalog browse +
 // `/v1/workspace` POST/DELETE `/apps` install/uninstall). Served by app-api
@@ -53,6 +55,8 @@ export interface CatalogAppItem {
   websiteUrl: string | null;
   documentationUrl: string | null;
   contactUrl: string | null;
+  /** The gallery's pictures, in order: paths on the platform's own origin. */
+  screenshots: { url: string; altText: string }[];
   /**
    * On request only (WeldReach first): the store shows "Request access" instead
    * of Install, and install answers 403 APP_ACCESS_REQUIRED until staff approve
@@ -98,6 +102,7 @@ export const catalogAppItemSchema = z.object({
   websiteUrl: z.string().nullable(),
   documentationUrl: z.string().nullable(),
   contactUrl: z.string().nullable(),
+  screenshots: z.array(z.object({ url: z.string(), altText: z.string() })),
   requiresApproval: z.boolean().optional(),
   accessStatus: accessStatusOrNone.optional(),
 });

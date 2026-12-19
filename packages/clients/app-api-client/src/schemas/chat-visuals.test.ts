@@ -355,3 +355,125 @@ describe('uniqueKeys', () => {
     expect(new Set(keys).size).toBe(5);
   });
 });
+
+describe('the dedicated lists', () => {
+  const tasks: ChatVisual = {
+    type: 'tasks',
+    items: [
+      { id: 'tsk_1', number: 1042, title: 'Send the quote', status: 'todo', priority: 'urgent', dueDate: '2026-12-16', project: 'Sales' },
+      { id: 'tsk_2', title: 'Book the venue' },
+    ],
+  };
+  const events: ChatVisual = {
+    type: 'events',
+    items: [
+      { id: 'evt_1', title: 'Weekly sync', start: '2026-12-17T10:30', end: '2026-12-17T11:00', location: 'WeldMeet', attendees: ['Sanne', 'Daan'] },
+      { title: 'Office closed', start: '2026-12-25', allDay: true },
+      { title: 'Call Acme', start: '2026-12-18T09:00' },
+    ],
+  };
+  const tickets: ChatVisual = {
+    type: 'tickets',
+    items: [
+      { id: 'tkt_1', number: 7, subject: 'Printer jammed', status: 'open', priority: 'high', customer: 'Acme BV', updatedAt: '2026-12-17T08:00' },
+      { id: 'tkt_2', subject: 'Login fails' },
+    ],
+  };
+  const emails: ChatVisual = {
+    type: 'emails',
+    items: [
+      { from: 'Sanne Bakker', subject: 'Quote', receivedAt: '2026-12-17T09:12', unread: true, snippet: 'Can you send it?' },
+      { from: 'Daan', subject: 'Lunch' },
+    ],
+  };
+  const invoices: ChatVisual = {
+    type: 'invoices',
+    items: [
+      { id: 'inv_1', number: 'INV-014', customer: 'Acme BV', amount: 1250, currency: 'EUR', dueDate: '2026-12-01', status: 'overdue' },
+      { number: 'INV-015', amount: 80 },
+    ],
+  };
+  const pipeline: ChatVisual = {
+    type: 'pipeline',
+    currency: 'EUR',
+    stages: [
+      { name: 'Proposal', count: 4, amount: 48000 },
+      { name: 'Won', count: 2 },
+    ],
+  };
+  const progress: ChatVisual = {
+    type: 'progress',
+    items: [
+      { label: 'Website relaunch', done: 12, total: 40, detail: 'Due 19 Dec' },
+      { label: 'Onboarding', done: 3, total: 3 },
+    ],
+  };
+  const activity: ChatVisual = {
+    type: 'activity',
+    items: [
+      { kind: 'call', at: '2026-12-16T14:00', title: 'Call with Sanne', by: 'Daniel', detail: 'Renewal agreed' },
+      { kind: 'note', at: '2026-12-15T09:00', title: 'Sent the contract' },
+    ],
+  };
+  const lists = [tasks, events, tickets, emails, invoices, pipeline, progress, activity];
+
+  it('are specs the AI may send', () => {
+    for (const visual of lists) expect(parseChatVisual(visual)).not.toBeNull();
+  });
+
+  it('name an untitled list by its rows', () => {
+    expect(lists.map(visualTitle)).toEqual([
+      'Send the quote, Book the venue',
+      'Weekly sync, Office closed, Call Acme',
+      'Printer jammed, Login fails',
+      'Quote, Lunch',
+      'INV-014, INV-015',
+      'Proposal, Won',
+      'Website relaunch, Onboarding',
+      'Call with Sanne, Sent the contract',
+    ]);
+  });
+
+  it('give the model the rows they showed', () => {
+    const data = (visual: ChatVisual) => visualToPlainText(visual, { detail: 'data' }).split(' — shown to the user: ')[1];
+    expect(data(tasks)).toBe('task tsk_1 #1042 "Send the quote" (todo, urgent, due 2026-12-16), task tsk_2 "Book the venue"]');
+    expect(data(events)).toBe(
+      'event evt_1 "Weekly sync" (2026-12-17T10:30 – 2026-12-17T11:00, WeldMeet), event "Office closed" (2026-12-25 all day), event "Call Acme" (2026-12-18T09:00)]',
+    );
+    expect(data(tickets)).toBe('ticket tkt_1 #7 "Printer jammed" (open, high, Acme BV), ticket tkt_2 "Login fails"]');
+    expect(data(emails)).toBe('email from Sanne Bakker "Quote" (2026-12-17T09:12, unread), email from Daan "Lunch"]');
+    expect(data(invoices)).toBe('invoice INV-014 "Acme BV" 1250 EUR (overdue, due 2026-12-01), invoice INV-015 80]');
+    expect(data(pipeline)).toBe('Proposal 4 deals 48000 EUR, Won 2 deals]');
+    expect(data({ ...pipeline, currency: undefined })).toBe('Proposal 4 deals 48000, Won 2 deals]');
+    expect(data(progress)).toBe('Website relaunch 12/40 (Due 19 Dec), Onboarding 3/3]');
+    expect(data(activity)).toBe('call 2026-12-16T14:00 "Call with Sanne" (Daniel), note 2026-12-15T09:00 "Sent the contract"]');
+  });
+
+  it('give every list its rows for CSV', () => {
+    expect(visualToRows(tasks)).toEqual([
+      ['Number', 'Label', 'Status', 'Priority', 'Due', 'Project', 'Id'],
+      [1042, 'Send the quote', 'todo', 'urgent', '2026-12-16', 'Sales', 'tsk_1'],
+      [null, 'Book the venue', null, null, null, null, 'tsk_2'],
+    ]);
+    expect(visualToRows(events)[1]).toEqual(['Weekly sync', '2026-12-17T10:30', '2026-12-17T11:00', 'WeldMeet', 'Sanne, Daan', 'evt_1']);
+    expect(visualToRows(events)[2]).toEqual(['Office closed', '2026-12-25', null, null, null, null]);
+    expect(visualToRows(tickets)[1]).toEqual([7, 'Printer jammed', 'open', 'high', 'Acme BV', '2026-12-17T08:00', 'tkt_1']);
+    expect(visualToRows(emails)).toEqual([
+      ['From', 'Subject', 'Received', 'Details'],
+      ['Sanne Bakker', 'Quote', '2026-12-17T09:12', 'Can you send it?'],
+      ['Daan', 'Lunch', null, null],
+    ]);
+    expect(visualToRows(invoices)[2]).toEqual(['INV-015', null, 80, null, null, null, null]);
+    expect(visualToRows(pipeline)).toEqual([
+      ['Stage', 'Deals', 'Amount', 'Currency'],
+      ['Proposal', 4, 48000, 'EUR'],
+      ['Won', 2, null, 'EUR'],
+    ]);
+    expect(visualToRows(progress)[2]).toEqual(['Onboarding', 3, 3, null]);
+    expect(visualToRows(activity)).toEqual([
+      ['When', 'Type', 'Label', 'By', 'Details'],
+      ['2026-12-16T14:00', 'call', 'Call with Sanne', 'Daniel', 'Renewal agreed'],
+      ['2026-12-15T09:00', 'note', 'Sent the contract', null, null],
+    ]);
+  });
+});

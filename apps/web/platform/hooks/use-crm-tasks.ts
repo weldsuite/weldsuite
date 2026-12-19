@@ -17,7 +17,7 @@ export interface Task {
   title: string;
   description?: string;
   status: 'backlog' | 'todo' | 'in_progress' | 'review' | 'testing' | 'done' | 'cancelled';
-  priority?: 'low' | 'medium' | 'high';
+  priority?: 'low' | 'medium' | 'high' | 'urgent' | 'critical';
   assignee?: {
     id: string;
     name: string;

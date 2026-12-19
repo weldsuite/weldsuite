@@ -1,13 +1,13 @@
 /**
  * The chat visuals gallery (`/agents/visuals`, ADR AGENT-017): where the
- * WeldSuite team designs the charts, figures, tables and record cards the AI
- * shows in chat. Every example renders with the real components, live while
- * its spec is edited, in both themes and at the widths the chat has (the
- * WeldAgent panel, a page, a phone). Behind the `chat-visuals-gallery` flag;
+ * WeldSuite team designs the charts, figures, tables, cards and lists the AI
+ * shows in chat. Every example renders with the real components, in both
+ * themes and at the widths the chat has (the WeldAgent panel, a page, a
+ * phone). Behind the `chat-visuals-gallery` flag;
  * always on in local development.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Palette } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ChatVisual as ChatVisualSpec } from '@weldsuite/app-api-client/schemas/chat-visuals';
@@ -22,7 +22,6 @@ import { useFeatureFlagStatus } from '@/hooks/queries/use-feature-flags-queries'
 import { getTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { EXAMPLES, EXAMPLE_ORDER, type ExampleKey } from './examples';
-import { readSpec, SpecEditor, specText } from './spec-editor';
 import { ThemedFrame } from './themed-frame';
 import { TryWithAi } from './try-with-ai';
 
@@ -39,24 +38,17 @@ function useGalleryEnabled(): boolean | undefined {
 function Gallery() {
   const t = getTranslations('common').ai.visuals.gallery;
   const [selected, setSelected] = useState<ExampleKey | null>('bar');
-  const [text, setText] = useState(() => specText(EXAMPLES.bar));
+  const [visual, setVisual] = useState<ChatVisualSpec>(EXAMPLES.bar);
   const [width, setWidth] = useState<WidthKey>('page');
   const [tab, setTab] = useState('gallery');
-  const result = useMemo(() => readSpec(text), [text]);
-  // While the JSON is mid-edit (invalid), the previews keep the last spec that worked.
-  const lastGood = useRef<ChatVisualSpec>(EXAMPLES.bar);
-  useEffect(() => {
-    if (result.ok) lastGood.current = result.visual;
-  }, [result]);
-  const visual = result.ok ? result.visual : lastGood.current;
 
   const pick = (key: ExampleKey) => {
     setSelected(key);
-    setText(specText(EXAMPLES[key]));
+    setVisual(EXAMPLES[key]);
   };
   const open = (spec: ChatVisualSpec) => {
     setSelected(null);
-    setText(specText(spec));
+    setVisual(spec);
     setTab('gallery');
   };
   const widths = width === 'all' ? (['panel', 'page', 'phone'] as const) : [width];
@@ -72,7 +64,7 @@ function Gallery() {
       </div>
 
       <TabsContent value="gallery">
-        <div className="grid gap-6 xl:grid-cols-[180px_minmax(0,1fr)_360px]">
+        <div className="grid gap-6 xl:grid-cols-[180px_minmax(0,1fr)]">
           <nav aria-label={t.examplesTitle} className="space-y-1">
             <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{t.examplesTitle}</p>
             <ul className="flex flex-wrap gap-1 xl:flex-col">
@@ -146,7 +138,6 @@ function Gallery() {
             </section>
           </div>
 
-          <SpecEditor text={text} onChange={setText} onReset={() => setText(specText(EXAMPLES[selected ?? 'bar']))} />
         </div>
       </TabsContent>
 

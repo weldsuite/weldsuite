@@ -25,7 +25,8 @@ use weldsuite_permissions::{
 use crate::AgentState;
 
 mod sheets_tests;
-mod workspace_reads_tests;
+mod tasks_tests;
+mod workspace_tools_tests;
 
 struct NoQueries;
 
@@ -257,15 +258,16 @@ fn tool_names(call: &weldsuite_ai::fake::FakeCall) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// The display tools the persona always has (`show_*`, visual-tools).
+/// The display tools the persona always has (`show_*`, visual-tools); the
+/// dedicated ones (`show_tasks`, `show_tickets`, …) come with their lookups.
 const DISPLAY_TOOLS: [&str; 4] = ["show_chart", "show_stats", "show_table", "show_records"];
 
 /// The help center's tools, which the persona always has.
 const HELP_TOOLS: [&str; 2] = ["search_help", "read_help_page"];
 
-/// The workspace's read tools, which the persona has once the server (here:
-/// [`workspace_reads_tests`]) installed them for the process.
-const WORKSPACE_TOOLS: [&str; 2] = ["find_workspace_tools", "read_workspace"];
+/// The workspace's tools, which the persona has once the server (here:
+/// [`workspace_tools_tests`]) installed them for the process.
+const WORKSPACE_TOOLS: [&str; 3] = ["find_workspace_tools", "read_workspace", "change_workspace"];
 
 /// The platform tools a request offered for lookups: not the display tools,
 /// the help center's or the workspace reads, sorted.
@@ -273,7 +275,7 @@ fn lookup_tool_names(call: &weldsuite_ai::fake::FakeCall) -> Vec<String> {
     let mut names: Vec<String> = tool_names(call)
         .into_iter()
         .filter(|name| {
-            !DISPLAY_TOOLS.contains(&name.as_str())
+            !name.starts_with("show_")
                 && !HELP_TOOLS.contains(&name.as_str())
                 && !WORKSPACE_TOOLS.contains(&name.as_str())
         })

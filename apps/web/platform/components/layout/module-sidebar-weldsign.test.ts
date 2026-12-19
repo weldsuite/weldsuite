@@ -39,6 +39,6 @@ describe('WeldSign module registration', () => {
   it('has an icon and its permission objects', () => {
     expect(getAppLucideIcon('weldsign')).toBeDefined();
     expect(isHiddenFromOnboarding('weldsign')).toBe(false);
-    expect(getAppPermissionObjects('weldsign')).toEqual(['sign_envelopes', 'sign_templates']);
+    expect(getAppPermissionObjects('weldsign')).toEqual(['sign_envelopes', 'sign_templates', 'analytics']);
   });
 });

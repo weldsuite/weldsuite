@@ -41,6 +41,7 @@ import { teamKeys } from '@/hooks/queries/use-team-queries';
 import { asText } from '@weldsuite/text';
 import { isAppOffered, offeredModules } from '@/lib/edition';
 import { getAppName } from '@/lib/apps/app-registry';
+import { appStoreListing } from '@weldsuite/permissions/app-store';
 import { fetchInvitationPreview } from '@/lib/api/invitation-preview';
 import type { AcceptedInvitation } from '@weldsuite/app-api-client/schemas/invitations';
 
@@ -726,7 +727,8 @@ export interface AvailableApp {
   websiteUrl?: string | null;
   documentationUrl?: string | null;
   contactUrl?: string | null;
-  screenshots?: unknown[];
+  /** The gallery's pictures, in order: paths on the platform's own origin (`/app-store/<code>/<n>.webp`). */
+  screenshots?: { url: string; altText: string }[];
   /** On request only (WeldReach): a workspace must be approved by WeldSuite staff before it can install the app. */
   requiresApproval?: boolean;
   /**
@@ -762,12 +764,34 @@ export interface AvailableApp {
  *     app.code. Without the param the App Store silently reroutes and
  *     recategorises those two apps.
  *
- * `screenshots` on AvailableApp stays optional-and-absent: the legacy route
- * never projected it either (the rows live in a separate master table,
- * `app_screenshots`, that no catalog read joins), and nothing renders it.
+ * `screenshots` are the listing's gallery (`packages/core/permissions/src/app-store.ts`),
+ * which the app's page shows at the top (`app/appstore/[code]/app-gallery.tsx`).
  */
-/** Edition flags (4.F3): the store lists only apps whose module this deployment serves. */
-const selectOfferedApps = (apps: AvailableApp[]) => apps.filter((app) => isAppOffered(app.code));
+/**
+ * Applied on read, so a list cached by an older build gets the listing too.
+ * Edition flags (4.F3): the store lists only apps whose module this
+ * deployment serves.
+ */
+export const selectListedApps = (apps: AvailableApp[]) => apps.map(withListing);
+const selectOfferedApps = (apps: AvailableApp[]) => apps.filter((app) => isAppOffered(app.code)).map(withListing);
+
+/**
+ * An app's description, links and gallery as this build lists them
+ * (`@weldsuite/permissions/app-store`): the pictures ship with the platform,
+ * and a server still on an older catalog would send old links or none.
+ */
+function withListing(app: AvailableApp): AvailableApp {
+  const listing = appStoreListing(app.code);
+  if (!listing) return app;
+  return {
+    ...app,
+    description: listing.description,
+    websiteUrl: listing.websiteUrl,
+    documentationUrl: listing.documentationUrl,
+    contactUrl: listing.contactUrl,
+    screenshots: listing.screenshots.map((shot) => ({ url: shot.url, altText: shot.alt })),
+  };
+}
 
 export function useAvailableApps() {
   const { getClient } = useAppApiClient();
@@ -780,8 +804,8 @@ export function useAvailableApps() {
       // surface shows the app's product name.
       return (result.data || []).map((app) => ({ ...app, name: getAppName(app.code, app.name) }));
     },
-    // Global offers every module: no filtering, the cached array as-is.
-    select: offeredModules() ? selectOfferedApps : undefined,
+    // Global offers every module: no filtering.
+    select: offeredModules() ? selectOfferedApps : selectListedApps,
   });
 }
 

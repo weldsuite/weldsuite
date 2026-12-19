@@ -202,7 +202,7 @@ pub(crate) async fn create_number(
         is_default: Set(Some(data.is_default.unwrap_or(false))),
         allow_inbound: Set(Some(data.allow_inbound.unwrap_or(true))),
         allow_outbound: Set(Some(data.allow_outbound.unwrap_or(true))),
-        enable_recording: Set(Some(data.enable_recording.unwrap_or(true))),
+        enable_recording: Set(Some(data.enable_recording.unwrap_or(false))),
         created_at: Set(now),
         updated_at: Set(now),
         ..Default::default()

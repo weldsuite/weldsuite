@@ -8,6 +8,7 @@
  * old → new mapping that produced this catalog.
  */
 
+import { hasAppPermission } from './app-scope';
 import { migratePermissionKeys } from './migration-map';
 import type {
   ObjectDefinition,
@@ -649,6 +650,8 @@ export const PERMISSION_CATALOG_OBJECTS: ObjectDefinition[] = [
   objectPermissions('campaigns',     'Campaigns'),
   objectPermissions('channels',      'Channels'),
   objectPermissions('posts',         'Posts'),
+
+  // ── Analytics: each app's Analytics overview (ADR EVT-023), per app ───
   objectPermissions('analytics',     'Analytics',            ['read']),
 
   // ── WeldAds (paid advertising) ────────────────────────────────────────
@@ -1305,6 +1308,55 @@ const LEGACY_VIEWER_PERMISSIONS: string[] = [
   'websites:read',
 ];
 
+/**
+ * The records whose read opens an app's Analytics overview
+ * (`<app>:analytics:read`, ADR EVT-023): a system role reads the overview of
+ * every app where it can read one of them. The overview's numbers count only
+ * the records the caller can already see, so the grant shows nothing new.
+ */
+export const ANALYTICS_MAIN_OBJECTS: Readonly<Record<string, readonly string[]>> = {
+  weldcrm: ['companies', 'people', 'contacts', 'leads', 'opportunities'],
+  weldcommerce: ['orders', 'products'],
+  weldstash: ['products', 'inventory', 'orders', 'picklists'],
+  weldbooks: ['invoices', 'bills', 'journal'],
+  welddesk: ['tickets', 'conversations'],
+  weldflow: ['projects', 'tasks'],
+  weldmail: ['messages'],
+  weldchat: ['messages', 'channels'],
+  weldmeet: ['meetings'],
+  weldcalendar: ['events', 'bookings'],
+  weldcall: ['telephony', 'activities'],
+  weldconnect: ['workflows', 'workflow-executions'],
+  weldsocial: ['posts', 'campaigns'],
+  weldads: ['ad_campaigns'],
+  weldknow: ['knowledge'],
+  welddata: ['prospects'],
+  weldsign: ['sign_envelopes'],
+  weldforms: ['forms', 'form_responses'],
+  weldmerge: ['merge_pull_requests', 'merge_issues'],
+  weldreach: ['reach_campaigns'],
+  weldbound: ['bound_campaigns'],
+  // People's records, not their own (`employees:self`): HR's numbers are for
+  // those who run HR.
+  weldhr: ['employees'],
+};
+
+/**
+ * A system role's grants with `<app>:analytics:read` for each app whose main
+ * records ({@link ANALYTICS_MAIN_OBJECTS}) it reads. The unqualified
+ * `analytics:read` the migration map makes of WeldSocial's grant is dropped:
+ * while LEGACY_UNQUALIFIED_GRANTS holds it would open every app's overview,
+ * WeldHR's included.
+ */
+function withAppAnalytics(permissions: string[]): string[] {
+  const granted = permissions.filter((key) => key !== 'analytics:read');
+  const subject = { permissions: granted };
+  const analytics = Object.entries(ANALYTICS_MAIN_OBJECTS)
+    .filter(([app, objects]) => objects.some((object) => hasAppPermission(subject, `${object}:read`, app)))
+    .map(([app]) => `${app}:analytics:read`);
+  return [...granted, ...analytics];
+}
+
 export const SYSTEM_ROLES: Record<string, SystemRoleDefinition> = {
   OWNER: {
     name: 'Owner',
@@ -1316,19 +1368,19 @@ export const SYSTEM_ROLES: Record<string, SystemRoleDefinition> = {
     name: 'Admin',
     description: 'Can manage team members, roles, and most settings',
     isSystem: true,
-    permissions: migratePermissionKeys(LEGACY_ADMIN_PERMISSIONS),
+    permissions: withAppAnalytics(migratePermissionKeys(LEGACY_ADMIN_PERMISSIONS)),
   },
   MEMBER: {
     name: 'Member',
     description: 'Standard access to assigned apps and features',
     isSystem: true,
-    permissions: migratePermissionKeys(LEGACY_MEMBER_PERMISSIONS),
+    permissions: withAppAnalytics(migratePermissionKeys(LEGACY_MEMBER_PERMISSIONS)),
   },
   VIEWER: {
     name: 'Viewer',
     description: 'Read-only access to workspace data',
     isSystem: true,
-    permissions: migratePermissionKeys(LEGACY_VIEWER_PERMISSIONS),
+    permissions: withAppAnalytics(migratePermissionKeys(LEGACY_VIEWER_PERMISSIONS)),
   },
 };
 

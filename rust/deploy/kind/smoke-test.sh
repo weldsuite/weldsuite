@@ -291,7 +291,9 @@ contains '"revision":0'
 # Over SMTP to Haraka: RCPT TO asks the server (the registry knows
 # inbox@kind.test, not nobody@kind.test), the message goes to the mail bucket
 # and its key to NATS, and `weldsuite consume` stores it in the tenant
-# database.
+# database. The sender's domain is a .test name, which publishes nothing: a
+# real domain's SPF and DMARC records would judge mail from this cluster
+# (example.org's reject policy makes it spoofed, so it goes to Spam).
 kubectl rollout status deployment/weldsuite-mx --timeout=120s
 kubectl rollout status deployment/weldsuite-consume --timeout=120s
 kubectl port-forward service/weldsuite-mx 12525:25 >/dev/null 2>&1 &
@@ -300,8 +302,8 @@ for _ in $(seq 1 30); do
   (exec 3<>/dev/tcp/127.0.0.1/12525) 2>/dev/null && break
   sleep 1
 done
-printf 'From: Partner <partner@example.org>\r\nTo: inbox@kind.test\r\nSubject: Smoke over SMTP\r\nMessage-ID: <smoke-1@kind.test>\r\nDate: Mon, 26 Oct 2026 09:00:00 +0000\r\n\r\nHello from the smoke test.\r\n' >"$work/message.eml"
-if curl -sS smtp://127.0.0.1:12525 --mail-from partner@example.org --mail-rcpt nobody@kind.test \
+printf 'From: Partner <partner@partner.test>\r\nTo: inbox@kind.test\r\nSubject: Smoke over SMTP\r\nMessage-ID: <smoke-1@kind.test>\r\nDate: Mon, 26 Oct 2026 09:00:00 +0000\r\n\r\nHello from the smoke test.\r\n' >"$work/message.eml"
+if curl -sS smtp://127.0.0.1:12525 --mail-from partner@partner.test --mail-rcpt nobody@kind.test \
   --upload-file "$work/message.eml" >"$work/smtp" 2>&1; then
   echo "FAIL an unknown recipient was accepted" >&2
   failed=1
@@ -311,7 +313,7 @@ else
   echo "FAIL an unknown recipient: $(cat "$work/smtp")" >&2
   failed=1
 fi
-if curl -sS smtp://127.0.0.1:12525 --mail-from partner@example.org --mail-rcpt inbox@kind.test \
+if curl -sS smtp://127.0.0.1:12525 --mail-from partner@partner.test --mail-rcpt inbox@kind.test \
   --upload-file "$work/message.eml" >"$work/smtp" 2>&1; then
   echo "ok   SMTP to inbox@kind.test accepted"
 else

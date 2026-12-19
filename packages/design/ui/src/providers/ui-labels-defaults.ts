@@ -585,3 +585,34 @@ export const WORKFLOW_CANVAS_LABELS = {
     },
   },
 }
+
+export const ANALYTICS_RANGE_PICKER_LABELS = {
+  /** Accessible name of the button that opens the range picker. */
+  rangeLabel: "Date range",
+  /** The entry that opens the day calendar. */
+  custom: "Custom range",
+  /** Under the calendar, until a first and last day are picked. */
+  pickDays: "Pick the first and the last day",
+  apply: "Apply",
+  /** Back from the calendar to the preset list. */
+  back: "Back to ranges",
+  /** The switch that adds the previous period to the numbers. */
+  compare: "Compare with previous period",
+}
+
+/** `{percent}` is the size of the change, as formatted by the locale ("12.5%"). */
+export const KPI_DELTA_LABELS = {
+  up: "up {percent} compared with the previous period",
+  down: "down {percent} compared with the previous period",
+  flat: "unchanged compared with the previous period",
+  /** A change with no percentage (the previous value was 0). */
+  upNoPercent: "up compared with the previous period",
+  downNoPercent: "down compared with the previous period",
+}
+
+/** `{when}` is the time ("14:32"), or the date and time when it was not today. */
+export const AS_OF_STAMP_LABELS = {
+  asOf: "As of {when}",
+  refresh: "Refresh",
+  refreshing: "Refreshing...",
+}

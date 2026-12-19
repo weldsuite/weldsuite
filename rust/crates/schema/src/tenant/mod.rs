@@ -316,6 +316,7 @@ pub mod panel_annotations;
 pub mod panel_cohorts;
 pub mod panel_comments;
 pub mod panel_computed_properties;
+pub mod panel_crm_links;
 pub mod panel_custom_events;
 pub mod panel_dashboard_tiles;
 pub mod panel_dashboards;
@@ -919,6 +920,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<panel_computed_properties::Entity>(
             &panel_computed_properties::DDL,
         ),
+        crate::snapshot::table::<panel_crm_links::Entity>(&panel_crm_links::DDL),
         crate::snapshot::table::<panel_custom_events::Entity>(&panel_custom_events::DDL),
         crate::snapshot::table::<panel_dashboard_tiles::Entity>(&panel_dashboard_tiles::DDL),
         crate::snapshot::table::<panel_dashboards::Entity>(&panel_dashboards::DDL),
@@ -1687,6 +1689,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "panel_computed_properties" => {
             json(Box::pin(panel_computed_properties::Entity::find().all(db)).await?)
         }
+        "panel_crm_links" => json(Box::pin(panel_crm_links::Entity::find().all(db)).await?),
         "panel_custom_events" => json(Box::pin(panel_custom_events::Entity::find().all(db)).await?),
         "panel_dashboard_tiles" => {
             json(Box::pin(panel_dashboard_tiles::Entity::find().all(db)).await?)

@@ -163,7 +163,15 @@
       "chart": "Diagramma",
       "stats": "Rādītāji",
       "table": "Tabula",
-      "records": "Ieraksti"
+      "records": "Ieraksti",
+      "tasks": "Uzdevumi",
+      "events": "Notikumi",
+      "tickets": "Pieteikumi",
+      "emails": "E-pasti",
+      "invoices": "Rēķini",
+      "pipeline": "Piltuve",
+      "progress": "Progress",
+      "activity": "Aktivitāte"
     },
     "replyCount": {
       "zero": "{count} atbilžu",

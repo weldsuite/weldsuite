@@ -37,6 +37,7 @@ import {
   SYSTEM_ROLES,
 } from '../packages/core/permissions/src/catalog';
 import { APP_CODE_ALIASES, PERMISSION_APPS } from '../packages/core/permissions/src/apps';
+import { APP_STORE } from '../packages/core/permissions/src/app-store';
 import {
   BUILT_IN_WORKFLOW_TEMPLATES,
   resolveBuiltInTemplate,
@@ -212,6 +213,9 @@ async function main(): Promise<void> {
       apps: PERMISSION_APPS,
       appCodeAliases: APP_CODE_ALIASES,
     },
+    // The App Store's listings, in the store's order, for
+    // rust/crates/catalogs' `app_store` (`/api/app-catalog`, onboarding).
+    'catalogs/app-store.json': APP_STORE,
     'crates/permissions/tests/fixtures/permission-cases.json': await buildPermissionCases(),
     // The help center's guides, which WeldAgent's side panel searches
     // (rust/modules/agent/src/assistant/help.rs).

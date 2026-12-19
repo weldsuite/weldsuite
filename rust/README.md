@@ -1394,7 +1394,13 @@ data the database refuses (a broken constraint) goes to `PANEL_DLQ`, but when
 a workspace's database, the workspace registry or NATS fails, that
 workspace's calls wait unacknowledged and in order (tried again after a pause
 doubling up to 30 seconds) while the other workspaces go on, until 10,000
-calls wait. `NATS_PANEL_EVENTS_MAX_AGE_DAYS`
+calls wait. And `analytics` writes every app's entity events from the hub
+into the app analytics history, `analytics.entity_events_v1` in the same
+bucket (ADR EVT-023): one row per event with the allow-listed fields of its
+data and changes (`weldsuite_events::history`), committed as `panel-writer`
+commits, under a lease of its own, dead letters on the hub's. The gauge
+`weldsuite_lake_writer_lag_seconds` says how far each table is behind its
+feed. `NATS_PANEL_EVENTS_MAX_AGE_DAYS`
 (chart: 7) is how long both streams keep rows; with `NATS_ENSURE_STREAMS`
 consume applies it to an existing stream, which `serve` never changes. The
 nightly `weldsuite cron panel-maintenance` keeps the tables (erasure from
@@ -1402,7 +1408,8 @@ nightly `weldsuite cron panel-maintenance` keeps the tables (erasure from
 older than `PANEL_WRITER_FLUSH_SECONDS` plus ten minutes, and, with
 `NATS_URL`, than the oldest row it hasn't committed less ten minutes;
 retention by plan, compaction, snapshot expiry, the
-orphan sweep), deletes what Global's R2 lifecycle rules delete from the
+orphan sweep; the history only loses a deleted workspace's rows, and the run
+reports its size per workspace), deletes what Global's R2 lifecycle rules delete from the
 replays bucket (recording chunks under `replays/30d/` and `replays/90d/`
 after 30 and 90 days, a favourite's `replays/keep/` copies after 396,
 heatmap snapshots after 90, each counted from when it was written). The

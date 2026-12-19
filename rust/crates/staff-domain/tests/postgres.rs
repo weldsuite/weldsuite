@@ -31,8 +31,6 @@ struct Fixture {
     viewer: String,
     superadmin: String,
     app: String,
-    /// This test added the weldreach catalog row, so it removes it again.
-    added_weldreach: bool,
 }
 
 impl Fixture {
@@ -72,26 +70,6 @@ impl Fixture {
         }
     }
 
-    /// The catalog rows approvals need: weldreach, and an app of this run.
-    async fn add_catalog(&mut self) {
-        for code in ["weldreach".to_owned(), self.app.clone()] {
-            let added = sqlx::query(
-                "insert into app_catalog (id, code, name, description, icon, category, path)
-                 values ($1, $2, $2, 'test', 'Mail', 'test', '/test')
-                 on conflict (code) do nothing",
-            )
-            .bind(generate_id("app"))
-            .bind(&code)
-            .execute(&self.master)
-            .await
-            .expect("catalog")
-            .rows_affected();
-            if code == "weldreach" {
-                self.added_weldreach = added == 1;
-            }
-        }
-    }
-
     async fn status(&self, workspace: &str, app: &str) -> Option<String> {
         sqlx::query_scalar(
             "select status from workspace_app_access where workspace_id = $1 and app_code = $2",
@@ -124,19 +102,12 @@ impl Fixture {
             "delete from workspaces where id like $1",
             "delete from users where id like $1",
             "delete from admin_users where email like $1",
-            "delete from app_catalog where code like $1",
         ] {
             sqlx::query(statement)
                 .bind(&pattern)
                 .execute(&self.master)
                 .await
                 .expect(statement);
-        }
-        if self.added_weldreach {
-            sqlx::query("delete from app_catalog where code = 'weldreach'")
-                .execute(&self.master)
-                .await
-                .expect("catalog clean-up");
         }
         sqlx::query("delete from workspace_installed_apps where app_code = $1")
             .bind(&self.app)
@@ -176,7 +147,6 @@ async fn fixture() -> Option<Fixture> {
         tenant,
         tenant_url,
         suffix,
-        added_weldreach: false,
     };
     for (email, role) in [
         (&fixture.staff, "admin"),
@@ -206,8 +176,7 @@ async fn fixture() -> Option<Fixture> {
     reason = "one walk through every action on shared fixtures"
 )]
 async fn staff_decide_access_with_an_audit_row_each() {
-    let Some(mut f) = fixture().await else { return };
-    f.add_catalog().await;
+    let Some(f) = fixture().await else { return };
     f.add_workspace("reach", Some("weldreach")).await;
     f.add_workspace("tapp", Some(&f.app)).await;
     f.add_workspace("grant", None).await;

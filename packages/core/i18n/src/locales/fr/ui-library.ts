@@ -1,4 +1,13 @@
 export const uiLibrary = {
+  analyticsRangePicker: {
+    rangeLabel: 'Période',
+    custom: 'Période personnalisée',
+    pickDays: 'Choisissez le premier et le dernier jour',
+    apply: 'Appliquer',
+    back: 'Retour aux périodes',
+    compare: 'Comparer avec la période précédente',
+  },
+  asOfStamp: { asOf: 'Données de {when}', refresh: 'Actualiser', refreshing: 'Actualisation...' },
   autocomplete: {
     placeholder: 'Sélectionnez une option...',
     searchPlaceholder: 'Rechercher...',
@@ -106,6 +115,13 @@ export const uiLibrary = {
   },
   infoTooltip: {
     moreInformation: 'Plus d’informations',
+  },
+  kpiDelta: {
+    up: 'en hausse de {percent} par rapport à la période précédente',
+    down: 'en baisse de {percent} par rapport à la période précédente',
+    flat: 'inchangé par rapport à la période précédente',
+    upNoPercent: 'en hausse par rapport à la période précédente',
+    downNoPercent: 'en baisse par rapport à la période précédente',
   },
   numberInput: { decrease: 'Diminuer', increase: 'Augmenter' },
   listTable: {

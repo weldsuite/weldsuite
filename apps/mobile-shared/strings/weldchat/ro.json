@@ -163,7 +163,15 @@
       "chart": "Grafic",
       "stats": "Cifre",
       "table": "Tabel",
-      "records": "Înregistrări"
+      "records": "Înregistrări",
+      "tasks": "Sarcini",
+      "events": "Evenimente",
+      "tickets": "Tichete",
+      "emails": "E-mailuri",
+      "invoices": "Facturi",
+      "pipeline": "Pipeline",
+      "progress": "Progres",
+      "activity": "Activitate"
     },
     "replyCount": {
       "one": "{count} răspuns",

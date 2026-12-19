@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -89,7 +89,10 @@ export function CampaignFormDialog({
 }: Readonly<CampaignFormDialogProps>) {
   const t = getTranslations('weldads').module;
   const isEdit = !!campaign;
-  const selectedAccounts = accounts.filter((account) => account.isSelected);
+  const selectedAccounts = useMemo(() => accounts.filter((account) => account.isSelected), [accounts]);
+  // A string, so the reset below runs when the first account changes, not on
+  // every render (a new array each time looped until React gave up).
+  const defaultAccountId = selectedAccounts[0]?.id ?? '';
 
   const schema = z
     .object({
@@ -118,7 +121,7 @@ export function CampaignFormDialog({
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      adAccountId: campaign?.adAccountId ?? selectedAccounts[0]?.id ?? '',
+      adAccountId: campaign?.adAccountId ?? defaultAccountId,
       name: campaign?.name ?? '',
       objective: (campaign?.objective as AdCampaignObjective | undefined) ?? 'OUTCOME_TRAFFIC',
       dailyBudget: minorToMajor(campaign?.dailyBudget),
@@ -130,14 +133,14 @@ export function CampaignFormDialog({
   useEffect(() => {
     if (!open) return;
     form.reset({
-      adAccountId: campaign?.adAccountId ?? selectedAccounts[0]?.id ?? '',
+      adAccountId: campaign?.adAccountId ?? defaultAccountId,
       name: campaign?.name ?? '',
       objective: (campaign?.objective as AdCampaignObjective | undefined) ?? 'OUTCOME_TRAFFIC',
       dailyBudget: minorToMajor(campaign?.dailyBudget),
       lifetimeBudget: minorToMajor(campaign?.lifetimeBudget),
       startPaused: true,
     });
-  }, [campaign, form, open, selectedAccounts]);
+  }, [campaign, form, open, defaultAccountId]);
 
   const createMutation = useCreateWeldAdsCampaign();
   const updateMutation = useUpdateWeldAdsCampaign();

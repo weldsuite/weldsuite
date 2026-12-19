@@ -10,8 +10,9 @@ export default function OnboardingPage() {
   const { userId, isLoaded } = useAuth();
   const router = useRouter();
 
-  // Default the country to the user's locale instead of hardcoding NL.
-  const detectedCountry = useMemo(() => detectUserCountry(), []);
+  // The country picker starts where the connection comes from (the server's
+  // geo lookup); the browser's languages are the guess when it can't tell.
+  const browserCountry = useMemo(() => detectUserCountry(), []);
 
   useEffect(() => {
     if (isLoaded && !userId) {
@@ -23,5 +24,5 @@ export default function OnboardingPage() {
     return <PageLoader />;
   }
 
-  return <OnboardingPageClient detectedCountry={detectedCountry} />;
+  return <OnboardingPageClient browserCountry={browserCountry} />;
 }

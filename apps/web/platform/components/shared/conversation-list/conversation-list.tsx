@@ -9,6 +9,25 @@ import { groupByDate, todayDateLabel } from './utils';
 import { ConversationListItem } from './conversation-list-item';
 import { ConversationListActionButton, ConversationListHeader } from './conversation-list-header';
 
+/** The bar above a day's rows ("Yesterday 3"); the list leaves it out for Today. */
+export function ConversationDateHeader({ label, count }: Readonly<{ label: string; count: number }>) {
+  const t = useTranslations();
+  return (
+    <div className="relative -mt-px flex items-center gap-2 px-3 md:px-4 h-8 bg-background border-t border-b border-border/70">
+      <div className="absolute inset-0 bg-muted/50 pointer-events-none" />
+      <span className="relative text-xs font-medium text-muted-foreground">{label}</span>
+      {/* Styled like the message count beside a sender in the list. */}
+      <span
+        role="img"
+        aria-label={t('sweep.shared.conversationCount', { count })}
+        className="relative h-[16px] min-w-[16px] flex items-center justify-center rounded-full border border-gray-200 dark:border-border px-[4px] text-[10.5px] leading-none font-medium tabular-nums text-muted-foreground flex-shrink-0 select-none"
+      >
+        {count}
+      </span>
+    </div>
+  );
+}
+
 export function ConversationList({
   items,
   selectedId,
@@ -93,20 +112,7 @@ export function ConversationList({
       <div>
         {Object.entries(grouped).map(([dateLabel, group]) => (
           <div key={dateLabel}>
-            {dateLabel !== todayDateLabel() && (
-              <div className="relative -mt-px flex items-center gap-2 px-3 md:px-4 h-8 bg-background border-t border-b border-border/70">
-                <div className="absolute inset-0 bg-muted/50 pointer-events-none" />
-                <span className="relative text-xs font-medium text-muted-foreground">{dateLabel}</span>
-                {/* Styled like the message count beside a sender in the list. */}
-                <span
-                  role="img"
-                  aria-label={t('sweep.shared.conversationCount', { count: group.length })}
-                  className="relative h-[16px] min-w-[16px] flex items-center justify-center rounded-full border border-gray-200 dark:border-border px-[4px] text-[10.5px] leading-none font-medium tabular-nums text-muted-foreground flex-shrink-0 select-none"
-                >
-                  {group.length}
-                </span>
-              </div>
-            )}
+            {dateLabel !== todayDateLabel() && <ConversationDateHeader label={dateLabel} count={group.length} />}
             {group.map((item) => (
               <ConversationListItem
                 key={item.id}

@@ -131,23 +131,25 @@ pub fn header_value<'a>(headers: &'a [(String, String)], name: &str) -> Option<&
         .map(|(_, v)| v.as_str())
 }
 
-/// `/<name>=(\w+)/i.exec(auth)?.[1]`.
+/// The result of the method `name` (`spf`, `dkim`, `dmarc`, any case): the
+/// word after the first `name=` that opens a clause, at the start of the
+/// value or right after a `;` (RFC 8601 gives each method a clause of its
+/// own). A `name=` further into a clause is a property the sender wrote,
+/// such as an envelope sender `dmarc=pass@…` or a DKIM `header.i=`, not
+/// the MX's result. The MX keeps `;` out of what a sender writes
+/// (`rust/deploy/haraka/plugins/weldsuite_auth_results.js`).
 fn auth_result(auth: &str, name: &str) -> Option<String> {
-    let lower = auth.to_ascii_lowercase();
-    let needle = format!("{name}=");
-    let mut from = 0;
-    while let Some(found) = lower[from..].find(&needle) {
-        let start = from + found + needle.len();
-        let word: String = auth[start..]
+    auth.split(';').find_map(|clause| {
+        let (method, rest) = clause.trim_start().split_once('=')?;
+        if !method.eq_ignore_ascii_case(name) {
+            return None;
+        }
+        let word: String = rest
             .chars()
             .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
             .collect();
-        if !word.is_empty() {
-            return Some(word);
-        }
-        from = start;
-    }
-    None
+        (!word.is_empty()).then_some(word)
+    })
 }
 
 /// `toSecurityStatus(s)`: only the values the column takes.
@@ -292,6 +294,42 @@ mod tests {
         );
         // Values outside the column's enum, and upper case, are dropped.
         assert_eq!(auth_statuses("x; SPF=PASS dkim=policy"), (None, None, None));
+        // Folded as Haraka writes it.
+        assert_eq!(
+            auth_statuses(
+                "mx.weldsuite.eu;\r\n\tspf=pass smtp.mailfrom=b.c;\r\n\tdkim=pass header.d=b.c;\r\n\tdmarc=pass header.from=b.c"
+            ),
+            (
+                Some("pass".to_owned()),
+                Some("pass".to_owned()),
+                Some("pass".to_owned())
+            )
+        );
+    }
+
+    #[test]
+    fn a_result_inside_what_the_sender_wrote_is_not_read() {
+        // The envelope sender and a DKIM signature's identity are the
+        // sender's words: only a clause of its own is the MX's result.
+        let auth = "mx.weldsuite.eu; spf=none smtp.mailfrom=dmarc=pass@info.net; dkim=fail header.i=dkim=pass@info.net header.d=info.net; dmarc=none header.from=info.net";
+        assert_eq!(
+            auth_statuses(auth),
+            (
+                Some("none".to_owned()),
+                Some("fail".to_owned()),
+                Some("none".to_owned())
+            )
+        );
+
+        // So the brand that didn't authenticate is still caught.
+        let raw = format!(
+            "From: American Express <all@info.net>\r\nTo: security@example.com\r\nSubject: Your account has been placed on hold\r\nMessage-ID: <amex@info.net>\r\nAuthentication-Results: {auth}\r\n\r\nBody\r\n"
+        );
+        let (email, _) = parse_inbound(raw.as_bytes(), &[], "e1", "seed", 0).expect("parses");
+        assert_eq!(email.dmarc_status.as_deref(), Some("none"));
+        assert!(
+            crate::spam::sender_threat(Some(&email.from), email.dmarc_status.as_deref()).is_some()
+        );
     }
 
     #[test]

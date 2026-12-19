@@ -1,13 +1,15 @@
-//! `weldsuite cron panel-compact` (every 15 minutes): WeldPanel's daytime
-//! table upkeep on the Kubernetes editions (ADR EVT-019), so reports don't
-//! wait for the night to read few files. `panel-writer` commits each table
+//! `weldsuite cron panel-compact` (every 15 minutes): the lakehouse's
+//! daytime table upkeep on the Kubernetes editions, WeldPanel's tables (ADR
+//! EVT-019) and the app analytics history (ADR EVT-023), so reports don't
+//! wait for the night to read few files. The writers commit each table
 //! every few minutes, one small file per partition it has rows for and one
 //! manifest per commit; by evening a day's partition is a few hundred files
 //! and a scan reads a few hundred manifests. In order, each step on its own
 //! (one that fails is reported and the next runs):
 //!
 //! 1. **Compaction** of the partitions of today and yesterday (UTC) of
-//!    `events_v1` and `replay_chunks_v1`, and of every workspace's partition
+//!    the tables partitioned by day (`events_v1`, `replay_chunks_v1`,
+//!    `entity_events_v1`), and of every workspace's partition
 //!    of the other tables, that have [`CompactSettings::min_small_files`]
 //!    small files or more, in commits of at most
 //!    `weldsuite_lakehouse::COMPACT_BATCH_BYTES` of them.
@@ -28,7 +30,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 use time::OffsetDateTime;
-use weldsuite_lakehouse::{Lakehouse, PanelTable};
+use weldsuite_lakehouse::{LakeTable, Lakehouse};
 
 /// The daytime upkeep's knobs.
 #[derive(Debug, Clone)]
@@ -89,7 +91,7 @@ pub(crate) async fn run(
     let today = day_of(now);
     let recent = |_: &str, day: Option<i32>| day.is_none_or(|day| day == today || day == today - 1);
     let mut compacted = BTreeMap::new();
-    for table in PanelTable::ALL {
+    for table in LakeTable::ALL {
         match lake
             .compact_small_files(table, recent, settings.min_small_files)
             .await
@@ -114,7 +116,7 @@ pub(crate) async fn run(
 
     // 2. Manifest merging.
     let mut merged = Vec::new();
-    for table in PanelTable::ALL {
+    for table in LakeTable::ALL {
         match lake.merge_manifests(table).await {
             Ok(Some(_)) => merged.push(table.name()),
             Ok(None) => {}
@@ -130,7 +132,7 @@ pub(crate) async fn run(
     let superseded_before_ms = millis(now - settings.superseded_grace);
     let mut expired_snapshots = 0_usize;
     let mut deleted_files = 0_usize;
-    for table in PanelTable::ALL {
+    for table in LakeTable::ALL {
         match lake
             .expire_settled_snapshots(
                 table,

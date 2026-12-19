@@ -72,6 +72,34 @@ export const weldpanelObserve = {
     },
   },
 
+  /** A tracked user's or group's WeldCRM record (ADR PANEL-017), on its panel. */
+  crmLink: {
+    title: 'WeldCRM',
+    notLinked: {
+      person: 'Not linked to a WeldCRM person.',
+      group: 'Not linked to a WeldCRM company.',
+    },
+    source: {
+      manual: 'Linked by hand',
+      email: 'Same email address',
+      property: 'Matched by domain or name',
+    },
+    rejected: '{name} was turned down as the match.',
+    link: 'Link',
+    change: 'Change',
+    unlink: 'Unlink',
+    notThisOne: 'Not this one',
+    undo: 'Undo',
+    searchPeople: 'Search people…',
+    searchCompanies: 'Search companies…',
+    linked: 'Linked to {name}.',
+    unlinked: 'Link removed.',
+    turnedDown: 'Match turned down.',
+    restored: 'Match restored.',
+    failed: 'Could not change the WeldCRM link.',
+    loadFailed: 'Could not load the WeldCRM link.',
+  },
+
   recordings: {
     title: 'Recordings',
     description: 'Watch how visitors use your site, with frustration signals and AI summaries.',

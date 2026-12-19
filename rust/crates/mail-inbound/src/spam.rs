@@ -45,6 +45,49 @@ const SPAM_LEXICON: [&str; 22] = [
     "urgent overschrijving",
 ];
 
+/// The account-alert phrasing phishing puts in a subject, in English and
+/// Dutch. Real alerts come from a domain that passes DMARC, so these only
+/// count when the message did not.
+const ACCOUNT_ALERT_LEXICON: &[&str] = &[
+    "placed on hold",
+    "account on hold",
+    "account has been suspended",
+    "account suspended",
+    "account will be suspended",
+    "account has been locked",
+    "account locked",
+    "account has been limited",
+    "account has been restricted",
+    "account will be closed",
+    "account will be deactivated",
+    "account has been disabled",
+    "unusual activity",
+    "unusual sign-in",
+    "suspicious activity",
+    "suspicious sign-in",
+    "verify your identity",
+    "confirm your identity",
+    "password expires",
+    "password will expire",
+    "password has expired",
+    "mailbox is full",
+    "mailbox quota",
+    "account geblokkeerd",
+    "account is geblokkeerd",
+    "rekening geblokkeerd",
+    "pas geblokkeerd",
+    "account opgeschort",
+    "account wordt opgeschort",
+    "account wordt gesloten",
+    "ongebruikelijke activiteit",
+    "verdachte activiteit",
+    "bevestig uw identiteit",
+    "verifieer uw identiteit",
+    "wachtwoord verloopt",
+    "wachtwoord is verlopen",
+    "mailbox is vol",
+];
+
 const FREE_MAIL_DOMAINS: [&str; 46] = [
     "gmail.com",
     "googlemail.com",
@@ -177,8 +220,101 @@ fn is_auth_fail(status: Option<&str>) -> bool {
     matches!(status, Some("fail" | "softfail"))
 }
 
-fn is_auth_absent(status: Option<&str>) -> bool {
-    matches!(status, None | Some("" | "none"))
+/// Whether the subject reads like an account alert ("your account has been
+/// placed on hold").
+fn is_account_alert(subject: &str) -> bool {
+    let lower = subject.to_lowercase();
+    ACCOUNT_ALERT_LEXICON
+        .iter()
+        .any(|term| lower.contains(term))
+}
+
+/// Why a sender looks like phishing ([`sender_threat`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SenderThreatReason {
+    /// A brand's name on a free mailbox (`PayPal <paypal.help@gmail.com>`).
+    BrandFreeMail,
+    /// A brand's name on mail its From domain did not authenticate: no
+    /// DMARC pass. The brands on the list all publish DMARC, so their own
+    /// mail passes.
+    BrandUnauthenticated,
+}
+
+impl SenderThreatReason {
+    /// The `reason` of the message's `threats` entry.
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::BrandFreeMail => "brand_free_mail",
+            Self::BrandUnauthenticated => "brand_unauthenticated",
+        }
+    }
+
+    /// The spam scorer's reason.
+    fn spam_reason(self) -> &'static str {
+        match self {
+            Self::BrandFreeMail => "from_brand_free_mail",
+            Self::BrandUnauthenticated => "from_brand_unauthenticated",
+        }
+    }
+}
+
+/// A sender posing as a brand: the message is probably phishing. It goes
+/// to Spam and the message view warns about it ([`crate::threats`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SenderThreat {
+    pub reason: SenderThreatReason,
+    /// The display name as the message gave it, trimmed, at most 100
+    /// characters.
+    pub name: String,
+    /// The From address's domain.
+    pub domain: String,
+}
+
+/// The brand `from`'s display name claims, matched on whole words.
+fn named_brand(from: &EmailAddress) -> Option<&'static str> {
+    let lower = from.name.as_deref().unwrap_or_default().to_lowercase();
+    let mut words = String::new();
+    let mut in_gap = false;
+    for c in lower.chars() {
+        if c.is_ascii_lowercase() || c.is_ascii_digit() {
+            words.push(c);
+            in_gap = false;
+        } else if !in_gap {
+            words.push(' ');
+            in_gap = true;
+        }
+    }
+    let words = js_trim(&words);
+    if words.is_empty() {
+        return None;
+    }
+    let padded = format!(" {words} ");
+    IMPERSONATED_BRANDS
+        .iter()
+        .find(|brand| padded.contains(&format!(" {brand} ")))
+        .copied()
+}
+
+/// Whether `from` poses as a brand: a brand's name on a free mailbox, or on
+/// mail that did not pass DMARC for its From domain (`dmarc` is the
+/// message's DMARC result).
+pub fn sender_threat(from: Option<&EmailAddress>, dmarc: Option<&str>) -> Option<SenderThreat> {
+    let from = from?;
+    let domain = domain_of(&from.email)?;
+    named_brand(from)?;
+    let reason = if FREE_MAIL_DOMAINS.contains(&domain.as_str()) {
+        SenderThreatReason::BrandFreeMail
+    } else if dmarc != Some("pass") {
+        SenderThreatReason::BrandUnauthenticated
+    } else {
+        return None;
+    };
+    let name = js_trim(from.name.as_deref().unwrap_or_default());
+    Some(SenderThreat {
+        reason,
+        name: name.chars().take(100).collect(),
+        domain,
+    })
 }
 
 /// `parseReplyToEmail(raw)`.
@@ -380,36 +516,6 @@ fn is_display_name_spoof(from: &EmailAddress, recipients: &[String]) -> bool {
     false
 }
 
-/// `isBrandOnFreeMail(from)`.
-fn is_brand_on_free_mail(from: &EmailAddress) -> bool {
-    let Some(domain) = domain_of(&from.email) else {
-        return false;
-    };
-    if !FREE_MAIL_DOMAINS.contains(&domain.as_str()) {
-        return false;
-    }
-    let lower = from.name.as_deref().unwrap_or_default().to_lowercase();
-    let mut words = String::new();
-    let mut in_gap = false;
-    for c in lower.chars() {
-        if c.is_ascii_lowercase() || c.is_ascii_digit() {
-            words.push(c);
-            in_gap = false;
-        } else if !in_gap {
-            words.push(' ');
-            in_gap = true;
-        }
-    }
-    let words = js_trim(&words);
-    if words.is_empty() {
-        return false;
-    }
-    let padded = format!(" {words} ");
-    IMPERSONATED_BRANDS
-        .iter()
-        .any(|brand| padded.contains(&format!(" {brand} ")))
-}
-
 /// `scoreInboundSpam(email, options)`.
 pub fn score_inbound_spam(email: &SpamInput<'_>, options: &SpamOptions) -> SpamScore {
     let recipients: Vec<String> = options.recipient_emails.clone().unwrap_or_else(|| {
@@ -441,8 +547,16 @@ pub fn score_inbound_spam(email: &SpamInput<'_>, options: &SpamOptions) -> SpamS
     }
     if is_auth_fail(spf) && dkim == Some("fail") && dmarc == Some("fail") {
         signals.push((2, "auth_all_fail"));
-    } else if is_auth_absent(spf) && is_auth_absent(dkim) && is_auth_absent(dmarc) {
-        signals.push((1, "auth_all_missing"));
+    } else if ![spf, dkim, dmarc].contains(&Some("pass")) {
+        // Nothing vouches for the sender: no SPF, DKIM or DMARC pass. The
+        // big mailbox providers have required SPF or DKIM of every sender
+        // since 2024, so real mail rarely looks like this.
+        signals.push((2, "unauthenticated"));
+    }
+    // "Your account has been placed on hold" from a domain that did not
+    // authenticate it: real account alerts pass DMARC.
+    if dmarc != Some("pass") && is_account_alert(email.subject.unwrap_or_default()) {
+        signals.push((3, "subject_account_alert"));
     }
 
     if !options.attachment_names.is_empty() && has_executable_attachment(&options.attachment_names)
@@ -476,8 +590,8 @@ pub fn score_inbound_spam(email: &SpamInput<'_>, options: &SpamOptions) -> SpamS
     if is_display_name_spoof(from, &recipients) {
         signals.push((3, "from_display_spoof"));
     }
-    if is_brand_on_free_mail(from) {
-        signals.push((SPAM_SCORE_THRESHOLD, "from_brand_free_mail"));
+    if let Some(threat) = sender_threat(Some(from), dmarc) {
+        signals.push((SPAM_SCORE_THRESHOLD, threat.reason.spam_reason()));
     }
     let reply_to = parse_reply_to(header_value(email.headers, "reply-to"));
     let from_domain = domain_of(&from.email);
@@ -518,6 +632,116 @@ mod tests {
             embedded_email("x support@weldmail.com").as_deref(),
             Some("support@weldmail.com")
         );
+    }
+
+    fn scored(
+        from: &EmailAddress,
+        subject: &str,
+        auth: [Option<&str>; 3],
+        ham_thread: bool,
+    ) -> SpamScore {
+        let to = [EmailAddress::new("security@weldsuite.org", None)];
+        score_inbound_spam(
+            &SpamInput {
+                from: Some(from),
+                to: &to,
+                subject: Some(subject),
+                text_body: Some("Please review your account."),
+                spf_status: auth[0],
+                dkim_status: auth[1],
+                dmarc_status: auth[2],
+                ..SpamInput::default()
+            },
+            &SpamOptions {
+                is_existing_ham_thread: ham_thread,
+                ..SpamOptions::default()
+            },
+        )
+    }
+
+    const NONE: [Option<&str>; 3] = [Some("none"), Some("none"), Some("none")];
+    const PASS: [Option<&str>; 3] = [Some("pass"), Some("pass"), Some("pass")];
+
+    #[test]
+    fn a_brand_that_did_not_authenticate_is_phishing() {
+        // The message from 2026-12-18: no SPF, DKIM or DMARC for info.net.
+        let amex = EmailAddress::new("all@info.net", Some("American Express"));
+        let spam = scored(&amex, "Your account has been placed on hold", NONE, false);
+        assert!(spam.is_spam);
+        assert_eq!(
+            spam.reasons,
+            [
+                "unauthenticated",
+                "subject_account_alert",
+                "from_brand_unauthenticated"
+            ]
+        );
+        assert_eq!(
+            sender_threat(Some(&amex), Some("none")),
+            Some(SenderThreat {
+                reason: SenderThreatReason::BrandUnauthenticated,
+                name: "American Express".to_owned(),
+                domain: "info.net".to_owned(),
+            })
+        );
+        // A correspondent already in a conversation keeps the thread's cap,
+        // unless DMARC failed (a thread hijack).
+        let in_thread = scored(&amex, "Re: hello", NONE, true);
+        assert_eq!(
+            (in_thread.score, in_thread.is_spam),
+            (SPAM_SCORE_THRESHOLD - 1, false)
+        );
+        let failed = [Some("pass"), Some("none"), Some("fail")];
+        assert!(scored(&amex, "Re: hello", failed, true).is_spam);
+        assert!(sender_threat(Some(&amex), failed[2]).is_some());
+    }
+
+    #[test]
+    fn the_brand_itself_and_other_names_are_not() {
+        let real = EmailAddress::new(
+            "americanexpress@welcome.americanexpress.com",
+            Some("American Express"),
+        );
+        let alert = scored(&real, "Your account has been placed on hold", PASS, false);
+        assert_eq!((alert.score, alert.is_spam), (0, false));
+        assert_eq!(sender_threat(Some(&real), Some("pass")), None);
+        // A brand's word inside another word is no brand.
+        let other = EmailAddress::new("jan@example.nl", Some("Jan Amexico"));
+        assert_eq!(sender_threat(Some(&other), Some("none")), None);
+        // A free mailbox is suspect even when Gmail's DMARC passes.
+        let free = EmailAddress::new("paypal.help@gmail.com", Some("PayPal Support"));
+        assert_eq!(
+            sender_threat(Some(&free), Some("pass")).map(|t| t.reason),
+            Some(SenderThreatReason::BrandFreeMail)
+        );
+    }
+
+    #[test]
+    fn unauthenticated_mail_needs_more_to_be_spam() {
+        let alice = EmailAddress::new("alice@example.com", Some("Alice"));
+        let plain = scored(&alice, "Project update", NONE, false);
+        assert_eq!((plain.score, plain.is_spam), (2, false));
+        assert_eq!(plain.reasons, ["unauthenticated"]);
+        // A permerror vouches for nothing either.
+        let permerror = scored(
+            &alice,
+            "Project update",
+            [Some("permerror"), None, Some("none")],
+            false,
+        );
+        assert_eq!(permerror.reasons, ["unauthenticated"]);
+        // Any pass is enough.
+        let spf = scored(
+            &alice,
+            "Project update",
+            [Some("pass"), Some("none"), Some("none")],
+            false,
+        );
+        assert_eq!(spf.score, 0);
+        // An account alert on unauthenticated mail is.
+        let alert = scored(&alice, "Unusual activity on your account", NONE, false);
+        assert!(alert.is_spam);
+        assert_eq!(alert.reasons, ["unauthenticated", "subject_account_alert"]);
     }
 
     #[test]

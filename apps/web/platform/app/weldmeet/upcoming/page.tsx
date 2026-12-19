@@ -31,7 +31,8 @@ import {
   Pencil,
 } from 'lucide-react';
 import { VideoCameraIcon } from '../components/video-camera-icon';
-import { format, isToday, isTomorrow, startOfDay, addDays, isBefore, startOfMonth, addMonths, startOfYear, addYears } from 'date-fns';
+import { format, addYears, isToday, isTomorrow } from 'date-fns';
+import { isInUpcomingDateGroup, matchesUpcomingDateFilter, type UpcomingDateGroup } from './date-groups';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -50,23 +51,7 @@ import { useWorkspaceId } from '@/contexts/workspace-context';
 import { buildMeetingShareUrl } from '@/lib/weldmeet/share-link';
 import { getInvitedParticipants, getMeetingOrganizer } from '@/lib/weldmeet/meeting-people';
 
-interface UpcomingDateBoundaries {
-  thisWeekEnd: Date;
-  nextWeekEnd: Date;
-  thisMonthEnd: Date;
-}
-
-type UpcomingFilterMatcher = (m: Meeting, value: string, bounds: UpcomingDateBoundaries) => boolean;
-
-function getUpcomingDateBoundaries(): UpcomingDateBoundaries {
-  const now = new Date();
-  const thisWeekEnd = startOfDay(addDays(now, 7 - now.getDay()));
-  return {
-    thisWeekEnd,
-    nextWeekEnd: addDays(thisWeekEnd, 7),
-    thisMonthEnd: startOfMonth(addMonths(now, 1)),
-  };
-}
+type UpcomingFilterMatcher = (m: Meeting, value: string, now: Date) => boolean;
 
 function matchesParticipantCount(count: number, value: string): boolean {
   switch (value) {
@@ -78,37 +63,25 @@ function matchesParticipantCount(count: number, value: string): boolean {
   }
 }
 
-function matchesDateBucket(d: Date, value: string, b: UpcomingDateBoundaries): boolean {
-  switch (value) {
-    case 'today': return isToday(d);
-    case 'tomorrow': return isTomorrow(d);
-    case 'this-week': return !isToday(d) && !isTomorrow(d) && isBefore(d, b.thisWeekEnd);
-    case 'next-week': return !isBefore(d, b.thisWeekEnd) && isBefore(d, b.nextWeekEnd);
-    case 'this-month': return !isBefore(d, b.nextWeekEnd) && isBefore(d, b.thisMonthEnd);
-    case 'later': return !isBefore(d, b.thisMonthEnd);
-    default: return true;
-  }
-}
-
 /** One predicate per filter field; the `is` / `is not` operator is applied by the caller. */
 const UPCOMING_FILTER_MATCHERS = new Map<string, UpcomingFilterMatcher>([
   ['organizer', (m, value) => getMeetingOrganizer(m)?.userId === value],
   ['meetingType', (m, value) => m.meetingType === value],
   ['participants', (m, value) => matchesParticipantCount(getInvitedParticipants(m).length, value)],
   // An unscheduled meeting has no date, so it is in no date bucket.
-  ['date', (m, value, bounds) => !!m.scheduledStart && matchesDateBucket(new Date(m.scheduledStart), value, bounds)],
+  ['date', (m, value, now) => !!m.scheduledStart && matchesUpcomingDateFilter(new Date(m.scheduledStart), value, now)],
   ['accessType', (m, value) => m.accessType === value],
 ]);
 
 function applyUpcomingFilters(items: Meeting[], filters: ActiveFilter[]): Meeting[] {
-  const bounds = getUpcomingDateBoundaries();
+  const now = new Date();
   let result = items;
   for (const filter of filters) {
     if (!filter.operator || !filter.value) continue;
     const matcher = UPCOMING_FILTER_MATCHERS.get(filter.field);
     if (!matcher) continue;
     const isOp = filter.operator === 'is';
-    result = result.filter(m => matcher(m, filter.value, bounds) === isOp);
+    result = result.filter(m => matcher(m, filter.value, now) === isOp);
   }
   return result;
 }
@@ -208,37 +181,23 @@ export default function UpcomingMeetingsPage() {
 
   const groupConfigs: GroupConfig<Meeting>[] = useMemo(() => {
     const now = new Date();
-    const endOfThisWeek = startOfDay(addDays(now, 7 - now.getDay()));
-    const endOfNextWeek = addDays(endOfThisWeek, 7);
-    const endOfThisMonth = startOfMonth(addMonths(now, 1));
-    const endOfNextMonth = startOfMonth(addMonths(now, 2));
-    const endOfThisYear = startOfYear(addYears(now, 1));
-    const endOfNextYear = startOfYear(addYears(now, 2));
 
     // A date group holds the meetings that are scheduled and not live: a live
-    // one is in "Live now", an unscheduled one in "Not scheduled".
-    const inDateGroup = (m: Meeting, test: (d: Date) => boolean): boolean => {
-      if (m.status === 'in_progress') return false;
-      const d = getScheduledDate(m);
-      return !!d && test(d);
-    };
+    // one is in "Live now", an unscheduled one in "Not scheduled". Each
+    // scheduled meeting is in exactly one date group (`upcomingDateGroup`).
+    const inDateGroup = (group: UpcomingDateGroup) => (m: Meeting): boolean =>
+      m.status !== 'in_progress' && isInUpcomingDateGroup(group, getScheduledDate(m), now);
 
     return [
       { id: 'live-now', label: t.upcomingPage.groups.liveNow, sortOrder: 0, filter: (m) => m.status === 'in_progress' },
-      { id: 'today', label: t.upcomingPage.filters.today, sortOrder: 1, filter: (m) => inDateGroup(m, isToday) },
-      { id: 'tomorrow', label: t.upcomingPage.filters.tomorrow, sortOrder: 2, filter: (m) => inDateGroup(m, isTomorrow) },
-      { id: 'this-week', label: t.upcomingPage.filters.thisWeek, sortOrder: 3, filter: (m) => inDateGroup(m, (d) =>
-        !isToday(d) && !isTomorrow(d) && isBefore(d, endOfThisWeek)) },
-      { id: 'next-week', label: t.upcomingPage.filters.nextWeek, sortOrder: 4, filter: (m) => inDateGroup(m, (d) =>
-        !isBefore(d, endOfThisWeek) && isBefore(d, endOfNextWeek)) },
-      { id: 'this-month', label: t.upcomingPage.filters.thisMonth, sortOrder: 5, filter: (m) => inDateGroup(m, (d) =>
-        !isBefore(d, endOfNextWeek) && isBefore(d, endOfThisMonth)) },
-      { id: 'next-month', label: t.upcomingPage.groups.nextMonth, sortOrder: 6, filter: (m) => inDateGroup(m, (d) =>
-        !isBefore(d, endOfThisMonth) && isBefore(d, endOfNextMonth)) },
-      { id: 'this-year', label: format(now, 'yyyy'), sortOrder: 7, filter: (m) => inDateGroup(m, (d) =>
-        !isBefore(d, endOfNextMonth) && isBefore(d, endOfThisYear)) },
-      { id: 'next-year', label: format(addYears(now, 1), 'yyyy'), sortOrder: 8, filter: (m) => inDateGroup(m, (d) =>
-        !isBefore(d, endOfThisYear) && isBefore(d, endOfNextYear)) },
+      { id: 'today', label: t.upcomingPage.filters.today, sortOrder: 1, filter: inDateGroup('today') },
+      { id: 'tomorrow', label: t.upcomingPage.filters.tomorrow, sortOrder: 2, filter: inDateGroup('tomorrow') },
+      { id: 'this-week', label: t.upcomingPage.filters.thisWeek, sortOrder: 3, filter: inDateGroup('this-week') },
+      { id: 'next-week', label: t.upcomingPage.filters.nextWeek, sortOrder: 4, filter: inDateGroup('next-week') },
+      { id: 'this-month', label: t.upcomingPage.filters.thisMonth, sortOrder: 5, filter: inDateGroup('this-month') },
+      { id: 'next-month', label: t.upcomingPage.groups.nextMonth, sortOrder: 6, filter: inDateGroup('next-month') },
+      { id: 'this-year', label: format(now, 'yyyy'), sortOrder: 7, filter: inDateGroup('this-year') },
+      { id: 'next-year', label: format(addYears(now, 1), 'yyyy'), sortOrder: 8, filter: inDateGroup('next-year') },
       { id: 'not-scheduled', label: t.upcomingPage.groups.notScheduled, sortOrder: 9, filter: (m) =>
         m.status !== 'in_progress' && !m.scheduledStart },
     ];

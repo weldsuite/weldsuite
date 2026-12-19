@@ -1,6 +1,5 @@
 
-import { lazy, Suspense, useEffect, useState, useCallback } from 'react';
-import { usePathname } from '@/lib/router';
+import { lazy, Suspense, useEffect, useCallback, useState } from 'react';
 import { useMobileNav } from '@/contexts/mobile-nav-context';
 import { useWeldAgentSafe } from '@/components/weldagent-wrapper';
 import { loadWeldAgentPanel } from '@/components/weldagent/lazy-panel';
@@ -24,13 +23,19 @@ function prefetchWeldAgentPanel() {
   });
 }
 
-const DEFAULT_WELDAGENT_WIDTH = 400;
+// Each module's layout has its own drawer row, so the panel remounts when the
+// page moves to another module. It was open all along, so it shows there
+// without sliding in again.
+let panelWasOpen = false;
 
 export function GlobalAgentShortcut() {
-  const pathname = usePathname();
-  const { showWeldAgent, setShowWeldAgent, toggleWeldAgent, weldAgentWidth, setWeldAgentWidth, weldAgentLastPath, setWeldAgentLastPath, weldAgentPrefill, setWeldAgentPrefill, weldAgentSkipAnimation } = useMobileNav();
+  const { showWeldAgent, setShowWeldAgent, toggleWeldAgent, weldAgentWidth, weldAgentPrefill, setWeldAgentPrefill, weldAgentSkipAnimation } = useMobileNav();
   const weldAgentContext = useWeldAgentSafe();
-  const [forceNewConversation, setForceNewConversation] = useState(false);
+  const [stayedOpen, setStayedOpen] = useState(() => showWeldAgent && panelWasOpen);
+  if (stayedOpen && !showWeldAgent) setStayedOpen(false);
+  useEffect(() => {
+    panelWasOpen = showWeldAgent;
+  }, [showWeldAgent]);
 
   // Warm the lazy panel chunk during idle time so the first open is instant.
   useEffect(() => {
@@ -45,29 +50,6 @@ export function GlobalAgentShortcut() {
     const t = setTimeout(prefetchWeldAgentPanel, 1500);
     return () => clearTimeout(t);
   }, []);
-
-  // Determine if we should force a new conversation when opening
-  useEffect(() => {
-    if (showWeldAgent) {
-      // First time opening on this page, or path changed since last open:
-      // create a new conversation and reset the width
-      if (!weldAgentLastPath || weldAgentLastPath !== pathname) {
-        setForceNewConversation(true);
-        setWeldAgentWidth(DEFAULT_WELDAGENT_WIDTH);
-        setWeldAgentLastPath(pathname);
-      }
-      // If same path, keep existing conversation and width (forceNewConversation stays false)
-    }
-  }, [showWeldAgent, pathname, weldAgentLastPath, setWeldAgentLastPath, setWeldAgentWidth]);
-
-  // Reset state when path changes while panel is closed
-  useEffect(() => {
-    if (!showWeldAgent && weldAgentLastPath && weldAgentLastPath !== pathname) {
-      // Path changed while panel was closed - clear the last path and reset width so next open starts fresh
-      setWeldAgentLastPath(null);
-      setWeldAgentWidth(DEFAULT_WELDAGENT_WIDTH);
-    }
-  }, [pathname, showWeldAgent, weldAgentLastPath, setWeldAgentLastPath, setWeldAgentWidth]);
 
   // Handle keyboard shortcuts
   useEffect(() => {
@@ -89,11 +71,6 @@ export function GlobalAgentShortcut() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [showWeldAgent, toggleWeldAgent, setShowWeldAgent]);
 
-  // Callback when new conversation is created - reset the flag
-  const handleNewConversationCreated = useCallback(() => {
-    setForceNewConversation(false);
-  }, []);
-
   const handlePrefillConsumed = useCallback(() => {
     setWeldAgentPrefill(null);
   }, [setWeldAgentPrefill]);
@@ -109,9 +86,7 @@ export function GlobalAgentShortcut() {
         onClose={() => setShowWeldAgent(false)}
         entityContext={weldAgentContext?.entityContext ?? undefined}
         width={weldAgentWidth}
-        disableAnimation={weldAgentSkipAnimation}
-        forceNewConversation={forceNewConversation}
-        onNewConversationCreated={handleNewConversationCreated}
+        disableAnimation={weldAgentSkipAnimation || stayedOpen}
         prefillText={weldAgentPrefill}
         onPrefillConsumed={handlePrefillConsumed}
       />

@@ -17,7 +17,6 @@ use sqlx::PgPool;
 use time::OffsetDateTime;
 use weldsuite_db::orm;
 use weldsuite_reach_domain::schemas::WELDREACH_APP_CODE;
-use weldsuite_schema::master::app_catalog;
 use weldsuite_schema::tenant::workspace_installed_apps as installed;
 
 use crate::access::WorkspaceRef;
@@ -105,19 +104,10 @@ pub struct AppOutcome {
     pub warnings: Vec<String>,
 }
 
-/// Whether the catalogue says the app is on request only.
-async fn on_request_only(master: &PgPool, app_code: &str) -> StaffResult<bool> {
-    if app_code == WELDREACH_APP_CODE {
-        return Ok(true);
-    }
-    let requires: Option<bool> = app_catalog::Entity::find()
-        .select_only()
-        .column(app_catalog::Column::RequiresApproval)
-        .filter(app_catalog::Column::Code.eq(app_code))
-        .into_tuple()
-        .one(&orm(master))
-        .await?;
-    Ok(requires.unwrap_or(false))
+/// Whether the App Store lists the app as on request only.
+fn on_request_only(app_code: &str) -> bool {
+    app_code == WELDREACH_APP_CODE
+        || weldsuite_catalogs::store_app(app_code).is_some_and(|app| app.requires_approval)
 }
 
 /// Turn an app on or off in `workspace` (whose database is `tenant`), then
@@ -153,7 +143,7 @@ pub async fn change(
     if workspace.deleted {
         return Err(refuse("This workspace has been deleted.".to_owned()).await);
     }
-    if request.enable && on_request_only(master, request.app_code).await? {
+    if request.enable && on_request_only(request.app_code) {
         return Err(refuse(format!(
             "{} is on request only: approve the workspace's request with \
              `weldsuite admin access approve`.",

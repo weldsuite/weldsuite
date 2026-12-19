@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { releaseLeaveCallGuards } from '@weldsuite/weldmeet-ui/hooks/use-leave-call-guard';
 import { setRuntimeConfig } from '@/lib/runtime-config';
 
 const dial = vi.fn();
 const call = {
   isDialerOpen: true,
   setIsDialerOpen: vi.fn(),
-  callState: null,
+  callState: null as Record<string, unknown> | null,
   endCall: vi.fn(),
   dismissCall: vi.fn(),
   toggleMute: vi.fn(),
@@ -50,6 +51,8 @@ vi.mock('./call-dialing', async (importOriginal) => ({
 import { GlobalCallPanel } from './global-call-panel';
 
 const RECORD = 'sweep.weldcrm.globalCallPanel.recordCall';
+const recordSwitch = () => screen.getByRole('switch', { name: RECORD });
+const callButton = () => screen.getByRole('button', { name: 'sweep.weldcrm.globalCallPanel.call' });
 
 function dialFrom(provider: string, enableRecording?: boolean) {
   call.phoneNumbers = [{ id: 'vpn_1', phoneNumber: '+31201234567', provider, isDefault: true, enableRecording }];
@@ -63,11 +66,22 @@ describe('GlobalCallPanel recording switch', () => {
   });
   afterEach(() => setRuntimeConfig(null));
 
-  it('offers recording for a Telnyx number and asks for it', () => {
+  // Recording needs a reason and, in many countries, telling the other side:
+  // the switch starts off, and a call is recorded only once it is turned on.
+  it('offers recording for a Telnyx number, off until the caller turns it on', () => {
     dialFrom('telnyx');
-    expect(screen.getByText(RECORD)).toBeInTheDocument();
+    expect(recordSwitch()).not.toBeChecked();
 
-    fireEvent.click(screen.getByRole('button', { name: 'sweep.weldcrm.globalCallPanel.call' }));
+    fireEvent.click(callButton());
+    expect(dial).toHaveBeenCalledWith(expect.objectContaining({ fromNumber: '+31201234567', enableRecording: false }));
+  });
+
+  it('asks for a recording once the caller turns the switch on', () => {
+    dialFrom('telnyx');
+    fireEvent.click(recordSwitch());
+    expect(recordSwitch()).toBeChecked();
+
+    fireEvent.click(callButton());
     expect(dial).toHaveBeenCalledWith(expect.objectContaining({ fromNumber: '+31201234567', enableRecording: true }));
   });
 
@@ -82,9 +96,10 @@ describe('GlobalCallPanel recording switch', () => {
   it('offers recording for a LiveKit number that records, where the server records calls', () => {
     setRuntimeConfig({ backend: 'rust', modules: ['core', 'call'], unavailableFeatures: [] } as never);
     dialFrom('didww', true);
-    expect(screen.getByText(RECORD)).toBeInTheDocument();
+    expect(recordSwitch()).not.toBeChecked();
 
-    fireEvent.click(screen.getByRole('button', { name: 'sweep.weldcrm.globalCallPanel.call' }));
+    fireEvent.click(recordSwitch());
+    fireEvent.click(callButton());
     expect(dial).toHaveBeenCalledWith(expect.objectContaining({ fromNumber: '+31201234567', enableRecording: true }));
   });
 
@@ -92,5 +107,37 @@ describe('GlobalCallPanel recording switch', () => {
     setRuntimeConfig({ backend: 'rust', modules: ['core', 'call'], unavailableFeatures: ['call-recording'] } as never);
     dialFrom('didww', true);
     expect(screen.queryByText(RECORD)).not.toBeInTheDocument();
+  });
+});
+
+describe('GlobalCallPanel during a call', () => {
+  afterEach(() => {
+    call.callState = null;
+  });
+
+  /** Whether the browser would ask "Leave site?" before the page goes now. */
+  function wouldAskBeforeLeaving(): boolean {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+
+  it('asks before the page leaves, until signing out takes the prompt down', () => {
+    call.callState = {
+      status: 'connected',
+      direction: 'outbound',
+      toNumber: '+31612345678',
+      fromNumber: '+31201234567',
+      duration: 0,
+      isRecording: false,
+      isMuted: false,
+      isOnHold: false,
+    };
+    render(<GlobalCallPanel />);
+    expect(wouldAskBeforeLeaving()).toBe(true);
+
+    // What sign-out does first, before the call has re-rendered as ended.
+    releaseLeaveCallGuards();
+    expect(wouldAskBeforeLeaving()).toBe(false);
   });
 });

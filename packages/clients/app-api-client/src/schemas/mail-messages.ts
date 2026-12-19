@@ -97,13 +97,27 @@ export type ListMailMessagesQuery = z.infer<typeof listMailMessagesQuery>;
 
 /**
  * What the server found wrong with a received message (EU and self-hosted
- * editions; absent on Global). A message with any `infected` or `malicious`
- * entry was moved to Spam by the server.
+ * editions; absent on Global). A message with any `infected`, `malicious` or
+ * `phishing` entry was moved to Spam by the server.
  */
 export const mailLinkReasonCodeSchema = z.enum(['threat_feed', 'ip_host', 'userinfo', 'homograph']);
 export const mailLinkThreatKindSchema = z.enum(['malware', 'phishing']);
+/**
+ * Why the sender looks like phishing: a brand's name on a free mailbox, or on
+ * mail its From domain did not authenticate (no DMARC pass).
+ */
+export const mailSenderThreatReasonSchema = z.enum(['brand_free_mail', 'brand_unauthenticated']);
 
 export const mailThreatSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('sender'),
+    verdict: z.literal('phishing'),
+    reason: mailSenderThreatReasonSchema,
+    /** The display name the sender gave, such as "American Express". */
+    name: z.string(),
+    /** The domain the message really came from. */
+    domain: z.string(),
+  }),
   z.object({
     kind: z.literal('attachment'),
     verdict: z.literal('infected'),

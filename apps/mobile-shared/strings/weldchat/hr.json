@@ -163,7 +163,15 @@
       "chart": "Grafikon",
       "stats": "Brojke",
       "table": "Tablica",
-      "records": "Zapisi"
+      "records": "Zapisi",
+      "tasks": "Zadaci",
+      "events": "Događaji",
+      "tickets": "Zahtjevi",
+      "emails": "E-poruke",
+      "invoices": "Računi",
+      "pipeline": "Prodajni tijek",
+      "progress": "Napredak",
+      "activity": "Aktivnost"
     },
     "replyCount": {
       "one": "{count} odgovor",

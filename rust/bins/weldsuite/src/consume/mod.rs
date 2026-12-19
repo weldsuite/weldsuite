@@ -15,9 +15,12 @@
 //!   `max_retries + 1` times, with headers naming the subscriber, the hub
 //!   sequence, the deliveries and the last error.
 //!
-//! The subscribers not ported (analytics) have no
-//! consumer, so nothing waits for them: their events age out of the hub with
-//! everything else after seven days.
+//! The `analytics` subscriber, when the lakehouse is set up
+//! (`S3_BUCKET_PANEL`), is the lakehouse writer on the hub
+//! (`analytics_writer`, ADR EVT-023): every app's events into
+//! `analytics.entity_events_v1`, the app analytics history, one replica
+//! under a Valkey lease. Without the lakehouse it doesn't run, and the
+//! events age out of the hub after seven days.
 //!
 //! - **WeldReach sends** `REACH_SEND` (`reach.send`), with
 //!   `REACH_SEND_QUEUE=nats`: `weldsuite cron reach-send-sweep` publishes
@@ -47,7 +50,7 @@
 //!   `PANEL_STATE` (`panel.{identities,people,groups,replays}.v1.<ws>`),
 //!   which the collector publishes to, when `S3_BUCKET_PANEL` is set: the
 //!   `panel-writer` subscriber commits them to WeldPanel's Iceberg tables
-//!   (`panel_writer`, ADR EVT-019), one replica per table under a Valkey
+//!   (`lake_writer`, ADR EVT-019), one replica per table under a Valkey
 //!   lease. Bad rows go to `PANEL_DLQ`.
 //! - **WeldPanel's project state** `PANEL_STATE` (`panel.ops.v1.<ws>`): the
 //!   calls the collector makes where panel-ingest calls the `PanelProject`
@@ -65,10 +68,11 @@
 //! seconds after a batch, once its rows have settled) are waited for inside
 //! the same deadline.
 
+mod analytics_writer;
 mod config;
 mod dmarc;
+pub(crate) mod lake_writer;
 mod panel_state;
-pub(crate) mod panel_writer;
 
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -99,7 +103,7 @@ use weldsuite_subscribers::{
 };
 
 use config::{
-    BOOKS_OCR, BOUND_SEND, MAIL_INBOUND, MAIL_SENDING_EVENTS, MONEYBIRD_SYNC,
+    ANALYTICS, BOOKS_OCR, BOUND_SEND, MAIL_INBOUND, MAIL_SENDING_EVENTS, MONEYBIRD_SYNC,
     MailSendingEventsConfig, PANEL_STATE, PANEL_WRITER, REACH_SEND, REACH_WARMUP_ENGAGE,
     REACH_WARMUP_SEND,
 };
@@ -620,17 +624,20 @@ fn reach_inbound(
     })
 }
 
-/// The `panel-writer` subscriber: the store on the master database (its
-/// tables made where missing) and a lease per table in Valkey.
-async fn panel_writer(
+/// The lakehouse writers, `panel-writer` and `analytics`, on the `feeds`
+/// of those that run: the store on the master database (its tables made
+/// where missing) and a lease per table in Valkey
+/// (`weldsuite:lease:<subscriber>:<table>`).
+async fn lake_writer(
     panel: &config::PanelWriterConfig,
     config: &ConsumeConfig,
     master: &PgPool,
     services: &Services,
+    feeds: Vec<lake_writer::Feed>,
 ) -> Result<
     (
-        Arc<panel_writer::PanelWriter>,
-        Vec<(panel_writer::Feed, weldsuite_adapters_oss::ValkeyLease)>,
+        Arc<lake_writer::LakeWriter>,
+        Vec<(lake_writer::Feed, weldsuite_adapters_oss::ValkeyLease)>,
     ),
     Error,
 > {
@@ -639,25 +646,30 @@ async fn panel_writer(
     let url = config
         .valkey_url
         .as_deref()
-        .ok_or("panel-writer needs VALKEY_URL")?;
+        .ok_or("the lakehouse writers need VALKEY_URL")?;
     let valkey = connect_valkey(url).await?;
-    let feeds = panel_writer::feeds(&panel.streams)
+    let feeds = feeds
         .into_iter()
         .map(|feed| {
             let lease = weldsuite_adapters_oss::ValkeyLease::new(
                 valkey.clone(),
-                format!("weldsuite:lease:panel-writer:{}", feed.table.name()),
+                format!(
+                    "weldsuite:lease:{}:{}",
+                    feed.writer.name(),
+                    feed.table_name()
+                ),
                 &panel.holder,
                 panel.settings.lease_ttl,
             );
             (feed, lease)
         })
         .collect();
-    let writer = Arc::new(panel_writer::PanelWriter {
+    let writer = Arc::new(lake_writer::LakeWriter {
         lake,
         jetstream: services.bus.context().clone(),
         settings: panel.settings.clone(),
-        tenant_state: Arc::new(panel_writer::NoTenantState),
+        tenant_state: Arc::new(lake_writer::NoTenantState),
+        master: Some(master.clone()),
     });
     Ok((writer, feeds))
 }
@@ -967,8 +979,8 @@ async fn ensure_queue_streams(
         // both the replicas here.
         streams.extend(panel.streams.configs(config.stream_replicas));
         streams.push(dead_letter_stream_config(
-            panel_writer::DLQ_STREAM,
-            panel_writer::DLQ_SUBJECT,
+            lake_writer::DLQ_STREAM,
+            lake_writer::DLQ_SUBJECT,
             config.stream_replicas,
         ));
     }
@@ -1198,9 +1210,21 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
             reach_warmup.push(((*id).to_owned(), crate::reach::warmup_spec(kind), handler));
         }
     }
-    let panel_writer = match config.panel.as_ref() {
-        Some(panel) if config.subscribers.iter().any(|s| s == PANEL_WRITER) => {
-            Some(panel_writer(panel, &config, &master, &services).await?)
+    let runs = |id: &str| config.subscribers.iter().any(|s| s == id);
+    let lake_writers: Vec<&str> = [PANEL_WRITER, ANALYTICS]
+        .into_iter()
+        .filter(|id| runs(id))
+        .collect();
+    let lake_writer = match config.panel.as_ref() {
+        Some(panel) if !lake_writers.is_empty() => {
+            let mut feeds = Vec::new();
+            if runs(PANEL_WRITER) {
+                feeds.extend(lake_writer::feeds(&panel.streams));
+            }
+            if runs(ANALYTICS) {
+                feeds.push(analytics_writer::feed(&config));
+            }
+            Some(lake_writer(panel, &config, &master, &services, feeds).await?)
         }
         _ => None,
     };
@@ -1364,14 +1388,15 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
             stopping.clone(),
         )));
     }
-    if let Some((writer, feeds)) = panel_writer {
+    if let Some((writer, feeds)) = lake_writer {
         tracing::info!(
+            subscribers = lake_writers.join(","),
             tables = feeds.len(),
             flush_bytes = writer.settings.flush_bytes,
             flush_seconds = writer.settings.flush_after.as_secs(),
-            "consume: writing WeldPanel's tables"
+            "consume: writing the lakehouse tables"
         );
-        names.push(PANEL_WRITER.to_owned());
+        names.extend(lake_writers.iter().map(|id| (*id).to_owned()));
         tasks.extend(writer.spawn(feeds, &stopping));
     }
     if let Some((applier, lease)) = panel_state {
@@ -1556,7 +1581,9 @@ mod tests {
             .filter(|sub| sub.ported)
             .map(|sub| sub.id)
             .collect();
+        // `analytics` is the lakehouse writer's, not `run_consumer`'s.
         let mut expected = config::PORTED.to_vec();
+        expected.push(config::ANALYTICS);
         expected.sort_unstable();
         let mut ported_sorted = ported.clone();
         ported_sorted.sort_unstable();

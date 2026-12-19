@@ -18,9 +18,13 @@ import { getTranslations } from '@/lib/i18n';
 import { useWeldAgentChat } from '@/hooks/queries/use-ai-chat';
 import { useAgents } from '@/hooks/queries/use-agent-queries';
 import { fill } from '@/components/weldagent/visuals/chat-visual';
-import { specText } from './spec-editor';
 
 const PERSONA = '__weldagent__';
+
+/** A visual's spec as the AI sent it, for reading and copying. */
+function specText(visual: ChatVisual): string {
+  return JSON.stringify(visual, null, 2);
+}
 
 export function TryWithAi({ onOpen }: Readonly<{ onOpen: (visual: ChatVisual) => void }>) {
   const t = getTranslations('common').ai;
@@ -109,7 +113,7 @@ export function TryWithAi({ onOpen }: Readonly<{ onOpen: (visual: ChatVisual) =>
             <div className="mt-1.5 flex gap-1">
               <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2 text-xs" onClick={() => onOpen(visual)}>
                 <ArrowUpRight className="size-3.5" />
-                {g.openInEditor}
+                {g.openInGallery}
               </Button>
               <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2 text-xs" onClick={() => void copy(visual)}>
                 <Copy className="size-3.5" />

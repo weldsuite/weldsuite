@@ -93,6 +93,7 @@ import * as m_weldmeet_responses from './weldmeet-responses';
 import * as m_weldmerge from './weldmerge';
 import * as m_weldmerge_across from './weldmerge-across';
 import * as m_weldmerge_providers from './weldmerge-providers';
+import * as m_weldpanel_crm_links from './weldpanel-crm-links';
 import * as m_weldpanel_groups from './weldpanel-groups';
 import * as m_weldpanel_query from './weldpanel-query';
 import * as m_weldpass from './weldpass';
@@ -194,6 +195,7 @@ const modules: Record<string, Record<string, unknown>> = {
   'weldmerge': m_weldmerge,
   'weldmerge-across': m_weldmerge_across,
   'weldmerge-providers': m_weldmerge_providers,
+  'weldpanel-crm-links': m_weldpanel_crm_links,
   'weldpanel-groups': m_weldpanel_groups,
   'weldpanel-query': m_weldpanel_query,
   'weldpass': m_weldpass,

@@ -27,6 +27,13 @@
 //! | `weldsuite_panel_table_data_files` | `table` | `serve`: as of the last load; also `weldsuite_panel_table_manifests`, `weldsuite_panel_table_snapshots` and `weldsuite_panel_table_bytes` |
 //! | `weldsuite_panel_store_requests_total` | `op` (`get`, `head`, `put`, `delete`), `status` (`ok`, `error`) | `serve`, `consume`: WeldPanel's requests to its bucket (Hetzner allows 750 a second) |
 //! | `weldsuite_panel_metadata_cache_total` | `outcome` (`hit`, `miss`) | `serve`, `consume`: Iceberg manifests and table metadata read from memory instead of the bucket |
+//! | `weldsuite_panel_writer_rows_total`, `weldsuite_analytics_writer_rows_total` | `table` | `consume`: rows the lakehouse writers committed (`panel-writer`, `analytics`; `crate::consume`'s `lake_writer`) |
+//! | `weldsuite_panel_writer_commits_total`, `weldsuite_analytics_writer_commits_total` | `table`, `outcome` (`ok`, `failed`, `fenced`, `unknown`) | `consume`: their commits |
+//! | `weldsuite_lake_writer_lag_seconds` | `table` | `consume`, every replica once a minute: how long the oldest message a lakehouse table hasn't committed has waited (0 when it holds its feed) |
+//!
+//! A workspace's share of the lakehouse is not a metric (its label would
+//! name the workspace): `weldsuite cron panel-maintenance` reports the app
+//! analytics history's files, rows and bytes per workspace each night.
 //!
 //! `route` is the route's template (axum's `MatchedPath`, e.g.
 //! `/api/crm/contacts/{id}`), never the path a client sent: `static` for the

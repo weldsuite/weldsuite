@@ -149,6 +149,7 @@
     "./schemas/weldpanel-collab": "./src/schemas/weldpanel-collab.ts",
     "./schemas/weldpanel-monitor": "./src/schemas/weldpanel-monitor.ts",
     "./schemas/weldpanel-groups": "./src/schemas/weldpanel-groups.ts",
+    "./schemas/weldpanel-crm-links": "./src/schemas/weldpanel-crm-links.ts",
     "./schemas/weldmerge": "./src/schemas/weldmerge.ts",
     "./schemas/weldmerge-sync": "./src/schemas/weldmerge-sync.ts",
     "./schemas/weldmerge-providers": "./src/schemas/weldmerge-providers.ts",
@@ -176,6 +177,7 @@
     "./schemas/app-catalog": "./src/schemas/app-catalog.ts",
     "./schemas/credits": "./src/schemas/credits.ts",
     "./schemas/plan-limits": "./src/schemas/plan-limits.ts",
+    "./schemas/analytics": "./src/schemas/analytics.ts",
     "./schemas/api-keys": "./src/schemas/api-keys.ts",
     "./schemas/feature-requests": "./src/schemas/feature-requests.ts",
     "./schemas/plan-country-pricing": "./src/schemas/plan-country-pricing.ts",
@@ -272,13 +274,15 @@
     "./domains/weldpanel-collab": "./src/domains/weldpanel-collab.ts",
     "./domains/weldpanel-monitor": "./src/domains/weldpanel-monitor.ts",
     "./domains/weldpanel-groups": "./src/domains/weldpanel-groups.ts",
+    "./domains/weldpanel-crm-links": "./src/domains/weldpanel-crm-links.ts",
     "./domains/weldmerge": "./src/domains/weldmerge.ts",
     "./domains/app-access": "./src/domains/app-access.ts",
     "./domains/weldmeet-recordings": "./src/domains/weldmeet-recordings.ts",
     "./domains/weldhr": "./src/domains/weldhr.ts",
     "./domains/weldhr-payroll": "./src/domains/weldhr-payroll.ts",
     "./domains/sso": "./src/domains/sso.ts",
-    "./domains/legal-entities": "./src/domains/legal-entities.ts"
+    "./domains/legal-entities": "./src/domains/legal-entities.ts",
+    "./domains/analytics": "./src/domains/analytics.ts"
   },
   "dependencies": {
     "@weldsuite/api-client": "workspace:*",

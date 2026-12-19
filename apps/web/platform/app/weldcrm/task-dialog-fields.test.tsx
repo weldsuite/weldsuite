@@ -283,6 +283,19 @@ describe('TaskDialog editing', () => {
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it.each([
+    ['urgent', 'Urgent'],
+    ['critical', 'Critical'],
+  ] as const)('shows a %s task as such and keeps its priority on save', async (priority, label) => {
+    const user = userEvent.setup();
+    const task = { id: 'task_4', title: 'Fix the outage', description: '', status: 'todo', priority, labels: [] } as unknown as Task;
+    const { onUpdate } = renderDialog({ editingTask: task, hideRecord: false });
+
+    expect(screen.getByRole('button', { name: /^Priority/ })).toHaveTextContent(label);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onUpdate).toHaveBeenCalledWith('task_4', expect.objectContaining({ priority: undefined }));
+  });
 });
 
 describe('TaskDialog showing a stored description', () => {

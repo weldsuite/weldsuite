@@ -99,6 +99,14 @@ impl GeoLookup for GeoDatabase {
     }
 }
 
+/// The same database answers other modules' "which country is this caller
+/// in" (onboarding's country picker), so a pod loads it once.
+impl weldsuite_ports::CountryLookup for GeoDatabase {
+    fn country(&self, address: IpAddr) -> Option<String> {
+        self.lookup(address)?.country
+    }
+}
+
 /// What WeldPanel keeps of a City record (the GeoIP2 City layout, which
 /// DB-IP's City Lite shares); the rest of it is skipped.
 #[derive(Deserialize)]
@@ -345,6 +353,16 @@ mod tests {
                 city: None,
             })
         );
+    }
+
+    #[test]
+    fn tells_other_modules_the_country() {
+        use weldsuite_ports::CountryLookup;
+        let database = database();
+        let country = |address: &str| database.country(address.parse().expect("an address"));
+        assert_eq!(country("81.2.69.160").as_deref(), Some("GB"));
+        assert_eq!(country("175.16.199.7").as_deref(), Some("CN"));
+        assert_eq!(country("10.0.0.1"), None);
     }
 
     #[test]

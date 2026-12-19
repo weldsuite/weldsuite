@@ -3,6 +3,8 @@
 import * as React from "react"
 import type { Locale } from "date-fns"
 import {
+  ANALYTICS_RANGE_PICKER_LABELS,
+  AS_OF_STAMP_LABELS,
   AUTOCOMPLETE_LABELS,
   BREADCRUMB_LABELS,
   COLOR_PICKER_LABELS,
@@ -16,6 +18,7 @@ import {
   FILTER_PILLS_LABELS,
   GANTT_LABELS,
   INFO_TOOLTIP_LABELS,
+  KPI_DELTA_LABELS,
   LIST_TABLE_LABELS,
   LIST_TOOLBAR_LABELS,
   MESSAGE_INPUT_LABELS,
@@ -76,6 +79,8 @@ export interface UiLabels {
     /** The `todo` status value. */
     todo: string
   }
+  analyticsRangePicker: typeof ANALYTICS_RANGE_PICKER_LABELS
+  asOfStamp: typeof AS_OF_STAMP_LABELS
   autocomplete: typeof AUTOCOMPLETE_LABELS
   breadcrumb: typeof BREADCRUMB_LABELS
   colorPicker: typeof COLOR_PICKER_LABELS
@@ -89,6 +94,7 @@ export interface UiLabels {
   filterPills: typeof FILTER_PILLS_LABELS
   gantt: typeof GANTT_LABELS
   infoTooltip: typeof INFO_TOOLTIP_LABELS
+  kpiDelta: typeof KPI_DELTA_LABELS
   listTable: typeof LIST_TABLE_LABELS
   listToolbar: typeof LIST_TOOLBAR_LABELS
   messageInput: typeof MESSAGE_INPUT_LABELS
@@ -129,6 +135,8 @@ export const DEFAULT_UI_LABELS: UiLabels = {
     none: "none",
     todo: "To Do",
   },
+  analyticsRangePicker: ANALYTICS_RANGE_PICKER_LABELS,
+  asOfStamp: AS_OF_STAMP_LABELS,
   autocomplete: AUTOCOMPLETE_LABELS,
   breadcrumb: BREADCRUMB_LABELS,
   colorPicker: COLOR_PICKER_LABELS,
@@ -142,6 +150,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
   filterPills: FILTER_PILLS_LABELS,
   gantt: GANTT_LABELS,
   infoTooltip: INFO_TOOLTIP_LABELS,
+  kpiDelta: KPI_DELTA_LABELS,
   listTable: LIST_TABLE_LABELS,
   listToolbar: LIST_TOOLBAR_LABELS,
   messageInput: MESSAGE_INPUT_LABELS,
@@ -157,6 +166,8 @@ export const DEFAULT_UI_LABELS: UiLabels = {
 
 /** The component groups of `UiLabels` (everything but the flat labels and the locale). */
 export const UI_LABEL_GROUPS = [
+  "analyticsRangePicker",
+  "asOfStamp",
   "autocomplete",
   "breadcrumb",
   "colorPicker",
@@ -170,6 +181,7 @@ export const UI_LABEL_GROUPS = [
   "filterPills",
   "gantt",
   "infoTooltip",
+  "kpiDelta",
   "listTable",
   "listToolbar",
   "messageInput",

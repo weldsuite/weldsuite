@@ -24,4 +24,4 @@ You are welcome to fork WeldSuite under the AGPL. If you run a modified version 
 
 ## Questions
 
-If you're unsure whether a use is allowed, or you'd like permission for something this policy doesn't cover, contact **legal@weldsuite.org** before proceeding.
+If you're unsure whether a use is allowed, or you'd like permission for something this policy doesn't cover, contact **legal@weldsuite.eu** before proceeding.

@@ -2649,7 +2649,7 @@ const DOMAIN_STATUS: Record<'active' | 'pending' | 'expiring', { color: string; 
 
 export type DomainRow = { name: string; status: 'active' | 'pending' | 'expiring'; expires: string; registrar: string };
 const DEMO_DOMAINS_BASE: Omit<DomainRow, 'expires'>[] = [
-  { name: 'weldsuite.com', status: 'expiring', registrar: 'WeldSuite' },
+  { name: 'weldsuite.eu', status: 'expiring', registrar: 'WeldSuite' },
   { name: 'acmelogistics.eu', status: 'active', registrar: 'GoDaddy' },
   { name: 'lumiere.fr', status: 'active', registrar: 'Gandi' },
   { name: 'northwind.io', status: 'active', registrar: 'WeldSuite' },

@@ -1,0 +1,31 @@
+[package]
+name = "weldsuite-analytics"
+description = "App analytics (ADR EVT-023): the metric catalogue every app's overview, WeldInsights, the public API, MCP and WeldAgent read; ranges and buckets in the workspace's time zone, comparison, money per currency, the caller's access scope and the response shapes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+weldsuite-core-domain = { workspace = true }
+weldsuite-db = { workspace = true }
+weldsuite-kit = { workspace = true }
+weldsuite-schema = { workspace = true }
+async-trait = { workspace = true }
+hex = { workspace = true }
+http = { workspace = true }
+jiff = { workspace = true }
+metrics = { workspace = true }
+sea-orm = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

@@ -163,7 +163,15 @@
       "chart": "Gràfic",
       "stats": "Xifres",
       "table": "Taula",
-      "records": "Registres"
+      "records": "Registres",
+      "tasks": "Tasques",
+      "events": "Esdeveniments",
+      "tickets": "Tiquets",
+      "emails": "Correus",
+      "invoices": "Factures",
+      "pipeline": "Embut",
+      "progress": "Progrés",
+      "activity": "Activitat"
     },
     "replyCount": {
       "one": "{count} resposta",

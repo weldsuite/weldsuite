@@ -1,6 +1,6 @@
 /**
  * Whether an app in the store has to be requested before it can be installed
- * (`app_catalog.requires_approval`, WeldReach first): the catalog entry says so,
+ * (the App Store's `requiresApproval`, WeldReach first): the listing says so,
  * the workspace's access request has the live state.
  */
 

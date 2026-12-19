@@ -23,6 +23,7 @@
 //! | [`SsoDirectory`] | Clerk's SAML connections (ADR SEC-010); on Kubernetes WeldID's SSO connections (SEC-019) | [`MemorySsoDirectory`] |
 //! | [`WorkspaceSelections`] | Clerk's organization picker at OAuth consent; on Kubernetes WeldID's tenant selection for MCP clients (SEC-019) | (a test's own) |
 //! | [`VirusScanner`] | nothing (Global never scanned attachments); clamd on Kubernetes | [`FakeScanner`] |
+//! | [`CountryLookup`] | Cloudflare's `request.cf.country`; on Kubernetes the IP geo database WeldPanel loads | [`StaticCountries`] |
 //!
 //! Every port is a trait with native `async fn`-style methods
 //! (`impl Future + Send`). Those are not object safe, so each also has a
@@ -43,6 +44,7 @@ pub mod embeddings;
 pub mod events;
 pub mod files;
 pub mod flags;
+pub mod geo;
 pub mod identity;
 pub mod imap;
 pub mod in_process_jobs;
@@ -74,6 +76,7 @@ pub use files::{
     unsafe_key,
 };
 pub use flags::{DefaultFlags, DynFlagSource, FlagContext, FlagSource, FlagSourceExt, StaticFlags};
+pub use geo::{CountryLookup, StaticCountries};
 pub use identity::{
     ChangeEvent, FeedEvent, FeedPage, Identity, IdentityCall, IdentityChange, IdentityError,
     IdentityProvider, IdentityResult, Invitation, InvitationEmail, InvitationMailer, ListPage,

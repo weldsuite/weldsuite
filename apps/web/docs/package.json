@@ -14,6 +14,7 @@
     "lint": "eslint",
     "capture-screenshots": "node scripts/capture-screenshots.mjs",
     "capture-screenshots:all": "node scripts/capture-screenshots-all.mjs",
+    "capture-app-store": "node scripts/capture-app-store.mjs",
     "record-videos": "node scripts/record-videos.mjs"
   },
   "browserslist": "defaults, not ie <= 11",

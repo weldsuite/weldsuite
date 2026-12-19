@@ -1,11 +1,13 @@
 /**
- * One visual in an AI reply: a chart, stat tiles, a table or record cards
- * (ADR AGENT-017). The frame carries the title and the actions: expand to a
- * dialog, download the data (and a chart as an image), and, where the chat
- * allows it, ask about a bar, slice, row or tile.
+ * One visual in an AI reply: a chart, stat tiles, a table, record cards, or a
+ * list of tasks, meetings, tickets, emails, invoices, pipeline stages,
+ * progress or activity (ADR AGENT-017). The frame carries the title and, on a
+ * table or record cards, the actions: expand to a dialog and download the
+ * data. Where the chat allows it, a bar, slice, row or tile can be asked
+ * about.
  */
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Download, Maximize2 } from 'lucide-react';
 import {
   visualTitle,
@@ -23,13 +25,23 @@ import {
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { cn } from '@/lib/utils';
 import { getLocale, getTranslations } from '@/lib/i18n';
-import { downloadChartPng, downloadVisualCsv } from './download';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { plural } from '@/lib/i18n/plural';
+import { downloadVisualCsv } from './download';
 import { formatNumber } from './format';
 import { useChatVisualActions } from './visual-actions-context';
 import { ChartDataTable, VisualChart, type ChartPick } from './visual-chart';
-import { VisualRecords, type RecordCardLabels } from './visual-records';
+import { isPeopleList, VisualRecords, type RecordCardLabels } from './visual-records';
 import { VisualStats } from './visual-stats';
 import { INLINE_TABLE_ROWS, VisualTable } from './visual-table';
+import { VisualTasks, type TaskListLabels } from './visual-tasks';
+import { VisualActivity } from './visual-activity';
+import { VisualEmails } from './visual-emails';
+import { VisualEvents } from './visual-events';
+import { VisualInvoices } from './visual-invoices';
+import { VisualPipeline } from './visual-pipeline';
+import { VisualProgress } from './visual-progress';
+import { VisualTickets } from './visual-tickets';
 
 /** `{name}` placeholders filled in. */
 export function fill(template: string, values: Record<string, string | number>): string {
@@ -54,12 +66,12 @@ interface VisualBodyProps {
   expanded: boolean;
   locale: string;
   onAsk?: (label: string, value?: string) => void;
-  surfaceRef?: React.Ref<HTMLDivElement>;
   onShowAll?: () => void;
 }
 
-function VisualBody({ visual, expanded, locale, onAsk, surfaceRef, onShowAll }: Readonly<VisualBodyProps>) {
+function VisualBody({ visual, expanded, locale, onAsk, onShowAll }: Readonly<VisualBodyProps>) {
   const t = useVisualStrings();
+  const askAbout = (label: string) => fill(t.askAbout, { label });
   switch (visual.type) {
     case 'chart':
       return (
@@ -67,8 +79,6 @@ function VisualBody({ visual, expanded, locale, onAsk, surfaceRef, onShowAll }: 
           <VisualChart
             visual={visual}
             locale={locale}
-            expanded={expanded}
-            surfaceRef={surfaceRef}
             otherLabel={t.other}
             onPick={
               onAsk
@@ -114,6 +124,81 @@ function VisualBody({ visual, expanded, locale, onAsk, surfaceRef, onShowAll }: 
       };
       return <VisualRecords visual={visual} labels={labels} />;
     }
+    case 'tasks': {
+      const labels: TaskListLabels = {
+        complete: (name) => fill(t.tasks.complete, { name }),
+        reopen: (name) => fill(t.tasks.reopen, { name }),
+        updateFailed: t.tasks.updateFailed,
+        overdue: t.tasks.overdue,
+        priority: getTranslations('projects').myTasks.priorityLabels,
+      };
+      return <VisualTasks visual={visual} labels={labels} locale={getIntlLocale(getLocale())} />;
+    }
+    case 'events':
+      return (
+        <VisualEvents
+          visual={visual}
+          labels={{
+            allDay: t.events.allDay,
+            join: t.events.join,
+            joinMeeting: (name) => fill(t.events.joinMeeting, { name }),
+            askAbout,
+          }}
+          onAsk={onAsk}
+        />
+      );
+    case 'tickets':
+      return (
+        <VisualTickets
+          visual={visual}
+          labels={{ priority: getTranslations('deskInbox2').ticket.priorities }}
+          onAsk={onAsk}
+        />
+      );
+    case 'emails':
+      return <VisualEmails visual={visual} onAsk={onAsk} />;
+    case 'invoices':
+      return (
+        <VisualInvoices
+          visual={visual}
+          labels={{ status: getTranslations('accounting').statusLabels.invoice, askAbout }}
+          onAsk={onAsk}
+        />
+      );
+    case 'pipeline':
+      return (
+        <VisualPipeline
+          visual={visual}
+          labels={{
+            deals: (count) => plural(count, t.pipeline.deals, getLocale()),
+            total: t.pipeline.total,
+            askAbout,
+          }}
+          locale={locale}
+          onAsk={onAsk}
+        />
+      );
+    case 'progress':
+      return (
+        <VisualProgress
+          visual={visual}
+          labels={{
+            doneOfTotal: (done, total) => fill(t.progress.doneOfTotal, { done, total }),
+            open: (name) => fill(t.openRecord, { name }),
+            askAbout,
+          }}
+          locale={locale}
+          onAsk={onAsk}
+        />
+      );
+    case 'activity':
+      return (
+        <VisualActivity
+          visual={visual}
+          labels={{ kinds: t.activity.kinds, askAbout }}
+          onAsk={onAsk}
+        />
+      );
     default:
       return null;
   }
@@ -134,14 +219,39 @@ function Header({ visual, actions }: Readonly<{ visual: ChatVisualSpec; actions?
   );
 }
 
+/**
+ * What a visual is drawn in. `card`: a card with a title row (download,
+ * expand). `open`: the title row with no card around it, for a table, which
+ * is a bordered card of its own. `bare`: a card of only its rows, edge to edge
+ * (every list: tasks, meetings, tickets, emails, invoices, pipeline stages,
+ * progress, activity, companies and people). `none`: no card at all (stat
+ * tiles, which are flat tiles of their own). Neither `bare` nor `none` has a
+ * title row.
+ */
+function frameOf(visual: ChatVisualSpec): 'card' | 'open' | 'bare' | 'none' {
+  switch (visual.type) {
+    case 'stats':
+      return 'none';
+    case 'table':
+      return 'open';
+    case 'chart':
+      return 'card';
+    case 'records':
+      return isPeopleList(visual) ? 'bare' : 'card';
+    default:
+      return 'bare';
+  }
+}
+
 export function ChatVisual({ visual, className }: Readonly<{ visual: ChatVisualSpec; className?: string }>) {
   const t = useVisualStrings();
   const locale = getLocale();
   const { ask } = useChatVisualActions();
   const [expanded, setExpanded] = useState(false);
-  const surfaceRef = useRef<HTMLDivElement>(null);
   const title = visualTitle(visual) || t.kinds[visual.type];
   const caption = visual.type === 'chart' ? visual.caption : undefined;
+  // Charts show only their title: no download or expand.
+  const hasActions = visual.type !== 'chart';
 
   const onAsk = ask
     ? (label: string, value?: string) => {
@@ -161,15 +271,6 @@ export function ChatVisual({ visual, className }: Readonly<{ visual: ChatVisualS
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => downloadVisualCsv(visual, csvHeaders)}>{t.downloadCsv}</DropdownMenuItem>
-          {visual.type === 'chart' && (
-            <DropdownMenuItem
-              onSelect={() => {
-                if (surfaceRef.current) void downloadChartPng(surfaceRef.current, visual);
-              }}
-            >
-              {t.downloadPng}
-            </DropdownMenuItem>
-          )}
         </DropdownMenuContent>
       </DropdownMenu>
       <Button
@@ -185,37 +286,46 @@ export function ChatVisual({ visual, className }: Readonly<{ visual: ChatVisualS
     </div>
   );
 
+  const frame = frameOf(visual);
+  const hasHeader = frame === 'card' || frame === 'open';
+
   return (
     <figure
-      className={cn('not-prose group/visual my-3 rounded-xl border bg-card p-3 text-card-foreground', className)}
+      className={cn(
+        'not-prose group/visual my-3',
+        (frame === 'card' || frame === 'bare') && 'rounded-xl border bg-card text-card-foreground',
+        frame === 'bare' && 'overflow-hidden',
+        frame === 'card' && 'p-3',
+        className,
+      )}
       data-visual-type={visual.type}
     >
-      <Header visual={visual} actions={actions} />
+      {hasHeader ? (
+        <Header visual={visual} actions={hasActions ? actions : undefined} />
+      ) : (
+        // Tiles and lists show no title: screen readers still get it.
+        <figcaption className="sr-only">{title}</figcaption>
+      )}
       <VisualBody
         visual={visual}
         expanded={false}
         locale={locale}
         onAsk={onAsk}
-        surfaceRef={surfaceRef}
         onShowAll={() => setExpanded(true)}
       />
       {caption && <figcaption className="mt-2 text-xs text-muted-foreground">{caption}</figcaption>}
 
-      <Dialog open={expanded} onOpenChange={setExpanded}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl">
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            {(visual.type === 'chart' && visual.description) || caption ? (
-              <DialogDescription>
-                {[visual.type === 'chart' ? visual.description : undefined, caption].filter(Boolean).join(' · ')}
-              </DialogDescription>
-            ) : (
+      {hasActions && (
+        <Dialog open={expanded} onOpenChange={setExpanded}>
+          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl">
+            <DialogHeader>
+              <DialogTitle>{title}</DialogTitle>
               <DialogDescription className="sr-only">{t.kinds[visual.type]}</DialogDescription>
-            )}
-          </DialogHeader>
-          {expanded && <VisualBody visual={visual} expanded locale={locale} onAsk={onAsk} />}
-        </DialogContent>
-      </Dialog>
+            </DialogHeader>
+            {expanded && <VisualBody visual={visual} expanded locale={locale} onAsk={onAsk} />}
+          </DialogContent>
+        </Dialog>
+      )}
     </figure>
   );
 }

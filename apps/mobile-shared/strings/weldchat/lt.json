@@ -167,7 +167,15 @@
       "chart": "Diagrama",
       "stats": "Skaičiai",
       "table": "Lentelė",
-      "records": "Įrašai"
+      "records": "Įrašai",
+      "tasks": "Užduotys",
+      "events": "Įvykiai",
+      "tickets": "Užklausos",
+      "emails": "El. laiškai",
+      "invoices": "Sąskaitos faktūros",
+      "pipeline": "Pardavimų procesas",
+      "progress": "Eiga",
+      "activity": "Veikla"
     },
     "replyCount": {
       "one": "{count} atsakymas",

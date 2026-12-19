@@ -447,6 +447,7 @@ pub(crate) async fn sync(State(state): State<CallState>, caller: Caller) -> Resp
                         provider_phone_number_id: Set(text(&number.id)),
                         provider_connection_id: Set(text(&number.connection_id)),
                         is_default: Set(Some(false)),
+                        enable_recording: Set(Some(false)),
                         created_at: Set(now),
                         updated_at: Set(now),
                         ..Default::default()

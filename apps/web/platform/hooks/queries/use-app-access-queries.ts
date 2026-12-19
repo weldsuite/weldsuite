@@ -1,5 +1,5 @@
 /**
- * Apps that are on request only (`app_catalog.requires_approval`, WeldReach
+ * Apps that are on request only (the App Store's `requiresApproval`, WeldReach
  * first): a workspace owner or admin files an access request from the app
  * store, WeldSuite staff approve it in the admin console.
  *

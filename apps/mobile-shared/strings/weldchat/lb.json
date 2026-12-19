@@ -159,7 +159,15 @@
       "chart": "Diagramm",
       "stats": "Zuelen",
       "table": "Tabell",
-      "records": "Rekorder"
+      "records": "Rekorder",
+      "tasks": "Aufgaben",
+      "events": "Evenementer",
+      "tickets": "Tickets",
+      "emails": "E-Mailen",
+      "invoices": "Rechnungen",
+      "pipeline": "Pipeline",
+      "progress": "Fortschrëtt",
+      "activity": "Aktivitéit"
     },
     "replyCount": {
       "one": "{count} Äntwert",

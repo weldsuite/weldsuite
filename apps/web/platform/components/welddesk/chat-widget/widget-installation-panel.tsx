@@ -235,7 +235,7 @@ export function WidgetInstallationPanel({ widgetId }: Readonly<WidgetInstallatio
       {/* Documentation Link */}
       <div className="mt-3">
         <a
-          href="https://docs.weldsuite.org/"
+          href="https://docs.weldsuite.eu/"
           target="_blank"
           rel="noopener noreferrer"
           className="text-xs text-gray-900 dark:text-foreground leading-relaxed hover:bg-gray-100 dark:hover:bg-secondary flex items-center justify-between px-3 py-2 border border-gray-200 dark:border-border rounded-md transition-colors"

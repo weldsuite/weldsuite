@@ -22,6 +22,12 @@
 /assets/404.html
   Cache-Control: no-store
 
+# The App Store's screenshots (/app-store/<code>/<n>.webp). Their names are
+# fixed and a re-capture overwrites them, so they are cached for a day, not
+# for ever like the hashed /assets/* above.
+/app-store/*
+  Cache-Control: public, max-age=86400
+
 # The entry document maps every request to the current build's hashed chunks.
 # It MUST be revalidated on each load — otherwise a stale index.html keeps
 # pointing tabs at chunk hashes a redeploy already deleted (the "Failed to

@@ -1,0 +1,60 @@
+/**
+ * L'aperçu analytique que toutes les apps partagent (apps/web/platform/components/analytics) : noms des périodes,
+ * textes de la page et `metrics`, que les apps remplissent avec le libellé de chaque mesure de leur
+ * catalogue, selon la `labelKey` du catalogue (`crm.wonValue`).
+ */
+import type { analytics as en } from '../en/analytics';
+
+export const analytics: typeof en = {
+  title: 'Analytique',
+  ranges: {
+    today: 'Aujourd\'hui',
+    yesterday: 'Hier',
+    last_7_days: '7 derniers jours',
+    last_14_days: '14 derniers jours',
+    last_30_days: '30 derniers jours',
+    last_90_days: '90 derniers jours',
+    last_180_days: '180 derniers jours',
+    last_365_days: '365 derniers jours',
+    this_week: 'Cette semaine',
+    last_week: 'Semaine dernière',
+    this_month: 'Ce mois-ci',
+    last_month: 'Mois dernier',
+    this_quarter: 'Ce trimestre',
+    last_quarter: 'Trimestre dernier',
+    this_year: 'Cette année',
+    last_year: 'Année dernière',
+    all_time: 'Tout',
+  },
+  customRange: 'Période personnalisée',
+  compare: 'Comparer avec la période précédente',
+  vsPrevious: 'par rapport à la période précédente',
+  previousPeriod: 'Période précédente',
+  asOf: 'Données de',
+  refresh: 'Actualiser',
+  description: '{range} (heure de {timeZone})',
+  descriptionCompare: '{range}, comparé à {previous} (heure de {timeZone})',
+  empty: {
+    title: 'Aucun chiffre sur cette période',
+    description: 'Il n\'y a eu aucune activité sur cette période. Choisissez-en une autre.',
+  },
+  loadError: 'Impossible de charger l\'analytique.',
+  limited: 'Votre offre conserve un historique limité, donc ces chiffres commencent le {from}.',
+  chartLabel: '{metric} au fil du temps',
+  breakdownTitle: '{metric} par {dimension}',
+  noRows: 'Rien à afficher pour cette période',
+  other: 'Autres',
+  dimensions: {
+    owner: 'propriétaire',
+    stage: 'étape',
+    source: 'source',
+    status: 'statut',
+    channel: 'canal',
+    priority: 'priorité',
+    team: 'équipe',
+    type: 'type',
+    category: 'catégorie',
+    currency: 'devise',
+  },
+  metrics: {},
+};

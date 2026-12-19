@@ -1,6 +1,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useLeaveCallGuard } from '@weldsuite/weldmeet-ui/hooks/use-leave-call-guard';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -721,7 +722,9 @@ export function GlobalCallPanel() {
 
   const [toNumber, setToNumber] = useState('');
   const [fromNumber, setFromNumber] = useState('');
-  const [enableRecording, setEnableRecording] = useState(true);
+  // Off until the caller turns it on: recording a call needs a reason and, in
+  // many countries, telling the other side, so it is never a silent default.
+  const [enableRecording, setEnableRecording] = useState(false);
   const [showDtmfPad, setShowDtmfPad] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isDismissing, setIsDismissing] = useState(false);
@@ -784,16 +787,10 @@ export function GlobalCallPanel() {
     }
   }, [callState?.status, setIsDialerOpen]);
 
-  // Prevent page refresh/close during an active call
-  useEffect(() => {
-    if (callState && callState.status !== 'ended') {
-      const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-        e.preventDefault();
-      };
-      window.addEventListener('beforeunload', handleBeforeUnload);
-      return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-    }
-  }, [callState, callState?.status]);
+  // Prevent page refresh/close during an active call. Signing out takes this
+  // prompt down at once (`releaseLeaveCallGuards`), before the call has
+  // re-rendered as ended.
+  useLeaveCallGuard({ warn: !!callState && callState.status !== 'ended' });
 
   useEffect(() => {
     setMounted(true);

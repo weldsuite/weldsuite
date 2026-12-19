@@ -263,14 +263,30 @@ enum ChatStrings {
     static var channelUnpinBody: String { tr("channel.unpinBody") }
     /// Unpin message?
     static var channelUnpinTitle: String { tr("channel.unpinTitle") }
+    /// Activity
+    static var channelVisualKindsActivity: String { tr("channel.visualKinds.activity") }
     /// Chart
     static var channelVisualKindsChart: String { tr("channel.visualKinds.chart") }
+    /// Emails
+    static var channelVisualKindsEmails: String { tr("channel.visualKinds.emails") }
+    /// Events
+    static var channelVisualKindsEvents: String { tr("channel.visualKinds.events") }
+    /// Invoices
+    static var channelVisualKindsInvoices: String { tr("channel.visualKinds.invoices") }
+    /// Pipeline
+    static var channelVisualKindsPipeline: String { tr("channel.visualKinds.pipeline") }
+    /// Progress
+    static var channelVisualKindsProgress: String { tr("channel.visualKinds.progress") }
     /// Records
     static var channelVisualKindsRecords: String { tr("channel.visualKinds.records") }
     /// Figures
     static var channelVisualKindsStats: String { tr("channel.visualKinds.stats") }
     /// Table
     static var channelVisualKindsTable: String { tr("channel.visualKinds.table") }
+    /// Tasks
+    static var channelVisualKindsTasks: String { tr("channel.visualKinds.tasks") }
+    /// Tickets
+    static var channelVisualKindsTickets: String { tr("channel.visualKinds.tickets") }
     /// {kind} “{title}”: open it on the web to see it
     static func channelVisualShown(kind: String, title: String) -> String { tr("channel.visualShown", kind, title) }
     /// Welcome to #{name}

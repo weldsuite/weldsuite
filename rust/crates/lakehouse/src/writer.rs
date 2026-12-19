@@ -41,7 +41,7 @@ use crate::error::{LakehouseError, Result};
 use crate::pg_catalog::{PgCatalog, is_commit_unknown};
 use crate::replace::delete_quietly;
 use crate::rows::rows_to_batch;
-use crate::tables::PanelTable;
+use crate::tables::LakeTable;
 
 /// The snapshot summary property holding the last NATS stream sequence a
 /// commit holds. Replace commits carry it forward, so it survives expiry.
@@ -63,10 +63,11 @@ impl Lakehouse {
     /// on top of a concurrent one; the data files are written once.
     pub async fn append_rows(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         rows: &[Value],
         stream_seq: Option<u64>,
     ) -> Result<Option<AppendOutcome>> {
+        let table = table.into();
         if rows.is_empty() {
             return Ok(None);
         }
@@ -101,14 +102,14 @@ impl Lakehouse {
 
     /// The last NATS stream sequence committed to `table`: the newest
     /// snapshot in the current one's ancestry that records one.
-    pub async fn last_stream_seq(&self, table: PanelTable) -> Result<Option<u64>> {
+    pub async fn last_stream_seq(&self, table: impl Into<LakeTable>) -> Result<Option<u64>> {
         let current = self.load(table).await?;
         Ok(stream_seq_of(current.metadata()))
     }
 
     /// The table's current schema in Arrow, with the field ids the writer
     /// matches columns by: what [`crate::rows_to_batch`] builds batches in.
-    pub async fn arrow_schema(&self, table: PanelTable) -> Result<SchemaRef> {
+    pub async fn arrow_schema(&self, table: impl Into<LakeTable>) -> Result<SchemaRef> {
         let current = self.load(table).await?;
         Ok(Arc::new(schema_to_arrow_schema(
             current.metadata().current_schema(),
@@ -130,11 +131,12 @@ impl Lakehouse {
     /// is no commit.
     pub async fn append_after(
         &self,
-        table: PanelTable,
+        table: impl Into<LakeTable>,
         batches: &[RecordBatch],
         stream_seq: u64,
         expected: Option<u64>,
     ) -> Result<Option<AppendOutcome>> {
+        let table = table.into();
         if batches.iter().all(|batch| batch.num_rows() == 0) {
             return Ok(None);
         }
@@ -191,7 +193,7 @@ impl Lakehouse {
     }
 }
 
-fn moved(table: PanelTable, expected: Option<u64>, found: Option<u64>) -> LakehouseError {
+fn moved(table: LakeTable, expected: Option<u64>, found: Option<u64>) -> LakehouseError {
     LakehouseError::Conflict(format!(
         "{}: the committed stream sequence moved (expected {expected:?}, found {})",
         table.name(),

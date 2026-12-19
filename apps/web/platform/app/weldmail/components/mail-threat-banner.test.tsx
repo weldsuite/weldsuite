@@ -32,6 +32,34 @@ describe('MailThreatBanner', () => {
     expect(screen.getByText(copy.threatDangerousLink.replace('{host}', 'evil.test'))).toBeInTheDocument();
   });
 
+  it('says a sender posing as a brand is probably phishing', () => {
+    const threats: MailThreat[] = [
+      { kind: 'sender', verdict: 'phishing', reason: 'brand_unauthenticated', name: 'American Express', domain: 'info.net' },
+    ];
+    render(<MailThreatBanner threats={threats} />);
+    const banner = screen.getByTestId('mail-threat-banner');
+    expect(banner).toHaveAttribute('role', 'alert');
+    expect(screen.getByText(copy.threatBannerPhishing)).toBeInTheDocument();
+    expect(
+      screen.getByText(copy.threatSenderBrandUnauthenticated.replace('{name}', 'American Express').replace('{domain}', 'info.net')),
+    ).toBeInTheDocument();
+    expect(screen.getByText(copy.threatPhishingAdvice)).toBeInTheDocument();
+    expect(screen.queryByRole('list')).toBeNull();
+  });
+
+  it('names the free mailbox a brand writes from', () => {
+    const threats: MailThreat[] = [
+      { kind: 'sender', verdict: 'phishing', reason: 'brand_free_mail', name: 'PayPal', domain: 'gmail.com' },
+      { kind: 'link', verdict: 'malicious', url: 'https://evil.test/login', reason: 'threat_feed' },
+    ];
+    render(<MailThreatBanner threats={threats} />);
+    expect(screen.getByText(copy.threatBannerPhishing)).toBeInTheDocument();
+    expect(
+      screen.getByText(copy.threatSenderBrandFreeMail.replace('{name}', 'PayPal').replace('{domain}', 'gmail.com')),
+    ).toBeInTheDocument();
+    expect(screen.getByText(copy.threatDangerousLink.replace('{host}', 'evil.test'))).toBeInTheDocument();
+  });
+
   it('only cautions when every link is merely suspicious', () => {
     const threats: MailThreat[] = [{ kind: 'link', verdict: 'suspicious', url: 'http://192.0.2.1/x', reason: 'ip_host' }];
     render(<MailThreatBanner threats={threats} />);

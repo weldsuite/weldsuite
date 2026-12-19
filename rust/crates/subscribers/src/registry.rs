@@ -45,7 +45,9 @@ pub const SUBSCRIBERS: [Subscriber; 7] = [
         batch_size: 25,
         batch_timeout_seconds: 5,
         concurrency: 1,
-        ported: false,
+        // The lakehouse writer of the app analytics history (ADR EVT-023),
+        // a loop of its own rather than `run_consumer`'s handler.
+        ported: true,
     },
     Subscriber {
         id: "search-index",

@@ -4,7 +4,7 @@
  * bar, point or slice asks about it when the chat allows it.
  */
 
-import { useMemo, type Ref } from 'react';
+import { useMemo } from 'react';
 import {
   Area,
   AreaChart,
@@ -81,12 +81,8 @@ export interface ChartPick {
 interface VisualChartProps {
   visual: ChartVisual;
   locale: string;
-  /** Taller, for the expanded view. */
-  expanded?: boolean;
   /** A bar, point or slice was clicked. */
   onPick?: (pick: ChartPick) => void;
-  /** The chart's SVG, for the PNG download. */
-  surfaceRef?: Ref<HTMLDivElement>;
   otherLabel: string;
 }
 
@@ -132,10 +128,9 @@ interface ChartPartProps {
   boxClass: string;
   /** A label (by index) was clicked; absent when the chat cannot ask. */
   pickIndex?: (index: number) => void;
-  surfaceRef?: Ref<HTMLDivElement>;
 }
 
-function PieVisual({ visual, config, format, boxClass, pickIndex, surfaceRef, otherLabel }: Readonly<ChartPartProps & { otherLabel: string }>) {
+function PieVisual({ visual, config, format, boxClass, pickIndex, otherLabel }: Readonly<ChartPartProps & { otherLabel: string }>) {
   const slices = toSlices(visual, otherLabel);
   const onSliceClick = pickIndex
     ? (_: unknown, index: number) => {
@@ -144,7 +139,7 @@ function PieVisual({ visual, config, format, boxClass, pickIndex, surfaceRef, ot
       }
     : undefined;
   return (
-    <div ref={surfaceRef}>
+    <div>
       <ChartContainer config={config} className={boxClass}>
         <PieChart>
           {valueTooltip(config, format)}
@@ -196,7 +191,7 @@ function bars(visual: ChartVisual, horizontal: boolean) {
   ));
 }
 
-function CartesianVisual({ visual, config, format, boxClass, pickIndex, surfaceRef }: Readonly<ChartPartProps>) {
+function CartesianVisual({ visual, config, format, boxClass, pickIndex }: Readonly<ChartPartProps>) {
   const rows = useMemo(() => toRows(visual), [visual]);
   const onClick = pickIndex
     ? (state: MouseHandlerDataParam) => pickIndex(Number(state.activeTooltipIndex))
@@ -204,7 +199,8 @@ function CartesianVisual({ visual, config, format, boxClass, pickIndex, surfaceR
   const shared = (
     <>
       {valueTooltip(config, format)}
-      {visual.series.length > 1 ? <ChartLegend content={<ChartLegendContent />} /> : null}
+      {/* A line chart has no legend: hovering a point names each line. */}
+      {visual.series.length > 1 && visual.kind !== 'line' ? <ChartLegend content={<ChartLegendContent />} /> : null}
     </>
   );
   const axes = (
@@ -267,7 +263,7 @@ function CartesianVisual({ visual, config, format, boxClass, pickIndex, surfaceR
             type="monotone"
             stroke={`var(--color-s${i})`}
             strokeWidth={2}
-            dot={visual.labels.length <= 12}
+            dot={false}
             connectNulls
             isAnimationActive={false}
           />
@@ -277,18 +273,16 @@ function CartesianVisual({ visual, config, format, boxClass, pickIndex, surfaceR
   }
 
   return (
-    <div ref={surfaceRef}>
-      <ChartContainer config={config} className={boxClass}>
-        {chart}
-      </ChartContainer>
-    </div>
+    <ChartContainer config={config} className={boxClass}>
+      {chart}
+    </ChartContainer>
   );
 }
 
-export function VisualChart({ visual, locale, expanded = false, onPick, surfaceRef, otherLabel }: Readonly<VisualChartProps>) {
+export function VisualChart({ visual, locale, onPick, otherLabel }: Readonly<VisualChartProps>) {
   const config = useMemo(() => chartConfig(visual), [visual]);
   const format: Format = (value, compact = false) => formatNumber(value, visual.format, locale, { compact });
-  const boxClass = cn('aspect-auto w-full', expanded ? 'h-[min(60vh,420px)]' : 'h-56', onPick && 'cursor-pointer');
+  const boxClass = cn('aspect-auto h-56 w-full', onPick && 'cursor-pointer');
   // A click picks a label; with one series (or a slice) its value comes along.
   const pickIndex = onPick
     ? (index: number) => {
@@ -297,7 +291,7 @@ export function VisualChart({ visual, locale, expanded = false, onPick, surfaceR
         onPick({ label: visual.labels[index], ...(typeof value === 'number' ? { value } : {}) });
       }
     : undefined;
-  const props = { visual, config, format, boxClass, pickIndex, surfaceRef };
+  const props = { visual, config, format, boxClass, pickIndex };
   if (visual.kind === 'pie' || visual.kind === 'donut') return <PieVisual {...props} otherLabel={otherLabel} />;
   return <CartesianVisual {...props} />;
 }

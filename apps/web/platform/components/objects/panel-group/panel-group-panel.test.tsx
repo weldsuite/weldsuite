@@ -29,6 +29,9 @@ vi.mock('@weldsuite/permissions/react', () => ({ useCan: (key: string) => state.
 vi.mock('@/contexts/workspace-context', () => ({ useWorkspaceId: () => 'ws_1' }));
 vi.mock('sonner', () => ({ toast: state.toast }));
 vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: state.push, replace: vi.fn(), back: vi.fn() }) }));
+vi.mock('@/app/weldpanel/components/crm-link-section', () => ({
+  CrmLinkSection: ({ params }: { params: unknown }) => <div data-testid="crm-link-section">{JSON.stringify(params)}</div>,
+}));
 vi.mock('@/hooks/queries/use-weldpanel-queries', () => ({
   useWeldPanelProjects: () => ({ data: [makeProject({ id: 'wpp_1' })], isLoading: false, isError: false, refetch: vi.fn() }),
 }));
@@ -75,6 +78,12 @@ describe('PanelGroupPanel', () => {
     expect(screen.getByText('Acme Inc')).toBeTruthy();
     expect(screen.getByText('acme.com')).toBeTruthy();
     expect(screen.getByText('420')).toBeTruthy();
+    expect(JSON.parse(screen.getByTestId('crm-link-section').textContent ?? '')).toEqual({
+      projectId: 'wpp_1',
+      kind: 'group',
+      groupType: 'company',
+      key: 'acme',
+    });
     await userEvent.click(screen.getByRole('button', { name: tp.openInCrm }));
     expect(state.push).toHaveBeenCalledWith('/weldcrm/companies?stack=company:cus_1:panel');
   });

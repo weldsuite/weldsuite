@@ -5,6 +5,15 @@
 import type { uiLibrary as en } from '../en/ui-library';
 
 export const uiLibrary: typeof en = {
+  analyticsRangePicker: {
+    rangeLabel: 'Periode',
+    custom: 'Aangepaste periode',
+    pickDays: 'Kies de eerste en de laatste dag',
+    apply: 'Toepassen',
+    back: 'Terug naar periodes',
+    compare: 'Vergelijk met vorige periode',
+  },
+  asOfStamp: { asOf: 'Stand van {when}', refresh: 'Vernieuwen', refreshing: 'Vernieuwen...' },
   autocomplete: {
     placeholder: 'Kies een optie...',
     searchPlaceholder: 'Zoeken...',
@@ -97,6 +106,13 @@ export const uiLibrary: typeof en = {
     removeMarker: 'Markering verwijderen',
   },
   infoTooltip: { moreInformation: 'Meer informatie' },
+  kpiDelta: {
+    up: '{percent} hoger dan in de vorige periode',
+    down: '{percent} lager dan in de vorige periode',
+    flat: 'ongewijzigd ten opzichte van de vorige periode',
+    upNoPercent: 'hoger dan in de vorige periode',
+    downNoPercent: 'lager dan in de vorige periode',
+  },
   numberInput: { decrease: 'Verlagen', increase: 'Verhogen' },
   listTable: {
     noResults: 'Geen resultaten',

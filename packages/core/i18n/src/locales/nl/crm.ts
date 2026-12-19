@@ -2612,5 +2612,24 @@ export const crm = {
       recordings: 'Opnames',
       watchSession: 'Bekijk het bezoek van {date}',
     },
+
+    productUsage: {
+      description: 'De WeldPanel-groepen die bij dit bedrijf horen, over de afgelopen {days} dagen.',
+      empty: 'Er hoort nog geen WeldPanel-groep bij dit bedrijf.',
+      emptyHint: 'Koppel een groep aan dit bedrijf vanuit het paneel in WeldPanel, of stel de WeldCRM-matcheigenschap van het groepstype in.',
+      loadFailed: 'Het productgebruik kon niet worden geladen.',
+      events: '{count} events',
+      members: '{count} personen',
+      lastSeen: 'Laatst gezien {date}',
+      recentEvents: 'Recente activiteit',
+      activeMembers: 'Meest actieve personen',
+      noEvents: 'Geen events in deze periode.',
+      openInWeldPanel: 'Openen in WeldPanel',
+      source: {
+        manual: 'Handmatig gekoppeld',
+        email: 'Zelfde e-mailadres',
+        property: 'Gevonden op domein of naam',
+      },
+    },
   };
 

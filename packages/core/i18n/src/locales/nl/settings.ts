@@ -3479,6 +3479,7 @@ export const settings = {
         automation: 'WeldConnect',
         weldbooks: 'WeldBooks',
         weldpanel: 'WeldPanel',
+        analytics: 'Analyse',
         settings: 'Instellingen',
       },
       entities: {
@@ -3709,6 +3710,10 @@ export const settings = {
         panelAnalytics: {
           name: 'WeldPanel-analyse',
           description: 'Projecten, rapporten, dashboards, cohorten, personen en groepen, en query’s uitvoeren',
+        },
+        appAnalytics: {
+          name: 'App-analyse',
+          description: 'De analyseoverzichten en cijfers van elke app; cijfers tellen alleen wat de eigenaar van de sleutel kan zien',
         },
         auditLogs: {
           name: 'Auditlogboek',

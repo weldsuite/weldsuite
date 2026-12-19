@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { WELDREACH_DEFAULT_LIMITS, WELDREACH_TERMS } from '@weldsuite/app-api-client/schemas/reach';
 import {
   ACCESS_STATUSES,
+  appStoreName,
+  onRequestAppEntries,
+  refusalWithoutRow,
   termLabels,
   availableActions,
   countryLabel,
@@ -277,5 +280,33 @@ describe('usage figures', () => {
     expect(formatAgainstLimit(2, 3)).toBe('2 / 3');
     expect(formatAgainstLimit(2, null)).toBe('2');
     expect(formatAgainstLimit(null, 3)).toBe('—');
+  });
+});
+
+describe('the apps a workspace asks access for', () => {
+  it("names an app as the App Store does, else by its code", () => {
+    expect(appStoreName('weldreach')).toBe('WeldReach');
+    expect(appStoreName('weldnothing')).toBe('weldnothing');
+  });
+
+  it('lists every on-request app, with the access the workspace has to it', () => {
+    const approved = { appName: 'WeldReach', status: 'approved' };
+    expect(onRequestAppEntries(new Map())).toEqual([{ appCode: 'weldreach', appName: 'WeldReach', access: null }]);
+    expect(onRequestAppEntries(new Map([['weldreach', approved]]))).toEqual([
+      { appCode: 'weldreach', appName: 'WeldReach', access: approved },
+    ]);
+  });
+
+  it('still lists access to an app that is no longer on request', () => {
+    const old = { appName: 'WeldLegacy', status: 'approved' };
+    expect(onRequestAppEntries(new Map([['weldlegacy', old]]))).toContainEqual({ appCode: 'weldlegacy', appName: 'WeldLegacy', access: old });
+  });
+});
+
+describe('a decision on an app the workspace has no access row for', () => {
+  it('can only approve, and only an app the App Store lists', () => {
+    expect(refusalWithoutRow('approve', 'weldreach')).toBeNull();
+    expect(refusalWithoutRow('approve', 'weldnothing')).toContain('weldnothing');
+    expect(refusalWithoutRow('revoke', 'weldreach')).toBe('This workspace has not asked for access to that app.');
   });
 });

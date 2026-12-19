@@ -9,6 +9,7 @@ const onboardingKeys = {
   status: () => [...onboardingKeys.all, 'status'] as const,
   databaseStatus: () => [...onboardingKeys.all, 'database-status'] as const,
   userInfo: () => [...onboardingKeys.all, 'user-info'] as const,
+  country: () => [...onboardingKeys.all, 'country'] as const,
   availableApps: () => [...onboardingKeys.all, 'available-apps'] as const,
 };
 
@@ -89,6 +90,27 @@ export function useUserAndOrgInfo(enabled = true) {
       return result.data;
     },
     enabled,
+  });
+}
+
+/**
+ * The country the person's connection comes from (ISO 3166-1 alpha-2), which
+ * the server reads from its IP geo database; `null` when it can't tell. The
+ * workspace setup starts its country picker on it. Not retried: the picker
+ * falls back to the browser's languages rather than wait.
+ */
+export function useRequestCountry(enabled = true) {
+  const { getClient } = useAppApiClient();
+  return useQuery({
+    queryKey: onboardingKeys.country(),
+    queryFn: async () => {
+      const client = await getClient();
+      const result = await client.get<{ data: { country: string | null } }>('/onboarding/country');
+      return result.data.country;
+    },
+    enabled,
+    retry: false,
+    staleTime: Infinity,
   });
 }
 

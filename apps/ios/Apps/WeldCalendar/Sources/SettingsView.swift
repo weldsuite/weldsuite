@@ -6,7 +6,7 @@ import WeldUI
 private enum PrivacyLinks {
     static let policy = URL(string: "https://www.weldsuite.eu/privacy")
     static let terms = URL(string: "https://www.weldsuite.eu/terms")
-    static let support = URL(string: "mailto:privacy@weldsuite.com?subject=Privacy%20Inquiry")
+    static let support = URL(string: "mailto:privacy@weldsuite.eu?subject=Privacy%20Inquiry")
 }
 
 /// The More tab: the app's own privacy links first, then the settings every

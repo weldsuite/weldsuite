@@ -167,7 +167,15 @@
       "chart": "Діаграма",
       "stats": "Показники",
       "table": "Таблиця",
-      "records": "Записи"
+      "records": "Записи",
+      "tasks": "Завдання",
+      "events": "Події",
+      "tickets": "Тікети",
+      "emails": "Листи",
+      "invoices": "Рахунки-фактури",
+      "pipeline": "Воронка",
+      "progress": "Прогрес",
+      "activity": "Активність"
     },
     "replyCount": {
       "one": "{count} відповідь",

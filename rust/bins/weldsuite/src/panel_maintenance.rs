@@ -1,7 +1,10 @@
-//! `weldsuite cron panel-maintenance` (nightly): WeldPanel's table upkeep on
-//! the Kubernetes editions (ADR EVT-019), what panel-maintenance's weekly
-//! Workflow and `PyIceberg` container do on Global, plus the upkeep Basin's
-//! catalog does there by itself. In order, each step on its own (one that
+//! `weldsuite cron panel-maintenance` (nightly): the lakehouse's upkeep on
+//! the Kubernetes editions: WeldPanel's tables (ADR EVT-019), what
+//! panel-maintenance's weekly Workflow and `PyIceberg` container do on
+//! Global, plus the upkeep Basin's catalog does there by itself, and the app
+//! analytics history (`analytics.entity_events_v1`, ADR EVT-023), which
+//! holds no person's data (erasure leaves it alone) and is kept as long as
+//! its workspace (retention too). In order, each step on its own (one that
 //! fails is reported and the next runs):
 //!
 //! 1. **Erasure.** The ids `panel_erasure_ledger` holds (master database)
@@ -44,6 +47,9 @@
 //! 6. **The orphan sweep:** files under each table that no metadata names
 //!    and that are older than three days (what a crash between writing and
 //!    committing leaves).
+//! 7. **The history's size**, per workspace (live files, rows and bytes of
+//!    `analytics.entity_events_v1`), in the report: no metric label may
+//!    name a workspace (`crate::monitoring`).
 //!
 //! The collector's replay tiers are not refreshed here: as on Global, the
 //! usage settlement moves a workspace's project records to its plan's tier
@@ -62,8 +68,8 @@ use serde_json::{Value, json};
 use time::OffsetDateTime;
 use weldsuite_db::{PgPool, orm, utc_timestamp};
 use weldsuite_lakehouse::{
-    Erasure, ErasureCounts, Lakehouse, ListedFile, ORPHAN_MIN_AGE, PanelTable, SMALL_FILE_BYTES,
-    partitions, workspaces_in,
+    AnalyticsTable, Erasure, ErasureCounts, LakeTable, Lakehouse, ListedFile, ORPHAN_MIN_AGE,
+    PanelTable, SMALL_FILE_BYTES, partitions, sizes_by_workspace, workspaces_in,
 };
 use weldsuite_panel::{PanelProjectState, ProjectRef};
 use weldsuite_ports::{BoxFuture, DynFileStore, FileStore, PortError};
@@ -179,7 +185,7 @@ impl Default for MaintenanceSettings {
             snapshot_age: Duration::from_hours(24),
             retain_snapshots: 10,
             orphan_min_age: ORPHAN_MIN_AGE,
-            writer_flush_after: crate::consume::panel_writer::WriterSettings::default().flush_after,
+            writer_flush_after: crate::consume::lake_writer::WriterSettings::default().flush_after,
             erasure_margin: Duration::from_mins(10),
         }
     }
@@ -226,7 +232,7 @@ impl WriterLag for NatsWriterLag {
             let bus = weldsuite_adapters_oss::JetStreamEventBus::connect(&self.nats)
                 .await
                 .map_err(|error| format!("NATS: {error}"))?;
-            let feeds = crate::consume::panel_writer::feeds(&self.streams);
+            let feeds = crate::consume::lake_writer::feeds(&self.streams);
             oldest_uncommitted(bus.context(), lake, &feeds).await
         })
     }
@@ -239,9 +245,9 @@ impl WriterLag for NatsWriterLag {
 pub(crate) async fn oldest_uncommitted(
     jetstream: &async_nats::jetstream::Context,
     lake: &Lakehouse,
-    feeds: &[crate::consume::panel_writer::Feed],
+    feeds: &[crate::consume::lake_writer::Feed],
 ) -> Result<Option<OffsetDateTime>, String> {
-    use crate::consume::panel_writer::{Start, start};
+    use crate::consume::lake_writer::{Start, start};
     use async_nats::jetstream::ErrorCode;
     use async_nats::jetstream::context::GetStreamErrorKind;
     use async_nats::jetstream::stream::RawMessageErrorKind;
@@ -312,7 +318,8 @@ impl<T: PanelProjectState + ?Sized> ErasedIds for T {
 
 /// Lists what the object store holds under a table's location.
 pub(crate) trait Lister: Send + Sync {
-    /// Every file under `location` (`s3://<bucket>/lake/panel/<table>`).
+    /// Every file under `location` (`s3://<bucket>/lake/<namespace>/<table>`);
+    /// none when nothing is there yet.
     fn list<'a>(&'a self, location: &'a str) -> BoxFuture<'a, Result<Vec<ListedFile>, String>>;
 }
 
@@ -380,7 +387,7 @@ pub(crate) struct NightPorts<'a> {
 /// One run. Returns its report (what `weldsuite cron` prints).
 #[allow(
     clippy::too_many_lines,
-    reason = "the six steps, in order, each reporting on its own"
+    reason = "the seven steps, in order, each reporting on its own"
 )]
 pub(crate) async fn run(
     master: &PgPool,
@@ -469,7 +476,7 @@ pub(crate) async fn run(
     match deleted_workspaces(master, lake, now).await {
         Ok(gone) if !gone.is_empty() => {
             let gone_by = |workspace: &str| gone.contains(workspace);
-            for table in PanelTable::ALL {
+            for table in LakeTable::ALL {
                 match lake.drop_workspaces(table, &gone_by).await {
                     Ok(dropped) => deleted_rows += dropped.map_or(0, |(_, rows)| rows),
                     Err(error) => errors.push(format!(
@@ -510,7 +517,7 @@ pub(crate) async fn run(
 
     // 4. Compaction.
     let mut compacted = 0_u64;
-    for table in PanelTable::ALL {
+    for table in LakeTable::ALL {
         match partitions(lake, table).await {
             Ok(groups) => {
                 for ((workspace, day), files) in groups {
@@ -542,7 +549,7 @@ pub(crate) async fn run(
     // Kept as well: what a query may still be reading (`panel_compact`).
     let superseded_before_ms =
         ms(now) - millis(crate::panel_compact::CompactSettings::default().superseded_grace);
-    for table in PanelTable::ALL {
+    for table in LakeTable::ALL {
         match lake
             .expire_settled_snapshots(
                 table,
@@ -563,7 +570,7 @@ pub(crate) async fn run(
     // 6. Orphans.
     let orphan_before_ms = ms(now) - millis(settings.orphan_min_age);
     let mut orphans = 0_usize;
-    for table in PanelTable::ALL {
+    for table in LakeTable::ALL {
         let swept = async {
             let location = lake
                 .table_location(table)
@@ -580,6 +587,15 @@ pub(crate) async fn run(
             Err(error) => errors.push(format!("orphans of {}: {error}", table.name())),
         }
     }
+
+    // 7. The history's size, per workspace.
+    let history = match sizes_by_workspace(lake, AnalyticsTable::EntityEvents).await {
+        Ok(sizes) => history_report(&sizes),
+        Err(error) => {
+            errors.push(format!("sizing the app analytics history: {error}"));
+            Value::Null
+        }
+    };
 
     for error in &errors {
         tracing::error!(error, "panel-maintenance");
@@ -603,7 +619,30 @@ pub(crate) async fn run(
         "expiredSnapshots": expired_snapshots,
         "deletedFiles": deleted_files,
         "orphansDeleted": orphans,
+        "history": history,
         "errors": errors,
+    })
+}
+
+/// The report's `history`: the app analytics history's totals and each
+/// workspace's live files, rows and bytes, largest first.
+fn history_report(sizes: &BTreeMap<String, weldsuite_lakehouse::WorkspaceSize>) -> Value {
+    let mut by_size: Vec<(&String, &weldsuite_lakehouse::WorkspaceSize)> = sizes.iter().collect();
+    by_size.sort_by(|a, b| b.1.bytes.cmp(&a.1.bytes).then_with(|| a.0.cmp(b.0)));
+    json!({
+        "workspaces": sizes.len(),
+        "files": sizes.values().map(|size| size.files).sum::<u64>(),
+        "rows": sizes.values().map(|size| size.rows).sum::<u64>(),
+        "bytes": sizes.values().map(|size| size.bytes).sum::<u64>(),
+        "byWorkspace": by_size
+            .into_iter()
+            .map(|(workspace, size)| json!({
+                "workspaceId": workspace,
+                "files": size.files,
+                "rows": size.rows,
+                "bytes": size.bytes,
+            }))
+            .collect::<Vec<_>>(),
     })
 }
 
@@ -726,7 +765,7 @@ async fn deleted_workspaces(
     now: OffsetDateTime,
 ) -> Result<HashSet<String>, String> {
     let mut present: HashSet<String> = HashSet::new();
-    for table in PanelTable::ALL {
+    for table in LakeTable::ALL {
         present.extend(
             workspaces_in(lake, table)
                 .await
@@ -1053,9 +1092,18 @@ mod tests {
     impl Lister for DiskLister {
         fn list<'a>(&'a self, location: &'a str) -> BoxFuture<'a, Result<Vec<ListedFile>, String>> {
             Box::pin(async move {
-                let table = location.rsplit('/').next().unwrap_or_default();
+                // `<warehouse>/<namespace>/<table>`, as the tables are made.
+                let mut segments = location.trim_end_matches('/').rsplit('/');
+                let table = segments.next().unwrap_or_default();
+                let namespace = segments.next().unwrap_or_default();
+                let root = self.0.join("warehouse").join(namespace).join(table);
                 let mut out = Vec::new();
-                let mut stack = vec![self.0.join("warehouse").join("panel").join(table)];
+                // As an S3 prefix with no object under it: nothing.
+                let mut stack = if root.exists() {
+                    vec![root]
+                } else {
+                    Vec::new()
+                };
                 while let Some(at) = stack.pop() {
                     for entry in std::fs::read_dir(&at).map_err(|error| error.to_string())? {
                         let path = entry.map_err(|error| error.to_string())?.path();
@@ -1257,7 +1305,7 @@ mod tests {
 
     #[test]
     fn an_erasure_waits_for_the_writer_s_flush_and_its_lag() {
-        use crate::consume::panel_writer::flush_after_from;
+        use crate::consume::lake_writer::flush_after_from;
         let now = OffsetDateTime::from_unix_timestamp(1_795_003_200).expect("2026-11-18 12:00");
         let minutes = time::Duration::minutes;
         let settings = MaintenanceSettings::default();
@@ -1382,7 +1430,7 @@ mod tests {
     /// the first row on a feed after its table's committed sequence.
     #[tokio::test]
     async fn the_writer_s_lag_is_its_oldest_row_not_committed() {
-        use crate::consume::panel_writer::Feed;
+        use crate::consume::lake_writer::Feed;
         use crate::panel_test_support::{ScratchPanel, event, unique};
         let Ok(nats) = std::env::var("WELDSUITE_TEST_NATS_URL") else {
             eprintln!("skipped: WELDSUITE_TEST_NATS_URL is not set");
@@ -1410,19 +1458,19 @@ mod tests {
         ))
         .await
         .expect("the stream");
-        let feeds = [Feed {
-            table: PanelTable::Events,
-            stream: stream.clone(),
-            subject: format!("{subject}.>"),
-        }];
+        let feeds = [Feed::panel(
+            PanelTable::Events,
+            stream.clone(),
+            format!("{subject}.>"),
+        )];
         let lag = || oldest_uncommitted(&js, &scratch.lake, &feeds);
         assert_eq!(lag().await, Ok(None), "nothing published");
         // A stream never made holds nothing to wait for.
-        let unmade = [Feed {
-            table: PanelTable::Identities,
-            stream: format!("TEST_PANEL_UNMADE_{tag}"),
-            subject: format!("panel.identities{tag}.v1.>"),
-        }];
+        let unmade = [Feed::panel(
+            PanelTable::Identities,
+            format!("TEST_PANEL_UNMADE_{tag}"),
+            format!("panel.identities{tag}.v1.>"),
+        )];
         assert_eq!(
             oldest_uncommitted(&js, &scratch.lake, &unmade).await,
             Ok(None)

@@ -34,6 +34,7 @@ export const platformShell = {
     finance: 'Finanzas',
     audit: 'Registro de auditoría',
     buyers: 'Compradores',
+    usage: 'Uso del producto',
     threads: 'Hilos',
     attachments: 'Adjuntos',
     bookmarks: 'Marcadores',

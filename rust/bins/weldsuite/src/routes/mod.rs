@@ -741,6 +741,10 @@ fn panel(router: Router<AppState>, state: &AppState) -> Router<AppState> {
             weldsuite_panel::groups_router(panel.clone(), gate),
         )
         .nest(
+            "/panel/crm-links",
+            weldsuite_panel::crm_links_router(panel.clone(), gate),
+        )
+        .nest(
             "/panel/sessions",
             weldsuite_panel::sessions_router(panel.clone(), gate),
         )
@@ -1051,13 +1055,7 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
             &bundle("PANEL_VITALS_FILE", "/srv/panel/panel-vitals.global.js"),
         )
     };
-    // Visitor geo only where analytics is on (the panel bucket): elsewhere
-    // the rows are never written, and the database costs about 125 MB a pod.
-    let geoip = if state.infra.panel_files.is_none() {
-        None
-    } else {
-        panel_geoip()
-    };
+    let geoip = visitor_geoip(state);
     let collector = weldsuite_panel::CollectorState::new(
         state.infra.events.clone(),
         cache,
@@ -1080,6 +1078,20 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
 /// The image's copy of DB-IP's IP to City Lite (CC BY 4.0), the default of
 /// `PANEL_GEOIP_FILE`.
 const PANEL_GEOIP_FILE: &str = "/srv/geoip/dbip-city-lite.mmdb";
+
+/// The pod's geo database ([`panel_geoip`]), read once and shared by
+/// WeldPanel's collector and onboarding's country picker. Only where
+/// analytics is on (the panel bucket): elsewhere the rows are never written,
+/// the database costs about 125 MB a pod, and the picker starts from the
+/// browser's languages instead.
+fn visitor_geoip(state: &AppState) -> Option<Arc<weldsuite_panel::GeoDatabase>> {
+    static GEOIP: std::sync::OnceLock<Option<Arc<weldsuite_panel::GeoDatabase>>> =
+        std::sync::OnceLock::new();
+    if !mounts("panel") || state.infra.panel_files.is_none() {
+        return None;
+    }
+    GEOIP.get_or_init(|| panel_geoip().map(Arc::new)).clone()
+}
 
 /// The collector's geo database: the MaxMind DB file `PANEL_GEOIP_FILE`
 /// names (a City layout: DB-IP's City Lite, MaxMind's GeoLite2 or GeoIP2
@@ -2855,6 +2867,9 @@ fn onboarding(state: &AppState) -> Router<AppState> {
         // configured.
         board_offered: mounts("board") && crate::collab::rooms(state).is_some(),
         slides_offered: mounts("slides") && crate::collab::rooms(state).is_some(),
+        geoip: visitor_geoip(state)
+            .map(|database| database as Arc<dyn weldsuite_ports::CountryLookup>),
+        trusted_proxies: state.trusted_proxies,
     };
     Router::new().nest("/onboarding", weldsuite_core_onboarding::router(onboarding))
 }

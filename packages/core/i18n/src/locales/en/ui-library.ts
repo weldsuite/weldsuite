@@ -3,6 +3,15 @@
  * One group per component, in the shape of the library's English defaults (packages/design/ui/src/providers/ui-labels-defaults.ts).
  */
 export const uiLibrary = {
+  analyticsRangePicker: {
+    rangeLabel: 'Date range',
+    custom: 'Custom range',
+    pickDays: 'Pick the first and the last day',
+    apply: 'Apply',
+    back: 'Back to ranges',
+    compare: 'Compare with previous period',
+  },
+  asOfStamp: { asOf: 'As of {when}', refresh: 'Refresh', refreshing: 'Refreshing...' },
   autocomplete: {
     placeholder: 'Select an option...',
     searchPlaceholder: 'Search...',
@@ -95,6 +104,13 @@ export const uiLibrary = {
     removeMarker: 'Remove marker',
   },
   infoTooltip: { moreInformation: 'More information' },
+  kpiDelta: {
+    up: 'up {percent} compared with the previous period',
+    down: 'down {percent} compared with the previous period',
+    flat: 'unchanged compared with the previous period',
+    upNoPercent: 'up compared with the previous period',
+    downNoPercent: 'down compared with the previous period',
+  },
   numberInput: { decrease: 'Decrease', increase: 'Increase' },
   listTable: {
     noResults: 'No results',

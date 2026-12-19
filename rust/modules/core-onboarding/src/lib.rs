@@ -5,7 +5,7 @@
 //!
 //! | Piece | TypeScript | Here |
 //! |---|---|---|
-//! | the 13 routes | `routes/onboarding/index.ts` | [`router`] |
+//! | the 13 routes, and `GET /country` (Rust only) | `routes/onboarding/index.ts` | [`router`] |
 //! | the onboard service (`WORKSPACE_WORKER.onboard`) | `workspace-worker/src/routes/onboard.ts` (`runOnboard`) | [`WorkspaceService`] |
 //! | provisioning | `ProvisionWorkspaceWorkflow` | [`ProvisionJob`] (`workspace.provision`, on the Jobs port) |
 //! | Clerk's webhooks | `workspace-worker/src/routes/webhooks/clerk.ts` | [`IdentitySync`] (`weldsuite cron identity-sync`) |
@@ -36,7 +36,7 @@ use std::sync::Arc;
 use axum::Router;
 use weldsuite_db::PgPool;
 use weldsuite_events::EntityEventPublisher;
-use weldsuite_ports::{BoxFuture, DynSystemMail, Identity};
+use weldsuite_ports::{BoxFuture, CountryLookup, DynSystemMail, Identity};
 
 pub use caller::OnboardingCaller;
 pub use onboard::{InitialMember, OnboardOutcome, WorkspaceService};
@@ -83,6 +83,11 @@ pub struct OnboardingState {
     pub board_offered: bool,
     /// The same for WeldSlides: `slides` is ported and its rooms are configured.
     pub slides_offered: bool,
+    /// The pod's IP geo database, for `GET /country` when no proxy in front
+    /// names the caller's country; `None` without one.
+    pub geoip: Option<Arc<dyn CountryLookup>>,
+    /// `TRUSTED_PROXIES`: which `X-Forwarded-For` hop is the caller's.
+    pub trusted_proxies: usize,
 }
 
 impl std::fmt::Debug for OnboardingState {
@@ -91,6 +96,7 @@ impl std::fmt::Debug for OnboardingState {
             .field("identity", &self.identity.is_some())
             .field("mail", &self.mail.is_some())
             .field("workspace_service", &self.workspace_service.is_some())
+            .field("geoip", &self.geoip.is_some())
             .finish_non_exhaustive()
     }
 }

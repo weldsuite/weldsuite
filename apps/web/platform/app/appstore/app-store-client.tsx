@@ -406,7 +406,7 @@ export function AppStoreClient({ initialApps, canManage = false, canDevelop = fa
                             </p>
                           </div>
                         </div>
-                        <p className="text-sm text-muted-foreground m-0 leading-[1.4] line-clamp-2">
+                        <p className="text-sm text-muted-foreground m-0 leading-[1.4] line-clamp-2 min-h-[2lh]">
                           {app.description}
                         </p>
                       </div>
