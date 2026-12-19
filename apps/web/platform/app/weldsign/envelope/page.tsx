@@ -10,7 +10,6 @@ import { useState } from 'react';
 import { useParams } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { useSignEnvelope } from '@/hooks/queries/use-weldsign-queries';
@@ -19,6 +18,7 @@ import { isNotFound } from '../lib/errors';
 import { EnvelopeOverview } from './overview';
 import { EditorHeader } from './editor-frame';
 import { RequestEditor } from './request-editor';
+import { SignEditorSkeleton } from '../skeletons';
 
 export default function EnvelopePage() {
   const { envelopeId = '' } = useParams({ strict: false });
@@ -40,7 +40,7 @@ function EnvelopeEditor({ envelopeId }: Readonly<{ envelopeId: string }>) {
     { enabled: !!envelope },
   );
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <SignEditorSkeleton />;
   if (error || !envelope) {
     return <div className="p-10 text-center text-muted-foreground">{isNotFound(error) ? te.notFound : te.loadFailed}</div>;
   }

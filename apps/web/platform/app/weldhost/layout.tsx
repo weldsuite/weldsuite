@@ -1,7 +1,7 @@
 
 import { useAppAccess } from '@/hooks/use-app-access';
 import { HostLayoutClient } from './components/host-layout-client';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Button } from '@weldsuite/ui/components/button';
 import { Globe } from 'lucide-react';
@@ -17,7 +17,7 @@ export default function HostLayout({
   const { t } = useI18n();
   const th = t.host.notInstalled;
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <RoutePendingSkeleton />;
   if (!isInstalled) {
     return (
       <div className="flex items-center justify-center min-h-screen p-6">

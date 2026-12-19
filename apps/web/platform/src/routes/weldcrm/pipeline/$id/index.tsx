@@ -4,6 +4,7 @@ import { pipelineKeys } from '@/hooks/queries/use-pipelines-queries';
 import { appApi } from '@/lib/api/app-api-browser-client';
 import type { BreadcrumbLoaderData } from '@/lib/breadcrumbs/types';
 import '@/lib/breadcrumbs/types';
+import { CrmPipelineSkeleton } from '@/app/weldcrm/skeletons';
 
 interface PipelineResponse {
   data?: {
@@ -21,4 +22,5 @@ export const Route = createFileRoute('/weldcrm/pipeline/$id/')({
     return { breadcrumbLabel: data?.data?.name || 'Pipeline' };
   },
   component: PageComponent,
+  pendingComponent: CrmPipelineSkeleton,
 });

@@ -11,7 +11,6 @@ import { DetailHeader } from '@weldsuite/ui/components/page-layout';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
@@ -34,6 +33,7 @@ import { apiMessage } from '../../close/_lib/api-error';
 import { BurnupChart } from './_components/burnup-chart';
 import { EpicItems } from './_components/epic-items';
 import { EpicLinks } from './_components/epic-links';
+import { FlowProjectEpicSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 function epicPercent(pointsTotal: number, pointsDone: number, itemTotal: number, itemsDone: number): number {
   if (pointsTotal > 0) return Math.round((pointsDone / pointsTotal) * 100);
@@ -149,7 +149,7 @@ export default function EpicPage() {
 
   const backToBacklog = () => router.push(`/weldflow/project/${projectId}/tasks/backlog`);
 
-  if (delivery.isLoading || !available || epicQuery.isLoading) return <PageLoader fullScreen={false} />;
+  if (delivery.isLoading || !available || epicQuery.isLoading) return <FlowProjectEpicSkeleton />;
 
   if (isEpicNotFound(epicQuery, epic, projectId)) {
     return (

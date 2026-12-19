@@ -1,6 +1,6 @@
 
 import { useParams } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ConnectWebhookDetailSkeleton } from '@/app/weldconnect/skeletons';
 import { useI18n } from '@/lib/i18n/provider';
 import { useWebhook, useWebhookEvents } from '@/hooks/queries/use-automation-queries';
 import { WebhookDetailClient, type WebhookDetail, type WebhookEvent } from './webhook-detail-client';
@@ -13,7 +13,7 @@ export default function WebhookDetailPage() {
   const { data: eventsResult, isLoading: isEventsLoading } = useWebhookEvents(id);
 
   if (isWebhookLoading || isEventsLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <ConnectWebhookDetailSkeleton />;
   }
 
   const webhook = webhookResult?.data;

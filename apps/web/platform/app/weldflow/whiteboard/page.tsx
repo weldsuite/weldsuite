@@ -4,10 +4,10 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
 import { useRouter } from '@/lib/router';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { formatMediumDateNow } from '@/lib/i18n/date-locale';
 import { useBoardList } from '@/app/weldboard/store/use-board-store';
 import { useProjects } from '@/hooks/queries/use-projects-queries';
+import { FlowWhiteboardsSkeleton } from '@/app/weldflow/skeletons';
 
 /**
  * Whiteboards across every project the user can access: the WeldBoard boards
@@ -32,7 +32,7 @@ export default function WhiteboardPage() {
     return names;
   }, [projects.data]);
 
-  if (boards.isLoading) return <PageLoader fullScreen={false} />;
+  if (boards.isLoading) return <FlowWhiteboardsSkeleton />;
 
   if (boards.isError) {
     return (

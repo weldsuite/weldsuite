@@ -21,7 +21,6 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { IntegrationDetailLayout } from '@/components/settings';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import {
   useIntegrationConnections,
   useDisconnectIntegration,
@@ -33,6 +32,7 @@ import {
 } from '@/hooks/queries/use-integration-queries';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
+import { IntegrationDetailSkeleton } from '@/app/settings/integrations/skeletons';
 
 const PROVIDER = 'hubspot';
 const PROVIDER_LABEL = 'HubSpot';
@@ -336,7 +336,7 @@ export default function HubSpotSettingsPage() {
   };
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <IntegrationDetailSkeleton />;
   }
 
   const connected = connections.length > 0;

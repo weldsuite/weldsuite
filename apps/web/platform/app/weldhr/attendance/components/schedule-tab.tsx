@@ -15,7 +15,6 @@ import { usePermissions } from '@weldsuite/permissions/react';
 import type { HrShift } from '@weldsuite/app-api-client/domains/weldhr';
 import { useTimeFormat } from '@/app/weldcalendar/lib/calendar-format';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useObjectPanel } from '@/components/object-panel';
 import { HR_SHIFT_PANEL_TYPE } from '@/components/objects/hr-shift/types';
 import { useHrAbsences, useHrEmployees, useHrLeaveRequests, useHrShifts } from '@/hooks/queries/use-weldhr-queries';
@@ -42,6 +41,7 @@ import {
 import { ScheduleDayView } from './schedule-day-view';
 import { ScheduleMonthView } from './schedule-month-view';
 import { ScheduleWeekView } from './schedule-week-view';
+import { HrScheduleRosterSkeleton } from '../../skeletons';
 
 /** Sick reports come newest first without a date filter; this many reach back well past the periods people page through. */
 const ABSENCE_LIMIT = 200;
@@ -243,7 +243,7 @@ export function ScheduleTab() {
 
   let scheduleContent: ReactNode;
   if (shiftsLoading || employeesLoading) {
-    scheduleContent = <PageLoader fullScreen={false} />;
+    scheduleContent = <HrScheduleRosterSkeleton />;
   } else if (roster.length > 0 && employeeCount === 0) {
     scheduleContent = (
       <div className="flex flex-1 items-center justify-center p-10 text-sm text-muted-foreground">{t('weldhr.common.noResults')}</div>

@@ -15,7 +15,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ListSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { ReviewChip, ReviewMarkButton, useCanReview } from '@/components/accounting/questions/review-mark';
 import { RecordLink } from '@/components/object-panel/record-link';
 import { useBankLineLinks, useInfiniteBankLines } from '@/hooks/queries/use-weldbooks-banking-queries';
@@ -235,7 +235,7 @@ function AutomaticBody(props: Readonly<AutomaticBodyProps>) {
   const ta = t.weldbooksConnected.automatic;
   const tr = t.weldbooksQuestions.review;
   const { query, canReview, filter } = props;
-  if (query.isLoading) return <PageLoader fullScreen={false} />;
+  if (query.isLoading) return <ListSkeleton rows={6} avatar={false} lines={2} />;
   if (query.isError) return <ErrorState message={ta.loadFailed} onRetry={() => void query.refetch()} />;
   if ((query.data?.lines ?? []).length === 0) return <EmptyState title={emptyTitle(canReview, filter, ta, tr)} />;
   return <AutomaticLines {...props} />;

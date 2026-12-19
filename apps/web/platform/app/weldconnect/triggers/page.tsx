@@ -1,5 +1,5 @@
 
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ConnectTriggersSkeleton } from '@/app/weldconnect/skeletons';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTriggerTypes, useEntityEvents, type TriggerType } from '@/hooks/queries/use-automation-queries';
 import { TriggersClient } from './triggers-client';
@@ -40,7 +40,7 @@ export default function TriggersPage() {
   const { data: entityEventsResult, isLoading: isEntityEventsLoading } = useEntityEvents();
 
   if (isTriggerTypesLoading || isEntityEventsLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <ConnectTriggersSkeleton />;
   }
 
   const entityEvents = (entityEventsResult?.data ?? []).map((entry) => ({

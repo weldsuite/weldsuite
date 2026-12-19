@@ -32,7 +32,7 @@ import {
   useImportDnsRecords,
   type ScannedDnsRecord,
 } from '@/hooks/queries/use-host-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { HostExternalDomainSkeleton } from '@/app/weldhost/skeletons';
 import {
   externalDomainProblem,
   isExternalDomainRegistrar,
@@ -305,7 +305,7 @@ export function ExternalDomainClient() {
       </div>
     );
   }
-  if (!resumed) return <PageLoader fullScreen={false} />;
+  if (!resumed) return <HostExternalDomainSkeleton />;
   return <ExternalDomainWizard initial={resumed} />;
 }
 

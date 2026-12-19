@@ -14,6 +14,7 @@ import { useProjectDelivery, useSprint, useSprintReport } from '@/hooks/queries/
 import { isClosedStatus, useProjectItems } from '@/hooks/queries/use-flow-agile-sprint-queries';
 import type { ApiTask } from '@/app/weldflow/lib/api-client';
 import { intlLocaleOf, shortDate } from '@/app/weldflow/project/[projectId]/gantt/dependencies/_lib/format';
+import { FlowSprintReportSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 function ItemList({ items, empty }: Readonly<{ items: readonly ApiTask[]; empty: string }>) {
   const { t, plural } = useI18n();
@@ -132,12 +133,7 @@ export default function SprintReportPage() {
 
   if (!delivery.available) return null;
   if (report.isLoading) {
-    return (
-      <div role="status" aria-busy="true" className="grid gap-4">
-        <Skeleton className="h-72 rounded-xl" />
-        <Skeleton className="h-28 rounded-xl" />
-      </div>
-    );
+    return <FlowSprintReportSkeleton />;
   }
   if (report.isError && planned) return <EmptyText>{copy.noBurndown}</EmptyText>;
   if (report.isError || !report.data) return <ErrorState message={copy.loadFailed} onRetry={() => void report.refetch()} />;

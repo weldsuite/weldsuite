@@ -16,7 +16,7 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { Input } from '@weldsuite/ui/components/input';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CommerceStoreTableSkeleton } from '@/app/weldcommerce/skeletons';
 import { SettingsSection } from '@weldsuite/ui/components/settings-layout';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import {
@@ -144,7 +144,7 @@ function RedirectsList({ site, permissions }: Readonly<{ site: OnlineStoreSite; 
   });
 
   let body;
-  if (redirects.isPending) body = <PageLoader fullScreen={false} />;
+  if (redirects.isPending) body = <CommerceStoreTableSkeleton />;
   else if (redirects.isError) body = <ErrorState message={t.loadFailed} onRetry={() => void redirects.refetch()} />;
   else if (rows.length === 0) body = <EmptyState icon={Undo2} title={t.empty} description={t.emptyDescription} />;
   else {

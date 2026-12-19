@@ -7,13 +7,13 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { Label } from '@weldsuite/ui/components/label';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { resetEntityScopedAccountingQueries } from '@/hooks/queries/use-accounting-queries';
 import { useCurrentLegalEntity } from '@/hooks/use-current-legal-entity';
 import { setWeldbooksEntityId } from '@/lib/api/weldbooks-client';
 import { useI18n } from '@/lib/i18n/provider';
 import { useSelectWeldbooksEntity } from '@/app/weldbooks/settings/entity-scope';
+import { SettingsTabsLoadingSkeleton } from '../skeletons';
 
 export function WeldbooksSettingsScope({ children }: Readonly<{ children: React.ReactNode }>) {
   const { t } = useI18n();
@@ -23,7 +23,7 @@ export function WeldbooksSettingsScope({ children }: Readonly<{ children: React.
   const ready = useSelectWeldbooksEntity(entityId ?? '');
   const active = entities.filter((e) => e.isActive !== false);
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <SettingsTabsLoadingSkeleton tabs={3} />;
   if (!entityId || active.length === 0) return <p className="text-sm text-muted-foreground">{ts.none}</p>;
 
   /** As the WeldBooks sidebar switcher does: point the client at the entity, then drop the previous entity's results. */
@@ -52,7 +52,7 @@ export function WeldbooksSettingsScope({ children }: Readonly<{ children: React.
         </Select>
         <p className="text-xs text-muted-foreground">{ts.hint}</p>
       </div>
-      {ready ? children : <PageLoader fullScreen={false} />}
+      {ready ? children : <SettingsTabsLoadingSkeleton tabs={3} />}
     </div>
   );
 }

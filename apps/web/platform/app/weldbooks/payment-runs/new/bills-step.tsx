@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@weldsuite/ui/components/table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ListSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { useI18n } from '@/lib/i18n/provider';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import type { PayableVendor, RunMethod } from '@/lib/api/domains/weldbooks-payment-runs';
@@ -64,7 +64,7 @@ export function BillsStep({
 
   let body: React.ReactNode;
   if (loading) {
-    body = <PageLoader fullScreen={false} />;
+    body = <ListSkeleton rows={5} avatar={false} lines={2} />;
   } else if (failed) {
     body = (
       <div className="space-y-2">

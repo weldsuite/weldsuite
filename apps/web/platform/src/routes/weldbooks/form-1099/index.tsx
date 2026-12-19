@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/weldbooks/form-1099/page';
 import { isForm1099Tab, type Form1099Tab } from '@/app/weldbooks/form-1099/form-1099-model';
+import { WeldbooksForm1099Skeleton } from '@/app/weldbooks/skeletons';
 
 interface Form1099Search {
   /** Tax year the Center opens on. */
@@ -17,4 +18,5 @@ export const Route = createFileRoute('/weldbooks/form-1099/')({
     };
   },
   component: PageComponent,
+  pendingComponent: WeldbooksForm1099Skeleton,
 });

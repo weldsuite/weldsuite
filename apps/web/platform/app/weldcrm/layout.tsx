@@ -1,7 +1,7 @@
 
 import { useAppAccess } from '@/hooks/use-app-access';
 import { CrmLayoutClient } from './components/crm-layout-client';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 import { useTranslations } from '@weldsuite/i18n/client';
 
 export default function CrmLayout({
@@ -12,7 +12,7 @@ export default function CrmLayout({
   const { isInstalled, isLoading } = useAppAccess('weldcrm');
   const t = useTranslations();
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <RoutePendingSkeleton />;
   if (!isInstalled) return <div className="flex items-center justify-center h-screen text-muted-foreground">{t('common.empty.appNotInstalled')}</div>;
 
   return (

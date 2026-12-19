@@ -182,8 +182,8 @@ describe('MyTasksTab', () => {
 
   it('shows a loader while loading', () => {
     state = { data: undefined, isLoading: true, error: null };
-    renderTab();
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    const { container } = renderTab();
+    expect(container.querySelector('[data-slot="screen-skeleton"]')).not.toBeNull();
   });
 
   it('shows the error when the tasks could not be loaded', () => {

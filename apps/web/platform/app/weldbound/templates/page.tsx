@@ -16,7 +16,7 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { BoundTemplateCardsSkeleton } from '@/app/weldbound/skeletons';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useCreateIntent } from '@/hooks/use-create-intent';
@@ -73,7 +73,7 @@ export default function WeldBoundTemplatesPage() {
   const isFiltered = search.trim() !== '';
 
   let body: ReactNode;
-  if (query.isLoading) body = <PageLoader fullScreen={false} />;
+  if (query.isLoading) body = <BoundTemplateCardsSkeleton />;
   else if (query.isError) body = <ErrorState message={t('weldbound.templates.loadFailed')} onRetry={() => void query.refetch()} />;
   else if (templates.length === 0) body = <TemplatesEmpty isFiltered={isFiltered} onCreate={canCreate ? () => setCreating(true) : undefined} />;
   else {

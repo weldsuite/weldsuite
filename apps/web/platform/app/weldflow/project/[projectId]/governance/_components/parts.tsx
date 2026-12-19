@@ -18,22 +18,10 @@ import {
 } from '@weldsuite/ui/components/alert-dialog';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { PersonAvatar } from '../../raid/_components/raid-parts';
 import type { GovernanceMember } from '../_lib/use-governance';
-
-/** Placeholders while a page loads. */
-export function LoadingBlocks({ label, rows = 4 }: Readonly<{ label: string; rows?: number }>) {
-  return (
-    <div role="status" aria-busy="true" aria-label={label} className="flex flex-col gap-3">
-      {Array.from({ length: rows }, (_, index) => (
-        <Skeleton key={index} className="h-16 rounded-lg" />
-      ))}
-    </div>
-  );
-}
 
 /** The page could not be loaded. */
 export function ErrorBlock({ onRetry }: Readonly<{ onRetry: () => void }>) {

@@ -1,7 +1,7 @@
 import type { PurchaseOrderLine, PurchaseOrderReceipt } from '@weldsuite/app-api-client/schemas/purchase-orders';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { SectionCardSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { PackageCheck } from 'lucide-react';
 import { getLocale, getTranslations } from '@/lib/i18n';
@@ -15,7 +15,7 @@ export function ReceiptsTab({ orderId, lines }: Readonly<{ orderId: string; line
   const receipts = usePurchaseOrderReceipts(orderId);
   const lineName = new Map(lines.map((line) => [line.id, line.name]));
 
-  if (receipts.isLoading) return <PageLoader fullScreen={false} />;
+  if (receipts.isLoading) return <SectionCardSkeleton />;
   if (receipts.isError) {
     return <ErrorState message={(receipts.error as Error)?.message || t.loadError} onRetry={() => void receipts.refetch()} />;
   }

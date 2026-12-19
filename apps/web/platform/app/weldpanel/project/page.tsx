@@ -14,7 +14,6 @@ import { useCan } from '@weldsuite/permissions/react';
 import { Alert, AlertDescription, AlertTitle } from '@weldsuite/ui/components/alert';
 import { Button } from '@weldsuite/ui/components/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useWorkspaceId } from '@/contexts/workspace-context';
 import { useWeldPanelProject } from '@/hooks/queries/use-weldpanel-queries';
@@ -28,6 +27,7 @@ import { GeneralTab } from './general-tab';
 import { InstallTab } from './install-tab';
 import { KeysTab } from './keys-tab';
 import { PrivacyTab } from './privacy-tab';
+import { PanelProjectSkeleton } from '../skeletons';
 
 type TabId = 'install' | 'keys' | 'general' | 'privacy' | 'danger';
 
@@ -60,7 +60,7 @@ function ProjectView({ projectId }: Readonly<{ projectId: string }>) {
     if (project) writeLastProjectId(workspaceId, project.id);
   }, [workspaceId, project]);
 
-  if (isLoading) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading) return <PanelProjectSkeleton />;
 
   if (error || !project) {
     const notFound = isApiError(error) && error.status === 404;

@@ -50,6 +50,8 @@ vi.mock('@/app/weldflow/project/[projectId]/close/_lib/members', () => ({
     memberOf: (id: string) => (id === 'u1' ? { name: 'Ada Lovelace', avatar: null } : undefined),
   }),
 }));
+// The sprint layout's loading skeleton wraps the opened view's skeleton, which needs a router.
+vi.mock('@/components/route-pending-skeleton', () => ({ MatchedScreenSkeleton: () => null }));
 vi.mock('@/app/weldflow/components/sub-nav', () => ({
   ProjectSubNavLayout: ({ items, children }: { items: { id: string; label: string }[]; children: ReactNode }) => (
     <div>
@@ -189,7 +191,8 @@ describe('SprintLayout', () => {
 
   it('shows a loader while the sprint loads', () => {
     state.sprint = query(undefined, { isLoading: true });
-    renderLayout();
+    const { container } = renderLayout();
+    expect(container.querySelector('[data-slot="screen-skeleton"]')).toBeInTheDocument();
     expect(screen.queryByText('page body')).not.toBeInTheDocument();
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
@@ -258,10 +261,10 @@ describe('SprintReportPage', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('shows a loader while the report loads', () => {
+  it('shows a skeleton while the report loads', () => {
     state.report = query(undefined, { isLoading: true });
-    render(wrap(<SprintReportPage />));
-    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
+    const { container } = render(wrap(<SprintReportPage />));
+    expect(container.querySelector('[data-slot="screen-skeleton"]')).toBeInTheDocument();
   });
 
   it('explains that a planned sprint has no burndown yet', () => {

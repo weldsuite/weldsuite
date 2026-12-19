@@ -1,7 +1,7 @@
 import { useParams } from '@/lib/router';
 import { ServerPipelineKanban } from '@/components/weldcrm/pipeline/server-pipeline-kanban';
 import { usePipeline } from '@/hooks/queries/use-pipelines-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CrmPipelineSkeleton } from '@/app/weldcrm/skeletons';
 import { useTranslations } from '@weldsuite/i18n/client';
 
 export default function DynamicPipelinePage() {
@@ -14,7 +14,7 @@ export default function DynamicPipelinePage() {
   // `isLoading` would flash "not found" (TASK-1085).
   const { data, isPending } = usePipeline(id);
 
-  if (isPending) return <PageLoader fullScreen={false} label={t('crm.pipeline.loading')} />;
+  if (isPending) return <CrmPipelineSkeleton />;
 
   if (!data?.data) {
     return <div className="flex items-center justify-center p-8">{t('crm.sidebar.pipelineNotFound')}</div>;

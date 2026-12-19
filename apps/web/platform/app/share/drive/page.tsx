@@ -17,7 +17,6 @@ import type { DrivePublicFile } from '@weldsuite/core-api-client/schemas/drive-l
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { Label } from '@weldsuite/ui/components/label';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { PasswordInput } from '@weldsuite/ui/components/password-input';
 import {
   useDrivePublicLinkApi,
@@ -29,6 +28,7 @@ import { useDateLocale } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { isFramed } from '../panel/framing';
 import { useQuietPage } from '../use-quiet-page';
+import { ShareDriveSkeleton } from '../skeletons';
 
 /** What the page shows a file as; the server serves only these when downloads are off. */
 export type PreviewKind = 'image' | 'pdf' | 'video' | 'audio' | null;
@@ -246,7 +246,7 @@ export default function DriveSharePage() {
       />
     );
   }
-  if (isLoading) return <PageLoader label={tp.loading} />;
+  if (isLoading) return <ShareDriveSkeleton />;
   if (error || !view) {
     if (error instanceof DrivePublicLinkError && error.isRateLimited) return <Problem title={tp.rateLimitedTitle} description={tp.rateLimitedDescription} />;
     if (error instanceof DrivePublicLinkError && error.isExpired) return <Problem title={tp.expiredTitle} description={tp.expiredDescription} />;

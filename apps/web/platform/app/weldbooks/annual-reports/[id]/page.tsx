@@ -23,7 +23,7 @@ import {
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FieldGrid } from '@weldsuite/ui/components/field-grid';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldbooksAnnualReportSkeleton } from '@/app/weldbooks/skeletons';
 import { DetailHeader, DetailPage } from '@weldsuite/ui/components/page-layout';
 import { JurisdictionGate } from '@/components/accounting/jurisdiction-gate';
 import { FilingStatusSummary, PreprodBadge } from '@/components/accounting/digipoort-filing';
@@ -378,7 +378,7 @@ function AnnualReportDetail({ id }: Readonly<{ id: string }>) {
   const query = useAnnualReport(id);
   const report = query.data?.data;
 
-  if (query.isLoading) return <PageLoader fullScreen={false} />;
+  if (query.isLoading) return <WeldbooksAnnualReportSkeleton />;
   if (query.isError) return <ErrorState className="m-4 sm:m-6" message={td.loadFailed} />;
   if (!report) return <div className="p-6 text-center text-sm text-muted-foreground">{td.notFound}</div>;
   return <AnnualReportEditor report={report} />;

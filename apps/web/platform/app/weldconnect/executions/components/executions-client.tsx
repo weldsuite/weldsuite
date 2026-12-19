@@ -36,7 +36,7 @@ import {
   type WorkflowExecution,
 } from '@/hooks/queries/use-automation-queries';
 import { useEditorWorkspaceMembers } from '@/hooks/use-workflow-editor-data';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ConnectListSkeleton } from '@/app/weldconnect/skeletons';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type GroupConfig, type ActiveFilter } from '@/components/entity-list';
 import { getTriggerLabel } from '../../trigger-labels';
@@ -508,7 +508,7 @@ export function ExecutionsClient() {
   };
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <ConnectListSkeleton />;
   }
 
   if (error && !data) {

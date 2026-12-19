@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/weldpass/passwords/page';
 import '@/lib/breadcrumbs/types';
+import { PassListSkeleton } from '@/app/weldpass/skeletons';
 
 /**
  * `?vault=<vaultId>` filters to one vault and `?item=<itemId>` opens an item,
@@ -13,4 +14,5 @@ export const Route = createFileRoute('/weldpass/')({
     item: typeof search.item === 'string' && search.item ? search.item : undefined,
   }),
   component: PageComponent,
+  pendingComponent: PassListSkeleton,
 });

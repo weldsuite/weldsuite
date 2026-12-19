@@ -26,7 +26,7 @@ import type {
   WeldPassSecret,
 } from '@weldsuite/app-api-client/domains/weldpass';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { PassProjectSecretsSkeleton } from '@/app/weldpass/skeletons';
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
 import { useParams } from '@/lib/router';
 import {
@@ -151,7 +151,7 @@ export default function WeldPassProjectPage() {
     }
   }
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <PassProjectSecretsSkeleton />;
   if (!project) {
     return (
       <TabBody>

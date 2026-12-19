@@ -10,6 +10,7 @@ import { Input } from '@weldsuite/ui/components/input';
 import { useSocialPosts, useUpdateSocialPost } from '@/hooks/queries/use-social-queries';
 import { ComposerDialog } from '@/app/social/components/composer-dialog';
 import type { SocialPost } from '@weldsuite/app-api-client/domains/social';
+import { SocialQueueSkeleton } from '../skeletons';
 
 // The composer dialog also reads `accountIds`, not yet reflected in the
 // shared SocialPost type.
@@ -46,11 +47,7 @@ export function QueueClient() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <SocialQueueSkeleton />;
   }
 
   return (

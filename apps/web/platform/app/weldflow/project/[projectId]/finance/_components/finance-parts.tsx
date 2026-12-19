@@ -6,7 +6,6 @@
 import { AlertCircle, Info } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import type { CostSource } from '@weldsuite/app-api-client/domains/project-finance';
 import { useParams } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
@@ -18,15 +17,6 @@ export function useFinanceEnv() {
   const { projectId } = useParams<{ projectId: string }>();
   const { t, format, language } = useI18n();
   return { projectId, t, copy: t.flowFinance, format, intlLocale: intlLocaleOf(language) };
-}
-
-export function FinanceLoadingState() {
-  const { copy } = useFinanceEnv();
-  return (
-    <div role="status" aria-busy="true" aria-label={copy.title} className="flex flex-col gap-4">
-      <Skeleton className="h-80 rounded-lg" />
-    </div>
-  );
 }
 
 export function FinanceErrorState({ onRetry }: Readonly<{ onRetry: () => void }>) {

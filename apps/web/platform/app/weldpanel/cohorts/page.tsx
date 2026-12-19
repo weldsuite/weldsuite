@@ -8,7 +8,6 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
@@ -24,6 +23,7 @@ import { EventPicker, PropertyPicker } from '../components/pickers';
 import { cohortFilterFromDraft, draftFromCohortFilter, emptyCohortDraft, emptyCondition, summariseCohortFilter, type CohortDraft, type ConditionDraft } from '../lib/cohort-draft';
 import { operatorNeedsValue } from '../lib/filters';
 import { formatDate } from '../lib/format';
+import { PanelListSkeleton } from '../skeletons';
 
 /** Whether a cohort passes one complete pill: its match (all / any) or a kind of condition it uses; an unfinished pill lets everything through. */
 export function matchesCohortFilter(cohort: Pick<PanelCohortDto, 'filter'>, filter: ActiveFilter): boolean {
@@ -403,7 +403,7 @@ function CohortsList({
   ];
 
   // The shared list words its own loading state in English only.
-  if (isLoading) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading) return <PanelListSkeleton />;
   if (isError) return <ErrorState message={tc.loadFailed} onRetry={() => void refetch()} retryLabel={t.weldpanel.retry} />;
 
   return (
@@ -461,7 +461,7 @@ export default function CohortsPage() {
     cohort: PanelCohortDto | null;
   } | null>(null);
   return (
-    <AnalyticsListPage title={tc.title}>
+    <AnalyticsListPage title={tc.title} skeleton={<PanelListSkeleton />}>
       {(project) => (
         <>
           <CohortsList key={project.id} projectId={project.id} onEdit={(cohort) => setEditor({ cohort })} onCreate={() => setEditor({ cohort: null })} />

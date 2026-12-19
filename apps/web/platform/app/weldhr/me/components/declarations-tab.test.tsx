@@ -242,8 +242,8 @@ describe('MyDeclarationsList', () => {
 
   it('shows no rows while loading, and the error when the list failed', () => {
     state = { data: undefined, isLoading: true, error: null };
-    const { unmount } = render(<Harness />);
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    const { unmount, container } = render(<Harness />);
+    expect(container.querySelector('[data-slot="screen-skeleton"]')).not.toBeNull();
     expect(screen.queryByText('Train to Utrecht')).not.toBeInTheDocument();
     unmount();
     state = { data: undefined, isLoading: false, error: new Error('Server unavailable') };

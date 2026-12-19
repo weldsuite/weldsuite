@@ -5,7 +5,7 @@ import { AlertCircle } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { WeldbooksHeader } from './weldbooks-header';
 import { ModuleContent } from '@/components/layout/module-content';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MatchedScreenSkeleton } from '@/components/route-pending-skeleton';
 import { EntityEmptyState } from '@/components/accounting/entity-empty-state';
 import { setWeldbooksEntityId, weldbooksApi } from '@/lib/api/weldbooks-client';
 import { useWorkspaceId } from '@/contexts/workspace-context';
@@ -112,7 +112,7 @@ export function AccountingLayoutClient({ children }: Readonly<{ children: React.
   let content: React.ReactNode;
   // Pages wait while a stale selection is replaced, so no request goes out for an entity of another workspace.
   if (isLoading || (hasEntity && !entityValid)) {
-    content = <PageLoader fullScreen={false} />;
+    content = <MatchedScreenSkeleton />;
   } else if (isLoadingError) {
     content = (
       <div

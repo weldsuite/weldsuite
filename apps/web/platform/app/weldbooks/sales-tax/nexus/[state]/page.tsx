@@ -5,7 +5,6 @@ import { usePermissions } from '@weldsuite/permissions/react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import {
   Table,
   TableBody,
@@ -19,6 +18,7 @@ import { useNexusDetail } from '@/hooks/queries/use-weldbooks-sales-tax-center-q
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { isSalesTaxRequestError, type NexusDetail } from '@/lib/api/domains/weldbooks-sales-tax-center';
 import { EmptyState, ErrorState } from '../../shared/query-states';
+import { SalesTaxNexusDetailBodySkeleton } from '../../skeletons';
 import { SalesTaxGate } from '../../shared/sales-tax-frame';
 import { RegisterStateLink } from '../../shared/setup-links';
 import { fill } from '../../shared/text';
@@ -34,17 +34,6 @@ function Field({ label, children, testId }: Readonly<{ label: string; children: 
       <dd className="text-sm font-medium" data-testid={testId}>
         {children}
       </dd>
-    </div>
-  );
-}
-
-function DetailSkeleton() {
-  const { t } = useI18n();
-  return (
-    <div className="space-y-4" role="status" aria-label={t.weldbooksUs.salesTax.center.common.loading}>
-      <Skeleton className="h-8 w-64" />
-      <Skeleton className="h-32 w-full" />
-      <Skeleton className="h-48 w-full" />
     </div>
   );
 }
@@ -269,7 +258,7 @@ function NexusDetailContent({ state }: Readonly<{ state: string }>) {
   const td = t.weldbooksUs.salesTax.center.nexus.detail;
   const query = useNexusDetail(state.toUpperCase());
 
-  if (query.isLoading) return <DetailSkeleton />;
+  if (query.isLoading) return <SalesTaxNexusDetailBodySkeleton />;
   if (query.isError || !query.data) {
     const notFound = isSalesTaxRequestError(query.error) && query.error.status === 404;
     return notFound ? (

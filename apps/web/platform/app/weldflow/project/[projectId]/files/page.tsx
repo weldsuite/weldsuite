@@ -2,8 +2,8 @@
 import { useParams } from '@/lib/router';
 import FilesComponent from './files-component';
 import { useProjectFiles } from '@/hooks/queries/use-projects-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import type { FileResponse } from '@/lib/api/legacy-types';
+import { FlowProjectListSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 export default function ProjectFilesPage() {
   const params = useParams();
@@ -11,7 +11,7 @@ export default function ProjectFilesPage() {
 
   const { data, isLoading } = useProjectFiles(projectId);
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <FlowProjectListSkeleton />;
 
   // `FilesComponent` expects the legacy shape; it immediately re-normalizes
   // every file through its own `normalizeFile(Record<string, unknown>)`, so

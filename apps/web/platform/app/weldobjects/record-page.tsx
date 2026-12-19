@@ -5,7 +5,6 @@ import { ArrowLeft, Box, Pencil, Trash2, ExternalLink, Unlink } from 'lucide-rea
 import { useParams, useRouter, Link } from '@/lib/router';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { toast } from 'sonner';
@@ -24,6 +23,7 @@ import { groupFields } from './field-input';
 import { asText } from '@weldsuite/text';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
+import { ObjectRecordSkeleton } from './skeletons';
 
 /** Render one stored value for display. Mirrors the input coercions. */
 function displayValue(fieldType: string, value: unknown): React.ReactNode {
@@ -121,12 +121,7 @@ export default function CustomObjectRecordPage() {
   const grouped = React.useMemo(() => groupFields(fieldDefs ?? []), [fieldDefs]);
 
   if (objectLoading || recordLoading) {
-    return (
-      <div className="space-y-4 p-6">
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-48 w-full" />
-      </div>
-    );
+    return <ObjectRecordSkeleton />;
   }
 
   if (!object || !record) {

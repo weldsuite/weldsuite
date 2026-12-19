@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 
 let pathname = '/welddocs/doc_1';
 vi.mock('@/lib/router', () => ({ usePathname: () => pathname }));
+// The router-bound default pending UI; this test only needs to know it was chosen.
+vi.mock('@/components/route-pending-skeleton', () => ({ RoutePendingSkeleton: () => <div data-slot="route-pending" /> }));
 
 import { DocSkeleton, WeldDocsPendingSkeleton, isDocPath } from '../doc/doc-skeleton';
 import { keepTypingFocus } from './toolbar';

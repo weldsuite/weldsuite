@@ -4,9 +4,9 @@ import { useAvailableApps, useCanManageApps, type AvailableApp } from '@/hooks/q
 import { AppDetailClient } from './app-detail-client';
 import { AppStoreNoAccess } from '../appstore-no-access';
 import { getConsolidatedCategory } from '../app-categories';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { getTranslations } from '@/lib/i18n';
 import { normalizeAppCode } from '@weldsuite/permissions';
+import { AppStoreDetailSkeleton } from '../skeletons';
 
 /**
  * The app a `/appstore/{code}` link names: its catalog code, or another name
@@ -30,7 +30,7 @@ export default function AppDetailPage() {
 
   const isLoading = appsLoading || canManageLoading;
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <AppStoreDetailSkeleton />;
 
   // App Store is an install/uninstall surface — only owners/admins have access.
   if (!canManage) return <AppStoreNoAccess />;

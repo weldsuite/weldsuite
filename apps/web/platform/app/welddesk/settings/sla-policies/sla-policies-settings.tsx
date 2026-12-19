@@ -15,7 +15,6 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { getTranslations } from '@/lib/i18n';
@@ -27,6 +26,7 @@ import {
   type DeskSlaTarget,
 } from '@/hooks/queries/use-desk-sla-queries';
 import { SlaPolicyEditor } from './sla-policy-editor';
+import { SettingsTabListSkeleton } from '@/app/settings/apps/skeletons';
 
 const MINUTES_PER_HOUR = 60;
 
@@ -101,7 +101,7 @@ export function SlaPoliciesSettings() {
 
   let body: React.ReactNode;
   if (isLoading) {
-    body = <PageLoader fullScreen={false} />;
+    body = <SettingsTabListSkeleton header={false} />;
   } else if (isError) {
     body = <ErrorState message={t.loadError} onRetry={() => void refetch()} />;
   } else if (!policies || policies.length === 0) {

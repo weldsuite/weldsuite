@@ -1,6 +1,6 @@
 import { useAppAccess } from '@/hooks/use-app-access';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 import { BreadcrumbProvider } from '@/contexts/breadcrumb-context';
 import { AppHeader } from '@/components/layout/app-header';
 import { ModuleContent } from '@/components/layout/module-content';
@@ -15,7 +15,7 @@ export default function WeldPassLayout({ children }: Readonly<{ children: React.
   const { isInstalled, isLoading } = useAppAccess('weldpass');
   const t = useTranslations();
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <RoutePendingSkeleton />;
   if (!isInstalled) {
     return (
       <div className="flex h-screen items-center justify-center text-muted-foreground">

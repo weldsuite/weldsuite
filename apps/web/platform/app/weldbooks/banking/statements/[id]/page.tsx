@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@weldsuite/ui/components/select';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { BankStatementWorksheetSkeleton } from '../../skeletons';
 import { useI18n } from '@/lib/i18n/provider';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { useAccountingAccounts } from '@/hooks/queries/use-accounting-queries';
@@ -103,7 +103,7 @@ export default function StatementWorksheetPage() {
     [],
   );
 
-  if (isLoading || (view && cleared === null)) return <PageLoader fullScreen={false} />;
+  if (isLoading || (view && cleared === null)) return <BankStatementWorksheetSkeleton />;
 
   if (isError || !view || !balances) {
     return (

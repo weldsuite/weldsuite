@@ -17,7 +17,6 @@ import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { DropdownMenuItem } from '@weldsuite/ui/components/dropdown-menu';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { PanelEntityList, type ActiveFilter, type ColumnDef } from '@/components/panel-entity-list';
 import { useFavoriteWeldPanelSession, useUnfavoriteWeldPanelSession, useWeldPanelCohorts, useWeldPanelLexicon, useWeldPanelRecordings } from '@/hooks/queries/use-weldpanel-queries';
@@ -34,6 +33,7 @@ import { useProjectParam } from '../lib/use-project-param';
 import { filtersToSearch, recordingsFilterConfigs, searchToFilters } from './filter-pills';
 import { SetSummaryDialog } from './set-summary-dialog';
 import { SignalBadges } from './signal-badges';
+import { PanelRecordingsSkeleton } from '../skeletons';
 
 export default function RecordingsPage() {
   const { t } = useI18n();
@@ -44,7 +44,7 @@ export default function RecordingsPage() {
   const to = t.weldpanel.observe.recordings;
 
   return (
-    <AnalyticsListPage title={to.title}>
+    <AnalyticsListPage title={to.title} skeleton={<PanelRecordingsSkeleton />}>
       {(project) => (canWatch ? <RecordingsList project={project} search={search} /> : <EmptyState icon={MonitorPlay} title={to.title} description={to.noRecordingsPermission} />)}
     </AnalyticsListPage>
   );
@@ -222,7 +222,7 @@ function RecordingsList({ project, search }: Readonly<{ project: PanelProjectDto
     },
   ];
 
-  if (isLoading && !data && !error) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading && !data && !error) return <PanelRecordingsSkeleton />;
 
   return (
     <>

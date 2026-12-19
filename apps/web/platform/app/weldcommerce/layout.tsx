@@ -1,5 +1,5 @@
 import { useAppAccess } from '@/hooks/use-app-access';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 import { BreadcrumbProvider } from '@/contexts/breadcrumb-context';
 import { AppHeader } from '@/components/layout/app-header';
 import { ModuleContent } from '@/components/layout/module-content';
@@ -15,7 +15,7 @@ export default function WeldCommerceLayout({ children }: Readonly<{ children: Re
   const t = getTranslations('commerce');
   const { isInstalled, isLoading } = useAppAccess('weldcommerce');
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <RoutePendingSkeleton />;
   if (!isInstalled) {
     return (
       <div className="flex items-center justify-center h-screen text-muted-foreground">

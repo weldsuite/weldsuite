@@ -4,7 +4,7 @@ import {
   useAccountingCustomer,
   useUpdateAccountingCustomer,
 } from '@/hooks/queries/use-accounting-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldbooksContactFormSkeleton } from '@/app/weldbooks/skeletons';
 import { Button } from '@weldsuite/ui/components/button';
 import { ArrowLeft } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
@@ -20,7 +20,7 @@ export default function EditContactPage() {
 
   const contact = data?.data;
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <WeldbooksContactFormSkeleton />;
 
   if (!contact) {
     return (

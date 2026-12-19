@@ -22,7 +22,6 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FormField } from '@weldsuite/ui/components/form-field';
 import { Input } from '@weldsuite/ui/components/input';
 import { MultiSelect } from '@weldsuite/ui/components/multi-select';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import {
@@ -33,6 +32,7 @@ import {
 } from '@/hooks/queries/use-bound-queries';
 import { boundErrorMessage, useBoundFormat } from '@/app/weldbound/lib/format';
 import { useI18n } from '@/lib/i18n/provider';
+import { SettingsTabListSkeleton } from '../skeletons';
 
 /** Publishable keys for signup forms on a website: create, copy, revoke. */
 export function KeysTab() {
@@ -78,7 +78,7 @@ export function KeysTab() {
         )}
       </div>
 
-      {keys.isPending && <PageLoader />}
+      {keys.isPending && <SettingsTabListSkeleton header={false} />}
       {keys.isError && <ErrorState message={t.weldbound.settings.loadFailed} onRetry={() => void keys.refetch()} />}
       {keys.isSuccess && keys.data.length === 0 && (
         <EmptyState icon={KeyRound} title={tk.empty.title} description={tk.empty.description} />

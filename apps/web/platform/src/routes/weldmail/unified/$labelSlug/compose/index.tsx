@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/weldmail/unified/[labelSlug]/compose/page';
 import { parseMailSearch } from '@/app/weldmail/lib/mail-urls';
+import { MailComposeSkeleton } from '@/app/weldmail/skeletons';
 
 export const Route = createFileRoute('/weldmail/unified/$labelSlug/compose/')({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -10,4 +11,5 @@ export const Route = createFileRoute('/weldmail/unified/$labelSlug/compose/')({
     returnUrl: typeof search.returnUrl === 'string' ? search.returnUrl : undefined,
   }),
   component: PageComponent,
+  pendingComponent: MailComposeSkeleton,
 });

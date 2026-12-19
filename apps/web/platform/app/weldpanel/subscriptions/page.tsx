@@ -12,7 +12,6 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@weldsuite/ui/components/dropdown-menu';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
 import {
@@ -29,6 +28,7 @@ import { useMembers } from '../components/use-members';
 import { formatDateTime } from '../lib/format';
 import { scheduleText } from '../lib/schedule';
 import { SubscriptionFormDialog } from './subscription-form-dialog';
+import { PanelListSkeleton } from '../skeletons';
 
 type Scope = 'all' | 'mine';
 
@@ -188,7 +188,7 @@ function SubscriptionsList({
   ];
 
   // The shared list words its own loading state in English only.
-  if (isLoading && !subscriptions) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading && !subscriptions) return <PanelListSkeleton />;
   if (isError) return <ErrorState message={ts.loadFailed} onRetry={() => void refetch()} retryLabel={t.weldpanel.retry} />;
 
   const createAction = canCreate ? { label: ts.newSubscription, onClick: () => onCreatingChange(true) } : undefined;
@@ -267,7 +267,7 @@ export default function SubscriptionsPage() {
   const ts = t.weldpanel.collab.subscriptions;
   const [creating, setCreating] = useState(false);
   return (
-    <AnalyticsListPage title={ts.title}>
+    <AnalyticsListPage title={ts.title} skeleton={<PanelListSkeleton />}>
       {(project) => <SubscriptionsList key={project.id} projectId={project.id} creating={creating} onCreatingChange={setCreating} />}
     </AnalyticsListPage>
   );

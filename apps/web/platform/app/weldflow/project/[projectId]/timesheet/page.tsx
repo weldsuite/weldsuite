@@ -39,7 +39,6 @@ import { toast } from 'sonner';
 import { timeEntriesApi, tasksApi, membersApi } from '@/app/weldflow/lib/api-client';
 import { TaskDialog } from '@/app/weldcrm/task-dialog';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { formatTaskNumber, taskNumberMatches } from '@/lib/task-number';
 import { formatHoursDecimalAsHm, formatHoursMinutes } from '@/lib/format-hours';
@@ -55,6 +54,7 @@ import {
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { TeamTimesheetView } from './team-timesheet-view';
 import { TimesheetEntryRow } from './invoiced-entry';
+import { FlowProjectTimesheetSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 interface TimeEntry {
   id: string;
@@ -2323,7 +2323,7 @@ export default function TimesheetPage() {
 
   // Loading state
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <FlowProjectTimesheetSkeleton />;
   }
 
   // Error state

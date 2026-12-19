@@ -12,7 +12,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ChartBarInteractive, type ExecutionTrendDataPoint } from './components/chart-bar-interactive';
 import { mapPeriodToApi } from './components/chart-utils';
 import { RecentActivityTable, type ActivityItem } from './components/recent-workflows-table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ConnectDashboardSkeleton } from '@/app/weldconnect/skeletons';
 import { Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import type { Translations } from '@weldsuite/i18n/locales';
@@ -129,7 +129,7 @@ export default function WeldConnectDashboard() {
   ];
 
   if (isLoading) {
-    return <PageLoader label={t.weldconnect.dashboard.loading} fullScreen={false} />;
+    return <ConnectDashboardSkeleton />;
   }
 
   if (isError) {

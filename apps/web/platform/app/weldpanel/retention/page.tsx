@@ -3,7 +3,6 @@ import { X } from 'lucide-react';
 import { PANEL_RETENTION_INTERVALS, PANEL_RETENTION_MODES, type PanelRetentionSpec } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { Button } from '@weldsuite/ui/components/button';
 import { Label } from '@weldsuite/ui/components/label';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { useWeldPanelRetention } from '@/hooks/queries/use-weldpanel-queries';
@@ -24,6 +23,7 @@ import { defaultReportName, emptyRetentionDraft, isRetentionReady, retentionDraf
 import { csvFilename } from '../lib/csv';
 import { parseRange, useDateRange } from '../lib/date-range';
 import { retentionCsvRows } from '../lib/explore-csv';
+import { PanelReportSkeleton } from '../skeletons';
 
 const PERIOD_CHOICES = [4, 8, 12, 20, 30] as const;
 /** `mode` left out: the first time in the range, as before modes existed. */
@@ -54,7 +54,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
   const { data, error, isLoading, refetch } = useWeldPanelRetention(spec, { enabled: ready });
   const mode: ModeChoice = draft.mode ?? RANGE_MODE;
 
-  if (saved.isLoading) return <PageLoader fullScreen={false} label={t.weldpanel.analytics.insights.loadingReport} />;
+  if (saved.isLoading) return <PanelReportSkeleton />;
 
   return (
     <ReportLayout
@@ -177,7 +177,7 @@ export default function RetentionPage() {
   const { t } = useI18n();
   const tr = t.weldpanel.analytics.retention;
   return (
-    <AnalyticsListPage title={tr.title}>
+    <AnalyticsListPage title={tr.title} skeleton={<PanelReportSkeleton />}>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Builder projectId={project.id} />

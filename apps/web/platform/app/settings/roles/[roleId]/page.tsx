@@ -4,7 +4,6 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { useRouter, useParams } from '@/lib/router';
 import { useBlocker } from '@tanstack/react-router';
 import { Loader2, ChevronLeft } from 'lucide-react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -48,6 +47,7 @@ import {
 } from '@/components/settings/role-name';
 import { getLocale } from '@weldsuite/i18n';
 import { plural } from '@weldsuite/i18n/plural';
+import { SettingsRoleDetailSkeleton } from '@/app/settings/skeletons';
 
 /** A reserved name typed into the editor; the role's own saved name is never a problem. */
 function editedNameProblem(role: RoleDetail | null, name: string, roleId: string): RoleNameProblem | null {
@@ -311,7 +311,7 @@ export default function RoleDetailPage() {
     proceed?.();
   };
 
-  if (loading) return <PageLoader fullScreen={false} />;
+  if (loading) return <SettingsRoleDetailSkeleton />;
   if (!role) return null;
 
   const editable = canManageRoles && role.canModify;

@@ -4,7 +4,6 @@ import { Puzzle } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { cn } from '@weldsuite/ui/lib/utils';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Link, useParams, usePathname } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { userAppRelativePath } from '@/components/layout/user-app-sidebar';
@@ -13,6 +12,7 @@ import { ModuleContent } from '@/components/layout/module-content';
 import { BreadcrumbProvider, useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { attachFrameSlot, detachFrameSlot, useWeldAppFrameStatus } from './frame-store';
 import { useWeldAppSource } from './use-weld-app-source';
+import { WeldAppFrameSkeleton } from '../skeletons';
 
 function sectionLabel(appPath: string): string | null {
   // First non-empty path segment (ignores leading/trailing slashes).
@@ -91,7 +91,7 @@ export default function WeldAppHostPage() {
       <div className="flex-1 flex flex-col min-h-0 h-full overflow-hidden">
         <AppHeader />
         <ModuleContent>
-          <PageLoader fullScreen={false} label={wa.host.loading} />
+          <WeldAppFrameSkeleton />
         </ModuleContent>
       </div>
     );

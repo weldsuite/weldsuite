@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { PaginatedDocEditor } from '@/components/paginated-doc-editor/paginated-doc-editor';
 import { useHtmlDoc } from '@/lib/documents/use-html-doc';
 import { documentsApi } from '@/app/weldflow/lib/api-client';
 import { DocumentTitleBar } from '../document-title-bar';
 import { useOptionalBreadcrumbs } from '@/contexts/breadcrumb-context';
+import { FlowProjectDocumentSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 export default function DocumentEditorPage() {
   const params = useParams();
@@ -31,7 +31,7 @@ export default function DocumentEditorPage() {
   // The project header shows the document's name for the file id in the path.
   useOptionalBreadcrumbs(name ? [{ label: name }] : []);
 
-  if (html === null) return <PageLoader fullScreen={false} />;
+  if (html === null) return <FlowProjectDocumentSkeleton />;
 
   return (
     <div className="flex h-full min-h-0 flex-col">

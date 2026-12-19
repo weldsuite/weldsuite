@@ -19,7 +19,6 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ListToolbar } from '@weldsuite/ui/components/list-toolbar';
 import { MetricPicker } from '@weldsuite/ui/components/metric-picker';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { RankedBars, RankedBarsColumnHeadings } from '@weldsuite/ui/components/ranked-bars';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { ToolbarSelect } from '@weldsuite/ui/components/toolbar-select';
@@ -42,6 +41,7 @@ import { toggleColumnFilter } from './lib/filters';
 import { searchHref } from './lib/links';
 import { isAnalyticsUnavailable } from './lib/query-error';
 import { useCurrentProject } from './lib/use-current-project';
+import { PanelOverviewSkeleton } from './skeletons';
 
 type PagesTab = 'top' | 'entry' | 'exit' | 'hostnames';
 type SourcesTab = 'channels' | 'referrers' | 'utmSource' | 'utmMedium' | 'utmCampaign';
@@ -470,7 +470,7 @@ export default function WeldPanelHome() {
   const { projects, isLoading, isError, refetch } = useCurrentProject();
   const [creating, setCreating] = useState(false);
 
-  if (isLoading) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading) return <PanelOverviewSkeleton />;
 
   if (isError) {
     return (
@@ -483,7 +483,7 @@ export default function WeldPanelHome() {
   if (projects.length > 0) {
     return (
       // Bare: the Overview lays out its own page, as the WeldBooks dashboard does (`DashboardShell`).
-      <AnalyticsPage title={t.weldpanel.analytics.overview.title} description={t.weldpanel.analytics.overview.description} bare>
+      <AnalyticsPage title={t.weldpanel.analytics.overview.title} skeleton={<PanelOverviewSkeleton />} description={t.weldpanel.analytics.overview.description} bare>
         {(project) => (
           <PanelDefinitionsProvider key={project.id} projectId={project.id}>
             <Overview project={project} />

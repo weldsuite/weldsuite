@@ -16,7 +16,6 @@ import {
 import { Button } from '@weldsuite/ui/components/button';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Label } from '@weldsuite/ui/components/label';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { EditorPanelSection } from '@weldsuite/ui/components/editor-side-panel';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Switch } from '@weldsuite/ui/components/switch';
@@ -43,6 +42,7 @@ import { defaultReportName, emptyFunnelDraft, funnelDraftFromSpec, isFunnelReady
 import { csvFilename, type CsvExport, type CsvRow } from '../lib/csv';
 import { defaultInterval, parseRange, useDateRange } from '../lib/date-range';
 import { correlationCsvRows, funnelCsvRows, funnelTrendCsvRows, timeToConvertCsvRows } from '../lib/explore-csv';
+import { PanelReportSkeleton } from '../skeletons';
 
 const MAX_STEPS = 10;
 const MAX_EXCLUSIONS = 5;
@@ -141,7 +141,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
   const updateExclusion = (index: number, patch: Partial<ExclusionDraft>) =>
     setDraft((d) => ({ ...d, exclusions: (d.exclusions ?? []).map((x, i) => (i === index ? { ...x, ...patch } : x)) }));
 
-  if (saved.isLoading) return <PageLoader fullScreen={false} label={t.weldpanel.analytics.insights.loadingReport} />;
+  if (saved.isLoading) return <PanelReportSkeleton />;
 
   const conversionWindow = draft.window ?? { value: 7, unit: 'day' as const };
   const order: FunnelOrder = draft.order ?? 'loose';
@@ -439,7 +439,7 @@ export default function FunnelsPage() {
   const { t } = useI18n();
   const tf = t.weldpanel.analytics.funnels;
   return (
-    <AnalyticsListPage title={tf.title}>
+    <AnalyticsListPage title={tf.title} skeleton={<PanelReportSkeleton />}>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Builder projectId={project.id} />

@@ -102,10 +102,10 @@ describe('InvoiceTemplatesPage', { timeout: 30_000 }, () => {
     expect(screen.getByRole('button', { name: 'Create your first template' })).toBeInTheDocument();
   });
 
-  it('shows the standard list loading state while loading', () => {
+  it('shows the template list skeleton while loading', () => {
     env.loading = true;
     renderWithProviders(<InvoiceTemplatesPage />);
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="screen-skeleton"]')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Standard' })).not.toBeInTheDocument();
   });
 

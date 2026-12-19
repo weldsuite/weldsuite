@@ -11,7 +11,6 @@ import {
   type PanelTrendsSpec,
 } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { Button } from '@weldsuite/ui/components/button';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { EditorPanelSection } from '@weldsuite/ui/components/editor-side-panel';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Switch } from '@weldsuite/ui/components/switch';
@@ -37,6 +36,7 @@ import { defaultInterval, parseRange, useDateRange } from '../lib/date-range';
 import { trendsCsvRows } from '../lib/explore-csv';
 import { ExplainPanel, isExplainable } from './explain-panel';
 import { FormulasEditor, runnableFormulas } from './formulas-editor';
+import { PanelReportSkeleton } from '../skeletons';
 
 const MAX_SERIES = 5;
 
@@ -100,7 +100,7 @@ function Builder({ project }: Readonly<{ project: PanelProjectDto }>) {
   const seriesLabels = draft.series.map((s) => s.label || labels.event(s.event));
   const canExplain = draft.series.some((s) => isExplainable(s.math));
 
-  if (saved.isLoading) return <PageLoader fullScreen={false} label={ti.loadingReport} />;
+  if (saved.isLoading) return <PanelReportSkeleton />;
 
   return (
     <ReportLayout
@@ -306,7 +306,7 @@ export default function InsightsPage() {
   const { t } = useI18n();
   const ti = t.weldpanel.analytics.insights;
   return (
-    <AnalyticsListPage title={ti.title}>
+    <AnalyticsListPage title={ti.title} skeleton={<PanelReportSkeleton />}>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Builder project={project} />

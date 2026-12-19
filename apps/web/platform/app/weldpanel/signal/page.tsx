@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import type { PanelSignalSpec } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { Button } from '@weldsuite/ui/components/button';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useWeldPanelSignal } from '@/hooks/queries/use-weldpanel-analysis-queries';
 import { useI18n } from '@/lib/i18n/provider';
@@ -23,6 +22,7 @@ import { defaultReportName, emptySignalDraft, isSignalReady, signalDraftFromSpec
 import { csvFilename } from '../lib/csv';
 import { parseRange, useDateRange } from '../lib/date-range';
 import { signalCsvRows } from '../lib/explore-csv';
+import { PanelReportSkeleton } from '../skeletons';
 
 const MAX_CANDIDATES = 20;
 const TOP_N = [5, 10, 15, 20] as const;
@@ -54,7 +54,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
   const { data, error, isLoading, refetch } = useWeldPanelSignal(spec, { enabled: ready });
   const setCandidates = (next: string[]) => setDraft((d) => ({ ...d, candidates: next.length > 0 ? next : undefined }));
 
-  if (saved.isLoading) return <PageLoader fullScreen={false} label={t.weldpanel.analytics.insights.loadingReport} />;
+  if (saved.isLoading) return <PanelReportSkeleton />;
 
   return (
     <ReportLayout
@@ -173,7 +173,7 @@ export default function SignalPage() {
   const { t } = useI18n();
   const tx = t.weldpanel.explore.signal;
   return (
-    <AnalyticsListPage title={tx.title}>
+    <AnalyticsListPage title={tx.title} skeleton={<PanelReportSkeleton />}>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Builder projectId={project.id} />

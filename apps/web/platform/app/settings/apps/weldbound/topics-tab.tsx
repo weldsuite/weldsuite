@@ -21,7 +21,6 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FormField } from '@weldsuite/ui/components/form-field';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
@@ -34,6 +33,7 @@ import {
 } from '@/hooks/queries/use-bound-queries';
 import { boundErrorMessage, fill, useBoundFormat } from '@/app/weldbound/lib/format';
 import { useI18n } from '@/lib/i18n/provider';
+import { SettingsTabListSkeleton } from '../skeletons';
 
 /** Topics: subscriber counts, create, rename, order and archive. The default topic stays. */
 export function TopicsTab() {
@@ -107,7 +107,7 @@ export function TopicsTab() {
         )}
       </div>
 
-      {topics.isPending && <PageLoader />}
+      {topics.isPending && <SettingsTabListSkeleton header={false} />}
       {topics.isError && <ErrorState message={ts.loadFailed} onRetry={() => void topics.refetch()} />}
       {topics.isSuccess && rows.length === 0 && (
         <EmptyState icon={Tag} title={tt.empty.title} description={tt.empty.description} />

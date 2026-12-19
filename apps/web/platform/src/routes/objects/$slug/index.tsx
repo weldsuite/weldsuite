@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/weldobjects/list-page';
+import { ObjectListSkeleton } from '@/app/weldobjects/skeletons';
 
 /**
  * WeldObjects record list.
@@ -10,4 +11,5 @@ import PageComponent from '@/app/weldobjects/list-page';
  */
 export const Route = createFileRoute('/objects/$slug/')({
   component: PageComponent,
+  pendingComponent: ObjectListSkeleton,
 });

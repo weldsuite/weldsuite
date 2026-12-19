@@ -3,9 +3,9 @@ import { BillingSettingsSection } from '@/components/settings';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { ManagedBillingView } from '@/components/partner/managed-billing-view';
 import { useManagedBilling } from '@/hooks/queries/use-partner-queries';
+import { SettingsPlansSkeleton } from '@/app/settings/skeletons';
 
 export default function BillingSettingsPage() {
   const t = useTranslations();
@@ -14,7 +14,7 @@ export default function BillingSettingsPage() {
   const { data: managed, isLoading: managedLoading } = useManagedBilling();
 
   // A partner-managed workspace has no plans to choose from: its partner bills it.
-  if (managedLoading) return <PageLoader fullScreen={false} />;
+  if (managedLoading) return <SettingsPlansSkeleton />;
   if (managed) return <ManagedBillingView info={managed} />;
 
   if (!canManageBilling) {

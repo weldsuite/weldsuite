@@ -6,7 +6,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FieldGrid, type FieldGridField } from '@weldsuite/ui/components/field-grid';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MergeFindingSkeleton } from '@/app/weldmerge/skeletons';
 import { DetailHeader, DetailPage } from '@weldsuite/ui/components/page-layout';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import type { MergeFindingDetail } from '@weldsuite/app-api-client/schemas/weldmerge-security';
@@ -42,7 +42,7 @@ function FindingDetailView() {
   const { findingId } = useParams() as { findingId: string };
   const query = useMergeFinding(findingId);
 
-  if (query.isLoading) return <PageLoader fullScreen={false} />;
+  if (query.isLoading) return <MergeFindingSkeleton />;
   if (query.isError || !query.data) {
     return (
       <div className="p-6">

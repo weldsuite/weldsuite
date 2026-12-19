@@ -11,9 +11,10 @@ import {
   useScope,
 } from '@/hooks/queries/use-project-governance-queries';
 import { useFormatters, useGovernance } from '../governance/_lib/use-governance';
-import { Bar, EmptyBlock, ErrorBlock, LoadingBlocks, MemberLabel, Pill, type Tone } from '../governance/_components/parts';
+import { Bar, EmptyBlock, ErrorBlock, MemberLabel, Pill, type Tone } from '../governance/_components/parts';
 import { DeliverableDialogs, type DeliverableDialogState } from './_components/deliverable-dialogs';
 import { ScopeDialog } from './_components/scope-dialog';
+import { FlowScopeSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 const STATUS_TONE: Record<DeliverableStatus, Tone> = { not_started: 'neutral', in_progress: 'info', accepted: 'success', rejected: 'danger' };
 
@@ -37,7 +38,7 @@ export default function ScopePage() {
   const accepted = deliverables.filter((d) => d.status === 'accepted').length;
   const memberName = (id: string | null) => memberOf(id)?.name ?? id ?? t.flowGovernance.common.unassigned;
 
-  if (scopeQuery.isLoading || deliverablesQuery.isLoading) return <LoadingBlocks label={copy.title} rows={3} />;
+  if (scopeQuery.isLoading || deliverablesQuery.isLoading) return <FlowScopeSkeleton />;
   if (scopeQuery.isError || deliverablesQuery.isError || !scopeQuery.data) {
     return <ErrorBlock onRetry={() => void Promise.all([scopeQuery.refetch(), deliverablesQuery.refetch()])} />;
   }

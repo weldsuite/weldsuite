@@ -9,8 +9,9 @@ import {
 } from '../_lib/raid';
 import { isOpenItem } from '../_lib/risk';
 import { useRaid } from './raid-context';
-import { RaidEmptyState, RaidErrorState, RaidLoadingState } from './raid-states';
+import { RaidEmptyState, RaidErrorState } from './raid-states';
 import { AssumptionsList, DependenciesList, IssuesList } from './register-lists';
+import { FlowRaidRegisterSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 type RegisterKind = Exclude<RaidKind, 'risk'>;
 
@@ -28,7 +29,7 @@ export function RegisterPage({ kind }: Readonly<{ kind: RegisterKind }>) {
     return sortRegister(kind, applyRegisterFilters(pool, filters));
   }, [all, alwaysShowClosed, showClosed, filters, kind]);
 
-  if (isLoading) return <RaidLoadingState />;
+  if (isLoading) return <FlowRaidRegisterSkeleton />;
   if (isError) return <RaidErrorState />;
   if (all.length === 0) return <RaidEmptyState kind={kind} />;
 

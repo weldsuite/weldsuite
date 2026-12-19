@@ -2,7 +2,6 @@ import { usePermissions } from '@weldsuite/permissions/react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useI18n } from '@/lib/i18n/provider';
 import { useSsoConfig } from '@/hooks/queries/use-sso-queries';
 import { SsoActivateStep } from './sso-activate-step';
@@ -14,6 +13,7 @@ import { SsoOidcDomainsStep } from './sso-oidc-domains-step';
 import { SsoOidcSignInStep } from './sso-oidc-sign-in-step';
 import { oidcStatus, oidcView, ssoStatus, type SsoStatus } from './sso-view';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
+import { SettingsStepsSkeleton } from '@/app/settings/skeletons';
 
 const STATUS_BADGE: Record<SsoStatus, 'success' | 'secondary' | 'outline'> = {
   active: 'success',
@@ -39,7 +39,7 @@ export default function SsoSettingsPage() {
   const { data: config, isLoading, isError, refetch } = useSsoConfig(canRead);
 
   if (permissionsLoading || (canRead && isLoading)) {
-    return <PageLoader fullScreen={false} />;
+    return <SettingsStepsSkeleton />;
   }
 
   if (!canRead) {

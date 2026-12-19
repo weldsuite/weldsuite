@@ -1,24 +1,8 @@
 import { AlertCircle, Plus, ShieldAlert } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import type { RaidKind } from '@weldsuite/app-api-client/domains/project-control';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRaid } from './raid-context';
-
-/** Placeholders while the register loads: a table. */
-export function RaidLoadingState() {
-  const { t } = useI18n();
-  return (
-    <div role="status" aria-busy="true" aria-label={t.projects.raid.title} className="flex flex-col gap-4 p-3 md:p-4">
-      <div className="overflow-hidden rounded-lg border">
-        <Skeleton className="h-10 rounded-none" />
-        {Array.from({ length: 5 }, (_, index) => (
-          <Skeleton key={index} className="mt-px h-14 rounded-none" />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /** The register could not be loaded. */
 export function RaidErrorState() {

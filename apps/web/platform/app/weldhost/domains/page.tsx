@@ -10,12 +10,12 @@ export default function DomainsPage() {
   const status = searchParams.get('status') || undefined;
   const search = searchParams.get('search') || undefined;
 
-  const { data } = useDomains({
+  const { data, isPending } = useDomains({
     page: currentPage,
     pageSize: 10,
     search,
     status,
   });
 
-  return <DomainsClient domains={(data?.domains ?? []) as unknown as HostDomain[]} />;
+  return <DomainsClient domains={(data?.domains ?? []) as unknown as HostDomain[]} isLoading={isPending} />;
 }

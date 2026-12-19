@@ -1,10 +1,10 @@
 import { useCan } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { AppHeader } from '@/components/layout/app-header';
 import { ModuleContent } from '@/components/layout/module-content';
 import { BreadcrumbProvider } from '@/contexts/breadcrumb-context';
 import { useAppAccess } from '@/hooks/use-app-access';
 import { useI18n } from '@/lib/i18n/provider';
+import { RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 
 /**
  * WeldSheets layout: breadcrumb root → `AppHeader` → `ModuleContent`, gated on
@@ -15,7 +15,7 @@ export default function WeldSheetsLayout({ children }: Readonly<{ children: Reac
   const { isInstalled, isLoading } = useAppAccess('weldsheets');
   const canRead = useCan('sheets:read');
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <RoutePendingSkeleton />;
 
   if (!isInstalled) {
     return <div className="flex h-screen items-center justify-center text-muted-foreground">{t.common.empty.appNotInstalled}</div>;

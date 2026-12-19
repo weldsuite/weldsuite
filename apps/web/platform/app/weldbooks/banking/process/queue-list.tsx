@@ -7,7 +7,7 @@
 import { Loader2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ListSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
 import type { BankLine } from '@/lib/api/domains/weldbooks-banking';
@@ -65,9 +65,7 @@ export function QueueList({
   let body;
   if (isLoading) {
     body = (
-      <div className="p-4">
-        <PageLoader fullScreen={false} />
-      </div>
+      <ListSkeleton rows={7} avatar={false} lines={2} />
     );
   } else if (isError) {
     body = <ErrorState message={tp.loadFailed} />;

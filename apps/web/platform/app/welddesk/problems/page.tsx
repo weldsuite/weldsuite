@@ -10,7 +10,7 @@ import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { DashboardPage } from '@weldsuite/ui/components/page-layout';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { TableSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { PageTabs } from '@weldsuite/ui/components/page-tabs';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
@@ -128,7 +128,7 @@ export default function DeskProblemsPage() {
         />
       </div>
 
-      {isLoading && <PageLoader />}
+      {isLoading && <TableSkeleton columns={6} avatar={false} />}
       {isError && <ErrorState message={t.list.loadError} onRetry={() => void refetch()} retryLabel={t.list.retry} />}
       {!isLoading && !isError && (
         <>

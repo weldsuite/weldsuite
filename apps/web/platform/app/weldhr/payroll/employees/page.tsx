@@ -13,6 +13,7 @@ import { EmployeeAvatar } from '../../components/shared';
 import { PayrollGate, ReadinessBadge } from '../components/payroll-ui';
 import { formatDecimal } from '../lib/format';
 import { usePayrollLabels } from '../lib/use-payroll-labels';
+import { HrListSkeleton } from '../../skeletons';
 
 const ALL = '__all';
 
@@ -21,7 +22,7 @@ type Row = HrPayrollEmployeeListItem & { id: string };
 
 export default function WeldHrPayrollEmployeesPage() {
   return (
-    <PayrollGate>
+    <PayrollGate skeleton={<HrListSkeleton />}>
       <PayrollEmployees />
     </PayrollGate>
   );

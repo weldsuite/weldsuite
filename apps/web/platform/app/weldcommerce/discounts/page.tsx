@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useMemo } from 'react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { useDebounce } from '@/hooks/use-debounce';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CommerceListSkeleton } from '@/app/weldcommerce/skeletons';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import {
   useInfiniteCommerceDiscounts,
@@ -71,7 +71,7 @@ function DiscountsPageContent() {
 
 export default function CommerceDiscountsPage() {
   return (
-    <Suspense fallback={<PageLoader fullScreen={false} />}>
+    <Suspense fallback={<CommerceListSkeleton />}>
       <DiscountsPageContent />
     </Suspense>
   );

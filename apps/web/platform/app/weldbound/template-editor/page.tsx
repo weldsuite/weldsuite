@@ -12,7 +12,7 @@ import type { BoundDocument } from '@weldsuite/app-api-client/schemas/bound';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Input } from '@weldsuite/ui/components/input';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { BoundTemplateEditorSkeleton } from '@/app/weldbound/skeletons';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useBoundTemplate, useUpdateBoundTemplate } from '@/hooks/queries/use-bound-queries';
 import { useParams, useRouter } from '@/lib/router';
@@ -84,7 +84,7 @@ export default function WeldBoundTemplateEditorPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  if (query.isLoading || (template && !doc)) return <PageLoader fullScreen={false} />;
+  if (query.isLoading || (template && !doc)) return <BoundTemplateEditorSkeleton />;
   if (query.isError || !template || !doc) {
     return (
       <div className="p-6">

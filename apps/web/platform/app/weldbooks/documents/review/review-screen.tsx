@@ -18,7 +18,7 @@ import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { Kbd } from '@weldsuite/ui/components/kbd';
 import { Label } from '@weldsuite/ui/components/label';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldbooksDocumentReviewSkeleton } from '@/app/weldbooks/skeletons';
 import { ToggleGroup, ToggleGroupItem } from '@weldsuite/ui/components/toggle-group';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { SourceDocumentViewer } from '@/components/accounting/source-document-viewer';
@@ -82,7 +82,7 @@ export function ReviewScreen({ documentId }: Readonly<{ documentId: string }>) {
       </div>
     );
   }
-  if (!doc.data || (prefill.isPending && doc.data.status !== 'linked')) return <PageLoader fullScreen={false} />;
+  if (!doc.data || (prefill.isPending && doc.data.status !== 'linked')) return <WeldbooksDocumentReviewSkeleton />;
   return (
     <ReviewForm
       key={documentId}

@@ -5,7 +5,6 @@ import { useCan } from '@weldsuite/permissions/react';
 import { isApiError } from '@weldsuite/api-client';
 import { BOARD_CONNECT_PATH, type BoardSessionMode } from '@weldsuite/app-api-client/schemas/boards';
 import type { BoardPeer } from '@weldsuite/board-engine';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { ShareDialog, type DriveShareTarget } from '@/app/welddrive/components/share-dialog';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useWorkspaceMemberDirectory } from '@/hooks/queries/use-settings-queries';
@@ -22,6 +21,7 @@ import { useImageLoader, useUploadFile, useUploadImage } from '../use-board-file
 import { BackLink, MissingBoard } from './board-chrome';
 import { useRecordViews } from './records';
 import { FollowBanner, PeerAvatars } from './peer-avatars';
+import { WeldBoardSkeleton } from '../skeletons';
 
 /** How often, at most, this person's pointer and view go out to the others. */
 const PRESENCE_MS = 60;
@@ -213,7 +213,7 @@ export function LiveBoard({ boardId, backTo = '/weldboard', backLabel, breadcrum
   const missing = gone || (isApiError(record.error) && (record.error.status === 404 || record.error.status === 403));
   if (missing) return <MissingBoard message={controller ? tw.editor.removed : tw.home.notFound} backTo={backTo} />;
   if (record.isError && !record.data) return <MissingBoard message={tw.project.convertFailed} backTo={backTo} />;
-  if (!controller) return <PageLoader fullScreen={false} />;
+  if (!controller) return <WeldBoardSkeleton />;
 
   const status = boardStatus(canEdit, mode, connection.current);
 

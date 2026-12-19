@@ -26,9 +26,9 @@ import { useProjectPermissions } from '@/app/weldflow/contexts/project-permissio
 import { tablesApi } from '@/app/weldflow/lib/api-client';
 import { useAppApi } from '@/lib/api/use-app-api';
 import type { SheetSummary } from '@weldsuite/app-api-client/schemas/sheets';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { toast } from 'sonner';
+import { FlowProjectListSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 interface TableItem {
   /** The drive file (what the editor's URL names). */
@@ -288,7 +288,7 @@ export default function ProjectTablePage() {
   };
 
   // List view
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <FlowProjectListSkeleton />;
 
   return (
     <>

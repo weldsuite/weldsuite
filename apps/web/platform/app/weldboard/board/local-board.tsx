@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Board } from '@weldsuite/board-engine';
 import { useCan } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { BoardEditor } from '../editor/board-editor';
@@ -10,6 +9,7 @@ import { BoardController } from '../editor/model/board-controller';
 import { useBoardMutations, useLocalBoardStore } from '../store/use-board-store';
 import { useImageLoader, useUploadImage } from '../use-board-files';
 import { BackLink, MissingBoard } from './board-chrome';
+import { WeldBoardSkeleton } from '../skeletons';
 
 const SAVE_DELAY_MS = 800;
 
@@ -74,7 +74,7 @@ export function LocalBoard({ boardId }: { boardId: string }) {
   useBreadcrumbs([{ label: tw.breadcrumb.home, href: '/preview/weldboard' }, { label: name || tw.home.untitled }], { enabled: !!controller });
 
   if (controller === 'missing') return <MissingBoard message={tw.home.notFound} />;
-  if (!controller) return <PageLoader fullScreen={false} />;
+  if (!controller) return <WeldBoardSkeleton />;
   return (
     <BoardEditor
       controller={controller}

@@ -15,7 +15,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@weldsuite/ui/components/slider';
 import { ScrollArea } from '@weldsuite/ui/components/scroll-area';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { cn } from '@/lib/utils';
 import { EnterpriseContactForm } from '@/components/billing/enterprise-contact-form';
 import { Billing } from '@/lib/api/types/apps/billing.types';
@@ -60,6 +59,7 @@ import {
   type WorkspaceBillingSettings,
 } from '@/app/settings/billing/billing-details';
 import { getLocale } from '@weldsuite/i18n';
+import { SettingsPlansSkeleton } from '@/app/settings/skeletons';
 
 type InvoiceInfo = BillingInvoiceResponse;
 
@@ -2217,7 +2217,7 @@ export function BillingSettingsSection() {
 
 
   if (loading) {
-    return <PageLoader fullScreen={false} />;
+    return <SettingsPlansSkeleton />;
   }
 
   if (error && !subscription && viewMode !== 'plans') {

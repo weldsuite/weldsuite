@@ -3,7 +3,7 @@ import { useCan } from '@weldsuite/permissions/react';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { PageColumn } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ScreenSkeleton, SectionCardSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 import { useObjectPanelUrlSync } from '@/components/object-panel';
 import { isTodoAvailable, useTodoSummary } from '@/hooks/queries/use-weldbooks-todo-queries';
@@ -48,7 +48,11 @@ export default function ToProcessPage() {
   if (summary.isError && !summary.data) {
     body = <ErrorState message={copy.loadFailed} onRetry={() => void summary.refetch()} />;
   } else if (!summary.data) {
-    body = <PageLoader fullScreen={false} />;
+    body = <ScreenSkeleton className="grid items-start gap-4 lg:grid-cols-2">
+        {['a', 'b', 'c', 'd'].map((slot) => (
+          <SectionCardSkeleton key={slot} lines={3} />
+        ))}
+      </ScreenSkeleton>;
   } else {
     const cards = visibleTodoKinds(summary.data.kinds);
     body =

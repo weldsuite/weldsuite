@@ -33,7 +33,6 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { ListToolbar } from '@weldsuite/ui/components/list-toolbar';
 import { DetailHeader, DetailPage } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { RecordingHeader, RecordingLayout } from '@weldsuite/ui/components/recording-layout';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
@@ -57,6 +56,7 @@ import type { ReplayEvent } from '../../lib/replay';
 import { PageGroupDialog } from '../page-group-dialog';
 import { SnapshotView } from '../snapshot-view';
 import { HeatmapSidebar } from './heatmap-sidebar';
+import { PanelRecordingDetailSkeleton } from '../../skeletons';
 
 const LIST_HREF = '/weldpanel/heatmaps';
 
@@ -295,7 +295,7 @@ function PageGroupHeatmap({ project, pageGroupId }: Readonly<{ project: PanelPro
     { enabled: !!group },
   );
 
-  if (isLoading) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading) return <PanelRecordingDetailSkeleton />;
   if (isError) return <div className="p-6"><ErrorState message={th.loadFailed} onRetry={() => void refetch()} retryLabel={t.weldpanel.retry} /></div>;
   if (!group) {
     return (
@@ -313,7 +313,7 @@ export default function HeatmapDetailPage() {
   const params = useParams<{ pageId: string }>();
   const pageGroupId = params.pageId ?? '';
   return (
-    <AnalyticsPage title={t.weldpanel.observe.heatmaps.title} bare>
+    <AnalyticsPage title={t.weldpanel.observe.heatmaps.title} skeleton={<PanelRecordingDetailSkeleton />} bare>
       {(project) => <PageGroupHeatmap key={`${project.id}:${pageGroupId}`} project={project} pageGroupId={pageGroupId} />}
     </AnalyticsPage>
   );

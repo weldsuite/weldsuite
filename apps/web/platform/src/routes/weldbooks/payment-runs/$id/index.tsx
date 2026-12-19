@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import { PaymentRunsListSkeleton } from '@/app/weldbooks/payment-runs/skeletons';
 
 // A payment run opens in the shared object panel on the payment runs list; the
 // old detail URL lands there with the panel expanded to fullscreen. The checks
@@ -10,4 +11,5 @@ export const Route = createFileRoute('/weldbooks/payment-runs/$id/')({
       replace: true,
     });
   },
+  pendingComponent: PaymentRunsListSkeleton,
 });

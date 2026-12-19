@@ -7,7 +7,7 @@ import {
   useAccountingAccount,
   useUpdateAccount,
 } from '@/hooks/queries/use-accounting-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { AccountFormSkeleton } from '../../skeletons';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -49,7 +49,7 @@ export default function EditAccountPage() {
 
   const account = data?.data;
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <AccountFormSkeleton />;
 
   if (!account) {
     return (

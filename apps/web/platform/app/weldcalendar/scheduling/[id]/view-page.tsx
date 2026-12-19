@@ -45,6 +45,7 @@ import { useObjectPanel, useObjectPanelNavigationSource } from '@/components/obj
 import { buildBookingPageUrl } from '@/lib/weldcalendar/booking-portal-url';
 import { isModuleOffered } from '@/lib/edition';
 import { formatLocalized } from '@/lib/i18n/date-locale';
+import { CalendarBookingViewSkeleton } from '../../skeletons';
 
 export default function BookingPageViewPage() {
   const { id } = useParams<{ id: string }>();
@@ -212,7 +213,7 @@ export default function BookingPageViewPage() {
     return bookableRangesForDay(bookingPage, dayDate);
   };
 
-  if (isLoading) return <div className="flex items-center justify-center py-12 text-muted-foreground">{t.bookingView.loadingBookingPage}</div>;
+  if (isLoading) return <CalendarBookingViewSkeleton />;
   if (!bookingPage) return <div className="flex items-center justify-center py-12 text-muted-foreground">{t.bookingView.bookingPageNotFound}</div>;
 
   const duration = bookingPage.duration || 60;

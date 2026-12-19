@@ -10,7 +10,6 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ShareDialog, type DriveShareTarget } from '@/app/welddrive/components/share-dialog';
 import { useWorkspaceMemberDirectory } from '@/hooks/queries/use-settings-queries';
 import type { Peer, Presence } from '@weldsuite/sheets-engine';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { getAppApiUrl } from '@/lib/api/public-env';
@@ -28,6 +27,7 @@ import { CollabPresence } from '@/components/collab-peer-avatar';
 import { DataPanel, useDataSources } from './data-panel';
 import { VersionsPanel, versionsQueryKey } from './versions-panel';
 import { SheetAgentContext } from './sheet-agent-context';
+import { WeldSheetSkeleton } from '../skeletons';
 
 /** How often, at most, this person's cursor goes out to the others. */
 const PRESENCE_MS = 120;
@@ -209,7 +209,7 @@ export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: stri
 
   const missing = gone || (isApiError(record.error) && (record.error.status === 404 || record.error.status === 403));
   if (missing) return <MissingSheet message={controller ? tw.editor.removed : tw.home.notFound} />;
-  if (!controller) return <PageLoader fullScreen={false} />;
+  if (!controller) return <WeldSheetSkeleton />;
 
   const conn = connection.current;
   const offline = conn?.status === 'reconnecting';

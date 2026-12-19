@@ -11,14 +11,10 @@ vi.mock('@weldsuite/permissions/react', () => ({
   usePermissions: () => ({ can: (permission: string) => permissions.includes(permission), isLoading: permissionsLoading }),
 }));
 
-vi.mock('@weldsuite/ui/components/page-loader', () => ({
-  PageLoader: () => <div>page loader</div>,
-}));
-
 function renderGate(permission?: string) {
   return render(
     <I18nProvider initialLanguage="en">
-      <PayrollGate permission={permission}>payroll page</PayrollGate>
+      <PayrollGate permission={permission} skeleton={<p>gate skeleton</p>}>payroll page</PayrollGate>
     </I18nProvider>,
   );
 }
@@ -29,11 +25,11 @@ describe('PayrollGate', () => {
     permissionsLoading = false;
   });
 
-  it('shows a loader while the permissions load, not a refusal', () => {
+  it('shows the skeleton while the permissions load, not a refusal', () => {
     permissionsLoading = true;
     renderGate();
 
-    expect(screen.getByText('page loader')).toBeTruthy();
+    expect(screen.getByText('gate skeleton')).toBeTruthy();
     expect(screen.queryByText(en.weldhr.common.noPermission)).toBeNull();
     expect(screen.queryByText('payroll page')).toBeNull();
   });

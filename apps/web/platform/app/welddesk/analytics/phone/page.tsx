@@ -24,7 +24,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { DashboardPage } from '@weldsuite/ui/components/page-layout';
 import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ReportBodySkeleton } from '@/app/welddesk/skeletons';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
@@ -248,7 +248,7 @@ export default function DeskPhoneReportPage() {
 
   let body: ReactNode;
   if (isLoading) {
-    body = <PageLoader fullScreen={false} />;
+    body = <ReportBodySkeleton />;
   } else if (isError || !data) {
     body = <ErrorState message={tp.loadError} onRetry={() => void refetch()} />;
   } else if (data.kpis.offered.value === 0) {

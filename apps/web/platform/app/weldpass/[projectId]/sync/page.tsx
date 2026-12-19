@@ -12,7 +12,7 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { WeldPassSyncTarget } from '@weldsuite/app-api-client/domains/weldpass';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { PassProjectSyncSkeleton } from '@/app/weldpass/skeletons';
 import { useParams } from '@/lib/router';
 import { isFeatureAvailable } from '@/lib/edition';
 import {
@@ -104,7 +104,7 @@ function SyncTargets({ projectId }: Readonly<{ projectId: string }>) {
     }
   }
 
-  if (isLoading || !project) return <PageLoader fullScreen={false} />;
+  if (isLoading || !project) return <PassProjectSyncSkeleton />;
 
   const environmentName = (id: string) =>
     project.environments.find((environment) => environment.id === id)?.name ?? id;

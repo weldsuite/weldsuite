@@ -17,7 +17,7 @@ import { FieldGrid } from '@weldsuite/ui/components/field-grid';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { DetailHeader, DetailPage } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { DeskProblemSkeleton } from '@/app/welddesk/skeletons';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Textarea } from '@weldsuite/ui/components/textarea';
@@ -288,7 +288,7 @@ export default function DeskProblemPage() {
 
   // The draft of the problem that was open before is not this one's: wait for the reset.
   const active = state && problem && state.problemId === problem.id ? state : null;
-  if (isLoading || (problem && !active)) return <PageLoader />;
+  if (isLoading || (problem && !active)) return <DeskProblemSkeleton />;
   if (isError || !problem || !active) {
     return (
       <ProblemLoadError error={error} t={t} onBack={() => router.push('/welddesk/problems')} onRetry={() => void refetch()} />

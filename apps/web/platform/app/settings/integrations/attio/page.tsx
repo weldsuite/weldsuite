@@ -30,9 +30,9 @@ import {
   useConnectAttio,
   useIntegrationSyncLogs,
 } from '@/hooks/queries/use-integration-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
+import { IntegrationDetailSkeleton } from '@/app/settings/integrations/skeletons';
 
 function formatDate(dateStr: string | null, neverLabel: string): string {
   if (!dateStr) return neverLabel;
@@ -137,7 +137,7 @@ export default function AttioSettingsPage() {
   };
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <IntegrationDetailSkeleton />;
   }
 
   const attioIcon = (

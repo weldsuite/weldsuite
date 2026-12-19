@@ -4,6 +4,7 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { Link } from '@/lib/router';
 import { AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ListSkeleton, ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import type { ConversationListProps } from './types';
 import { groupByDate, todayDateLabel } from './utils';
 import { ConversationListItem } from './conversation-list-item';
@@ -97,9 +98,9 @@ export function ConversationList({
     );
   } else if (isLoading && isEmpty) {
     listContent = (
-      <div className="flex flex-col items-center justify-center py-20">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-muted-foreground" />
-      </div>
+      <ScreenSkeleton>
+        <ListSkeleton rows={10} />
+      </ScreenSkeleton>
     );
   } else if (isEmpty) {
     listContent = (

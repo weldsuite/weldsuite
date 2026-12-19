@@ -4,13 +4,13 @@ import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { nextPosition, prevPosition, SlidePreview, SlideshowPlayer, useDeckModel, type ShowPos } from '@weldsuite/slides-renderer';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { usePresentationRecord, usePublishedDeck } from '@/hooks/queries/use-presentation-show-queries';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useI18n } from '@/lib/i18n/provider';
 import { rendererLabels } from '../present/present-helpers';
 import { useDeckSource } from '../present/use-deck-source';
+import { WeldSlidesViewSkeleton } from '../skeletons';
 
 /**
  * `/weldslides/view/$presentationId`: the published view of a deck, for
@@ -31,7 +31,7 @@ export default function ViewPage() {
   const labels = useMemo(() => rendererLabels(p, format), [p, format]);
   const [at, setAt] = useState<ShowPos | null>(null);
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <WeldSlidesViewSkeleton />;
   if (isError || !presentation) {
     return (
       <div className="p-6">

@@ -27,7 +27,7 @@ import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { Button } from '@weldsuite/ui/components/button';
 import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WallboardBodySkeleton } from '@/app/welddesk/skeletons';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
@@ -327,7 +327,7 @@ export default function DeskWallboardPage() {
 
   let body: ReactNode;
   if (!data && isLoading) {
-    body = <PageLoader fullScreen={false} />;
+    body = <WallboardBodySkeleton />;
   } else if (!data) {
     body = (
       <div className="space-y-3">

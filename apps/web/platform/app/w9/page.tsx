@@ -26,6 +26,7 @@ import {
   serverFieldToFormField,
   type W9FormValues,
 } from './w9-form-model';
+import { W9Skeleton } from './skeletons';
 
 /** Keeps the link and the page out of search engines and out of referrer headers. */
 function useQuietPage() {
@@ -142,14 +143,7 @@ export default function PublicW9Page() {
   const errors = form.formState.errors;
 
   if (request.isLoading) {
-    return (
-      <Shell>
-        <div className="flex items-center justify-center gap-3 py-16 text-sm text-muted-foreground" role="status">
-          <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-          {tp.loading}
-        </div>
-      </Shell>
-    );
+    return <W9Skeleton />;
   }
 
   const notAvailable = expired || (request.isError && request.error instanceof PublicW9Error && request.error.isNotFound);

@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@weldsuite/ui/components/table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ListSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { useI18n } from '@/lib/i18n/provider';
 import { renderChecksPdf } from '@/lib/weldbooks/check-pdf';
@@ -133,7 +133,7 @@ export default function PrintChecksPage() {
   if (printQuery.isLoading || runQuery.isLoading) {
     return (
       <PaymentRunsFrame {...frameProps}>
-        <PageLoader fullScreen={false} />
+        <ListSkeleton rows={5} avatar={false} lines={2} />
       </PaymentRunsFrame>
     );
   }

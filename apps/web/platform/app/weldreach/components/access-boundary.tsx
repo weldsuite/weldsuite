@@ -18,7 +18,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { AppAccessStatus } from '@weldsuite/app-api-client/schemas/reach';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MatchedScreenSkeleton } from '@/components/route-pending-skeleton';
 import { Link } from '@/lib/router';
 import { useAppAccessRequest } from '@/hooks/queries/use-app-access-queries';
 import { reachKeys, useReachAccess } from '@/hooks/queries/use-reach-queries';
@@ -55,7 +55,7 @@ export function ReachAccessBoundary({
     return <ReachAccessBlocked status={appAccessRequiredStatus(access.error) ?? 'none'} />;
   }
   if (access.isPending) {
-    return <PageLoader fullScreen={false} label={t('reach.common.loading')} />;
+    return <MatchedScreenSkeleton />;
   }
   if (!access.data) {
     return (

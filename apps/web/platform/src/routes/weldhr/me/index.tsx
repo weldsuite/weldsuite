@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 import PageComponent from '@/app/weldhr/me/page';
 import { LEGACY_MY_HR_TABS, MY_HR_PATHS } from '@/app/weldhr/access';
 import '@/lib/breadcrumbs/types';
+import { HrMeOverviewSkeleton } from '@/app/weldhr/skeletons';
 
 export const Route = createFileRoute('/weldhr/me/')({
   staticData: { breadcrumb: { labelKey: 'overview' } },
@@ -14,4 +15,5 @@ export const Route = createFileRoute('/weldhr/me/')({
     throw redirect({ to: LEGACY_MY_HR_TABS[search.tab] ?? MY_HR_PATHS.overview, replace: true });
   },
   component: PageComponent,
+  pendingComponent: HrMeOverviewSkeleton,
 });

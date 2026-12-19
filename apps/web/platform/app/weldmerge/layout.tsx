@@ -1,5 +1,5 @@
 import { useCanAny } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 import { AppHeader } from '@/components/layout/app-header';
 import { ModuleContent } from '@/components/layout/module-content';
 import { BreadcrumbProvider } from '@/contexts/breadcrumb-context';
@@ -18,7 +18,7 @@ export default function WeldMergeLayout({ children }: Readonly<{ children: React
   const { isInstalled, isLoading } = useAppAccess('weldmerge');
   const canRead = useCanAny(WELDMERGE_READ_PERMISSIONS);
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <RoutePendingSkeleton />;
 
   if (!isInstalled) {
     return <div className="flex h-screen items-center justify-center text-muted-foreground">{t.common.empty.appNotInstalled}</div>;

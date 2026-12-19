@@ -22,7 +22,7 @@ import {
 import { MessageDetail } from './message-detail';
 import { getLabelDisplayName } from '../lib/label-config';
 import type { Mail } from '@/lib/api/types/apps/mail.types';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MailMessageSkeleton } from '../skeletons';
 import { useI18n } from '@/lib/i18n/provider';
 
 type EmailMessage = Mail.Email;
@@ -192,7 +192,7 @@ export function MailMessageView({ accountId, labelSlug, messageId, onClose }: Re
     }
   }, [selectedMessage, messageId, threadMessages, threadId, accountId, markThreadRead]);
 
-  if (messageLoading) return <PageLoader fullScreen={false} />;
+  if (messageLoading) return <MailMessageSkeleton />;
 
   if (!selectedMessage) {
     return (

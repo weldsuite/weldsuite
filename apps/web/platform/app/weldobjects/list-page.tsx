@@ -7,7 +7,6 @@ import { EntityGrid, type GridColumnDef } from '@/components/entity-grid';
 import { customFieldsToGridColumns } from '@/components/custom-fields/to-grid-columns';
 import { useCustomFields } from '@/hooks/use-custom-fields';
 import { Button } from '@weldsuite/ui/components/button';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import {
@@ -21,6 +20,7 @@ import {
 import { RecordFormDialog } from './record-form-dialog';
 import { ObjectImportDialog } from './object-import-dialog';
 import { usePermissions } from '@weldsuite/permissions/react';
+import { ObjectListSkeleton } from './skeletons';
 
 /** Records fetched per page. */
 const PAGE_SIZE = 50;
@@ -126,12 +126,7 @@ export default function CustomObjectListPage() {
   }, [fieldDefs, object?.labelSingular, t.list.nameColumn]);
 
   if (objectLoading) {
-    return (
-      <div className="space-y-4 p-6">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-64 w-full" />
-      </div>
-    );
+    return <ObjectListSkeleton />;
   }
 
   if (!object) {

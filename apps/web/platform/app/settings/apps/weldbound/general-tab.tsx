@@ -11,7 +11,6 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FormField } from '@weldsuite/ui/components/form-field';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { SettingRow, SettingsSection } from '@weldsuite/ui/components/settings-layout';
 import { Switch } from '@weldsuite/ui/components/switch';
@@ -20,6 +19,7 @@ import { useBoundSettings, useUpdateBoundSettings } from '@/hooks/queries/use-bo
 import { boundErrorMessage } from '@/app/weldbound/lib/format';
 import { useI18n } from '@/lib/i18n/provider';
 import { localeConfig, pickerLanguages } from '@/lib/i18n/locales';
+import { SettingsTabFormSkeleton } from '../skeletons';
 
 const AUTO = '__auto__';
 
@@ -104,7 +104,7 @@ export function GeneralTab() {
     if (settings.data) reset(toValues(settings.data));
   }, [settings.data, reset]);
 
-  if (settings.isPending) return <PageLoader />;
+  if (settings.isPending) return <SettingsTabFormSkeleton />;
   if (settings.isError) return <ErrorState message={ts.loadFailed} onRetry={() => void settings.refetch()} />;
 
   const errors = form.formState.errors;

@@ -15,7 +15,7 @@ import '@weldsuite/forms-renderer/styles.css';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldformsFillSkeleton } from '@/app/weldforms/skeletons';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import { useMemberFill, useSubmitMemberFill, useUploadMemberFile } from '@/hooks/queries/use-weldforms-results-queries';
@@ -57,7 +57,7 @@ function FillContent({ publicId }: Readonly<{ publicId: string }>) {
     </Button>
   );
 
-  if (query.isLoading) return <PageLoader fullScreen={false} />;
+  if (query.isLoading) return <WeldformsFillSkeleton />;
 
   if (query.error || !fill) {
     if (isApiError(query.error) && query.error.status === 404) {

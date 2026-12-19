@@ -22,7 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from '@weldsuite/ui/components/table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldbooksDepositFormSkeleton } from '@/app/weldbooks/skeletons';
 import { useI18n } from '@/lib/i18n/provider';
 import { DepositsUsOnlyGate } from '../us-only-gate';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
@@ -123,7 +123,7 @@ function MakeDepositPage() {
     );
   };
 
-  if (undeposited.isLoading || accountsQuery.isLoading) return <PageLoader fullScreen={false} />;
+  if (undeposited.isLoading || accountsQuery.isLoading) return <WeldbooksDepositFormSkeleton />;
 
   let paymentsBody: React.ReactNode;
   if (undeposited.isError) {

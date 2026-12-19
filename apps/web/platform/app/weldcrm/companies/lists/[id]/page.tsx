@@ -6,7 +6,7 @@
 
 import { useEffect } from 'react';
 import { useParams, useRouter } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CrmRecordGridSkeleton } from '@/app/weldcrm/skeletons';
 
 export default function CompanyListDetailRedirect() {
   const { id } = useParams() as { id: string };
@@ -16,5 +16,5 @@ export default function CompanyListDetailRedirect() {
     if (id) router.replace(`/weldcrm/lists/${id}`);
   }, [id, router]);
 
-  return <PageLoader fullScreen={false} />;
+  return <CrmRecordGridSkeleton />;
 }

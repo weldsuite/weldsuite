@@ -15,7 +15,7 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FieldGrid } from '@weldsuite/ui/components/field-grid';
 import { DetailHeader, DetailPage } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { BoundContactDetailSkeleton } from '@/app/weldbound/skeletons';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
@@ -93,7 +93,7 @@ export default function WeldBoundContactDetailPage() {
   if (!canRead) {
     return <EmptyState title={t.weldbound.noAccess} className="h-full" />;
   }
-  if (contact.isPending) return <PageLoader />;
+  if (contact.isPending) return <BoundContactDetailSkeleton />;
   if (contact.isError) {
     if (isNotFoundError(contact.error)) {
       return (

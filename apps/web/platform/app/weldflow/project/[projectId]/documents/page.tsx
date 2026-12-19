@@ -25,8 +25,8 @@ import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfi
 import { useParams, useRouter } from '@/lib/router';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { documentsApi } from '@/app/weldflow/lib/api-client';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { toast } from 'sonner';
+import { FlowProjectListSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 interface DocumentItem {
   id: string;
@@ -293,7 +293,7 @@ export default function ProjectDocumentsPage() {
     }
   };
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <FlowProjectListSkeleton />;
 
   return (
     <>

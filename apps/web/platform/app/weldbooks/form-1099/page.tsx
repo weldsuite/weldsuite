@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
 import { JurisdictionGate } from '@/components/accounting/jurisdiction-gate';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { KpiGridSkeleton, ScreenSkeleton, TableSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { useForm1099Summary } from '@/hooks/queries/use-weldbooks-1099-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCurrentJurisdiction } from '@/lib/weldbooks/use-jurisdiction';
@@ -27,6 +27,16 @@ import { defaultTaxYear, isForm1099Tab, taxYearChoices, type Form1099Tab } from 
  * filings with their IRIS files and recipient copies, IRS TIN matching and
  * the Form 945 summary of backup withholding.
  */
+/** The Review tab's summary cards and vendor table, until the summary arrives. */
+function ReviewTabSkeleton() {
+  return (
+    <ScreenSkeleton className="space-y-4">
+      <KpiGridSkeleton count={4} />
+      <TableSkeleton columns={5} avatar={false} checkbox={false} rows={5} />
+    </ScreenSkeleton>
+  );
+}
+
 function Form1099CenterPageContent() {
   const { t } = useI18n();
   const tc = t.weldbooksUs.form1099.center;
@@ -87,7 +97,7 @@ function Form1099CenterPageContent() {
 
         <TabsContent value="review" className="space-y-4 pt-2">
           {summary.isLoading ? (
-            <PageLoader fullScreen={false} className="min-h-40" />
+            <ReviewTabSkeleton />
           ) : summary.isError || !summary.data ? (
             <div className="flex flex-col items-center gap-3 rounded-md border p-8 text-center" role="alert">
               <AlertCircle className="h-8 w-8 text-destructive" aria-hidden />

@@ -1,6 +1,5 @@
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SettingsSection } from '@weldsuite/ui/components/settings-layout';
 import { hasOutsideEuServices, useOutsideEuServices } from '@/hooks/queries/use-outside-eu-queries';
 import { hasAiSettings } from '@/lib/edition';
@@ -8,6 +7,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import { groupServices } from './outside-eu-view';
 import { OutsideEuServiceCard } from './service-card';
+import { SettingsStepsSkeleton } from '@/app/settings/skeletons';
 
 /**
  * Settings > Services outside the EU (the EU edition, ADR OPS-026): every
@@ -39,7 +39,7 @@ export default function OutsideEuSettingsPage() {
   }
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <SettingsStepsSkeleton />;
   }
 
   if (isError || !data) {

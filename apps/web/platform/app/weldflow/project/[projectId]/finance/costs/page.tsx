@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { isApiError } from '@weldsuite/api-client';
 import type { ActiveFilter, FilterConfig } from '@weldsuite/ui/components/list-toolbar';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { COST_SOURCES } from '@weldsuite/app-api-client/schemas/project-finance';
 import type { CostLine } from '@weldsuite/app-api-client/domains/project-finance';
 import { EntityList, type HeaderColumn } from '@/components/entity-list';
@@ -14,6 +13,7 @@ import { FinanceListIllustration } from '../_components/finance-list-illustratio
 import { FinanceErrorState, PercentOnlyNotice, SourceBadge, useFinanceEnv } from '../_components/finance-parts';
 import { COST_FILTER_FIELDS, toCostQuery } from '../_lib/cost-filters';
 import { formatMoney } from '../_lib/finance';
+import { FlowFinanceCostsSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 const PAGE_SIZE = 25;
 
@@ -143,7 +143,7 @@ export default function FinanceCostsPage() {
   ];
 
   let body;
-  if (finance.isLoading) body = <PageLoader fullScreen={false} className="h-auto min-h-[calc(100dvh-350px)] pb-0" />;
+  if (finance.isLoading) body = <FlowFinanceCostsSkeleton />;
   else if (finance.isError || !finance.data) body = <FinanceErrorState onRetry={() => void finance.refetch()} />;
   else if (denied) body = <PercentOnlyNotice message={c.denied} />;
   else if (costs.isError) body = <FinanceErrorState onRetry={() => void costs.refetch()} />;

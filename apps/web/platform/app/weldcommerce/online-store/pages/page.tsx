@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CommerceStoreTableSkeleton } from '@/app/weldcommerce/skeletons';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import {
@@ -67,7 +67,7 @@ function PagesList({ site, permissions }: Readonly<{ site: OnlineStoreSite; perm
   ) : undefined;
 
   let body;
-  if (pages.isPending) body = <PageLoader fullScreen={false} />;
+  if (pages.isPending) body = <CommerceStoreTableSkeleton />;
   else if (pages.isError) body = <ErrorState message={t.loadFailed} onRetry={() => void pages.refetch()} />;
   else if (rows.length === 0) body = <EmptyState icon={FileText} title={t.empty} description={t.emptyDescription} action={newButton} />;
   else {

@@ -4,7 +4,7 @@ import { PackageCheck, Tag } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { StashListSkeleton } from '@/app/weldstash/skeletons';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { PanelEntityList } from '@/components/panel-entity-list';
 import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel';
@@ -161,7 +161,7 @@ function PackingPageContent() {
 
 export default function WeldStashPackingPage() {
   return (
-    <Suspense fallback={<PageLoader fullScreen={false} />}>
+    <Suspense fallback={<StashListSkeleton />}>
       <PackingPageContent />
     </Suspense>
   );

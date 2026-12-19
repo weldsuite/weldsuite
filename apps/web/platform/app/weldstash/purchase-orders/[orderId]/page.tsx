@@ -14,7 +14,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FieldGrid } from '@weldsuite/ui/components/field-grid';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { DetailHeader, DetailPage, TabBody } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { StashPurchaseOrderSkeleton, StashPurchaseOrderLinesSkeleton } from '@/app/weldstash/skeletons';
 import { PageTabs } from '@weldsuite/ui/components/page-tabs';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { useParams, useRouter } from '@/lib/router';
@@ -90,7 +90,7 @@ function PurchaseOrderContent() {
   );
   const totals = useMemo(() => computePurchaseOrderTotals(lines ?? [], order ?? {}), [lines, order]);
 
-  if (orderQuery.isLoading) return <PageLoader fullScreen={false} />;
+  if (orderQuery.isLoading) return <StashPurchaseOrderSkeleton />;
   if (orderQuery.isError || !order) {
     return (
       <div className="p-6">
@@ -267,7 +267,7 @@ function PurchaseOrderContent() {
         <TabBody className="px-0">
           {tab === 'lines' && (
             <>
-              {linesQuery.isLoading && <PageLoader fullScreen={false} />}
+              {linesQuery.isLoading && <StashPurchaseOrderLinesSkeleton />}
               {linesQuery.isError && (
                 <ErrorState
                   message={(linesQuery.error as Error)?.message || t.lines.loadError}
@@ -328,7 +328,7 @@ function TotalRow({ label, value, strong = false }: Readonly<{ label: string; va
 
 export default function WeldStashPurchaseOrderPage() {
   return (
-    <Suspense fallback={<PageLoader fullScreen={false} />}>
+    <Suspense fallback={<StashPurchaseOrderSkeleton />}>
       <PurchaseOrderContent />
     </Suspense>
   );

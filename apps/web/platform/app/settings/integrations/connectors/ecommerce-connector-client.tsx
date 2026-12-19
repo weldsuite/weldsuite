@@ -6,7 +6,6 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { IntegrationDetailLayout } from '@/components/settings';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import { usePermissions } from '@weldsuite/permissions/react';
@@ -17,6 +16,7 @@ import {
   type ConnectorConnection,
 } from '@/hooks/queries/use-connector-queries';
 import { ConnectDialog, ConnectionDetails, consumeWooCommerceAuthReturn } from './connect-dialog';
+import { IntegrationDetailSkeleton } from '@/app/settings/integrations/skeletons';
 
 function BrandLogo({ slug, alt }: Readonly<{ slug: string; alt: string }>) {
   return (
@@ -126,7 +126,7 @@ export function EcommerceConnectorSettingsPage({
   };
 
   if (isLoading || permissionsLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <IntegrationDetailSkeleton />;
   }
 
   // The backend's catalog leaves out what this edition doesn't run (Odoo on Global).

@@ -13,7 +13,6 @@ import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { DetailHeader, DetailPage } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { useWeldPanelMetricTree, useWeldPanelMetricTreeValues } from '@/hooks/queries/use-weldpanel-analysis-queries';
 import { useAuth } from '@/lib/auth';
@@ -30,6 +29,7 @@ import { metricTreeCsvRows } from '../../lib/explore-csv';
 import { formatNumber, formatSignedPercent } from '../../lib/format';
 import { MetricTreeEditor } from '../editor';
 import { treeOrder } from '../tree-draft';
+import { PanelMetricTreeSkeleton } from '../../skeletons';
 
 function NodeCard({ node, depth, parentLabel }: Readonly<{ node: PanelMetricTreeNodeValue; depth: number; parentLabel: string | null }>) {
   const { t, language, format } = useI18n();
@@ -79,7 +79,7 @@ function TreeView({ treeId }: Readonly<{ treeId: string }>) {
   const { data: tree, isLoading, error, refetch } = useWeldPanelMetricTree(treeId);
   const values = useWeldPanelMetricTreeValues(treeId, { dateRange: range, timezone: browserTimezone() }, tree !== undefined);
 
-  if (isLoading) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading) return <PanelMetricTreeSkeleton />;
   if (error && isNotFoundError(error)) return <EmptyState title={tx.view.notFound} />;
   if (error || !tree) return <ErrorState message={tx.loadFailed} onRetry={() => void refetch()} retryLabel={t.weldpanel.retry} />;
 

@@ -23,6 +23,7 @@ import {
   useSocialTimezones,
 } from '@/hooks/queries/use-social-queries';
 import { toastError } from '@/app/social/lib/feedback';
+import { SettingsTabFormSkeleton } from '../skeletons';
 
 const settingsSchema = z.object({
   defaultTimezone: z.string().optional(),
@@ -75,11 +76,7 @@ export function SocialGeneralSettings() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <SettingsTabFormSkeleton />;
   }
 
   const tz = watch('defaultTimezone');

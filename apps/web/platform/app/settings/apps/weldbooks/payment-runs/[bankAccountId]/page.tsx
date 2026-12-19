@@ -14,7 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@weldsuite/ui/components/select';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useI18n } from '@/lib/i18n/provider';
 import { getCheckLayout } from '@/lib/weldbooks/check-layout';
 import { renderAlignmentTestPdf } from '@/lib/weldbooks/check-pdf';
@@ -36,6 +35,7 @@ import {
   toUpdateInput,
   type SettingsFormValues,
 } from '../settings-model';
+import { PaymentRunSettingsSkeleton } from '../../skeletons';
 
 interface SettingsFormProps {
   settings: BankPaymentSettings;
@@ -176,7 +176,7 @@ export default function PaymentSettingsPage() {
   if (settingsQuery.isLoading) {
     return (
       <SettingsFrame title={ts.title} actions={backAction}>
-        <PageLoader fullScreen={false} />
+        <PaymentRunSettingsSkeleton />
       </SettingsFrame>
     );
   }

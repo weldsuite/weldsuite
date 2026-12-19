@@ -11,7 +11,7 @@ import { useProjectPermissions } from '@/app/weldflow/contexts/project-permissio
 import { intlLocaleOf } from '@/app/weldflow/project/[projectId]/raid/_lib/locale';
 import { SaveTemplateDialog } from '@/app/weldflow/components/save-template-dialog';
 import { CloseContext, type CloseAbilities, type CloseContextValue } from './_components/close-context';
-import { CloseErrorState, CloseLoadingState } from './_components/close-states';
+import { CloseErrorState } from './_components/close-states';
 import { ChecklistCard } from './_components/checklist-card';
 import { BenefitsCard } from './_components/benefits-card';
 import { FinanceCard } from './_components/finance-card';
@@ -19,6 +19,7 @@ import { LessonsBoard } from './_components/lessons-board';
 import { SignOffCard } from './_components/signoff-card';
 import { formatDay } from './_lib/close';
 import { useMemberDirectory } from './_lib/members';
+import { FlowCloseSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 function useAbilities(closed: boolean): CloseAbilities {
   const { canWrite, isAdmin } = useProjectPermissions();
@@ -129,10 +130,10 @@ export default function CloseProjectPage() {
   const projectId = params.projectId as string;
   const query = useCloseChecklist(projectId);
 
+  if (query.isLoading) return <FlowCloseSkeleton />;
+
   let body: ReactNode;
-  if (query.isLoading) {
-    body = <CloseLoadingState />;
-  } else if (query.isError || !query.data) {
+  if (query.isError || !query.data) {
     body = <CloseErrorState error={query.error} onRetry={() => void query.refetch()} />;
   } else {
     body = <CloseContent key={projectId} projectId={projectId} checklist={query.data} />;

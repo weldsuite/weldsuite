@@ -13,7 +13,6 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { getTranslations } from '@/lib/i18n';
@@ -27,6 +26,7 @@ import {
 import { TeamEditor } from './team-editor';
 import { plural } from '@/lib/i18n/plural';
 import { getLocale } from '@weldsuite/i18n';
+import { SettingsTabListSkeleton } from '@/app/settings/apps/skeletons';
 
 export function TeamsSettings() {
   const t = getTranslations('helpdesk').teamsSettings;
@@ -90,7 +90,7 @@ export function TeamsSettings() {
 
   let body: React.ReactNode;
   if (isLoading) {
-    body = <PageLoader fullScreen={false} />;
+    body = <SettingsTabListSkeleton header={false} />;
   } else if (isError) {
     body = <ErrorState message={t.loadError} onRetry={() => void refetch()} />;
   } else if (!teams || teams.length === 0) {

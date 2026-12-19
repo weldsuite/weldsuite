@@ -2,7 +2,7 @@
 import { useParams, useRouter } from '@/lib/router';
 import { useEffect } from 'react';
 import { MailMessageView } from '../../../components/mail-message-view';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MailComposeSkeleton } from '../../../skeletons';
 
 export default function LabelMessagePage() {
   const params = useParams();
@@ -21,7 +21,7 @@ export default function LabelMessagePage() {
   }, [messageId, accountId, labelSlug, router]);
 
   if (isDraft) {
-    return <PageLoader fullScreen={false} />;
+    return <MailComposeSkeleton />;
   }
 
   return <MailMessageView accountId={accountId} labelSlug={labelSlug} messageId={messageId} />;

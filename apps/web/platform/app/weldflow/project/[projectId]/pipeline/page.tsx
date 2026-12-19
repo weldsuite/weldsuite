@@ -2,7 +2,6 @@
 import { useParams, usePathname, useRouter, useSearchParams } from '@/lib/router';
 import { useState, useEffect, useCallback, useRef, useMemo, type ComponentProps } from 'react';
 
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import {
   DndContext,
   DragEndEvent,
@@ -89,6 +88,7 @@ import { TaskTypeBadge } from '@/components/weldflow/agile/task-type-badge';
 import { SprintBar } from './_components/sprint-bar';
 import { defaultSprintId } from '@/app/weldflow/lib/sprint-metrics';
 import { WIP_LIMIT_MAX } from '@weldsuite/app-api-client/schemas/flow-agile';
+import { FlowProjectBoardSkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 // ---------- Types ----------
 
@@ -1296,7 +1296,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
 
   // Loading / error states
   if (isLoading && !hasLoaded) {
-    return <PageLoader fullScreen={false} />;
+    return <FlowProjectBoardSkeleton />;
   }
 
   if (error) {
@@ -1654,7 +1654,7 @@ export default function Page() {
 
   // Wait for the delivery setting and the sprint list, so the board loads once, for the right sprint.
   const waiting = delivery.isLoading || (delivery.usesSprints && sprints.isLoading);
-  if (waiting) return <PageLoader fullScreen={false} />;
+  if (waiting) return <FlowProjectBoardSkeleton />;
 
   return (
     <div className="h-full min-h-0 flex flex-col">

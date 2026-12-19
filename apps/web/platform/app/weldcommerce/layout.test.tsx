@@ -8,6 +8,11 @@ const env = vi.hoisted(() => ({
   get: vi.fn(),
 }));
 
+vi.mock('@/components/route-pending-skeleton', () => ({
+  RoutePendingSkeleton: () => <div data-slot="screen-skeleton">skeleton</div>,
+  MatchedScreenSkeleton: () => <div data-slot="screen-skeleton">skeleton</div>,
+}));
+
 vi.mock('@/hooks/use-app-access', () => ({ useAppAccess: () => env.access }));
 vi.mock('@/contexts/breadcrumb-context', () => ({
   BreadcrumbProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
@@ -47,6 +52,7 @@ describe('WeldCommerce layout', () => {
     render(<WeldCommerceLayout><p>page</p></WeldCommerceLayout>);
     expect(screen.queryByText('page')).toBeNull();
     expect(screen.queryByText('WeldCommerce is not installed in this workspace.')).toBeNull();
+    expect(document.querySelector('[data-slot="screen-skeleton"]')).not.toBeNull();
   });
 });
 

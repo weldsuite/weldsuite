@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useCan } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 import { AppHeader } from '@/components/layout/app-header';
 import { ModuleContent } from '@/components/layout/module-content';
 import { BreadcrumbProvider } from '@/contexts/breadcrumb-context';
@@ -39,7 +39,7 @@ export default function WeldPanelLayout({ children }: Readonly<{ children: React
     if (redirect) router.replace(PROJECTS_PATH);
   }, [redirect, router]);
 
-  if (isLoading || redirect) return <PageLoader />;
+  if (isLoading || redirect) return <RoutePendingSkeleton />;
 
   if (!isInstalled) {
     return <div className="flex h-screen items-center justify-center text-muted-foreground">{t.common.empty.appNotInstalled}</div>;

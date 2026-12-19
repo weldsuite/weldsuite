@@ -15,7 +15,6 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { NumberInput } from '@weldsuite/ui/components/number-input';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { SettingsSection } from '@weldsuite/ui/components/settings-layout';
 import { usePermissionsMaybe } from '@weldsuite/permissions/react';
@@ -28,6 +27,7 @@ import { getTranslations } from '@/lib/i18n';
 import { apiErrorInfo } from '@/app/weldcommerce/lib/orders';
 import { errorMessage, fill } from '@/app/weldcommerce/lib/text';
 import { formSchemaOptions } from '@/app/weldstash/lib/form';
+import { SettingsTabFormSkeleton } from '../skeletons';
 
 interface SettingsFormValues {
   orderNumberPrefix: string;
@@ -207,9 +207,9 @@ export function GeneralTab() {
   }, [canRead, refetch]);
 
   // `can()` is false until the permissions arrive: wait for them before saying there is no access.
-  if (permissions?.isLoading) return <PageLoader fullScreen={false} />;
+  if (permissions?.isLoading) return <SettingsTabFormSkeleton />;
   if (!canRead) return <p className="text-sm text-muted-foreground">{t.noPermission}</p>;
-  if (settings.isPending) return <PageLoader fullScreen={false} />;
+  if (settings.isPending) return <SettingsTabFormSkeleton />;
   if (settings.isError || !settings.data) {
     return <ErrorState message={t.loadFailed} onRetry={() => void settings.refetch()} />;
   }

@@ -3,7 +3,6 @@ import * as React from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Link, useRouter } from '@/lib/router';
 import { Plus, EllipsisVertical, Pencil, Trash2, Crown, Eye } from 'lucide-react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Button } from '@weldsuite/ui/components/button';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
 import {
@@ -27,6 +26,7 @@ import { CreateRoleDialog } from '@/components/settings/create-role-dialog';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
+import { SettingsListPageSkeleton } from '@/app/settings/skeletons';
 
 function matchesRoleFilter(role: Role, filter: ActiveFilter): boolean {
   if (!filter.value || filter.field !== 'kind') return true;
@@ -118,7 +118,7 @@ export default function RolesSettingsPage() {
   };
 
   if (loading) {
-    return <PageLoader fullScreen={false} />;
+    return <SettingsListPageSkeleton />;
   }
 
   const systemRoles = filterRoles(roles.filter((r) => r.isSystemRole));

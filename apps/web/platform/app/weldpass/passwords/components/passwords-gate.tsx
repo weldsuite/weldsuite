@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { PassListSkeleton } from '@/app/weldpass/skeletons';
 import { usePasswordsT } from '../lib/use-passwords-t';
 
 export function PasswordsGate({
@@ -13,7 +13,7 @@ export function PasswordsGate({
   const tp = usePasswordsT();
   const { can, isLoading } = usePermissions();
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <PassListSkeleton />;
   if (!can('passwords:use')) {
     return (
       <AccessDeniedEmptyState

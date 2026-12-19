@@ -176,8 +176,8 @@ describe('MyPayoutsList', () => {
 
   it('shows a loader while loading, and the error when the list failed', () => {
     state = { data: undefined, isLoading: true, error: null };
-    const { unmount } = renderList();
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    const { unmount, container } = renderList();
+    expect(container.querySelector('[data-slot="screen-skeleton"]')).not.toBeNull();
     unmount();
     state = { data: undefined, isLoading: false, error: new Error('Server unavailable') };
     renderList();

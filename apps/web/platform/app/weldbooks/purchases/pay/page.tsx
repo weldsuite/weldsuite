@@ -18,7 +18,7 @@ import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { PageColumn } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldbooksColumnPageSkeleton } from '@/app/weldbooks/skeletons';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
@@ -205,7 +205,7 @@ type BillsTableState = Omit<BillsTableProps, 'rows'>;
 function BillsSection({ bills, rows, table }: Readonly<{ bills: ReturnType<typeof usePayableEurBills>; rows: readonly PayableBill[]; table: BillsTableState }>) {
   const { tp } = table;
   if (bills.isError && !bills.data) return <ErrorState message={tp.loadFailed} onRetry={() => void bills.refetch()} />;
-  if (!bills.data) return <PageLoader fullScreen={false} />;
+  if (!bills.data) return <WeldbooksColumnPageSkeleton />;
   if (rows.length === 0) return <EmptyState icon={Receipt} title={tp.empty} description={tp.emptyDescription} />;
   return <BillsTable rows={rows} {...table} />;
 }

@@ -25,6 +25,7 @@ import { useRouter } from '@/lib/router';
 import { AnalyticsListPage } from '../components/analytics-page';
 import { formatDate } from '../lib/format';
 import { PageGroupDialog } from './page-group-dialog';
+import { PanelListSkeleton } from '../skeletons';
 
 /** Where a page group's heatmap is. */
 export const heatmapHref = (pageGroupId: string) => `/weldpanel/heatmaps/${encodeURIComponent(pageGroupId)}`;
@@ -184,5 +185,5 @@ function PageGroups({ projectId }: Readonly<{ projectId: string }>) {
 
 export default function HeatmapsPage() {
   const { t } = useI18n();
-  return <AnalyticsListPage title={t.weldpanel.observe.heatmaps.title}>{(project) => <PageGroups key={project.id} projectId={project.id} />}</AnalyticsListPage>;
+  return <AnalyticsListPage title={t.weldpanel.observe.heatmaps.title} skeleton={<PanelListSkeleton />}>{(project) => <PageGroups key={project.id} projectId={project.id} />}</AnalyticsListPage>;
 }

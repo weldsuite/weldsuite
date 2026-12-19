@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 import { useParams } from '@tanstack/react-router';
 import { ChevronLeft, CircleAlert } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldformsFormShellSkeleton } from '@/app/weldforms/skeletons';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
@@ -32,7 +32,7 @@ export default function FormShell({ children }: Readonly<{ children: ReactNode }
   const { t } = useI18n();
   const { data: form, isLoading, error, refetch } = useForm(formId);
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <WeldformsFormShellSkeleton />;
   if (error || !form) {
     const notFound = isApiError(error) && error.status === 404;
     return (

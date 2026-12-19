@@ -6,13 +6,13 @@ import { Button } from '@weldsuite/ui/components/button';
 import { useCan } from '@weldsuite/permissions/react';
 import { getTranslations } from '@/lib/i18n';
 import { useRouter } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import {
   useCreateKnowledgePage,
   useKnowledgePageTree,
   useKnowledgeSpaces,
 } from '@/hooks/queries/use-knowledge-queries';
 import { CreateSpaceDialog } from './components/create-space-dialog';
+import { WeldKnowPageSkeleton } from './skeletons';
 
 /**
  * WeldKnow index — the module has no home screen, so opening it lands on the
@@ -54,7 +54,7 @@ export default function WeldKnowIndexPage() {
   const firstPageSpace =
     spaces.find((s) => s.kind === 'personal' && s.canWrite) ?? spaces.find((s) => s.canWrite);
 
-  if (treeFetching || spacesLoading) return <PageLoader fullScreen={false} />;
+  if (treeFetching || spacesLoading) return <WeldKnowPageSkeleton />;
 
   if (latestPageId) {
     return <Navigate to="/weldknow/page/$pageId" params={{ pageId: latestPageId }} replace />;

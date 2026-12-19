@@ -77,7 +77,7 @@ describe('MailSendingLimitsSettingsPage', () => {
   it('shows a loader while the usage loads', () => {
     state.query = { data: undefined, isLoading: true };
     render(<MailSendingLimitsSettingsPage />);
-    expect(screen.getByTestId('page-loader')).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="screen-skeleton"]')).toBeInTheDocument();
   });
 
   it('hides gracefully when there is no data', () => {

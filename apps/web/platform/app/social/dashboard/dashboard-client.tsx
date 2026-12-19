@@ -8,6 +8,7 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { useSocialDashboardStats, useSocialPosts } from '@/hooks/queries/use-social-queries';
 import type { SocialPost } from '@weldsuite/app-api-client/domains/social';
 import { ComposerDialog } from '../components/composer-dialog';
+import { SocialDashboardSkeleton } from '../skeletons';
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline';
 
@@ -29,11 +30,7 @@ export function DashboardClient() {
   const posts = postsData?.data || [];
 
   if (statsLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <SocialDashboardSkeleton />;
   }
 
   return (

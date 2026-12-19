@@ -6,7 +6,7 @@ import { usePipeline, usePipelineStages } from '@/hooks/queries/use-pipelines-qu
 import { useCompanies } from '@/components/objects/company/use-company-data';
 import { usePeople } from '@/components/objects/person/use-person-data';
 import { DEFAULT_PIPELINE_SETTINGS, type PipelineViewSettings } from '@/app/weldcrm/pipeline/pipeline-settings-types';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CrmPipelineSkeleton } from '@/app/weldcrm/skeletons';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { toast } from 'sonner';
 import { resolveDealCurrency } from '@/lib/crm/deal-format';
@@ -48,7 +48,7 @@ export function ServerPipelineKanban({ pipelineId }: ServerPipelineKanbanProps =
   const isLoading = opportunitiesLoading || stagesLoading || companiesLoading || peopleLoading;
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} label={t('crm.pipeline.loading')} />;
+    return <CrmPipelineSkeleton />;
   }
 
   const opportunities = opportunitiesResult?.data || [];

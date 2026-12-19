@@ -8,7 +8,6 @@ import { Upload } from 'lucide-react';
 import { Board, applyOp, newId, placeFragment, type BuiltInTemplate } from '@weldsuite/board-engine';
 import type { BoardTemplateCategory, ImportBoardInput } from '@weldsuite/app-api-client/schemas/boards';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import type { GroupConfig } from '@/components/entity-list';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useProjects } from '@/hooks/queries/use-projects-queries';
@@ -19,6 +18,7 @@ import { buildTemplate, TemplatesGallery } from './editor/templates-dialog';
 import { ScrollFade } from './editor/ui';
 import { boardName, importFormat, IMPORT_ACCEPT, IMPORT_MAX_BYTES, snapshotFromFile } from './import';
 import { boardsQueryKey, useBoardList, useBoardMutations, type BoardMeta } from './store/use-board-store';
+import { WeldBoardHomeSkeleton } from './skeletons';
 
 type Translations = ReturnType<typeof useI18n>['t'];
 
@@ -45,7 +45,7 @@ export default function WeldBoardHome() {
   };
   useCreateIntent(createBlank, { ready: canCreate });
 
-  if (recent.isLoading) return <PageLoader fullScreen={false} />;
+  if (recent.isLoading) return <WeldBoardHomeSkeleton />;
 
   return (
     <div className="flex w-full flex-col">

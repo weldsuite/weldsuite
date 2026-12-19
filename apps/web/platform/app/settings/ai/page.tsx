@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { usePermissions } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { SettingRow, SettingsPage, SettingsSection } from '@weldsuite/ui/components/settings-layout';
@@ -16,6 +15,7 @@ import { ProviderCard } from './provider-card';
 import { UsageSection } from './usage-section';
 import { draftToUpdate, type AiDraft } from './ai-view';
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
+import { SettingsAiSkeleton } from '@/app/settings/skeletons';
 
 /**
  * Settings > AI (Kubernetes editions with an AI provider, `/config.json` `ai`):
@@ -33,7 +33,7 @@ export default function AiSettingsPage() {
   const { data: settings, isLoading, isError, refetch } = useAiSettings(canManage);
 
   if (permissionsLoading || (available && canManage && isLoading)) {
-    return <PageLoader fullScreen={false} />;
+    return <SettingsAiSkeleton />;
   }
 
   if (!available || !canManage) {

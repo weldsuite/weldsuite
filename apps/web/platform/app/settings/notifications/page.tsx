@@ -25,7 +25,6 @@ import {
 } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useI18n } from '@/lib/i18n/provider';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { AppIcon } from '@/components/app-icon';
 import { toast } from 'sonner';
 import { Switch } from '@weldsuite/ui/components/switch';
@@ -53,6 +52,7 @@ import {
   useTaskDigestSettings,
   useUpdateTaskDigestSettings,
 } from '@/hooks/queries/use-task-digest-queries';
+import { SettingsPreferencesSkeleton } from '@/app/settings/skeletons';
 
 // Module definitions. No "parcel" row: no app is called WeldParcel and nothing
 // sends notifications under that module (TASK-1427).
@@ -285,7 +285,7 @@ export default function NotificationsSettingsPage() {
   });
 
   if (loading) {
-    return <PageLoader fullScreen={false} />;
+    return <SettingsPreferencesSkeleton />;
   }
 
   return (

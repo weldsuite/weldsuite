@@ -4,7 +4,7 @@ import { UserPlus, UserRoundSearch } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MatchedScreenSkeleton } from '@/components/route-pending-skeleton';
 import { useMyHr } from '@/hooks/queries/use-weldhr-queries';
 import { CreateEmployeeDialog } from '../employees/components/create-employee-dialog';
 import { emptyIcon } from '../components/page-kit';
@@ -29,7 +29,7 @@ export default function MyHrLayout({ children }: Readonly<{ children: ReactNode 
   const allowed = isOwner || can('employees:self');
   const { data: self, isLoading, error } = useMyHr({ enabled: allowed });
 
-  if (permissionsLoading || isLoading) return <PageLoader fullScreen={false} />;
+  if (permissionsLoading || isLoading) return <MatchedScreenSkeleton />;
 
   if (!allowed) {
     return (

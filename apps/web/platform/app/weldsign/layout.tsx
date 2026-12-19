@@ -1,5 +1,5 @@
 import { useCan } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 import { AppHeader } from '@/components/layout/app-header';
 import { ModuleContent } from '@/components/layout/module-content';
 import { BreadcrumbProvider } from '@/contexts/breadcrumb-context';
@@ -15,7 +15,7 @@ export default function WeldSignLayout({ children }: Readonly<{ children: React.
   const { isInstalled, isLoading } = useAppAccess('weldsign');
   const canRead = useCan('sign_envelopes:read');
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <RoutePendingSkeleton />;
 
   if (!isInstalled) {
     return <div className="flex h-screen items-center justify-center text-muted-foreground">{t.common.empty.appNotInstalled}</div>;

@@ -1,7 +1,7 @@
 
 import { useAllSequences } from '@/hooks/queries/use-sequences-queries';
 import { SequencesListClient } from './components/sequences-list-client';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CrmSequencesSkeleton } from '@/app/weldcrm/skeletons';
 
 export default function SequencesPage() {
   // Every page of sequences: the list searches and filters on the client.
@@ -12,7 +12,7 @@ export default function SequencesPage() {
   // Without it we'd mount the list with an empty array, and the client's
   // initial-state snapshot would stick on empty even after the cache restores.
   if (isLoading || !data) {
-    return <PageLoader fullScreen={false} />;
+    return <CrmSequencesSkeleton />;
   }
 
   return (

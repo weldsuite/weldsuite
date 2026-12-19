@@ -7,7 +7,6 @@ import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import {
   useFinanceSettings,
@@ -17,6 +16,7 @@ import {
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 import { formatMoney, formatSigned } from '../_lib/finance';
 import { FinanceErrorState, PercentOnlyNotice, Tile, useFinanceEnv } from '../_components/finance-parts';
+import { FlowFinanceForecastSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 interface ForecastFormValues {
   amount: string;
@@ -144,7 +144,7 @@ export default function FinanceForecastPage() {
   const { can } = usePermissions();
   const mayEdit = isAdmin && can('projects:update');
 
-  if (finance.isLoading || settings.isLoading) return <Skeleton className="h-64 rounded-lg" role="status" aria-busy="true" />;
+  if (finance.isLoading || settings.isLoading) return <FlowFinanceForecastSkeleton />;
   if (finance.isError || !finance.data || settings.isError || !settings.data) {
     return <FinanceErrorState onRetry={() => { void finance.refetch(); void settings.refetch(); }} />;
   }

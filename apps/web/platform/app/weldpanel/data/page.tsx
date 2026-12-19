@@ -30,6 +30,7 @@ import { ComputedPropertiesTab } from './computed-properties-tab';
 import { CustomEventsTab } from './custom-events-tab';
 import { GroupTypesTab } from './group-types-tab';
 import { PathRulesTab } from './path-rules-tab';
+import { PanelDataSkeleton } from '../skeletons';
 
 const TABS = ['customEvents', 'computedProperties', 'pathRules', 'groupTypes'] as const;
 type DataTab = (typeof TABS)[number];
@@ -130,7 +131,7 @@ export default function DataPage() {
   const readOnly = !canCreate && !canUpdate && !canDelete;
 
   return (
-    <AnalyticsListPage title={tx.title}>
+    <AnalyticsListPage title={tx.title} skeleton={<PanelDataSkeleton />}>
       {(project) =>
         tab === null ? (
           <div key={project.id}>

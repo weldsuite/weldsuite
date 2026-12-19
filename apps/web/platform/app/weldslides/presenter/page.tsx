@@ -1,9 +1,9 @@
 import { useParams, useSearch } from '@tanstack/react-router';
 import { Button } from '@weldsuite/ui/components/button';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { usePresentationSnapshot } from '@/hooks/queries/use-presentation-show-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { Presenter } from './presenter';
+import { WeldSlidesPresenterSkeleton } from '../skeletons';
 
 /** `/weldslides/$presentationId/presenter`: the presenter's window, over the app chrome. */
 export default function PresenterPage() {
@@ -14,11 +14,7 @@ export default function PresenterPage() {
   const { presentation, revision, isLoading, isError, refetch } = usePresentationSnapshot(presentationId);
 
   if (isLoading) {
-    return (
-      <div className="fixed inset-0 z-50 bg-background" role="status" aria-label={p.loading}>
-        <PageLoader />
-      </div>
-    );
+    return <WeldSlidesPresenterSkeleton />;
   }
   if (isError || !presentation) {
     return (

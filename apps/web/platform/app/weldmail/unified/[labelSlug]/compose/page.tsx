@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@weldsuite/ui/components/select';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MailComposeSkeleton } from '../../../skeletons';
 import ComposePage from '../../../[accountId]/[labelSlug]/compose/page';
 
 export default function UnifiedComposePage() {
@@ -34,7 +34,7 @@ export default function UnifiedComposePage() {
     });
   }, []);
 
-  if (loading) return <PageLoader fullScreen={false} />;
+  if (loading) return <MailComposeSkeleton />;
 
   if (selectedAccountId) {
     return (

@@ -13,8 +13,8 @@
  *   padded with `TabBody`.
  * - Overview pages use `DashboardPage`, `TabBody` pads a non-list section and
  *   `SectionCard` / `EmptyText` build its content (all from `@weldsuite/ui`).
- * - Loading is `<PageLoader fullScreen={false} />`; confirmations use
- *   `ConfirmDialog` (both from `@weldsuite/ui`).
+ * - Loading is the page's own skeleton (`skeletons.tsx`); confirmations use
+ *   `ConfirmDialog` (from `@weldsuite/ui`).
  */
 
 import type { ComponentType, ReactNode } from 'react';

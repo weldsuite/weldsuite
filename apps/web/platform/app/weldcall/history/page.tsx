@@ -1,5 +1,5 @@
 import { useSearchParams } from '@/lib/router';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CallHistorySkeleton } from '../skeletons';
 import { CallIntelligenceClient } from '../call-intelligence-client';
 import {
   useVoipCalls,
@@ -35,7 +35,7 @@ function CallHistoryContent() {
   const isLoading = callsLoading || statsLoading || phoneLoading || configLoading;
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <CallHistorySkeleton />;
   }
 
   const defaultStats = {
@@ -71,7 +71,7 @@ function CallHistoryContent() {
 
 export default function CallHistoryPage() {
   return (
-    <WeldCallGate>
+    <WeldCallGate fallback={<CallHistorySkeleton />}>
       <CallHistoryContent />
     </WeldCallGate>
   );

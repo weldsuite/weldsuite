@@ -1,7 +1,7 @@
 import { Suspense, useMemo, useCallback } from 'react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { useDebounce } from '@/hooks/use-debounce';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CommerceListSkeleton } from '@/app/weldcommerce/skeletons';
 import { useInfiniteWeldstashProducts } from '@/hooks/queries/use-weldstash-queries';
 import type { CommerceProduct } from '@/hooks/queries/use-commerce-queries';
 import { ProductsList } from './components/products-list';
@@ -59,7 +59,7 @@ function ProductsPageContent() {
 
 export default function CommerceProductsPage() {
   return (
-    <Suspense fallback={<PageLoader fullScreen={false} />}>
+    <Suspense fallback={<CommerceListSkeleton />}>
       <ProductsPageContent />
     </Suspense>
   );

@@ -37,7 +37,7 @@ import {
   SelectValue,
 } from '@weldsuite/ui/components/select';
 import { Textarea } from '@weldsuite/ui/components/textarea';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldbooksDashboardBuilderSkeleton } from '@/app/weldbooks/skeletons';
 import { PageColumn } from '@weldsuite/ui/components/page-layout';
 import { useAccountingDashboard } from '@/hooks/queries/use-accounting-queries';
 import { useDashboardCharts } from '@/hooks/queries/use-weldbooks-dashboard-charts';
@@ -75,7 +75,7 @@ export default function DashboardChartBuilderPage() {
   const { data, isLoading } = useAccountingDashboard();
   const { charts, isLoading: chartsLoading } = useDashboardCharts();
 
-  if (isLoading || chartsLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading || chartsLoading) return <WeldbooksDashboardBuilderSkeleton />;
   const dashboard = data?.data;
   if (!dashboard) {
     return <PageColumn className="py-6 text-muted-foreground">{t.accounting.dashboard.loadingMessage}</PageColumn>;

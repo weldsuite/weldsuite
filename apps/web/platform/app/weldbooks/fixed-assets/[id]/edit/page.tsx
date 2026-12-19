@@ -4,7 +4,7 @@ import { ArrowLeft, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { FixedAssetFormSkeleton } from '../../skeletons';
 import { useFixedAsset, useUpdateFixedAsset } from '@/hooks/queries/use-weldbooks-assets-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { isUsJurisdictionCode } from '@/lib/weldbooks/us-entity';
@@ -28,7 +28,7 @@ export default function EditFixedAssetPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const initial = useMemo(() => (asset ? assetFormFromDetail(asset) : null), [asset]);
 
-  if (isLoading || (!isResolved && !jurisdictionError)) return <PageLoader fullScreen={false} />;
+  if (isLoading || (!isResolved && !jurisdictionError)) return <FixedAssetFormSkeleton />;
   if (isError || !asset || !initial) {
     return <div className="p-6 text-sm text-muted-foreground">{tf.notFound}</div>;
   }

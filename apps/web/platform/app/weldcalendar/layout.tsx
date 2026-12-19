@@ -1,7 +1,7 @@
 
 import { useAppAccess } from '@/hooks/use-app-access';
 import { CalendarLayoutClient } from './components/calendar-layout-client';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 import { getTranslations } from '@/lib/i18n';
 
 export default function CalendarLayout({
@@ -12,7 +12,7 @@ export default function CalendarLayout({
   const { isInstalled, isLoading } = useAppAccess('weldcalendar');
   const t = getTranslations('weldcalendar');
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <RoutePendingSkeleton />;
   if (!isInstalled) return <div className="flex items-center justify-center h-screen text-muted-foreground">{t.layout.appNotInstalled}</div>;
 
   return (

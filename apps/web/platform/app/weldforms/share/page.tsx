@@ -10,6 +10,7 @@ import type { FormDetail } from '@weldsuite/app-api-client/schemas/weldforms';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { useI18n } from '@/lib/i18n/provider';
 import { FormGate, FormTabFrame } from '../results/form-gate';
+import { WeldformsShareSkeleton } from '@/app/weldforms/skeletons';
 import { EmailSection } from './email-section';
 import { EmbedCard } from './embed-card';
 import { LinkCard } from './link-card';
@@ -18,7 +19,7 @@ import { QrCard } from './qr-card';
 
 export default function ShareTabPage() {
   const { formId = '' } = useParams({ strict: false });
-  return <FormGate formId={formId}>{(form) => <ShareContent key={form.id} form={form} />}</FormGate>;
+  return <FormGate formId={formId} fallback={<WeldformsShareSkeleton />}>{(form) => <ShareContent key={form.id} form={form} />}</FormGate>;
 }
 
 function ShareContent({ form }: Readonly<{ form: FormDetail }>) {

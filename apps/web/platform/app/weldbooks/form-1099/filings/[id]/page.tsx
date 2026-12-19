@@ -15,7 +15,7 @@ import {
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldbooksFilingSkeleton } from '@/app/weldbooks/skeletons';
 import {
   useDeleteForm1099Filing,
   useForm1099Filing,
@@ -71,7 +71,7 @@ export default function Form1099FilingPage() {
   const [batchProgress, setBatchProgress] = useState<{ done: number; total: number } | null>(null);
   const [notes, setNotes] = useState<string | null>(null);
 
-  if (query.isLoading) return <PageLoader fullScreen={false} />;
+  if (query.isLoading) return <WeldbooksFilingSkeleton />;
   if (query.isError || !query.data) {
     const notFound = (query.error as { status?: number } | null)?.status === 404;
     return (

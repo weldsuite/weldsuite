@@ -7,7 +7,8 @@ import { useSalesTaxOverview } from '@/hooks/queries/use-weldbooks-sales-tax-cen
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import type { AgencyOverview } from '@/lib/api/domains/weldbooks-sales-tax-center';
 import { AgencyOverviewCard } from './overview/agency-overview-card';
-import { CardsSkeleton, EmptyState, ErrorState } from './shared/query-states';
+import { EmptyState, ErrorState } from './shared/query-states';
+import { SalesTaxOverviewBodySkeleton } from './skeletons';
 import { AgenciesLink } from './shared/setup-links';
 import { SalesTaxFrame } from './shared/sales-tax-frame';
 import { useOpenReturn } from './shared/use-open-return';
@@ -27,7 +28,7 @@ function OverviewContent() {
     void open(agency.agencyId, { agencyId: agency.agencyId, periodStart: next.periodStart, periodEnd: next.periodEnd });
   };
 
-  if (isLoading) return <CardsSkeleton count={3} />;
+  if (isLoading) return <SalesTaxOverviewBodySkeleton />;
   if (isError || !data) return <ErrorState error={error} onRetry={() => void refetch()} />;
 
   if (data.agencies.length === 0) {

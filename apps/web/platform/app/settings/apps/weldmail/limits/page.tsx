@@ -10,12 +10,12 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Progress } from '@weldsuite/ui/components/progress';
 import { EmptyStateIllustration } from '@/components/entity-list';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useMailSendingUsage } from '@/hooks/queries/use-mail-sending-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import { cn } from '@/lib/utils';
 import { meterPercent, meterTone, type MeterTone } from './usage-meter';
+import { SettingsTabMetersSkeleton } from '../../skeletons';
 
 const HELP_URL = 'https://help.weldsuite.eu/weldmail/sending-limits';
 
@@ -114,7 +114,7 @@ export default function MailSendingLimitsSettingsPage() {
   const number = new Intl.NumberFormat(language);
   const format = (n: number) => number.format(n);
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <SettingsTabMetersSkeleton />;
 
   if (!usage) {
     return (

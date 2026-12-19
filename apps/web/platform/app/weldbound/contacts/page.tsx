@@ -12,7 +12,7 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
 import { DashboardPage } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { BoundContactsBodySkeleton } from '@/app/weldbound/skeletons';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
@@ -137,7 +137,7 @@ function ContactsList({ onAdd }: Readonly<{ onAdd?: () => void }>) {
         />
       </search>
 
-      {contacts.isPending && <PageLoader />}
+      {contacts.isPending && <BoundContactsBodySkeleton />}
       {contacts.isError && <ErrorState message={tc.loadFailed} onRetry={() => void contacts.refetch()} />}
       {contacts.isSuccess && rows.length === 0 && (
         <EmptyState

@@ -2,7 +2,7 @@
 import { useMailAccounts } from '@/hooks/queries/use-mail-queries';
 import { useUserPreferences } from '@/hooks/queries/use-settings-queries';
 import { MailRedirect } from './components/mail-redirect';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MailInboxSkeleton } from './skeletons';
 import { UNIFIED_ACCOUNT } from './lib/mail-preferences';
 
 // The fallback for a cold load: the route's `beforeLoad`
@@ -15,7 +15,7 @@ export default function MailPage() {
   // Personal, per-user landing preferences (default + last opened account).
   const { data: preferences, isLoading: prefsLoading } = useUserPreferences();
 
-  if (isLoading || prefsLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading || prefsLoading) return <MailInboxSkeleton />;
 
   const emailAccounts = accountsData?.data || [];
 

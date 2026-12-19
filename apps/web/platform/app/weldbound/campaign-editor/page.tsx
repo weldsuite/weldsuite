@@ -17,7 +17,7 @@ import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { BoundCampaignEditorSkeleton } from '@/app/weldbound/skeletons';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import {
@@ -159,7 +159,7 @@ export default function WeldBoundCampaignEditorPage() {
     setStep(next);
   };
 
-  if (isNew ? !defaultsReady || !form : campaignQuery.isLoading || (campaign && !form)) return <PageLoader fullScreen={false} />;
+  if (isNew ? !defaultsReady || !form : campaignQuery.isLoading || (campaign && !form)) return <BoundCampaignEditorSkeleton />;
   if (!isNew && (campaignQuery.isError || !campaign || !form)) {
     return (
       <div className="p-6">

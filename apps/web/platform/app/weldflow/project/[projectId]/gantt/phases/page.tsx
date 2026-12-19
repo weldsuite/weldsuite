@@ -15,6 +15,7 @@ import { Lifecycle } from './_components/lifecycle';
 import { PastGates } from './_components/past-gates';
 import { PhaseEditor, type DecisionOption } from './_components/phase-editor';
 import { PhaseTimeline } from './_components/phase-timeline';
+import { FlowGanttPhasesSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 /**
  * The project's decisions, for the "decision decided" criterion. Optional data (the decision log is another
@@ -38,19 +39,6 @@ function useDecisionOptions(projectId: string, enabled: boolean) {
   });
 }
 
-function LoadingState() {
-  const { t } = useI18n();
-  return (
-    <div role="status" aria-busy="true" aria-label={t.flowSchedule.phases.title} className="grid gap-4">
-      <Skeleton className="h-36 rounded-lg" />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <Skeleton className="h-96 rounded-lg" />
-        <Skeleton className="h-56 rounded-lg" />
-      </div>
-    </div>
-  );
-}
-
 /** Gantt, Phases and gates: the lifecycle, the next gate with its criteria, who approves, and the gates that passed. */
 export default function PhasesPage() {
   const { t, plural } = useI18n();
@@ -69,7 +57,7 @@ export default function PhasesPage() {
   const activeId = phases.data?.phases.find((phase) => phase.status === 'active')?.id ?? null;
   const gate = usePhaseGate(activeId);
 
-  if (phases.isLoading) return <LoadingState />;
+  if (phases.isLoading) return <FlowGanttPhasesSkeleton />;
   if (phases.isError || !phases.data) {
     return (
       <div role="alert" className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-16 text-center">

@@ -31,6 +31,7 @@ import { NewTemplateDialog } from './new-template-dialog';
 import { applyTemplateFilters } from './template-filters';
 import { TemplateThumbnail } from './template-thumbnail';
 import { usePreviewData } from './use-template-preview';
+import { InvoiceTemplatesSkeleton } from './skeletons';
 
 type SampleData = ReturnType<typeof usePreviewData>['data'];
 
@@ -225,7 +226,9 @@ function InvoiceTemplates({ entityId }: Readonly<{ entityId: string }>) {
 
   return (
     <>
-      {templates.isError ? (
+      {templates.isLoading ? (
+        <InvoiceTemplatesSkeleton />
+      ) : templates.isError ? (
         <div className="flex flex-col items-center gap-3 px-6 py-20 text-center">
           <AlertCircle className="h-8 w-8 text-destructive" aria-hidden />
           <p className="text-sm text-muted-foreground">{tl.loadError}</p>
@@ -238,7 +241,7 @@ function InvoiceTemplates({ entityId }: Readonly<{ entityId: string }>) {
         // the templates themselves stay cards, laid out as a grid instead of rows.
         <EntityList<InvoiceTemplate>
           items={list}
-          isLoading={templates.isLoading}
+          isLoading={false}
           filters={filterConfigs}
           applyFilters={applyTemplateFilters}
           searchFields={['name']}

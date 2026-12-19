@@ -3,7 +3,6 @@ import { ShieldCheck } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import type { FilterConfig } from '@weldsuite/ui/components/list-toolbar';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import type { ChangeRequest } from '@weldsuite/app-api-client/domains/flow-approvals';
 import { useObjectPanel } from '@/components/object-panel';
 import { SubNavToolbar } from '@/app/weldflow/components/sub-nav';
@@ -19,6 +18,7 @@ import { CHANGE_REQUEST_PANEL_TYPE } from './_components/change-panel-type';
 import { CHANGE_STATUSES, useRouteLabel } from './_components/change-status';
 import { RulesDialog } from './_components/rules-dialog';
 import { useChangeAbilities } from './_components/use-change-abilities';
+import { FlowGovernanceListSkeleton } from '@/app/weldflow/project/[projectId]/sections-skeletons';
 
 /** The change request dialog: closed, starting one, or editing one. */
 type DialogState = { mode: 'create' } | { mode: 'edit'; change: ChangeRequest } | null;
@@ -26,7 +26,7 @@ type DialogState = { mode: 'create' } | { mode: 'edit'; change: ChangeRequest } 
 /** The list once it has loaded; until then the loader, or the failed state with a retry. */
 function ChangesLoadState({ query, children }: Readonly<{ query: ReturnType<typeof useChangeRequests>; children: ReactNode }>) {
   const { t } = useI18n();
-  if (query.isLoading) return <PageLoader fullScreen={false} className="h-auto min-h-[calc(100dvh-350px)] pb-0" />;
+  if (query.isLoading) return <FlowGovernanceListSkeleton />;
   if (query.isError && !query.data) {
     return (
       <ErrorState

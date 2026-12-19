@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth, useUser, useOrganizationList } from '@/lib/auth';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { track } from '@/lib/analytics';
 import { workspacePath } from '@/lib/workspace-url';
 import { peekPendingOrganization } from '@/lib/pending-organization';
@@ -15,6 +14,7 @@ import {
 import { OnboardingWizard } from './components/onboarding-wizard';
 import { ProvisioningScreen } from './components/provisioning-screen';
 import { getDefaultRegionForCountry, startingCountry } from './types';
+import { OnboardingSkeleton } from './skeletons';
 
 /**
  * `browserCountry` is the browser's guess at the person's country, used when
@@ -63,16 +63,16 @@ export function OnboardingPageClient({ browserCountry }: Readonly<{ browserCount
   const { data: requestCountry, isLoading: isLoadingCountry } = useRequestCountry(isLoaded && !orgId);
 
   if (!isLoaded || isLoadingStatus || isActivatingOrg) {
-    return <PageLoader />;
+    return <OnboardingSkeleton />;
   }
 
   // Wait for membership list before deciding which screen to show — otherwise
   // an invitee briefly sees the wizard before the auto-activate kicks in.
   if (!orgId && !orgList.isLoaded) {
-    return <PageLoader />;
+    return <OnboardingSkeleton />;
   }
   if (!orgId && (orgList.userMemberships?.data?.length ?? 0) > 0) {
-    return <PageLoader />;
+    return <OnboardingSkeleton />;
   }
 
   // If org exists, check DB status
@@ -91,7 +91,7 @@ export function OnboardingPageClient({ browserCountry }: Readonly<{ browserCount
 
   // No org yet - show wizard
   if (isLoadingCountry) {
-    return <PageLoader />;
+    return <OnboardingSkeleton />;
   }
   const detectedCountry = startingCountry(requestCountry, browserCountry);
   const defaultRegion = getDefaultRegionForCountry(detectedCountry);

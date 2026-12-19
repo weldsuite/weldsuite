@@ -25,6 +25,7 @@ vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: (
 const jurisdiction = vi.hoisted(() => ({
   value: { isResolved: true, isError: false, features: { form1099: true } } as Record<string, unknown>,
 }));
+vi.mock('@/components/route-pending-skeleton', () => ({ MatchedScreenSkeleton: () => <div>Loading jurisdiction</div> }));
 vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({ useCurrentJurisdiction: () => jurisdiction.value }));
 vi.mock('@/lib/weldbooks/use-weldbooks-format', () => ({
   useWeldbooksFormat: () => ({ formatMoney: (v: number | string) => `$${Number(v).toFixed(2)}`, formatDate: (v: string) => `on ${v}`, today: () => '2027-01-20' }),
@@ -157,6 +158,7 @@ describe('1099 Center', () => {
     jurisdiction.value = { isResolved: false, isError: false, features: { form1099: false } };
     renderPage();
     expect(screen.queryByText(/isn't available for/)).toBeNull();
+    expect(screen.getByText('Loading jurisdiction')).toBeInTheDocument();
     expect(api.get).not.toHaveBeenCalled();
   });
 

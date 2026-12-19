@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { AlertCircle, AlertTriangle } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ReportBodySkeleton } from '../skeletons';
 import { useI18n } from '@/lib/i18n/provider';
 
 interface ReportShellProps {
@@ -31,7 +31,7 @@ export function ReportShell({ title, subtitle, toolbar, isLoading, isError, onRe
       {toolbar}
 
       {isLoading ? (
-        <PageLoader fullScreen={false} className="min-h-40" />
+        <ReportBodySkeleton />
       ) : isError ? (
         <div className="flex flex-col items-center gap-3 rounded-md border p-8 text-center" role="alert">
           <AlertCircle className="h-8 w-8 text-destructive" aria-hidden />

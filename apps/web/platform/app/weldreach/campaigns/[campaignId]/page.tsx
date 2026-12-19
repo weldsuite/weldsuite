@@ -26,7 +26,6 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { ReachCampaignDetail } from '@weldsuite/app-api-client/schemas/reach';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useParams, useRouter, useSearchParams } from '@/lib/router';
 import { EditorWizardNav } from '@/components/editor-wizard-nav';
 import {
@@ -46,6 +45,7 @@ import { StatsTab } from './components/stats-tab';
 import { TabBody } from '@weldsuite/ui/components/page-layout';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
+import { ReachCampaignSkeleton } from '../../skeletons';
 
 const TAB_IDS = ['sequence', 'prospects', 'mailboxes', 'settings', 'stats'] as const;
 type TabId = (typeof TAB_IDS)[number];
@@ -77,7 +77,7 @@ export default function ReachCampaignPage() {
     campaign && { label: campaign.name },
   );
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <ReachCampaignSkeleton />;
   if (!campaign) {
     return (
       <TabBody>

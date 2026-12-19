@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import { WeldbooksListSkeleton } from '@/app/weldbooks/skeletons';
 
 // A recurring invoice template opens in the shared object panel on the
 // recurring list; the old detail URL lands there with the panel expanded to
@@ -10,4 +11,5 @@ export const Route = createFileRoute('/weldbooks/recurring/$id/')({
       replace: true,
     });
   },
+  pendingComponent: WeldbooksListSkeleton,
 });

@@ -40,7 +40,6 @@ import { EyeOff, ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import { ProjectPermissionProvider } from '@/app/weldflow/contexts/project-permission-context';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { isApiError } from '@weldsuite/api-client';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { useProject } from '@/hooks/queries/use-projects-queries';
 import { useProjectDelivery } from '@/hooks/queries/use-flow-agile-queries';
@@ -69,6 +68,7 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { MatchedScreenSkeleton } from '@/components/route-pending-skeleton';
 
 type ProjectTab = ProjectTabDef;
 
@@ -524,7 +524,7 @@ function ProjectLayoutBody({
 
   let page: React.ReactNode = children;
   if (!access.ready || (activeTabHidden && fallbackHref)) {
-    page = <PageLoader fullScreen={false} />;
+    page = <MatchedScreenSkeleton />;
   } else if (activeTabHidden) {
     page = (
       <EmptyState

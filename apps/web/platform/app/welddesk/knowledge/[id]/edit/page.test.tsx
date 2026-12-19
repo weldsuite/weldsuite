@@ -63,7 +63,7 @@ describe('ArticleEditPage', () => {
 
     expect(replace).not.toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
-    expect(screen.getByTestId('page-loader')).toBeTruthy();
+    expect(document.querySelector('[data-slot="screen-skeleton"]')).toBeTruthy();
     expect(screen.queryByTestId('article-editor')).toBeNull();
   });
 
@@ -73,7 +73,7 @@ describe('ArticleEditPage', () => {
     render(<ArticleEditPage />);
 
     expect(replace).not.toHaveBeenCalled();
-    expect(screen.getByTestId('page-loader')).toBeTruthy();
+    expect(document.querySelector('[data-slot="screen-skeleton"]')).toBeTruthy();
   });
 
   it('opens the editor once the article has loaded', () => {

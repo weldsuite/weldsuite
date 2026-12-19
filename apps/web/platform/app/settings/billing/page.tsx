@@ -18,7 +18,6 @@ import {
   TableHeader,
   TableRow,
 } from '@weldsuite/ui/components/table';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useAppApiClient } from '@/lib/api/use-app-api';
@@ -63,6 +62,7 @@ import { CreditsWalletSettings } from './credits-wallet-settings';
 import { UsageMetersSection } from './usage-meters-section';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
+import { SettingsBillingSkeleton } from '@/app/settings/skeletons';
 
 type BillingStrings = ReturnType<typeof useI18n>['t']['settings']['billing'];
 type Translate = ReturnType<typeof useTranslations>;
@@ -535,7 +535,7 @@ function DirectBillingSettings() {
     formatBillingAmount(amount, currency, language);
 
   if (loading) {
-    return <PageLoader fullScreen={false} />;
+    return <SettingsBillingSkeleton />;
   }
 
   if (!canReadBilling) {
@@ -897,7 +897,7 @@ export default function BillingSettingsPage() {
 function BillingSettings() {
   const { data: managed, isLoading } = useManagedBilling();
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <SettingsBillingSkeleton />;
   if (managed) return <ManagedBillingView info={managed} />;
   return <DirectBillingSettings />;
 }

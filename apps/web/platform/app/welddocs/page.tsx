@@ -4,7 +4,6 @@ import { useNavigate } from '@tanstack/react-router';
 import { useCan } from '@weldsuite/permissions/react';
 import { useCreateIntent } from '@/hooks/use-create-intent';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { NewFileStrip } from '@/components/office-home/new-file-strip';
 import { OfficeFileList } from '@/components/office-home/office-file-list';
@@ -13,6 +12,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { IMPORT_ACCEPT, IMPORT_MAX_BYTES } from './files';
 import { useDocList, useDocMutations, type DocMeta } from './store/use-doc-store';
 import { announceImport, announceImportFailure, useStoreImage } from './use-doc-files';
+import { WeldDocsHomeSkeleton } from './skeletons';
 
 const NO_DOCS: DocMeta[] = [];
 
@@ -35,7 +35,7 @@ export default function WeldDocsHome() {
   };
   useCreateIntent(createBlank, { ready: canCreate });
 
-  if (docs.isLoading) return <PageLoader fullScreen={false} />;
+  if (docs.isLoading) return <WeldDocsHomeSkeleton />;
 
   return (
     <div className="flex w-full flex-col">

@@ -11,7 +11,7 @@ import {
   addMonths,
   subMonths,
 } from 'date-fns';
-import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
@@ -19,6 +19,7 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import {
   useSocialPosts,
 } from '@/hooks/queries/use-social-queries';
+import { SocialCalendarGridSkeleton } from '../skeletons';
 import { ComposerDialog } from '@/app/social/components/composer-dialog';
 import type { SocialPost } from '@weldsuite/app-api-client/domains/social';
 
@@ -67,9 +68,7 @@ export function CalendarClient() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-        </div>
+        <SocialCalendarGridSkeleton />
       ) : (
         <>
           {/* Day headers */}

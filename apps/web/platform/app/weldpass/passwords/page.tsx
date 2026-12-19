@@ -10,14 +10,14 @@
 
 import { Navigate } from '@tanstack/react-router';
 import { usePermissions } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { PassListSkeleton } from '@/app/weldpass/skeletons';
 import { PasswordsGate } from './components/passwords-gate';
 import { PasswordsList } from './components/passwords-list';
 
 export default function WeldPassPasswordsPage() {
   const { can, isLoading } = usePermissions();
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <PassListSkeleton />;
   if (!can('passwords:use') && can('secrets:read')) {
     return <Navigate to="/weldpass/projects" replace />;
   }

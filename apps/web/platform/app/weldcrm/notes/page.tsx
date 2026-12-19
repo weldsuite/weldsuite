@@ -5,7 +5,7 @@ import { useCurrentUserAvatar } from '@/hooks/use-member-avatar';
 import { NotesView } from '@/components/weldcrm/notes/notes-view';
 import { useNotes } from '@/hooks/queries/use-notes-queries';
 import { useWorkspaceMembers } from '@/hooks/queries/use-settings-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CrmNotesSkeleton } from '@/app/weldcrm/skeletons';
 
 type RecordKind = 'company' | 'person';
 
@@ -117,7 +117,7 @@ export default function NotesPage() {
   // `isPending` rather than `isLoading`: while the persisted query cache is
   // still restoring after a reload the query is idle (`isLoading` false) with
   // no data, and NotesView snapshots `initialNotes`, so it would stay empty.
-  if (isPending) return <PageLoader fullScreen={false} />;
+  if (isPending) return <CrmNotesSkeleton />;
 
   return (
     <div className="h-full overflow-y-auto">

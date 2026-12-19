@@ -7,11 +7,11 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { HrTabsPage, useHrBreadcrumbs } from '../components/page-kit';
 import { DetailPage } from '@weldsuite/ui/components/page-layout';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { AbsencesTab } from './components/absences-tab';
+import { HrAbsenteeismSkeleton } from '../skeletons';
 
 type Tab = 'ongoing' | 'completed';
 
@@ -24,7 +24,7 @@ export default function WeldHrAbsenteeismPage() {
   const { can, isLoading: permissionsLoading } = usePermissions();
   const search = useSearch({ from: '/weldhr/absenteeism/' });
 
-  if (permissionsLoading) return <PageLoader fullScreen={false} />;
+  if (permissionsLoading) return <HrAbsenteeismSkeleton />;
 
   if (!can('absences:read')) {
     return (

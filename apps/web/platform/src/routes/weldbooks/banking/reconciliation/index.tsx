@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/weldbooks/banking/reconciliation/page';
+import { BankReconciliationSkeleton } from '@/app/weldbooks/banking/skeletons';
 
 interface ReconciliationSearch {
   /** The bank account whose lines are listed. */
@@ -19,4 +20,5 @@ export const Route = createFileRoute('/weldbooks/banking/reconciliation/')({
     stack: text(search.stack),
   }),
   component: PageComponent,
+  pendingComponent: BankReconciliationSkeleton,
 });

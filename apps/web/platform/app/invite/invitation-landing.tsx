@@ -25,7 +25,6 @@ import { CheckCircle2, Clock, Loader2, MailWarning, Undo2, UserCheck, UserX } fr
 import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import type { AcceptedInvitation } from '@weldsuite/app-api-client/schemas/invitations';
 import {
   getAccountUrl,
@@ -46,6 +45,7 @@ import { Trans } from '@/lib/i18n/trans';
 import { setPendingOrganization } from '@/lib/pending-organization';
 import { findWorkspace, workspacePath } from '@/lib/workspace-url';
 import { keptRefusal, type KeptRefusal } from './kept-refusal';
+import { InviteSkeleton } from './skeletons';
 
 /** On the way back from a sign-in this page started: accept straight away. */
 export const ACCEPT_PARAM = 'accept';
@@ -694,7 +694,7 @@ export function InvitationLanding(props: Readonly<InvitationLandingProps>) {
   const view = useInvitationLanding(props);
   switch (view.step) {
     case 'loading':
-      return <PageLoader label={landingCopy().loading} />;
+      return <InviteSkeleton />;
     case 'joined':
       return <JoinedScreen view={view} />;
     case 'expired':

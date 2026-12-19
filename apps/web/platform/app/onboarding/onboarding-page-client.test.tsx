@@ -39,7 +39,7 @@ vi.mock('@/hooks/use-onboarding', () => ({
   useRequestCountry: () => state.requestCountry,
 }));
 vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
-vi.mock('@weldsuite/ui/components/page-loader', () => ({ PageLoader: () => <p>Loading</p> }));
+vi.mock('./skeletons', () => ({ OnboardingSkeleton: () => <p>Loading</p> }));
 vi.mock('./components/onboarding-wizard', () => ({
   OnboardingWizard: ({ detectedCountry, defaultRegion }: { detectedCountry: string; defaultRegion: string }) => (
     <p>

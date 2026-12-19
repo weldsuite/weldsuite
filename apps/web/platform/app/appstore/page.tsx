@@ -5,8 +5,8 @@ import { ModuleContent } from '@/components/layout/module-content';
 import { useAvailableApps, useAppCategories, useCanManageApps } from '@/hooks/queries/use-settings-queries';
 import { AppStoreClient } from './app-store-client';
 import { AppStoreNoAccess } from './appstore-no-access';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { getTranslations } from '@/lib/i18n';
+import { AppStoreSkeleton } from './skeletons';
 
 export default function AppStorePage() {
   const t = getTranslations('navigation');
@@ -19,7 +19,7 @@ export default function AppStorePage() {
 
   const isLoading = appsLoading || categoriesLoading || canManageLoading;
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <AppStoreSkeleton />;
 
   // App Store is an install/uninstall surface — only owners/admins have access.
   if (!canManage) return <AppStoreNoAccess />;

@@ -18,7 +18,7 @@ import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CommerceEditorSkeleton, CommerceEditorSectionsSkeleton } from '@/app/weldcommerce/skeletons';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 import { useAppAccess } from '@/hooks/use-app-access';
 import {
@@ -271,7 +271,7 @@ function EditorShell({ site }: Readonly<{ site: OnlineStoreSiteDetail }>) {
       </div>
     );
   } else if (view.kind === 'page' && !(view.pageId in history.present.pages)) {
-    middle = <PageLoader fullScreen={false} />;
+    middle = <CommerceEditorSectionsSkeleton />;
   } else {
     middle = <SectionsPanel listKey={listKey} title={viewTitle} readOnly={readOnly} />;
   }
@@ -372,10 +372,10 @@ export default function OnlineStoreEditorPage() {
   const site = useOnlineStoreSite(siteId ?? '', available && isInstalled && canRead);
 
   if (!available) return <EditionUnavailablePage />;
-  if (isLoading || permissions?.isLoading) return <PageLoader />;
+  if (isLoading || permissions?.isLoading) return <CommerceEditorSkeleton />;
   if (!isInstalled) return <Centered>{t.notInstalled}</Centered>;
   if (!canRead) return <Centered>{t.onlineStore.noPermission}</Centered>;
-  if (site.isPending) return <PageLoader />;
+  if (site.isPending) return <CommerceEditorSkeleton />;
   // A failed refetch keeps the data it had: the editor stays, with its unsaved changes.
   if (!site.data) {
     return (

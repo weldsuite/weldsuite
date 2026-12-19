@@ -1,5 +1,5 @@
 
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ConnectActionsSkeleton } from '@/app/weldconnect/skeletons';
 import { useActionTypes, type ActionType } from '@/hooks/queries/use-automation-queries';
 import { ActionsClient } from './actions-client';
 import { useI18n } from '@/lib/i18n/provider';
@@ -9,7 +9,7 @@ export default function ActionsPage() {
   const { data: actionTypesResult, isLoading } = useActionTypes();
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <ConnectActionsSkeleton />;
   }
 
   const actions = actionTypesResult?.data ?? [];

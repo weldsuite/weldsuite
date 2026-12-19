@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import { PassProjectSecretsSkeleton } from '@/app/weldpass/skeletons';
 
 // Projects moved from /weldpass/{projectId} to /weldpass/projects/{projectId}
 // when the password list became the module's landing page. Old links and
@@ -10,4 +11,5 @@ export const Route = createFileRoute('/weldpass/$projectId/')({
       replace: true,
     });
   },
+  pendingComponent: PassProjectSecretsSkeleton,
 });

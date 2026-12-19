@@ -15,6 +15,7 @@ import {
   useDecideMcpWorkspaceSelection,
   useMcpWorkspaceSelection,
 } from '@/hooks/queries/use-mcp-workspace-selection-queries';
+import { AuthWorkspaceChooserSkeleton } from '../skeletons';
 
 /**
  * The workspace step of connecting an AI app (an MCP client such as Claude)
@@ -54,7 +55,7 @@ export default function McpWorkspacePage() {
       </Frame>
     );
   }
-  if (!isLoaded || !isSignedIn) return <PageLoader label={labels.loading} />;
+  if (!isLoaded || !isSignedIn) return <AuthWorkspaceChooserSkeleton />;
   return <WorkspaceChooser challenge={challenge} />;
 }
 
@@ -122,7 +123,7 @@ function WorkspaceChooser({ challenge }: Readonly<{ challenge: string }>) {
   }
 
   const data = selection.data;
-  if (!data) return <PageLoader label={labels.loading} />;
+  if (!data) return <AuthWorkspaceChooserSkeleton />;
   if (leaving || isPending || suggested) return <PageLoader label={labels.continuing} />;
 
   if (data.workspaces.length === 0) {

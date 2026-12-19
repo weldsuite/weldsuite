@@ -1,4 +1,4 @@
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldbooksDashboardSkeleton } from '@/app/weldbooks/skeletons';
 import { PageColumn } from '@weldsuite/ui/components/page-layout';
 import { useAccountingDashboard } from '@/hooks/queries/use-accounting-queries';
 import { UndepositedFundsCallout } from '@/app/weldbooks/banking/components/undeposited-funds-callout';
@@ -21,7 +21,7 @@ export default function AccountingDashboardPage() {
   const td = t.accounting.dashboard;
   const { data, isLoading } = useAccountingDashboard();
   const overview = useOverviewControls();
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <WeldbooksDashboardSkeleton />;
   const dashboard = data?.data;
   if (!dashboard)
     return (

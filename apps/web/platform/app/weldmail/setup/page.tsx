@@ -11,6 +11,7 @@ import { useMailAccounts ,
   useMailDomains,
 } from '@/hooks/queries/use-mail-queries';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MailSetupSkeleton } from '../skeletons';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   Dialog,
@@ -512,7 +513,7 @@ export default function MailSetupPage() {
     }
   }, [isLoading, emailAccounts, router]);
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <MailSetupSkeleton />;
 
   if (emailAccounts.length > 0) {
     return <PageLoader fullScreen={false} />;

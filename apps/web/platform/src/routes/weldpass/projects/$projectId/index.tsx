@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/weldpass/[projectId]/page';
+import { PassProjectSecretsSkeleton } from '@/app/weldpass/skeletons';
 
 /**
  * `?env=<environmentId>` selects the environment tab, so a link to a specific
@@ -10,4 +11,5 @@ export const Route = createFileRoute('/weldpass/projects/$projectId/')({
     env: typeof search.env === 'string' ? search.env : undefined,
   }),
   component: PageComponent,
+  pendingComponent: PassProjectSecretsSkeleton,
 });

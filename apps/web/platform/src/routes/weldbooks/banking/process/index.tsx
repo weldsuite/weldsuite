@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/weldbooks/banking/process/page';
+import { BankProcessSkeleton } from '@/app/weldbooks/banking/skeletons';
 
 interface ProcessSearch {
   /** The bank account whose lines are processed. */
@@ -25,4 +26,5 @@ export const Route = createFileRoute('/weldbooks/banking/process/')({
     stack: text(search.stack),
   }),
   component: PageComponent,
+  pendingComponent: BankProcessSkeleton,
 });

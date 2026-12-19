@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { SheetEditor } from '../editor/sheet-editor';
@@ -11,6 +10,7 @@ import { useLocalSheetStore, useSheetMutations } from '../store/use-sheet-store'
 import { MissingSheet, SheetHeader, type SheetStatus } from './sheet-chrome';
 import { DownloadMenu } from './download-menu';
 import { ImportButton } from './import-file';
+import { WeldSheetSkeleton } from '../skeletons';
 
 const SAVE_DELAY_MS = 800;
 
@@ -100,7 +100,7 @@ export function LocalSheet({ sheetId }: { sheetId: string }) {
   });
 
   if (controller === 'missing') return <MissingSheet message={tw.home.notFound} />;
-  if (!loaded) return <PageLoader fullScreen={false} />;
+  if (!loaded) return <WeldSheetSkeleton />;
 
   let status: SheetStatus = 'saved';
   if (!canUpdate) status = 'view-only';

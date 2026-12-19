@@ -18,7 +18,6 @@ import { FormField } from '@weldsuite/ui/components/form-field';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { NumberInput } from '@weldsuite/ui/components/number-input';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Progress } from '@weldsuite/ui/components/progress';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { useI18n } from '@/lib/i18n/provider';
@@ -38,6 +37,7 @@ import { createSampleDefinition } from '@/app/weldforms/lib/sample-definition';
 import { isFeatureAvailable } from '@/lib/edition';
 import { DomainsSection } from './domains-section';
 import { Section } from './settings-section';
+import { AppSettingsSkeleton } from '../skeletons';
 
 const DEFAULT_TOKENS = formThemeTokensSchema.parse({});
 
@@ -49,7 +49,7 @@ export default function WeldFormsSettingsPage() {
   const themes = useFormThemes();
   const usage = useFormsUsage();
 
-  if (settings.isLoading || themes.isLoading) return <PageLoader fullScreen={false} />;
+  if (settings.isLoading || themes.isLoading) return <AppSettingsSkeleton />;
   if (settings.error || !settings.data) {
     return (
       <div>

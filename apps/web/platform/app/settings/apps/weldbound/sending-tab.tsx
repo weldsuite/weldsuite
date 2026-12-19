@@ -1,13 +1,13 @@
 import type { BoundSendingTier } from '@weldsuite/app-api-client/schemas/bound';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Progress } from '@weldsuite/ui/components/progress';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { useBoundSending } from '@/hooks/queries/use-bound-queries';
 import { fill, useBoundFormat } from '@/app/weldbound/lib/format';
 import { useI18n } from '@/lib/i18n/provider';
+import { SettingsTabFormSkeleton } from '../skeletons';
 
 const TIER_TONES: Record<BoundSendingTier, SoftTone> = {
   new: 'neutral',
@@ -24,7 +24,7 @@ export function SendingTab() {
   const format = useBoundFormat();
   const sending = useBoundSending();
 
-  if (sending.isPending) return <PageLoader />;
+  if (sending.isPending) return <SettingsTabFormSkeleton />;
   if (sending.isError) return <ErrorState message={tg.loadFailed} onRetry={() => void sending.refetch()} />;
 
   const data = sending.data;

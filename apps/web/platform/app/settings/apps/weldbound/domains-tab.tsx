@@ -8,13 +8,13 @@ import { CopyButton } from '@weldsuite/ui/components/copy-button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { useBoundDomains, useEnableBoundDomain } from '@/hooks/queries/use-bound-queries';
 import { boundErrorMessage } from '@/app/weldbound/lib/format';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
+import { SettingsTabListSkeleton } from '../skeletons';
 
 /** Where WeldMail adds and verifies a sender domain; WeldBound only lists them and enables one for marketing. */
 const MAIL_DOMAINS_HREF = '/settings/apps/weldmail?tab=domains';
@@ -39,7 +39,7 @@ export function DomainsTab() {
         </Button>
       </div>
 
-      {domains.isPending && <PageLoader />}
+      {domains.isPending && <SettingsTabListSkeleton header={false} />}
       {domains.isError && (
         <ErrorState message={t.weldbound.settings.loadFailed} onRetry={() => void domains.refetch()} />
       )}

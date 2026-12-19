@@ -2,10 +2,10 @@ import { useParams } from '@/lib/router';
 import { useRouter } from '@tanstack/react-router';
 import { Button } from '@weldsuite/ui/components/button';
 import { ArrowLeft } from 'lucide-react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { PaginatedDocEditor } from '@/components/paginated-doc-editor/paginated-doc-editor';
 import { useHtmlDoc } from '@/lib/documents/use-html-doc';
 import { getTranslations } from '@/lib/i18n';
+import { FullScreenDocumentSkeleton } from '../skeletons';
 
 /**
  * Shared full-screen document editor — focus-mode surface reachable from any
@@ -19,7 +19,7 @@ export default function FullScreenDocumentPage() {
   const { html, save } = useHtmlDoc(fileId);
   const t = getTranslations('welddrive');
 
-  if (html === null) return <PageLoader fullScreen={false} />;
+  if (html === null) return <FullScreenDocumentSkeleton />;
 
   return (
     <PaginatedDocEditor

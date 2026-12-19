@@ -13,7 +13,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock('@/lib/auth', () => ({ useAuth: () => state.auth }));
 vi.mock('@/lib/router', () => ({ useRouter: () => ({ replace: state.replace }) }));
-vi.mock('@weldsuite/ui/components/page-loader', () => ({ PageLoader: () => <p>Loading</p> }));
+vi.mock('./skeletons', () => ({ OnboardingSkeleton: () => <p>Loading</p> }));
 vi.mock('./onboarding-page-client', () => ({
   OnboardingPageClient: ({ browserCountry }: { browserCountry: string }) => <p>Setup, browser says {browserCountry}</p>,
 }));

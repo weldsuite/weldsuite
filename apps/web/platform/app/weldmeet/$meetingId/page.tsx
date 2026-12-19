@@ -43,9 +43,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
-import { X, MessageSquare, Loader2, UserPlus, Video, SlidersHorizontal } from 'lucide-react';
+import { X, MessageSquare, UserPlus, Video, SlidersHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 import { getTranslations } from '@/lib/i18n';
+import { MeetingIntelligenceSkeleton } from '../skeletons';
 
 // The attendee resolver also links to a workspace member or CRM contact; not
 // yet reflected in the shared MeetingAttendee client type.
@@ -375,12 +376,7 @@ export default function MeetingDetailPage() {
   );
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center gap-2 py-8">
-        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-        <span className="text-sm text-muted-foreground">{t.meetingDetailPage.loading}</span>
-      </div>
-    );
+    return <MeetingIntelligenceSkeleton />;
   }
 
   if (!meeting) {

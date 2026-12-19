@@ -41,6 +41,8 @@ import { usePermissions } from '@weldsuite/permissions/react';
 
 interface DomainsClientProps {
   domains: HostDomain[];
+  /** The first page of domains is still loading. */
+  isLoading?: boolean;
 }
 
 // Status badge className (style only — labels come from i18n)
@@ -52,7 +54,7 @@ const statusClassName: Record<string, string> = {
   cancelled: 'text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary',
 };
 
-export function DomainsClient({ domains }: Readonly<DomainsClientProps>) {
+export function DomainsClient({ domains, isLoading = false }: Readonly<DomainsClientProps>) {
   const router = useRouter();
   const { t } = useI18n();
   const tdl = t.host.domainsList;
@@ -313,7 +315,7 @@ export function DomainsClient({ domains }: Readonly<DomainsClientProps>) {
     <EntityList<HostDomain>
       items={domains}
       onDisplayedItemsChange={reportDisplayedDomains}
-      isLoading={false}
+      isLoading={isLoading}
       error={null}
       headerColumns={headerColumns}
       filters={filterConfigs}

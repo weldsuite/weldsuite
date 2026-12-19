@@ -4,7 +4,6 @@ import { useNavigate } from '@tanstack/react-router';
 import { useCan } from '@weldsuite/permissions/react';
 import { newPresentation } from '@weldsuite/slides-engine';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { NewFileStrip } from '@/components/office-home/new-file-strip';
 import { OfficeFileList } from '@/components/office-home/office-file-list';
@@ -17,6 +16,7 @@ import { useDeckList, useDeckMutations, type DeckMeta } from './store/use-slide-
 import { TemplateCards } from './template-gallery';
 import { isTemplateId, TEMPLATES, templateSnapshot } from './templates';
 import { announceImport, announceImportFailure, useStoreMedia } from './use-slide-files';
+import { WeldSlidesHomeSkeleton } from './skeletons';
 
 const NO_DECKS: DeckMeta[] = [];
 
@@ -39,7 +39,7 @@ export default function WeldSlidesHome() {
     return { mine: all.filter((d) => d.role !== 'viewer' && d.role !== 'editor'), shared: all.filter((d) => d.role === 'viewer' || d.role === 'editor') };
   }, [decks.data]);
 
-  if (decks.isLoading) return <PageLoader fullScreen={false} />;
+  if (decks.isLoading) return <WeldSlidesHomeSkeleton />;
 
   return (
     <div className="flex w-full flex-col">

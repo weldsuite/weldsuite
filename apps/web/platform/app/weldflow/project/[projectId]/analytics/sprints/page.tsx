@@ -17,6 +17,7 @@ import { useProjectDelivery, useProjectSprints, useSprintReport } from '@/hooks/
 import { completedSprints, sprintKpis, sprintPoints, velocityBars } from '@/app/weldflow/lib/sprint-metrics';
 import { useSprintDates } from '@/app/weldflow/project/[projectId]/pipeline/_components/sprint-bar';
 import { AnalyticsViewSwitch } from '../_components/analytics-view-switch';
+import { FlowProjectSprintAnalyticsBodySkeleton } from '@/app/weldflow/project/[projectId]/skeletons';
 
 function ActiveBurndown({ projectId, sprintId, name }: Readonly<{ projectId: string; sprintId: string; name: string }>) {
   const { t, format } = useI18n();
@@ -59,7 +60,7 @@ export default function SprintAnalyticsPage() {
   const points = (value: number | null) => (value === null ? copy.kpi.none : plural(value, t.flowAgile.points));
 
   let body;
-  if (delivery.isLoading || sprints.isLoading) body = <PageLoader fullScreen={false} />;
+  if (delivery.isLoading || sprints.isLoading) body = <FlowProjectSprintAnalyticsBodySkeleton />;
   else if (!delivery.usesSprints) body = <EmptyState icon={Gauge} title={t.flowAgileSprints.page.unavailable} />;
   else if (sprints.isError) body = <ErrorState message={copy.loadFailed} onRetry={() => void sprints.refetch()} />;
   else {

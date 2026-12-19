@@ -3,7 +3,7 @@ import { useParams } from '@/lib/router';
 import { useArticle } from '@/hooks/queries/use-helpdesk-queries';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { ArticleEditor } from "../article-editor";
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { DeskArticleEditorSkeleton } from '@/app/welddesk/skeletons';
 import { useRedirectWhenMissing } from '@/hooks/use-redirect-when-missing';
 
 export default function ArticleEditPage() {
@@ -23,7 +23,7 @@ export default function ArticleEditPage() {
     if (status === 'error') {
       return <p className="p-6 text-sm text-muted-foreground">{t('common.toast.failedToLoad')}</p>;
     }
-    return <PageLoader fullScreen={false} />;
+    return <DeskArticleEditorSkeleton />;
   }
 
   const article = {

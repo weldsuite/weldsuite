@@ -7,7 +7,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { DashboardPage } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { BoundImportsBodySkeleton } from '@/app/weldbound/skeletons';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { useBoundImports } from '@/hooks/queries/use-bound-queries';
@@ -46,7 +46,7 @@ export default function WeldBoundImportsPage() {
 
   return (
     <DashboardPage title={t.weldbound.pages.imports} description={ti.description} actions={newImport}>
-      {imports.isPending && <PageLoader />}
+      {imports.isPending && <BoundImportsBodySkeleton />}
       {imports.isError && <ErrorState message={ti.loadFailed} onRetry={() => void imports.refetch()} />}
       {imports.isSuccess && imports.data.length === 0 && (
         <EmptyState icon={FileUp} title={ti.empty.title} description={ti.empty.description} action={newImport} />

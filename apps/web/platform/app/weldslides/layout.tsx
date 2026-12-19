@@ -1,5 +1,4 @@
 import { useCan } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { AppHeader } from '@/components/layout/app-header';
 import { ModuleContent } from '@/components/layout/module-content';
 import { BreadcrumbProvider } from '@/contexts/breadcrumb-context';
@@ -7,6 +6,7 @@ import { useAppAccess } from '@/hooks/use-app-access';
 import { isFullScreenWorkspacePath } from '@/lib/full-screen-paths';
 import { useI18n } from '@/lib/i18n/provider';
 import { usePathname } from '@/lib/router';
+import { RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 
 /**
  * WeldSlides layout: breadcrumb root, `AppHeader`, `ModuleContent`, gated on
@@ -20,7 +20,7 @@ export default function WeldSlidesLayout({ children }: Readonly<{ children: Reac
   const canRead = useCan('presentations:read');
   const fullScreen = isFullScreenWorkspacePath(usePathname());
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <RoutePendingSkeleton />;
 
   if (!isInstalled) {
     return <div className="flex h-screen items-center justify-center text-muted-foreground">{t.common.empty.appNotInstalled}</div>;

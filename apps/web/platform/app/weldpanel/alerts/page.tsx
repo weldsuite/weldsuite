@@ -13,7 +13,6 @@ import { useCan } from '@weldsuite/permissions/react';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
 import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel';
 import { PANEL_ALERT_TYPE, panelAlertHref } from '@/components/objects/panel-alert/panel-alert-tabs';
@@ -27,6 +26,7 @@ import { formatDateTime } from '../lib/format';
 import { AlertFormDialog } from './alert-form-dialog';
 import { AlertMenuItems } from './alert-menu';
 import { AlertStateBadge, useConditionText, useWatchText } from './alert-text';
+import { PanelListSkeleton } from '../skeletons';
 
 type Scope = 'all' | 'mine';
 
@@ -129,7 +129,7 @@ function AlertsList({
   ];
 
   // The shared list words its own loading state in English only.
-  if (isLoading && !alerts) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading && !alerts) return <PanelListSkeleton />;
   if (isError) return <ErrorState message={ta.loadFailed} onRetry={() => void refetch()} retryLabel={t.weldpanel.retry} />;
 
   const createAction = canCreate ? { label: ta.newAlert, onClick: () => onCreatingChange(true) } : undefined;
@@ -208,6 +208,6 @@ export default function AlertsPage() {
   const ta = t.weldpanel.collab.alerts;
   const [creating, setCreating] = useState(false);
   return (
-    <AnalyticsListPage title={ta.title}>{(project) => <AlertsList key={project.id} projectId={project.id} creating={creating} onCreatingChange={setCreating} />}</AnalyticsListPage>
+    <AnalyticsListPage title={ta.title} skeleton={<PanelListSkeleton />}>{(project) => <AlertsList key={project.id} projectId={project.id} creating={creating} onCreatingChange={setCreating} />}</AnalyticsListPage>
   );
 }

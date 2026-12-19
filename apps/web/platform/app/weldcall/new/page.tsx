@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useCall } from '@/contexts/call-context';
 import { WeldCallGate } from '../components/weldcall-gate';
+import { CallNewCallSkeleton } from '../skeletons';
 import { getTranslations } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
 import { ActiveCallStage } from './active-call-stage';
@@ -174,7 +175,7 @@ function NewCallContent() {
 
 export default function NewCallPage() {
   return (
-    <WeldCallGate>
+    <WeldCallGate fallback={<CallNewCallSkeleton />}>
       <NewCallContent />
     </WeldCallGate>
   );

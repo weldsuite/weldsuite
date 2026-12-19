@@ -7,7 +7,7 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
 import { DashboardPage } from '@weldsuite/ui/components/page-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { BoundOverviewSkeleton } from '@/app/weldbound/skeletons';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { useBoundOverview } from '@/hooks/queries/use-bound-queries';
@@ -42,7 +42,7 @@ export default function WeldBoundOverviewPage() {
   if (!canRead) {
     return <EmptyState icon={Mail} title={t.weldbound.noAccess} className="h-full" />;
   }
-  if (overview.isPending) return <PageLoader />;
+  if (overview.isPending) return <BoundOverviewSkeleton />;
   if (overview.isError) {
     return <ErrorState message={to.loadFailed} onRetry={() => void overview.refetch()} />;
   }

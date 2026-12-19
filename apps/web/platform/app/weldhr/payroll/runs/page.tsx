@@ -14,12 +14,13 @@ import { formatDate } from '../../components/shared';
 import { IssueCountBadges, PayrollGate, RunStatusBadge } from '../components/payroll-ui';
 import { StartRunDialog } from '../components/start-run-dialog';
 import { formatCents, periodRange, yearOptions } from '../lib/format';
+import { HrListSkeleton } from '../../skeletons';
 
 const ALL = '__all';
 
 export default function WeldHrPayrollRunsPage() {
   return (
-    <PayrollGate>
+    <PayrollGate skeleton={<HrListSkeleton />}>
       <RunsList />
     </PayrollGate>
   );

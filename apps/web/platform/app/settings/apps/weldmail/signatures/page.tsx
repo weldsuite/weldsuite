@@ -7,7 +7,6 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import type { MailSignatureRow } from '@weldsuite/app-api-client/domains/mail-signatures';
 import { EmptyStateIllustration } from '@/components/entity-list';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import {
   useDeleteMailSignature,
   useMailAccounts,
@@ -18,6 +17,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { getTranslations } from '@/lib/i18n';
 import { sanitizeSignatureHtml } from '@/app/weldmail/lib/signature';
 import { SignatureEditorDialog, type SignatureAccountOption } from './signature-editor-dialog';
+import { SettingsTabListSkeleton } from '../../skeletons';
 
 type SignatureLabels = ReturnType<typeof getTranslations<'settings'>>['weldmail']['signatures'];
 
@@ -72,7 +72,7 @@ export default function MailSignaturesSettingsPage() {
     }
   };
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <SettingsTabListSkeleton />;
 
   const accountLabel = (signature: MailSignatureRow) => {
     const ids = signature.accountIds ?? [];

@@ -12,7 +12,7 @@ import { FORM_INTEGRATION_KINDS, type FormDetail, type FormIntegration, type For
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldformsIntegrationsSkeleton } from '@/app/weldforms/skeletons';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
@@ -51,7 +51,7 @@ function AppLogo({ app }: Readonly<{ app: AppId }>) {
 
 export default function IntegrationsTabPage() {
   const { formId = '' } = useParams({ strict: false });
-  return <FormGate formId={formId}>{(form) => <IntegrationsContent key={form.id} form={form} />}</FormGate>;
+  return <FormGate formId={formId} fallback={<WeldformsIntegrationsSkeleton />}>{(form) => <IntegrationsContent key={form.id} form={form} />}</FormGate>;
 }
 
 function IntegrationsContent({ form }: Readonly<{ form: FormDetail }>) {
@@ -83,7 +83,7 @@ function IntegrationsContent({ form }: Readonly<{ form: FormDetail }>) {
       </FormTabFrame>
     );
   }
-  if (query.isLoading) return <PageLoader fullScreen={false} />;
+  if (query.isLoading) return <WeldformsIntegrationsSkeleton />;
   if (query.error || !query.data) {
     return (
       <FormTabFrame>

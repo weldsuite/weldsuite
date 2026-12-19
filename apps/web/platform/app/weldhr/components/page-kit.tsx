@@ -18,8 +18,8 @@
  *   (`kpi-card`).
  * - Settings-style forms use `SettingsPage`, `SettingsSection` and
  *   `SettingRow` (`settings-layout`).
- * - Loading is `<PageLoader fullScreen={false} />`; confirmations use
- *   `ConfirmDialog` (both from `@weldsuite/ui`).
+ * - Loading is the screen's skeleton (`../skeletons`, also its route's `pendingComponent`);
+ *   confirmations use `ConfirmDialog` (`@weldsuite/ui`).
  */
 
 import type { ComponentType, ReactNode } from 'react';

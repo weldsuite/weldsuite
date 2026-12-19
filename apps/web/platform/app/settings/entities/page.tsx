@@ -11,12 +11,12 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { usePermissions } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { useI18n } from '@/lib/i18n/provider';
 import { emptyIcon } from '@/app/weldhr/components/page-kit';
 import { PayrollEmployersSection } from '@/app/weldhr/payroll/components/employers-section';
 import { AccountingEntitiesTab } from './components/accounting-entities-tab';
+import { SettingsTableBodySkeleton } from '@/app/settings/skeletons';
 
 const TABS = ['accounting', 'employers'] as const;
 type EntitiesTab = (typeof TABS)[number];
@@ -60,7 +60,7 @@ export default function EntitiesSettingsPage() {
 
   let content: React.ReactNode;
   if (loading) {
-    content = <PageLoader fullScreen={false} />;
+    content = <SettingsTableBodySkeleton />;
   } else if (tabs.length === 0) {
     content = (
       <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">

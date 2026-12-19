@@ -15,7 +15,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ListDetailLayout } from '@weldsuite/ui/components/list-detail-layout';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ListSkeleton, SplitViewSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { SegmentedControl } from '@weldsuite/ui/components/segmented-control';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel';
@@ -170,7 +170,7 @@ export default function UnbilledTimePage() {
   if (!allowed) {
     body = <EmptyState icon={Clock} title={copy.noPermission} className="m-6" />;
   } else if (query.isLoading) {
-    body = <PageLoader />;
+    body = <SplitViewSkeleton listWidth={320} list={<ListSkeleton rows={8} lines={2} />} />;
   } else if (query.isError) {
     body = (
       <div className="p-6">

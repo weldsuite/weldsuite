@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useMemo } from 'react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { useDebounce } from '@/hooks/use-debounce';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CommerceListSkeleton } from '@/app/weldcommerce/skeletons';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useInfiniteCommerceOrders, type OrderListParams, type OrderSummary } from '@/hooks/queries/use-commerce-orders-queries';
 import { getTranslations } from '@/lib/i18n';
@@ -87,7 +87,7 @@ function OrdersPageContent() {
 
 export default function CommerceOrdersPage() {
   return (
-    <Suspense fallback={<PageLoader fullScreen={false} />}>
+    <Suspense fallback={<CommerceListSkeleton />}>
       <OrdersPageContent />
     </Suspense>
   );

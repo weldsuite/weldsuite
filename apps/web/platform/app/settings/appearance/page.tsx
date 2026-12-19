@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { Sun, Moon, Monitor } from 'lucide-react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Button } from '@weldsuite/ui/components/button';
 import { Slider } from '@weldsuite/ui/components/slider';
 import { Separator } from '@weldsuite/ui/components/separator';
@@ -13,6 +12,7 @@ import { toast } from 'sonner';
 import { pickerLanguages, languageNames, type Language } from '@/lib/i18n/locales';
 import { useI18n } from '@/lib/i18n/provider';
 import { useAppApiClient } from '@/lib/api/use-app-api';
+import { SettingsAppearanceSkeleton } from '@/app/settings/skeletons';
 
 type ThemePreference = 'light' | 'dark' | 'system';
 
@@ -67,7 +67,7 @@ export default function AppearanceSettingsPage() {
   };
 
   if (loading) {
-    return <PageLoader fullScreen={false} />;
+    return <SettingsAppearanceSkeleton />;
   }
 
   return (

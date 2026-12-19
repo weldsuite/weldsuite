@@ -9,7 +9,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { BookCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { usePermissions } from '@weldsuite/permissions/react';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { WeldbooksListSkeleton } from '@/app/weldbooks/skeletons';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { EmptyStateIllustration, type ColumnDef } from '@/components/entity-list';
 import { WeldbooksEntityList } from '@/components/accounting/weldbooks-entity-list';
@@ -42,7 +42,7 @@ function AnnualReportsList() {
   const createMutation = useCreateAnnualReport();
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  if (isLoading) return <PageLoader fullScreen={false} />;
+  if (isLoading) return <WeldbooksListSkeleton />;
   if (error) return <ErrorState className="m-4 sm:m-6" message={ta.loadFailed} />;
 
   const reports = data?.data ?? [];

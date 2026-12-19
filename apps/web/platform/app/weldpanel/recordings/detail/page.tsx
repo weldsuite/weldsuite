@@ -14,7 +14,6 @@ import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { RecordingHeader, RecordingLayout, RecordingTabPanel, RecordingTabStrip } from '@weldsuite/ui/components/recording-layout';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
@@ -31,6 +30,7 @@ import { useSessionReplay, type ReplayLoadState } from '../player/use-session-re
 import { SummaryPanel } from '../summary-panel';
 import { RecordingDetailsSidebar } from './details-sidebar';
 import { PagesPanel } from './side-panels';
+import { PanelRecordingDetailSkeleton } from '../../skeletons';
 
 type SessionData = NonNullable<ReturnType<typeof useWeldPanelSession>['data']>;
 
@@ -147,7 +147,7 @@ export default function RecordingDetailPage() {
   const { project, isLoading, isError, refetch } = useCurrentProject();
   const { t } = useI18n();
 
-  if (isLoading) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading) return <PanelRecordingDetailSkeleton />;
   if (isError) return <ErrorState message={t.weldpanel.analytics.projectBar.loadFailed} onRetry={refetch} retryLabel={t.weldpanel.retry} />;
   if (!project) return <EmptyState title={t.weldpanel.analytics.needProject.title} description={t.weldpanel.analytics.needProject.description} />;
   return <RecordingView key={`${project.id}:${sessionId}`} projectId={project.id} aiEnabled={project.settings.aiEnabled} sessionId={sessionId} />;
@@ -197,7 +197,7 @@ function RecordingView({ projectId, aiEnabled, sessionId }: Readonly<{ projectId
     setPlayerFailed(false);
   }, [events]);
 
-  if (isLoading) return <PageLoader fullScreen={false} label={t.common.labels.loading} />;
+  if (isLoading) return <PanelRecordingDetailSkeleton />;
 
   if (error || !data || !session) {
     const missing = isNotFoundError(error);

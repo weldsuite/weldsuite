@@ -139,10 +139,10 @@ describe('WeldPanel projects', () => {
     expect(state.refetch).toHaveBeenCalledTimes(1);
   });
 
-  it('shows a loader while loading', () => {
+  it('shows the list skeleton while loading', () => {
     state.isLoading = true;
-    render(<WeldPanelProjectsPage />);
-    expect(screen.getByText(en.common.labels.loading)).toBeTruthy();
+    const { container } = render(<WeldPanelProjectsPage />);
+    expect(container.querySelector('[data-slot="screen-skeleton"]')).not.toBeNull();
   });
 
   it('offers filters on type and status', () => {

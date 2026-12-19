@@ -44,7 +44,6 @@ import { TIMEZONES } from '@/lib/timezones';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useWorkspaceSettings, useUpdateWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useI18n } from '@/lib/i18n/provider';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { CountrySelect } from '@/components/settings/country-select';
@@ -55,6 +54,7 @@ import { DeleteWorkspaceSection } from './delete-workspace-section';
 import { useCurrentMember } from '@/hooks/use-current-member';
 import { getLogoInitial } from './logo-initial';
 import { businessSettingsPayload, type BusinessSettingsFormValues } from './business-settings-payload';
+import { SettingsGeneralSkeleton } from '@/app/settings/skeletons';
 
 interface VatMessages {
   /** Shown with `{country}` / `{example}` filled in when the number does not fit an EU/GB format. */
@@ -396,7 +396,7 @@ export function BusinessSettingsForm({ notice }: Readonly<{ notice?: ReactNode }
   };
 
   if (isLoading) {
-    return <PageLoader fullScreen={false} />;
+    return <SettingsGeneralSkeleton />;
   }
 
   return (

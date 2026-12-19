@@ -13,12 +13,13 @@ import {
   TableCell,
 } from '@weldsuite/ui/components/table';
 import { BreadcrumbHeader } from '@/components/breadcrumb-header';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useI18n } from '@/lib/i18n/provider';
 import type { TranslationNamespaces } from '@/lib/i18n';
 import { useMyUserApps, type UserApp } from '@/hooks/queries/use-user-apps-queries';
 import { CreateAppDialog } from './create-app-dialog';
 import { AppDetailPanel } from './app-detail-panel';
+import { TableSkeleton } from '@weldsuite/ui/components/screen-skeleton';
+import { WeldAppsManageSkeleton } from '../skeletons';
 
 function ManageAppsNoAccess({ title }: Readonly<{ title: string }>) {
   const { t } = useI18n();
@@ -76,12 +77,12 @@ export default function WeldAppsManagePage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
 
-  if (permissionsLoading) return <PageLoader fullScreen={false} />;
+  if (permissionsLoading) return <WeldAppsManageSkeleton />;
   if (!canDevelop) return <ManageAppsNoAccess title={wa.manage.title} />;
 
   let body: ReactNode;
   if (isLoading) {
-    body = <PageLoader fullScreen={false} />;
+    body = <TableSkeleton columns={5} avatar={false} rows={6} />;
   } else if (!apps || apps.length === 0) {
     body = (
       <div className="rounded-lg border border-dashed border-border p-10 text-center max-w-md mx-auto">

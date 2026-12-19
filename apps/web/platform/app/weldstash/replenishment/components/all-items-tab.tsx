@@ -13,7 +13,8 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
-import { InlineSpinner, PageLoader } from '@weldsuite/ui/components/page-loader';
+import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
+import { StashReplenishmentRowsSkeleton } from '@/app/weldstash/skeletons';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { Button } from '@weldsuite/ui/components/button';
@@ -161,7 +162,7 @@ export function AllItemsTab({ onOpenPlan, onOpenSettings }: Readonly<{ onOpenPla
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {plansQuery.isLoading && <PageLoader fullScreen={false} />}
+        {plansQuery.isLoading && <StashReplenishmentRowsSkeleton />}
         {plansQuery.isError && (
           <div className="p-6">
             <ErrorState message={(plansQuery.error as Error)?.message || t.loadError} onRetry={() => void plansQuery.refetch()} retryLabel={t.retry} />

@@ -7,7 +7,7 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MergeIssuesSkeleton, MergeRowsSkeleton } from '@/app/weldmerge/skeletons';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { ToggleGroup, ToggleGroupItem } from '@weldsuite/ui/components/toggle-group';
 import type {
@@ -64,7 +64,7 @@ function IssuesResults({
 }>) {
   const { t } = useI18n();
   const tm = t.weldmerge;
-  if (issues.isLoading) return <PageLoader fullScreen={false} />;
+  if (issues.isLoading) return <MergeRowsSkeleton dense />;
   if (issues.isError) {
     return <ErrorState message={tm.loadFailed} retryLabel={tm.retry} onRetry={() => void issues.refetch()} />;
   }
@@ -210,7 +210,7 @@ export default function WeldMergeIssuesPage() {
     setCycleId(undefined);
   };
 
-  if (teams.isLoading) return <PageLoader fullScreen={false} />;
+  if (teams.isLoading) return <MergeIssuesSkeleton />;
   if (teams.isError) {
     return <ErrorState message={tm.loadFailed} retryLabel={tm.retry} onRetry={() => void teams.refetch()} />;
   }
