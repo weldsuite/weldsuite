@@ -60,6 +60,10 @@ const USED_TOKEN_TTL: Duration = Duration::from_hours(1);
 
 const NOT_CONNECTED: &str = "This app is not connected to the workflow's repository";
 
+/// The pinned GitHub id no longer matches: only disconnecting clears the pin,
+/// since connecting the same name again keeps it (`connect_git` in core-apps).
+const REPLACED: &str = "The connected repository was deleted or replaced since its first deploy. If you trust the new one, disconnect it under Deploy from GitHub and connect it again";
+
 /// What GitHub's token says about the run.
 #[derive(Debug, PartialEq, Eq)]
 struct Run<'a> {
@@ -136,9 +140,7 @@ fn refusal(connection: &Connection<'_>, run: &Run<'_>) -> Option<&'static str> {
         .repository_id
         .is_some_and(|id| id != run.repository_id)
     {
-        return Some(
-            "The connected repository was deleted or replaced since its first deploy: connect it again",
-        );
+        return Some(REPLACED);
     }
     if run.git_ref != format!("refs/heads/{}", connection.branch) {
         return Some("Only the connected branch deploys this app");
@@ -414,7 +416,7 @@ mod tests {
         let main = claims(MAIN_WORKFLOW, "refs/heads/main");
         let run = Run::from_claims(&main).expect("a run");
         // Another repository under the connected name.
-        assert!(refusal(&connection(Some("999")), &run).is_some());
+        assert_eq!(refusal(&connection(Some("999")), &run), Some(REPLACED));
         // Another repository.
         let other = Connection {
             repository: "weldsuite/other",

@@ -703,7 +703,9 @@ async fn update(
 /// on its branch may then deploy versions with GitHub's OIDC token, as the
 /// caller, at `/v1/user-apps/git-deploys/:code` (ADR APPS-012). The
 /// repository's GitHub id, pinned by the first deploy, is kept when the same
-/// repository is connected again.
+/// repository is connected again, so editing the branch or workflow never
+/// trusts a repository recreated under that name: only disconnecting clears
+/// the pin, and the deploy route's refusal says so.
 async fn connect_git(
     State(state): State<CoreAppsState>,
     caller: Caller,
