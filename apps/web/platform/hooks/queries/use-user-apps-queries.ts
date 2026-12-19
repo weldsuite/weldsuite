@@ -10,7 +10,7 @@ import { useIdleAwareRefetchInterval } from '@/hooks/use-user-idle';
 import { getAppApiUrl } from '@/lib/api/public-env';
 import type { z } from 'zod';
 import type { cliAuthApproveSchema } from '@weldsuite/app-api-client/schemas/cli-auth';
-import type { connectUserAppGitSchema } from '@weldsuite/app-api-client/schemas/user-apps';
+import type { connectUserAppGitSchema, UserAppCustomField } from '@weldsuite/app-api-client/schemas/user-apps';
 
 /**
  * WeldApps — user-created apps.
@@ -68,6 +68,8 @@ export interface StoreUserApp extends UserApp {
   installed?: boolean;
   /** Present when an already-installed app's manifest requests new scopes the member hasn't approved yet. */
   pendingScopes?: string[] | null;
+  /** An installed app's declared custom fields the workspace doesn't have yet. */
+  pendingCustomFields?: UserAppCustomField[];
 }
 
 /** A user app as it appears in the sidenav / iframe host's installed list. */
@@ -426,7 +428,16 @@ export function useInstallUserApp() {
   const apiBaseUrl = getAppApiUrl();
 
   return useMutation({
-    mutationFn: async ({ id, grantedScopes }: { id: string; grantedScopes: string[] }) => {
+    mutationFn: async ({
+      id,
+      grantedScopes,
+      approvedCustomFields = [],
+    }: {
+      id: string;
+      grantedScopes: string[];
+      /** The declared custom fields (`<entityType>.<slug>`) the admin approved. */
+      approvedCustomFields?: string[];
+    }) => {
       const token = await getToken();
       if (!token) throw new Error('Authentication required');
 
@@ -436,7 +447,7 @@ export function useInstallUserApp() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ grantedScopes }),
+        body: JSON.stringify({ grantedScopes, approvedCustomFields }),
       });
 
       const json = await response.json().catch(() => ({}) as Record<string, unknown>);
@@ -483,9 +494,21 @@ export function useConsentUserAppScopes() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, approvedScopes }: { id: string; approvedScopes: string[] }) => {
+    mutationFn: async ({
+      id,
+      approvedScopes,
+      approvedCustomFields = [],
+    }: {
+      id: string;
+      approvedScopes: string[];
+      /** Declared custom fields (`<entityType>.<slug>`) to add now. */
+      approvedCustomFields?: string[];
+    }) => {
       const client = await getClient();
-      const result = await client.post<{ data: unknown }>(`/user-apps/${id}/consent`, { approvedScopes });
+      const result = await client.post<{ data: unknown }>(`/user-apps/${id}/consent`, {
+        approvedScopes,
+        approvedCustomFields,
+      });
       return result.data;
     },
     onSuccess: () => {

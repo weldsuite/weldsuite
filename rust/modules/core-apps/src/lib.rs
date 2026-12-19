@@ -29,6 +29,7 @@ mod bundle_access;
 mod bundle_host;
 mod cli_auth;
 mod code_routes;
+mod custom_fields;
 mod http_transport;
 mod publish;
 

@@ -148,6 +148,91 @@ export const appLifecycleWebhookUrlSchema = z
       'webhookUrl must be a public https URL with a DNS hostname (no private, link-local, loopback, metadata, or IP-literal hosts)',
   });
 
+/** The records an app may add custom fields to: the types Settings → Custom fields offers. */
+export const APP_CUSTOM_FIELD_ENTITY_TYPES = [
+  'company',
+  'person',
+  'opportunity',
+  'conversation',
+  'task',
+  'project',
+  'employee',
+] as const;
+
+/**
+ * The field types an app may declare: those that need no workspace-specific
+ * configuration (not `file`, `user_ref` or `entity_ref`).
+ */
+export const APP_CUSTOM_FIELD_TYPES = [
+  'text',
+  'textarea',
+  'number',
+  'date',
+  'boolean',
+  'single_select',
+  'multi_select',
+  'url',
+  'email',
+  'phone',
+  'currency',
+  'rating',
+] as const;
+
+/** `<entityType>.<slug>`: how an install or a consent approves a declared field. */
+export function userAppCustomFieldKey(field: { entityType: string; slug: string }): string {
+  return `${field.entityType}.${field.slug}`;
+}
+
+const isSelectFieldType = (fieldType: string) =>
+  fieldType === 'single_select' || fieldType === 'multi_select';
+
+/**
+ * A custom field the app needs (`customFields[]`). Installing the app, or an
+ * admin approving an update, creates it in the workspace unless a field with
+ * its entity type and slug is already there; an app never changes or removes
+ * a field.
+ */
+export const userAppCustomFieldSchema = z
+  .object({
+    entityType: z.enum(APP_CUSTOM_FIELD_ENTITY_TYPES),
+    slug: z
+      .string()
+      .min(1)
+      .max(100)
+      .regex(/^[a-z][a-z0-9_]*$/, 'lowercase snake_case'),
+    name: z.string().min(1).max(100),
+    description: z.string().max(500).optional(),
+    fieldType: z.enum(APP_CUSTOM_FIELD_TYPES),
+    options: z
+      .array(
+        z.object({
+          label: z.string().min(1).max(100),
+          value: z.string().min(1).max(100),
+          color: z.string().max(30).optional(),
+        }),
+      )
+      .max(100)
+      .optional(),
+    required: z.boolean().optional(),
+    group: z.string().max(100).optional(),
+    sortOrder: z.number().int().min(0).max(10000).optional(),
+  })
+  .refine(
+    (field) =>
+      !isSelectFieldType(field.fieldType) ||
+      (field.options ?? []).some((option) => option.label.trim() && option.value.trim()),
+    { message: 'a select field needs at least one option', path: ['options'] },
+  );
+
+const userAppCustomFieldListSchema = z
+  .array(userAppCustomFieldSchema)
+  .max(50)
+  .refine((fields) => new Set(fields.map(userAppCustomFieldKey)).size === fields.length, {
+    message: 'each entityType and slug may be declared once',
+  });
+
+export type UserAppCustomField = z.infer<typeof userAppCustomFieldSchema>;
+
 export const userAppManifestSchema = z.object({
   code: userAppCodeSchema,
   name: z.string().min(1).max(100),
@@ -179,6 +264,8 @@ export const userAppManifestSchema = z.object({
    * them. Max 50.
    */
   navigation: z.array(userAppNavigationItemSchema).max(50).optional(),
+  /** Custom fields the app needs; the admin approves them with the install. Max 50. */
+  customFields: userAppCustomFieldListSchema.optional(),
   pricing: z
     .object({
       type: z.enum(['free', 'subscription']),
@@ -329,11 +416,15 @@ export const createUserAppVersionSchema = z.object({
 export const installUserAppSchema = z.object({
   /** Scopes the admin consents to — must cover the manifest's requested scopes. */
   grantedScopes: z.array(scopeSchema).max(50).default([]),
+  /** The declared custom fields (`<entityType>.<slug>`): must cover all the manifest declares. */
+  approvedCustomFields: z.array(z.string().min(1).max(200)).max(50).optional(),
 });
 
 export const consentUserAppScopesSchema = z.object({
   /** Pending scopes being approved after an update requested new ones. */
   approvedScopes: z.array(scopeSchema).max(50),
+  /** Declared custom fields (`<entityType>.<slug>`) to add now; existing ones are left alone. */
+  approvedCustomFields: z.array(z.string().min(1).max(200)).max(50).optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -469,6 +560,8 @@ export const userAppStoreListingSchema = userAppSchema
   .extend({
     isInstalled: z.boolean(),
     pendingScopes: scopeListSchema.nullable(),
+    /** An installed app's declared custom fields the workspace doesn't have yet. */
+    pendingCustomFields: z.array(userAppCustomFieldSchema),
   });
 
 /** A `user_app_versions` row. */

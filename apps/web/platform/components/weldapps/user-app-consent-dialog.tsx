@@ -1,6 +1,6 @@
 
-import { useState } from 'react';
-import { Check, Loader2 } from 'lucide-react';
+import { useId, useState } from 'react';
+import { Check, ListPlus, Loader2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -12,6 +12,8 @@ import {
 import { Button } from '@weldsuite/ui/components/button';
 import { useI18n } from '@/lib/i18n/provider';
 import { formatScopeLabel } from '@/lib/apps/scope-labels';
+import { customFieldKey, type UserAppCustomField } from '@/lib/apps/custom-fields';
+import { getEntityTypeLabel, getFieldTypeLabel } from '@/app/settings/custom-fields/entity-types';
 
 interface UserAppConsentDialogProps {
   open: boolean;
@@ -19,6 +21,11 @@ interface UserAppConsentDialogProps {
   appName: string;
   /** Scopes to list — `requestedScopes` for a fresh install, `pendingScopes` for an update. */
   scopes: string[];
+  /**
+   * Custom fields the approval adds: all the manifest declares for an install,
+   * `pendingCustomFields` for an update.
+   */
+  customFields?: UserAppCustomField[];
   mode: 'install' | 'update';
   onConfirm: () => void | Promise<void>;
 }
@@ -35,11 +42,14 @@ export function UserAppConsentDialog({
   onOpenChange,
   appName,
   scopes,
+  customFields = [],
   mode,
   onConfirm,
 }: Readonly<UserAppConsentDialogProps>) {
   const { t, format } = useI18n();
   const wa = t.weldapps;
+  const fieldStrings = t.settings.customFields;
+  const fieldsHeadingId = useId();
   const scopeLabels = wa.scopes as unknown as Record<string, string>;
   const [pending, setPending] = useState(false);
 
@@ -55,7 +65,9 @@ export function UserAppConsentDialog({
   const title = mode === 'install'
     ? format(wa.consent.installTitle, { name: appName })
     : format(wa.consent.updateTitle, { name: appName });
-  const description = mode === 'install' ? wa.consent.installDescription : wa.consent.updateDescription;
+  const scopeDescription = mode === 'install' ? wa.consent.installDescription : wa.consent.updateDescription;
+  // With no scopes to approve, the dialog is only about the fields.
+  const description = scopes.length === 0 && customFields.length > 0 ? wa.consent.fieldsOnlyDescription : scopeDescription;
   const confirmLabel = mode === 'install' ? wa.consent.approveAndInstall : wa.consent.approve;
 
   return (
@@ -65,14 +77,42 @@ export function UserAppConsentDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <ul className="space-y-2 py-2">
-          {scopes.map((scope) => (
-            <li key={scope} className="flex items-center gap-2 text-sm text-foreground">
-              <Check className="h-4 w-4 text-muted-foreground shrink-0" />
-              <span>{formatScopeLabel(scopeLabels, scope)}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="max-h-[50vh] overflow-y-auto overscroll-contain space-y-4 py-2">
+          {scopes.length > 0 && (
+            <ul className="space-y-2">
+              {scopes.map((scope) => (
+                <li key={scope} className="flex items-center gap-2 text-sm text-foreground">
+                  <Check className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
+                  <span>{formatScopeLabel(scopeLabels, scope)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {customFields.length > 0 && (
+            <section aria-labelledby={fieldsHeadingId} className="space-y-2">
+              <h3 id={fieldsHeadingId} className="text-sm font-medium text-foreground">
+                {wa.consent.customFieldsTitle}
+              </h3>
+              <p className="text-xs text-muted-foreground">{wa.consent.customFieldsDescription}</p>
+              <ul className="space-y-2">
+                {customFields.map((field) => (
+                  <li key={customFieldKey(field)} className="flex items-start gap-2 text-sm text-foreground">
+                    <ListPlus className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>
+                      {field.name}{' '}
+                      <span className="text-muted-foreground">
+                        {format(wa.consent.customFieldDetails, {
+                          entity: getEntityTypeLabel(fieldStrings, field.entityType),
+                          type: getFieldTypeLabel(fieldStrings, field.fieldType),
+                        })}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
         <DialogFooter>
           <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
             {wa.consent.cancel}

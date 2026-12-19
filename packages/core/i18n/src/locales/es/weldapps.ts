@@ -52,6 +52,10 @@ export const weldapps = {
     approveAndInstall: 'Aprobar e instalar',
     approve: 'Aprobar',
     cancel: 'Cancelar',
+    fieldsOnlyDescription: 'Esta aplicación añade campos personalizados a tu espacio de trabajo:',
+    customFieldsTitle: 'Campos personalizados que añade',
+    customFieldsDescription: 'Los campos que tu espacio de trabajo ya tiene se quedan como están.',
+    customFieldDetails: '{entity} · {type}',
   },
   scopes: {
     'people:read': 'Leer las personas de tu espacio de trabajo',
