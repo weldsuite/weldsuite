@@ -82,14 +82,15 @@ const ROUTE_REQUIREMENTS: ReadonlyArray<readonly [prefix: string, requirement: E
   ['/weldmail/domains', { modules: ['mail'], feature: 'mail-domains' }],
   // MCP servers are WeldAgent's tools.
   ['/settings/integrations/mcp-servers', { modules: ['agent'] }],
-  // Google Calendar's calendar sync returns here; the sync itself needs `integration-sync`.
-  ['/settings/integrations/google-calendar/callback', { feature: 'integration-sync' }],
+  // Google Calendar's calendar sync returns here; the sync needs the install's
+  // Google OAuth client (`google-calendar-sync`).
+  ['/settings/integrations/google-calendar/callback', { feature: 'google-calendar-sync' }],
   // Integrations are core platform (ADR INT-014), served on both backends
   // whatever the workspace has installed: the OAuth return page, the store,
   // accounting and ERP connectors (`/api/connectors`), and the providers
-  // workflow steps use (`/api/workflow-integrations`). Slack's and Google
-  // Calendar's pages show their helpdesk channel and calendar sync only where
-  // `integration-sync` runs.
+  // workflow steps use (`/api/workflow-integrations`). Slack's page shows its
+  // helpdesk channel only where `integration-sync` runs, Google Calendar's its
+  // calendar sync only with `google-calendar-sync`.
   ...CORE_INTEGRATION_PAGES.map((page) => [`/settings/integrations/${page}`, {}] as const),
   // The other integrations (CRM sync, Discord, GitHub) need `integration-sync`,
   // which the Kubernetes editions lack.

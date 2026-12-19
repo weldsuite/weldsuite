@@ -477,6 +477,7 @@ export const navigation = {
       'vat-digipoort': 'presentación de declaraciones de IVA a través de Digipoort',
       'kvk-digipoort': 'depósito de cuentas anuales en el KvK a través de Digipoort',
       'payroll-digipoort': 'presentación de declaraciones de nómina a través de Digipoort',
+      'google-calendar-sync': 'sincronización con Google Calendar',
     },
     noAccessTitle: 'Sin acceso a la App Store',
     noAccessDescription: 'No tienes permiso para ver la App Store. Solo los propietarios y administradores del espacio de trabajo pueden instalar o eliminar aplicaciones. Ponte en contacto con el propietario de tu espacio de trabajo si necesitas acceso.',
