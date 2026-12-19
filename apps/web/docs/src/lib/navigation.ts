@@ -139,6 +139,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Use your own domain', href: '/weldmail/custom-domain' },
           { title: 'WeldMail AI', href: '/weldmail/ai' },
           { title: 'Sending limits', href: '/weldmail/sending-limits' },
+          { title: 'Analytics', href: '/weldmail/analytics' },
         ],
       },
       {

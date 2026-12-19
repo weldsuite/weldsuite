@@ -2,6 +2,7 @@ import { useMatches } from '@tanstack/react-router';
 import {
   AppHeaderSkeleton,
   CardGridSkeleton,
+  DashboardPageSkeleton,
   KpiGridSkeleton,
   ListSkeleton,
   PageHeaderSkeleton,
@@ -11,6 +12,7 @@ import {
   TableSkeleton,
   ToolbarSkeleton,
 } from '@weldsuite/ui/components/screen-skeleton';
+import { AnalyticsOverviewSkeleton } from '@weldsuite/ui/components/analytics-overview';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { MatchedScreenSkeleton, RoutePendingSkeleton } from '@/components/route-pending-skeleton';
 
@@ -168,6 +170,17 @@ export function MailModuleSkeleton() {
     <ScreenSkeleton>
       <AppHeaderSkeleton className="bg-[var(--shell-panel)]" />
       <MailMailboxSkeleton />
+    </ScreenSkeleton>
+  );
+}
+
+/** Analytics (`/weldmail/analytics`): the title row with the range picker, then the overview's tiles, charts and breakdowns. */
+export function MailAnalyticsSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <DashboardPageSkeleton description={false} actions={2}>
+        <AnalyticsOverviewSkeleton />
+      </DashboardPageSkeleton>
     </ScreenSkeleton>
   );
 }

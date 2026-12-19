@@ -124,6 +124,7 @@ import { Route as WeldhrMeRouteRouteImport } from './routes/weldhr/me/route'
 import { Route as WeldknowIndexRouteImport } from './routes/weldknow/index'
 import { Route as WeldmailIndexRouteImport } from './routes/weldmail/index'
 import { Route as WeldmailAccountIdRouteRouteImport } from './routes/weldmail/$accountId/route'
+import { Route as WeldmailAnalyticsRouteImport } from './routes/weldmail/analytics'
 import { Route as WeldmailSetupRouteRouteImport } from './routes/weldmail/setup/route'
 import { Route as WeldmailLinkRouteImport } from './routes/weldmail_.link'
 import { Route as WeldmeetIndexRouteImport } from './routes/weldmeet/index'
@@ -176,6 +177,7 @@ import { Route as PreviewWeldhostIndexRouteImport } from './routes/preview/weldh
 import { Route as PreviewWeldhrIndexRouteImport } from './routes/preview/weldhr/index'
 import { Route as PreviewWeldknowIndexRouteImport } from './routes/preview/weldknow/index'
 import { Route as PreviewWeldmailAccountIdRouteRouteImport } from './routes/preview/weldmail/$accountId/route'
+import { Route as PreviewWeldmailAnalyticsRouteImport } from './routes/preview/weldmail/analytics'
 import { Route as PreviewWeldmeetIndexRouteImport } from './routes/preview/weldmeet/index'
 import { Route as PreviewWeldmergeIndexRouteImport } from './routes/preview/weldmerge/index'
 import { Route as PreviewWeldpanelIndexRouteImport } from './routes/preview/weldpanel/index'
@@ -1361,6 +1363,11 @@ const WeldmailAccountIdRouteRoute = WeldmailAccountIdRouteRouteImport.update({
   path: '/$accountId',
   getParentRoute: () => WeldmailRouteRoute,
 } as any)
+const WeldmailAnalyticsRoute = WeldmailAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => WeldmailRouteRoute,
+} as any)
 const WeldmailSetupRouteRoute = WeldmailSetupRouteRouteImport.update({
   id: '/setup',
   path: '/setup',
@@ -1625,6 +1632,12 @@ const PreviewWeldmailAccountIdRouteRoute =
   PreviewWeldmailAccountIdRouteRouteImport.update({
     id: '/$accountId',
     path: '/$accountId',
+    getParentRoute: () => PreviewWeldmailRouteRoute,
+  } as any)
+const PreviewWeldmailAnalyticsRoute =
+  PreviewWeldmailAnalyticsRouteImport.update({
+    id: '/analytics',
+    path: '/analytics',
     getParentRoute: () => PreviewWeldmailRouteRoute,
   } as any)
 const PreviewWeldmeetIndexRoute = PreviewWeldmeetIndexRouteImport.update({
@@ -5137,6 +5150,7 @@ export interface FileRoutesByFullPath {
   '/weldchat/drafts': typeof WeldchatDraftsRoute
   '/weldcrm/analytics': typeof WeldcrmAnalyticsRoute
   '/welddesk/$': typeof WelddeskSplatRoute
+  '/weldmail/analytics': typeof WeldmailAnalyticsRoute
   '/weldmail/link': typeof WeldmailLinkRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
   '/agents/': typeof AgentsIndexRoute
@@ -5189,6 +5203,7 @@ export interface FileRoutesByFullPath {
   '/auth/register/$': typeof AuthRegisterSplatRoute
   '/objects/$slug/$recordId': typeof ObjectsSlugRecordIdRoute
   '/preview/weldcrm/analytics': typeof PreviewWeldcrmAnalyticsRoute
+  '/preview/weldmail/analytics': typeof PreviewWeldmailAnalyticsRoute
   '/s/drive/$token': typeof SDriveTokenRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
@@ -5847,6 +5862,7 @@ export interface FileRoutesByTo {
   '/weldchat/drafts': typeof WeldchatDraftsRoute
   '/weldcrm/analytics': typeof WeldcrmAnalyticsRoute
   '/welddesk/$': typeof WelddeskSplatRoute
+  '/weldmail/analytics': typeof WeldmailAnalyticsRoute
   '/weldmail/link': typeof WeldmailLinkRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
   '/agents': typeof AgentsIndexRoute
@@ -5892,6 +5908,7 @@ export interface FileRoutesByTo {
   '/auth/register/$': typeof AuthRegisterSplatRoute
   '/objects/$slug/$recordId': typeof ObjectsSlugRecordIdRoute
   '/preview/weldcrm/analytics': typeof PreviewWeldcrmAnalyticsRoute
+  '/preview/weldmail/analytics': typeof PreviewWeldmailAnalyticsRoute
   '/s/drive/$token': typeof SDriveTokenRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
@@ -6609,6 +6626,7 @@ export interface FileRoutesById {
   '/weldchat/drafts': typeof WeldchatDraftsRoute
   '/weldcrm/analytics': typeof WeldcrmAnalyticsRoute
   '/welddesk/$': typeof WelddeskSplatRoute
+  '/weldmail/analytics': typeof WeldmailAnalyticsRoute
   '/weldmail_/link': typeof WeldmailLinkRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
   '/agents/': typeof AgentsIndexRoute
@@ -6661,6 +6679,7 @@ export interface FileRoutesById {
   '/auth/register/$': typeof AuthRegisterSplatRoute
   '/objects/$slug/$recordId': typeof ObjectsSlugRecordIdRoute
   '/preview/weldcrm/analytics': typeof PreviewWeldcrmAnalyticsRoute
+  '/preview/weldmail/analytics': typeof PreviewWeldmailAnalyticsRoute
   '/s/drive/$token': typeof SDriveTokenRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
@@ -7387,6 +7406,7 @@ export interface FileRouteTypes {
     | '/weldchat/drafts'
     | '/weldcrm/analytics'
     | '/welddesk/$'
+    | '/weldmail/analytics'
     | '/weldmail/link'
     | '/weldsocial/$'
     | '/agents/'
@@ -7439,6 +7459,7 @@ export interface FileRouteTypes {
     | '/auth/register/$'
     | '/objects/$slug/$recordId'
     | '/preview/weldcrm/analytics'
+    | '/preview/weldmail/analytics'
     | '/s/drive/$token'
     | '/s/panel/$token'
     | '/settings/apps/social'
@@ -8097,6 +8118,7 @@ export interface FileRouteTypes {
     | '/weldchat/drafts'
     | '/weldcrm/analytics'
     | '/welddesk/$'
+    | '/weldmail/analytics'
     | '/weldmail/link'
     | '/weldsocial/$'
     | '/agents'
@@ -8142,6 +8164,7 @@ export interface FileRouteTypes {
     | '/auth/register/$'
     | '/objects/$slug/$recordId'
     | '/preview/weldcrm/analytics'
+    | '/preview/weldmail/analytics'
     | '/s/drive/$token'
     | '/s/panel/$token'
     | '/settings/apps/social'
@@ -8858,6 +8881,7 @@ export interface FileRouteTypes {
     | '/weldchat/drafts'
     | '/weldcrm/analytics'
     | '/welddesk/$'
+    | '/weldmail/analytics'
     | '/weldmail_/link'
     | '/weldsocial/$'
     | '/agents/'
@@ -8910,6 +8934,7 @@ export interface FileRouteTypes {
     | '/auth/register/$'
     | '/objects/$slug/$recordId'
     | '/preview/weldcrm/analytics'
+    | '/preview/weldmail/analytics'
     | '/s/drive/$token'
     | '/s/panel/$token'
     | '/settings/apps/social'
@@ -10446,6 +10471,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldmailAccountIdRouteRouteImport
       parentRoute: typeof WeldmailRouteRoute
     }
+    '/weldmail/analytics': {
+      id: '/weldmail/analytics'
+      path: '/analytics'
+      fullPath: '/weldmail/analytics'
+      preLoaderRoute: typeof WeldmailAnalyticsRouteImport
+      parentRoute: typeof WeldmailRouteRoute
+    }
     '/weldmail/setup': {
       id: '/weldmail/setup'
       path: '/setup'
@@ -10808,6 +10840,13 @@ declare module '@tanstack/react-router' {
       path: '/$accountId'
       fullPath: '/preview/weldmail/$accountId'
       preLoaderRoute: typeof PreviewWeldmailAccountIdRouteRouteImport
+      parentRoute: typeof PreviewWeldmailRouteRoute
+    }
+    '/preview/weldmail/analytics': {
+      id: '/preview/weldmail/analytics'
+      path: '/analytics'
+      fullPath: '/preview/weldmail/analytics'
+      preLoaderRoute: typeof PreviewWeldmailAnalyticsRouteImport
       parentRoute: typeof PreviewWeldmailRouteRoute
     }
     '/preview/weldmeet/': {
@@ -16529,6 +16568,7 @@ const WeldmailUnifiedLabelSlugRouteRouteWithChildren =
 interface WeldmailRouteRouteChildren {
   WeldmailAccountIdRouteRoute: typeof WeldmailAccountIdRouteRouteWithChildren
   WeldmailSetupRouteRoute: typeof WeldmailSetupRouteRouteWithChildren
+  WeldmailAnalyticsRoute: typeof WeldmailAnalyticsRoute
   WeldmailIndexRoute: typeof WeldmailIndexRoute
   WeldmailUnifiedLabelSlugRouteRoute: typeof WeldmailUnifiedLabelSlugRouteRouteWithChildren
   WeldmailDomainsIndexRoute: typeof WeldmailDomainsIndexRoute
@@ -16545,6 +16585,7 @@ interface WeldmailRouteRouteChildren {
 const WeldmailRouteRouteChildren: WeldmailRouteRouteChildren = {
   WeldmailAccountIdRouteRoute: WeldmailAccountIdRouteRouteWithChildren,
   WeldmailSetupRouteRoute: WeldmailSetupRouteRouteWithChildren,
+  WeldmailAnalyticsRoute: WeldmailAnalyticsRoute,
   WeldmailIndexRoute: WeldmailIndexRoute,
   WeldmailUnifiedLabelSlugRouteRoute:
     WeldmailUnifiedLabelSlugRouteRouteWithChildren,
@@ -17381,11 +17422,13 @@ const PreviewWeldmailAccountIdRouteRouteWithChildren =
 
 interface PreviewWeldmailRouteRouteChildren {
   PreviewWeldmailAccountIdRouteRoute: typeof PreviewWeldmailAccountIdRouteRouteWithChildren
+  PreviewWeldmailAnalyticsRoute: typeof PreviewWeldmailAnalyticsRoute
 }
 
 const PreviewWeldmailRouteRouteChildren: PreviewWeldmailRouteRouteChildren = {
   PreviewWeldmailAccountIdRouteRoute:
     PreviewWeldmailAccountIdRouteRouteWithChildren,
+  PreviewWeldmailAnalyticsRoute: PreviewWeldmailAnalyticsRoute,
 }
 
 const PreviewWeldmailRouteRouteWithChildren =

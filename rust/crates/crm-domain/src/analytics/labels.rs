@@ -9,7 +9,7 @@ use weldsuite_schema::tenant::{crm_pipeline_stages, crm_pipelines, workspace_mem
 
 /// The key of a row without a value (a lead nobody owns). The platform
 /// shows its own word for it; the label is for the API.
-pub(crate) const NONE: &str = "none";
+pub(crate) const NONE: &str = weldsuite_analytics::tally::NONE;
 
 /// The pipeline a deal without one is in (`pipeline` defaults to it).
 pub(crate) const DEFAULT_PIPELINE: &str = "default";

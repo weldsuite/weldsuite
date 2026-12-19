@@ -10252,6 +10252,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.1",
+ "time",
  "tokio",
  "tracing",
  "weldsuite-catalogs",
@@ -12006,9 +12007,11 @@ dependencies = [
  "sqlx",
  "time",
  "tokio",
+ "tower",
  "tracing",
  "uuid",
  "weldsuite-ai",
+ "weldsuite-analytics",
  "weldsuite-auth",
  "weldsuite-catalogs",
  "weldsuite-core-domain",
@@ -12040,6 +12043,7 @@ dependencies = [
 name = "weldsuite-mail-domain"
 version = "0.0.0"
 dependencies = [
+ "async-trait",
  "base64 0.22.1",
  "jiff 0.2.38",
  "lettre",
@@ -12053,6 +12057,7 @@ dependencies = [
  "tracing",
  "url",
  "uuid",
+ "weldsuite-analytics",
  "weldsuite-catalogs",
  "weldsuite-core-domain",
  "weldsuite-db",

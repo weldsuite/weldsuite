@@ -1,9 +1,10 @@
-// WeldMail: a conversation in the inbox (weldmail/index.md) and a new message
-// in the compose window (weldmail/send-email.md). The fixtures come from the
+// WeldMail: a conversation in the inbox (weldmail/index.md), a new message
+// in the compose window (weldmail/send-email.md) and the Analytics overview
+// (weldmail/analytics.md). The fixtures come from the
 // support videos (`../videos/weldmail-*.mjs`); `extend` adds a fuller inbox.
 import replyVideo from '../videos/weldmail-reply-to-email.mjs'
 import sendVideo from '../videos/weldmail-send-email.mjs'
-import { minutesAgo, moduleShot } from './shot.mjs'
+import { daysAgo, minutesAgo, moduleShot } from './shot.mjs'
 
 /** Answers `handlers` first and hands every other call on to `base` (a video's `mockRoutes`). */
 const extend = (base, handlers) => async (page, env) => {
@@ -95,6 +96,108 @@ const compose = extend(sendVideo.mockRoutes, [
   [/^PATCH \/api\/mail-drafts\/[^/]+$/, () => ({ data: { id: 'drf_preview', accountId: ACCOUNT_ID } })],
 ])
 
+// The Analytics overview (weldmail/analytics.md): the last 30 days, compared
+// with the 30 before, in the shape `GET /api/mail-analytics/overview` answers.
+const isoDay = (d) => daysAgo(d).slice(0, 10)
+const count = (value) => ({ kind: 'count', value })
+const duration = (medianMinutes, averageMinutes, n) => ({
+  kind: 'duration', medianSeconds: medianMinutes * 60, averageSeconds: averageMinutes * 60, count: n,
+})
+const change = (direction, percent, good) => ({ direction, percent, good })
+
+/** A catalogue entry, as the overview lists it. */
+function metric(id, labelKey, kind, extra = {}) {
+  return {
+    id, app: 'weldmail', labelKey, description: '', kind, polarity: 'neutral', buckets: ['hour', 'day', 'week', 'month'],
+    dimensions: ['mailbox', 'hour_of_day'], filters: ['mailboxId'], compare: true, source: 'live', headline: true, ...extra,
+  }
+}
+
+// Mail per day, oldest first: busy weekdays, quiet weekends.
+const receivedByDay = [42, 38, 12, 9, 47, 51, 44, 40, 36, 10, 8, 49, 53, 46, 41, 39, 11, 7, 55, 48, 45, 43, 37, 9, 12, 50, 47, 44, 42, 35]
+const receivedBefore = [39, 35, 10, 8, 44, 46, 41, 38, 33, 9, 7, 45, 48, 42, 39, 36, 10, 6, 49, 44, 41, 40, 34, 8, 10, 46, 43, 41, 38, 32]
+const sentByDay = [21, 19, 2, 1, 25, 27, 22, 20, 17, 3, 1, 26, 28, 24, 21, 18, 2, 1, 29, 25, 23, 22, 19, 2, 3, 26, 24, 23, 21, 17]
+const sentBefore = [19, 17, 2, 1, 22, 24, 20, 18, 16, 2, 1, 23, 25, 21, 19, 17, 2, 1, 25, 22, 21, 20, 17, 2, 2, 23, 22, 20, 19, 16]
+const day = (i) => isoDay(29 - i)
+const dayBefore = (i) => isoDay(59 - i)
+const points = (values, at) => values.map((v, i) => ({ start: at(i), value: count(v) }))
+const row = (key, label, value) => ({ key, label, value, previous: null })
+const sum = (values) => values.reduce((a, b) => a + b, 0)
+
+// Each breakdown adds up to its number: 1,050 received, 512 sent, 17 unanswered.
+const MAILBOXES = [
+  ['acc_preview', 'Alex Morgan'],
+  ['acc_sales', 'Sales'],
+  ['acc_support', 'Support'],
+]
+const perMailbox = (values) => MAILBOXES.map(([key, label], i) => row(key, label, count(values[i])))
+
+const analyticsOverview = {
+  app: 'weldmail',
+  asOf: new Date().toISOString(),
+  range: {
+    key: 'last_30_days',
+    from: isoDay(29),
+    to: isoDay(0),
+    timeZone: 'Europe/Amsterdam',
+    bucket: 'day',
+    previous: { from: isoDay(59), to: isoDay(30) },
+    limited: false,
+  },
+  metrics: [
+    metric('mail.received', 'mail.received', 'count'),
+    metric('mail.sent', 'mail.sent', 'count'),
+    metric('mail.first_reply_time', 'mail.firstReplyTime', 'duration', {
+      polarity: 'lower_is_better', buckets: ['day', 'week', 'month'], dimensions: ['mailbox'],
+    }),
+    metric('mail.unanswered_threads', 'mail.unansweredThreads', 'count', {
+      polarity: 'lower_is_better', buckets: [], dimensions: ['mailbox'], compare: false, headline: false,
+    }),
+  ],
+  kpis: [
+    { metric: 'mail.received', value: count(sum(receivedByDay)), previous: count(sum(receivedBefore)), change: change('up', 8.4, null) },
+    { metric: 'mail.sent', value: count(sum(sentByDay)), previous: count(sum(sentBefore)), change: change('up', 10.1, null) },
+    {
+      metric: 'mail.first_reply_time',
+      value: duration(94, 212, 318),
+      previous: duration(126, 265, 291),
+      change: change('down', -25.4, true),
+    },
+    { metric: 'mail.unanswered_threads', value: count(17), previous: null, change: null },
+  ],
+  series: [
+    { metric: 'mail.received', bucket: 'day', points: points(receivedByDay, day), previous: points(receivedBefore, dayBefore) },
+    { metric: 'mail.sent', bucket: 'day', points: points(sentByDay, day), previous: points(sentBefore, dayBefore) },
+  ],
+  breakdowns: [
+    { metric: 'mail.received', dimension: 'mailbox', rows: perMailbox([402, 361, 287]).sort((a, b) => b.value.value - a.value.value), other: null },
+    { metric: 'mail.sent', dimension: 'mailbox', rows: perMailbox([231, 180, 101]).sort((a, b) => b.value.value - a.value.value), other: null },
+    {
+      metric: 'mail.first_reply_time',
+      dimension: 'mailbox',
+      rows: [row('acc_support', 'Support', duration(38, 71, 142)), row('acc_preview', 'Alex Morgan', duration(112, 240, 96)), row('acc_sales', 'Sales', duration(165, 318, 80))],
+      other: null,
+    },
+    { metric: 'mail.unanswered_threads', dimension: 'mailbox', rows: perMailbox([9, 5, 3]), other: null },
+    {
+      metric: 'mail.received',
+      dimension: 'hour_of_day',
+      rows: [
+        row('09', '09:00', count(158)), row('10', '10:00', count(142)), row('14', '14:00', count(126)), row('11', '11:00', count(118)),
+        row('13', '13:00', count(104)), row('15', '15:00', count(93)), row('08', '08:00', count(82)), row('16', '16:00', count(70)),
+        row('12', '12:00', count(58)), row('17', '17:00', count(46)),
+      ],
+      other: count(53),
+    },
+  ],
+}
+
+const analytics = extend(replyVideo.mockRoutes, [
+  ['GET /api/mail-labels/threads', labelThreads(thread('1', 'Priya Shah', 'priya@northfield.example', 'Can we meet on Thursday?', 'Thanks for sending over the proposal.', 12))],
+  ['GET /api/mail-messages/stats', () => stats(1)],
+  ['GET /api/mail-analytics/overview', () => ({ data: analyticsOverview })],
+])
+
 const BODY = ['Hi Jamie,', '', 'Thanks for signing off on the proposal! Could we schedule the kickoff for Tuesday at 10:00?', '', 'Best,', 'Alex']
 
 export default [
@@ -124,6 +227,13 @@ export default [
         if (line) await page.keyboard.type(line)
       }
       await page.mouse.move(1200, 900)
+    },
+  }),
+  moduleShot('weldmail-analytics.png', '/weldmail/analytics', 'text=Unanswered threads', {
+    selector: '[data-video-frame]',
+    mockRoutes: analytics,
+    steps: async (page) => {
+      await page.mouse.move(160, 800)
     },
   }),
 ]

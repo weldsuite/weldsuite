@@ -36,18 +36,20 @@ mod deals;
 mod labels;
 mod leads;
 
-use std::collections::{BTreeMap, HashMap};
 use std::sync::LazyLock;
 
-use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use sea_orm::sea_query::{Expr, Func};
-use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect};
-use time::{OffsetDateTime, PrimitiveDateTime};
-use weldsuite_analytics::metric::{Grouping, MetricAnswer, MetricQuery, OverviewLayout, Row};
+use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use time::PrimitiveDateTime;
+use weldsuite_analytics::metric::{MetricAnswer, MetricQuery, OverviewLayout};
+pub(crate) use weldsuite_analytics::tally::{
+    CountTally, DurationTally, Item, MeanTally, MoneyTally, RatioTally, Tally, empty, first_set,
+    first_set_within, group, moment, naive, within,
+};
 use weldsuite_analytics::{
-    AccessScope, AnalyticsApp, Catalogue, MetricKind, MetricSpec, MetricValue, RowAccess, Via,
+    AccessScope, AnalyticsApp, Catalogue, MetricKind, MetricSpec, RowAccess, Via,
 };
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::{crm_activities, crm_leads, crm_opportunities};
@@ -222,274 +224,21 @@ pub async fn earliest_day(db: &PgPool, zone: &TimeZone) -> Result<Option<Date>, 
     Ok(first.map(|at| moment(at).to_zoned(zone.clone()).date()))
 }
 
-// ── time ────────────────────────────────────────────────────────────────────
-
-/// A moment as the tenant columns hold it: a `timestamp` in UTC.
-pub(crate) fn naive(at: Timestamp) -> PrimitiveDateTime {
-    let utc = OffsetDateTime::from_unix_timestamp_nanos(at.as_nanosecond())
-        .unwrap_or(OffsetDateTime::UNIX_EPOCH);
-    PrimitiveDateTime::new(utc.date(), utc.time())
-}
-
-/// A tenant `timestamp` (UTC) as a moment.
-pub(crate) fn moment(at: PrimitiveDateTime) -> Timestamp {
-    Timestamp::from_nanosecond(at.assume_utc().unix_timestamp_nanos())
-        .unwrap_or(Timestamp::UNIX_EPOCH)
-}
-
-/// `column` from `start` (included) to `end` (excluded).
-pub(crate) fn within<C: ColumnTrait>(
-    column: C,
-    start: PrimitiveDateTime,
-    end: PrimitiveDateTime,
-) -> Condition {
-    Condition::all().add(column.gte(start)).add(column.lt(end))
-}
-
-/// The first of `columns` that is set falls from `start` to `end`: the
-/// SQL of `coalesce(a, b, c)` in a range, written so each column's index
-/// can serve it.
-pub(crate) fn first_set_within<C: ColumnTrait>(
-    columns: &[C],
-    start: PrimitiveDateTime,
-    end: PrimitiveDateTime,
-) -> Condition {
-    let mut any = Condition::any();
-    for (index, column) in columns.iter().enumerate() {
-        let mut case = Condition::all();
-        for earlier in &columns[..index] {
-            case = case.add(earlier.is_null());
-        }
-        any = any.add(case.add(within(*column, start, end)));
-    }
-    any
-}
-
-/// The moment of the first of `values` that is set.
-pub(crate) fn first_set(values: &[Option<PrimitiveDateTime>]) -> Option<Timestamp> {
-    values.iter().flatten().next().map(|at| moment(*at))
-}
-
 // ── answers ─────────────────────────────────────────────────────────────────
 
-/// The answer of a metric that counts nothing for this query.
-pub(crate) fn empty(spec: &MetricSpec, query: &MetricQuery<'_>) -> MetricAnswer {
-    let empty = MetricValue::empty(spec.kind);
-    match query.grouping {
-        Grouping::Total => MetricAnswer::total(empty),
-        Grouping::Bucket(_) => MetricAnswer::series(
-            empty.clone(),
-            vec![empty; query.buckets.map_or(0, weldsuite_analytics::Buckets::len)],
-        ),
-        Grouping::Dimension(_) => MetricAnswer::breakdown(empty, Vec::new(), query.limit),
-    }
-}
-
-/// What a group of rows adds up to, for each kind of metric.
-pub(crate) trait Tally: Default + Clone {
-    fn value(&self) -> MetricValue;
-    /// This tally and `other` together.
-    fn merged(&self, other: &Self) -> Self;
-}
-
-/// A number of rows.
-#[derive(Debug, Clone, Copy, Default)]
-pub(crate) struct CountTally(pub i64);
-
-impl Tally for CountTally {
-    fn value(&self) -> MetricValue {
-        MetricValue::count(self.0)
-    }
-
-    fn merged(&self, other: &Self) -> Self {
-        Self(self.0.saturating_add(other.0))
-    }
-}
-
-/// Money per currency, in minor units.
-#[derive(Debug, Clone, Default)]
-pub(crate) struct MoneyTally(pub BTreeMap<String, i64>);
-
-impl MoneyTally {
-    pub(crate) fn add(&mut self, currency: &str, minor: i64) {
-        let total = self.0.entry(currency.to_owned()).or_insert(0);
-        *total = total.saturating_add(minor);
-    }
-}
-
-impl Tally for MoneyTally {
-    fn value(&self) -> MetricValue {
-        let mut totals = weldsuite_analytics::MoneyTotals::new();
-        for (currency, minor) in &self.0 {
-            totals.add(currency, *minor);
-        }
-        MetricValue::money(totals)
-    }
-
-    fn merged(&self, other: &Self) -> Self {
-        let mut merged = self.clone();
-        for (currency, minor) in &other.0 {
-            merged.add(currency, *minor);
-        }
-        merged
-    }
-}
-
-/// The mean amount per currency: the sum and the count of each.
-#[derive(Debug, Clone, Default)]
-pub(crate) struct MeanTally(pub BTreeMap<String, (i64, i64)>);
-
-impl MeanTally {
-    pub(crate) fn add(&mut self, currency: &str, minor: i64) {
-        let (sum, count) = self.0.entry(currency.to_owned()).or_insert((0, 0));
-        *sum = sum.saturating_add(minor);
-        *count = count.saturating_add(1);
-    }
-}
-
-/// `sum / count` rounded half away from zero.
-fn mean(sum: i64, count: i64) -> i64 {
-    if count == 0 {
-        return 0;
-    }
-    let (sum, count) = (i128::from(sum), i128::from(count));
-    let doubled = sum * 2;
-    let rounded = if doubled >= 0 {
-        (doubled + count) / (count * 2)
-    } else {
-        (doubled - count) / (count * 2)
-    };
-    i64::try_from(rounded).unwrap_or_default()
-}
-
-impl Tally for MeanTally {
-    fn value(&self) -> MetricValue {
-        let mut totals = weldsuite_analytics::MoneyTotals::new();
-        for (currency, (sum, count)) in &self.0 {
-            totals.add(currency, mean(*sum, *count));
-        }
-        MetricValue::money(totals)
-    }
-
-    fn merged(&self, other: &Self) -> Self {
-        let mut merged = self.clone();
-        for (currency, (sum, count)) in &other.0 {
-            let entry = merged.0.entry(currency.clone()).or_insert((0, 0));
-            entry.0 = entry.0.saturating_add(*sum);
-            entry.1 = entry.1.saturating_add(*count);
-        }
-        merged
-    }
-}
-
-/// A share: how many of how many.
-#[derive(Debug, Clone, Copy, Default)]
-pub(crate) struct RatioTally {
-    pub numerator: i64,
-    pub denominator: i64,
-}
-
-impl Tally for RatioTally {
-    fn value(&self) -> MetricValue {
-        MetricValue::ratio(self.numerator, self.denominator)
-    }
-
-    fn merged(&self, other: &Self) -> Self {
-        Self {
-            numerator: self.numerator.saturating_add(other.numerator),
-            denominator: self.denominator.saturating_add(other.denominator),
-        }
-    }
-}
-
-/// Durations in seconds, for a median and an average.
-#[derive(Debug, Clone, Default)]
-pub(crate) struct DurationTally(pub Vec<i64>);
-
-impl Tally for DurationTally {
-    fn value(&self) -> MetricValue {
-        MetricValue::durations(self.0.clone())
-    }
-
-    fn merged(&self, other: &Self) -> Self {
-        let mut merged = self.0.clone();
-        merged.extend_from_slice(&other.0);
-        Self(merged)
-    }
-}
-
-/// One row read for a metric: when it falls, its key in the dimension
-/// asked (if any), and what it adds.
-pub(crate) struct Item<T> {
-    pub at: Timestamp,
-    pub key: Option<String>,
-    pub tally: T,
-}
-
-/// Groups `items` as `query` asks: the total, one tally per bucket, or one
-/// per dimension key (the largest first, at most the limit, the rest as
-/// `other`), with each kept key's label looked up.
+/// Groups `items` as `query` asks ([`group`]), with each kept row's name
+/// looked up.
 pub(crate) async fn answer<T: Tally>(
     db: &PgPool,
     query: &MetricQuery<'_>,
     items: Vec<Item<T>>,
 ) -> Result<MetricAnswer, DbErr> {
-    let total = items
-        .iter()
-        .fold(T::default(), |total, item| total.merged(&item.tally));
-    match query.grouping {
-        Grouping::Total => Ok(MetricAnswer::total(total.value())),
-        Grouping::Bucket(_) => {
-            let Some(buckets) = query.buckets else {
-                return Ok(MetricAnswer::total(total.value()));
-            };
-            let mut points = vec![T::default(); buckets.len()];
-            for item in &items {
-                if let Some(index) = buckets.index_of(item.at) {
-                    points[index] = points[index].merged(&item.tally);
-                }
-            }
-            Ok(MetricAnswer::series(
-                total.value(),
-                points.iter().map(Tally::value).collect(),
-            ))
-        }
-        Grouping::Dimension(dimension) => {
-            let mut groups: HashMap<String, T> = HashMap::new();
-            for item in items {
-                let key = item.key.unwrap_or_else(|| labels::NONE.to_owned());
-                let group = groups.entry(key).or_default();
-                *group = group.merged(&item.tally);
-            }
-            let rows: Vec<Row> = groups
-                .iter()
-                .map(|(key, tally)| Row::new(key.clone(), key.clone(), tally.value()))
-                .collect();
-            let mut answer = MetricAnswer::breakdown(total.value(), rows, query.limit);
-            // What the rows leave out, worked out from its own rows: a mean or
-            // a median of the rest isn't the sum of theirs.
-            let kept: Vec<String> = answer
-                .rows
-                .iter()
-                .flatten()
-                .map(|row| row.key.clone())
-                .collect();
-            if groups.len() > kept.len() {
-                let rest = groups
-                    .iter()
-                    .filter(|(key, _)| !kept.contains(key))
-                    .fold(T::default(), |rest, (_, tally)| rest.merged(tally));
-                answer.other = Some(rest.value());
-            }
-            let names = labels::labels(db, dimension, &kept).await?;
-            for row in answer.rows.iter_mut().flatten() {
-                if let Some(name) = names.get(&row.key) {
-                    row.label.clone_from(name);
-                }
-            }
-            Ok(answer)
-        }
+    let mut answer = group(query, items);
+    if let Some(dimension) = query.dimension() {
+        let names = labels::labels(db, dimension, &answer.row_keys()).await?;
+        answer.relabel(&names);
     }
+    Ok(answer)
 }
 
 /// A filter's value as given, trimmed; `None` when empty.
@@ -574,37 +323,7 @@ mod tests {
     }
 
     #[test]
-    fn moments_round_trip_through_the_columns() {
-        let at: Timestamp = "2026-03-15T10:20:30.123456Z".parse().expect("a moment");
-        assert_eq!(moment(naive(at)), at);
-        assert_eq!(naive(at).to_string(), "2026-03-15 10:20:30.123456");
-    }
-
-    #[test]
-    fn tallies_add_up_by_kind() {
-        let mut mean_tally = MeanTally::default();
-        mean_tally.add("EUR", 100);
-        mean_tally.add("EUR", 201);
-        mean_tally.add("USD", 50);
-        assert_eq!(
-            mean_tally.value(),
-            MetricValue::money({
-                let mut totals = weldsuite_analytics::MoneyTotals::single("EUR", 151);
-                totals.add("USD", 50);
-                totals
-            })
-        );
-        assert_eq!(mean(-3, 2), -2);
-        assert_eq!(mean(5, 0), 0);
-        let ratio = RatioTally {
-            numerator: 1,
-            denominator: 2,
-        }
-        .merged(&RatioTally {
-            numerator: 1,
-            denominator: 2,
-        });
-        assert_eq!(ratio.value(), MetricValue::ratio(2, 4));
+    fn an_amount_without_a_currency_is_in_euros() {
         assert_eq!(currency(None), "EUR");
         assert_eq!(currency(Some(" usd ")), "USD");
     }

@@ -26,12 +26,13 @@ WeldMail is for one-to-one business email. Newsletters and campaigns belong in [
 
 ## Where things are
 
-The sidebar has three parts:
+The sidebar has four parts:
 
 | Part | What it holds |
 | --- | --- |
 | Account switcher | Your mailboxes. With two or more, **All Accounts** shows them in one combined inbox. |
 | **Mailboxes** | **Inbox**, **Promotions**, **Starred**, **Sent** and **Drafts**. **More** shows **Scheduled**, **Snoozed**, **Important**, **All Mail**, **Archive**, **Spam**, **Trash** and **Subscriptions**. |
+| **Analytics** | How much mail came in and went out, how fast you replied and what still waits for an answer. |
 | **Labels** | The labels you made, and **Add label** to make another. |
 
 Marketing mail and newsletters land in **Promotions** instead of the inbox, so your inbox keeps to real conversations.
@@ -65,6 +66,7 @@ WeldMail's settings are in **Settings → Apps → WeldMail**. What you can chan
 | [Use your own domain](/weldmail/custom-domain) | Add a domain, publish its DNS records, catch-all and DMARC reports |
 | [WeldMail AI](/weldmail/ai) | AI drafts, replies, rewriting and automatic labels |
 | [Sending limits](/weldmail/sending-limits) | How many people you can email and what happens at a limit |
+| [Analytics](/weldmail/analytics) | Mail received and sent, first reply time and unanswered threads over a range |
 
 ---
 
