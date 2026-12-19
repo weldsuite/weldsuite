@@ -65,7 +65,8 @@ async function all<T>(api: WeldApi, path: string): Promise<T[]> {
   let cursor: string | null = null;
   for (let page = 0; page < 50; page += 1) {
     const sep = path.includes("?") ? "&" : "?";
-    const url: string = `${path}${sep}limit=${PAGE}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
+    let url = `${path}${sep}limit=${PAGE}`;
+    if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
     const res: ListResponse<T> = await api.get<ListResponse<T>>(url);
     rows.push(...res.data);
     if (!res.pagination?.hasMore || !res.pagination.cursor) break;

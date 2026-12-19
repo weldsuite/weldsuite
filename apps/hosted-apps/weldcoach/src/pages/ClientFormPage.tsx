@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft } from "lucide-react";
+import type { AppRecord } from "@weldsuite/app-sdk";
 import { useWeldApi, useWeldDirty } from "@weldsuite/app-sdk/react";
 import {
   Button,
@@ -15,7 +16,7 @@ import {
 } from "@weldsuite/app-sdk/ui";
 import { useCoach } from "../coach";
 import { fill, statusLabel } from "../i18n";
-import { createClient, getClient, updateClient } from "../lib/data";
+import { createClient, getClient, updateClient, type Plan } from "../lib/data";
 import {
   FIELD,
   LIMITATIONS,
@@ -31,6 +32,7 @@ import {
   weightIn,
   weightOut,
   weightUnit,
+  type Units,
 } from "../lib/units";
 import { nextBillingDate, today } from "../lib/billing";
 import { ErrorNotice, useLoaded } from "../components/parts";
@@ -67,6 +69,43 @@ function numberOrNull(raw: string): number | null {
   if (raw.trim() === "") return null;
   const value = Number(raw.replace(",", "."));
   return Number.isFinite(value) ? value : null;
+}
+
+/**
+ * The plan, payment and consent fields the form writes. A new plan starts
+ * today and is billed from today; a new client on a plan starts unpaid.
+ */
+function planFields(
+  draft: Draft,
+  picked: AppRecord<Plan> | undefined,
+  previous: Client | null | undefined,
+  isNew: boolean,
+): Record<string, unknown> {
+  const startsToday = Boolean(draft.plan) && !previous?.planStart;
+  const fields: Record<string, unknown> = {
+    [FIELD.plan]: draft.plan || null,
+    [FIELD.planStart]: draft.planStart || (startsToday ? today() : null),
+    [FIELD.healthConsentOn]: draft.consent || null,
+  };
+  if (picked) fields[FIELD.planPrice] = picked.data.price;
+  if (!draft.plan) fields[FIELD.planPrice] = null;
+  if (draft.paymentStatus) fields[FIELD.paymentStatus] = draft.paymentStatus;
+  else if (isNew && draft.plan) fields[FIELD.paymentStatus] = "Unpaid";
+  if (draft.plan && !previous?.nextBillingDate)
+    fields[FIELD.nextBillingDate] = nextBillingDate(today());
+  return fields;
+}
+
+/** The health fields, converted from the units the form shows. */
+function healthFields(draft: Draft, units: Units): Record<string, unknown> {
+  const height = numberOrNull(draft.height);
+  const weight = numberOrNull(draft.weight);
+  return {
+    [FIELD.heightCm]: height === null ? null : heightIn(height, units),
+    [FIELD.weightKg]: weight === null ? null : weightIn(weight, units),
+    [FIELD.limitations]: draft.limitations,
+    [FIELD.limitationNotes]: draft.limitationNotes || null,
+  };
 }
 
 /** New client (`id` absent) or edit an existing one. */
@@ -126,30 +165,11 @@ export function ClientFormPage({ id }: Readonly<{ id?: string }>) {
     setSaving(true);
     setError(null);
     const picked = plans.find((p) => p.data.name === draft.plan);
-    const customFields: Record<string, unknown> = {
-      [FIELD.plan]: draft.plan || null,
-      [FIELD.planStart]:
-        draft.planStart ||
-        (draft.plan && !existing.data?.planStart ? today() : null),
-      [FIELD.healthConsentOn]: draft.consent || null,
+    const customFields = {
+      ...planFields(draft, picked, existing.data, !id),
+      // Health details stay as they are until the client has consented.
+      ...(healthLocked ? {} : healthFields(draft, units)),
     };
-    if (picked) customFields[FIELD.planPrice] = picked.data.price;
-    if (!draft.plan) customFields[FIELD.planPrice] = null;
-    if (draft.paymentStatus)
-      customFields[FIELD.paymentStatus] = draft.paymentStatus;
-    else if (!id && draft.plan) customFields[FIELD.paymentStatus] = "Unpaid";
-    if (draft.plan && !existing.data?.nextBillingDate)
-      customFields[FIELD.nextBillingDate] = nextBillingDate(today());
-    if (!healthLocked) {
-      const height = numberOrNull(draft.height);
-      const weight = numberOrNull(draft.weight);
-      customFields[FIELD.heightCm] =
-        height === null ? null : heightIn(height, units);
-      customFields[FIELD.weightKg] =
-        weight === null ? null : weightIn(weight, units);
-      customFields[FIELD.limitations] = draft.limitations;
-      customFields[FIELD.limitationNotes] = draft.limitationNotes || null;
-    }
     const input = {
       firstName,
       lastName,

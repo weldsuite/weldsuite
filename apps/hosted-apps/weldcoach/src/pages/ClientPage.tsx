@@ -102,17 +102,15 @@ export function ClientPage({ id }: Readonly<{ id: string }>) {
   // Selection follows focus: the arrow keys, Home and End move between tabs.
   const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     const at = TABS.indexOf(tab);
-    const next =
-      event.key === "ArrowRight"
-        ? TABS[(at + 1) % TABS.length]
-        : event.key === "ArrowLeft"
-          ? TABS[(at - 1 + TABS.length) % TABS.length]
-          : event.key === "Home"
-            ? TABS[0]
-            : event.key === "End"
-              ? TABS[TABS.length - 1]
-              : null;
-    if (!next) return;
+    const targets: Record<string, number> = {
+      ArrowRight: (at + 1) % TABS.length,
+      ArrowLeft: (at - 1 + TABS.length) % TABS.length,
+      Home: 0,
+      End: TABS.length - 1,
+    };
+    const index = targets[event.key];
+    if (index === undefined) return;
+    const next = TABS[index];
     event.preventDefault();
     setTab(next);
     document.getElementById(tabId(next))?.focus();
@@ -266,6 +264,18 @@ function BackButton({ onClick }: Readonly<{ onClick: () => void }>) {
   );
 }
 
+/** "Dec 1, 2026 · $320.00", or just the date when no amount was recorded. */
+function lastPayment(
+  client: Client,
+  currency: string,
+  locale: string,
+): string | null {
+  const date = day(client.lastPaidOn, locale);
+  if (!date) return null;
+  if (client.lastPaidAmount === null) return date;
+  return `${date} · ${money(client.lastPaidAmount, currency, locale)}`;
+}
+
 function Overview({ client }: Readonly<{ client: Client }>) {
   const { t, locale, units, currency } = useCoach();
   const none = t.common.none;
@@ -327,9 +337,7 @@ function Overview({ client }: Readonly<{ client: Client }>) {
             <StatusBadge status={client.paymentStatus} />
           </DescriptionItem>
           <DescriptionItem term={t.client.lastPaid}>
-            {client.lastPaidOn
-              ? `${day(client.lastPaidOn, locale)}${client.lastPaidAmount !== null ? ` · ${money(client.lastPaidAmount, currency, locale)}` : ""}`
-              : none}
+            {lastPayment(client, currency, locale) ?? none}
           </DescriptionItem>
           <DescriptionItem term={t.client.nextBilling}>
             {day(client.nextBillingDate, locale) ?? none}
