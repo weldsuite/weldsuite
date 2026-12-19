@@ -1,30 +1,27 @@
-# Deploy this WeldApp to WeldSuite via `weld app deploy`.
+# Deploy this WeldApp to WeldSuite on every push to main, without an API key.
 #
-# Secrets (repo Settings → Secrets and variables → Actions):
-#   WELD_API_KEY   required — wsk_… key with scope user-apps:manage
-#                    (Settings → API keys in WeldSuite, or a personal key from
-#                    weld login — but create a dedicated CI key, do not paste
-#                    an interactive session key into GitHub)
+# Connect this repository to the app in WeldSuite once: Apps → Manage → your
+# app → Deploy from GitHub (repository owner/name, branch main, workflow
+# deploy-weld-app.yml). The job then proves which repository, branch and
+# workflow it runs from with GitHub's OIDC token (`id-token: write` below),
+# and `weld app deploy --github` uploads the build.
 #
-# Variables (optional):
-#   WELD_API_URL   default https://api.weldsuite.eu (production)
-#                  set to https://api.test.weldsuite.eu for the test stack
+# Variables (optional; repo Settings → Secrets and variables → Actions):
+#   WELD_API_URL   default https://api.weldsuite.eu (production);
+#                  https://api.test.weldsuite.eu for the test stack
 #
-# Auth note: `weld login` is interactive (browser device code) and cannot run
-# in CI. Always use WELD_API_KEY here.
+# Versions come from weldapp.json's "version". A push that doesn't raise it
+# deploys as that version with the commit appended (1.2.0+0a1b2c3).
 #
-# Version: bump `version` in weldapp.json (semver, e.g. 1.2.0 → 1.2.1) in the
-# same commit/PR you want deployed. Re-uploading an existing version fails.
-#
-# Publish (public store review) is intentionally NOT on every push — see the
-# commented job at the bottom, or run `weld app publish` locally / via
-# workflow_dispatch when you are ready for review.
+# Submitting for public store review is never automatic: run this workflow by
+# hand with "publish" ticked. That step needs a WELD_API_KEY secret, a wsk_…
+# key with scope user-apps:manage (WeldSuite Settings → API keys).
 
 name: Deploy WeldApp
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
     paths-ignore:
       - '**.md'
       - '.gitignore'
@@ -49,6 +46,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # GitHub's OIDC token, which WeldSuite checks against the connection.
+      id-token: write
+    env:
+      WELD_API_URL: ${{ vars.WELD_API_URL || 'https://api.weldsuite.eu' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -56,7 +57,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           # Enable once you commit a package-lock.json (then prefer `npm ci`):
           # cache: npm
 
@@ -65,32 +66,24 @@ jobs:
         run: npm install
 
       - name: Install Weld CLI
-        run: npm install -g @weldsuite/cli
+        run: npm install -g @weldsuite/cli@^0.3.0
 
       - name: Deploy to WeldSuite
         env:
-          WELD_API_KEY: ${{ secrets.WELD_API_KEY }}
+          CHANGELOG: ${{ github.event.inputs.changelog }}
         run: |
-          if [ -z "$WELD_API_KEY" ]; then
-            echo "::error::Missing secret WELD_API_KEY (wsk_… with user-apps:manage)"
-            exit 1
-          fi
-          # Optional repo variable — leave unset for production api.weldsuite.eu
-          if [ -n "${{ vars.WELD_API_URL }}" ]; then
-            export WELD_API_URL="${{ vars.WELD_API_URL }}"
-          fi
-          CHANGELOG="${{ github.event.inputs.changelog }}"
           if [ -z "$CHANGELOG" ]; then
-            CHANGELOG="CI deploy ${GITHUB_SHA::7} (${GITHUB_REF_NAME})"
+            CHANGELOG="$(git log -1 --format=%s) (${GITHUB_SHA::7})"
           fi
-          weld app deploy --changelog "$CHANGELOG"
+          weld app deploy --github --changelog "$CHANGELOG"
 
       - name: Submit for public store review
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
         env:
           WELD_API_KEY: ${{ secrets.WELD_API_KEY }}
         run: |
-          if [ -n "${{ vars.WELD_API_URL }}" ]; then
-            export WELD_API_URL="${{ vars.WELD_API_URL }}"
+          if [ -z "$WELD_API_KEY" ]; then
+            echo "::error::Submitting for review needs the WELD_API_KEY secret (wsk_… with user-apps:manage)"
+            exit 1
           fi
-          weld app publish --notes "CI submit ${GITHUB_SHA::7}"
+          weld app publish --notes "Submitted from ${GITHUB_SHA::7}"

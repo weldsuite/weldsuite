@@ -8,6 +8,9 @@ import { isFeatureAvailable } from '@/lib/edition';
 import { installedAppsKeys } from '@/hooks/use-installed-apps';
 import { useIdleAwareRefetchInterval } from '@/hooks/use-user-idle';
 import { getAppApiUrl } from '@/lib/api/public-env';
+import type { z } from 'zod';
+import type { cliAuthApproveSchema } from '@weldsuite/app-api-client/schemas/cli-auth';
+import type { connectUserAppGitSchema } from '@weldsuite/app-api-client/schemas/user-apps';
 
 /**
  * WeldApps — user-created apps.
@@ -51,6 +54,12 @@ export interface UserApp {
   installCount: number;
   isActive: boolean;
   createdAt: string;
+  /** The GitHub repository (`owner/name`) whose workflow deploys the app. */
+  gitRepository?: string | null;
+  gitBranch?: string | null;
+  gitWorkflow?: string | null;
+  gitConnectedBy?: string | null;
+  gitConnectedAt?: string | null;
 }
 
 /** A user app as returned by the installable store listing. */
@@ -81,6 +90,8 @@ export interface UserAppVersion {
   fileCount?: number | null;
   createdAt: string;
   publishedAt?: string | null;
+  /** The commit a connected repository's workflow deployed. */
+  gitCommit?: string | null;
 }
 
 export interface CreateUserAppInput {
@@ -94,6 +105,8 @@ export interface CreateUserAppInput {
   screenshots?: string[];
   webhookUrl?: string;
 }
+
+export type ConnectUserAppGitInput = z.input<typeof connectUserAppGitSchema>;
 
 export interface UserAppOauthClient {
   clientId: string;
@@ -311,6 +324,42 @@ export function useUpdateUserApp() {
   });
 }
 
+/**
+ * Connect a GitHub repository: a run of its workflow on its branch then
+ * deploys versions with GitHub's OIDC token, no API key.
+ */
+export function useConnectUserAppGit() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: ConnectUserAppGitInput }) => {
+      const client = await getClient();
+      const result = await client.put<{ data: UserApp }>(`/user-apps/${id}/git`, data);
+      return result.data;
+    },
+    onSuccess: (_data, variables) => {
+      void qc.invalidateQueries({ queryKey: userAppsKeys.detail(variables.id) });
+      void qc.invalidateQueries({ queryKey: userAppsKeys.mine() });
+    },
+  });
+}
+
+export function useDisconnectUserAppGit() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const client = await getClient();
+      const result = await client.delete<{ data: UserApp }>(`/user-apps/${id}/git`);
+      return result.data;
+    },
+    onSuccess: (_data, id) => {
+      void qc.invalidateQueries({ queryKey: userAppsKeys.detail(id) });
+      void qc.invalidateQueries({ queryKey: userAppsKeys.mine() });
+    },
+  });
+}
+
 export function useDeleteUserApp() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();
@@ -475,6 +524,25 @@ export function useUserAppSessionToken() {
       const result = await client.post<{
         data: { token: string; expiresAt: string; apiBaseUrl: string };
       }>(`/user-apps/code/${code}/session-token`);
+      return result.data;
+    },
+  });
+}
+
+/** `POST /api/cli-auth/approve`'s answer. */
+export type CliLoginApproval = z.infer<typeof cliAuthApproveSchema>;
+
+/**
+ * `weld login`'s browser half: approve the code the terminal shows. The
+ * server mints the CLI a personal key in the active workspace, which the CLI
+ * picks up on its next poll.
+ */
+export function useApproveCliLogin() {
+  const { getClient } = useAppApiClient();
+  return useMutation({
+    mutationFn: async (userCode: string) => {
+      const client = await getClient();
+      const result = await client.post<{ data: CliLoginApproval }>('/cli-auth/approve', { userCode });
       return result.data;
     },
   });

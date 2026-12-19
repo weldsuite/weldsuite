@@ -21,7 +21,9 @@ test('app scaffold renames _github to .github and includes deploy workflow', asy
     assert.ok(!written.some((path) => path.startsWith('_github/')));
 
     const workflow = await readFile(join(dest, '.github/workflows/deploy-weld-app.yml'), 'utf8');
-    assert.match(workflow, /weld app deploy/);
+    assert.match(workflow, /weld app deploy --github/);
+    assert.match(workflow, /id-token: write/);
+    // Only the store review step needs a key.
     assert.match(workflow, /WELD_API_KEY/);
     assert.match(workflow, /user-apps:manage/);
   } finally {

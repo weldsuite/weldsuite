@@ -241,6 +241,73 @@ export const upsertUserAppDevSessionSchema = z.object({
   userId: z.string().min(1).max(255).optional(),
 });
 
+/** The branch a Git connection deploys from when none is given. */
+export const DEFAULT_GIT_BRANCH = 'main';
+/** The workflow file a Git connection trusts when none is given: the one `weld app init` writes. */
+export const DEFAULT_GIT_WORKFLOW = 'deploy-weld-app.yml';
+
+const GIT_REPOSITORY = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;
+const GIT_WORKFLOW = /^[A-Za-z0-9._-]+\.ya?ml$/;
+// eslint-disable-next-line no-control-regex -- git refuses control characters in branch names
+const GIT_BRANCH_FORBIDDEN = /[\u0000-\u001f\u007f ~^:?*[\\]/;
+
+/** `owner/name` of a GitHub repository. */
+export function isGitRepository(text: string): boolean {
+  if (!GIT_REPOSITORY.test(text)) return false;
+  const name = text.slice(text.indexOf('/') + 1);
+  return name !== '.' && name !== '..';
+}
+
+/** A workflow file name in `.github/workflows`. */
+export function isGitWorkflow(name: string): boolean {
+  return GIT_WORKFLOW.test(name);
+}
+
+/**
+ * What someone pastes for a repository, as `owner/name`: a GitHub URL or a
+ * clone address loses its host and `.git`.
+ */
+export function normalizeGitRepository(text: string): string {
+  let repository = text.trim();
+  while (repository.endsWith('/')) repository = repository.slice(0, -1);
+  return repository
+    .replace(/^(?:https?:\/\/)?(?:www\.)?github\.com[/:]/i, '')
+    .replace(/^git@github\.com:/i, '')
+    .replace(/\.git$/i, '');
+}
+
+/** A branch name `git check-ref-format --branch` accepts. */
+export function isGitBranch(name: string): boolean {
+  return (
+    name.length > 0 &&
+    !/^[-/.]/.test(name) &&
+    !/[/.]$/.test(name) &&
+    !name.endsWith('.lock') &&
+    !name.includes('..') &&
+    !name.includes('//') &&
+    !name.includes('/.') &&
+    !name.includes('@{') &&
+    name !== '@' &&
+    !GIT_BRANCH_FORBIDDEN.test(name)
+  );
+}
+
+/**
+ * Connect a GitHub repository to an app (`PUT /api/user-apps/:id/git`): a
+ * run of its workflow file on its branch deploys versions with GitHub's OIDC
+ * token, no API key.
+ */
+export const connectUserAppGitSchema = z.object({
+  repository: z.string().min(3).max(200).refine(isGitRepository, 'a GitHub repository as owner/name'),
+  branch: z.string().min(1).max(255).refine(isGitBranch, 'a branch name').optional(),
+  workflow: z
+    .string()
+    .min(6)
+    .max(255)
+    .refine(isGitWorkflow, 'a workflow file name, such as deploy-weld-app.yml')
+    .optional(),
+});
+
 /** Submit an app for public-store review. */
 export const submitUserAppSchema = z.object({
   notes: z.string().max(2000).optional(),
@@ -378,11 +445,27 @@ export const userAppSchema = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
   deletedAt: z.string().nullable(),
+  gitRepository: z.string().nullable(),
+  gitBranch: z.string().nullable(),
+  gitWorkflow: z.string().nullable(),
+  gitRepositoryId: z.string().nullable(),
+  gitConnectedBy: z.string().nullable(),
+  gitConnectedAt: z.string().nullable(),
 });
 
-/** An app as the store lists it: no lifecycle webhook or Stripe ids, plus this workspace's install state. */
+/** An app as the store lists it: no lifecycle webhook, Stripe ids or repository, plus this workspace's install state. */
 export const userAppStoreListingSchema = userAppSchema
-  .omit({ webhookUrl: true, stripeProductId: true, stripePriceId: true })
+  .omit({
+    webhookUrl: true,
+    stripeProductId: true,
+    stripePriceId: true,
+    gitRepository: true,
+    gitBranch: true,
+    gitWorkflow: true,
+    gitRepositoryId: true,
+    gitConnectedBy: true,
+    gitConnectedAt: true,
+  })
   .extend({
     isInstalled: z.boolean(),
     pendingScopes: scopeListSchema.nullable(),
@@ -404,6 +487,7 @@ export const userAppVersionSchema = z.object({
   createdBy: z.string(),
   publishedAt: z.string().nullable(),
   createdAt: z.string(),
+  gitCommit: z.string().nullable(),
 });
 
 /** A `user_app_installs` row (a workspace's consent grant). */

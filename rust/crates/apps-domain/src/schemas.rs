@@ -17,6 +17,15 @@ const SCOPE_MESSAGE: &str = "scope must look like resource:action, resource:* or
 const ICON_MESSAGE: &str = "icon must be a short Lucide name or a public logo URL";
 const WEBHOOK_MESSAGE: &str = "webhookUrl must be a public https URL with a DNS hostname (no private, link-local, loopback, metadata, or IP-literal hosts)";
 const SLUG_MESSAGE: &str = "lowercase letters, digits, dashes, underscores";
+const GIT_REPOSITORY_MESSAGE: &str = "a GitHub repository as owner/name";
+const GIT_BRANCH_MESSAGE: &str = "a branch name";
+const GIT_WORKFLOW_MESSAGE: &str = "a workflow file name, such as deploy-weld-app.yml";
+
+/// The branch a connection deploys from when none is given.
+pub const DEFAULT_GIT_BRANCH: &str = "main";
+/// The workflow file a connection trusts when none is given: the one
+/// `weld app init` writes.
+pub const DEFAULT_GIT_WORKFLOW: &str = "deploy-weld-app.yml";
 
 fn regex(pattern: &str) -> Regex {
     Regex::new(pattern).expect("the schema pattern compiles")
@@ -27,6 +36,39 @@ static SEMVER: LazyLock<Regex> = LazyLock::new(|| regex(r"^[0-9]+\.[0-9]+\.[0-9]
 static SLUG: LazyLock<Regex> = LazyLock::new(|| regex("^[a-z][a-z0-9_-]*$"));
 static SNAKE: LazyLock<Regex> = LazyLock::new(|| regex("^[a-z][a-z0-9_]*$"));
 static NAV_PATH: LazyLock<Regex> = LazyLock::new(|| regex("(?i)^/(?:[a-z0-9][a-z0-9/_-]*)?$"));
+/// GitHub's owner (39 characters, no leading dash) and repository names.
+static GIT_REPOSITORY: LazyLock<Regex> =
+    LazyLock::new(|| regex("^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$"));
+static GIT_WORKFLOW: LazyLock<Regex> = LazyLock::new(|| regex(r"^[A-Za-z0-9._-]+\.ya?ml$"));
+
+/// `owner/name` of a GitHub repository; `.` and `..` are not names.
+pub fn is_git_repository(text: &str) -> bool {
+    GIT_REPOSITORY.is_match(text)
+        && text
+            .split_once('/')
+            .is_some_and(|(_, name)| name != "." && name != "..")
+}
+
+/// A branch name `git check-ref-format --branch` accepts.
+pub fn is_git_branch(name: &str) -> bool {
+    !name.is_empty()
+        && !name.starts_with(['-', '/', '.'])
+        && !name.ends_with(['/', '.'])
+        && name.strip_suffix(".lock").is_none()
+        && !name.contains("..")
+        && !name.contains("//")
+        && !name.contains("/.")
+        && !name.contains("@{")
+        && name != "@"
+        && name.chars().all(|c| {
+            !c.is_control() && !matches!(c, ' ' | '~' | '^' | ':' | '?' | '*' | '[' | '\\')
+        })
+}
+
+/// A workflow file name in `.github/workflows`.
+pub fn is_git_workflow(name: &str) -> bool {
+    GIT_WORKFLOW.is_match(name)
+}
 
 /// `z.string().url().max(max)`.
 fn url_text(max: usize) -> Text {
@@ -195,6 +237,54 @@ pub fn update_app(issues: &mut Issues, body: &Map<String, Value>) -> UpdateApp {
         privacy_url,
         screenshots,
         webhook_url,
+    }
+}
+
+/// `connectUserAppGitSchema`: the repository, branch and workflow file an
+/// app deploys from.
+pub struct GitConnection {
+    pub repository: String,
+    pub branch: String,
+    pub workflow: String,
+}
+
+/// `connectUserAppGitSchema`.
+pub fn git_connection(issues: &mut Issues, body: &Map<String, Value>) -> GitConnection {
+    let repository = issues.pattern(
+        body,
+        "repository",
+        Presence::Required,
+        Some(3),
+        Some(200),
+        is_git_repository,
+        GIT_REPOSITORY_MESSAGE,
+    );
+    let branch = issues.pattern(
+        body,
+        "branch",
+        Presence::Optional,
+        Some(1),
+        Some(255),
+        is_git_branch,
+        GIT_BRANCH_MESSAGE,
+    );
+    let workflow = issues.pattern(
+        body,
+        "workflow",
+        Presence::Optional,
+        Some(6),
+        Some(255),
+        is_git_workflow,
+        GIT_WORKFLOW_MESSAGE,
+    );
+    GitConnection {
+        repository: repository.into_option().unwrap_or_default(),
+        branch: branch
+            .into_option()
+            .unwrap_or_else(|| DEFAULT_GIT_BRANCH.to_owned()),
+        workflow: workflow
+            .into_option()
+            .unwrap_or_else(|| DEFAULT_GIT_WORKFLOW.to_owned()),
     }
 }
 
@@ -555,6 +645,37 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn git_connections_take_github_names_and_default_the_rest() {
+        let body = json!({ "repository": "weldsuite/weldcoach" });
+        let mut issues = Issues::default();
+        let connection = git_connection(&mut issues, body.as_object().expect("an object"));
+        assert!(issues.finish().is_ok());
+        assert_eq!(connection.repository, "weldsuite/weldcoach");
+        assert_eq!(connection.branch, DEFAULT_GIT_BRANCH);
+        assert_eq!(connection.workflow, DEFAULT_GIT_WORKFLOW);
+
+        for bad in [
+            "weldcoach",
+            "-weld/app",
+            "weld/app/extra",
+            "weld/..",
+            "https://github.com/weld/app",
+        ] {
+            assert!(!is_git_repository(bad), "{bad}");
+        }
+        assert!(is_git_repository("Weld-Suite/my.app_2"));
+        for bad in [
+            "", "-x", "a..b", "a b", "x.lock", "a/.b", "feat:x", "@", "a//b",
+        ] {
+            assert!(!is_git_branch(bad), "{bad:?}");
+        }
+        assert!(is_git_branch("release/1.2"));
+        assert!(is_git_workflow("deploy.yaml"));
+        assert!(!is_git_workflow("../deploy.yml"));
+        assert!(!is_git_workflow("deploy.sh"));
+    }
 
     #[test]
     fn manifests_flatten_like_zod() {

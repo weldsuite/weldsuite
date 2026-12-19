@@ -45,6 +45,7 @@ mod desk;
 mod drive;
 mod flow;
 mod gates;
+mod git_deploy;
 mod hooks;
 mod host;
 mod inbox;
@@ -176,8 +177,11 @@ pub(crate) fn master_db_of(state: &ExternalApiState, caller: &crud::Caller) -> P
 /// caller's address sits in `X-Forwarded-For`, for `/v1/oauth/token`'s
 /// limit; `HETZNER_DNS_API_TOKEN` and `WELDHOST_NAMESERVERS`: WeldHost's DNS
 /// host, as WeldHost's own routes read them).
-pub const ENV_KEYS: [&str; 6] = [
+pub const ENV_KEYS: [&str; 8] = [
     "ENVIRONMENT",
+    // This server's API origin: what a GitHub Actions run asks its token for.
+    "PUBLIC_API_URL",
+    "APP_API_PUBLIC_URL",
     "WELDSUITE_APP_PUBLISHER_WORKSPACE_IDS",
     "R2_PUBLIC_URL",
     "TRUSTED_PROXIES",
@@ -319,6 +323,13 @@ fn weldapps(router: Router<ExternalApiState>) -> Router<ExternalApiState> {
                 .layer(DefaultBodyLimit::max(64 * 1024 * 1024)),
         )
         .route("/user-apps/{id}/submit", post(user_apps::submit))
+        // Before authentication: a GitHub Actions run's OIDC token is the
+        // credential.
+        .route("/user-apps/git-deploys", get(git_deploy::describe))
+        .route(
+            "/user-apps/git-deploys/{code}",
+            post(git_deploy::deploy).layer(DefaultBodyLimit::max(64 * 1024 * 1024)),
+        )
         .route(
             "/user-apps/{id}/dev-session",
             put(user_apps::put_dev_session).delete(user_apps::delete_dev_session),

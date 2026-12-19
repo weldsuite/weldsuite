@@ -273,7 +273,7 @@ export function useBridgeHost(options: BridgeHostOptions): ReactNode {
     if (!url) {
       throw new BridgeRequestError(
         opts.usesPlatformSession
-          ? 'Only app-api paths under /api/ are available to this app'
+          ? 'Only paths under /api/ or /v1/ are available to this app'
           : 'Only external API paths under /v1/ are available to apps',
       );
     }

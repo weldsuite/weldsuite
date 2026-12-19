@@ -105,7 +105,7 @@ describe('env helpers', () => {
   it('derives test hosts from WELD_API_URL', () => {
     process.env.WELD_API_URL = 'https://api.test.weldsuite.eu';
     assert.equal(resolveAppApiUrl(), 'https://app.test.weldsuite.eu');
-    assert.equal(resolveLoginUrl(), 'https://developer-test.weldsuite.org');
+    assert.equal(resolveLoginUrl(), 'https://app.test.weldsuite.eu');
     assert.equal(resolvePlatformUrl(), 'https://app.test.weldsuite.eu');
   });
 

@@ -35,7 +35,7 @@ Options:
   --no-shell         Skip the local shell (platform preview registration only)
   --no-open          Do not open a browser automatically
   --tunnel           Expose Vite over HTTPS via cloudflared
-  --user-id <id>     Clerk user id that should see the preview (required
+  --user-id <id>     WeldSuite user id that should see the preview (required
                      with a workspace API key; personal keys infer it)
 
 Requires weld login or WELD_API_KEY. Optional WELD_DEV_USER_ID is equivalent to --user-id.

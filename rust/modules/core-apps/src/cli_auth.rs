@@ -3,8 +3,8 @@
 //!
 //! - `POST /device` (public): a pending session, with the codes;
 //! - `POST /token` (public): the CLI polls until the key is minted (once);
-//! - `POST /approve` (session + workspace): the developer portal confirms and
-//!   mints a personal `wsk_` key.
+//! - `POST /approve` (session + workspace): the platform's `/cli-auth` page
+//!   confirms and mints a personal `wsk_` key.
 //!
 //! Sessions live in the workspace cache for ten minutes. No entity events:
 //! credentials are infrastructure, as for API keys.
@@ -101,35 +101,48 @@ fn default_external_api_url(environment: Option<&str>) -> &'static str {
     }
 }
 
-/// The developer portals a login may send the developer to.
-const ALLOWED_LOGIN_HOSTS: [&str; 4] = [
-    "developer.weldsuite.org",
-    "developer-test.weldsuite.org",
-    "localhost",
-    "127.0.0.1",
-];
+/// Hosts of a platform running on the developer's own machine.
+const LOCAL_LOGIN_HOSTS: [&str; 2] = ["localhost", "127.0.0.1"];
 
-/// `resolveLoginUrl`: only first-party developer portals (no open redirect).
-fn resolve_login_url(requested: Option<&str>, environment: Option<&str>) -> String {
-    let fallback = if is_test_environment(environment) {
-        "https://developer-test.weldsuite.org"
-    } else {
-        "https://developer.weldsuite.org"
-    }
-    .to_owned();
+/// The platform's dev port (`apps/web/platform`), for a local host without one.
+const LOCAL_PLATFORM_PORT: u16 = 3000;
+
+/// This install's platform, where `/cli-auth` approves a login:
+/// `PUBLIC_APP_URL`'s origin, else the hosted EU install's.
+fn own_platform_origin(environment: Option<&str>, public_app_url: Option<&str>) -> String {
+    public_app_url
+        .and_then(|url| url::Url::parse(url.trim()).ok())
+        .filter(|url| matches!(url.scheme(), "https" | "http"))
+        .map(|url| url.origin().ascii_serialization())
+        .filter(|origin| origin != "null")
+        .unwrap_or_else(|| {
+            if is_test_environment(environment) {
+                "https://app.test.weldsuite.eu"
+            } else {
+                "https://app.weldsuite.eu"
+            }
+            .to_owned()
+        })
+}
+
+/// `resolveLoginUrl`: this install's platform, or one on the developer's own
+/// machine (no open redirect). Anything else, the retired developer portals
+/// older CLIs still ask for included, gets this install's platform.
+fn resolve_login_url(
+    requested: Option<&str>,
+    environment: Option<&str>,
+    public_app_url: Option<&str>,
+) -> String {
+    let own = own_platform_origin(environment, public_app_url);
     let Some(Ok(mut url)) = requested.map(url::Url::parse) else {
-        return fallback;
+        return own;
     };
     let host = url.host_str().unwrap_or_default().to_owned();
-    let allowed = ALLOWED_LOGIN_HOSTS.contains(&host.as_str());
-    if url.scheme() != "https" && !(url.scheme() == "http" && allowed) {
-        return fallback;
+    if !LOCAL_LOGIN_HOSTS.contains(&host.as_str()) || !matches!(url.scheme(), "http" | "https") {
+        return own;
     }
-    if !allowed {
-        return fallback;
-    }
-    if (host == "localhost" || host == "127.0.0.1") && url.port().is_none() {
-        let _ = url.set_port(Some(3202));
+    if url.port().is_none() {
+        let _ = url.set_port(Some(LOCAL_PLATFORM_PORT));
     }
     url.origin().ascii_serialization()
 }
@@ -181,7 +194,11 @@ async fn device(
         async {
             let requested = validate(&headers, &body, schemas::cli_device)?;
             let overrides = &public.overrides;
-            let login_url = resolve_login_url(requested.as_deref(), overrides.env(&state, "ENVIRONMENT"));
+            let login_url = resolve_login_url(
+                requested.as_deref(),
+                overrides.env(&state, "ENVIRONMENT"),
+                overrides.env(&state, "PUBLIC_APP_URL"),
+            );
             let device_code = random_hex(32);
             let user_code = generate_user_code();
             let display = format_user_code(&user_code);
@@ -497,21 +514,55 @@ mod tests {
 
     #[test]
     fn login_urls_stay_first_party() {
+        let own = Some("https://app.test.weldsuite.eu/");
         assert_eq!(
-            resolve_login_url(Some("http://localhost/anything"), Some("test")),
-            "http://localhost:3202"
+            resolve_login_url(Some("http://localhost/anything"), Some("test"), own),
+            "http://localhost:3000"
         );
         assert_eq!(
-            resolve_login_url(Some("https://evil.example.com"), Some("test")),
-            "https://developer-test.weldsuite.org"
+            resolve_login_url(Some("http://127.0.0.1:5173"), None, own),
+            "http://127.0.0.1:5173"
         );
         assert_eq!(
-            resolve_login_url(None, Some("production")),
-            "https://developer.weldsuite.org"
+            resolve_login_url(Some("https://evil.example.com"), Some("production"), own),
+            "https://app.test.weldsuite.eu"
         );
         assert_eq!(
-            resolve_login_url(Some("http://developer.weldsuite.org"), None),
-            "http://developer.weldsuite.org"
+            resolve_login_url(None, Some("production"), own),
+            "https://app.test.weldsuite.eu"
+        );
+        assert_eq!(
+            resolve_login_url(Some("file://localhost/etc"), None, own),
+            "https://app.test.weldsuite.eu"
+        );
+    }
+
+    #[test]
+    fn retired_developer_portals_get_the_platform() {
+        for portal in [
+            "https://developer.weldsuite.org",
+            "https://developer-test.weldsuite.org",
+        ] {
+            assert_eq!(
+                resolve_login_url(Some(portal), None, Some("https://weldsuite.example.com")),
+                "https://weldsuite.example.com"
+            );
+        }
+    }
+
+    #[test]
+    fn without_a_public_app_url_the_hosted_platform() {
+        assert_eq!(
+            resolve_login_url(None, Some("production"), None),
+            "https://app.weldsuite.eu"
+        );
+        assert_eq!(
+            resolve_login_url(None, Some("test"), None),
+            "https://app.test.weldsuite.eu"
+        );
+        assert_eq!(
+            resolve_login_url(None, None, Some("not a url")),
+            "https://app.weldsuite.eu"
         );
     }
 }

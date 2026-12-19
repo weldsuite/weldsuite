@@ -28,6 +28,7 @@ const RESERVED_SLUGS: &[&str] = &[
     "appstore",
     "auth",
     "call-room",
+    "cli-auth",
     "documents",
     "invite",
     "new-chat",

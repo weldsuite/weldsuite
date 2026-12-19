@@ -2,8 +2,10 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
-import { apiRequest, CliError, loadConfig, resolveAppId } from '../api.js';
+import { ApiError, apiRequest, CliError, loadConfig, resolveAppId, type CliConfig } from '../api.js';
 import { flagBool, flagString, type ParsedArgs } from '../args.js';
+import { defaultExternalApiUrl } from '../env.js';
+import { gitDeployAudience, githubOidcAvailable, githubOidcToken } from '../github-oidc.js';
 import { bold, cyan, dim, info, success } from '../log.js';
 import { loadManifest } from '../manifest.js';
 
@@ -17,8 +19,15 @@ Options:
   --dir <dir>            Bundle directory to upload (default: dist)
   --changelog <text>     Changelog entry for this version
   --skip-build           Upload the existing bundle without rebuilding
+  --github               Deploy with the GitHub Actions run's OIDC token
+                         (POST /v1/user-apps/git-deploys/:code). The default in
+                         a GitHub Actions job with id-token: write and no
+                         WELD_API_KEY.
 
-Requires weld login or WELD_API_KEY. The app must exist — run ${cyan('weld app create')} first.
+Requires weld login or WELD_API_KEY, or, in GitHub Actions, a repository
+connected to the app in WeldSuite (Apps → Manage → the app → Deploy from
+GitHub). The app must exist — run ${cyan('weld app create')} first. From
+GitHub, a version already in use gets the commit appended (1.2.0+0a1b2c3).
 `;
 
 const MIME_TYPES: Record<string, string> = {
@@ -107,11 +116,34 @@ export function formatBytes(total: number): string {
   return `${(total / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+/**
+ * Deploy with the run's OIDC token: `--github`, or a GitHub Actions job that
+ * may ask for one and has no WELD_API_KEY.
+ */
+export function deploysFromGithub(args: ParsedArgs, env: Record<string, string | undefined> = process.env): boolean {
+  return flagBool(args.flags, 'github') || (!env.WELD_API_KEY && githubOidcAvailable(env));
+}
+
+/** Where the bundle goes, and with which credential. */
+async function target(args: ParsedArgs, code: string): Promise<{ config: CliConfig; path: string; github: boolean }> {
+  if (deploysFromGithub(args)) {
+    const apiUrl = defaultExternalApiUrl();
+    const token = await githubOidcToken(await gitDeployAudience(apiUrl));
+    return {
+      config: { apiKey: token, apiUrl, fromEnv: true },
+      path: `/v1/user-apps/git-deploys/${encodeURIComponent(code)}`,
+      github: true,
+    };
+  }
+  const config = loadConfig();
+  const appId = await resolveAppId(config, code);
+  return { config, path: `/v1/user-apps/${encodeURIComponent(appId)}/versions`, github: false };
+}
+
 export async function run(args: ParsedArgs): Promise<void> {
   const cwd = process.cwd();
-  const config = loadConfig();
   const manifest = await loadManifest(cwd);
-  const appId = await resolveAppId(config, manifest.code);
+  const { config, path, github } = await target(args, manifest.code);
 
   if (!flagBool(args.flags, 'skip-build')) {
     const runner = detectRunner(cwd);
@@ -148,12 +180,19 @@ export async function run(args: ParsedArgs): Promise<void> {
     form.append('files', new Blob([new Uint8Array(file.bytes)], { type: mimeType(file.path) }), file.path);
   }
 
-  const version = await apiRequest<{ version?: string; status?: string } | undefined>(
-    config,
-    'POST',
-    `/v1/user-apps/${encodeURIComponent(appId)}/versions`,
-    { form },
-  );
+  let version: { version?: string; status?: string } | undefined;
+  try {
+    version = await apiRequest<{ version?: string; status?: string } | undefined>(config, 'POST', path, { form });
+  } catch (error) {
+    if (github && error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+      throw new ApiError(
+        `${error.message}\nConnect this repository, branch and workflow to the app in WeldSuite: Apps → Manage → ${manifest.name} → Deploy from GitHub.`,
+        error.code,
+        error.status,
+      );
+    }
+    throw error;
+  }
 
   success(
     `Deployed ${bold(manifest.name)} ${bold(version?.version ?? manifest.version)}` +

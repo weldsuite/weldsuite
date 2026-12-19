@@ -86,6 +86,12 @@ where
                 .route_layer(develop())
                 .layer(DefaultBodyLimit::max(MAX_UPLOAD_BODY)),
         )
+        .route(
+            "/{id}/git",
+            axum::routing::put(connect_git)
+                .delete(disconnect_git)
+                .route_layer(develop()),
+        )
         .route("/{id}/submit", post(submit).route_layer(publish()))
         // Platform staff only, checked in the handler (master `admin_users`).
         .route("/{id}/review", post(review))
@@ -687,6 +693,101 @@ async fn update(
             if !data.is_active.is_absent() {
                 drop_asset_cache(&caller, &state, text(&app, "code")).await;
             }
+            Ok(Data(updated).into_response())
+        }
+        .await,
+    )
+}
+
+/// `PUT /:id/git`: connect a GitHub repository. A run of its workflow file
+/// on its branch may then deploy versions with GitHub's OIDC token, as the
+/// caller, at `/v1/user-apps/git-deploys/:code` (ADR APPS-012). The
+/// repository's GitHub id, pinned by the first deploy, is kept when the same
+/// repository is connected again, so editing the branch or workflow never
+/// trusts a repository recreated under that name: only disconnecting clears
+/// the pin, and the deploy route's refusal says so.
+async fn connect_git(
+    State(state): State<CoreAppsState>,
+    caller: Caller,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    answer(
+        async {
+            const FAILED: &str = "Failed to connect the repository";
+            let data = validate(&headers, &body, schemas::git_connection)?;
+            let master = caller.master(&state);
+            let app = owned_app(&master, &id, &caller.workspace_id)
+                .await
+                .or_internal(FAILED)?
+                .ok_or_else(|| app_not_found(&id))?;
+            let same_repository = app["gitRepository"]
+                .as_str()
+                .is_some_and(|connected| connected.eq_ignore_ascii_case(&data.repository));
+            let pinned = app["gitRepositoryId"]
+                .as_str()
+                .filter(|_| same_repository)
+                .map(str::to_owned);
+            let now = now_tz();
+            let updated = user_apps::Entity::update_many()
+                .col_expr(
+                    user_apps::Column::GitRepository,
+                    Expr::value(data.repository),
+                )
+                .col_expr(user_apps::Column::GitBranch, Expr::value(data.branch))
+                .col_expr(user_apps::Column::GitWorkflow, Expr::value(data.workflow))
+                .col_expr(user_apps::Column::GitRepositoryId, Expr::value(pinned))
+                .col_expr(
+                    user_apps::Column::GitConnectedBy,
+                    Expr::value(caller.user_id.clone()),
+                )
+                .col_expr(user_apps::Column::GitConnectedAt, Expr::value(now))
+                .col_expr(user_apps::Column::UpdatedAt, Expr::value(now))
+                .filter(user_apps::Column::Id.eq(&id))
+                .exec_with_returning(&orm(&master))
+                .await
+                .or_internal(FAILED)?;
+            let updated = row(returned(updated, FAILED)?);
+            caller.publish(&state, USER_APP_UPDATED, &id, &updated);
+            Ok(Data(updated).into_response())
+        }
+        .await,
+    )
+}
+
+/// `DELETE /:id/git`: disconnect the repository; its runs deploy no more.
+async fn disconnect_git(
+    State(state): State<CoreAppsState>,
+    caller: Caller,
+    Path(id): Path<String>,
+) -> Response {
+    answer(
+        async {
+            const FAILED: &str = "Failed to disconnect the repository";
+            let master = caller.master(&state);
+            owned_app(&master, &id, &caller.workspace_id)
+                .await
+                .or_internal(FAILED)?
+                .ok_or_else(|| app_not_found(&id))?;
+            let none = || Expr::value(None::<String>);
+            let updated = user_apps::Entity::update_many()
+                .col_expr(user_apps::Column::GitRepository, none())
+                .col_expr(user_apps::Column::GitBranch, none())
+                .col_expr(user_apps::Column::GitWorkflow, none())
+                .col_expr(user_apps::Column::GitRepositoryId, none())
+                .col_expr(user_apps::Column::GitConnectedBy, none())
+                .col_expr(
+                    user_apps::Column::GitConnectedAt,
+                    Expr::value(None::<OffsetDateTime>),
+                )
+                .col_expr(user_apps::Column::UpdatedAt, Expr::value(now_tz()))
+                .filter(user_apps::Column::Id.eq(&id))
+                .exec_with_returning(&orm(&master))
+                .await
+                .or_internal(FAILED)?;
+            let updated = row(returned(updated, FAILED)?);
+            caller.publish(&state, USER_APP_UPDATED, &id, &updated);
             Ok(Data(updated).into_response())
         }
         .await,
@@ -1361,6 +1462,7 @@ async fn install(
                 &caller.workspace_id,
                 "install",
                 &granted,
+                None,
             )
             .await
             .or_internal(FAILED)?;

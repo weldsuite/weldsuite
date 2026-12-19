@@ -107,6 +107,30 @@ pub struct Model {
     pub updated_at: TimeDateTimeWithTimeZone,
     #[serde(rename = "deletedAt", with = "crate::js::timestamptz::option")]
     pub deleted_at: Option<TimeDateTimeWithTimeZone>,
+    /// The GitHub repository (`owner/repo`) connected to the app: a workflow
+    /// there may deploy versions with GitHub's OIDC token instead of a key.
+    #[sea_orm(column_type = "String(StringLen::N(200))")]
+    #[serde(rename = "gitRepository")]
+    pub git_repository: Option<String>,
+    /// The branch the connected workflow must run on.
+    #[sea_orm(column_type = "String(StringLen::N(255))")]
+    #[serde(rename = "gitBranch")]
+    pub git_branch: Option<String>,
+    /// The workflow file (`deploy-weld-app.yml`) that may deploy.
+    #[sea_orm(column_type = "String(StringLen::N(255))")]
+    #[serde(rename = "gitWorkflow")]
+    pub git_workflow: Option<String>,
+    /// GitHub's id of the repository, pinned by the first deploy, so a
+    /// repository later created under the same name can't deploy.
+    #[sea_orm(column_type = "String(StringLen::N(30))")]
+    #[serde(rename = "gitRepositoryId")]
+    pub git_repository_id: Option<String>,
+    /// The member who connected the repository; its deploys are theirs.
+    #[sea_orm(column_type = "String(StringLen::N(255))")]
+    #[serde(rename = "gitConnectedBy")]
+    pub git_connected_by: Option<String>,
+    #[serde(rename = "gitConnectedAt", with = "crate::js::timestamptz::option")]
+    pub git_connected_at: Option<TimeDateTimeWithTimeZone>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

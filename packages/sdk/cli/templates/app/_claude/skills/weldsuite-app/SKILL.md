@@ -184,13 +184,13 @@ Env: `WELD_API_KEY` (a `wsk_…` workspace API key with `user-apps:manage`, from
 | `weld app init [dir] [--name --code]` | Scaffold a new app (Vite + React + SDK + manifest + this skill + GitHub Actions deploy workflow). |
 | `weld app create [dir]` | Scaffold if needed, then register the app from `weldapp.json`. |
 | `weld app dev [--port --shell-port --no-shell --no-open --tunnel --user-id]` | Local shell (sidebar chrome + real bridge) + Vite. Also registers `/apps/{code}` for the platform. Bare tab: `npm run dev` + SDK `localDev`. |
-| `weld app deploy [--dir dist] [--changelog text] [--skip-build]` | Validate manifest → run build → upload `dist/**` as a new version. |
+| `weld app deploy [--dir dist] [--changelog text] [--skip-build] [--github]` | Validate manifest → run build → upload `dist/**` as a new version. `--github` (the default in GitHub Actions with `id-token: write` and no key) deploys with the run's OIDC token. |
 | `weld app publish [--notes text]` | Submit for public app-store review. |
 | `weld app list` | Table of your apps (code, name, visibility, review status, installs). |
 | `weld skill install [--force]` | Install this skill + CLAUDE.md snippet into another project. |
 | `weld --help` / `weld --version` | Help / version. |
 
-**CI/CD:** scaffold ships `.github/workflows/deploy-weld-app.yml`. Set secret `WELD_API_KEY`; optionally set variable `WELD_API_URL` for the test API. Bump `weldapp.json` `version` (semver) before each deploy commit. Use `publish` only for store review (workflow_dispatch input), not on every push. Other CI: same env + `npm install -g @weldsuite/cli` + `weld app deploy`.
+**CI/CD:** scaffold ships `.github/workflows/deploy-weld-app.yml`. Connect the repository to the app in WeldSuite (Apps → Manage → the app → Deploy from GitHub: repository, branch, workflow file); every push to that branch then deploys with GitHub's OIDC token, no secret. Optionally set variable `WELD_API_URL` for the test API. Raise `weldapp.json` `version` for a release; an unchanged version deploys with the commit appended (`1.2.0+0a1b2c3`). Use `publish` only for store review (workflow_dispatch input, needs a `WELD_API_KEY` secret), not on every push. Other CI: `WELD_API_KEY` + `npm install -g @weldsuite/cli` + `weld app deploy`.
 
 ## 7. Definition of Done for a WeldSuite app change
 

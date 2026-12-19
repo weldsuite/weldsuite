@@ -610,6 +610,20 @@
       "when": 1796937646815,
       "tag": "0086_drive_link_registry",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1797712563375,
+      "tag": "0087_user_app_token_acting_member",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1797715031719,
+      "tag": "0088_user_app_git_connection",
+      "breakpoints": true
     }
   ]
 }

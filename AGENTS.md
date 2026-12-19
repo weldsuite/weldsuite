@@ -148,8 +148,6 @@ WeldSocial have no mobile app.
 **`apps/desktop/`**: Electron shell around the platform.
 **`apps/tools/`**: `storybook`, `test-dashboard`, `collab-rooms` (the
 Docs/Sheets/Board rooms on Node for Kubernetes).
-**`apps/hosted-apps/`**: first-party WeldApps, deployed with `weld app deploy`,
-never compiled into the platform (see its README).
 **`rust/`**: the backend: one binary (`rust/bins/weldsuite`: the server, its
 crons and queue consumers, the migrations), the modules (`rust/modules`), the
 shared and domain crates (`rust/crates`), the schema (`rust/crates/schema`),
@@ -488,6 +486,9 @@ tool by name; plain `/mcp` lists only `search_tools`, `call_read_tool`,
 - Commit a plan, design note or other internal document (see "Design docs and
   ADRs").
 - Edit `apps/web/platform/src/routeTree.gen.ts` (generated).
+- Put a WeldApp in this repository, first-party ones included: each app is
+  its own repository (WeldCoach is `weldsuite/weldcoach`), deployed by
+  upload or from a connected Git repository.
 - Write a migration without the user's approval.
 - Bypass `/autopilot`'s four hard stops (interview, can't reproduce,
   migration, PR open).

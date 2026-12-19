@@ -24,10 +24,13 @@ describe('resolveProxyUrl', () => {
     expect(resolveProxyUrl({ apiBase: API, appCode: 'demo', usesPlatformSession: false, path: 'https://evil.test/v1/x' })).toBeNull();
   });
 
-  it('lets official apps call app-api under /api/ only', () => {
+  it('lets official apps call app-api under /api/, and /v1/ through the gateway', () => {
     expect(resolveProxyUrl({ apiBase: `${API}/`, appCode: 'official-app', usesPlatformSession: true, path: '/api/products' })).toBe(
       `${API}/api/products`,
     );
+    expect(
+      resolveProxyUrl({ apiBase: API, appCode: 'official-app', usesPlatformSession: true, path: '/v1/app-storage/kv/settings' }),
+    ).toBe(`${API}/api/user-apps/code/official-app/gateway/v1/app-storage/kv/settings`);
     expect(resolveProxyUrl({ apiBase: API, appCode: 'official-app', usesPlatformSession: true, path: '/public/x' })).toBeNull();
   });
 });

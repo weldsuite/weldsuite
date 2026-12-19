@@ -15,10 +15,10 @@
 //! public bucket (`STORAGE`, the Files port's public store).
 //!
 //! Outbound HTTP (the app gateway's forward to external-api, lifecycle
-//! webhooks) goes through [`HttpTransport`]: reqwest in a deployment, the
-//! conformance harness's outbound bridge in tests. external-api is not ported
-//! yet, so the gateway forwards to `EXTERNAL_API_URL` over HTTP, as app-api
-//! does without its `EXTERNAL_API` service binding.
+//! webhooks) goes through [`HttpTransport`]: reqwest in a deployment, a
+//! stub in tests. The gateway forwards to `EXTERNAL_API_URL` over HTTP (the
+//! chart points it at the release's own Service), with a session token that
+//! acts as the member using the app.
 //!
 //! Billing (Stripe subscriptions, Connect payouts) is Global-only: these
 //! routes only read the columns Stripe's webhooks write, as app-api does.

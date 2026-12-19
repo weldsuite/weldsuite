@@ -28,11 +28,13 @@ use weldsuite_apps_domain::schemas;
 use weldsuite_apps_domain::scopes::{
     is_allowed_dev_session_url, is_reserved, random_hex, sha256_hex,
 };
+use weldsuite_catalogs::entity_events::{USER_APP_PUBLISHED, USER_APP_UPDATED};
 use weldsuite_db::{PgPool, orm};
+use weldsuite_events::{EntityEventPublisher, EventContext, publish_entity_event};
 use weldsuite_kit::ApiError;
 use weldsuite_kit::id::generate_id;
 use weldsuite_kit::validation::{Field, Issues, json_body, query_values};
-use weldsuite_ports::{DynFileStore, PutOptions, StorageBuckets};
+use weldsuite_ports::{DynCache, DynFileStore, PutOptions, StorageBuckets};
 use weldsuite_schema::master::{
     user_app_dev_sessions, user_app_installs, user_app_oauth_clients, user_app_tokens,
     user_app_versions, user_apps,
@@ -42,7 +44,7 @@ use weldsuite_schema::tenant::workspace_installed_apps;
 use crate::session::{
     Key, KeyType, bad_request, conflict, database_error, forbidden, internal_with, not_found,
 };
-use crate::{ExternalApiState, master_db};
+use crate::{ExternalApiState, RequestApiCache, master_db};
 
 const MAX_BUNDLE_FILES: usize = 500;
 const MAX_BUNDLE_BYTES: usize = 50 * 1024 * 1024;
@@ -107,6 +109,9 @@ pub(crate) struct Developer {
     env: Option<weldsuite_kit::RequestEnv>,
     /// The public bucket (`STORAGE`), where bundles live.
     public: Option<Arc<dyn DynFileStore>>,
+    /// Where the bundle host caches a code's bundle resolution.
+    cache: Option<Arc<dyn DynCache>>,
+    events: EntityEventPublisher,
 }
 
 impl<S: Send + Sync> axum::extract::FromRequestParts<S> for Developer
@@ -121,7 +126,13 @@ where
     ) -> Result<Self, Self::Rejection> {
         let shared = <ExternalApiState as axum::extract::FromRef<S>>::from_ref(state);
         let key = Key::from_request_parts(parts, state).await?;
+        let cache = match parts.extensions.get::<RequestApiCache>() {
+            Some(RequestApiCache(cache)) => cache.clone(),
+            None => shared.cache.clone(),
+        };
         Ok(Self {
+            cache,
+            events: shared.events.clone(),
             master: master_db(&shared, &parts.extensions),
             env: parts.extensions.get::<weldsuite_kit::RequestEnv>().cloned(),
             public: parts
@@ -137,6 +148,19 @@ where
 impl Developer {
     fn actor(&self) -> &str {
         self.key.session.actor()
+    }
+
+    async fn forget_bundle(&self, code: &str) {
+        forget_bundle(self.cache.as_deref(), code).await;
+    }
+
+    /// Who the key's mutations are announced as.
+    fn event_context(&self) -> EventContext {
+        EventContext::from_ids(
+            &self.key.session.workspace_id,
+            self.key.session.clerk_org_id.as_deref(),
+            self.actor(),
+        )
     }
 
     fn official(&self, state: &ExternalApiState) -> bool {
@@ -163,7 +187,22 @@ impl Developer {
     }
 }
 
-fn respond(result: Result<Response, ApiError>) -> Response {
+/// Drop the bundle host's cached resolution of `code`, so a publish or a
+/// delete shows at once rather than after the cache's minute.
+pub(crate) async fn forget_bundle(cache: Option<&dyn DynCache>, code: &str) {
+    if code.is_empty() {
+        return;
+    }
+    if let Some(cache) = cache
+        && let Err(error) = cache
+            .delete_boxed(&weldsuite_apps_domain::asset_cache_key(code))
+            .await
+    {
+        tracing::warn!(%error, "external-api: bundle cache not cleared");
+    }
+}
+
+pub(crate) fn respond(result: Result<Response, ApiError>) -> Response {
     result.unwrap_or_else(IntoResponse::into_response)
 }
 
@@ -183,7 +222,7 @@ fn validated<T>(
     read.ok_or_else(|| crate::session::internal().into_response())
 }
 
-fn text<'a>(row: &'a Value, key: &str) -> &'a str {
+pub(crate) fn text<'a>(row: &'a Value, key: &str) -> &'a str {
     row.get(key).and_then(Value::as_str).unwrap_or_default()
 }
 
@@ -469,7 +508,7 @@ pub(crate) async fn remove(developer: Developer, Path(id): Path<String>) -> Resp
     respond(
         async {
             developer_gate(&developer)?;
-            developer.owned_app(&id).await?;
+            let app = developer.owned_app(&id).await?;
             let workspace_id = developer.key.session.workspace_id.as_str();
             let master = orm(&developer.master);
             let foreign = user_app_installs::Entity::find()
@@ -485,6 +524,7 @@ pub(crate) async fn remove(developer: Developer, Path(id): Path<String>) -> Resp
             retire_app(&master, &orm(&developer.key.db), &id, now())
                 .await
                 .map_err(|error| db_error(&error))?;
+            developer.forget_bundle(text(&app, "code")).await;
             Ok(StatusCode::NO_CONTENT.into_response())
         }
         .await,
@@ -667,7 +707,7 @@ fn content_type_for(path: &str) -> &'static str {
 }
 
 /// A parsed version upload.
-struct Upload {
+pub(crate) struct Upload {
     manifest: Value,
     changelog: Option<String>,
     files: Vec<(String, Vec<u8>)>,
@@ -675,7 +715,7 @@ struct Upload {
 }
 
 /// `parseVersionUpload`, or the 400 it answers.
-async fn parse_upload(request: Request, app_code: &str) -> Result<Upload, ApiError> {
+pub(crate) async fn parse_upload(request: Request, app_code: &str) -> Result<Upload, ApiError> {
     let entries = form_data(request)
         .await
         .ok_or_else(|| bad_request("Expected multipart/form-data"))?;
@@ -757,22 +797,120 @@ async fn upload(developer: Developer, id: String, request: Request) -> Result<Re
         .clone()
         .ok_or_else(|| internal_with("Bundle storage is not configured"))?;
     let upload = parse_upload(request, text(&app, "code")).await?;
-    let version = text(&upload.manifest, "version").to_owned();
-    let master = &orm(&developer.master);
-    let dupe: Option<String> = user_app_versions::Entity::find()
+    let stored = store_version(
+        &VersionStore {
+            master: &developer.master,
+            storage: storage.as_ref(),
+            cache: developer.cache.as_deref(),
+            events: &developer.events,
+            context: developer.event_context(),
+        },
+        NewVersion {
+            app: &app,
+            upload,
+            created_by: developer.actor(),
+            git_commit: None,
+        },
+    )
+    .await?;
+    Ok((StatusCode::CREATED, Json(json!({ "data": stored }))).into_response())
+}
+
+/// Where a new version goes: the master database, the bundle bucket, the
+/// bundle host's cache, and the entity events (as whom).
+pub(crate) struct VersionStore<'a> {
+    pub(crate) master: &'a PgPool,
+    pub(crate) storage: &'a dyn DynFileStore,
+    pub(crate) cache: Option<&'a dyn DynCache>,
+    pub(crate) events: &'a EntityEventPublisher,
+    pub(crate) context: EventContext,
+}
+
+/// A version to store: the app (a row as the routes answer it), the upload,
+/// who made it, and the commit a connected repository's workflow deployed.
+pub(crate) struct NewVersion<'a> {
+    pub(crate) app: &'a Value,
+    pub(crate) upload: Upload,
+    pub(crate) created_by: &'a str,
+    pub(crate) git_commit: Option<&'a str>,
+}
+
+/// Whether the app has a version named `version`.
+async fn version_taken(
+    master: &DatabaseConnection,
+    app_id: &str,
+    version: &str,
+) -> Result<bool, ApiError> {
+    let found: Option<String> = user_app_versions::Entity::find()
         .select_only()
         .column(user_app_versions::Column::Id)
-        .filter(user_app_versions::Column::AppId.eq(id.as_str()))
-        .filter(user_app_versions::Column::Version.eq(version.as_str()))
+        .filter(user_app_versions::Column::AppId.eq(app_id))
+        .filter(user_app_versions::Column::Version.eq(version))
         .into_tuple()
         .one(master)
         .await
         .map_err(|error| db_error(&error))?;
-    if dupe.is_some() {
+    Ok(found.is_some())
+}
+
+/// The longest version name the table holds.
+const MAX_VERSION_LENGTH: usize = 20;
+
+/// What a deploy is stored as: the manifest's version, or for a commit whose
+/// manifest version is taken, that version with the commit as build metadata
+/// (`1.2.0+0a1b2c3`), so a push without a version bump still deploys.
+async fn free_version(
+    master: &DatabaseConnection,
+    app_id: &str,
+    version: &str,
+    git_commit: Option<&str>,
+) -> Result<String, ApiError> {
+    if !version_taken(master, app_id, version).await? {
+        return Ok(version.to_owned());
+    }
+    let Some(commit) = git_commit else {
         return Err(conflict(format!(
             "Version {version} already exists for this app"
         )));
+    };
+    let tagged = with_commit(version, commit).ok_or_else(|| {
+        conflict(format!(
+            "Version {version} already exists for this app: raise the version in weldapp.json"
+        ))
+    })?;
+    if version_taken(master, app_id, &tagged).await? {
+        return Err(conflict(format!(
+            "This commit is already deployed as version {tagged}"
+        )));
     }
+    Ok(tagged)
+}
+
+/// `version+<first 7 of the commit>`, when it fits the column.
+fn with_commit(version: &str, commit: &str) -> Option<String> {
+    let short = commit.get(..7)?;
+    let tagged = format!("{version}+{short}");
+    (tagged.len() <= MAX_VERSION_LENGTH).then_some(tagged)
+}
+
+/// Store a version: its files in the bucket, its row, and (for a private,
+/// unreviewed or official app) the app rolled forward onto it; an approved
+/// public app's version waits for review. Announced as `user_app.published`,
+/// or `user_app.updated` when it went to review.
+pub(crate) async fn store_version(
+    store: &VersionStore<'_>,
+    new: NewVersion<'_>,
+) -> Result<Value, ApiError> {
+    let NewVersion {
+        app,
+        upload,
+        created_by,
+        git_commit,
+    } = new;
+    let id = text(app, "id").to_owned();
+    let code = text(app, "code").to_owned();
+    let master = &orm(store.master);
+    let version = free_version(master, &id, text(&upload.manifest, "version"), git_commit).await?;
     let version_id = generate_id("uav");
     let bundle_key = format!("user-apps/{id}/{version_id}");
     let file_count = upload.files.len();
@@ -780,7 +918,8 @@ async fn upload(developer: Developer, id: String, request: Request) -> Result<Re
         let Some(path) = sanitize_bundle_path(&name) else {
             return Err(bad_request(format!("Invalid bundle file path: {name}")));
         };
-        storage
+        store
+            .storage
             .put_boxed(
                 &format!("{bundle_key}/{path}"),
                 bytes,
@@ -792,9 +931,9 @@ async fn upload(developer: Developer, id: String, request: Request) -> Result<Re
                 crate::session::internal()
             })?;
     }
-    let publish_now = text(&app, "visibility") == "private"
-        || text(&app, "reviewStatus") != "approved"
-        || text(&app, "publisherType") == "weldsuite";
+    let publish_now = text(app, "visibility") == "private"
+        || text(app, "reviewStatus") != "approved"
+        || text(app, "publisherType") == "weldsuite";
     let now = now();
     let manifest = &upload.manifest;
     let scopes = manifest.get("scopes").cloned().unwrap_or_else(|| json!([]));
@@ -806,7 +945,7 @@ async fn upload(developer: Developer, id: String, request: Request) -> Result<Re
     let row = user_app_versions::Entity::insert(user_app_versions::ActiveModel {
         id: Set(version_id.clone()),
         app_id: Set(id.clone()),
-        version: Set(version),
+        version: Set(version.clone()),
         manifest: Set(Some(manifest.clone())),
         requested_scopes: Set(Some(scopes)),
         bundle_key: Set(bundle_key),
@@ -815,9 +954,10 @@ async fn upload(developer: Developer, id: String, request: Request) -> Result<Re
         file_count: Set(i32::try_from(file_count).unwrap_or(i32::MAX)),
         status: Set(if publish_now { "published" } else { "draft" }.to_owned()),
         changelog: Set(upload.changelog),
-        created_by: Set(developer.actor().to_owned()),
+        created_by: Set(created_by.to_owned()),
         published_at: Set(publish_now.then_some(now)),
         created_at: Set(now),
+        git_commit: Set(git_commit.map(str::to_owned)),
     })
     .exec_with_returning(master)
     .await
@@ -826,9 +966,10 @@ async fn upload(developer: Developer, id: String, request: Request) -> Result<Re
         error => db_error(&error),
     })?;
     if publish_now {
-        publish_live(master, &app, manifest, &version_id, now)
+        publish_live(master, app, manifest, &version_id, now)
             .await
             .map_err(|error| db_error(&error))?;
+        forget_bundle(store.cache, &code).await;
     } else {
         user_apps::Entity::update_many()
             .col_expr(user_apps::Column::ReviewStatus, Expr::value("submitted"))
@@ -838,7 +979,28 @@ async fn upload(developer: Developer, id: String, request: Request) -> Result<Re
             .await
             .map_err(|error| db_error(&error))?;
     }
-    Ok((StatusCode::CREATED, Json(json!({ "data": to_json(row)? }))).into_response())
+    announce(
+        store,
+        publish_now,
+        &json!({ "id": id, "code": code, "versionId": version_id }),
+        &version,
+    );
+    to_json(row)
+}
+
+/// `user_app.published` for a version that went live, `user_app.updated`
+/// for one that went to review.
+fn announce(store: &VersionStore<'_>, published: bool, ids: &Value, version: &str) {
+    let mut data = ids.clone();
+    let (event, key, value) = if published {
+        (USER_APP_PUBLISHED, "version", version)
+    } else {
+        (USER_APP_UPDATED, "reviewStatus", "submitted")
+    };
+    if let Value::Object(fields) = &mut data {
+        fields.insert(key.to_owned(), json!(value));
+    }
+    publish_entity_event(store.events, &store.context, event, text(ids, "id"), &data);
 }
 
 /// `publishVersionLive`: supersede the other published versions, roll the
@@ -1263,6 +1425,22 @@ pub(crate) async fn rotate_oauth_client(developer: Developer, Path(id): Path<Str
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_taken_version_gets_the_commit_when_it_fits() {
+        let commit = "0a1b2c3d4e5f60718293a4b5c6d7e8f901234567";
+        assert_eq!(
+            with_commit("1.2.0", commit).as_deref(),
+            Some("1.2.0+0a1b2c3")
+        );
+        // Twenty characters is the column's limit.
+        assert_eq!(
+            with_commit("100.200.300", commit).as_deref(),
+            Some("100.200.300+0a1b2c3")
+        );
+        assert_eq!(with_commit("1000.2000.300", commit), None);
+        assert_eq!(with_commit("1.0.0", "abc"), None);
+    }
 
     #[test]
     fn bundle_paths_are_sanitized() {

@@ -12,7 +12,7 @@ import { openBrowser } from '../open-browser.js';
 
 export const help = `${bold('weld login')} — sign in to WeldSuite for CLI commands
 
-Opens the developer portal in your browser. Confirm the code, pick a workspace,
+Opens the platform's /cli-auth page in your browser. Confirm the code, pick a workspace,
 and the CLI stores a personal API key locally (no need to paste wsk_…).
 
 Usage:
@@ -20,12 +20,12 @@ Usage:
 
 Options:
   --api-url <url>     external-api base (default: WELD_API_URL or production)
-  --login-url <url>   developer portal origin (default: derived from api-url)
+  --login-url <url>   platform origin (default: derived from api-url)
   --no-browser        print the URL only; do not spawn a browser
 
 Environment:
-  WELD_APP_API_URL    app-api host for the device-code endpoints
-  WELD_LOGIN_URL      override developer portal origin
+  WELD_APP_API_URL    server host for the device-code endpoints
+  WELD_LOGIN_URL      override the platform origin
   WELD_API_URL        default external-api host written into credentials
 
 CI / scripts: set ${cyan('WELD_API_KEY')} instead — it always overrides the login session.
@@ -99,7 +99,7 @@ export async function run(args: ParsedArgs): Promise<void> {
   const noBrowser = args.flags['no-browser'] !== undefined && args.flags['no-browser'] !== false;
 
   heading('WeldSuite CLI login');
-  info(dim(`app-api: ${appApiUrl}`));
+  info(dim(`server: ${appApiUrl}`));
   info(dim(`external-api: ${apiUrl}`));
 
   const device = await postJson<DeviceStart>(appApiUrl, '/api/cli-auth/device', { loginUrl });

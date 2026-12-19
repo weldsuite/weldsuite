@@ -2,7 +2,7 @@
 
 `weld`, the CLI for building, deploying, and publishing **WeldSuite apps**: separate Vite frontends that run inside the WeldSuite platform in a sandboxed iframe, with per-app storage and scoped access to the WeldSuite App API (`https://api.weldsuite.eu/v1`).
 
-**CLI-first.** You can create, preview, ship, and manage apps without opening the developer portal. The portal at `developer.weldsuite.org` is optional for the same manage flows.
+**CLI-first.** You can create, preview, ship, and manage apps from the terminal. The platform's developer console (**Apps → Developer console**) offers the same manage flows in the browser.
 
 Zero-fat by design: the only runtime dependency is `zod` (for validating `weldapp.json` exactly like the server does).
 
@@ -48,29 +48,29 @@ weld logout          # removes the local file (revoke “Weld CLI” in Settings
 export WELD_API_KEY=wsk_...   # always wins over the login session
 ```
 
-`weld login` is **interactive only** (browser device code). For GitHub Actions and other CI, use a dedicated `WELD_API_KEY` with scope `user-apps:manage`.
+`weld login` is **interactive only** (browser device code). GitHub Actions needs no key once the repository is connected to the app (see below); other CI uses a dedicated `WELD_API_KEY` with scope `user-apps:manage`.
 
 | Variable | Required | Description |
 | --- | --- | --- |
 | `WELD_API_KEY` | for CI | Workspace or personal API key (`wsk_…`) with `user-apps:manage`. Overrides `weld login`. |
 | `WELD_API_URL` | no | External API base. Default: `https://api.weldsuite.eu` (test: `https://api.test.weldsuite.eu`). |
 | `WELD_APP_API_URL` | no | app-api host used by `weld login`. Derived from `WELD_API_URL` when unset. |
-| `WELD_LOGIN_URL` | no | Developer portal origin for the browser step. |
-| `WELD_DEV_USER_ID` | with workspace keys | Clerk user id that should see `weld app dev` previews. Personal keys infer this. |
+| `WELD_LOGIN_URL` | no | Platform origin for the browser step (`/cli-auth`). Derived from `WELD_API_URL` when unset; the server only accepts its own platform or `localhost`. |
+| `WELD_DEV_USER_ID` | with workspace keys | WeldSuite user id that should see `weld app dev` previews. Personal keys infer this. |
 | `WELD_PLATFORM_URL` | no | Platform SPA origin for `/apps/{code}` deep links (default derived from `WELD_API_URL`). |
 
 ### GitHub Actions (scaffolded)
 
-`weld app init` / `weld app create` copies `.github/workflows/deploy-weld-app.yml` into new apps. On push to `main`/`master` (or `workflow_dispatch`) it installs deps, installs `@weldsuite/cli`, and runs `weld app deploy`.
+`weld app init` / `weld app create` copies `.github/workflows/deploy-weld-app.yml` into new apps. On push to `main` (or `workflow_dispatch`) it installs deps, installs `@weldsuite/cli`, and runs `weld app deploy --github`.
 
-**Secrets checklist**
+**Connect the repository once**, in WeldSuite: **Apps → Manage → your app → Deploy from GitHub**, with the repository (`owner/name`), the branch (`main`) and the workflow file (`deploy-weld-app.yml`). The job asks the API which audience it wants (`GET /v1/user-apps/git-deploys`) and GitHub for an OIDC token for it (`permissions: id-token: write`); WeldSuite deploys only runs of that workflow, on that branch, of that repository, as the member who connected it. No API key or secret.
 
 | Name | Where | Notes |
 | --- | --- | --- |
-| `WELD_API_KEY` | Actions secret | `wsk_…` with `user-apps:manage`. Create under WeldSuite **Settings → API keys**. Do not reuse an interactive `weld login` session key. |
 | `WELD_API_URL` | Actions **variable** (optional) | Leave unset for production (`https://api.weldsuite.eu`). Set `https://api.test.weldsuite.eu` for the test stack. |
+| `WELD_API_KEY` | Actions secret (optional) | Only for the `publish` input (store review): `wsk_…` with `user-apps:manage`, from WeldSuite **Settings → API keys**. |
 
-**Version bump:** edit `version` in `weldapp.json` (strict semver `x.y.z`) in the same commit you want deployed. The API rejects re-uploading an existing version.
+**Versions:** `version` in `weldapp.json` (strict semver `x.y.z`). A deploy from GitHub whose version is already in use goes up as that version with the commit appended (`1.2.0+0a1b2c3`); a deploy with a key rejects it.
 
 **Deploy vs publish**
 
@@ -95,7 +95,7 @@ weld app update [--from-manifest] [--name …] [--description …] [--icon …] 
                 [--website-url …] [--privacy-url …] [--webhook-url …] [--active|--inactive]
 weld app versions [--code <code>]
 weld app dev [--port <n>] [--shell-port <n>] [--no-shell] [--no-open] [--tunnel] [--user-id <id>]
-weld app deploy [--dir <dist>] [--changelog <text>] [--skip-build]
+weld app deploy [--dir <dist>] [--changelog <text>] [--skip-build] [--github]
 weld app publish [--notes <text>]
 weld app oauth [--create|--rotate|--show] [--code <code>]
 weld app delete [--code <code>] [--yes]
@@ -106,7 +106,7 @@ weld --help | --version
 
 | Command | Purpose |
 | --- | --- |
-| `login` | Clerk browser + device-code flow; mints a personal key with `user-apps:manage`. |
+| `login` | Browser device-code flow on the platform's `/cli-auth` page; mints a personal key with `user-apps:manage`. |
 | `logout` | Delete the local credentials file. |
 | `whoami` | Print the active identity; `--check` pings the API. |
 | `app init` | Scaffold a Vite + React app wired to `@weldsuite/app-sdk`. |
@@ -116,7 +116,7 @@ weld --help | --version
 | `app update` | Patch metadata (`PATCH /v1/user-apps/:id`); default syncs from `weldapp.json`. |
 | `app versions` | List uploaded versions. |
 | `app dev` | Vite + **local shell** (sidebar chrome + real SDK bridge, in-memory storage). Opens `http://localhost:4173/` by default. Also registers a preview so `/apps/{code}` on the platform can iframe the same server (`--tunnel` for hosted HTTPS). Bare tab without shell: `npm run dev` + SDK `localDev`. |
-| `app deploy` | Validate manifest, build, upload `dist/**`. |
+| `app deploy` | Validate manifest, build, upload `dist/**`. In GitHub Actions without a key (or with `--github`), with the run's OIDC token. |
 | `app publish` | Submit for public store review (sets visibility `public`). Official publishers auto-approve. |
 | `app oauth` | Create / rotate / show the OAuth client for server-to-server calls. |
 | `app delete` | Soft-delete the app (refused while other workspaces still install it). |
@@ -195,8 +195,8 @@ API errors are rendered from the platform's `{ error: { code, message } }` envel
 ## Related
 
 - [`@weldsuite/app-sdk`](https://www.npmjs.com/package/@weldsuite/app-sdk) — runtime SDK (bridge + API client + React bindings).
-- Developer portal CLI auth: `https://developer.weldsuite.org/cli-auth` (opened by `weld login`).
-- Optional portal manage UI: `https://developer.weldsuite.org` (same manage features via Clerk).
+- CLI sign-in: `https://app.weldsuite.eu/cli-auth` (opened by `weld login`; your own install's platform with `WELD_LOGIN_URL`).
+- Developer console in the platform: `https://app.weldsuite.eu/apps/manage` (same manage features).
 
 ## License
 
