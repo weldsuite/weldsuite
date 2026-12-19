@@ -7,7 +7,7 @@
 //! and again for the previous period, and makes the comparison itself.
 
 use std::cmp::Ordering;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 
 use async_trait::async_trait;
 use jiff::Timestamp;
@@ -192,6 +192,25 @@ impl MetricAnswer {
     pub fn summed_series(kind: MetricKind, points: Vec<MetricValue>) -> Self {
         let total = sum(points.iter()).unwrap_or_else(|| MetricValue::empty(kind));
         Self::series(total, points)
+    }
+
+    /// The keys of a breakdown's rows, in order: the ones whose names an
+    /// app looks up.
+    pub fn row_keys(&self) -> Vec<String> {
+        self.rows
+            .iter()
+            .flatten()
+            .map(|row| row.key.clone())
+            .collect()
+    }
+
+    /// Names the rows whose key `names` has; the others keep their label.
+    pub fn relabel(&mut self, names: &HashMap<String, String>) {
+        for row in self.rows.iter_mut().flatten() {
+            if let Some(name) = names.get(&row.key) {
+                row.label.clone_from(name);
+            }
+        }
     }
 }
 

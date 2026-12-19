@@ -57,6 +57,7 @@ pub const IMPORTANT: &str = "IMPORTANT";
 pub const ARCHIVE: &str = "ARCHIVE";
 pub const SNOOZED: &str = "SNOOZED";
 pub const SCHEDULED: &str = "SCHEDULED";
+pub const PROMOTIONS: &str = "PROMOTIONS";
 
 /// `SYSTEM_LABELS`, in declaration order (`Object.values(SYSTEM_LABELS)`).
 pub const SYSTEM_LABELS: [&str; 13] = [

@@ -23,6 +23,7 @@ import {
   X,
   PencilLine,
   MoreVertical,
+  BarChart3,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -197,7 +198,7 @@ function KeywordTagInput({
 // Known static mail routes (not accountIds)
 const STATIC_MAIL_ROUTES = new Set([
   'inbox', 'search', 'scheduled', 'snoozed', 'settings', 'setup',
-  'domains', 'ai', 'unified', 'stats', 'subscriptions',
+  'domains', 'ai', 'unified', 'stats', 'subscriptions', 'analytics',
 ]);
 
 /**
@@ -817,10 +818,24 @@ export function useMailSidebarItems(isActive: boolean): {
     ),
   };
 
+  // The Analytics overview (ADR EVT-023): its own permission, and it counts
+  // only the mailboxes the member may open.
+  const analyticsGroup: MenuGroupProps = {
+    group: '',
+    items: [
+      {
+        title: t.mail.sidebar.analytics,
+        href: '/weldmail/analytics',
+        icon: BarChart3,
+        permission: 'weldmail:analytics:read',
+      },
+    ],
+  };
+
   const menuGroups: MenuGroupProps[] = [
     ...(hasEmailAccounts ? [accountSwitcherGroup] : []),
     mailboxGroup,
-    ...(hasEmailAccounts ? [labelsGroup] : []),
+    ...(hasEmailAccounts ? [analyticsGroup, labelsGroup] : []),
   ];
 
   const dialogs = (

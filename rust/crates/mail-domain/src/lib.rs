@@ -8,6 +8,8 @@
 //!   what the public API (`/v1/mail-*`) reads and writes beside the store.
 //! - [`forward`] (`forwardAndPersist`): the platform's forward and the
 //!   public API's.
+//! - [`analytics`]: WeldMail's Analytics overview (ADR EVT-023): received
+//!   and sent mail, first reply time and unanswered threads, per mailbox.
 //! - [`signatures`]: which signature a person or the workspace may use,
 //!   the default for a mailbox, and putting it in a body.
 //! - [`ai_usage`]: the ops ledger row of the model calls mail makes at
@@ -30,6 +32,7 @@
 pub mod access;
 pub mod accounts;
 pub mod ai_usage;
+pub mod analytics;
 pub mod attachments;
 pub mod contacts;
 pub mod domains;
