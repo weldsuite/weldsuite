@@ -29,6 +29,9 @@ const SCOPE_OBJECTS: &[(&str, &str, Option<&str>)] = &[
     ("accounting_entities", "entities", Some("weldbooks")),
     ("accounting_settings", "settings", Some("weldbooks")),
     ("activities", "activities", None),
+    // Every app's analytics (`/v1/analytics`, ADR EVT-023); the route checks
+    // `<app>:analytics:read` for the app asked.
+    ("analytics", "analytics", None),
     ("articles", "articles", Some("welddesk")),
     ("audit_logs", "general", None),
     ("bank_accounts", "banking", Some("weldbooks")),

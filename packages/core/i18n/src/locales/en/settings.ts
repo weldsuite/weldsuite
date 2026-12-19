@@ -3450,6 +3450,7 @@ export const settings = {
         automation: 'WeldConnect',
         weldbooks: 'WeldBooks',
         weldpanel: 'WeldPanel',
+        analytics: 'Analytics',
         settings: 'Settings',
       },
       entities: {
@@ -3680,6 +3681,10 @@ export const settings = {
         panelAnalytics: {
           name: 'WeldPanel analytics',
           description: 'Projects, reports, dashboards, cohorts, people and groups, and running queries',
+        },
+        appAnalytics: {
+          name: 'App analytics',
+          description: 'Every app\'s Analytics overview and metrics; numbers count only what the key\'s owner can see',
         },
         auditLogs: {
           name: 'Audit log',

@@ -1,7 +1,7 @@
 # Pricing rollouts
 
 Scripts that move the platform's `plans` catalog in step with the marketing site
-(www.weldsuite.eu/pricing). Three rollouts so far, newest first.
+(www.weldsuite.eu/pricing). The rollouts, newest first.
 
 The EU edition has its own master database: `eu-free-plan.sql` sets Free to
 2 members there (adding the row if it is missing) and moves the workspaces
@@ -15,6 +15,21 @@ New workspaces on the hosted install no longer get Free. They start with a
 (`rust/modules/core-billing/src/trial.rs`). Workspaces already on Free keep
 it. Self-hosted installs without plan billing still put new workspaces on
 Free.
+
+## Run order — app analytics (2026-12, EU)
+
+Every app's Analytics overview is on every plan (ADR EVT-023). What a plan
+adds is in `limits.analytics`: how many months of history a query reads (12
+on Free and Starter, all of it on Business and Enterprise) and the report
+builder, scheduled reports and exports (Business and up). The plan catalogue
+reads it (`rust/crates/core-domain/src/plan_catalogue.rs`) and
+`GET /api/billing/limits` answers it.
+
+1. **Deploy the code.** Nothing reads history yet and nothing refuses on
+   these keys, so the order doesn't matter to customers.
+2. **Run `2026-12-eu-analytics.sql`** against the EU master, after
+   `2026-12-eu-plan-limits.sql` (command in its header). Until it runs, a
+   paid row that says nothing has all of it, Starter included.
 
 ## Run order — usage meters (2026-12, EU)
 

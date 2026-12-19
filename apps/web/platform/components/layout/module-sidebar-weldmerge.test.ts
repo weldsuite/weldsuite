@@ -35,6 +35,6 @@ describe('WeldMerge module registration', () => {
   it('has an icon and its permission objects', () => {
     expect(getAppLucideIcon('weldmerge')).toBeDefined();
     expect(isHiddenFromOnboarding('weldmerge')).toBe(false);
-    expect(getAppPermissionObjects('weldmerge')).toEqual(['merge_issues', 'merge_pull_requests', 'merge_releases', 'merge_teams', 'merge_connections', 'merge_security']);
+    expect(getAppPermissionObjects('weldmerge')).toEqual(['merge_issues', 'merge_pull_requests', 'merge_releases', 'merge_teams', 'merge_connections', 'merge_security', 'analytics']);
   });
 });
