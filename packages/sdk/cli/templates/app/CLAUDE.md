@@ -34,7 +34,7 @@ Every collection used in code must be declared in `weldapp.json` → `collection
 1. `npm run build` must pass (deploy runs it for you).
 2. Bump `version` in `weldapp.json` (strict semver).
 3. `weld app deploy` (needs `WELD_API_KEY` or `weld login`; app must be registered once via `weld app create`).
-4. Or push to GitHub: scaffold includes `.github/workflows/deploy-weld-app.yml` (secret `WELD_API_KEY`). `weld login` is interactive-only — CI must use the secret.
+4. Or push to GitHub: the scaffold includes `.github/workflows/deploy-weld-app.yml`. Connect the repository to the app once in WeldSuite (Apps → Manage → the app → Deploy from GitHub); the workflow then deploys every push to `main` with GitHub's OIDC token, no secret. A push that doesn't raise `version` deploys as that version with the commit appended (`1.2.0+0a1b2c3`).
 5. `weld app publish` only when the user wants it in the public store (not every CI push).
 
 ## Rules

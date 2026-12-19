@@ -33,14 +33,13 @@ The developer portal is optional — this CLI covers create → deploy → publi
 This scaffold includes [`.github/workflows/deploy-weld-app.yml`](.github/workflows/deploy-weld-app.yml).
 
 1. Push the app to your own GitHub repository.
-2. Add repo secret **`WELD_API_KEY`** — a `wsk_…` key with scope `user-apps:manage` (WeldSuite **Settings → API keys**). `weld login` is interactive-only and cannot run in CI.
+2. In WeldSuite, open **Apps → Manage → your app → Deploy from GitHub** and connect the repository (`owner/name`), branch `main` and workflow `deploy-weld-app.yml`. No API key or secret: the workflow proves where it runs with GitHub's OIDC token (`permissions: id-token: write`).
 3. Optionally set Actions variable **`WELD_API_URL`** to `https://api.test.weldsuite.eu` for the test API (default is production `https://api.weldsuite.eu`).
-4. Bump `version` in `weldapp.json` (semver) before each deploy commit — reusing a version fails.
-5. Push to `main`/`master` (or run **Actions → Deploy WeldApp → Run workflow**). The workflow builds and runs `weld app deploy`.
+4. Push to `main` (or run **Actions → Deploy WeldApp → Run workflow**). The workflow builds and runs `weld app deploy --github`. Raise `version` in `weldapp.json` for a release; a push that doesn't deploys as that version with the commit appended (`1.2.0+0a1b2c3`).
 
-Use **`weld app publish`** (or the workflow’s `publish` input on `workflow_dispatch`) only when you want public App Store review — not on every push.
+Use **`weld app publish`** (or the workflow’s `publish` input on `workflow_dispatch`, which needs a `WELD_API_KEY` secret with `user-apps:manage`) only when you want public App Store review — not on every push.
 
-Other CI systems: export the same env vars, install Node 20 + `@weldsuite/cli`, then `weld app deploy`.
+Other CI systems: set `WELD_API_KEY` (a `wsk_…` key with `user-apps:manage`, Settings → API keys) and optionally `WELD_API_URL`, install Node 22 + `@weldsuite/cli`, then `weld app deploy`.
 
 ## Notes
 

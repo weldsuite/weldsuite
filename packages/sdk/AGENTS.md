@@ -23,8 +23,10 @@ they are the public documentation.
 Users build their own apps for the platform: static bundles hosted in R2,
 rendered in a sandboxed iframe at `/apps/{code}`, distributed through the App
 Store (`private`: the authoring workspace only; `public`: everyone, after
-manual review), optionally paid through Stripe Connect. First-party ones live
-in `apps/hosted-apps/`.
+manual review), optionally paid through Stripe Connect. Apps, first-party ones
+included, live in their own repositories (WeldCoach: `weldsuite/weldcoach`),
+never in this one; they reach WeldApps by upload or from a connected Git
+repository.
 
 - **Master DB** (`packages/core/db/src/schema/user-apps.ts`): `user_apps`,
   `user_app_versions`, `user_app_installs` (a workspace's consent grant),

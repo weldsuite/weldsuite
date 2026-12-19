@@ -212,43 +212,6 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@20.19.27)(@vitest/coverage-v8@4.1.12)(jsdom@25.0.1(bufferutil@4.1.0)(utf-8-validate@6.0.6))(vite@6.4.6(@types/node@20.19.27)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.51.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
 
-  apps/hosted-apps/weldcoach:
-    dependencies:
-      '@weldsuite/app-sdk':
-        specifier: workspace:*
-        version: link:../../../packages/sdk/app-sdk
-      lucide-react:
-        specifier: ^0.544.0
-        version: 0.544.0(react@19.2.3)
-      react:
-        specifier: 19.2.3
-        version: 19.2.3
-      react-dom:
-        specifier: 19.2.3
-        version: 19.2.3(react@19.2.3)
-    devDependencies:
-      '@types/react':
-        specifier: 19.2.7
-        version: 19.2.7
-      '@types/react-dom':
-        specifier: 19.2.3
-        version: 19.2.3(@types/react@19.2.7)
-      '@vitejs/plugin-react':
-        specifier: ^4.3.0
-        version: 4.7.0(vite@6.4.6(@types/node@26.2.0)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.51.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
-      '@weldsuite/cli':
-        specifier: workspace:*
-        version: link:../../../packages/sdk/cli
-      typescript:
-        specifier: ^5.7
-        version: 5.9.2
-      vite:
-        specifier: ^6.4.4
-        version: 6.4.6(@types/node@26.2.0)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.51.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)
-      vitest:
-        specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@26.2.0)(@vitest/coverage-v8@4.1.12)(jsdom@25.0.1(bufferutil@4.1.0)(utf-8-validate@6.0.6))(vite@6.4.6(@types/node@26.2.0)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.51.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
-
   apps/tools/collab-rooms:
     dependencies:
       '@weldsuite/db':

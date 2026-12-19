@@ -53,6 +53,10 @@ pub struct Model {
     pub published_at: Option<TimeDateTimeWithTimeZone>,
     #[serde(rename = "createdAt", with = "crate::js::timestamptz")]
     pub created_at: TimeDateTimeWithTimeZone,
+    /// The commit a connected repository's workflow deployed.
+    #[sea_orm(column_type = "String(StringLen::N(40))")]
+    #[serde(rename = "gitCommit")]
+    pub git_commit: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

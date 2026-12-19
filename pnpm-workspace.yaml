@@ -1,8 +1,6 @@
 packages:
   - "apps/web/*"
   - "apps/tools/*"
-  - "apps/hosted-apps/*"
-  - "!apps/hosted-apps/_template"
   - "apps/desktop"
   - "packages/*/*"
 

@@ -107,9 +107,10 @@ pub(crate) fn full_path(request: &Request) -> String {
 }
 
 /// `/v1/oauth` is mounted before authentication: the client credentials in
-/// the body are its authentication.
+/// the body are its authentication. So are WeldApps' Git deploys, whose
+/// credential is a GitHub Actions run's token.
 pub(crate) fn is_before_authentication(path: &str) -> bool {
-    path.starts_with("/v1/oauth/")
+    path.starts_with("/v1/oauth/") || crate::git_deploy::is_git_deploy_path(path)
 }
 
 /// `rateLimitMiddleware`: the workspace's requests a minute, from its plan

@@ -48,7 +48,7 @@ weld logout          # removes the local file (revoke “Weld CLI” in Settings
 export WELD_API_KEY=wsk_...   # always wins over the login session
 ```
 
-`weld login` is **interactive only** (browser device code). For GitHub Actions and other CI, use a dedicated `WELD_API_KEY` with scope `user-apps:manage`.
+`weld login` is **interactive only** (browser device code). GitHub Actions needs no key once the repository is connected to the app (see below); other CI uses a dedicated `WELD_API_KEY` with scope `user-apps:manage`.
 
 | Variable | Required | Description |
 | --- | --- | --- |
@@ -61,16 +61,16 @@ export WELD_API_KEY=wsk_...   # always wins over the login session
 
 ### GitHub Actions (scaffolded)
 
-`weld app init` / `weld app create` copies `.github/workflows/deploy-weld-app.yml` into new apps. On push to `main`/`master` (or `workflow_dispatch`) it installs deps, installs `@weldsuite/cli`, and runs `weld app deploy`.
+`weld app init` / `weld app create` copies `.github/workflows/deploy-weld-app.yml` into new apps. On push to `main` (or `workflow_dispatch`) it installs deps, installs `@weldsuite/cli`, and runs `weld app deploy --github`.
 
-**Secrets checklist**
+**Connect the repository once**, in WeldSuite: **Apps → Manage → your app → Deploy from GitHub**, with the repository (`owner/name`), the branch (`main`) and the workflow file (`deploy-weld-app.yml`). The job asks the API which audience it wants (`GET /v1/user-apps/git-deploys`) and GitHub for an OIDC token for it (`permissions: id-token: write`); WeldSuite deploys only runs of that workflow, on that branch, of that repository, as the member who connected it. No API key or secret.
 
 | Name | Where | Notes |
 | --- | --- | --- |
-| `WELD_API_KEY` | Actions secret | `wsk_…` with `user-apps:manage`. Create under WeldSuite **Settings → API keys**. Do not reuse an interactive `weld login` session key. |
 | `WELD_API_URL` | Actions **variable** (optional) | Leave unset for production (`https://api.weldsuite.eu`). Set `https://api.test.weldsuite.eu` for the test stack. |
+| `WELD_API_KEY` | Actions secret (optional) | Only for the `publish` input (store review): `wsk_…` with `user-apps:manage`, from WeldSuite **Settings → API keys**. |
 
-**Version bump:** edit `version` in `weldapp.json` (strict semver `x.y.z`) in the same commit you want deployed. The API rejects re-uploading an existing version.
+**Versions:** `version` in `weldapp.json` (strict semver `x.y.z`). A deploy from GitHub whose version is already in use goes up as that version with the commit appended (`1.2.0+0a1b2c3`); a deploy with a key rejects it.
 
 **Deploy vs publish**
 
@@ -95,7 +95,7 @@ weld app update [--from-manifest] [--name …] [--description …] [--icon …] 
                 [--website-url …] [--privacy-url …] [--webhook-url …] [--active|--inactive]
 weld app versions [--code <code>]
 weld app dev [--port <n>] [--shell-port <n>] [--no-shell] [--no-open] [--tunnel] [--user-id <id>]
-weld app deploy [--dir <dist>] [--changelog <text>] [--skip-build]
+weld app deploy [--dir <dist>] [--changelog <text>] [--skip-build] [--github]
 weld app publish [--notes <text>]
 weld app oauth [--create|--rotate|--show] [--code <code>]
 weld app delete [--code <code>] [--yes]
@@ -116,7 +116,7 @@ weld --help | --version
 | `app update` | Patch metadata (`PATCH /v1/user-apps/:id`); default syncs from `weldapp.json`. |
 | `app versions` | List uploaded versions. |
 | `app dev` | Vite + **local shell** (sidebar chrome + real SDK bridge, in-memory storage). Opens `http://localhost:4173/` by default. Also registers a preview so `/apps/{code}` on the platform can iframe the same server (`--tunnel` for hosted HTTPS). Bare tab without shell: `npm run dev` + SDK `localDev`. |
-| `app deploy` | Validate manifest, build, upload `dist/**`. |
+| `app deploy` | Validate manifest, build, upload `dist/**`. In GitHub Actions without a key (or with `--github`), with the run's OIDC token. |
 | `app publish` | Submit for public store review (sets visibility `public`). Official publishers auto-approve. |
 | `app oauth` | Create / rotate / show the OAuth client for server-to-server calls. |
 | `app delete` | Soft-delete the app (refused while other workspaces still install it). |

@@ -48,6 +48,7 @@ import {
   type UserApp,
 } from '@/hooks/queries/use-user-apps-queries';
 import { UploadVersionDialog } from './upload-version-dialog';
+import { AppGitSection } from './app-git-section';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 
@@ -161,7 +162,7 @@ function AppVersionsSection({
   isLoading: boolean;
   onUpload: () => void;
 }>) {
-  const { t } = useI18n();
+  const { t, format } = useI18n();
   const wa = t.weldapps;
 
   let body: ReactNode;
@@ -192,7 +193,14 @@ function AppVersionsSection({
         <TableBody>
           {versions.map((v) => (
             <TableRow key={v.version}>
-              <TableCell className="font-medium">{v.version}</TableCell>
+              <TableCell className="font-medium">
+                {v.version}
+                {v.gitCommit ? (
+                  <span className="block text-xs font-normal text-muted-foreground font-mono">
+                    {format(wa.git.fromCommit, { commit: v.gitCommit.slice(0, 7) })}
+                  </span>
+                ) : null}
+              </TableCell>
               <TableCell>{versionStatusLabel(v.status, wa)}</TableCell>
               <TableCell>{formatBytes(v.bundleSize)}</TableCell>
               <TableCell className="tabular-nums">{new Date(v.createdAt).toLocaleDateString(getIntlLocale(getLocale()))}</TableCell>
@@ -406,6 +414,9 @@ export function AppDetailPanel({ appId, open, onOpenChange, onDeleted }: Readonl
                 isLoading={versionsLoading}
                 onUpload={() => setUploadOpen(true)}
               />
+
+              {/* Deploy from GitHub */}
+              <AppGitSection app={app} canDevelop={canDevelop} />
 
               {/* OAuth client */}
               <AppOauthSection

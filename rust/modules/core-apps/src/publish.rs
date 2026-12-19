@@ -65,10 +65,21 @@ pub(crate) fn is_official_publisher_workspace(setting: Option<&str>, workspace_i
         .any(|part| part == workspace_id)
 }
 
-/// Store listings drop lifecycle webhooks and Stripe ids.
+/// Store listings drop lifecycle webhooks, Stripe ids and the connected
+/// repository: other workspaces see them.
 pub(crate) fn store_listing(mut app: Value) -> Value {
     if let Value::Object(fields) = &mut app {
-        for key in ["webhookUrl", "stripeProductId", "stripePriceId"] {
+        for key in [
+            "webhookUrl",
+            "stripeProductId",
+            "stripePriceId",
+            "gitRepository",
+            "gitBranch",
+            "gitWorkflow",
+            "gitRepositoryId",
+            "gitConnectedBy",
+            "gitConnectedAt",
+        ] {
             fields.remove(key);
         }
     }

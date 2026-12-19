@@ -10,6 +10,7 @@ import { useIdleAwareRefetchInterval } from '@/hooks/use-user-idle';
 import { getAppApiUrl } from '@/lib/api/public-env';
 import type { z } from 'zod';
 import type { cliAuthApproveSchema } from '@weldsuite/app-api-client/schemas/cli-auth';
+import type { connectUserAppGitSchema } from '@weldsuite/app-api-client/schemas/user-apps';
 
 /**
  * WeldApps — user-created apps.
@@ -53,6 +54,12 @@ export interface UserApp {
   installCount: number;
   isActive: boolean;
   createdAt: string;
+  /** The GitHub repository (`owner/name`) whose workflow deploys the app. */
+  gitRepository?: string | null;
+  gitBranch?: string | null;
+  gitWorkflow?: string | null;
+  gitConnectedBy?: string | null;
+  gitConnectedAt?: string | null;
 }
 
 /** A user app as returned by the installable store listing. */
@@ -83,6 +90,8 @@ export interface UserAppVersion {
   fileCount?: number | null;
   createdAt: string;
   publishedAt?: string | null;
+  /** The commit a connected repository's workflow deployed. */
+  gitCommit?: string | null;
 }
 
 export interface CreateUserAppInput {
@@ -96,6 +105,8 @@ export interface CreateUserAppInput {
   screenshots?: string[];
   webhookUrl?: string;
 }
+
+export type ConnectUserAppGitInput = z.input<typeof connectUserAppGitSchema>;
 
 export interface UserAppOauthClient {
   clientId: string;
@@ -308,6 +319,42 @@ export function useUpdateUserApp() {
     },
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: userAppsKeys.detail(variables.id) });
+      qc.invalidateQueries({ queryKey: userAppsKeys.mine() });
+    },
+  });
+}
+
+/**
+ * Connect a GitHub repository: a run of its workflow on its branch then
+ * deploys versions with GitHub's OIDC token, no API key.
+ */
+export function useConnectUserAppGit() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: ConnectUserAppGitInput }) => {
+      const client = await getClient();
+      const result = await client.put<{ data: UserApp }>(`/user-apps/${id}/git`, data);
+      return result.data;
+    },
+    onSuccess: (_data, variables) => {
+      qc.invalidateQueries({ queryKey: userAppsKeys.detail(variables.id) });
+      qc.invalidateQueries({ queryKey: userAppsKeys.mine() });
+    },
+  });
+}
+
+export function useDisconnectUserAppGit() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const client = await getClient();
+      const result = await client.delete<{ data: UserApp }>(`/user-apps/${id}/git`);
+      return result.data;
+    },
+    onSuccess: (_data, id) => {
+      qc.invalidateQueries({ queryKey: userAppsKeys.detail(id) });
       qc.invalidateQueries({ queryKey: userAppsKeys.mine() });
     },
   });
