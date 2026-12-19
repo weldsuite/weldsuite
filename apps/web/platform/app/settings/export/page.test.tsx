@@ -76,6 +76,8 @@ describe('ExportSettingsPage', () => {
     expect(screen.getByText('2.5 GB')).toBeTruthy();
     expect((screen.getByRole('button', { name: ts.start.button }) as HTMLButtonElement).disabled).toBe(false);
     expect(screen.getByRole('button', { name: ts.actions.download })).toBeTruthy();
+    // The table sits in a named, focusable region, so it can be scrolled by keyboard.
+    expect(screen.getByRole('region', { name: ts.list.tableLabel }).tabIndex).toBe(0);
   });
 
   it('tells a non-owner only the owner can export, without a button or a list request', () => {

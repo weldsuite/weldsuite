@@ -191,9 +191,10 @@ function ExportList() {
       </div>
 
       {placeholder() ?? (
-        // Focusable so a keyboard user can scroll the table sideways on a narrow screen.
+        // A named section is a region; focusable so a keyboard user can scroll the
+        // table sideways on a narrow screen.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        <div role="region" aria-label={ts.list.tableLabel} tabIndex={0} className="rounded-xl border">
+        <section aria-label={ts.list.tableLabel} tabIndex={0} className="rounded-xl border">
           <Table>
             <TableHeader>
               <TableRow>
@@ -269,7 +270,7 @@ function ExportList() {
               ))}
             </TableBody>
           </Table>
-        </div>
+        </section>
       )}
 
       <ConfirmDialog
