@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Nenhuma mensagem ainda</string>
     <string name="weldmeet_chat_failed">Não foi possível enviar a mensagem</string>
     <string name="weldmeet_chat_file">Entregar</string>
+    <string name="weldmeet_chat_file_too_large">%1$s é maior que 100 MB</string>
     <string name="weldmeet_chat_mention">Mencionar alguém</string>
     <string name="weldmeet_chat_photo_library">Biblioteca de fotos</string>
     <string name="weldmeet_chat_placeholder">Mensagem para todos</string>
@@ -69,16 +70,16 @@
     <string name="weldmeet_email_reply_all">Responder a todos</string>
     <string name="weldmeet_email_to">para %1$s</string>
     <string name="weldmeet_email_to_me">para mim</string>
-    <string name="weldmeet_filter_all">Todas</string>
+    <string name="weldmeet_filter_all">Todos</string>
     <string name="weldmeet_filter_all_types">Vídeo e áudio</string>
     <string name="weldmeet_filter_any_recording">Com ou sem gravação</string>
-    <string name="weldmeet_filter_any_time">Qualquer momento</string>
+    <string name="weldmeet_filter_any_time">A qualquer momento</string>
     <string name="weldmeet_filter_clear">Limpar filtros</string>
     <string name="weldmeet_filter_invited">Convidado</string>
     <string name="weldmeet_filter_mine">Minhas</string>
     <string name="weldmeet_filter_no_results">Nenhuma reunião corresponde a estes filtros</string>
     <string name="weldmeet_filter_not_recorded">Não gravadas</string>
-    <string name="weldmeet_filter_recorded">Gravadas</string>
+    <string name="weldmeet_filter_recorded">Gravada</string>
     <string name="weldmeet_filter_this_week">Esta semana</string>
     <string name="weldmeet_filter_title">Filtrar</string>
     <string name="weldmeet_filter_video">Vídeo</string>
@@ -114,7 +115,7 @@
     <string name="weldmeet_meeting_details">Detalhes</string>
     <string name="weldmeet_meeting_duration_hours">%1$sh %2$smin</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s min</string>
-    <string name="weldmeet_meeting_duration_whole_hours">%1$sh</string>
+    <string name="weldmeet_meeting_duration_whole_hours">%1$s h</string>
     <string name="weldmeet_meeting_invalid_email">Informe um endereço de e-mail válido</string>
     <string name="weldmeet_meeting_invite">Convidar pessoas</string>
     <string name="weldmeet_meeting_invite_email">Endereço de e-mail</string>
@@ -140,7 +141,7 @@
     <string name="weldmeet_meeting_share">Compartilhar convite</string>
     <string name="weldmeet_meeting_share_text">Participe da minha reunião do WeldMeet \"%1$s\": %2$s</string>
     <string name="weldmeet_meeting_start">Iniciar reunião</string>
-    <string name="weldmeet_meeting_status">Estado</string>
+    <string name="weldmeet_meeting_status">Status</string>
     <string name="weldmeet_meeting_title">Reunião</string>
     <string name="weldmeet_meeting_waiting_room">Sala de espera</string>
     <string name="weldmeet_meeting_waiting_room_hint">Os convidados que entrarem pelo link esperam até você deixá-los entrar.</string>
@@ -181,7 +182,7 @@
     <string name="weldmeet_people_filter_all_roles">Todos os cargos</string>
     <string name="weldmeet_people_filter_everyone">Todos</string>
     <string name="weldmeet_people_filter_no_results">Ninguém corresponde a estes filtros</string>
-    <string name="weldmeet_people_filter_role">Cargo</string>
+    <string name="weldmeet_people_filter_role">Função</string>
     <string name="weldmeet_people_filter_with_email">Com e-mail</string>
     <string name="weldmeet_people_filter_with_phone">Com número de telefone</string>
     <string name="weldmeet_people_first_name">Nome</string>
@@ -325,7 +326,7 @@
     <string name="weldmeet_room_reactions">Reações</string>
     <string name="weldmeet_room_reconnecting">Reconectando…</string>
     <string name="weldmeet_room_rejoin">Participar novamente</string>
-    <string name="weldmeet_room_rotate">Girar</string>
+    <string name="weldmeet_room_rotate">Rotacionar</string>
     <string name="weldmeet_room_screen_larger">Ampliar</string>
     <string name="weldmeet_room_screen_smaller">Reduzir</string>
     <string name="weldmeet_room_sharing">%1$s está compartilhando a tela</string>
@@ -341,7 +342,7 @@
     <string name="weldmeet_room_waiting_for_host">Aguardando o anfitrião</string>
     <string name="weldmeet_room_waiting_for_host_hint">A reunião começa quando o organizador entrar.</string>
     <string name="weldmeet_room_you">Você</string>
-    <string name="weldmeet_search_all">Tudo</string>
+    <string name="weldmeet_search_all">Todos</string>
     <string name="weldmeet_search_no_results">Nada corresponde à sua pesquisa</string>
     <string name="weldmeet_search_placeholder">Pesquisar reuniões e pessoas</string>
     <string name="weldmeet_service_channel">Reunião em andamento</string>
@@ -371,7 +372,7 @@
     <string name="weldmeet_upcoming_live_now">Ao vivo agora</string>
     <string name="weldmeet_upcoming_new_meeting">Nova reunião</string>
     <string name="weldmeet_upcoming_no_date">Não agendada</string>
-    <string name="weldmeet_upcoming_return">Voltar</string>
+    <string name="weldmeet_upcoming_return">Declaração</string>
     <string name="weldmeet_upcoming_title">Próximas</string>
     <string name="weldmeet_upcoming_today">Hoje</string>
     <string name="weldmeet_upcoming_tomorrow">Amanhã</string>

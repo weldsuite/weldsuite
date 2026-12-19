@@ -20,7 +20,7 @@
     "emptyDescription": "Pradėkite susitikimą dabar arba suplanuokite vėlesniam laikui.",
     "newMeeting": "Naujas susitikimas",
     "joinWithCode": "Prisijungti su kodu",
-    "return": "Grįžti"
+    "return": "Deklaracija"
   },
   "history": {
     "title": "Istorija",
@@ -45,7 +45,7 @@
     "filterEveryone": "Visi",
     "filterWithEmail": "Su el. paštu",
     "filterWithPhone": "Su telefono numeriu",
-    "filterRole": "Pareigos",
+    "filterRole": "Vaidmuo",
     "filterAllRoles": "Visos pareigos",
     "filterNoResults": "Šiuos filtrus atitinkančių nėra",
     "meetings": "Susitikimai",
@@ -136,22 +136,22 @@
   },
   "filter": {
     "title": "Filtruoti",
-    "all": "Visi",
+    "all": "Visos",
     "mine": "Mano",
     "invited": "Pakviestas",
     "anyTime": "Bet kada",
     "thisWeek": "Šią savaitę",
     "allTypes": "Vaizdas ir garsas",
-    "video": "Vaizdas",
+    "video": "Vaizdo įrašas",
     "anyRecording": "Su įrašu arba be jo",
-    "recorded": "Įrašyti",
+    "recorded": "Įrašyta",
     "notRecorded": "Neįrašyti",
     "noResults": "Nėra šiuos filtrus atitinkančių susitikimų",
     "clear": "Išvalyti filtrus"
   },
   "search": {
     "placeholder": "Ieškoti susitikimų ir asmenų",
-    "all": "Viskas",
+    "all": "Visos",
     "noResults": "Nieko nerasta"
   },
   "list": {
@@ -169,7 +169,7 @@
     "title": "Susitikimas",
     "details": "Išsami informacija",
     "status": "Būsena",
-    "link": "Nuoroda",
+    "link": "Saitas",
     "moreCount": "+{count} daugiau",
     "moreTabs": "Daugiau skirtukų",
     "moreActions": "Daugiau veiksmų",
@@ -303,7 +303,7 @@
     "screenSmaller": "Sumažinti",
     "fullScreen": "Visas ekranas",
     "exitFullScreen": "Išeiti iš viso ekrano",
-    "rotate": "Pasukti",
+    "rotate": "Pakeisti",
     "alone": "Esate vienintelis čia",
     "aloneHint": "Pasidalykite kodu {code}, kad pakviestumėte kitus.",
     "micDenied": "WeldMeet negali naudoti mikrofono. Įjunkite jį nustatymuose, kad jus girdėtų.",
@@ -320,13 +320,14 @@
     "empty": "Žinučių dar nėra",
     "placeholder": "Rašyti visiems",
     "send": "Siųsti",
-    "mention": "Paminėti ką nors",
+    "mention": "Paminėti asmenį",
     "attach": "Pridėti priedą",
     "attachTitle": "Prijungti",
     "photoLibrary": "Nuotraukų biblioteka",
     "file": "Pateikti",
     "removeAttachment": "Pašalinti priedą",
-    "failed": "Nepavyko išsiųsti žinutės"
+    "failed": "Nepavyko išsiųsti žinutės",
+    "fileTooLarge": "{name} didesnis nei 100 MB"
   },
   "waitlist": {
     "title": "Laukiamasis",

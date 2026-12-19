@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Aún no hay mensajes</string>
     <string name="weldmeet_chat_failed">No se ha podido enviar el mensaje</string>
     <string name="weldmeet_chat_file">Archivo</string>
+    <string name="weldmeet_chat_file_too_large">%1$s supera los 100 MB</string>
     <string name="weldmeet_chat_mention">Mencionar a alguien</string>
     <string name="weldmeet_chat_photo_library">Fototeca</string>
     <string name="weldmeet_chat_placeholder">Enviar mensaje a todos</string>
@@ -69,7 +70,7 @@
     <string name="weldmeet_email_reply_all">Responder a todos</string>
     <string name="weldmeet_email_to">para %1$s</string>
     <string name="weldmeet_email_to_me">para mí</string>
-    <string name="weldmeet_filter_all">Todas</string>
+    <string name="weldmeet_filter_all">Todos</string>
     <string name="weldmeet_filter_all_types">Vídeo y audio</string>
     <string name="weldmeet_filter_any_recording">Con o sin grabación</string>
     <string name="weldmeet_filter_any_time">En cualquier momento</string>
@@ -81,7 +82,7 @@
     <string name="weldmeet_filter_recorded">Grabadas</string>
     <string name="weldmeet_filter_this_week">Esta semana</string>
     <string name="weldmeet_filter_title">Filtrar</string>
-    <string name="weldmeet_filter_video">Vídeo</string>
+    <string name="weldmeet_filter_video">Video</string>
     <string name="weldmeet_history_empty">No hay reuniones pasadas</string>
     <string name="weldmeet_history_empty_description">Aquí aparecen las reuniones que han terminado.</string>
     <string name="weldmeet_history_no_results">Ninguna reunión coincide con tu búsqueda</string>
@@ -114,7 +115,7 @@
     <string name="weldmeet_meeting_details">Detalles</string>
     <string name="weldmeet_meeting_duration_hours">%1$s h %2$s min</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s min</string>
-    <string name="weldmeet_meeting_duration_whole_hours">%1$s h</string>
+    <string name="weldmeet_meeting_duration_whole_hours">%1$s h</string>
     <string name="weldmeet_meeting_invalid_email">Introduce una dirección de correo electrónico válida</string>
     <string name="weldmeet_meeting_invite">Invitar a personas</string>
     <string name="weldmeet_meeting_invite_email">Dirección de correo electrónico</string>
@@ -341,7 +342,7 @@
     <string name="weldmeet_room_waiting_for_host">Esperando al anfitrión</string>
     <string name="weldmeet_room_waiting_for_host_hint">La reunión empieza cuando se une el organizador.</string>
     <string name="weldmeet_room_you">Tú</string>
-    <string name="weldmeet_search_all">Todo</string>
+    <string name="weldmeet_search_all">Todos</string>
     <string name="weldmeet_search_no_results">Nada coincide con tu búsqueda</string>
     <string name="weldmeet_search_placeholder">Buscar reuniones y personas</string>
     <string name="weldmeet_service_channel">Reunión en curso</string>

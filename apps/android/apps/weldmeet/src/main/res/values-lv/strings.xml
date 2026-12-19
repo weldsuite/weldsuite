@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Vēl nav ziņojumu</string>
     <string name="weldmeet_chat_failed">Ziņojumu nevarēja nosūtīt</string>
     <string name="weldmeet_chat_file">Iesniegt</string>
+    <string name="weldmeet_chat_file_too_large">%1$s ir lielāks par 100 MB</string>
     <string name="weldmeet_chat_mention">Pieminēt kādu</string>
     <string name="weldmeet_chat_photo_library">Foto bibliotēka</string>
     <string name="weldmeet_chat_placeholder">Rakstīt visiem</string>
@@ -69,16 +70,16 @@
     <string name="weldmeet_email_reply_all">Atbildēt visiem</string>
     <string name="weldmeet_email_to">adresāts: %1$s</string>
     <string name="weldmeet_email_to_me">man</string>
-    <string name="weldmeet_filter_all">Visas</string>
+    <string name="weldmeet_filter_all">Visi</string>
     <string name="weldmeet_filter_all_types">Video un audio</string>
     <string name="weldmeet_filter_any_recording">Ar ierakstu vai bez tā</string>
     <string name="weldmeet_filter_any_time">Jebkurā laikā</string>
     <string name="weldmeet_filter_clear">Notīrīt filtrus</string>
     <string name="weldmeet_filter_invited">Uzaicināts</string>
-    <string name="weldmeet_filter_mine">Manas</string>
+    <string name="weldmeet_filter_mine">Mani</string>
     <string name="weldmeet_filter_no_results">Neviena sapulce neatbilst šiem filtriem</string>
     <string name="weldmeet_filter_not_recorded">Neierakstītas</string>
-    <string name="weldmeet_filter_recorded">Ierakstītas</string>
+    <string name="weldmeet_filter_recorded">Ierakstīta</string>
     <string name="weldmeet_filter_this_week">Šonedēļ</string>
     <string name="weldmeet_filter_title">Filtrēt</string>
     <string name="weldmeet_filter_video">Video</string>
@@ -114,7 +115,7 @@
     <string name="weldmeet_meeting_details">Informācija</string>
     <string name="weldmeet_meeting_duration_hours">%1$s st. %2$s min</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s min</string>
-    <string name="weldmeet_meeting_duration_whole_hours">%1$s st.</string>
+    <string name="weldmeet_meeting_duration_whole_hours">%1$s h</string>
     <string name="weldmeet_meeting_invalid_email">Ievadiet derīgu e-pasta adresi</string>
     <string name="weldmeet_meeting_invite">Uzaicināt cilvēkus</string>
     <string name="weldmeet_meeting_invite_email">E-pasta adrese</string>
@@ -181,7 +182,7 @@
     <string name="weldmeet_people_filter_all_roles">Visi amati</string>
     <string name="weldmeet_people_filter_everyone">Visi</string>
     <string name="weldmeet_people_filter_no_results">Neviens neatbilst šiem filtriem</string>
-    <string name="weldmeet_people_filter_role">Amats</string>
+    <string name="weldmeet_people_filter_role">Loma</string>
     <string name="weldmeet_people_filter_with_email">Ar e-pastu</string>
     <string name="weldmeet_people_filter_with_phone">Ar tālruņa numuru</string>
     <string name="weldmeet_people_first_name">Vārds</string>
@@ -207,7 +208,7 @@
     <string name="weldmeet_people_no_activity">Vēl nav aktivitātes</string>
     <string name="weldmeet_people_no_calls">Zvanu vēl nav</string>
     <string name="weldmeet_people_no_companies">Nav saistīts ar uzņēmumu</string>
-    <string name="weldmeet_people_no_deals">Darījumu vēl nav</string>
+    <string name="weldmeet_people_no_deals">Vēl nav darījumu</string>
     <string name="weldmeet_people_no_email_address">Pievienojiet e-pasta adresi, lai redzētu e-pastus.</string>
     <string name="weldmeet_people_no_emails">Vēl nav e-pastu</string>
     <string name="weldmeet_people_no_files">Failu vēl nav</string>
@@ -325,7 +326,7 @@
     <string name="weldmeet_room_reactions">Reakcijas</string>
     <string name="weldmeet_room_reconnecting">Atkārtoti savieno…</string>
     <string name="weldmeet_room_rejoin">Pievienoties vēlreiz</string>
-    <string name="weldmeet_room_rotate">Pagriezt</string>
+    <string name="weldmeet_room_rotate">Nomainīt</string>
     <string name="weldmeet_room_screen_larger">Palielināt</string>
     <string name="weldmeet_room_screen_smaller">Samazināt</string>
     <string name="weldmeet_room_sharing">%1$s kopīgo savu ekrānu</string>
@@ -341,7 +342,7 @@
     <string name="weldmeet_room_waiting_for_host">Gaida vadītāju</string>
     <string name="weldmeet_room_waiting_for_host_hint">Sapulce sākas, kad pievienojas organizators.</string>
     <string name="weldmeet_room_you">Jūs</string>
-    <string name="weldmeet_search_all">Viss</string>
+    <string name="weldmeet_search_all">Visi</string>
     <string name="weldmeet_search_no_results">Nekas neatbilst jūsu meklēšanai</string>
     <string name="weldmeet_search_placeholder">Meklēt sapulces un cilvēkus</string>
     <string name="weldmeet_service_channel">Sapulce notiek</string>
@@ -371,7 +372,7 @@
     <string name="weldmeet_upcoming_live_now">Tiešraidē</string>
     <string name="weldmeet_upcoming_new_meeting">Jauna sapulce</string>
     <string name="weldmeet_upcoming_no_date">Nav ieplānots</string>
-    <string name="weldmeet_upcoming_return">Atpakaļ</string>
+    <string name="weldmeet_upcoming_return">Deklarācija</string>
     <string name="weldmeet_upcoming_title">Gaidāmie</string>
     <string name="weldmeet_upcoming_today">Šodien</string>
     <string name="weldmeet_upcoming_tomorrow">Rīt</string>

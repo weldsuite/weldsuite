@@ -20,7 +20,7 @@
     "emptyDescription": "Nisni një takim tani ose planifikoni një për më vonë.",
     "newMeeting": "Takim i ri",
     "joinWithCode": "Bashkohu me kod",
-    "return": "Kthehu"
+    "return": "Deklarata"
   },
   "history": {
     "title": "Historiku",
@@ -110,7 +110,7 @@
     "noSubject": "(pa subjekt)",
     "inbound": "Hyrëse",
     "outbound": "Dalëse",
-    "noDeals": "Ende pa marrëveshje",
+    "noDeals": "Ende nuk ka marrëveshje",
     "dealStatuses": {
       "open": "Hap",
       "won": "Fituar",
@@ -136,13 +136,13 @@
     "title": "Filtro",
     "all": "Të gjitha",
     "mine": "Të miat",
-    "invited": "I ftuar",
+    "invited": "Ftuar",
     "anyTime": "Në çdo kohë",
     "thisWeek": "Këtë javë",
     "allTypes": "Video dhe audio",
     "video": "Video",
     "anyRecording": "Me ose pa incizim",
-    "recorded": "Të incizuara",
+    "recorded": "Regjistruar",
     "notRecorded": "Të paincizuara",
     "noResults": "Asnjë takim nuk përputhet me këto filtra",
     "clear": "Pastro filtrat"
@@ -165,9 +165,9 @@
   },
   "meeting": {
     "title": "Takim",
-    "details": "Detaje",
+    "details": "Detajet",
     "status": "Statusi",
-    "link": "Lidhja",
+    "link": "Lidhje",
     "moreCount": "+{count} të tjera",
     "moreTabs": "Më shumë skeda",
     "moreActions": "Më shumë veprime",
@@ -292,8 +292,8 @@
     "you": "Ju",
     "reactions": "Reagime",
     "moreOptions": "Më shumë opsione",
-    "pin": "Fiksoje",
-    "unpin": "Hiqe fiksimin",
+    "pin": "Gozhdo",
+    "unpin": "Zhgozho",
     "host": "Organizatori",
     "muted": "E zbehtë",
     "sharing": "{name} po ndan ekranin e vet",
@@ -322,7 +322,8 @@
     "photoLibrary": "Galeria e fotove",
     "file": "Dorëzo",
     "removeAttachment": "Hiq bashkëngjitjen",
-    "failed": "Mesazhi nuk mund të dërgohej"
+    "failed": "Mesazhi nuk mund të dërgohej",
+    "fileTooLarge": "{name} është më i madh se 100 MB"
   },
   "waitlist": {
     "title": "Dhoma e pritjes",
@@ -342,7 +343,7 @@
     "text": "Prekni për t'u kthyer te {title}"
   },
   "record": {
-    "openInCrm": "Hape në WeldCRM",
+    "openInCrm": "Hap në WeldCRM",
     "appMissing": "{app} nuk është i instaluar",
     "type": "Lloji",
     "created": "Krijuar",

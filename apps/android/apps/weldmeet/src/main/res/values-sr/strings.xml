@@ -8,7 +8,8 @@
     <string name="weldmeet_chat_empty">Још нема порука</string>
     <string name="weldmeet_chat_failed">Порука није могла да се пошаље</string>
     <string name="weldmeet_chat_file">Поднеси</string>
-    <string name="weldmeet_chat_mention">Помени некога</string>
+    <string name="weldmeet_chat_file_too_large">%1$s је веће од 100 MB</string>
+    <string name="weldmeet_chat_mention">Поменуј некога</string>
     <string name="weldmeet_chat_photo_library">Библиотека фотографија</string>
     <string name="weldmeet_chat_placeholder">Пошаљи свима поруку</string>
     <string name="weldmeet_chat_remove_attachment">Уклони прилог</string>
@@ -69,16 +70,16 @@
     <string name="weldmeet_email_reply_all">Одговори свима</string>
     <string name="weldmeet_email_to">за: %1$s</string>
     <string name="weldmeet_email_to_me">мени</string>
-    <string name="weldmeet_filter_all">Сви</string>
+    <string name="weldmeet_filter_all">Све</string>
     <string name="weldmeet_filter_all_types">Видео и звук</string>
     <string name="weldmeet_filter_any_recording">Са снимком или без</string>
     <string name="weldmeet_filter_any_time">Било када</string>
     <string name="weldmeet_filter_clear">Обриши филтере</string>
     <string name="weldmeet_filter_invited">Позван</string>
-    <string name="weldmeet_filter_mine">Моји</string>
+    <string name="weldmeet_filter_mine">Моја</string>
     <string name="weldmeet_filter_no_results">Ниједан састанак не одговара овим филтерима</string>
     <string name="weldmeet_filter_not_recorded">Неснимљени</string>
-    <string name="weldmeet_filter_recorded">Снимљени</string>
+    <string name="weldmeet_filter_recorded">Снимљено</string>
     <string name="weldmeet_filter_this_week">Ове недеље</string>
     <string name="weldmeet_filter_title">Филтрирај</string>
     <string name="weldmeet_filter_video">Видео</string>
@@ -181,7 +182,7 @@
     <string name="weldmeet_people_filter_all_roles">Све функције</string>
     <string name="weldmeet_people_filter_everyone">Сви</string>
     <string name="weldmeet_people_filter_no_results">Нико не одговара овим филтерима</string>
-    <string name="weldmeet_people_filter_role">Функција</string>
+    <string name="weldmeet_people_filter_role">Улога</string>
     <string name="weldmeet_people_filter_with_email">Са е-поштом</string>
     <string name="weldmeet_people_filter_with_phone">Са бројем телефона</string>
     <string name="weldmeet_people_first_name">Име</string>
@@ -256,7 +257,7 @@
     <string name="weldmeet_record_call_statuses_no_answer">Без одговора</string>
     <string name="weldmeet_record_call_statuses_ongoing">У току</string>
     <string name="weldmeet_record_chance">Шанса</string>
-    <string name="weldmeet_record_changes">Промене</string>
+    <string name="weldmeet_record_changes">Измене</string>
     <string name="weldmeet_record_closed_on">Закључено</string>
     <string name="weldmeet_record_closing_date">Датум закључења</string>
     <string name="weldmeet_record_company">Компанија</string>
@@ -271,7 +272,7 @@
     <string name="weldmeet_record_lead_source">Извор потенцијалног клијента</string>
     <string name="weldmeet_record_next_step">Следећи корак</string>
     <string name="weldmeet_record_no">Не</string>
-    <string name="weldmeet_record_open_in_crm">Отвори у WeldCRM-у</string>
+    <string name="weldmeet_record_open_in_crm">Отвори у WeldCRM</string>
     <string name="weldmeet_record_pipeline">Продајни левак</string>
     <string name="weldmeet_record_registration_number">Матични број</string>
     <string name="weldmeet_record_stage">Фаза</string>
@@ -371,7 +372,7 @@
     <string name="weldmeet_upcoming_live_now">Уживо</string>
     <string name="weldmeet_upcoming_new_meeting">Нови састанак</string>
     <string name="weldmeet_upcoming_no_date">Није заказано</string>
-    <string name="weldmeet_upcoming_return">Назад</string>
+    <string name="weldmeet_upcoming_return">Пријава</string>
     <string name="weldmeet_upcoming_title">Предстојеће</string>
     <string name="weldmeet_upcoming_today">Данас</string>
     <string name="weldmeet_upcoming_tomorrow">Сутра</string>

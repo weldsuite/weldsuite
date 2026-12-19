@@ -337,14 +337,12 @@ final class MeetStore {
     /// meeting chat, so guests open it without a session), `PUT` the bytes to the
     /// one-time URL (its token is the permission, so no session headers), then
     /// `POST /api/storage/confirm-upload` for the file's link.
+    /// The bytes go from the file, never read into memory whole.
     func upload(_ file: PendingFile) async throws -> ChatFile {
-        let bytes: Data
-        do {
-            bytes = try Data(contentsOf: file.url)
-        } catch {
+        guard let size = try? file.url.resourceValues(forKeys: [.fileSizeKey]).fileSize else {
             throw APIError(status: 0, code: nil)
         }
-        let target = try await storage("generate-upload-url", UploadRequest(fileName: file.name, contentType: file.mimeType, fileSize: bytes.count, isPublic: true), as: UploadTarget.self)
+        let target = try await storage("generate-upload-url", UploadRequest(fileName: file.name, contentType: file.mimeType, fileSize: size, isPublic: true), as: UploadTarget.self)
         guard let uploadURL = URL(string: target.uploadUrl) else { throw APIError(status: 0, code: nil) }
         var put = URLRequest(url: uploadURL)
         put.httpMethod = "PUT"
@@ -352,7 +350,7 @@ final class MeetStore {
         put.setValue(file.mimeType, forHTTPHeaderField: "Content-Type")
         let response: URLResponse
         do {
-            response = try await URLSession.shared.upload(for: put, from: bytes).1
+            response = try await URLSession.shared.upload(for: put, fromFile: file.url).1
         } catch {
             throw APIError(status: nil, code: nil)
         }
@@ -362,7 +360,7 @@ final class MeetStore {
         return ChatFile(
             id: confirmed.file.id ?? target.fileKey,
             fileName: file.name,
-            fileSize: Double(bytes.count),
+            fileSize: Double(size),
             mimeType: file.mimeType,
             url: confirmed.file.url
         )
@@ -861,12 +859,13 @@ final class MeetStore {
     }
 
     /// Sets a task's status (a tick, or the status picker), then reads it
-    /// again, as WeldCRM's `updateTask` answers with the task.
-    func updateTask(_ id: String, status: String) async throws -> PersonTask {
+    /// again for what the server changed with it. Nil when the change was
+    /// saved but the task couldn't be read again: the caller keeps its own copy.
+    func updateTask(_ id: String, status: String) async throws -> PersonTask? {
         do {
             switch try await client().updateTask(path: .init(taskId: id), body: .json(.init(status: status))) {
             case .ok:
-                return try await task(id)
+                return try? await task(id)
             case let .default(status, response):
                 throw APIError(status: status, code: try? response.body.json.error.code)
             }

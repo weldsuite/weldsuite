@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Għad m\'hemm l-ebda messaġġ</string>
     <string name="weldmeet_chat_failed">Il-messaġġ ma setax jintbagħat</string>
     <string name="weldmeet_chat_file">Ippreżenta</string>
+    <string name="weldmeet_chat_file_too_large">%1$s huwa akbar minn 100 MB</string>
     <string name="weldmeet_chat_mention">Semmi lil xi ħadd</string>
     <string name="weldmeet_chat_photo_library">Librerija tar-ritratti</string>
     <string name="weldmeet_chat_placeholder">Ibgħat messaġġ lil kulħadd</string>
@@ -72,13 +73,13 @@
     <string name="weldmeet_filter_all">Kollha</string>
     <string name="weldmeet_filter_all_types">Vidjo u awdjo</string>
     <string name="weldmeet_filter_any_recording">Bi jew mingħajr reġistrazzjoni</string>
-    <string name="weldmeet_filter_any_time">Kull ħin</string>
+    <string name="weldmeet_filter_any_time">Fi kwalunkwe ħin</string>
     <string name="weldmeet_filter_clear">Neħħi l-filtri</string>
     <string name="weldmeet_filter_invited">Mistieden</string>
     <string name="weldmeet_filter_mine">Tiegħi</string>
     <string name="weldmeet_filter_no_results">Ebda laqgħa ma taqbel ma\' dawn il-filtri</string>
     <string name="weldmeet_filter_not_recorded">Mhux irreġistrati</string>
-    <string name="weldmeet_filter_recorded">Irreġistrati</string>
+    <string name="weldmeet_filter_recorded">Irreġistrat</string>
     <string name="weldmeet_filter_this_week">Din il-ġimgħa</string>
     <string name="weldmeet_filter_title">Iffiltra</string>
     <string name="weldmeet_filter_video">Vidjo</string>
@@ -116,7 +117,7 @@
     <string name="weldmeet_meeting_details">Dettalji</string>
     <string name="weldmeet_meeting_duration_hours">%1$s sig %2$s min</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s min</string>
-    <string name="weldmeet_meeting_duration_whole_hours">%1$s sig</string>
+    <string name="weldmeet_meeting_duration_whole_hours">%1$s h</string>
     <string name="weldmeet_meeting_invalid_email">Daħħal indirizz tal-email validu</string>
     <string name="weldmeet_meeting_invite">Stieden nies</string>
     <string name="weldmeet_meeting_invite_email">Indirizz e-mail</string>
@@ -209,7 +210,7 @@
     <string name="weldmeet_people_no_activity">Għad m\'hemm l-ebda attività</string>
     <string name="weldmeet_people_no_calls">Għad m\'hemm ebda sejħa</string>
     <string name="weldmeet_people_no_companies">Mhux imqabbad ma\' kumpanija</string>
-    <string name="weldmeet_people_no_deals">Għad m\'hemm l-ebda ftehimiet</string>
+    <string name="weldmeet_people_no_deals">Għad m\'hemm l-ebda ftehim</string>
     <string name="weldmeet_people_no_email_address">Żid indirizz tal-email biex tara l-emails.</string>
     <string name="weldmeet_people_no_emails">Għad m\'hemm l-ebda email</string>
     <string name="weldmeet_people_no_files">Għad m\'hemm ebda fajl</string>
@@ -306,7 +307,7 @@
     <string name="weldmeet_room_end_title">Tħalli l-laqgħa?</string>
     <string name="weldmeet_room_ended">Il-laqgħa intemmet</string>
     <string name="weldmeet_room_ended_by_you">Temmejt il-laqgħa għal kulħadd</string>
-    <string name="weldmeet_room_exit_full_screen">Oħroġ mill-iskrin sħiħ</string>
+    <string name="weldmeet_room_exit_full_screen">Ħrġu mill-iskrin sħiħ</string>
     <string name="weldmeet_room_failed">Ma setgħetx tingħaqad mal-laqgħa</string>
     <string name="weldmeet_room_flip_camera">Biddel il-kamera</string>
     <string name="weldmeet_room_full_screen">Skrin sħiħ</string>
@@ -323,7 +324,7 @@
     <string name="weldmeet_room_mute">Ikkimda</string>
     <string name="weldmeet_room_muted">Imnaqqas</string>
     <string name="weldmeet_room_people">Nies</string>
-    <string name="weldmeet_room_pin">Waħħal</string>
+    <string name="weldmeet_room_pin">Pinnja</string>
     <string name="weldmeet_room_reactions">Reazzjonijiet</string>
     <string name="weldmeet_room_reconnecting">Qed jerġa\' jqabbad…</string>
     <string name="weldmeet_room_rejoin">Erġa\' ingħaqad</string>
@@ -334,7 +335,7 @@
     <string name="weldmeet_room_speaker">Kelliem</string>
     <string name="weldmeet_room_unjoinable">Il-laqgħat ta\' dan is-server ma jistgħux jiġu mdaħħla mill-app.</string>
     <string name="weldmeet_room_unmute">Neħħi l-kimda</string>
-    <string name="weldmeet_room_unpin">Neħħi</string>
+    <string name="weldmeet_room_unpin">Neħħi l-pin</string>
     <plurals name="weldmeet_room_waiting">
         <item quantity="one">%1$d qed jistenna biex jingħaqad</item>
         <item quantity="two">%1$d qed jistennew biex jingħaqdu</item>
@@ -345,7 +346,7 @@
     <string name="weldmeet_room_waiting_for_host">Qed tistenna lill-host</string>
     <string name="weldmeet_room_waiting_for_host_hint">Il-laqgħa tibda meta jingħaqad l-organizzatur.</string>
     <string name="weldmeet_room_you">Int</string>
-    <string name="weldmeet_search_all">Kollox</string>
+    <string name="weldmeet_search_all">Kollha</string>
     <string name="weldmeet_search_no_results">Xejn ma jaqbel mat-tfittxija tiegħek</string>
     <string name="weldmeet_search_placeholder">Fittex laqgħat u nies</string>
     <string name="weldmeet_service_channel">Laqgħa għaddejja</string>
@@ -375,7 +376,7 @@
     <string name="weldmeet_upcoming_live_now">Dirett issa</string>
     <string name="weldmeet_upcoming_new_meeting">Laqgħa ġdida</string>
     <string name="weldmeet_upcoming_no_date">Mhux ippjanat</string>
-    <string name="weldmeet_upcoming_return">Lura</string>
+    <string name="weldmeet_upcoming_return">Ritorn</string>
     <string name="weldmeet_upcoming_title">Li ġejjin</string>
     <string name="weldmeet_upcoming_today">Illum</string>
     <string name="weldmeet_upcoming_tomorrow">Għada</string>

@@ -20,7 +20,7 @@
     "emptyDescription": "Indítson megbeszélést most, vagy ütemezzen egyet későbbre.",
     "newMeeting": "Új megbeszélés",
     "joinWithCode": "Csatlakozás kóddal",
-    "return": "Vissza"
+    "return": "Bevallás"
   },
   "history": {
     "title": "Előzmények",
@@ -43,7 +43,7 @@
     "filterEveryone": "Mindenki",
     "filterWithEmail": "E-maillel",
     "filterWithPhone": "Telefonszámmal",
-    "filterRole": "Munkakör",
+    "filterRole": "Szerepkör",
     "filterAllRoles": "Minden munkakör",
     "filterNoResults": "Senki sem felel meg ezeknek a szűrőknek",
     "meetings": "Megbeszélések",
@@ -135,21 +135,21 @@
   "filter": {
     "title": "Szűrés",
     "all": "Összes",
-    "mine": "Saját",
-    "invited": "Meghívott",
+    "mine": "Sajátom",
+    "invited": "Meghívva",
     "anyTime": "Bármikor",
     "thisWeek": "Ezen a héten",
     "allTypes": "Videó és hang",
     "video": "Videó",
     "anyRecording": "Felvétellel vagy anélkül",
-    "recorded": "Felvett",
+    "recorded": "Rögzítve",
     "notRecorded": "Nem felvett",
     "noResults": "Egyetlen megbeszélés sem felel meg ezeknek a szűrőknek",
     "clear": "Szűrők törlése"
   },
   "search": {
     "placeholder": "Megbeszélések és személyek keresése",
-    "all": "Minden",
+    "all": "Összes",
     "noResults": "Semmi sem felel meg a keresésnek"
   },
   "list": {
@@ -292,8 +292,8 @@
     "you": "Ön",
     "reactions": "Reakciók",
     "moreOptions": "További lehetőségek",
-    "pin": "Rögzítés",
-    "unpin": "Rögzítés feloldása",
+    "pin": "Kitűzés",
+    "unpin": "Kitűzés megszüntetése",
     "host": "Házigazda",
     "muted": "Halvány",
     "sharing": "{name} megosztja a képernyőjét",
@@ -301,7 +301,7 @@
     "screenSmaller": "Kicsinyítés",
     "fullScreen": "Teljes képernyő",
     "exitFullScreen": "Kilépés a teljes képernyőből",
-    "rotate": "Elforgatás",
+    "rotate": "Csere",
     "alone": "Csak Ön van itt",
     "aloneHint": "Osszák meg a(z) {code} kódot mások meghívásához.",
     "micDenied": "A WeldMeet nem használhatja a mikrofont. Kapcsolja be a Beállításokban, hogy hallhassák.",
@@ -322,7 +322,8 @@
     "photoLibrary": "Fotótár",
     "file": "Benyújtás",
     "removeAttachment": "Melléklet eltávolítása",
-    "failed": "Az üzenetet nem sikerült elküldeni"
+    "failed": "Az üzenetet nem sikerült elküldeni",
+    "fileTooLarge": "A(z) {name} nagyobb 100 MB-nál"
   },
   "waitlist": {
     "title": "Váróterem",
@@ -367,7 +368,7 @@
     "date": "Dátum",
     "duration": "Időtartam",
     "callBack": "Visszahívás",
-    "changes": "Változások",
+    "changes": "Módosítások",
     "activityTypes": {
       "call": "Hívás",
       "email": "E-mail",

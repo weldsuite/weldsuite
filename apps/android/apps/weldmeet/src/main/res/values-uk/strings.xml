@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Повідомлень ще немає</string>
     <string name="weldmeet_chat_failed">Не вдалося надіслати повідомлення</string>
     <string name="weldmeet_chat_file">Подати</string>
+    <string name="weldmeet_chat_file_too_large">%1$s більший за 100 МБ</string>
     <string name="weldmeet_chat_mention">Згадати когось</string>
     <string name="weldmeet_chat_photo_library">Голосове повідомлення не вдалося надіслати.</string>
     <string name="weldmeet_chat_placeholder">Написати всім</string>
@@ -73,12 +74,12 @@
     <string name="weldmeet_filter_all_types">Відео й аудіо</string>
     <string name="weldmeet_filter_any_recording">Із записом або без</string>
     <string name="weldmeet_filter_any_time">Будь-коли</string>
-    <string name="weldmeet_filter_clear">Скинути фільтри</string>
+    <string name="weldmeet_filter_clear">Очистити фільтри</string>
     <string name="weldmeet_filter_invited">Запрошено</string>
     <string name="weldmeet_filter_mine">Мої</string>
     <string name="weldmeet_filter_no_results">Жодна зустріч не відповідає цим фільтрам</string>
     <string name="weldmeet_filter_not_recorded">Без запису</string>
-    <string name="weldmeet_filter_recorded">Із записом</string>
+    <string name="weldmeet_filter_recorded">Записано</string>
     <string name="weldmeet_filter_this_week">Цього тижня</string>
     <string name="weldmeet_filter_title">Фільтр</string>
     <string name="weldmeet_filter_video">Відео</string>
@@ -182,7 +183,7 @@
     <string name="weldmeet_people_filter_all_roles">Усі посади</string>
     <string name="weldmeet_people_filter_everyone">Усі</string>
     <string name="weldmeet_people_filter_no_results">Ніхто не відповідає цим фільтрам</string>
-    <string name="weldmeet_people_filter_role">Посада</string>
+    <string name="weldmeet_people_filter_role">Роль</string>
     <string name="weldmeet_people_filter_with_email">З електронною поштою</string>
     <string name="weldmeet_people_filter_with_phone">З номером телефону</string>
     <string name="weldmeet_people_first_name">Ім\'я</string>
@@ -272,7 +273,7 @@
     <string name="weldmeet_record_lead_source">Джерело ліда</string>
     <string name="weldmeet_record_next_step">Наступний крок</string>
     <string name="weldmeet_record_no">Ні</string>
-    <string name="weldmeet_record_open_in_crm">Відкрити у WeldCRM</string>
+    <string name="weldmeet_record_open_in_crm">Відкрити в WeldCRM</string>
     <string name="weldmeet_record_pipeline">Воронка</string>
     <string name="weldmeet_record_registration_number">Реєстраційний номер</string>
     <string name="weldmeet_record_stage">Етап</string>
@@ -318,7 +319,7 @@
     <string name="weldmeet_room_mentioned_you">%1$s згадує вас</string>
     <string name="weldmeet_room_mic_denied">WeldMeet не може використовувати мікрофон. Увімкніть його в налаштуваннях, щоб вас було чути.</string>
     <string name="weldmeet_room_minimize">Назад до застосунку (зустріч триває)</string>
-    <string name="weldmeet_room_more_options">Інші параметри</string>
+    <string name="weldmeet_room_more_options">Більше параметрів</string>
     <string name="weldmeet_room_mute">Вимкнути сповіщення</string>
     <string name="weldmeet_room_muted">Приглушений</string>
     <string name="weldmeet_room_people">Люди</string>
@@ -326,7 +327,7 @@
     <string name="weldmeet_room_reactions">Реакції</string>
     <string name="weldmeet_room_reconnecting">Перепідключення…</string>
     <string name="weldmeet_room_rejoin">Приєднатися знову</string>
-    <string name="weldmeet_room_rotate">Повернути</string>
+    <string name="weldmeet_room_rotate">Оновити</string>
     <string name="weldmeet_room_screen_larger">Збільшити</string>
     <string name="weldmeet_room_screen_smaller">Зменшити</string>
     <string name="weldmeet_room_sharing">%1$s демонструє екран</string>
@@ -343,7 +344,7 @@
     <string name="weldmeet_room_waiting_for_host">Очікування організатора</string>
     <string name="weldmeet_room_waiting_for_host_hint">Зустріч починається, коли до неї приєднується організатор.</string>
     <string name="weldmeet_room_you">Ви</string>
-    <string name="weldmeet_search_all">Усе</string>
+    <string name="weldmeet_search_all">Усі</string>
     <string name="weldmeet_search_no_results">Нічого не знайдено</string>
     <string name="weldmeet_search_placeholder">Пошук зустрічей і людей</string>
     <string name="weldmeet_service_channel">Триває зустріч</string>
@@ -373,7 +374,7 @@
     <string name="weldmeet_upcoming_live_now">Наживо зараз</string>
     <string name="weldmeet_upcoming_new_meeting">Нова зустріч</string>
     <string name="weldmeet_upcoming_no_date">Не заплановано</string>
-    <string name="weldmeet_upcoming_return">Назад</string>
+    <string name="weldmeet_upcoming_return">Декларація</string>
     <string name="weldmeet_upcoming_title">Найближчі</string>
     <string name="weldmeet_upcoming_today">Сьогодні</string>
     <string name="weldmeet_upcoming_tomorrow">Завтра</string>

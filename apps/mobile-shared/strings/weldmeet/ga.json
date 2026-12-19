@@ -20,7 +20,7 @@
     "emptyDescription": "Tosaigh cruinniú anois nó sceidealaigh ceann le haghaidh níos déanaí.",
     "newMeeting": "Cruinniú nua",
     "joinWithCode": "Gabh isteach le cód",
-    "return": "Ar ais"
+    "return": "Tuairisceán"
   },
   "history": {
     "title": "Stair",
@@ -113,7 +113,7 @@
     "noSubject": "(gan ábhar)",
     "inbound": "Isteach",
     "outbound": "Amach",
-    "noDeals": "Gan margaí go fóill",
+    "noDeals": "Níl aon mhargadh ann fós",
     "dealStatuses": {
       "open": "Oscail",
       "won": "Buaite",
@@ -137,9 +137,9 @@
   },
   "filter": {
     "title": "Scag",
-    "all": "Gach ceann",
-    "mine": "Mo chuid féin",
-    "invited": "Le cuireadh",
+    "all": "Gach",
+    "mine": "Mo chuid",
+    "invited": "Tugadh cuireadh",
     "anyTime": "Am ar bith",
     "thisWeek": "An tseachtain seo",
     "allTypes": "Físeán agus fuaim",
@@ -148,11 +148,11 @@
     "recorded": "Taifeadta",
     "notRecorded": "Gan taifeadadh",
     "noResults": "Níl aon chruinniú a mheaitseálann na scagairí seo",
-    "clear": "Glan scagairí"
+    "clear": "Glan na scagairí"
   },
   "search": {
     "placeholder": "Cuardaigh cruinnithe agus daoine",
-    "all": "Gach rud",
+    "all": "Gach",
     "noResults": "Níl aon rud a mheaitseálann do chuardach"
   },
   "list": {
@@ -293,17 +293,17 @@
     "chat": "Comhrá",
     "mentionedYou": "Luaigh {name} thú",
     "you": "Tú",
-    "reactions": "Frithghníomhartha",
+    "reactions": "Imoibrithe",
     "moreOptions": "Tuilleadh roghanna",
-    "pin": "Bioráin",
-    "unpin": "Díbhioráin",
+    "pin": "Pionn",
+    "unpin": "Díphionn",
     "host": "Óstach",
     "muted": "Ciúnaithe",
     "sharing": "Tá {name} ag roinnt a scáileáin",
     "screenLarger": "Méadaigh",
     "screenSmaller": "Laghdaigh",
     "fullScreen": "Lánscáileán",
-    "exitFullScreen": "Scoir den lánscáileán",
+    "exitFullScreen": "Imigh as an lánscáileán",
     "rotate": "Rothlaigh",
     "alone": "Is tusa an t-aon duine anseo",
     "aloneHint": "Roinn an cód {code} chun daoine eile a mhealladh isteach.",
@@ -328,7 +328,8 @@
     "photoLibrary": "Leabharlann grianghraf",
     "file": "Comhdaigh",
     "removeAttachment": "Bain ceangaltán",
-    "failed": "Níorbh fhéidir an teachtaireacht a sheoladh"
+    "failed": "Níorbh fhéidir an teachtaireacht a sheoladh",
+    "fileTooLarge": "Tá {name} níos mó ná 100 MB"
   },
   "waitlist": {
     "title": "Seomra feithimh",
@@ -348,7 +349,7 @@
     "text": "Tapáil chun filleadh ar {title}"
   },
   "record": {
-    "openInCrm": "Oscail in WeldCRM",
+    "openInCrm": "Oscail i WeldCRM",
     "appMissing": "Níl {app} suiteáilte",
     "type": "Cineál",
     "created": "Cruthaithe",

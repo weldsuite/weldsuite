@@ -8,7 +8,8 @@
     <string name="weldmeet_chat_empty">Сè уште нема пораки</string>
     <string name="weldmeet_chat_failed">Пораката не можеше да се испрати</string>
     <string name="weldmeet_chat_file">Поднеси</string>
-    <string name="weldmeet_chat_mention">Спомени некого</string>
+    <string name="weldmeet_chat_file_too_large">%1$s е поголема од 100 MB</string>
+    <string name="weldmeet_chat_mention">Спомни некого</string>
     <string name="weldmeet_chat_photo_library">Фото-библиотека</string>
     <string name="weldmeet_chat_placeholder">Порака до сите</string>
     <string name="weldmeet_chat_remove_attachment">Отстрани прилог</string>
@@ -72,13 +73,13 @@
     <string name="weldmeet_filter_all">Сите</string>
     <string name="weldmeet_filter_all_types">Видео и аудио</string>
     <string name="weldmeet_filter_any_recording">Со или без снимка</string>
-    <string name="weldmeet_filter_any_time">Во секое време</string>
+    <string name="weldmeet_filter_any_time">Секое време</string>
     <string name="weldmeet_filter_clear">Исчисти филтри</string>
     <string name="weldmeet_filter_invited">Поканет</string>
     <string name="weldmeet_filter_mine">Мои</string>
     <string name="weldmeet_filter_no_results">Нема состаноци што одговараат на овие филтри</string>
     <string name="weldmeet_filter_not_recorded">Неснимени</string>
-    <string name="weldmeet_filter_recorded">Снимени</string>
+    <string name="weldmeet_filter_recorded">Снимено</string>
     <string name="weldmeet_filter_this_week">Оваа недела</string>
     <string name="weldmeet_filter_title">Филтрирај</string>
     <string name="weldmeet_filter_video">Видео</string>
@@ -180,7 +181,7 @@
     <string name="weldmeet_people_filter_all_roles">Сите функции</string>
     <string name="weldmeet_people_filter_everyone">Сите</string>
     <string name="weldmeet_people_filter_no_results">Никој не одговара на овие филтри</string>
-    <string name="weldmeet_people_filter_role">Функција</string>
+    <string name="weldmeet_people_filter_role">Улога</string>
     <string name="weldmeet_people_filter_with_email">Со е-пошта</string>
     <string name="weldmeet_people_filter_with_phone">Со телефонски број</string>
     <string name="weldmeet_people_first_name">Име</string>
@@ -339,7 +340,7 @@
     <string name="weldmeet_room_waiting_for_host">Се чека домаќинот</string>
     <string name="weldmeet_room_waiting_for_host_hint">Состанокот започнува кога организаторот ќе се приклучи.</string>
     <string name="weldmeet_room_you">Вие</string>
-    <string name="weldmeet_search_all">Сè</string>
+    <string name="weldmeet_search_all">Сите</string>
     <string name="weldmeet_search_no_results">Ништо не одговара на вашето пребарување</string>
     <string name="weldmeet_search_placeholder">Пребарај состаноци и луѓе</string>
     <string name="weldmeet_service_channel">Состанок во тек</string>
@@ -369,7 +370,7 @@
     <string name="weldmeet_upcoming_live_now">Во живо</string>
     <string name="weldmeet_upcoming_new_meeting">Нов состанок</string>
     <string name="weldmeet_upcoming_no_date">Не е распоредено</string>
-    <string name="weldmeet_upcoming_return">Назад</string>
+    <string name="weldmeet_upcoming_return">Пријава</string>
     <string name="weldmeet_upcoming_title">Претстојно</string>
     <string name="weldmeet_upcoming_today">Денес</string>
     <string name="weldmeet_upcoming_tomorrow">Утре</string>

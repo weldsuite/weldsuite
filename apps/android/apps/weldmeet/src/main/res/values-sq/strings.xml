@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Ende nuk ka mesazhe</string>
     <string name="weldmeet_chat_failed">Mesazhi nuk mund të dërgohej</string>
     <string name="weldmeet_chat_file">Dorëzo</string>
+    <string name="weldmeet_chat_file_too_large">%1$s është më i madh se 100 MB</string>
     <string name="weldmeet_chat_mention">Përmend dikë</string>
     <string name="weldmeet_chat_photo_library">Galeria e fotove</string>
     <string name="weldmeet_chat_placeholder">Mesazh për të gjithë</string>
@@ -74,11 +75,11 @@
     <string name="weldmeet_filter_any_recording">Me ose pa incizim</string>
     <string name="weldmeet_filter_any_time">Në çdo kohë</string>
     <string name="weldmeet_filter_clear">Pastro filtrat</string>
-    <string name="weldmeet_filter_invited">I ftuar</string>
+    <string name="weldmeet_filter_invited">Ftuar</string>
     <string name="weldmeet_filter_mine">Të miat</string>
     <string name="weldmeet_filter_no_results">Asnjë takim nuk përputhet me këto filtra</string>
     <string name="weldmeet_filter_not_recorded">Të paincizuara</string>
-    <string name="weldmeet_filter_recorded">Të incizuara</string>
+    <string name="weldmeet_filter_recorded">Regjistruar</string>
     <string name="weldmeet_filter_this_week">Këtë javë</string>
     <string name="weldmeet_filter_title">Filtro</string>
     <string name="weldmeet_filter_video">Video</string>
@@ -110,7 +111,7 @@
     <string name="weldmeet_meeting_code_copied">Kodi u kopjua</string>
     <string name="weldmeet_meeting_copy_code">Kopjo kodin</string>
     <string name="weldmeet_meeting_copy_link">Kopjo lidhjen</string>
-    <string name="weldmeet_meeting_details">Detaje</string>
+    <string name="weldmeet_meeting_details">Detajet</string>
     <string name="weldmeet_meeting_duration_hours">%1$s orë %2$s min</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s min</string>
     <string name="weldmeet_meeting_duration_whole_hours">%1$s orë</string>
@@ -122,7 +123,7 @@
     <string name="weldmeet_meeting_invited">Ftesa u dërgua</string>
     <string name="weldmeet_meeting_join">Bashkohu në takim</string>
     <string name="weldmeet_meeting_join_code">Kodi i bashkimit</string>
-    <string name="weldmeet_meeting_link">Lidhja</string>
+    <string name="weldmeet_meeting_link">Lidhje</string>
     <string name="weldmeet_meeting_link_copied">Lidhja u kopjua</string>
     <string name="weldmeet_meeting_load_error">Ky takim nuk mund të ngarkohej</string>
     <string name="weldmeet_meeting_more_actions">Më shumë veprime</string>
@@ -206,7 +207,7 @@
     <string name="weldmeet_people_no_activity">Ende nuk ka aktivitet</string>
     <string name="weldmeet_people_no_calls">Ende nuk ka thirrje</string>
     <string name="weldmeet_people_no_companies">Nuk është i lidhur me asnjë kompani</string>
-    <string name="weldmeet_people_no_deals">Ende pa marrëveshje</string>
+    <string name="weldmeet_people_no_deals">Ende nuk ka marrëveshje</string>
     <string name="weldmeet_people_no_email_address">Shtoni një adresë e-mail për të parë e-mailet.</string>
     <string name="weldmeet_people_no_emails">Ende nuk ka emaile</string>
     <string name="weldmeet_people_no_files">Ende pa skedarë</string>
@@ -270,7 +271,7 @@
     <string name="weldmeet_record_lead_source">Burimi i klientit të mundshëm</string>
     <string name="weldmeet_record_next_step">Hapi i radhës</string>
     <string name="weldmeet_record_no">Jo</string>
-    <string name="weldmeet_record_open_in_crm">Hape në WeldCRM</string>
+    <string name="weldmeet_record_open_in_crm">Hap në WeldCRM</string>
     <string name="weldmeet_record_pipeline">Tubacioni</string>
     <string name="weldmeet_record_registration_number">Numri i regjistrimit</string>
     <string name="weldmeet_record_stage">Faza</string>
@@ -320,7 +321,7 @@
     <string name="weldmeet_room_mute">Hesht</string>
     <string name="weldmeet_room_muted">E zbehtë</string>
     <string name="weldmeet_room_people">Persona</string>
-    <string name="weldmeet_room_pin">Fiksoje</string>
+    <string name="weldmeet_room_pin">Gozhdo</string>
     <string name="weldmeet_room_reactions">Reagime</string>
     <string name="weldmeet_room_reconnecting">Po rilidhet…</string>
     <string name="weldmeet_room_rejoin">Bashkohu sërish</string>
@@ -331,7 +332,7 @@
     <string name="weldmeet_room_speaker">Folësi</string>
     <string name="weldmeet_room_unjoinable">Takimet e këtij serveri nuk mund të bashkohen nga aplikacioni.</string>
     <string name="weldmeet_room_unmute">Çhesht</string>
-    <string name="weldmeet_room_unpin">Hiqe fiksimin</string>
+    <string name="weldmeet_room_unpin">Zhgozho</string>
     <plurals name="weldmeet_room_waiting">
         <item quantity="one">%1$d në pritje për t\'u bashkuar</item>
         <item quantity="other">%1$d në pritje për t\'u bashkuar</item>
@@ -369,7 +370,7 @@
     <string name="weldmeet_upcoming_live_now">Drejtpërdrejt tani</string>
     <string name="weldmeet_upcoming_new_meeting">Takim i ri</string>
     <string name="weldmeet_upcoming_no_date">Pa planifikuar</string>
-    <string name="weldmeet_upcoming_return">Kthehu</string>
+    <string name="weldmeet_upcoming_return">Deklarata</string>
     <string name="weldmeet_upcoming_title">Së shpejti</string>
     <string name="weldmeet_upcoming_today">Sot</string>
     <string name="weldmeet_upcoming_tomorrow">Nesër</string>

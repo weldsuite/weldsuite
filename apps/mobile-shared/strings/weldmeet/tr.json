@@ -20,7 +20,7 @@
     "emptyDescription": "Şimdi bir toplantı başlatın ya da daha sonrası için planlayın.",
     "newMeeting": "Yeni toplantı",
     "joinWithCode": "Kodla katıl",
-    "return": "Dön"
+    "return": "Beyanname"
   },
   "history": {
     "title": "Geçmiş",
@@ -43,7 +43,7 @@
     "filterEveryone": "Herkes",
     "filterWithEmail": "E-postası olanlar",
     "filterWithPhone": "Telefon numarası olanlar",
-    "filterRole": "Görev",
+    "filterRole": "Rol",
     "filterAllRoles": "Tüm görevler",
     "filterNoResults": "Bu filtrelere uyan kimse yok",
     "meetings": "Toplantılar",
@@ -135,14 +135,14 @@
   "filter": {
     "title": "Filtrele",
     "all": "Tümü",
-    "mine": "Benimkiler",
-    "invited": "Davetli",
-    "anyTime": "Her zaman",
+    "mine": "Benim",
+    "invited": "Davet edildi",
+    "anyTime": "Herhangi bir zaman",
     "thisWeek": "Bu hafta",
     "allTypes": "Görüntü ve ses",
-    "video": "Görüntülü",
+    "video": "Video",
     "anyRecording": "Kayıtlı veya kayıtsız",
-    "recorded": "Kaydedilen",
+    "recorded": "Kaydedildi",
     "notRecorded": "Kaydedilmeyen",
     "noResults": "Bu filtrelerle eşleşen toplantı yok",
     "clear": "Filtreleri temizle"
@@ -301,7 +301,7 @@
     "screenSmaller": "Küçült",
     "fullScreen": "Tam ekran",
     "exitFullScreen": "Tam ekrandan çık",
-    "rotate": "Döndür",
+    "rotate": "Yenile",
     "alone": "Burada yalnızca siz varsınız",
     "aloneHint": "Başkalarını davet etmek için {code} kodunu paylaşın.",
     "micDenied": "WeldMeet mikrofonu kullanamıyor. Duyulmak için Ayarlar'dan açın.",
@@ -316,13 +316,14 @@
     "empty": "Henüz mesaj yok",
     "placeholder": "Herkese mesaj gönderin",
     "send": "Gönder",
-    "mention": "Birinden bahset",
+    "mention": "Birini etiketle",
     "attach": "Ek ekle",
     "attachTitle": "Ekle",
     "photoLibrary": "Fotoğraf Kitaplığı",
     "file": "Dosya",
     "removeAttachment": "Eki kaldır",
-    "failed": "Mesaj gönderilemedi"
+    "failed": "Mesaj gönderilemedi",
+    "fileTooLarge": "{name} 100 MB'tan büyük"
   },
   "waitlist": {
     "title": "Bekleme odası",

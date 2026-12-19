@@ -20,7 +20,7 @@
     "emptyDescription": "Start et møte nå eller planlegg ett til senere.",
     "newMeeting": "Nytt møte",
     "joinWithCode": "Bli med med en kode",
-    "return": "Tilbake"
+    "return": "Melding"
   },
   "history": {
     "title": "Historikk",
@@ -43,7 +43,7 @@
     "filterEveryone": "Alle",
     "filterWithEmail": "Med e-post",
     "filterWithPhone": "Med telefonnummer",
-    "filterRole": "Stilling",
+    "filterRole": "Rolle",
     "filterAllRoles": "Alle stillinger",
     "filterNoResults": "Ingen passer med disse filtrene",
     "meetings": "Møter",
@@ -149,7 +149,7 @@
   },
   "search": {
     "placeholder": "Søk i møter og personer",
-    "all": "Alt",
+    "all": "Alle",
     "noResults": "Ingenting samsvarer med søket ditt"
   },
   "list": {
@@ -322,7 +322,8 @@
     "photoLibrary": "Fotobibliotek",
     "file": "Send inn",
     "removeAttachment": "Fjern vedlegg",
-    "failed": "Kunne ikke sende meldingen"
+    "failed": "Kunne ikke sende meldingen",
+    "fileTooLarge": "{name} er større enn 100 MB"
   },
   "waitlist": {
     "title": "Venterom",

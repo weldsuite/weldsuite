@@ -355,6 +355,14 @@ final class Paged<Item: Identifiable> {
         Task { await loadMore() }
     }
 
+    /// A filtered list showing fewer than `enough` of the loaded rows: the
+    /// next page, until it shows enough or the list is whole. A filter that
+    /// matches nothing loaded so far shows no row whose appearing would ask.
+    func fill(showing shown: Int, enough: Int = 20) async {
+        guard shown < enough, !loadMoreFailed else { return }
+        await loadMore()
+    }
+
     func loadMore() async {
         guard let current = items, hasMore, !loadingMore, let cursor else { return }
         loadingMore = true
@@ -371,6 +379,24 @@ final class Paged<Item: Identifiable> {
         items = current + page.items.filter { !known.contains($0.id) }
         hasMore = page.hasMore
         self.cursor = page.cursor
+    }
+}
+
+/// An empty row under a filtered `PagedList`: while the filter shows fewer
+/// than a screen of the loaded rows, it asks for the next page, again after
+/// each page, so a filter that matches little still finds what later pages hold.
+struct PagedFill<Item: Identifiable>: View {
+    let paged: Paged<Item>
+    let shown: Int
+
+    var body: some View {
+        Color.clear
+            .frame(height: 0)
+            .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .accessibilityHidden(true)
+            .task(id: "\(paged.items?.count ?? 0)-\(shown)") { await paged.fill(showing: shown) }
     }
 }
 

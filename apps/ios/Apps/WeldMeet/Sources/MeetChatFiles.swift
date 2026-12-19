@@ -21,19 +21,47 @@ struct PendingFile: Identifiable, Equatable {
 }
 
 enum PickedFiles {
-    /// A copy of a file the person picked, in the temporary folder.
-    static func copy(_ url: URL) -> PendingFile? {
+    /// The most a chat file may be: the server's upload limit
+    /// (`MAX_UPLOAD_BYTES` in core-files' storage).
+    static let maxBytes = 100 * 1024 * 1024
+
+    /// What became of a picked file.
+    enum Picked {
+        case file(PendingFile)
+        /// Over `maxBytes`: never copied or read.
+        case tooLarge(String)
+        case unreadable
+    }
+
+    /// A copy of a file the person picked, in a folder of its own in the
+    /// temporary folder; one over `maxBytes` isn't copied.
+    static func copy(_ url: URL) -> Picked {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > maxBytes {
+            return .tooLarge(url.lastPathComponent)
+        }
         let target = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         do {
             try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
             let destination = target.appendingPathComponent(url.lastPathComponent)
             try FileManager.default.copyItem(at: url, to: destination)
-            return PendingFile(name: url.lastPathComponent, url: destination, mimeType: mimeType(forExtension: url.pathExtension))
+            return .file(PendingFile(name: url.lastPathComponent, url: destination, mimeType: mimeType(forExtension: url.pathExtension)))
         } catch {
-            return nil
+            return .unreadable
+        }
+    }
+
+    /// Deletes a picked file's copy once it's sent or taken off the message:
+    /// a copied file's own folder, or a photo's file.
+    static func discard(_ file: PendingFile) {
+        let temporary = FileManager.default.temporaryDirectory.standardizedFileURL
+        let folder = file.url.deletingLastPathComponent().standardizedFileURL
+        if folder.deletingLastPathComponent() == temporary, UUID(uuidString: folder.lastPathComponent) != nil {
+            try? FileManager.default.removeItem(at: folder)
+        } else if folder == temporary {
+            try? FileManager.default.removeItem(at: file.url)
         }
     }
 
@@ -55,10 +83,11 @@ enum PickedFiles {
     }
 }
 
-/// The composer's "+": photos from the library, or any file.
+/// The composer's "+": photos from the library, or any file. Files over the
+/// server's limit come back by name, to say so.
 private struct AttachmentPicker: ViewModifier {
     @Binding var isPresented: Bool
-    let onPicked: ([PendingFile]) -> Void
+    let onPicked: (_ files: [PendingFile], _ tooLarge: [String]) -> Void
 
     @State private var showPhotos = false
     @State private var showFiles = false
@@ -74,8 +103,16 @@ private struct AttachmentPicker: ViewModifier {
             .photosPicker(isPresented: $showPhotos, selection: $photoItems, maxSelectionCount: 10, matching: .images)
             .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
                 guard case let .success(urls) = result else { return }
-                let files = urls.compactMap(PickedFiles.copy)
-                if !files.isEmpty { onPicked(files) }
+                var files: [PendingFile] = []
+                var tooLarge: [String] = []
+                for url in urls {
+                    switch PickedFiles.copy(url) {
+                    case let .file(file): files.append(file)
+                    case let .tooLarge(name): tooLarge.append(name)
+                    case .unreadable: break
+                    }
+                }
+                if !files.isEmpty || !tooLarge.isEmpty { onPicked(files, tooLarge) }
             }
             .onChange(of: photoItems) { _, items in
                 guard !items.isEmpty else { return }
@@ -83,17 +120,17 @@ private struct AttachmentPicker: ViewModifier {
                 Task {
                     var files: [PendingFile] = []
                     for item in items {
-                        guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
+                        guard let data = try? await item.loadTransferable(type: Data.self), data.count <= PickedFiles.maxBytes else { continue }
                         if let file = PickedFiles.write(data, type: item.supportedContentTypes.first) { files.append(file) }
                     }
-                    if !files.isEmpty { onPicked(files) }
+                    if !files.isEmpty { onPicked(files, []) }
                 }
             }
     }
 }
 
 extension View {
-    func attachmentPicker(isPresented: Binding<Bool>, onPicked: @escaping ([PendingFile]) -> Void) -> some View {
+    func attachmentPicker(isPresented: Binding<Bool>, onPicked: @escaping (_ files: [PendingFile], _ tooLarge: [String]) -> Void) -> some View {
         modifier(AttachmentPicker(isPresented: isPresented, onPicked: onPicked))
     }
 }

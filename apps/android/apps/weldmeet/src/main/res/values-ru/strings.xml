@@ -8,7 +8,8 @@
     <string name="weldmeet_chat_empty">Сообщений пока нет</string>
     <string name="weldmeet_chat_failed">Не удалось отправить сообщение</string>
     <string name="weldmeet_chat_file">Подать</string>
-    <string name="weldmeet_chat_mention">Упомянуть кого-нибудь</string>
+    <string name="weldmeet_chat_file_too_large">%1$s больше 100 МБ</string>
+    <string name="weldmeet_chat_mention">Упомянуть участника</string>
     <string name="weldmeet_chat_photo_library">Фототека</string>
     <string name="weldmeet_chat_placeholder">Написать всем</string>
     <string name="weldmeet_chat_remove_attachment">Удалить вложение</string>
@@ -78,7 +79,7 @@
     <string name="weldmeet_filter_mine">Мои</string>
     <string name="weldmeet_filter_no_results">Нет встреч, подходящих под эти фильтры</string>
     <string name="weldmeet_filter_not_recorded">Без записи</string>
-    <string name="weldmeet_filter_recorded">С записью</string>
+    <string name="weldmeet_filter_recorded">Записано</string>
     <string name="weldmeet_filter_this_week">На этой неделе</string>
     <string name="weldmeet_filter_title">Фильтр</string>
     <string name="weldmeet_filter_video">Видео</string>
@@ -182,7 +183,7 @@
     <string name="weldmeet_people_filter_all_roles">Все должности</string>
     <string name="weldmeet_people_filter_everyone">Все</string>
     <string name="weldmeet_people_filter_no_results">Никто не соответствует этим фильтрам</string>
-    <string name="weldmeet_people_filter_role">Должность</string>
+    <string name="weldmeet_people_filter_role">Роль</string>
     <string name="weldmeet_people_filter_with_email">С эл. почтой</string>
     <string name="weldmeet_people_filter_with_phone">С номером телефона</string>
     <string name="weldmeet_people_first_name">Имя</string>
@@ -318,7 +319,7 @@
     <string name="weldmeet_room_mentioned_you">%1$s упоминает вас</string>
     <string name="weldmeet_room_mic_denied">WeldMeet не может использовать микрофон. Включите его в настройках, чтобы вас было слышно.</string>
     <string name="weldmeet_room_minimize">Вернуться в приложение (встреча продолжается)</string>
-    <string name="weldmeet_room_more_options">Другие параметры</string>
+    <string name="weldmeet_room_more_options">Дополнительные параметры</string>
     <string name="weldmeet_room_mute">Заглушить</string>
     <string name="weldmeet_room_muted">Приглушённый</string>
     <string name="weldmeet_room_people">Люди</string>
@@ -326,7 +327,7 @@
     <string name="weldmeet_room_reactions">Реакции</string>
     <string name="weldmeet_room_reconnecting">Переподключение…</string>
     <string name="weldmeet_room_rejoin">Присоединиться снова</string>
-    <string name="weldmeet_room_rotate">Повернуть</string>
+    <string name="weldmeet_room_rotate">Перевыпустить</string>
     <string name="weldmeet_room_screen_larger">Увеличить</string>
     <string name="weldmeet_room_screen_smaller">Уменьшить</string>
     <string name="weldmeet_room_sharing">%1$s показывает экран</string>
@@ -343,7 +344,7 @@
     <string name="weldmeet_room_waiting_for_host">Ожидание ведущего</string>
     <string name="weldmeet_room_waiting_for_host_hint">Встреча начнётся, когда организатор присоединится.</string>
     <string name="weldmeet_room_you">Вы</string>
-    <string name="weldmeet_search_all">Всё</string>
+    <string name="weldmeet_search_all">Все</string>
     <string name="weldmeet_search_no_results">Ничего не найдено</string>
     <string name="weldmeet_search_placeholder">Поиск встреч и людей</string>
     <string name="weldmeet_service_channel">Встреча идёт</string>
@@ -373,7 +374,7 @@
     <string name="weldmeet_upcoming_live_now">Сейчас в эфире</string>
     <string name="weldmeet_upcoming_new_meeting">Новая встреча</string>
     <string name="weldmeet_upcoming_no_date">Не запланировано</string>
-    <string name="weldmeet_upcoming_return">Назад</string>
+    <string name="weldmeet_upcoming_return">Декларация</string>
     <string name="weldmeet_upcoming_title">Предстоящие</string>
     <string name="weldmeet_upcoming_today">Сегодня</string>
     <string name="weldmeet_upcoming_tomorrow">Завтра</string>

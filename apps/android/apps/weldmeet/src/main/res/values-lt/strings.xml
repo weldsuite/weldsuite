@@ -8,7 +8,8 @@
     <string name="weldmeet_chat_empty">Žinučių dar nėra</string>
     <string name="weldmeet_chat_failed">Nepavyko išsiųsti žinutės</string>
     <string name="weldmeet_chat_file">Pateikti</string>
-    <string name="weldmeet_chat_mention">Paminėti ką nors</string>
+    <string name="weldmeet_chat_file_too_large">%1$s didesnis nei 100 MB</string>
+    <string name="weldmeet_chat_mention">Paminėti asmenį</string>
     <string name="weldmeet_chat_photo_library">Nuotraukų biblioteka</string>
     <string name="weldmeet_chat_placeholder">Rašyti visiems</string>
     <string name="weldmeet_chat_remove_attachment">Pašalinti priedą</string>
@@ -69,7 +70,7 @@
     <string name="weldmeet_email_reply_all">Atsakyti visiems</string>
     <string name="weldmeet_email_to">gavėjams: %1$s</string>
     <string name="weldmeet_email_to_me">man</string>
-    <string name="weldmeet_filter_all">Visi</string>
+    <string name="weldmeet_filter_all">Visos</string>
     <string name="weldmeet_filter_all_types">Vaizdas ir garsas</string>
     <string name="weldmeet_filter_any_recording">Su įrašu arba be jo</string>
     <string name="weldmeet_filter_any_time">Bet kada</string>
@@ -78,10 +79,10 @@
     <string name="weldmeet_filter_mine">Mano</string>
     <string name="weldmeet_filter_no_results">Nėra šiuos filtrus atitinkančių susitikimų</string>
     <string name="weldmeet_filter_not_recorded">Neįrašyti</string>
-    <string name="weldmeet_filter_recorded">Įrašyti</string>
+    <string name="weldmeet_filter_recorded">Įrašyta</string>
     <string name="weldmeet_filter_this_week">Šią savaitę</string>
     <string name="weldmeet_filter_title">Filtruoti</string>
-    <string name="weldmeet_filter_video">Vaizdas</string>
+    <string name="weldmeet_filter_video">Vaizdo įrašas</string>
     <string name="weldmeet_history_empty">Nėra praėjusių susitikimų</string>
     <string name="weldmeet_history_empty_description">Čia rodomi pasibaigę susitikimai.</string>
     <string name="weldmeet_history_no_results">Nėra paiešką atitinkančių susitikimų</string>
@@ -124,7 +125,7 @@
     <string name="weldmeet_meeting_invited">Kvietimas išsiųstas</string>
     <string name="weldmeet_meeting_join">Prisijungti prie susitikimo</string>
     <string name="weldmeet_meeting_join_code">Prisijungimo kodas</string>
-    <string name="weldmeet_meeting_link">Nuoroda</string>
+    <string name="weldmeet_meeting_link">Saitas</string>
     <string name="weldmeet_meeting_link_copied">Nuoroda nukopijuota</string>
     <string name="weldmeet_meeting_load_error">Nepavyko įkelti šio susitikimo</string>
     <string name="weldmeet_meeting_more_actions">Daugiau veiksmų</string>
@@ -182,7 +183,7 @@
     <string name="weldmeet_people_filter_all_roles">Visos pareigos</string>
     <string name="weldmeet_people_filter_everyone">Visi</string>
     <string name="weldmeet_people_filter_no_results">Šiuos filtrus atitinkančių nėra</string>
-    <string name="weldmeet_people_filter_role">Pareigos</string>
+    <string name="weldmeet_people_filter_role">Vaidmuo</string>
     <string name="weldmeet_people_filter_with_email">Su el. paštu</string>
     <string name="weldmeet_people_filter_with_phone">Su telefono numeriu</string>
     <string name="weldmeet_people_first_name">Vardas</string>
@@ -326,7 +327,7 @@
     <string name="weldmeet_room_reactions">Reakcijos</string>
     <string name="weldmeet_room_reconnecting">Jungiamasi iš naujo…</string>
     <string name="weldmeet_room_rejoin">Prisijungti iš naujo</string>
-    <string name="weldmeet_room_rotate">Pasukti</string>
+    <string name="weldmeet_room_rotate">Pakeisti</string>
     <string name="weldmeet_room_screen_larger">Padidinti</string>
     <string name="weldmeet_room_screen_smaller">Sumažinti</string>
     <string name="weldmeet_room_sharing">%1$s bendrina savo ekraną</string>
@@ -343,7 +344,7 @@
     <string name="weldmeet_room_waiting_for_host">Laukiama šeimininko</string>
     <string name="weldmeet_room_waiting_for_host_hint">Susitikimas prasideda, kai prisijungia organizatorius.</string>
     <string name="weldmeet_room_you">Jūs</string>
-    <string name="weldmeet_search_all">Viskas</string>
+    <string name="weldmeet_search_all">Visos</string>
     <string name="weldmeet_search_no_results">Nieko nerasta</string>
     <string name="weldmeet_search_placeholder">Ieškoti susitikimų ir asmenų</string>
     <string name="weldmeet_service_channel">Vyksta susitikimas</string>
@@ -373,7 +374,7 @@
     <string name="weldmeet_upcoming_live_now">Tiesiogiai dabar</string>
     <string name="weldmeet_upcoming_new_meeting">Naujas susitikimas</string>
     <string name="weldmeet_upcoming_no_date">Neįtraukta į tvarkaraštį</string>
-    <string name="weldmeet_upcoming_return">Grįžti</string>
+    <string name="weldmeet_upcoming_return">Deklaracija</string>
     <string name="weldmeet_upcoming_title">Artėjančios</string>
     <string name="weldmeet_upcoming_today">Šiandien</string>
     <string name="weldmeet_upcoming_tomorrow">Rytoj</string>

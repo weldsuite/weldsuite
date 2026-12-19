@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Inga meddelanden än</string>
     <string name="weldmeet_chat_failed">Det gick inte att skicka meddelandet</string>
     <string name="weldmeet_chat_file">Lämna in</string>
+    <string name="weldmeet_chat_file_too_large">%1$s är större än 100 MB</string>
     <string name="weldmeet_chat_mention">Nämn någon</string>
     <string name="weldmeet_chat_photo_library">Fotobibliotek</string>
     <string name="weldmeet_chat_placeholder">Skriv till alla</string>
@@ -78,8 +79,8 @@
     <string name="weldmeet_filter_mine">Mina</string>
     <string name="weldmeet_filter_no_results">Inga möten matchar filtren</string>
     <string name="weldmeet_filter_not_recorded">Inte inspelade</string>
-    <string name="weldmeet_filter_recorded">Inspelade</string>
-    <string name="weldmeet_filter_this_week">Den här veckan</string>
+    <string name="weldmeet_filter_recorded">Inspelad</string>
+    <string name="weldmeet_filter_this_week">Denna vecka</string>
     <string name="weldmeet_filter_title">Filtrera</string>
     <string name="weldmeet_filter_video">Video</string>
     <string name="weldmeet_history_empty">Inga tidigare möten</string>
@@ -113,7 +114,7 @@
     <string name="weldmeet_meeting_details">Detaljer</string>
     <string name="weldmeet_meeting_duration_hours">%1$s t %2$s min</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s min</string>
-    <string name="weldmeet_meeting_duration_whole_hours">%1$s t</string>
+    <string name="weldmeet_meeting_duration_whole_hours">%1$s h</string>
     <string name="weldmeet_meeting_invalid_email">Ange en giltig e-postadress</string>
     <string name="weldmeet_meeting_invite">Bjud in personer</string>
     <string name="weldmeet_meeting_invite_email">E-postadress</string>
@@ -206,7 +207,7 @@
     <string name="weldmeet_people_no_activity">Ingen aktivitet ännu</string>
     <string name="weldmeet_people_no_calls">Inga samtal ännu</string>
     <string name="weldmeet_people_no_companies">Inte kopplad till ett företag</string>
-    <string name="weldmeet_people_no_deals">Inga affärer ännu</string>
+    <string name="weldmeet_people_no_deals">Inga affärer än</string>
     <string name="weldmeet_people_no_email_address">Lägg till en e-postadress för att se e-postmeddelanden.</string>
     <string name="weldmeet_people_no_emails">Inga e-postmeddelanden än</string>
     <string name="weldmeet_people_no_files">Inga filer ännu</string>
@@ -331,7 +332,7 @@
     <string name="weldmeet_room_speaker">Högtalare</string>
     <string name="weldmeet_room_unjoinable">Mötena på den här servern kan inte anslutas till från appen.</string>
     <string name="weldmeet_room_unmute">Ljud på</string>
-    <string name="weldmeet_room_unpin">Lossa</string>
+    <string name="weldmeet_room_unpin">Lösgör</string>
     <plurals name="weldmeet_room_waiting">
         <item quantity="one">%1$d väntar på att gå med</item>
         <item quantity="other">%1$d väntar på att gå med</item>
@@ -339,7 +340,7 @@
     <string name="weldmeet_room_waiting_for_host">Väntar på värden</string>
     <string name="weldmeet_room_waiting_for_host_hint">Mötet startar när arrangören ansluter.</string>
     <string name="weldmeet_room_you">Du</string>
-    <string name="weldmeet_search_all">Allt</string>
+    <string name="weldmeet_search_all">Alla</string>
     <string name="weldmeet_search_no_results">Inget matchar din sökning</string>
     <string name="weldmeet_search_placeholder">Sök möten och personer</string>
     <string name="weldmeet_service_channel">Pågående möte</string>
@@ -369,7 +370,7 @@
     <string name="weldmeet_upcoming_live_now">Live nu</string>
     <string name="weldmeet_upcoming_new_meeting">Nytt möte</string>
     <string name="weldmeet_upcoming_no_date">Inte schemalagd</string>
-    <string name="weldmeet_upcoming_return">Tillbaka</string>
+    <string name="weldmeet_upcoming_return">Deklaration</string>
     <string name="weldmeet_upcoming_title">Kommande</string>
     <string name="weldmeet_upcoming_today">Idag</string>
     <string name="weldmeet_upcoming_tomorrow">Imorgon</string>

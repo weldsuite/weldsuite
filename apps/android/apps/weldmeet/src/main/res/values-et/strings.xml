@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Sõnumeid pole veel</string>
     <string name="weldmeet_chat_failed">Sõnumit ei saanud saata</string>
     <string name="weldmeet_chat_file">Esita</string>
+    <string name="weldmeet_chat_file_too_large">%1$s on suurem kui 100 MB</string>
     <string name="weldmeet_chat_mention">Maini kedagi</string>
     <string name="weldmeet_chat_photo_library">Fototeek</string>
     <string name="weldmeet_chat_placeholder">Saada sõnum kõigile</string>
@@ -79,7 +80,7 @@
     <string name="weldmeet_filter_no_results">Nendele filtritele ei vasta ükski kohtumine</string>
     <string name="weldmeet_filter_not_recorded">Salvestamata</string>
     <string name="weldmeet_filter_recorded">Salvestatud</string>
-    <string name="weldmeet_filter_this_week">Sel nädalal</string>
+    <string name="weldmeet_filter_this_week">See nädal</string>
     <string name="weldmeet_filter_title">Filtreeri</string>
     <string name="weldmeet_filter_video">Video</string>
     <string name="weldmeet_history_empty">Varasemaid kohtumisi pole</string>
@@ -180,7 +181,7 @@
     <string name="weldmeet_people_filter_all_roles">Kõik ametid</string>
     <string name="weldmeet_people_filter_everyone">Kõik</string>
     <string name="weldmeet_people_filter_no_results">Neile filtritele ei vasta keegi</string>
-    <string name="weldmeet_people_filter_role">Amet</string>
+    <string name="weldmeet_people_filter_role">Roll</string>
     <string name="weldmeet_people_filter_with_email">E-postiga</string>
     <string name="weldmeet_people_filter_with_phone">Telefoninumbriga</string>
     <string name="weldmeet_people_first_name">Eesnimi</string>
@@ -206,7 +207,7 @@
     <string name="weldmeet_people_no_activity">Tegevusi veel pole</string>
     <string name="weldmeet_people_no_calls">Kõnesid pole veel</string>
     <string name="weldmeet_people_no_companies">Pole ettevõttega seotud</string>
-    <string name="weldmeet_people_no_deals">Tehinguid veel pole</string>
+    <string name="weldmeet_people_no_deals">Tehinguid pole veel</string>
     <string name="weldmeet_people_no_email_address">E-kirjade nägemiseks lisa e-posti aadress.</string>
     <string name="weldmeet_people_no_emails">E-kirju veel pole</string>
     <string name="weldmeet_people_no_files">Faile veel pole</string>
@@ -303,7 +304,7 @@
     <string name="weldmeet_room_end_title">Lahkuda kohtumisest?</string>
     <string name="weldmeet_room_ended">Kohtumine on lõppenud</string>
     <string name="weldmeet_room_ended_by_you">Sa lõpetasid kohtumise kõigi jaoks</string>
-    <string name="weldmeet_room_exit_full_screen">Välju täisekraanilt</string>
+    <string name="weldmeet_room_exit_full_screen">Välju täisekraanist</string>
     <string name="weldmeet_room_failed">Kohtumisega ei saanud liituda</string>
     <string name="weldmeet_room_flip_camera">Vaheta kaamerat</string>
     <string name="weldmeet_room_full_screen">Täisekraan</string>
@@ -324,14 +325,14 @@
     <string name="weldmeet_room_reactions">Reaktsioonid</string>
     <string name="weldmeet_room_reconnecting">Uuesti ühendamine…</string>
     <string name="weldmeet_room_rejoin">Liitu uuesti</string>
-    <string name="weldmeet_room_rotate">Pööra</string>
+    <string name="weldmeet_room_rotate">Roteeri</string>
     <string name="weldmeet_room_screen_larger">Suurenda</string>
     <string name="weldmeet_room_screen_smaller">Vähenda</string>
     <string name="weldmeet_room_sharing">%1$s jagab oma ekraani</string>
     <string name="weldmeet_room_speaker">Kõneleja</string>
     <string name="weldmeet_room_unjoinable">Selle serveri kohtumistega ei saa rakendusest liituda.</string>
     <string name="weldmeet_room_unmute">Lõpeta vaigistus</string>
-    <string name="weldmeet_room_unpin">Vabasta</string>
+    <string name="weldmeet_room_unpin">Eemalda kinnitus</string>
     <plurals name="weldmeet_room_waiting">
         <item quantity="one">%1$d ootab liitumist</item>
         <item quantity="other">%1$d ootab liitumist</item>
@@ -369,7 +370,7 @@
     <string name="weldmeet_upcoming_live_now">Otse nüüd</string>
     <string name="weldmeet_upcoming_new_meeting">Uus kohtumine</string>
     <string name="weldmeet_upcoming_no_date">Ajastamata</string>
-    <string name="weldmeet_upcoming_return">Tagasi</string>
+    <string name="weldmeet_upcoming_return">Deklaratsioon</string>
     <string name="weldmeet_upcoming_title">Eesseisvad</string>
     <string name="weldmeet_upcoming_today">Täna</string>
     <string name="weldmeet_upcoming_tomorrow">Homme</string>

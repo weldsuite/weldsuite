@@ -20,7 +20,7 @@
     "emptyDescription": "Zahajte schůzku hned, nebo ji naplánujte na později.",
     "newMeeting": "Nová schůzka",
     "joinWithCode": "Připojit se kódem",
-    "return": "Zpět"
+    "return": "Přiznání"
   },
   "history": {
     "title": "Historie",
@@ -45,7 +45,7 @@
     "filterEveryone": "Všichni",
     "filterWithEmail": "S e-mailem",
     "filterWithPhone": "S telefonním číslem",
-    "filterRole": "Pozice",
+    "filterRole": "Role",
     "filterAllRoles": "Všechny pozice",
     "filterNoResults": "Těmto filtrům nikdo neodpovídá",
     "meetings": "Schůzky",
@@ -138,13 +138,13 @@
     "title": "Filtrovat",
     "all": "Vše",
     "mine": "Moje",
-    "invited": "Pozván",
+    "invited": "Pozvaný",
     "anyTime": "Kdykoli",
     "thisWeek": "Tento týden",
     "allTypes": "Video a zvuk",
     "video": "Video",
     "anyRecording": "S nahrávkou i bez",
-    "recorded": "S nahrávkou",
+    "recorded": "Nahráno",
     "notRecorded": "Bez nahrávky",
     "noResults": "Těmto filtrům neodpovídá žádná schůzka",
     "clear": "Vymazat filtry"
@@ -210,7 +210,7 @@
     "actionFailed": "To nefungovalo. Zkuste to znovu.",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} hod {minutes} min",
-    "durationWholeHours": "{hours} hod"
+    "durationWholeHours": "{hours} h"
   },
   "recording": {
     "title": "Nahrávka",
@@ -303,7 +303,7 @@
     "screenSmaller": "Zmenšit",
     "fullScreen": "Celá obrazovka",
     "exitFullScreen": "Ukončit celou obrazovku",
-    "rotate": "Otočit",
+    "rotate": "Obnovit",
     "alone": "Jste tu sami",
     "aloneHint": "Sdílejte kód {code} a pozvěte ostatní.",
     "micDenied": "WeldMeet nemůže použít mikrofon. Zapněte jej v Nastavení, abyste byli slyšet.",
@@ -326,7 +326,8 @@
     "photoLibrary": "Knihovna fotografií",
     "file": "Podat",
     "removeAttachment": "Odebrat přílohu",
-    "failed": "Zprávu nelze odeslat"
+    "failed": "Zprávu nelze odeslat",
+    "fileTooLarge": "{name} je větší než 100 MB"
   },
   "waitlist": {
     "title": "Čekárna",

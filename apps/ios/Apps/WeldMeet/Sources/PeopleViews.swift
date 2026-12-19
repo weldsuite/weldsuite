@@ -31,6 +31,7 @@ struct PeopleView: View {
                         .onAppear { if contact.id == shown.last?.id { paged.reachedEnd() } }
                 }
             }
+            PagedFill(paged: paged, shown: shown.count)
         }
         .environment(\.defaultMinListRowHeight, 0)
         .meetHeader(account) {
@@ -146,7 +147,11 @@ struct PersonView: View {
             }
             .accessibilityIdentifier("person")
             .task { await load() }
-            .task(id: activeTab) { await others.load(activeTab, email: contact?.email) }
+            // Again when the contact arrives: the Emails tab searches by their address.
+            .task(id: TabLoad(tab: activeTab, loaded: contact != nil, email: contact?.email)) {
+                if activeTab == "emails", contact == nil { return }
+                await others.load(activeTab, email: contact?.email)
+            }
     }
 
     // MARK: Header

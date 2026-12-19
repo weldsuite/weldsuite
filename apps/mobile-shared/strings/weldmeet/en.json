@@ -322,7 +322,8 @@
     "photoLibrary": "Photo Library",
     "file": "File",
     "removeAttachment": "Remove attachment",
-    "failed": "Could not send the message"
+    "failed": "Could not send the message",
+    "fileTooLarge": "{name} is larger than 100 MB"
   },
   "waitlist": {
     "title": "Waiting room",

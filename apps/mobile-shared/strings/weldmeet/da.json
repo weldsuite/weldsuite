@@ -20,7 +20,7 @@
     "emptyDescription": "Start et møde nu, eller planlæg et til senere.",
     "newMeeting": "Nyt møde",
     "joinWithCode": "Deltag med en kode",
-    "return": "Tilbage"
+    "return": "Indberetning"
   },
   "history": {
     "title": "Historik",
@@ -43,7 +43,7 @@
     "filterEveryone": "Alle",
     "filterWithEmail": "Med e-mail",
     "filterWithPhone": "Med telefonnummer",
-    "filterRole": "Stilling",
+    "filterRole": "Rolle",
     "filterAllRoles": "Alle stillinger",
     "filterNoResults": "Ingen matcher disse filtre",
     "meetings": "Møder",
@@ -149,7 +149,7 @@
   },
   "search": {
     "placeholder": "Søg i møder og personer",
-    "all": "Alt",
+    "all": "Alle",
     "noResults": "Intet matcher din søgning"
   },
   "list": {
@@ -291,7 +291,7 @@
     "mentionedYou": "{name} nævnte dig",
     "you": "Du",
     "reactions": "Reaktioner",
-    "moreOptions": "Flere muligheder",
+    "moreOptions": "Flere valgmuligheder",
     "pin": "Fastgør",
     "unpin": "Frigør",
     "host": "Vært",
@@ -301,7 +301,7 @@
     "screenSmaller": "Gør mindre",
     "fullScreen": "Fuld skærm",
     "exitFullScreen": "Afslut fuld skærm",
-    "rotate": "Rotér",
+    "rotate": "Roter",
     "alone": "Du er den eneste her",
     "aloneHint": "Del koden {code} for at invitere andre.",
     "micDenied": "WeldMeet kan ikke bruge mikrofonen. Slå den til under Indstillinger for at blive hørt.",
@@ -316,13 +316,14 @@
     "empty": "Ingen beskeder endnu",
     "placeholder": "Skriv til alle",
     "send": "Send",
-    "mention": "Nævn nogen",
+    "mention": "Omtal nogen",
     "attach": "Tilføj vedhæftning",
     "attachTitle": "Tilknyt",
     "photoLibrary": "Fotobibliotek",
     "file": "Indsend",
     "removeAttachment": "Fjern vedhæftet fil",
-    "failed": "Beskeden kunne ikke sendes"
+    "failed": "Beskeden kunne ikke sendes",
+    "fileTooLarge": "{name} er større end 100 MB"
   },
   "waitlist": {
     "title": "Venteværelse",

@@ -8,7 +8,8 @@
     <string name="weldmeet_chat_empty">Encara no hi ha missatges</string>
     <string name="weldmeet_chat_failed">No s\'ha pogut enviar el missatge</string>
     <string name="weldmeet_chat_file">Presenta</string>
-    <string name="weldmeet_chat_mention">Esmenta algú</string>
+    <string name="weldmeet_chat_file_too_large">%1$s supera els 100 MB</string>
+    <string name="weldmeet_chat_mention">Menciona algú</string>
     <string name="weldmeet_chat_photo_library">Fototeca</string>
     <string name="weldmeet_chat_placeholder">Escriu a tothom</string>
     <string name="weldmeet_chat_remove_attachment">Elimina el fitxer adjunt</string>
@@ -75,10 +76,10 @@
     <string name="weldmeet_filter_any_time">En qualsevol moment</string>
     <string name="weldmeet_filter_clear">Esborra els filtres</string>
     <string name="weldmeet_filter_invited">Convidat</string>
-    <string name="weldmeet_filter_mine">Meves</string>
+    <string name="weldmeet_filter_mine">Les meves</string>
     <string name="weldmeet_filter_no_results">Cap reunió coincideix amb aquests filtres</string>
     <string name="weldmeet_filter_not_recorded">Sense enregistrar</string>
-    <string name="weldmeet_filter_recorded">Enregistrades</string>
+    <string name="weldmeet_filter_recorded">Enregistrada</string>
     <string name="weldmeet_filter_this_week">Aquesta setmana</string>
     <string name="weldmeet_filter_title">Filtra</string>
     <string name="weldmeet_filter_video">Vídeo</string>
@@ -181,7 +182,7 @@
     <string name="weldmeet_people_filter_all_roles">Tots els càrrecs</string>
     <string name="weldmeet_people_filter_everyone">Tothom</string>
     <string name="weldmeet_people_filter_no_results">Ningú no coincideix amb aquests filtres</string>
-    <string name="weldmeet_people_filter_role">Càrrec</string>
+    <string name="weldmeet_people_filter_role">Rol</string>
     <string name="weldmeet_people_filter_with_email">Amb correu electrònic</string>
     <string name="weldmeet_people_filter_with_phone">Amb número de telèfon</string>
     <string name="weldmeet_people_first_name">Nom</string>
@@ -325,7 +326,7 @@
     <string name="weldmeet_room_reactions">Reaccions</string>
     <string name="weldmeet_room_reconnecting">Reconnectant…</string>
     <string name="weldmeet_room_rejoin">Torna-t\'hi a unir</string>
-    <string name="weldmeet_room_rotate">Gira</string>
+    <string name="weldmeet_room_rotate">Renova</string>
     <string name="weldmeet_room_screen_larger">Amplia</string>
     <string name="weldmeet_room_screen_smaller">Redueix</string>
     <string name="weldmeet_room_sharing">%1$s està compartint la pantalla</string>
@@ -341,7 +342,7 @@
     <string name="weldmeet_room_waiting_for_host">Esperant l\'amfitrió</string>
     <string name="weldmeet_room_waiting_for_host_hint">La reunió comença quan s\'hi uneixi l\'organitzador.</string>
     <string name="weldmeet_room_you">Tu</string>
-    <string name="weldmeet_search_all">Tot</string>
+    <string name="weldmeet_search_all">Totes</string>
     <string name="weldmeet_search_no_results">No hi ha cap resultat</string>
     <string name="weldmeet_search_placeholder">Cerca reunions i persones</string>
     <string name="weldmeet_service_channel">Reunió en curs</string>
@@ -371,7 +372,7 @@
     <string name="weldmeet_upcoming_live_now">En directe ara</string>
     <string name="weldmeet_upcoming_new_meeting">Reunió nova</string>
     <string name="weldmeet_upcoming_no_date">Sense planificar</string>
-    <string name="weldmeet_upcoming_return">Torna</string>
+    <string name="weldmeet_upcoming_return">Declaració</string>
     <string name="weldmeet_upcoming_title">Properament</string>
     <string name="weldmeet_upcoming_today">Avui</string>
     <string name="weldmeet_upcoming_tomorrow">Demà</string>

@@ -135,13 +135,13 @@
   },
   "filter": {
     "title": "Filtrar",
-    "all": "Todas",
+    "all": "Todos",
     "mine": "Mías",
     "invited": "Invitado",
     "anyTime": "En cualquier momento",
     "thisWeek": "Esta semana",
     "allTypes": "Vídeo y audio",
-    "video": "Vídeo",
+    "video": "Video",
     "anyRecording": "Con o sin grabación",
     "recorded": "Grabadas",
     "notRecorded": "Sin grabar",
@@ -150,7 +150,7 @@
   },
   "search": {
     "placeholder": "Buscar reuniones y personas",
-    "all": "Todo",
+    "all": "Todos",
     "noResults": "Nada coincide con tu búsqueda"
   },
   "list": {
@@ -209,7 +209,7 @@
     "actionFailed": "No ha funcionado. Inténtalo de nuevo.",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} h {minutes} min",
-    "durationWholeHours": "{hours} h"
+    "durationWholeHours": "{hours} h"
   },
   "recording": {
     "title": "Grabación",
@@ -324,7 +324,8 @@
     "photoLibrary": "Fototeca",
     "file": "Archivo",
     "removeAttachment": "Quitar adjunto",
-    "failed": "No se ha podido enviar el mensaje"
+    "failed": "No se ha podido enviar el mensaje",
+    "fileTooLarge": "{name} supera los 100 MB"
   },
   "waitlist": {
     "title": "Sala de espera",

@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Níl aon teachtaireacht ann fós</string>
     <string name="weldmeet_chat_failed">Níorbh fhéidir an teachtaireacht a sheoladh</string>
     <string name="weldmeet_chat_file">Comhdaigh</string>
+    <string name="weldmeet_chat_file_too_large">Tá %1$s níos mó ná 100 MB</string>
     <string name="weldmeet_chat_mention">Luaigh duine</string>
     <string name="weldmeet_chat_photo_library">Leabharlann grianghraf</string>
     <string name="weldmeet_chat_placeholder">Cuir teachtaireacht chuig gach duine</string>
@@ -69,13 +70,13 @@
     <string name="weldmeet_email_reply_all">Freagair gach duine</string>
     <string name="weldmeet_email_to">chuig %1$s</string>
     <string name="weldmeet_email_to_me">chugam</string>
-    <string name="weldmeet_filter_all">Gach ceann</string>
+    <string name="weldmeet_filter_all">Gach</string>
     <string name="weldmeet_filter_all_types">Físeán agus fuaim</string>
     <string name="weldmeet_filter_any_recording">Le taifeadadh nó gan</string>
     <string name="weldmeet_filter_any_time">Am ar bith</string>
-    <string name="weldmeet_filter_clear">Glan scagairí</string>
-    <string name="weldmeet_filter_invited">Le cuireadh</string>
-    <string name="weldmeet_filter_mine">Mo chuid féin</string>
+    <string name="weldmeet_filter_clear">Glan na scagairí</string>
+    <string name="weldmeet_filter_invited">Tugadh cuireadh</string>
+    <string name="weldmeet_filter_mine">Mo chuid</string>
     <string name="weldmeet_filter_no_results">Níl aon chruinniú a mheaitseálann na scagairí seo</string>
     <string name="weldmeet_filter_not_recorded">Gan taifeadadh</string>
     <string name="weldmeet_filter_recorded">Taifeadta</string>
@@ -209,7 +210,7 @@
     <string name="weldmeet_people_no_activity">Gan aon ghníomhaíocht fós</string>
     <string name="weldmeet_people_no_calls">Gan glaonna go fóill</string>
     <string name="weldmeet_people_no_companies">Gan nasc le cuideachta</string>
-    <string name="weldmeet_people_no_deals">Gan margaí go fóill</string>
+    <string name="weldmeet_people_no_deals">Níl aon mhargadh ann fós</string>
     <string name="weldmeet_people_no_email_address">Cuir seoladh ríomhphoist leis chun ríomhphoist a fheiceáil.</string>
     <string name="weldmeet_people_no_emails">Gan aon ríomhphost fós</string>
     <string name="weldmeet_people_no_files">Gan aon chomhad go fóill</string>
@@ -273,7 +274,7 @@
     <string name="weldmeet_record_lead_source">Foinse treorach</string>
     <string name="weldmeet_record_next_step">An chéad chéim eile</string>
     <string name="weldmeet_record_no">Níl</string>
-    <string name="weldmeet_record_open_in_crm">Oscail in WeldCRM</string>
+    <string name="weldmeet_record_open_in_crm">Oscail i WeldCRM</string>
     <string name="weldmeet_record_pipeline">Píblíne</string>
     <string name="weldmeet_record_registration_number">Uimhir chláraithe</string>
     <string name="weldmeet_record_stage">Céim</string>
@@ -306,7 +307,7 @@
     <string name="weldmeet_room_end_title">An bhfágfaidh tú an cruinniú?</string>
     <string name="weldmeet_room_ended">Tá an cruinniú thart</string>
     <string name="weldmeet_room_ended_by_you">Chuir tú deireadh leis an gcruinniú do chách</string>
-    <string name="weldmeet_room_exit_full_screen">Scoir den lánscáileán</string>
+    <string name="weldmeet_room_exit_full_screen">Imigh as an lánscáileán</string>
     <string name="weldmeet_room_failed">Níorbh fhéidir dul isteach sa chruinniú</string>
     <string name="weldmeet_room_flip_camera">Athraigh ceamara</string>
     <string name="weldmeet_room_full_screen">Lánscáileán</string>
@@ -323,8 +324,8 @@
     <string name="weldmeet_room_mute">Balbhaigh</string>
     <string name="weldmeet_room_muted">Ciúnaithe</string>
     <string name="weldmeet_room_people">Daoine</string>
-    <string name="weldmeet_room_pin">Bioráin</string>
-    <string name="weldmeet_room_reactions">Frithghníomhartha</string>
+    <string name="weldmeet_room_pin">Pionn</string>
+    <string name="weldmeet_room_reactions">Imoibrithe</string>
     <string name="weldmeet_room_reconnecting">Ag athcheangal…</string>
     <string name="weldmeet_room_rejoin">Glac páirt arís</string>
     <string name="weldmeet_room_rotate">Rothlaigh</string>
@@ -334,7 +335,7 @@
     <string name="weldmeet_room_speaker">Cainteoir</string>
     <string name="weldmeet_room_unjoinable">Ní féidir cruinnithe an fhreastalaí seo a ghabháil isteach ón aip.</string>
     <string name="weldmeet_room_unmute">Díbhalbhaigh</string>
-    <string name="weldmeet_room_unpin">Díbhioráin</string>
+    <string name="weldmeet_room_unpin">Díphionn</string>
     <plurals name="weldmeet_room_waiting">
         <item quantity="one">%1$d ag fanacht le dul isteach</item>
         <item quantity="two">%1$d ag fanacht le dul isteach</item>
@@ -345,7 +346,7 @@
     <string name="weldmeet_room_waiting_for_host">Ag fanacht leis an óstach</string>
     <string name="weldmeet_room_waiting_for_host_hint">Tosaíonn an cruinniú nuair a théann an t-eagraí isteach.</string>
     <string name="weldmeet_room_you">Tú</string>
-    <string name="weldmeet_search_all">Gach rud</string>
+    <string name="weldmeet_search_all">Gach</string>
     <string name="weldmeet_search_no_results">Níl aon rud a mheaitseálann do chuardach</string>
     <string name="weldmeet_search_placeholder">Cuardaigh cruinnithe agus daoine</string>
     <string name="weldmeet_service_channel">Cruinniú ar siúl</string>
@@ -375,7 +376,7 @@
     <string name="weldmeet_upcoming_live_now">Beo anois</string>
     <string name="weldmeet_upcoming_new_meeting">Cruinniú nua</string>
     <string name="weldmeet_upcoming_no_date">Gan sceidealú</string>
-    <string name="weldmeet_upcoming_return">Ar ais</string>
+    <string name="weldmeet_upcoming_return">Tuairisceán</string>
     <string name="weldmeet_upcoming_title">Le teacht</string>
     <string name="weldmeet_upcoming_today">Inniu</string>
     <string name="weldmeet_upcoming_tomorrow">Amárach</string>

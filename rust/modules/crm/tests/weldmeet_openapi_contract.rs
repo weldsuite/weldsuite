@@ -162,6 +162,31 @@ async fn clean(db: &PgPool) {
     .expect("clean");
 }
 
+/// A contact with every field set, at two companies (one link without a
+/// role), one with none, and the workspace's own status.
+const PEOPLE_FIXTURES: &str = r#"
+insert into people (id, first_name, last_name, full_name, display_name, title, department, email, direct_phone, mobile_phone, avatar_url, linkedin_url, primary_address, owner_id, account_manager_id, status, lifecycle_stage, preferred_language, tags, notes) values
+    ('per_meet_oc_grace', 'Grace', 'Hopper', 'Grace Hopper', 'Grace Hopper', 'Rear admiral', 'Navy', 'grace@people.meet-contract.test', '+31 20 123 4567', '+31 6 1234 5678', 'https://example.test/grace.png', 'https://www.linkedin.com/in/grace-hopper-meet', '{"street": "Damrak", "houseNumber": "1", "postalCode": "1012 LG", "city": "Amsterdam", "country": "NL"}'::jsonb, 'user_meet_native_people', 'user_meet_native_manager', 'meet_contract_partner', 'customer', 'nl', '["champion", "navy"]'::jsonb, 'Met at the conference'),
+    ('per_meet_oc_bare', null, null, null, 'bare@people.meet-contract.test', null, null, 'bare@people.meet-contract.test', null, null, null, null, null, null, null, 'active', null, null, null, null);
+insert into companies (id, name, display_name, industry) values
+    ('cmp_meet_oc_acme', 'Meet Contract Acme', 'Meet Contract Acme', 'Aerospace'),
+    ('cmp_meet_oc_globex', 'Meet Contract Globex', 'Meet Contract Globex', null);
+insert into person_companies (id, person_id, company_id, role, is_primary) values
+    ('pc_meet_oc_acme', 'per_meet_oc_grace', 'cmp_meet_oc_acme', 'Rear admiral', true),
+    ('pc_meet_oc_globex', 'per_meet_oc_grace', 'cmp_meet_oc_globex', null, false);
+insert into crm_customer_statuses (id, name, slug, color, sort_order) values
+    ('cst_meet_oc_partner', 'Meet Contract Partner', 'meet_contract_partner', '#8b5cf6', 0);
+"#;
+
+/// The contact's notes, calls and deals.
+const TAB_FIXTURES: &str = r#"
+insert into crm_activities (id, type, subject, description, person_id, contact_id, assigned_to_id, status) values
+    ('act_meet_oc_note', 'note', 'Meet Contract note', '<p>Met at the conference.</p>', 'per_meet_oc_grace', 'per_meet_oc_grace', 'user_meet_native_people', 'completed'),
+    ('act_meet_oc_call', 'call', 'Meet Contract call', null, 'per_meet_oc_grace', null, 'user_meet_native_people', 'completed');
+insert into crm_opportunities (id, name, customer_id, person_ids, amount, stage, owner_id, status) values
+    ('opp_meet_oc_renewal', 'Meet Contract renewal', 'cmp_meet_oc_acme', '["per_meet_oc_grace"]'::jsonb, 1250, 'qualified', 'user_meet_native_people', 'open');
+"#;
+
 /// `listPeople`, `getPerson`, `listPersonCompanies`,
 /// `listCustomerStatuses`, `listActivities` and `listOpportunities` of
 /// weldmeet.yaml: a contact with every field set
@@ -174,36 +199,14 @@ async fn people_answer_what_the_native_meet_apps_read() {
         return;
     };
     clean(&db).await;
-    sqlx::raw_sql(
-        r#"
-insert into people (id, first_name, last_name, full_name, display_name, title, department, email, direct_phone, mobile_phone, avatar_url, linkedin_url, primary_address, owner_id, account_manager_id, status, lifecycle_stage, preferred_language, tags, notes) values
-    ('per_meet_oc_grace', 'Grace', 'Hopper', 'Grace Hopper', 'Grace Hopper', 'Rear admiral', 'Navy', 'grace@people.meet-contract.test', '+31 20 123 4567', '+31 6 1234 5678', 'https://example.test/grace.png', 'https://www.linkedin.com/in/grace-hopper-meet', '{"street": "Damrak", "houseNumber": "1", "postalCode": "1012 LG", "city": "Amsterdam", "country": "NL"}'::jsonb, 'user_meet_native_people', 'user_meet_native_manager', 'meet_contract_partner', 'customer', 'nl', '["champion", "navy"]'::jsonb, 'Met at the conference'),
-    ('per_meet_oc_bare', null, null, null, 'bare@people.meet-contract.test', null, null, 'bare@people.meet-contract.test', null, null, null, null, null, null, null, 'active', null, null, null, null);
-insert into companies (id, name, display_name, industry) values
-    ('cmp_meet_oc_acme', 'Meet Contract Acme', 'Meet Contract Acme', 'Aerospace'),
-    ('cmp_meet_oc_globex', 'Meet Contract Globex', 'Meet Contract Globex', null);
-insert into person_companies (id, person_id, company_id, role, is_primary) values
-    ('pc_meet_oc_acme', 'per_meet_oc_grace', 'cmp_meet_oc_acme', 'Rear admiral', true),
-    ('pc_meet_oc_globex', 'per_meet_oc_grace', 'cmp_meet_oc_globex', null, false);
-insert into crm_customer_statuses (id, name, slug, color, sort_order) values
-    ('cst_meet_oc_partner', 'Meet Contract Partner', 'meet_contract_partner', '#8b5cf6', 0);
-"#,
-    )
-    .execute(&db)
-    .await
-    .expect("fixtures");
-    sqlx::raw_sql(
-        r#"
-insert into crm_activities (id, type, subject, description, person_id, contact_id, assigned_to_id, status) values
-    ('act_meet_oc_note', 'note', 'Meet Contract note', '<p>Met at the conference.</p>', 'per_meet_oc_grace', 'per_meet_oc_grace', 'user_meet_native_people', 'completed'),
-    ('act_meet_oc_call', 'call', 'Meet Contract call', null, 'per_meet_oc_grace', null, 'user_meet_native_people', 'completed');
-insert into crm_opportunities (id, name, customer_id, person_ids, amount, stage, owner_id, status) values
-    ('opp_meet_oc_renewal', 'Meet Contract renewal', 'cmp_meet_oc_acme', '["per_meet_oc_grace"]'::jsonb, 1250, 'qualified', 'user_meet_native_people', 'open');
-"#,
-    )
-    .execute(&db)
-    .await
-    .expect("activity and deal fixtures");
+    sqlx::raw_sql(PEOPLE_FIXTURES)
+        .execute(&db)
+        .await
+        .expect("fixtures");
+    sqlx::raw_sql(TAB_FIXTURES)
+        .execute(&db)
+        .await
+        .expect("activity and deal fixtures");
     let app = app(db.clone());
     let contract = Contract::load("weldmeet");
 
@@ -286,9 +289,18 @@ insert into crm_opportunities (id, name, customer_id, person_ids, amount, stage,
         "{statuses}"
     );
 
+    tabs_and_their_records(&app, &contract).await;
+
+    clean(&db).await;
+    contract.finish_only(PEOPLE_OPERATIONS);
+}
+
+/// The contact's tabs (activity, notes, deals), and the page each of their
+/// rows opens, with the company page.
+async fn tabs_and_their_records(app: &Router, contract: &Contract) {
     let activity = contract
         .success(
-            &app,
+            app,
             "listActivities",
             &[],
             &[("personId", "per_meet_oc_grace"), ("limit", "10")],
@@ -303,7 +315,7 @@ insert into crm_opportunities (id, name, customer_id, person_ids, amount, stage,
     );
     let notes = contract
         .success(
-            &app,
+            app,
             "listActivities",
             &[],
             &[
@@ -322,7 +334,7 @@ insert into crm_opportunities (id, name, customer_id, person_ids, amount, stage,
     );
     let deals = contract
         .success(
-            &app,
+            app,
             "listOpportunities",
             &[],
             &[("personId", "per_meet_oc_grace"), ("limit", "10")],
@@ -339,13 +351,13 @@ insert into crm_opportunities (id, name, customer_id, person_ids, amount, stage,
     // A row of the tabs opens its record's page.
     for id in ["act_meet_oc_note", "act_meet_oc_call"] {
         let one = contract
-            .success(&app, "getActivity", &[("activityId", id)], &[], None)
+            .success(app, "getActivity", &[("activityId", id)], &[], None)
             .await;
         assert_eq!(one["data"]["id"], id, "{one}");
     }
     let deal = contract
         .success(
-            &app,
+            app,
             "getOpportunity",
             &[("opportunityId", "opp_meet_oc_renewal")],
             &[],
@@ -355,11 +367,8 @@ insert into crm_opportunities (id, name, customer_id, person_ids, amount, stage,
     assert_eq!(deal["data"]["stage"], "qualified", "{deal}");
     for id in ["cmp_meet_oc_acme", "cmp_meet_oc_globex"] {
         let company = contract
-            .success(&app, "getCompany", &[("companyId", id)], &[], None)
+            .success(app, "getCompany", &[("companyId", id)], &[], None)
             .await;
         assert_eq!(company["data"]["id"], id, "{company}");
     }
-
-    clean(&db).await;
-    contract.finish_only(PEOPLE_OPERATIONS);
 }

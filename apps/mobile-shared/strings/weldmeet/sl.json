@@ -20,7 +20,7 @@
     "emptyDescription": "Začnite sestanek zdaj ali ga načrtujte za pozneje.",
     "newMeeting": "Nov sestanek",
     "joinWithCode": "Pridruži se s kodo",
-    "return": "Nazaj"
+    "return": "Napoved"
   },
   "history": {
     "title": "Zgodovina",
@@ -45,7 +45,7 @@
     "filterEveryone": "Vsi",
     "filterWithEmail": "Z e-pošto",
     "filterWithPhone": "S telefonsko številko",
-    "filterRole": "Funkcija",
+    "filterRole": "Vloga",
     "filterAllRoles": "Vse funkcije",
     "filterNoResults": "Nihče ne ustreza tem filtrom",
     "meetings": "Sestanki",
@@ -112,7 +112,7 @@
     "noSubject": "(brez zadeve)",
     "inbound": "Dohodni",
     "outbound": "Odhodni",
-    "noDeals": "Še ni poslov",
+    "noDeals": "Poslov še ni",
     "dealStatuses": {
       "open": "Odpri",
       "won": "Dobljeno",
@@ -136,15 +136,15 @@
   },
   "filter": {
     "title": "Filtriraj",
-    "all": "Vsi",
-    "mine": "Moji",
+    "all": "Vse",
+    "mine": "Moje",
     "invited": "Povabljen",
     "anyTime": "Kadar koli",
     "thisWeek": "Ta teden",
     "allTypes": "Video in zvok",
     "video": "Video",
     "anyRecording": "S posnetkom ali brez",
-    "recorded": "Posneti",
+    "recorded": "Posneto",
     "notRecorded": "Neposneti",
     "noResults": "Noben sestanek ne ustreza tem filtrom",
     "clear": "Počisti filtre"
@@ -210,7 +210,7 @@
     "actionFailed": "To ni uspelo. Poskusite znova.",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} ur {minutes} min",
-    "durationWholeHours": "{hours} ur"
+    "durationWholeHours": "{hours} h"
   },
   "recording": {
     "title": "Posnetek",
@@ -303,7 +303,7 @@
     "screenSmaller": "Pomanjšaj",
     "fullScreen": "Celozaslonski način",
     "exitFullScreen": "Izhod iz celozaslonskega načina",
-    "rotate": "Zasukaj",
+    "rotate": "Zamenjaj",
     "alone": "Tukaj ste samo vi",
     "aloneHint": "Delite kodo {code}, da povabite druge.",
     "micDenied": "WeldMeet ne more uporabljati mikrofona. Vklopite ga v nastavitvah, da vas bodo slišali.",
@@ -326,7 +326,8 @@
     "photoLibrary": "Knjižnica fotografij",
     "file": "Oddaj",
     "removeAttachment": "Odstrani prilogo",
-    "failed": "Sporočila ni bilo mogoče poslati"
+    "failed": "Sporočila ni bilo mogoče poslati",
+    "fileTooLarge": "{name} je večja od 100 MB"
   },
   "waitlist": {
     "title": "Čakalnica",
@@ -346,7 +347,7 @@
     "text": "Tapnite za vrnitev na: {title}"
   },
   "record": {
-    "openInCrm": "Odpri v WeldCRM-ju",
+    "openInCrm": "Odpri v WeldCRM",
     "appMissing": "{app} ni nameščena",
     "type": "Vrsta",
     "created": "Ustvarjeno",

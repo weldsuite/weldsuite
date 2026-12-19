@@ -20,7 +20,7 @@
     "emptyDescription": "Ξεκινήστε μια συνάντηση τώρα ή προγραμματίστε μία για αργότερα.",
     "newMeeting": "Νέα συνάντηση",
     "joinWithCode": "Συμμετοχή με κωδικό",
-    "return": "Επιστροφή"
+    "return": "Δήλωση"
   },
   "history": {
     "title": "Ιστορικό",
@@ -41,9 +41,9 @@
     "emptyDescription": "Οι επαφές του χώρου εργασίας σας εμφανίζονται εδώ.",
     "noResults": "Κανείς δεν ταιριάζει με την αναζήτησή σας",
     "filterEveryone": "Όλοι",
-    "filterWithEmail": "Με email",
+    "filterWithEmail": "Με ηλεκτρονική διεύθυνση",
     "filterWithPhone": "Με αριθμό τηλεφώνου",
-    "filterRole": "Θέση",
+    "filterRole": "Ρόλος",
     "filterAllRoles": "Όλες οι θέσεις",
     "filterNoResults": "Κανείς δεν ταιριάζει με αυτά τα φίλτρα",
     "meetings": "Συναντήσεις",
@@ -134,15 +134,15 @@
   },
   "filter": {
     "title": "Φίλτρο",
-    "all": "Όλες",
+    "all": "Όλα",
     "mine": "Δικές μου",
-    "invited": "Προσκεκλημένος",
-    "anyTime": "Οποτεδήποτε",
+    "invited": "Προσκλήθηκε",
+    "anyTime": "Οποιαδήποτε στιγμή",
     "thisWeek": "Αυτή την εβδομάδα",
     "allTypes": "Βίντεο και ήχος",
     "video": "Βίντεο",
     "anyRecording": "Με ή χωρίς ηχογράφηση",
-    "recorded": "Ηχογραφημένες",
+    "recorded": "Με εγγραφή",
     "notRecorded": "Χωρίς ηχογράφηση",
     "noResults": "Καμία συνάντηση δεν ταιριάζει με αυτά τα φίλτρα",
     "clear": "Εκκαθάριση φίλτρων"
@@ -208,7 +208,7 @@
     "actionFailed": "Δεν λειτούργησε. Δοκιμάστε ξανά.",
     "durationMinutes": "{minutes} λεπτά",
     "durationHours": "{hours} ω {minutes} λ",
-    "durationWholeHours": "{hours} ω"
+    "durationWholeHours": "{hours} ώ"
   },
   "recording": {
     "title": "Ηχογράφηση",
@@ -301,7 +301,7 @@
     "screenSmaller": "Σμίκρυνση",
     "fullScreen": "Πλήρης οθόνη",
     "exitFullScreen": "Έξοδος από πλήρη οθόνη",
-    "rotate": "Περιστροφή",
+    "rotate": "Ανανέωση",
     "alone": "Είστε ο μόνος εδώ",
     "aloneHint": "Μοιραστείτε τον κωδικό {code} για να προσκαλέσετε άλλους.",
     "micDenied": "Το WeldMeet δεν μπορεί να χρησιμοποιήσει το μικρόφωνο. Ενεργοποιήστε το στις Ρυθμίσεις για να ακούγεστε.",
@@ -322,7 +322,8 @@
     "photoLibrary": "Βιβλιοθήκη φωτογραφιών",
     "file": "Υποβολή",
     "removeAttachment": "Αφαίρεση συνημμένου",
-    "failed": "Το μήνυμα δεν μπόρεσε να σταλεί"
+    "failed": "Το μήνυμα δεν μπόρεσε να σταλεί",
+    "fileTooLarge": "Το {name} είναι μεγαλύτερο από 100 MB"
   },
   "waitlist": {
     "title": "Αίθουσα αναμονής",

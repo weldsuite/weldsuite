@@ -17,6 +17,8 @@ enum MeetStrings {
     static var chatFailed: String { tr("chat.failed") }
     /// File
     static var chatFile: String { tr("chat.file") }
+    /// {name} is larger than 100 MB
+    static func chatFileTooLarge(name: String) -> String { tr("chat.fileTooLarge", name) }
     /// Mention someone
     static var chatMention: String { tr("chat.mention") }
     /// Photo Library

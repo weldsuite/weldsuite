@@ -322,7 +322,8 @@
     "photoLibrary": "Fotobibliotheek",
     "file": "Bestand",
     "removeAttachment": "Bijlage verwijderen",
-    "failed": "Bericht versturen mislukt"
+    "failed": "Bericht versturen mislukt",
+    "fileTooLarge": "{name} is groter dan 100 MB"
   },
   "waitlist": {
     "title": "Wachtruimte",

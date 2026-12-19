@@ -20,7 +20,7 @@
     "emptyDescription": "Incipe conventum nunc vel programma unum in posterum.",
     "newMeeting": "Novus conventus",
     "joinWithCode": "Iungere cum codice",
-    "return": "Redi"
+    "return": "Relatio"
   },
   "history": {
     "title": "Historia",
@@ -110,7 +110,7 @@
     "noSubject": "(sine argumento)",
     "inbound": "Ingrediens",
     "outbound": "Egrediens",
-    "noDeals": "Nondum pactiones",
+    "noDeals": "Nondum sunt pactiones",
     "dealStatuses": {
       "open": "Aperire",
       "won": "Victa",
@@ -133,23 +133,23 @@
     "openInMail": "Aperi in WeldMail"
   },
   "filter": {
-    "title": "Cribrare",
+    "title": "Filtra",
     "all": "Omnes",
-    "mine": "Mei",
+    "mine": "Meae",
     "invited": "Invitatus",
     "anyTime": "Quovis tempore",
     "thisWeek": "Hac hebdomade",
     "allTypes": "Video et audio",
     "video": "Video",
     "anyRecording": "Cum vel sine registratione",
-    "recorded": "Registrati",
+    "recorded": "Recordatum",
     "notRecorded": "Non registrati",
     "noResults": "Nulli conventus his cribris congruunt",
-    "clear": "Cribra purgare"
+    "clear": "Purga filtra"
   },
   "search": {
     "placeholder": "Conventus et personas quaerere",
-    "all": "Omnia",
+    "all": "Omnes",
     "noResults": "Nihil cum quaestione tua congruit"
   },
   "list": {
@@ -291,17 +291,17 @@
     "mentionedYou": "{name} te memoravit",
     "you": "Tu",
     "reactions": "Reactiones",
-    "moreOptions": "Plura optiones",
-    "pin": "Affige",
-    "unpin": "Refige",
+    "moreOptions": "Plures optiones",
+    "pin": "Figere",
+    "unpin": "Defigere",
     "host": "Hospes",
     "muted": "Mitis",
     "sharing": "{name} scaenam suam communicat",
     "screenLarger": "Amplificare",
     "screenSmaller": "Minuere",
-    "fullScreen": "Tota scaena",
-    "exitFullScreen": "Exire e tota scaena",
-    "rotate": "Vertere",
+    "fullScreen": "Plenum velum",
+    "exitFullScreen": "Exire a pleno velo",
+    "rotate": "Rota",
     "alone": "Solus hic es",
     "aloneHint": "Communica codicem {code} ut alios invites.",
     "micDenied": "WeldMeet microphono uti non potest. Id in Optionibus accende ut audiaris.",
@@ -316,13 +316,14 @@
     "empty": "Nondum sunt nuntii",
     "placeholder": "Nuntium omnibus mitte",
     "send": "Mitte",
-    "mention": "Aliquem memora",
+    "mention": "Aliquem commemorare",
     "attach": "Adnexum addere",
     "attachTitle": "Adnectere",
     "photoLibrary": "Bibliotheca photographematum",
     "file": "Submittere",
     "removeAttachment": "Removere adnexum",
-    "failed": "Nuntius mitti non potuit"
+    "failed": "Nuntius mitti non potuit",
+    "fileTooLarge": "{name} maior est quam 100 MB"
   },
   "waitlist": {
     "title": "Cella exspectationis",
@@ -342,7 +343,7 @@
     "text": "Tange ut ad {title} redeas"
   },
   "record": {
-    "openInCrm": "Aperi in WeldCRM",
+    "openInCrm": "Aperire in WeldCRM",
     "appMissing": "{app} non est installata",
     "type": "Genus",
     "created": "Creatum",

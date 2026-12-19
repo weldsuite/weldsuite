@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Sporočil še ni</string>
     <string name="weldmeet_chat_failed">Sporočila ni bilo mogoče poslati</string>
     <string name="weldmeet_chat_file">Oddaj</string>
+    <string name="weldmeet_chat_file_too_large">%1$s je večja od 100 MB</string>
     <string name="weldmeet_chat_mention">Omeni nekoga</string>
     <string name="weldmeet_chat_photo_library">Knjižnica fotografij</string>
     <string name="weldmeet_chat_placeholder">Sporočilo vsem</string>
@@ -69,16 +70,16 @@
     <string name="weldmeet_email_reply_all">Odgovori vsem</string>
     <string name="weldmeet_email_to">za %1$s</string>
     <string name="weldmeet_email_to_me">zame</string>
-    <string name="weldmeet_filter_all">Vsi</string>
+    <string name="weldmeet_filter_all">Vse</string>
     <string name="weldmeet_filter_all_types">Video in zvok</string>
     <string name="weldmeet_filter_any_recording">S posnetkom ali brez</string>
     <string name="weldmeet_filter_any_time">Kadar koli</string>
     <string name="weldmeet_filter_clear">Počisti filtre</string>
     <string name="weldmeet_filter_invited">Povabljen</string>
-    <string name="weldmeet_filter_mine">Moji</string>
+    <string name="weldmeet_filter_mine">Moje</string>
     <string name="weldmeet_filter_no_results">Noben sestanek ne ustreza tem filtrom</string>
     <string name="weldmeet_filter_not_recorded">Neposneti</string>
-    <string name="weldmeet_filter_recorded">Posneti</string>
+    <string name="weldmeet_filter_recorded">Posneto</string>
     <string name="weldmeet_filter_this_week">Ta teden</string>
     <string name="weldmeet_filter_title">Filtriraj</string>
     <string name="weldmeet_filter_video">Video</string>
@@ -115,7 +116,7 @@
     <string name="weldmeet_meeting_details">Podrobnosti</string>
     <string name="weldmeet_meeting_duration_hours">%1$s ur %2$s min</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s min</string>
-    <string name="weldmeet_meeting_duration_whole_hours">%1$s ur</string>
+    <string name="weldmeet_meeting_duration_whole_hours">%1$s h</string>
     <string name="weldmeet_meeting_invalid_email">Vnesite veljaven e-poštni naslov</string>
     <string name="weldmeet_meeting_invite">Povabi ljudi</string>
     <string name="weldmeet_meeting_invite_email">E-poštni naslov</string>
@@ -182,7 +183,7 @@
     <string name="weldmeet_people_filter_all_roles">Vse funkcije</string>
     <string name="weldmeet_people_filter_everyone">Vsi</string>
     <string name="weldmeet_people_filter_no_results">Nihče ne ustreza tem filtrom</string>
-    <string name="weldmeet_people_filter_role">Funkcija</string>
+    <string name="weldmeet_people_filter_role">Vloga</string>
     <string name="weldmeet_people_filter_with_email">Z e-pošto</string>
     <string name="weldmeet_people_filter_with_phone">S telefonsko številko</string>
     <string name="weldmeet_people_first_name">Ime</string>
@@ -208,7 +209,7 @@
     <string name="weldmeet_people_no_activity">Še ni dejavnosti</string>
     <string name="weldmeet_people_no_calls">Še ni klicev</string>
     <string name="weldmeet_people_no_companies">Ni povezano s podjetjem</string>
-    <string name="weldmeet_people_no_deals">Še ni poslov</string>
+    <string name="weldmeet_people_no_deals">Poslov še ni</string>
     <string name="weldmeet_people_no_email_address">Dodajte e-poštni naslov, da vidite e-poštna sporočila.</string>
     <string name="weldmeet_people_no_emails">Še ni e-pošte</string>
     <string name="weldmeet_people_no_files">Še ni datotek</string>
@@ -272,7 +273,7 @@
     <string name="weldmeet_record_lead_source">Vir potencialne stranke</string>
     <string name="weldmeet_record_next_step">Naslednji korak</string>
     <string name="weldmeet_record_no">Ne</string>
-    <string name="weldmeet_record_open_in_crm">Odpri v WeldCRM-ju</string>
+    <string name="weldmeet_record_open_in_crm">Odpri v WeldCRM</string>
     <string name="weldmeet_record_pipeline">Prodajni lijak</string>
     <string name="weldmeet_record_registration_number">Matična številka</string>
     <string name="weldmeet_record_stage">Faza</string>
@@ -326,7 +327,7 @@
     <string name="weldmeet_room_reactions">Odzivi</string>
     <string name="weldmeet_room_reconnecting">Ponovno povezovanje …</string>
     <string name="weldmeet_room_rejoin">Znova se pridruži</string>
-    <string name="weldmeet_room_rotate">Zasukaj</string>
+    <string name="weldmeet_room_rotate">Zamenjaj</string>
     <string name="weldmeet_room_screen_larger">Povečaj</string>
     <string name="weldmeet_room_screen_smaller">Pomanjšaj</string>
     <string name="weldmeet_room_sharing">%1$s deli svoj zaslon</string>
@@ -373,7 +374,7 @@
     <string name="weldmeet_upcoming_live_now">Zdaj v živo</string>
     <string name="weldmeet_upcoming_new_meeting">Nov sestanek</string>
     <string name="weldmeet_upcoming_no_date">Ni razporejeno</string>
-    <string name="weldmeet_upcoming_return">Nazaj</string>
+    <string name="weldmeet_upcoming_return">Napoved</string>
     <string name="weldmeet_upcoming_title">Prihajajoče</string>
     <string name="weldmeet_upcoming_today">Danes</string>
     <string name="weldmeet_upcoming_tomorrow">Jutri</string>

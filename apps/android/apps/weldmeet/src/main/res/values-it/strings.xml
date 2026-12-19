@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Nessun messaggio ancora</string>
     <string name="weldmeet_chat_failed">Impossibile inviare il messaggio</string>
     <string name="weldmeet_chat_file">Invia</string>
+    <string name="weldmeet_chat_file_too_large">%1$s supera i 100 MB</string>
     <string name="weldmeet_chat_mention">Menziona qualcuno</string>
     <string name="weldmeet_chat_photo_library">Libreria foto</string>
     <string name="weldmeet_chat_placeholder">Scrivi a tutti</string>
@@ -72,13 +73,13 @@
     <string name="weldmeet_filter_all">Tutte</string>
     <string name="weldmeet_filter_all_types">Video e audio</string>
     <string name="weldmeet_filter_any_recording">Con o senza registrazione</string>
-    <string name="weldmeet_filter_any_time">Sempre</string>
+    <string name="weldmeet_filter_any_time">In qualsiasi momento</string>
     <string name="weldmeet_filter_clear">Cancella filtri</string>
     <string name="weldmeet_filter_invited">Invitato</string>
     <string name="weldmeet_filter_mine">Mie</string>
     <string name="weldmeet_filter_no_results">Nessuna riunione corrisponde a questi filtri</string>
     <string name="weldmeet_filter_not_recorded">Non registrate</string>
-    <string name="weldmeet_filter_recorded">Registrate</string>
+    <string name="weldmeet_filter_recorded">Registrata</string>
     <string name="weldmeet_filter_this_week">Questa settimana</string>
     <string name="weldmeet_filter_title">Filtra</string>
     <string name="weldmeet_filter_video">Video</string>
@@ -207,7 +208,7 @@
     <string name="weldmeet_people_no_activity">Nessuna attività ancora</string>
     <string name="weldmeet_people_no_calls">Nessuna chiamata ancora</string>
     <string name="weldmeet_people_no_companies">Non collegata a un\'azienda</string>
-    <string name="weldmeet_people_no_deals">Nessuna trattativa per ora</string>
+    <string name="weldmeet_people_no_deals">Ancora nessuna trattativa</string>
     <string name="weldmeet_people_no_email_address">Aggiungi un indirizzo email per vedere le email.</string>
     <string name="weldmeet_people_no_emails">Ancora nessuna email</string>
     <string name="weldmeet_people_no_files">Nessun file per ora</string>
@@ -332,7 +333,7 @@
     <string name="weldmeet_room_speaker">Altoparlante</string>
     <string name="weldmeet_room_unjoinable">Le riunioni di questo server non possono essere raggiunte dall\'app.</string>
     <string name="weldmeet_room_unmute">Riattiva audio</string>
-    <string name="weldmeet_room_unpin">Sblocca</string>
+    <string name="weldmeet_room_unpin">Rimuovi fissaggio</string>
     <plurals name="weldmeet_room_waiting">
         <item quantity="one">%1$d in attesa di entrare</item>
         <item quantity="other">%1$d in attesa di entrare</item>
@@ -341,7 +342,7 @@
     <string name="weldmeet_room_waiting_for_host">In attesa dell\'organizzatore</string>
     <string name="weldmeet_room_waiting_for_host_hint">La riunione inizia quando l\'organizzatore si unisce.</string>
     <string name="weldmeet_room_you">Tu</string>
-    <string name="weldmeet_search_all">Tutto</string>
+    <string name="weldmeet_search_all">Tutte</string>
     <string name="weldmeet_search_no_results">Nessun risultato per la ricerca</string>
     <string name="weldmeet_search_placeholder">Cerca riunioni e persone</string>
     <string name="weldmeet_service_channel">Riunione in corso</string>
@@ -371,7 +372,7 @@
     <string name="weldmeet_upcoming_live_now">In diretta ora</string>
     <string name="weldmeet_upcoming_new_meeting">Nuova riunione</string>
     <string name="weldmeet_upcoming_no_date">Non pianificato</string>
-    <string name="weldmeet_upcoming_return">Torna</string>
+    <string name="weldmeet_upcoming_return">Dichiarazione</string>
     <string name="weldmeet_upcoming_title">In arrivo</string>
     <string name="weldmeet_upcoming_today">Oggi</string>
     <string name="weldmeet_upcoming_tomorrow">Domani</string>

@@ -8,7 +8,8 @@
     <string name="weldmeet_chat_empty">Aucun message pour l’instant</string>
     <string name="weldmeet_chat_failed">Impossible d’envoyer le message</string>
     <string name="weldmeet_chat_file">Fichier</string>
-    <string name="weldmeet_chat_mention">Mentionner quelqu\'un</string>
+    <string name="weldmeet_chat_file_too_large">%1$s dépasse 100 Mo</string>
+    <string name="weldmeet_chat_mention">Mentionner quelqu’un</string>
     <string name="weldmeet_chat_photo_library">Photothèque</string>
     <string name="weldmeet_chat_placeholder">Écrire à tout le monde</string>
     <string name="weldmeet_chat_remove_attachment">Supprimer la pièce jointe</string>
@@ -69,7 +70,7 @@
     <string name="weldmeet_email_reply_all">Répondre à tous</string>
     <string name="weldmeet_email_to">à %1$s</string>
     <string name="weldmeet_email_to_me">à moi</string>
-    <string name="weldmeet_filter_all">Toutes</string>
+    <string name="weldmeet_filter_all">Tout</string>
     <string name="weldmeet_filter_all_types">Vidéo et audio</string>
     <string name="weldmeet_filter_any_recording">Avec ou sans enregistrement</string>
     <string name="weldmeet_filter_any_time">À tout moment</string>
@@ -81,7 +82,7 @@
     <string name="weldmeet_filter_recorded">Enregistrées</string>
     <string name="weldmeet_filter_this_week">Cette semaine</string>
     <string name="weldmeet_filter_title">Filtrer</string>
-    <string name="weldmeet_filter_video">Vidéo</string>
+    <string name="weldmeet_filter_video">Video</string>
     <string name="weldmeet_history_empty">Aucune réunion passée</string>
     <string name="weldmeet_history_empty_description">Les réunions terminées s’affichent ici.</string>
     <string name="weldmeet_history_no_results">Aucune réunion ne correspond à votre recherche</string>
@@ -114,7 +115,7 @@
     <string name="weldmeet_meeting_details">Détails</string>
     <string name="weldmeet_meeting_duration_hours">%1$s h %2$s min</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s min</string>
-    <string name="weldmeet_meeting_duration_whole_hours">%1$s h</string>
+    <string name="weldmeet_meeting_duration_whole_hours">%1$s h</string>
     <string name="weldmeet_meeting_invalid_email">Saisissez une adresse e-mail valide</string>
     <string name="weldmeet_meeting_invite">Inviter des personnes</string>
     <string name="weldmeet_meeting_invite_email">Adresse e-mail</string>
@@ -181,7 +182,7 @@
     <string name="weldmeet_people_filter_all_roles">Tous les postes</string>
     <string name="weldmeet_people_filter_everyone">Tout le monde</string>
     <string name="weldmeet_people_filter_no_results">Personne ne correspond à ces filtres</string>
-    <string name="weldmeet_people_filter_role">Poste</string>
+    <string name="weldmeet_people_filter_role">Fonction</string>
     <string name="weldmeet_people_filter_with_email">Avec un e-mail</string>
     <string name="weldmeet_people_filter_with_phone">Avec un numéro de téléphone</string>
     <string name="weldmeet_people_first_name">Prénom</string>
@@ -317,7 +318,7 @@
     <string name="weldmeet_room_mentioned_you">%1$s vous a mentionné</string>
     <string name="weldmeet_room_mic_denied">WeldMeet ne peut pas utiliser le microphone. Activez-le dans les Paramètres pour être entendu.</string>
     <string name="weldmeet_room_minimize">Retour à l’application (la réunion continue)</string>
-    <string name="weldmeet_room_more_options">Plus d\'options</string>
+    <string name="weldmeet_room_more_options">Plus d’options</string>
     <string name="weldmeet_room_mute">Mettre en sourdine</string>
     <string name="weldmeet_room_muted">En sourdine</string>
     <string name="weldmeet_room_people">Personnes</string>
@@ -332,7 +333,7 @@
     <string name="weldmeet_room_speaker">Haut-parleur</string>
     <string name="weldmeet_room_unjoinable">Les réunions de ce serveur ne peuvent pas être rejointes depuis l’application.</string>
     <string name="weldmeet_room_unmute">Réactiver le son</string>
-    <string name="weldmeet_room_unpin">Détacher</string>
+    <string name="weldmeet_room_unpin">Désépingler</string>
     <plurals name="weldmeet_room_waiting">
         <item quantity="one">%1$d en attente pour rejoindre</item>
         <item quantity="other">%1$d en attente pour rejoindre</item>

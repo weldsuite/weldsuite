@@ -34,6 +34,9 @@ final class MeetingRoom {
     private(set) var problem: RoomProblem?
     /// The meeting ended because this person ended it for everyone.
     private(set) var endedByYou = false
+    /// Ending the meeting for everyone is on its way: the room the server
+    /// closes meanwhile is this person's own doing, not the host's.
+    @ObservationIgnored private var ending = false
     /// Bumped when this person comes into a meeting or out of it: its status
     /// may have changed (started, ended), so the lists and its page load
     /// again, without waiting for the realtime event.
@@ -247,6 +250,8 @@ final class MeetingRoom {
                 if self.reconnecting != isReconnecting { self.reconnecting = isReconnecting }
                 // The host ended the meeting, or the server removed this person.
                 if current.isDisconnected, self.phase == .inRoom {
+                    // Ending it for everyone: `endForAll` finishes, as the one who ended it.
+                    if self.ending { continue }
                     self.finish(.ended)
                     return
                 }
@@ -424,6 +429,8 @@ final class MeetingRoom {
         }
         guard let sent = try? await store.send(meetingID, content: text, attachments: attachments) else { return false }
         messages = MeetLogic.mergeMessages(messages, [sent])
+        // Sent: the picked files' copies are no longer needed.
+        files.forEach(PickedFiles.discard)
         return true
     }
 
@@ -465,7 +472,9 @@ final class MeetingRoom {
 
     /// The host ends the meeting for everyone.
     func endForAll() async -> Bool {
-        guard let sessionID else { return false }
+        guard let sessionID, !ending else { return false }
+        ending = true
+        defer { ending = false }
         do {
             try await store.end(sessionID)
             MeetFeel.firm()
@@ -517,6 +526,7 @@ final class MeetingRoom {
         waitingRoom = false
         problem = nil
         endedByYou = false
+        ending = false
         reconnecting = false
         micOn = true
         cameraOn = false

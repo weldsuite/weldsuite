@@ -20,7 +20,7 @@
     "emptyDescription": "Започнете состанок сега или закажете го за подоцна.",
     "newMeeting": "Нов состанок",
     "joinWithCode": "Приклучи се со код",
-    "return": "Назад"
+    "return": "Пријава"
   },
   "history": {
     "title": "Историја",
@@ -43,7 +43,7 @@
     "filterEveryone": "Сите",
     "filterWithEmail": "Со е-пошта",
     "filterWithPhone": "Со телефонски број",
-    "filterRole": "Функција",
+    "filterRole": "Улога",
     "filterAllRoles": "Сите функции",
     "filterNoResults": "Никој не одговара на овие филтри",
     "meetings": "Состаноци",
@@ -137,19 +137,19 @@
     "all": "Сите",
     "mine": "Мои",
     "invited": "Поканет",
-    "anyTime": "Во секое време",
+    "anyTime": "Секое време",
     "thisWeek": "Оваа недела",
     "allTypes": "Видео и аудио",
     "video": "Видео",
     "anyRecording": "Со или без снимка",
-    "recorded": "Снимени",
+    "recorded": "Снимено",
     "notRecorded": "Неснимени",
     "noResults": "Нема состаноци што одговараат на овие филтри",
     "clear": "Исчисти филтри"
   },
   "search": {
     "placeholder": "Пребарај состаноци и луѓе",
-    "all": "Сè",
+    "all": "Сите",
     "noResults": "Ништо не одговара на вашето пребарување"
   },
   "list": {
@@ -316,13 +316,14 @@
     "empty": "Сè уште нема пораки",
     "placeholder": "Порака до сите",
     "send": "Испрати",
-    "mention": "Спомени некого",
+    "mention": "Спомни некого",
     "attach": "Додај прилог",
     "attachTitle": "Закачи",
     "photoLibrary": "Фото-библиотека",
     "file": "Поднеси",
     "removeAttachment": "Отстрани прилог",
-    "failed": "Пораката не можеше да се испрати"
+    "failed": "Пораката не можеше да се испрати",
+    "fileTooLarge": "{name} е поголема од 100 MB"
   },
   "waitlist": {
     "title": "Чекална",

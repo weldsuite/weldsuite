@@ -1674,6 +1674,245 @@
         }
       }
     },
+    "chat.fileTooLarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is larger than 100 MB"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ большы за 100 МБ"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ е по-голям от 100 MB"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ je veći od 100 MB"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ supera els 100 MB"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ je větší než 100 MB"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ er større end 100 MB"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist größer als 100 MB"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το %@ είναι μεγαλύτερο από 100 MB"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ supera los 100 MB"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ on suurem kui 100 MB"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ on suurempi kuin 100 Mt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dépasse 100 Mo"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tá %@ níos mó ná 100 MB"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ je veća od 100 MB"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A(z) %@ nagyobb 100 MB-nál"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ er stærri en 100 MB"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ supera i 100 MB"
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ maior est quam 100 MB"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ass méi grouss wéi 100 MB"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ didesnis nei 100 MB"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ir lielāks par 100 MB"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ е поголема од 100 MB"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ huwa akbar minn 100 MB"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is groter dan 100 MB"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ er større enn 100 MB"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ma więcej niż 100 MB"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ é maior que 100 MB"
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è pli grond che 100 MB"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ depășește 100 MB"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ больше 100 МБ"
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lea stuorit go 100 MB"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Súbor %@ je väčší ako 100 MB"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ je večja od 100 MB"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ është më i madh se 100 MB"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ је веће од 100 MB"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ är större än 100 MB"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 100 MB'tan büyük"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ більший за 100 МБ"
+          }
+        }
+      }
+    },
     "chat.mention": {
       "extractionState": "manual",
       "localizations": {
@@ -1686,13 +1925,13 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Згадаць кагосьці"
+            "value": "Згадаць чалавека"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Споменете някого"
+            "value": "Споменаване на някого"
           }
         },
         "bs": {
@@ -1704,7 +1943,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esmenta algú"
+            "value": "Menciona algú"
           }
         },
         "cs": {
@@ -1716,7 +1955,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nævn nogen"
+            "value": "Omtal nogen"
           }
         },
         "de": {
@@ -1752,7 +1991,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mentionner quelqu'un"
+            "value": "Mentionner quelqu’un"
           }
         },
         "ga": {
@@ -1788,19 +2027,19 @@
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aliquem memora"
+            "value": "Aliquem commemorare"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Een ernimmen"
+            "value": "Een erwähnen"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paminėti ką nors"
+            "value": "Paminėti asmenį"
           }
         },
         "lv": {
@@ -1812,7 +2051,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Спомени некого"
+            "value": "Спомни некого"
           }
         },
         "mt": {
@@ -1854,25 +2093,25 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menționează pe cineva"
+            "value": "Menționați pe cineva"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Упомянуть кого-нибудь"
+            "value": "Упомянуть участника"
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Namuhit muhtuma"
+            "value": "Namuhe soames"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zmieniť niekoho"
+            "value": "Označiť niekoho"
           }
         },
         "sl": {
@@ -1890,7 +2129,7 @@
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Помени некога"
+            "value": "Поменуј некога"
           }
         },
         "sv": {
@@ -1902,7 +2141,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Birinden bahset"
+            "value": "Birini etiketle"
           }
         },
         "uk": {
@@ -16277,7 +16516,7 @@
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Svi"
+            "value": "Sve"
           }
         },
         "ca": {
@@ -16307,13 +16546,13 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Όλες"
+            "value": "Όλα"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas"
+            "value": "Todos"
           }
         },
         "et": {
@@ -16331,19 +16570,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toutes"
+            "value": "Tout"
           }
         },
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gach ceann"
+            "value": "Gach"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Svi"
+            "value": "Sve"
           }
         },
         "hu": {
@@ -16355,7 +16594,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allir"
+            "value": "Allt"
           }
         },
         "it": {
@@ -16379,13 +16618,13 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visi"
+            "value": "Visos"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visas"
+            "value": "Visi"
           }
         },
         "mk": {
@@ -16421,13 +16660,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas"
+            "value": "Todos"
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tuttas"
+            "value": "Tut"
           }
         },
         "ro": {
@@ -16457,7 +16696,7 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vsi"
+            "value": "Vse"
           }
         },
         "sq": {
@@ -16469,7 +16708,7 @@
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сви"
+            "value": "Све"
           }
         },
         "sv": {
@@ -16982,7 +17221,7 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "У любы час"
+            "value": "Заўсёды"
           }
         },
         "bg": {
@@ -17024,7 +17263,7 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Οποτεδήποτε"
+            "value": "Οποιαδήποτε στιγμή"
           }
         },
         "es": {
@@ -17078,7 +17317,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sempre"
+            "value": "In qualsiasi momento"
           }
         },
         "la": {
@@ -17090,7 +17329,7 @@
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ëmmer"
+            "value": "Zu all Zäit"
           }
         },
         "lt": {
@@ -17108,13 +17347,13 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Во секое време"
+            "value": "Секое време"
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kull ħin"
+            "value": "Fi kwalunkwe ħin"
           }
         },
         "nl": {
@@ -17132,19 +17371,19 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kiedykolwiek"
+            "value": "Dowolny czas"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qualquer momento"
+            "value": "A qualquer momento"
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Da tut temp"
+            "value": "Mintga mument"
           }
         },
         "ro": {
@@ -17162,7 +17401,7 @@
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Goas fal"
+            "value": "Goas beare"
           }
         },
         "sk": {
@@ -17198,7 +17437,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her zaman"
+            "value": "Herhangi bir zaman"
           }
         },
         "uk": {
@@ -17221,7 +17460,7 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скінуць фільтры"
+            "value": "Ачысціць фільтры"
           }
         },
         "bg": {
@@ -17293,7 +17532,7 @@
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Glan scagairí"
+            "value": "Glan na scagairí"
           }
         },
         "hr": {
@@ -17323,13 +17562,13 @@
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cribra purgare"
+            "value": "Purga filtra"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Filteren zrécksetzen"
+            "value": "Filtere zrécksetzen"
           }
         },
         "lt": {
@@ -17389,7 +17628,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Șterge filtrele"
+            "value": "Ștergeți filtrele"
           }
         },
         "ru": {
@@ -17401,7 +17640,7 @@
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sihko sillaid"
+            "value": "Čorge siiddut"
           }
         },
         "sk": {
@@ -17443,7 +17682,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скинути фільтри"
+            "value": "Очистити фільтри"
           }
         }
       }
@@ -17484,7 +17723,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pozván"
+            "value": "Pozvaný"
           }
         },
         "da": {
@@ -17502,7 +17741,7 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Προσκεκλημένος"
+            "value": "Προσκλήθηκε"
           }
         },
         "es": {
@@ -17532,7 +17771,7 @@
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le cuireadh"
+            "value": "Tugadh cuireadh"
           }
         },
         "hr": {
@@ -17544,7 +17783,7 @@
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meghívott"
+            "value": "Meghívva"
           }
         },
         "is": {
@@ -17610,7 +17849,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaproszony"
+            "value": "Zaproszono"
           }
         },
         "pt": {
@@ -17658,7 +17897,7 @@
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "I ftuar"
+            "value": "Ftuar"
           }
         },
         "sr": {
@@ -17676,7 +17915,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Davetli"
+            "value": "Davet edildi"
           }
         },
         "uk": {
@@ -17705,19 +17944,19 @@
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Моите"
+            "value": "Мои"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moji"
+            "value": "Moja"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meves"
+            "value": "Les meves"
           }
         },
         "cs": {
@@ -17771,25 +18010,25 @@
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mo chuid féin"
+            "value": "Mo chuid"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moji"
+            "value": "Moja"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saját"
+            "value": "Sajátom"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mínir"
+            "value": "Mín"
           }
         },
         "it": {
@@ -17801,7 +18040,7 @@
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mei"
+            "value": "Meae"
           }
         },
         "lb": {
@@ -17819,7 +18058,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manas"
+            "value": "Mani"
           }
         },
         "mk": {
@@ -17891,7 +18130,7 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moji"
+            "value": "Moje"
           }
         },
         "sq": {
@@ -17903,7 +18142,7 @@
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Моји"
+            "value": "Моја"
           }
         },
         "sv": {
@@ -17915,7 +18154,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Benimkiler"
+            "value": "Benim"
           }
         },
         "uk": {
@@ -18416,31 +18655,31 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "З запісам"
+            "value": "Запісана"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Със запис"
+            "value": "Записана"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snimljeni"
+            "value": "Snimljeno"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enregistrades"
+            "value": "Enregistrada"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "S nahrávkou"
+            "value": "Nahráno"
           }
         },
         "da": {
@@ -18452,13 +18691,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit Aufnahme"
+            "value": "Aufgezeichnet"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ηχογραφημένες"
+            "value": "Με εγγραφή"
           }
         },
         "es": {
@@ -18476,7 +18715,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tallennetut"
+            "value": "Tallennettu"
           }
         },
         "fr": {
@@ -18494,13 +18733,13 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snimljeni"
+            "value": "Snimljeno"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Felvett"
+            "value": "Rögzítve"
           }
         },
         "is": {
@@ -18512,13 +18751,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrate"
+            "value": "Registrata"
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrati"
+            "value": "Recordatum"
           }
         },
         "lb": {
@@ -18530,25 +18769,25 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Įrašyti"
+            "value": "Įrašyta"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ierakstītas"
+            "value": "Ierakstīta"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Снимени"
+            "value": "Снимено"
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Irreġistrati"
+            "value": "Irreġistrat"
           }
         },
         "nl": {
@@ -18572,73 +18811,73 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gravadas"
+            "value": "Gravada"
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registradas"
+            "value": "Registrà"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Înregistrate"
+            "value": "Înregistrată"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "С записью"
+            "value": "Записано"
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Doallojuvvon"
+            "value": "Báddejuvvon"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "S nahrávkou"
+            "value": "Nahrané"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Posneti"
+            "value": "Posneto"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Të incizuara"
+            "value": "Regjistruar"
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Снимљени"
+            "value": "Снимљено"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inspelade"
+            "value": "Inspelad"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaydedilen"
+            "value": "Kaydedildi"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Із записом"
+            "value": "Записано"
           }
         }
       }
@@ -18667,7 +18906,7 @@
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ove sedmice"
+            "value": "Ova sedmica"
           }
         },
         "ca": {
@@ -18709,13 +18948,13 @@
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sel nädalal"
+            "value": "See nädal"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tällä viikolla"
+            "value": "Tämä viikko"
           }
         },
         "fr": {
@@ -18745,7 +18984,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Þessa viku"
+            "value": "Þessi vika"
           }
         },
         "it": {
@@ -18817,7 +19056,7 @@
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quest'emna"
+            "value": "Questa emna"
           }
         },
         "ro": {
@@ -18865,7 +19104,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Den här veckan"
+            "value": "Denna vecka"
           }
         },
         "tr": {
@@ -18996,7 +19235,7 @@
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cribrare"
+            "value": "Filtra"
           }
         },
         "lb": {
@@ -19062,7 +19301,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Filtrează"
+            "value": "Filtrați"
           }
         },
         "ru": {
@@ -19074,7 +19313,7 @@
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Silla"
+            "value": "Siidut"
           }
         },
         "sk": {
@@ -19181,7 +19420,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vídeo"
+            "value": "Video"
           }
         },
         "et": {
@@ -19199,7 +19438,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vidéo"
+            "value": "Video"
           }
         },
         "ga": {
@@ -19211,7 +19450,7 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Video"
+            "value": "Videozapis"
           }
         },
         "hu": {
@@ -19223,7 +19462,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Myndskeið"
+            "value": "Myndband"
           }
         },
         "it": {
@@ -19247,7 +19486,7 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaizdas"
+            "value": "Vaizdo įrašas"
           }
         },
         "lv": {
@@ -19349,7 +19588,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Görüntülü"
+            "value": "Video"
           }
         },
         "uk": {
@@ -26013,7 +26252,7 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Падрабязнасці"
+            "value": "Дэталі"
           }
         },
         "bg": {
@@ -26091,7 +26330,7 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Detalji"
+            "value": "Pojedinosti"
           }
         },
         "hu": {
@@ -26103,7 +26342,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upplýsingar"
+            "value": "Nánar"
           }
         },
         "it": {
@@ -26211,7 +26450,7 @@
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Detaje"
+            "value": "Detajet"
           }
         },
         "sr": {
@@ -26742,7 +26981,7 @@
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ sat"
+            "value": "%@ h"
           }
         },
         "ca": {
@@ -26754,7 +26993,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ hod"
+            "value": "%@ h"
           }
         },
         "da": {
@@ -26772,13 +27011,13 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ω"
+            "value": "%@ ώ"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ h"
+            "value": "%@ h"
           }
         },
         "et": {
@@ -26796,7 +27035,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ h"
+            "value": "%@ h"
           }
         },
         "ga": {
@@ -26808,7 +27047,7 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ sat"
+            "value": "%@ h"
           }
         },
         "hu": {
@@ -26838,7 +27077,7 @@
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Std."
+            "value": "%@ h"
           }
         },
         "lt": {
@@ -26850,7 +27089,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ st."
+            "value": "%@ h"
           }
         },
         "mk": {
@@ -26862,7 +27101,7 @@
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ sig"
+            "value": "%@ h"
           }
         },
         "nl": {
@@ -26880,25 +27119,25 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ godz."
+            "value": "%@ h"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@h"
+            "value": "%@ h"
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ u"
+            "value": "%@ h"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ore"
+            "value": "%@ h"
           }
         },
         "ru": {
@@ -26916,13 +27155,13 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ h"
+            "value": "%@ h"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ur"
+            "value": "%@ h"
           }
         },
         "sq": {
@@ -26940,7 +27179,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ t"
+            "value": "%@ h"
           }
         },
         "tr": {
@@ -28995,7 +29234,7 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nuoroda"
+            "value": "Saitas"
           }
         },
         "lv": {
@@ -29061,7 +29300,7 @@
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Liŋka"
+            "value": "Liŋkka"
           }
         },
         "sk": {
@@ -29079,7 +29318,7 @@
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lidhja"
+            "value": "Lidhje"
           }
         },
         "sr": {
@@ -32950,7 +33189,7 @@
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Статус"
+            "value": "Състояние"
           }
         },
         "bs": {
@@ -33100,7 +33339,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estado"
+            "value": "Status"
           }
         },
         "rm": {
@@ -33124,7 +33363,7 @@
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stáhtus"
+            "value": "Dilli"
           }
         },
         "sk": {
@@ -42433,7 +42672,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toată lumea"
+            "value": "Toți"
           }
         },
         "ru": {
@@ -42743,49 +42982,49 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пасада"
+            "value": "Роля"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Длъжност"
+            "value": "Роля"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Funkcija"
+            "value": "Uloga"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Càrrec"
+            "value": "Rol"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pozice"
+            "value": "Role"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stilling"
+            "value": "Rolle"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Funktion"
+            "value": "Rolle"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Θέση"
+            "value": "Ρόλος"
           }
         },
         "es": {
@@ -42797,19 +43036,19 @@
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amet"
+            "value": "Roll"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tehtävä"
+            "value": "Rooli"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poste"
+            "value": "Fonction"
           }
         },
         "ga": {
@@ -42821,19 +43060,19 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Funkcija"
+            "value": "Uloga"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Munkakör"
+            "value": "Szerepkör"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starf"
+            "value": "Hlutverk"
           }
         },
         "it": {
@@ -42851,25 +43090,25 @@
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Funktioun"
+            "value": "Roll"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pareigos"
+            "value": "Vaidmuo"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amats"
+            "value": "Loma"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Функција"
+            "value": "Улога"
           }
         },
         "mt": {
@@ -42887,55 +43126,55 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stilling"
+            "value": "Rolle"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stanowisko"
+            "value": "Rola"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cargo"
+            "value": "Função"
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Funcziun"
+            "value": "Rolla"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Funcție"
+            "value": "Rol"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Должность"
+            "value": "Роль"
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Virgi"
+            "value": "Rolla"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pozícia"
+            "value": "Rola"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Funkcija"
+            "value": "Vloga"
           }
         },
         "sq": {
@@ -42947,7 +43186,7 @@
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Функција"
+            "value": "Улога"
           }
         },
         "sv": {
@@ -42959,13 +43198,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Görev"
+            "value": "Rol"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Посада"
+            "value": "Роль"
           }
         }
       }
@@ -43024,7 +43263,7 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Με email"
+            "value": "Με ηλεκτρονική διεύθυνση"
           }
         },
         "es": {
@@ -48963,7 +49202,7 @@
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Още няма сделки"
+            "value": "Все още няма сделки"
           }
         },
         "bs": {
@@ -49011,7 +49250,7 @@
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tehinguid veel pole"
+            "value": "Tehinguid pole veel"
           }
         },
         "fi": {
@@ -49029,7 +49268,7 @@
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gan margaí go fóill"
+            "value": "Níl aon mhargadh ann fós"
           }
         },
         "hr": {
@@ -49047,19 +49286,19 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Engir samningar enn"
+            "value": "Engir samningar ennþá"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessuna trattativa per ora"
+            "value": "Ancora nessuna trattativa"
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nondum pactiones"
+            "value": "Nondum sunt pactiones"
           }
         },
         "lb": {
@@ -49077,7 +49316,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Darījumu vēl nav"
+            "value": "Vēl nav darījumu"
           }
         },
         "mk": {
@@ -49089,7 +49328,7 @@
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Għad m'hemm l-ebda ftehimiet"
+            "value": "Għad m'hemm l-ebda ftehim"
           }
         },
         "nl": {
@@ -49137,7 +49376,7 @@
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ii šiehtadusat vel"
+            "value": "Ii leat vel šiehtadusaid"
           }
         },
         "sk": {
@@ -49149,13 +49388,13 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Še ni poslov"
+            "value": "Poslov še ni"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ende pa marrëveshje"
+            "value": "Ende nuk ka marrëveshje"
           }
         },
         "sr": {
@@ -49167,7 +49406,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inga affärer ännu"
+            "value": "Inga affärer än"
           }
         },
         "tr": {
@@ -60668,7 +60907,7 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Змены"
+            "value": "Змяненні"
           }
         },
         "bg": {
@@ -60752,7 +60991,7 @@
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Változások"
+            "value": "Módosítások"
           }
         },
         "is": {
@@ -60872,7 +61111,7 @@
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Промене"
+            "value": "Измене"
           }
         },
         "sv": {
@@ -64325,7 +64564,7 @@
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oscail in WeldCRM"
+            "value": "Oscail i WeldCRM"
           }
         },
         "hr": {
@@ -64355,7 +64594,7 @@
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aperi in WeldCRM"
+            "value": "Aperire in WeldCRM"
           }
         },
         "lb": {
@@ -64445,19 +64684,19 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odpri v WeldCRM-ju"
+            "value": "Odpri v WeldCRM"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hape në WeldCRM"
+            "value": "Hap në WeldCRM"
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отвори у WeldCRM-у"
+            "value": "Отвори у WeldCRM"
           }
         },
         "sv": {
@@ -64475,7 +64714,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відкрити у WeldCRM"
+            "value": "Відкрити в WeldCRM"
           }
         }
       }
@@ -72194,7 +72433,7 @@
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Välju täisekraanilt"
+            "value": "Välju täisekraanist"
           }
         },
         "fi": {
@@ -72212,7 +72451,7 @@
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scoir den lánscáileán"
+            "value": "Imigh as an lánscáileán"
           }
         },
         "hr": {
@@ -72230,7 +72469,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hætta í öllum skjánum"
+            "value": "Hætta á öllum skjánum"
           }
         },
         "it": {
@@ -72242,7 +72481,7 @@
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exire e tota scaena"
+            "value": "Exire a pleno velo"
           }
         },
         "lb": {
@@ -72272,7 +72511,7 @@
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oħroġ mill-iskrin sħiħ"
+            "value": "Ħrġu mill-iskrin sħiħ"
           }
         },
         "nl": {
@@ -72302,13 +72541,13 @@
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bandunar l'entir visur"
+            "value": "Terminar il maletg entir"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ieși din ecranul complet"
+            "value": "Ieșiți din ecranul complet"
           }
         },
         "ru": {
@@ -72320,7 +72559,7 @@
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaittit ollu čájáhusa"
+            "value": "Guođe ollesbeavddi"
           }
         },
         "sk": {
@@ -72857,7 +73096,7 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "На ўвесь экран"
+            "value": "Поўнаэкранны рэжым"
           }
         },
         "bg": {
@@ -72947,7 +73186,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allur skjárinn"
+            "value": "Á öllum skjánum"
           }
         },
         "it": {
@@ -72959,7 +73198,7 @@
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tota scaena"
+            "value": "Plenum velum"
           }
         },
         "lb": {
@@ -73019,7 +73258,7 @@
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entir visur"
+            "value": "Maletg entir"
           }
         },
         "ro": {
@@ -73037,7 +73276,7 @@
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ollu čájáhus"
+            "value": "Ollesbeavdi"
           }
         },
         "sk": {
@@ -75277,7 +75516,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flere muligheder"
+            "value": "Flere valgmuligheder"
           }
         },
         "de": {
@@ -75313,7 +75552,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plus d'options"
+            "value": "Plus d’options"
           }
         },
         "ga": {
@@ -75349,7 +75588,7 @@
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plura optiones"
+            "value": "Plures optiones"
           }
         },
         "lb": {
@@ -75409,7 +75648,7 @@
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ulteriuras opziuns"
+            "value": "Dapli opziuns"
           }
         },
         "ro": {
@@ -75421,13 +75660,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Другие параметры"
+            "value": "Дополнительные параметры"
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eanet molssaeavttut"
+            "value": "Eanet válljejumit"
           }
         },
         "sk": {
@@ -75469,7 +75708,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Інші параметри"
+            "value": "Більше параметрів"
           }
         }
       }
@@ -76209,13 +76448,13 @@
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Закачи"
+            "value": "Закачане"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zakači"
+            "value": "Prikači"
           }
         },
         "ca": {
@@ -76275,7 +76514,7 @@
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bioráin"
+            "value": "Pionn"
           }
         },
         "hr": {
@@ -76287,7 +76526,7 @@
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rögzítés"
+            "value": "Kitűzés"
           }
         },
         "is": {
@@ -76305,13 +76544,13 @@
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Affige"
+            "value": "Figere"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Festmaachen"
+            "value": "Upinnen"
           }
         },
         "lt": {
@@ -76335,7 +76574,7 @@
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Waħħal"
+            "value": "Pinnja"
           }
         },
         "nl": {
@@ -76371,7 +76610,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fixează"
+            "value": "Fixați"
           }
         },
         "ru": {
@@ -76383,7 +76622,7 @@
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giddet"
+            "value": "Bija bajás"
           }
         },
         "sk": {
@@ -76401,7 +76640,7 @@
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fiksoje"
+            "value": "Gozhdo"
           }
         },
         "sr": {
@@ -76514,7 +76753,7 @@
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frithghníomhartha"
+            "value": "Imoibrithe"
           }
         },
         "hr": {
@@ -77159,13 +77398,13 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Павярнуць"
+            "value": "Абнавіць"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Завъртане"
+            "value": "Смяна"
           }
         },
         "bs": {
@@ -77177,31 +77416,31 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gira"
+            "value": "Renova"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otočit"
+            "value": "Obnovit"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rotér"
+            "value": "Roter"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drehen"
+            "value": "Rotieren"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Περιστροφή"
+            "value": "Ανανέωση"
           }
         },
         "es": {
@@ -77213,13 +77452,13 @@
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pööra"
+            "value": "Roteeri"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kierrä"
+            "value": "Vaihda"
           }
         },
         "fr": {
@@ -77237,19 +77476,19 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zakreni"
+            "value": "Rotiraj"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elforgatás"
+            "value": "Csere"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snúa"
+            "value": "Skipta um"
           }
         },
         "it": {
@@ -77261,25 +77500,25 @@
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vertere"
+            "value": "Rota"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dréinen"
+            "value": "Erneieren"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pasukti"
+            "value": "Pakeisti"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pagriezt"
+            "value": "Nomainīt"
           }
         },
         "mk": {
@@ -77309,13 +77548,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obróć"
+            "value": "Wymień"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Girar"
+            "value": "Rotacionar"
           }
         },
         "rm": {
@@ -77327,31 +77566,31 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rotește"
+            "value": "Reînnoiți"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Повернуть"
+            "value": "Перевыпустить"
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jorat"
+            "value": "Rievdat ođđasit"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otočiť"
+            "value": "Obnoviť"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zasukaj"
+            "value": "Zamenjaj"
           }
         },
         "sq": {
@@ -77375,13 +77614,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Döndür"
+            "value": "Yenile"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Повернути"
+            "value": "Оновити"
           }
         }
       }
@@ -78838,7 +79077,7 @@
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Откачи"
+            "value": "Откачане"
           }
         },
         "bs": {
@@ -78868,7 +79107,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loslösen"
+            "value": "Lösen"
           }
         },
         "el": {
@@ -78886,25 +79125,25 @@
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vabasta"
+            "value": "Eemalda kinnitus"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Irrota"
+            "value": "Poista kiinnitys"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Détacher"
+            "value": "Désépingler"
           }
         },
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Díbhioráin"
+            "value": "Díphionn"
           }
         },
         "hr": {
@@ -78916,7 +79155,7 @@
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rögzítés feloldása"
+            "value": "Kitűzés megszüntetése"
           }
         },
         "is": {
@@ -78928,19 +79167,19 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sblocca"
+            "value": "Rimuovi fissaggio"
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refige"
+            "value": "Defigere"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lassmaachen"
+            "value": "Ofpinnen"
           }
         },
         "lt": {
@@ -78964,7 +79203,7 @@
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neħħi"
+            "value": "Neħħi l-pin"
           }
         },
         "nl": {
@@ -79000,7 +79239,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anulează fixarea"
+            "value": "Anulați fixarea"
           }
         },
         "ru": {
@@ -79012,7 +79251,7 @@
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Luvvet"
+            "value": "Váldde bajás eret"
           }
         },
         "sk": {
@@ -79030,7 +79269,7 @@
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hiqe fiksimin"
+            "value": "Zhgozho"
           }
         },
         "sr": {
@@ -79042,7 +79281,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lossa"
+            "value": "Lösgör"
           }
         },
         "tr": {
@@ -80693,13 +80932,13 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Усё"
+            "value": "Усе"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Всичко"
+            "value": "Всички"
           }
         },
         "bs": {
@@ -80711,7 +80950,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tot"
+            "value": "Totes"
           }
         },
         "cs": {
@@ -80723,13 +80962,13 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alt"
+            "value": "Alle"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alles"
+            "value": "Alle"
           }
         },
         "el": {
@@ -80741,7 +80980,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todo"
+            "value": "Todos"
           }
         },
         "et": {
@@ -80765,7 +81004,7 @@
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gach rud"
+            "value": "Gach"
           }
         },
         "hr": {
@@ -80777,7 +81016,7 @@
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minden"
+            "value": "Összes"
           }
         },
         "is": {
@@ -80789,43 +81028,43 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutto"
+            "value": "Tutte"
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Omnia"
+            "value": "Omnes"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alles"
+            "value": "All"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Viskas"
+            "value": "Visos"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Viss"
+            "value": "Visi"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сè"
+            "value": "Сите"
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kollox"
+            "value": "Kollha"
           }
         },
         "nl": {
@@ -80837,19 +81076,19 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alt"
+            "value": "Alle"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wszystko"
+            "value": "Wszystkie"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tudo"
+            "value": "Todos"
           }
         },
         "rm": {
@@ -80861,13 +81100,13 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tot"
+            "value": "Toate"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Всё"
+            "value": "Все"
           }
         },
         "se": {
@@ -80879,7 +81118,7 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Všetko"
+            "value": "Všetky"
           }
         },
         "sl": {
@@ -80903,7 +81142,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allt"
+            "value": "Alla"
           }
         },
         "tr": {
@@ -80915,7 +81154,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Усе"
+            "value": "Усі"
           }
         }
       }
@@ -87863,49 +88102,49 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Назад"
+            "value": "Дэкларацыя"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Обратно"
+            "value": "Декларация"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nazad"
+            "value": "Prijava"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Torna"
+            "value": "Declaració"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zpět"
+            "value": "Přiznání"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tilbage"
+            "value": "Indberetning"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zurück"
+            "value": "Erklärung"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Επιστροφή"
+            "value": "Δήλωση"
           }
         },
         "es": {
@@ -87917,13 +88156,13 @@
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tagasi"
+            "value": "Deklaratsioon"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Takaisin"
+            "value": "Ilmoitus"
           }
         },
         "fr": {
@@ -87935,67 +88174,67 @@
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ar ais"
+            "value": "Tuairisceán"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Natrag"
+            "value": "Prijava"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vissza"
+            "value": "Bevallás"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Til baka"
+            "value": "Skil"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Torna"
+            "value": "Dichiarazione"
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redi"
+            "value": "Relatio"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zréck"
+            "value": "Deklaratioun"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grįžti"
+            "value": "Deklaracija"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atpakaļ"
+            "value": "Deklarācija"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Назад"
+            "value": "Пријава"
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lura"
+            "value": "Ritorn"
           }
         },
         "nl": {
@@ -88007,85 +88246,85 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tilbake"
+            "value": "Melding"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wróć"
+            "value": "Zeznanie"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voltar"
+            "value": "Declaração"
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enavos"
+            "value": "Decleraziun"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Înapoi"
+            "value": "Declarație"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Назад"
+            "value": "Декларация"
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ruovttoluotta"
+            "value": "Dieđáhus"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Späť"
+            "value": "Priznanie"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nazaj"
+            "value": "Napoved"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kthehu"
+            "value": "Deklarata"
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Назад"
+            "value": "Пријава"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tillbaka"
+            "value": "Deklaration"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dön"
+            "value": "Beyanname"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Назад"
+            "value": "Декларація"
           }
         }
       }

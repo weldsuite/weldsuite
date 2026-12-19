@@ -8,7 +8,8 @@
     <string name="weldmeet_chat_empty">Ingen beskeder endnu</string>
     <string name="weldmeet_chat_failed">Beskeden kunne ikke sendes</string>
     <string name="weldmeet_chat_file">Indsend</string>
-    <string name="weldmeet_chat_mention">Nævn nogen</string>
+    <string name="weldmeet_chat_file_too_large">%1$s er større end 100 MB</string>
+    <string name="weldmeet_chat_mention">Omtal nogen</string>
     <string name="weldmeet_chat_photo_library">Fotobibliotek</string>
     <string name="weldmeet_chat_placeholder">Skriv til alle</string>
     <string name="weldmeet_chat_remove_attachment">Fjern vedhæftet fil</string>
@@ -180,7 +181,7 @@
     <string name="weldmeet_people_filter_all_roles">Alle stillinger</string>
     <string name="weldmeet_people_filter_everyone">Alle</string>
     <string name="weldmeet_people_filter_no_results">Ingen matcher disse filtre</string>
-    <string name="weldmeet_people_filter_role">Stilling</string>
+    <string name="weldmeet_people_filter_role">Rolle</string>
     <string name="weldmeet_people_filter_with_email">Med e-mail</string>
     <string name="weldmeet_people_filter_with_phone">Med telefonnummer</string>
     <string name="weldmeet_people_first_name">Fornavn</string>
@@ -316,7 +317,7 @@
     <string name="weldmeet_room_mentioned_you">%1$s nævnte dig</string>
     <string name="weldmeet_room_mic_denied">WeldMeet kan ikke bruge mikrofonen. Slå den til under Indstillinger for at blive hørt.</string>
     <string name="weldmeet_room_minimize">Tilbage til appen (mødet fortsætter)</string>
-    <string name="weldmeet_room_more_options">Flere muligheder</string>
+    <string name="weldmeet_room_more_options">Flere valgmuligheder</string>
     <string name="weldmeet_room_mute">Slå lyd fra</string>
     <string name="weldmeet_room_muted">Dæmpet</string>
     <string name="weldmeet_room_people">Personer</string>
@@ -324,7 +325,7 @@
     <string name="weldmeet_room_reactions">Reaktioner</string>
     <string name="weldmeet_room_reconnecting">Genopretter forbindelse…</string>
     <string name="weldmeet_room_rejoin">Deltag igen</string>
-    <string name="weldmeet_room_rotate">Rotér</string>
+    <string name="weldmeet_room_rotate">Roter</string>
     <string name="weldmeet_room_screen_larger">Gør større</string>
     <string name="weldmeet_room_screen_smaller">Gør mindre</string>
     <string name="weldmeet_room_sharing">%1$s deler sin skærm</string>
@@ -339,7 +340,7 @@
     <string name="weldmeet_room_waiting_for_host">Venter på værten</string>
     <string name="weldmeet_room_waiting_for_host_hint">Mødet starter, når arrangøren deltager.</string>
     <string name="weldmeet_room_you">Du</string>
-    <string name="weldmeet_search_all">Alt</string>
+    <string name="weldmeet_search_all">Alle</string>
     <string name="weldmeet_search_no_results">Intet matcher din søgning</string>
     <string name="weldmeet_search_placeholder">Søg i møder og personer</string>
     <string name="weldmeet_service_channel">Møde i gang</string>
@@ -369,7 +370,7 @@
     <string name="weldmeet_upcoming_live_now">Live nu</string>
     <string name="weldmeet_upcoming_new_meeting">Nyt møde</string>
     <string name="weldmeet_upcoming_no_date">Ikke planlagt</string>
-    <string name="weldmeet_upcoming_return">Tilbage</string>
+    <string name="weldmeet_upcoming_return">Indberetning</string>
     <string name="weldmeet_upcoming_title">Kommende</string>
     <string name="weldmeet_upcoming_today">I dag</string>
     <string name="weldmeet_upcoming_tomorrow">I morgen</string>

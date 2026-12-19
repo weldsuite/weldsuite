@@ -20,7 +20,7 @@
     "emptyDescription": "Porniți o ședință acum sau programați una pentru mai târziu.",
     "newMeeting": "Ședință nouă",
     "joinWithCode": "Alăturați-vă cu un cod",
-    "return": "Înapoi"
+    "return": "Declarație"
   },
   "history": {
     "title": "Istoric",
@@ -41,10 +41,10 @@
     "empty": "Niciun contact încă",
     "emptyDescription": "Contactele spațiului dumneavoastră de lucru apar aici.",
     "noResults": "Nimeni nu corespunde căutării",
-    "filterEveryone": "Toată lumea",
+    "filterEveryone": "Toți",
     "filterWithEmail": "Cu e-mail",
     "filterWithPhone": "Cu număr de telefon",
-    "filterRole": "Funcție",
+    "filterRole": "Rol",
     "filterAllRoles": "Toate funcțiile",
     "filterNoResults": "Nimeni nu corespunde acestor filtre",
     "meetings": "Ședințe",
@@ -134,7 +134,7 @@
     "openInMail": "Deschideți în WeldMail"
   },
   "filter": {
-    "title": "Filtrează",
+    "title": "Filtrați",
     "all": "Toate",
     "mine": "Ale mele",
     "invited": "Invitat",
@@ -143,14 +143,14 @@
     "allTypes": "Video și audio",
     "video": "Video",
     "anyRecording": "Cu sau fără înregistrare",
-    "recorded": "Înregistrate",
+    "recorded": "Înregistrată",
     "notRecorded": "Neînregistrate",
     "noResults": "Nicio ședință nu corespunde acestor filtre",
-    "clear": "Șterge filtrele"
+    "clear": "Ștergeți filtrele"
   },
   "search": {
     "placeholder": "Căutați ședințe și persoane",
-    "all": "Tot",
+    "all": "Toate",
     "noResults": "Nimic nu corespunde căutării"
   },
   "list": {
@@ -209,7 +209,7 @@
     "actionFailed": "Nu a funcționat. Încercați din nou.",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} ore {minutes} min",
-    "durationWholeHours": "{hours} ore"
+    "durationWholeHours": "{hours} h"
   },
   "recording": {
     "title": "Înregistrare",
@@ -293,16 +293,16 @@
     "you": "Dumneavoastră",
     "reactions": "Reacții",
     "moreOptions": "Mai multe opțiuni",
-    "pin": "Fixează",
-    "unpin": "Anulează fixarea",
+    "pin": "Fixați",
+    "unpin": "Anulați fixarea",
     "host": "Gazdă",
     "muted": "Atenuat",
     "sharing": "{name} își partajează ecranul",
     "screenLarger": "Mărește",
     "screenSmaller": "Micșorează",
     "fullScreen": "Ecran complet",
-    "exitFullScreen": "Ieși din ecranul complet",
-    "rotate": "Rotește",
+    "exitFullScreen": "Ieșiți din ecranul complet",
+    "rotate": "Reînnoiți",
     "alone": "Sunteți singurul aici",
     "aloneHint": "Distribuiți codul {code} pentru a-i invita pe alții.",
     "micDenied": "WeldMeet nu poate folosi microfonul. Activați-l în Setări pentru a fi auzit.",
@@ -318,13 +318,14 @@
     "empty": "Încă niciun mesaj",
     "placeholder": "Scrieți tuturor",
     "send": "Trimiteți",
-    "mention": "Menționează pe cineva",
+    "mention": "Menționați pe cineva",
     "attach": "Adăugați un atașament",
     "attachTitle": "Atașați",
     "photoLibrary": "Fototecă",
     "file": "Fișier",
     "removeAttachment": "Eliminați atașamentul",
-    "failed": "Mesajul nu a putut fi trimis"
+    "failed": "Mesajul nu a putut fi trimis",
+    "fileTooLarge": "{name} depășește 100 MB"
   },
   "waitlist": {
     "title": "Sală de așteptare",

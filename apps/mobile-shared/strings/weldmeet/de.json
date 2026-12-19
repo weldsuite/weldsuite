@@ -20,7 +20,7 @@
     "emptyDescription": "Starte jetzt ein Meeting oder plane eins für später.",
     "newMeeting": "Neue Besprechung",
     "joinWithCode": "Mit Code beitreten",
-    "return": "Zurück"
+    "return": "Erklärung"
   },
   "history": {
     "title": "Verlauf",
@@ -43,7 +43,7 @@
     "filterEveryone": "Alle",
     "filterWithEmail": "Mit E-Mail",
     "filterWithPhone": "Mit Telefonnummer",
-    "filterRole": "Funktion",
+    "filterRole": "Rolle",
     "filterAllRoles": "Alle Funktionen",
     "filterNoResults": "Niemand passt zu diesen Filtern",
     "meetings": "Meetings",
@@ -142,14 +142,14 @@
     "allTypes": "Video und Audio",
     "video": "Video",
     "anyRecording": "Mit oder ohne Aufnahme",
-    "recorded": "Mit Aufnahme",
+    "recorded": "Aufgezeichnet",
     "notRecorded": "Ohne Aufnahme",
     "noResults": "Keine Meetings passen zu diesen Filtern",
     "clear": "Filter zurücksetzen"
   },
   "search": {
     "placeholder": "Meetings und Personen durchsuchen",
-    "all": "Alles",
+    "all": "Alle",
     "noResults": "Nichts passt zu deiner Suche"
   },
   "list": {
@@ -293,7 +293,7 @@
     "reactions": "Reaktionen",
     "moreOptions": "Weitere Optionen",
     "pin": "Anheften",
-    "unpin": "Loslösen",
+    "unpin": "Lösen",
     "host": "Gastgeber",
     "muted": "Gedämpft",
     "sharing": "{name} teilt den Bildschirm",
@@ -301,7 +301,7 @@
     "screenSmaller": "Verkleinern",
     "fullScreen": "Vollbild",
     "exitFullScreen": "Vollbild beenden",
-    "rotate": "Drehen",
+    "rotate": "Rotieren",
     "alone": "Du bist die Einzige hier",
     "aloneHint": "Teile den Code {code}, um andere einzuladen.",
     "micDenied": "WeldMeet kann das Mikrofon nicht verwenden. Schalte es in den Einstellungen ein, damit man dich hört.",
@@ -322,7 +322,8 @@
     "photoLibrary": "Fotomediathek",
     "file": "Datei",
     "removeAttachment": "Anhang entfernen",
-    "failed": "Nachricht konnte nicht gesendet werden"
+    "failed": "Nachricht konnte nicht gesendet werden",
+    "fileTooLarge": "{name} ist größer als 100 MB"
   },
   "waitlist": {
     "title": "Warteraum",

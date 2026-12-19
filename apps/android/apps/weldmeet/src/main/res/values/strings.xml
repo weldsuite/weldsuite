@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">No messages yet</string>
     <string name="weldmeet_chat_failed">Could not send the message</string>
     <string name="weldmeet_chat_file">File</string>
+    <string name="weldmeet_chat_file_too_large">%1$s is larger than 100 MB</string>
     <string name="weldmeet_chat_mention">Mention someone</string>
     <string name="weldmeet_chat_photo_library">Photo Library</string>
     <string name="weldmeet_chat_placeholder">Message everyone</string>

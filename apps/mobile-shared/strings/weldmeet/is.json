@@ -20,7 +20,7 @@
     "emptyDescription": "Hefðu fund núna eða tímasettu einn til síðari tíma.",
     "newMeeting": "Nýr fundur",
     "joinWithCode": "Taka þátt með kóða",
-    "return": "Til baka"
+    "return": "Skil"
   },
   "history": {
     "title": "Saga",
@@ -43,7 +43,7 @@
     "filterEveryone": "Allir",
     "filterWithEmail": "Með netfang",
     "filterWithPhone": "Með símanúmer",
-    "filterRole": "Starf",
+    "filterRole": "Hlutverk",
     "filterAllRoles": "Öll störf",
     "filterNoResults": "Enginn passar við þessar síur",
     "meetings": "Fundir",
@@ -110,7 +110,7 @@
     "noSubject": "(ekkert efni)",
     "inbound": "Innhringing",
     "outbound": "Úthringing",
-    "noDeals": "Engir samningar enn",
+    "noDeals": "Engir samningar ennþá",
     "dealStatuses": {
       "open": "Opna",
       "won": "Unnið",
@@ -134,13 +134,13 @@
   },
   "filter": {
     "title": "Sía",
-    "all": "Allir",
-    "mine": "Mínir",
+    "all": "Allt",
+    "mine": "Mín",
     "invited": "Boðið",
     "anyTime": "Hvenær sem er",
-    "thisWeek": "Þessa viku",
+    "thisWeek": "Þessi vika",
     "allTypes": "Myndskeið og hljóð",
-    "video": "Myndskeið",
+    "video": "Myndband",
     "anyRecording": "Með eða án upptöku",
     "recorded": "Tekið upp",
     "notRecorded": "Ekki tekið upp",
@@ -165,7 +165,7 @@
   },
   "meeting": {
     "title": "Fundur",
-    "details": "Upplýsingar",
+    "details": "Nánar",
     "status": "Staða",
     "link": "Tengill",
     "moreCount": "+{count} í viðbót",
@@ -299,9 +299,9 @@
     "sharing": "{name} er að deila skjá sínum",
     "screenLarger": "Stækka",
     "screenSmaller": "Minnka",
-    "fullScreen": "Allur skjárinn",
-    "exitFullScreen": "Hætta í öllum skjánum",
-    "rotate": "Snúa",
+    "fullScreen": "Á öllum skjánum",
+    "exitFullScreen": "Hætta á öllum skjánum",
+    "rotate": "Skipta um",
     "alone": "Þú ert sú/sá eina/eini hér",
     "aloneHint": "Deildu kóðanum {code} til að bjóða öðrum.",
     "micDenied": "WeldMeet getur ekki notað hljóðnemann. Kveiktu á honum í stillingum til að heyrast.",
@@ -322,7 +322,8 @@
     "photoLibrary": "Myndasafn",
     "file": "Skila",
     "removeAttachment": "Fjarlægja viðhengi",
-    "failed": "Ekki tókst að senda skilaboðin"
+    "failed": "Ekki tókst að senda skilaboðin",
+    "fileTooLarge": "{name} er stærri en 100 MB"
   },
   "waitlist": {
     "title": "Biðstofa",

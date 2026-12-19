@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Nog geen berichten</string>
     <string name="weldmeet_chat_failed">Bericht versturen mislukt</string>
     <string name="weldmeet_chat_file">Bestand</string>
+    <string name="weldmeet_chat_file_too_large">%1$s is groter dan 100 MB</string>
     <string name="weldmeet_chat_mention">Iemand noemen</string>
     <string name="weldmeet_chat_photo_library">Fotobibliotheek</string>
     <string name="weldmeet_chat_placeholder">Bericht aan iedereen</string>

@@ -20,7 +20,7 @@
     "emptyDescription": "Sāciet sapulci tagad vai ieplānojiet to vēlākam laikam.",
     "newMeeting": "Jauna sapulce",
     "joinWithCode": "Pievienoties ar kodu",
-    "return": "Atpakaļ"
+    "return": "Deklarācija"
   },
   "history": {
     "title": "Vēsture",
@@ -44,7 +44,7 @@
     "filterEveryone": "Visi",
     "filterWithEmail": "Ar e-pastu",
     "filterWithPhone": "Ar tālruņa numuru",
-    "filterRole": "Amats",
+    "filterRole": "Loma",
     "filterAllRoles": "Visi amati",
     "filterNoResults": "Neviens neatbilst šiem filtriem",
     "meetings": "Sapulces",
@@ -111,7 +111,7 @@
     "noSubject": "(bez temata)",
     "inbound": "Ienākošs",
     "outbound": "Izejošs",
-    "noDeals": "Darījumu vēl nav",
+    "noDeals": "Vēl nav darījumu",
     "dealStatuses": {
       "open": "Atvērt",
       "won": "Vinnēts",
@@ -135,22 +135,22 @@
   },
   "filter": {
     "title": "Filtrēt",
-    "all": "Visas",
-    "mine": "Manas",
+    "all": "Visi",
+    "mine": "Mani",
     "invited": "Uzaicināts",
     "anyTime": "Jebkurā laikā",
     "thisWeek": "Šonedēļ",
     "allTypes": "Video un audio",
     "video": "Video",
     "anyRecording": "Ar ierakstu vai bez tā",
-    "recorded": "Ierakstītas",
+    "recorded": "Ierakstīta",
     "notRecorded": "Neierakstītas",
     "noResults": "Neviena sapulce neatbilst šiem filtriem",
     "clear": "Notīrīt filtrus"
   },
   "search": {
     "placeholder": "Meklēt sapulces un cilvēkus",
-    "all": "Viss",
+    "all": "Visi",
     "noResults": "Nekas neatbilst jūsu meklēšanai"
   },
   "list": {
@@ -209,7 +209,7 @@
     "actionFailed": "Neizdevās. Mēģiniet vēlreiz.",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} st. {minutes} min",
-    "durationWholeHours": "{hours} st."
+    "durationWholeHours": "{hours} h"
   },
   "recording": {
     "title": "Ieraksts",
@@ -302,7 +302,7 @@
     "screenSmaller": "Samazināt",
     "fullScreen": "Pilnekrāna režīms",
     "exitFullScreen": "Iziet no pilnekrāna režīma",
-    "rotate": "Pagriezt",
+    "rotate": "Nomainīt",
     "alone": "Jūs šeit esat vienīgais",
     "aloneHint": "Kopīgojiet kodu {code}, lai uzaicinātu citus.",
     "micDenied": "WeldMeet nevar izmantot mikrofonu. Ieslēdziet to iestatījumos, lai jūs dzirdētu.",
@@ -324,7 +324,8 @@
     "photoLibrary": "Foto bibliotēka",
     "file": "Iesniegt",
     "removeAttachment": "Noņemt pielikumu",
-    "failed": "Ziņojumu nevarēja nosūtīt"
+    "failed": "Ziņojumu nevarēja nosūtīt",
+    "fileTooLarge": "{name} ir lielāks par 100 MB"
   },
   "waitlist": {
     "title": "Uzgaidāmā telpa",

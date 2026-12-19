@@ -8,7 +8,8 @@
     <string name="weldmeet_chat_empty">Zatiaľ žiadne správy</string>
     <string name="weldmeet_chat_failed">Správu sa nepodarilo odoslať</string>
     <string name="weldmeet_chat_file">Podať</string>
-    <string name="weldmeet_chat_mention">Zmieniť niekoho</string>
+    <string name="weldmeet_chat_file_too_large">Súbor %1$s je väčší ako 100 MB</string>
+    <string name="weldmeet_chat_mention">Označiť niekoho</string>
     <string name="weldmeet_chat_photo_library">Knižnica fotografií</string>
     <string name="weldmeet_chat_placeholder">Správa pre všetkých</string>
     <string name="weldmeet_chat_remove_attachment">Odstrániť prílohu</string>
@@ -78,7 +79,7 @@
     <string name="weldmeet_filter_mine">Moje</string>
     <string name="weldmeet_filter_no_results">Týmto filtrom nezodpovedá žiadne stretnutie</string>
     <string name="weldmeet_filter_not_recorded">Bez nahrávky</string>
-    <string name="weldmeet_filter_recorded">S nahrávkou</string>
+    <string name="weldmeet_filter_recorded">Nahrané</string>
     <string name="weldmeet_filter_this_week">Tento týždeň</string>
     <string name="weldmeet_filter_title">Filtrovať</string>
     <string name="weldmeet_filter_video">Video</string>
@@ -115,7 +116,7 @@
     <string name="weldmeet_meeting_details">Podrobnosti</string>
     <string name="weldmeet_meeting_duration_hours">%1$s h %2$s min</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s min</string>
-    <string name="weldmeet_meeting_duration_whole_hours">%1$s h</string>
+    <string name="weldmeet_meeting_duration_whole_hours">%1$s h</string>
     <string name="weldmeet_meeting_invalid_email">Zadajte platnú e-mailovú adresu</string>
     <string name="weldmeet_meeting_invite">Pozvať ľudí</string>
     <string name="weldmeet_meeting_invite_email">E-mailová adresa</string>
@@ -182,7 +183,7 @@
     <string name="weldmeet_people_filter_all_roles">Všetky pozície</string>
     <string name="weldmeet_people_filter_everyone">Všetci</string>
     <string name="weldmeet_people_filter_no_results">Týmto filtrom nikto nezodpovedá</string>
-    <string name="weldmeet_people_filter_role">Pozícia</string>
+    <string name="weldmeet_people_filter_role">Rola</string>
     <string name="weldmeet_people_filter_with_email">S e-mailom</string>
     <string name="weldmeet_people_filter_with_phone">S telefónnym číslom</string>
     <string name="weldmeet_people_first_name">Meno</string>
@@ -326,7 +327,7 @@
     <string name="weldmeet_room_reactions">Reakcie</string>
     <string name="weldmeet_room_reconnecting">Opätovné pripájanie…</string>
     <string name="weldmeet_room_rejoin">Znova sa pripojiť</string>
-    <string name="weldmeet_room_rotate">Otočiť</string>
+    <string name="weldmeet_room_rotate">Obnoviť</string>
     <string name="weldmeet_room_screen_larger">Zväčšiť</string>
     <string name="weldmeet_room_screen_smaller">Zmenšiť</string>
     <string name="weldmeet_room_sharing">%1$s zdieľa svoju obrazovku</string>
@@ -343,7 +344,7 @@
     <string name="weldmeet_room_waiting_for_host">Čaká sa na hostiteľa</string>
     <string name="weldmeet_room_waiting_for_host_hint">Stretnutie sa začne, keď sa pripojí organizátor.</string>
     <string name="weldmeet_room_you">Vy</string>
-    <string name="weldmeet_search_all">Všetko</string>
+    <string name="weldmeet_search_all">Všetky</string>
     <string name="weldmeet_search_no_results">Vášmu hľadaniu nič nezodpovedá</string>
     <string name="weldmeet_search_placeholder">Hľadať stretnutia a osoby</string>
     <string name="weldmeet_service_channel">Prebieha stretnutie</string>
@@ -373,7 +374,7 @@
     <string name="weldmeet_upcoming_live_now">Naživo</string>
     <string name="weldmeet_upcoming_new_meeting">Nové stretnutie</string>
     <string name="weldmeet_upcoming_no_date">Nenaplánované</string>
-    <string name="weldmeet_upcoming_return">Späť</string>
+    <string name="weldmeet_upcoming_return">Priznanie</string>
     <string name="weldmeet_upcoming_title">Nadchádzajúce</string>
     <string name="weldmeet_upcoming_today">Dnes</string>
     <string name="weldmeet_upcoming_tomorrow">Zajtra</string>

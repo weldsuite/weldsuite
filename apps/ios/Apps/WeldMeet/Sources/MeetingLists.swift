@@ -60,6 +60,7 @@ struct UpcomingView: View {
                     }
                 }
             }
+            PagedFill(paged: paged, shown: shown.count)
         }
         .environment(\.defaultMinListRowHeight, 0)
         .filterBar {
@@ -132,6 +133,7 @@ struct HistoryView: View {
                     .onAppear { if meeting.id == shown.last?.id { paged.reachedEnd() } }
                 }
             }
+            PagedFill(paged: paged, shown: shown.count)
         }
         .environment(\.defaultMinListRowHeight, 0)
         .filterBar {

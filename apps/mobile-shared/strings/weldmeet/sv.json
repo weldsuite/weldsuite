@@ -20,7 +20,7 @@
     "emptyDescription": "Starta ett möte nu eller schemalägg ett till senare.",
     "newMeeting": "Nytt möte",
     "joinWithCode": "Gå med med en kod",
-    "return": "Tillbaka"
+    "return": "Deklaration"
   },
   "history": {
     "title": "Historik",
@@ -110,7 +110,7 @@
     "noSubject": "(inget ämne)",
     "inbound": "Inkommande",
     "outbound": "Utgående",
-    "noDeals": "Inga affärer ännu",
+    "noDeals": "Inga affärer än",
     "dealStatuses": {
       "open": "Öppna",
       "won": "Vunnen",
@@ -138,18 +138,18 @@
     "mine": "Mina",
     "invited": "Inbjuden",
     "anyTime": "När som helst",
-    "thisWeek": "Den här veckan",
+    "thisWeek": "Denna vecka",
     "allTypes": "Video och ljud",
     "video": "Video",
     "anyRecording": "Med eller utan inspelning",
-    "recorded": "Inspelade",
+    "recorded": "Inspelad",
     "notRecorded": "Inte inspelade",
     "noResults": "Inga möten matchar filtren",
     "clear": "Rensa filter"
   },
   "search": {
     "placeholder": "Sök möten och personer",
-    "all": "Allt",
+    "all": "Alla",
     "noResults": "Inget matchar din sökning"
   },
   "list": {
@@ -208,7 +208,7 @@
     "actionFailed": "Det fungerade inte. Försök igen.",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} t {minutes} min",
-    "durationWholeHours": "{hours} t"
+    "durationWholeHours": "{hours} h"
   },
   "recording": {
     "title": "Inspelning",
@@ -293,7 +293,7 @@
     "reactions": "Reaktioner",
     "moreOptions": "Fler alternativ",
     "pin": "Fäst",
-    "unpin": "Lossa",
+    "unpin": "Lösgör",
     "host": "Värd",
     "muted": "Dämpad",
     "sharing": "{name} delar sin skärm",
@@ -322,7 +322,8 @@
     "photoLibrary": "Fotobibliotek",
     "file": "Lämna in",
     "removeAttachment": "Ta bort bilaga",
-    "failed": "Det gick inte att skicka meddelandet"
+    "failed": "Det gick inte att skicka meddelandet",
+    "fileTooLarge": "{name} är större än 100 MB"
   },
   "waitlist": {
     "title": "Väntrum",

@@ -44,7 +44,7 @@
     "filterEveryone": "Tout le monde",
     "filterWithEmail": "Avec un e-mail",
     "filterWithPhone": "Avec un numéro de téléphone",
-    "filterRole": "Poste",
+    "filterRole": "Fonction",
     "filterAllRoles": "Tous les postes",
     "filterNoResults": "Personne ne correspond à ces filtres",
     "meetings": "Réunions",
@@ -135,13 +135,13 @@
   },
   "filter": {
     "title": "Filtrer",
-    "all": "Toutes",
+    "all": "Tout",
     "mine": "Les miennes",
     "invited": "Invité",
     "anyTime": "À tout moment",
     "thisWeek": "Cette semaine",
     "allTypes": "Vidéo et audio",
-    "video": "Vidéo",
+    "video": "Video",
     "anyRecording": "Avec ou sans enregistrement",
     "recorded": "Enregistrées",
     "notRecorded": "Non enregistrées",
@@ -209,7 +209,7 @@
     "actionFailed": "Cela n’a pas fonctionné. Réessayez.",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} h {minutes} min",
-    "durationWholeHours": "{hours} h"
+    "durationWholeHours": "{hours} h"
   },
   "recording": {
     "title": "Enregistrement",
@@ -292,9 +292,9 @@
     "mentionedYou": "{name} vous a mentionné",
     "you": "Vous",
     "reactions": "Réactions",
-    "moreOptions": "Plus d'options",
+    "moreOptions": "Plus d’options",
     "pin": "Épingler",
-    "unpin": "Détacher",
+    "unpin": "Désépingler",
     "host": "Hôte",
     "muted": "En sourdine",
     "sharing": "{name} partage son écran",
@@ -318,13 +318,14 @@
     "empty": "Aucun message pour l’instant",
     "placeholder": "Écrire à tout le monde",
     "send": "Envoyer",
-    "mention": "Mentionner quelqu'un",
+    "mention": "Mentionner quelqu’un",
     "attach": "Ajouter une pièce jointe",
     "attachTitle": "Joindre",
     "photoLibrary": "Photothèque",
     "file": "Fichier",
     "removeAttachment": "Supprimer la pièce jointe",
-    "failed": "Impossible d’envoyer le message"
+    "failed": "Impossible d’envoyer le message",
+    "fileTooLarge": "{name} dépasse 100 Mo"
   },
   "waitlist": {
     "title": "Salle d’attente",

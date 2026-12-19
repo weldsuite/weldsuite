@@ -20,7 +20,7 @@
     "emptyDescription": "Rozpocznij spotkanie teraz lub zaplanuj je na później.",
     "newMeeting": "Nowe spotkanie",
     "joinWithCode": "Dołącz za pomocą kodu",
-    "return": "Wróć"
+    "return": "Zeznanie"
   },
   "history": {
     "title": "Historia",
@@ -45,7 +45,7 @@
     "filterEveryone": "Wszyscy",
     "filterWithEmail": "Z adresem e-mail",
     "filterWithPhone": "Z numerem telefonu",
-    "filterRole": "Stanowisko",
+    "filterRole": "Rola",
     "filterAllRoles": "Wszystkie stanowiska",
     "filterNoResults": "Nikt nie pasuje do tych filtrów",
     "meetings": "Spotkania",
@@ -138,8 +138,8 @@
     "title": "Filtruj",
     "all": "Wszystkie",
     "mine": "Moje",
-    "invited": "Zaproszony",
-    "anyTime": "Kiedykolwiek",
+    "invited": "Zaproszono",
+    "anyTime": "Dowolny czas",
     "thisWeek": "W tym tygodniu",
     "allTypes": "Wideo i dźwięk",
     "video": "Wideo",
@@ -151,7 +151,7 @@
   },
   "search": {
     "placeholder": "Szukaj spotkań i osób",
-    "all": "Wszystko",
+    "all": "Wszystkie",
     "noResults": "Nic nie pasuje do wyszukiwania"
   },
   "list": {
@@ -210,7 +210,7 @@
     "actionFailed": "Coś poszło nie tak. Spróbuj ponownie.",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} godz. {minutes} min",
-    "durationWholeHours": "{hours} godz."
+    "durationWholeHours": "{hours} h"
   },
   "recording": {
     "title": "Nagranie",
@@ -303,7 +303,7 @@
     "screenSmaller": "Pomniejsz",
     "fullScreen": "Pełny ekran",
     "exitFullScreen": "Zamknij pełny ekran",
-    "rotate": "Obróć",
+    "rotate": "Wymień",
     "alone": "Jesteś tu sam",
     "aloneHint": "Udostępnij kod {code}, aby zaprosić innych.",
     "micDenied": "WeldMeet nie może używać mikrofonu. Włącz go w Ustawieniach, aby być słyszanym.",
@@ -326,7 +326,8 @@
     "photoLibrary": "Biblioteka zdjęć",
     "file": "Złóż",
     "removeAttachment": "Usuń załącznik",
-    "failed": "Nie udało się wysłać wiadomości"
+    "failed": "Nie udało się wysłać wiadomości",
+    "fileTooLarge": "{name} ma więcej niż 100 MB"
   },
   "waitlist": {
     "title": "Poczekalnia",

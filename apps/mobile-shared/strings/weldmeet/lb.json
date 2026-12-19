@@ -20,7 +20,7 @@
     "emptyDescription": "Fänkt elo eng Reunioun un oder plangt eng fir méi spéit.",
     "newMeeting": "Nei Reunioun",
     "joinWithCode": "Mat engem Code bäitrieden",
-    "return": "Zréck"
+    "return": "Deklaratioun"
   },
   "history": {
     "title": "Verlaf",
@@ -43,7 +43,7 @@
     "filterEveryone": "Jiddereen",
     "filterWithEmail": "Mat E-Mail",
     "filterWithPhone": "Mat Telefonsnummer",
-    "filterRole": "Funktioun",
+    "filterRole": "Roll",
     "filterAllRoles": "All Funktiounen",
     "filterNoResults": "Keen passt zu dëse Filteren",
     "meetings": "Reunioune",
@@ -137,7 +137,7 @@
     "all": "All",
     "mine": "Meng",
     "invited": "Invitéiert",
-    "anyTime": "Ëmmer",
+    "anyTime": "Zu all Zäit",
     "thisWeek": "Dës Woch",
     "allTypes": "Video an Audio",
     "video": "Video",
@@ -145,11 +145,11 @@
     "recorded": "Opgeholl",
     "notRecorded": "Net opgeholl",
     "noResults": "Keng Reuniounen passen zu dëse Filteren",
-    "clear": "Filteren zrécksetzen"
+    "clear": "Filtere zrécksetzen"
   },
   "search": {
     "placeholder": "Reuniounen a Leit sichen",
-    "all": "Alles",
+    "all": "All",
     "noResults": "Näischt passt zu Ärer Sich"
   },
   "list": {
@@ -208,7 +208,7 @@
     "actionFailed": "Dat huet net geklappt. Probéiert et nach eng Kéier.",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} Std. {minutes} Min.",
-    "durationWholeHours": "{hours} Std."
+    "durationWholeHours": "{hours} h"
   },
   "recording": {
     "title": "Opnam",
@@ -292,8 +292,8 @@
     "you": "Dir",
     "reactions": "Reaktiounen",
     "moreOptions": "Méi Optiounen",
-    "pin": "Festmaachen",
-    "unpin": "Lassmaachen",
+    "pin": "Upinnen",
+    "unpin": "Ofpinnen",
     "host": "Gaascht",
     "muted": "Gedämpft",
     "sharing": "{name} deelt säi Bildschierm",
@@ -301,7 +301,7 @@
     "screenSmaller": "Verklengeren",
     "fullScreen": "Vollbild",
     "exitFullScreen": "Vollbild verloossen",
-    "rotate": "Dréinen",
+    "rotate": "Erneieren",
     "alone": "Dir sidd deen eenzegen hei",
     "aloneHint": "Deelt de Code {code}, fir anerer anzelueden.",
     "micDenied": "WeldMeet kann d'Mikrofon net benotzen. Schalt et an den Astellungen un, fir héieren ze ginn.",
@@ -316,13 +316,14 @@
     "empty": "Nach keng Messagen",
     "placeholder": "Jiddereen eng Noriicht schécken",
     "send": "Schécken",
-    "mention": "Een ernimmen",
+    "mention": "Een erwähnen",
     "attach": "Unhang derbäisetzen",
     "attachTitle": "Unhänken",
     "photoLibrary": "Fotobibliothéik",
     "file": "Aréechen",
     "removeAttachment": "Unhank ewechhuelen",
-    "failed": "D'Noriicht konnt net geschéckt ginn"
+    "failed": "D'Noriicht konnt net geschéckt ginn",
+    "fileTooLarge": "{name} ass méi grouss wéi 100 MB"
   },
   "waitlist": {
     "title": "Waardesall",

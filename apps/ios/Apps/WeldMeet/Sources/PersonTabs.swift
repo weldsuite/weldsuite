@@ -2,6 +2,14 @@ import SwiftUI
 import WeldCore
 import WeldUI
 
+/// What a contact's tab is loaded for: the tab, and whether the contact (and
+/// so their email address, which the Emails tab searches by) has arrived.
+struct TabLoad: Hashable {
+    let tab: String
+    let loaded: Bool
+    let email: String?
+}
+
 /// The tabs of a contact's page that other apps fill, as the platform's
 /// person panel has them (`person-tabs.ts`): their activity, emails, calls,
 /// deals, notes, tasks, files and history. Each tab is read the first time
@@ -50,7 +58,7 @@ final class PersonTabsModel {
         let next = task.completed ? "todo" : "done"
         replace(task.with(status: next))
         do {
-            replace(try await store.updateTask(task.id, status: next))
+            if let saved = try await store.updateTask(task.id, status: next) { replace(saved) }
             return true
         } catch {
             replace(task)
@@ -61,7 +69,7 @@ final class PersonTabsModel {
     /// The task sheet's status picker; nil when the server refused.
     func setStatus(_ task: PersonTask, _ status: String) async -> PersonTask? {
         do {
-            let updated = try await store.updateTask(task.id, status: status)
+            let updated = try await store.updateTask(task.id, status: status) ?? task.with(status: status)
             replace(updated)
             return updated
         } catch {

@@ -20,7 +20,7 @@
     "emptyDescription": "Ibda laqgħa issa jew ippjana waħda għal aktar tard.",
     "newMeeting": "Laqgħa ġdida",
     "joinWithCode": "Ingħaqad b'kodiċi",
-    "return": "Lura"
+    "return": "Ritorn"
   },
   "history": {
     "title": "Storja",
@@ -113,7 +113,7 @@
     "noSubject": "(ebda suġġett)",
     "inbound": "Dieħla",
     "outbound": "Ħierġa",
-    "noDeals": "Għad m'hemm l-ebda ftehimiet",
+    "noDeals": "Għad m'hemm l-ebda ftehim",
     "dealStatuses": {
       "open": "Iftaħ",
       "won": "Rebbieħ",
@@ -140,19 +140,19 @@
     "all": "Kollha",
     "mine": "Tiegħi",
     "invited": "Mistieden",
-    "anyTime": "Kull ħin",
+    "anyTime": "Fi kwalunkwe ħin",
     "thisWeek": "Din il-ġimgħa",
     "allTypes": "Vidjo u awdjo",
     "video": "Vidjo",
     "anyRecording": "Bi jew mingħajr reġistrazzjoni",
-    "recorded": "Irreġistrati",
+    "recorded": "Irreġistrat",
     "notRecorded": "Mhux irreġistrati",
     "noResults": "Ebda laqgħa ma taqbel ma' dawn il-filtri",
     "clear": "Neħħi l-filtri"
   },
   "search": {
     "placeholder": "Fittex laqgħat u nies",
-    "all": "Kollox",
+    "all": "Kollha",
     "noResults": "Xejn ma jaqbel mat-tfittxija tiegħek"
   },
   "list": {
@@ -211,7 +211,7 @@
     "actionFailed": "Dan ma ħadimx. Erġa' pprova.",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} sig {minutes} min",
-    "durationWholeHours": "{hours} sig"
+    "durationWholeHours": "{hours} h"
   },
   "recording": {
     "title": "Reġistrazzjoni",
@@ -295,15 +295,15 @@
     "you": "Int",
     "reactions": "Reazzjonijiet",
     "moreOptions": "Aktar għażliet",
-    "pin": "Waħħal",
-    "unpin": "Neħħi",
+    "pin": "Pinnja",
+    "unpin": "Neħħi l-pin",
     "host": "Ospitant",
     "muted": "Imnaqqas",
     "sharing": "{name} qed jaqsam l-iskrin tiegħu",
     "screenLarger": "Kabbar",
     "screenSmaller": "Ċekken",
     "fullScreen": "Skrin sħiħ",
-    "exitFullScreen": "Oħroġ mill-iskrin sħiħ",
+    "exitFullScreen": "Ħrġu mill-iskrin sħiħ",
     "rotate": "Dawwar",
     "alone": "Int l-uniku wieħed hawn",
     "aloneHint": "Aqsam il-kodiċi {code} biex tistieden lil oħrajn.",
@@ -328,7 +328,8 @@
     "photoLibrary": "Librerija tar-ritratti",
     "file": "Ippreżenta",
     "removeAttachment": "Neħħi l-anness",
-    "failed": "Il-messaġġ ma setax jintbagħat"
+    "failed": "Il-messaġġ ma setax jintbagħat",
+    "fileTooLarge": "{name} huwa akbar minn 100 MB"
   },
   "waitlist": {
     "title": "Kamra tal-attesa",

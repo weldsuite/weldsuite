@@ -8,7 +8,8 @@
     <string name="weldmeet_chat_empty">Паведамленняў пакуль няма</string>
     <string name="weldmeet_chat_failed">Не ўдалося адправіць паведамленне</string>
     <string name="weldmeet_chat_file">Падаць</string>
-    <string name="weldmeet_chat_mention">Згадаць кагосьці</string>
+    <string name="weldmeet_chat_file_too_large">%1$s большы за 100 МБ</string>
+    <string name="weldmeet_chat_mention">Згадаць чалавека</string>
     <string name="weldmeet_chat_photo_library">Фотабібліятэка</string>
     <string name="weldmeet_chat_placeholder">Напісаць усім</string>
     <string name="weldmeet_chat_remove_attachment">Прыбраць далучэнне</string>
@@ -72,13 +73,13 @@
     <string name="weldmeet_filter_all">Усе</string>
     <string name="weldmeet_filter_all_types">Відэа і аўдыё</string>
     <string name="weldmeet_filter_any_recording">З запісам або без</string>
-    <string name="weldmeet_filter_any_time">У любы час</string>
-    <string name="weldmeet_filter_clear">Скінуць фільтры</string>
+    <string name="weldmeet_filter_any_time">Заўсёды</string>
+    <string name="weldmeet_filter_clear">Ачысціць фільтры</string>
     <string name="weldmeet_filter_invited">Запрошаны</string>
     <string name="weldmeet_filter_mine">Мае</string>
     <string name="weldmeet_filter_no_results">Няма сустрэч, што адпавядаюць гэтым фільтрам</string>
     <string name="weldmeet_filter_not_recorded">Без запісу</string>
-    <string name="weldmeet_filter_recorded">З запісам</string>
+    <string name="weldmeet_filter_recorded">Запісана</string>
     <string name="weldmeet_filter_this_week">На гэтым тыдні</string>
     <string name="weldmeet_filter_title">Фільтр</string>
     <string name="weldmeet_filter_video">Відэа</string>
@@ -112,7 +113,7 @@
     <string name="weldmeet_meeting_code_copied">Код скапіраваны</string>
     <string name="weldmeet_meeting_copy_code">Капіраваць код</string>
     <string name="weldmeet_meeting_copy_link">Капіяваць спасылку</string>
-    <string name="weldmeet_meeting_details">Падрабязнасці</string>
+    <string name="weldmeet_meeting_details">Дэталі</string>
     <string name="weldmeet_meeting_duration_hours">%1$s г %2$s хв</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s хв</string>
     <string name="weldmeet_meeting_duration_whole_hours">%1$s г</string>
@@ -182,7 +183,7 @@
     <string name="weldmeet_people_filter_all_roles">Усе пасады</string>
     <string name="weldmeet_people_filter_everyone">Усе</string>
     <string name="weldmeet_people_filter_no_results">Ніхто не адпавядае гэтым фільтрам</string>
-    <string name="weldmeet_people_filter_role">Пасада</string>
+    <string name="weldmeet_people_filter_role">Роля</string>
     <string name="weldmeet_people_filter_with_email">З электроннай поштай</string>
     <string name="weldmeet_people_filter_with_phone">З нумарам тэлефона</string>
     <string name="weldmeet_people_first_name">Імя</string>
@@ -257,7 +258,7 @@
     <string name="weldmeet_record_call_statuses_no_answer">Без адказу</string>
     <string name="weldmeet_record_call_statuses_ongoing">Бягучыя</string>
     <string name="weldmeet_record_chance">Верагоднасць</string>
-    <string name="weldmeet_record_changes">Змены</string>
+    <string name="weldmeet_record_changes">Змяненні</string>
     <string name="weldmeet_record_closed_on">Закрыта</string>
     <string name="weldmeet_record_closing_date">Дата закрыцця</string>
     <string name="weldmeet_record_company">Кампанія</string>
@@ -308,7 +309,7 @@
     <string name="weldmeet_room_exit_full_screen">Выйсці з поўнаэкраннага рэжыму</string>
     <string name="weldmeet_room_failed">Не ўдалося далучыцца да сустрэчы</string>
     <string name="weldmeet_room_flip_camera">Пераключыць камеру</string>
-    <string name="weldmeet_room_full_screen">На ўвесь экран</string>
+    <string name="weldmeet_room_full_screen">Поўнаэкранны рэжым</string>
     <string name="weldmeet_room_headset">Навушнікі</string>
     <string name="weldmeet_room_host">Вядучы</string>
     <string name="weldmeet_room_leave">Выйсці</string>
@@ -326,7 +327,7 @@
     <string name="weldmeet_room_reactions">Рэакцыі</string>
     <string name="weldmeet_room_reconnecting">Паўторнае злучэнне…</string>
     <string name="weldmeet_room_rejoin">Далучыцца зноў</string>
-    <string name="weldmeet_room_rotate">Павярнуць</string>
+    <string name="weldmeet_room_rotate">Абнавіць</string>
     <string name="weldmeet_room_screen_larger">Павялічыць</string>
     <string name="weldmeet_room_screen_smaller">Паменшыць</string>
     <string name="weldmeet_room_sharing">%1$s дэманструе свой экран</string>
@@ -343,7 +344,7 @@
     <string name="weldmeet_room_waiting_for_host">Чаканне гаспадара</string>
     <string name="weldmeet_room_waiting_for_host_hint">Сустрэча пачнецца, калі далучыцца арганізатар.</string>
     <string name="weldmeet_room_you">Вы</string>
-    <string name="weldmeet_search_all">Усё</string>
+    <string name="weldmeet_search_all">Усе</string>
     <string name="weldmeet_search_no_results">Нічога не знойдзена</string>
     <string name="weldmeet_search_placeholder">Пошук сустрэч і людзей</string>
     <string name="weldmeet_service_channel">Ідзе сустрэча</string>
@@ -373,7 +374,7 @@
     <string name="weldmeet_upcoming_live_now">У эфіры</string>
     <string name="weldmeet_upcoming_new_meeting">Новая сустрэча</string>
     <string name="weldmeet_upcoming_no_date">Не запланавана</string>
-    <string name="weldmeet_upcoming_return">Назад</string>
+    <string name="weldmeet_upcoming_return">Дэкларацыя</string>
     <string name="weldmeet_upcoming_title">Бліжэйшыя</string>
     <string name="weldmeet_upcoming_today">Сёння</string>
     <string name="weldmeet_upcoming_tomorrow">Заўтра</string>

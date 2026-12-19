@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Δεν υπάρχουν ακόμη μηνύματα</string>
     <string name="weldmeet_chat_failed">Το μήνυμα δεν μπόρεσε να σταλεί</string>
     <string name="weldmeet_chat_file">Υποβολή</string>
+    <string name="weldmeet_chat_file_too_large">Το %1$s είναι μεγαλύτερο από 100 MB</string>
     <string name="weldmeet_chat_mention">Αναφορά σε κάποιον</string>
     <string name="weldmeet_chat_photo_library">Βιβλιοθήκη φωτογραφιών</string>
     <string name="weldmeet_chat_placeholder">Μήνυμα σε όλους</string>
@@ -69,16 +70,16 @@
     <string name="weldmeet_email_reply_all">Απάντηση σε όλους</string>
     <string name="weldmeet_email_to">προς %1$s</string>
     <string name="weldmeet_email_to_me">προς εμένα</string>
-    <string name="weldmeet_filter_all">Όλες</string>
+    <string name="weldmeet_filter_all">Όλα</string>
     <string name="weldmeet_filter_all_types">Βίντεο και ήχος</string>
     <string name="weldmeet_filter_any_recording">Με ή χωρίς ηχογράφηση</string>
-    <string name="weldmeet_filter_any_time">Οποτεδήποτε</string>
+    <string name="weldmeet_filter_any_time">Οποιαδήποτε στιγμή</string>
     <string name="weldmeet_filter_clear">Εκκαθάριση φίλτρων</string>
-    <string name="weldmeet_filter_invited">Προσκεκλημένος</string>
+    <string name="weldmeet_filter_invited">Προσκλήθηκε</string>
     <string name="weldmeet_filter_mine">Δικές μου</string>
     <string name="weldmeet_filter_no_results">Καμία συνάντηση δεν ταιριάζει με αυτά τα φίλτρα</string>
     <string name="weldmeet_filter_not_recorded">Χωρίς ηχογράφηση</string>
-    <string name="weldmeet_filter_recorded">Ηχογραφημένες</string>
+    <string name="weldmeet_filter_recorded">Με εγγραφή</string>
     <string name="weldmeet_filter_this_week">Αυτή την εβδομάδα</string>
     <string name="weldmeet_filter_title">Φίλτρο</string>
     <string name="weldmeet_filter_video">Βίντεο</string>
@@ -113,7 +114,7 @@
     <string name="weldmeet_meeting_details">Λεπτομέρειες</string>
     <string name="weldmeet_meeting_duration_hours">%1$s ω %2$s λ</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s λεπτά</string>
-    <string name="weldmeet_meeting_duration_whole_hours">%1$s ω</string>
+    <string name="weldmeet_meeting_duration_whole_hours">%1$s ώ</string>
     <string name="weldmeet_meeting_invalid_email">Εισαγάγετε μια έγκυρη διεύθυνση email</string>
     <string name="weldmeet_meeting_invite">Πρόσκληση ατόμων</string>
     <string name="weldmeet_meeting_invite_email">Διεύθυνση email</string>
@@ -180,8 +181,8 @@
     <string name="weldmeet_people_filter_all_roles">Όλες οι θέσεις</string>
     <string name="weldmeet_people_filter_everyone">Όλοι</string>
     <string name="weldmeet_people_filter_no_results">Κανείς δεν ταιριάζει με αυτά τα φίλτρα</string>
-    <string name="weldmeet_people_filter_role">Θέση</string>
-    <string name="weldmeet_people_filter_with_email">Με email</string>
+    <string name="weldmeet_people_filter_role">Ρόλος</string>
+    <string name="weldmeet_people_filter_with_email">Με ηλεκτρονική διεύθυνση</string>
     <string name="weldmeet_people_filter_with_phone">Με αριθμό τηλεφώνου</string>
     <string name="weldmeet_people_first_name">Όνομα</string>
     <string name="weldmeet_people_inbound">Εισερχόμενη</string>
@@ -324,7 +325,7 @@
     <string name="weldmeet_room_reactions">Αντιδράσεις</string>
     <string name="weldmeet_room_reconnecting">Επανασύνδεση…</string>
     <string name="weldmeet_room_rejoin">Επανασύνδεση</string>
-    <string name="weldmeet_room_rotate">Περιστροφή</string>
+    <string name="weldmeet_room_rotate">Ανανέωση</string>
     <string name="weldmeet_room_screen_larger">Μεγέθυνση</string>
     <string name="weldmeet_room_screen_smaller">Σμίκρυνση</string>
     <string name="weldmeet_room_sharing">Ο/Η %1$s κοινοποιεί την οθόνη του/της</string>
@@ -369,7 +370,7 @@
     <string name="weldmeet_upcoming_live_now">Ζωντανά τώρα</string>
     <string name="weldmeet_upcoming_new_meeting">Νέα συνάντηση</string>
     <string name="weldmeet_upcoming_no_date">Χωρίς προγραμματισμό</string>
-    <string name="weldmeet_upcoming_return">Επιστροφή</string>
+    <string name="weldmeet_upcoming_return">Δήλωση</string>
     <string name="weldmeet_upcoming_title">Επερχόμενα</string>
     <string name="weldmeet_upcoming_today">Σήμερα</string>
     <string name="weldmeet_upcoming_tomorrow">Αύριο</string>

@@ -20,7 +20,7 @@
     "emptyDescription": "Álggat čoahkkima dál dahje plána okta maŋŋelii.",
     "newMeeting": "Odđa čoahkkin",
     "joinWithCode": "Searvva koda bokte",
-    "return": "Ruovttoluotta"
+    "return": "Dieđáhus"
   },
   "history": {
     "title": "Historjá",
@@ -44,7 +44,7 @@
     "filterEveryone": "Buohkat",
     "filterWithEmail": "E-poasttain",
     "filterWithPhone": "Telefovdnanummariin",
-    "filterRole": "Virgi",
+    "filterRole": "Rolla",
     "filterAllRoles": "Buot virggit",
     "filterNoResults": "Ii oktage heive dáidda sillaide",
     "meetings": "Čoahkkimat",
@@ -111,7 +111,7 @@
     "noSubject": "(ii fáddá)",
     "inbound": "Boahti",
     "outbound": "Mannji",
-    "noDeals": "Ii šiehtadusat vel",
+    "noDeals": "Ii leat vel šiehtadusaid",
     "dealStatuses": {
       "open": "Raba",
       "won": "Vuoittáduvvon",
@@ -134,19 +134,19 @@
     "openInMail": "Raba WeldMailas"
   },
   "filter": {
-    "title": "Silla",
+    "title": "Siidut",
     "all": "Buot",
     "mine": "Mu",
     "invited": "Bovdejuvvon",
-    "anyTime": "Goas fal",
+    "anyTime": "Goas beare",
     "thisWeek": "Dán vahkus",
     "allTypes": "Video ja jietna",
     "video": "Video",
     "anyRecording": "Doallamiin dahje haga",
-    "recorded": "Doallojuvvon",
+    "recorded": "Báddejuvvon",
     "notRecorded": "Ii doallojuvvon",
     "noResults": "Eai čoahkkimat heivva dáidda sillaide",
-    "clear": "Sihko sillaid"
+    "clear": "Čorge siiddut"
   },
   "search": {
     "placeholder": "Ohcat čoahkkimiid ja olbmuid",
@@ -167,8 +167,8 @@
   "meeting": {
     "title": "Čoahkkin",
     "details": "Dieđut",
-    "status": "Stáhtus",
-    "link": "Liŋka",
+    "status": "Dilli",
+    "link": "Liŋkka",
     "moreCount": "+{count} eanet",
     "moreTabs": "Eanet gilkorat",
     "moreActions": "Eanet doaimmat",
@@ -292,17 +292,17 @@
     "mentionedYou": "{name} namuhii du",
     "you": "Don",
     "reactions": "Reakšuvnnat",
-    "moreOptions": "Eanet molssaeavttut",
-    "pin": "Giddet",
-    "unpin": "Luvvet",
+    "moreOptions": "Eanet válljejumit",
+    "pin": "Bija bajás",
+    "unpin": "Váldde bajás eret",
     "host": "Hoastta",
     "muted": "Hilbes",
     "sharing": "{name} juohká iežas čájáhusa",
     "screenLarger": "Stuorrudit",
     "screenSmaller": "Unnidit",
-    "fullScreen": "Ollu čájáhus",
-    "exitFullScreen": "Heaittit ollu čájáhusa",
-    "rotate": "Jorat",
+    "fullScreen": "Ollesbeavdi",
+    "exitFullScreen": "Guođe ollesbeavddi",
+    "rotate": "Rievdat ođđasit",
     "alone": "Don leat áidna dás",
     "aloneHint": "Juhke koda {code} bovdet earáid.",
     "micDenied": "WeldMeet ii sáhte geavahit mikrofovnna. Čuvge dan Heivehusain vai gullojat.",
@@ -318,13 +318,14 @@
     "empty": "Ii leat vel reivviid",
     "placeholder": "Dieđut buohkaide",
     "send": "Sádde",
-    "mention": "Namuhit muhtuma",
+    "mention": "Namuhe soames",
     "attach": "Lasit mielddusa",
     "attachTitle": "Čatnat",
     "photoLibrary": "Govvagirjerádju",
     "file": "Fiilet",
     "removeAttachment": "Váldde eret mielddusa",
-    "failed": "Dieđu ii sáhttán sáddet"
+    "failed": "Dieđu ii sáhttán sáddet",
+    "fileTooLarge": "{name} lea stuorit go 100 MB"
   },
   "waitlist": {
     "title": "Vuordinlatnja",

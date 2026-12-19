@@ -20,7 +20,7 @@
     "emptyDescription": "Inicia una reunió ara o programa'n una per a més tard.",
     "newMeeting": "Reunió nova",
     "joinWithCode": "Uneix-t'hi amb un codi",
-    "return": "Torna"
+    "return": "Declaració"
   },
   "history": {
     "title": "Historial",
@@ -44,7 +44,7 @@
     "filterEveryone": "Tothom",
     "filterWithEmail": "Amb correu electrònic",
     "filterWithPhone": "Amb número de telèfon",
-    "filterRole": "Càrrec",
+    "filterRole": "Rol",
     "filterAllRoles": "Tots els càrrecs",
     "filterNoResults": "Ningú no coincideix amb aquests filtres",
     "meetings": "Reunions",
@@ -136,21 +136,21 @@
   "filter": {
     "title": "Filtra",
     "all": "Totes",
-    "mine": "Meves",
+    "mine": "Les meves",
     "invited": "Convidat",
     "anyTime": "En qualsevol moment",
     "thisWeek": "Aquesta setmana",
     "allTypes": "Vídeo i àudio",
     "video": "Vídeo",
     "anyRecording": "Amb o sense enregistrament",
-    "recorded": "Enregistrades",
+    "recorded": "Enregistrada",
     "notRecorded": "Sense enregistrar",
     "noResults": "Cap reunió coincideix amb aquests filtres",
     "clear": "Esborra els filtres"
   },
   "search": {
     "placeholder": "Cerca reunions i persones",
-    "all": "Tot",
+    "all": "Totes",
     "noResults": "No hi ha cap resultat"
   },
   "list": {
@@ -302,7 +302,7 @@
     "screenSmaller": "Redueix",
     "fullScreen": "Pantalla completa",
     "exitFullScreen": "Surt de la pantalla completa",
-    "rotate": "Gira",
+    "rotate": "Renova",
     "alone": "Ets l'única persona aquí",
     "aloneHint": "Comparteix el codi {code} per convidar-hi altres persones.",
     "micDenied": "WeldMeet no pot utilitzar el micròfon. Activa'l a Configuració perquè et sentin.",
@@ -318,13 +318,14 @@
     "empty": "Encara no hi ha missatges",
     "placeholder": "Escriu a tothom",
     "send": "Envia",
-    "mention": "Esmenta algú",
+    "mention": "Menciona algú",
     "attach": "Afegeix un fitxer adjunt",
     "attachTitle": "Adjunta",
     "photoLibrary": "Fototeca",
     "file": "Presenta",
     "removeAttachment": "Elimina el fitxer adjunt",
-    "failed": "No s'ha pogut enviar el missatge"
+    "failed": "No s'ha pogut enviar el missatge",
+    "fileTooLarge": "{name} supera els 100 MB"
   },
   "waitlist": {
     "title": "Sala d'espera",

@@ -111,6 +111,9 @@ struct MeetSearchView: View {
             error = nil
         } catch {
             guard !Task.isCancelled else { return }
+            // The last search's results aren't this one's: the error shows instead.
+            meetings = []
+            people = []
             self.error = APIError.from(error)
         }
         loading = false

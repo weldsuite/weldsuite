@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Brak wiadomości</string>
     <string name="weldmeet_chat_failed">Nie udało się wysłać wiadomości</string>
     <string name="weldmeet_chat_file">Złóż</string>
+    <string name="weldmeet_chat_file_too_large">%1$s ma więcej niż 100 MB</string>
     <string name="weldmeet_chat_mention">Wspomnij kogoś</string>
     <string name="weldmeet_chat_photo_library">Biblioteka zdjęć</string>
     <string name="weldmeet_chat_placeholder">Napisz do wszystkich</string>
@@ -72,9 +73,9 @@
     <string name="weldmeet_filter_all">Wszystkie</string>
     <string name="weldmeet_filter_all_types">Wideo i dźwięk</string>
     <string name="weldmeet_filter_any_recording">Z nagraniem lub bez</string>
-    <string name="weldmeet_filter_any_time">Kiedykolwiek</string>
+    <string name="weldmeet_filter_any_time">Dowolny czas</string>
     <string name="weldmeet_filter_clear">Wyczyść filtry</string>
-    <string name="weldmeet_filter_invited">Zaproszony</string>
+    <string name="weldmeet_filter_invited">Zaproszono</string>
     <string name="weldmeet_filter_mine">Moje</string>
     <string name="weldmeet_filter_no_results">Żadne spotkanie nie pasuje do tych filtrów</string>
     <string name="weldmeet_filter_not_recorded">Nienagrane</string>
@@ -115,7 +116,7 @@
     <string name="weldmeet_meeting_details">Szczegóły</string>
     <string name="weldmeet_meeting_duration_hours">%1$s godz. %2$s min</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s min</string>
-    <string name="weldmeet_meeting_duration_whole_hours">%1$s godz.</string>
+    <string name="weldmeet_meeting_duration_whole_hours">%1$s h</string>
     <string name="weldmeet_meeting_invalid_email">Wpisz prawidłowy adres e-mail</string>
     <string name="weldmeet_meeting_invite">Zaproś osoby</string>
     <string name="weldmeet_meeting_invite_email">Adres e-mail</string>
@@ -182,7 +183,7 @@
     <string name="weldmeet_people_filter_all_roles">Wszystkie stanowiska</string>
     <string name="weldmeet_people_filter_everyone">Wszyscy</string>
     <string name="weldmeet_people_filter_no_results">Nikt nie pasuje do tych filtrów</string>
-    <string name="weldmeet_people_filter_role">Stanowisko</string>
+    <string name="weldmeet_people_filter_role">Rola</string>
     <string name="weldmeet_people_filter_with_email">Z adresem e-mail</string>
     <string name="weldmeet_people_filter_with_phone">Z numerem telefonu</string>
     <string name="weldmeet_people_first_name">Imię</string>
@@ -326,7 +327,7 @@
     <string name="weldmeet_room_reactions">Reakcje</string>
     <string name="weldmeet_room_reconnecting">Ponowne łączenie…</string>
     <string name="weldmeet_room_rejoin">Dołącz ponownie</string>
-    <string name="weldmeet_room_rotate">Obróć</string>
+    <string name="weldmeet_room_rotate">Wymień</string>
     <string name="weldmeet_room_screen_larger">Powiększ</string>
     <string name="weldmeet_room_screen_smaller">Pomniejsz</string>
     <string name="weldmeet_room_sharing">%1$s udostępnia swój ekran</string>
@@ -343,7 +344,7 @@
     <string name="weldmeet_room_waiting_for_host">Oczekiwanie na gospodarza</string>
     <string name="weldmeet_room_waiting_for_host_hint">Spotkanie rozpocznie się, gdy dołączy organizator.</string>
     <string name="weldmeet_room_you">Ty</string>
-    <string name="weldmeet_search_all">Wszystko</string>
+    <string name="weldmeet_search_all">Wszystkie</string>
     <string name="weldmeet_search_no_results">Nic nie pasuje do wyszukiwania</string>
     <string name="weldmeet_search_placeholder">Szukaj spotkań i osób</string>
     <string name="weldmeet_service_channel">Spotkanie w toku</string>
@@ -373,7 +374,7 @@
     <string name="weldmeet_upcoming_live_now">Na żywo</string>
     <string name="weldmeet_upcoming_new_meeting">Nowe spotkanie</string>
     <string name="weldmeet_upcoming_no_date">Niezaplanowane</string>
-    <string name="weldmeet_upcoming_return">Wróć</string>
+    <string name="weldmeet_upcoming_return">Zeznanie</string>
     <string name="weldmeet_upcoming_title">Nadchodzące</string>
     <string name="weldmeet_upcoming_today">Dzisiaj</string>
     <string name="weldmeet_upcoming_tomorrow">Jutro</string>

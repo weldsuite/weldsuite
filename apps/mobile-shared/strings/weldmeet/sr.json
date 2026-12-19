@@ -20,7 +20,7 @@
     "emptyDescription": "Започните састанак одмах или га закажите за касније.",
     "newMeeting": "Нови састанак",
     "joinWithCode": "Придружи се помоћу кода",
-    "return": "Назад"
+    "return": "Пријава"
   },
   "history": {
     "title": "Историја",
@@ -44,7 +44,7 @@
     "filterEveryone": "Сви",
     "filterWithEmail": "Са е-поштом",
     "filterWithPhone": "Са бројем телефона",
-    "filterRole": "Функција",
+    "filterRole": "Улога",
     "filterAllRoles": "Све функције",
     "filterNoResults": "Нико не одговара овим филтерима",
     "meetings": "Састанци",
@@ -135,15 +135,15 @@
   },
   "filter": {
     "title": "Филтрирај",
-    "all": "Сви",
-    "mine": "Моји",
+    "all": "Све",
+    "mine": "Моја",
     "invited": "Позван",
     "anyTime": "Било када",
     "thisWeek": "Ове недеље",
     "allTypes": "Видео и звук",
     "video": "Видео",
     "anyRecording": "Са снимком или без",
-    "recorded": "Снимљени",
+    "recorded": "Снимљено",
     "notRecorded": "Неснимљени",
     "noResults": "Ниједан састанак не одговара овим филтерима",
     "clear": "Обриши филтере"
@@ -318,13 +318,14 @@
     "empty": "Још нема порука",
     "placeholder": "Пошаљи свима поруку",
     "send": "Пошаљи",
-    "mention": "Помени некога",
+    "mention": "Поменуј некога",
     "attach": "Додај прилог",
     "attachTitle": "Приложи",
     "photoLibrary": "Библиотека фотографија",
     "file": "Поднеси",
     "removeAttachment": "Уклони прилог",
-    "failed": "Порука није могла да се пошаље"
+    "failed": "Порука није могла да се пошаље",
+    "fileTooLarge": "{name} је веће од 100 MB"
   },
   "waitlist": {
     "title": "Чекаоница",
@@ -344,7 +345,7 @@
     "text": "Додирните да се вратите на: {title}"
   },
   "record": {
-    "openInCrm": "Отвори у WeldCRM-у",
+    "openInCrm": "Отвори у WeldCRM",
     "appMissing": "Апликација {app} није инсталирана",
     "type": "Тип",
     "created": "Креирано",
@@ -369,7 +370,7 @@
     "date": "Датум",
     "duration": "Трајање",
     "callBack": "Узврати позив",
-    "changes": "Промене",
+    "changes": "Измене",
     "activityTypes": {
       "call": "Позови",
       "email": "Е-пошта",

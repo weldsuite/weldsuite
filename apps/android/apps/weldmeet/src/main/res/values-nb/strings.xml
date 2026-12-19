@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Ingen meldinger ennå</string>
     <string name="weldmeet_chat_failed">Kunne ikke sende meldingen</string>
     <string name="weldmeet_chat_file">Send inn</string>
+    <string name="weldmeet_chat_file_too_large">%1$s er større enn 100 MB</string>
     <string name="weldmeet_chat_mention">Nevn noen</string>
     <string name="weldmeet_chat_photo_library">Fotobibliotek</string>
     <string name="weldmeet_chat_placeholder">Send melding til alle</string>
@@ -180,7 +181,7 @@
     <string name="weldmeet_people_filter_all_roles">Alle stillinger</string>
     <string name="weldmeet_people_filter_everyone">Alle</string>
     <string name="weldmeet_people_filter_no_results">Ingen passer med disse filtrene</string>
-    <string name="weldmeet_people_filter_role">Stilling</string>
+    <string name="weldmeet_people_filter_role">Rolle</string>
     <string name="weldmeet_people_filter_with_email">Med e-post</string>
     <string name="weldmeet_people_filter_with_phone">Med telefonnummer</string>
     <string name="weldmeet_people_first_name">Fornavn</string>
@@ -339,7 +340,7 @@
     <string name="weldmeet_room_waiting_for_host">Venter på verten</string>
     <string name="weldmeet_room_waiting_for_host_hint">Møtet starter når arrangøren blir med.</string>
     <string name="weldmeet_room_you">Du</string>
-    <string name="weldmeet_search_all">Alt</string>
+    <string name="weldmeet_search_all">Alle</string>
     <string name="weldmeet_search_no_results">Ingenting samsvarer med søket ditt</string>
     <string name="weldmeet_search_placeholder">Søk i møter og personer</string>
     <string name="weldmeet_service_channel">Møte pågår</string>
@@ -369,7 +370,7 @@
     <string name="weldmeet_upcoming_live_now">Direkte nå</string>
     <string name="weldmeet_upcoming_new_meeting">Nytt møte</string>
     <string name="weldmeet_upcoming_no_date">Ikke planlagt</string>
-    <string name="weldmeet_upcoming_return">Tilbake</string>
+    <string name="weldmeet_upcoming_return">Melding</string>
     <string name="weldmeet_upcoming_title">Kommende</string>
     <string name="weldmeet_upcoming_today">I dag</string>
     <string name="weldmeet_upcoming_tomorrow">I morgen</string>

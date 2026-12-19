@@ -20,7 +20,7 @@
     "emptyDescription": "Alusta kohtumist kohe või ajasta see hilisemaks.",
     "newMeeting": "Uus kohtumine",
     "joinWithCode": "Liitu koodiga",
-    "return": "Tagasi"
+    "return": "Deklaratsioon"
   },
   "history": {
     "title": "Ajalugu",
@@ -43,7 +43,7 @@
     "filterEveryone": "Kõik",
     "filterWithEmail": "E-postiga",
     "filterWithPhone": "Telefoninumbriga",
-    "filterRole": "Amet",
+    "filterRole": "Roll",
     "filterAllRoles": "Kõik ametid",
     "filterNoResults": "Neile filtritele ei vasta keegi",
     "meetings": "Kohtumised",
@@ -110,7 +110,7 @@
     "noSubject": "(teema puudub)",
     "inbound": "Sissetulev",
     "outbound": "Väljaminev",
-    "noDeals": "Tehinguid veel pole",
+    "noDeals": "Tehinguid pole veel",
     "dealStatuses": {
       "open": "Ava",
       "won": "Võidetud",
@@ -138,7 +138,7 @@
     "mine": "Minu",
     "invited": "Kutsutud",
     "anyTime": "Igal ajal",
-    "thisWeek": "Sel nädalal",
+    "thisWeek": "See nädal",
     "allTypes": "Video ja heli",
     "video": "Video",
     "anyRecording": "Salvestisega või ilma",
@@ -293,15 +293,15 @@
     "reactions": "Reaktsioonid",
     "moreOptions": "Rohkem valikuid",
     "pin": "Kinnita",
-    "unpin": "Vabasta",
+    "unpin": "Eemalda kinnitus",
     "host": "Korraldaja",
     "muted": "Hajutatud",
     "sharing": "{name} jagab oma ekraani",
     "screenLarger": "Suurenda",
     "screenSmaller": "Vähenda",
     "fullScreen": "Täisekraan",
-    "exitFullScreen": "Välju täisekraanilt",
-    "rotate": "Pööra",
+    "exitFullScreen": "Välju täisekraanist",
+    "rotate": "Roteeri",
     "alone": "Oled siin ainus",
     "aloneHint": "Teiste kutsumiseks jaga koodi {code}.",
     "micDenied": "WeldMeet ei saa mikrofoni kasutada. Lülita see seadetes sisse, et sind kuuldaks.",
@@ -322,7 +322,8 @@
     "photoLibrary": "Fototeek",
     "file": "Esita",
     "removeAttachment": "Eemalda manus",
-    "failed": "Sõnumit ei saanud saata"
+    "failed": "Sõnumit ei saanud saata",
+    "fileTooLarge": "{name} on suurem kui 100 MB"
   },
   "waitlist": {
     "title": "Ootesaal",

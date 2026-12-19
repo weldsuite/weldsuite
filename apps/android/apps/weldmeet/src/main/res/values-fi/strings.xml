@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Ei vielä viestejä</string>
     <string name="weldmeet_chat_failed">Viestiä ei voitu lähettää</string>
     <string name="weldmeet_chat_file">Ilmoita</string>
+    <string name="weldmeet_chat_file_too_large">%1$s on suurempi kuin 100 Mt</string>
     <string name="weldmeet_chat_mention">Mainitse joku</string>
     <string name="weldmeet_chat_photo_library">Kuvakirjasto</string>
     <string name="weldmeet_chat_placeholder">Viesti kaikille</string>
@@ -78,8 +79,8 @@
     <string name="weldmeet_filter_mine">Omat</string>
     <string name="weldmeet_filter_no_results">Suodattimia vastaavia kokouksia ei löytynyt</string>
     <string name="weldmeet_filter_not_recorded">Tallentamattomat</string>
-    <string name="weldmeet_filter_recorded">Tallennetut</string>
-    <string name="weldmeet_filter_this_week">Tällä viikolla</string>
+    <string name="weldmeet_filter_recorded">Tallennettu</string>
+    <string name="weldmeet_filter_this_week">Tämä viikko</string>
     <string name="weldmeet_filter_title">Suodata</string>
     <string name="weldmeet_filter_video">Video</string>
     <string name="weldmeet_history_empty">Ei menneitä kokouksia</string>
@@ -180,7 +181,7 @@
     <string name="weldmeet_people_filter_all_roles">Kaikki tehtävät</string>
     <string name="weldmeet_people_filter_everyone">Kaikki</string>
     <string name="weldmeet_people_filter_no_results">Kukaan ei vastaa näitä suodattimia</string>
-    <string name="weldmeet_people_filter_role">Tehtävä</string>
+    <string name="weldmeet_people_filter_role">Rooli</string>
     <string name="weldmeet_people_filter_with_email">Sähköpostilla</string>
     <string name="weldmeet_people_filter_with_phone">Puhelinnumerolla</string>
     <string name="weldmeet_people_first_name">Etunimi</string>
@@ -324,14 +325,14 @@
     <string name="weldmeet_room_reactions">Reaktiot</string>
     <string name="weldmeet_room_reconnecting">Yhdistetään uudelleen…</string>
     <string name="weldmeet_room_rejoin">Liity uudelleen</string>
-    <string name="weldmeet_room_rotate">Kierrä</string>
+    <string name="weldmeet_room_rotate">Vaihda</string>
     <string name="weldmeet_room_screen_larger">Suurenna</string>
     <string name="weldmeet_room_screen_smaller">Pienennä</string>
     <string name="weldmeet_room_sharing">%1$s jakaa näyttöään</string>
     <string name="weldmeet_room_speaker">Puhuja</string>
     <string name="weldmeet_room_unjoinable">Tämän palvelimen kokouksiin ei voi liittyä sovelluksesta.</string>
     <string name="weldmeet_room_unmute">Poista mykistys</string>
-    <string name="weldmeet_room_unpin">Irrota</string>
+    <string name="weldmeet_room_unpin">Poista kiinnitys</string>
     <plurals name="weldmeet_room_waiting">
         <item quantity="one">%1$d odottaa liittymistä</item>
         <item quantity="other">%1$d odottaa liittymistä</item>
@@ -369,7 +370,7 @@
     <string name="weldmeet_upcoming_live_now">Suorana nyt</string>
     <string name="weldmeet_upcoming_new_meeting">Uusi kokous</string>
     <string name="weldmeet_upcoming_no_date">Ei ajoitettu</string>
-    <string name="weldmeet_upcoming_return">Takaisin</string>
+    <string name="weldmeet_upcoming_return">Ilmoitus</string>
     <string name="weldmeet_upcoming_title">Tulevat</string>
     <string name="weldmeet_upcoming_today">Tänään</string>
     <string name="weldmeet_upcoming_tomorrow">Huomenna</string>

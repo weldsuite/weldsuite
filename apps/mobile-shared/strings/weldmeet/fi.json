@@ -20,7 +20,7 @@
     "emptyDescription": "Aloita kokous nyt tai ajasta se myöhemmäksi.",
     "newMeeting": "Uusi kokous",
     "joinWithCode": "Liity koodilla",
-    "return": "Takaisin"
+    "return": "Ilmoitus"
   },
   "history": {
     "title": "Historia",
@@ -43,7 +43,7 @@
     "filterEveryone": "Kaikki",
     "filterWithEmail": "Sähköpostilla",
     "filterWithPhone": "Puhelinnumerolla",
-    "filterRole": "Tehtävä",
+    "filterRole": "Rooli",
     "filterAllRoles": "Kaikki tehtävät",
     "filterNoResults": "Kukaan ei vastaa näitä suodattimia",
     "meetings": "Kokoukset",
@@ -138,11 +138,11 @@
     "mine": "Omat",
     "invited": "Kutsuttu",
     "anyTime": "Milloin tahansa",
-    "thisWeek": "Tällä viikolla",
+    "thisWeek": "Tämä viikko",
     "allTypes": "Video ja ääni",
     "video": "Video",
     "anyRecording": "Tallenteen kanssa tai ilman",
-    "recorded": "Tallennetut",
+    "recorded": "Tallennettu",
     "notRecorded": "Tallentamattomat",
     "noResults": "Suodattimia vastaavia kokouksia ei löytynyt",
     "clear": "Tyhjennä suodattimet"
@@ -293,7 +293,7 @@
     "reactions": "Reaktiot",
     "moreOptions": "Lisää vaihtoehtoja",
     "pin": "Kiinnitä",
-    "unpin": "Irrota",
+    "unpin": "Poista kiinnitys",
     "host": "Isäntä",
     "muted": "Himmeä",
     "sharing": "{name} jakaa näyttöään",
@@ -301,7 +301,7 @@
     "screenSmaller": "Pienennä",
     "fullScreen": "Koko näyttö",
     "exitFullScreen": "Poistu koko näytöstä",
-    "rotate": "Kierrä",
+    "rotate": "Vaihda",
     "alone": "Olet täällä ainoa",
     "aloneHint": "Jaa koodi {code} kutsuaksesi muita.",
     "micDenied": "WeldMeet ei voi käyttää mikrofonia. Ota se käyttöön Asetuksissa, jotta sinut kuullaan.",
@@ -322,7 +322,8 @@
     "photoLibrary": "Kuvakirjasto",
     "file": "Ilmoita",
     "removeAttachment": "Poista liite",
-    "failed": "Viestiä ei voitu lähettää"
+    "failed": "Viestiä ei voitu lähettää",
+    "fileTooLarge": "{name} on suurempi kuin 100 Mt"
   },
   "waitlist": {
     "title": "Odotushuone",

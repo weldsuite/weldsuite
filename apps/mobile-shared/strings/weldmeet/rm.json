@@ -20,7 +20,7 @@
     "emptyDescription": "Cumenzai ussa ina sesida u planisai ina per pli tard.",
     "newMeeting": "Nova sesida",
     "joinWithCode": "Sa participar cun in code",
-    "return": "Enavos"
+    "return": "Decleraziun"
   },
   "history": {
     "title": "Cronologia",
@@ -43,7 +43,7 @@
     "filterEveryone": "Tuts",
     "filterWithEmail": "Cun e-mail",
     "filterWithPhone": "Cun numer da telefon",
-    "filterRole": "Funcziun",
+    "filterRole": "Rolla",
     "filterAllRoles": "Tut las funcziuns",
     "filterNoResults": "Nagin na correspunda a quests filters",
     "meetings": "Sesidas",
@@ -134,15 +134,15 @@
   },
   "filter": {
     "title": "Filtrar",
-    "all": "Tuttas",
+    "all": "Tut",
     "mine": "Mias",
     "invited": "Envidà",
-    "anyTime": "Da tut temp",
-    "thisWeek": "Quest'emna",
+    "anyTime": "Mintga mument",
+    "thisWeek": "Questa emna",
     "allTypes": "Video ed audio",
     "video": "Video",
     "anyRecording": "Cun u senza registraziun",
-    "recorded": "Registradas",
+    "recorded": "Registrà",
     "notRecorded": "Betg registradas",
     "noResults": "Naginas sesidas correspundan a quests filters",
     "clear": "Stizzar ils filters"
@@ -208,7 +208,7 @@
     "actionFailed": "Quai n'ha betg funcziunà. Empruvai danovamain.",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} u {minutes} min",
-    "durationWholeHours": "{hours} u"
+    "durationWholeHours": "{hours} h"
   },
   "recording": {
     "title": "Registraziun",
@@ -291,7 +291,7 @@
     "mentionedYou": "{name} ha menziunà tai",
     "you": "Vus",
     "reactions": "Reacziuns",
-    "moreOptions": "Ulteriuras opziuns",
+    "moreOptions": "Dapli opziuns",
     "pin": "Fixar",
     "unpin": "Betg pli fixar",
     "host": "Host",
@@ -299,8 +299,8 @@
     "sharing": "{name} cundivida ses visur",
     "screenLarger": "Engrondir",
     "screenSmaller": "Empitschnir",
-    "fullScreen": "Entir visur",
-    "exitFullScreen": "Bandunar l'entir visur",
+    "fullScreen": "Maletg entir",
+    "exitFullScreen": "Terminar il maletg entir",
     "rotate": "Rotar",
     "alone": "Vus essas il suletta persuna qua",
     "aloneHint": "Cundividai il code {code} per envidar auters.",
@@ -322,7 +322,8 @@
     "photoLibrary": "Biblioteca da fotos",
     "file": "Inoltrar",
     "removeAttachment": "Allontanar l'agiunta",
-    "failed": "La missiva n'ha betg pudì vegnir trametta"
+    "failed": "La missiva n'ha betg pudì vegnir trametta",
+    "fileTooLarge": "{name} è pli grond che 100 MB"
   },
   "waitlist": {
     "title": "Sala d'spetga",

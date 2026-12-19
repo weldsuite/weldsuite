@@ -20,7 +20,7 @@
     "emptyDescription": "Započnite sastanak sada ili ga zakažite za kasnije.",
     "newMeeting": "Novi sastanak",
     "joinWithCode": "Pridruži se kôdom",
-    "return": "Natrag"
+    "return": "Prijava"
   },
   "history": {
     "title": "Povijest",
@@ -44,7 +44,7 @@
     "filterEveryone": "Svi",
     "filterWithEmail": "S e-poštom",
     "filterWithPhone": "S brojem telefona",
-    "filterRole": "Funkcija",
+    "filterRole": "Uloga",
     "filterAllRoles": "Sve funkcije",
     "filterNoResults": "Nitko ne odgovara ovim filtrima",
     "meetings": "Sastanci",
@@ -135,15 +135,15 @@
   },
   "filter": {
     "title": "Filtriraj",
-    "all": "Svi",
-    "mine": "Moji",
+    "all": "Sve",
+    "mine": "Moja",
     "invited": "Pozvan",
     "anyTime": "Bilo kada",
     "thisWeek": "Ovaj tjedan",
     "allTypes": "Video i zvuk",
-    "video": "Video",
+    "video": "Videozapis",
     "anyRecording": "Sa snimkom ili bez",
-    "recorded": "Snimljeni",
+    "recorded": "Snimljeno",
     "notRecorded": "Nesnimljeni",
     "noResults": "Nijedan sastanak ne odgovara ovim filtrima",
     "clear": "Očisti filtre"
@@ -166,7 +166,7 @@
   },
   "meeting": {
     "title": "Sastanak",
-    "details": "Detalji",
+    "details": "Pojedinosti",
     "status": "Status",
     "link": "Poveznica",
     "moreCount": "+{count} više",
@@ -209,7 +209,7 @@
     "actionFailed": "To nije uspjelo. Pokušajte ponovno.",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} sat {minutes} min",
-    "durationWholeHours": "{hours} sat"
+    "durationWholeHours": "{hours} h"
   },
   "recording": {
     "title": "Snimka",
@@ -302,7 +302,7 @@
     "screenSmaller": "Smanji",
     "fullScreen": "Cijeli zaslon",
     "exitFullScreen": "Izađi iz cijelog zaslona",
-    "rotate": "Zakreni",
+    "rotate": "Rotiraj",
     "alone": "Vi ste jedini ovdje",
     "aloneHint": "Podijelite kôd {code} da biste pozvali druge.",
     "micDenied": "WeldMeet ne može koristiti mikrofon. Uključite ga u Postavkama da bi vas se čulo.",
@@ -324,7 +324,8 @@
     "photoLibrary": "Biblioteka fotografija",
     "file": "Podnesi",
     "removeAttachment": "Ukloni privitak",
-    "failed": "Poruku nije bilo moguće poslati"
+    "failed": "Poruku nije bilo moguće poslati",
+    "fileTooLarge": "{name} je veća od 100 MB"
   },
   "waitlist": {
     "title": "Čekaonica",

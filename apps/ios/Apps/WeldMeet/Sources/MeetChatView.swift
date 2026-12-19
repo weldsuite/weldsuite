@@ -155,6 +155,8 @@ struct MeetChatView: View {
     @State private var files: [PendingFile] = []
     @State private var sending = false
     @State private var showAttach = false
+    /// The picked files over the server's limit, said in an alert.
+    @State private var tooLargeNotice: String?
     @State private var viewer: MeetViewerState?
     @FocusState private var focused: Bool
 
@@ -216,7 +218,10 @@ struct MeetChatView: View {
                             focused = false
                             showAttach = true
                         },
-                        onRemoveFile: { file in files.removeAll { $0.id == file.id } },
+                        onRemoveFile: { file in
+                            files.removeAll { $0.id == file.id }
+                            PickedFiles.discard(file)
+                        },
                         onSend: send
                     )
                 }
@@ -233,9 +238,13 @@ struct MeetChatView: View {
                 }
             }
         }
-        .attachmentPicker(isPresented: $showAttach) { picked in
+        .attachmentPicker(isPresented: $showAttach) { picked, tooLarge in
             files.append(contentsOf: picked)
+            if !tooLarge.isEmpty {
+                tooLargeNotice = tooLarge.map { MeetStrings.chatFileTooLarge(name: $0) }.joined(separator: "\n")
+            }
         }
+        .alert(tooLargeNotice ?? "", isPresented: Binding(get: { tooLargeNotice != nil }, set: { if !$0 { tooLargeNotice = nil } })) {}
         .fullScreenCover(item: $viewer) { state in
             MeetImageViewer(state: state)
         }

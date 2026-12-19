@@ -8,6 +8,7 @@
     <string name="weldmeet_chat_empty">Zatím žádné zprávy</string>
     <string name="weldmeet_chat_failed">Zprávu nelze odeslat</string>
     <string name="weldmeet_chat_file">Podat</string>
+    <string name="weldmeet_chat_file_too_large">%1$s je větší než 100 MB</string>
     <string name="weldmeet_chat_mention">Zmínit někoho</string>
     <string name="weldmeet_chat_photo_library">Knihovna fotografií</string>
     <string name="weldmeet_chat_placeholder">Napsat všem</string>
@@ -74,11 +75,11 @@
     <string name="weldmeet_filter_any_recording">S nahrávkou i bez</string>
     <string name="weldmeet_filter_any_time">Kdykoli</string>
     <string name="weldmeet_filter_clear">Vymazat filtry</string>
-    <string name="weldmeet_filter_invited">Pozván</string>
+    <string name="weldmeet_filter_invited">Pozvaný</string>
     <string name="weldmeet_filter_mine">Moje</string>
     <string name="weldmeet_filter_no_results">Těmto filtrům neodpovídá žádná schůzka</string>
     <string name="weldmeet_filter_not_recorded">Bez nahrávky</string>
-    <string name="weldmeet_filter_recorded">S nahrávkou</string>
+    <string name="weldmeet_filter_recorded">Nahráno</string>
     <string name="weldmeet_filter_this_week">Tento týden</string>
     <string name="weldmeet_filter_title">Filtrovat</string>
     <string name="weldmeet_filter_video">Video</string>
@@ -115,7 +116,7 @@
     <string name="weldmeet_meeting_details">Podrobnosti</string>
     <string name="weldmeet_meeting_duration_hours">%1$s hod %2$s min</string>
     <string name="weldmeet_meeting_duration_minutes">%1$s min</string>
-    <string name="weldmeet_meeting_duration_whole_hours">%1$s hod</string>
+    <string name="weldmeet_meeting_duration_whole_hours">%1$s h</string>
     <string name="weldmeet_meeting_invalid_email">Zadejte platnou e-mailovou adresu</string>
     <string name="weldmeet_meeting_invite">Pozvat osoby</string>
     <string name="weldmeet_meeting_invite_email">E-mailová adresa</string>
@@ -182,7 +183,7 @@
     <string name="weldmeet_people_filter_all_roles">Všechny pozice</string>
     <string name="weldmeet_people_filter_everyone">Všichni</string>
     <string name="weldmeet_people_filter_no_results">Těmto filtrům nikdo neodpovídá</string>
-    <string name="weldmeet_people_filter_role">Pozice</string>
+    <string name="weldmeet_people_filter_role">Role</string>
     <string name="weldmeet_people_filter_with_email">S e-mailem</string>
     <string name="weldmeet_people_filter_with_phone">S telefonním číslem</string>
     <string name="weldmeet_people_first_name">Jméno</string>
@@ -326,7 +327,7 @@
     <string name="weldmeet_room_reactions">Reakce</string>
     <string name="weldmeet_room_reconnecting">Opětovné připojování…</string>
     <string name="weldmeet_room_rejoin">Znovu se připojit</string>
-    <string name="weldmeet_room_rotate">Otočit</string>
+    <string name="weldmeet_room_rotate">Obnovit</string>
     <string name="weldmeet_room_screen_larger">Zvětšit</string>
     <string name="weldmeet_room_screen_smaller">Zmenšit</string>
     <string name="weldmeet_room_sharing">%1$s sdílí obrazovku</string>
@@ -373,7 +374,7 @@
     <string name="weldmeet_upcoming_live_now">Živě nyní</string>
     <string name="weldmeet_upcoming_new_meeting">Nová schůzka</string>
     <string name="weldmeet_upcoming_no_date">Nenaplánováno</string>
-    <string name="weldmeet_upcoming_return">Zpět</string>
+    <string name="weldmeet_upcoming_return">Přiznání</string>
     <string name="weldmeet_upcoming_title">Nadcházející</string>
     <string name="weldmeet_upcoming_today">Dnes</string>
     <string name="weldmeet_upcoming_tomorrow">Zítra</string>

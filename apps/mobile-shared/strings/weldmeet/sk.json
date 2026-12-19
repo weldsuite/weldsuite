@@ -20,7 +20,7 @@
     "emptyDescription": "Začnite stretnutie hneď alebo si ho naplánujte na neskôr.",
     "newMeeting": "Nové stretnutie",
     "joinWithCode": "Pripojiť sa pomocou kódu",
-    "return": "Späť"
+    "return": "Priznanie"
   },
   "history": {
     "title": "História",
@@ -45,7 +45,7 @@
     "filterEveryone": "Všetci",
     "filterWithEmail": "S e-mailom",
     "filterWithPhone": "S telefónnym číslom",
-    "filterRole": "Pozícia",
+    "filterRole": "Rola",
     "filterAllRoles": "Všetky pozície",
     "filterNoResults": "Týmto filtrom nikto nezodpovedá",
     "meetings": "Stretnutia",
@@ -144,14 +144,14 @@
     "allTypes": "Video a zvuk",
     "video": "Video",
     "anyRecording": "S nahrávkou aj bez",
-    "recorded": "S nahrávkou",
+    "recorded": "Nahrané",
     "notRecorded": "Bez nahrávky",
     "noResults": "Týmto filtrom nezodpovedá žiadne stretnutie",
     "clear": "Vymazať filtre"
   },
   "search": {
     "placeholder": "Hľadať stretnutia a osoby",
-    "all": "Všetko",
+    "all": "Všetky",
     "noResults": "Vášmu hľadaniu nič nezodpovedá"
   },
   "list": {
@@ -210,7 +210,7 @@
     "actionFailed": "Nepodarilo sa. Skúste to znova.",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} h {minutes} min",
-    "durationWholeHours": "{hours} h"
+    "durationWholeHours": "{hours} h"
   },
   "recording": {
     "title": "Nahrávka",
@@ -303,7 +303,7 @@
     "screenSmaller": "Zmenšiť",
     "fullScreen": "Celá obrazovka",
     "exitFullScreen": "Ukončiť celú obrazovku",
-    "rotate": "Otočiť",
+    "rotate": "Obnoviť",
     "alone": "Ste tu sám(a)",
     "aloneHint": "Zdieľajte kód {code} a pozvite ostatných.",
     "micDenied": "WeldMeet nemôže používať mikrofón. Zapnite ho v Nastaveniach, aby vás bolo počuť.",
@@ -320,13 +320,14 @@
     "empty": "Zatiaľ žiadne správy",
     "placeholder": "Správa pre všetkých",
     "send": "Odoslať",
-    "mention": "Zmieniť niekoho",
+    "mention": "Označiť niekoho",
     "attach": "Pridať prílohu",
     "attachTitle": "Pripojiť",
     "photoLibrary": "Knižnica fotografií",
     "file": "Podať",
     "removeAttachment": "Odstrániť prílohu",
-    "failed": "Správu sa nepodarilo odoslať"
+    "failed": "Správu sa nepodarilo odoslať",
+    "fileTooLarge": "Súbor {name} je väčší ako 100 MB"
   },
   "waitlist": {
     "title": "Čakáreň",
