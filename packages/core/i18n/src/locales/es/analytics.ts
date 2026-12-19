@@ -58,6 +58,8 @@ export const analytics: typeof en = {
     category: 'categoría',
     currency: 'moneda',
     pipeline: 'embudo',
+    mailbox: 'buzón',
+    hour_of_day: 'hora del día',
   },
   metrics: {
     crm: {
@@ -70,6 +72,12 @@ export const analytics: typeof en = {
       newLeads: 'Nuevos leads',
       leadConversionRate: 'Conversión de leads',
       activitiesCompleted: 'Actividades completadas',
+    },
+    mail: {
+      received: 'Recibidos',
+      sent: 'Enviados',
+      firstReplyTime: 'Tiempo de primera respuesta',
+      unansweredThreads: 'Conversaciones sin responder',
     },
   },
 };

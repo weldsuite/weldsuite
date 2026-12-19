@@ -31,6 +31,9 @@
 //! - Each metric's time is recorded (`weldsuite_analytics_metric_seconds`), so
 //!   one that gets slow shows up before people notice.
 //!
+//! [`tally`] adds up the rows a metric reads: per bucket or per dimension
+//! key, with the moments of the tenant tables' UTC `timestamp` columns.
+//!
 //! [`snapshot`] is what the history's starting snapshot reads: which tenant
 //! table holds each entity type's records, and a page of them.
 //!
@@ -47,6 +50,7 @@ pub mod response;
 pub mod run;
 pub mod scope;
 pub mod snapshot;
+pub mod tally;
 pub mod value;
 pub mod zone;
 
@@ -63,5 +67,6 @@ pub use response::{
 };
 pub use run::Run;
 pub use scope::{AccessScope, RowAccess, Via};
+pub use tally::{CountTally, DurationTally, Item, MeanTally, MoneyTally, RatioTally, Tally};
 pub use value::{Change, Direction, MetricValue};
 pub use zone::{workspace_time_zone, zone_name};

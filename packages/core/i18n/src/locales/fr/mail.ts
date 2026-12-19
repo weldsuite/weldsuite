@@ -946,6 +946,7 @@ export const mail = {
   sidebar: {
     mailboxes: 'Boîtes aux lettres',
     subscriptions: 'Abonnements',
+    analytics: 'Analyse',
     labels: 'Libellés',
     inbox: 'Boîte de réception',
     promotions: 'Promotions',

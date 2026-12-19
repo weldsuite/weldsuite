@@ -58,6 +58,8 @@ export const analytics: typeof en = {
     category: 'categorie',
     currency: 'valuta',
     pipeline: 'pijplijn',
+    mailbox: 'mailbox',
+    hour_of_day: 'uur van de dag',
   },
   metrics: {
     crm: {
@@ -70,6 +72,12 @@ export const analytics: typeof en = {
       newLeads: 'Nieuwe leads',
       leadConversionRate: 'Leadconversie',
       activitiesCompleted: 'Afgeronde activiteiten',
+    },
+    mail: {
+      received: 'Ontvangen',
+      sent: 'Verzonden',
+      firstReplyTime: 'Eerste reactietijd',
+      unansweredThreads: 'Onbeantwoorde gesprekken',
     },
   },
 };

@@ -63,6 +63,8 @@ export const analytics = {
     category: 'category',
     currency: 'currency',
     pipeline: 'pipeline',
+    mailbox: 'mailbox',
+    hour_of_day: 'hour of day',
   },
   metrics: {
     /** WeldCRM (`rust/crates/crm-domain/src/analytics`). */
@@ -76,6 +78,13 @@ export const analytics = {
       newLeads: 'New leads',
       leadConversionRate: 'Lead conversion',
       activitiesCompleted: 'Activities completed',
+    },
+    /** WeldMail (`rust/crates/mail-domain/src/analytics`). */
+    mail: {
+      received: 'Received',
+      sent: 'Sent',
+      firstReplyTime: 'First reply time',
+      unansweredThreads: 'Unanswered threads',
     },
   } as AnalyticsMetricLabels,
 };

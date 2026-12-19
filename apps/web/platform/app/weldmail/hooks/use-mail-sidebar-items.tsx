@@ -76,9 +76,9 @@ import {
 } from '@/hooks/queries/use-settings-queries';
 import { useAppApi } from '@/lib/api/use-app-api';
 import type { MailLabelRow as MailLabel } from '@weldsuite/app-api-client/domains/mail-labels';
-import type { MailAccountRow } from '@weldsuite/app-api-client/domains/mail-accounts';
 import { isSystemLabel } from '../lib/label-config';
 import { mailAccountName } from '../lib/account-display';
+import { mailAnalyticsGroup, resolveMailAccountId } from '../lib/sidebar-routes';
 import { mailAccountScopeOption } from '../components/mail-account-avatar';
 import { getLabelColor } from '@/components/shared/conversation-list';
 import { toast } from 'sonner';
@@ -192,31 +192,6 @@ function KeywordTagInput({
       />
     </div>
   );
-}
-
-// Known static mail routes (not accountIds)
-const STATIC_MAIL_ROUTES = new Set([
-  'inbox', 'search', 'scheduled', 'snoozed', 'settings', 'setup',
-  'domains', 'ai', 'unified', 'stats', 'subscriptions',
-]);
-
-/**
- * Resolve the account the sidebar is scoped to: the accountId in the pathname
- * (absent in unified mode or on static routes), else the default/first account.
- */
-function resolveMailAccountId(
-  pathname: string | null | undefined,
-  isUnified: boolean,
-  accounts: MailAccountRow[],
-): string | undefined {
-  const accountIdMatch = !isUnified ? pathname?.match(/^\/weldmail\/([^/]+)/) : null;
-  const rawAccountId = accountIdMatch?.[1];
-  const accountId = rawAccountId && !STATIC_MAIL_ROUTES.has(rawAccountId)
-    ? rawAccountId
-    : undefined;
-  if (accountId) return accountId;
-  if (accounts.length === 0) return undefined;
-  return accounts.find((a) => a.isDefault)?.id || accounts[0]?.id;
 }
 
 /** The custom labels of a label list: system labels have their own mailbox rows. */
@@ -820,7 +795,7 @@ export function useMailSidebarItems(isActive: boolean): {
   const menuGroups: MenuGroupProps[] = [
     ...(hasEmailAccounts ? [accountSwitcherGroup] : []),
     mailboxGroup,
-    ...(hasEmailAccounts ? [labelsGroup] : []),
+    ...(hasEmailAccounts ? [mailAnalyticsGroup(t.mail.sidebar.analytics), labelsGroup] : []),
   ];
 
   const dialogs = (

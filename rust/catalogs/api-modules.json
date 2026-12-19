@@ -163,6 +163,7 @@
     "prefixes": [
       "/api/mail-accounts",
       "/api/mail-ai",
+      "/api/mail-analytics",
       "/api/mail-attachments",
       "/api/mail-domains",
       "/api/mail-drafts",
