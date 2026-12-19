@@ -1763,11 +1763,12 @@ mod tests {
             check("example.io", true, Some(3500.0), "USD"),
         ];
         let lines = price_lines(&names, &checks, &map).expect("priced");
+        // 8.99 + 2.00 = 10.99, rounded up to a whole euro.
         assert_eq!(
             lines[0],
             DomainLine {
                 domain: "example.com".to_owned(),
-                net: 1099
+                net: 1100
             }
         );
         assert_eq!(

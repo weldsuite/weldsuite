@@ -93,7 +93,7 @@ export const host = {
     markupEditAria: 'Modifier la marge de .{tld}',
     markupDialogTitle: 'Définir la marge',
     markupDialogTitleTld: 'Définir la marge de .{tld}',
-    markupDialogDescription: "S'ajoute au prix de gros. La recherche et le paiement de WeldHost utilisent ce prix client.",
+    markupDialogDescription: "S'ajoute au prix de gros, arrondi à l'euro supérieur. La recherche et le paiement de WeldHost utilisent ce prix client.",
     markupKindPercent: 'Pourcentage',
     markupKindAmount: 'Montant fixe',
     markupKindNone: 'Aucune marge',

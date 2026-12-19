@@ -93,7 +93,7 @@ export const host = {
     markupEditAria: 'Editar margen de .{tld}',
     markupDialogTitle: 'Establecer margen',
     markupDialogTitleTld: 'Establecer margen de .{tld}',
-    markupDialogDescription: 'Se suma al precio mayorista. La búsqueda y el pago de WeldHost usan este precio de cliente.',
+    markupDialogDescription: 'Se suma al precio mayorista y se redondea al euro entero superior. La búsqueda y el pago de WeldHost usan este precio de cliente.',
     markupKindPercent: 'Porcentaje',
     markupKindAmount: 'Importe fijo',
     markupKindNone: 'Sin margen',

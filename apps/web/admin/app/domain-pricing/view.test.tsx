@@ -43,13 +43,14 @@ describe('DomainPricingPage', () => {
     expect(html).toContain('.com');
     expect(html).toContain('.nl');
     expect(html).toContain('.xyz');
-    // .com: €10.00 wholesale, 20% margin → €12.00 to register, €14.40 to renew.
+    // .com: €10.00 wholesale, 20% margin → €12.00 to register; €14.40 to renew,
+    // rounded up to €15.00.
     expect(html).toContain('€10.00');
-    expect(html).toContain('€14.40');
+    expect(html).toContain('€15.00');
     expect(html).toContain('+20%');
-    // .nl: €1.50 margin → €11.50 to register.
+    // .nl: €1.50 margin → €11.50 to register, rounded up to €12.00; €14.00 to renew.
     expect(html).toContain('+€1.50');
-    expect(html).toContain('€11.50');
+    expect(html).toContain('€14.00');
     expect(html).toContain('€9.00');
     expect(html).toContain('popular');
     expect(html).toContain('inactive');
@@ -81,7 +82,7 @@ describe('DomainPricingPage', () => {
 
   it('shows a viewer the same prices without a button to change them', () => {
     const html = page({ canWrite: false });
-    expect(html).toContain('€14.40');
+    expect(html).toContain('€15.00');
     expect(html).not.toContain('Sync from Realtime Register');
     expect(html).not.toContain('Add TLD');
     expect(html).not.toContain('aria-label="Edit margin');

@@ -64,12 +64,22 @@ describe('parseTldInput', () => {
 });
 
 describe('customerPriceMajor', () => {
-  it('adds percent markup onto an authored renewal', () => {
-    expect(customerPriceMajor('11.00', { markupAmount: null, markupPercent: '20' })).toBe('13.20');
+  it('adds percent markup onto an authored renewal, rounded up to a whole euro', () => {
+    expect(customerPriceMajor('11.00', { markupAmount: null, markupPercent: '20' })).toBe('14.00');
+    expect(customerPriceMajor('10.68', { markupAmount: null, markupPercent: '40' })).toBe('15.00');
   });
 
-  it('prefers a fixed amount', () => {
-    expect(customerPriceMajor('8.99', { markupAmount: 200, markupPercent: '50' })).toBe('10.99');
+  it('prefers a fixed amount, rounded up to a whole euro', () => {
+    expect(customerPriceMajor('8.99', { markupAmount: 200, markupPercent: '50' })).toBe('11.00');
+  });
+
+  it('keeps a price that is already whole', () => {
+    // 10 × 1.1 is 11.000000000000002 as a float.
+    expect(customerPriceMajor('10.00', { markupAmount: null, markupPercent: '10' })).toBe('11.00');
+  });
+
+  it('keeps the wholesale price to the cent without a margin', () => {
+    expect(customerPriceMajor('10.68', { markupAmount: null, markupPercent: null })).toBe('10.68');
   });
 });
 

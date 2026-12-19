@@ -54,21 +54,28 @@ export function parseMarkupInput(kind: string, rawValue: string): { ok: true; da
   return { ok: false, code: 'invalid' };
 }
 
-/** What a customer pays for a catalogue price: a fixed margin wins over a percentage. */
+/**
+ * What a customer pays for a catalogue price: a fixed margin wins over a
+ * percentage, and a price with a margin is rounded up to a whole unit (euro).
+ * Worked in cents, as `catalog_markup` does, so a float error such as
+ * 1100.0000000000002 doesn't add a euro.
+ */
 export function customerPriceMajor(
   wholesaleMajor: string,
   markup: { markupAmount: number | null; markupPercent: string | null },
 ): string | null {
   const major = Number.parseFloat(wholesaleMajor);
   if (!Number.isFinite(major)) return null;
-  let sell = major;
+  const wholesaleCents = Math.round(major * 100);
+  let sellCents: number | null = null;
   if (markup.markupAmount != null) {
-    sell = major + markup.markupAmount / 100;
+    sellCents = wholesaleCents + markup.markupAmount;
   } else if (markup.markupPercent != null) {
     const pct = Number.parseFloat(markup.markupPercent);
-    if (Number.isFinite(pct)) sell = major * (1 + pct / 100);
+    if (Number.isFinite(pct)) sellCents = Math.round(wholesaleCents * (1 + pct / 100));
   }
-  return sell.toFixed(2);
+  const cents = sellCents == null ? wholesaleCents : Math.ceil(sellCents / 100) * 100;
+  return (cents / 100).toFixed(2);
 }
 
 export function markupKindOf(row: { markupAmount: number | null; markupPercent: string | null }): MarkupKind {

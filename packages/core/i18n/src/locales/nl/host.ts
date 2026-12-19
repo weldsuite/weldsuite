@@ -111,7 +111,7 @@ export const host = {
       markupDialogTitle: 'Marge instellen',
       markupDialogTitleTld: 'Marge instellen voor .{tld}',
       markupDialogDescription:
-        'Komt bovenop de inkoopprijs. WeldHost-zoeken en afrekenen gebruiken deze klantprijs.',
+        'Komt bovenop de inkoopprijs en wordt naar boven afgerond op hele euro’s. WeldHost-zoeken en afrekenen gebruiken deze klantprijs.',
       markupKindPercent: 'Percentage',
       markupKindAmount: 'Vast bedrag',
       markupKindNone: 'Geen marge',

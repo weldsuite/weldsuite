@@ -519,19 +519,28 @@ fn pricing_of<'a>(map: &'a [(String, Pricing)], tld: &str) -> Option<&'a Pricing
     map.iter().find(|(k, _)| k == tld).map(|(_, p)| p)
 }
 
-/// `applyCatalogMarkup`.
+/// `applyCatalogMarkup`: the catalogue's margin on top of `cents`, a fixed
+/// amount before a percentage. A price with a margin is rounded up to a
+/// whole euro; a price without one stays the wholesale price.
 fn catalog_markup(cents: f64, pricing: Option<&Pricing>) -> f64 {
     let Some(pricing) = pricing else {
         return cents;
     };
     if let Some(amount) = pricing.markup_amount {
-        return cents + f64::from(amount);
+        return up_to_whole_unit(cents + f64::from(amount));
     }
     if let Some(percent) = &pricing.markup_percent {
         let pct = parse_float(&json!(percent)).unwrap_or(f64::NAN);
-        return round(cents * (1.0 + pct / 100.0));
+        return up_to_whole_unit(cents * (1.0 + pct / 100.0));
     }
     cents
+}
+
+/// `cents` rounded to a cent, then up to the next whole unit (100 cents).
+/// Rounding to a cent first keeps a float error such as 1100.0000000000002
+/// from adding a euro.
+fn up_to_whole_unit(cents: f64) -> f64 {
+    (round(cents) / 100.0).ceil() * 100.0
 }
 
 /// `applyMarkup(wholesaleCents, pricing, wholesaleCurrency)` for a
@@ -2740,6 +2749,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::float_cmp, reason = "prices are whole cents, exact as floats")]
     fn markup_and_prices() {
         let pricing = Pricing {
             currency: Some("USD".to_owned()),
@@ -2747,16 +2757,41 @@ mod tests {
             markup_amount: None,
             markup_percent: Some("10.00".to_owned()),
         };
-        assert_eq!(apply_markup(None, Some(&pricing), None), Some(1429.0));
+        // 12.99 + 10% = 14.29, rounded up to 15.00.
+        assert_eq!(apply_markup(None, Some(&pricing), None), Some(1500.0));
         assert_eq!(
             apply_markup(Some(2000.0), Some(&pricing), Some("eur")),
-            Some(1429.0)
+            Some(1500.0)
         );
         assert_eq!(
             apply_markup(Some(2000.0), Some(&pricing), Some("usd")),
             Some(2200.0)
         );
         assert_eq!(apply_markup(None, None, None), None);
+        // Whole euros once a margin applies, from a percentage or an amount.
+        let percent = |pct: &str| Pricing {
+            currency: Some("EUR".to_owned()),
+            registration_price: None,
+            markup_amount: None,
+            markup_percent: Some(pct.to_owned()),
+        };
+        assert_eq!(catalog_markup(1068.0, Some(&percent("40.00"))), 1500.0);
+        // 1000 × 1.1 is 1100.0000000000002 as a float: still 11 euros.
+        assert_eq!(catalog_markup(1000.0, Some(&percent("10.00"))), 1100.0);
+        assert_eq!(catalog_markup(1068.0, Some(&percent("0.00"))), 1100.0);
+        let amount = Pricing {
+            markup_amount: Some(431),
+            markup_percent: None,
+            ..percent("0.00")
+        };
+        assert_eq!(catalog_markup(1068.0, Some(&amount)), 1500.0);
+        // Without a margin the wholesale price is kept to the cent.
+        let none = Pricing {
+            markup_percent: None,
+            ..percent("0.00")
+        };
+        assert_eq!(catalog_markup(1068.0, Some(&none)), 1068.0);
+        assert_eq!(catalog_markup(1068.0, None), 1068.0);
         assert!(is_fqdn("example.com"));
         assert!(!is_fqdn("-example.com"));
         assert!(!is_fqdn("example"));
