@@ -44,6 +44,8 @@ export const analytics: typeof en = {
   breakdownTitle: '{metric} por {dimension}',
   noRows: 'Nada que mostrar en este intervalo',
   other: 'Otros',
+  notSet: 'Sin indicar',
+  nowHint: 'Ahora mismo, sea cual sea el intervalo',
   dimensions: {
     owner: 'propietario',
     stage: 'etapa',
@@ -55,6 +57,19 @@ export const analytics: typeof en = {
     type: 'tipo',
     category: 'categoría',
     currency: 'moneda',
+    pipeline: 'embudo',
   },
-  metrics: {},
+  metrics: {
+    crm: {
+      wonValue: 'Valor ganado',
+      dealsWon: 'Oportunidades ganadas',
+      winRate: 'Tasa de éxito',
+      averageDealSize: 'Valor medio por oportunidad',
+      salesCycle: 'Ciclo de venta',
+      openPipelineValue: 'Embudo abierto',
+      newLeads: 'Nuevos leads',
+      leadConversionRate: 'Conversión de leads',
+      activitiesCompleted: 'Actividades completadas',
+    },
+  },
 };

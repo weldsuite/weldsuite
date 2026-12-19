@@ -222,10 +222,8 @@ fn list_filters(
 ) -> Condition {
     use crm_opportunities::{Column, Entity};
     use sea_orm::sea_query::extension::postgres::PgExpr;
-    let mut filters = Condition::all().add(Column::DeletedAt.is_null());
-    if let Some(scope) = scope {
-        filters = filters.add(Column::OwnerId.eq(scope.as_str()));
-    }
+    // The rule the Analytics overview counts by.
+    let mut filters = weldsuite_crm_domain::analytics::access::deals(scope.map(String::as_str));
     for (key, column) in [
         ("status", Column::Status),
         ("stage", Column::Stage),

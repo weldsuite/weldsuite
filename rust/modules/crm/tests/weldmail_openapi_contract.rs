@@ -77,6 +77,7 @@ fn app(db: PgPool) -> Router {
             env: Arc::default(),
         },
         chat_api: None,
+        master: None,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

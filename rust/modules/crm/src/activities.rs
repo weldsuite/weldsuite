@@ -125,10 +125,9 @@ async fn live(caller: &Caller, id: &str, scope: Option<&str>) -> Result<Option<V
 /// The list's filters (its count's conditions), in TypeScript's order.
 fn list_filters(scope: Option<&String>, param: &dyn Fn(&str) -> Option<String>) -> Condition {
     use crm_activities::Column;
-    let mut filters = Condition::all().add(Column::DeletedAt.is_null());
-    if let Some(scope) = scope {
-        filters = filters.add(Column::AssignedToId.eq(scope.as_str()));
-    }
+    // The rule the Analytics overview counts by.
+    let mut filters =
+        weldsuite_crm_domain::analytics::access::activities(scope.map(String::as_str));
     for (key, column) in [
         ("type", Column::Type),
         ("status", Column::Status),

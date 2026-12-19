@@ -53,6 +53,7 @@ export const navigation = {
     breadcrumbs: {
       absenteeism: 'Absenteeism',
       adAccounts: 'Ad accounts',
+      analytics: 'Analytics',
       announcements: 'Announcements',
       attendance: 'Attendance',
       auditLog: 'Audit log',
@@ -146,6 +147,7 @@ export const navigation = {
         people: 'People',
         notes: 'Notes',
         sequences: 'Sequences',
+        analytics: 'Analytics',
       },
       weldads: {
         overview: 'Overview',

@@ -500,6 +500,7 @@
     "Failed to fetch active AI conversations",
     "Failed to fetch activity",
     "Failed to fetch ad campaign",
+    "Failed to fetch analytics metrics",
     "Failed to fetch analytics overview",
     "Failed to fetch analytics reports",
     "Failed to fetch announcements",

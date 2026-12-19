@@ -9,6 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+weldsuite-analytics = { workspace = true }
 weldsuite-catalogs = { workspace = true }
 weldsuite-core-domain = { workspace = true }
 weldsuite-db = { workspace = true }
@@ -17,6 +18,8 @@ weldsuite-kit = { workspace = true }
 weldsuite-mail-domain = { workspace = true }
 weldsuite-ports = { workspace = true }
 weldsuite-schema = { workspace = true }
+async-trait = { workspace = true }
+jiff = { workspace = true }
 regex = { workspace = true }
 sea-orm = { workspace = true }
 serde = { workspace = true }

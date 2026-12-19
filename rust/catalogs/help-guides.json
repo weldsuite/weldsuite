@@ -4284,6 +4284,39 @@
     },
     {
       "app": "WeldCRM",
+      "description": "See how your sales are going, with deals won, win rate, deal size, sales cycle, the open pipeline, new leads and completed activities.",
+      "path": "/weldcrm/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldCRM sidebar shows how your sales are going, on one page: what you won, how fast, what is still open, and how many new leads came in.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldCRM sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Won value** | The total of the deals won in the range, by the day each deal closed. Each currency is added up on its own. |\n| **Deals won** | How many deals were won in the range. |\n| **Win rate** | Of the deals closed in the range, the share that was won (won ÷ won and lost). |\n| **Average deal size** | The average value of the deals won in the range. |\n| **Open pipeline** | The total of the deals that are open right now. It doesn't change with the range. |\n| **Sales cycle** | How long the deals won in the range took, from being created to being won: the median, with the average under it. Shorter is better. |\n| **New leads** | How many leads were created in the range. |\n| **Lead conversion** | Of the leads created in the range, the share that has been converted so far. A recent range reads low until its leads have had time to convert. |\n\nA deal counts on the day it closed: its actual close date, set when it moves to a won or lost stage, or else its expected close date.\n\nBelow the numbers, charts show the won value and the new leads day by day, and bars show the open pipeline per stage and per owner, the won value per owner, and the activities each person completed. Records without an owner show as **Not set**.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-records-count",
+          "text": "The numbers count the same deals, leads and activities your lists show you:\n\n- If you see every deal in WeldCRM, the numbers cover every deal. If you see only your own deals, they cover only yours. The same goes for leads and activities.\n- Deleted records never count.\n\nSo two people can see different numbers on the same page. Who sees which records is set in their role: see [Team and permissions](/settings/team-and-permissions).\n\nTo open Analytics at all, a role needs the WeldCRM **Analytics** permission. Workspace owners, admins, members and viewers have it.",
+          "title": "Whose records count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Pipelines and deals](/weldcrm/sales-pipeline)\n- [Companies and people](/weldcrm/manage-contacts)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldCRM",
       "description": "Keep your companies, people and deals in one place, and follow up on every customer from their record.",
       "path": "/weldcrm",
       "sections": [
@@ -4294,17 +4327,17 @@
         },
         {
           "id": "what-you-can-do",
-          "text": "- **Keep track of customers**: companies and people, with your own fields, statuses and tags.\n- **Work deals** on a pipeline board: drag a deal from stage to stage until it is won or lost.\n- **See the whole story** on each record: a timeline of emails, calls, notes, meetings, tasks and deal changes.\n- **Group records** in lists, and filter, sort and choose columns to build the view you need.\n- **Import and export** companies and people as CSV or Excel files.\n- **Plan follow-ups** as tasks linked to a record, and see yours in **My Tasks**.\n- **Send email sequences**: a series of emails and waits that runs by itself for each person you enrol.\n- **Add people automatically** from WeldMail, WeldMeet and WeldDesk.",
+          "text": "- **Keep track of customers**: companies and people, with your own fields, statuses and tags.\n- **Work deals** on a pipeline board: drag a deal from stage to stage until it is won or lost.\n- **See the whole story** on each record: a timeline of emails, calls, notes, meetings, tasks and deal changes.\n- **Group records** in lists, and filter, sort and choose columns to build the view you need.\n- **Import and export** companies and people as CSV or Excel files.\n- **Plan follow-ups** as tasks linked to a record, and see yours in **My Tasks**.\n- **Send email sequences**: a series of emails and waits that runs by itself for each person you enrol.\n- **Add people automatically** from WeldMail, WeldMeet and WeldDesk.\n- **See how sales are going** in Analytics: deals won, win rate, sales cycle, the open pipeline and new leads.",
           "title": "What you can do"
         },
         {
           "id": "where-things-are",
-          "text": "The WeldCRM sidebar has three parts.\n\n| Part | What it holds |\n| --- | --- |\n| General | **My Tasks**, **Companies**, **People**, **Notes** and **Sequences** |\n| **Lists** | Your saved groups of companies or people. **Add list** creates one. |\n| **Deals** | Your pipelines. **Add pipeline** creates one. |\n\nWeldCRM settings (customer statuses, auto-add and task scheduling) are in **Settings → Apps → WeldCRM**.",
+          "text": "The WeldCRM sidebar has three parts.\n\n| Part | What it holds |\n| --- | --- |\n| General | **My Tasks**, **Companies**, **People**, **Notes**, **Sequences** and **Analytics** |\n| **Lists** | Your saved groups of companies or people. **Add list** creates one. |\n| **Deals** | Your pipelines. **Add pipeline** creates one. |\n\nWeldCRM settings (customer statuses, auto-add and task scheduling) are in **Settings → Apps → WeldCRM**.",
           "title": "Where things are"
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Companies and people](/weldcrm/manage-contacts) | Add records one by one, by import or automatically, and mark leads |\n| [Record pages](/weldcrm/record-pages) | The record panel, its tabs, the timeline and record chat |\n| [Lists, filters and views](/weldcrm/lists-and-views) | Filter, sort, columns, custom attributes, lists and export |\n| [Pipelines and deals](/weldcrm/sales-pipeline) | Create pipelines, set up stages and move deals to won or lost |\n| [Tasks and notes](/weldcrm/tasks-and-notes) | My Tasks, notes and follow-ups on a record |\n| [Sequences](/weldcrm/sequences) | Automated email series for the people you enrol |\n| [WeldCRM settings](/weldcrm/settings) | Customer statuses, auto-add and task scheduling |\n\n**Quotes are made in WeldBooks**\nWeldCRM has no quotes of its own. Make quotes in [WeldBooks](/weldbooks); they use the same companies and people.",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Companies and people](/weldcrm/manage-contacts) | Add records one by one, by import or automatically, and mark leads |\n| [Record pages](/weldcrm/record-pages) | The record panel, its tabs, the timeline and record chat |\n| [Lists, filters and views](/weldcrm/lists-and-views) | Filter, sort, columns, custom attributes, lists and export |\n| [Pipelines and deals](/weldcrm/sales-pipeline) | Create pipelines, set up stages and move deals to won or lost |\n| [Tasks and notes](/weldcrm/tasks-and-notes) | My Tasks, notes and follow-ups on a record |\n| [Sequences](/weldcrm/sequences) | Automated email series for the people you enrol |\n| [Analytics](/weldcrm/analytics) | Won deals, win rate, sales cycle, open pipeline and new leads over a range |\n| [WeldCRM settings](/weldcrm/settings) | Customer statuses, auto-add and task scheduling |\n\n**Quotes are made in WeldBooks**\nWeldCRM has no quotes of its own. Make quotes in [WeldBooks](/weldbooks); they use the same companies and people.",
           "title": "Guides"
         },
         {

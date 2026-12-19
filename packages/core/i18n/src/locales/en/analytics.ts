@@ -47,6 +47,10 @@ export const analytics = {
   breakdownTitle: '{metric} by {dimension}',
   noRows: 'Nothing to show for this range',
   other: 'Other',
+  /** A breakdown row for the records that have no value for the dimension (key `none`). */
+  notSet: 'Not set',
+  /** Under a KPI that counts what is open now, not what happened in the range. */
+  nowHint: 'Right now, whatever the range',
   dimensions: {
     owner: 'owner',
     stage: 'stage',
@@ -58,6 +62,20 @@ export const analytics = {
     type: 'type',
     category: 'category',
     currency: 'currency',
+    pipeline: 'pipeline',
   },
-  metrics: {} as AnalyticsMetricLabels,
+  metrics: {
+    /** WeldCRM (`rust/crates/crm-domain/src/analytics`). */
+    crm: {
+      wonValue: 'Won value',
+      dealsWon: 'Deals won',
+      winRate: 'Win rate',
+      averageDealSize: 'Average deal size',
+      salesCycle: 'Sales cycle',
+      openPipelineValue: 'Open pipeline',
+      newLeads: 'New leads',
+      leadConversionRate: 'Lead conversion',
+      activitiesCompleted: 'Activities completed',
+    },
+  } as AnalyticsMetricLabels,
 };

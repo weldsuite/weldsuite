@@ -9,6 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+weldsuite-analytics = { workspace = true }
 weldsuite-auth = { workspace = true }
 weldsuite-catalogs = { workspace = true }
 weldsuite-core-domain = { workspace = true }
@@ -22,6 +23,8 @@ weldsuite-ports = { workspace = true }
 axum = { workspace = true, features = ["json", "query"] }
 futures-util = { workspace = true, features = ["alloc"] }
 http = { workspace = true }
+jiff = { workspace = true }
+serde = { workspace = true }
 serde_json = { workspace = true }
 sqlx = { workspace = true }
 time = { workspace = true }
@@ -34,6 +37,7 @@ weldsuite-schema = { workspace = true }
 # The native WeldMail apps' contacts, held against their OpenAPI file
 # (tests/weldmail_openapi_contract.rs).
 tokio = { workspace = true, features = ["macros", "rt"] }
+tower = { workspace = true }
 weldsuite-kit = { workspace = true, features = ["openapi-contract"] }
 
 [lints]

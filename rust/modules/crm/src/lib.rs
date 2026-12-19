@@ -46,7 +46,7 @@ use weldsuite_auth::AuthContext;
 use weldsuite_catalogs::entity_events::EventName;
 use weldsuite_catalogs::permission_keys as keys;
 use weldsuite_crm_domain::events::OrderedEvents;
-use weldsuite_db::{PgPool, Tenant};
+use weldsuite_db::{MasterDb, PgPool, Tenant};
 use weldsuite_events::{EventContext, iso_timestamp};
 use weldsuite_kit::validation::{Issues, json_body};
 use weldsuite_kit::{ApiError, RequestEnv};
@@ -55,22 +55,20 @@ use weldsuite_ports::FileStores;
 
 pub use weldsuite_crm_domain::CrmServices;
 
+/// What the Analytics overview and its metrics require (`APP.permission()`
+/// of `weldsuite_crm_domain::analytics`).
+const CRM_ANALYTICS_READ: &str = "weldcrm:analytics:read";
+
 /// The settings crm-api reads off its `env`, from the process environment.
 pub fn env_from_process() -> std::collections::HashMap<String, String> {
-    [
-        "R2_PUBLIC_URL",
-        "ENVIRONMENT",
-        "CF_ACCOUNT_ID",
-        "R2_SQL_API_TOKEN",
-        "R2_ANALYTICS_BUCKET",
-    ]
-    .iter()
-    .filter_map(|name| {
-        std::env::var(name)
-            .ok()
-            .map(|value| ((*name).to_owned(), value))
-    })
-    .collect()
+    ["R2_PUBLIC_URL", "ENVIRONMENT"]
+        .iter()
+        .filter_map(|name| {
+            std::env::var(name)
+                .ok()
+                .map(|value| ((*name).to_owned(), value))
+        })
+        .collect()
 }
 
 /// What the CRM handlers share: the app's ports, which a conformance request
@@ -81,6 +79,10 @@ pub struct CrmState {
     /// chat-api's record chats in this process (`CHAT_API`); `None` where the
     /// chat module isn't served, and in conformance builds ([`record_chat`]).
     pub chat_api: Option<ServiceBinding>,
+    /// The master database, where the analytics routes read the workspace's
+    /// plan; a request's own [`MasterDb`] (conformance) comes first. Without
+    /// either, the free plan's analytics allowances apply.
+    pub master: Option<PgPool>,
 }
 
 pub use record_chat::ServiceBinding;
@@ -433,7 +435,16 @@ where
             "/people/{id}/navigation",
             get(people::navigation).route_layer(need(keys::PEOPLE_READ)),
         )
-        // CRM analytics (every route: `contacts:read`)
+        // WeldCRM's Analytics overview and its metrics (ADR EVT-023)
+        .route(
+            "/crm-analytics/overview",
+            get(crm_analytics::overview).route_layer(need(CRM_ANALYTICS_READ)),
+        )
+        .route(
+            "/crm-analytics/metrics",
+            post(crm_analytics::metrics).route_layer(need(CRM_ANALYTICS_READ)),
+        )
+        // CRM analytics reports (every route: `contacts:read`)
         .route(
             "/crm-analytics",
             get(crm_analytics::list)
@@ -548,6 +559,10 @@ where
 /// request's own ports (conformance mode).
 pub(crate) struct Caller {
     pub(crate) db: PgPool,
+    /// `workspaces.id` (`ws_…`).
+    pub(crate) workspace_id: String,
+    /// The request's own master database (conformance), if any.
+    pub(crate) master: Option<PgPool>,
     pub(crate) user_id: String,
     pub(crate) permissions: Permissions,
     pub(crate) events: EventContext,
@@ -650,6 +665,11 @@ impl<S: Send + Sync> FromRequestParts<S> for Caller {
             if let (Some(auth), Some(tenant), Some(permissions)) = (auth, tenant, permissions) {
                 Ok(Self {
                     db: tenant.db.clone(),
+                    workspace_id: tenant.workspace_id.clone(),
+                    master: parts
+                        .extensions
+                        .get::<MasterDb>()
+                        .map(|master| master.0.clone()),
                     user_id: auth.user_id.clone(),
                     permissions: permissions.clone(),
                     events: EventContext::for_request(auth, tenant),

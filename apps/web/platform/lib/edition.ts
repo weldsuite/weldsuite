@@ -57,7 +57,10 @@ export const EDITION_FEATURES = [
   'credit-top-up',
   /** Paid WeldApps: subscriptions and developer payouts (Stripe). */
   'paid-apps',
-  /** Analytics pages (Cloudflare's analytics store). */
+  /**
+   * The home page's analytics widget. Every edition offers it: the apps' Analytics
+   * overviews (`/<app>/analytics`, ADR EVT-023) count from the tenant database.
+   */
   'analytics',
   /** `POST /api/search/reindex`. */
   'search-reindex',

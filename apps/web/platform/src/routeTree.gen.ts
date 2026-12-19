@@ -106,6 +106,7 @@ import { Route as WeldchatDraftsRouteImport } from './routes/weldchat/drafts'
 import { Route as WeldcommerceIndexRouteImport } from './routes/weldcommerce/index'
 import { Route as WeldconnectIndexRouteImport } from './routes/weldconnect/index'
 import { Route as WeldcrmIndexRouteImport } from './routes/weldcrm/index'
+import { Route as WeldcrmAnalyticsRouteImport } from './routes/weldcrm/analytics'
 import { Route as WeldcrmCompaniesRouteRouteImport } from './routes/weldcrm/companies/route'
 import { Route as WeldcrmPeopleRouteRouteImport } from './routes/weldcrm/people/route'
 import { Route as WelddataIndexRouteImport } from './routes/welddata/index'
@@ -162,6 +163,7 @@ import { Route as PreviewWeldboundIndexRouteImport } from './routes/preview/weld
 import { Route as PreviewWeldcalendarIndexRouteImport } from './routes/preview/weldcalendar/index'
 import { Route as PreviewWeldcallIndexRouteImport } from './routes/preview/weldcall/index'
 import { Route as PreviewWeldcommerceIndexRouteImport } from './routes/preview/weldcommerce/index'
+import { Route as PreviewWeldcrmAnalyticsRouteImport } from './routes/preview/weldcrm/analytics'
 import { Route as PreviewWeldcrmCompaniesRouteRouteImport } from './routes/preview/weldcrm/companies/route'
 import { Route as PreviewWeldcrmPeopleRouteRouteImport } from './routes/preview/weldcrm/people/route'
 import { Route as PreviewWelddataIndexRouteImport } from './routes/preview/welddata/index'
@@ -1269,6 +1271,11 @@ const WeldcrmIndexRoute = WeldcrmIndexRouteImport.update({
   path: '/',
   getParentRoute: () => WeldcrmRouteRoute,
 } as any)
+const WeldcrmAnalyticsRoute = WeldcrmAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => WeldcrmRouteRoute,
+} as any)
 const WeldcrmCompaniesRouteRoute = WeldcrmCompaniesRouteRouteImport.update({
   id: '/companies',
   path: '/companies',
@@ -1551,6 +1558,11 @@ const PreviewWeldcommerceIndexRoute =
     path: '/',
     getParentRoute: () => PreviewWeldcommerceRouteRoute,
   } as any)
+const PreviewWeldcrmAnalyticsRoute = PreviewWeldcrmAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => PreviewWeldcrmRouteRoute,
+} as any)
 const PreviewWeldcrmCompaniesRouteRoute =
   PreviewWeldcrmCompaniesRouteRouteImport.update({
     id: '/companies',
@@ -5123,6 +5135,7 @@ export interface FileRoutesByFullPath {
   '/weldchat/activity': typeof WeldchatActivityRoute
   '/weldchat/directories': typeof WeldchatDirectoriesRoute
   '/weldchat/drafts': typeof WeldchatDraftsRoute
+  '/weldcrm/analytics': typeof WeldcrmAnalyticsRoute
   '/welddesk/$': typeof WelddeskSplatRoute
   '/weldmail/link': typeof WeldmailLinkRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
@@ -5175,6 +5188,7 @@ export interface FileRoutesByFullPath {
   '/auth/login/$': typeof AuthLoginSplatRoute
   '/auth/register/$': typeof AuthRegisterSplatRoute
   '/objects/$slug/$recordId': typeof ObjectsSlugRecordIdRoute
+  '/preview/weldcrm/analytics': typeof PreviewWeldcrmAnalyticsRoute
   '/s/drive/$token': typeof SDriveTokenRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
@@ -5831,6 +5845,7 @@ export interface FileRoutesByTo {
   '/weldchat/activity': typeof WeldchatActivityRoute
   '/weldchat/directories': typeof WeldchatDirectoriesRoute
   '/weldchat/drafts': typeof WeldchatDraftsRoute
+  '/weldcrm/analytics': typeof WeldcrmAnalyticsRoute
   '/welddesk/$': typeof WelddeskSplatRoute
   '/weldmail/link': typeof WeldmailLinkRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
@@ -5876,6 +5891,7 @@ export interface FileRoutesByTo {
   '/auth/login/$': typeof AuthLoginSplatRoute
   '/auth/register/$': typeof AuthRegisterSplatRoute
   '/objects/$slug/$recordId': typeof ObjectsSlugRecordIdRoute
+  '/preview/weldcrm/analytics': typeof PreviewWeldcrmAnalyticsRoute
   '/s/drive/$token': typeof SDriveTokenRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
@@ -6591,6 +6607,7 @@ export interface FileRoutesById {
   '/weldchat/activity': typeof WeldchatActivityRoute
   '/weldchat/directories': typeof WeldchatDirectoriesRoute
   '/weldchat/drafts': typeof WeldchatDraftsRoute
+  '/weldcrm/analytics': typeof WeldcrmAnalyticsRoute
   '/welddesk/$': typeof WelddeskSplatRoute
   '/weldmail_/link': typeof WeldmailLinkRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
@@ -6643,6 +6660,7 @@ export interface FileRoutesById {
   '/auth/login/$': typeof AuthLoginSplatRoute
   '/auth/register/$': typeof AuthRegisterSplatRoute
   '/objects/$slug/$recordId': typeof ObjectsSlugRecordIdRoute
+  '/preview/weldcrm/analytics': typeof PreviewWeldcrmAnalyticsRoute
   '/s/drive/$token': typeof SDriveTokenRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
@@ -7367,6 +7385,7 @@ export interface FileRouteTypes {
     | '/weldchat/activity'
     | '/weldchat/directories'
     | '/weldchat/drafts'
+    | '/weldcrm/analytics'
     | '/welddesk/$'
     | '/weldmail/link'
     | '/weldsocial/$'
@@ -7419,6 +7438,7 @@ export interface FileRouteTypes {
     | '/auth/login/$'
     | '/auth/register/$'
     | '/objects/$slug/$recordId'
+    | '/preview/weldcrm/analytics'
     | '/s/drive/$token'
     | '/s/panel/$token'
     | '/settings/apps/social'
@@ -8075,6 +8095,7 @@ export interface FileRouteTypes {
     | '/weldchat/activity'
     | '/weldchat/directories'
     | '/weldchat/drafts'
+    | '/weldcrm/analytics'
     | '/welddesk/$'
     | '/weldmail/link'
     | '/weldsocial/$'
@@ -8120,6 +8141,7 @@ export interface FileRouteTypes {
     | '/auth/login/$'
     | '/auth/register/$'
     | '/objects/$slug/$recordId'
+    | '/preview/weldcrm/analytics'
     | '/s/drive/$token'
     | '/s/panel/$token'
     | '/settings/apps/social'
@@ -8834,6 +8856,7 @@ export interface FileRouteTypes {
     | '/weldchat/activity'
     | '/weldchat/directories'
     | '/weldchat/drafts'
+    | '/weldcrm/analytics'
     | '/welddesk/$'
     | '/weldmail_/link'
     | '/weldsocial/$'
@@ -8886,6 +8909,7 @@ export interface FileRouteTypes {
     | '/auth/login/$'
     | '/auth/register/$'
     | '/objects/$slug/$recordId'
+    | '/preview/weldcrm/analytics'
     | '/s/drive/$token'
     | '/s/panel/$token'
     | '/settings/apps/social'
@@ -10296,6 +10320,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldcrmIndexRouteImport
       parentRoute: typeof WeldcrmRouteRoute
     }
+    '/weldcrm/analytics': {
+      id: '/weldcrm/analytics'
+      path: '/analytics'
+      fullPath: '/weldcrm/analytics'
+      preLoaderRoute: typeof WeldcrmAnalyticsRouteImport
+      parentRoute: typeof WeldcrmRouteRoute
+    }
     '/weldcrm/companies': {
       id: '/weldcrm/companies'
       path: '/companies'
@@ -10687,6 +10718,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/preview/weldcommerce/'
       preLoaderRoute: typeof PreviewWeldcommerceIndexRouteImport
       parentRoute: typeof PreviewWeldcommerceRouteRoute
+    }
+    '/preview/weldcrm/analytics': {
+      id: '/preview/weldcrm/analytics'
+      path: '/analytics'
+      fullPath: '/preview/weldcrm/analytics'
+      preLoaderRoute: typeof PreviewWeldcrmAnalyticsRouteImport
+      parentRoute: typeof PreviewWeldcrmRouteRoute
     }
     '/preview/weldcrm/companies': {
       id: '/preview/weldcrm/companies'
@@ -15824,6 +15862,7 @@ const WeldcrmPeopleRouteRouteWithChildren =
 interface WeldcrmRouteRouteChildren {
   WeldcrmCompaniesRouteRoute: typeof WeldcrmCompaniesRouteRouteWithChildren
   WeldcrmPeopleRouteRoute: typeof WeldcrmPeopleRouteRouteWithChildren
+  WeldcrmAnalyticsRoute: typeof WeldcrmAnalyticsRoute
   WeldcrmIndexRoute: typeof WeldcrmIndexRoute
   WeldcrmNotesIndexRoute: typeof WeldcrmNotesIndexRoute
   WeldcrmSequencesIndexRoute: typeof WeldcrmSequencesIndexRoute
@@ -15838,6 +15877,7 @@ interface WeldcrmRouteRouteChildren {
 const WeldcrmRouteRouteChildren: WeldcrmRouteRouteChildren = {
   WeldcrmCompaniesRouteRoute: WeldcrmCompaniesRouteRouteWithChildren,
   WeldcrmPeopleRouteRoute: WeldcrmPeopleRouteRouteWithChildren,
+  WeldcrmAnalyticsRoute: WeldcrmAnalyticsRoute,
   WeldcrmIndexRoute: WeldcrmIndexRoute,
   WeldcrmNotesIndexRoute: WeldcrmNotesIndexRoute,
   WeldcrmSequencesIndexRoute: WeldcrmSequencesIndexRoute,
@@ -17105,6 +17145,7 @@ const PreviewWeldcrmPeopleRouteRouteWithChildren =
 interface PreviewWeldcrmRouteRouteChildren {
   PreviewWeldcrmCompaniesRouteRoute: typeof PreviewWeldcrmCompaniesRouteRouteWithChildren
   PreviewWeldcrmPeopleRouteRoute: typeof PreviewWeldcrmPeopleRouteRouteWithChildren
+  PreviewWeldcrmAnalyticsRoute: typeof PreviewWeldcrmAnalyticsRoute
   PreviewWeldcrmPipelineIdIndexRoute: typeof PreviewWeldcrmPipelineIdIndexRoute
 }
 
@@ -17112,6 +17153,7 @@ const PreviewWeldcrmRouteRouteChildren: PreviewWeldcrmRouteRouteChildren = {
   PreviewWeldcrmCompaniesRouteRoute:
     PreviewWeldcrmCompaniesRouteRouteWithChildren,
   PreviewWeldcrmPeopleRouteRoute: PreviewWeldcrmPeopleRouteRouteWithChildren,
+  PreviewWeldcrmAnalyticsRoute: PreviewWeldcrmAnalyticsRoute,
   PreviewWeldcrmPipelineIdIndexRoute: PreviewWeldcrmPipelineIdIndexRoute,
 }
 

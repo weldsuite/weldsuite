@@ -23,6 +23,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to fetch activity": "No se pudo obtener la actividad",
   "Failed to fetch ad campaign": "No se pudo obtener la campaña publicitaria",
   "Failed to fetch analytics overview": "No se pudo obtener el resumen de analíticas",
+  "Failed to fetch analytics metrics": "No se pudieron obtener las métricas de analíticas",
   "Failed to fetch analytics reports": "No se pudieron obtener los informes de analíticas",
   "Failed to fetch announcements": "No se pudieron obtener los anuncios",
   "Failed to fetch article": "No se pudo obtener el artículo",

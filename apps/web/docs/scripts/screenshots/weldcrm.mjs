@@ -1,5 +1,6 @@
 // WeldCRM: the People table (weldcrm/index.md), the Add person dialog
-// (weldcrm/manage-contacts.md) and a pipeline board (weldcrm/sales-pipeline.md).
+// (weldcrm/manage-contacts.md), a pipeline board (weldcrm/sales-pipeline.md)
+// and the Analytics overview (weldcrm/analytics.md).
 // The fixtures come from the support videos (`../videos/weldcrm-*.mjs`);
 // `extend` adds more people and deals, in euros and with EU phone numbers.
 import contactsVideo from '../videos/weldcrm-manage-contacts.mjs'
@@ -180,6 +181,134 @@ const deals = [
 
 const pipelineRoutes = extend(pipelineVideo.mockRoutes, [...shared, ['GET /api/opportunities', () => list(deals)]])
 
+// The Analytics overview (weldcrm/analytics.md): the last 30 days, compared
+// with the 30 before, in the shape `GET /api/crm-analytics/overview` answers.
+const isoDay = (d) => daysAgo(d).slice(0, 10)
+const eur = (euros) => ({ kind: 'money', totals: euros ? [{ currency: 'EUR', minor: Math.round(euros * 100) }] : [] })
+const count = (value) => ({ kind: 'count', value })
+const change = (direction, percent, good) => ({ direction, percent, good })
+
+/** A catalogue entry, as the overview lists it. */
+function metric(id, labelKey, kind, extra = {}) {
+  return {
+    id, app: 'weldcrm', labelKey, description: '', kind, polarity: 'higher_is_better', buckets: [], dimensions: [],
+    filters: [], compare: true, source: 'live', headline: false, ...extra,
+  }
+}
+
+// Won deals and new leads per day, oldest first: steady, with a few big days.
+const wonByDay = [0, 0, 4800, 0, 0, 0, 0, 9800, 0, 0, 0, 0, 0, 0, 6200, 0, 0, 0, 0, 0, 7300, 0, 0, 0, 12000, 0, 0, 0, 8500, 0]
+const wonBefore = [0, 0, 0, 5600, 0, 0, 0, 0, 0, 7900, 0, 0, 0, 0, 0, 0, 11800, 0, 0, 0, 0, 0, 6400, 0, 0, 0, 0, 9500, 0, 0]
+const leadsByDay = [2, 3, 1, 0, 0, 4, 2, 3, 2, 1, 0, 0, 3, 2, 4, 3, 2, 0, 0, 3, 2, 3, 4, 2, 0, 0, 3, 4, 3, 5]
+const leadsBefore = [1, 2, 2, 0, 0, 3, 2, 1, 2, 2, 0, 0, 2, 3, 1, 2, 2, 0, 0, 2, 3, 2, 1, 2, 0, 0, 2, 3, 2, 3]
+const day = (i) => isoDay(29 - i)
+const dayBefore = (i) => isoDay(59 - i)
+const points = (values, at, value) => values.map((v, i) => ({ start: at(i), value: value(v) }))
+const row = (key, label, value) => ({ key, label, value, previous: null })
+
+const analyticsOverview = {
+  app: 'weldcrm',
+  asOf: new Date().toISOString(),
+  range: {
+    key: 'last_30_days',
+    from: isoDay(29),
+    to: isoDay(0),
+    timeZone: 'Europe/Amsterdam',
+    bucket: 'day',
+    previous: { from: isoDay(59), to: isoDay(30) },
+    limited: false,
+  },
+  metrics: [
+    metric('crm.won_value', 'crm.wonValue', 'money', { buckets: ['day', 'week', 'month'], dimensions: ['owner', 'pipeline'], headline: true }),
+    metric('crm.deals_won', 'crm.dealsWon', 'count', { buckets: ['day', 'week', 'month'], headline: true }),
+    metric('crm.win_rate', 'crm.winRate', 'ratio', { headline: true }),
+    metric('crm.average_deal_size', 'crm.averageDealSize', 'money'),
+    metric('crm.open_pipeline_value', 'crm.openPipelineValue', 'money', { dimensions: ['stage', 'owner', 'pipeline'], compare: false }),
+    metric('crm.sales_cycle', 'crm.salesCycle', 'duration', { polarity: 'lower_is_better' }),
+    metric('crm.new_leads', 'crm.newLeads', 'count', { buckets: ['day', 'week', 'month'], dimensions: ['source', 'owner'], headline: true }),
+    metric('crm.lead_conversion_rate', 'crm.leadConversionRate', 'ratio'),
+    metric('crm.activities_completed', 'crm.activitiesCompleted', 'count', { dimensions: ['owner', 'type'] }),
+  ],
+  kpis: [
+    { metric: 'crm.won_value', value: eur(48600), previous: eur(41200), change: change('up', 18, true) },
+    { metric: 'crm.deals_won', value: count(9), previous: count(7), change: change('up', 28.6, true) },
+    {
+      metric: 'crm.win_rate',
+      value: { kind: 'ratio', numerator: 9, denominator: 14, value: 0.6429 },
+      previous: { kind: 'ratio', numerator: 7, denominator: 13, value: 0.5385 },
+      change: change('up', 19.4, true),
+    },
+    { metric: 'crm.average_deal_size', value: eur(5400), previous: eur(5885.71), change: change('down', -8.3, false) },
+    { metric: 'crm.open_pipeline_value', value: eur(125550), previous: null, change: null },
+    {
+      metric: 'crm.sales_cycle',
+      value: { kind: 'duration', medianSeconds: 23 * 86_400 + 4 * 3_600, averageSeconds: 26 * 86_400, count: 9 },
+      previous: { kind: 'duration', medianSeconds: 27 * 86_400, averageSeconds: 29 * 86_400, count: 7 },
+      change: change('down', -14.2, true),
+    },
+    { metric: 'crm.new_leads', value: count(64), previous: count(52), change: change('up', 23.1, true) },
+    {
+      metric: 'crm.lead_conversion_rate',
+      value: { kind: 'ratio', numerator: 11, denominator: 64, value: 0.1719 },
+      previous: { kind: 'ratio', numerator: 10, denominator: 52, value: 0.1923 },
+      change: change('down', -10.6, false),
+    },
+  ],
+  series: [
+    { metric: 'crm.won_value', bucket: 'day', points: points(wonByDay, day, eur), previous: points(wonBefore, dayBefore, eur) },
+    { metric: 'crm.new_leads', bucket: 'day', points: points(leadsByDay, day, count), previous: points(leadsBefore, dayBefore, count) },
+  ],
+  breakdowns: [
+    {
+      metric: 'crm.open_pipeline_value',
+      dimension: 'stage',
+      rows: [
+        row('stg_qualified', 'Qualified', eur(31800)),
+        row('stg_negotiation', 'Negotiation', eur(31000)),
+        row('stg_lead', 'Lead', eur(36000)),
+        row('stg_proposal', 'Proposal', eur(24950)),
+      ].sort((a, b) => b.value.totals[0].minor - a.value.totals[0].minor),
+      other: null,
+    },
+    {
+      metric: 'crm.open_pipeline_value',
+      dimension: 'owner',
+      rows: [
+        row('user_alex', 'Alex Morgan', eur(58300)),
+        row('user_priya', 'Priya Shah', eur(42500)),
+        row('user_tom', 'Tom Jansen', eur(22000)),
+        row('none', 'Not set', eur(2750)),
+      ],
+      other: null,
+    },
+    {
+      metric: 'crm.won_value',
+      dimension: 'owner',
+      rows: [
+        row('user_priya', 'Priya Shah', eur(22300)),
+        row('user_alex', 'Alex Morgan', eur(17800)),
+        row('user_tom', 'Tom Jansen', eur(8500)),
+      ],
+      other: null,
+    },
+    {
+      metric: 'crm.activities_completed',
+      dimension: 'owner',
+      rows: [
+        row('user_tom', 'Tom Jansen', count(46)),
+        row('user_alex', 'Alex Morgan', count(38)),
+        row('user_priya', 'Priya Shah', count(31)),
+      ],
+      other: null,
+    },
+  ],
+}
+
+const analyticsRoutes = extend(pipelineVideo.mockRoutes, [
+  ...shared,
+  ['GET /api/crm-analytics/overview', () => ({ data: analyticsOverview })],
+])
+
 export default [
   moduleShot('weldcrm-people.png', '/weldcrm/people', 'text=Hannah Whitfield', {
     selector: '[data-video-frame]',
@@ -199,6 +328,13 @@ export default [
       await dialog.getByLabel('Email').fill('taylor.brooks@example.com')
       await dialog.getByLabel('Job Title').fill('Head of Operations')
       await dialog.getByLabel('Direct Phone').fill('+31 20 794 1420')
+    },
+  }),
+  moduleShot('weldcrm-analytics.png', '/weldcrm/analytics', 'text=Open pipeline', {
+    selector: '[data-video-frame]',
+    mockRoutes: analyticsRoutes,
+    steps: async (page) => {
+      await page.mouse.move(160, 800)
     },
   }),
   moduleShot('weldcrm-pipeline.png', `/weldcrm/pipeline/${PIPELINE}`, 'text=Website redesign', {
