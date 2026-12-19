@@ -1,15 +1,17 @@
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
+import { format, isValid, parse } from 'date-fns';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
-import { Input } from '@weldsuite/ui/components/input';
+import { DatePicker } from '@weldsuite/ui/components/date-picker';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCreateDelegation, useDelegations, useDeleteDelegation } from '@/hooks/queries/use-flow-approvals-queries';
 import { formatDate } from '@/app/weldflow/_approvals/format';
+import { formatMediumDate, useDateLocale } from '@/lib/i18n/date-locale';
 import type { MemberOption } from '@/app/weldflow/_approvals/use-member-names';
 
 interface DelegationDialogProps {
@@ -20,6 +22,15 @@ interface DelegationDialogProps {
   nameOf: (userId: string | null | undefined) => string;
 }
 
+/** The form keeps each day as a local `yyyy-MM-dd` string. */
+const DAY = 'yyyy-MM-dd';
+
+/** A `yyyy-MM-dd` value as a date, or undefined when empty or not a date. */
+function toDay(value: string): Date | undefined {
+  const parsed = value ? parse(value, DAY, new Date()) : undefined;
+  return parsed && isValid(parsed) ? parsed : undefined;
+}
+
 function toIso(localDate: string, endOfDay: boolean): string {
   return new Date(`${localDate}T${endOfDay ? '23:59:59' : '00:00:00'}`).toISOString();
 }
@@ -27,6 +38,7 @@ function toIso(localDate: string, endOfDay: boolean): string {
 /** Hand the caller's reviews to a member for a period, and list the delegations in force. */
 export function DelegationDialog({ open, onOpenChange, members, currentUserId, nameOf }: Readonly<DelegationDialogProps>) {
   const { t, language } = useI18n();
+  const { dateFnsLocale } = useDateLocale();
   const copy = t.flowApprovals.reviews.delegation;
   const create = useCreateDelegation();
   const remove = useDeleteDelegation();
@@ -40,7 +52,7 @@ export function DelegationDialog({ open, onOpenChange, members, currentUserId, n
     })
     .refine((value) => !value.startsAt || !value.endsAt || value.endsAt >= value.startsAt, { path: ['endsAt'], message: copy.periodInvalid });
   type Values = z.infer<typeof schema>;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = format(new Date(), DAY);
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { delegateId: '', startsAt: today, endsAt: today } });
 
   const submit = form.handleSubmit(async (values) => {
@@ -55,6 +67,7 @@ export function DelegationDialog({ open, onOpenChange, members, currentUserId, n
 
   const options = members.filter((member) => member.userId !== currentUserId);
   const errors = form.formState.errors;
+  const startDay = toDay(form.watch('startsAt'));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -83,15 +96,37 @@ export function DelegationDialog({ open, onOpenChange, members, currentUserId, n
             {errors.delegateId ? <p role="alert" className="text-xs text-destructive">{errors.delegateId.message}</p> : null}
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-sm font-medium" htmlFor="delegate-start">{copy.start}</label>
-              <Input id="delegate-start" type="date" {...form.register('startsAt')} />
-            </div>
-            <div className="space-y-1">
-              <label className="text-sm font-medium" htmlFor="delegate-end">{copy.end}</label>
-              <Input id="delegate-end" type="date" {...form.register('endsAt')} />
-              {errors.endsAt ? <p role="alert" className="text-xs text-destructive">{errors.endsAt.message}</p> : null}
-            </div>
+            {(['startsAt', 'endsAt'] as const).map((name) => {
+              const id = name === 'startsAt' ? 'delegate-start' : 'delegate-end';
+              const error = errors[name];
+              return (
+                <div key={name} className="space-y-1">
+                  <label className="text-sm font-medium" htmlFor={id}>
+                    {name === 'startsAt' ? copy.start : copy.end}
+                  </label>
+                  <Controller
+                    control={form.control}
+                    name={name}
+                    render={({ field }) => (
+                      <DatePicker
+                        id={id}
+                        ref={field.ref}
+                        onBlur={field.onBlur}
+                        date={toDay(field.value)}
+                        onDateChange={(date) => field.onChange(date ? format(date, DAY) : '')}
+                        placeholder={copy.pickDate}
+                        locale={dateFnsLocale}
+                        formatDate={(date) => formatMediumDate(date, language)}
+                        // Until can't come before From.
+                        disabledDays={name === 'endsAt' && startDay ? { before: startDay } : undefined}
+                        aria-invalid={error ? true : undefined}
+                      />
+                    )}
+                  />
+                  {error ? <p role="alert" className="text-xs text-destructive">{error.message}</p> : null}
+                </div>
+              );
+            })}
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

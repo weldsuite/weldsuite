@@ -11,7 +11,7 @@ description: Answer everything that waits for your approval in WeldFlow from one
 
 Click **My reviews** in the WeldFlow sidebar. The number next to it shows how many reviews are waiting for you.
 
-Choose what to see:
+Use the menu at the top of the list to choose what to see:
 
 | View | Shows |
 | --- | --- |
@@ -19,7 +19,7 @@ Choose what to see:
 | **Sent by me** | What you asked others to approve, and where it stands |
 | **Done** | Reviews you have answered |
 
-Filter on the type of review to see only one kind.
+Click **Filter** to see only one type of review.
 
 ---
 
@@ -40,17 +40,18 @@ Filter on the type of review to see only one kind.
 
 ## Answer a review
 
-1. Click a review. The panel explains **Why you** were asked, **What it means** (for example the cost and schedule impact), the other **Approvers** and the linked records.
-2. Optionally add a **Comment** for the others.
-3. Choose your answer:
+1. Click a review. It opens next to the list and explains **Why you** were asked, **What it means** (for example the cost and schedule impact), the linked records and the **Approvers**.
+2. At the bottom, click your answer:
    - **Approve**
    - **Approve with conditions**: approve, with the conditions in your comment.
    - **Decline**
    - **Ask for more information**
+3. A reply box opens. Optionally add a **Comment** for the others.
+4. Click the answer button in the box, or press Ctrl+Enter (Cmd+Enter on a Mac), to send it.
 
 A comment is required when you decline or set conditions.
 
-When there are several approvers, they may answer in steps. A step that waits for an earlier one shows **Waiting for an earlier step**.
+When there are several approvers, they may answer in steps. The **Approvers** table lists each step with who has answered, when, and their comment. A step that waits for an earlier one shows **Waiting for an earlier step** in the list.
 
 A time entry can only be approved or declined.
 

@@ -125,7 +125,6 @@ export function BreakdownTable({ finance }: Readonly<{ finance: ProjectFinance }
         <h2 id="finance-breakdown-title" className="text-sm font-semibold">
           {b.title}
         </h2>
-        <span className="text-xs text-muted-foreground">{b.subtitle}</span>
       </div>
       <EntityList<Item>
         items={items}

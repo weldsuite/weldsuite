@@ -39,22 +39,22 @@ Search with **Search projects...**, and filter on **Status**, **Priority** or **
 
 ### Score and approve
 
-Requests move through **New**, **Assessing**, **Approved**, **Rejected** and **Converted**. The **Ranked by score** table puts the best ones on top, with their cost, value and needs.
+Requests move through **New**, **Assessing**, **Approved**, **Rejected** and **Converted**. The list groups open requests by status, with the best score first, and shows their score, cost and value. Click **Filter** to see only one status, such as rejected or converted requests.
 
-1. Click a request to see **How the score adds up**, its payback time and the **Free capacity** for its period.
+1. Click a request to open it next to the list and see **How the score adds up**, its payback time and the **Free capacity** for its period.
 2. Members of the portfolio board rate the criteria, from 1 to 5.
 3. Click **Submit to the board**. Every board member has to approve; they answer in [My reviews](/weldflow/approvals).
 4. Once it is approved, click **Create project**, give the project a name and dates, and click **Create project**. The project is linked to the request.
 
 ### The scoring model
 
-Portfolio managers set the **Scoring model**: the weight of each criterion (the weights add up to 100%), the members of the **Portfolio board** and the **Expense approval limit**. Lower risk and lower effort score higher. Changing a weight re-ranks every open request. Click **Save model**.
+Portfolio managers set the **Scoring model**, under **Filter** → **Scoring model** on the requests list: the weight of each criterion (the weights add up to 100%), the members of the **Portfolio board** and the **Expense approval limit**. Lower risk and lower effort score higher. Changing a weight re-ranks every open request. Click **Save model**.
 
 ---
 
 ## Roadmap
 
-Open **Intake** and switch to **Roadmap** to see projects and requests on one timeline:
+Open **Intake** and switch to **Roadmap** with the menu at the top left to see projects and requests on one timeline:
 
 - **Running**: projects in progress.
 - **Approved, not started**: approved requests and projects that haven't started yet.

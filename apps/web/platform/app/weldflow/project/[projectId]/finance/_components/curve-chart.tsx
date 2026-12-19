@@ -30,6 +30,24 @@ const SERIES: readonly Series[] = ['planned', 'earned', 'actual', 'forecast'];
 const AXIS_LABEL = 'fill-muted-foreground text-xs tabular-nums';
 /** A 1px rule's y on the middle of a pixel row, so the baseline is one sharp row (as on the WeldBooks chart). */
 const onPixelRow = (y: number) => Math.round(y - 0.5) + 0.5;
+/** How far back the flat lines of a curve with no history start. */
+const EMPTY_SPAN_MS = 28 * 24 * 60 * 60 * 1000;
+
+/**
+ * The points to draw. A curve with one point (no snapshots, no dates) draws no
+ * line, so it gets a starting point four weeks earlier and its missing figures
+ * count as nothing: the lines then run flat along zero until there is data.
+ */
+function drawablePoints(points: readonly CurvePoint[], now: number): CurvePoint[] {
+  if (points.length > 1) return [...points];
+  const at = points[0]?.t ?? now;
+  const zero = (n: number | null | undefined) => n ?? 0;
+  const only = points[0];
+  return [
+    { t: at - EMPTY_SPAN_MS, planned: 0, earned: 0, actual: 0 },
+    { ...only, t: at, planned: zero(only?.planned), earned: zero(only?.earned), actual: zero(only?.actual) },
+  ];
+}
 
 /** A short line in a series' colour, dashed where the chart's line is. */
 function Swatch({ series }: Readonly<{ series: Series }>) {
@@ -73,8 +91,9 @@ export function CurveChart({
   const startMs = toMs(startDate);
   const endMs = toMs(endDate);
   const curve = useMemo(() => buildCurve(snapshots, finance, endMs, now, startMs), [snapshots, finance, endMs, now, startMs]);
-  const first = curve.points[0]?.t;
-  const last = curve.points.at(-1)?.t;
+  const points = useMemo(() => drawablePoints(curve.points, now), [curve.points, now]);
+  const first = points[0]?.t;
+  const last = points.at(-1)?.t;
   // The year only when the curve runs over New Year.
   const withYear = first !== undefined && last !== undefined && new Date(first).getFullYear() !== new Date(last).getFullYear();
 
@@ -83,9 +102,8 @@ export function CurveChart({
   const date = (t: number) =>
     new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'short', year: withYear ? 'numeric' : undefined }).format(new Date(t));
 
-  const current = curve.points.find((p) => p.t === now);
+  const current = points.find((p) => p.t === now);
   const label = format(c.label, { planned: value(current?.planned), earned: value(current?.earned), actual: value(current?.actual) });
-  const hasCurve = curve.budget !== null;
   const names: Record<Series, string> = { planned: c.planned, earned: c.earned, actual: c.actual, forecast: c.forecast };
   const config = Object.fromEntries(SERIES.map((series) => [series, { label: names[series], color: COLORS[series] }])) satisfies ChartConfig;
 
@@ -98,84 +116,80 @@ export function CurveChart({
         {curve.forecast === null ? null : <Figure series="forecast" label={c.forecast} value={value(curve.forecast)} />}
       </div>
 
-      {hasCurve ? (
-        <div role="img" aria-label={label}>
-          <ChartContainer config={config} className="aspect-auto h-[440px] w-full">
-            <LineChart accessibilityLayer data={curve.points} margin={{ top: 20, left: 0, right: 0, bottom: 0 }}>
-              <CartesianGrid
-                vertical={false}
-                stroke="var(--border)"
-                horizontalCoordinatesGenerator={({ offset }: { offset: { top?: number; height?: number } }) => [
-                  onPixelRow((offset.top ?? 0) + (offset.height ?? 0)),
-                ]}
-              />
-              {/* A tenth of headroom, so the top line and the budget's label clear the top edge. */}
-              <YAxis hide width={0} domain={[0, (max: number) => (max > 0 ? max * 1.1 : 1)]} />
-              <XAxis
-                type="number"
-                dataKey="t"
-                scale="time"
-                domain={['dataMin', 'dataMax']}
-                ticks={first !== undefined && last !== undefined ? [first, last] : []}
-                interval={0}
-                tickLine={false}
-                axisLine={false}
-                tick={({ x, y, payload, index }: { x: number; y: number; payload: { value: number }; index: number }) => (
-                  <text x={x} y={y + 14} textAnchor={index === 0 ? 'start' : 'end'} className={AXIS_LABEL}>
-                    {date(payload.value)}
-                  </text>
-                )}
-              />
-              <ChartTooltip
-                {...FOLLOWING_TOOLTIP_PROPS}
-                cursor={{ stroke: 'var(--border)' }}
-                content={(props) => (
-                  <FollowingTooltip active={props.active} coordinate={props.coordinate}>
-                    <ChartTooltipContent
-                      active={props.active}
-                      payload={(props.payload ?? []).filter((item) => item.value !== null && item.value !== undefined)}
-                      labelFormatter={(_, payload) => date(Number((payload?.[0]?.payload as CurvePoint | undefined)?.t))}
-                      formatter={(n, name) => {
-                        const series = name as Series;
-                        return <ChartTooltipRow label={names[series]} color={COLORS[series]} dashed={DASHED[series]} value={value(Number(n))} />;
-                      }}
-                    />
-                  </FollowingTooltip>
-                )}
-              />
-              {curve.budget === null ? null : (
-                <ReferenceLine
-                  y={curve.budget}
-                  ifOverflow="extendDomain"
-                  stroke="var(--border)"
-                  strokeDasharray="2 4"
-                  label={{
-                    value: curve.percent ? c.budgetPercent : format(c.budget, { amount: value(curve.budget) }),
-                    position: 'insideTopLeft',
-                    className: AXIS_LABEL,
-                  }}
-                />
+      <div role="img" aria-label={label}>
+        <ChartContainer config={config} className="aspect-auto h-[440px] w-full">
+          <LineChart accessibilityLayer data={points} margin={{ top: 20, left: 0, right: 0, bottom: 0 }}>
+            <CartesianGrid
+              vertical={false}
+              stroke="var(--border)"
+              horizontalCoordinatesGenerator={({ offset }: { offset: { top?: number; height?: number } }) => [
+                onPixelRow((offset.top ?? 0) + (offset.height ?? 0)),
+              ]}
+            />
+            {/* A tenth of headroom, so the top line and the budget's label clear the top edge. */}
+            <YAxis hide width={0} domain={[0, (max: number) => (max > 0 ? max * 1.1 : 1)]} />
+            <XAxis
+              type="number"
+              dataKey="t"
+              scale="time"
+              domain={['dataMin', 'dataMax']}
+              ticks={first !== undefined && last !== undefined ? [first, last] : []}
+              interval={0}
+              tickLine={false}
+              axisLine={false}
+              tick={({ x, y, payload, index }: { x: number; y: number; payload: { value: number }; index: number }) => (
+                <text x={x} y={y + 14} textAnchor={index === 0 ? 'start' : 'end'} className={AXIS_LABEL}>
+                  {date(payload.value)}
+                </text>
               )}
-              {SERIES.map((series) => (
-                <Line
-                  key={series}
-                  dataKey={series}
-                  type="linear"
-                  stroke={`var(--color-${series})`}
-                  strokeWidth={DASHED[series] ? 1.5 : 2}
-                  strokeDasharray={DASHED[series] ? '4 4' : undefined}
-                  dot={false}
-                  activeDot={{ r: 4, fill: COLORS[series], stroke: 'var(--background)', strokeWidth: 2 }}
-                  connectNulls
-                  isAnimationActive={false}
-                />
-              ))}
-            </LineChart>
-          </ChartContainer>
-        </div>
-      ) : (
-        <p className="py-10 text-center text-sm text-muted-foreground">{c.empty}</p>
-      )}
+            />
+            <ChartTooltip
+              {...FOLLOWING_TOOLTIP_PROPS}
+              cursor={{ stroke: 'var(--border)' }}
+              content={(props) => (
+                <FollowingTooltip active={props.active} coordinate={props.coordinate}>
+                  <ChartTooltipContent
+                    active={props.active}
+                    payload={(props.payload ?? []).filter((item) => item.value !== null && item.value !== undefined)}
+                    labelFormatter={(_, payload) => date(Number((payload?.[0]?.payload as CurvePoint | undefined)?.t))}
+                    formatter={(n, name) => {
+                      const series = name as Series;
+                      return <ChartTooltipRow label={names[series]} color={COLORS[series]} dashed={DASHED[series]} value={value(Number(n))} />;
+                    }}
+                  />
+                </FollowingTooltip>
+              )}
+            />
+            {curve.budget === null ? null : (
+              <ReferenceLine
+                y={curve.budget}
+                ifOverflow="extendDomain"
+                stroke="var(--border)"
+                strokeDasharray="2 4"
+                label={{
+                  value: curve.percent ? c.budgetPercent : format(c.budget, { amount: value(curve.budget) }),
+                  position: 'insideTopLeft',
+                  className: AXIS_LABEL,
+                }}
+              />
+            )}
+            {SERIES.map((series) => (
+              <Line
+                key={series}
+                dataKey={series}
+                type="linear"
+                stroke={`var(--color-${series})`}
+                strokeWidth={DASHED[series] ? 1.5 : 2}
+                strokeDasharray={DASHED[series] ? '4 4' : undefined}
+                dot={false}
+                activeDot={{ r: 4, fill: COLORS[series], stroke: 'var(--background)', strokeWidth: 2 }}
+                connectNulls
+                isAnimationActive={false}
+              />
+            ))}
+          </LineChart>
+        </ChartContainer>
+      </div>
     </section>
   );
 }
