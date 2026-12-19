@@ -44,5 +44,6 @@ If your organisation needs a signed copy of the agreement, ask for one through t
 ## Next steps
 
 - [AI and services outside the EU](/settings/ai)
+- [Export all your workspace data](/settings/data-export)
 - [Single sign-on](/settings/single-sign-on)
 - [Activity log](/settings/activity-log)

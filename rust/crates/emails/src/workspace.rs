@@ -1,7 +1,9 @@
 //! The invitation to a workspace
-//! (`packages/core/emails/src/templates/workspace/invitation.tsx`), as
-//! workspace-worker sends it on Global from Clerk's invitation webhook. On
-//! the Kubernetes editions the identity adapter hands it over
+//! (`packages/core/emails/src/templates/workspace/invitation.tsx`), and the
+//! owner's data export being ready or failed
+//! (`packages/core/emails/src/templates/workspace/export.tsx`).
+//!
+//! The identity adapter hands the invitation over
 //! ([`SystemInvitationMailer`]) instead of letting Zitadel mail its own.
 
 use std::collections::BTreeMap;
@@ -41,6 +43,33 @@ pub fn invitation(
         values.insert(key.to_owned(), Value::from(value.as_str()));
     }
     render("workspace.invitation", locale, brand, &[], values)
+}
+
+/// `WorkspaceExportEmailProps`: an owner's export of all the workspace's
+/// data is ready to download, or could not be made.
+#[derive(Debug, Clone, Default)]
+pub struct WorkspaceExport {
+    pub workspace_name: String,
+    /// The export failed: the email says so and asks to try again.
+    pub failed: bool,
+    /// Settings → Data export in the workspace.
+    pub export_url: String,
+}
+
+pub fn export(
+    locale: EmailLocale,
+    brand: &EmailBrand,
+    props: &WorkspaceExport,
+) -> Result<RenderedEmail, EmailError> {
+    let mut values = BTreeMap::new();
+    for (key, value) in [
+        ("workspace_name", &props.workspace_name),
+        ("export_url", &props.export_url),
+    ] {
+        values.insert(key.to_owned(), Value::from(value.as_str()));
+    }
+    let flags: &[&str] = if props.failed { &["failed"] } else { &[] };
+    render("workspace.export", locale, brand, flags, values)
 }
 
 /// A provider role key as the invitee reads it (`mapClerkRoleToDisplay`).
@@ -122,6 +151,28 @@ mod tests {
         );
         assert!(email.html.contains("invite?code=AB12"));
         assert!(email.text.contains("tom@example.com"));
+    }
+
+    #[test]
+    fn renders_the_export_ready_and_failed() {
+        let brand = EmailBrand::WeldSuite { module: None };
+        let mut props = WorkspaceExport {
+            workspace_name: "Acme Studio".into(),
+            failed: false,
+            export_url: "https://app.weldsuite.eu/settings/export".into(),
+        };
+        let ready = export(EmailLocale::EN, &brand, &props).expect("renders");
+        assert_eq!(ready.subject, "Your export of Acme Studio is ready");
+        assert!(
+            ready
+                .html
+                .contains("https://app.weldsuite.eu/settings/export")
+        );
+        assert!(ready.text.contains("7 days"));
+        props.failed = true;
+        let failed = export(EmailLocale::from_tag("nl"), &brand, &props).expect("renders");
+        assert_eq!(failed.subject, "Je export van Acme Studio is niet gelukt");
+        assert!(failed.text.contains("opnieuw"));
     }
 
     #[tokio::test]

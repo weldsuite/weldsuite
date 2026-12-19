@@ -102,6 +102,7 @@ import { createWeldFormsApi } from '@weldsuite/app-api-client/domains/weldforms'
 import { createWeldMergeApi } from '@weldsuite/app-api-client/domains/weldmerge';
 import { createAppAccessApi } from '@weldsuite/app-api-client/domains/app-access';
 import { createSsoApi } from '@weldsuite/app-api-client/domains/sso';
+import { createWorkspaceExportsApi } from '@weldsuite/app-api-client/domains/workspace-exports';
 import { createLegalEntitiesApi } from '@weldsuite/app-api-client/domains/legal-entities';
 import { createWeldHrPayrollApi } from '@weldsuite/app-api-client/domains/weldhr-payroll';
 import { createMeetingSessionsApi } from '@weldsuite/app-api-client/domains/meeting-sessions';
@@ -319,6 +320,8 @@ export function useAppApi() {
       // Enterprise single sign-on: domain proof, SAML connection, on/off and
       // the add-on subscription (its billing paths are forwarded to billing-worker).
       sso: createSsoApi(lazyClient),
+      // Owner-only workspace data export (ZIP of every table and file).
+      workspaceExports: createWorkspaceExportsApi(lazyClient),
       legalEntities: createLegalEntitiesApi(lazyClient),
       weldhr: createWeldHrApi(hrClient),
       weldhrPayroll: createWeldHrPayrollApi(hrClient),

@@ -15,6 +15,13 @@ export const WORKSPACE_ENTITY_EVENTS = {
   workflow_variable: ['created', 'updated', 'deleted'],
   workflow_webhook: ['created', 'updated', 'deleted'],
   workspace_settings: ['updated', 'deleted'],
+  /**
+   * An owner's export of all the workspace's data (Settings → Data export):
+   * asked for, finished or failed, a download link handed out, deleted.
+   * The event data holds the export's status and counts, never its contents
+   * or the download link.
+   */
+  workspace_export: ['created', 'completed', 'failed', 'downloaded', 'deleted'],
   /** The workspace brand kit (logos, colours, fonts) decks and documents use as a theme. */
   brand_kit: ['created', 'updated', 'deleted'],
   /**

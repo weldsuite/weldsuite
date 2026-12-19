@@ -55,12 +55,14 @@
       "/api/user-apps",
       "/api/user-preferences",
       "/api/workspace-api-keys",
+      "/api/workspace-exports",
       "/api/workspace-settings",
       "/api/workspaces",
       "/public/drive",
       "/public/invitations",
       "/public/partner-territories",
-      "/public/user-apps"
+      "/public/user-apps",
+      "/public/workspace-exports"
     ],
     "rust": true,
     "rustOnly": false,

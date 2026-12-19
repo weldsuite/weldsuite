@@ -2303,6 +2303,11 @@ fn public_core(state: &AppState) -> Router<AppState> {
                 "/public/invitations",
                 weldsuite_core_team::invitations_public(core_team_state(state)),
             )
+            // An owner's data export, downloaded by its signed link.
+            .nest(
+                "/public/workspace-exports",
+                weldsuite_core_team::workspace_exports_public(workspace_exports_state(state)),
+            )
             // WeldDrive's public file links: the token is the credential.
             .nest(
                 "/public/drive",
@@ -2534,7 +2539,25 @@ fn core_team(router: Router<AppState>, state: &AppState) -> Router<AppState> {
         .nest(
             "/app-catalog",
             weldsuite_core_team::app_catalog(team.clone(), gate),
+        )
+        // An owner's export of all the workspace's data (Settings → Data
+        // export), with its job and the cleanup seven days later.
+        .nest(
+            "/workspace-exports",
+            weldsuite_core_team::workspace_exports(workspace_exports_state(state), gate),
         );
+    state
+        .infra
+        .job_registry
+        .register(weldsuite_core_team::WorkspaceExportJob::new(
+            workspace_exports_state(state),
+        ));
+    state
+        .infra
+        .job_registry
+        .register(weldsuite_core_team::WorkspaceExportCleanupJob::new(
+            workspace_exports_state(state),
+        ));
     if state.workspace_header.is_some() {
         // Membership mode: listed before a workspace is named (`account`).
         router
@@ -2946,6 +2969,26 @@ fn core_apps_state(state: &AppState) -> weldsuite_core_apps::CoreAppsState {
         http: std::sync::Arc::clone(http),
         env: std::sync::Arc::clone(env),
         gateway_tokens: std::sync::Arc::clone(gateway_tokens),
+    }
+}
+
+/// The owner's data export: its routes and its jobs.
+fn workspace_exports_state(state: &AppState) -> weldsuite_core_team::ExportState {
+    weldsuite_core_team::ExportState {
+        events: state.infra.events.clone(),
+        master: state.workspaces.master().clone(),
+        workspaces: Arc::clone(&state.workspaces),
+        files: file_stores(state),
+        jobs: Arc::clone(&state.infra.jobs),
+        mail: state.infra.mail.clone(),
+        signing_key: state.storage_signing_key.clone(),
+        app_url: state.public_app_url.clone(),
+        edition: Some(state.edition.edition.as_str().to_owned()),
+        written_by: weldsuite_dump::manifest::WrittenBy {
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            release: crate::release::release().map(str::to_owned),
+            build: crate::release::build().map(str::to_owned),
+        },
     }
 }
 

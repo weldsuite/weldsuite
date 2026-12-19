@@ -110,6 +110,17 @@
     "accept": "Samþykkja boð",
     "footer": "Þetta boð var sent á {email}. Ef þú áttir ekki von á því geturðu hunsað þennan tölvupóst."
   },
+  "workspaceExport": {
+    "readySubject": "Your export of {workspace} is ready",
+    "failedSubject": "Your export of {workspace} could not be made",
+    "readyPreview": "Download all of {workspace}'s data within 7 days.",
+    "failedPreview": "Try the export of {workspace} again.",
+    "kicker": "Gagnaútflutningur",
+    "readyBody": "The export of all of {workspace}'s data is ready. Download it from Settings → Data export within the next 7 days; after that it is deleted.",
+    "failedBody": "The export of {workspace}'s data could not be made. Start it again from Settings → Data export. If it fails again, contact support.",
+    "open": "Open data export",
+    "footer": "You get this email because you asked for an export of this workspace's data."
+  },
   "notifications": {
     "open": "Opna í WeldSuite",
     "footer": "Þú færð þetta vegna þess að kveikt er á tölvupósttilkynningum.",

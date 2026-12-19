@@ -110,6 +110,17 @@
     "accept": "Daveti kabul et",
     "footer": "Bu davet {email} adresine gönderildi. Beklemiyorsanız bu e-postayı yok sayabilirsiniz."
   },
+  "workspaceExport": {
+    "readySubject": "Your export of {workspace} is ready",
+    "failedSubject": "Your export of {workspace} could not be made",
+    "readyPreview": "Download all of {workspace}'s data within 7 days.",
+    "failedPreview": "Try the export of {workspace} again.",
+    "kicker": "Veri dışa aktarma",
+    "readyBody": "The export of all of {workspace}'s data is ready. Download it from Settings → Data export within the next 7 days; after that it is deleted.",
+    "failedBody": "The export of {workspace}'s data could not be made. Start it again from Settings → Data export. If it fails again, contact support.",
+    "open": "Open data export",
+    "footer": "You get this email because you asked for an export of this workspace's data."
+  },
   "notifications": {
     "open": "WeldSuite'te aç",
     "footer": "E-posta bildirimleri açık olduğu için bu e-postayı alıyorsunuz.",

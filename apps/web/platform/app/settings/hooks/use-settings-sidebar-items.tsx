@@ -37,6 +37,7 @@ import {
   Route,
   Sparkles,
   Globe,
+  FileArchive,
 } from 'lucide-react';
 import { isDesktop } from '@/lib/desktop';
 import { getAppLogo, getAppLucideIcon, resolveAppCode } from '@/lib/apps/app-registry';
@@ -213,6 +214,7 @@ export function useSettingsSidebarItems(enabled: boolean) {
           { title: ts.menu.integrations, href: '/settings/integrations', icon: Plug },
           { title: ts.menu.phoneNumbers, href: '/settings/apps/phone-numbers', icon: Phone },
           { title: ts.menu.activityLog, href: '/settings/activity', icon: History },
+          { title: ts.menu.dataExport, href: '/settings/export', icon: FileArchive },
         ],
       },
       {

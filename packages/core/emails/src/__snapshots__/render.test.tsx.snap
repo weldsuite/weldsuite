@@ -11340,6 +11340,150 @@ Je ontvangt deze e-mail omdat e-mailmeldingen aan staan.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'workspace.export' / 'default' / 'en' > matches the text snapshot 1`] = `
+"Your export of Acme Studio is ready
+
+Data export
+
+Acme Studio
+
+The export of all of Acme Studio's data is ready. Download it from Settings → Data export within the next 7 days; after that it is deleted.
+
+Open data export https://app.weldsuite.eu/settings/export
+
+Or open this link: https://app.weldsuite.eu/settings/export
+
+You get this email because you asked for an export of this workspace's data.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.export' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Tu exportación de Acme Studio está lista
+
+Exportación de datos
+
+Acme Studio
+
+La exportación de todos los datos de Acme Studio está lista. Descárgala desde Configuración → Exportación de datos en los próximos 7 días; después se eliminará.
+
+Abrir exportación de datos https://app.weldsuite.eu/settings/export
+
+O abre este enlace: https://app.weldsuite.eu/settings/export
+
+Recibes este correo porque pediste una exportación de los datos de este espacio de trabajo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.export' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Votre export de Acme Studio est prêt
+
+Export des données
+
+Acme Studio
+
+L'export de toutes les données de Acme Studio est prêt. Téléchargez-le depuis Paramètres → Export des données dans les 7 prochains jours ; il sera ensuite supprimé.
+
+Ouvrir l'export des données https://app.weldsuite.eu/settings/export
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/export
+
+Vous recevez cet e-mail parce que vous avez demandé un export des données de cet espace de travail.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.export' / 'default' / 'nl' > matches the text snapshot 1`] = `
+"Je export van Acme Studio staat klaar
+
+Data-export
+
+Acme Studio
+
+De export van alle data van Acme Studio staat klaar. Download hem binnen 7 dagen via Instellingen → Data-export; daarna wordt hij verwijderd.
+
+Data-export openen https://app.weldsuite.eu/settings/export
+
+Of open deze link: https://app.weldsuite.eu/settings/export
+
+Je krijgt deze e-mail omdat je een export van de data van deze workspace hebt aangevraagd.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.export' / 'failed' / 'en' > matches the text snapshot 1`] = `
+"Your export of Acme Studio could not be made
+
+Data export
+
+Acme Studio
+
+The export of Acme Studio's data could not be made. Start it again from Settings → Data export. If it fails again, contact support.
+
+Open data export https://app.weldsuite.eu/settings/export
+
+Or open this link: https://app.weldsuite.eu/settings/export
+
+You get this email because you asked for an export of this workspace's data.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.export' / 'failed' / 'es' > matches the text snapshot 1`] = `
+"No se ha podido hacer tu exportación de Acme Studio
+
+Exportación de datos
+
+Acme Studio
+
+No se ha podido hacer la exportación de los datos de Acme Studio. Vuelve a iniciarla desde Configuración → Exportación de datos. Si vuelve a fallar, contacta con soporte.
+
+Abrir exportación de datos https://app.weldsuite.eu/settings/export
+
+O abre este enlace: https://app.weldsuite.eu/settings/export
+
+Recibes este correo porque pediste una exportación de los datos de este espacio de trabajo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.export' / 'failed' / 'fr' > matches the text snapshot 1`] = `
+"Votre export de Acme Studio n'a pas pu être créé
+
+Export des données
+
+Acme Studio
+
+L'export des données de Acme Studio n'a pas pu être créé. Relancez-le depuis Paramètres → Export des données. S'il échoue à nouveau, contactez le support.
+
+Ouvrir l'export des données https://app.weldsuite.eu/settings/export
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/export
+
+Vous recevez cet e-mail parce que vous avez demandé un export des données de cet espace de travail.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.export' / 'failed' / 'nl' > matches the text snapshot 1`] = `
+"Je export van Acme Studio is niet gelukt
+
+Data-export
+
+Acme Studio
+
+De export van de data van Acme Studio is niet gelukt. Start hem opnieuw via Instellingen → Data-export. Lukt het weer niet, neem dan contact op met support.
+
+Data-export openen https://app.weldsuite.eu/settings/export
+
+Of open deze link: https://app.weldsuite.eu/settings/export
+
+Je krijgt deze e-mail omdat je een export van de data van deze workspace hebt aangevraagd.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'workspace.invitation' / 'default' / 'en' > matches the text snapshot 1`] = `
 "Sanne de Vries invited you to Acme Studio on WeldSuite
 

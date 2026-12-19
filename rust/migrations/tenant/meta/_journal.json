@@ -2031,6 +2031,13 @@
       "when": 1797591334255,
       "tag": "0289_panel_crm_links",
       "breakpoints": true
+    },
+    {
+      "idx": 290,
+      "version": "7",
+      "when": 1797676503630,
+      "tag": "0290_workspace_exports",
+      "breakpoints": true
     }
   ]
 }

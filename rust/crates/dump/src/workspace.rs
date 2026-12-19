@@ -31,7 +31,7 @@ use std::time::{Duration, Instant};
 
 use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, Condition, EntityTrait, QueryFilter, QuerySelect};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest as _, Sha256};
 use sqlx::{PgConnection, PgPool};
@@ -41,7 +41,7 @@ use weldsuite_migrations::{Folder, Journal};
 use weldsuite_ports::{
     DatabaseUrl, DynFileStore, Identity, NewInvitation, NewOrganization, PutOptions,
 };
-use weldsuite_schema::master::{plans, workspaces};
+use weldsuite_schema::master::{plans, user_apps, workspaces};
 use weldsuite_schema::tenant::workspace_members as members;
 
 use crate::backup::{connect, read_manifest, recorded_release, snapshot, write_manifest};
@@ -73,6 +73,71 @@ impl Buckets {
             ("private", self.private.as_ref()),
             ("public", self.public.as_ref()),
         ]
+    }
+
+    /// The bucket a manifest's [`FileObject::bucket`] names.
+    pub fn by_name(&self, name: &str) -> Option<&Arc<dyn DynFileStore>> {
+        self.named()
+            .into_iter()
+            .find(|(bucket, _)| *bucket == name)
+            .and_then(|(_, store)| store)
+    }
+}
+
+/// The key roots an owner's export (Settings → Data export) takes the
+/// workspace's objects from, in the private and public buckets, each
+/// followed by the workspace's id or organization id: the roots the
+/// deletion purge empties (`FILE_ROOTS` in `weldsuite-core-onboarding`),
+/// less its scratch folders and the exports themselves. A test there keeps
+/// the two lists in step.
+pub const OWNER_EXPORT_ROOTS: &[&str] = &[
+    "workspaces/",
+    "desk/",
+    "widgets/",
+    "bound/",
+    "reach/",
+    "port-orders/",
+    "storefront-deployments/",
+    "merge-security/",
+];
+
+/// Where the bundles of the apps a workspace owns are, each followed by
+/// the app's id.
+pub const APP_ROOT: &str = "user-apps/";
+
+/// The root owners' exports are kept under, in the private bucket:
+/// `workspace-exports/<workspace id>/<export id>/`.
+pub const OWNER_EXPORTS_ROOT: &str = "workspace-exports/";
+
+/// The databases of a workspace export: its tenant database and its master
+/// rows, each read in one snapshot. What [`export_databases`] answers, for
+/// a durable job to keep between its steps.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportedDatabases {
+    pub workspace: WorkspaceInfo,
+    pub master: Database,
+    pub tenant: Database,
+    /// The install's release, as [`Manifest::release`] tells it.
+    pub release: Option<String>,
+    /// The apps the workspace owns: their bundles are its files too.
+    #[serde(default)]
+    pub apps: Vec<String>,
+}
+
+impl ExportedDatabases {
+    /// The workspace's references: its id and its organization id.
+    pub fn references(&self) -> Vec<String> {
+        let mut refs = vec![self.workspace.id.clone()];
+        if let Some(org) = self
+            .workspace
+            .organization_id
+            .as_deref()
+            .filter(|org| !org.is_empty() && *org != self.workspace.id)
+        {
+            refs.push(org.to_owned());
+        }
+        refs
     }
 }
 
@@ -150,6 +215,20 @@ fn references(workspace: &workspaces::Model) -> Vec<String> {
     refs
 }
 
+/// The address of the workspace's tenant database on this install.
+fn database_url(workspace: &workspaces::Model, keyring: &Keyring) -> DumpResult<String> {
+    let id = &workspace.id;
+    let stored_url = workspace.database_url.clone().ok_or_else(|| {
+        DumpError::refused(format!("{id} has no database on this install to export"))
+    })?;
+    resolve_database_url(&stored_url, id, keyring).map_err(|error| {
+        DumpError::Failed(format!(
+            "its database address would not open ({error}): DATABASE_ENCRYPTION_KEY and \
+             DATABASE_ENCRYPTION_KEY_V2 must be the server's"
+        ))
+    })
+}
+
 /// Export the workspace `reference` names into a new dump under `target`.
 pub async fn export(
     master: &PgPool,
@@ -163,15 +242,7 @@ pub async fn export(
     let started = Instant::now();
     let workspace = find(master, reference).await?;
     let id = workspace.id.clone();
-    let stored_url = workspace.database_url.clone().ok_or_else(|| {
-        DumpError::refused(format!("{id} has no database on this install to export"))
-    })?;
-    let url = resolve_database_url(&stored_url, &id, keyring).map_err(|error| {
-        DumpError::Failed(format!(
-            "its database address would not open ({error}): DATABASE_ENCRYPTION_KEY and \
-             DATABASE_ENCRYPTION_KEY_V2 must be the server's"
-        ))
-    })?;
+    let url = database_url(&workspace, keyring)?;
     let now = OffsetDateTime::now_utc();
     let dump_id = crate::manifest::dump_id(&format!("workspace-{id}"), now);
     let store = target.child(&dump_id)?;
@@ -255,9 +326,64 @@ async fn write_export(
     env_release: Option<&str>,
     (dump_id, now): (&str, OffsetDateTime),
 ) -> DumpResult<(Manifest, Vec<String>)> {
-    let id = workspace.id.as_str();
     let refs = references(workspace);
     let mut warnings = Vec::new();
+    let databases = dump_databases(master, store, workspace, url, env_release).await?;
+    let files = export_files(buckets, store, &refs, &mut warnings).await?;
+    let manifest = export_manifest(
+        dump_id,
+        now,
+        options.edition.clone(),
+        options.written_by.clone(),
+        databases,
+        files,
+    );
+    write_manifest(store, &manifest).await?;
+    Ok((manifest, warnings))
+}
+
+/// The manifest of a workspace export.
+fn export_manifest(
+    dump_id: &str,
+    now: OffsetDateTime,
+    edition: Option<String>,
+    written_by: WrittenBy,
+    databases: ExportedDatabases,
+    files: Files,
+) -> Manifest {
+    let workspace_id = databases.workspace.id.clone();
+    Manifest {
+        format: FORMAT.to_owned(),
+        version: VERSION,
+        kind: Kind::Workspace,
+        id: dump_id.to_owned(),
+        edition,
+        release: databases.release,
+        written_by,
+        created_at: crate::manifest::timestamp(now),
+        session: crate::manifest::session(),
+        master: Some(databases.master),
+        tenants: vec![Tenant {
+            workspace_id,
+            database: databases.tenant,
+        }],
+        skipped: Vec::new(),
+        workspace: Some(databases.workspace),
+        files: Some(files),
+    }
+}
+
+/// The workspace's tenant database and its master rows into `store`, each
+/// read in one repeatable-read snapshot.
+async fn dump_databases(
+    master: &PgPool,
+    store: &Store,
+    workspace: &workspaces::Model,
+    url: &str,
+    env_release: Option<&str>,
+) -> DumpResult<ExportedDatabases> {
+    let id = workspace.id.as_str();
+    let refs = references(workspace);
 
     let mut tenant_conn = connect(url, "its database", "weldsuite workspace export").await?;
     let tenant = async {
@@ -306,49 +432,131 @@ async fn write_export(
             .map_err(|error| DumpError::failed("reading the workspace's plan", error))?,
         None => None,
     };
+    let apps: Vec<String> = user_apps::Entity::find()
+        .select_only()
+        .column(user_apps::Column::Id)
+        .filter(user_apps::Column::OwnerWorkspaceId.is_in(refs.clone()))
+        .into_tuple()
+        .all(&OrmConn::new(&mut tx))
+        .await
+        .map_err(|error| DumpError::failed("reading the workspace's apps", error))?;
     let _ = tx.rollback().await;
     drop(master_conn);
 
-    let files = export_files(buckets, store, &refs, &mut warnings).await?;
     let release = recorded.or_else(|| {
         (master_level.at_latest() && tenant_level.at_latest())
             .then(|| env_release.map(str::to_owned))
             .flatten()
     });
-    let manifest = Manifest {
-        format: FORMAT.to_owned(),
-        version: VERSION,
-        kind: Kind::Workspace,
-        id: dump_id.to_owned(),
-        edition: options.edition.clone(),
-        release,
-        written_by: options.written_by.clone(),
-        created_at: crate::manifest::timestamp(now),
-        session: crate::manifest::session(),
-        master: Some(Database {
-            path: "master".to_owned(),
-            tag: master_level.tag,
-            gaps: master_level.gaps,
-            tables: master_rows,
-            sequences: Vec::new(),
-        }),
-        tenants: vec![Tenant {
-            workspace_id: id.to_owned(),
-            database: tenant,
-        }],
-        skipped: Vec::new(),
-        workspace: Some(WorkspaceInfo {
+    Ok(ExportedDatabases {
+        workspace: WorkspaceInfo {
             id: id.to_owned(),
             name: workspace.name.clone(),
             slug: workspace.slug.clone(),
             organization_id: workspace.clerk_org_id.clone(),
             plan_id: workspace.plan_id.clone(),
             plan_slug,
-        }),
-        files: Some(files),
-    };
+        },
+        master: Database {
+            path: "master".to_owned(),
+            tag: master_level.tag,
+            gaps: master_level.gaps,
+            tables: master_rows,
+            sequences: Vec::new(),
+        },
+        tenant,
+        release,
+        apps,
+    })
+}
+
+/// An owner's export, first step: the databases of the workspace
+/// `workspace_id` into `store` (its folder under [`OWNER_EXPORTS_ROOT`]),
+/// without locking the workspace. Each database is one snapshot; the two
+/// are read one after the other.
+pub async fn export_databases(
+    master: &PgPool,
+    keyring: &Keyring,
+    store: &Store,
+    workspace_id: &str,
+    env_release: Option<&str>,
+) -> DumpResult<ExportedDatabases> {
+    let workspace = find(master, workspace_id).await?;
+    if workspace.deleted_at.is_some() {
+        return Err(DumpError::refused(format!(
+            "{workspace_id} is deleted: nothing to export"
+        )));
+    }
+    let url = database_url(&workspace, keyring)?;
+    dump_databases(master, store, &workspace, &url, env_release).await
+}
+
+/// An owner's export, second step: the workspace's objects, under each of
+/// [`OWNER_EXPORT_ROOTS`] for each of its references in the private and
+/// public buckets, and its apps' bundles under [`APP_ROOT`]. Listed, not
+/// read: the download ([`crate::archive`]) streams them from where they
+/// are, so an object is never held whole in memory and the export takes no
+/// second copy of the files. Sorted by bucket and key.
+pub async fn list_owner_files(
+    buckets: &Buckets,
+    databases: &ExportedDatabases,
+) -> DumpResult<Files> {
+    let refs = databases.references();
+    let mut prefixes: Vec<String> = OWNER_EXPORT_ROOTS
+        .iter()
+        .flat_map(|root| {
+            refs.iter()
+                .map(move |reference| format!("{root}{reference}/"))
+        })
+        .collect();
+    prefixes.extend(
+        databases
+            .apps
+            .iter()
+            .filter(|app| !app.is_empty())
+            .map(|app| format!("{APP_ROOT}{app}/")),
+    );
+    let mut objects = Vec::new();
+    for (bucket, files) in buckets.named() {
+        let Some(files) = files else { continue };
+        for prefix in &prefixes {
+            let listed = files
+                .list_boxed(prefix)
+                .await
+                .map_err(|error| DumpError::failed(&format!("listing {bucket} {prefix}"), error))?;
+            objects.extend(
+                listed
+                    .into_iter()
+                    // Only keys under the prefix, whatever the store's listing does.
+                    .filter(|listed| listed.key.starts_with(prefix.as_str()))
+                    .map(|listed| FileObject {
+                        bucket: bucket.to_owned(),
+                        key: listed.key,
+                        size: listed.size,
+                        ..FileObject::default()
+                    }),
+            );
+        }
+    }
+    objects.sort_by(|a, b| (&a.bucket, &a.key).cmp(&(&b.bucket, &b.key)));
+    objects.dedup_by(|a, b| a.bucket == b.bucket && a.key == b.key);
+    Ok(Files { objects })
+}
+
+/// An owner's export, last step: its manifest, written into `store`. The
+/// export is whole once this returns.
+pub async fn finish_owner_export(
+    store: &Store,
+    now: OffsetDateTime,
+    edition: Option<String>,
+    written_by: WrittenBy,
+    databases: ExportedDatabases,
+    files: Files,
+) -> DumpResult<Manifest> {
+    let dump_id = crate::manifest::dump_id(&format!("workspace-{}", databases.workspace.id), now);
+    let manifest = export_manifest(&dump_id, now, edition, written_by, databases, files);
     write_manifest(store, &manifest).await?;
-    Ok((manifest, warnings))
+    Ok(manifest)
 }
 
 /// The workspace's master rows, table by table in [`MASTER`]'s order.

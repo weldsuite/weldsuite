@@ -93,6 +93,18 @@ pub const FILE_ROOTS: &[&str] = &[
     "merge-security-tmp/",
     // WeldFlow's task imports (deleted once done).
     "imports/tasks/",
+    // Owners' exports of all the workspace's data (Settings → Data export).
+    "workspace-exports/",
+];
+
+/// The roots of [`FILE_ROOTS`] an owner's export leaves out
+/// (`weldsuite_dump::workspace::OWNER_EXPORT_ROOTS` has the others): scratch
+/// files, and the exports themselves.
+#[cfg(test)]
+const NOT_EXPORTED_ROOTS: &[&str] = &[
+    "merge-security-tmp/",
+    "imports/tasks/",
+    "workspace-exports/",
 ];
 /// The key roots of a file bucket's WeldApps bundles, each followed by an
 /// app's id: `user-apps/<app>/<version>/…`.
@@ -483,6 +495,27 @@ mod tests {
         }
         let purge = PurgeBucket::files(name, Arc::clone(&store) as Arc<dyn DynFileStore>);
         (store, purge)
+    }
+
+    /// Every root the purge empties is one an owner's export takes the
+    /// workspace's objects from, or one it leaves out on purpose: a new root
+    /// is decided on for the export too, not left out unnoticed.
+    #[test]
+    fn the_owner_export_and_the_purge_know_the_same_roots() {
+        use weldsuite_dump::workspace::{OWNER_EXPORT_ROOTS, OWNER_EXPORTS_ROOT};
+        let mut decided: Vec<&str> = OWNER_EXPORT_ROOTS
+            .iter()
+            .chain(NOT_EXPORTED_ROOTS)
+            .copied()
+            .collect();
+        decided.sort_unstable();
+        let mut purged = FILE_ROOTS.to_vec();
+        purged.sort_unstable();
+        assert_eq!(purged, decided);
+        assert!(
+            FILE_ROOTS.contains(&OWNER_EXPORTS_ROOT),
+            "a deleted workspace's exports go with it"
+        );
     }
 
     #[tokio::test]

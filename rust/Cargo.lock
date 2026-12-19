@@ -11121,6 +11121,7 @@ dependencies = [
  "weldsuite-auth",
  "weldsuite-catalogs",
  "weldsuite-db",
+ "weldsuite-dump",
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-ports",
@@ -11183,7 +11184,10 @@ dependencies = [
 name = "weldsuite-core-team"
 version = "0.0.0"
 dependencies = [
+ "aws-lc-rs",
  "axum",
+ "base64 0.22.1",
+ "futures-util",
  "http",
  "regex",
  "sea-orm",
@@ -11196,6 +11200,8 @@ dependencies = [
  "weldsuite-auth",
  "weldsuite-catalogs",
  "weldsuite-db",
+ "weldsuite-dump",
+ "weldsuite-emails",
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-legal-entities",
@@ -11500,6 +11506,7 @@ dependencies = [
  "weldsuite-migrations",
  "weldsuite-ports",
  "weldsuite-schema",
+ "zip",
 ]
 
 [[package]]
