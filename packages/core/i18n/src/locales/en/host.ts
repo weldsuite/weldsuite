@@ -111,7 +111,7 @@ export const host = {
       markupDialogTitle: 'Set margin',
       markupDialogTitleTld: 'Set margin for .{tld}',
       markupDialogDescription:
-        'Added on top of wholesale. WeldHost search and checkout use this customer price.',
+        'Added on top of wholesale and rounded up to a whole euro. WeldHost search and checkout use this customer price.',
       markupKindPercent: 'Percent',
       markupKindAmount: 'Fixed amount',
       markupKindNone: 'No margin',
