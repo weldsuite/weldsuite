@@ -369,6 +369,16 @@ describe('controls', () => {
     expect(rooms[0].disconnect).toHaveBeenCalled();
   });
 
+  it('stays in the call on beforeunload, which a mailto: or tel: link click fires while the page stays', async () => {
+    await connected();
+    // LiveKit's own page-leave disconnect listens to beforeunload too.
+    expect(rooms[0].options).toMatchObject({ disconnectOnPageLeave: false });
+    act(() => {
+      window.dispatchEvent(new Event('beforeunload'));
+    });
+    expect(rooms[0].disconnect).not.toHaveBeenCalled();
+  });
+
   it('puts the audio element back to normal after a call that ended on hold', async () => {
     vi.useFakeTimers();
     const hook = await connected();

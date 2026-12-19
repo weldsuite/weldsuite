@@ -401,6 +401,7 @@ pub static TABLES: &[SnapshotTable] = &[
     SnapshotTable::of::<tenant::bank_accounts::Entity>("legal_entity_bank_account"),
     SnapshotTable::of::<tenant::legal_entity_members::Entity>("legal_entity_member"),
     SnapshotTable::of::<tenant::notifications::Entity>("notification"),
+    SnapshotTable::of::<tenant::workspace_exports::Entity>("workspace_export"),
 ];
 
 /// Every other entity type of the catalog, and why it has no snapshot.

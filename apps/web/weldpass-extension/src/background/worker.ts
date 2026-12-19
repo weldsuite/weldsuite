@@ -12,6 +12,7 @@ import type {
   WeldPassItem,
   WeldPassItemInput,
   WeldPassPasswordsApi,
+  WeldPassRevealedItem,
 } from '@weldsuite/app-api-client/domains/weldpass-passwords';
 import { hostOf, itemInputSchema } from '@weldsuite/app-api-client/schemas/weldpass-passwords';
 import type { OidcMobileSession } from './oidc/session';
@@ -20,6 +21,7 @@ import { evaluateFill, pageContext } from '../lib/fill-policy';
 import type {
   ExtensionState,
   FieldContext,
+  FillCustomField,
   FrameCommand,
   FrameResult,
   MenuContext,
@@ -509,12 +511,14 @@ export class WeldPassWorker {
 
     let username = item.subtitle ?? '';
     let password: string | null = null;
+    let customFields: FillCustomField[] = [];
     if (registration.field.hasPassword) {
       const revealed = (await api.revealItem(item.vaultId, item.id)).data;
       if (revealed.type !== 'login' || !('password' in revealed.fields)) return { ok: false, reason: 'refused' };
       if (!revealed.host || !evaluateFill(revealed, registration.url).ok) return { ok: false, reason: 'refused' };
       username = revealed.fields.username;
       password = revealed.fields.password;
+      customFields = fillableCustomFields(revealed);
     } else if (!username) {
       return { ok: false, reason: 'no-fields' };
     }
@@ -526,6 +530,7 @@ export class WeldPassWorker {
       itemHost: item.host,
       username,
       password,
+      customFields,
     });
     if (result.ok && password !== null) {
       const host = hostOf(registration.origin);
@@ -857,6 +862,18 @@ function menuItem(item: WeldPassItem): MenuItem {
     host: item.host,
     hasTotp: item.hasTotp,
   };
+}
+
+/**
+ * The custom fields of a revealed login that a page field can take: a label
+ * and a one-line value. A multi-line value (a private key, a note) has no
+ * page field to go in.
+ */
+function fillableCustomFields(item: WeldPassRevealedItem): FillCustomField[] {
+  return (item.customFields ?? [])
+    .filter((field) => field.kind !== 'multiline' && field.label.trim() !== '' && field.value !== '')
+    .filter((field) => !/[\r\n]/.test(field.value))
+    .map((field) => ({ label: field.label, value: field.value }));
 }
 
 function frameTarget(registration: { frameId: number; documentId?: string }): { frameId: number; documentId?: string } {

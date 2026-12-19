@@ -70,6 +70,11 @@ export async function joinLiveKitCall(
     // One audio track each way: nothing to adapt, and the phone leg has no video.
     adaptiveStream: false,
     dynacast: false,
+    // LiveKit's own page-leave disconnect also fires on `beforeunload`, which
+    // a `mailto:` or `tel:` link click raises while the page stays: it hung
+    // up the call. `leaveOnUnload` below leaves on `pagehide`, when the page
+    // really goes.
+    disconnectOnPageLeave: false,
     audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
   });
 

@@ -283,8 +283,33 @@ describe('fills from the worker', () => {
       itemHost: location.hostname,
       username: 'ada@example.com',
       password: 'correct horse',
+      customFields: [],
     });
     expect(result).toEqual({ status: 'filled', fields: 2 });
+    expect(email.value).toBe('ada@example.com');
+    expect(password.value).toBe('correct horse');
+  });
+
+  it("fills the login's custom fields into the page fields named like them", async () => {
+    const { email, password, form } = loginPage();
+    form.insertAdjacentHTML('afterbegin', '<input id="customer" placeholder="Customer" />');
+    const customer = form.querySelector<HTMLInputElement>('#customer')!;
+    await load();
+    await openMenu(email);
+    const result = command({
+      type: 'fill:login',
+      nonce: NONCE,
+      expectedOrigin: location.origin,
+      itemHost: location.hostname,
+      username: 'ada@example.com',
+      password: 'correct horse',
+      customFields: [
+        { label: 'Customer', value: 'acme-42' },
+        { label: 'Region', value: 'no such field' },
+      ],
+    });
+    expect(result).toEqual({ status: 'filled', fields: 3 });
+    expect(customer.value).toBe('acme-42');
     expect(email.value).toBe('ada@example.com');
     expect(password.value).toBe('correct horse');
   });
@@ -300,6 +325,7 @@ describe('fills from the worker', () => {
       itemHost: location.hostname,
       username: 'ada@example.com',
       password: 'pw',
+      customFields: [],
     } as const;
     expect(command({ ...fill, nonce: 'm'.repeat(32) })).toEqual({ status: 'refused' });
     expect(command({ ...fill, expectedOrigin: 'https://evil.example' })).toEqual({ status: 'origin-mismatch' });

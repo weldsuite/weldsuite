@@ -368,7 +368,7 @@ function fillSaved(command: Extract<FrameCommand, { type: 'fill:login' | 'fill:o
   if (!fields) return { status: 'no-fields' };
   return filledResult(
     command.type === 'fill:login'
-      ? fillLogin(fields, command.username, command.password)
+      ? fillLogin(fields, command.username, command.password, command.customFields ?? [])
       : fillOtp(fields, command.code),
   );
 }

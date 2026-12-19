@@ -427,6 +427,11 @@ export interface LiveKitMeetingOptions {
  * so a screen share froze on its first, still blurry, frames. The server now
  * sends each viewer the best layer their connection carries; dynacast still
  * stops the layers nobody receives.
+ *
+ * LiveKit's own page-leave disconnect stays off: it also listens to
+ * `beforeunload`, which the browser fires for a click on a `mailto:` or `tel:`
+ * link and before a "Leave site?" prompt is answered, while the page stays.
+ * The meeting leaves on `pagehide` instead (see `LiveKitMeeting`).
  */
 export function liveKitRoomOptions(audioCaptureDefaults: {
   noiseSuppression: boolean;
@@ -436,6 +441,7 @@ export function liveKitRoomOptions(audioCaptureDefaults: {
   return {
     adaptiveStream: false,
     dynacast: true,
+    disconnectOnPageLeave: false,
     audioCaptureDefaults,
     publishDefaults: { screenShareEncoding: { maxBitrate: 3_000_000, maxFramerate: 30 } },
   };
@@ -454,6 +460,12 @@ export class LiveKitMeeting {
   private readonly encoder = new TextEncoder();
   private readonly decoder = new TextDecoder();
   private leaving = false;
+
+  /** The page is really going away (not a `mailto:` click): leave the room on the way out. */
+  private readonly leaveOnPageHide = (): void => {
+    this.leaving = true;
+    void this.room.disconnect(true).catch(() => undefined);
+  };
 
   constructor(private readonly options: LiveKitMeetingOptions) {
     this.claims = readLiveKitToken(options.token);
@@ -482,6 +494,7 @@ export class LiveKitMeeting {
   async join(): Promise<void> {
     this.leaving = false;
     await this.room.connect(this.options.url, this.options.token, { autoSubscribe: true });
+    this.watchPageHide(true);
     for (const participant of this.room.remoteParticipants.values()) this.track(participant);
     // The server's view of this participant, else what the token asked for.
     const local = this.room.localParticipant;
@@ -506,6 +519,12 @@ export class LiveKitMeeting {
   async publishBroadcast(type: string, payload: Record<string, unknown>): Promise<void> {
     const data = this.encoder.encode(JSON.stringify({ type, payload, timestamp: Date.now() }));
     await this.room.localParticipant.publishData(data, { reliable: true, topic: BROADCAST_TOPIC });
+  }
+
+  private watchPageHide(on: boolean): void {
+    if (typeof window === 'undefined') return;
+    if (on) window.addEventListener('pagehide', this.leaveOnPageHide);
+    else window.removeEventListener('pagehide', this.leaveOnPageHide);
   }
 
   private async enterRoom(reconnected: boolean): Promise<void> {
@@ -640,6 +659,7 @@ export class LiveKitMeeting {
       if (this.roomState === 'joined') this.self.emit('roomJoined', { reconnected: true });
     });
     room.on(RoomEvent.Disconnected, (reason) => {
+      this.watchPageHide(false);
       const wasWaiting = this.roomState === 'waitlisted';
       if (this.roomState === 'left') return;
       this.roomState = 'left';
