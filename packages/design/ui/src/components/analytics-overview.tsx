@@ -13,8 +13,8 @@
 
 import type { ReactNode } from 'react';
 import { DashboardPage } from '@weldsuite/ui/components/page-layout';
+import { ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
-import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 import { cn } from '@weldsuite/ui/lib/utils';
 
 export interface AnalyticsOverviewProps {
@@ -83,17 +83,19 @@ export interface AnalyticsOverviewSkeletonProps {
   className?: string;
 }
 
-/** The loading shape of the overview: tiles, charts, lists; announced once as busy. */
+/**
+ * The loading shape of the overview: tiles, charts, lists. A `ScreenSkeleton`
+ * part: it announces loading once on its own, and stays quiet inside a
+ * screen's skeleton that already does.
+ */
 export function AnalyticsOverviewSkeleton({
   kpiCount = 4,
   seriesCount = 2,
   breakdownCount = 3,
   className,
 }: Readonly<AnalyticsOverviewSkeletonProps>) {
-  const { loading } = useUiLabels();
   return (
-    <div className={cn('@container space-y-6', className)} aria-busy="true">
-      <output className="sr-only">{loading}</output>
+    <ScreenSkeleton inline className={cn('@container space-y-6', className)}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: kpiCount }, (_, index) => (
           <Skeleton key={index} className="h-28 w-full rounded-xl" />
@@ -109,6 +111,6 @@ export function AnalyticsOverviewSkeleton({
           <Skeleton key={index} className="h-56 w-full rounded-xl" />
         ))}
       </div>
-    </div>
+    </ScreenSkeleton>
   );
 }

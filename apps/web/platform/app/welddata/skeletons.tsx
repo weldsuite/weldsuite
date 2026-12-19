@@ -1,4 +1,3 @@
-import { ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { EntityGridSkeleton } from '@/components/entity-grid/components/grid-skeleton';
 
@@ -8,11 +7,15 @@ import { EntityGridSkeleton } from '@/components/entity-grid/components/grid-ske
  * imports only (see `components/route-pending-skeleton.tsx`).
  */
 
-/** Find leads (`/welddata`): the 400px filter panel on the left, the results grid beside it. */
+/**
+ * Find leads (`/welddata`): the 400px filter panel on the left, the results
+ * grid beside it. The grid skeleton announces loading, so the row is a plain
+ * box rather than a `ScreenSkeleton` (which would announce it a second time).
+ */
 export function DataFindLeadsSkeleton() {
   return (
-    <ScreenSkeleton className="flex-row">
-      <aside className="w-[400px] shrink-0 space-y-5 border-r p-4 pr-3">
+    <div className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden">
+      <aside aria-hidden="true" className="w-[400px] shrink-0 space-y-5 border-r p-4 pr-3">
         <Skeleton className="h-9 w-full" />
         <div className="space-y-2">
           <Skeleton className="h-4 w-28" />
@@ -34,7 +37,7 @@ export function DataFindLeadsSkeleton() {
       <div className="min-w-0 flex-1">
         <EntityGridSkeleton />
       </div>
-    </ScreenSkeleton>
+    </div>
   );
 }
 
