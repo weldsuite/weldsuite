@@ -2037,8 +2037,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StoredFile'
-        pagination:
-          $ref: '#/components/schemas/Pagination'
     StoredFile:
       type: object
       description: A file in WeldDrive; `url` opens it.
