@@ -5,8 +5,11 @@ manager (ADR PASS-009, which replaced the popup-only PASS-008).
 
 - **Inline menus.** A WeldPass icon in login, sign-up and one-time-code
   fields opens a menu with the logins saved for that site. Picking one fills
-  it. On a one-time-code field the menu offers the current 2FA code; on a
-  sign-up or change-password field, a generated password.
+  it, its custom fields included: each goes in the page field named like it
+  (by its label, ARIA name, placeholder, `name` or `id`), so a custom field
+  "Customer" fills a sign-in's Customer box. On a one-time-code field the
+  menu offers the current 2FA code; on a sign-up or change-password field, a
+  generated password.
 - **Save and update.** After a login form is submitted, a bar on the next
   page offers to save the login, update the saved password, or never ask for
   that site.
