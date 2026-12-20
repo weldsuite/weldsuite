@@ -1,6 +1,18 @@
 import React, { ReactNode } from 'react';
 import { cn } from '@weldsuite/ui/lib/utils';
 
+/** Container sizes the list can step aside below: Tailwind's `@4xl` (56rem) to `@7xl` (80rem). */
+export type ListHiddenBelow = '4xl' | '5xl' | '6xl' | '7xl';
+
+// Whole class names, so Tailwind finds them. Hidden by default, shown once the
+// layout (the `list-detail` container) is at least that wide.
+const LIST_HIDDEN_BELOW_CLASSES: Record<ListHiddenBelow, string> = {
+  '4xl': 'hidden @4xl/list-detail:flex',
+  '5xl': 'hidden @5xl/list-detail:flex',
+  '6xl': 'hidden @6xl/list-detail:flex',
+  '7xl': 'hidden @7xl/list-detail:flex',
+};
+
 export interface ListDetailLayoutProps {
   /** The list/sidebar content */
   list: ReactNode;
@@ -24,6 +36,13 @@ export interface ListDetailLayoutProps {
    * `pathname !== basePath && pathname.startsWith(basePath)`.
    */
   isDetailSelected?: boolean;
+  /**
+   * With a detail selected, hide the list while the layout itself (not the
+   * window) is narrower than this container size, so the detail gets the
+   * whole width, as on a phone. For a detail that is no use squeezed beside
+   * the list, such as a call. Left out, the list shows on every `md+` width.
+   */
+  listHiddenBelow?: ListHiddenBelow;
 }
 
 export function ListDetailLayout({
@@ -34,13 +53,20 @@ export function ListDetailLayout({
   listClassName,
   detailClassName,
   isDetailSelected = false,
+  listHiddenBelow,
 }: Readonly<ListDetailLayoutProps>) {
   const widthStyle = typeof listWidth === 'number' ? `${listWidth}px` : listWidth;
+  // Below `md` a selected detail hides the list anyway; the container query
+  // only takes over above it.
+  const hiddenListClasses = listHiddenBelow ? LIST_HIDDEN_BELOW_CLASSES[listHiddenBelow] : 'hidden md:flex';
 
   return (
     <div
       className={cn(
         'flex h-full w-full overflow-hidden bg-white dark:bg-background',
+        // Only a layout that asks for it is a container: one would change
+        // which container the detail's own unnamed container queries see.
+        listHiddenBelow && '@container/list-detail',
         className,
       )}
     >
@@ -49,7 +75,7 @@ export function ListDetailLayout({
         className={cn(
           'bg-white dark:bg-background md:border-r border-gray-200 dark:border-border flex flex-col h-full overflow-hidden',
           'w-full md:w-[var(--list-width)] md:min-w-[var(--list-width)] md:max-w-[var(--list-width)]',
-          isDetailSelected && 'hidden md:flex',
+          isDetailSelected && hiddenListClasses,
           listClassName,
         )}
         style={{ '--list-width': widthStyle } as React.CSSProperties}

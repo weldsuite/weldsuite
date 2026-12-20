@@ -24,6 +24,21 @@ export function isInlineCall(call: ConversationCall, channelId: string | null | 
   );
 }
 
+/**
+ * The channel id of the conversation the WeldChat layout shows, to compare
+ * with the call's. A channel's address holds its id, but a 1:1 DM's holds the
+ * other person's, so on DM pages it is the id the page reports (null until
+ * the DM has loaded).
+ */
+export function openConversationChannelId(location: {
+  currentChannelId: string;
+  activeChannelId: string | null;
+  isDmPage: boolean;
+}): string | null {
+  if (location.isDmPage) return location.activeChannelId;
+  return location.currentChannelId || null;
+}
+
 /** The moment after this conversation's call ended, while its chat fades back in. */
 export function isReturningFromCall(call: ConversationCall, channelId: string | null | undefined): boolean {
   return !!channelId && call.status === 'ended' && call.channelId === channelId;
