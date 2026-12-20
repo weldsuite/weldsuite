@@ -1120,7 +1120,7 @@
         },
         {
           "id": "review-posts",
-          "text": "**Approvals** lists the posts waiting for a decision, under **Pending Approvals**, with their text, planned time and when they were submitted.\n\n1. Read the post.\n2. Optionally write **Review Notes** for the author.\n3. Choose:\n   - **Approve**: the post is marked Approved.\n   - **Request Revision**: the post goes back to **Drafts** so the author can change it.\n   - **Reject**: the post goes back to **Drafts**.\n\nThe dashboard shows how many posts are waiting for approval.",
+          "text": "**Approvals** lists the posts waiting for a decision, under **Pending Approvals**, with their text, planned time and when they were submitted.\n\n1. Read the post.\n2. Optionally write **Review Notes** for the author.\n3. Choose:\n   - **Approve**: a post with a planned time becomes Scheduled and appears in the **Queue** and the **Calendar**. A post without a planned time goes back to **Drafts**, where you pick a time. The approval stays on record either way, and nothing is sent to a network.\n   - **Request Revision**: the post goes back to **Drafts** so the author can change it.\n   - **Reject**: the post goes back to **Drafts**.\n\nThe dashboard shows how many posts are waiting for approval.",
           "title": "Review posts"
         },
         {
