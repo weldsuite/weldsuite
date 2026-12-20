@@ -5,6 +5,35 @@ export { Select, type SelectProps } from './select';
 export { Textarea, type TextareaProps } from './textarea';
 export { Label, type LabelProps } from './label';
 export { Badge, type BadgeProps, type BadgeVariant } from './badge';
+export { Avatar, initialsOf, type AvatarProps } from './avatar';
+export {
+  Tabs,
+  TabList,
+  Tab,
+  TabPanel,
+  type TabsProps,
+  type TabListProps,
+  type TabProps,
+  type TabPanelProps,
+} from './tabs';
+export {
+  SplitView,
+  DetailPanel,
+  DetailPanelHeader,
+  DetailPanelBody,
+  PanelButton,
+  type SplitViewProps,
+  type DetailPanelProps,
+  type DetailPanelHeaderProps,
+  type DetailPanelLabels,
+  type PanelButtonProps,
+} from './detail-panel';
+export {
+  PropertyList,
+  PropertyRow,
+  PropertyGroup,
+  type PropertyRowProps,
+} from './property-list';
 export {
   Table,
   TableHeader,
@@ -46,7 +75,10 @@ export {
   EntityList,
   PanelEntityList,
   FilterPills,
+  DEFAULT_FILTER_LABELS,
   EmptyStateIllustration,
+  type FilterPillsLabels,
+  type FilterOperator,
   type ColumnDef,
   type HeaderColumn,
   type FilterConfig,
@@ -63,6 +95,7 @@ export {
 
 export {
   EntityGrid,
+  StatusPill,
   exportEntitiesCsv,
   filterEntities,
   sortEntities,

@@ -1,6 +1,11 @@
 export { EntityList } from './entity-list';
 export { PanelEntityList } from './panel-entity-list';
-export { FilterPills } from './filter-pills';
+export {
+  FilterPills,
+  DEFAULT_FILTER_LABELS,
+  type FilterPillsLabels,
+  type FilterOperator,
+} from './filter-pills';
 export { EmptyStateIllustration } from './empty-state-illustration';
 export type {
   ColumnDef,

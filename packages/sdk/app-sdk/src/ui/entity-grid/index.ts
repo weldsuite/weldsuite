@@ -1,4 +1,4 @@
-export { EntityGrid } from './entity-grid';
+export { EntityGrid, StatusPill } from './entity-grid';
 export type {
   FieldType,
   StatusStyle,

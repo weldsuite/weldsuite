@@ -11,3 +11,4 @@ Quick rules:
 - Declare every storage collection you use in `weldapp.json` → `collections`; declare the narrowest `scopes` for any non-storage API call.
 - Record `update()` replaces the whole document, always send every field.
 - Never handle tokens manually; all API access goes through the SDK.
+- Build screens from `@weldsuite/app-sdk/ui` (`EntityGrid`, `DetailPanel`, `Form`) so the app looks like the platform.
