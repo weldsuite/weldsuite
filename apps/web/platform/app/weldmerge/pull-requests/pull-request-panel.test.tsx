@@ -53,7 +53,7 @@ const CHECKS: MergePullRequestChecks = {
       description: null,
       // Set by whoever posted the status: never a link.
       url: 'javascript:alert(1)',
-      startedAt: null,
+      startedAt: '2026-11-05T10:01:00.000Z',
       completedAt: null,
     },
     {
@@ -232,6 +232,8 @@ describe('WeldMerge pull request panel', () => {
     expect(items.map((item) => item.querySelector('.font-medium')?.textContent)).toEqual(['test', 'lint', 'build']);
     expect(items[0]!.textContent).toContain(`${tr.checks.status.failure} · GitHub Actions · 2 tests failed`);
     expect(items[0]!.textContent).toContain('2m 14s');
+    // A running check says when it started instead of how long it took.
+    expect(items[1]!.textContent).toContain(tr.checks.startedAt.split('{time}')[0]!);
     const link = screen.getByRole('link', { name: /^test/ });
     expect(link.getAttribute('href')).toBe('https://github.com/weldsuite/weldsuite/actions/runs/1');
     expect(link.getAttribute('target')).toBe('_blank');
