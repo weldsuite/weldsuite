@@ -183,6 +183,8 @@ export const apiErrors: Record<string, string> = {
   "Failed to fetch template categories": "Impossible de récupérer les catégories de modèles",
   "Failed to fetch the approval": "Impossible de récupérer l'approbation",
   "Failed to fetch the phone report": "Impossible de récupérer le rapport téléphonique",
+  "Failed to fetch the business hours": "Impossible de récupérer les heures d’ouverture",
+  "Failed to update the business hours": "Impossible de mettre à jour les heures d’ouverture",
   "Failed to fetch the priority matrix": "Impossible de récupérer la matrice de priorités",
   "Failed to fetch the reports overview": "Impossible de récupérer l'aperçu des rapports",
   "Failed to fetch the sprint report": "Impossible de récupérer le rapport de sprint",

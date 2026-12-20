@@ -183,6 +183,8 @@ export const apiErrors: Record<string, string> = {
   "Failed to fetch template categories": "Sjablooncategorieën ophalen mislukt",
   "Failed to fetch the approval": "Goedkeuring ophalen mislukt",
   "Failed to fetch the phone report": "Telefoonrapport ophalen mislukt",
+  "Failed to fetch the business hours": "Openingstijden ophalen mislukt",
+  "Failed to update the business hours": "Openingstijden bijwerken mislukt",
   "Failed to fetch the priority matrix": "Prioriteitenmatrix ophalen mislukt",
   "Failed to fetch the reports overview": "Rapportageoverzicht ophalen mislukt",
   "Failed to fetch the sprint report": "Sprintrapport ophalen mislukt",

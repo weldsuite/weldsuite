@@ -172,10 +172,9 @@ async fn save(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let message = "Failed to update the business hours";
     let hours = match validate(&headers, &body, hours_schema) {
         Ok(hours) => hours,
-        Err(refusal) => return refusal.respond(message),
+        Err(refusal) => return refusal.respond("Failed to update the business hours"),
     };
     match write(&caller, &hours).await {
         Ok(id) => {
@@ -187,7 +186,7 @@ async fn save(
             );
             Data(hours).into_response()
         }
-        Err(error) => Refusal::from(error).respond(message),
+        Err(error) => Refusal::from(error).respond("Failed to update the business hours"),
     }
 }
 
