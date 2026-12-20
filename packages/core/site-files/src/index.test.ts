@@ -94,4 +94,13 @@ describe('llmsTxt', () => {
       ].join('\n'),
     );
   });
+
+  it('escapes backslashes in a label, so one cannot escape the closing bracket', () => {
+    const text = llmsTxt(origin, {
+      title: 'Help',
+      summary: 'Guides.',
+      sections: [{ title: 'Paths', links: [{ title: String.raw`C:\temp\ and \[x]`, href: '/paths' }] }],
+    });
+    expect(text).toContain(String.raw`- [C:\\temp\\ and \\\[x\]](https://help.example.org/paths)` + '\n');
+  });
 });

@@ -63,9 +63,13 @@ function oneLine(value: string): string {
   return value.replaceAll(/\s+/g, ' ').trim();
 }
 
-/** A link label: `[` and `]` would end it early. */
+/**
+ * A link label: `[` and `]` would end it early, and a backslash would escape
+ * the character after it (a trailing one, the closing `]`), so all three are
+ * escaped.
+ */
 function label(value: string): string {
-  return oneLine(value).replaceAll(/[[\]]/g, String.raw`\$&`);
+  return oneLine(value).replaceAll(/[\\[\]]/g, String.raw`\$&`);
 }
 
 /**
