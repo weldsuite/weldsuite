@@ -90,3 +90,23 @@ export function formatDisplayValue(type: string, value: unknown): string {
   if (type === 'multi-select' && Array.isArray(value)) return value.join(', ');
   return stringifyCellValue(value);
 }
+
+/** Header clicks cycle ascending, descending, unsorted. */
+export function nextSort(prev: GridSortConfig, fieldId: string): GridSortConfig {
+  if (prev.field !== fieldId) return { field: fieldId, direction: 'asc' };
+  if (prev.direction === 'asc') return { field: fieldId, direction: 'desc' };
+  return { field: null, direction: null };
+}
+
+/** The set with `id` added, or taken out when it was there. */
+export function toggled(set: ReadonlySet<string>, id: string): Set<string> {
+  const next = new Set(set);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
+}
+
+/** The record without `key`. */
+export function without<T>(record: Record<string, T>, key: string): Record<string, T> {
+  return Object.fromEntries(Object.entries(record).filter(([k]) => k !== key));
+}

@@ -38,7 +38,15 @@ import type {
   GridSortConfig,
   StatusStyle,
 } from './types';
-import { exportEntitiesCsv, filterEntities, formatDisplayValue, sortEntities } from './utils';
+import {
+  exportEntitiesCsv,
+  filterEntities,
+  formatDisplayValue,
+  nextSort,
+  sortEntities,
+  toggled,
+  without,
+} from './utils';
 import { asText } from '../../as-text';
 
 const DEFAULT_LABELS = {
@@ -65,6 +73,19 @@ function resolveLabels(labels: EntityGridLabels | undefined): ResolvedLabels {
   const merged = { ...DEFAULT_LABELS, ...labels } as ResolvedLabels;
   merged.selectRow = labels?.selectRow ?? ((name: string) => `Select ${name}`);
   return merged;
+}
+
+/** The toolbar's filter pills, when the app offers filters. */
+function gridFilters(
+  configs: EntityGridProps<unknown>['filterConfigs'],
+  active: EntityGridProps<unknown>['activeFilters'],
+  onChange: EntityGridProps<unknown>['onFiltersChange'],
+  labels: EntityGridProps<unknown>['filterLabels'],
+) {
+  if (!configs?.length || !onChange) return null;
+  return (
+    <FilterPills filters={active ?? []} filterConfigs={configs} onFiltersChange={onChange} labels={labels} />
+  );
 }
 
 export function EntityGrid<TEntity>({
@@ -123,23 +144,9 @@ export function EntityGrid<TEntity>({
     [config, optimistic],
   );
 
-  /** Header clicks cycle ascending, descending, unsorted. */
-  const cycleSort = (fieldId: string) => {
-    setSort((prev) => {
-      if (prev.field !== fieldId) return { field: fieldId, direction: 'asc' };
-      if (prev.direction === 'asc') return { field: fieldId, direction: 'desc' };
-      return { field: null, direction: null };
-    });
-  };
+  const cycleSort = (fieldId: string) => setSort((prev) => nextSort(prev, fieldId));
 
-  const toggleRow = (id: string) => {
-    setSelectedRows((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
+  const toggleRow = (id: string) => setSelectedRows((prev) => toggled(prev, id));
 
   const toggleAll = () => {
     if (selectedRows.size === displayEntities.length) {
@@ -156,13 +163,7 @@ export function EntityGrid<TEntity>({
     const updates = column.setValue(entity, value);
     setOptimistic((prev) => ({ ...prev, [id]: { ...prev[id], ...updates } }));
     const result = await actions.onUpdateEntity(id, updates);
-    if (!result.success) {
-      setOptimistic((prev) => {
-        const next = { ...prev };
-        delete next[id];
-        return next;
-      });
-    }
+    if (!result.success) setOptimistic((prev) => without(prev, id));
   };
 
   const handleExport = async () => {
@@ -202,16 +203,7 @@ export function EntityGrid<TEntity>({
           searchPlaceholder={searchPlaceholder}
           sort={sort}
           onSortChange={setSort}
-          filters={
-            filterConfigs && filterConfigs.length > 0 && onFiltersChange ? (
-              <FilterPills
-                filters={activeFilters ?? []}
-                filterConfigs={filterConfigs}
-                onFiltersChange={onFiltersChange}
-                labels={filterLabels}
-              />
-            ) : null
-          }
+          filters={gridFilters(filterConfigs, activeFilters, onFiltersChange, filterLabels)}
           toolbarActions={toolbarActions}
           onExport={() => void handleExport()}
         />

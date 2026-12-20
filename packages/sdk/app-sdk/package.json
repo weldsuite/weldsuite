@@ -65,13 +65,15 @@
     "@rollup/plugin-typescript": "^11.1.6",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@vitest/coverage-v8": "^4.1.12",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "rollup": "^4.59.0",
     "rollup-plugin-dts": "^6.5.1",
     "tslib": "^2.6.2",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.12"
   },
   "peerDependencies": {
     "lucide-react": ">=0.400.0",
