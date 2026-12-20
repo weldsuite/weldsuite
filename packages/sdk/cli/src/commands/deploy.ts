@@ -7,7 +7,7 @@ import { flagBool, flagString, type ParsedArgs } from '../args.js';
 import { defaultExternalApiUrl } from '../env.js';
 import { gitDeployAudience, githubOidcAvailable, githubOidcToken } from '../github-oidc.js';
 import { bold, cyan, dim, info, success } from '../log.js';
-import { loadManifest } from '../manifest.js';
+import { isBundleIconPath, loadManifest, MAX_BUNDLE_ICON_BYTES, type Manifest } from '../manifest.js';
 
 export const help = `${bold('weld app deploy')} — build and upload a new version
 
@@ -106,6 +106,24 @@ export async function collectFiles(root: string, dir = root): Promise<BundleFile
   return files;
 }
 
+/**
+ * Why the icon `weldapp.json` names in the bundle can't ship, if it can't:
+ * it isn't in the build output, or it is too large. The server checks the
+ * same, and that the file is the image its extension says.
+ */
+export function bundleIconProblem(manifest: Pick<Manifest, 'icon'>, files: BundleFile[]): string | null {
+  const icon = manifest.icon?.trim();
+  if (!icon || !isBundleIconPath(icon)) return null;
+  const file = files.find((candidate) => candidate.path === icon);
+  if (!file) {
+    return `weldapp.json names icon "${icon}", but the build output has no such file. Put it where your build copies it (public/${icon} in a Vite app).`;
+  }
+  if (file.bytes.byteLength > MAX_BUNDLE_ICON_BYTES) {
+    return `Icon "${icon}" is ${formatBytes(file.bytes.byteLength)}; an app icon may be at most ${formatBytes(MAX_BUNDLE_ICON_BYTES)}.`;
+  }
+  return null;
+}
+
 export function formatBytes(total: number): string {
   if (total < 1024) {
     return `${total} B`;
@@ -140,19 +158,11 @@ async function target(args: ParsedArgs, code: string): Promise<{ config: CliConf
   return { config, path: `/v1/user-apps/${encodeURIComponent(appId)}/versions`, github: false };
 }
 
-export async function run(args: ParsedArgs): Promise<void> {
-  const cwd = process.cwd();
-  const manifest = await loadManifest(cwd);
-  const { config, path, github } = await target(args, manifest.code);
-
-  if (!flagBool(args.flags, 'skip-build')) {
-    const runner = detectRunner(cwd);
-    const buildCommand = `${runner} run build`;
-    info(`Building with ${cyan(buildCommand)} …`);
-    await runBuild(runner, cwd);
-  }
-
-  const bundleDir = resolve(cwd, flagString(args.flags, 'dir') ?? 'dist');
+/**
+ * The files to upload from `bundleDir`, after the checks that need no API:
+ * the folder exists and has files, and holds the icon image the manifest names.
+ */
+export async function readBundle(bundleDir: string, manifest: Pick<Manifest, 'icon'>): Promise<BundleFile[]> {
   try {
     const stats = await stat(bundleDir);
     if (!stats.isDirectory()) {
@@ -166,6 +176,27 @@ export async function run(args: ParsedArgs): Promise<void> {
   if (files.length === 0) {
     throw new CliError(`Bundle directory ${bundleDir} is empty — nothing to upload.`);
   }
+  const iconProblem = bundleIconProblem(manifest, files);
+  if (iconProblem) {
+    throw new CliError(iconProblem);
+  }
+  return files;
+}
+
+export async function run(args: ParsedArgs): Promise<void> {
+  const cwd = process.cwd();
+  const manifest = await loadManifest(cwd);
+  const { config, path, github } = await target(args, manifest.code);
+
+  if (!flagBool(args.flags, 'skip-build')) {
+    const runner = detectRunner(cwd);
+    const buildCommand = `${runner} run build`;
+    info(`Building with ${cyan(buildCommand)} …`);
+    await runBuild(runner, cwd);
+  }
+
+  const bundleDir = resolve(cwd, flagString(args.flags, 'dir') ?? 'dist');
+  const files = await readBundle(bundleDir, manifest);
   const totalBytes = files.reduce((sum, file) => sum + file.bytes.byteLength, 0);
   info(`Uploading ${bold(String(files.length))} files (${formatBytes(totalBytes)}) as version ${bold(manifest.version)} …`);
 

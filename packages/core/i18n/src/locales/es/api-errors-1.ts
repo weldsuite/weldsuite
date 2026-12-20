@@ -593,4 +593,9 @@ export const apiErrors: Record<string, string> = {
   "Failed to duplicate chart": "No se pudo duplicar el gráfico",
   "Failed to duplicate report": "No se pudo duplicar el informe",
   "Failed to duplicate rule": "No se pudo duplicar la regla",
+  "Failed to serve the app icon": "No se pudo servir el icono de la app",
+  "Icon '{0}' is larger than {1} KB": "El icono '{0}' ocupa más de {1} KB",
+  "Icon '{0}' is not in the bundle: put it in the folder you deploy (public/ in a Vite app)": "El icono '{0}' no está en el paquete: ponlo en la carpeta que despliegas (public/ en una app de Vite)",
+  "Icon '{0}' is not the image its extension says": "El icono '{0}' no es el tipo de imagen que indica su extensión",
+  "Icon not found": "Icono no encontrado",
 };

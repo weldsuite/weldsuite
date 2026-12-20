@@ -6,6 +6,7 @@
 //! sessions.
 
 pub mod adopt;
+pub mod icon;
 pub mod schemas;
 pub mod scopes;
 

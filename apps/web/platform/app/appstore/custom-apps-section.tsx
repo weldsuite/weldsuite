@@ -1,7 +1,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { Loader2, Puzzle } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
@@ -11,8 +11,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { UserAppConsentDialog } from '@/components/weldapps/user-app-consent-dialog';
 import { customFieldKey, declaredCustomFields } from '@/lib/apps/custom-fields';
-import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
-import { cn } from '@/lib/utils';
+import { UserAppIcon } from '@/components/apps/user-app-icon';
 import {
   useUserAppStore,
   useInstallUserApp,
@@ -22,15 +21,6 @@ import {
   type StoreUserApp,
 } from '@/hooks/queries/use-user-apps-queries';
 import { isCompleteFilter, userAppMatches, type AppStoreFilter } from './app-search';
-
-function CustomAppIcon({ icon, className = 'h-5 w-5' }: Readonly<{ icon?: string | null; className?: string }>) {
-  if (icon && (/^https?:\/\//i.test(icon) || icon.startsWith('/') || icon.startsWith('data:image/'))) {
-    return <img src={icon} alt="" className={cn(className, 'object-contain')} />;
-  }
-  const fallbackIcon = <Puzzle className={className} />;
-  if (!icon) return fallbackIcon;
-  return <LucideDynamicIcon name={icon} className={className} fallback={fallbackIcon} />;
-}
 
 function isInstalled(app: StoreUserApp): boolean {
   return Boolean(app.isInstalled ?? app.installed);
@@ -228,7 +218,7 @@ function UserAppCard({
     <div className="bg-card border border-border rounded-xl p-4 relative flex flex-col gap-3">
       <div className="flex items-start gap-3">
         <div className="w-10 h-10 rounded-[0.625rem] bg-white dark:bg-background border border-gray-200 dark:border-border flex items-center justify-center shrink-0">
-          <CustomAppIcon icon={app.icon} />
+          <UserAppIcon icon={app.icon} className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 mb-px flex-wrap">

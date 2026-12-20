@@ -42,6 +42,41 @@ export const userAppIconSchema = z
     { message: 'icon must be a short Lucide name or a public logo URL' },
   );
 
+/**
+ * An image the app ships in its bundle, named by its path there
+ * (`icon.svg`, `assets/icon.png`): PNG, JPEG, WebP or SVG, at most 512 KB.
+ * Mirrors `bundle_icon_path` in `rust/crates/apps-domain/src/icon.rs`.
+ */
+export function isUserAppBundleIconPath(value: string | null | undefined): boolean {
+  if (!value) return false;
+  const path = value.trim();
+  return (
+    path.length <= 255 &&
+    /^(?:[a-z0-9_-][a-z0-9._-]*\/)*[a-z0-9_-][a-z0-9._-]*\.(?:png|jpe?g|webp|svg)$/i.test(path)
+  );
+}
+
+/**
+ * The manifest's `icon`: what `userAppIconSchema` takes, or an image in the
+ * bundle. Once that version is live, the app's `icon` holds the URL the
+ * image is served at (`/public/user-apps/<code>/_icon/<version id>`).
+ */
+export const userAppManifestIconSchema = z
+  .string()
+  .max(2000)
+  .refine(
+    (value) => {
+      const trimmed = value.trim();
+      if (!trimmed) return false;
+      if (isUserAppLogoUrl(trimmed) || isUserAppBundleIconPath(trimmed)) return true;
+      return trimmed.length <= 50;
+    },
+    {
+      message:
+        'icon must be a short Lucide name, an image in the bundle (such as icon.svg) or a public logo URL',
+    },
+  );
+
 const scopeSchema = z
   .string()
   .min(1)
@@ -237,7 +272,7 @@ export const userAppManifestSchema = z.object({
   code: userAppCodeSchema,
   name: z.string().min(1).max(100),
   description: z.string().max(2000).optional(),
-  icon: userAppIconSchema.optional(),
+  icon: userAppManifestIconSchema.optional(),
   category: z.string().max(50).optional(),
   version: z
     .string()
