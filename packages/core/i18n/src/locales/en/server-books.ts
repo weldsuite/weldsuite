@@ -6,6 +6,25 @@
  * is also what the code asks for.
  */
 export const serverStrings = {
+  /** A recurring invoice set to send itself that was not sent: why, and the daily run's in-app notice. */
+  recurring: {
+    send: {
+      autoFinalizeOff: "Cannot send: the invoice is not finalized (turn on finalizing automatically).",
+      finalizeFailed: "Cannot send: the invoice is not finalized ({error})",
+      notFinalized: "Cannot send: the invoice is not finalized.",
+      noAddress: "Cannot send: the contact has no e-mail address.",
+      invalidAddress: "Cannot send: the contact's e-mail address is not valid.",
+      mailNotSetUp: "Cannot send: e-mail is not set up on this server.",
+      linkNotSetUp: "Cannot send: the public document link is not set up (PAY_PORTAL_PUBLIC_URL and a signing key).",
+      mailRefused: "The mail server refused the e-mail.",
+      notMarkedSent: "The e-mail went out, but the invoice could not be marked as sent: {error}",
+      failed: "The e-mail could not be sent: {error}"
+    },
+    notice: {
+      title: "Invoice {number} was not sent",
+      body: "The recurring invoice made invoice {number}, but it could not be e-mailed to the customer. {reason}"
+    }
+  },
   statement: {
     title: "Statement of open items",
     invoice: "Invoice",

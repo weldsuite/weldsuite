@@ -39,8 +39,8 @@ pub use online_payments::settlements::{
     SweepSettlements, sync_workspace as sync_mollie_settlements,
 };
 pub use recurring::{
-    SystemGenerateError, SystemGenerated, generate_and_send_recurring_invoice_as_system,
-    generate_recurring_invoice_as_system,
+    SendFailure, SystemGenerateError, SystemGenerated,
+    generate_and_send_recurring_invoice_as_system, generate_recurring_invoice_as_system,
 };
 pub use reminders::{SweepReminders, send_due_reminders};
 pub use weldsuite_books_domain::http::BooksState;

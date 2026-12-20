@@ -247,6 +247,7 @@ export const weldbooksUsSalesTaxDocuments = {
     finalizeFailed: '{message} The invoice stays a draft. Open it to fix the problem and finalize it.',
     sendFailedTitle: 'The invoice was created but not sent',
     sendFailed: '{message} The invoice is finalized but the customer did not receive it. Open it to fix the problem and send it.',
+    sendNotFinalized: '{message} The invoice is still a draft, so the customer did not receive it. Open it to finalize and send it.',
     openInvoice: 'Open the invoice',
     editTemplate: 'Edit template',
     cancelEdit: 'Cancel',

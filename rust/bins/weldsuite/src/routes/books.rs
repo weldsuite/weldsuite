@@ -217,7 +217,7 @@ pub(crate) async fn sweep_tenant(
                     tracing::warn!(
                         recurring = id,
                         invoice = generated.invoice_number,
-                        %reason,
+                        reason = %reason.message(weldsuite_i18n::Locale::EN),
                         "books-sweep: invoice not sent"
                     );
                     notify_send_failure(
@@ -434,11 +434,12 @@ async fn notify_send_failure(
     books: &BooksState,
     invoice_id: &str,
     invoice_number: &str,
-    reason: &str,
+    reason: &weldsuite_books_sales::SendFailure,
 ) {
     use weldsuite_books_sales_tax::reminders::{
         InAppNotifier, ReminderNotice, ReminderNotifier, reminder_recipients,
     };
+    use weldsuite_schema::tenant::workspace_settings;
     let recipients = match reminder_recipients(&tenant.db).await {
         Ok(recipients) => recipients,
         Err(error) => {
@@ -451,11 +452,23 @@ async fn notify_send_failure(
         .clone()
         .unwrap_or_else(|| tenant.workspace_id.clone());
     let notifier = InAppNotifier::new(tenant.db.clone(), books.realtime.clone(), hub);
+    // In the workspace's language, as WeldHost's renewal notice: nothing
+    // keeps a language per member.
+    let language: Option<String> = workspace_settings::Entity::find()
+        .select_only()
+        .column(workspace_settings::Column::Language)
+        .into_tuple::<Option<String>>()
+        .one(&orm(&tenant.db))
+        .await
+        .ok()
+        .flatten()
+        .flatten();
+    let locale = weldsuite_i18n::Locale::resolve([language.as_deref()]);
+    let reason = reason.message(locale);
+    let args = [("number", invoice_number), ("reason", reason.as_str())];
     let notice = ReminderNotice {
-        title: format!("Invoice {invoice_number} was not sent"),
-        body: format!(
-            "The recurring invoice made invoice {invoice_number}, but it could not be e-mailed to the customer. {reason}"
-        ),
+        title: weldsuite_i18n::tf(locale, "books.recurring.notice.title", &args),
+        body: weldsuite_i18n::tf(locale, "books.recurring.notice.body", &args),
         severity: "warning",
         action_url: "/weldbooks/invoices",
         entity_type: "invoice",

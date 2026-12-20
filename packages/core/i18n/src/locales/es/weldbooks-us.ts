@@ -2356,6 +2356,7 @@ export const weldbooksUs = {
         finalizeFailed: '{message} La factura sigue como borrador. Ábrela para solucionar el problema y finalizarla.',
         sendFailedTitle: 'La factura se creó pero no se envió',
         sendFailed: '{message} La factura está finalizada pero el cliente no la recibió. Ábrela para solucionar el problema y enviarla.',
+        sendNotFinalized: '{message} La factura sigue siendo un borrador, así que el cliente no la recibió. Ábrela para finalizarla y enviarla.',
         openInvoice: 'Abrir la factura',
         editTemplate: 'Editar plantilla',
         cancelEdit: 'Cancelar',

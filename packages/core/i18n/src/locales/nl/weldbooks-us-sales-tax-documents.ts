@@ -247,6 +247,7 @@ export const weldbooksUsSalesTaxDocuments = {
     finalizeFailed: '{message} De factuur blijft een concept. Open hem om het probleem op te lossen en hem af te ronden.',
     sendFailedTitle: 'De factuur is gemaakt maar niet verstuurd',
     sendFailed: '{message} De factuur is afgerond, maar de klant heeft hem niet ontvangen. Open hem om het probleem op te lossen en hem te versturen.',
+    sendNotFinalized: '{message} De factuur is nog een concept, dus de klant heeft hem niet ontvangen. Open hem om hem af te ronden en te versturen.',
     openInvoice: 'Factuur openen',
     editTemplate: 'Sjabloon bewerken',
     cancelEdit: 'Annuleren',

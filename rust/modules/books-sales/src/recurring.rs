@@ -731,7 +731,66 @@ pub(crate) struct Generated {
     pub journal_entry_id: Option<String>,
     pub finalize_error: Option<String>,
     /// Why `autoSend` did not mail the invoice (it stays finalized, unsent).
-    pub send_error: Option<String>,
+    pub send_error: Option<SendFailure>,
+}
+
+/// Why `autoSend` did not mail the invoice a run made. Its text is in the
+/// reader's language ([`SendFailure::message`], `books.recurring.send.*` in
+/// `server-books.ts`): the caller's for "Generate now", the workspace's for
+/// the daily run's notice.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SendFailure {
+    /// The schedule does not finalize its invoices: the invoice is a draft.
+    AutoFinalizeOff,
+    /// Finalizing failed (its message): the invoice is a draft.
+    FinalizeFailed(String),
+    /// The invoice is not finalized (a template without lines): a draft.
+    NotFinalized,
+    /// The contact has no e-mail address.
+    NoAddress,
+    /// The contact's e-mail address is not valid.
+    InvalidAddress,
+    /// E-mail is not set up on this server.
+    MailNotSetUp,
+    /// The public document link is not set up.
+    LinkNotSetUp,
+    /// The mail server refused the e-mail.
+    MailRefused,
+    /// The mail went out, but the invoice could not be marked sent (why).
+    NotMarkedSent(String),
+    /// Anything else, with its message as the logs have it.
+    Failed(String),
+}
+
+impl SendFailure {
+    /// Whether the invoice stayed a draft, so no mail was tried.
+    pub fn is_draft(&self) -> bool {
+        matches!(
+            self,
+            Self::AutoFinalizeOff | Self::FinalizeFailed(_) | Self::NotFinalized
+        )
+    }
+
+    /// The reason, in `locale`.
+    pub fn message(&self, locale: weldsuite_i18n::Locale) -> String {
+        let (key, error) = match self {
+            Self::AutoFinalizeOff => ("autoFinalizeOff", None),
+            Self::FinalizeFailed(error) => ("finalizeFailed", Some(error)),
+            Self::NotFinalized => ("notFinalized", None),
+            Self::NoAddress => ("noAddress", None),
+            Self::InvalidAddress => ("invalidAddress", None),
+            Self::MailNotSetUp => ("mailNotSetUp", None),
+            Self::LinkNotSetUp => ("linkNotSetUp", None),
+            Self::MailRefused => ("mailRefused", None),
+            Self::NotMarkedSent(error) => ("notMarkedSent", Some(error)),
+            Self::Failed(error) => ("failed", Some(error)),
+        };
+        weldsuite_i18n::tf(
+            locale,
+            &format!("books.recurring.send.{key}"),
+            &[("error", error.map_or("", String::as_str))],
+        )
+    }
 }
 
 async fn generate(
@@ -761,6 +820,11 @@ async fn generate_route(caller: &Caller, state: &BooksState, id: &str) -> Reply 
             "Recurring invoice belongs to a different accounting entity",
         ));
     }
+    // The send failure reads in the caller's language.
+    let locale = caller
+        .header("accept-language")
+        .and_then(weldsuite_i18n::Locale::from_accept_language)
+        .unwrap_or_default();
     let generated = match generate_recurring_invoice(caller, state, &rec).await {
         Ok(mut generated) => {
             send_if_auto(caller, state, &rec, &mut generated).await;
@@ -822,7 +886,7 @@ async fn generate_route(caller: &Caller, state: &BooksState, id: &str) -> Reply 
         "status": generated.status,
         "journalEntryId": generated.journal_entry_id,
         "finalizeError": generated.finalize_error,
-        "sendError": generated.send_error,
+        "sendError": generated.send_error.as_ref().map(|failure| failure.message(locale)),
     })))
 }
 
@@ -1223,7 +1287,7 @@ enum AutoSend {
     /// The schedule does not send.
     Off,
     /// It must, but the invoice cannot go (the reason).
-    Blocked(String),
+    Blocked(SendFailure),
     Send,
 }
 
@@ -1236,18 +1300,13 @@ fn auto_send_plan(
         return AutoSend::Off;
     }
     if !rec["autoFinalize"].as_bool().unwrap_or(false) {
-        return AutoSend::Blocked(
-            "Cannot send: the invoice is not finalized (turn on finalizing automatically)."
-                .to_owned(),
-        );
+        return AutoSend::Blocked(SendFailure::AutoFinalizeOff);
     }
     if let Some(error) = finalize_error {
-        return AutoSend::Blocked(format!(
-            "Cannot send: the invoice is not finalized ({error})"
-        ));
+        return AutoSend::Blocked(SendFailure::FinalizeFailed(error.to_owned()));
     }
     if journal_entry_id.is_none() {
-        return AutoSend::Blocked("Cannot send: the invoice is not finalized.".to_owned());
+        return AutoSend::Blocked(SendFailure::NotFinalized);
     }
     AutoSend::Send
 }
@@ -1309,7 +1368,7 @@ pub struct SystemGenerated {
     pub invoice_number: String,
     pub finalize_error: Option<String>,
     /// Why `autoSend` did not mail the invoice.
-    pub send_error: Option<String>,
+    pub send_error: Option<SendFailure>,
 }
 
 /// Why [`generate_recurring_invoice_as_system`] made nothing.
@@ -1432,19 +1491,39 @@ mod tests {
         assert_eq!(auto_send_plan(&json!({}), None, None), AutoSend::Off);
         assert_eq!(auto_send_plan(&on, None, Some("je_1")), AutoSend::Send);
         // Never marked sent without a mail, never finalized for it.
-        assert!(matches!(
+        assert_eq!(
             auto_send_plan(&on, None, None),
-            AutoSend::Blocked(_)
-        ));
-        assert!(matches!(
+            AutoSend::Blocked(SendFailure::NotFinalized)
+        );
+        assert_eq!(
             auto_send_plan(&on, Some("tax engine down"), None),
-            AutoSend::Blocked(m) if m.contains("tax engine down")
-        ));
+            AutoSend::Blocked(SendFailure::FinalizeFailed("tax engine down".into()))
+        );
         let alone = json!({ "autoSend": true, "autoFinalize": false });
-        assert!(matches!(
+        assert_eq!(
             auto_send_plan(&alone, None, Some("je_1")),
-            AutoSend::Blocked(_)
-        ));
+            AutoSend::Blocked(SendFailure::AutoFinalizeOff)
+        );
+    }
+
+    #[test]
+    fn a_send_failure_reads_in_the_readers_language() {
+        let en = weldsuite_i18n::Locale::EN;
+        let nl = weldsuite_i18n::Locale::parse("nl").expect("nl");
+        assert_eq!(
+            SendFailure::NoAddress.message(en),
+            "Cannot send: the contact has no e-mail address."
+        );
+        assert_ne!(
+            SendFailure::NoAddress.message(nl),
+            SendFailure::NoAddress.message(en)
+        );
+        let failed = SendFailure::Failed("connection reset".into()).message(nl);
+        assert!(failed.ends_with("connection reset"), "{failed}");
+        assert!(!failed.contains("{error}"), "{failed}");
+        // A draft never had a mail tried; anything after finalizing did.
+        assert!(SendFailure::NotFinalized.is_draft() && SendFailure::AutoFinalizeOff.is_draft());
+        assert!(!SendFailure::MailRefused.is_draft() && !SendFailure::NoAddress.is_draft());
     }
 
     #[test]

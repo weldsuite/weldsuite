@@ -188,7 +188,13 @@ export function GenerationResult({
       {generated?.sendError && !generated.finalizeError && (
         <div className="px-4 pt-4">
           <InfoBanner variant="warning" title={td.recurring.sendFailedTitle}>
-            <p data-testid="send-error">{td.recurring.sendFailed.replace('{message}', generated.sendError)}</p>
+            <p data-testid="send-error">
+              {/* Finalizing posts the journal entry: without one the invoice is still a draft (the server reads it the same way). */}
+              {(generated.journalEntryId ? td.recurring.sendFailed : td.recurring.sendNotFinalized).replace(
+                '{message}',
+                generated.sendError,
+              )}
+            </p>
             <button
               type="button"
               className="text-sm font-medium text-primary underline-offset-4 hover:underline"

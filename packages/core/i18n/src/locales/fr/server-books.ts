@@ -1,5 +1,24 @@
 /** French text the server writes for books. See `../en/server-books.ts`. */
 export const serverStrings = {
+  /** A recurring invoice set to send itself that was not sent: why, and the daily run's in-app notice. */
+  recurring: {
+    send: {
+      autoFinalizeOff: "Envoi impossible : la facture n’est pas finalisée (activez la finalisation automatique).",
+      finalizeFailed: "Envoi impossible : la facture n’est pas finalisée ({error})",
+      notFinalized: "Envoi impossible : la facture n’est pas finalisée.",
+      noAddress: "Envoi impossible : le contact n’a pas d’adresse e-mail.",
+      invalidAddress: "Envoi impossible : l’adresse e-mail du contact n’est pas valide.",
+      mailNotSetUp: "Envoi impossible : l’e-mail n’est pas configuré sur ce serveur.",
+      linkNotSetUp: "Envoi impossible : le lien public du document n’est pas configuré (PAY_PORTAL_PUBLIC_URL et une clé de signature).",
+      mailRefused: "Le serveur de messagerie a refusé l’e-mail.",
+      notMarkedSent: "L’e-mail est parti, mais la facture n’a pas pu être marquée comme envoyée : {error}",
+      failed: "L’e-mail n’a pas pu être envoyé : {error}"
+    },
+    notice: {
+      title: "La facture {number} n’a pas été envoyée",
+      body: "La facture récurrente a créé la facture {number}, mais elle n’a pas pu être envoyée par e-mail au client. {reason}"
+    }
+  },
   statement: {
     title: 'Relevé des postes ouverts',
     invoice: 'Facture',

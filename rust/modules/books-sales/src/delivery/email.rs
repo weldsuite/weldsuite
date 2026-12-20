@@ -29,6 +29,7 @@ use super::{DeliveryError, InvoiceMail, Links, compose, quote_token, transmit, v
 use crate::finalize::load_invoice;
 use crate::invoices::actions::mark_sent;
 use crate::persist::{owned, text};
+use crate::recurring::SendFailure;
 
 /// The body of both e-mail routes.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -241,30 +242,27 @@ async fn record_emailed(
     Ok(current)
 }
 
-/// Why a delivery failed, for a person reading a run (not a response).
-fn delivery_message(error: &DeliveryError) -> String {
+/// Why an automatic send's mail did not go, as the run reports it.
+fn delivery_failure(error: &DeliveryError) -> SendFailure {
     match error {
-        DeliveryError::NoMail => "E-mail is not set up on this server.".to_owned(),
-        DeliveryError::NoLink => {
-            "The public document link is not set up (PAY_PORTAL_PUBLIC_URL and a signing key)."
-                .to_owned()
-        }
-        DeliveryError::NoRecipient => "The contact has no e-mail address.".to_owned(),
-        DeliveryError::Database(error) => error.to_string(),
-        DeliveryError::Send => "The mail server refused the e-mail.".to_owned(),
+        DeliveryError::NoMail => SendFailure::MailNotSetUp,
+        DeliveryError::NoLink => SendFailure::LinkNotSetUp,
+        DeliveryError::NoRecipient => SendFailure::NoAddress,
+        DeliveryError::Database(error) => SendFailure::Failed(error.to_string()),
+        DeliveryError::Send => SendFailure::MailRefused,
     }
 }
 
 /// Why an automatic send cannot go: what a recurring invoice's `autoSend`
 /// needs from the invoice it just made.
-pub(crate) fn auto_send_block(status: Option<&str>, address: Option<&str>) -> Option<String> {
+pub(crate) fn auto_send_block(status: Option<&str>, address: Option<&str>) -> Option<SendFailure> {
     if status != Some("finalized") {
-        return Some("Cannot send: the invoice is not finalized.".to_owned());
+        return Some(SendFailure::NotFinalized);
     }
     match address {
         Some(address) if looks_like_address(address) => None,
-        Some(_) => Some("Cannot send: the contact's e-mail address is not valid.".to_owned()),
-        None => Some("Cannot send: the contact has no e-mail address.".to_owned()),
+        Some(_) => Some(SendFailure::InvalidAddress),
+        None => Some(SendFailure::NoAddress),
     }
 }
 
@@ -277,12 +275,12 @@ pub(crate) async fn send_generated_invoice(
     caller: &Caller,
     state: &BooksState,
     id: &str,
-) -> Result<(), String> {
+) -> Result<(), SendFailure> {
     let db = &caller.db;
     let row = load_invoice(db, id)
         .await
-        .map_err(|error| error.to_string())?
-        .ok_or_else(|| "The invoice was not found.".to_owned())?;
+        .map_err(|error| SendFailure::Failed(error.to_string()))?
+        .ok_or_else(|| SendFailure::Failed(format!("invoice {id} was not found")))?;
     let contact = weldsuite_books_domain::contacts::document_contact_fields(
         db,
         text(&row, "contactId"),
@@ -290,7 +288,7 @@ pub(crate) async fn send_generated_invoice(
         text(&row, "contactEmail"),
     )
     .await
-    .map_err(|error| error.to_string())?;
+    .map_err(|error| SendFailure::Failed(error.to_string()))?;
     if let Some(reason) = auto_send_block(text(&row, "status"), contact.email.as_deref()) {
         return Err(reason);
     }
@@ -316,16 +314,19 @@ pub(crate) async fn send_generated_invoice(
         },
     )
     .await
-    .map_err(|error| delivery_message(&error))?;
-    mark_sent(caller, state, id).await.map_err(|error| {
-        format!(
-            "The e-mail went out but the invoice could not be marked as sent: {}",
-            error.message()
-        )
-    })?;
-    record_emailed(caller, state, id, sent.to.len())
+    .map_err(|error| delivery_failure(&error))?;
+    mark_sent(caller, state, id)
         .await
-        .map_err(|error| format!("{error:?}"))?;
+        .map_err(|error| SendFailure::NotMarkedSent(error.message()))?;
+    // The customer has the invoice and it is marked sent: a missing audit row
+    // is not a failed send.
+    if let Err(error) = record_emailed(caller, state, id, sent.to.len()).await {
+        tracing::warn!(
+            invoice = id,
+            ?error,
+            "books: an automatic send was not recorded"
+        );
+    }
     Ok(())
 }
 
@@ -632,17 +633,21 @@ mod tests {
             auto_send_block(Some("finalized"), Some("a@example.com")),
             None
         );
-        assert!(auto_send_block(Some("draft"), Some("a@example.com")).is_some());
-        assert!(auto_send_block(Some("sent"), Some("a@example.com")).is_some());
-        assert!(
-            auto_send_block(Some("finalized"), None)
-                .unwrap()
-                .contains("no e-mail")
+        assert_eq!(
+            auto_send_block(Some("draft"), Some("a@example.com")),
+            Some(SendFailure::NotFinalized)
         );
-        assert!(
-            auto_send_block(Some("finalized"), Some("nope"))
-                .unwrap()
-                .contains("not valid")
+        assert_eq!(
+            auto_send_block(Some("sent"), Some("a@example.com")),
+            Some(SendFailure::NotFinalized)
+        );
+        assert_eq!(
+            auto_send_block(Some("finalized"), None),
+            Some(SendFailure::NoAddress)
+        );
+        assert_eq!(
+            auto_send_block(Some("finalized"), Some("nope")),
+            Some(SendFailure::InvalidAddress)
         );
     }
 }

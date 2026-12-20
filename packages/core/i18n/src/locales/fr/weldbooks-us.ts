@@ -2356,6 +2356,7 @@ export const weldbooksUs = {
         finalizeFailed: '{message} La facture reste un brouillon. Ouvrez-la pour corriger le problème et la finaliser.',
         sendFailedTitle: 'La facture a été créée mais pas envoyée',
         sendFailed: '{message} La facture est finalisée mais le client ne l\'a pas reçue. Ouvrez-la pour corriger le problème et l\'envoyer.',
+        sendNotFinalized: '{message} La facture est encore un brouillon, le client ne l’a donc pas reçue. Ouvrez-la pour la finaliser et l’envoyer.',
         openInvoice: 'Ouvrir la facture',
         editTemplate: 'Modifier le modèle',
         cancelEdit: 'Annuler',
