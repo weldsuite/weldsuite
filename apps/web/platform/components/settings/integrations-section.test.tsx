@@ -131,4 +131,16 @@ describe('IntegrationsSection', () => {
     expect(screen.getByText('Switched off: Shopify')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Services outside the EU' })).toHaveAttribute('href', '/settings/outside-eu');
   });
+
+  it("loads the brand logos from Iconify's path form: its colon form answers 404 now", () => {
+    setRuntimeConfig({ backend: 'rust', edition: 'eu', modules: ['core', 'connect'], unavailableFeatures: ['integration-sync'] });
+    render(<IntegrationsSection />);
+    expect(screen.getByAltText('Google Calendar')).toHaveAttribute('src', 'https://api.iconify.design/logos/google-calendar.svg');
+    const iconify = screen
+      .getAllByRole('img')
+      .map((img) => img.getAttribute('src') ?? '')
+      .filter((src) => src.startsWith('https://api.iconify.design/'));
+    expect(iconify.length).toBeGreaterThan(0);
+    for (const src of iconify) expect(src).toMatch(/^https:\/\/api\.iconify\.design\/logos\/[\w-]+\.svg$/);
+  });
 });

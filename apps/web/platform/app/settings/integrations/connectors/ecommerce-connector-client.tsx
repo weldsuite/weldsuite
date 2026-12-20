@@ -21,7 +21,7 @@ import { IntegrationDetailSkeleton } from '@/app/settings/integrations/skeletons
 function BrandLogo({ slug, alt }: Readonly<{ slug: string; alt: string }>) {
   return (
     <img
-      src={`https://api.iconify.design/logos:${slug}.svg`}
+      src={`https://api.iconify.design/logos/${slug}.svg`}
       alt={alt}
       className="h-7 w-7"
       loading="lazy"

@@ -34,7 +34,7 @@ interface Integration {
 function BrandLogo({ slug, alt, className = 'h-6 w-6' }: Readonly<{ slug: string; alt: string; className?: string }>) {
   return (
     <img
-      src={`https://api.iconify.design/logos:${slug}.svg`}
+      src={`https://api.iconify.design/logos/${slug}.svg`}
       alt={alt}
       className={className}
       loading="lazy"

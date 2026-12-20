@@ -5,6 +5,12 @@
 //! what they answered TypeScript (matched by method, URL and body), and the
 //! same steps, error, calls and rows.
 //!
+//! The worker is gone, so the fixtures are edited by hand now. The Google
+//! Calendar scenarios are: since the Rust sync moved to Google's sync tokens,
+//! deletions and the extra pass a change notification asks for, they are
+//! no longer what TypeScript did. A scenario's optional `events` lists the
+//! entity events the run published.
+//!
 //! Runs when `WELDSUITE_TEST_TENANT_URL` is set (`scripts/rust-test-db.ts`),
 //! on copies of the tables in a throwaway schema.
 
@@ -19,11 +25,12 @@ use std::sync::{Arc, Mutex};
 use serde_json::{Map, Value, json};
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use weldsuite_db::{PgPool, Tenant, WorkspaceRestrictions};
+use weldsuite_events::{EntityEventPublisher, TaskTracker};
 use weldsuite_integrations::crm::CrmDeps;
 use weldsuite_integrations::crm::job::CrmSyncJob;
 use weldsuite_ports::{
-    BoxFuture, DynOutboundHttp, HttpRequest, HttpResponse, Job, JobContext, JobError, OutboundHttp,
-    PortError, StepFn, StepRetry,
+    BoxFuture, DynEventBus, DynOutboundHttp, HttpRequest, HttpResponse, Job, JobContext, JobError,
+    OutboundHttp, PortError, RecordingEventBus, StepFn, StepRetry,
 };
 
 const TABLES: [&str; 9] = [
@@ -279,6 +286,7 @@ async fn the_crm_sync_job_does_what_the_workflow_did() {
             calls: Mutex::default(),
         });
         let tenant_db = db.clone();
+        let bus = Arc::new(RecordingEventBus::new());
         let env: std::collections::HashMap<String, String> = scenario["env"]
             .as_object()
             .map(|env| {
@@ -303,6 +311,10 @@ async fn the_crm_sync_job_does_what_the_workflow_did() {
             http: Some(OutboundHttp(Arc::clone(&replay) as Arc<dyn DynOutboundHttp>)),
             env: Arc::new(env),
             realtime: None,
+            events: Some(EntityEventPublisher::new(
+                Some(Arc::clone(&bus) as Arc<dyn DynEventBus>),
+                TaskTracker::new(),
+            )),
         };
         let ctx = OnceSteps {
             steps: Mutex::default(),
@@ -326,11 +338,29 @@ async fn the_crm_sync_job_does_what_the_workflow_did() {
         let steps = json!(ctx.steps.lock().expect("steps").clone());
         let calls = Value::Array(replay.calls.lock().expect("calls").clone());
         let rows = dump(&db).await;
+        // The entity events the run published (only the calendar events it
+        // deleted do), without their generated ids and times.
+        let events = bus
+            .payloads()
+            .iter()
+            .map(|event| {
+                json!({
+                    "eventType": event["eventType"],
+                    "entityId": event["entityId"],
+                    "data": event["data"],
+                })
+            })
+            .collect();
         let checks = [
             ("steps", steps, scenario["steps"].clone()),
             ("error", error, scenario["error"].clone()),
             ("calls", calls, Value::Array(expected_calls)),
             ("rows", rows, sorted(&scenario["rows"])),
+            (
+                "events",
+                Value::Array(events),
+                scenario.get("events").cloned().unwrap_or_else(|| json!([])),
+            ),
         ];
         for (what, rust, typescript) in checks {
             if rust != typescript {

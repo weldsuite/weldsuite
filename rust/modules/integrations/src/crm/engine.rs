@@ -15,9 +15,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_books_domain::table::{Table, WriteError};
+use weldsuite_catalogs::entity_events::CALENDAR_EVENT_DELETED;
 use weldsuite_core_domain::js::{Js, as_text};
 use weldsuite_db::{PgPool, orm};
-use weldsuite_events::iso_timestamp;
+use weldsuite_events::{EntityEvent, EntityEventPublisher, EventContext, iso_timestamp};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::OutboundHttp;
 use weldsuite_schema::tenant::{
@@ -26,7 +27,7 @@ use weldsuite_schema::tenant::{
     integration_field_mappings as field_mappings, integration_sync_conflicts as conflicts, people,
 };
 
-use super::adapters::{Adapter, ExternalEntity, millis_of};
+use super::adapters::{Adapter, ExternalEntity, FetchError, millis_of};
 use super::mapper::{FieldMapper, FieldMapping, resolve_conflict, truthy};
 use super::{Record, checksum, db_message, tables};
 
@@ -41,6 +42,48 @@ pub struct SyncEntityStats {
     pub skipped: i64,
     pub failed: i64,
     pub conflicts: i64,
+    /// Rows removed because the provider deleted them (Google Calendar).
+    /// Left out of the sync log while zero, and absent from the journal of
+    /// runs started before it existed.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub deleted: i64,
+}
+
+#[allow(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde's skip_serializing_if passes a reference"
+)]
+fn is_zero(n: &i64) -> bool {
+    *n == 0
+}
+
+impl SyncEntityStats {
+    /// Another pass of the same entity type, added to this one.
+    pub fn add(&mut self, other: &Self) {
+        self.processed += other.processed;
+        self.created += other.created;
+        self.updated += other.updated;
+        self.skipped += other.skipped;
+        self.failed += other.failed;
+        self.conflicts += other.conflicts;
+        self.deleted += other.deleted;
+    }
+}
+
+/// Where a sync announces the rows it removes because the provider deleted
+/// them: one `calendar_event.deleted` per row, sent as the row goes.
+#[derive(Clone, Copy)]
+pub struct RemovalEvents<'a> {
+    pub publisher: &'a EntityEventPublisher,
+    pub context: &'a EventContext,
+}
+
+/// `syncEntityType`'s `options`: the values a mapped record gets where it
+/// has none, and where removals are announced (none: they aren't).
+#[derive(Clone, Copy)]
+pub struct SyncOptions<'a> {
+    pub defaults: &'a [(&'a str, Option<Value>)],
+    pub events: Option<RemovalEvents<'a>>,
 }
 
 /// The entity a CRM table is read through.
@@ -125,6 +168,38 @@ impl Store {
             }
             _ => Ok(None),
         }
+    }
+
+    /// Soft-deletes a live row the provider deleted, as the table's own
+    /// delete route does: its `{ id, title, calendarId }`, or `None` when it
+    /// was already gone. Only calendar events are deleted this way.
+    async fn soft_delete(self, db: &DatabaseConnection, id: &str) -> Result<Option<Value>, DbErr> {
+        let Self::CalendarEvents = self else {
+            return Ok(None);
+        };
+        let live: Option<(String, String)> = calendar_events::Entity::find_by_id(id.to_owned())
+            .select_only()
+            .columns([
+                calendar_events::Column::Title,
+                calendar_events::Column::CalendarId,
+            ])
+            .filter(calendar_events::Column::DeletedAt.is_null())
+            .into_tuple()
+            .one(db)
+            .await?;
+        let Some((title, calendar_id)) = live else {
+            return Ok(None);
+        };
+        let at = now_at();
+        let done = calendar_events::Entity::update_many()
+            .col_expr(calendar_events::Column::DeletedAt, Expr::value(at))
+            .col_expr(calendar_events::Column::UpdatedAt, Expr::value(at))
+            .filter(calendar_events::Column::Id.eq(id))
+            .filter(calendar_events::Column::DeletedAt.is_null())
+            .exec(db)
+            .await?;
+        Ok((done.rows_affected > 0)
+            .then(|| json!({ "id": id, "title": title, "calendarId": calendar_id })))
     }
 }
 
@@ -489,6 +564,7 @@ struct Context<'a> {
     mapper: Option<FieldMapper>,
     strategy: String,
     defaults: &'a [(&'a str, Option<Value>)],
+    events: Option<RemovalEvents<'a>>,
     table: EntityTable,
 }
 
@@ -577,6 +653,9 @@ async fn sync_one(
     entity: &ExternalEntity,
     stats: &mut SyncEntityStats,
 ) -> Result<(), String> {
+    if entity.deleted {
+        return remove_deleted(ctx, entity, stats).await;
+    }
     let sum = checksum(&entity.raw);
     let mapped = match &ctx.mapper {
         Some(mapper) => Record::plain(mapper.map_to_internal(&entity.data.values)),
@@ -624,6 +703,61 @@ async fn sync_one(
     Ok(())
 }
 
+/// An entity the provider deleted: the row it is mapped to is soft-deleted
+/// and the mapping removed, so the entity comes back as a new row if the
+/// provider restores it. A deletion of something never synced (or already
+/// gone) is skipped. WeldSuite's own deletes come back this way too, after
+/// the push: the row is already deleted, and only the mapping goes.
+///
+/// The row's `calendar_event.deleted` goes out before the mapping is
+/// removed, not at the end of the sync: once the mapping is gone, a retry
+/// (after a later page or the cursor write failed) skips the entity, so
+/// this is the one place the event can be sent, and it is sent once.
+async fn remove_deleted(
+    ctx: &Context<'_>,
+    entity: &ExternalEntity,
+    stats: &mut SyncEntityStats,
+) -> Result<(), String> {
+    let mapping = match ctx.table.store {
+        Store::CalendarEvents => {
+            find_mapping(ctx.db, &ctx.connection.id, ctx.entity_type, &entity.id).await?
+        }
+        _ => None,
+    };
+    let Some(mapping) = mapping else {
+        stats.skipped += 1;
+        return Ok(());
+    };
+    let removed = ctx
+        .table
+        .store
+        .soft_delete(&orm(ctx.db), &mapping.internal_entity_id)
+        .await
+        .map_err(|e| db_message(&e))?;
+    let was_removed = removed.is_some();
+    if let (Some(row), Some(events)) = (removed, ctx.events) {
+        let event = EntityEvent::new(
+            CALENDAR_EVENT_DELETED,
+            mapping.internal_entity_id.clone(),
+            row,
+        );
+        events
+            .publisher
+            .publish_and_wait(events.context, event)
+            .await;
+    }
+    mappings::Entity::delete_by_id(mapping.id)
+        .exec(&orm(ctx.db))
+        .await
+        .map_err(|e| db_message(&e))?;
+    if was_removed {
+        stats.deleted += 1;
+    } else {
+        stats.skipped += 1;
+    }
+    Ok(())
+}
+
 /// The connection's cursor for an entity type (`cursors[entityType] || undefined`).
 fn cursor_of(cursors: Option<&Value>, entity_type: &str) -> Option<String> {
     let value = cursors?.get(entity_type)?;
@@ -637,6 +771,12 @@ fn cursor_of(cursors: Option<&Value>, entity_type: &str) -> Option<String> {
 }
 
 /// `syncEntityType(db, adapter, connection, entityType, accessToken, options)`.
+///
+/// The connection's `sync_cursor` keeps, per entity type, where the next
+/// sync starts: a page cursor, or for an adapter that
+/// [keeps a sync token](Adapter::keeps_sync_token) the token from the last
+/// page, so that sync reads only what changed. A token Google no longer
+/// accepts starts a full sync instead.
 pub async fn sync_entity_type(
     db: &PgPool,
     http: Option<&OutboundHttp>,
@@ -644,7 +784,7 @@ pub async fn sync_entity_type(
     connection: &SyncConnection,
     entity_type: &str,
     access_token: &str,
-    defaults: &[(&str, Option<Value>)],
+    options: SyncOptions<'_>,
 ) -> Result<SyncEntityStats, String> {
     let mut stats = SyncEntityStats::default();
     let mappings = load_field_mappings(db, &connection.id, entity_type, adapter).await?;
@@ -660,20 +800,41 @@ pub async fn sync_entity_type(
         entity_type,
         mapper,
         strategy,
-        defaults,
+        defaults: options.defaults,
+        events: options.events,
         table: EntityTable::of(entity_type)?,
     };
 
-    let cursors = connection
-        .sync_cursor
-        .clone()
-        .filter(|c| truthy(Some(c)))
-        .unwrap_or_else(|| json!({}));
-    let mut cursor = cursor_of(Some(&cursors), entity_type);
-    loop {
-        let page = adapter
-            .fetch_entities(http, access_token, entity_type, cursor.as_deref())
-            .await?;
+    let stored = cursor_of(connection.sync_cursor.as_ref(), entity_type);
+    let keeps_token = adapter.keeps_sync_token();
+    let (mut cursor, mut sync_token) = if keeps_token {
+        (None, stored)
+    } else {
+        (stored, None)
+    };
+    // Google hands out the next sync token on the last page only.
+    let next_sync_token = loop {
+        let page = match adapter
+            .fetch_entities(
+                http,
+                access_token,
+                entity_type,
+                cursor.as_deref(),
+                sync_token.as_deref(),
+            )
+            .await
+        {
+            Ok(page) => page,
+            Err(FetchError::SyncTokenExpired) => {
+                tracing::warn!(
+                    connection_id = %connection.id,
+                    "[SyncOrchestrator] {entity_type} sync token expired, running a full sync"
+                );
+                (cursor, sync_token) = (None, None);
+                continue;
+            }
+            Err(FetchError::Failed(message)) => return Err(message),
+        };
         for entity in &page.entities {
             stats.processed += 1;
             if let Err(error) = sync_one(&ctx, entity, &mut stats).await {
@@ -686,33 +847,43 @@ pub async fn sync_entity_type(
         }
         cursor = page.next_cursor;
         if !page.has_more {
-            break;
+            break page.sync_token;
         }
         tokio_sleep(THROTTLE).await;
-    }
-
-    let mut updated = match cursors {
-        Value::Object(map) => map,
-        _ => Map::new(),
     };
-    updated.insert(
-        entity_type.to_owned(),
-        Value::String(cursor.filter(|c| !c.is_empty()).unwrap_or_default()),
-    );
+
+    let next = if keeps_token { next_sync_token } else { cursor };
+    write_cursor(db, &connection.id, entity_type, next.unwrap_or_default()).await?;
+    Ok(stats)
+}
+
+/// Stores where an entity type's next sync starts. Only that key of
+/// `sync_cursor` changes: the rest may have changed since the sync read it
+/// (a change notification asks for another pass there while a sync runs).
+async fn write_cursor(
+    db: &PgPool,
+    connection_id: &str,
+    entity_type: &str,
+    cursor: String,
+) -> Result<(), String> {
     integration_connections::Entity::update_many()
         .col_expr(
             integration_connections::Column::SyncCursor,
-            Expr::value(Value::Object(updated)),
+            Expr::cust_with_values(
+                "(CASE WHEN jsonb_typeof(sync_cursor) = 'object' THEN sync_cursor \
+                 ELSE '{}'::jsonb END) || jsonb_build_object($1::text, $2::text)",
+                [entity_type.to_owned(), cursor],
+            ),
         )
         .col_expr(
             integration_connections::Column::UpdatedAt,
             Expr::value(now_at()),
         )
-        .filter(integration_connections::Column::Id.eq(&connection.id))
+        .filter(integration_connections::Column::Id.eq(connection_id))
         .exec(&orm(db))
         .await
-        .map_err(|e| db_message(&e))?;
-    Ok(stats)
+        .map(|_| ())
+        .map_err(|e| db_message(&e))
 }
 
 /// `await new Promise(r => setTimeout(r, ms))`.
