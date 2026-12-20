@@ -65,6 +65,37 @@ pub(crate) fn recording_key(workspace_id: &str, call_id: &str) -> String {
     format!("workspaces/{workspace_id}/call-recordings/{call_id}.mp3")
 }
 
+/// The `(workspace id, call id)` a call recording's object key names
+/// (`workspaces/<workspace id>/call-recordings/<call id>.mp3`); `None` for
+/// any other key. An inbound call's room name holds neither id, so its
+/// `egress_ended` event finds the call from the file it wrote.
+pub(crate) fn key_owner(key: &str) -> Option<(&str, &str)> {
+    let rest = key.strip_prefix("workspaces/")?;
+    let (workspace, rest) = rest.split_once('/')?;
+    let call = rest
+        .strip_prefix("call-recordings/")?
+        .strip_suffix(".mp3")?;
+    let is_id = |part: &str| {
+        !part.is_empty()
+            && part
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+    };
+    (is_id(workspace) && is_id(call)).then_some((workspace, call))
+}
+
+/// The object key an `egress_ended` event's `egressInfo` says it wrote: the
+/// first of `fileResults` (the older `file` otherwise).
+pub(crate) fn egress_key(info: &Value) -> Option<&str> {
+    field(info, "fileResults", "file_results")
+        .and_then(Value::as_array)
+        .and_then(|files| files.first())
+        .or_else(|| info.get("file"))
+        .and_then(|file| file.get("filename"))
+        .and_then(Value::as_str)
+        .filter(|key| !key.is_empty())
+}
+
 /// Whether this server records calls: the recorder runs, and the private
 /// bucket it writes into is the one recordings are played from.
 pub(crate) fn can_record(state: &CallState) -> bool {
@@ -256,8 +287,12 @@ pub(crate) async fn ended(call: &EndedCall<'_>, ended: &Ended) -> Result<(), Str
         );
         return call.not_recorded().await;
     }
-    // Only the ringing: the call ended before anyone answered.
-    if call.call.ended_at.is_some() && call.call.answered_at.is_none() {
+    // Only the ringing: the call ended before anyone answered. A voicemail is
+    // the exception: the caller's message is the point of that recording.
+    if call.call.ended_at.is_some()
+        && call.call.answered_at.is_none()
+        && call.call.outcome.as_deref() != Some("voicemail")
+    {
         if let Some(store) = &call.state.recordings
             && let Err(error) = store.delete_boxed(&key).await
         {
@@ -617,6 +652,36 @@ mod tests {
             "vcall_1"
         ));
         assert!(!is_recording_of("", "", ""));
+    }
+
+    #[test]
+    fn a_recording_key_names_its_call() {
+        assert_eq!(
+            key_owner("workspaces/ws_1/call-recordings/vcall_1.mp3"),
+            Some(("ws_1", "vcall_1"))
+        );
+        assert_eq!(key_owner("workspaces/ws_1/call-audio/num_1/g.wav"), None);
+        assert_eq!(
+            key_owner("workspaces/ws_1/call-recordings/vcall_1.wav"),
+            None
+        );
+        assert_eq!(key_owner("workspaces//call-recordings/vcall_1.mp3"), None);
+        assert_eq!(key_owner("workspaces/ws_1/call-recordings/.mp3"), None);
+        assert_eq!(key_owner("workspaces/ws 1/call-recordings/v.mp3"), None);
+        assert_eq!(
+            key_owner(&recording_key("ws_9", "vcall_9")),
+            Some(("ws_9", "vcall_9"))
+        );
+        let info = json!({ "fileResults": [{ "filename": "workspaces/ws_1/call-recordings/vcall_1.mp3" }] });
+        assert_eq!(
+            egress_key(&info),
+            Some("workspaces/ws_1/call-recordings/vcall_1.mp3")
+        );
+        assert_eq!(
+            egress_key(&json!({ "file": { "filename": "k.mp3" } })),
+            Some("k.mp3")
+        );
+        assert_eq!(egress_key(&json!({})), None);
     }
 
     #[test]

@@ -54,9 +54,10 @@ use weldsuite_schema::tenant::voip_calls;
 use weldsuite_video_rooms::verify_livekit_webhook;
 
 use crate::call_recordings;
-use crate::call_rooms::{is_member, is_sip_identity, parse_room};
+use crate::call_rooms::{is_inbound_room, is_member, is_sip_identity, is_worker, parse_room};
 use crate::credits::{self, FLAT_RATE, Rate};
 use crate::livekit_calls::PROVIDER;
+use crate::livekit_inbound;
 use crate::{CallState, PublicCtx};
 
 /// The participant attribute `LiveKit` SIP writes when the callee answers an
@@ -119,7 +120,7 @@ pub(crate) async fn receive(
 }
 
 /// A string field.
-fn text<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
+pub(crate) fn text<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
     value.get(key).and_then(Value::as_str)
 }
 
@@ -136,7 +137,7 @@ fn positive_int(value: Option<&Value>) -> Option<i64> {
 
 /// A Unix time in seconds (`createdAt`, `joinedAt`) as a `timestamp` column
 /// holds it.
-fn timestamp_of_seconds(seconds: Option<&Value>) -> Option<PrimitiveDateTime> {
+pub(crate) fn timestamp_of_seconds(seconds: Option<&Value>) -> Option<PrimitiveDateTime> {
     let seconds = positive_int(seconds)?;
     OffsetDateTime::from_unix_timestamp(seconds)
         .ok()
@@ -165,7 +166,7 @@ const REASONS: &[(&str, i64)] = &[
 
 /// `(number, name)` of a participant's disconnect reason, which protobuf JSON
 /// writes as the name or the number; `None` when the event has none.
-fn disconnect_reason(participant: &Value) -> Option<(i64, String)> {
+pub(crate) fn disconnect_reason(participant: &Value) -> Option<(i64, String)> {
     let value = participant
         .get("disconnectReason")
         .or_else(|| participant.get("disconnect_reason"))?;
@@ -194,7 +195,7 @@ fn disconnect_reason(participant: &Value) -> Option<(i64, String)> {
 
 /// Which leg of the call a participant is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Leg {
+pub(crate) enum Leg {
     /// The dialled number (kind `SIP`).
     Sip,
     /// The member's browser.
@@ -202,8 +203,12 @@ enum Leg {
     Other,
 }
 
-fn leg_of(participant: &Value) -> Leg {
+pub(crate) fn leg_of(participant: &Value) -> Leg {
     let identity = text(participant, "identity").unwrap_or_default();
+    // The call worker of an inbound call is nobody's leg.
+    if is_worker(identity) {
+        return Leg::Other;
+    }
     let sip_kind = match participant.get("kind") {
         Some(Value::String(kind)) => kind == "SIP",
         Some(Value::Number(kind)) => kind.as_i64() == Some(3),
@@ -514,6 +519,36 @@ impl CallEvent<'_> {
     }
 }
 
+/// The cache key a delivery is remembered under: its event `id`.
+pub(crate) fn dedupe_key(event: &Value) -> Option<String> {
+    text(event, "id")
+        .filter(|id| !id.is_empty() && id.len() <= 128)
+        .map(|id| format!("livekit-call-webhook-delivery:{id}"))
+}
+
+/// Whether the delivery under `dedupe` was handled already.
+pub(crate) async fn seen(state: &CallState, dedupe: Option<&str>) -> Result<bool, String> {
+    let (Some(key), Some(cache)) = (dedupe, &state.cache) else {
+        return Ok(false);
+    };
+    Ok(cache
+        .get_boxed(key)
+        .await
+        .map_err(|error| error.to_string())?
+        .is_some_and(|seen| !seen.is_empty()))
+}
+
+/// Remember the delivery under `dedupe` as handled.
+pub(crate) async fn remember(state: &CallState, dedupe: Option<&str>) -> Result<(), String> {
+    if let (Some(key), Some(cache)) = (dedupe, &state.cache) {
+        cache
+            .put_boxed(key, "1", Some(Duration::from_secs(DEDUPE_TTL_SECONDS)))
+            .await
+            .map_err(|error| error.to_string())?;
+    }
+    Ok(())
+}
+
 /// The delivery, once verified.
 async fn handle(state: &CallState, ctx: &PublicCtx, event: &Value) -> Result<(), String> {
     let kind = text(event, "event").unwrap_or_default();
@@ -538,19 +573,14 @@ async fn handle(state: &CallState, ctx: &PublicCtx, event: &Value) -> Result<(),
     let Some(room) = room else {
         return Ok(());
     };
+    if is_inbound_room(room) {
+        return livekit_inbound::handle(state, ctx, event, room, egress).await;
+    }
     let Some((workspace_id, call_id)) = parse_room(room) else {
         return Ok(());
     };
-    let dedupe = text(event, "id")
-        .filter(|id| !id.is_empty() && id.len() <= 128)
-        .map(|id| format!("livekit-call-webhook-delivery:{id}"));
-    if let (Some(key), Some(cache)) = (&dedupe, &state.cache)
-        && cache
-            .get_boxed(key)
-            .await
-            .map_err(|error| error.to_string())?
-            .is_some_and(|seen| !seen.is_empty())
-    {
+    let dedupe = dedupe_key(event);
+    if seen(state, dedupe.as_deref()).await? {
         return Ok(());
     }
     // A room of a workspace that is gone is nothing to retry.
@@ -587,12 +617,7 @@ async fn handle(state: &CallState, ctx: &PublicCtx, event: &Value) -> Result<(),
         at,
     };
     call.apply(kind, event, room, egress).await?;
-    if let (Some(key), Some(cache)) = (&dedupe, &state.cache) {
-        cache
-            .put_boxed(key, "1", Some(Duration::from_secs(DEDUPE_TTL_SECONDS)))
-            .await
-            .map_err(|error| error.to_string())?;
-    }
+    remember(state, dedupe.as_deref()).await?;
     Ok(())
 }
 

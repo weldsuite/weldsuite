@@ -3,6 +3,13 @@
 //! as `member-…` and the dialled number as `sip-{call id}`. The webhook finds
 //! the workspace, and so the one tenant database to open, from the room's name
 //! alone.
+//!
+//! An inbound call on a carrier number is a room too, but one the dispatch
+//! rule names (`in-…`, [`INBOUND_PREFIX`]): its name carries no ids, so the
+//! server writes `{workspaceId, callId}` into the room's metadata
+//! ([`inbound_metadata`]) and finds the call again from the webhook's room
+//! object, with the cache and the call's `room_name` as fallbacks
+//! (`livekit_inbound`). The call worker joins it as `worker-{call id}`.
 
 /// The room's name prefix; the webhook ignores every other room (WeldMeet's
 /// are `ws-…`).
@@ -13,6 +20,13 @@ const MEMBER_PREFIX: &str = "member-";
 
 /// The identity prefix of the dialled number in a call room.
 const SIP_PREFIX: &str = "sip-";
+
+/// The name prefix of an inbound call's room: the dispatch rule's
+/// `room_prefix` (`lk sip dispatch create`, ADR CALL-011).
+pub(crate) const INBOUND_PREFIX: &str = "in-";
+
+/// The identity prefix of the call worker in an inbound call's room.
+const WORKER_PREFIX: &str = "worker-";
 
 /// An id part of a room name: `prefix_alphanumerics` (see
 /// `weldsuite_kit::generate_id`), so it never holds the `-` that separates the
@@ -58,6 +72,42 @@ pub(crate) fn sip_identity(call_id: &str) -> String {
 /// Whether `identity` is the dialled number.
 pub(crate) fn is_sip_identity(identity: &str) -> bool {
     identity.starts_with(SIP_PREFIX)
+}
+
+/// Whether `name` is an inbound call's room, named by the dispatch rule.
+pub(crate) fn is_inbound_room(name: &str) -> bool {
+    name.starts_with(INBOUND_PREFIX)
+}
+
+/// The identity of the call worker in an inbound call's room:
+/// `worker-{call id}`.
+#[allow(
+    dead_code,
+    reason = "the call flow (TASK-400 slice 4) mints the worker's token"
+)]
+pub(crate) fn worker_identity(call_id: &str) -> String {
+    format!("{WORKER_PREFIX}{call_id}")
+}
+
+/// Whether `identity` is the call worker.
+pub(crate) fn is_worker(identity: &str) -> bool {
+    identity.starts_with(WORKER_PREFIX)
+}
+
+/// The metadata the server writes on an inbound call's room: the workspace
+/// (`workspaces.id`) and the call, so a later webhook finds the one tenant
+/// database to open.
+pub(crate) fn inbound_metadata(workspace_id: &str, call_id: &str) -> String {
+    serde_json::json!({ "workspaceId": workspace_id, "callId": call_id }).to_string()
+}
+
+/// The `(workspace id, call id)` a room's metadata holds; `None` when it is
+/// empty, not ours or not the `prefix_alnum` shape of ids.
+pub(crate) fn parse_inbound_metadata(metadata: &str) -> Option<(String, String)> {
+    let value: serde_json::Value = serde_json::from_str(metadata).ok()?;
+    let workspace = value.get("workspaceId")?.as_str()?;
+    let call = value.get("callId")?.as_str()?;
+    (is_id(workspace) && is_id(call)).then(|| (workspace.to_owned(), call.to_owned()))
 }
 
 #[cfg(test)]
@@ -111,5 +161,38 @@ mod tests {
         assert_eq!(sip_identity("vcall_1"), "sip-vcall_1");
         assert!(is_sip_identity("sip-vcall_1"));
         assert!(!is_sip_identity(&member));
+    }
+
+    #[test]
+    fn inbound_rooms_and_the_worker_are_told_apart() {
+        assert!(is_inbound_room("in-31201234567-abc123"));
+        assert!(!is_inbound_room("call-ws_1-vcall_1"));
+        assert!(!is_inbound_room("ws-0123456789abcdef01234567"));
+        // An inbound room is never a call room of the outbound kind.
+        assert_eq!(parse_room("in-31201234567-abc123"), None);
+        assert_eq!(worker_identity("vcall_1"), "worker-vcall_1");
+        assert!(is_worker("worker-vcall_1"));
+        assert!(!is_worker(&member_identity("user_1", "ab")));
+        assert!(!is_worker(&sip_identity("vcall_1")));
+    }
+
+    #[test]
+    fn inbound_metadata_round_trips() {
+        let metadata = inbound_metadata("ws_m1x2k3", "vcall_m1x2k3l4a8b9");
+        assert_eq!(
+            parse_inbound_metadata(&metadata),
+            Some(("ws_m1x2k3".to_owned(), "vcall_m1x2k3l4a8b9".to_owned()))
+        );
+        assert_eq!(parse_inbound_metadata(""), None);
+        assert_eq!(parse_inbound_metadata("not json"), None);
+        assert_eq!(parse_inbound_metadata("{}"), None);
+        assert_eq!(
+            parse_inbound_metadata(r#"{"workspaceId":"ws 1","callId":"vcall_1"}"#),
+            None
+        );
+        assert_eq!(
+            parse_inbound_metadata(r#"{"workspaceId":"ws_1","callId":7}"#),
+            None
+        );
     }
 }

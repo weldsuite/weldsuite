@@ -54,6 +54,7 @@ mod crm;
 mod desk_phone;
 mod desk_phone_audio;
 mod desk_phone_inbound;
+mod desk_phone_ingest;
 mod desk_phone_legs;
 mod desk_phone_messages;
 mod desk_phone_options;
@@ -70,10 +71,12 @@ mod didww_callback;
 mod didww_registration;
 mod didww_search;
 mod didww_support;
+mod inbound_flow;
 mod intelligence;
 mod internal;
 mod js;
 mod livekit_calls;
+mod livekit_inbound;
 mod livekit_webhook;
 mod numbers;
 mod porting;
@@ -114,6 +117,7 @@ use weldsuite_kit::validation::{Issues, json_body};
 use weldsuite_kit::{ApiError, RequestEnv};
 use weldsuite_outside_eu::ServiceId;
 use weldsuite_permissions::{PermissionGate, PermissionQueries, Permissions};
+use weldsuite_ports::call_worker::DynCallWorker;
 use weldsuite_ports::{
     BoxFuture, DynCache, DynFileStore, DynJobs, DynOutboundHttp, DynRealtimePublisher, HttpRequest,
     HttpResponse, OutboundHttp, PortError, PresenceReader, RequestCache, StorageBuckets,
@@ -180,6 +184,14 @@ pub struct CallState {
     pub ai: Option<weldsuite_ai::Ai>,
     /// Durable jobs: a recording's transcription.
     pub jobs: Option<Arc<dyn DynJobs>>,
+    /// The call worker that plays audio into an inbound call's room and
+    /// reads the caller's keypresses (`CALL_WORKER_URL`); without it inbound
+    /// calls on carrier numbers cannot be answered.
+    pub worker: Option<Arc<dyn DynCallWorker>>,
+    /// The bearer secret the worker and the server share
+    /// (`CALL_WORKER_SECRET`): the worker presents it on its calls to the
+    /// server's `/internal/call-worker` routes.
+    pub worker_secret: Option<String>,
 }
 
 impl std::fmt::Debug for CallState {
@@ -194,6 +206,7 @@ impl std::fmt::Debug for CallState {
             .field("recordings", &self.recordings.is_some())
             .field("ai", &self.ai.is_some())
             .field("jobs", &self.jobs.is_some())
+            .field("worker", &self.worker.is_some())
             .finish_non_exhaustive()
     }
 }

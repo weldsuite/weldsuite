@@ -1223,6 +1223,16 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
         recordings: state.infra.files.clone(),
         ai: state.ai.clone().filter(weldsuite_ai::Ai::enabled),
         jobs: Some(Arc::clone(&state.infra.jobs)),
+        worker: shared_outbound().and_then(|http| {
+            weldsuite_video_rooms::HttpCallWorker::from_env(|name| std::env::var(name).ok(), http)
+                .map(|worker| {
+                    Arc::new(worker) as Arc<dyn weldsuite_ports::call_worker::DynCallWorker>
+                })
+        }),
+        worker_secret: std::env::var("CALL_WORKER_SECRET")
+            .ok()
+            .map(|secret| secret.trim().to_owned())
+            .filter(|secret| !secret.is_empty()),
     }
 }
 
