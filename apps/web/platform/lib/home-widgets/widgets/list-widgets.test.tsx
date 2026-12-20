@@ -143,12 +143,16 @@ function rowsOf(widget: HomeWidgetDefinition<ListWidgetSettings>, maxCount = 10)
     .map((li) => li.textContent ?? '');
 }
 
-function pagedList(rows: unknown[], more: Partial<{ hasNextPage: boolean; isFetchingNextPage: boolean }> = {}) {
+function pagedList(
+  rows: unknown[],
+  more: Partial<{ hasNextPage: boolean; isFetchingNextPage: boolean; isFetchNextPageError: boolean }> = {},
+) {
   return {
     data: { rows },
     isLoading: false,
     hasNextPage: false,
     isFetchingNextPage: false,
+    isFetchNextPageError: false,
     fetchNextPage: vi.fn(),
     ...more,
   };
@@ -292,6 +296,16 @@ describe('WeldBooks', () => {
     const full = pagedList(Array.from({ length: MAX_ROWS }, (_, i) => ({ id: String(i) })), { hasNextPage: true });
     renderHook(() => useEveryPage(full));
     expect(full.fetchNextPage).not.toHaveBeenCalled();
+  });
+
+  it('stops asking for pages once one fails', () => {
+    const list = pagedList([{ id: 'x' }], { hasNextPage: true });
+    const { rerender } = renderHook((state) => useEveryPage(state), { initialProps: list });
+    expect(list.fetchNextPage).toHaveBeenCalledTimes(1);
+    // The request runs, then fails: the list is no longer fetching, and has no more rows.
+    rerender({ ...list, isFetchingNextPage: true });
+    rerender({ ...list, isFetchingNextPage: false, isFetchNextPageError: true });
+    expect(list.fetchNextPage).toHaveBeenCalledTimes(1);
   });
 });
 

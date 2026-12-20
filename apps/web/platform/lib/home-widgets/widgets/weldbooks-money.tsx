@@ -17,19 +17,23 @@ interface PagedList {
   data?: { rows: readonly unknown[] };
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
+  /** The last next-page request failed (after its retries). */
+  isFetchNextPageError: boolean;
   fetchNextPage: () => unknown;
 }
 
 /**
  * The lists come newest issue date first, a page at a time; the widgets sort
  * by due date. So keep asking for the next page until the list ends (or
- * `MAX_ROWS`), and the oldest open items, due first, are among the rows.
+ * `MAX_ROWS`), and the oldest open items, due first, are among the rows. A
+ * page that fails stops it: the widget shows what it has rather than asking
+ * again for as long as the page is open.
  */
-export function useEveryPage({ data, hasNextPage, isFetchingNextPage, fetchNextPage }: PagedList): void {
+export function useEveryPage({ data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage }: PagedList): void {
   const loaded = data?.rows.length ?? 0;
   useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage && loaded < MAX_ROWS) void fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, loaded, fetchNextPage]);
+    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError && loaded < MAX_ROWS) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, loaded, fetchNextPage]);
 }
 
 /**
