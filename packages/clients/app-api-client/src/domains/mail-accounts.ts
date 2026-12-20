@@ -62,7 +62,8 @@ export interface MailAccountLabelOption {
 /** `POST /api/mail-accounts/send-variables`. */
 export interface SendVariablesResponse {
   fillable: boolean;
-  values: Record<string, string | null>;
+  /** Per variable, whether the recipient has a value for it (never the value). */
+  filled: Record<string, boolean>;
 }
 
 export interface SendMailResponse {
@@ -123,9 +124,9 @@ export function createMailAccountsApi(api: ClientApi) {
     },
 
     /**
-     * What a send to `to` would fill the compose variables with
+     * Which compose variables a send to `to` would fill with a value
      * (`POST /mail-accounts/send-variables`). `fillable` is false unless To
-     * is one address; a variable with no value is `null`.
+     * is one address.
      */
     sendVariables(to: string[]): Promise<DataResponse<SendVariablesResponse>> {
       return api.post<DataResponse<SendVariablesResponse>>('/mail-accounts/send-variables', { to });

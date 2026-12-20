@@ -15,7 +15,7 @@ describe('unfilledPlaceholders', () => {
 });
 
 describe('placeholderWarning', () => {
-  const values = { first_name: 'Jane', last_name: null, full_name: 'Jane Doe', email: 'jane@acme.test', company: null };
+  const values = { first_name: true, last_name: false, full_name: true, email: true, company: false };
 
   it('warns about nothing when one recipient has every value', () => {
     expect(placeholderWarning(['{{first_name}}', '{{email}}'], 1, values)).toEqual({ asWritten: [], blank: [] });

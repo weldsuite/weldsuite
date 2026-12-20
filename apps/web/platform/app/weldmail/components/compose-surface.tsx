@@ -554,15 +554,15 @@ export function ComposeSurface({
     if (placeholders.length > 0) {
       const typed = toInput.trim();
       const to = typed ? [...toRecipients, typed] : toRecipients;
-      let values: Record<string, string | null> | null = null;
+      let filled: Record<string, boolean> | null = null;
       if (to.length === 1 && placeholdersNeedingLookup(placeholders)) {
         try {
-          values = (await sendVariables.mutateAsync(to)).values;
+          filled = (await sendVariables.mutateAsync(to)).filled;
         } catch {
-          values = null;
+          filled = null;
         }
       }
-      const warning = placeholderWarning(placeholders, to.length, values);
+      const warning = placeholderWarning(placeholders, to.length, filled);
       if (warning.asWritten.length > 0 || warning.blank.length > 0) {
         setUnfilled(warning);
         return;

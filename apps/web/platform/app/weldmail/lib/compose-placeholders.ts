@@ -34,19 +34,20 @@ export interface PlaceholderWarning {
 
 /**
  * What a send would do wrong with `placeholders`. The server fills the
- * variables only when To has one address; `values` is what it would fill them
- * with (`null` when that could not be looked up: then they may be blank).
+ * variables only when To has one address; `filled` says which of them the
+ * recipient has a value for (`null` when that could not be looked up: then
+ * they may be blank).
  */
 export function placeholderWarning(
   placeholders: readonly string[],
   recipientCount: number,
-  values: Readonly<Record<string, string | null>> | null,
+  filled: Readonly<Record<string, boolean>> | null,
 ): PlaceholderWarning {
   const warning: PlaceholderWarning = { asWritten: [], blank: [] };
   for (const placeholder of placeholders) {
     const key = placeholder.slice(2, -2);
     if (recipientCount !== 1 || !SEND_VARIABLES.has(key)) warning.asWritten.push(placeholder);
-    else if (key !== 'email' && !values?.[key]) warning.blank.push(placeholder);
+    else if (key !== 'email' && !filled?.[key]) warning.blank.push(placeholder);
   }
   return warning;
 }

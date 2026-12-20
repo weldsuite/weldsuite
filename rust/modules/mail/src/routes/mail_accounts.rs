@@ -1478,10 +1478,11 @@ pub(crate) async fn email_event_data(caller: &Caller, account_id: &str, mut data
     data
 }
 
-/// `POST /send-variables`: what a send to these recipients would fill the
-/// compose variables with, so the compose screen warns only about variables
+/// `POST /send-variables`: which compose variables a send to these recipients
+/// would fill with a value, so the compose screen warns only about the ones
 /// that would go out empty. `fillable` is false unless To is one address (the
-/// send fills nothing otherwise); a variable with no value is `null`.
+/// send fills nothing otherwise). Only whether a value exists is answered,
+/// never the value: the caller needs mail access, not access to the CRM.
 async fn send_variables(caller: Caller, headers: HeaderMap, body: Bytes) -> Response {
     let to = match validate(&headers, &body, |issues, body| {
         emails(issues, body, "to", Presence::Required, Some(1))
@@ -1490,16 +1491,16 @@ async fn send_variables(caller: Caller, headers: HeaderMap, body: Bytes) -> Resp
         Err(error) => return error.respond(""),
     };
     let result: MailResult<Response> = async {
-        let mut values = Map::new();
+        let mut filled = Map::new();
         let fillable = to.len() == 1;
         let found = match to.as_slice() {
             [one] => variables::recipient_variables(&caller.db, one).await?,
             _ => variables::RecipientVariables::default(),
         };
         for key in variables::SEND_VARIABLES {
-            values.insert(key.to_owned(), json!(found.get(key)));
+            filled.insert(key.to_owned(), json!(found.get(key).is_some()));
         }
-        Ok(Data(json!({ "fillable": fillable, "values": values })).into_response())
+        Ok(Data(json!({ "fillable": fillable, "filled": filled })).into_response())
     }
     .await;
     answer(result, "Failed to send email")

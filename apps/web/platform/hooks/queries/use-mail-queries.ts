@@ -1018,7 +1018,7 @@ interface AiImproveTextResponse {
   data?: { text?: string };
 }
 
-/** The values a send to one recipient fills the compose variables with. */
+/** Which compose variables a send to one recipient fills with a value. */
 export function useMailSendVariables() {
   const { mailAccounts } = useAppApi();
   return useMutation({
