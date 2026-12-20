@@ -5,7 +5,8 @@ A [WeldSuite](https://www.weldsuite.eu) app scaffolded with `weld app init`. It 
 ## Project layout
 
 - `weldapp.json`, the app manifest (code, name, version, scopes, storage collections). Validated on every deploy.
-- `src/App.tsx`, the app UI. The scaffold demonstrates storage CRUD, a `/v1/people` call, and theme awareness.
+- `src/App.tsx` and `src/ItemPanel.tsx`, the app UI, built from [`@weldsuite/app-sdk/ui`](https://www.npmjs.com/package/@weldsuite/app-sdk) so it looks like the platform's own modules: a record grid with the open record's panel beside it, over the app's `items` storage collection.
+- `src/strings.ts`, the app's strings in English and Dutch, chosen by the member's language.
 - `CLAUDE.md` + `.claude/skills/weldsuite-app/`, guidance for Claude Code so an agent can build features in this app unassisted.
 
 ## Commands

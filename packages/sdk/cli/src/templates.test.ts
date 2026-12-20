@@ -30,3 +30,40 @@ test('app scaffold renames _github to .github and includes deploy workflow', asy
     await rm(dest, { recursive: true, force: true });
   }
 });
+
+test('app scaffold builds its first screen from the UI kit', async () => {
+  const dest = await mkdtemp(join(tmpdir(), 'weld-cli-scaffold-'));
+  try {
+    const written = await copyTemplateDir(join(templatesRoot(), 'app'), dest, {
+      APP_NAME: 'Kit Demo',
+      APP_CODE: 'kit-demo',
+    });
+    const read = (path: string) => readFile(join(dest, path), 'utf8');
+
+    // The record list and its panel, as WeldCRM draws them.
+    const app = await read('src/App.tsx');
+    assert.match(app, /from '@weldsuite\/app-sdk\/ui'/);
+    assert.match(app, /<SplitView/);
+    assert.match(app, /<EntityGrid/);
+    const panel = await read('src/ItemPanel.tsx');
+    for (const part of ['<DetailPanel ', '<Tabs ', '<PropertyList>']) {
+      assert.ok(panel.includes(part), `ItemPanel.tsx uses ${part}`);
+    }
+
+    // The kit's styles and its icon peer are wired in.
+    assert.match(await read('src/main.tsx'), /import '@weldsuite\/app-sdk\/ui\/styles\.css'/);
+    assert.match(await read('index.html'), /<body class="wui-root">/);
+    const pkg = JSON.parse(await read('package.json')) as { dependencies: Record<string, string> };
+    assert.ok(pkg.dependencies['@weldsuite/app-sdk']);
+    assert.ok(pkg.dependencies['lucide-react']);
+
+    // Every placeholder is filled in.
+    const contents = await Promise.all(written.map(read));
+    assert.deepEqual(
+      written.filter((_, index) => /\{\{[A-Z0-9_]+\}\}/.test(contents[index])),
+      [],
+    );
+  } finally {
+    await rm(dest, { recursive: true, force: true });
+  }
+});
