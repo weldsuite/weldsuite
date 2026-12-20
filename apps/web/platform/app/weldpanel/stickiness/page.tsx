@@ -16,6 +16,7 @@ import { ReportLayout } from '../components/report-layout';
 import { StickinessResultView } from '../components/results/stickiness-result';
 import { SavedReportNotices } from '../components/saved-report-notices';
 import { useSavedReport } from '../components/use-saved-report';
+import { withCarriedOver } from '../lib/analysis-kinds';
 import { defaultReportName, emptyStickinessDraft, isStickinessReady, stickinessDraftFromSpec, type StickinessDraft } from '../lib/builders';
 import { csvFilename } from '../lib/csv';
 import { parseRange, useDateRange } from '../lib/date-range';
@@ -26,7 +27,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
   const { t } = useI18n();
   const tx = t.weldpanel.explore.stickiness;
   const [range, setRange] = useDateRange();
-  const [draft, setDraft] = useState<StickinessDraft>(emptyStickinessDraft);
+  const [draft, setDraft] = useState<StickinessDraft>(() => withCarriedOver(emptyStickinessDraft()));
   const hasGroupTypes = useHasGroupTypes(draft.aggregateBy);
 
   const saved = useSavedReport({
@@ -49,6 +50,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
 
   return (
     <ReportLayout
+      draft={draft}
       title={tx.title}
       actions={<ReportTools projectId={projectId} report={saved.wrongKindPath ? null : saved.report} />}
       controls={<ReportSaveButtons projectId={projectId} spec={ready ? spec : null} report={saved.wrongKindPath ? null : saved.report} defaultName={defaultReportName(draft.event)} onSaved={saved.open} />}
@@ -127,7 +129,7 @@ export default function StickinessPage() {
   const { t } = useI18n();
   const tx = t.weldpanel.explore.stickiness;
   return (
-    <AnalyticsListPage title={tx.title} skeleton={<PanelReportSkeleton />}>
+    <AnalyticsListPage title={tx.title} skeleton={<PanelReportSkeleton />} inReports>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Builder projectId={project.id} />

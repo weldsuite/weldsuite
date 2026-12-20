@@ -248,11 +248,12 @@ export function HeatmapSidebar({ group, spec, result, unresolved, aiEnabled }: R
   const [tab, setTab] = useState<SidebarTab>('elements');
   const areas = useWeldPanelHeatmap(useMemo(() => ({ ...spec, type: 'area' as const }), [spec]), { enabled: tab === 'elements' });
   const scroll = useWeldPanelHeatmap(useMemo(() => ({ ...spec, type: 'scroll' as const }), [spec]), { enabled: tab === 'scroll' });
+  // Short names, the full ones on hover: four tabs fit in the 400px column in every language.
   const tabs = [
     { id: 'elements', label: th.tabs.elements, icon: MousePointerClick },
-    { id: 'scroll', label: th.tabs.scroll, icon: ArrowDownUp },
+    { id: 'scroll', label: th.tabs.scrollShort, title: th.tabs.scroll, icon: ArrowDownUp },
     { id: 'info', label: th.tabs.info, icon: Info },
-    { id: 'ai', label: th.tabs.ai, icon: Sparkles },
+    { id: 'ai', label: th.tabs.aiShort, title: th.tabs.ai, icon: Sparkles },
   ];
 
   return (
@@ -279,7 +280,8 @@ export function HeatmapSidebar({ group, spec, result, unresolved, aiEnabled }: R
             </div>
           )}
         </RecordingTabPanel>
-        <RecordingTabPanel idPrefix={idPrefix} value="ai" selected={tab === 'ai'}>
+        {/* Full height, so the AI tab's question sits in the middle of the column. */}
+        <RecordingTabPanel idPrefix={idPrefix} value="ai" selected={tab === 'ai'} className="h-full">
           <HeatmapAiSummary spec={spec} urlPattern={group.urlPattern} aiEnabled={aiEnabled} />
         </RecordingTabPanel>
       </div>

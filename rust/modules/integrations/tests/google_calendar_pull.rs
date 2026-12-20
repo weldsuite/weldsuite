@@ -128,6 +128,7 @@ async fn run_sync(db: &PgPool, google: Arc<Google>) -> Result<(), JobError> {
         http: Some(OutboundHttp(google as Arc<dyn DynOutboundHttp>)),
         env: Arc::new(HashMap::new()),
         realtime: None,
+        events: None,
     };
     let payload = json!({
         "workspaceId": "org_gcal",

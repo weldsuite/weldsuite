@@ -40,6 +40,15 @@ export const weldpanelCollab = {
     deleteTitle: 'Delete "{label}"?',
     deleteDescription: 'The marker disappears from every chart it shows on.',
     actions: 'Actions for {label}',
+    /** What kind of milestone a note is, guessed from its label: its marker's icon and colour. */
+    kinds: {
+      release: 'Release',
+      campaign: 'Campaign',
+      pricing: 'Pricing',
+      fix: 'Fix',
+      incident: 'Incident',
+      note: 'Note',
+    },
   },
 
   comments: {

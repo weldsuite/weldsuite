@@ -13,7 +13,6 @@ import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { PANEL_SESSION_SORTS, type PanelSessionRow, type RecordingsSearch } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import type { PanelProjectDto } from '@weldsuite/app-api-client/schemas/weldpanel';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { DropdownMenuItem } from '@weldsuite/ui/components/dropdown-menu';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
@@ -33,6 +32,7 @@ import { useProjectParam } from '../lib/use-project-param';
 import { filtersToSearch, recordingsFilterConfigs, searchToFilters } from './filter-pills';
 import { SetSummaryDialog } from './set-summary-dialog';
 import { SignalBadges } from './signal-badges';
+import { VisitorAvatar } from '../components/visitor-avatar';
 import { PanelRecordingsSkeleton } from '../skeletons';
 
 export default function RecordingsPage() {
@@ -62,11 +62,6 @@ type SessionListRow = PanelSessionRow & { id: string };
 /** A day (`YYYY-MM-DD`) as the date part of `formatDateTime`, for the custom range pill. */
 function dayLabel(day: string, language: string): string {
   return formatDateTime(`${day}T00:00:00`, language).split(',')[0] ?? day;
-}
-
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  return ((words[0]?.[0] ?? '') + (words.length > 1 ? (words.at(-1)?.[0] ?? '') : '')).toUpperCase() || '?';
 }
 
 function RecordingsList({ project, search }: Readonly<{ project: PanelProjectDto; search: RecordingsSearch }>) {
@@ -123,6 +118,7 @@ function RecordingsList({ project, search }: Readonly<{ project: PanelProjectDto
       browsers: tf.browsers,
       frustration: tf.frustration,
       frustrationTypes: tf.frustrationTypes,
+      element: tf.element,
       errors: tf.errors,
       favorites: tf.favorites,
       cohort: tf.cohort,
@@ -166,9 +162,7 @@ function RecordingsList({ project, search }: Readonly<{ project: PanelProjectDto
         const name = visitorLabel(session, t.weldpanel.observe.common.anonymous);
         return (
           <div className="flex min-w-0 items-center gap-2.5">
-            <Avatar className="h-6 w-6 shrink-0">
-              <AvatarFallback className="bg-gray-200 text-[10px] font-medium text-gray-600 dark:bg-accent dark:text-muted-foreground">{initials(name)}</AvatarFallback>
-            </Avatar>
+            <VisitorAvatar name={name} />
             <span className="truncate font-medium">{name}</span>
             {session.favorite && <Star className="size-3.5 shrink-0 fill-amber-400 text-amber-500" aria-label={to.favorite} />}
           </div>

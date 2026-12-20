@@ -39,8 +39,6 @@ vi.mock('@/lib/router', () => ({
 }));
 vi.mock('@/hooks/queries/use-weldpanel-queries', () => ({
   useWeldPanelProjects: () => ({ data: state.projects, isLoading: false, isError: false, refetch: vi.fn() }),
-  // The usage banner reads it; no usage means no banner.
-  useWeldPanelUsage: () => ({ data: undefined }),
 }));
 
 Element.prototype.hasPointerCapture ??= () => false;

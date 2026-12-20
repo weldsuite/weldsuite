@@ -88,7 +88,7 @@ export const weldpanelAnalytics = {
 
   kinds: {
     web: 'Web analytics',
-    trends: 'Insight',
+    trends: 'Trend',
     funnel: 'Funnel',
     retention: 'Retention',
     flows: 'Flow',
@@ -274,7 +274,7 @@ export const weldpanelAnalytics = {
 
   /** Section 2: Insights (trends). */
   insights: {
-    title: 'Insights',
+    title: 'Trends',
     description: 'Count events over time, compare them and break them down.',
     series: 'Series',
     seriesN: 'Series {letter}',
@@ -440,12 +440,18 @@ export const weldpanelAnalytics = {
     title: 'Reports',
     description: 'Analyses you saved. Open one to change it, or put it on a dashboard.',
     newReport: 'New report',
-    newKinds: {
-      trends: 'Insight',
-      funnel: 'Funnel',
-      retention: 'Retention',
-      flows: 'Flow',
+    /** What each type answers, under its name in New report and the type switcher. */
+    kindDescriptions: {
+      trends: 'How a number changes over time',
+      funnel: 'Where people drop off between steps',
+      retention: 'How many people come back',
+      flows: 'Which paths people take',
+      stickiness: 'How often people do something',
+      lifecycle: 'New, returning, resurrected and dormant people',
+      impact: 'What a launch did to a metric',
+      signal: 'Which actions lead to a goal',
     },
+    backToReports: 'Back to reports',
     scopeLabel: 'Show',
     scopes: {
       all: 'All reports',

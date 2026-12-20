@@ -14,12 +14,19 @@ import { Button } from '@weldsuite/ui/components/button';
 import { EditorPanelBody, EditorPanelCloseButton, EditorSidePanel } from '@weldsuite/ui/components/editor-side-panel';
 import { ListToolbar } from '@weldsuite/ui/components/list-toolbar';
 import { useI18n } from '@/lib/i18n/provider';
+import type { AnalysisDraft } from '../lib/analysis-kinds';
+import { ReportTypeSwitcher } from './analysis-kind-menu';
 import { DateRangePicker } from './date-range-picker';
 import { LabeledField } from './labeled-field';
 
 export interface ReportLayoutProps {
   /** The page name, for the screen-reader heading. */
   title: string;
+  /**
+   * A report builder's draft: puts the way back to Reports and the type
+   * switcher (which takes the draft's events and filters along) before `actions`.
+   */
+  draft?: AnalysisDraft;
   /** Save as report, Add to dashboard, Annotations: left of the row. */
   actions: ReactNode;
   /** Right of the row: the date range, and any other control of the whole report. */
@@ -31,7 +38,7 @@ export interface ReportLayoutProps {
   children: ReactNode;
 }
 
-export function ReportLayout({ title, actions, controls, sidebar, dateRange, children }: Readonly<ReportLayoutProps>) {
+export function ReportLayout({ title, draft, actions, controls, sidebar, dateRange, children }: Readonly<ReportLayoutProps>) {
   const { t } = useI18n();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const sidebarToggle = sidebar && (
@@ -46,7 +53,17 @@ export function ReportLayout({ title, actions, controls, sidebar, dateRange, chi
       <div className="flex min-w-0 flex-1 flex-col">
         <h1 className="sr-only">{title}</h1>
         <ListToolbar
-          leading={actions}
+          leading={
+            draft ? (
+              <div className="flex min-w-0 items-center gap-2">
+                <ReportTypeSwitcher draft={draft} />
+                <div className="h-5 w-px shrink-0 bg-border" aria-hidden="true" />
+                {actions}
+              </div>
+            ) : (
+              actions
+            )
+          }
           actionButtons={
             <>
               {sidebarToggle}
