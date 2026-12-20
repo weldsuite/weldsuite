@@ -1,7 +1,9 @@
 //! Pick-list orchestration (`services/pick-lists.ts`): generate from an
 //! unfulfilled order (allocating stock), scan-confirm lines, complete, pack
-//! into a draft parcel, ship (no carrier is called) issuing the picked
-//! stock from the ledger, and cancel.
+//! into a draft parcel, ship (this issues the picked stock from the ledger
+//! and fulfils the order; the carrier, PostNL or DHL where one is set up,
+//! is called when the labels are created, before shipping, in `shipping/`)
+//! and cancel.
 
 use std::fmt::Write as _;
 
