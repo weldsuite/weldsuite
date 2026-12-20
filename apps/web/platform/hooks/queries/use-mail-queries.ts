@@ -1018,6 +1018,14 @@ interface AiImproveTextResponse {
   data?: { text?: string };
 }
 
+/** Which compose variables a send to one recipient fills with a value. */
+export function useMailSendVariables() {
+  const { mailAccounts } = useAppApi();
+  return useMutation({
+    mutationFn: async (to: string[]) => (await mailAccounts.sendVariables(to)).data,
+  });
+}
+
 /** Rewrites email text (improve, shorten, expand, formalize, make friendlier). */
 export function useImproveEmailText() {
   const { mailAi } = useAppApi();

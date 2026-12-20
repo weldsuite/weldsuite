@@ -41,3 +41,33 @@ export const Default: Story = {
     );
   },
 };
+
+/**
+ * `listHiddenBelow`: with a detail selected, the list steps aside while the
+ * layout is narrower than the container size, here `6xl` (72rem). WeldChat
+ * does this for a call. Drag the frame's corner to narrow it.
+ */
+export const ListHiddenBelow: Story = {
+  render: () => (
+    <div className="h-[500px] w-full min-w-80 resize-x overflow-auto border">
+      <ListDetailLayout
+        isDetailSelected
+        listHiddenBelow="6xl"
+        list={
+          <div className="flex flex-col">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="border-b px-4 py-3 text-sm">
+                Conversation #{i + 1}
+              </div>
+            ))}
+          </div>
+        }
+      >
+        <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-neutral-950 text-sm text-white">
+          <span>Call with conversation #1</span>
+          <span className="text-xs text-neutral-400">The list comes back once the frame is 72rem wide.</span>
+        </div>
+      </ListDetailLayout>
+    </div>
+  ),
+};

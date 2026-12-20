@@ -92,13 +92,19 @@ function managedCopy(topic: ManagedTopic, copy: IdentityProviderCopy) {
  * Account security (password, 2FA, passkeys, sessions) or workspace
  * invitations, when the provider owns them: say so, and link to the
  * provider's account page when the deployment names one.
+ *
+ * `layout="section"` drops the screen's own centred column, for a page that
+ * already sits in one (Settings → Security).
  */
-export function ManagedByIdentityProvider({ topic = 'account' }: Readonly<{ topic?: ManagedTopic }>) {
+export function ManagedByIdentityProvider({
+  topic = 'account',
+  layout = 'screen',
+}: Readonly<{ topic?: ManagedTopic; layout?: 'screen' | 'section' }>) {
   const t = getTranslations('common');
   const accountUrl = getAccountUrl();
   const { title, description, openAccount } = managedCopy(topic, t.auth.identityProvider);
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-3 p-6">
+    <div className={layout === 'section' ? 'flex flex-col gap-3' : 'mx-auto flex max-w-xl flex-col gap-3 p-6'}>
       <h2 className="text-lg font-semibold">{title}</h2>
       <p className="text-sm text-muted-foreground">{description}</p>
       {accountUrl && openAccount ? (

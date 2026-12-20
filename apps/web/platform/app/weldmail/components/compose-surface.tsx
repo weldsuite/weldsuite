@@ -69,7 +69,7 @@ import { MAIL_EDITOR_PARAGRAPH_CLASSES } from '../lib/editor-styles';
 import { useI18n } from '@/lib/i18n/provider';
 import { isFeatureAvailable } from '@/lib/edition';
 import { toast } from 'sonner';
-import { useImproveEmailText } from '@/hooks/queries/use-mail-queries';
+import { useImproveEmailText, useMailSendVariables } from '@/hooks/queries/use-mail-queries';
 import { ComposeFromRow } from './compose-from-row';
 import { useAiCreditsToast } from '@/hooks/use-ai-credits-toast';
 import { formatAiBody } from '@/app/weldmail/lib/format-ai-body';
@@ -84,7 +84,13 @@ import { RecipientsRow, StringRecipientsRow, type RecipientsRowHandle } from '@/
 import { ComposeLinkButton } from '@/app/weldmail/components/compose-link-button';
 import { SignaturePicker, useComposeSignature } from '@/app/weldmail/components/compose-signature';
 import type { SignatureMode } from '@/app/weldmail/lib/signature';
-import { unfilledPlaceholders } from '@/app/weldmail/lib/compose-placeholders';
+import {
+  checkPlaceholders,
+  placeholderWarningText,
+  recipientsForSend,
+  unfilledPlaceholders,
+  type PlaceholderWarning,
+} from '@/app/weldmail/lib/compose-placeholders';
 
 /**
  * Pairs each attachment with a stable content-based React key. The same file can
@@ -532,12 +538,17 @@ export function ComposeSurface({
     if (hasRecipient) setRecipientMissing(false);
   }, [hasRecipient]);
 
-  // Nothing fills `{{placeholders}}` in at send time: a mail that still has
-  // some asks before it goes, since the recipient would read them as written.
-  const [unfilled, setUnfilled] = useState<string[]>([]);
+  // A send to one recipient fills `{{placeholders}}` in from that person's CRM
+  // record, for a sender who may read CRM contacts. A mail where one would go
+  // out as written or blank asks before it goes.
+  const [unfilled, setUnfilled] = useState<PlaceholderWarning | null>(null);
+  const sendVariables = useMailSendVariables();
+  // One send at a time: the lookup runs before `onSend`, while `isSending` is still false.
+  const checkingRef = useRef(false);
   const [discardOpen, setDiscardOpen] = useState(false);
 
-  const handleSend = () => {
+  const handleSend = async () => {
+    if (isSending || checkingRef.current) return;
     if (!hasRecipient) {
       setRecipientMissing(true);
       toFieldRef.current?.focus();
@@ -545,8 +556,18 @@ export function ComposeSurface({
     }
     const placeholders = unfilledPlaceholders(subject, editorRef.current?.textContent);
     if (placeholders.length > 0) {
-      setUnfilled(placeholders);
-      return;
+      checkingRef.current = true;
+      const warning = await checkPlaceholders(
+        placeholders,
+        recipientsForSend(toRecipients, toInput),
+        sendVariables.mutateAsync,
+      ).finally(() => {
+        checkingRef.current = false;
+      });
+      if (warning) {
+        setUnfilled(warning);
+        return;
+      }
     }
     onSend();
   };
@@ -557,7 +578,7 @@ export function ComposeSurface({
   const handleSendShortcut = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.nativeEvent.isComposing || e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    handleSend();
+    void handleSend();
   };
 
   // Minimize / pop out / full screen / close: in the header, or at the end of the To row.
@@ -1159,8 +1180,8 @@ export function ComposeSurface({
               <Button
                 type="button"
                 data-testid={`${testIdPrefix}-send-btn`}
-                onClick={handleSend}
-                disabled={isSending}
+                onClick={() => void handleSend()}
+                disabled={isSending || sendVariables.isPending}
                 size="sm"
                 className="ml-1 !px-3"
                 title="Ctrl+Enter" // i18n-ignore: keyboard shortcut
@@ -1179,16 +1200,24 @@ export function ComposeSurface({
         </div>
       )}
       <ConfirmDialog
-        open={unfilled.length > 0}
+        open={unfilled !== null}
         onOpenChange={(open) => {
-          if (!open) setUnfilled([]);
+          if (!open) setUnfilled(null);
         }}
         title={t.mail.compose.unfilledPlaceholdersTitle}
-        description={t.mail.compose.unfilledPlaceholdersDescription.replace('{placeholders}', unfilled.join(', '))}
+        description={
+          unfilled
+            ? placeholderWarningText(unfilled, {
+                asWritten: t.mail.compose.unfilledPlaceholdersDescription,
+                noAccess: t.mail.compose.unfilledPlaceholdersNoAccess,
+                blank: t.mail.compose.unfilledPlaceholdersBlank,
+              })
+            : ''
+        }
         confirmLabel={t.mail.compose.sendAnyway}
         cancelLabel={t.mail.compose.goBack}
         onConfirm={() => {
-          setUnfilled([]);
+          setUnfilled(null);
           onSend();
         }}
       />

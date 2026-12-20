@@ -815,7 +815,16 @@ async fn send_now(
     };
     let runs = caller.bindings.scheduled_runs(&state);
     terminate(runs.as_ref(), message.trigger_run_id.as_deref()).await;
-    match deliver(&context.deps(&caller), &org, &caller.user_id, &message).await {
+    let crm_access = caller.crm_access();
+    match deliver(
+        &context.deps(&caller),
+        &org,
+        &caller.user_id,
+        &message,
+        &crm_access,
+    )
+    .await
+    {
         Ok(result) => {
             caller.publish(
                 &state,

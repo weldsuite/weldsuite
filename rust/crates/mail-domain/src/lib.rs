@@ -54,3 +54,4 @@ pub mod threads;
 pub mod threat_feeds;
 pub mod threats;
 pub mod uploads;
+pub mod variables;
