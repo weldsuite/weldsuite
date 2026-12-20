@@ -30,6 +30,7 @@ import { ReportLayout } from '../components/report-layout';
 import { TrendsResultView, trendLines, type TrendsChartType } from '../components/results/trends-result';
 import { SavedReportNotices } from '../components/saved-report-notices';
 import { useSavedReport } from '../components/use-saved-report';
+import { withCarriedOver } from '../lib/analysis-kinds';
 import { defaultReportName, emptyTrendsDraft, isTrendsReady, needsProperty, seriesLetter, trendsDraftFromSpec, type TrendsDraft } from '../lib/builders';
 import { csvFilename } from '../lib/csv';
 import { defaultInterval, parseRange, useDateRange } from '../lib/date-range';
@@ -37,8 +38,7 @@ import { trendsCsvRows } from '../lib/explore-csv';
 import { ExplainPanel, isExplainable } from './explain-panel';
 import { FormulasEditor, runnableFormulas } from './formulas-editor';
 import { PanelReportSkeleton } from '../skeletons';
-
-const MAX_SERIES = 5;
+import { MAX_TRENDS_SERIES } from '../lib/analysis-kinds';
 
 type SeriesDraft = TrendsDraft['series'][number];
 
@@ -51,7 +51,7 @@ function Builder({ project }: Readonly<{ project: PanelProjectDto }>) {
   const { groupTypes } = usePanelDefinitions();
   const labels = useDefinitionLabels();
   const [range, setRange] = useDateRange();
-  const [draft, setDraft] = useState<TrendsDraft>(emptyTrendsDraft);
+  const [draft, setDraft] = useState<TrendsDraft>(() => withCarriedOver(emptyTrendsDraft()));
   const [interval, setInterval] = useState<PanelInterval | 'auto'>('auto');
   const [chartType, setChartType] = useState<TrendsChartType>('line');
   const [explainOpen, setExplainOpen] = useState(false);
@@ -104,6 +104,7 @@ function Builder({ project }: Readonly<{ project: PanelProjectDto }>) {
 
   return (
     <ReportLayout
+      draft={draft}
       title={ti.title}
       actions={<ReportTools projectId={projectId} report={saved.wrongKindPath ? null : saved.report} />}
       controls={<ReportSaveButtons projectId={projectId} spec={ready ? { ...spec, display: chartType } : null} report={saved.wrongKindPath ? null : saved.report} defaultName={defaultReportName(draft.series[0]?.event)} onSaved={saved.open} />}
@@ -198,7 +199,7 @@ function Builder({ project }: Readonly<{ project: PanelProjectDto }>) {
                     </div>
                   );
                 })}
-                {draft.series.length < MAX_SERIES && (
+                {draft.series.length < MAX_TRENDS_SERIES && (
                   <div>
                     <Button
                       type="button"
@@ -306,7 +307,7 @@ export default function InsightsPage() {
   const { t } = useI18n();
   const ti = t.weldpanel.analytics.insights;
   return (
-    <AnalyticsListPage title={ti.title} skeleton={<PanelReportSkeleton />}>
+    <AnalyticsListPage title={ti.title} skeleton={<PanelReportSkeleton />} inReports>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Builder project={project} />

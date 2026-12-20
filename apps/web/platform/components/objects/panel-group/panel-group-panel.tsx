@@ -53,6 +53,7 @@ import { isNotFoundError } from '@/app/weldpanel/lib/api-errors';
 import { formatDateTime, formatNumber } from '@/app/weldpanel/lib/format';
 import { propertyText } from '@/app/weldpanel/lib/people';
 import { useCurrentProject } from '@/app/weldpanel/lib/use-current-project';
+import { VisitorAvatar } from '@/app/weldpanel/components/visitor-avatar';
 import { PANEL_GROUP_TAB_ICONS, isPanelGroupTabId, parsePanelGroupId, type PanelGroupTabId } from './panel-group-tabs';
 
 const PANEL_GROUP_WIDTH = 400;
@@ -200,11 +201,7 @@ function MembersTab({ profile, projectId }: Readonly<{ profile: PanelGroupProfil
             onOpen={canReadPeople ? () => openPanel({ type: PANEL_PERSON_TYPE, id: panelPersonId(projectId, member.distinctId), stack: true }) : undefined}
           >
             <div className={`${MEMBER_COLUMN.person} flex items-center gap-2`}>
-              <Avatar className="h-[18px] w-[18px] flex-shrink-0">
-                <AvatarFallback className="bg-gray-200 text-[9px] font-medium text-gray-600 dark:bg-accent dark:text-muted-foreground">
-                  {(member.distinctId.trim()[0] ?? '?').toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <VisitorAvatar name={member.distinctId} className="size-[18px]" />
               <span className="truncate text-sm font-medium text-foreground">{member.distinctId}</span>
             </div>
             <div className={`${MEMBER_COLUMN.lastSeen} whitespace-nowrap text-sm tabular-nums text-muted-foreground`}>{formatDateTime(member.lastSeen, language)}</div>

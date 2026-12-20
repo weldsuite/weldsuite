@@ -169,7 +169,7 @@ function AddReportDialog({ dashboard, open, onOpenChange }: Readonly<{ dashboard
           <p className="text-sm text-muted-foreground">
             {td.noReports}{' '}
             <Link href="/weldpanel/insights" className="underline underline-offset-2">
-              {t.weldpanel.analytics.reports.newKinds.trends}
+              {t.weldpanel.analytics.kinds.trends}
             </Link>
           </p>
         ) : (

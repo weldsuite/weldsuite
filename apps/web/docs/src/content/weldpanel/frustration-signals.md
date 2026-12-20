@@ -36,7 +36,7 @@ Open **Frustration** under **Behaviour** and pick the date range at the top righ
 - Under it, the chosen signal's chart shows this period as a line and the period before as a dashed line.
 - **Pages with the most signals** and **Elements with the most signals** list where the chosen signal happens most. Elements come from clicks only, so that list is empty for quick backs, excessive scrolling and errors.
 
-Click **Watch recordings** to open the recordings with the chosen signal, or click a page in the list to see only the visits where it happened on that page. You need permission to watch recordings.
+Click **Watch recordings** to open the recordings with the chosen signal. Click a page in the list to see only the visits where it happened on that page, or an element to see only the visits where it happened on that element. **Other** groups everything past the top ten, so it doesn't open anything. You need permission to watch recordings.
 
 ---
 
@@ -46,6 +46,7 @@ The same signals show up in **Recordings**:
 
 - each row lists the visit's **Signals**;
 - **Filters** > **Frustration** finds visits with rage clicks, dead clicks, quick backs or excessive scrolling, and **Has errors** those with errors;
+- **Filters** > **Element** keeps the visits that clicked one element; with **Frustration** as well, the signal has to have happened on that element;
 - **Sort by** **Most frustration** or **Most errors** puts the worst visits first;
 - the player marks each signal and error on the timeline.
 

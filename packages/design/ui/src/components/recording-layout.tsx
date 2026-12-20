@@ -16,7 +16,8 @@ import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
  *   └───────────────────────────────────────────────────────────────┘
  *
  * The page puts its player and tab panels in `children`; the body scrolls and
- * the tab strip sticks to its top.
+ * the tab strip sticks to its top. Tabs that do not fit (a narrow column, a
+ * long translation) scroll sideways with a fade at the edge, never cut off.
  */
 function RecordingLayout({
   header,
@@ -134,6 +135,72 @@ export interface RecordingTab {
   id: string;
   label: string;
   icon?: React.ComponentType<{ className?: string }>;
+  /** The tab's full name on hover, when its label is a short form of it ("AI" for "AI summary"). */
+  title?: string;
+}
+
+/** How far the fade reaches at an edge of the tabs that has more tabs beyond it. */
+const TAB_FADE = '2rem';
+
+/**
+ * The tabs' mask: a fade at each edge with more tabs beyond it, none when they all fit. Gradients
+ * are physical, so right-to-left text runs it the other way.
+ */
+function tabFadeMask({ start: moreStart, end: moreEnd, rtl }: TabOverflow): string | undefined {
+  if (!moreStart && !moreEnd) return undefined;
+  const start = moreStart ? `transparent, black ${TAB_FADE}` : 'black';
+  const end = moreEnd ? `black calc(100% - ${TAB_FADE}), transparent` : 'black';
+  return `linear-gradient(to ${rtl ? 'left' : 'right'}, ${start}, ${end})`;
+}
+
+interface TabOverflow {
+  /** More tabs before the first one in view. */
+  start: boolean;
+  /** More tabs after the last one in view. */
+  end: boolean;
+  rtl: boolean;
+}
+
+/**
+ * Which edges of a scrolling row of tabs have more tabs beyond them: its first and last tab,
+ * watched with the row as the root, are not fully in view. Every browser has this; the
+ * scroll-driven version needs CSS the platform does not load from the library.
+ */
+function useTabOverflow(listRef: React.RefObject<HTMLDivElement | null>, tabsKey: string) {
+  const [more, setMore] = React.useState<TabOverflow>({ start: false, end: false, rtl: false });
+  React.useEffect(() => {
+    const list = listRef.current;
+    const first = list?.firstElementChild;
+    const last = list?.lastElementChild;
+    if (!list || !first || !last || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setMore((current) => {
+          const next = { ...current, rtl: getComputedStyle(list).direction === 'rtl' };
+          for (const { target, intersectionRatio } of entries) {
+            // Sub-pixel widths can leave an edge tab a hair short of fully visible: the margin absorbs that.
+            if (target === first) next.start = intersectionRatio < 1;
+            if (target === last) next.end = intersectionRatio < 1;
+          }
+          return next.start === current.start && next.end === current.end && next.rtl === current.rtl ? current : next;
+        });
+      },
+      { root: list, threshold: 1, rootMargin: '1px' },
+    );
+    observer.observe(first);
+    if (last !== first) observer.observe(last);
+    return () => observer.disconnect();
+  }, [listRef, tabsKey]);
+  return more;
+}
+
+/** Scrolls the row of tabs, and only it, until `tab` is clear of the fades. */
+function revealTab(list: HTMLElement, tab: HTMLElement) {
+  const fade = parseFloat(getComputedStyle(list).scrollPaddingInlineStart) || 0;
+  const row = list.getBoundingClientRect();
+  const box = tab.getBoundingClientRect();
+  if (box.left < row.left + fade) list.scrollLeft -= row.left + fade - box.left;
+  else if (box.right > row.right - fade) list.scrollLeft += box.right - (row.right - fade);
 }
 
 /** The ids that tie a tab to its panel: pass the same `idPrefix` to the strip and to each panel. */
@@ -172,6 +239,16 @@ function RecordingTabStrip({
   className?: string;
 }>) {
   const listRef = React.useRef<HTMLDivElement>(null);
+  const more = useTabOverflow(listRef, tabs.map((tab) => tab.id).join(' '));
+  const mask = tabFadeMask(more);
+
+  // The selected tab is always in view, however it was picked (a click on a half-hidden tab,
+  // the arrow keys, the page).
+  React.useEffect(() => {
+    const list = listRef.current;
+    const tab = list?.ownerDocument.getElementById(tabId(idPrefix, value));
+    if (list && tab) revealTab(list, tab);
+  }, [idPrefix, value]);
 
   function onKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
     const index = tabs.findIndex((tab) => tab.id === value);
@@ -195,7 +272,17 @@ function RecordingTabStrip({
       {separated ? <div aria-hidden className="border-t border-gray-200 dark:border-border" /> : null}
       <div data-slot="recording-tab-strip" className={cn('sticky top-0 z-10 overflow-hidden bg-white px-4 pt-[10px] dark:bg-background', className)}>
         <div className="mb-[10px] flex items-center gap-2">
-          <div ref={listRef} role="tablist" aria-label={label} className="flex items-center gap-1">
+          {/* Tabs that do not fit scroll sideways (no scrollbar), and an edge with more tabs beyond it
+              fades out. The padding keeps the underline, 11px under the tabs, inside the scroller. */}
+          <div
+            ref={listRef}
+            role="tablist"
+            aria-label={label}
+            className="-mb-[11px] flex min-w-0 scroll-px-8 items-center gap-1 overflow-x-auto overscroll-x-contain pb-[11px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
+            data-more-start={more.start || undefined}
+            data-more-end={more.end || undefined}
+          >
             {tabs.map((tab, index) => {
               const selected = tab.id === value;
               const Icon = tab.icon;
@@ -206,6 +293,7 @@ function RecordingTabStrip({
                   role="tab"
                   id={tabId(idPrefix, tab.id)}
                   aria-selected={selected}
+                  title={tab.title}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => onValueChange(tab.id)}
                   onKeyDown={onKeyDown}
@@ -240,10 +328,18 @@ function RecordingTabPanel({
   idPrefix,
   value,
   selected,
+  className,
   children,
-}: Readonly<{ idPrefix: string; value: string; selected: boolean; children: React.ReactNode }>) {
+}: Readonly<{
+  idPrefix: string;
+  value: string;
+  selected: boolean;
+  /** E.g. `h-full`, so a panel's content can centre itself in the column. */
+  className?: string;
+  children: React.ReactNode;
+}>) {
   return (
-    <div role="tabpanel" id={`${idPrefix}-panel-${value}`} aria-labelledby={tabId(idPrefix, value)} hidden={!selected}>
+    <div role="tabpanel" id={`${idPrefix}-panel-${value}`} aria-labelledby={tabId(idPrefix, value)} hidden={!selected} className={className}>
       {selected ? children : null}
     </div>
   );

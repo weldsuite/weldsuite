@@ -31,7 +31,6 @@ import { ExpandingSearchInput } from '@/components/settings/expanding-search-inp
 import {
   PermissionMatrixTable,
   PermissionSectionNav,
-  SectionIcon,
   WORKSPACE_SECTION_ID,
   extraActionLabel,
   filterSections,
@@ -345,7 +344,7 @@ export default function RoleDetailPage() {
         checked={isGranted(perm.key)}
         onCheckedChange={() => togglePermission(perm.key)}
         disabled={!editable}
-        className="h-3.5 w-3.5"
+        className="h-4 w-4"
         aria-label={ariaLabel}
         title={pattern ? t('sweep.settings.appPermissions.grantedByPattern', { pattern }) : perm.description ?? perm.label}
       />
@@ -368,93 +367,96 @@ export default function RoleDetailPage() {
   const selectedInstallable = selectedSection ? installableFor(selectedSection) : undefined;
   const sources = selectedSection?.app ? copySources(selectedSection) : [];
 
+  // Laid out like the App Store: a centred frame (1150px) with the apps in a
+  // column on the left and the role beside it. From `lg` both columns scroll
+  // on their own, so a long app list never pushes the matrix down; below it
+  // the apps run across the top. The outer tracks centre the frame while the
+  // role column (and its scrollbar) still reaches the right edge.
+  // `SettingsRoleDetailSkeleton` draws the same grid.
   return (
-    <div className="space-y-8">
-      {/* Back Link */}
-      <Button
-        type="button"
-        variant="ghost"
-        onClick={() => router.push('/settings/roles')}
-        className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ChevronLeft className="h-4 w-4 mr-1" />
-        {t('sweep.settings.roleDetail.back')}
-      </Button>
-
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">{role.name}</h1>
-            {role.isSystemRole && (
-              <Badge variant="outline" className="text-xs rounded-sm border-0 bg-muted text-muted-foreground">
-                {t('settings.roles.system')}
-              </Badge>
-            )}
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {roleSummary(t, role.memberCount, grantedPermissions.size, grantedApps.size)}
-          </p>
+    <div className="lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_17rem_minmax(0,878px)_minmax(0,1fr)]">
+      <aside className="border-b border-border px-4 py-4 lg:col-start-2 lg:overflow-y-auto lg:overscroll-contain lg:border-b-0 lg:border-r lg:py-6 lg:pl-8 lg:pr-0">
+        <h2 className="mb-4 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground">
+          {t('sweep.settings.appPermissions.sectionsLabel')}
+        </h2>
+        <div className="lg:-ml-3 lg:mr-3">
+          <PermissionSectionNav
+            sections={visibleSections}
+            selectedId={selectedSection?.id ?? ''}
+            onSelect={setSelectedSectionId}
+            badge={sectionBadge}
+            size="lg"
+          />
         </div>
-      </div>
+      </aside>
 
-      {/* Role info */}
-      {editable && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="grid gap-2">
-            <Label htmlFor="name">{t('sweep.settings.roleDetail.nameLabel')}</Label>
-            <Input
-              id="name"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setServerNameProblem(null);
-              }}
-              aria-invalid={nameError ? true : undefined}
-              aria-describedby={nameError ? 'role-name-error' : undefined}
-            />
-            {nameError && (
-              <p id="role-name-error" className="text-xs text-destructive">
-                {nameError}
+      <div className="min-w-0 lg:col-span-2 lg:col-start-3 lg:overflow-y-auto">
+        <div className="max-w-[878px] space-y-8 p-4 pb-8 md:p-6 md:pb-8 lg:pl-8">
+          {/* Back Link */}
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => router.push('/settings/roles')}
+            className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ChevronLeft className="h-4 w-4 mr-1" />
+            {t('sweep.settings.roleDetail.back')}
+          </Button>
+
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-semibold tracking-tight">{role.name}</h1>
+                {role.isSystemRole && (
+                  <Badge variant="outline" className="text-xs rounded-sm border-0 bg-muted text-muted-foreground">
+                    {t('settings.roles.system')}
+                  </Badge>
+                )}
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {roleSummary(t, role.memberCount, grantedPermissions.size, grantedApps.size)}
               </p>
-            )}
+            </div>
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="description">{t('sweep.settings.roleDetail.descriptionLabel')}</Label>
-            <Input id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('sweep.settings.roleDetail.optionalPlaceholder')} />
-          </div>
-        </div>
-      )}
 
-      <Separator />
+          {/* Role info */}
+          {editable && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-2">
+                <Label htmlFor="name">{t('sweep.settings.roleDetail.nameLabel')}</Label>
+                <Input
+                  id="name"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setServerNameProblem(null);
+                  }}
+                  aria-invalid={nameError ? true : undefined}
+                  aria-describedby={nameError ? 'role-name-error' : undefined}
+                />
+                {nameError && (
+                  <p id="role-name-error" className="text-xs text-destructive">
+                    {nameError}
+                  </p>
+                )}
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="description">{t('sweep.settings.roleDetail.descriptionLabel')}</Label>
+                <Input id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('sweep.settings.roleDetail.optionalPlaceholder')} />
+              </div>
+            </div>
+          )}
 
-      {/* Permissions — one matrix per app */}
-      <div>
-        <div className="flex items-center justify-between gap-4 mb-1">
-          <h2 className="text-sm font-semibold text-muted-foreground">{t('sweep.settings.roleDetail.permissionsTitle')}</h2>
-          <ExpandingSearchInput value={search} onChange={setSearch} placeholder={t('sweep.settings.roleDetail.searchPermissionsPlaceholder')} />
-        </div>
-        <p className="text-xs text-muted-foreground mb-4">{t('sweep.settings.appPermissions.intro')}</p>
+          <Separator />
 
-        {visibleSections.length === 0 || !selectedSection ? (
-          <p className="text-sm text-muted-foreground">{t('sweep.settings.roleDetail.noPermissionsMatch', { query: search })}</p>
-        ) : (
-          <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-            <PermissionSectionNav
-              sections={visibleSections}
-              selectedId={selectedSection.id}
-              onSelect={setSelectedSectionId}
-              badge={sectionBadge}
-            />
-
-            <div className="min-w-0 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="flex items-center gap-2 text-sm font-semibold">
-                  <SectionIcon section={selectedSection} className="h-4 w-4 shrink-0" />
-                  {selectedSection.label}
-                </h3>
-                {editable && selectedSection.keys.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1">
+          {/* Permissions of the app picked in the apps column: one matrix per app. The
+              search stays in this row even when nothing matches, so it can be cleared. */}
+          <div className="min-w-0 space-y-4">
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              <div className="flex flex-wrap items-center gap-1">
+                {editable && selectedSection && selectedSection.keys.length > 0 && (
+                  <>
                     {linkButton(t('sweep.settings.roleDetail.grantAll'), () => setKeys(selectedSection.keys, true))}
                     {linkButton(t('sweep.settings.appPermissions.readOnly'), () => grantReadOnly(selectedSection))}
                     {linkButton(t('sweep.settings.roleDetail.revokeAll'), () => setKeys(selectedSection.keys, false))}
@@ -472,143 +474,147 @@ export default function RoleDetailPage() {
                         </SelectContent>
                       </Select>
                     )}
-                  </div>
+                  </>
                 )}
+                <div className="ml-1">
+                  <ExpandingSearchInput value={search} onChange={setSearch} placeholder={t('sweep.settings.roleDetail.searchPermissionsPlaceholder')} />
+                </div>
               </div>
-
-              <p className="text-xs text-muted-foreground">
-                {selectedSection.app
-                  ? t('sweep.settings.appPermissions.appDescription', { app: selectedSection.label })
-                  : t('sweep.settings.appPermissions.workspaceDescription')}
-              </p>
-
-              {/* Opening the app — members with this role get it without per-user assignment. */}
-              {selectedInstallable && (
-                <label
-                  className={cn(
-                    'flex items-center gap-3 rounded-md border border-border/70 px-3 py-2.5',
-                    editable ? 'cursor-pointer hover:bg-muted/40' : 'cursor-default',
-                  )}
-                >
-                  <Checkbox
-                    checked={grantedApps.has(selectedInstallable.appCode)}
-                    onCheckedChange={() => editable && toggleApp(selectedInstallable.appCode)}
-                    disabled={!editable}
-                    className="h-4 w-4"
-                  />
-                  <span className="text-sm">
-                    {t('sweep.settings.appPermissions.canOpenApp', { app: selectedSection.label })}
-                  </span>
-                </label>
-              )}
-
-              <PermissionMatrixTable
-                objects={selectedSection.objects}
-                rowAction={rowAction}
-                renderCell={(perm, object, actionLabel) =>
-                  renderCheckbox(
-                    perm,
-                    t('sweep.settings.roleDetail.actionObjectLabel', { action: actionLabel, object: object.objectName }),
-                  )
-                }
-                renderExtra={(perm, object) => (
-                  <label className={cn('flex items-center gap-1.5 text-sm', editable ? 'cursor-pointer' : 'cursor-default')}>
-                    {renderCheckbox(perm, `${extraActionLabel(perm.action, t)} ${object.objectName}`)}
-                    <span className="text-muted-foreground">{extraActionLabel(perm.action, t)}</span>
-                  </label>
-                )}
-              />
             </div>
-          </div>
-        )}
-      </div>
 
-      {/* Installed apps without a permission matrix — access switch only. */}
-      {appsWithoutSection.length > 0 && (
-        <>
-          <Separator />
-          <div>
-            <h2 className="text-sm font-semibold text-muted-foreground">{t('sweep.settings.appPermissions.otherApps')}</h2>
-            <p className="text-xs text-muted-foreground mt-1">{t('sweep.settings.roleDetail.appsDescription')}</p>
-            <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {appsWithoutSection.map((app) => {
-                const checked = grantedApps.has(app.appCode);
-                return (
+            {!selectedSection ? (
+              <p className="text-sm text-muted-foreground">{t('sweep.settings.roleDetail.noPermissionsMatch', { query: search })}</p>
+            ) : (
+              <>
+                {/* Opening the app — members with this role get it without per-user assignment. */}
+                {selectedInstallable && (
                   <label
-                    key={app.appCode}
                     className={cn(
-                      'flex items-center gap-3 rounded-md border border-border/70 px-3 py-2.5 transition-colors',
+                      'flex items-center gap-3 rounded-md border border-border/70 px-3 py-2.5',
                       editable ? 'cursor-pointer hover:bg-muted/40' : 'cursor-default',
-                      checked && 'bg-muted/30',
                     )}
                   >
                     <Checkbox
-                      checked={checked}
-                      onCheckedChange={() => editable && toggleApp(app.appCode)}
+                      checked={grantedApps.has(selectedInstallable.appCode)}
+                      onCheckedChange={() => editable && toggleApp(selectedInstallable.appCode)}
                       disabled={!editable}
                       className="h-4 w-4"
-                      aria-label={t('sweep.settings.roleDetail.grantAppLabel', { name: app.appName })}
                     />
-                    <AppIcon icon={app.appCode} className="h-5 w-5 shrink-0" />
-                    <span className="text-sm font-medium">{app.appName}</span>
+                    <span className="text-sm">
+                      {t('sweep.settings.appPermissions.canOpenApp', { app: selectedSection.label })}
+                    </span>
                   </label>
-                );
-              })}
-            </div>
+                )}
+
+                <PermissionMatrixTable
+                  objects={selectedSection.objects}
+                  size="lg"
+                  rowAction={rowAction}
+                  renderCell={(perm, object, actionLabel) =>
+                    renderCheckbox(
+                      perm,
+                      t('sweep.settings.roleDetail.actionObjectLabel', { action: actionLabel, object: object.objectName }),
+                    )
+                  }
+                  renderExtra={(perm, object) => (
+                    <label className={cn('flex items-center gap-1.5 text-sm', editable ? 'cursor-pointer' : 'cursor-default')}>
+                      {renderCheckbox(perm, `${extraActionLabel(perm.action, t)} ${object.objectName}`)}
+                      <span className="text-muted-foreground">{extraActionLabel(perm.action, t)}</span>
+                    </label>
+                  )}
+                />
+              </>
+            )}
           </div>
-        </>
-      )}
 
-      {editable && (
-        <FloatingSaveBar
-          dirty={hasChanges}
-          saving={saving}
-          saveDisabled={Boolean(nameProblem)}
-          onSave={() => void handleSave()}
-          onCancel={discardChanges}
-          saveLabel={t('sweep.settings.roleDetail.saveChanges')}
-        />
-      )}
+          {/* Installed apps without a permission matrix — access switch only. */}
+          {appsWithoutSection.length > 0 && (
+            <>
+              <Separator />
+              <div>
+                <h2 className="text-sm font-semibold text-muted-foreground">{t('sweep.settings.appPermissions.otherApps')}</h2>
+                <p className="text-xs text-muted-foreground mt-1">{t('sweep.settings.roleDetail.appsDescription')}</p>
+                <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {appsWithoutSection.map((app) => {
+                    const checked = grantedApps.has(app.appCode);
+                    return (
+                      <label
+                        key={app.appCode}
+                        className={cn(
+                          'flex items-center gap-3 rounded-md border border-border/70 px-3 py-2.5 transition-colors',
+                          editable ? 'cursor-pointer hover:bg-muted/40' : 'cursor-default',
+                          checked && 'bg-muted/30',
+                        )}
+                      >
+                        <Checkbox
+                          checked={checked}
+                          onCheckedChange={() => editable && toggleApp(app.appCode)}
+                          disabled={!editable}
+                          className="h-4 w-4"
+                          aria-label={t('sweep.settings.roleDetail.grantAppLabel', { name: app.appName })}
+                        />
+                        <AppIcon icon={app.appCode} className="h-5 w-5 shrink-0" />
+                        <span className="text-sm font-medium">{app.appName}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
 
-      <Dialog
-        open={blocked}
-        onOpenChange={(open) => {
-          if (!open && reset) reset();
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('sweep.settings.roleDetail.unsavedChangesTitle')}</DialogTitle>
-            <DialogDescription>
-              {t('sweep.settings.roleDetail.unsavedChangesDescription')}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2 sm:gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => proceed?.()}
-              disabled={saving}
-            >
-              {t('sweep.settings.roleDetail.discard')}
-            </Button>
-            <Button
-              type="button"
-              onClick={handleSaveAndProceed}
-              disabled={saving || !editable}
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                  {t('sweep.settings.roleDetail.savingEllipsis')}
-                </>
-              ) : (
-                t('sweep.settings.roleDetail.saveChanges')
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          {editable && (
+            <FloatingSaveBar
+              dirty={hasChanges}
+              saving={saving}
+              saveDisabled={Boolean(nameProblem)}
+              onSave={() => void handleSave()}
+              onCancel={discardChanges}
+              saveLabel={t('sweep.settings.roleDetail.saveChanges')}
+            />
+          )}
+
+          <Dialog
+            open={blocked}
+            onOpenChange={(open) => {
+              if (!open && reset) reset();
+            }}
+          >
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t('sweep.settings.roleDetail.unsavedChangesTitle')}</DialogTitle>
+                <DialogDescription>
+                  {t('sweep.settings.roleDetail.unsavedChangesDescription')}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter className="gap-2 sm:gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => proceed?.()}
+                  disabled={saving}
+                >
+                  {t('sweep.settings.roleDetail.discard')}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={handleSaveAndProceed}
+                  disabled={saving || !editable}
+                >
+                  {saving ? (
+                    <>
+                      <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                      {t('sweep.settings.roleDetail.savingEllipsis')}
+                    </>
+                  ) : (
+                    t('sweep.settings.roleDetail.saveChanges')
+                  )}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
     </div>
   );
 }
