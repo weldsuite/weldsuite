@@ -1909,7 +1909,7 @@ pub(crate) const SESSIONS_SPEC: Z = Z::Obj(
         ),
         (
             "element",
-            Z::Opt(&Z::Str(&[S::Min(1, None), S::Max(500, None)])),
+            Z::Opt(&Z::Str(&[S::Min(1, None), S::Max(512, None)])),
         ),
         ("hasErrors", Z::Opt(&Z::Bool)),
         ("favoritesOnly", Z::Opt(&Z::Bool)),

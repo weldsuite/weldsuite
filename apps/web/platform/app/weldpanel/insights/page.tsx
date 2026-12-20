@@ -38,8 +38,7 @@ import { trendsCsvRows } from '../lib/explore-csv';
 import { ExplainPanel, isExplainable } from './explain-panel';
 import { FormulasEditor, runnableFormulas } from './formulas-editor';
 import { PanelReportSkeleton } from '../skeletons';
-
-const MAX_SERIES = 5;
+import { MAX_TRENDS_SERIES } from '../lib/analysis-kinds';
 
 type SeriesDraft = TrendsDraft['series'][number];
 
@@ -200,7 +199,7 @@ function Builder({ project }: Readonly<{ project: PanelProjectDto }>) {
                     </div>
                   );
                 })}
-                {draft.series.length < MAX_SERIES && (
+                {draft.series.length < MAX_TRENDS_SERIES && (
                   <div>
                     <Button
                       type="button"

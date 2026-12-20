@@ -24,6 +24,9 @@ export const ANALYSIS_ICONS: Readonly<Record<AnalysisKind, LucideIcon>> = {
   signal: Target,
 };
 
+/** A trends spec takes at most five series (`series` in `panelTrendsSpecSchema`). */
+export const MAX_TRENDS_SERIES = 5;
+
 export type AnalysisDraft = TrendsDraft | FunnelDraft | RetentionDraft | FlowsDraft | StickinessDraft | LifecycleDraft | ImpactDraft | SignalDraft;
 
 /** Whether `pathname` is a report builder (it then belongs to Reports in the sidebar). */
@@ -105,7 +108,8 @@ export function withCarriedOver<D extends AnalysisDraft>(draft: D, now: number =
   const next: AnalysisDraft = (() => {
     switch (draft.kind) {
       case 'trends':
-        return { ...draft, filters, series: events.map((event) => ({ ...draft.series[0], event, filters: [] })) };
+        // A funnel has up to ten steps; the first five become the series.
+        return { ...draft, filters, series: events.slice(0, MAX_TRENDS_SERIES).map((event) => ({ ...draft.series[0], event, filters: [] })) };
       case 'funnel': {
         const steps = events.map((event) => ({ event, filters: [] }));
         return { ...draft, filters, steps: steps.length > 1 ? steps : [...steps, { event: '', filters: [] }] };

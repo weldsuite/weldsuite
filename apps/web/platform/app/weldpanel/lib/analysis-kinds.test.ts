@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { PanelFilter } from '@weldsuite/app-api-client/schemas/weldpanel-query';
-import { draftEvents, isAnalysisPath, stashCarryOver, withCarriedOver } from './analysis-kinds';
+import { MAX_TRENDS_SERIES, draftEvents, isAnalysisPath, stashCarryOver, withCarriedOver } from './analysis-kinds';
 import {
   emptyFlowsDraft,
   emptyFunnelDraft,
@@ -68,6 +68,14 @@ describe('switching type', () => {
     expect(withCarriedOver(emptyImpactDraft(), now).metric.event).toBe('$pageview');
     stashCarryOver(funnel(), 'signal', now);
     expect(withCarriedOver(emptySignalDraft(), now).goal.event).toBe('signup_completed');
+  });
+
+  it('keeps a long funnel within the series a trend can have', () => {
+    const steps = Array.from({ length: 8 }, (_, index) => ({ event: `step_${index + 1}`, filters: [] }));
+    stashCarryOver({ ...emptyFunnelDraft(), steps }, 'trends', now);
+    const series = withCarriedOver(emptyTrendsDraft(), now).series.map((s) => s.event);
+    expect(series).toHaveLength(MAX_TRENDS_SERIES);
+    expect(series).toEqual(['step_1', 'step_2', 'step_3', 'step_4', 'step_5']);
   });
 
   it('gives a funnel built from one event an empty second step', () => {

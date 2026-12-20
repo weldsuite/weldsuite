@@ -689,9 +689,10 @@ export const sessionsSpecSchema = z.object({
   /**
    * One element, by the CSS selector the SDK records (`el_selector`): the
    * session clicked it, or, with `frustration`, each of those signals happened
-   * on it (the Frustration page's element rows).
+   * on it (the Frustration page's element rows). As long as the SDK and the
+   * collector let a selector be.
    */
-  element: z.string().min(1).max(500).optional(),
+  element: z.string().min(1).max(512).optional(),
   hasErrors: z.boolean().optional(),
   favoritesOnly: z.boolean().optional(),
   /** Only sessions that have a recording. */

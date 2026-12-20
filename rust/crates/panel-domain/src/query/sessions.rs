@@ -466,7 +466,9 @@ mod tests {
     #[test]
     fn a_signal_on_an_element_counts_only_that_signal_there() {
         assert_eq!(
-            having(json!({ "projectId": "pnp_1", "frustration": ["rage"], "element": "a#hero-cta" })),
+            having(
+                json!({ "projectId": "pnp_1", "frustration": ["rage"], "element": "a#hero-cta" })
+            ),
             vec!["SUM(CASE WHEN name = '$rageclick' AND el = 'a#hero-cta' THEN 1 ELSE 0 END) > 0"]
         );
     }
