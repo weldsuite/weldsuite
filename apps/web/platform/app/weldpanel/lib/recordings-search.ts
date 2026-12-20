@@ -28,7 +28,7 @@ export function parseRecordingsSearch(raw: unknown): RecordingsSearch {
 }
 
 /** The filters that are on, not counting the date range, the sort, the project or the open recording. */
-const FILTER_KEYS = ['minDuration', 'maxDuration', 'pages', 'entryPage', 'exitPage', 'countries', 'devices', 'browsers', 'user', 'cohort', 'did', 'didNot', 'frustration', 'errors', 'favorites'] as const;
+const FILTER_KEYS = ['minDuration', 'maxDuration', 'pages', 'entryPage', 'exitPage', 'countries', 'devices', 'browsers', 'user', 'cohort', 'did', 'didNot', 'frustration', 'element', 'errors', 'favorites'] as const;
 
 export function activeFilterCount(search: RecordingsSearch): number {
   return FILTER_KEYS.filter((key) => {

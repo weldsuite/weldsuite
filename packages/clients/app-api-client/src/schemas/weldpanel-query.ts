@@ -686,6 +686,12 @@ export const sessionsSpecSchema = z.object({
   notDidEvents: z.array(panelEventRefSchema).max(10).optional(),
   /** The session has at least one of each of these frustration signals. */
   frustration: z.array(z.enum(PANEL_FRUSTRATION_TYPES)).max(4).optional(),
+  /**
+   * One element, by the CSS selector the SDK records (`el_selector`): the
+   * session clicked it, or, with `frustration`, each of those signals happened
+   * on it (the Frustration page's element rows).
+   */
+  element: z.string().min(1).max(500).optional(),
   hasErrors: z.boolean().optional(),
   favoritesOnly: z.boolean().optional(),
   /** Only sessions that have a recording. */
@@ -1381,6 +1387,8 @@ export const recordingsSearchSchema = z.object({
   did: z.array(z.string()).optional(),
   didNot: z.array(z.string()).optional(),
   frustration: z.array(z.enum(PANEL_FRUSTRATION_TYPES)).optional(),
+  /** An element's CSS selector (`element` in the sessions spec). */
+  element: z.string().optional(),
   errors: z.boolean().optional(),
   favorites: z.boolean().optional(),
   sort: z.enum(PANEL_SESSION_SORTS).optional(),
@@ -1410,6 +1418,7 @@ export function recordingsSearchToSpec(search: RecordingsSearch, projectId: stri
     didEvents: search.did,
     notDidEvents: search.didNot,
     frustration: search.frustration,
+    element: search.element,
     hasErrors: search.errors,
     favoritesOnly: search.favorites,
     sort: search.sort,
@@ -1437,6 +1446,7 @@ export function sessionsSpecToRecordingsSearch(spec: PanelSessionsSpec, project?
     did: spec.didEvents,
     didNot: spec.notDidEvents,
     frustration: spec.frustration,
+    element: spec.element,
     errors: spec.hasErrors,
     favorites: spec.favoritesOnly,
     sort: spec.sort,
@@ -1479,16 +1489,20 @@ export function funnelStepRecordingsSearch(spec: PanelFunnelSpec, stepIndex: num
   return stripUndefined({ project, ...rangeSearch(spec), did: [step.event] });
 }
 
-/** Recordings with a frustration signal, optionally on one page: the Frustration page's "watch these". */
+/**
+ * Recordings with a frustration signal, optionally on one page or on one
+ * element (the signal happened on it): the Frustration page's "watch these".
+ */
 export function frustrationRecordingsSearch(
   type: PanelFrustrationType | 'errors',
-  options: { range?: PanelDateRange; entryPage?: string; pages?: string[]; project?: string } = {},
+  options: { range?: PanelDateRange; entryPage?: string; pages?: string[]; element?: string; project?: string } = {},
 ): RecordingsSearch {
   return stripUndefined({
     project: options.project,
     ...rangeSearch({ dateRange: options.range }),
     pages: options.pages,
     entryPage: options.entryPage,
+    element: options.element,
     ...(type === 'errors' ? { errors: true } : { frustration: [type] }),
     sort: type === 'errors' ? ('errors_desc' as const) : ('frustration_desc' as const),
   });

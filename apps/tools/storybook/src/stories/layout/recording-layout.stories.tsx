@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { Captions, MoreVertical, ScrollText, Search, Users, Video } from "lucide-react";
+import { ArrowDownUp, Captions, Info, MoreVertical, MousePointerClick, ScrollText, Search, Sparkles, Users, Video } from "lucide-react";
 
 import {
   RecordingHeader,
@@ -117,6 +117,54 @@ export const SessionReplay: Story = {
     />
   ),
 };
+
+/**
+ * Four tabs in a 400px column, as on a WeldPanel heatmap: short labels, the full name on hover
+ * (`title`), so every tab fits in every language.
+ */
+export const ShortTabLabels: Story = {
+  args: { header: null, children: null },
+  render: () => <ShortTabsColumn tabs={HEATMAP_TABS} />,
+};
+
+/**
+ * Tabs wider than the column (here a long translation in a 300px column) scroll sideways with
+ * no scrollbar, and the edge with more tabs beyond it fades out. Picking a half-hidden tab
+ * scrolls it into view.
+ */
+export const OverflowingTabs: Story = {
+  args: { header: null, children: null },
+  render: () => <ShortTabsColumn tabs={LONG_TABS} width="w-[300px]" />,
+};
+
+const HEATMAP_TABS = [
+  { id: "elements", label: "Elements", icon: MousePointerClick, body: "The clicked elements, ranked." },
+  { id: "scroll", label: "Scroll", title: "Scroll depth", icon: ArrowDownUp, body: "How far visitors scrolled." },
+  { id: "info", label: "Info", icon: Info, body: "The page group and its figures." },
+  { id: "ai", label: "AI", title: "AI summary", icon: Sparkles, body: "What visitors do here, in themes." },
+];
+
+const LONG_TABS = [
+  { id: "elements", label: "Éléments", icon: MousePointerClick, body: "Les éléments cliqués, classés." },
+  { id: "scroll", label: "Profondeur de défilement", icon: ArrowDownUp, body: "Jusqu'où les visiteurs ont défilé." },
+  { id: "info", label: "Informations", icon: Info, body: "Le groupe de pages et ses chiffres." },
+  { id: "ai", label: "Résumé par l’IA", icon: Sparkles, body: "Ce que font les visiteurs ici, par thèmes." },
+];
+
+function ShortTabsColumn({ tabs, width = "w-[400px]" }: Readonly<{ tabs: typeof HEATMAP_TABS; width?: string }>) {
+  const [tab, setTab] = React.useState(tabs[0]!.id);
+  const idPrefix = React.useId();
+  return (
+    <aside className={`${width} border-l`}>
+      <RecordingTabStrip tabs={tabs} value={tab} onValueChange={setTab} label="Heatmap details" idPrefix={idPrefix} />
+      {tabs.map((t) => (
+        <RecordingTabPanel key={t.id} idPrefix={idPrefix} value={t.id} selected={tab === t.id}>
+          <p className="px-4 pt-4 text-sm text-muted-foreground">{t.body}</p>
+        </RecordingTabPanel>
+      ))}
+    </aside>
+  );
+}
 
 /** With a sidebar column, as when the assistant is open next to a meeting. */
 export const WithSidebar: Story = {

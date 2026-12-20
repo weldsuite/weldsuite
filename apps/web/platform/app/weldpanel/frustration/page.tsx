@@ -8,7 +8,8 @@
  *   previous period's, and the line against the previous period.
  * - The five signals as figures, each with its change (a rise is red).
  * - The picked signal's pages and elements as ranked bars, two across; a page
- *   opens the recordings that show the signal there.
+ *   opens the recordings that show the signal there, an element the
+ *   recordings where the signal happened on it.
  *
  * All numbers come from the trends query; nothing here needs a recording.
  */
@@ -85,12 +86,23 @@ function trendsSpec(projectId: string, range: PanelDateRange, events: string[], 
   };
 }
 
-/** A breakdown's rows as ranked bars, biggest first; pages and elements without a value are left out. */
-function rankedRows(result: PanelTrendsResult | undefined, language: string) {
+/** The breakdown's bucket for everything past the top ten (the backend's `OTHER_LABEL`). */
+const OTHER = 'Other';
+
+/**
+ * A breakdown's rows as ranked bars, biggest first; pages and elements without
+ * a value are left out. The "Other" row is named in the member's language and
+ * opens nothing, as it stands for many pages or elements.
+ */
+function rankedRows(result: PanelTrendsResult | undefined, language: string, otherLabel: string) {
   return (result?.series ?? [])
     .filter((s) => s.breakdownValue && s.total > 0)
     .sort((a, b) => b.total - a.total)
-    .map((s) => ({ key: s.breakdownValue as string, label: s.breakdownValue as string, value: s.total, display: formatNumber(s.total, language) }));
+    .map((s) => {
+      const value = s.breakdownValue as string;
+      const other = value === OTHER;
+      return { key: value, label: other ? otherLabel : value, value: s.total, display: formatNumber(s.total, language), selectable: !other };
+    });
 }
 
 interface SignalListProps {
@@ -232,10 +244,15 @@ interface SignalListsProps {
   selected: FrustrationKind;
 }
 
-/** The picked signal's pages and elements, two across; a page opens the recordings that show the signal there. */
+/**
+ * The picked signal's pages and elements, two across. A page opens the
+ * recordings that show the signal there, an element the recordings where the
+ * signal happened on it.
+ */
 function SignalLists({ projectId, range, filters, selected }: Readonly<SignalListsProps>) {
   const { t, language, format } = useI18n();
   const tf = t.weldpanel.observe.frustration;
+  const other = t.weldpanel.analytics.common.other;
   const router = useRouter();
   const canWatch = useCan('panel_recordings:read');
   const hasElement = HAS_ELEMENT[selected];
@@ -248,7 +265,7 @@ function SignalLists({ projectId, range, filters, selected }: Readonly<SignalLis
     <div className={DASHBOARD_LIST_GRID}>
       <SignalList
         title={tf.topPages}
-        rows={rankedRows(pages.data?.result, language)}
+        rows={rankedRows(pages.data?.result, language, other)}
         loading={pages.isLoading}
         error={pages.error}
         onRetry={() => void pages.refetch()}
@@ -259,11 +276,13 @@ function SignalLists({ projectId, range, filters, selected }: Readonly<SignalLis
       {hasElement ? (
         <SignalList
           title={tf.topElements}
-          rows={rankedRows(elements.data?.result, language)}
+          rows={rankedRows(elements.data?.result, language, other)}
           loading={elements.isLoading}
           error={elements.error}
           onRetry={() => void elements.refetch()}
           emptyText={tf.emptyDescription}
+          onSelect={canWatch ? (element) => router.push(frustrationHref(selected, { range, element, project: projectId })) : undefined}
+          itemLabel={canWatch ? (element) => format(tf.watchElement, { value: element }) : undefined}
         />
       ) : (
         // Only clicks carry the element clicked; the others say so instead of looking empty.

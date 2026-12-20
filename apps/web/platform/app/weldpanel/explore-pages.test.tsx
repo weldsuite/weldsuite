@@ -5,7 +5,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { en } from '@weldsuite/i18n/locales/en';
@@ -175,23 +175,28 @@ describe('Performance', () => {
     expect(screen.getByText('/pricing')).toBeTruthy();
   });
 
-  it("shows one page's report: LCP at p75 with its rating, score and worst elements", () => {
+  it("shows one page's report as the Overview: LCP at p75 with its rating, the figures and the worst elements as ranked bars", () => {
     state.search = `page=${encodeURIComponent('/pricing')}`;
     state.results.vitals = makeVitalsResult();
     render(<PerformancePage />);
     expect(last('vitals')?.spec).toMatchObject({ kind: 'vitals', metric: 'lcp', percentile: 'p75', filters: [pathFilter] });
     expect(screen.getByRole('heading', { name: '/pricing' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: tx.performance.metricNames.lcp })).toBeTruthy();
     expect(screen.getByText('2.34 s')).toBeTruthy();
     expect(screen.getByText('91')).toBeTruthy();
-    expect(screen.getByText('img.hero')).toBeTruthy();
+    const elements = within(screen.getByRole('list', { name: tx.performance.elements }));
+    expect(elements.getByText('img.hero')).toBeTruthy();
     expect(screen.getByRole('button', { name: tx.performance.back })).toBeTruthy();
+    // The lists have no export of their own.
+    expect(screen.queryByRole('button', { name: en.weldpanel.collab.csv.export })).toBeNull();
   });
 
-  it("switches the metric in a page's report", async () => {
+  it("switches the metric in a page's report from its headline", async () => {
     state.search = `page=${encodeURIComponent('/pricing')}`;
     state.results.vitals = makeVitalsResult();
     render(<PerformancePage />);
-    await userEvent.click(screen.getByRole('tab', { name: tx.performance.metrics.inp }));
+    await userEvent.click(screen.getByRole('button', { name: tx.performance.metricNames.lcp }));
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: tx.performance.metricNames.inp }));
     expect(last('vitals')?.spec).toMatchObject({ metric: 'inp', filters: [pathFilter] });
   });
 

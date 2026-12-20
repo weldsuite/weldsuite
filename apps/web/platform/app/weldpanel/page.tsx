@@ -22,17 +22,20 @@ import { MetricPicker } from '@weldsuite/ui/components/metric-picker';
 import { RankedBars, RankedBarsColumnHeadings } from '@weldsuite/ui/components/ranked-bars';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { ToolbarSelect } from '@weldsuite/ui/components/toolbar-select';
+import { CountryFlag } from '@/components/country-flag';
 import { useWeldPanelLive, useWeldPanelWeb } from '@/hooks/queries/use-weldpanel-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useRouter, useSearchParams } from '@/lib/router';
 import { AnalyticsPage } from './components/analytics-page';
 import { CreateProjectDialog } from './components/create-project-dialog';
+import { DeviceIcon } from './components/device-icon';
 import { DASHBOARD_LIST_GRID, DashboardShell } from './components/dashboard-shell';
 import { DateRangePicker } from './components/date-range-picker';
 import { PanelDefinitionsProvider } from './components/definitions';
 import { FilterBuilder } from './components/filter-builder';
 import { InstallStatus } from './components/install-status';
 import { QueryErrorState } from './components/query-error-state';
+import { ReferrerIcon } from './components/referrer-icon';
 import { GoalsDialog, GoalsTable, parseGoalsParam } from './components/results/web-goals';
 import { WebChart, WebKpis } from './components/results/web-result';
 import { browserTimezone, useDateRange } from './lib/date-range';
@@ -75,6 +78,12 @@ function selectedValues(filters: readonly PanelFilter[], field: PanelFilterColum
 function placePart(value: string): string {
   const at = value.indexOf(' / ');
   return at === -1 ? value : value.slice(at + 3);
+}
+
+/** The country of a region or city row (`NL / Noord-Holland` is NL), for its flag. */
+function countryPart(value: string): string {
+  const at = value.indexOf(' / ');
+  return at === -1 ? '' : value.slice(0, at);
 }
 
 type ToggleFilter = (field: PanelFilterColumn, value: string) => void;
@@ -157,10 +166,12 @@ interface BreakdownSectionProps<T extends string> {
   onSelect?: (key: string) => void;
   /** Under the list (the geolocation credit). */
   footer?: ReactNode;
+  /** A logo in front of each row, from its key (the referrers' and UTM sources' site logos). */
+  iconFor?: (key: string) => ReactNode;
 }
 
 /** One list of the overview: a picker of its lists as the title, the rows as ranked bars. */
-function BreakdownSection<T extends string>({ title, tabs, tab, onTabChange, rows, loading, primaryLabel, secondaryLabel, selectedKeys, onSelect, footer }: Readonly<BreakdownSectionProps<T>>) {
+function BreakdownSection<T extends string>({ title, tabs, tab, onTabChange, rows, loading, primaryLabel, secondaryLabel, selectedKeys, onSelect, footer, iconFor }: Readonly<BreakdownSectionProps<T>>) {
   const { t, language } = useI18n();
   const to = t.weldpanel.analytics.overview;
   const items = rows.map((row) => ({
@@ -170,6 +181,7 @@ function BreakdownSection<T extends string>({ title, tabs, tab, onTabChange, row
     display: formatNumber(row.primary, language),
     secondary: row.secondary === undefined ? undefined : formatNumber(row.secondary, language),
     selected: selectedKeys.includes(row.key),
+    icon: iconFor?.(row.key),
   }));
   const columns = { value: primaryLabel, secondary: secondaryLabel };
   return (
@@ -247,6 +259,9 @@ function SourcesSection({ result, loading, tab, onTabChange, filters, onToggle }
   const data = result ? { channels: result.channels ?? [], referrers: result.sources, utmSource: result.utmSources, utmMedium: result.utmMediums, utmCampaign: result.utmCampaigns }[tab] : undefined;
   const rows = tab === 'channels' ? toBreakdownRows(data, channelLabel) : columnRows(data, SOURCE_COLUMN[tab]!);
   const column = SOURCE_COLUMN[tab];
+  // Sites get their logo; no referrer is a direct visit, no UTM source just an empty slot.
+  const iconFor =
+    tab === 'referrers' ? (key: string) => <ReferrerIcon value={key} /> : tab === 'utmSource' ? (key: string) => <ReferrerIcon value={key} blankWhenEmpty /> : undefined;
 
   return (
     <BreakdownSection
@@ -266,6 +281,7 @@ function SourcesSection({ result, loading, tab, onTabChange, filters, onToggle }
       secondaryLabel={to.columns.pageviews}
       selectedKeys={selectedValues(filters, column)}
       onSelect={filterPicker(onToggle, column)}
+      iconFor={iconFor}
     />
   );
 }
@@ -280,6 +296,8 @@ function LocationsSection({ result, loading, tab, onTabChange, filters, onToggle
   const column = LOCATION_COLUMN[tab];
   // Region and city rows read `NL / Noord-Holland` but filter on the part after the country.
   const selectedKeys = tab === 'countries' ? selectedValues(filters, 'country') : rows.filter((r) => selectedValues(filters, column).includes(placePart(r.key))).map((r) => r.key);
+  // Each row gets its country's flag: a region or city that of the country before its name.
+  const flagFor = (key: string) => <CountryFlag code={tab === 'countries' ? key : countryPart(key)} />;
 
   return (
     <BreakdownSection
@@ -297,6 +315,7 @@ function LocationsSection({ result, loading, tab, onTabChange, filters, onToggle
       secondaryLabel={to.columns.pageviews}
       selectedKeys={selectedKeys}
       onSelect={filterPicker(onToggle, column, tab === 'countries' ? undefined : placePart)}
+      iconFor={flagFor}
       footer={
         // The server places visitors with DB-IP's free City Lite database (CC BY 4.0), which asks for this link.
         <p className="mt-3 text-xs text-muted-foreground">
@@ -336,6 +355,7 @@ function DevicesSection({ result, loading, tab, onTabChange, filters, onToggle }
       secondaryLabel={to.columns.pageviews}
       selectedKeys={selectedValues(filters, column)}
       onSelect={filterPicker(onToggle, column)}
+      iconFor={(key) => <DeviceIcon list={tab} value={key} />}
     />
   );
 }
