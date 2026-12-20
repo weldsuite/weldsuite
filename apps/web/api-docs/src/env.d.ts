@@ -13,3 +13,8 @@ declare module 'virtual:api-docs-search' {
 
   export function search(query: string, options?: SearchOptions): Array<Result>
 }
+
+// Every page's title and description, by URL (src/mdx/search.ts).
+declare module 'virtual:api-docs-pages' {
+  export const pages: Record<string, { title?: string; description?: string }>
+}
