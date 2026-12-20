@@ -28,6 +28,7 @@ export interface RecordingsFilterLabels {
   browsers: string;
   frustration: string;
   frustrationTypes: Record<(typeof PANEL_FRUSTRATION_TYPES)[number], string>;
+  element: string;
   errors: string;
   favorites: string;
   cohort: string;
@@ -82,6 +83,8 @@ export function recordingsFilterConfigs(search: RecordingsSearch, labels: Record
       operators: ['is'],
       options: PANEL_FRUSTRATION_TYPES.map((type) => ({ value: type, label: labels.frustrationTypes[type] })),
     },
+    // An element's CSS selector, typed or carried in from the Frustration page's element rows.
+    { field: 'element', label: labels.element, filterType: 'text', operators: ['is'], options: [] },
     { field: 'errors', label: labels.errors, filterType: 'boolean', options: [] },
     { field: 'favorites', label: labels.favorites, filterType: 'boolean', options: [] },
     {
@@ -114,6 +117,7 @@ const SEARCH_PILLS: readonly (readonly [field: string, operator: string, values:
   ['country', 'is', (s) => s.countries ?? []],
   ['browser', 'is', (s) => s.browsers ?? []],
   ['frustration', 'is', (s) => s.frustration ?? []],
+  ['element', 'is', (s) => one(s.element)],
   ['errors', 'is', (s) => flag(s.errors)],
   ['favorites', 'is', (s) => flag(s.favorites)],
   ['cohort', 'is', (s) => one(s.cohort)],
@@ -191,6 +195,7 @@ export function filtersToSearch(filters: ActiveFilter[], base: RecordingsSearch)
     countries: listOrNothing(values('country')),
     browsers: listOrNothing(values('browser')),
     frustration: listOrNothing(values('frustration')) as RecordingsSearch['frustration'],
+    element: last('element') || undefined,
     errors: last('errors') === 'true',
     favorites: last('favorites') === 'true',
     cohort: last('cohort') || undefined,

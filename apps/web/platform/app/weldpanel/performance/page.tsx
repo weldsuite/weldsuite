@@ -4,14 +4,18 @@
  * - First the site's pages as the standard list (`pages-list.tsx`), one row per
  *   page with its LCP, INP and CLS.
  * - A row opens that page's report in place (`?page=`), under the standard
- *   title row with a back arrow.
- * - The report: a metric tab, a percentile, a device toggle (a `device_type`
- *   filter on the spec), the summary with its rating split and chart, and the
- *   worst elements, countries and devices (and pages, when it covers the site).
- *   A saved performance report (`?report=`) opens it for the whole site.
+ *   title row with a back arrow, laid out as the Overview (`DashboardShell`):
+ *   the period, the percentile and a device filter in the bar under the title;
+ *   the metric picked in the headline over its line against Google's
+ *   thresholds; the experience score, page views and rating split as figures;
+ *   the slowest elements, countries and devices as ranked bars, two across.
+ * - A saved performance report (`?report=`) opens for the whole site in the
+ *   report builder: a metric tab, a percentile, a device toggle (a
+ *   `device_type` filter on the spec), the summary with its rating split and
+ *   chart, and the worst pages, elements, countries and devices.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Gauge } from 'lucide-react';
 import {
   PANEL_DEVICE_CLASSES,
@@ -27,6 +31,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@weldsuite/ui/components/toggle-group';
 import { ListToolbar } from '@weldsuite/ui/components/list-toolbar';
+import { ToolbarSelect } from '@weldsuite/ui/components/toolbar-select';
 import { RecordingHeader } from '@weldsuite/ui/components/recording-layout';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
 import { useWeldPanelVitals } from '@/hooks/queries/use-weldpanel-analysis-queries';
@@ -34,12 +39,14 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { AnalyticsListPage } from '../components/analytics-page';
 import { ChartCard } from '../components/chart-card';
+import { DASHBOARD_LIST_GRID, DashboardShell } from '../components/dashboard-shell';
 import { DateRangePicker } from '../components/date-range-picker';
 import { PanelDefinitionsProvider } from '../components/definitions';
 import { FilterBuilder } from '../components/filter-builder';
+import { QueryErrorState } from '../components/query-error-state';
 import { ReportActions } from '../components/report-actions';
 import { ReportLayout } from '../components/report-layout';
-import { VitalsList, VitalsSummaryView } from '../components/results/vitals-result';
+import { VitalsFigures, VitalsHeadline, VitalsList, VitalsRankedList, VitalsSummaryView } from '../components/results/vitals-result';
 import { SavedReportNotices } from '../components/saved-report-notices';
 import { useSavedReport } from '../components/use-saved-report';
 import { emptyVitalsDraft, vitalsDraftFromSpec, type VitalsDraft } from '../lib/builders';
@@ -188,40 +195,68 @@ function Builder({ projectId, path, onBack }: Readonly<{ projectId: string; path
     const deviceConfigs: FilterConfig[] = [
       { field: 'device', label: tx.device, operators: ['is'], options: PANEL_DEVICE_CLASSES.map((value) => ({ value, label: tx.devices[value] })) },
     ];
+    // As on the Overview: the period first, then what narrows the numbers; search over the lists on the right.
+    const toolbar = (
+      <ListToolbar
+        leading={
+          <>
+            <DateRangePicker value={range} onChange={setRange} align="start" />
+            <ToolbarSelect
+              label={tx.percentile}
+              value={draft.percentile ?? 'p75'}
+              options={PANEL_VITALS_PERCENTILES.map((p) => ({ value: p, label: p.toUpperCase() }))}
+              onValueChange={(next) => setDraft((d) => ({ ...d, percentile: next }))}
+            />
+          </>
+        }
+        filterSlot={
+          <FilterPills
+            filters={devicePills}
+            filterConfigs={deviceConfigs}
+            maxFilters={1}
+            onFiltersChange={(next) => {
+              setDevicePills(next);
+              const value = next.findLast((f) => f.field === 'device' && f.value)?.value;
+              setDraft((d) => ({ ...d, filters: withDevice(d.filters, (value as PanelDeviceClass | undefined) ?? ALL) }));
+            }}
+            labels={{ filter: t.common.actions.filter }}
+          />
+        }
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={tx.searchLists}
+      />
+    );
+    const setMetric = (next: PanelVitalsMetric) => setDraft((d) => ({ ...d, metric: next }));
+
+    let body: ReactNode;
+    if (error) body = <QueryErrorState error={error} onRetry={() => void refetch()} />;
+    else if (noSamples) body = <EmptyState icon={Gauge} title={tx.noSamplesTitle} description={tx.noSamples} />;
+    else
+      body = (
+        <>
+          <VitalsHeadline result={result} loading={isLoading} metric={metric} onMetricChange={setMetric} />
+          <VitalsFigures result={result} loading={isLoading} />
+          {result && (
+            <div className={DASHBOARD_LIST_GRID}>
+              {result.elements.length > 0 && (
+                <VitalsRankedList title={tx.elements} info={tx.elementsHint} rows={matching(result.elements)} result={result} />
+              )}
+              <VitalsRankedList title={tx.countries} rows={matching(result.countries, countryLabel)} result={result} valueLabel={countryLabel} />
+              <VitalsRankedList title={tx.devicesTitle} rows={matching(result.devices, deviceLabel)} result={result} valueLabel={deviceLabel} />
+            </div>
+          )}
+        </>
+      );
+
     return (
       <div className="flex h-full flex-col">
         <RecordingHeader onBack={onBack} backLabel={tx.back} title={path} actions={actions} />
-        <ListToolbar
-          filterSlot={
-            <FilterPills
-              filters={devicePills}
-              filterConfigs={deviceConfigs}
-              maxFilters={1}
-              onFiltersChange={(next) => {
-                setDevicePills(next);
-                const value = next.findLast((f) => f.field === 'device' && f.value)?.value;
-                setDraft((d) => ({ ...d, filters: withDevice(d.filters, (value as PanelDeviceClass | undefined) ?? ALL) }));
-              }}
-              labels={{ filter: t.common.actions.filter }}
-            />
-          }
-          leftActionButtons={metricTabs}
-          search={search}
-          onSearchChange={setSearch}
-          searchPlaceholder={tx.searchLists}
-          actionButtons={
-            <>
-              {percentileSelect}
-              <DateRangePicker value={range} onChange={setRange} />
-            </>
-          }
-        />
-        <div className="flex-1 overflow-y-auto">
-          <div className="container mx-auto grid max-w-[1600px] gap-6 p-6">
+        <div className="min-h-0 flex-1">
+          <DashboardShell toolbar={toolbar}>
             <SavedReportNotices saved={saved} />
-            {summary}
-            {lists}
-          </div>
+            {body}
+          </DashboardShell>
         </div>
       </div>
     );

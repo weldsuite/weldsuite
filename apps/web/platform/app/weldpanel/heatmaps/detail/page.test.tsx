@@ -136,6 +136,9 @@ describe('A page group heatmap', () => {
   it('ranks the clicked elements in the Elements tab, asking for click areas', () => {
     renderPage();
     expect(screen.getByRole('tab', { name: th.tabs.elements, selected: true })).toBeTruthy();
+    // Short tab names fit the column; the full ones show on hover.
+    expect(screen.getByRole('tab', { name: th.tabs.scrollShort }).getAttribute('title')).toBe(th.tabs.scroll);
+    expect(screen.getByRole('tab', { name: th.tabs.aiShort }).getAttribute('title')).toBe(th.tabs.ai);
     expect(state.sideSpecs.some((spec) => spec.type === 'area')).toBe(true);
     expect(screen.getByText('Buy now')).toBeTruthy();
     expect(screen.getByText('60%')).toBeTruthy();
@@ -144,7 +147,7 @@ describe('A page group heatmap', () => {
 
   it('shows how far visitors scroll in the Scroll depth tab', async () => {
     renderPage();
-    await userEvent.click(screen.getByRole('tab', { name: th.tabs.scroll }));
+    await userEvent.click(screen.getByRole('tab', { name: th.tabs.scrollShort }));
     expect(state.sideSpecs.some((spec) => spec.type === 'scroll')).toBe(true);
     expect(await screen.findByText(th.depthCol)).toBeTruthy();
     expect(screen.getByText(th.reachedCol)).toBeTruthy();
@@ -212,7 +215,7 @@ describe('A page group heatmap', () => {
 
   it('explains the scroll depth in the Scroll depth tab', async () => {
     renderPage();
-    await userEvent.click(screen.getByRole('tab', { name: th.tabs.scroll }));
+    await userEvent.click(screen.getByRole('tab', { name: th.tabs.scrollShort }));
     expect(await screen.findByText('Half of the visitors stop reading at 50% of the page.')).toBeTruthy();
   });
 

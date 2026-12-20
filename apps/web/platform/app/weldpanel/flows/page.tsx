@@ -14,6 +14,7 @@ import { ReportLayout } from '../components/report-layout';
 import { FlowsResultView, flowsCsvRows } from '../components/results/flows-result';
 import { SavedReportNotices } from '../components/saved-report-notices';
 import { useSavedReport } from '../components/use-saved-report';
+import { withCarriedOver } from '../lib/analysis-kinds';
 import { defaultReportName, emptyFlowsDraft, flowsDraftFromSpec, isFlowsReady, type FlowsDraft } from '../lib/builders';
 import { csvFilename } from '../lib/csv';
 import { parseRange, useDateRange } from '../lib/date-range';
@@ -26,7 +27,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
   const { t } = useI18n();
   const tf = t.weldpanel.analytics.flows;
   const [range, setRange] = useDateRange();
-  const [draft, setDraft] = useState<FlowsDraft>(emptyFlowsDraft);
+  const [draft, setDraft] = useState<FlowsDraft>(() => withCarriedOver(emptyFlowsDraft()));
 
   const saved = useSavedReport({
     kind: 'flows',
@@ -49,6 +50,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
 
   return (
     <ReportLayout
+      draft={draft}
       title={tf.title}
       actions={<ReportTools projectId={projectId} report={saved.wrongKindPath ? null : saved.report} />}
       controls={<ReportSaveButtons projectId={projectId} spec={ready ? spec : null} report={saved.wrongKindPath ? null : saved.report} defaultName={defaultReportName(draft.anchor.event)} onSaved={saved.open} />}
@@ -153,7 +155,7 @@ export default function FlowsPage() {
   const { t } = useI18n();
   const tf = t.weldpanel.analytics.flows;
   return (
-    <AnalyticsListPage title={tf.title} skeleton={<PanelReportSkeleton />}>
+    <AnalyticsListPage title={tf.title} skeleton={<PanelReportSkeleton />} inReports>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Builder projectId={project.id} />

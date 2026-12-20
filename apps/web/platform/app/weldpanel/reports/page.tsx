@@ -14,6 +14,7 @@ import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig }
 import { useDeleteWeldPanelReport, useUpdateWeldPanelReport, useWeldPanelReports } from '@/hooks/queries/use-weldpanel-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useRouter } from '@/lib/router';
+import { AnalysisKindMenuItems } from '../components/analysis-kind-menu';
 import { AnalyticsListPage } from '../components/analytics-page';
 import { NameDialog } from '../components/name-dialog';
 import { useMembers } from '../components/use-members';
@@ -192,12 +193,8 @@ function ReportsList({ projectId }: Readonly<{ projectId: string }>) {
                   <ChevronDown />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {(['trends', 'funnel', 'retention', 'flows'] as const).map((k) => (
-                  <DropdownMenuItem key={k} asChild>
-                    <Link href={reportBuilderHref(k)}>{tr.newKinds[k]}</Link>
-                  </DropdownMenuItem>
-                ))}
+              <DropdownMenuContent align="end" className="w-80">
+                <AnalysisKindMenuItems />
               </DropdownMenuContent>
             </DropdownMenu>
           ) : undefined

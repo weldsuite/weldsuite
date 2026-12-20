@@ -33,6 +33,8 @@ import { useBetaAppCodes } from '@/hooks/queries/use-settings-queries';
 import { EntitySwitcher } from '@/components/accounting/entity-switcher';
 import { WeldhrEntitySwitcher } from '@/app/weldhr/components/entity-switcher';
 import { WeldPanelProjectSwitcher } from '@/app/weldpanel/components/project-switcher';
+import { WeldPanelSidebarUsage } from '@/app/weldpanel/components/sidebar-usage';
+import { isAnalysisPath } from '@/app/weldpanel/lib/analysis-kinds';
 import { useSyncHrLegalEntity } from '@/hooks/use-current-legal-entity';
 
 interface UnifiedModuleSidebarProps {
@@ -196,7 +198,22 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
       break;
     case 'weldpanel':
       // Project switcher on top: every analytics screen reads the chosen project.
-      menuItems = [{ group: '', items: [], customContent: <WeldPanelProjectSwitcher /> }, ...staticItems];
+      // The report builders (Funnels, Retention, …) are opened from Reports, which stays selected in
+      // them; without their own items, Overview (`/weldpanel`) would otherwise match them as children.
+      menuItems = [
+        { group: '', items: [], customContent: <WeldPanelProjectSwitcher /> },
+        ...staticItems.map((group) => ({
+          ...group,
+          items: group.items.map((item) => {
+            if (!isAnalysisPath(pathname)) return item;
+            if (item.href === '/weldpanel/reports') return { ...item, isActive: true };
+            if (item.href === '/weldpanel') return { ...item, isActive: false };
+            return item;
+          }),
+        })),
+      ];
+      // Usage against the plan's allowance, from 80%, for people who manage WeldPanel.
+      extraProps = { bottomContent: <WeldPanelSidebarUsage /> };
       break;
     case 'settings':
       // Translated title + back button replace the module brand.
