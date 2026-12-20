@@ -15,9 +15,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_books_domain::table::{Table, WriteError};
+use weldsuite_catalogs::entity_events::CALENDAR_EVENT_DELETED;
 use weldsuite_core_domain::js::{Js, as_text};
 use weldsuite_db::{PgPool, orm};
-use weldsuite_events::iso_timestamp;
+use weldsuite_events::{EntityEvent, EntityEventPublisher, EventContext, iso_timestamp};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::OutboundHttp;
 use weldsuite_schema::tenant::{
@@ -69,13 +70,20 @@ impl SyncEntityStats {
     }
 }
 
-/// What one entity type's sync did: its counts, and the rows it removed
-/// (`{ id, title, calendarId }`, the data of their `calendar_event.deleted`
-/// events).
-#[derive(Debug, Clone, Default)]
-pub struct SyncedEntities {
-    pub stats: SyncEntityStats,
-    pub removed: Vec<Value>,
+/// Where a sync announces the rows it removes because the provider deleted
+/// them: one `calendar_event.deleted` per row, sent as the row goes.
+#[derive(Clone, Copy)]
+pub struct RemovalEvents<'a> {
+    pub publisher: &'a EntityEventPublisher,
+    pub context: &'a EventContext,
+}
+
+/// `syncEntityType`'s `options`: the values a mapped record gets where it
+/// has none, and where removals are announced (none: they aren't).
+#[derive(Clone, Copy)]
+pub struct SyncOptions<'a> {
+    pub defaults: &'a [(&'a str, Option<Value>)],
+    pub events: Option<RemovalEvents<'a>>,
 }
 
 /// The entity a CRM table is read through.
@@ -556,6 +564,7 @@ struct Context<'a> {
     mapper: Option<FieldMapper>,
     strategy: String,
     defaults: &'a [(&'a str, Option<Value>)],
+    events: Option<RemovalEvents<'a>>,
     table: EntityTable,
 }
 
@@ -642,12 +651,11 @@ async fn resolve_bidirectional(
 async fn sync_one(
     ctx: &Context<'_>,
     entity: &ExternalEntity,
-    synced: &mut SyncedEntities,
+    stats: &mut SyncEntityStats,
 ) -> Result<(), String> {
     if entity.deleted {
-        return remove_deleted(ctx, entity, synced).await;
+        return remove_deleted(ctx, entity, stats).await;
     }
-    let stats = &mut synced.stats;
     let sum = checksum(&entity.raw);
     let mapped = match &ctx.mapper {
         Some(mapper) => Record::plain(mapper.map_to_internal(&entity.data.values)),
@@ -700,10 +708,15 @@ async fn sync_one(
 /// provider restores it. A deletion of something never synced (or already
 /// gone) is skipped. WeldSuite's own deletes come back this way too, after
 /// the push: the row is already deleted, and only the mapping goes.
+///
+/// The row's `calendar_event.deleted` goes out before the mapping is
+/// removed, not at the end of the sync: once the mapping is gone, a retry
+/// (after a later page or the cursor write failed) skips the entity, so
+/// this is the one place the event can be sent, and it is sent once.
 async fn remove_deleted(
     ctx: &Context<'_>,
     entity: &ExternalEntity,
-    synced: &mut SyncedEntities,
+    stats: &mut SyncEntityStats,
 ) -> Result<(), String> {
     let mapping = match ctx.table.store {
         Store::CalendarEvents => {
@@ -712,7 +725,7 @@ async fn remove_deleted(
         _ => None,
     };
     let Some(mapping) = mapping else {
-        synced.stats.skipped += 1;
+        stats.skipped += 1;
         return Ok(());
     };
     let removed = ctx
@@ -721,16 +734,26 @@ async fn remove_deleted(
         .soft_delete(&orm(ctx.db), &mapping.internal_entity_id)
         .await
         .map_err(|e| db_message(&e))?;
+    let was_removed = removed.is_some();
+    if let (Some(row), Some(events)) = (removed, ctx.events) {
+        let event = EntityEvent::new(
+            CALENDAR_EVENT_DELETED,
+            mapping.internal_entity_id.clone(),
+            row,
+        );
+        events
+            .publisher
+            .publish_and_wait(events.context, event)
+            .await;
+    }
     mappings::Entity::delete_by_id(mapping.id)
         .exec(&orm(ctx.db))
         .await
         .map_err(|e| db_message(&e))?;
-    match removed {
-        Some(row) => {
-            synced.stats.deleted += 1;
-            synced.removed.push(row);
-        }
-        None => synced.stats.skipped += 1,
+    if was_removed {
+        stats.deleted += 1;
+    } else {
+        stats.skipped += 1;
     }
     Ok(())
 }
@@ -761,9 +784,9 @@ pub async fn sync_entity_type(
     connection: &SyncConnection,
     entity_type: &str,
     access_token: &str,
-    defaults: &[(&str, Option<Value>)],
-) -> Result<SyncedEntities, String> {
-    let mut synced = SyncedEntities::default();
+    options: SyncOptions<'_>,
+) -> Result<SyncEntityStats, String> {
+    let mut stats = SyncEntityStats::default();
     let mappings = load_field_mappings(db, &connection.id, entity_type, adapter).await?;
     let mapper = (!mappings.is_empty()).then(|| FieldMapper::new(&mappings));
     let strategy = connection
@@ -777,7 +800,8 @@ pub async fn sync_entity_type(
         entity_type,
         mapper,
         strategy,
-        defaults,
+        defaults: options.defaults,
+        events: options.events,
         table: EntityTable::of(entity_type)?,
     };
 
@@ -812,9 +836,9 @@ pub async fn sync_entity_type(
             Err(FetchError::Failed(message)) => return Err(message),
         };
         for entity in &page.entities {
-            synced.stats.processed += 1;
-            if let Err(error) = sync_one(&ctx, entity, &mut synced).await {
-                synced.stats.failed += 1;
+            stats.processed += 1;
+            if let Err(error) = sync_one(&ctx, entity, &mut stats).await {
+                stats.failed += 1;
                 tracing::error!(
                     "[SyncOrchestrator] Failed to sync {entity_type} {}: {error}",
                     entity.id
@@ -830,7 +854,7 @@ pub async fn sync_entity_type(
 
     let next = if keeps_token { next_sync_token } else { cursor };
     write_cursor(db, &connection.id, entity_type, next.unwrap_or_default()).await?;
-    Ok(synced)
+    Ok(stats)
 }
 
 /// Stores where an entity type's next sync starts. Only that key of

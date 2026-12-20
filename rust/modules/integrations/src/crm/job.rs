@@ -13,15 +13,16 @@ use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
-use weldsuite_catalogs::entity_events::CALENDAR_EVENT_DELETED;
 use weldsuite_db::{PgPool, orm};
-use weldsuite_events::{EntityEvent, EventContext, EventSource};
+use weldsuite_events::{EventContext, EventSource};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::{BoxFuture, Job, JobContext, JobError, RealtimeMessage, StepRetry, step};
 use weldsuite_schema::tenant::{integration_connections as connections, sync_logs};
 
 use super::adapters::{Adapter, millis_of};
-use super::engine::{SyncConnection, SyncEntityStats, now_at, sync_entity_type};
+use super::engine::{
+    RemovalEvents, SyncConnection, SyncEntityStats, SyncOptions, now_at, sync_entity_type,
+};
 use super::mapper::truthy;
 use super::{CRM_SYNC_JOB, CrmDeps, db_message, now_millis};
 
@@ -387,28 +388,27 @@ impl CrmSyncJob {
         } else {
             Vec::new()
         };
-        let synced = sync_entity_type(
+        // Rows the provider deleted go out as `calendar_event.deleted`, like
+        // the calendar's own delete route: search, audit and workflows see
+        // them leave.
+        let context = EventContext::new(&p.workspace_id, "system", EventSource::System);
+        let events = self.deps.events.as_ref().map(|publisher| RemovalEvents {
+            publisher,
+            context: &context,
+        });
+        sync_entity_type(
             &db,
             self.deps.http.as_ref(),
             adapter,
             &sync,
             entity_type,
             access_token,
-            &defaults,
+            SyncOptions {
+                defaults: &defaults,
+                events,
+            },
         )
-        .await?;
-        // Rows the provider deleted go out as `calendar_event.deleted`, like
-        // the calendar's own delete route: search, audit and workflows see
-        // them leave. Inside the step, so a replay doesn't send them again.
-        if let Some(events) = &self.deps.events {
-            let context = EventContext::new(&p.workspace_id, "system", EventSource::System);
-            for row in synced.removed {
-                let id = row["id"].as_str().unwrap_or_default().to_owned();
-                let event = EntityEvent::new(CALENDAR_EVENT_DELETED, id, row);
-                events.publish_and_wait(&context, event).await;
-            }
-        }
-        Ok(synced.stats)
+        .await
     }
 
     /// Step 4, `finalize` (`finalize-pass-<n>` after another pass): the sync
