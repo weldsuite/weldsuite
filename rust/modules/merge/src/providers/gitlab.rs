@@ -30,6 +30,7 @@ use super::{
     OAuthUser, RemoteRepository, RepositoryRef, WebhookEvent, WebhookTarget,
 };
 use crate::MergeError;
+use crate::checks::{self, Check};
 use crate::credentials::StoredCredentials;
 use crate::github::MirrorFields;
 use crate::github_client::encode_uri_component as encode;
@@ -722,6 +723,37 @@ pub(crate) async fn checks_status(
     Ok(pipelines
         .first()
         .and_then(|latest| pipeline_status(latest.get("status"))))
+}
+
+/// The head commit's checks: its commit statuses, which hold every pipeline
+/// job as well as external statuses (the latest of each by name).
+pub(crate) async fn list_checks(
+    ctx: &AdapterContext,
+    repository: &RepositoryRef,
+    head_sha: &str,
+) -> Result<Vec<Check>, MergeError> {
+    let api = client(ctx);
+    let path = format!(
+        "{}/repository/commits/{}/statuses",
+        project_path(repository),
+        encode(head_sha)
+    );
+    let rows = collect_pages(
+        |page| {
+            let (api, path) = (&api, &path);
+            async move {
+                let rows = api
+                    .get_list(&format!("{path}?per_page={PAGE}&page={page}"))
+                    .await?;
+                let more = rows.len() == PAGE;
+                Ok((rows, more))
+            }
+        },
+        PAGES,
+        checks::MAX_CHECKS,
+    )
+    .await?;
+    Ok(rows.iter().map(checks::gitlab_status).collect())
 }
 
 // ── Project hooks ──────────────────────────────────────────────────────────

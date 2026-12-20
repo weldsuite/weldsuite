@@ -8315,13 +8315,18 @@
         },
         {
           "id": "the-pull-request-panel",
-          "text": "| Tab | What it shows |\n| --- | --- |\n| **Details** | Status, branches, review decision, checks, reviewers, labels, when it was last synced, and the conversation from the provider |\n| **Description** | The author's description |\n| **Files changed** | The diff, file by file, with comments on lines |\n| **Issues** | The WeldMerge issues the pull request is linked to |\n| **Security** | What the pull request adds in security findings, if scanning is on |\n| **Merge** | Merging, while the pull request is open and you may merge |\n\nThe menu at the top right has **Open on GitHub** (or the name of your provider) and a link you can copy.",
+          "text": "| Tab | What it shows |\n| --- | --- |\n| **Details** | Status, branches, review decision, checks, reviewers, labels, when it was last synced, and the conversation from the provider |\n| **Description** | The author's description |\n| **Files changed** | The diff, file by file, with comments on lines |\n| **Checks** | Each check on the latest commit, such as builds and tests, with a link to its run on the provider |\n| **Issues** | The WeldMerge issues the pull request is linked to |\n| **Security** | What the pull request adds in security findings, if scanning is on |\n| **Merge** | Merging, while the pull request is open and you may merge |\n\nThe menu at the top right has **Open on GitHub** (or the name of your provider) and a link you can copy.",
           "title": "The pull request panel"
         },
         {
           "id": "read-the-changes",
           "text": "On **Files changed**, the list on the left shows every file with its status, such as **Added**, **Modified** or **Renamed**. Search the files by name, and press `j` and `k` to go to the next and previous file. Tick **Viewed** on a file you have read: it folds away, and the header counts how many you have viewed.\n\nA large diff is folded until you click **Show diff**. Binary files and diffs too large to show are not shown; open them on the provider instead.",
           "title": "Read the changes"
+        },
+        {
+          "id": "see-the-checks",
+          "text": "The **Checks** tab lists every check on the pull request's latest commit, such as GitHub Actions jobs, GitLab pipeline jobs, Bitbucket builds and Azure DevOps policies. Failed checks come first, then the ones still running. Each check shows its result, what reported it and how long it took. Click a check to open its run on the provider. You can also click the checks result on **Details** to go there.\n\nThe list is read from the provider when you open the tab, and refreshes while a check is still running.",
+          "title": "See the checks"
         },
         {
           "id": "review-a-pull-request",

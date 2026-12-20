@@ -28,6 +28,7 @@ use super::{
     AdapterContext, OAuthUser, RemoteRepository, RepositoryRef, WebhookEvent, WebhookTarget,
 };
 use crate::MergeError;
+use crate::checks::{self, Check};
 use crate::credentials::StoredCredentials;
 use crate::github::MirrorFields;
 use crate::github_client::encode_uri_component as encode;
@@ -516,6 +517,28 @@ pub(crate) async fn checks_status(
     )
     .await?;
     Ok(checks_status_of(&statuses))
+}
+
+/// The head commit's checks: its commit statuses (pipelines and external
+/// builds), one per key.
+pub(crate) async fn list_checks(
+    ctx: &AdapterContext,
+    repository: &RepositoryRef,
+    head_sha: &str,
+) -> Result<Vec<Check>, MergeError> {
+    let statuses = walk_pages(
+        &client(ctx),
+        &format!(
+            "{}/commit/{}/statuses?pagelen={PAGE}",
+            repo_path(repository),
+            encode(head_sha)
+        ),
+        PAGES,
+        checks::MAX_CHECKS,
+        None,
+    )
+    .await?;
+    Ok(statuses.iter().map(checks::bitbucket_status).collect())
 }
 
 // ── Repository hooks ───────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 /**
- * WeldMerge review hooks (phase 4): a pull request's changed files and review
- * threads, read live from the provider, and the writes that go back to it as the
+ * WeldMerge review hooks (phase 4): a pull request's changed files, review
+ * threads and checks, read live from the provider, and the writes that go back to it as the
  * member's own linked account: review, comment, merge.
  *
  * Keys sit under the pull request's detail key, so the realtime sync map's
@@ -9,6 +9,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { useIdleAwareRefetchInterval } from '@/hooks/use-user-idle';
 import type {
   CreateMergePullRequestCommentInput,
   MergeMergePullRequestInput,
@@ -19,7 +20,11 @@ import { weldmergeKeys } from './use-weldmerge-queries';
 export const weldmergeReviewKeys = {
   files: (pullRequestId: string) => [...weldmergeKeys.pullRequest(pullRequestId), 'files'] as const,
   threads: (pullRequestId: string) => [...weldmergeKeys.pullRequest(pullRequestId), 'threads'] as const,
+  checks: (pullRequestId: string) => [...weldmergeKeys.pullRequest(pullRequestId), 'checks'] as const,
 };
+
+/** How often the checks are read again while one of them is still running. */
+const RUNNING_CHECKS_REFETCH_MS = 30_000;
 
 /** The API's error code (`account_not_linked`, `not_mergeable`, `provider_error`, ...), when it sent one. */
 export function reviewErrorCode(error: unknown): string | null {
@@ -46,6 +51,27 @@ export function useMergePullRequestThreads(pullRequestId: string, enabled = true
     queryFn: () => weldmerge.pullRequests.threads(pullRequestId),
     select: (res) => res.data,
     enabled: enabled && pullRequestId !== '',
+  });
+}
+
+/**
+ * The head commit's checks, live from the provider. A webhook that changes the
+ * pull request refetches them through the realtime sync; while a check is still
+ * running and someone is at the page, they are also read again every 30 seconds,
+ * since a single run finishing does not always change the pull request.
+ */
+export function useMergePullRequestChecks(pullRequestId: string, enabled = true) {
+  const { weldmerge } = useAppApi();
+  const queryKey = weldmergeReviewKeys.checks(pullRequestId);
+  const interval = useIdleAwareRefetchInterval(queryKey, RUNNING_CHECKS_REFETCH_MS, { active: enabled });
+  return useQuery({
+    queryKey,
+    queryFn: () => weldmerge.pullRequests.checks(pullRequestId),
+    select: (res) => res.data,
+    enabled: enabled && pullRequestId !== '',
+    staleTime: 15_000,
+    refetchInterval: (query) =>
+      query.state.data?.data.checks.some((check) => check.status === 'pending') ? interval : false,
   });
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cycleState, fill, formatDateRange, initials, providerChatMarkdown, providerMarkdown, providerPreviewText, relativeTime } from './format';
+import { cycleState, fill, formatDateRange, formatDuration, initials, providerChatMarkdown, providerMarkdown, providerPreviewText, relativeTime } from './format';
 
 describe('fill', () => {
   it('replaces placeholders and leaves unknown ones', () => {
@@ -22,6 +22,21 @@ describe('relativeTime', () => {
 
   it('returns an empty string for an invalid date', () => {
     expect(relativeTime('nope', 'en', 'just now', now)).toBe('');
+  });
+});
+
+describe('formatDuration', () => {
+  it('uses the two largest units that fit', () => {
+    expect(formatDuration('2026-11-05T12:00:00Z', '2026-11-05T12:00:45Z', 'en')).toBe('45s');
+    expect(formatDuration('2026-11-05T12:00:00Z', '2026-11-05T12:02:14Z', 'en')).toBe('2m 14s');
+    expect(formatDuration('2026-11-05T12:00:00Z', '2026-11-05T12:03:00Z', 'en')).toBe('3m');
+    expect(formatDuration('2026-11-05T12:00:00Z', '2026-11-05T13:05:30Z', 'en')).toBe('1h 5m');
+  });
+
+  it('is empty without both times or when they are the wrong way round', () => {
+    expect(formatDuration(null, '2026-11-05T12:00:45Z', 'en')).toBe('');
+    expect(formatDuration('2026-11-05T12:00:00Z', null, 'en')).toBe('');
+    expect(formatDuration('2026-11-05T12:01:00Z', '2026-11-05T12:00:00Z', 'en')).toBe('');
   });
 });
 

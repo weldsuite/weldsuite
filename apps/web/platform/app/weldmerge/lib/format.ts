@@ -30,6 +30,26 @@ export function relativeTime(iso: string, locale: string, justNow: string, now: 
   return justNow;
 }
 
+/**
+ * How long something ran, between two ISO times, in the locale's short units:
+ * `45s`, `2m 14s`, `1h 5m`. Empty when either time is missing or unreadable.
+ */
+export function formatDuration(startedAt: string | null, completedAt: string | null, locale: string): string {
+  if (!startedAt || !completedAt) return '';
+  const start = Date.parse(startedAt);
+  const end = Date.parse(completedAt);
+  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return '';
+  const total = Math.round((end - start) / 1000);
+  const unit = (value: number, name: 'hour' | 'minute' | 'second') =>
+    new Intl.NumberFormat(locale, { style: 'unit', unit: name, unitDisplay: 'narrow' }).format(value);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  if (hours > 0) return minutes > 0 ? `${unit(hours, 'hour')} ${unit(minutes, 'minute')}` : unit(hours, 'hour');
+  if (minutes > 0) return seconds > 0 ? `${unit(minutes, 'minute')} ${unit(seconds, 'second')}` : unit(minutes, 'minute');
+  return unit(seconds, 'second');
+}
+
 /** `Nov 3 – Nov 16` for two `YYYY-MM-DD` dates. */
 export function formatDateRange(startsAt: string, endsAt: string, locale: string): string {
   const format = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' });

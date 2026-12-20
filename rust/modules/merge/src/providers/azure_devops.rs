@@ -22,6 +22,7 @@ use super::{
     AdapterContext, OAuthUser, RemoteRepository, RepositoryRef, WebhookEvent, WebhookTarget,
 };
 use crate::MergeError;
+use crate::checks::{self, Check};
 use crate::credentials::StoredCredentials;
 use crate::github::MirrorFields;
 use crate::github_client::encode_uri_component as encode;
@@ -558,6 +559,20 @@ pub(crate) async fn checks_status(
             &[],
         ));
     };
+    let Some((statuses, evaluations)) = pull_request_checks(&api, repository, number).await? else {
+        return Ok(None);
+    };
+    Ok(checks_status_of(&statuses, &evaluations))
+}
+
+/// A pull request's statuses and its branch policy evaluations; `None` when
+/// the pull request is not there.
+async fn pull_request_checks(
+    api: &ApiClient<'_>,
+    repository: &RepositoryRef,
+    number: i64,
+) -> Result<Option<(Vec<Value>, Vec<Value>)>, MergeError> {
+    let base = repo_path(repository);
     let Some(pr) = api
         .get(&format!("{base}/pullrequests/{number}?{API_VERSION}"))
         .await?
@@ -592,10 +607,62 @@ pub(crate) async fn checks_status(
             .await?;
         evaluations = arr(body.as_ref().and_then(|b| b.get("value")));
     }
-    Ok(checks_status_of(
-        &arr(statuses.as_ref().and_then(|b| b.get("value"))),
-        &evaluations,
-    ))
+    Ok(Some((
+        arr(statuses.as_ref().and_then(|b| b.get("value"))),
+        evaluations,
+    )))
+}
+
+/// The pull request's checks: the latest of each status and the evaluation
+/// of each blocking branch policy, as `checks_status` counts them; a build
+/// validation links to its build. Without a pull request number, the head
+/// commit's statuses.
+pub(crate) async fn list_checks(
+    ctx: &AdapterContext,
+    repository: &RepositoryRef,
+    head_sha: &str,
+    pull_request_number: Option<i64>,
+) -> Result<Vec<Check>, MergeError> {
+    let api = client(ctx)?;
+    let (statuses, evaluations) = if let Some(number) = pull_request_number {
+        pull_request_checks(&api, repository, number)
+            .await?
+            .unwrap_or_default()
+    } else {
+        let body = api
+            .get(&format!(
+                "{}/commits/{}/statuses?{API_VERSION}",
+                repo_path(repository),
+                encode(head_sha)
+            ))
+            .await?;
+        (arr(body.as_ref().and_then(|b| b.get("value"))), Vec::new())
+    };
+    let project = encode(&project_of(repository));
+    let build_url = |build: &str| {
+        format!(
+            "{}/{project}/_build/results?buildId={}",
+            api.base,
+            encode(build)
+        )
+    };
+    let mut out: Vec<Check> = checks::latest_azure_statuses(&statuses)
+        .into_iter()
+        .filter(|status| status.get("state").and_then(Value::as_str) != Some("notSet"))
+        .map(checks::azure_status)
+        .collect();
+    out.extend(
+        evaluations
+            .iter()
+            .filter(|evaluation| {
+                evaluation
+                    .pointer("/configuration/isBlocking")
+                    .and_then(Value::as_bool)
+                    != Some(false)
+            })
+            .map(|evaluation| checks::azure_policy(evaluation, build_url)),
+    );
+    Ok(out)
 }
 
 // ── Service hook subscriptions ─────────────────────────────────────────────
