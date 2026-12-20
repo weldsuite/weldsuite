@@ -12,11 +12,9 @@ import { DeleteAccountSection } from './delete-account-section';
  */
 export default function SecuritySettingsPage() {
   return (
-    <div>
-      <ManagedByIdentityProvider />
-      <div className="mx-auto max-w-xl px-6 pb-6">
-        <DeleteAccountSection />
-      </div>
+    <div className="space-y-8">
+      <ManagedByIdentityProvider layout="section" />
+      <DeleteAccountSection />
     </div>
   );
 }

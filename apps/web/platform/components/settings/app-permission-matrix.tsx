@@ -153,14 +153,18 @@ export function PermissionSectionNav({
   selectedId,
   onSelect,
   badge,
+  size = 'default',
 }: Readonly<{
   sections: PermissionSection[];
   selectedId: string;
   onSelect: (id: string) => void;
   /** Right-aligned summary per section, e.g. "4/12". */
   badge?: (section: PermissionSection) => React.ReactNode;
+  /** `lg`: roomier rows, for the list as a page's own column (a role's apps column). */
+  size?: 'default' | 'lg';
 }>) {
   const t = useTranslations();
+  const large = size === 'lg';
   return (
     <nav
       className="flex flex-row gap-1 overflow-x-auto lg:flex-col lg:overflow-visible"
@@ -173,13 +177,14 @@ export function PermissionSectionNav({
           onClick={() => onSelect(section.id)}
           aria-current={section.id === selectedId ? 'true' : undefined}
           className={cn(
-            'flex shrink-0 items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors',
+            'flex shrink-0 items-center rounded-md text-left text-sm transition-colors',
+            large ? 'gap-2.5 px-3 py-2' : 'gap-2 px-2.5 py-1.5',
             section.id === selectedId
               ? 'bg-muted font-medium text-foreground'
               : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground',
           )}
         >
-          <SectionIcon section={section} className="h-4 w-4 shrink-0" />
+          <SectionIcon section={section} className={cn('shrink-0', large ? 'h-[18px] w-[18px]' : 'h-4 w-4')} />
           <span className="flex-1 truncate">{section.label}</span>
           {badge && <span className="ml-2 text-xs tabular-nums text-muted-foreground">{badge(section)}</span>}
         </button>
@@ -197,6 +202,7 @@ export function PermissionMatrixTable({
   renderCell,
   renderExtra,
   rowAction,
+  size = 'default',
 }: Readonly<{
   objects: MatrixObject[];
   /** Cell for a standard action (View/Create/Edit/Delete/Manage). */
@@ -205,10 +211,13 @@ export function PermissionMatrixTable({
   renderExtra: (perm: MatrixPermission, object: MatrixObject) => React.ReactNode;
   /** Optional control next to the object name (e.g. "Grant all"). */
   rowAction?: (object: MatrixObject) => React.ReactNode;
+  /** `lg`: larger column headings, for the matrix on a page of its own (a role). */
+  size?: 'default' | 'lg';
 }>) {
   const t = useTranslations();
   const actionLabels = React.useMemo(() => getActionLabels(t), [t]);
   const hasExtras = objects.some((o) => o.extras.length > 0);
+  const headText = size === 'lg' ? 'text-sm' : 'text-[13px]';
 
   return (
     <div className="rounded-md border border-border/70 overflow-hidden">
@@ -216,13 +225,13 @@ export function PermissionMatrixTable({
         <Table>
           <TableHeader className="bg-background [&_tr]:border-border/70">
             <TableRow>
-              <TableHead className="w-[220px] text-[13px]">{t('sweep.settings.roleDetail.object')}</TableHead>
+              <TableHead className={cn('w-[220px]', headText)}>{t('sweep.settings.roleDetail.object')}</TableHead>
               {STANDARD_ACTIONS.map((action) => (
-                <TableHead key={action} className="w-[90px] text-center text-[13px]">
+                <TableHead key={action} className={cn('w-[90px] text-center', headText)}>
                   {actionLabels[action]}
                 </TableHead>
               ))}
-              {hasExtras && <TableHead className="text-[13px]">{t('sweep.settings.roleDetail.other')}</TableHead>}
+              {hasExtras && <TableHead className={headText}>{t('sweep.settings.roleDetail.other')}</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody className="[&_tr]:border-border/70">
@@ -237,7 +246,9 @@ export function PermissionMatrixTable({
                 {STANDARD_ACTIONS.map((action) => {
                   const perm = object.perAction[action];
                   return (
-                    <TableCell key={action} className="py-2 px-3 text-center">
+                    // Even padding: the stock cell drops its right padding around a
+                    // checkbox, which would set it off the centre of its heading.
+                    <TableCell key={action} className="py-2 px-3 text-center [&:has([role=checkbox])]:px-3">
                       <div className="flex items-center justify-center">
                         {perm ? (
                           renderCell(perm, object, actionLabels[action])
