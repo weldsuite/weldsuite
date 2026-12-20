@@ -1,10 +1,13 @@
 import * as React from 'react';
 import { toast } from 'sonner';
-import { Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Trash2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Label } from '@weldsuite/ui/components/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@weldsuite/ui/components/command';
+import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { useUserPreferences, useUpdateUserPreferences } from '@/hooks/queries/use-settings-queries';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
@@ -12,6 +15,24 @@ import { AppIcon } from '@/components/app-icon';
 import { HOME_WIDGETS, WIDGETS_BY_MODULE, emptySlots, isWidgetEnabled, isWidgetOffered, type NullableSlot } from '@/lib/home-widgets/registry';
 import { WIDGET_MODULES, type HomeWidgetDefinition, type HomeWidgetSlot, type WidgetId, type WidgetModule } from '@/lib/home-widgets/types';
 import { AppSettingsSkeleton } from '../skeletons';
+
+const ALWAYS_INSTALLED = new Set<WidgetModule>(['analytics', 'weldagent']);
+
+/**
+ * Widget search: every word must appear in the widget's name, its app or its
+ * description (`keywords`, in that order), and a name match ranks first.
+ * cmdk's own fuzzy match lets "agents" find "My tasks" ("assigned … tasks").
+ */
+function filterWidgets(_value: string, search: string, keywords?: string[]): number {
+  const words = search.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return 1;
+  const [name = '', app = '', description = ''] = (keywords ?? []).map((k) => k.toLocaleLowerCase());
+  const all = `${name} ${app} ${description}`;
+  if (!words.every((w) => all.includes(w))) return 0;
+  if (words.every((w) => name.includes(w))) return name.startsWith(words[0]) ? 1 : 0.8;
+  if (words.every((w) => `${name} ${app}`.includes(w))) return 0.5;
+  return 0.2;
+}
 
 function readSlotsFrom(prefs: ReturnType<typeof useUserPreferences>['data']): [NullableSlot, NullableSlot] {
   const persisted = prefs?.uiPreferences?.homeWidgets?.slots;
@@ -41,15 +62,16 @@ function SlotEditor({
   const tH = t.weldsuiteHome;
   const { data: installedApps } = useInstalledApps();
   // Only widgets of apps this workspace has (their pages are closed otherwise), and the current pick (TASK-1427).
+  // Analytics and WeldAgent are part of every workspace, not apps it installs.
   const installed = installedApps ? new Set(installedApps.map((app) => app.appCode)) : null;
   const isPickable = (w: HomeWidgetDefinition) =>
-    isWidgetOffered(w) && (w.module === 'analytics' || !installed || installed.has(w.module) || w.id === value?.widgetId);
+    isWidgetOffered(w) && (ALWAYS_INSTALLED.has(w.module) || !installed || installed.has(w.module) || w.id === value?.widgetId);
+
+  const [pickerOpen, setPickerOpen] = React.useState(false);
+  const pickerId = React.useId();
 
   const handlePickWidget = (id: string) => {
-    if (id === '__clear__') {
-      onChange(null);
-      return;
-    }
+    setPickerOpen(false);
     const widgetId = id as WidgetId;
     const newDef = HOME_WIDGETS[widgetId];
     if (!newDef || !isWidgetEnabled(widgetId)) return;
@@ -73,36 +95,67 @@ function SlotEditor({
       </CardHeader>
       <CardContent className="min-w-0 space-y-5">
         <div>
-          <Label className="mb-2 block">{tH.settingsPage.pickWidget}</Label>
-          <Select value={value?.widgetId ?? ''} onValueChange={handlePickWidget}>
-            <SelectTrigger>
-              <SelectValue placeholder={tH.settingsPage.pickAWidget} />
-            </SelectTrigger>
-            <SelectContent>
-              {WIDGET_MODULES.map((m: WidgetModule) => {
-                // Edition flags (4.F3): only widgets whose module this deployment serves.
-                const widgets = WIDGETS_BY_MODULE[m].filter(isPickable);
-                if (widgets.length === 0) return null;
-                return (
-                  <SelectGroup key={m}>
-                    <SelectLabel>{tH.groups[m]}</SelectLabel>
-                    {widgets.map((w) => {
-                      const label = tH.widgets[w.id].title;
-                      const disabled = !!w.disabled;
-                      return (
-                        <SelectItem key={w.id} value={w.id} disabled={disabled}>
-                          <span className="flex items-center gap-2">
-                            <AppIcon icon={w.module} className="h-4 w-4 shrink-0" />
-                            <span>{label}{disabled ? ` · ${tH.settingsPage.comingSoon}` : ''}</span>
-                          </span>
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectGroup>
-                );
-              })}
-            </SelectContent>
-          </Select>
+          <Label id={`${pickerId}-label`} className="mb-2 block">{tH.settingsPage.pickWidget}</Label>
+          {/* Searchable: every app has widgets, so the list is long. Only apps this deployment serves and the workspace has. */}
+          <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                role="combobox"
+                aria-expanded={pickerOpen}
+                aria-labelledby={`${pickerId}-label ${pickerId}-value`}
+                className="w-full justify-between font-normal"
+              >
+                <span id={`${pickerId}-value`} className="flex min-w-0 items-center gap-2">
+                  {value ? (
+                    <>
+                      <AppIcon icon={HOME_WIDGETS[value.widgetId].module} className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{tH.widgets[value.widgetId].title}</span>
+                    </>
+                  ) : (
+                    <span className="truncate text-muted-foreground">{tH.settingsPage.pickAWidget}</span>
+                  )}
+                </span>
+                <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
+              <Command filter={filterWidgets}>
+                <CommandInput placeholder={tH.settingsPage.pickWidgetPlaceholder} />
+                <CommandList className="max-h-[360px]">
+                  <CommandEmpty>{tH.settingsPage.noWidgetFound}</CommandEmpty>
+                  {WIDGET_MODULES.map((m: WidgetModule) => {
+                    // Edition flags (4.F3): only widgets whose module this deployment serves.
+                    const widgets = WIDGETS_BY_MODULE[m].filter(isPickable);
+                    if (widgets.length === 0) return null;
+                    return (
+                      <CommandGroup key={m} heading={tH.groups[m]}>
+                        {widgets.map((w) => {
+                          const label = tH.widgets[w.id].title;
+                          const disabled = !!w.disabled;
+                          return (
+                            <CommandItem
+                              key={w.id}
+                              value={w.id}
+                              keywords={[label, tH.groups[m], tH.widgets[w.id].description]}
+                              disabled={disabled}
+                              onSelect={() => handlePickWidget(w.id)}
+                              className="gap-2"
+                            >
+                              <AppIcon icon={w.module} className="h-4 w-4 shrink-0" />
+                              <span className="min-w-0 truncate">{label}{disabled ? ` · ${tH.settingsPage.comingSoon}` : ''}</span>
+                              <Check className={cn('ml-auto h-4 w-4 shrink-0', w.id === value?.widgetId ? 'opacity-100' : 'opacity-0')} />
+                            </CommandItem>
+                          );
+                        })}
+                      </CommandGroup>
+                    );
+                  })}
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
           {value && (
             <p className="mt-1.5 text-xs text-muted-foreground">{tH.widgets[value.widgetId].description}</p>
           )}
@@ -188,11 +241,14 @@ export default function WeldsuiteSettingsForm() {
         <SlotEditor slotIndex={1} value={slots[1]} onChange={setSlot(1)} />
       </div>
 
-      <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t bg-background/80 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
-        {dirty && <span className="mr-auto text-xs text-muted-foreground">{tH.settingsPage.unsavedChanges}</span>}
-        <Button variant="ghost" onClick={handleCancel} disabled={!dirty || update.isPending}>{tH.settingsPage.cancel}</Button>
-        <Button onClick={handleSave} disabled={!dirty || update.isPending}>{tH.settingsPage.save}</Button>
-      </div>
+      <FloatingSaveBar
+        dirty={dirty}
+        saving={update.isPending}
+        onSave={handleSave}
+        onCancel={handleCancel}
+        saveLabel={tH.settingsPage.save}
+        cancelLabel={tH.settingsPage.cancel}
+      />
     </div>
   );
 }

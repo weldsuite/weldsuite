@@ -37,6 +37,7 @@ import {
   CommandList,
 } from '@weldsuite/ui/components/command';
 import { cn } from '@/lib/utils';
+import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import { useSearchParams } from '@/lib/router';
 import {
   useObjectTemplates,
@@ -63,6 +64,7 @@ export function ObjectTemplatesManager() {
   const [entityOpen, setEntityOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<ObjectTemplate | null>(null);
+  const [search, setSearch] = useState('');
 
   // "All" shows every object type's templates at once (no entityType filter).
   const isAll = selectedEntity === ALL_ENTITY;
@@ -79,7 +81,6 @@ export function ObjectTemplatesManager() {
   const selectedLabel = isAll ? tot.allLabel : entityLabel(entity!.value);
   // In "All" mode, new templates default to the first registered object type.
   const createEntityType = isAll ? TEMPLATE_REGISTRATIONS[0].value : selectedEntity;
-  const rows = templates ?? [];
 
   const fieldLabel = useTemplateFieldLabel();
   const labelForSlug = useCallback(
@@ -90,6 +91,17 @@ export function ObjectTemplatesManager() {
     },
     [fieldLabel],
   );
+
+  // The search matches a template's name, slug, description and field names.
+  const query = search.trim().toLowerCase();
+  const rows = useMemo(() => {
+    const all = templates ?? [];
+    if (!query) return all;
+    return all.filter((tpl) =>
+      [tpl.name, tpl.slug, tpl.description, ...tpl.fields.map((slug) => labelForSlug(slug, tpl.entityType))]
+        .some((text) => text?.toLowerCase().includes(query)),
+    );
+  }, [templates, query, labelForSlug]);
 
   const handleOpenCreate = () => {
     setEditing(null);
@@ -214,10 +226,13 @@ export function ObjectTemplatesManager() {
             </PopoverContent>
           </Popover>
 
-          <Button size="sm" className="h-8" onClick={handleOpenCreate}>
-            <Plus className="h-4 w-4 mr-0.5" />
-            {tot.newTemplate}
-          </Button>
+          <div className="flex items-center gap-2">
+            <ExpandingSearchInput value={search} onChange={setSearch} placeholder={tot.searchPlaceholder} />
+            <Button size="sm" className="h-8" onClick={handleOpenCreate}>
+              <Plus className="h-4 w-4 mr-0.5" />
+              {tot.newTemplate}
+            </Button>
+          </div>
         </div>
 
         <div className="border rounded-lg">
@@ -311,7 +326,7 @@ export function ObjectTemplatesManager() {
                 <TableRow>
                   <TableCell colSpan={4} className="h-24 text-center">
                     <p className="text-sm text-muted-foreground">
-                      {isAll ? tot.noTemplates : tot.noTemplatesForEntity.replace('{entity}', entityLabel(entity!.value).toLowerCase())}
+                      {query ? tot.noMatch : isAll ? tot.noTemplates : tot.noTemplatesForEntity.replace('{entity}', entityLabel(entity!.value).toLowerCase())}
                     </p>
                   </TableCell>
                 </TableRow>

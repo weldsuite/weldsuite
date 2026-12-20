@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Controller, useForm, type UseFormReturn } from 'react-hook-form';
-import { KeyRound, Loader2, ShieldCheck } from 'lucide-react';
+import { KeyRound, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@weldsuite/ui/components/alert';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Input } from '@weldsuite/ui/components/input';
@@ -213,24 +214,6 @@ function SecretFields({ te, form, canUpdate, stored, accountIdError, licenseKeyE
   );
 }
 
-interface SaveButtonProps {
-  te: EngineTexts;
-  pending: boolean;
-  disabled: boolean;
-  onSave: () => void;
-}
-
-function SaveButton({ te, pending, disabled, onSave }: Readonly<SaveButtonProps>) {
-  return (
-    <div className="flex justify-end">
-      <Button type="button" onClick={onSave} disabled={disabled}>
-        {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : null}
-        {pending ? te.saving : te.save}
-      </Button>
-    </div>
-  );
-}
-
 /**
  * Which engine works out the tax, and the customer's own credentials for it.
  *
@@ -361,7 +344,18 @@ export function EngineForm({ settings, canUpdate }: Readonly<EngineFormProps>) {
         ) : null}
 
         {canUpdate ? (
-          <SaveButton te={te} pending={save.isPending} disabled={save.isPending || !dirty} onSave={() => void submit()} />
+          <FloatingSaveBar
+            dirty={dirty}
+            saving={save.isPending}
+            onSave={() => void submit()}
+            onCancel={() => {
+              form.reset(settingsToForm(settings));
+              setReplacing(false);
+              setProblems([]);
+              save.reset();
+            }}
+            saveLabel={te.save}
+          />
         ) : null}
       </CardContent>
 

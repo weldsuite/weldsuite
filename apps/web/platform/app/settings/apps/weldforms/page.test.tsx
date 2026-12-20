@@ -207,14 +207,14 @@ describe('WeldForms settings page', () => {
     await waitFor(() => expect(m.toastError).toHaveBeenCalledWith(tw.deleteThemeFailed));
   });
 
-  it('saves the sender name and reminder defaults, enabling save only when changed', async () => {
+  it('saves the sender name and reminder defaults, showing save only when changed', async () => {
     render(<WeldFormsSettingsPage />);
-    const save = screen.getByRole('button', { name: en.common.actions.save }) as HTMLButtonElement;
-    expect(save.disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: en.common.actions.save })).toBeNull();
     const sender = input(tw.senderName) as HTMLInputElement;
     expect(sender.value).toBe('Acme Forms');
     await userEvent.clear(sender);
-    expect(save.disabled).toBe(false);
+    const save = screen.getByRole('button', { name: en.common.actions.save });
+    expect(save).toBeEnabled();
     await userEvent.click(save);
     await waitFor(() => expect(m.updateSettings).toHaveBeenCalled());
     expect(m.updateSettings).toHaveBeenCalledWith(

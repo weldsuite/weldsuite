@@ -141,6 +141,8 @@ export const settings = {
     },
     language: {
       title: 'Langue',
+      searchPlaceholder: 'Rechercher une langue...',
+      noResults: 'Aucune langue trouvée.',
     },
     messages: {
       themeError: 'Échec de l’enregistrement de la préférence de thème',
@@ -1186,6 +1188,18 @@ export const settings = {
       noneOfferedTitle: 'Aucune intégration dans cette édition pour le moment',
       noneOfferedDescription: 'Les intégrations tierces nécessitent des services que cette édition ne fait pas encore fonctionner.',
       connected: 'Connectée',
+      searchPlaceholder: 'Rechercher des intégrations',
+      filters: {
+        status: 'Statut',
+        notConnected: 'Non connectée',
+        category: 'Catégorie',
+        dataLocation: 'Emplacement des données',
+        staysInEu: 'Reste dans l’UE',
+        leavesEu: 'Quitte l’UE',
+      },
+      noMatchTitle: 'Aucune intégration ne correspond',
+      noMatchDescription: 'Essayez une autre recherche ou retirez un filtre',
+      clearFilters: 'Effacer les filtres',
       categories: {
         crm: 'CRM',
         ecommerce: 'E-commerce',
@@ -1985,6 +1999,8 @@ export const settings = {
     loadFailed: 'Impossible de charger les entités juridiques.',
     retry: 'Réessayer',
     add: 'Ajouter une entité juridique',
+    searchPlaceholder: 'Rechercher des entités juridiques',
+    clearSearch: 'Effacer la recherche',
     filters: {
       status: 'Statut',
       active: 'Actif',
@@ -2011,6 +2027,7 @@ export const settings = {
       description: 'Ajoutez votre entreprise. La première entité juridique devient celle par défaut.',
       archivedTitle: 'Aucune entité juridique ne correspond',
       archivedDescription: 'Il n’y a aucune entité juridique archivée. Retirez le filtre pour voir les entités actives.',
+      noMatchDescription: 'Essayez une autre recherche ou retirez le filtre.',
     },
     create: {
       title: 'Ajouter une entité juridique',
@@ -3782,6 +3799,8 @@ export const settings = {
     loading: 'Chargement...',
     noTemplates: 'Aucun modèle pour le moment.',
     noTemplatesForEntity: 'Aucun modèle pour {entity} pour le moment.',
+    searchPlaceholder: 'Rechercher des modèles',
+    noMatch: 'Aucun modèle ne correspond à votre recherche.',
     openMenu: 'Ouvrir le menu',
     menu: {
       edit: 'Modifier',
@@ -3904,6 +3923,12 @@ export const settings = {
     emptyDescription: 'Créez votre premier webhook pour commencer à recevoir des événements sur votre point de terminaison',
     create: 'Créer un webhook',
     searchPlaceholder: 'Rechercher des webhooks...',
+    filters: {
+      event: 'Événement',
+    },
+    noMatchTitle: 'Aucun webhook ne correspond',
+    noMatchDescription: 'Essayez une autre recherche ou retirez un filtre',
+    clearFilters: 'Effacer les filtres',
     columns: {
       name: 'Nom',
       url: 'URL',
@@ -4141,6 +4166,28 @@ export const settings = {
     leavesEu: 'Quitte l’UE',
     statusOn: 'Activé',
     statusOff: 'Désactivé',
+    searchPlaceholder: 'Rechercher des services...',
+    filters: {
+      status: 'Statut',
+      account: 'Compte',
+      category: 'Catégorie',
+    },
+    account: {
+      weldsuite: 'Compte WeldSuite',
+      workspace: 'Votre propre compte',
+    },
+    categories: {
+      communication: 'Communication',
+      productivity: 'Productivité',
+      crm: 'CRM',
+      developerTools: 'Outils de développement',
+      ecommerce: 'E-commerce',
+      domains: 'Domaines',
+      other: 'Autres',
+    },
+    noMatchTitle: 'Aucun service ne correspond',
+    noMatchDescription: 'Essayez une autre recherche ou un autre filtre.',
+    clearFilters: 'Effacer les filtres',
     sections: {
       weldsuite: {
         title: 'Fonctionne sur le compte de WeldSuite',
@@ -4180,6 +4227,8 @@ export const settings = {
       off: 'Ces services fonctionnent hors de l’UE et sont désactivés pour cet espace de travail : les fonctionnalités qui en dépendent ne fonctionnent donc pas. Un propriétaire ou un administrateur de l’espace de travail peut les activer.',
       on: 'Utilise {services}, hors de l’UE, comme activé pour cet espace de travail.',
       link: 'Services hors UE',
+      switchedOff: 'Désactivé dans {link}. Activez-le là pour le connecter.',
+      switchedOffReadOnly: 'Désactivé dans {link}. Un propriétaire ou un administrateur de l’espace de travail peut l’activer là.',
     },
     countries: {
       US: 'États-Unis',

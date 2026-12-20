@@ -134,6 +134,9 @@ export const uiLibrary: typeof en = {
     remove: '{label} verwijderen',
   },
   pageTabs: { moreTabs: 'Meer tabbladen', moreCount: '+{count} meer' },
+  saveBar: {
+    unsaved: 'Je hebt niet-opgeslagen wijzigingen.',
+  },
   sidebar: {
     title: 'Zijbalk',
     description: 'Toont de mobiele zijbalk.',

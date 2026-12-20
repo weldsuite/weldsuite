@@ -41,6 +41,7 @@ import {
 import { cn } from "@/lib/utils"
 import { useI18n } from "@/lib/i18n/provider"
 import { ExpandingSearchInput } from "@/components/settings/expanding-search-input"
+import { FilterPills, type ActiveFilter, type FilterConfig } from "@/components/entity-list"
 import { getLocale } from "@weldsuite/i18n"
 import { plural } from "@weldsuite/i18n/plural"
 import {
@@ -141,12 +142,30 @@ function EventPicker({ events, selected, onToggle }: Readonly<EventPickerProps>)
   )
 }
 
+/** Whether a webhook passes one Filter-menu filter (Status or Event; "is" or "is not"). */
+function matchesWebhookFilter(webhook: ExternalWebhook, filter: ActiveFilter): boolean {
+  if (!filter.value) return true
+  let matches: boolean
+  switch (filter.field) {
+    case "status":
+      matches = webhook.status === filter.value
+      break
+    case "event":
+      matches = webhook.events.includes(filter.value)
+      break
+    default:
+      return true
+  }
+  return filter.operator === "is not" ? !matches : matches
+}
+
 export function ExternalWebhooksSection() {
   const { t } = useI18n()
   const st = useTranslations()
   const ts = t.settings.webhooks
 
   const [searchQuery, setSearchQuery] = React.useState("")
+  const [filters, setFilters] = React.useState<ActiveFilter[]>([])
   const { data: eventsData } = useExternalWebhookEvents()
   const { data: webhooksData, isLoading } = useExternalWebhooks()
   const createMutation = useCreateExternalWebhook()
@@ -157,12 +176,37 @@ export function ExternalWebhooksSection() {
 
   const catalogEvents = eventsData?.data ?? []
 
+  const allWebhooks = webhooksData?.data
+  const filterConfigs = React.useMemo<FilterConfig[]>(() => {
+    // Every event the catalog offers, plus any a webhook still lists that it no longer does.
+    const events = new Set((eventsData?.data ?? []).map((e) => e.event))
+    for (const webhook of allWebhooks ?? []) for (const event of webhook.events) events.add(event)
+    return [
+      {
+        field: "status",
+        label: ts.columns.status,
+        filterType: "select",
+        options: (["active", "paused", "disabled"] as const).map((status) => ({ value: status, label: ts.status[status] })),
+      },
+      {
+        field: "event",
+        label: ts.filters.event,
+        filterType: "select",
+        searchable: true,
+        options: Array.from(events).sort().map((event) => ({ value: event, label: event })),
+      },
+    ]
+  }, [eventsData, allWebhooks, ts])
+
+  const isNarrowed = searchQuery.trim() !== "" || filters.some((f) => f.value)
   const filteredWebhooks = React.useMemo(() => {
-    const webhooks = webhooksData?.data ?? []
     const q = searchQuery.trim().toLowerCase()
-    if (!q) return webhooks
-    return webhooks.filter((w) => [w.name, w.description, w.url].filter(Boolean).join(" ").toLowerCase().includes(q))
-  }, [webhooksData, searchQuery])
+    return (allWebhooks ?? []).filter(
+      (w) =>
+        filters.every((f) => matchesWebhookFilter(w, f)) &&
+        (!q || [w.name, w.description, w.url].filter(Boolean).join(" ").toLowerCase().includes(q)),
+    )
+  }, [allWebhooks, filters, searchQuery])
 
   // Create dialog state
   const [createOpen, setCreateOpen] = React.useState(false)
@@ -323,77 +367,79 @@ export function ExternalWebhooksSection() {
 
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <ExpandingSearchInput value={searchQuery} onChange={setSearchQuery} placeholder={ts.searchPlaceholder} />
+          <FilterPills filters={filters} filterConfigs={filterConfigs} maxFilters={5} onFiltersChange={setFilters} />
+          <div className="flex items-center gap-2">
+            <ExpandingSearchInput value={searchQuery} onChange={setSearchQuery} placeholder={ts.searchPlaceholder} />
+            <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) resetCreateForm() }}>
+              <DialogTrigger asChild>
+                <Button size="sm" className="h-8">
+                  <Plus className="h-4 w-4 mr-0.5" />
+                  {ts.create}
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>{ts.createDialog.title}</DialogTitle>
+                  <DialogDescription>{ts.createDialog.description}</DialogDescription>
+                </DialogHeader>
 
-          <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) resetCreateForm() }}>
-            <DialogTrigger asChild>
-              <Button size="sm" className="h-8">
-                <Plus className="h-4 w-4 mr-0.5" />
-                {ts.create}
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>{ts.createDialog.title}</DialogTitle>
-                <DialogDescription>{ts.createDialog.description}</DialogDescription>
-              </DialogHeader>
-
-              <div className="grid gap-4 py-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="webhook-name">{ts.createDialog.nameLabel} *</Label>
-                  <Input
-                    id="webhook-name"
-                    placeholder={ts.createDialog.namePlaceholder}
-                    value={createName}
-                    onChange={(e) => setCreateName(e.target.value)}
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="webhook-description">{ts.createDialog.descriptionLabel}</Label>
-                  <Textarea
-                    id="webhook-description"
-                    placeholder={ts.createDialog.descriptionPlaceholder}
-                    value={createDescription}
-                    onChange={(e) => setCreateDescription(e.target.value)}
-                    rows={2}
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="webhook-url">{ts.createDialog.urlLabel} *</Label>
-                  <Input
-                    id="webhook-url"
-                    placeholder={ts.createDialog.urlPlaceholder}
-                    value={createUrl}
-                    onChange={(e) => setCreateUrl(e.target.value)}
-                  />
-                  <p className="text-xs text-muted-foreground">{ts.createDialog.urlHelp}</p>
-                </div>
-                <div className="grid gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <ListChecks className="h-3.5 w-3.5 text-muted-foreground" />
-                    <Label>{ts.createDialog.eventsLabel} *</Label>
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="webhook-name">{ts.createDialog.nameLabel} *</Label>
+                    <Input
+                      id="webhook-name"
+                      placeholder={ts.createDialog.namePlaceholder}
+                      value={createName}
+                      onChange={(e) => setCreateName(e.target.value)}
+                    />
                   </div>
-                  <p className="text-xs text-muted-foreground">{ts.createDialog.eventsHelp}</p>
-                  <EventPicker
-                    events={catalogEvents}
-                    selected={createEvents}
-                    onToggle={(event) =>
-                      setCreateEvents((prev) => (prev.includes(event) ? prev.filter((e) => e !== event) : [...prev, event]))
-                    }
-                  />
+                  <div className="grid gap-2">
+                    <Label htmlFor="webhook-description">{ts.createDialog.descriptionLabel}</Label>
+                    <Textarea
+                      id="webhook-description"
+                      placeholder={ts.createDialog.descriptionPlaceholder}
+                      value={createDescription}
+                      onChange={(e) => setCreateDescription(e.target.value)}
+                      rows={2}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="webhook-url">{ts.createDialog.urlLabel} *</Label>
+                    <Input
+                      id="webhook-url"
+                      placeholder={ts.createDialog.urlPlaceholder}
+                      value={createUrl}
+                      onChange={(e) => setCreateUrl(e.target.value)}
+                    />
+                    <p className="text-xs text-muted-foreground">{ts.createDialog.urlHelp}</p>
+                  </div>
+                  <div className="grid gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <ListChecks className="h-3.5 w-3.5 text-muted-foreground" />
+                      <Label>{ts.createDialog.eventsLabel} *</Label>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{ts.createDialog.eventsHelp}</p>
+                    <EventPicker
+                      events={catalogEvents}
+                      selected={createEvents}
+                      onToggle={(event) =>
+                        setCreateEvents((prev) => (prev.includes(event) ? prev.filter((e) => e !== event) : [...prev, event]))
+                      }
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setCreateOpen(false)}>
-                  {ts.createDialog.cancel}
-                </Button>
-                <Button onClick={handleCreate} disabled={createMutation.isPending}>
-                  {createMutation.isPending ? ts.createDialog.creating : ts.createDialog.create}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setCreateOpen(false)}>
+                    {ts.createDialog.cancel}
+                  </Button>
+                  <Button onClick={handleCreate} disabled={createMutation.isPending}>
+                    {createMutation.isPending ? ts.createDialog.creating : ts.createDialog.create}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         {isLoading && (
@@ -402,8 +448,21 @@ export function ExternalWebhooksSection() {
         {!isLoading && filteredWebhooks.length === 0 && (
           <div className="border rounded-lg p-8 text-center text-muted-foreground">
             <WebhookIcon className="h-6 w-6 mx-auto mb-2 opacity-50" />
-            <p>{ts.empty}</p>
-            <p className="text-sm mt-1">{ts.emptyDescription}</p>
+            <p>{isNarrowed ? ts.noMatchTitle : ts.empty}</p>
+            <p className="text-sm mt-1">{isNarrowed ? ts.noMatchDescription : ts.emptyDescription}</p>
+            {isNarrowed && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3"
+                onClick={() => {
+                  setFilters([])
+                  setSearchQuery("")
+                }}
+              >
+                {ts.clearFilters}
+              </Button>
+            )}
           </div>
         )}
         {!isLoading && filteredWebhooks.length > 0 && (

@@ -111,14 +111,14 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('Settings page', () => {
-  it('loads the stored settings and only enables Save after a change', async () => {
+  it('loads the stored settings and only shows Save after a change', async () => {
     const user = userEvent.setup();
     renderPage();
 
     const company = await screen.findByLabelText('Company name');
     expect(company).toHaveValue('Acme B.V.');
     expect(screen.getByLabelText('Company address')).toHaveValue('Street 1, 1234 AB Amsterdam');
-    expect(screen.getByRole('button', { name: 'Save settings' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Save settings' })).not.toBeInTheDocument();
 
     await user.type(company, ' Holding');
     expect(screen.getByRole('button', { name: 'Save settings' })).toBeEnabled();

@@ -3,9 +3,10 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { Label } from '@weldsuite/ui/components/label';
 import {
   Select,
@@ -103,22 +104,27 @@ function SettingsForm({ settings, accounts, canEdit }: Readonly<SettingsFormProp
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-4" noValidate>
-      <CheckSection form={form} settings={settings} canEdit={canEdit} printing={printing} onPrintTest={() => void printTest('print')} />
+    <form id="payment-settings" onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-4" noValidate>
+      <CheckSection
+        form={form}
+        settings={settings}
+        canEdit={canEdit}
+        printing={printing}
+        onPrintTest={() => void printTest('print')}
+        onDownloadTest={canEdit ? () => void printTest('download') : undefined}
+      />
       <AchSection form={form} settings={settings} accounts={accounts} canEdit={canEdit} />
       <PositivePaySection form={form} settings={settings} canEdit={canEdit} />
 
       {canEdit ? (
-        <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 rounded-md border bg-background p-3">
-          {formState.isDirty ? <span className="mr-auto text-sm text-muted-foreground">{ts.unsaved}</span> : null}
-          <Button type="button" variant="outline" disabled={printing} onClick={() => void printTest('download')}>
-            {ts.checks.downloadTest}
-          </Button>
-          <Button type="submit" disabled={update.isPending}>
-            {update.isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-            {tp.common.save}
-          </Button>
-        </div>
+        <FloatingSaveBar
+          formId="payment-settings"
+          dirty={formState.isDirty}
+          saving={update.isPending}
+          onCancel={() => reset(toFormValues(settings))}
+          saveLabel={tp.common.save}
+          message={ts.unsaved}
+        />
       ) : null}
     </form>
   );

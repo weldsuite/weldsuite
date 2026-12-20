@@ -12,6 +12,12 @@ vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ canAny
 
 const calls = vi.hoisted(() => ({ apiKey: [] as unknown[], oauth: [] as unknown[] }));
 const idleMutation = { mutate: vi.fn(), isPending: false };
+// The integration page's "switched off outside the EU" line: nothing switched off here.
+vi.mock('@/hooks/queries/use-outside-eu-queries', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/queries/use-outside-eu-queries')>()),
+  useOutsideEuServices: () => ({ data: undefined }),
+  useOutsideEuServiceFor: () => null,
+}));
 vi.mock('@/hooks/queries/use-workflow-integration-queries', () => ({
   useIntegrationCatalog: () => ({
     isLoading: false,

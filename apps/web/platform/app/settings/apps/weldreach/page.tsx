@@ -10,8 +10,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
-import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { Input } from '@weldsuite/ui/components/input';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import {
@@ -147,29 +146,20 @@ function SettingsForm({ settings }: Readonly<{ settings: ReachSettings }>) {
   return (
     // `min-w-0`: never wider than the settings column, so the suppression table scrolls inside its own box.
     <div className="min-w-0 space-y-10">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t('reach.title')}</h1>
-          <p className="text-muted-foreground">{t('reach.settings.description')}</p>
-        </div>
-        {canUpdate && (
-          <div className="flex items-center gap-2">
-            {hasChanges && <span className="hidden text-xs text-muted-foreground sm:inline">{t('reach.settings.unsaved')}</span>}
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={!hasChanges || update.isPending}
-              onClick={() => form.reset(toFormValues(settings))}
-            >
-              {t('common.actions.cancel')}
-            </Button>
-            <Button size="sm" disabled={!hasChanges || update.isPending} onClick={() => void save()}>
-              {update.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {update.isPending ? t('reach.common.saving') : t('reach.settings.save')}
-            </Button>
-          </div>
-        )}
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight">{t('reach.title')}</h1>
+        <p className="text-muted-foreground">{t('reach.settings.description')}</p>
       </div>
+      {canUpdate && (
+        <FloatingSaveBar
+          dirty={hasChanges}
+          saving={update.isPending}
+          onSave={() => void save()}
+          onCancel={() => form.reset(toFormValues(settings))}
+          saveLabel={t('reach.settings.save')}
+          message={t('reach.settings.unsaved')}
+        />
+      )}
 
       {/* EU edition: domains run on Cloudflare's DNS, outside the EU (ADR OPS-026). */}
       <OutsideEuNotice services={['cloudflare']} />

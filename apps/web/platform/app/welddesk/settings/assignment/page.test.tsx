@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { DeskAssignmentSettings } from '@/hooks/queries/use-desk-queries';
+import { getTranslations } from '@/lib/i18n';
 import DeskAssignmentSettingsPage from './page';
 
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => {} }));
@@ -35,6 +36,8 @@ const base = (): DeskAssignmentSettings => ({
 });
 
 const memberBoxes = () => screen.getAllByTestId('desk-assignment-member');
+const saveName = getTranslations('deskInbox2').assignment.save;
+const saveButton = () => screen.queryByRole('button', { name: saveName });
 
 describe('DeskAssignmentSettingsPage', () => {
   beforeEach(() => {
@@ -53,7 +56,7 @@ describe('DeskAssignmentSettingsPage', () => {
     act(() => rerender(<DeskAssignmentSettingsPage />));
 
     expect(memberBoxes()[1]).toHaveAttribute('data-state', 'checked');
-    expect(screen.getByTestId('desk-assignment-save')).not.toBeDisabled();
+    expect(saveButton()).toBeEnabled();
   });
 
   it('takes changes from the server while the form has no unsaved edits', () => {
@@ -61,6 +64,7 @@ describe('DeskAssignmentSettingsPage', () => {
     settings = { ...base(), memberIds: ['user_ann', 'user_bob'] };
     act(() => rerender(<DeskAssignmentSettingsPage />));
     expect(memberBoxes()[1]).toHaveAttribute('data-state', 'checked');
-    expect(screen.getByTestId('desk-assignment-save')).toBeDisabled();
+    // Nothing left to save: the save bar is gone.
+    expect(saveButton()).not.toBeInTheDocument();
   });
 });

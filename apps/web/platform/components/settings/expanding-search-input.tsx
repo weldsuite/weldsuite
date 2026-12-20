@@ -38,6 +38,7 @@ export function ExpandingSearchInput({ value, onChange, placeholder }: Readonly<
             open && 'opacity-0 pointer-events-none absolute',
           )}
           onClick={() => setOpen(true)}
+          aria-label={placeholder}
         >
           <Search className="h-4 w-4" />
         </Button>
@@ -52,6 +53,11 @@ export function ExpandingSearchInput({ value, onChange, placeholder }: Readonly<
             ref={inputRef}
             type="text"
             placeholder={placeholder}
+            aria-label={placeholder}
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="search"
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onBlur={() => !value && setOpen(false)}

@@ -26,7 +26,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useRemoveSsoConnection, useSaveSsoConnection } from '@/hooks/queries/use-sso-queries';
 import { CopyField } from './copy-field';
 import { ssoErrorMessage } from './sso-errors';
-import { InlineError, StepCard } from './sso-parts';
+import { InlineError, StepCard, StepNotice } from './sso-parts';
 import {
   connectionInputFrom,
   idpFormValues,
@@ -36,7 +36,6 @@ import {
   type SsoConnection,
   type SsoIdp,
 } from './sso-view';
-import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 
 const IDP_METHODS: readonly IdpMethod[] = ['url', 'xml', 'manual'];
 
@@ -60,14 +59,14 @@ export function SsoConnectionStep({ config, canManage }: Readonly<SsoConnectionS
   if (!config.entitlement.entitled) {
     return (
       <StepCard {...header}>
-        <InfoBanner variant="neutral">{copy.needsEntitlement}</InfoBanner>
+        <StepNotice>{copy.needsEntitlement}</StepNotice>
       </StepCard>
     );
   }
   if (!config.domain?.verified) {
     return (
       <StepCard {...header}>
-        <InfoBanner variant="neutral">{copy.needsDomain}</InfoBanner>
+        <StepNotice>{copy.needsDomain}</StepNotice>
       </StepCard>
     );
   }

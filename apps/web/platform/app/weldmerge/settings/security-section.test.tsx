@@ -84,10 +84,11 @@ describe('SecuritySection', () => {
 
   it('saves the whole policy after a change', async () => {
     render(<SecuritySection />);
-    const save = screen.getByRole('button', { name: ts.save }) as HTMLButtonElement;
-    expect(save.disabled).toBe(true);
+    // The save bar shows only once something changed.
+    expect(screen.queryByRole('button', { name: ts.save })).toBeNull();
     fireEvent.click(screen.getByLabelText(ts.failOnError));
-    await waitFor(() => expect(save.disabled).toBe(false));
+    const save = await screen.findByRole('button', { name: ts.save });
+    expect(save).toBeEnabled();
     fireEvent.click(save);
     await waitFor(() => expect(state.update).toHaveBeenCalled());
     expect(state.update.mock.calls[0]?.[0]).toMatchObject({

@@ -140,6 +140,8 @@ describe('WeldSocial general settings', () => {
   it('toasts the failure with its detail when saving fails', async () => {
     m.updateSettings.mockRejectedValue(new Error('server said no'));
     render(<SocialGeneralSettings />);
+    await waitFor(() => expect(screen.getByLabelText(ts.settings.requireApproval).getAttribute('aria-checked')).toBe('true'));
+    await userEvent.click(screen.getByLabelText('sweep.miscA.socialSettings.linkShortening'));
     await userEvent.click(screen.getByRole('button', { name: ts.actions.save }));
     await waitFor(() => expect(m.toastError).toHaveBeenCalledWith(ts.messages.settingsSaveFailed, { description: 'server said no' }));
   });

@@ -59,8 +59,8 @@ function HomeWidgetsArea() {
         if (!def) return null;
         const Render = def.HomeRender;
         const title = t.weldsuiteHome.widgets[slot.widgetId].title;
-        // Every widget module but `analytics` is an app at `/<module>`.
-        const appPath = def.module === 'analytics' ? undefined : `/${def.module}`;
+        // Every widget module but `analytics` is an app at `/<module>`; WeldAgent lives at `/agents`.
+        const appPath = def.module === 'analytics' ? undefined : def.module === 'weldagent' ? '/agents' : `/${def.module}`;
         return (
           <section key={`${i}-${slot.widgetId}`} aria-label={title} className="flex flex-col gap-2">
             <div className="flex items-center gap-2">

@@ -8,7 +8,6 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Input } from '@weldsuite/ui/components/input';
-import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import {
   Form,
   FormControl,
@@ -32,7 +31,7 @@ import {
 } from '@/hooks/queries/use-sso-queries';
 import { CopyField } from './copy-field';
 import { ssoErrorMessage } from './sso-errors';
-import { InlineError, StepCard } from './sso-parts';
+import { InlineError, StepCard, StepNotice } from './sso-parts';
 import { domainIssue, formatSsoDate, type DomainIssue } from './sso-view';
 
 const STATUS_BADGE: Record<SsoDomainStatus, 'success' | 'secondary' | 'warning'> = {
@@ -89,7 +88,7 @@ export function SsoOidcDomainsStep({ oidc, canManage }: Readonly<SsoOidcDomainsS
   if (!oidc.connection) {
     return (
       <StepCard {...header}>
-        <InfoBanner variant="neutral">{copy.needsConnection}</InfoBanner>
+        <StepNotice>{copy.needsConnection}</StepNotice>
       </StepCard>
     );
   }

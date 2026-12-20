@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Loader2, Search } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
-import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Input } from '@weldsuite/ui/components/input';
@@ -128,18 +128,21 @@ export default function DeskAssignmentSettingsPage() {
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="container max-w-3xl mx-auto p-4 md:p-6 space-y-6" data-testid="desk-assignment-settings">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">{ta.title}</h1>
-            <p className="text-sm text-muted-foreground">{ta.description}</p>
-          </div>
-          {canEdit && (
-            <Button onClick={() => void save()} disabled={!dirty || update.isPending} data-testid="desk-assignment-save">
-              {update.isPending && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
-              {ta.save}
-            </Button>
-          )}
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{ta.title}</h1>
+          <p className="text-sm text-muted-foreground">{ta.description}</p>
         </div>
+        {canEdit && (
+          <FloatingSaveBar
+            // The page's column (max-w-3xl less its padding), so the bar lines up with it.
+            className="mx-auto max-w-[720px]"
+            dirty={dirty}
+            saving={update.isPending}
+            onSave={() => void save()}
+            onCancel={() => setDraft(saved)}
+            saveLabel={ta.save}
+          />
+        )}
 
         {settings.me.inRotation && (
           <Card>

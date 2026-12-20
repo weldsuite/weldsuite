@@ -67,13 +67,15 @@ export default function SettingsProfilePage() {
   // Fill the form from the first profile that arrives; a later refetch must
   // not overwrite what the user is typing.
   const formFilled = React.useRef(false);
+  // What the form was filled with, or last saved: Cancel puts it back.
+  const loadedProfile = React.useRef<ProfileData>(EMPTY_PROFILE);
   React.useEffect(() => {
     if (!profile || formFilled.current) return;
     formFilled.current = true;
     // 'UTC' is the API's untouched default, not a choice: show the
     // browser's zone instead (and offer Save, so it is persisted).
     const tz = resolveProfileTimezone(profile.timezone, getBrowserTimezone());
-    setProfileData({
+    const filled: ProfileData = {
       name: profile.name || '',
       email: profile.email || '',
       nickname: profile.nickname || '',
@@ -82,7 +84,9 @@ export default function SettingsProfilePage() {
       bio: profile.bio || '',
       timezone: tz.timezone,
       avatar: profile.picture || '',
-    });
+    };
+    loadedProfile.current = filled;
+    setProfileData(filled);
     if (tz.prefilled) setProfileChanged(true);
   }, [profile]);
 
@@ -113,6 +117,7 @@ export default function SettingsProfilePage() {
         timezone: profileData.timezone,
       });
       toast.success(ts.messages.updateSuccess);
+      loadedProfile.current = profileData;
       setProfileChanged(false);
     } catch (error) {
       console.error('Error saving profile:', error);
@@ -159,7 +164,10 @@ export default function SettingsProfilePage() {
         fileInputRef={fileInputRef}
         onProfileChange={handleProfileChange}
         onProfileSave={handleProfileSave}
-        onProfileCancel={() => setProfileChanged(false)}
+        onProfileCancel={() => {
+          setProfileData(loadedProfile.current);
+          setProfileChanged(false);
+        }}
         onAvatarUpload={handleAvatarUpload}
       />
       <hr className="border-border" />

@@ -25,6 +25,7 @@ import {
   MULTI_SELECT_LABELS,
   NUMBER_INPUT_LABELS,
   PAGE_TABS_LABELS,
+  SAVE_BAR_LABELS,
   SIDEBAR_LABELS,
   SIDEBAR_USER_MENU_LABELS,
   TIME_PICKER_LABELS,
@@ -101,6 +102,7 @@ export interface UiLabels {
   multiSelect: typeof MULTI_SELECT_LABELS
   numberInput: typeof NUMBER_INPUT_LABELS
   pageTabs: typeof PAGE_TABS_LABELS
+  saveBar: typeof SAVE_BAR_LABELS
   sidebar: typeof SIDEBAR_LABELS
   sidebarUserMenu: typeof SIDEBAR_USER_MENU_LABELS
   timePicker: typeof TIME_PICKER_LABELS
@@ -157,6 +159,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
   multiSelect: MULTI_SELECT_LABELS,
   numberInput: NUMBER_INPUT_LABELS,
   pageTabs: PAGE_TABS_LABELS,
+  saveBar: SAVE_BAR_LABELS,
   sidebar: SIDEBAR_LABELS,
   sidebarUserMenu: SIDEBAR_USER_MENU_LABELS,
   timePicker: TIME_PICKER_LABELS,
@@ -188,6 +191,7 @@ export const UI_LABEL_GROUPS = [
   "multiSelect",
   "numberInput",
   "pageTabs",
+  "saveBar",
   "sidebar",
   "sidebarUserMenu",
   "timePicker",

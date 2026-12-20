@@ -58,6 +58,7 @@ export function AccessibilityBridge({ children }: Readonly<{ children: ReactNode
       multiSelect: t.uiLibrary.multiSelect,
       numberInput: t.uiLibrary.numberInput,
       pageTabs: t.uiLibrary.pageTabs,
+      saveBar: t.uiLibrary.saveBar,
       sidebar: t.uiLibrary.sidebar,
       sidebarUserMenu: t.uiLibrary.sidebarUserMenu,
       timePicker: t.uiLibrary.timePicker,
