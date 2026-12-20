@@ -5,7 +5,9 @@ import {
   annualSavingSummary,
   fillTemplate,
   formatPlanFeatures,
+  offeredPlans,
   planCardFeatures,
+  planGridLineLeft,
   planSeatCell,
   planStorefrontFeeLine,
   planSeatLimit,
@@ -26,6 +28,38 @@ describe('formatPlanFeatures', () => {
 
   it('returns an empty list for an unknown plan', () => {
     expect(formatPlanFeatures({ slug: 'mystery', name: 'Mystery' })).toEqual([]);
+  });
+});
+
+describe('offeredPlans', () => {
+  const plans = [
+    { id: 'plan_free', slug: 'free' },
+    { id: 'plan_starter', slug: 'starter' },
+    { id: 'plan_business', slug: 'business' },
+  ];
+
+  it('leaves Free out for a workspace that is not on it', () => {
+    expect(offeredPlans(plans, 'plan_business').map((p) => p.slug)).toEqual(['starter', 'business']);
+    expect(offeredPlans(plans, null).map((p) => p.slug)).toEqual(['starter', 'business']);
+    expect(offeredPlans(plans, undefined).map((p) => p.slug)).toEqual(['starter', 'business']);
+  });
+
+  it('keeps Free for a workspace still on it', () => {
+    expect(offeredPlans(plans, 'plan_free').map((p) => p.slug)).toEqual(['free', 'starter', 'business']);
+  });
+});
+
+describe('planGridLineLeft', () => {
+  it('centres each line in the gap between the cards', () => {
+    expect([1, 2, 3].map((index) => planGridLineLeft(index, 4))).toEqual([
+      'calc(25% - 4.5px)',
+      'calc(50% - 0.5px)',
+      'calc(75% + 3.5px)',
+    ]);
+    expect([1, 2].map((index) => planGridLineLeft(index, 3))).toEqual([
+      'calc(33.3333% - 3.1667px)',
+      'calc(66.6667% + 2.1667px)',
+    ]);
   });
 });
 
