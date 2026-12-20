@@ -87,6 +87,7 @@ impl ReminderNotice {
             Some("sales_tax_due") => "sales_tax_due",
             Some("certificate_expiring") => "certificate_expiring",
             Some("nexus_exceeded") => "nexus_exceeded",
+            Some("invoice_send_failed") => "invoice_send_failed",
             _ => "tax_deadline",
         }
     }

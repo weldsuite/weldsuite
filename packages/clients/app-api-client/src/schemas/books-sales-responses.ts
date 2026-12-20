@@ -206,6 +206,7 @@ export const generatedRecurringInvoiceSchema = z.object({
   status: z.enum(['active', 'completed']),
   journalEntryId: nullableString,
   finalizeError: nullableString,
+  sendError: nullableString.optional(),
 });
 
 /** A stored invoice template (`InvoiceTemplate`). */
