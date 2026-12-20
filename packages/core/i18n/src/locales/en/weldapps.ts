@@ -52,6 +52,10 @@ export const weldapps = {
     approveAndInstall: 'Approve & install',
     approve: 'Approve',
     cancel: 'Cancel',
+    fieldsOnlyDescription: 'This app adds custom fields to your workspace:',
+    customFieldsTitle: 'Custom fields it adds',
+    customFieldsDescription: 'Fields your workspace already has stay as they are.',
+    customFieldDetails: '{entity} · {type}',
   },
   scopes: {
     'people:read': 'Read people in your workspace',

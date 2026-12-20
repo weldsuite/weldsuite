@@ -52,6 +52,10 @@ export const weldapps = {
     approveAndInstall: 'Goedkeuren en installeren',
     approve: 'Goedkeuren',
     cancel: 'Annuleren',
+    fieldsOnlyDescription: 'Deze app voegt aangepaste velden toe aan uw werkruimte:',
+    customFieldsTitle: 'Aangepaste velden die de app toevoegt',
+    customFieldsDescription: 'Velden die uw werkruimte al heeft, blijven zoals ze zijn.',
+    customFieldDetails: '{entity} · {type}',
   },
   scopes: {
     'people:read': 'Personen in uw werkruimte lezen',

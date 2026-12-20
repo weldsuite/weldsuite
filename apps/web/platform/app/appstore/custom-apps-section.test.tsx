@@ -1,18 +1,32 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import type { StoreUserApp } from '@/hooks/queries/use-user-apps-queries';
 
 const store = vi.hoisted(() => ({ data: [] as StoreUserApp[] | undefined, isLoading: false }));
+const access = vi.hoisted(() => ({ canManage: false }));
+const mutations = vi.hoisted(() => ({ install: vi.fn(), consent: vi.fn() }));
 vi.mock('@/hooks/queries/use-user-apps-queries', () => ({
   useUserAppStore: () => store,
-  useInstallUserApp: () => ({ mutateAsync: vi.fn() }),
+  useInstallUserApp: () => ({ mutateAsync: mutations.install }),
   useUninstallUserApp: () => ({ mutateAsync: vi.fn() }),
-  useConsentUserAppScopes: () => ({ mutateAsync: vi.fn() }),
+  useConsentUserAppScopes: () => ({ mutateAsync: mutations.consent }),
   SubscriptionRequiredError: class extends Error {},
 }));
-vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => false, isOwner: false }) }));
-vi.mock('@/components/weldapps/user-app-consent-dialog', () => ({ UserAppConsentDialog: () => null }));
+vi.mock('@weldsuite/permissions/react', () => ({
+  usePermissions: () => ({ can: () => access.canManage, isOwner: false }),
+}));
+// The dialog stands in as the fields it lists and its confirm button.
+vi.mock('@/components/weldapps/user-app-consent-dialog', () => ({
+  UserAppConsentDialog: ({ customFields = [], onConfirm }: { customFields?: { slug: string }[]; onConfirm: () => void }) => (
+    <div role="dialog">
+      <span>fields: {customFields.map((field) => field.slug).join(',')}</span>
+      <button type="button" onClick={onConfirm}>
+        confirm
+      </button>
+    </div>
+  ),
+}));
 vi.mock('@/lib/router', () => ({
   Link: ({ href, children }: { href: string; children?: React.ReactNode }) => <a href={href}>{children}</a>,
 }));
@@ -50,6 +64,50 @@ afterEach(() => {
   cleanup();
   store.data = [];
   store.isLoading = false;
+  access.canManage = false;
+  mutations.install.mockReset();
+  mutations.consent.mockReset();
+});
+
+const height = { entityType: 'person' as const, slug: 'height_cm', name: 'Height (cm)', fieldType: 'number' as const };
+const weight = { entityType: 'person' as const, slug: 'weight_kg', name: 'Weight (kg)', fieldType: 'number' as const };
+
+describe('custom fields an app declares', () => {
+  it('are approved with the install', async () => {
+    access.canManage = true;
+    store.data = [userApp({ manifest: { customFields: [height, { slug: 'not a field' }] } })];
+    wrap(<CustomAppsSection />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Install' }));
+    expect(screen.getByText('fields: height_cm')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'confirm' }));
+
+    await waitFor(() =>
+      expect(mutations.install).toHaveBeenCalledWith({
+        id: 'uapp_1',
+        grantedScopes: [],
+        approvedCustomFields: ['person.height_cm'],
+      }),
+    );
+  });
+
+  it('make an update need approval, which adds the missing ones', async () => {
+    access.canManage = true;
+    store.data = [userApp({ isInstalled: true, pendingScopes: null, pendingCustomFields: [weight] })];
+    wrap(<CustomAppsSection />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Update needs approval' }));
+    expect(screen.getByText('fields: weight_kg')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'confirm' }));
+
+    await waitFor(() =>
+      expect(mutations.consent).toHaveBeenCalledWith({
+        id: 'uapp_1',
+        approvedScopes: [],
+        approvedCustomFields: ['person.weight_kg'],
+      }),
+    );
+  });
 });
 
 describe('OfficialHostedAppsSection', () => {

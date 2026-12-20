@@ -38,6 +38,7 @@ use weldsuite_schema::tenant::workspace_installed_apps;
 use crate::CoreAppsState;
 use crate::access::{AppsError, AppsResult, Caller, OrInternal, answer, validate};
 use crate::bundle_access::invalidate_bundle_access;
+use crate::custom_fields;
 use crate::publish::{
     adopt_official_system_installs, dispatch_lifecycle_webhook, invalidate_asset_cache,
     is_official_publisher_workspace, mint_app_token, now_tz, publish_app_version, row,
@@ -366,12 +367,18 @@ async fn create(
 
 // ── the store ────────────────────────────────────────────────────────────────
 
-/// Install state of `apps` in the caller's workspace: `(isInstalled, pendingScopes)`.
+/// An app's state in the caller's workspace, as the store lists it.
+struct InstallState {
+    installed: bool,
+    pending_scopes: Value,
+}
+
+/// Install state of `apps` in the caller's workspace.
 async fn install_states(
     caller: &Caller,
     master: &PgPool,
     apps: &[Value],
-) -> Result<Vec<(bool, Value)>, DbErr> {
+) -> Result<Vec<InstallState>, DbErr> {
     let tenant_rows: Vec<(Option<String>, bool)> = workspace_installed_apps::Entity::find()
         .select_only()
         .columns([
@@ -416,16 +423,43 @@ async fn install_states(
                 Some((_, _, Some(pending))) if active => pending.clone(),
                 _ => Value::Null,
             };
-            (tenant_active && active, pending)
+            InstallState {
+                installed: tenant_active && active,
+                pending_scopes: pending,
+            }
         })
         .collect())
 }
 
-fn with_install_state(app: Value, (installed, pending): (bool, Value)) -> Value {
+/// The slugs the workspace holds among the fields the installed `apps` declare.
+async fn taken_slugs(
+    caller: &Caller,
+    apps: &[Value],
+    states: &[InstallState],
+) -> Result<custom_fields::TakenSlugs, DbErr> {
+    let declared: Vec<_> = apps
+        .iter()
+        .zip(states)
+        .filter(|(_, state)| state.installed)
+        .flat_map(|(app, _)| custom_fields::declared(app))
+        .collect();
+    custom_fields::TakenSlugs::of(&caller.db, &declared).await
+}
+
+/// The store listing with the workspace's state: `isInstalled`,
+/// `pendingScopes` and, for an installed app, `pendingCustomFields` (the
+/// declared fields the workspace doesn't have yet).
+fn with_install_state(app: Value, state: InstallState, taken: &custom_fields::TakenSlugs) -> Value {
+    let pending_fields = if state.installed {
+        custom_fields::pending(&app, taken)
+    } else {
+        Value::Array(Vec::new())
+    };
     let mut listing = store_listing(app);
     if let Value::Object(fields) = &mut listing {
-        fields.insert("isInstalled".to_owned(), Value::Bool(installed));
-        fields.insert("pendingScopes".to_owned(), pending);
+        fields.insert("isInstalled".to_owned(), Value::Bool(state.installed));
+        fields.insert("pendingScopes".to_owned(), state.pending_scopes);
+        fields.insert("pendingCustomFields".to_owned(), pending_fields);
     }
     listing
 }
@@ -453,10 +487,13 @@ async fn store(State(state): State<CoreAppsState>, caller: Caller) -> Response {
             let states = install_states(&caller, &master, &apps)
                 .await
                 .or_internal("Failed to list app store")?;
+            let taken = taken_slugs(&caller, &apps, &states)
+                .await
+                .or_internal("Failed to list app store")?;
             let data: Vec<Value> = apps
                 .into_iter()
                 .zip(states)
-                .map(|(app, state)| with_install_state(app, state))
+                .map(|(app, state)| with_install_state(app, state, &taken))
                 .collect();
             let total = u64::try_from(data.len()).unwrap_or(0);
             Ok(List::new(data, Pagination::new(total, false, None)).into_response())
@@ -511,7 +548,18 @@ async fn store_detail(
                 Some((_, Some(pending))) if active => pending,
                 _ => Value::Null,
             };
-            let data = with_install_state(app, (tenant_active == Some(true) && active, pending));
+            let state = InstallState {
+                installed: tenant_active == Some(true) && active,
+                pending_scopes: pending,
+            };
+            let taken = taken_slugs(
+                &caller,
+                std::slice::from_ref(&app),
+                std::slice::from_ref(&state),
+            )
+            .await
+            .or_internal(FAILED)?;
+            let data = with_install_state(app, state, &taken);
             Ok(Data(data).into_response())
         }
         .await,
@@ -1407,7 +1455,8 @@ async fn install(
     answer(
         async {
             const FAILED: &str = "Failed to install app";
-            let granted = validate(&headers, &body, schemas::install)?;
+            let approval = validate(&headers, &body, schemas::install)?;
+            let granted = approval.scopes;
             let master = caller.master(&state);
             let app = live_app(&master, &id).await.or_internal(FAILED)?;
             let Some(app) = app.filter(|app| is_installable_here(app, &caller.workspace_id)) else {
@@ -1419,6 +1468,23 @@ async fn install(
                     "grantedScopes must cover all scopes requested by the app",
                 )
                 .into());
+            }
+            let declared = custom_fields::declared(&app);
+            if !declared
+                .iter()
+                .all(|field| approval.custom_fields.contains(&field.key()))
+            {
+                return Err(ApiError::conflict(
+                    "approvedCustomFields must cover all custom fields the app declares",
+                )
+                .into());
+            }
+            let new_fields = custom_fields::TakenSlugs::of(&caller.db, &declared)
+                .await
+                .or_internal(FAILED)?
+                .missing(declared);
+            if !new_fields.is_empty() && !caller.can(custom_fields::FIELDS_PERMISSION) {
+                return Err(fields_forbidden().into());
             }
             let existing = user_app_installs::Entity::find()
                 .filter(user_app_installs::Column::AppId.eq(&id))
@@ -1449,6 +1515,10 @@ async fn install(
                 }
             }
 
+            // The fields first: a retry after a later failure finds them.
+            let created_fields = custom_fields::create(&state, &caller, &id, &new_fields)
+                .await
+                .or_internal(FAILED)?;
             let at = now_tz();
             let now = iso_timestamp(at);
             let install =
@@ -1496,6 +1566,7 @@ async fn install(
                     "name": app["name"],
                     "installId": install_id,
                     "grantedScopes": granted,
+                    "createdCustomFields": created_fields,
                 }),
             );
             state.events.tracker().spawn(dispatch_lifecycle_webhook(
@@ -1732,7 +1803,8 @@ async fn consent(
     answer(
         async {
             const FAILED: &str = "Failed to record consent";
-            let approved = validate(&headers, &body, schemas::consent)?;
+            let approval = validate(&headers, &body, schemas::consent)?;
+            let approved = approval.scopes;
             let master = orm(&caller.master(&state));
             let install = user_app_installs::Entity::find()
                 .filter(user_app_installs::Column::AppId.eq(&id))
@@ -1751,6 +1823,11 @@ async fn consent(
                 )
                 .into());
             }
+            let new_fields =
+                approved_new_fields(&caller, &state, &id, &approval.custom_fields).await?;
+            let created_fields = custom_fields::create(&state, &caller, &id, &new_fields)
+                .await
+                .or_internal(FAILED)?;
             let granted = union_scopes(&string_list(install.granted_scopes.as_ref()), &approved);
             let remainder = diff_scopes(&pending, &approved);
             let install_id = install.id;
@@ -1789,12 +1866,61 @@ async fn consent(
                     "installId": install_id,
                     "grantedScopes": granted,
                     "pendingScopes": updated["pendingScopes"],
+                    "createdCustomFields": created_fields,
                 }),
             );
             Ok(Data(updated).into_response())
         }
         .await,
     )
+}
+
+fn fields_forbidden() -> ApiError {
+    ApiError::new(
+        http::StatusCode::FORBIDDEN,
+        "FORBIDDEN",
+        "Adding this app's custom fields needs the settings:manage permission",
+    )
+}
+
+/// The approved fields (`<entityType>.<slug>`) of the app's live version
+/// that the workspace doesn't have yet. A key the app doesn't declare is a 400.
+async fn approved_new_fields(
+    caller: &Caller,
+    state: &CoreAppsState,
+    app_id: &str,
+    approved: &[String],
+) -> AppsResult<Vec<weldsuite_apps_domain::schemas::AppCustomField>> {
+    const FAILED: &str = "Failed to record consent";
+    if approved.is_empty() {
+        return Ok(Vec::new());
+    }
+    let app = live_app(&caller.master(state), app_id)
+        .await
+        .or_internal(FAILED)?
+        .ok_or_else(|| app_not_found(app_id))?;
+    let declared = custom_fields::declared(&app);
+    if !approved
+        .iter()
+        .all(|key| declared.iter().any(|field| field.key() == *key))
+    {
+        return Err(ApiError::bad_request(
+            "approvedCustomFields must be custom fields the app declares",
+        )
+        .into());
+    }
+    let chosen = declared
+        .into_iter()
+        .filter(|field| approved.contains(&field.key()))
+        .collect::<Vec<_>>();
+    let new_fields = custom_fields::TakenSlugs::of(&caller.db, &chosen)
+        .await
+        .or_internal(FAILED)?
+        .missing(chosen);
+    if !new_fields.is_empty() && !caller.can(custom_fields::FIELDS_PERMISSION) {
+        return Err(fields_forbidden().into());
+    }
+    Ok(new_fields)
 }
 
 // ── OAuth client ─────────────────────────────────────────────────────────────

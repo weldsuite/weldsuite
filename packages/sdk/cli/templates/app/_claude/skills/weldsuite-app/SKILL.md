@@ -26,6 +26,7 @@ Lives at the project root. Validated by the CLI on deploy and again server-side.
 | `collections` | array | no | Document-storage collections the app uses. Each: `name` (`^[a-z][a-z0-9_-]*$`, 1–100 chars, required) + optional `description` (≤500). Max 50. Declare every collection referenced in code. |
 | `navigation` | array | no | **Module sidebar items.** The platform renders the same sidebar chrome as first-party apps — you declare items only, you do not build a sidebar UI. Each: `id` (kebab/snake, ≤50), `label` (≤100), `path` (app-relative, `/` or `/products`), optional `icon` (Lucide name), optional `permission` (`object:action`), optional `group` (defaults to “General”). Max 50. Host URL is `/apps/{code}{path}`; the host sends `init.path` and `route` events so your app can switch views. |
 | `agentTools` | array | no | Tools the app exposes to WeldAgent (AI). Each: `name` (snake_case, ≤64), `description` (1–1000), optional `parameters` (JSON Schema object), and `action`: `{ type: 'storage.list' \| 'storage.create' \| 'storage.update' \| 'storage.delete' \| 'api.request', collection?, method?, path? }`. `collection` for `storage.*` actions; `method` + `path` for `api.request`. Max 50. |
+| `customFields` | array | no | Custom fields the app needs on workspace records. Each: `entityType` (`company`, `person`, `opportunity`, `conversation`, `task`, `project` or `employee`), `slug` (snake_case, ≤100), `name` (1–100), `fieldType` (`text`, `textarea`, `number`, `date`, `boolean`, `single_select`, `multi_select`, `url`, `email`, `phone`, `currency`, `rating`), optional `description` (≤500), `options` (`[{ label, value, color? }]`, required for the select types), `required`, `group` and `sortOrder`. Max 50. The admin approves them with the install (or an update that adds some); a field the workspace already has, or deleted, is left as it is. Read and write the values through the record's `customFields`. |
 | `pricing` | object | no | `{ type: 'free' \| 'subscription', monthlyPrice?: 0–10000, currency?: 3-letter code }`. |
 | `websiteUrl` | string | no | Public https URL shown on the store listing. |
 | `privacyUrl` | string | no | Privacy policy URL shown on the store listing. |
@@ -196,6 +197,7 @@ Env: `WELD_API_KEY` (a `wsk_…` workspace API key with `user-apps:manage`, from
 
 - [ ] `npm run build` and `npm run typecheck` pass (strict TS, no `any`, no `@ts-ignore`).
 - [ ] Every storage collection used in code is declared in `weldapp.json` → `collections`.
+- [ ] Every custom field the app reads or writes on a record is declared in `weldapp.json` → `customFields`.
 - [ ] Every non-storage API call is covered by a scope in `weldapp.json` → `scopes` (narrowest possible).
 - [ ] UI respects both themes (`light` and `dark` via `data-theme`) and renders sensibly while `status` is `connecting` / `error`.
 - [ ] `update()` calls send the **full document** (PATCH replaces, not merges).

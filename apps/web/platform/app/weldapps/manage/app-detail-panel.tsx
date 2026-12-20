@@ -35,6 +35,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import type { TranslationNamespaces } from '@/lib/i18n';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { UserAppConsentDialog } from '@/components/weldapps/user-app-consent-dialog';
+import { customFieldKey, declaredCustomFields } from '@/lib/apps/custom-fields';
 import {
   useUserApp,
   useUserAppVersions,
@@ -322,7 +323,11 @@ export function AppDetailPanel({ appId, open, onOpenChange, onDeleted }: Readonl
   const handleInstall = async () => {
     if (!app) return;
     try {
-      await installMutation.mutateAsync({ id: app.id, grantedScopes: app.requestedScopes });
+      await installMutation.mutateAsync({
+        id: app.id,
+        grantedScopes: app.requestedScopes,
+        approvedCustomFields: declaredCustomFields(app.manifest).map(customFieldKey),
+      });
       toast.success(format(wa.store.installSuccess, { name: app.name }));
       setInstallConsentOpen(false);
     } catch (error) {
@@ -491,6 +496,7 @@ export function AppDetailPanel({ appId, open, onOpenChange, onDeleted }: Readonl
             onOpenChange={setInstallConsentOpen}
             appName={app.name}
             scopes={app.requestedScopes}
+            customFields={declaredCustomFields(app.manifest)}
             mode="install"
             onConfirm={handleInstall}
           />

@@ -20,6 +20,40 @@ const SLUG_MESSAGE: &str = "lowercase letters, digits, dashes, underscores";
 const GIT_REPOSITORY_MESSAGE: &str = "a GitHub repository as owner/name";
 const GIT_BRANCH_MESSAGE: &str = "a branch name";
 const GIT_WORKFLOW_MESSAGE: &str = "a workflow file name, such as deploy-weld-app.yml";
+const SELECT_OPTIONS_MESSAGE: &str = "a select field needs at least one option";
+const DUPLICATE_FIELD_MESSAGE: &str = "each entityType and slug may be declared once";
+
+/// The records an app may add custom fields to: the types Settings → Custom
+/// fields offers.
+pub const APP_CUSTOM_FIELD_ENTITY_TYPES: [&str; 7] = [
+    "company",
+    "person",
+    "opportunity",
+    "conversation",
+    "task",
+    "project",
+    "employee",
+];
+
+/// The field types an app may declare: those that need no workspace-specific
+/// configuration (not `file`, `user_ref` or `entity_ref`).
+pub const APP_CUSTOM_FIELD_TYPES: [&str; 12] = [
+    "text",
+    "textarea",
+    "number",
+    "date",
+    "boolean",
+    "single_select",
+    "multi_select",
+    "url",
+    "email",
+    "phone",
+    "currency",
+    "rating",
+];
+
+/// How many custom fields one manifest may declare.
+pub const MAX_APP_CUSTOM_FIELDS: usize = 50;
 
 /// The branch a connection deploys from when none is given.
 pub const DEFAULT_GIT_BRANCH: &str = "main";
@@ -291,15 +325,43 @@ pub fn git_connection(issues: &mut Issues, body: &Map<String, Value>) -> GitConn
 // ── small bodies ─────────────────────────────────────────────────────────────
 
 /// `installUserAppSchema`: `grantedScopes`, default `[]`.
-pub fn install(issues: &mut Issues, body: &Map<String, Value>) -> Vec<String> {
-    scope_list(issues, body, "grantedScopes", Presence::Optional)
-        .into_option()
-        .unwrap_or_default()
+pub fn install(issues: &mut Issues, body: &Map<String, Value>) -> Approval {
+    Approval {
+        scopes: scope_list(issues, body, "grantedScopes", Presence::Optional)
+            .into_option()
+            .unwrap_or_default(),
+        custom_fields: custom_field_keys(issues, body),
+    }
 }
 
-/// `consentUserAppScopesSchema`: `approvedScopes`.
-pub fn consent(issues: &mut Issues, body: &Map<String, Value>) -> Vec<String> {
-    scope_list(issues, body, "approvedScopes", Presence::Required)
+/// `consentUserAppScopesSchema`: `approvedScopes` and `approvedCustomFields`.
+pub fn consent(issues: &mut Issues, body: &Map<String, Value>) -> Approval {
+    Approval {
+        scopes: scope_list(issues, body, "approvedScopes", Presence::Required)
+            .into_option()
+            .unwrap_or_default(),
+        custom_fields: custom_field_keys(issues, body),
+    }
+}
+
+/// What an admin approves when installing an app or an update of it.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Approval {
+    pub scopes: Vec<String>,
+    /// The declared custom fields, as `<entityType>.<slug>` ([`AppCustomField::key`]).
+    pub custom_fields: Vec<String>,
+}
+
+fn custom_field_keys(issues: &mut Issues, body: &Map<String, Value>) -> Vec<String> {
+    issues
+        .list(
+            body,
+            "approvedCustomFields",
+            Presence::Optional,
+            None,
+            Some(MAX_APP_CUSTOM_FIELDS),
+            |issues, item| issues.item_text(item, Text::length(Some(1), Some(200))),
+        )
         .into_option()
         .unwrap_or_default()
 }
@@ -507,6 +569,20 @@ fn read_manifest(issues: &mut Issues, body: &Map<String, Value>) {
             Some(())
         },
     );
+    let declared = issues.list(
+        body,
+        "customFields",
+        Presence::Optional,
+        None,
+        Some(MAX_APP_CUSTOM_FIELDS),
+        custom_field_item,
+    );
+    if let Field::Set(declared) = declared {
+        let mut seen = std::collections::HashSet::new();
+        if !declared.iter().all(|key| seen.insert(key)) {
+            issues.custom("customFields", DUPLICATE_FIELD_MESSAGE);
+        }
+    }
     let _ = issues.nested(body, "pricing", Presence::Optional, |issues, pricing| {
         let _ = issues.choice(
             pricing,
@@ -544,6 +620,172 @@ fn read_manifest(issues: &mut Issues, body: &Map<String, Value>) {
         WEBHOOK_MESSAGE,
     );
     let _ = issues.boolean(body, "mobile", Presence::Optional);
+}
+
+/// One `customFields` entry, as `(entityType, slug)` when it is valid.
+fn custom_field_item(issues: &mut Issues, item: &Value) -> Option<(String, String)> {
+    let fields = issues.object(item)?;
+    let entity_type = issues.choice(
+        fields,
+        "entityType",
+        Presence::Required,
+        &APP_CUSTOM_FIELD_ENTITY_TYPES,
+    );
+    let slug = issues.pattern(
+        fields,
+        "slug",
+        Presence::Required,
+        Some(1),
+        Some(100),
+        |text| SNAKE.is_match(text),
+        "lowercase snake_case",
+    );
+    let _ = issues.text(fields, "name", Presence::Required, Some(1), Some(100));
+    let _ = issues.text(fields, "description", Presence::Optional, None, Some(500));
+    let field_type = issues.choice(
+        fields,
+        "fieldType",
+        Presence::Required,
+        &APP_CUSTOM_FIELD_TYPES,
+    );
+    let options = issues.list(
+        fields,
+        "options",
+        Presence::Optional,
+        None,
+        Some(100),
+        |issues, item| {
+            let option = issues.object(item)?;
+            let _ = issues.text(option, "label", Presence::Required, Some(1), Some(100));
+            let _ = issues.text(option, "value", Presence::Required, Some(1), Some(100));
+            let _ = issues.text(option, "color", Presence::Optional, None, Some(30));
+            Some(())
+        },
+    );
+    let _ = issues.boolean(fields, "required", Presence::Optional);
+    let _ = issues.text(fields, "group", Presence::Optional, None, Some(100));
+    let _ = issues.whole_number(
+        fields,
+        "sortOrder",
+        Presence::Optional,
+        Number {
+            min: Some(0.0),
+            max: Some(10_000.0),
+            ..Number::default()
+        },
+    );
+    let is_select = field_type.as_set().is_some_and(|t| is_select_type(t));
+    let usable = options.as_set().is_some() && has_usable_options(fields.get("options"));
+    if is_select && !usable {
+        issues.custom("options", SELECT_OPTIONS_MESSAGE);
+    }
+    Some((entity_type.into_option()?, slug.into_option()?))
+}
+
+fn is_select_type(field_type: &str) -> bool {
+    matches!(field_type, "single_select" | "multi_select")
+}
+
+/// A select field's options hold one with a label and a value (trimmed), as
+/// Settings → Custom fields requires.
+fn has_usable_options(options: Option<&Value>) -> bool {
+    let filled =
+        |option: &Value, key: &str| !js_trim(option[key].as_str().unwrap_or_default()).is_empty();
+    options.and_then(Value::as_array).is_some_and(|options| {
+        options
+            .iter()
+            .any(|o| filled(o, "label") && filled(o, "value"))
+    })
+}
+
+/// A custom field an app declares (`manifest.customFields[]`): installing the
+/// app, or an admin adding its fields later, creates it in the workspace
+/// unless a field with its entity type and slug is already there.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AppCustomField {
+    pub entity_type: String,
+    pub slug: String,
+    pub name: String,
+    pub description: Option<String>,
+    pub field_type: String,
+    /// `[{ label, value, color? }]` for a select field.
+    pub options: Option<Value>,
+    pub required: bool,
+    pub group: Option<String>,
+    pub sort_order: i32,
+}
+
+impl AppCustomField {
+    /// `<entityType>.<slug>`: how an approval names the field.
+    pub fn key(&self) -> String {
+        format!("{}.{}", self.entity_type, self.slug)
+    }
+
+    /// The field as the manifest declares it (camelCase), for listings and
+    /// entity events.
+    pub fn to_json(&self) -> Value {
+        let mut field = Map::new();
+        field.insert(
+            "entityType".to_owned(),
+            Value::String(self.entity_type.clone()),
+        );
+        field.insert("slug".to_owned(), Value::String(self.slug.clone()));
+        field.insert("name".to_owned(), Value::String(self.name.clone()));
+        if let Some(description) = &self.description {
+            field.insert("description".to_owned(), Value::String(description.clone()));
+        }
+        field.insert(
+            "fieldType".to_owned(),
+            Value::String(self.field_type.clone()),
+        );
+        if let Some(options) = &self.options {
+            field.insert("options".to_owned(), options.clone());
+        }
+        field.insert("required".to_owned(), Value::Bool(self.required));
+        if let Some(group) = &self.group {
+            field.insert("group".to_owned(), Value::String(group.clone()));
+        }
+        field.insert("sortOrder".to_owned(), Value::from(self.sort_order));
+        Value::Object(field)
+    }
+}
+
+/// The custom fields a stored (validated) manifest declares. An entry that
+/// doesn't read as one is skipped, never guessed at.
+pub fn app_custom_fields(manifest: &Value) -> Vec<AppCustomField> {
+    let text = |entry: &Value, key: &str| entry[key].as_str().map(str::to_owned);
+    manifest["customFields"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|entry| {
+            let entity_type = text(entry, "entityType")?;
+            let field_type = text(entry, "fieldType")?;
+            if !APP_CUSTOM_FIELD_ENTITY_TYPES.contains(&entity_type.as_str())
+                || !APP_CUSTOM_FIELD_TYPES.contains(&field_type.as_str())
+            {
+                return None;
+            }
+            if is_select_type(&field_type) && !has_usable_options(entry.get("options")) {
+                return None;
+            }
+            Some(AppCustomField {
+                entity_type,
+                slug: text(entry, "slug").filter(|slug| SNAKE.is_match(slug))?,
+                name: text(entry, "name").filter(|name| !name.trim().is_empty())?,
+                description: text(entry, "description"),
+                field_type,
+                options: entry.get("options").filter(|o| o.is_array()).cloned(),
+                required: entry["required"].as_bool().unwrap_or(false),
+                group: text(entry, "group"),
+                sort_order: entry["sortOrder"]
+                    .as_i64()
+                    .and_then(|n| i32::try_from(n).ok())
+                    .unwrap_or(0),
+            })
+        })
+        .collect()
 }
 
 /// Keep `keys` of `object` (in that order), each through `inner`.
@@ -599,6 +841,7 @@ fn strip_manifest(json: &Value) -> Value {
             "collections",
             "agentTools",
             "navigation",
+            "customFields",
             "pricing",
             "websiteUrl",
             "privacyUrl",
@@ -622,6 +865,24 @@ fn strip_manifest(json: &Value) -> Value {
                 value,
                 &["id", "label", "path", "icon", "permission", "group"],
                 same,
+            ),
+            "customFields" => keep_items(
+                value,
+                &[
+                    "entityType",
+                    "slug",
+                    "name",
+                    "description",
+                    "fieldType",
+                    "options",
+                    "required",
+                    "group",
+                    "sortOrder",
+                ],
+                |key, value| match key {
+                    "options" => keep_items(value, &["label", "value", "color"], same),
+                    _ => value.clone(),
+                },
             ),
             "pricing" => match value {
                 Value::Object(pricing) => {
@@ -705,6 +966,89 @@ mod tests {
             manifest(&json!([])).expect_err("invalid"),
             json!({ "formErrors": ["Expected object, received array"], "fieldErrors": {} })
         );
+    }
+
+    fn with_fields(fields: &Value) -> Value {
+        json!({ "code": "weldcoach", "name": "WeldCoach", "version": "1.0.0", "customFields": fields })
+    }
+
+    #[test]
+    fn manifests_declare_custom_fields() {
+        let height = json!({
+            "entityType": "person",
+            "slug": "height_cm",
+            "name": "Height (cm)",
+            "fieldType": "number",
+            "group": "WeldCoach",
+            "sortOrder": 0,
+            "extra": true,
+        });
+        let plan = json!({
+            "entityType": "person",
+            "slug": "plan",
+            "name": "Plan",
+            "fieldType": "single_select",
+            "options": [{ "label": "Monthly", "value": "monthly", "rank": 1 }],
+        });
+        let parsed = manifest(&with_fields(&json!([height, plan]))).expect("a valid manifest");
+        assert_eq!(parsed["customFields"][0].get("extra"), None);
+        assert_eq!(parsed["customFields"][1]["options"][0].get("rank"), None);
+
+        let fields = app_custom_fields(&parsed);
+        assert_eq!(fields.len(), 2);
+        assert_eq!(fields[0].slug, "height_cm");
+        assert_eq!(fields[0].group.as_deref(), Some("WeldCoach"));
+        assert!(!fields[0].required);
+        assert_eq!(fields[1].field_type, "single_select");
+        assert!(fields[1].options.is_some());
+        assert_eq!(fields[0].key(), "person.height_cm");
+        assert_eq!(fields[0].to_json()["sortOrder"], 0);
+        assert_eq!(fields[1].to_json().get("group"), None);
+    }
+
+    #[test]
+    fn custom_fields_are_refused_when_the_workspace_could_not_take_them() {
+        let refused = |field: Value| manifest(&with_fields(&json!([field]))).is_err();
+        let base =
+            json!({ "entityType": "person", "slug": "plan", "name": "Plan", "fieldType": "text" });
+        assert!(!refused(base.clone()));
+        let with = |key: &str, value: Value| {
+            let mut field = base.clone();
+            field[key] = value;
+            field
+        };
+        assert!(refused(with("entityType", json!("invoice"))));
+        assert!(refused(with("fieldType", json!("entity_ref"))));
+        assert!(refused(with("slug", json!("Plan Name"))));
+        assert!(refused(with("name", json!(""))));
+        assert!(refused(with("fieldType", json!("multi_select"))));
+        assert!(refused(with("sortOrder", json!(-1))));
+        let blank_option = json!({ "entityType": "person", "slug": "plan", "name": "Plan",
+            "fieldType": "single_select", "options": [{ "label": " ", "value": "x" }] });
+        assert!(refused(blank_option));
+
+        let twice = manifest(&with_fields(&json!([base, base]))).expect_err("a duplicate");
+        assert!(twice.to_string().contains(DUPLICATE_FIELD_MESSAGE));
+        let no_options = manifest(&with_fields(&json!([with(
+            "fieldType",
+            json!("single_select")
+        )])))
+        .expect_err("a select without options");
+        assert!(no_options.to_string().contains(SELECT_OPTIONS_MESSAGE));
+    }
+
+    #[test]
+    fn stored_manifests_yield_only_fields_that_read_as_such() {
+        let stored = json!({ "customFields": [
+            { "entityType": "person", "slug": "ok", "name": "Ok", "fieldType": "text" },
+            { "entityType": "invoice", "slug": "no", "name": "No", "fieldType": "text" },
+            { "entityType": "person", "slug": "no", "name": " ", "fieldType": "text" },
+            "nonsense",
+        ]});
+        let fields = app_custom_fields(&stored);
+        assert_eq!(fields.len(), 1);
+        assert_eq!(fields[0].slug, "ok");
+        assert_eq!(app_custom_fields(&json!({})), Vec::<AppCustomField>::new());
     }
 
     #[test]

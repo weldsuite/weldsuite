@@ -10,6 +10,7 @@ import { Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { UserAppConsentDialog } from '@/components/weldapps/user-app-consent-dialog';
+import { customFieldKey, declaredCustomFields } from '@/lib/apps/custom-fields';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { cn } from '@/lib/utils';
 import {
@@ -168,7 +169,8 @@ function UserAppActions({
   const { t } = useI18n();
   const wa = t.weldapps;
   const installed = isInstalled(app);
-  const needsApproval = installed && (app.pendingScopes?.length ?? 0) > 0;
+  const needsApproval =
+    installed && ((app.pendingScopes?.length ?? 0) > 0 || (app.pendingCustomFields?.length ?? 0) > 0);
 
   return (
     <div className="flex items-center gap-2 mt-auto pt-1">
@@ -282,7 +284,11 @@ function UserAppStoreGrid({
     if (!installTarget) return;
     setLoadingCode(installTarget.code);
     try {
-      await installMutation.mutateAsync({ id: installTarget.id, grantedScopes: installTarget.requestedScopes });
+      await installMutation.mutateAsync({
+        id: installTarget.id,
+        grantedScopes: installTarget.requestedScopes,
+        approvedCustomFields: declaredCustomFields(installTarget.manifest).map(customFieldKey),
+      });
       toast.success(format(wa.store.installSuccess, { name: installTarget.name }));
       setInstallTarget(null);
     } catch (error) {
@@ -303,6 +309,7 @@ function UserAppStoreGrid({
       await consentMutation.mutateAsync({
         id: updateTarget.id,
         approvedScopes: updateTarget.pendingScopes ?? [],
+        approvedCustomFields: (updateTarget.pendingCustomFields ?? []).map(customFieldKey),
       });
       toast.success(format(wa.store.installSuccess, { name: updateTarget.name }));
       setUpdateTarget(null);
@@ -383,6 +390,7 @@ function UserAppStoreGrid({
           onOpenChange={(open) => !open && setInstallTarget(null)}
           appName={installTarget.name}
           scopes={installTarget.requestedScopes}
+          customFields={declaredCustomFields(installTarget.manifest)}
           mode="install"
           onConfirm={handleInstall}
         />
@@ -394,6 +402,7 @@ function UserAppStoreGrid({
           onOpenChange={(open) => !open && setUpdateTarget(null)}
           appName={updateTarget.name}
           scopes={updateTarget.pendingScopes ?? []}
+          customFields={updateTarget.pendingCustomFields ?? []}
           mode="update"
           onConfirm={handleApproveUpdate}
         />
