@@ -1,7 +1,7 @@
 import type { AiFeatureState } from '@weldsuite/app-api-client/schemas/ai-settings';
 import { FilterSelect } from '@weldsuite/ui/components/filter-select';
 import { SettingRow } from '@weldsuite/ui/components/settings-layout';
-import { AiMetaBadge, useAiProviderName } from '@/components/ai/ai-meta-badge';
+import { useAiProviderName } from '@/components/ai/ai-meta-badge';
 import { useI18n } from '@/lib/i18n/provider';
 import { DEFAULT_VALUE, featureChoices, overrideToValue } from './ai-view';
 
@@ -32,7 +32,7 @@ export function FeatureRow({
           label={label}
           description={ta.features.fixed.replace('{provider}', providerName(feature.effective.provider))}
         >
-          <AiMetaBadge ai={feature.effective} hideIcon />
+          {null}
         </SettingRow>
       </div>
     );
@@ -50,12 +50,9 @@ export function FeatureRow({
     <div data-testid={`ai-feature-${feature.id}`}>
       <SettingRow
         label={label}
-        description={
-          <span className="flex flex-wrap items-center gap-2">
-            {ta.features.runsOn.replace('{model}', feature.effective.model)}
-            <AiMetaBadge ai={feature.effective} hideIcon />
-          </span>
-        }
+        description={`${ta.features.runsOn.replace('{model}', feature.effective.model)} · ${
+          feature.effective.region === 'eu' ? ta.badge.eu : ta.badge.outsideEu
+        }`}
       >
         <FilterSelect
           ariaLabel={label}

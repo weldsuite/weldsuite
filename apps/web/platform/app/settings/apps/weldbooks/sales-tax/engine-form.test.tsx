@@ -199,10 +199,10 @@ describe('EngineForm: choosing an engine', () => {
     expect(api.put).not.toHaveBeenCalled();
   });
 
-  it('keeps the save button off until something changed', async () => {
+  it('shows the save button only once something changed', async () => {
     const user = userEvent.setup();
     await renderForm(avalaraStored);
-    expect(screen.getByRole('button', { name: te.save })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: te.save })).not.toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: /Manual/ }));
     expect(screen.getByRole('button', { name: te.save })).toBeEnabled();
   });

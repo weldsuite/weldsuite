@@ -5,6 +5,7 @@ import { useRouter, useParams } from '@/lib/router';
 import { useBlocker } from '@tanstack/react-router';
 import { Loader2, ChevronLeft } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -289,6 +290,16 @@ export default function RoleDetailPage() {
     );
   };
 
+  /** Puts the name, description, permissions and apps back as the role has them. */
+  const discardChanges = () => {
+    if (!role) return;
+    setName(role.name);
+    setDescription(role.description || '');
+    setServerNameProblem(null);
+    setGrantedPermissions(new Set(initialGrants));
+    setGrantedApps(new Set(role.apps || []));
+  };
+
   const hasChanges = React.useMemo(() => {
     if (!role) return false;
     return (
@@ -385,12 +396,6 @@ export default function RoleDetailPage() {
             {roleSummary(t, role.memberCount, grantedPermissions.size, grantedApps.size)}
           </p>
         </div>
-        {editable && (
-          <Button onClick={handleSave} disabled={saving || !hasChanges || Boolean(nameProblem)} size="sm" className="shadow-none">
-            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {t('sweep.settings.roleDetail.saveChanges')}
-          </Button>
-        )}
       </div>
 
       {/* Role info */}
@@ -552,6 +557,17 @@ export default function RoleDetailPage() {
             </div>
           </div>
         </>
+      )}
+
+      {editable && (
+        <FloatingSaveBar
+          dirty={hasChanges}
+          saving={saving}
+          saveDisabled={Boolean(nameProblem)}
+          onSave={() => void handleSave()}
+          onCancel={discardChanges}
+          saveLabel={t('sweep.settings.roleDetail.saveChanges')}
+        />
       )}
 
       <Dialog

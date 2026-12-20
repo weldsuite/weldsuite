@@ -156,6 +156,8 @@ export const settings = {
       },
       language: {
         title: 'Language',
+        searchPlaceholder: 'Search language...',
+        noResults: 'No language found.',
       },
       messages: {
         themeError: 'Failed to save theme preference',
@@ -1221,6 +1223,18 @@ export const settings = {
         noneOfferedTitle: 'No integrations on this edition yet',
         noneOfferedDescription: "Third-party integrations need services this edition doesn't run yet.",
         connected: 'Connected',
+        searchPlaceholder: 'Search integrations',
+        filters: {
+          status: 'Status',
+          notConnected: 'Not connected',
+          category: 'Category',
+          dataLocation: 'Data location',
+          staysInEu: 'Stays in the EU',
+          leavesEu: 'Leaves the EU',
+        },
+        noMatchTitle: 'No integrations match',
+        noMatchDescription: 'Try another search or remove a filter',
+        clearFilters: 'Clear filters',
         categories: {
           crm: 'CRM',
           ecommerce: 'E-Commerce',
@@ -2051,6 +2065,8 @@ export const settings = {
       loadFailed: 'The legal entities could not be loaded.',
       retry: 'Try again',
       add: 'Add legal entity',
+      searchPlaceholder: 'Search legal entities',
+      clearSearch: 'Clear search',
       filters: {
         status: 'Status',
         active: 'Active',
@@ -2077,6 +2093,7 @@ export const settings = {
         description: 'Add your company. The first legal entity becomes the default one.',
         archivedTitle: 'No legal entities match',
         archivedDescription: 'There are no archived legal entities. Remove the filter to see the active ones.',
+        noMatchDescription: 'Try another search or remove the filter.',
       },
       create: {
         title: 'Add legal entity',
@@ -3893,6 +3910,8 @@ export const settings = {
       loading: 'Loading...',
       noTemplates: 'No templates yet.',
       noTemplatesForEntity: 'No templates yet for {entity}.',
+      searchPlaceholder: 'Search templates',
+      noMatch: 'No templates match your search.',
       openMenu: 'Open menu',
       menu: {
         edit: 'Edit',
@@ -4017,6 +4036,12 @@ export const settings = {
       emptyDescription: 'Create your first webhook to start receiving events at your endpoint',
       create: 'Create Webhook',
       searchPlaceholder: 'Search webhooks...',
+      filters: {
+        event: 'Event',
+      },
+      noMatchTitle: 'No webhooks match',
+      noMatchDescription: 'Try another search or remove a filter',
+      clearFilters: 'Clear filters',
       columns: {
         name: 'Name',
         url: 'URL',
@@ -4262,6 +4287,28 @@ export const settings = {
       leavesEu: 'Leaves the EU',
       statusOn: 'On',
       statusOff: 'Off',
+      searchPlaceholder: 'Search services...',
+      filters: {
+        status: 'Status',
+        account: 'Account',
+        category: 'Category',
+      },
+      account: {
+        weldsuite: "WeldSuite's account",
+        workspace: 'Your own account',
+      },
+      categories: {
+        communication: 'Communication',
+        productivity: 'Productivity',
+        crm: 'CRM',
+        developerTools: 'Developer tools',
+        ecommerce: 'E-commerce',
+        domains: 'Domains',
+        other: 'Other',
+      },
+      noMatchTitle: 'No services match',
+      noMatchDescription: 'Try another search or filter.',
+      clearFilters: 'Clear filters',
       sections: {
         weldsuite: {
           title: "Run on WeldSuite's account",
@@ -4302,6 +4349,8 @@ export const settings = {
         off: 'These services run outside the EU and are switched off for this workspace, so the features that need them do not work. A workspace owner or admin can switch them on.',
         on: 'Uses {services}, outside the EU, as switched on for this workspace.',
         link: 'Services outside the EU',
+        switchedOff: 'Switched off in {link}. Turn it on there to connect it.',
+        switchedOffReadOnly: 'Switched off in {link}. A workspace owner or admin can turn it on there.',
       },
       countries: {
         US: 'United States',

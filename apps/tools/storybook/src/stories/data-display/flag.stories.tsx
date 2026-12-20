@@ -3,9 +3,11 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Flag } from '@weldsuite/ui/components/flag';
 
 // Stand-in flags drawn here; an app passes the ones from `country-flag-icons/react/3x2`.
-function Netherlands({ className, preserveAspectRatio }: { className?: string; preserveAspectRatio?: string }) {
+type StandInProps = Readonly<{ className?: string; preserveAspectRatio?: string }>;
+
+function Netherlands({ className, preserveAspectRatio }: StandInProps) {
   return (
-    <svg viewBox="0 0 3 2" className={className} preserveAspectRatio={preserveAspectRatio}>
+    <svg viewBox="0 0 3 2" className={className} preserveAspectRatio={preserveAspectRatio} aria-hidden="true">
       <rect width="3" height="2" fill="#21468B" />
       <rect width="3" height="1.333" fill="#FFF" />
       <rect width="3" height="0.667" fill="#AE1C28" />
@@ -13,9 +15,9 @@ function Netherlands({ className, preserveAspectRatio }: { className?: string; p
   );
 }
 
-function Japan({ className, preserveAspectRatio }: { className?: string; preserveAspectRatio?: string }) {
+function Japan({ className, preserveAspectRatio }: StandInProps) {
   return (
-    <svg viewBox="0 0 3 2" className={className} preserveAspectRatio={preserveAspectRatio}>
+    <svg viewBox="0 0 3 2" className={className} preserveAspectRatio={preserveAspectRatio} aria-hidden="true">
       <rect width="3" height="2" fill="#FFF" />
       <circle cx="1.5" cy="1" r="0.6" fill="#BC002D" />
     </svg>

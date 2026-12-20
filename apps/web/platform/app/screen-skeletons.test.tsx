@@ -137,13 +137,13 @@ describe('SettingsChromeSkeleton', () => {
 
 describe('getContentWrapperClassName', () => {
   it.each([
-    ['/settings/team/mem_1', 'h-full'],
-    ['/settings/integrations', 'h-full'],
-    ['/settings/integrations/slack', 'h-full'],
-    ['/settings/apps/phone-numbers/new-number', 'h-full'],
-    ['/settings/apps/welddesk/routing', 'h-full'],
-    ['/settings/entities/ent_1/invoice-templates', 'h-full'],
-    ['/settings/entities/ent_1/invoice-templates/tpl_1', 'h-full'],
+    ['/settings/team/mem_1', 'flex-1 min-h-0'],
+    ['/settings/integrations', 'flex-1 min-h-0'],
+    ['/settings/integrations/slack', 'flex-1 min-h-0'],
+    ['/settings/apps/phone-numbers/new-number', 'flex-1 min-h-0'],
+    ['/settings/apps/welddesk/routing', 'flex-1 min-h-0'],
+    ['/settings/entities/ent_1/invoice-templates', 'flex-1 min-h-0'],
+    ['/settings/entities/ent_1/invoice-templates/tpl_1', 'flex-1 min-h-0'],
   ])('gives %s the full width', (pathname, expected) => {
     expect(getContentWrapperClassName(pathname)).toBe(expected);
   });

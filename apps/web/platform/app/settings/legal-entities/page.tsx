@@ -17,6 +17,7 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
+import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import { useLegalEntities } from '@/hooks/queries/use-legal-entities-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { CreateLegalEntityDialog } from './create-dialog';
@@ -36,9 +37,23 @@ export default function LegalEntitiesSettingsPage() {
   const includeArchived =
     !!statusFilter && (statusFilter.value === 'archived') === (statusFilter.operator === 'is');
   const [creating, setCreating] = useState(false);
+  const [search, setSearch] = useState('');
   const legalFormLabel = useLegalFormLabel();
   const { data, isLoading, error, refetch } = useLegalEntities({ includeArchived, enabled: canRead });
-  const rows = includeArchived ? (data ?? []).filter((entity) => !entity.isActive) : (data ?? []);
+  const byStatus = includeArchived ? (data ?? []).filter((entity) => !entity.isActive) : (data ?? []);
+  // The search matches the name, legal name, legal form, country and currency.
+  const query = search.trim().toLowerCase();
+  const rows = query
+    ? byStatus.filter((entity) =>
+        [
+          entity.name,
+          entity.legalName,
+          entity.entityType ? legalFormLabel(entity.entityType) : null,
+          entity.jurisdictionCode,
+          entity.baseCurrency,
+        ].some((text) => text?.toLowerCase().includes(query)),
+      )
+    : byStatus;
   const filterConfigs: FilterConfig[] = [
     {
       field: 'status',
@@ -114,6 +129,24 @@ export default function LegalEntitiesSettingsPage() {
     },
   ];
 
+  // A search that finds nothing offers to clear it; otherwise the list is empty
+  // (or has no archived entities) and the add button is offered.
+  const emptyState = () => {
+    if (query) {
+      return {
+        title: tl.empty.archivedTitle,
+        description: tl.empty.noMatchDescription,
+        action: { label: tl.clearSearch, onClick: () => setSearch('') },
+      };
+    }
+    if (includeArchived) return { title: tl.empty.archivedTitle, description: tl.empty.archivedDescription };
+    return {
+      title: tl.empty.title,
+      description: tl.empty.description,
+      action: canCreate ? { label: tl.add, onClick: () => setCreating(true) } : undefined,
+    };
+  };
+
   let content;
   if (!canRead) {
     content = <EmptyState icon={Lock} title={tl.noAccess} />;
@@ -135,9 +168,7 @@ export default function LegalEntitiesSettingsPage() {
         onRowClick={(entity) => navigate({ to: '/settings/legal-entities/$id', params: { id: entity.id } })}
         emptyState={{
           icon: <Scale className="h-8 w-8" />,
-          title: includeArchived ? tl.empty.archivedTitle : tl.empty.title,
-          description: includeArchived ? tl.empty.archivedDescription : tl.empty.description,
-          action: canCreate && !includeArchived ? { label: tl.add, onClick: () => setCreating(true) } : undefined,
+          ...emptyState(),
         }}
       />
     );
@@ -160,12 +191,15 @@ export default function LegalEntitiesSettingsPage() {
               maxFilters={1}
               onFiltersChange={setActiveFilters}
             />
-            {canCreate && (
-              <Button size="sm" onClick={() => setCreating(true)}>
-                <Plus />
-                {tl.add}
-              </Button>
-            )}
+            <div className="flex items-center gap-2">
+              <ExpandingSearchInput value={search} onChange={setSearch} placeholder={tl.searchPlaceholder} />
+              {canCreate && (
+                <Button size="sm" onClick={() => setCreating(true)}>
+                  <Plus />
+                  {tl.add}
+                </Button>
+              )}
+            </div>
           </div>
         )}
         {content}

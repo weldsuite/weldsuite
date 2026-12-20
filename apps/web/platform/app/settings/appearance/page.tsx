@@ -1,15 +1,18 @@
 import * as React from 'react';
-import { Sun, Moon, Monitor } from 'lucide-react';
+import { Sun, Moon, Monitor, Check, ChevronDown } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Slider } from '@weldsuite/ui/components/slider';
 import { Separator } from '@weldsuite/ui/components/separator';
 import { RadioGroup, RadioGroupItem } from '@weldsuite/ui/components/radio-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
+import { Flag } from '@weldsuite/ui/components/flag';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@weldsuite/ui/components/command';
 import { cn } from '@/lib/utils';
 import { useUserPreferences, useUpdateTheme, useUpdateFontSize } from '@/hooks/queries/use-settings-queries';
 import { useTheme } from '@/hooks/use-theme';
 import { toast } from 'sonner';
-import { pickerLanguages, languageNames, type Language } from '@/lib/i18n/locales';
+import { pickerLanguages, languageNames, localeConfig, type Language } from '@/lib/i18n/locales';
+import { languageFlags } from '@/lib/i18n/language-flags';
 import { useI18n } from '@/lib/i18n/provider';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { SettingsAppearanceSkeleton } from '@/app/settings/skeletons';
@@ -23,6 +26,37 @@ export default function AppearanceSettingsPage() {
   const { language, setLanguage, t } = useI18n();
   const { getClient } = useAppApiClient();
   const ta = t.settings.appearance;
+  const [languageOpen, setLanguageOpen] = React.useState(false);
+  const languageId = React.useId();
+  // An incomplete language is not offered, but someone who already uses it keeps it selected.
+  const languageOptions = pickerLanguages.includes(language) ? pickerLanguages : [...pickerLanguages, language];
+  // The search also finds a language by its English name, its name in the
+  // interface language ("German" and "Duits" find Deutsch) and its code.
+  const languageKeywords = React.useMemo(() => {
+    let names: Intl.DisplayNames | null = null;
+    try {
+      names = new Intl.DisplayNames([language], { type: 'language' });
+    } catch {
+      // A browser without names for this language still searches the rest.
+    }
+    return (lang: Language) =>
+      [languageNames[lang], localeConfig[lang].englishName, lang, names?.of(lang)].filter(
+        (name): name is string => !!name,
+      );
+  }, [language]);
+
+  const handleLanguageChange = async (locale: Language) => {
+    setLanguageOpen(false);
+    if (locale === language) return;
+    try {
+      setLanguage(locale);
+      const client = await getClient();
+      // app-api PUT /api/user-preferences (was /settings/preferences).
+      await client.put('/user-preferences', { language: locale });
+    } catch {
+      toast.error(ta.messages.languageError);
+    }
+  };
 
   const { data: preferences, isLoading: loading } = useUserPreferences();
   const updateThemeMutation = useUpdateTheme();
@@ -310,33 +344,59 @@ export default function AppearanceSettingsPage() {
       <Separator />
 
       <div>
-        <h3 className="text-lg font-semibold mb-4">{ta.language.title}</h3>
-        <Select
-          value={language}
-          onValueChange={async (locale: string) => {
-            try {
-              setLanguage(locale as Language);
-              const client = await getClient();
-              // app-api PUT /api/user-preferences (was /settings/preferences).
-              await client.put('/user-preferences', { language: locale });
-            } catch {
-              toast.error(ta.messages.languageError);
-            }
-          }}
-        >
-          <SelectTrigger className="w-[200px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {/* An incomplete language is not offered, but someone who already uses it keeps it selected.
-                Each name is in its own language: `lang` has a screen reader pronounce it that way (WCAG 3.1.2). */}
-            {(pickerLanguages.includes(language) ? pickerLanguages : [...pickerLanguages, language]).map((lang) => (
-              <SelectItem key={lang} value={lang} lang={lang}>
-                {languageNames[lang]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <h3 id={`${languageId}-label`} className="text-lg font-semibold mb-4">{ta.language.title}</h3>
+        <Popover open={languageOpen} onOpenChange={setLanguageOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              role="combobox"
+              aria-expanded={languageOpen}
+              aria-labelledby={`${languageId}-label ${languageId}-value`}
+              className="w-[220px] justify-between font-normal"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <Flag icon={languageFlags[language]} />
+                <span id={`${languageId}-value`} lang={language} className="truncate">
+                  {languageNames[language]}
+                </span>
+              </span>
+              <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-[320px] p-0" align="start">
+            <Command>
+              <CommandInput placeholder={ta.language.searchPlaceholder} />
+              <CommandList>
+                <CommandEmpty>{ta.language.noResults}</CommandEmpty>
+                <CommandGroup>
+                  {/* Each language in its own name, with its English name on the right.
+                      `lang` has a screen reader pronounce the name in its language (WCAG 3.1.2). */}
+                  {languageOptions.map((lang) => (
+                    <CommandItem
+                      key={lang}
+                      value={lang}
+                      keywords={languageKeywords(lang)}
+                      onSelect={() => handleLanguageChange(lang)}
+                      className="gap-2"
+                    >
+                      <Flag icon={languageFlags[lang]} />
+                      <span lang={lang} className="min-w-0 truncate">
+                        {languageNames[lang]}
+                      </span>
+                      <span className="ml-auto flex shrink-0 items-center gap-2">
+                        {lang !== 'en' && (
+                          <span className="text-muted-foreground">{localeConfig[lang].englishName}</span>
+                        )}
+                        <Check className={cn('h-4 w-4', lang === language ? 'opacity-100' : 'opacity-0')} />
+                      </span>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
       </div>
     </div>
   );

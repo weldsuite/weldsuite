@@ -1,5 +1,5 @@
 /**
- * All 30 home widgets aggregator. Real-data widgets live in their own files
+ * All home widgets aggregator. Real-data widgets live in their own files
  * (hook + adapter + Render + SettingsForm). Demo widgets (no backing endpoint
  * yet) still go through the thin `wrap()` helper which renders the Card with
  * its hardcoded fixture + a "Demo" badge.
@@ -39,6 +39,22 @@ import { weldcallHistoryWidget } from './weldcall-history';
 import { welddriveRecentWidget } from './welddrive-recent';
 import { weldhostDomainsWidget } from './weldhost-domains';
 import { weldmergeInboxWidget } from './weldmerge-inbox';
+// Plain record lists (`listWidget`), one or two per app.
+import { weldcalendarUpcomingWidget } from './weldcalendar-upcoming';
+import { weldknowRecentWidget } from './weldknow-recent';
+import { welddocsRecentWidget, weldsheetsRecentWidget, weldslidesRecentWidget, weldboardRecentWidget } from './office-recent';
+import { weldformsResponsesWidget } from './weldforms-responses';
+import { weldsignActionWidget, weldsignOutWidget } from './weldsign-envelopes';
+import { weldbooksOverdueWidget, weldbooksBillsWidget } from './weldbooks-money';
+import { weldhrLeaveRequestsWidget, weldhrOffTodayWidget } from './weldhr-leave';
+import { weldstashLowStockWidget, weldstashPickListsWidget } from './weldstash-stock';
+import { welddataListsWidget } from './welddata-lists';
+import { weldsocialUpcomingWidget, weldsocialApprovalsWidget } from './weldsocial-posts';
+import { weldadsCampaignsWidget } from './weldads-campaigns';
+import { weldboundCampaignsWidget } from './weldbound-campaigns';
+import { weldreachCampaignsWidget } from './weldreach-campaigns';
+import { weldpanelTopPagesWidget } from './weldpanel-top-pages';
+import { weldagentAgentsWidget } from './weldagent-agents';
 
 const emptySchema = z.object({});
 type Empty = z.infer<typeof emptySchema>;
@@ -77,6 +93,29 @@ export const allWidgets: HomeWidgetDefinition[] = [
   welddriveRecentWidget as unknown as HomeWidgetDefinition,
   weldhostDomainsWidget as unknown as HomeWidgetDefinition,
   weldmergeInboxWidget as unknown as HomeWidgetDefinition,
+  weldcalendarUpcomingWidget as unknown as HomeWidgetDefinition,
+  weldknowRecentWidget as unknown as HomeWidgetDefinition,
+  welddocsRecentWidget as unknown as HomeWidgetDefinition,
+  weldsheetsRecentWidget as unknown as HomeWidgetDefinition,
+  weldslidesRecentWidget as unknown as HomeWidgetDefinition,
+  weldboardRecentWidget as unknown as HomeWidgetDefinition,
+  weldformsResponsesWidget as unknown as HomeWidgetDefinition,
+  weldsignActionWidget as unknown as HomeWidgetDefinition,
+  weldsignOutWidget as unknown as HomeWidgetDefinition,
+  weldbooksOverdueWidget as unknown as HomeWidgetDefinition,
+  weldbooksBillsWidget as unknown as HomeWidgetDefinition,
+  weldhrLeaveRequestsWidget as unknown as HomeWidgetDefinition,
+  weldhrOffTodayWidget as unknown as HomeWidgetDefinition,
+  weldstashLowStockWidget as unknown as HomeWidgetDefinition,
+  weldstashPickListsWidget as unknown as HomeWidgetDefinition,
+  welddataListsWidget as unknown as HomeWidgetDefinition,
+  weldsocialUpcomingWidget as unknown as HomeWidgetDefinition,
+  weldsocialApprovalsWidget as unknown as HomeWidgetDefinition,
+  weldadsCampaignsWidget as unknown as HomeWidgetDefinition,
+  weldboundCampaignsWidget as unknown as HomeWidgetDefinition,
+  weldreachCampaignsWidget as unknown as HomeWidgetDefinition,
+  weldpanelTopPagesWidget as unknown as HomeWidgetDefinition,
+  weldagentAgentsWidget as unknown as HomeWidgetDefinition,
 
   // Demo widgets — still render their hardcoded fixture with a "Demo" badge.
   // Wiring these needs custom backend work (analytics aggregator, slack/discord

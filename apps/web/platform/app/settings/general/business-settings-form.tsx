@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
 import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { Input } from '@weldsuite/ui/components/input';
 import { Separator } from '@weldsuite/ui/components/separator';
 import {
@@ -401,7 +402,7 @@ export function BusinessSettingsForm({ notice }: Readonly<{ notice?: ReactNode }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-8">
+      <form id="business-settings" onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-8">
         {/* Page Header */}
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{ts.title}</h1>
@@ -752,19 +753,13 @@ export function BusinessSettingsForm({ notice }: Readonly<{ notice?: ReactNode }
           </div>
         </div>
 
-        {/* Save */}
-        <div className="flex justify-end">
-          <Button type="submit" disabled={isSaving}>
-            {isSaving ? (
-              <>
-                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                {t.settings.actions.saving}
-              </>
-            ) : (
-              t.settings.actions.saveChanges
-            )}
-          </Button>
-        </div>
+        <FloatingSaveBar
+          formId="business-settings"
+          dirty={isDirty}
+          saving={isSaving}
+          onCancel={() => form.reset()}
+          saveLabel={t.settings.actions.saveChanges}
+        />
       </form>
 
       {/* Danger zone — owner-only workspace deletion. */}

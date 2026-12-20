@@ -149,6 +149,9 @@ export const uiLibrary = {
     moreTabs: 'Más pestañas',
     moreCount: '+{count} más',
   },
+  saveBar: {
+    unsaved: 'Tienes cambios sin guardar.',
+  },
   sidebar: {
     title: 'Barra lateral',
     description: 'Muestra la barra lateral móvil.',

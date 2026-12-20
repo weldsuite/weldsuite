@@ -149,6 +149,9 @@ export const uiLibrary = {
     moreTabs: 'Plus d’onglets',
     moreCount: '+{count} de plus',
   },
+  saveBar: {
+    unsaved: 'Vous avez des modifications non enregistrées.',
+  },
   sidebar: {
     title: 'Barre latérale',
     description: 'Affiche la barre latérale mobile.',

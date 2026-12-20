@@ -141,6 +141,8 @@ export const settings = {
     },
     language: {
       title: 'Idioma',
+      searchPlaceholder: 'Buscar idioma...',
+      noResults: 'No se encontró ningún idioma.',
     },
     messages: {
       themeError: 'No se pudo guardar la preferencia de tema',
@@ -1186,6 +1188,18 @@ export const settings = {
       noneOfferedTitle: 'Aún no hay integraciones en esta edición',
       noneOfferedDescription: 'Las integraciones de terceros necesitan servicios que esta edición todavía no ejecuta.',
       connected: 'Conectado',
+      searchPlaceholder: 'Buscar integraciones',
+      filters: {
+        status: 'Estado',
+        notConnected: 'No conectado',
+        category: 'Categoría',
+        dataLocation: 'Ubicación de los datos',
+        staysInEu: 'Se queda en la UE',
+        leavesEu: 'Sale de la UE',
+      },
+      noMatchTitle: 'Ninguna integración coincide',
+      noMatchDescription: 'Prueba otra búsqueda o quita un filtro',
+      clearFilters: 'Borrar filtros',
       categories: {
         crm: 'CRM',
         ecommerce: 'Comercio electrónico',
@@ -1985,6 +1999,8 @@ export const settings = {
     loadFailed: 'No se pudieron cargar las entidades jurídicas.',
     retry: 'Reintentar',
     add: 'Añadir entidad jurídica',
+    searchPlaceholder: 'Buscar entidades jurídicas',
+    clearSearch: 'Borrar búsqueda',
     filters: {
       status: 'Estado',
       active: 'Activas',
@@ -2011,6 +2027,7 @@ export const settings = {
       description: 'Añade tu empresa. La primera entidad jurídica se convierte en la predeterminada.',
       archivedTitle: 'No hay entidades jurídicas que coincidan',
       archivedDescription: 'No hay entidades jurídicas archivadas. Quita el filtro para ver las activas.',
+      noMatchDescription: 'Prueba otra búsqueda o quita el filtro.',
     },
     create: {
       title: 'Añadir entidad jurídica',
@@ -3782,6 +3799,8 @@ export const settings = {
     loading: 'Cargando...',
     noTemplates: 'Aún no hay plantillas.',
     noTemplatesForEntity: 'Aún no hay plantillas para {entity}.',
+    searchPlaceholder: 'Buscar plantillas',
+    noMatch: 'Ninguna plantilla coincide con tu búsqueda.',
     openMenu: 'Abrir menú',
     menu: {
       edit: 'Editar',
@@ -3904,6 +3923,12 @@ export const settings = {
     emptyDescription: 'Crea tu primer webhook para empezar a recibir eventos en tu endpoint',
     create: 'Crear webhook',
     searchPlaceholder: 'Buscar webhooks...',
+    filters: {
+      event: 'Evento',
+    },
+    noMatchTitle: 'Ningún webhook coincide',
+    noMatchDescription: 'Prueba otra búsqueda o quita un filtro',
+    clearFilters: 'Borrar filtros',
     columns: {
       name: 'Nombre',
       url: 'URL',
@@ -4141,6 +4166,28 @@ export const settings = {
     leavesEu: 'Sale de la UE',
     statusOn: 'Activado',
     statusOff: 'Desactivado',
+    searchPlaceholder: 'Buscar servicios...',
+    filters: {
+      status: 'Estado',
+      account: 'Cuenta',
+      category: 'Categoría',
+    },
+    account: {
+      weldsuite: 'Cuenta de WeldSuite',
+      workspace: 'Tu propia cuenta',
+    },
+    categories: {
+      communication: 'Comunicación',
+      productivity: 'Productividad',
+      crm: 'CRM',
+      developerTools: 'Herramientas de desarrollo',
+      ecommerce: 'Comercio electrónico',
+      domains: 'Dominios',
+      other: 'Otros',
+    },
+    noMatchTitle: 'Ningún servicio coincide',
+    noMatchDescription: 'Prueba con otra búsqueda u otro filtro.',
+    clearFilters: 'Borrar filtros',
     sections: {
       weldsuite: {
         title: 'Se ejecuta con la cuenta de WeldSuite',
@@ -4180,6 +4227,8 @@ export const settings = {
       off: 'Estos servicios se ejecutan fuera de la UE y están desactivados para este espacio de trabajo, así que las funciones que los necesitan no funcionan. Un propietario o administrador del espacio de trabajo puede activarlos.',
       on: 'Usa {services}, fuera de la UE, tal como se activó para este espacio de trabajo.',
       link: 'Servicios fuera de la UE',
+      switchedOff: 'Desactivado en {link}. Actívalo allí para conectarlo.',
+      switchedOffReadOnly: 'Desactivado en {link}. Un propietario o administrador del espacio de trabajo puede activarlo allí.',
     },
     countries: {
       US: 'Estados Unidos',

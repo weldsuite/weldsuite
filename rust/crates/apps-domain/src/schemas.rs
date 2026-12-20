@@ -10,11 +10,13 @@ use regex::Regex;
 use serde_json::{Map, Value};
 use weldsuite_kit::validation::{Field, Format, Issues, Number, Presence, Text, js_trim};
 
+use crate::icon::bundle_icon_path;
 use crate::scopes::{is_safe_lifecycle_webhook_url, is_scope};
 
 const CODE_MESSAGE: &str = "lowercase letters, digits and dashes, starting with a letter";
 const SCOPE_MESSAGE: &str = "scope must look like resource:action, resource:* or *";
 const ICON_MESSAGE: &str = "icon must be a short Lucide name or a public logo URL";
+const MANIFEST_ICON_MESSAGE: &str = "icon must be a short Lucide name, an image in the bundle (such as icon.svg) or a public logo URL";
 const WEBHOOK_MESSAGE: &str = "webhookUrl must be a public https URL with a DNS hostname (no private, link-local, loopback, metadata, or IP-literal hosts)";
 const SLUG_MESSAGE: &str = "lowercase letters, digits, dashes, underscores";
 const GIT_REPOSITORY_MESSAGE: &str = "a GitHub repository as owner/name";
@@ -125,6 +127,11 @@ fn is_logo_url(trimmed: &str) -> bool {
 fn icon_ok(value: &str) -> bool {
     let trimmed = js_trim(value);
     !trimmed.is_empty() && (is_logo_url(trimmed) || trimmed.encode_utf16().count() <= 50)
+}
+
+/// `userAppManifestIconSchema`'s refinement: also an image the bundle ships.
+fn manifest_icon_ok(value: &str) -> bool {
+    icon_ok(value) || bundle_icon_path(js_trim(value)).is_some()
 }
 
 /// A refinement on `key`, run when the value got past its type check.
@@ -452,7 +459,13 @@ fn read_manifest(issues: &mut Issues, body: &Map<String, Value>) {
     let _ = issues.text(body, "name", Presence::Required, Some(1), Some(100));
     let _ = issues.text(body, "description", Presence::Optional, None, Some(2000));
     let _ = issues.text(body, "icon", Presence::Optional, None, Some(2000));
-    refine(issues, body, "icon", icon_ok, ICON_MESSAGE);
+    refine(
+        issues,
+        body,
+        "icon",
+        manifest_icon_ok,
+        MANIFEST_ICON_MESSAGE,
+    );
     let _ = issues.text(body, "category", Presence::Optional, None, Some(50));
     let _ = issues.pattern(
         body,
@@ -1094,5 +1107,8 @@ mod tests {
                 && icon_ok("/logo.svg")
         );
         assert!(!icon_ok("  ") && !icon_ok(&"a".repeat(60)));
+        let long_path = format!("assets/{}/icon.svg", "a".repeat(60));
+        assert!(manifest_icon_ok(&long_path) && !icon_ok(&long_path));
+        assert!(manifest_icon_ok("Rocket") && !manifest_icon_ok(&"a".repeat(60)));
     }
 }

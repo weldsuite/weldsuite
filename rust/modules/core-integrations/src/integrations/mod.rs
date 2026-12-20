@@ -45,7 +45,7 @@ use weldsuite_schema::tenant::{
     sync_logs,
 };
 
-use self::oauth::{Provider, Tokens, hubspot_portal_id, webhook_worker_url};
+use self::oauth::{Provider, Tokens, google_account_id, hubspot_portal_id, webhook_worker_url};
 use crate::js::{next_cursor, page, page_limit, query_truthy, truthy};
 use crate::runs::{CrmSyncRuns, RequestCrmSyncRuns};
 use crate::{Caller, IntegrationsState, Refusal, internal as internal_error, now, validate};
@@ -344,8 +344,33 @@ pub(crate) async fn outside_eu(db: &PgPool, provider: &str) -> Result<(), Respon
         .map_err(|error| error.to_api_error().into_response())
 }
 
+/// The `sync_cursor` key that asks a running CRM sync for another pass. The
+/// `integrations.crm-sync` job takes it when it finishes (`PENDING_PASS` in
+/// `weldsuite_integrations::crm::job`, which keeps the same name).
+const PENDING_PASS: &str = "resyncRequested";
+
+/// Marks a connection that is still `syncing` for another pass: whether it
+/// was still syncing. `updated_at` stays as it is, so a run that died still
+/// goes stale and a later notification restarts it.
+async fn request_another_pass(db: &PgPool, connection_id: &str) -> Result<bool, DbErr> {
+    let done = connections::Entity::update_many()
+        .col_expr(
+            Column::SyncCursor,
+            Expr::cust(format!(
+                "(CASE WHEN jsonb_typeof(sync_cursor) = 'object' THEN sync_cursor \
+                 ELSE '{{}}'::jsonb END) || jsonb_build_object('{PENDING_PASS}', true)"
+            )),
+        )
+        .filter(Column::Id.eq(connection_id))
+        .filter(Column::Status.eq("syncing"))
+        .exec(&orm(db))
+        .await?;
+    Ok(done.rows_affected > 0)
+}
+
 /// `triggerConnectionSync`: the stale-lock-aware guard, `syncing`, then the
-/// `CRM_SYNC` Workflow.
+/// `CRM_SYNC` Workflow. A change notification (`incremental`) that finds a
+/// run going asks it for another pass instead of being refused.
 pub(crate) async fn trigger_connection_sync(
     db: &PgPool,
     runs: Option<&Arc<dyn CrmSyncRuns>>,
@@ -363,15 +388,22 @@ pub(crate) async fn trigger_connection_sync(
     // `now - updated_at < STALE_SYNC_MINUTES`.
     let fresh = stamp - connection.updated_at < time::Duration::minutes(STALE_SYNC_MINUTES);
     if connection.status == "syncing" {
-        if fresh {
+        if !fresh {
+            tracing::warn!(
+                connection_id,
+                "[Integrations] connection stuck in 'syncing'; treating as stale and re-running"
+            );
+        } else if sync_type != "incremental" {
             return Err(ActionError::Conflict(
                 "A sync is already in progress".to_owned(),
             ));
+        } else if request_another_pass(db, connection_id).await? {
+            // A change notification (Google Calendar's watch) while a run is
+            // going: the run syncs once more before it finishes, instead of
+            // the change waiting for the next scheduled sync.
+            return Ok("Sync queued after the running one");
         }
-        tracing::warn!(
-            connection_id,
-            "[Integrations] connection stuck in 'syncing'; treating as stale and re-running"
-        );
+        // Otherwise the run finished in between: start one.
     }
     if !access_token(&connection).is_some_and(truthy) {
         return Err(ActionError::Other("No access token available".to_owned()));
@@ -1473,23 +1505,19 @@ async fn generic_callback(
         } else {
             registration.secret.clone()
         };
-        let external_account_id = if adapter == Provider::Hubspot {
-            hubspot_portal_id(&http, tokens.bearer()).await
-        } else {
-            None
+        let external_account_id = match adapter {
+            Provider::Hubspot => hubspot_portal_id(&http, tokens.bearer()).await,
+            Provider::GoogleCalendar => google_account_id(&http, tokens.bearer()).await,
+            Provider::Attio => None,
         };
         let connected_by = text_of(&stored, "userId").unwrap_or_default();
         let settings = if calendar {
-            let calendar_id = generate_id("cal");
-            calendars::Entity::insert(calendars::ActiveModel {
-                id: Set(calendar_id.clone()),
-                name: Set("Google Calendar".to_owned()),
-                color: Set(Some("#4285f4".to_owned())),
-                owner_id: Set(connected_by.clone()),
-                is_default: Set(Some(false)),
-                ..Default::default()
-            })
-            .exec_without_returning(&orm(&caller.db))
+            let calendar_id = google_calendar_for(
+                &caller.db,
+                &id,
+                &connected_by,
+                external_account_id.as_deref(),
+            )
             .await
             .map_err(|error| thrown(db_message(&error)))?;
             Some(json!({ "googleCalendarId": calendar_id }))
@@ -1542,6 +1570,131 @@ async fn generic_callback(
     }
     .await;
     result.unwrap_or_else(|refusal| refusal.respond("OAuth callback failed"))
+}
+
+/// How many event mappings one insert copies (well under Postgres's 65535
+/// bind parameters).
+const MAPPING_COPY_BATCH: usize = 500;
+
+/// The calendar a new Google Calendar connection syncs into.
+///
+/// A reconnect of a Google account this user connected before (usually a
+/// disconnect, then a connect) carries over that connection's calendar,
+/// when it is still there, and copies its event mappings to the new
+/// connection first. Its first sync then finds the events it already has
+/// instead of importing every one of them again into a second calendar, and
+/// a change to an event made before the reconnect updates the Google event
+/// instead of creating another one. Any other connect gets a calendar of its
+/// own.
+async fn google_calendar_for(
+    db: &PgPool,
+    connection_id: &str,
+    owner: &str,
+    account: Option<&str>,
+) -> Result<String, DbErr> {
+    let previous = if owner.is_empty() {
+        None
+    } else {
+        previous_google_connection(db, owner, account).await?
+    };
+    if let Some(previous) = &previous {
+        let copied = copy_event_mappings(db, &previous.id, connection_id).await?;
+        tracing::info!(
+            "[app-api/integrations] Google Calendar reconnect: {copied} event mappings carried over from {}",
+            previous.id
+        );
+        if let Some(calendar) = live_calendar(db, previous, owner).await? {
+            return Ok(calendar);
+        }
+    }
+    let calendar_id = generate_id("cal");
+    calendars::Entity::insert(calendars::ActiveModel {
+        id: Set(calendar_id.clone()),
+        name: Set("Google Calendar".to_owned()),
+        color: Set(Some("#4285f4".to_owned())),
+        owner_id: Set(owner.to_owned()),
+        is_default: Set(Some(false)),
+        ..Default::default()
+    })
+    .exec_without_returning(&orm(db))
+    .await?;
+    Ok(calendar_id)
+}
+
+/// The newest earlier Google Calendar connection of `owner`, disconnected or
+/// not, for the same Google account. A connection made before the account
+/// was recorded (no `external_account_id`) counts as the same account: the
+/// same person reconnecting is far more likely than a switch of account,
+/// and a switch only leaves the other account's mappings unused.
+async fn previous_google_connection(
+    db: &PgPool,
+    owner: &str,
+    account: Option<&str>,
+) -> Result<Option<Model>, DbErr> {
+    let mut same_account = Condition::any().add(Column::ExternalAccountId.is_null());
+    if let Some(account) = account {
+        same_account = same_account.add(Column::ExternalAccountId.eq(account));
+    }
+    connections::Entity::find()
+        .filter(Column::Provider.eq("google_calendar"))
+        .filter(Column::ConnectedBy.eq(owner))
+        .filter(same_account)
+        .order_by_desc(Column::CreatedAt)
+        .order_by_desc(Column::Id)
+        .one(&orm(db))
+        .await
+}
+
+/// The connection's calendar, when `owner` still has it.
+async fn live_calendar(
+    db: &PgPool,
+    connection: &Model,
+    owner: &str,
+) -> Result<Option<String>, DbErr> {
+    let Some(id) = connection
+        .settings
+        .as_ref()
+        .and_then(|settings| settings.get("googleCalendarId"))
+        .and_then(Value::as_str)
+        .filter(|id| !id.is_empty())
+    else {
+        return Ok(None);
+    };
+    calendars::Entity::find_by_id(id.to_owned())
+        .select_only()
+        .column(calendars::Column::Id)
+        .filter(calendars::Column::OwnerId.eq(owner))
+        .filter(calendars::Column::DeletedAt.is_null())
+        .into_tuple()
+        .one(&orm(db))
+        .await
+}
+
+/// Copies `from`'s event mappings (Google id ↔ WeldSuite event, with the
+/// checksum last synced) to `to`; the number copied.
+async fn copy_event_mappings(db: &PgPool, from: &str, to: &str) -> Result<usize, DbErr> {
+    use integration_entity_mappings as mappings;
+    let rows = mappings::Entity::find()
+        .filter(mappings::Column::ConnectionId.eq(from))
+        .filter(mappings::Column::InternalEntityType.eq("calendar_event"))
+        .all(&orm(db))
+        .await?;
+    for batch in rows.chunks(MAPPING_COPY_BATCH) {
+        mappings::Entity::insert_many(batch.iter().map(|row| mappings::ActiveModel {
+            id: Set(generate_id("iem")),
+            connection_id: Set(to.to_owned()),
+            external_entity_type: Set(row.external_entity_type.clone()),
+            external_entity_id: Set(row.external_entity_id.clone()),
+            internal_entity_type: Set(row.internal_entity_type.clone()),
+            internal_entity_id: Set(row.internal_entity_id.clone()),
+            last_synced_at: Set(row.last_synced_at),
+            sync_checksum: Set(row.sync_checksum.clone()),
+            ..Default::default()
+        }))
+        .exec_without_returning(&orm(db))
+        .await?;
+    }
+    Ok(rows.len())
 }
 
 /// `buildDefaultFieldMappings`: every supported entity's defaults, one
@@ -2152,5 +2305,78 @@ async fn entity_mappings(caller: Caller, RawQuery(query): RawQuery) -> Response 
     match rows {
         Ok(rows) => Data(rows.into_iter().map(js).collect::<Vec<_>>()).into_response(),
         Err(error) => internal_error(&error, "Failed to fetch entity mappings"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A change notification that finds a sync running marks it for another
+    /// pass, keeping the connection's other cursors and its `updated_at`; a
+    /// manual sync is still refused. On the tenant schema when
+    /// `WELDSUITE_TEST_TENANT_URL` is set (`scripts/rust-test-db.ts`).
+    #[tokio::test]
+    async fn a_notification_during_a_sync_asks_for_another_pass() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let db: PgPool = sqlx::postgres::PgPoolOptions::new()
+            .max_connections(2)
+            .connect(&url)
+            .await
+            .expect("tenant database");
+        let id = generate_id("intc");
+        let at = utc_now();
+        connections::Entity::insert(connections::ActiveModel {
+            id: Set(id.clone()),
+            created_at: Set(at),
+            updated_at: Set(at),
+            provider: Set("google_calendar".to_owned()),
+            status: Set("syncing".to_owned()),
+            direction: Set("inbound".to_owned()),
+            oauth_tokens: Set(Some(json!({ "accessToken": "token" }))),
+            sync_cursor: Set(Some(json!({ "calendar_event": "sync_1" }))),
+            conflict_strategy: Set("last_write_wins".to_owned()),
+            companies_synced: Set(0),
+            people_synced: Set(0),
+            tasks_synced: Set(0),
+            lists_synced: Set(0),
+            leads_synced: Set(0),
+            opportunities_synced: Set(0),
+            activities_synced: Set(0),
+            ..Default::default()
+        })
+        .exec_without_returning(&orm(&db))
+        .await
+        .expect("connection");
+        let read = || async {
+            connections::Entity::find_by_id(id.clone())
+                .one(&orm(&db))
+                .await
+                .expect("read")
+                .expect("connection")
+        };
+        let before = read().await;
+
+        let manual = trigger_connection_sync(&db, None, "org_test", &id, "full").await;
+        assert!(matches!(manual, Err(ActionError::Conflict(_))));
+        assert_eq!(read().await.sync_cursor, before.sync_cursor);
+
+        let notified = trigger_connection_sync(&db, None, "org_test", &id, "incremental").await;
+        assert!(matches!(notified, Ok("Sync queued after the running one")));
+        let after = read().await;
+        assert_eq!(
+            after.sync_cursor,
+            Some(json!({ "calendar_event": "sync_1", "resyncRequested": true }))
+        );
+        assert_eq!(after.status, "syncing");
+        assert_eq!(after.updated_at, before.updated_at);
+
+        connections::Entity::delete_by_id(id.clone())
+            .exec(&orm(&db))
+            .await
+            .expect("clean up");
     }
 }

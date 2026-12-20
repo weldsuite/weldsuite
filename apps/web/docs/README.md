@@ -47,6 +47,13 @@ a chunk with its render tree and table of contents, and the search index of
 all pages is the `virtual:docs-search` module. `node/server.mjs` serves
 `dist/client` (with byte ranges for the videos) and renders the pages.
 
+`/robots.txt`, `/sitemap.xml` and `/llms.txt` (an index of every guide for
+AI assistants, https://llmstxt.org) are server routes. `src/lib/site-files.ts`
+says what they list, the pages of `src/lib/navigation.ts`, and
+`@weldsuite/site-files` (shared with the API docs) builds them with URLs on
+the host that was asked, so one image serves help.weldsuite.eu and every
+self-hosted help.<domain>.
+
 The image is the `docs` target of `rust/Dockerfile`, built by
 `.github/workflows/rust-images.yml` with the server's on every `main` build.
 

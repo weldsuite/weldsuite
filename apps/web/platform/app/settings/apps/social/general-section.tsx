@@ -2,11 +2,10 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { Label } from '@weldsuite/ui/components/label';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
@@ -45,7 +44,7 @@ export function SocialGeneralSettings() {
   const settings = settingsData?.data;
   const timezones = timezonesData?.data || [];
 
-  const { handleSubmit, setValue, watch, reset } = useForm<SettingsForm>({
+  const { handleSubmit, setValue, watch, reset, formState } = useForm<SettingsForm>({
     resolver: zodResolver(settingsSchema),
     defaultValues: {
       defaultTimezone: '',
@@ -83,7 +82,7 @@ export function SocialGeneralSettings() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <form id="social-general-settings" onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">{t.social.settings.general}</CardTitle>
@@ -92,7 +91,7 @@ export function SocialGeneralSettings() {
             {/* Default timezone */}
             <div className="space-y-1.5">
               <Label>{t.social.settings.defaultTimezone}</Label>
-              <Select value={tz || ''} onValueChange={(v) => setValue('defaultTimezone', v)}>
+              <Select value={tz || ''} onValueChange={(v) => setValue('defaultTimezone', v, { shouldDirty: true })}>
                 <SelectTrigger>
                   <SelectValue placeholder={st('sweep.miscA.socialSettings.selectTimezone')} />
                 </SelectTrigger>
@@ -116,7 +115,7 @@ export function SocialGeneralSettings() {
                 <Checkbox
                   id={field}
                   checked={watch(field) ?? false}
-                  onCheckedChange={(v) => setValue(field, Boolean(v))}
+                  onCheckedChange={(v) => setValue(field, Boolean(v), { shouldDirty: true })}
                 />
                 <Label htmlFor={field}>{label}</Label>
               </div>
@@ -124,11 +123,14 @@ export function SocialGeneralSettings() {
           </CardContent>
         </Card>
 
-        <Button type="submit" disabled={updateSettings.isPending}>
-          {updateSettings.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-          {t.social.actions.save}
-        </Button>
       </form>
+      <FloatingSaveBar
+        formId="social-general-settings"
+        dirty={formState.isDirty}
+        saving={updateSettings.isPending}
+        onCancel={() => reset()}
+        saveLabel={t.social.actions.save}
+      />
     </div>
   );
 }

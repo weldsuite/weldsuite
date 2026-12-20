@@ -1,9 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Loader2 } from 'lucide-react';
-import { Button } from '@weldsuite/ui/components/button';
-import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { cn } from '@weldsuite/ui/lib/utils';
 
 export interface SettingsPageProps {
@@ -23,9 +21,10 @@ export interface SettingsPageProps {
 }
 
 /**
- * A settings form page: a header with title, description and one Save (enabled
- * while there are changes), then `max-w-2xl` sections built from
- * `SettingsSection` and `SettingRow`.
+ * A settings form page: a header with title and description, `max-w-2xl`
+ * sections built from `SettingsSection` and `SettingRow`, and Save (enabled
+ * while there are changes) with Cancel in a `FloatingSaveBar` at the bottom of
+ * the screen.
  */
 export function SettingsPage({
   title,
@@ -38,28 +37,26 @@ export function SettingsPage({
   cancelLabel,
   children,
 }: Readonly<SettingsPageProps>) {
-  const labels = useUiLabels();
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center justify-between gap-4 border-b px-4 py-3">
-        <div className="min-w-0">
-          <h1 className="text-lg font-semibold">{title}</h1>
-          {description && <p className="text-sm text-muted-foreground">{description}</p>}
-        </div>
-        <div className="flex items-center gap-2">
-          {onCancel && (
-            <Button variant="outline" size="sm" onClick={onCancel} disabled={!hasChanges || saving}>
-              {cancelLabel ?? labels.cancel}
-            </Button>
-          )}
-          <Button size="sm" onClick={onSave} disabled={!hasChanges || saving}>
-            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {saveLabel ?? labels.save}
-          </Button>
-        </div>
+      <div className="border-b px-4 py-3">
+        <h1 className="text-lg font-semibold">{title}</h1>
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-2xl space-y-10 px-4 py-10">{children}</div>
+        <div className="mx-auto max-w-2xl space-y-10 px-4 py-10">
+          {children}
+          <FloatingSaveBar
+            // The column's content width (max-w-2xl less its padding), also when the bar shows in a layout's dock.
+            className="mx-auto max-w-[640px]"
+            dirty={hasChanges}
+            saving={saving}
+            onSave={onSave}
+            onCancel={onCancel}
+            saveLabel={saveLabel}
+            cancelLabel={cancelLabel}
+          />
+        </div>
       </div>
     </div>
   );

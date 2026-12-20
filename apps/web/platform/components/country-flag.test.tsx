@@ -22,8 +22,10 @@ describe('CountryFlag', () => {
   });
 
   it('names a flag shown on its own', async () => {
-    const { findByRole } = render(<CountryFlag code="NL" label="Netherlands" />);
-    expect(await findByRole('img', { name: 'Netherlands' })).toBeTruthy();
+    const { findByText, container } = render(<CountryFlag code="NL" label="Netherlands" />);
+    // `Flag` puts the name in screen-reader text and keeps the flag visible to them.
+    expect((await findByText('Netherlands')).className).toContain('sr-only');
+    expect(container.querySelector('[data-slot="flag"]')?.getAttribute('aria-hidden')).toBeNull();
   });
 
   it('leaves an empty slot for no country or a code without a flag', () => {

@@ -18,6 +18,41 @@ export const appCodeSchema = z
   .max(50)
   .regex(/^[a-z][a-z0-9-]*$/, 'lowercase letters, digits and dashes, starting with a letter');
 
+/** Mirror of `isUserAppLogoUrl` in app-api-client schemas/user-apps. */
+export function isLogoUrl(value: string): boolean {
+  const trimmed = value.trim();
+  return /^https?:\/\//i.test(trimmed) || trimmed.startsWith('/') || trimmed.startsWith('data:image/');
+}
+
+/** The largest icon image an app may ship (`MAX_BUNDLE_ICON_BYTES` on the server). */
+export const MAX_BUNDLE_ICON_BYTES = 512 * 1024;
+
+/**
+ * Mirror of `isUserAppBundleIconPath`: an image the app ships in its bundle,
+ * named by its path there (`icon.svg`, `assets/icon.png`).
+ */
+export function isBundleIconPath(value: string): boolean {
+  const path = value.trim();
+  return path.length <= 255 && /^(?:[a-z0-9_-][a-z0-9._-]*\/)*[a-z0-9_-][a-z0-9._-]*\.(?:png|jpe?g|webp|svg)$/i.test(path);
+}
+
+/**
+ * Mirror of `userAppManifestIconSchema`: a Lucide icon name, an image in the
+ * bundle (PNG, JPEG, WebP or SVG, at most 512 KB) or a public logo URL.
+ */
+export const iconSchema = z
+  .string()
+  .max(2000)
+  .refine(
+    (value) => {
+      const trimmed = value.trim();
+      if (!trimmed) return false;
+      if (isLogoUrl(trimmed) || isBundleIconPath(trimmed)) return true;
+      return trimmed.length <= 50;
+    },
+    { message: 'icon must be a short Lucide name, an image in the bundle (such as icon.svg) or a public logo URL' },
+  );
+
 const scopeSchema = z
   .string()
   .min(1)
@@ -184,7 +219,7 @@ export const manifestSchema = z.object({
   code: appCodeSchema,
   name: z.string().min(1).max(100),
   description: z.string().max(2000).optional(),
-  icon: z.string().max(50).optional(),
+  icon: iconSchema.optional(),
   category: z.string().max(50).optional(),
   version: z
     .string()

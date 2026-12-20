@@ -15,32 +15,41 @@ interface StepCardProps {
   children: ReactNode;
 }
 
-/** One numbered step of the setup: a header with the step's state, and its body. */
+/**
+ * One numbered step of the setup: a plain section, as on the other settings
+ * pages, with the step's number (a check once done) before its title. The page
+ * draws a hairline between the steps.
+ */
 export function StepCard({ step, title, description, done = false, badge, children }: Readonly<StepCardProps>) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="rounded-xl border">
-      <div className="flex items-start gap-3 p-4 sm:p-5">
-        <div
-          aria-hidden="true"
-          className={cn(
-            'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold',
-            done ? 'border-emerald-600 bg-emerald-600 text-white' : 'text-muted-foreground',
-          )}
-        >
-          {done ? <Check className="h-3.5 w-3.5" /> : step}
-        </div>
-        <div className="min-w-0 flex-1">
-          <h2 id={headingId} className="text-base font-semibold">
+    <section aria-labelledby={headingId} className="space-y-4 py-8 first:pt-0 last:pb-0">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1 space-y-1">
+          <h2 id={headingId} className="flex items-center gap-2 text-base font-semibold">
+            <span
+              aria-hidden="true"
+              className={cn(
+                'inline-flex w-4 justify-center text-sm font-normal tabular-nums',
+                done ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground',
+              )}
+            >
+              {done ? <Check className="h-4 w-4" /> : step}
+            </span>
             {title}
           </h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+          <p className="pl-6 text-sm text-muted-foreground">{description}</p>
         </div>
         {badge}
       </div>
-      <div className="space-y-4 border-t p-4 sm:p-5">{children}</div>
+      <div className="space-y-4 pl-6">{children}</div>
     </section>
   );
+}
+
+/** Why a step can't start yet ("Connect your identity provider first"): a quiet line, not a box. */
+export function StepNotice({ children }: Readonly<{ children: ReactNode }>) {
+  return <p className="text-sm text-muted-foreground">{children}</p>;
 }
 
 /** A failed action, shown where it happened until the next attempt. */

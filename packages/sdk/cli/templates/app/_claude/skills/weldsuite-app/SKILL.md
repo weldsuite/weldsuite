@@ -18,7 +18,7 @@ Lives at the project root. Validated by the CLI on deploy and again server-side.
 | `code` | string | yes | Permanent app identity. 3–50 chars, `^[a-z][a-z0-9-]*$` (lowercase letters, digits, dashes, starts with a letter). Never change after `weld app create`. |
 | `name` | string | yes | Display name, 1–100 chars. |
 | `description` | string | no | Up to 2000 chars. Shown in the app store. |
-| `icon` | string | no | Lucide icon name, e.g. `"Puzzle"`, max 50 chars. |
+| `icon` | string | no | A Lucide icon name (`"Puzzle"`, max 50 chars), an image in the bundle (`"icon.svg"`: png, jpg, webp or svg, at most 512 KB; in a Vite app put it in `public/`), or a logo URL. A bundle image is checked on deploy and shown in the sidebar and the App Store; a square one with some padding looks best. |
 | `category` | string | no | Store category, max 50 chars. |
 | `version` | string | yes | Strict semver `\d+.\d+.\d+` (e.g. `1.2.0`), max 20 chars. **Bump before every deploy.** |
 | `entrypoint` | string | no | Bundle entry HTML, defaults to `index.html`. Max 255 chars. |

@@ -593,4 +593,9 @@ export const apiErrors: Record<string, string> = {
   "Failed to duplicate chart": "Grafiek dupliceren mislukt",
   "Failed to duplicate report": "Rapport dupliceren mislukt",
   "Failed to duplicate rule": "Regel dupliceren mislukt",
+  "Failed to serve the app icon": "Het app-pictogram kon niet worden geleverd",
+  "Icon '{0}' is larger than {1} KB": "Pictogram '{0}' is groter dan {1} KB",
+  "Icon '{0}' is not in the bundle: put it in the folder you deploy (public/ in a Vite app)": "Pictogram '{0}' zit niet in de bundel: zet het in de map die u deployt (public/ in een Vite-app)",
+  "Icon '{0}' is not the image its extension says": "Pictogram '{0}' is niet het soort afbeelding dat de extensie aangeeft",
+  "Icon not found": "Pictogram niet gevonden",
 };

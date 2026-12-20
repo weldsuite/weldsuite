@@ -60,6 +60,8 @@ export const weldapps = {
   scopes: {
     'people:read': 'Read people in your workspace',
     'people:write': 'Create and edit people in your workspace',
+    'activities:read': 'Read activities on records in your workspace',
+    'activities:write': 'Log and edit activities on records in your workspace',
     'contacts:read': 'Read your contacts',
     'contacts:write': 'Create and edit your contacts',
     'customers:read': 'Read your customers',

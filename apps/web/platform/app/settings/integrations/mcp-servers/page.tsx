@@ -98,7 +98,7 @@ const DEFAULT_FORM: McpFormData = {
 const mcpIcon = (
   <img
     src="https://upload.wikimedia.org/wikipedia/commons/f/fe/Model_Context_Protocol_logo.svg"
-    className="h-7 w-7"
+    className="h-7 w-7 dark:invert"
     // i18n-ignore: brand name
     alt="MCP Servers"
   />
