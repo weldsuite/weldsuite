@@ -272,13 +272,14 @@ pub(crate) fn core_integrations_bindings(
 // ── CRM sync ────────────────────────────────────────────────────────────────
 
 /// What `integrations.crm-sync` needs: the tenants, third-party HTTP, the
-/// OAuth clients and realtime.
+/// OAuth clients, realtime and the entity events.
 fn crm_deps(state: &AppState) -> CrmDeps {
     CrmDeps {
         tenants: tenants(&state.workspaces),
         http: super::books::books_http(),
         env: Arc::new(weldsuite_integrations::env_from_process()),
         realtime: state.infra.realtime.clone(),
+        events: Some(state.infra.events.clone()),
     }
 }
 

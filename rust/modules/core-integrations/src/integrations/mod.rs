@@ -344,8 +344,33 @@ pub(crate) async fn outside_eu(db: &PgPool, provider: &str) -> Result<(), Respon
         .map_err(|error| error.to_api_error().into_response())
 }
 
+/// The `sync_cursor` key that asks a running CRM sync for another pass. The
+/// `integrations.crm-sync` job takes it when it finishes (`PENDING_PASS` in
+/// `weldsuite_integrations::crm::job`, which keeps the same name).
+const PENDING_PASS: &str = "resyncRequested";
+
+/// Marks a connection that is still `syncing` for another pass: whether it
+/// was still syncing. `updated_at` stays as it is, so a run that died still
+/// goes stale and a later notification restarts it.
+async fn request_another_pass(db: &PgPool, connection_id: &str) -> Result<bool, DbErr> {
+    let done = connections::Entity::update_many()
+        .col_expr(
+            Column::SyncCursor,
+            Expr::cust(format!(
+                "(CASE WHEN jsonb_typeof(sync_cursor) = 'object' THEN sync_cursor \
+                 ELSE '{{}}'::jsonb END) || jsonb_build_object('{PENDING_PASS}', true)"
+            )),
+        )
+        .filter(Column::Id.eq(connection_id))
+        .filter(Column::Status.eq("syncing"))
+        .exec(&orm(db))
+        .await?;
+    Ok(done.rows_affected > 0)
+}
+
 /// `triggerConnectionSync`: the stale-lock-aware guard, `syncing`, then the
-/// `CRM_SYNC` Workflow.
+/// `CRM_SYNC` Workflow. A change notification (`incremental`) that finds a
+/// run going asks it for another pass instead of being refused.
 pub(crate) async fn trigger_connection_sync(
     db: &PgPool,
     runs: Option<&Arc<dyn CrmSyncRuns>>,
@@ -363,15 +388,22 @@ pub(crate) async fn trigger_connection_sync(
     // `now - updated_at < STALE_SYNC_MINUTES`.
     let fresh = stamp - connection.updated_at < time::Duration::minutes(STALE_SYNC_MINUTES);
     if connection.status == "syncing" {
-        if fresh {
+        if !fresh {
+            tracing::warn!(
+                connection_id,
+                "[Integrations] connection stuck in 'syncing'; treating as stale and re-running"
+            );
+        } else if sync_type != "incremental" {
             return Err(ActionError::Conflict(
                 "A sync is already in progress".to_owned(),
             ));
+        } else if request_another_pass(db, connection_id).await? {
+            // A change notification (Google Calendar's watch) while a run is
+            // going: the run syncs once more before it finishes, instead of
+            // the change waiting for the next scheduled sync.
+            return Ok("Sync queued after the running one");
         }
-        tracing::warn!(
-            connection_id,
-            "[Integrations] connection stuck in 'syncing'; treating as stale and re-running"
-        );
+        // Otherwise the run finished in between: start one.
     }
     if !access_token(&connection).is_some_and(truthy) {
         return Err(ActionError::Other("No access token available".to_owned()));
@@ -2152,5 +2184,78 @@ async fn entity_mappings(caller: Caller, RawQuery(query): RawQuery) -> Response 
     match rows {
         Ok(rows) => Data(rows.into_iter().map(js).collect::<Vec<_>>()).into_response(),
         Err(error) => internal_error(&error, "Failed to fetch entity mappings"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A change notification that finds a sync running marks it for another
+    /// pass, keeping the connection's other cursors and its `updated_at`; a
+    /// manual sync is still refused. On the tenant schema when
+    /// `WELDSUITE_TEST_TENANT_URL` is set (`scripts/rust-test-db.ts`).
+    #[tokio::test]
+    async fn a_notification_during_a_sync_asks_for_another_pass() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let db: PgPool = sqlx::postgres::PgPoolOptions::new()
+            .max_connections(2)
+            .connect(&url)
+            .await
+            .expect("tenant database");
+        let id = generate_id("intc");
+        let at = utc_now();
+        connections::Entity::insert(connections::ActiveModel {
+            id: Set(id.clone()),
+            created_at: Set(at),
+            updated_at: Set(at),
+            provider: Set("google_calendar".to_owned()),
+            status: Set("syncing".to_owned()),
+            direction: Set("inbound".to_owned()),
+            oauth_tokens: Set(Some(json!({ "accessToken": "token" }))),
+            sync_cursor: Set(Some(json!({ "calendar_event": "sync_1" }))),
+            conflict_strategy: Set("last_write_wins".to_owned()),
+            companies_synced: Set(0),
+            people_synced: Set(0),
+            tasks_synced: Set(0),
+            lists_synced: Set(0),
+            leads_synced: Set(0),
+            opportunities_synced: Set(0),
+            activities_synced: Set(0),
+            ..Default::default()
+        })
+        .exec_without_returning(&orm(&db))
+        .await
+        .expect("connection");
+        let read = || async {
+            connections::Entity::find_by_id(id.clone())
+                .one(&orm(&db))
+                .await
+                .expect("read")
+                .expect("connection")
+        };
+        let before = read().await;
+
+        let manual = trigger_connection_sync(&db, None, "org_test", &id, "full").await;
+        assert!(matches!(manual, Err(ActionError::Conflict(_))));
+        assert_eq!(read().await.sync_cursor, before.sync_cursor);
+
+        let notified = trigger_connection_sync(&db, None, "org_test", &id, "incremental").await;
+        assert!(matches!(notified, Ok("Sync queued after the running one")));
+        let after = read().await;
+        assert_eq!(
+            after.sync_cursor,
+            Some(json!({ "calendar_event": "sync_1", "resyncRequested": true }))
+        );
+        assert_eq!(after.status, "syncing");
+        assert_eq!(after.updated_at, before.updated_at);
+
+        connections::Entity::delete_by_id(id.clone())
+            .exec(&orm(&db))
+            .await
+            .expect("clean up");
     }
 }

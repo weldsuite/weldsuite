@@ -988,7 +988,7 @@
     }
   },
   {
-    "name": "google calendar: timed and all-day events with the connection defaults",
+    "name": "google calendar: the changes since the sync token, with the connection defaults",
     "payload": {
       "workspaceId": "org_crm",
       "connectionId": "conn_gcal",
@@ -997,7 +997,7 @@
     },
     "env": {},
     "seed": [
-      "insert into integration_connections (id, provider, name, status, oauth_tokens, sync_settings, entity_config, conflict_strategy, settings, sync_cursor, connected_by, created_at, updated_at)\n    values ('conn_gcal', 'google_calendar', 'google_calendar', 'active', '{\"accessToken\":\"token-conn_gcal\"}'::jsonb, null, null,\n      'last_write_wins', '{\"googleCalendarId\":\"cal_1\"}'::jsonb, '{\"calendar_event\":\"tok_1\"}'::jsonb, 'user_1', '2026-10-01 09:00:00', '2026-10-01 09:00:00')"
+      "insert into integration_connections (id, provider, name, status, oauth_tokens, sync_settings, entity_config, conflict_strategy, settings, sync_cursor, connected_by, created_at, updated_at)\n    values ('conn_gcal', 'google_calendar', 'google_calendar', 'active', '{\"accessToken\":\"token-conn_gcal\"}'::jsonb, null, null,\n      'last_write_wins', '{\"googleCalendarId\":\"cal_1\"}'::jsonb, '{\"calendar_event\":\"sync_1\"}'::jsonb, 'user_1', '2026-10-01 09:00:00', '2026-10-01 09:00:00')"
     ],
     "steps": [
       "load-connection",
@@ -1009,7 +1009,7 @@
     "exchanges": [
       {
         "method": "GET",
-        "url": "https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=250&singleEvents=true&orderBy=updated&pageToken=tok_1&timeMin=<ts>",
+        "url": "https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=250&singleEvents=true&showDeleted=true&syncToken=sync_1",
         "body": null,
         "status": 200,
         "response": {
@@ -1060,13 +1060,14 @@
       },
       {
         "method": "GET",
-        "url": "https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=250&singleEvents=true&orderBy=updated&pageToken=tok_2&timeMin=<ts>",
+        "url": "https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=250&singleEvents=true&showDeleted=true&syncToken=sync_1&pageToken=tok_2",
         "body": null,
         "status": 200,
         "response": {
-          "items": []
+          "items": [],
+          "nextSyncToken": "sync_2"
         },
-        "responseText": "{\"items\":[]}"
+        "responseText": "{\"items\":[],\"nextSyncToken\":\"sync_2\"}"
       }
     ],
     "rows": {
@@ -1217,7 +1218,7 @@
           },
           "status": "active",
           "sync_cursor": {
-            "calendar_event": ""
+            "calendar_event": "sync_2"
           },
           "sync_settings": null,
           "tasks_synced": 0,
@@ -1259,6 +1260,578 @@
           "status": "completed",
           "sync_type": "all",
           "total_items": 2,
+          "triggered_by": "scheduled",
+          "triggered_by_user": null
+        }
+      ]
+    }
+  },
+  {
+    "name": "google calendar: an expired sync token starts a full sync from thirty days ago",
+    "payload": {
+      "workspaceId": "org_crm",
+      "connectionId": "conn_gcal",
+      "provider": "google_calendar",
+      "syncType": "incremental"
+    },
+    "env": {},
+    "seed": [
+      "insert into integration_connections (id, provider, name, status, oauth_tokens, sync_settings, entity_config, conflict_strategy, settings, sync_cursor, connected_by, created_at, updated_at)\n    values ('conn_gcal', 'google_calendar', 'google_calendar', 'active', '{\"accessToken\":\"token-conn_gcal\"}'::jsonb, null, null,\n      'last_write_wins', '{\"googleCalendarId\":\"cal_1\"}'::jsonb, '{\"calendar_event\":\"sync_old\"}'::jsonb, 'user_1', '2026-10-01 09:00:00', '2026-10-01 09:00:00')"
+    ],
+    "steps": [
+      "load-connection",
+      "create-sync-log",
+      "sync-calendar_event",
+      "finalize"
+    ],
+    "error": null,
+    "exchanges": [
+      {
+        "method": "GET",
+        "url": "https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=250&singleEvents=true&showDeleted=true&syncToken=sync_old",
+        "body": null,
+        "status": 410,
+        "response": {
+          "error": {
+            "code": 410,
+            "message": "Sync token is no longer valid, a full sync is required."
+          }
+        },
+        "responseText": "{\"error\":{\"code\":410,\"message\":\"Sync token is no longer valid, a full sync is required.\"}}"
+      },
+      {
+        "method": "GET",
+        "url": "https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=250&singleEvents=true&showDeleted=true&timeMin=<ts>",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": "gev_timed",
+              "summary": "Planning",
+              "description": "Quarterly",
+              "start": {
+                "dateTime": "2026-10-06T10:00:00+02:00",
+                "timeZone": "Europe/Amsterdam"
+              },
+              "end": {
+                "dateTime": "2026-10-06T11:00:00+02:00"
+              },
+              "attendees": [
+                {
+                  "email": "ada@acme.test",
+                  "displayName": "Ada",
+                  "responseStatus": "accepted",
+                  "organizer": true
+                },
+                {
+                  "email": "bob@acme.test"
+                }
+              ],
+              "hangoutLink": "https://meet.google.com/abc",
+              "updated": "2026-10-05T08:00:00.000Z"
+            }
+          ],
+          "nextSyncToken": "sync_full"
+        },
+        "responseText": "{\"items\":[{\"id\":\"gev_timed\",\"summary\":\"Planning\",\"description\":\"Quarterly\",\"start\":{\"dateTime\":\"2026-10-06T10:00:00+02:00\",\"timeZone\":\"Europe/Amsterdam\"},\"end\":{\"dateTime\":\"2026-10-06T11:00:00+02:00\"},\"attendees\":[{\"email\":\"ada@acme.test\",\"displayName\":\"Ada\",\"responseStatus\":\"accepted\",\"organizer\":true},{\"email\":\"bob@acme.test\"}],\"hangoutLink\":\"https://meet.google.com/abc\",\"updated\":\"2026-10-05T08:00:00.000Z\"}],\"nextSyncToken\":\"sync_full\"}"
+      }
+    ],
+    "rows": {
+      "companies": [],
+      "people": [],
+      "crm_opportunities": [],
+      "calendar_events": [
+        {
+          "all_day": false,
+          "attachments": null,
+          "attendees": [
+            {
+              "email": "ada@acme.test",
+              "name": "Ada",
+              "role": "organizer",
+              "status": "accepted"
+            },
+            {
+              "email": "bob@acme.test"
+            }
+          ],
+          "auto_scheduled": false,
+          "calendar_id": "cal_1",
+          "color": null,
+          "contact_id": null,
+          "created_at": "<ts>",
+          "custom_fields": null,
+          "customer_id": null,
+          "deleted_at": null,
+          "description": "Quarterly",
+          "end_time": "2026-10-06T09:00:00",
+          "id": "<id:evt>",
+          "is_virtual": false,
+          "location": null,
+          "meeting_url": "https://meet.google.com/abc",
+          "notes": null,
+          "organizer_id": "user_1",
+          "priority": "normal",
+          "reason": null,
+          "recurrence_id": null,
+          "recurrence_rule": null,
+          "reminders": null,
+          "source_id": null,
+          "source_type": null,
+          "start_time": "2026-10-06T08:00:00",
+          "status": "confirmed",
+          "tags": null,
+          "task_priority": null,
+          "timezone": "Europe/Amsterdam",
+          "title": "Planning",
+          "type": "event",
+          "updated_at": "<ts>"
+        }
+      ],
+      "integration_entity_mappings": [
+        {
+          "connection_id": "conn_gcal",
+          "created_at": "<ts>",
+          "external_entity_id": "gev_timed",
+          "external_entity_type": "calendar_event",
+          "id": "<id:iem>",
+          "internal_entity_id": "<id:evt>",
+          "internal_entity_type": "calendar_event",
+          "last_synced_at": "<ts>",
+          "sync_checksum": "4aabd28b456f347347bfd9d9d89bd1dd019c5974567af959bfdebf7764408bc7",
+          "updated_at": "<ts>"
+        }
+      ],
+      "integration_field_mappings": [],
+      "integration_sync_conflicts": [],
+      "integration_connections": [
+        {
+          "activities_synced": 1,
+          "companies_synced": 0,
+          "conflict_strategy": "last_write_wins",
+          "connected_at": null,
+          "connected_by": "user_1",
+          "created_at": "2026-10-01T09:00:00",
+          "deleted_at": null,
+          "direction": "inbound",
+          "entity_config": null,
+          "external_account_id": null,
+          "field_mappings": null,
+          "id": "conn_gcal",
+          "last_error": null,
+          "last_error_at": null,
+          "last_sync_at": "<ts>",
+          "last_sync_status": "completed",
+          "leads_synced": 0,
+          "lists_synced": 0,
+          "name": "google_calendar",
+          "oauth_tokens": {
+            "accessToken": "token-conn_gcal"
+          },
+          "opportunities_synced": 0,
+          "people_synced": 0,
+          "provider": "google_calendar",
+          "settings": {
+            "googleCalendarId": "cal_1"
+          },
+          "status": "active",
+          "sync_cursor": {
+            "calendar_event": "sync_full"
+          },
+          "sync_settings": null,
+          "tasks_synced": 0,
+          "trigger_schedule_id": null,
+          "updated_at": "<ts>",
+          "webhook_id": null,
+          "webhook_secret": null
+        }
+      ],
+      "sync_logs": [
+        {
+          "connection_id": "conn_gcal",
+          "created_at": "<ts>",
+          "direction": null,
+          "duration_ms": "<ms>",
+          "entity_type": null,
+          "error_message": null,
+          "errors": null,
+          "finished_at": "<ts>",
+          "id": "<id:slog>",
+          "items_created": 1,
+          "items_failed": 0,
+          "items_processed": 1,
+          "items_skipped": 0,
+          "items_updated": 0,
+          "job_id": null,
+          "metadata": {
+            "calendar_event": {
+              "conflicts": 0,
+              "created": 1,
+              "failed": 0,
+              "processed": 1,
+              "skipped": 0,
+              "updated": 0
+            }
+          },
+          "platform": "google_calendar",
+          "started_at": "<ts>",
+          "status": "completed",
+          "sync_type": "all",
+          "total_items": 1,
+          "triggered_by": "scheduled",
+          "triggered_by_user": null
+        }
+      ]
+    }
+  },
+  {
+    "name": "google calendar: events deleted in Google are deleted here, and their mappings go",
+    "payload": {
+      "workspaceId": "org_crm",
+      "connectionId": "conn_gcal",
+      "provider": "google_calendar",
+      "syncType": "incremental"
+    },
+    "env": {},
+    "seed": [
+      "insert into integration_connections (id, provider, name, status, oauth_tokens, sync_settings, entity_config, conflict_strategy, settings, sync_cursor, connected_by, created_at, updated_at)\n    values ('conn_gcal', 'google_calendar', 'google_calendar', 'active', '{\"accessToken\":\"token-conn_gcal\"}'::jsonb, null, null,\n      'last_write_wins', '{\"googleCalendarId\":\"cal_1\"}'::jsonb, '{\"calendar_event\":\"sync_1\"}'::jsonb, 'user_1', '2026-10-01 09:00:00', '2026-10-01 09:00:00')",
+      "insert into calendar_events (id, title, type, start_time, end_time, status, calendar_id, organizer_id, created_at, updated_at, deleted_at)\n    values ('evt_gone', 'Standup', 'event', '2026-10-06 08:00:00', '2026-10-06 08:15:00', 'confirmed', 'cal_1', 'user_1', '2026-10-01 09:00:00', '2026-10-01 09:00:00', null),\n      ('evt_already', 'Retro', 'event', '2026-10-07 08:00:00', null, 'confirmed', 'cal_1', 'user_1', '2026-10-01 09:00:00', '2026-10-02 09:00:00', '2026-10-02 09:00:00')",
+      "insert into integration_entity_mappings (id, connection_id, external_entity_type, external_entity_id, internal_entity_type, internal_entity_id, sync_checksum, last_synced_at, created_at, updated_at)\n    values ('iem_gone', 'conn_gcal', 'calendar_event', 'gev_gone', 'calendar_event', 'evt_gone', 'sum', '2026-10-01 09:00:00', '2026-10-01 09:00:00', '2026-10-01 09:00:00'),\n      ('iem_already', 'conn_gcal', 'calendar_event', 'gev_already', 'calendar_event', 'evt_already', 'sum', '2026-10-01 09:00:00', '2026-10-01 09:00:00', '2026-10-01 09:00:00')"
+    ],
+    "steps": [
+      "load-connection",
+      "create-sync-log",
+      "sync-calendar_event",
+      "finalize"
+    ],
+    "error": null,
+    "exchanges": [
+      {
+        "method": "GET",
+        "url": "https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=250&singleEvents=true&showDeleted=true&syncToken=sync_1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [
+            {
+              "id": "gev_gone",
+              "status": "cancelled"
+            },
+            {
+              "id": "gev_already",
+              "status": "cancelled"
+            },
+            {
+              "id": "gev_never",
+              "status": "cancelled"
+            }
+          ],
+          "nextSyncToken": "sync_2"
+        },
+        "responseText": "{\"items\":[{\"id\":\"gev_gone\",\"status\":\"cancelled\"},{\"id\":\"gev_already\",\"status\":\"cancelled\"},{\"id\":\"gev_never\",\"status\":\"cancelled\"}],\"nextSyncToken\":\"sync_2\"}"
+      }
+    ],
+    "rows": {
+      "companies": [],
+      "people": [],
+      "crm_opportunities": [],
+      "calendar_events": [
+        {
+          "all_day": false,
+          "attachments": null,
+          "attendees": null,
+          "auto_scheduled": false,
+          "calendar_id": "cal_1",
+          "color": null,
+          "contact_id": null,
+          "created_at": "2026-10-01T09:00:00",
+          "custom_fields": null,
+          "customer_id": null,
+          "deleted_at": "<ts>",
+          "description": null,
+          "end_time": "2026-10-06T08:15:00",
+          "id": "evt_gone",
+          "is_virtual": false,
+          "location": null,
+          "meeting_url": null,
+          "notes": null,
+          "organizer_id": "user_1",
+          "priority": "normal",
+          "reason": null,
+          "recurrence_id": null,
+          "recurrence_rule": null,
+          "reminders": null,
+          "source_id": null,
+          "source_type": null,
+          "start_time": "2026-10-06T08:00:00",
+          "status": "confirmed",
+          "tags": null,
+          "task_priority": null,
+          "timezone": null,
+          "title": "Standup",
+          "type": "event",
+          "updated_at": "<ts>"
+        },
+        {
+          "all_day": false,
+          "attachments": null,
+          "attendees": null,
+          "auto_scheduled": false,
+          "calendar_id": "cal_1",
+          "color": null,
+          "contact_id": null,
+          "created_at": "2026-10-01T09:00:00",
+          "custom_fields": null,
+          "customer_id": null,
+          "deleted_at": "2026-10-02T09:00:00",
+          "description": null,
+          "end_time": null,
+          "id": "evt_already",
+          "is_virtual": false,
+          "location": null,
+          "meeting_url": null,
+          "notes": null,
+          "organizer_id": "user_1",
+          "priority": "normal",
+          "reason": null,
+          "recurrence_id": null,
+          "recurrence_rule": null,
+          "reminders": null,
+          "source_id": null,
+          "source_type": null,
+          "start_time": "2026-10-07T08:00:00",
+          "status": "confirmed",
+          "tags": null,
+          "task_priority": null,
+          "timezone": null,
+          "title": "Retro",
+          "type": "event",
+          "updated_at": "2026-10-02T09:00:00"
+        }
+      ],
+      "integration_entity_mappings": [],
+      "integration_field_mappings": [],
+      "integration_sync_conflicts": [],
+      "integration_connections": [
+        {
+          "activities_synced": 3,
+          "companies_synced": 0,
+          "conflict_strategy": "last_write_wins",
+          "connected_at": null,
+          "connected_by": "user_1",
+          "created_at": "2026-10-01T09:00:00",
+          "deleted_at": null,
+          "direction": "inbound",
+          "entity_config": null,
+          "external_account_id": null,
+          "field_mappings": null,
+          "id": "conn_gcal",
+          "last_error": null,
+          "last_error_at": null,
+          "last_sync_at": "<ts>",
+          "last_sync_status": "completed",
+          "leads_synced": 0,
+          "lists_synced": 0,
+          "name": "google_calendar",
+          "oauth_tokens": {
+            "accessToken": "token-conn_gcal"
+          },
+          "opportunities_synced": 0,
+          "people_synced": 0,
+          "provider": "google_calendar",
+          "settings": {
+            "googleCalendarId": "cal_1"
+          },
+          "status": "active",
+          "sync_cursor": {
+            "calendar_event": "sync_2"
+          },
+          "sync_settings": null,
+          "tasks_synced": 0,
+          "trigger_schedule_id": null,
+          "updated_at": "<ts>",
+          "webhook_id": null,
+          "webhook_secret": null
+        }
+      ],
+      "sync_logs": [
+        {
+          "connection_id": "conn_gcal",
+          "created_at": "<ts>",
+          "direction": null,
+          "duration_ms": "<ms>",
+          "entity_type": null,
+          "error_message": null,
+          "errors": null,
+          "finished_at": "<ts>",
+          "id": "<id:slog>",
+          "items_created": 0,
+          "items_failed": 0,
+          "items_processed": 3,
+          "items_skipped": 2,
+          "items_updated": 0,
+          "job_id": null,
+          "metadata": {
+            "calendar_event": {
+              "conflicts": 0,
+              "created": 0,
+              "deleted": 1,
+              "failed": 0,
+              "processed": 3,
+              "skipped": 2,
+              "updated": 0
+            }
+          },
+          "platform": "google_calendar",
+          "started_at": "<ts>",
+          "status": "completed",
+          "sync_type": "all",
+          "total_items": 3,
+          "triggered_by": "scheduled",
+          "triggered_by_user": null
+        }
+      ]
+    },
+    "events": [
+      {
+        "eventType": "calendar_event:deleted",
+        "entityId": "evt_gone",
+        "data": {
+          "id": "evt_gone",
+          "title": "Standup",
+          "calendarId": "cal_1"
+        }
+      }
+    ]
+  },
+  {
+    "name": "google calendar: a change notification during the sync makes another pass",
+    "payload": {
+      "workspaceId": "org_crm",
+      "connectionId": "conn_gcal",
+      "provider": "google_calendar",
+      "syncType": "incremental"
+    },
+    "env": {},
+    "seed": [
+      "insert into integration_connections (id, provider, name, status, oauth_tokens, sync_settings, entity_config, conflict_strategy, settings, sync_cursor, connected_by, created_at, updated_at)\n    values ('conn_gcal', 'google_calendar', 'google_calendar', 'active', '{\"accessToken\":\"token-conn_gcal\"}'::jsonb, null, null,\n      'last_write_wins', '{\"googleCalendarId\":\"cal_1\"}'::jsonb, '{\"calendar_event\":\"sync_1\",\"resyncRequested\":true}'::jsonb, 'user_1', '2026-10-01 09:00:00', '2026-10-01 09:00:00')"
+    ],
+    "steps": [
+      "load-connection",
+      "create-sync-log",
+      "sync-calendar_event",
+      "finalize",
+      "sync-calendar_event-pass-2",
+      "finalize-pass-2"
+    ],
+    "error": null,
+    "exchanges": [
+      {
+        "method": "GET",
+        "url": "https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=250&singleEvents=true&showDeleted=true&syncToken=sync_1",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "nextSyncToken": "sync_2"
+        },
+        "responseText": "{\"items\":[],\"nextSyncToken\":\"sync_2\"}"
+      },
+      {
+        "method": "GET",
+        "url": "https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=250&singleEvents=true&showDeleted=true&syncToken=sync_2",
+        "body": null,
+        "status": 200,
+        "response": {
+          "items": [],
+          "nextSyncToken": "sync_3"
+        },
+        "responseText": "{\"items\":[],\"nextSyncToken\":\"sync_3\"}"
+      }
+    ],
+    "rows": {
+      "companies": [],
+      "people": [],
+      "crm_opportunities": [],
+      "calendar_events": [],
+      "integration_entity_mappings": [],
+      "integration_field_mappings": [],
+      "integration_sync_conflicts": [],
+      "integration_connections": [
+        {
+          "activities_synced": 0,
+          "companies_synced": 0,
+          "conflict_strategy": "last_write_wins",
+          "connected_at": null,
+          "connected_by": "user_1",
+          "created_at": "2026-10-01T09:00:00",
+          "deleted_at": null,
+          "direction": "inbound",
+          "entity_config": null,
+          "external_account_id": null,
+          "field_mappings": null,
+          "id": "conn_gcal",
+          "last_error": null,
+          "last_error_at": null,
+          "last_sync_at": "<ts>",
+          "last_sync_status": "completed",
+          "leads_synced": 0,
+          "lists_synced": 0,
+          "name": "google_calendar",
+          "oauth_tokens": {
+            "accessToken": "token-conn_gcal"
+          },
+          "opportunities_synced": 0,
+          "people_synced": 0,
+          "provider": "google_calendar",
+          "settings": {
+            "googleCalendarId": "cal_1"
+          },
+          "status": "active",
+          "sync_cursor": {
+            "calendar_event": "sync_3"
+          },
+          "sync_settings": null,
+          "tasks_synced": 0,
+          "trigger_schedule_id": null,
+          "updated_at": "<ts>",
+          "webhook_id": null,
+          "webhook_secret": null
+        }
+      ],
+      "sync_logs": [
+        {
+          "connection_id": "conn_gcal",
+          "created_at": "<ts>",
+          "direction": null,
+          "duration_ms": "<ms>",
+          "entity_type": null,
+          "error_message": null,
+          "errors": null,
+          "finished_at": "<ts>",
+          "id": "<id:slog>",
+          "items_created": 0,
+          "items_failed": 0,
+          "items_processed": 0,
+          "items_skipped": 0,
+          "items_updated": 0,
+          "job_id": null,
+          "metadata": {
+            "calendar_event": {
+              "conflicts": 0,
+              "created": 0,
+              "failed": 0,
+              "processed": 0,
+              "skipped": 0,
+              "updated": 0
+            }
+          },
+          "platform": "google_calendar",
+          "started_at": "<ts>",
+          "status": "completed",
+          "sync_type": "all",
+          "total_items": 0,
           "triggered_by": "scheduled",
           "triggered_by_user": null
         }
