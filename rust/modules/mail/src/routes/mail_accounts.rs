@@ -25,7 +25,7 @@ use weldsuite_catalogs::entity_events::{
     EMAIL_EMAIL_SENT, MAIL_ACCOUNT_CREATED, MAIL_ACCOUNT_DELETED, MAIL_ACCOUNT_UPDATED,
 };
 use weldsuite_catalogs::permission_keys::{
-    ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ, ACCOUNTS_UPDATE, MESSAGES_CREATE, PEOPLE_READ,
+    ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ, ACCOUNTS_UPDATE, MESSAGES_CREATE,
 };
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Format, Issues, Number, Presence, Text, json_body};
@@ -1494,16 +1494,16 @@ async fn send_variables(caller: Caller, headers: HeaderMap, body: Bytes) -> Resp
     let result: MailResult<Response> = async {
         let mut filled = Map::new();
         let fillable = to.len() == 1;
-        let crm_access = caller.can(PEOPLE_READ);
+        let access = caller.crm_access();
         let found = match to.as_slice() {
-            [one] if crm_access => variables::recipient_variables(&caller.db, one).await?,
+            [one] => variables::recipient_variables(&caller.db, one, &access).await?,
             _ => variables::RecipientVariables::default(),
         };
         for key in variables::SEND_VARIABLES {
             filled.insert(key.to_owned(), json!(found.get(key).is_some()));
         }
         Ok(
-            Data(json!({ "fillable": fillable, "crmAccess": crm_access, "filled": filled }))
+            Data(json!({ "fillable": fillable, "crmAccess": access.reads(), "filled": filled }))
                 .into_response(),
         )
     }
@@ -1534,11 +1534,11 @@ async fn send(
     let context = SendContext::new(&state, &caller, doh);
     let options = SendOptions::default();
     // `{{first_name}}` and the other variables of the compose button, from the
-    // CRM person of the one recipient, for a sender who may read CRM people
+    // CRM person of the one recipient, if the sender may read that person
     // (TASK-74).
     let mut data = data;
     if let Err(error) =
-        variables::fill_send_input(&caller.db, &mut data, caller.can(PEOPLE_READ)).await
+        variables::fill_send_input(&caller.db, &mut data, &caller.crm_access()).await
     {
         tracing::error!(%error, "[mail/send] Could not fill the mail's variables");
         return ApiError::internal()

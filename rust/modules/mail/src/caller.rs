@@ -181,6 +181,18 @@ impl Caller {
             .is_some_and(|permissions| permissions.has_any(&[key]))
     }
 
+    /// The WeldCRM people a send may fill compose variables from: those
+    /// WeldCRM lets this caller read (`people:read`, owner-scoped without
+    /// `people:scope:all`).
+    pub(crate) fn crm_access(&self) -> weldsuite_mail_domain::variables::CrmAccess {
+        use weldsuite_catalogs::permission_keys::{PEOPLE_READ, PEOPLE_SCOPE_ALL};
+        weldsuite_mail_domain::variables::CrmAccess::new(
+            self.can(PEOPLE_READ),
+            self.can(PEOPLE_SCOPE_ALL),
+            &self.user_id,
+        )
+    }
+
     /// `publishEntityEvent({ c, entityType, action, entityId, data })`.
     pub(crate) fn publish(
         &self,

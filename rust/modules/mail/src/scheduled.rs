@@ -25,6 +25,7 @@ use weldsuite_mail_domain::outbound::clock::{now_ms, parse_iso};
 use weldsuite_mail_domain::send::{
     SendAttachmentInput, SendDeps, SendError, SendInput, SendOptions, SendResult, send_and_persist,
 };
+use weldsuite_mail_domain::variables::CrmAccess;
 use weldsuite_ports::{BoxFuture, DynJobs, Job, JobContext, JobError, JobRequest, StepRetry};
 use weldsuite_schema::tenant::{mail_attachments, mail_messages};
 
@@ -280,7 +281,7 @@ pub(crate) async fn deliver(
     org: &str,
     user_id: &str,
     message: &ScheduledRow,
-    crm_access: bool,
+    crm_access: &CrmAccess,
 ) -> Result<SendResult, SendError> {
     let attachments = stored_attachments(deps.db, &message.id)
         .await
@@ -309,7 +310,7 @@ pub(crate) async fn deliver(
         from_address: scheduled_from_address(&row["from"]),
     };
     // The compose variables, filled when the mail goes out (TASK-74); the CRM
-    // ones only when the sender may read CRM people.
+    // ones only from a person the sender may read.
     weldsuite_mail_domain::variables::fill_send_input(deps.db, &mut input, crm_access)
         .await
         .map_err(internal)?;
@@ -385,23 +386,23 @@ struct Params {
     message_id: String,
 }
 
-/// Whether the user who scheduled a mail may read WeldCRM people now: only
-/// then does its send fill the compose variables from the CRM (TASK-74). A
-/// permission lookup that fails answers no, so the variables stay as written.
-async fn may_read_crm_people(db: &PgPool, user_id: &str) -> bool {
+/// The WeldCRM people the user who scheduled a mail may read now: its send
+/// fills the compose variables only from one of them (TASK-74). A permission
+/// lookup that fails answers none, so the variables stay as written.
+async fn crm_access_of(db: &PgPool, user_id: &str) -> CrmAccess {
+    use weldsuite_catalogs::permission_keys::{PEOPLE_READ, PEOPLE_SCOPE_ALL};
     if user_id.is_empty() || user_id == "system" {
-        return false;
+        return CrmAccess::None;
     }
     let queries = weldsuite_db::TenantPermissionQueries::new(db.clone());
-    weldsuite_permissions::resolve_effective_permissions(&queries, user_id)
-        .await
-        .is_ok_and(|resolved| {
-            weldsuite_permissions::has_app_permission(
-                &resolved,
-                weldsuite_catalogs::permission_keys::PEOPLE_READ,
-                None,
-            )
-        })
+    match weldsuite_permissions::resolve_effective_permissions(&queries, user_id).await {
+        Ok(resolved) => CrmAccess::new(
+            weldsuite_permissions::has_app_permission(&resolved, PEOPLE_READ, None),
+            weldsuite_permissions::has_app_permission(&resolved, PEOPLE_SCOPE_ALL, None),
+            user_id,
+        ),
+        Err(_) => CrmAccess::None,
+    }
 }
 
 /// `SendScheduledEmailWorkflow`: at the scheduled time (the job starts
@@ -441,13 +442,13 @@ impl SendScheduledEmailJob {
             ),
         );
         let deps = context.deps_for(&db);
-        let crm_access = may_read_crm_people(&db, &params.user_id).await;
+        let crm_access = crm_access_of(&db, &params.user_id).await;
         match deliver(
             &deps,
             &params.workspace_id,
             &params.user_id,
             &message,
-            crm_access,
+            &crm_access,
         )
         .await
         {

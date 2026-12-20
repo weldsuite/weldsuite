@@ -92,21 +92,59 @@ pub fn used_send_variables(parts: &[Option<&str>]) -> Vec<String> {
     found
 }
 
+/// Which WeldCRM people a sender's mail may take values from: the people
+/// WeldCRM itself lets them read. Without `people:read` none; without
+/// `people:scope:all` only the people they own; else every person.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CrmAccess {
+    /// The CRM is not read: only `{{email}}` is filled.
+    None,
+    /// Only people with this owner (the sender's user id).
+    Owned(String),
+    /// Every person.
+    All,
+}
+
+impl CrmAccess {
+    /// From the sender's permissions: `read` is `people:read`, `all` is
+    /// `people:scope:all`.
+    pub fn new(read: bool, all: bool, user_id: &str) -> Self {
+        match (read, all) {
+            (false, _) => Self::None,
+            (true, true) => Self::All,
+            (true, false) => Self::Owned(user_id.to_owned()),
+        }
+    }
+
+    /// Whether the CRM is read at all.
+    pub fn reads(&self) -> bool {
+        !matches!(self, Self::None)
+    }
+}
+
 /// The recipient's variables: `{{email}}` always from the address, the rest
 /// from the live WeldCRM person with that email (case-insensitive) and their
-/// current primary company.
+/// current primary company, among the people `access` lets the sender read.
+/// A person outside it counts as not found.
 ///
 /// # Errors
 ///
 /// A database error.
-pub async fn recipient_variables(db: &PgPool, address: &str) -> Result<RecipientVariables, DbErr> {
+pub async fn recipient_variables(
+    db: &PgPool,
+    address: &str,
+    access: &CrmAccess,
+) -> Result<RecipientVariables, DbErr> {
     let email = address.trim().to_lowercase();
     let mut values = RecipientVariables {
         email: Some(address.trim().to_owned()),
         ..RecipientVariables::default()
     };
+    if !access.reads() {
+        return Ok(values);
+    }
     let conn = orm(db);
-    let person = people::Entity::find()
+    let mut find = people::Entity::find()
         .filter(sea_orm::ExprTrait::eq(
             Expr::from(Func::lower(Expr::col((
                 people::Entity,
@@ -114,7 +152,11 @@ pub async fn recipient_variables(db: &PgPool, address: &str) -> Result<Recipient
             )))),
             email,
         ))
-        .filter(people::Column::DeletedAt.is_null())
+        .filter(people::Column::DeletedAt.is_null());
+    if let CrmAccess::Owned(owner) = access {
+        find = find.filter(people::Column::OwnerId.eq(owner.as_str()));
+    }
+    let person = find
         .order_by_asc(people::Column::CreatedAt)
         .one(&conn)
         .await?;
@@ -155,9 +197,9 @@ pub async fn recipient_variables(db: &PgPool, address: &str) -> Result<Recipient
 /// version, as in a mail merge). With several To addresses nothing is filled:
 /// there is no one value to put in. Subject and text are filled as written, the
 /// HTML with escaped values. A known variable with no value becomes empty; a
-/// name outside [`SEND_VARIABLES`] stays as written. Without `crm_access` (the
-/// sender may not read WeldCRM people) the CRM is not read and only
-/// `{{email}}` is filled.
+/// name outside [`SEND_VARIABLES`] stays as written. The CRM values come only
+/// from a person `access` lets the sender read; without CRM access the CRM is
+/// not read, the CRM variables stay as written and only `{{email}}` is filled.
 ///
 /// # Errors
 ///
@@ -165,7 +207,7 @@ pub async fn recipient_variables(db: &PgPool, address: &str) -> Result<Recipient
 pub async fn fill_send_input(
     db: &PgPool,
     input: &mut SendInput,
-    crm_access: bool,
+    access: &CrmAccess,
 ) -> Result<(), DbErr> {
     let [to] = input.to.as_slice() else {
         return Ok(());
@@ -178,15 +220,8 @@ pub async fn fill_send_input(
     if used.is_empty() {
         return Ok(());
     }
-    let values = if crm_access {
-        recipient_variables(db, to).await?
-    } else {
-        RecipientVariables {
-            email: Some(to.trim().to_owned()),
-            ..RecipientVariables::default()
-        }
-    };
-    apply(input, &values, crm_access);
+    let values = recipient_variables(db, to, access).await?;
+    apply(input, &values, access.reads());
     Ok(())
 }
 
@@ -249,6 +284,17 @@ mod tests {
             mail.html_body.as_deref(),
             Some("<p>Hi Jane &lt;Doe&gt; at </p>")
         );
+    }
+
+    #[test]
+    fn crm_access_follows_the_people_permissions() {
+        assert_eq!(CrmAccess::new(false, true, "u_1"), CrmAccess::None);
+        assert_eq!(
+            CrmAccess::new(true, false, "u_1"),
+            CrmAccess::Owned("u_1".into())
+        );
+        assert_eq!(CrmAccess::new(true, true, "u_1"), CrmAccess::All);
+        assert!(!CrmAccess::None.reads() && CrmAccess::Owned("u_1".into()).reads());
     }
 
     #[test]
