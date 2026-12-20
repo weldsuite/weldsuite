@@ -44,8 +44,11 @@ function MaxRowsForm({
   );
 }
 
+/** A date as the APIs send it (ISO string or epoch ms), or none. */
+type DateInput = string | number | Date | null | undefined;
+
 /** A short date in the UI language ("12 Dec"), or a dash without one. */
-export function shortDate(iso: string | number | Date | null | undefined): string {
+export function shortDate(iso: DateInput): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
@@ -53,7 +56,7 @@ export function shortDate(iso: string | number | Date | null | undefined): strin
 }
 
 /** Newest first by a date field (ISO string or epoch ms); rows without one go last. */
-export function byNewest<T>(rows: readonly T[], date: (row: T) => string | number | Date | null | undefined): T[] {
+export function byNewest<T>(rows: readonly T[], date: (row: T) => DateInput): T[] {
   const time = (row: T) => {
     const v = date(row);
     const n = v === null || v === undefined ? Number.NaN : new Date(v).getTime();
@@ -63,7 +66,7 @@ export function byNewest<T>(rows: readonly T[], date: (row: T) => string | numbe
 }
 
 /** A date and time in the UI language ("12 Dec, 14:30"), or a dash without one. */
-export function shortDateTime(iso: string | number | Date | null | undefined): string {
+export function shortDateTime(iso: DateInput): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';

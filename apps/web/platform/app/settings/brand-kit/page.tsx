@@ -45,6 +45,9 @@ const DEFAULT_COLORS: Record<(typeof SLOTS)[number], string> = {
   folHlink: '7C3AED',
 };
 
+/** The heading and body font a new kit starts with. */
+const DEFAULT_FONT = 'Calibri'; // i18n-ignore: a font name
+
 export default function BrandKitPage() {
   const { t } = useI18n();
   const tb = t.weldslides.brandKit;
@@ -66,9 +69,9 @@ function BrandKitForm({ kit }: { kit: BrandKit | null }) {
     () => ({
       name: kit?.name ?? '',
       logos: kit?.logos ?? [],
-      colors: { ...DEFAULT_COLORS, ...(kit?.colors ?? {}) } as Record<string, string>,
-      heading: kit?.fonts.heading ?? 'Calibri',
-      body: kit?.fonts.body ?? 'Calibri',
+      colors: { ...DEFAULT_COLORS, ...kit?.colors } as Record<string, string>,
+      heading: kit?.fonts.heading ?? DEFAULT_FONT,
+      body: kit?.fonts.body ?? DEFAULT_FONT,
     }),
     [kit],
   );

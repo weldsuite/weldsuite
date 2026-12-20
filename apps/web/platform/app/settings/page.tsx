@@ -161,6 +161,7 @@ export default function SettingsProfilePage() {
         profileData={{ ...profileData, avatar: avatar ?? profileData.avatar }}
         profileChanged={profileChanged}
         loading={saving}
+        profileSaving={updateProfile.isPending}
         fileInputRef={fileInputRef}
         onProfileChange={handleProfileChange}
         onProfileSave={handleProfileSave}

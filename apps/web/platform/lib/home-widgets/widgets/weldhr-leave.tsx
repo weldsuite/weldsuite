@@ -1,5 +1,6 @@
 import { CalendarOff, Plane } from 'lucide-react';
-import { useCan } from '@weldsuite/permissions/react';
+import { useCan, useCanAny } from '@weldsuite/permissions/react';
+import { HR_DASHBOARD_PERMISSIONS } from '@/app/weldhr/access';
 import { useHrDashboard, useHrLeaveRequests } from '@/hooks/queries/use-weldhr-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { listWidget, shortDate } from '../list-widget';
@@ -42,7 +43,9 @@ export const weldhrOffTodayWidget = listWidget({
   columns: (h) => ({ title: h.person, meta: h.until }),
   useRows: (maxCount) => {
     const { t } = useI18n();
-    const query = useHrDashboard();
+    // The dashboard answers a member with one of these only (a self-service employee gets a 403).
+    const canRead = useCanAny([...HR_DASHBOARD_PERMISSIONS]);
+    const query = useHrDashboard({ enabled: canRead });
     const rows = (query.data?.today.onLeave ?? []).slice(0, maxCount).map((l) => ({
       id: l.employeeId,
       title: l.employeeName || t.weldsuiteHome.cards.untitled,
@@ -50,6 +53,6 @@ export const weldhrOffTodayWidget = listWidget({
       meta: shortDate(l.endDate),
       href: `/weldhr/employees/${l.employeeId}`,
     }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: canRead && query.isLoading };
   },
 });

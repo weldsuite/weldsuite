@@ -10,8 +10,8 @@ import { Settings2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { AppIcon } from '@/components/app-icon';
 import { useUserPreferences } from '@/hooks/queries/use-settings-queries';
-import { HOME_WIDGETS, emptySlots, isWidgetEnabled, type NullableSlot } from '@/lib/home-widgets/registry';
-import type { HomeWidgetSlot, WidgetId } from '@/lib/home-widgets/types';
+import { HOME_WIDGETS, emptySlots, isWidgetEnabled, widgetAppIcon, type NullableSlot } from '@/lib/home-widgets/registry';
+import type { HomeWidgetSlot, WidgetId, WidgetModule } from '@/lib/home-widgets/types';
 import { isFeatureAvailable, isModuleOffered } from '@/lib/edition';
 
 function resolveHomeSlots(prefs: ReturnType<typeof useUserPreferences>['data']): [NullableSlot, NullableSlot] {
@@ -29,6 +29,13 @@ function resolveHomeSlots(prefs: ReturnType<typeof useUserPreferences>['data']):
       settings: parsed.success ? parsed.data : def.defaultSettings,
     } as HomeWidgetSlot;
   }) as [NullableSlot, NullableSlot];
+}
+
+/** Where a widget's app opens: every module but `analytics` is an app at `/<module>`; WeldAgent lives at `/agents`. */
+function appPathOf(module: WidgetModule): string | undefined {
+  if (module === 'analytics') return undefined;
+  if (module === 'weldagent') return '/agents';
+  return `/${module}`;
 }
 
 function HomeWidgetsArea() {
@@ -59,12 +66,11 @@ function HomeWidgetsArea() {
         if (!def) return null;
         const Render = def.HomeRender;
         const title = t.weldsuiteHome.widgets[slot.widgetId].title;
-        // Every widget module but `analytics` is an app at `/<module>`; WeldAgent lives at `/agents`.
-        const appPath = def.module === 'analytics' ? undefined : def.module === 'weldagent' ? '/agents' : `/${def.module}`;
+        const appPath = appPathOf(def.module);
         return (
           <section key={`${i}-${slot.widgetId}`} aria-label={title} className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
-              <AppIcon icon={def.module} className="h-4 w-4 shrink-0" />
+              <AppIcon icon={widgetAppIcon(def.module)} className="h-4 w-4 shrink-0" />
               {appPath ? (
                 <Link
                   href={appPath}

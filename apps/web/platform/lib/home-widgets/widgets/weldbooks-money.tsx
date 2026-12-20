@@ -1,12 +1,35 @@
+import { useEffect } from 'react';
 import { Receipt, Wallet } from 'lucide-react';
 import { useInfiniteAccountingBills, useInfiniteAccountingInvoices } from '@/hooks/queries/use-accounting-queries';
-import { isOpenBill } from '@/lib/weldbooks/list-views';
+import { OPEN_BILL_STATUS_LIST } from '@/lib/weldbooks/list-views';
 import { useI18n } from '@/lib/i18n/provider';
 import { listWidget, money, shortDate } from '../list-widget';
 
 /** Earliest due date first; rows without one go last. */
-function byDue<T extends { dueDate?: string | null }>(rows: readonly T[]): T[] {
+export function byDue<T extends { dueDate?: string | null }>(rows: readonly T[]): T[] {
   return [...rows].sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+}
+
+/** The most rows a list is read to: every open item of an ordinary workspace. */
+export const MAX_ROWS = 500;
+
+interface PagedList {
+  data?: { rows: readonly unknown[] };
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  fetchNextPage: () => unknown;
+}
+
+/**
+ * The lists come newest issue date first, a page at a time; the widgets sort
+ * by due date. So keep asking for the next page until the list ends (or
+ * `MAX_ROWS`), and the oldest open items, due first, are among the rows.
+ */
+export function useEveryPage({ data, hasNextPage, isFetchingNextPage, fetchNextPage }: PagedList): void {
+  const loaded = data?.rows.length ?? 0;
+  useEffect(() => {
+    if (hasNextPage && !isFetchingNextPage && loaded < MAX_ROWS) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, loaded, fetchNextPage]);
 }
 
 /**
@@ -22,6 +45,7 @@ export const weldbooksOverdueWidget = listWidget({
   useRows: (maxCount) => {
     const { t } = useI18n();
     const query = useInfiniteAccountingInvoices({ type: 'invoice', overdue: 'true' });
+    useEveryPage(query);
     const rows = byDue(query.data?.rows ?? [])
       .slice(0, maxCount)
       .map((inv) => ({
@@ -45,9 +69,17 @@ export const weldbooksBillsWidget = listWidget({
   columns: (h) => ({ title: h.supplier, status: h.due, meta: h.amount }),
   useRows: (maxCount) => {
     const { t } = useI18n();
-    const query = useInfiniteAccountingBills();
+    // The server filters on one status at a time: one list per open status.
+    const [approvedStatus, partialStatus, overdueStatus] = OPEN_BILL_STATUS_LIST;
+    const approved = useInfiniteAccountingBills({ status: approvedStatus });
+    const partial = useInfiniteAccountingBills({ status: partialStatus });
+    const overdue = useInfiniteAccountingBills({ status: overdueStatus });
+    useEveryPage(approved);
+    useEveryPage(partial);
+    useEveryPage(overdue);
+    const queries = [approved, partial, overdue];
     const today = new Date().toISOString().slice(0, 10);
-    const rows = byDue((query.data?.rows ?? []).filter(isOpenBill))
+    const rows = byDue(queries.flatMap((query) => query.data?.rows ?? []))
       .slice(0, maxCount)
       .map((bill) => ({
         id: bill.id,
@@ -60,6 +92,6 @@ export const weldbooksBillsWidget = listWidget({
         meta: money(bill.balanceDue ?? bill.total, bill.currency),
         href: `/weldbooks/bills?stack=bill:${bill.id}`,
       }));
-    return { rows, isLoading: query.isLoading };
+    return { rows, isLoading: queries.some((query) => query.isLoading) };
   },
 });

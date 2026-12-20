@@ -36,7 +36,10 @@ export interface ProfileData {
 interface ProfileSectionProps {
   profileData: ProfileData
   profileChanged: boolean
+  /** A save or an avatar upload is running: the avatar and file buttons wait. */
   loading: boolean
+  /** The profile is being saved: the save bar stays up with its spinner. Defaults to `loading`. */
+  profileSaving?: boolean
   fileInputRef: React.RefObject<HTMLInputElement | null>
   onProfileChange: (field: keyof ProfileData, value: string) => void
   onProfileSave: () => void
@@ -48,6 +51,7 @@ export function ProfileSection({
   profileData,
   profileChanged,
   loading,
+  profileSaving = loading,
   fileInputRef,
   onProfileChange,
   onProfileSave,
@@ -267,7 +271,7 @@ export function ProfileSection({
           </div>
           <FloatingSaveBar
             dirty={profileChanged}
-            saving={loading}
+            saving={profileSaving}
             saveDisabled={hasProfileErrors(errors)}
             onSave={onProfileSave}
             onCancel={onProfileCancel}

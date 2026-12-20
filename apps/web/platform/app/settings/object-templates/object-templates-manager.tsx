@@ -151,6 +151,13 @@ export function ObjectTemplatesManager() {
     }
   };
 
+  /** What the empty table says: nothing matches the search, or there are no templates (for this object). */
+  const emptyMessage = () => {
+    if (query) return tot.noMatch;
+    if (isAll || !entity) return tot.noTemplates;
+    return tot.noTemplatesForEntity.replace('{entity}', entityLabel(entity.value).toLowerCase());
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -326,7 +333,7 @@ export function ObjectTemplatesManager() {
                 <TableRow>
                   <TableCell colSpan={4} className="h-24 text-center">
                     <p className="text-sm text-muted-foreground">
-                      {query ? tot.noMatch : isAll ? tot.noTemplates : tot.noTemplatesForEntity.replace('{entity}', entityLabel(entity!.value).toLowerCase())}
+                      {emptyMessage()}
                     </p>
                   </TableCell>
                 </TableRow>

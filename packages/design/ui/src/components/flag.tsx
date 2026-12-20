@@ -30,8 +30,6 @@ function Flag({ icon: Icon, label, className }: Readonly<FlagProps>) {
   return (
     <span
       data-slot="flag"
-      role={label ? "img" : undefined}
-      aria-label={label}
       aria-hidden={label ? undefined : true}
       className={cn(
         "relative inline-flex h-3.5 w-[21px] shrink-0 overflow-hidden rounded-[3px]",
@@ -42,6 +40,8 @@ function Flag({ icon: Icon, label, className }: Readonly<FlagProps>) {
       {/* The size- class also keeps menus and buttons, which size every icon
           without one to 16px, from shrinking the flag inside its frame. */}
       <Icon className="size-full" preserveAspectRatio="xMidYMid slice" />
+      {/* The name, for screen readers, of a flag shown on its own. */}
+      {label ? <span className="sr-only">{label}</span> : null}
     </span>
   )
 }

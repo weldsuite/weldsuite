@@ -193,7 +193,9 @@ export function ExternalWebhooksSection() {
         label: ts.filters.event,
         filterType: "select",
         searchable: true,
-        options: Array.from(events).sort().map((event) => ({ value: event, label: event })),
+        options: Array.from(events)
+          .sort((a, b) => a.localeCompare(b))
+          .map((event) => ({ value: event, label: event })),
       },
     ]
   }, [eventsData, allWebhooks, ts])

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { toast } from 'sonner';
 import { Check, ChevronDown, Trash2 } from 'lucide-react';
+import { normalizeAppCode } from '@weldsuite/permissions';
 import { Button } from '@weldsuite/ui/components/button';
 import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
@@ -12,11 +13,22 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useUserPreferences, useUpdateUserPreferences } from '@/hooks/queries/use-settings-queries';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { AppIcon } from '@/components/app-icon';
-import { HOME_WIDGETS, WIDGETS_BY_MODULE, emptySlots, isWidgetEnabled, isWidgetOffered, type NullableSlot } from '@/lib/home-widgets/registry';
+import {
+  HOME_WIDGETS,
+  WIDGETS_BY_MODULE,
+  emptySlots,
+  isWidgetEnabled,
+  isWidgetOffered,
+  widgetAppIcon,
+  type NullableSlot,
+} from '@/lib/home-widgets/registry';
 import { WIDGET_MODULES, type HomeWidgetDefinition, type HomeWidgetSlot, type WidgetId, type WidgetModule } from '@/lib/home-widgets/types';
 import { AppSettingsSkeleton } from '../skeletons';
 
 const ALWAYS_INSTALLED = new Set<WidgetModule>(['analytics', 'weldagent']);
+
+/** An app's canonical code: the App Store installs some under another one (WeldSocial as `social`). */
+const appCodeOf = (code: string) => normalizeAppCode(code) ?? code;
 
 /**
  * Widget search: every word must appear in the widget's name, its app or its
@@ -63,9 +75,10 @@ function SlotEditor({
   const { data: installedApps } = useInstalledApps();
   // Only widgets of apps this workspace has (their pages are closed otherwise), and the current pick (TASK-1427).
   // Analytics and WeldAgent are part of every workspace, not apps it installs.
-  const installed = installedApps ? new Set(installedApps.map((app) => app.appCode)) : null;
+  const installed = installedApps ? new Set(installedApps.map((app) => appCodeOf(app.appCode))) : null;
   const isPickable = (w: HomeWidgetDefinition) =>
-    isWidgetOffered(w) && (ALWAYS_INSTALLED.has(w.module) || !installed || installed.has(w.module) || w.id === value?.widgetId);
+    isWidgetOffered(w) &&
+    (ALWAYS_INSTALLED.has(w.module) || !installed || installed.has(appCodeOf(w.module)) || w.id === value?.widgetId);
 
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const pickerId = React.useId();
@@ -110,7 +123,7 @@ function SlotEditor({
                 <span id={`${pickerId}-value`} className="flex min-w-0 items-center gap-2">
                   {value ? (
                     <>
-                      <AppIcon icon={HOME_WIDGETS[value.widgetId].module} className="h-4 w-4 shrink-0" />
+                      <AppIcon icon={widgetAppIcon(HOME_WIDGETS[value.widgetId].module)} className="h-4 w-4 shrink-0" />
                       <span className="truncate">{tH.widgets[value.widgetId].title}</span>
                     </>
                   ) : (
@@ -143,7 +156,7 @@ function SlotEditor({
                               onSelect={() => handlePickWidget(w.id)}
                               className="gap-2"
                             >
-                              <AppIcon icon={w.module} className="h-4 w-4 shrink-0" />
+                              <AppIcon icon={widgetAppIcon(w.module)} className="h-4 w-4 shrink-0" />
                               <span className="min-w-0 truncate">{label}{disabled ? ` · ${tH.settingsPage.comingSoon}` : ''}</span>
                               <Check className={cn('ml-auto h-4 w-4 shrink-0', w.id === value?.widgetId ? 'opacity-100' : 'opacity-0')} />
                             </CommandItem>
