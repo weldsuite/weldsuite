@@ -20,18 +20,20 @@
 use std::sync::Arc;
 
 use axum::Router;
+use sea_orm::{ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter};
 use serde_json::{Value, json};
 use weldsuite_auth::AuthContext;
 use weldsuite_core_team::CoreTeamState;
 use weldsuite_db::{
     Keyring, PgPool, Tenant, TenantPermissionQueries, WorkspaceConfig, WorkspaceRestrictions,
-    Workspaces, master_pool,
+    Workspaces, master_pool, orm,
 };
 use weldsuite_events::{EntityEventPublisher, TaskTracker};
 use weldsuite_kit::ApiError;
 use weldsuite_kit::openapi_contract::{Contract, Endpoint};
 use weldsuite_permissions::PermissionGate;
 use weldsuite_ports::{Identity, IdentityCall, MemoryIdentity, Organization};
+use weldsuite_schema::master::user_workspaces;
 
 const USER: &str = "user_openapi_contract";
 
@@ -365,12 +367,11 @@ async fn the_account_is_deleted_as_the_native_apps_delete_it() {
         calls.contains(&IdentityCall::DeleteUser(DELETING.to_owned())),
         "{calls:?}"
     );
-    let memberships: i64 =
-        sqlx::query_scalar("select count(*) from user_workspaces where user_id = $1")
-            .bind(DELETING)
-            .fetch_one(&master)
-            .await
-            .expect("memberships");
+    let memberships = user_workspaces::Entity::find()
+        .filter(user_workspaces::Column::UserId.eq(DELETING))
+        .count(&orm(&master))
+        .await
+        .expect("memberships");
     assert_eq!(memberships, 0);
 
     contract.finish_only(&["getAccountDeletionStatus", "deleteAccount"]);
