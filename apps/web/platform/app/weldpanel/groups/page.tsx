@@ -4,11 +4,9 @@ import { useMemo, useState } from 'react';
 import { Building2 } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import type { PanelGroupDto } from '@weldsuite/app-api-client/schemas/weldpanel-groups';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
-import { memberInitials } from '@/components/member-avatar';
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
 import { useWeldPanelGroupTypes, useWeldPanelGroups } from '@/hooks/queries/use-weldpanel-analysis-queries';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -19,6 +17,7 @@ import { QueryErrorState } from '../components/query-error-state';
 import { formatDate } from '../lib/format';
 import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel';
 import { PANEL_GROUP_TYPE, panelGroupId } from '@/components/objects/panel-group/panel-group-tabs';
+import { VisitorAvatar } from '../components/visitor-avatar';
 import { PanelListSkeleton } from '../skeletons';
 
 /** A group's row: `id` joins type and key, so the list can key and click it. */
@@ -59,11 +58,7 @@ function GroupsList({ projectId }: Readonly<{ projectId: string }>) {
         // Initials, like the people on Users and the group's own panel.
         return (
           <div className="flex min-w-0 items-center gap-2.5">
-            <Avatar className="h-6 w-6 shrink-0" aria-hidden>
-              <AvatarFallback className="bg-gray-200 text-[10px] font-medium text-gray-600 dark:bg-accent dark:text-muted-foreground">
-                {memberInitials(name)}
-              </AvatarFallback>
-            </Avatar>
+            <VisitorAvatar name={name} />
             <span className="truncate font-medium">{name}</span>
           </div>
         );

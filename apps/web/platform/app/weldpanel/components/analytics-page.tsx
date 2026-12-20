@@ -73,10 +73,22 @@ export function AnalyticsPage({ title, description, actions, children, className
   );
 }
 
-/** A WeldPanel record list: the page name goes in the breadcrumb, the list fills the page. */
-export function AnalyticsListPage({ title, skeleton, children }: Readonly<{ title: string; skeleton: ReactNode; children: (project: PanelProjectDto) => ReactNode }>) {
+/**
+ * A WeldPanel record list: the page name goes in the breadcrumb, the list fills the page.
+ * A report builder sets `inReports`, which puts Reports, where it is opened from, before its name.
+ */
+export function AnalyticsListPage({
+  title,
+  skeleton,
+  inReports,
+  children,
+}: Readonly<{ title: string; skeleton: ReactNode; inReports?: boolean; children: (project: PanelProjectDto) => ReactNode }>) {
   const { t } = useI18n();
-  useBreadcrumbs([{ label: t.weldpanel.breadcrumb.home, href: '/weldpanel' }, { label: title }]);
+  useBreadcrumbs([
+    { label: t.weldpanel.breadcrumb.home, href: '/weldpanel' },
+    ...(inReports ? [{ label: t.weldpanel.analytics.reports.title, href: '/weldpanel/reports' }] : []),
+    { label: title },
+  ]);
   return (
     <AnalyticsPage title={title} skeleton={skeleton} bare>
       {children}

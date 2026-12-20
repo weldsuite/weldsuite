@@ -913,6 +913,11 @@ pub struct SessionsSpec {
     pub not_did_events: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub frustration: Option<Vec<FrustrationType>>,
+    /// One element, by the CSS selector the SDK records (`el_selector`): the
+    /// session clicked it, or, with `frustration`, each of those signals
+    /// happened on it (the Frustration page's element rows).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub element: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub has_errors: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

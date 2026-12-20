@@ -38,6 +38,7 @@ import { CorrelationResultView } from '../components/results/correlation-result'
 import { FunnelResultView } from '../components/results/funnel-result';
 import { SavedReportNotices } from '../components/saved-report-notices';
 import { useSavedReport } from '../components/use-saved-report';
+import { withCarriedOver } from '../lib/analysis-kinds';
 import { defaultReportName, emptyFunnelDraft, funnelDraftFromSpec, isFunnelReady, type FunnelDraft } from '../lib/builders';
 import { csvFilename, type CsvExport, type CsvRow } from '../lib/csv';
 import { defaultInterval, parseRange, useDateRange } from '../lib/date-range';
@@ -93,7 +94,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
   const tx = t.weldpanel.explore.funnels;
   const canWatch = useCan('panel_recordings:read');
   const [range, setRange] = useDateRange();
-  const [draft, setDraft] = useState<FunnelDraft>(emptyFunnelDraft);
+  const [draft, setDraft] = useState<FunnelDraft>(() => withCarriedOver(emptyFunnelDraft()));
   const [tab, setTab] = useState<'funnel' | 'correlation'>('funnel');
   const hasGroupTypes = useHasGroupTypes(draft.aggregateBy);
 
@@ -155,6 +156,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
   return (
     <Tabs value={tab} onValueChange={(next) => setTab(next as 'funnel' | 'correlation')} className="h-full gap-0">
     <ReportLayout
+      draft={draft}
       title={tf.title}
       actions={
         <>
@@ -439,7 +441,7 @@ export default function FunnelsPage() {
   const { t } = useI18n();
   const tf = t.weldpanel.analytics.funnels;
   return (
-    <AnalyticsListPage title={tf.title} skeleton={<PanelReportSkeleton />}>
+    <AnalyticsListPage title={tf.title} skeleton={<PanelReportSkeleton />} inReports>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Builder projectId={project.id} />

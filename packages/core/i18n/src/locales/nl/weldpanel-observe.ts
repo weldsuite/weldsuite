@@ -135,6 +135,8 @@ export const weldpanelObserve = {
       pagesVisitedHint: 'Het pad bevat deze tekst. Druk op Enter om er een toe te voegen; alles moet kloppen.',
       entryPage: 'Landingspagina',
       exitPage: 'Uitstappagina',
+      /** The recordings filter on one element, by its CSS selector. */
+      element: 'Element',
       pagePlaceholder: '/prijzen',
       countries: 'Landen',
       countriesHint: 'Tweeletterige codes, zoals NL of DE.',
@@ -339,13 +341,13 @@ export const weldpanelObserve = {
       last90: 'In de laatste 90 dagen',
       older: 'Meer dan 90 dagen geleden',
     },
-    tabs: { label: 'Heatmapdetails', elements: 'Elementen', scroll: 'Scrolldiepte', info: 'Info', ai: 'AI-samenvatting' },
+    tabs: { label: 'Heatmapdetails', elements: 'Elementen', scroll: 'Scrolldiepte', scrollShort: 'Scrollen', info: 'Info', ai: 'AI-samenvatting', aiShort: 'AI' },
     ai: {
       title: 'Wat doen bezoekers hier?',
+      lead: 'AI deelt recente bezoeken in thema’s in',
       description: 'AI leest tot 20 recente opgenomen bezoeken aan deze pagina’s, op dit apparaat en in deze periode, en groepeert wat bezoekers doen in thema’s. Alleen gemaskeerde inhoud.',
       run: 'Samenvatten',
       running: 'De bezoeken lezen…',
-      costHint: 'Gebruikt credits uit je wallet. Eerder samengevatte bezoeken zijn gratis.',
       noSessions: 'Geen opgenomen bezoeken aan deze pagina’s in deze periode, dus er is niets om samen te vatten.',
       readN: '{count} bezoeken gelezen',
       themeVisits: '{count} bezoeken',
@@ -438,6 +440,7 @@ export const weldpanelObserve = {
     count: 'Aantal',
     watch: 'Opnames bekijken',
     watchPage: 'Bekijk opnames van {value}',
+    watchElement: 'Bekijk opnames met signalen op {value}',
     noRecordingsPermission: 'Je hebt toestemming nodig om opnames te bekijken.',
     emptyTitle: 'Geen frustratiesignalen',
     emptyDescription: 'Niets irriteert je bezoekers in deze periode, of de SDK stuurt deze events nog niet.',
@@ -572,15 +575,16 @@ export const weldpanelObserve = {
     loadFailed: 'Het verbruik kon niet worden geladen.',
   },
 
-  banner: {
-    warning80: 'Je hebt {percent} van de {what} van deze maand gebruikt. Boven de bundel worden blokken uit je tegoed doorberekend.',
-    reached100: 'Je zit boven de bundel {what} van deze maand. Extra gebruik wordt in blokken uit je tegoed doorberekend.',
-    replayBlocked: 'Opnemen is gepauzeerd: je tegoed kan geen extra opnames deze maand betalen. Events worden nog wel verzameld.',
-    eventsBlocked: 'WeldPanel gooit events weg: je zit boven je bundel en je tegoed kan niet meer betalen. Voeg credits toe of upgrade om te hervatten.',
-    what: { events: 'events', recordings: 'opnames', both: 'events en opnames' },
-    viewUsage: 'Verbruik bekijken',
+  /** The usage meter at the foot of the sidebar, shown from 80% of an allowance. */
+  usageCard: {
+    events: 'Events',
+    recordings: 'Opnames',
+    thisMonth: '{used} van {allowance} deze maand',
+    over: '{amount} erboven · {credits} credits berekend',
+    overNoCharge: '{amount} boven de bundel',
+    eventsBlocked: 'Events worden weggegooid',
+    replayBlocked: 'Opnemen gepauzeerd',
     topUp: 'Credits toevoegen',
     upgrade: 'Upgraden',
-    dismiss: 'Sluiten',
   },
 };

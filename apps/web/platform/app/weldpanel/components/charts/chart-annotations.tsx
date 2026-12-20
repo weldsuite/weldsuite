@@ -1,7 +1,9 @@
 /**
  * Annotations on any WeldPanel chart over dates, like TradingView's events:
- * round markers along the bottom of the plot (a note icon, or the number of
- * notes when a date has several). Hovering or focusing a marker draws a line
+ * round markers along the bottom of the plot, each in the colour of the kind
+ * of milestone it marks with the kind's icon (`annotationKind`: a release, a
+ * campaign, a pricing change, a fix, an incident or a note), and a small count
+ * when a date has several notes. Hovering or focusing a marker draws a line
  * up through the chart and a card with the notes, clicking it lists them, and
  * clicking a date on the chart adds one there.
  *
@@ -17,7 +19,6 @@
  */
 
 import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
-import { StickyNote } from 'lucide-react';
 import { ReferenceLine } from 'recharts';
 import type { ChartClickState, ChartReferenceLine } from '@weldsuite/ui/components/comparison-chart';
 import type { PanelAnnotationDto } from '@weldsuite/app-api-client/schemas/weldpanel-collab';
@@ -25,10 +26,12 @@ import { useCan } from '@weldsuite/permissions/react';
 import { useWeldPanelAnnotations } from '@/hooks/queries/use-weldpanel-collab-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useSearchParams } from '@/lib/router';
+import { annotationKind, markKind } from '../../lib/annotation-kinds';
 import { annotationTimeForBucket, annotationsByBucket, bucketRange } from '../../lib/annotations';
 import { formatDateTime } from '../../lib/format';
 import { useCurrentProject } from '../../lib/use-current-project';
 import { useChartAnnotationsScope, type ChartAnnotationsScope } from './annotations-context';
+import { ANNOTATION_KIND_STYLES, AnnotationKindDot } from './annotation-kind-icon';
 
 // Loaded when opened, so a chart costs nothing extra until someone annotates it.
 const AnnotationEditDialog = lazy(() => import('../annotation-dialogs').then((m) => ({ default: m.AnnotationEditDialog })));
@@ -83,18 +86,22 @@ interface MarkBadgeProps {
 
 function MarkBadge({ viewBox, mark, active, onHover, onPick }: Readonly<MarkBadgeProps>) {
   const { t } = useI18n();
+  const ta = t.weldpanel.collab.annotations;
   if (viewBox?.x === undefined || viewBox.y === undefined || viewBox.height === undefined) return null;
   const x = viewBox.x;
   const y = viewBox.y + viewBox.height - MARK_RADIUS - 4;
   const count = mark.annotations.length;
+  const { icon: Icon, fill } = ANNOTATION_KIND_STYLES[markKind(mark.annotations)];
   const show = () => onHover({ label: mark.label, x, y });
   const hide = () => onHover(null);
+  // The kind is in the name too, as the icon and colour can't be seen by everyone.
+  const names = mark.annotations.map((a) => `${ta.kinds[annotationKind(a)]}: ${a.label}`).join(', ');
   return (
     <g
       transform={`translate(${x}, ${y})`}
       role="button"
       tabIndex={0}
-      aria-label={`${t.weldpanel.collab.annotations.button}: ${mark.annotations.map((a) => a.label).join(', ')}`}
+      aria-label={`${ta.button}: ${names}`}
       className="cursor-pointer outline-none"
       onMouseEnter={show}
       onMouseLeave={hide}
@@ -111,13 +118,19 @@ function MarkBadge({ viewBox, mark, active, onHover, onPick }: Readonly<MarkBadg
       }}
       data-testid="weldpanel-annotation-marker"
     >
-      <circle r={MARK_RADIUS} fill="var(--background)" stroke="var(--primary)" strokeWidth={active ? 2 : 1.5} />
-      {count > 1 ? (
-        <text textAnchor="middle" dominantBaseline="central" fontSize={10} fontWeight={600} fill="var(--primary)">
-          {count}
-        </text>
-      ) : (
-        <StickyNote x={-5.5} y={-5.5} width={11} height={11} color="var(--primary)" strokeWidth={2.25} aria-hidden />
+      {/* A ring in the page's colour keeps the mark apart from the lines behind it. */}
+      <circle r={MARK_RADIUS + 1} fill="var(--background)" />
+      {/* Hovered or focused (the keyboard's focus ring too): a thin ring around it. */}
+      {active && <circle r={MARK_RADIUS + 3} fill="none" stroke="var(--foreground)" strokeOpacity={0.6} strokeWidth={1.5} />}
+      <circle r={MARK_RADIUS - 0.5} className={fill} />
+      <Icon x={-5.5} y={-5.5} width={11} height={11} color="white" strokeWidth={2.25} aria-hidden />
+      {count > 1 && (
+        <g transform={`translate(${MARK_RADIUS - 2}, ${-(MARK_RADIUS - 2)})`}>
+          <circle r={6} fill="var(--foreground)" />
+          <text textAnchor="middle" dominantBaseline="central" fontSize={8} fontWeight={700} fill="var(--background)">
+            {count}
+          </text>
+        </g>
       )}
     </g>
   );
@@ -171,19 +184,28 @@ export function annotationTooltipActive(api: ChartAnnotationsApi): false | undef
 
 /** What a marker stands for, above it while it is hovered or focused. */
 function MarkCard({ mark, at, chartWidth, locale }: Readonly<{ mark: AnnotationMark; at: HoveredMark; chartWidth: number; locale: string }>) {
+  const { t } = useI18n();
+  const kinds = t.weldpanel.collab.annotations.kinds;
   const left = Math.min(Math.max(at.x - CARD_WIDTH / 2, 0), Math.max(chartWidth - CARD_WIDTH, 0));
   return (
     <div
       className="pointer-events-none absolute z-10 grid gap-2 rounded-lg border bg-background px-3 py-2 text-xs shadow-xl"
       style={{ left, top: at.y - MARK_RADIUS - 6, width: CARD_WIDTH, transform: 'translateY(-100%)' }}
     >
-      {mark.annotations.map((annotation) => (
-        <div key={annotation.id} className="grid gap-0.5">
-          <p className="font-medium text-foreground">{annotation.label}</p>
-          {annotation.description && <p className="line-clamp-2 text-muted-foreground">{annotation.description}</p>}
-          <p className="text-muted-foreground">{formatDateTime(annotation.occurredAt, locale)}</p>
-        </div>
-      ))}
+      {mark.annotations.map((annotation) => {
+        const kind = annotationKind(annotation);
+        return (
+          <div key={annotation.id} className="grid gap-0.5">
+            <p className="flex items-center gap-1.5 text-muted-foreground">
+              <AnnotationKindDot kind={kind} />
+              {kinds[kind]}
+            </p>
+            <p className="font-medium text-foreground">{annotation.label}</p>
+            {annotation.description && <p className="line-clamp-2 text-muted-foreground">{annotation.description}</p>}
+            <p className="text-muted-foreground">{formatDateTime(annotation.occurredAt, locale)}</p>
+          </div>
+        );
+      })}
     </div>
   );
 }

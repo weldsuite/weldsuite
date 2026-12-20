@@ -19,6 +19,7 @@ import { ReportLayout } from '../components/report-layout';
 import { RetentionResultView } from '../components/results/retention-result';
 import { SavedReportNotices } from '../components/saved-report-notices';
 import { useSavedReport } from '../components/use-saved-report';
+import { withCarriedOver } from '../lib/analysis-kinds';
 import { defaultReportName, emptyRetentionDraft, isRetentionReady, retentionDraftFromSpec, type RetentionDraft } from '../lib/builders';
 import { csvFilename } from '../lib/csv';
 import { parseRange, useDateRange } from '../lib/date-range';
@@ -35,7 +36,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
   const tr = t.weldpanel.analytics.retention;
   const tx = t.weldpanel.explore.retention;
   const [range, setRange] = useDateRange();
-  const [draft, setDraft] = useState<RetentionDraft>(emptyRetentionDraft);
+  const [draft, setDraft] = useState<RetentionDraft>(() => withCarriedOver(emptyRetentionDraft()));
   const hasGroupTypes = useHasGroupTypes(draft.aggregateBy);
 
   const saved = useSavedReport({
@@ -58,6 +59,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
 
   return (
     <ReportLayout
+      draft={draft}
       title={tr.title}
       actions={<ReportTools projectId={projectId} report={saved.wrongKindPath ? null : saved.report} />}
       controls={<ReportSaveButtons projectId={projectId} spec={ready ? spec : null} report={saved.wrongKindPath ? null : saved.report} defaultName={defaultReportName(draft.firstEvent)} onSaved={saved.open} />}
@@ -177,7 +179,7 @@ export default function RetentionPage() {
   const { t } = useI18n();
   const tr = t.weldpanel.analytics.retention;
   return (
-    <AnalyticsListPage title={tr.title} skeleton={<PanelReportSkeleton />}>
+    <AnalyticsListPage title={tr.title} skeleton={<PanelReportSkeleton />} inReports>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Builder projectId={project.id} />

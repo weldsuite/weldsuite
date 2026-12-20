@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PanelUsageDto } from '@weldsuite/app-api-client/schemas/weldpanel-objects';
-import { bannerKey, meterTone, usageBanner, usageRatio } from './usage';
+import { meterTone, usageNotice, usageRatio } from './usage';
 
 const meter = (used: number, allowance: number) => ({ used, allowance, blocksCharged: 0, creditsCharged: 0 });
 const usage = (overrides: Partial<PanelUsageDto> = {}): PanelUsageDto => ({
@@ -23,26 +23,21 @@ describe('usage', () => {
     expect(meterTone(1)).toBe('over');
   });
 
-  it('shows no banner while all is well', () => {
-    expect(usageBanner(usage())).toBeNull();
+  it('shows no notice while all is well', () => {
+    expect(usageNotice(usage())).toBeNull();
   });
 
   it('warns at 80% and says which meter', () => {
-    expect(usageBanner(usage({ events: meter(850, 1000) }))).toEqual({ kind: 'warning', what: 'events', ratio: 0.85 });
-    expect(usageBanner(usage({ events: meter(850, 1000), recordings: meter(90, 100) }))).toMatchObject({ kind: 'warning', what: 'both' });
+    expect(usageNotice(usage({ events: meter(850, 1000) }))).toEqual({ kind: 'warning', what: 'events', ratio: 0.85 });
+    expect(usageNotice(usage({ events: meter(850, 1000), recordings: meter(90, 100) }))).toMatchObject({ kind: 'warning', what: 'both' });
   });
 
   it('says the allowance is reached at 100%', () => {
-    expect(usageBanner(usage({ recordings: meter(100, 100) }))).toEqual({ kind: 'reached', what: 'recordings' });
+    expect(usageNotice(usage({ recordings: meter(100, 100) }))).toEqual({ kind: 'reached', what: 'recordings' });
   });
 
   it('puts dropped data before everything else', () => {
-    expect(usageBanner(usage({ quota: 'events_blocked', events: meter(2000, 1000) }))).toEqual({ kind: 'events_blocked' });
-    expect(usageBanner(usage({ quota: 'replay_blocked' }))).toEqual({ kind: 'replay_blocked' });
-  });
-
-  it('keys a dismissal to the month and the message', () => {
-    expect(bannerKey({ kind: 'reached', what: 'events' }, '2026-11')).not.toBe(bannerKey({ kind: 'reached', what: 'both' }, '2026-11'));
-    expect(bannerKey({ kind: 'events_blocked' }, '2026-11')).not.toBe(bannerKey({ kind: 'events_blocked' }, '2026-12'));
+    expect(usageNotice(usage({ quota: 'events_blocked', events: meter(2000, 1000) }))).toEqual({ kind: 'events_blocked' });
+    expect(usageNotice(usage({ quota: 'replay_blocked' }))).toEqual({ kind: 'replay_blocked' });
   });
 });

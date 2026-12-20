@@ -78,8 +78,13 @@ vi.mock('@/hooks/queries/use-weldpanel-queries', () => ({
             ? [
                 { seriesIndex: 0, breakdownValue: '/pricing', total: 9 },
                 { seriesIndex: 0, breakdownValue: '/checkout', total: 20 },
+                // Everything past the top ten, as the backend sends it.
+                { seriesIndex: 0, breakdownValue: 'Other', total: 2 },
               ]
-            : [{ seriesIndex: 0, breakdownValue: '#buy', total: 12 }],
+            : [
+                { seriesIndex: 0, breakdownValue: '#buy', total: 12 },
+                { seriesIndex: 0, breakdownValue: 'Other', total: 3 },
+              ],
         ),
       };
     }
@@ -170,10 +175,12 @@ describe('Frustration', () => {
   it('lists the pages with the most rage clicks, biggest first, each opening its recordings', async () => {
     render(<FrustrationPage />);
     const pages = within(screen.getByRole('list', { name: tf.topPages }));
+    // "Other" stands for many pages, so it lists but opens nothing.
     expect(pages.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
       'Watch recordings of /checkout',
       'Watch recordings of /pricing',
     ]);
+    expect(pages.getByText(en.weldpanel.analytics.common.other)).toBeTruthy();
     await userEvent.click(pages.getByRole('button', { name: /\/checkout/ }));
     const href = state.push.mock.calls.at(-1)![0] as string;
     expect(href).toContain('/weldpanel/recordings?');
@@ -182,9 +189,17 @@ describe('Frustration', () => {
     expect(href).toContain('project=wpp_1');
   });
 
-  it('lists the elements for click signals', () => {
+  it('lists the elements for click signals, each opening the recordings where the signal happened on it', async () => {
     render(<FrustrationPage />);
-    expect(within(screen.getByRole('list', { name: tf.topElements })).getByText('#buy')).toBeTruthy();
+    const elements = within(screen.getByRole('list', { name: tf.topElements }));
+    expect(elements.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Watch recordings with signals on #buy']);
+    expect(elements.getByText(en.weldpanel.analytics.common.other)).toBeTruthy();
+    await userEvent.click(elements.getByRole('button', { name: /#buy/ }));
+    const href = decodeURIComponent(state.push.mock.calls.at(-1)![0] as string);
+    expect(href).toContain('/weldpanel/recordings?');
+    expect(href).toContain('frustration=["rage"]');
+    expect(href).toContain('element=#buy');
+    expect(href).toContain('project=wpp_1');
   });
 
   it('switches to another signal, asks again for its pages, and drops the elements it does not have', async () => {
@@ -210,8 +225,9 @@ describe('Frustration', () => {
     render(<FrustrationPage />);
     expect(screen.queryByRole('link', { name: tf.watch })).toBeNull();
     expect(screen.getByText(tf.noRecordingsPermission)).toBeTruthy();
-    // The pages still list, but no longer open recordings.
+    // The pages and elements still list, but no longer open recordings.
     expect(within(screen.getByRole('list', { name: tf.topPages })).queryAllByRole('button')).toHaveLength(0);
+    expect(within(screen.getByRole('list', { name: tf.topElements })).queryAllByRole('button')).toHaveLength(0);
   });
 
   it('draws zeros when nothing frustrates anyone', () => {

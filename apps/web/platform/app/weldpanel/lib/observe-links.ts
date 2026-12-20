@@ -13,10 +13,12 @@ export function personRecordingsHref(distinctId: string, projectId?: string): st
   return recordingsHref(personRecordingsSearch(distinctId, projectId));
 }
 
-/** The recordings behind a frustration signal, optionally limited to one page. */
+/** The recordings behind a frustration signal, optionally limited to one page or to the element it happened on. */
 export function frustrationHref(
   type: PanelFrustrationType | 'errors',
-  options: { range?: PanelDateRange; page?: string; project?: string } = {},
+  options: { range?: PanelDateRange; page?: string; element?: string; project?: string } = {},
 ): string {
-  return recordingsHref(frustrationRecordingsSearch(type, { range: options.range, pages: options.page ? [options.page] : undefined, project: options.project }));
+  return recordingsHref(
+    frustrationRecordingsSearch(type, { range: options.range, pages: options.page ? [options.page] : undefined, element: options.element, project: options.project }),
+  );
 }
