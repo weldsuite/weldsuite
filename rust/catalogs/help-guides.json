@@ -5333,8 +5333,13 @@
         },
         {
           "id": "operational-hours",
-          "text": "Choose which hours count towards the targets:\n\n- **24/7**: every hour counts, including nights, weekends and holidays.\n- **Custom hours**: only your opening hours count. Pick the **Timezone**, set **Opens** and **Closes** per day or mark a day **Closed**, and add **Holidays** when the team is closed. Tick **Every year** for a holiday on the same date each year.\n\nWith custom hours and a team that is closed at the weekend, a message that arrives on Friday evening starts counting on Monday morning.",
+          "text": "Choose which hours count towards the targets:\n\n- **24/7**: every hour counts, including nights, weekends and holidays.\n- **Helpdesk business hours**: only the business hours you set for the whole helpdesk count. This is the default for a new policy. See [Business hours](#business-hours) below.\n- **Custom hours**: only the opening hours of this policy count. Pick the **Timezone**, set **Opens** and **Closes** per day or mark a day **Closed**, and add **Holidays** when the team is closed. Tick **Every year** for a holiday on the same date each year.\n\nWith business hours or custom hours and a team that is closed at the weekend, a message that arrives on Friday evening starts counting on Monday morning.",
           "title": "Operational hours"
+        },
+        {
+          "id": "business-hours",
+          "text": "A policy set to **Helpdesk business hours** counts the hours you set once for the helpdesk, so you don't repeat them in every policy.\n\n1. Go to **Settings** → **Apps** → **WeldDesk** → **Business hours**.\n2. Choose the **Timezone**.\n3. For each day, switch it on and set **Opens** and **Closes**, or leave it off to mark the day **Closed**. Open at least one day.\n4. Under **Holidays**, click **Add holiday** for each day the team is closed. Enter the **Date** and a **Name**, and tick **Every year** for a holiday on the same date each year.\n5. Click **Save**.\n\nThe clock does not run outside these hours or on a holiday. The deadlines, the warnings before a breach, the breaches and the reports all follow them.\n\n**Until you save business hours, the policy counts around the clock**\nA policy set to **Helpdesk business hours** counts every hour, nights and weekends included, until business hours are saved. The policy editor tells you when none are set, and links to the page.\n\nA change applies to a conversation the next time it changes, like a change to a policy.",
+          "title": "Business hours"
         },
         {
           "id": "sla-in-the-inbox",

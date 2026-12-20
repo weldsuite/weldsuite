@@ -668,6 +668,7 @@ import { Route as SettingsAppsPhoneNumbersPortIndexRouteImport } from './routes/
 import { Route as SettingsAppsWelddeskAssetRegisterIndexRouteImport } from './routes/settings/apps/welddesk/asset-register/index'
 import { Route as SettingsAppsWelddeskAssignmentIndexRouteImport } from './routes/settings/apps/welddesk/assignment/index'
 import { Route as SettingsAppsWelddeskBiConnectorIndexRouteImport } from './routes/settings/apps/welddesk/bi-connector/index'
+import { Route as SettingsAppsWelddeskBusinessHoursIndexRouteImport } from './routes/settings/apps/welddesk/business-hours/index'
 import { Route as SettingsAppsWelddeskChatWidgetIndexRouteImport } from './routes/settings/apps/welddesk/chat-widget/index'
 import { Route as SettingsAppsWelddeskEmailIndexRouteImport } from './routes/settings/apps/welddesk/email/index'
 import { Route as SettingsAppsWelddeskHelpCenterIndexRouteImport } from './routes/settings/apps/welddesk/help-center/index'
@@ -4357,6 +4358,12 @@ const SettingsAppsWelddeskBiConnectorIndexRoute =
     path: '/bi-connector/',
     getParentRoute: () => SettingsAppsWelddeskRouteRoute,
   } as any)
+const SettingsAppsWelddeskBusinessHoursIndexRoute =
+  SettingsAppsWelddeskBusinessHoursIndexRouteImport.update({
+    id: '/business-hours/',
+    path: '/business-hours/',
+    getParentRoute: () => SettingsAppsWelddeskRouteRoute,
+  } as any)
 const SettingsAppsWelddeskChatWidgetIndexRoute =
   SettingsAppsWelddeskChatWidgetIndexRouteImport.update({
     id: '/chat-widget/',
@@ -5727,6 +5734,7 @@ export interface FileRoutesByFullPath {
   '/settings/apps/welddesk/asset-register/': typeof SettingsAppsWelddeskAssetRegisterIndexRoute
   '/settings/apps/welddesk/assignment/': typeof SettingsAppsWelddeskAssignmentIndexRoute
   '/settings/apps/welddesk/bi-connector/': typeof SettingsAppsWelddeskBiConnectorIndexRoute
+  '/settings/apps/welddesk/business-hours/': typeof SettingsAppsWelddeskBusinessHoursIndexRoute
   '/settings/apps/welddesk/chat-widget/': typeof SettingsAppsWelddeskChatWidgetIndexRoute
   '/settings/apps/welddesk/email/': typeof SettingsAppsWelddeskEmailIndexRoute
   '/settings/apps/welddesk/help-center/': typeof SettingsAppsWelddeskHelpCenterIndexRoute
@@ -6425,6 +6433,7 @@ export interface FileRoutesByTo {
   '/settings/apps/welddesk/asset-register': typeof SettingsAppsWelddeskAssetRegisterIndexRoute
   '/settings/apps/welddesk/assignment': typeof SettingsAppsWelddeskAssignmentIndexRoute
   '/settings/apps/welddesk/bi-connector': typeof SettingsAppsWelddeskBiConnectorIndexRoute
+  '/settings/apps/welddesk/business-hours': typeof SettingsAppsWelddeskBusinessHoursIndexRoute
   '/settings/apps/welddesk/chat-widget': typeof SettingsAppsWelddeskChatWidgetIndexRoute
   '/settings/apps/welddesk/email': typeof SettingsAppsWelddeskEmailIndexRoute
   '/settings/apps/welddesk/help-center': typeof SettingsAppsWelddeskHelpCenterIndexRoute
@@ -7205,6 +7214,7 @@ export interface FileRoutesById {
   '/settings/apps/welddesk/asset-register/': typeof SettingsAppsWelddeskAssetRegisterIndexRoute
   '/settings/apps/welddesk/assignment/': typeof SettingsAppsWelddeskAssignmentIndexRoute
   '/settings/apps/welddesk/bi-connector/': typeof SettingsAppsWelddeskBiConnectorIndexRoute
+  '/settings/apps/welddesk/business-hours/': typeof SettingsAppsWelddeskBusinessHoursIndexRoute
   '/settings/apps/welddesk/chat-widget/': typeof SettingsAppsWelddeskChatWidgetIndexRoute
   '/settings/apps/welddesk/email/': typeof SettingsAppsWelddeskEmailIndexRoute
   '/settings/apps/welddesk/help-center/': typeof SettingsAppsWelddeskHelpCenterIndexRoute
@@ -7986,6 +7996,7 @@ export interface FileRouteTypes {
     | '/settings/apps/welddesk/asset-register/'
     | '/settings/apps/welddesk/assignment/'
     | '/settings/apps/welddesk/bi-connector/'
+    | '/settings/apps/welddesk/business-hours/'
     | '/settings/apps/welddesk/chat-widget/'
     | '/settings/apps/welddesk/email/'
     | '/settings/apps/welddesk/help-center/'
@@ -8684,6 +8695,7 @@ export interface FileRouteTypes {
     | '/settings/apps/welddesk/asset-register'
     | '/settings/apps/welddesk/assignment'
     | '/settings/apps/welddesk/bi-connector'
+    | '/settings/apps/welddesk/business-hours'
     | '/settings/apps/welddesk/chat-widget'
     | '/settings/apps/welddesk/email'
     | '/settings/apps/welddesk/help-center'
@@ -9463,6 +9475,7 @@ export interface FileRouteTypes {
     | '/settings/apps/welddesk/asset-register/'
     | '/settings/apps/welddesk/assignment/'
     | '/settings/apps/welddesk/bi-connector/'
+    | '/settings/apps/welddesk/business-hours/'
     | '/settings/apps/welddesk/chat-widget/'
     | '/settings/apps/welddesk/email/'
     | '/settings/apps/welddesk/help-center/'
@@ -14292,6 +14305,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsAppsWelddeskBiConnectorIndexRouteImport
       parentRoute: typeof SettingsAppsWelddeskRouteRoute
     }
+    '/settings/apps/welddesk/business-hours/': {
+      id: '/settings/apps/welddesk/business-hours/'
+      path: '/business-hours'
+      fullPath: '/settings/apps/welddesk/business-hours/'
+      preLoaderRoute: typeof SettingsAppsWelddeskBusinessHoursIndexRouteImport
+      parentRoute: typeof SettingsAppsWelddeskRouteRoute
+    }
     '/settings/apps/welddesk/chat-widget/': {
       id: '/settings/apps/welddesk/chat-widget/'
       path: '/chat-widget'
@@ -15180,6 +15200,7 @@ interface SettingsAppsWelddeskRouteRouteChildren {
   SettingsAppsWelddeskAssetRegisterIndexRoute: typeof SettingsAppsWelddeskAssetRegisterIndexRoute
   SettingsAppsWelddeskAssignmentIndexRoute: typeof SettingsAppsWelddeskAssignmentIndexRoute
   SettingsAppsWelddeskBiConnectorIndexRoute: typeof SettingsAppsWelddeskBiConnectorIndexRoute
+  SettingsAppsWelddeskBusinessHoursIndexRoute: typeof SettingsAppsWelddeskBusinessHoursIndexRoute
   SettingsAppsWelddeskChatWidgetIndexRoute: typeof SettingsAppsWelddeskChatWidgetIndexRoute
   SettingsAppsWelddeskEmailIndexRoute: typeof SettingsAppsWelddeskEmailIndexRoute
   SettingsAppsWelddeskHelpCenterIndexRoute: typeof SettingsAppsWelddeskHelpCenterIndexRoute
@@ -15203,6 +15224,8 @@ const SettingsAppsWelddeskRouteRouteChildren: SettingsAppsWelddeskRouteRouteChil
       SettingsAppsWelddeskAssignmentIndexRoute,
     SettingsAppsWelddeskBiConnectorIndexRoute:
       SettingsAppsWelddeskBiConnectorIndexRoute,
+    SettingsAppsWelddeskBusinessHoursIndexRoute:
+      SettingsAppsWelddeskBusinessHoursIndexRoute,
     SettingsAppsWelddeskChatWidgetIndexRoute:
       SettingsAppsWelddeskChatWidgetIndexRoute,
     SettingsAppsWelddeskEmailIndexRoute: SettingsAppsWelddeskEmailIndexRoute,
