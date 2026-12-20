@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import { UserAppIcon, userAppIconSrc } from './user-app-icon';
 
 describe('userAppIconSrc', () => {
@@ -14,6 +14,12 @@ describe('userAppIconSrc', () => {
       'https://cdn.example.com/logo.png',
     );
     expect(userAppIconSrc('data:image/png;base64,AAAA')).toBe('data:image/png;base64,AAAA');
+  });
+
+  it('keeps the path when the API base is not a URL', () => {
+    expect(userAppIconSrc('/public/user-apps/weldcoach/_icon/uav_1', 'not a url')).toBe(
+      '/public/user-apps/weldcoach/_icon/uav_1',
+    );
   });
 
   it('has no image for a Lucide name or no icon', () => {
@@ -31,5 +37,13 @@ describe('UserAppIcon', () => {
     fireEvent.error(image as HTMLImageElement);
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('svg')).not.toBeNull();
+  });
+
+  it('draws the Lucide icon an app names, and the puzzle piece without one', async () => {
+    const named = render(<UserAppIcon icon="Dumbbell" />);
+    expect(named.container.querySelector('img')).toBeNull();
+    await waitFor(() => expect(named.container.querySelector('svg')).not.toBeNull());
+    const none = render(<UserAppIcon icon={null} />);
+    expect(none.container.querySelector('svg')).not.toBeNull();
   });
 });

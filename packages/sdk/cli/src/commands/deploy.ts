@@ -158,19 +158,11 @@ async function target(args: ParsedArgs, code: string): Promise<{ config: CliConf
   return { config, path: `/v1/user-apps/${encodeURIComponent(appId)}/versions`, github: false };
 }
 
-export async function run(args: ParsedArgs): Promise<void> {
-  const cwd = process.cwd();
-  const manifest = await loadManifest(cwd);
-  const { config, path, github } = await target(args, manifest.code);
-
-  if (!flagBool(args.flags, 'skip-build')) {
-    const runner = detectRunner(cwd);
-    const buildCommand = `${runner} run build`;
-    info(`Building with ${cyan(buildCommand)} …`);
-    await runBuild(runner, cwd);
-  }
-
-  const bundleDir = resolve(cwd, flagString(args.flags, 'dir') ?? 'dist');
+/**
+ * The files to upload from `bundleDir`, after the checks that need no API:
+ * the folder exists and has files, and holds the icon image the manifest names.
+ */
+export async function readBundle(bundleDir: string, manifest: Pick<Manifest, 'icon'>): Promise<BundleFile[]> {
   try {
     const stats = await stat(bundleDir);
     if (!stats.isDirectory()) {
@@ -188,6 +180,23 @@ export async function run(args: ParsedArgs): Promise<void> {
   if (iconProblem) {
     throw new CliError(iconProblem);
   }
+  return files;
+}
+
+export async function run(args: ParsedArgs): Promise<void> {
+  const cwd = process.cwd();
+  const manifest = await loadManifest(cwd);
+  const { config, path, github } = await target(args, manifest.code);
+
+  if (!flagBool(args.flags, 'skip-build')) {
+    const runner = detectRunner(cwd);
+    const buildCommand = `${runner} run build`;
+    info(`Building with ${cyan(buildCommand)} …`);
+    await runBuild(runner, cwd);
+  }
+
+  const bundleDir = resolve(cwd, flagString(args.flags, 'dir') ?? 'dist');
+  const files = await readBundle(bundleDir, manifest);
   const totalBytes = files.reduce((sum, file) => sum + file.bytes.byteLength, 0);
   info(`Uploading ${bold(String(files.length))} files (${formatBytes(totalBytes)}) as version ${bold(manifest.version)} …`);
 
