@@ -718,7 +718,8 @@ dialog.wui-popover-content {
   inset: 0;
   width: 100%;
   height: 100%;
-  color: color-mix(in srgb, var(--wui-foreground) 8%, transparent);
+  /* The platform's gray-200 / white at 6%: the border colour in each theme. */
+  color: var(--wui-border);
 }
 
 .wui-elist-empty-illustration__content {
