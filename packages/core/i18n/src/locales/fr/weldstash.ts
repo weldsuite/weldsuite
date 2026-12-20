@@ -430,6 +430,7 @@ export const weldstash = {
     shortRecorded: '{name} : {picked} sur {required} préparés.',
     skipRecorded: '{name} passée.',
     lineFailed: 'Impossible d’enregistrer cette ligne.',
+    codeMismatch: '« {code} » ne correspond pas à {name}, le comptage repart donc de zéro. Scannez à nouveau le produit ou utilisez Marquer comme préparée.',
     complete: 'Terminer la liste de préparation',
     completeOpen: 'Lignes ouvertes : {open}. Préparez-les, enregistrez-les en partie ou passez-les d’abord.',
     completed: 'Liste de préparation terminée. Elle est prête à être emballée.',

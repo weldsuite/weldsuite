@@ -440,6 +440,7 @@ export const weldstash = {
     shortRecorded: '{name}: picked {picked} of {required}.',
     skipRecorded: '{name} skipped.',
     lineFailed: 'Could not save this line.',
+    codeMismatch: '"{code}" does not belong to {name}, so its count starts over. Scan the product again or use Mark picked.',
     complete: 'Complete pick list',
     completeOpen: 'Open lines: {open}. Pick, short or skip them first.',
     completed: 'Pick list completed. It is ready for packing.',

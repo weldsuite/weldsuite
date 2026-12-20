@@ -15,6 +15,7 @@ import {
   useWeldstashPickList,
 } from '@/hooks/queries/use-weldstash-queries';
 import { getTranslations } from '@/lib/i18n';
+import type { en } from '@weldsuite/i18n/locales/en';
 import { Link, useParams, useRouter } from '@/lib/router';
 import { StashPickingSkeleton } from '../../skeletons';
 import { PickLineCard } from '../components/pick-line-card';
@@ -23,11 +24,12 @@ import {
   canComplete,
   isListPickable,
   needsStart,
+  pickErrorCode,
   sortLines,
   summarize,
   type PickLine,
 } from '../lib/picking';
-import { applyScan, type ScanOutcome, type ScanState } from '../lib/scan';
+import { applyScan, forgetLine, type ScanOutcome, type ScanState } from '../lib/scan';
 
 /** What the backend answered for a line, kept until the refetched list carries it. */
 type LineResult = Pick<PickLine, 'status' | 'quantityPicked' | 'quantityShort'>;
@@ -38,6 +40,89 @@ interface Message {
 }
 
 const EMPTY_SCAN_STATE: ScanState = { counts: {}, codes: {} };
+
+type PickingStrings = (typeof en)['weldstash']['picking'];
+
+/** How a line is confirmed outside a scan: all of it, what is counted, or none. */
+type SettleKind = 'tick' | 'short' | 'skip';
+
+/** The status line's look per tone; nothing said yet reads as info. */
+const STATUS_CLASS: Record<Message['tone'], string> = {
+  error: 'min-h-6 text-sm font-medium text-destructive',
+  success: 'min-h-6 text-sm font-medium text-green-700 dark:text-green-400',
+  info: 'min-h-6 text-sm text-muted-foreground',
+};
+
+const lineLabel = (line: PickLine) => line.sku || line.name;
+
+function pickedText(t: PickingStrings, line: PickLine): string {
+  return t.scanPicked.replaceAll('{required}', String(line.quantityRequired)).replace('{name}', lineLabel(line));
+}
+
+/** What the status line says after a scan, or `null` to leave it. */
+function scanMessage(t: PickingStrings, outcome: ScanOutcome): Message | null {
+  switch (outcome.kind) {
+    case 'counted':
+      return {
+        tone: 'info',
+        text: t.scanCounted
+          .replace('{name}', lineLabel(outcome.line))
+          .replace('{counted}', String(outcome.counted))
+          .replace('{required}', String(outcome.line.quantityRequired)),
+      };
+    case 'picked':
+      return { tone: 'success', text: pickedText(t, outcome.line) };
+    case 'no-match':
+      return { tone: 'error', text: t.scanNoMatch.replace('{code}', outcome.code) };
+    case 'no-open-lines':
+      return { tone: 'info', text: t.scanNoOpenLines };
+    case 'error':
+      return { tone: 'error', text: t.scanFailed };
+    case 'empty':
+      return null;
+  }
+}
+
+function settledQuantity(kind: SettleKind, line: PickLine, counted: number): number {
+  if (kind === 'tick') return line.quantityRequired;
+  if (kind === 'short') return counted;
+  return 0;
+}
+
+function settledMessage(t: PickingStrings, kind: SettleKind, line: PickLine, quantity: number): Message {
+  if (kind === 'tick') return { tone: 'success', text: pickedText(t, line) };
+  if (kind === 'short') {
+    return {
+      tone: 'info',
+      text: t.shortRecorded
+        .replace('{name}', lineLabel(line))
+        .replace('{picked}', String(quantity))
+        .replace('{required}', String(line.quantityRequired)),
+    };
+  }
+  return { tone: 'info', text: t.skipRecorded.replace('{name}', lineLabel(line)) };
+}
+
+/**
+ * A failed confirm outside a scan. When the line's units were counted with a
+ * code the backend refuses (`SCAN_MISMATCH`: a typo or another product's
+ * barcode), that code is the problem: the line is to start over, so the next
+ * try goes with its SKU or a fresh scan.
+ */
+function settleFailure(
+  t: PickingStrings,
+  line: PickLine,
+  scanned: string | undefined,
+  error: unknown,
+): { message: Message; forget: boolean } {
+  if (scanned !== undefined && pickErrorCode(error) === 'SCAN_MISMATCH') {
+    return {
+      forget: true,
+      message: { tone: 'error', text: t.codeMismatch.replace('{code}', scanned).replace('{name}', lineLabel(line)) },
+    };
+  }
+  return { forget: false, message: { tone: 'error', text: t.lineFailed } };
+}
 
 function PickingContent() {
   const t = getTranslations('weldstash').picking;
@@ -99,39 +184,6 @@ function PickingContent() {
     [confirm, pickListId],
   );
 
-  const label = (line: PickLine) => line.sku || line.name;
-
-  const announce = (outcome: ScanOutcome) => {
-    switch (outcome.kind) {
-      case 'counted':
-        setMessage({
-          tone: 'info',
-          text: t.scanCounted
-            .replace('{name}', label(outcome.line))
-            .replace('{counted}', String(outcome.counted))
-            .replace('{required}', String(outcome.line.quantityRequired)),
-        });
-        break;
-      case 'picked':
-        setMessage({
-          tone: 'success',
-          text: t.scanPicked.replaceAll('{required}', String(outcome.line.quantityRequired)).replace('{name}', label(outcome.line)),
-        });
-        break;
-      case 'no-match':
-        setMessage({ tone: 'error', text: t.scanNoMatch.replace('{code}', outcome.code) });
-        break;
-      case 'no-open-lines':
-        setMessage({ tone: 'info', text: t.scanNoOpenLines });
-        break;
-      case 'error':
-        setMessage({ tone: 'error', text: t.scanFailed });
-        break;
-      case 'empty':
-        break;
-    }
-  };
-
   const onScan = (event: FormEvent) => {
     event.preventDefault();
     const value = scanValue;
@@ -141,49 +193,41 @@ function PickingContent() {
     void exclusive(async () => {
       const result = await applyScan(linesRef.current, value, stateRef.current, confirmLine);
       updateScanState(result.state);
-      announce(result.outcome);
+      const next = scanMessage(t, result.outcome);
+      if (next) setMessage(next);
     });
   };
 
-  const forgetLine = (id: string): ScanState => {
-    const { [id]: _count, ...counts } = stateRef.current.counts;
-    const { [id]: _code, ...codes } = stateRef.current.codes;
-    return { counts, codes };
-  };
-
   /** Confirms a line outside a scan: a tick (all of it), a short pick (what is counted) or a skip (none). */
-  const settle = (line: PickLine, kind: 'tick' | 'short' | 'skip') => {
+  const settle = (line: PickLine, kind: SettleKind) => {
     void exclusive(async () => {
       const counted = stateRef.current.counts[line.id] ?? 0;
-      const quantity = kind === 'tick' ? line.quantityRequired : kind === 'short' ? counted : 0;
-      const input = buildConfirmInput(line, quantity, {
-        scanned: stateRef.current.codes[line.id],
+      const scanned = stateRef.current.codes[line.id];
+      const input = buildConfirmInput(line, settledQuantity(kind, line, counted), {
+        scanned,
         short: kind !== 'tick',
       });
       if (!input) return;
       try {
         await confirmLine(line, input);
-      } catch {
-        setMessage({ tone: 'error', text: t.lineFailed });
+      } catch (error) {
+        const failure = settleFailure(t, line, scanned, error);
+        if (failure.forget) updateScanState(forgetLine(stateRef.current, line.id));
+        setMessage(failure.message);
         return;
       }
-      updateScanState(forgetLine(line.id));
-      const text =
-        kind === 'tick'
-          ? t.scanPicked.replaceAll('{required}', String(line.quantityRequired)).replace('{name}', label(line))
-          : kind === 'short'
-            ? t.shortRecorded
-                .replace('{name}', label(line))
-                .replace('{picked}', String(input.quantity))
-                .replace('{required}', String(line.quantityRequired))
-            : t.skipRecorded.replace('{name}', label(line));
-      setMessage({ tone: kind === 'tick' ? 'success' : 'info', text });
+      updateScanState(forgetLine(stateRef.current, line.id));
+      setMessage(settledMessage(t, kind, line, input.quantity));
     });
   };
 
   const setCount = (line: PickLine, counted: number) => {
     const clamped = Math.max(0, Math.min(counted, line.quantityRequired));
-    updateScanState({ ...stateRef.current, counts: { ...stateRef.current.counts, [line.id]: clamped } });
+    const current = stateRef.current;
+    // Back to nothing counted: the code those units were scanned with goes too.
+    updateScanState(
+      clamped === 0 ? forgetLine(current, line.id) : { ...current, counts: { ...current.counts, [line.id]: clamped } },
+    );
   };
 
   const finish = async () => {
@@ -273,13 +317,7 @@ function PickingContent() {
         role="status"
         aria-live="polite"
         data-testid="scan-status"
-        className={
-          message?.tone === 'error'
-            ? 'min-h-6 text-sm font-medium text-destructive'
-            : message?.tone === 'success'
-              ? 'min-h-6 text-sm font-medium text-green-700 dark:text-green-400'
-              : 'min-h-6 text-sm text-muted-foreground'
-        }
+        className={STATUS_CLASS[message?.tone ?? 'info']}
       >
         {message?.text}
       </p>

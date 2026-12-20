@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { PickLine } from './picking';
-import { applyScan, type ConfirmLine, type ScanState } from './scan';
+import { applyScan, forgetLine, type ConfirmLine, type ScanState } from './scan';
 
 function line(id: string, overrides: Partial<PickLine> = {}): PickLine {
   return {
@@ -103,5 +103,13 @@ describe('applyScan', () => {
     const result = await applyScan([line('1', { quantityRequired: 1 })], 'SKU-1', empty, confirm);
     expect(result.outcome.kind).toBe('error');
     expect(result.state).toEqual(empty);
+  });
+});
+
+describe('forgetLine', () => {
+  it("drops one line's count and code and keeps the others", () => {
+    const state: ScanState = { counts: { a: 1, b: 2 }, codes: { a: '999', b: 'SKU-B' } };
+    expect(forgetLine(state, 'a')).toEqual({ counts: { b: 2 }, codes: { b: 'SKU-B' } });
+    expect(state.counts.a).toBe(1);
   });
 });

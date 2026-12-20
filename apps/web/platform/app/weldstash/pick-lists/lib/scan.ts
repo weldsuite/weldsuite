@@ -38,8 +38,12 @@ export interface ScanResult {
 export type ConfirmLine = (line: PickLine, input: ConfirmPickInput) => Promise<unknown>;
 
 function without<T>(record: Readonly<Record<string, T>>, key: string): Record<string, T> {
-  const { [key]: _removed, ...rest } = record;
-  return rest;
+  return Object.fromEntries(Object.entries(record).filter(([id]) => id !== key));
+}
+
+/** `state` without anything counted on the line `id`: its units and the code they were counted with. */
+export function forgetLine(state: ScanState, id: string): ScanState {
+  return { counts: without(state.counts, id), codes: without(state.codes, id) };
 }
 
 export async function applyScan(
@@ -86,13 +90,10 @@ export async function applyScan(
     } catch (error) {
       if (pickErrorCode(error) !== 'SCAN_MISMATCH') return { outcome: { kind: 'error', error }, state: current };
       // The backend knows this line by other codes: its count starts over.
-      current = { counts: without(current.counts, line.id), codes: without(current.codes, line.id) };
+      current = forgetLine(current, line.id);
       continue;
     }
-    return {
-      outcome: { kind: 'picked', line },
-      state: { counts: without(current.counts, line.id), codes: without(current.codes, line.id) },
-    };
+    return { outcome: { kind: 'picked', line }, state: forgetLine(current, line.id) };
   }
   return { outcome: { kind: 'no-match', code }, state: current };
 }

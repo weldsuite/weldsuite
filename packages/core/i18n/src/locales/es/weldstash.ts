@@ -430,6 +430,7 @@ export const weldstash = {
     shortRecorded: '{name}: preparadas {picked} de {required}.',
     skipRecorded: '{name} omitida.',
     lineFailed: 'No se pudo guardar esta línea.',
+    codeMismatch: '"{code}" no corresponde a {name}, así que el recuento empieza de nuevo. Escanea el producto otra vez o usa Marcar como preparada.',
     complete: 'Completar lista de picking',
     completeOpen: 'Líneas abiertas: {open}. Prepárelas, regístrelas como cortas u omítalas primero.',
     completed: 'Lista de picking completada. Está lista para embalar.',

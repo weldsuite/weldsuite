@@ -436,6 +436,7 @@ export const weldstash = {
     shortRecorded: '{name}: {picked} van {required} gepickt.',
     skipRecorded: '{name} overgeslagen.',
     lineFailed: 'Deze regel kon niet worden opgeslagen.',
+    codeMismatch: '"{code}" hoort niet bij {name}, dus de telling begint opnieuw. Scan het product opnieuw of gebruik Markeer als gepickt.',
     complete: 'Picklijst afronden',
     completeOpen: 'Open regels: {open}. Pik, pik te kort of sla ze eerst over.',
     completed: 'Picklijst afgerond. Hij staat klaar om in te pakken.',

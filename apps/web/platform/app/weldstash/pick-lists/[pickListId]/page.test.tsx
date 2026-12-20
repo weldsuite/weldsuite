@@ -121,6 +121,38 @@ describe('WeldStashPickingPage', () => {
     expect(screen.getByTestId('scan-status')).toHaveAttribute('aria-live', 'polite');
   });
 
+  it('starts a line over when the code it was counted with is refused, so Mark picked then goes with the SKU', async () => {
+    const user = userEvent.setup();
+    env.confirm.mockRejectedValueOnce({ body: { error: { details: { code: 'SCAN_MISMATCH' } } } });
+    render(<WeldStashPickingPage />);
+    // A code nothing knows counts, unverified, on the first open line.
+    await user.type(screen.getByLabelText(t.scanLabel), '999{Enter}');
+    await waitFor(() =>
+      expect(screen.getByTestId('scan-status')).toHaveTextContent(
+        t.scanCounted.replace('{name}', 'SKU-1').replace('{counted}', '1').replace('{required}', '2'),
+      ),
+    );
+    const tick = screen.getByRole('button', { name: t.tickLabel.replace('{name}', 'SKU-1') });
+    await user.click(tick);
+    await waitFor(() =>
+      expect(screen.getByTestId('scan-status')).toHaveTextContent(
+        t.codeMismatch.replace('{code}', '999').replace('{name}', 'SKU-1'),
+      ),
+    );
+    expect(env.confirm).toHaveBeenLastCalledWith({
+      id: 'pl_1',
+      itemId: '1',
+      input: { quantity: 2, productBarcode: '999', locationBarcode: 'A-01' },
+    });
+    await user.click(tick);
+    await waitFor(() => expect(env.confirm).toHaveBeenCalledTimes(2));
+    expect(env.confirm).toHaveBeenLastCalledWith({
+      id: 'pl_1',
+      itemId: '1',
+      input: { quantity: 2, productBarcode: 'SKU-1', locationBarcode: 'A-01' },
+    });
+  });
+
   it('ticks a line as fully picked with its own SKU', async () => {
     const user = userEvent.setup();
     render(<WeldStashPickingPage />);
