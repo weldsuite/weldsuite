@@ -379,6 +379,35 @@ pub(crate) async fn upsert_by_mapping(
     record: &Record,
     checksum: &str,
 ) -> Result<(UpsertAction, String), String> {
+    upsert_with_create_defaults(
+        db,
+        connection_id,
+        external_type,
+        external_id,
+        entity,
+        record,
+        &[],
+        checksum,
+    )
+    .await
+}
+
+/// [`upsert_by_mapping`] whose create also writes `create_defaults`: the
+/// columns a new row needs that the provider doesn't own, such as the
+/// calendar and organizer of a Google event. An update leaves them as they
+/// are, so an event pushed to Google from another calendar stays in that
+/// calendar when the pull reads it back.
+#[allow(clippy::too_many_arguments)]
+async fn upsert_with_create_defaults(
+    db: &PgPool,
+    connection_id: &str,
+    external_type: &str,
+    external_id: &str,
+    entity: EntityTable,
+    record: &Record,
+    create_defaults: &[(&str, Option<Value>)],
+    checksum: &str,
+) -> Result<(UpsertAction, String), String> {
     // 1. An existing mapping.
     if let Some(mapping) = find_mapping(db, connection_id, external_type, external_id).await? {
         if mapping.sync_checksum.as_deref() == Some(checksum) {
@@ -416,7 +445,8 @@ pub(crate) async fn upsert_by_mapping(
 
     // 3. Create.
     let id = generate_id(entity.prefix);
-    insert_row(db, entity, &id, record).await?;
+    let record = record.clone().with_defaults(create_defaults);
+    insert_row(db, entity, &id, &record).await?;
     insert_mapping(
         db,
         connection_id,
@@ -488,6 +518,7 @@ struct Context<'a> {
     entity_type: &'a str,
     mapper: Option<FieldMapper>,
     strategy: String,
+    /// Written on a created row only ([`upsert_with_create_defaults`]).
     defaults: &'a [(&'a str, Option<Value>)],
     table: EntityTable,
 }
@@ -581,8 +612,7 @@ async fn sync_one(
     let mapped = match &ctx.mapper {
         Some(mapper) => Record::plain(mapper.map_to_internal(&entity.data.values)),
         None => entity.data.clone(),
-    }
-    .with_defaults(ctx.defaults);
+    };
 
     let direction = ctx
         .connection
@@ -606,13 +636,14 @@ async fn sync_one(
         }
     }
 
-    let (action, _) = upsert_by_mapping(
+    let (action, _) = upsert_with_create_defaults(
         ctx.db,
         &ctx.connection.id,
         ctx.entity_type,
         &entity.id,
         ctx.table,
         &mapped,
+        ctx.defaults,
         &sum,
     )
     .await?;

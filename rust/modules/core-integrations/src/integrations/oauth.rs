@@ -551,6 +551,35 @@ pub(crate) async fn hubspot_portal_id(http: &OutboundHttp, access_token: &str) -
     }
 }
 
+const GOOGLE_USERINFO_URL: &str = "https://www.googleapis.com/oauth2/v2/userinfo";
+
+/// The Google account the tokens belong to (`userinfo`'s stable `id`, read
+/// with the `userinfo.email` scope), so that a reconnect of the same account
+/// finds its earlier connection: `None` when it can't be read.
+pub(crate) async fn google_account_id(http: &OutboundHttp, access_token: &str) -> Option<String> {
+    let request = HttpRequest::empty("GET", GOOGLE_USERINFO_URL)
+        .header("Authorization", format!("Bearer {access_token}"));
+    let response = match http.send(request).await {
+        Ok(response) if response.ok() => response,
+        Ok(response) => {
+            tracing::warn!(
+                status = response.status,
+                "[app-api/integrations] failed to read the Google account"
+            );
+            return None;
+        }
+        Err(error) => {
+            tracing::warn!(%error, "[app-api/integrations] failed to read the Google account");
+            return None;
+        }
+    };
+    let data = serde_json::from_slice::<Value>(&response.body).ok()?;
+    data.get("id")
+        .and_then(Value::as_str)
+        .filter(|id| !id.is_empty())
+        .map(str::to_owned)
+}
+
 async fn send(http: &OutboundHttp, request: HttpRequest) -> Result<HttpResponse, CallError> {
     http.send(request).await.map_err(|error| error.to_string())
 }
