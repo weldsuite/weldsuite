@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-
-import { robotsTxt, SITE_FILE_CACHE } from '@/lib/site-files'
+import { robotsTxt, SITE_FILE_CACHE } from '@weldsuite/site-files'
 
 // Every guide is public: crawlers may read them all, starting at the sitemap.
 export const Route = createFileRoute('/robots.txt')({

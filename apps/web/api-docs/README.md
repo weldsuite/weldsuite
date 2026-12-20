@@ -58,10 +58,11 @@ heading ids, each page's `sections` and `heading`): every page is a chunk of
 its own, and the search index of all pages is the `virtual:api-docs-search`
 module (`src/mdx/search.ts`), loaded when the search opens.
 `/robots.txt`, `/sitemap.xml` and `/llms.txt` (an index of every page for AI
-assistants, https://llmstxt.org) are server routes (`src/lib/site-files.ts`):
-they list the pages of `src/lib/navigation.ts` with URLs on the host that was
-asked, and llms.txt describes each page with its `metadata.description`, or
-else the first sentence under its `#` heading.
+assistants, https://llmstxt.org) are server routes. `src/lib/site-files.ts`
+says what they list, the pages of `src/lib/navigation.ts`, and
+`@weldsuite/site-files` (shared with the help site) builds them with URLs on
+the host that was asked. llms.txt describes each page with its
+`metadata.description`, or else the first sentence under its `#` heading.
 `node/server.mjs` serves `dist/client` and renders the pages; every
 dependency is bundled into `dist/server`, so a container needs only Node and
 `dist/`.

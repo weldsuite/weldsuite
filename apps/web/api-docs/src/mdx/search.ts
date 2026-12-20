@@ -70,25 +70,30 @@ type EstreeNode = {
   properties?: Array<EstreeNode>
 }
 
-/** The string properties of `export const metadata = { title, description }`, or none. */
+/** The object of `export const metadata = { … }` in one ESM statement, if that is what it is. */
+function metadataObject(statement: EstreeNode): EstreeNode | undefined {
+  if (statement.type !== 'ExportNamedDeclaration') return undefined
+  const declarator = statement.declaration?.declarations?.find((one) => one.id?.name === 'metadata')
+  return declarator?.init?.type === 'ObjectExpression' ? declarator.init : undefined
+}
+
+/** A property's string literal, trimmed, or nothing (a property's value is a node). */
+function stringValue(property: EstreeNode): string | undefined {
+  const node = property.value as EstreeNode | undefined
+  const value = node?.type === 'Literal' ? node.value : undefined
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined
+}
+
+/** The string `title` and `description` of a page's `metadata` export, or none. */
 function metadataOf(tree: ReturnType<typeof processor.parse>): PageSummary {
   const summary: PageSummary = {}
   visit(tree, 'mdxjsEsm', (node) => {
     const program = (node.data as { estree?: { body?: Array<EstreeNode> } } | undefined)?.estree
-    for (const statement of program?.body ?? []) {
-      if (statement.type !== 'ExportNamedDeclaration') continue
-      for (const declarator of statement.declaration?.declarations ?? []) {
-        if (declarator.id?.name !== 'metadata' || declarator.init?.type !== 'ObjectExpression') continue
-        for (const property of declarator.init.properties ?? []) {
-          const key = property.key?.name
-          // A property's value is a node; a string literal's value is the string.
-          const node = property.value as EstreeNode | undefined
-          const value = node?.type === 'Literal' ? node.value : undefined
-          if ((key === 'title' || key === 'description') && typeof value === 'string' && value.trim() !== '') {
-            summary[key] = value.trim()
-          }
-        }
-      }
+    const properties = (program?.body ?? []).flatMap((statement) => metadataObject(statement)?.properties ?? [])
+    for (const property of properties) {
+      const key = property.key?.name
+      const value = stringValue(property)
+      if ((key === 'title' || key === 'description') && value) summary[key] = value
     }
   })
   return summary

@@ -1,16 +1,15 @@
+import { sitemapXml } from '@weldsuite/site-files'
 import { pages } from 'virtual:api-docs-pages'
 import { describe, expect, it } from 'vitest'
 
 import { navigation } from '../src/lib/navigation'
 import { SITE_DESCRIPTION, SITE_TITLE } from '../src/lib/pages'
-import { llmsTxt, robotsTxt, sitemapXml } from '../src/lib/site-files'
+import { apiLlmsTxt, sitePaths } from '../src/lib/site-files'
 import { pageSummary } from '../src/mdx/search'
 
+// The files themselves are @weldsuite/site-files' (its own tests); these
+// check what the API docs put in them.
 const origin = 'https://docs.example.org'
-const allPaths = navigation.flatMap((group) =>
-  group.links.map((link) => link.href),
-)
-const site = { title: SITE_TITLE, description: SITE_DESCRIPTION }
 
 describe('pageSummary', () => {
   it("takes a page's metadata", () => {
@@ -28,6 +27,21 @@ describe('pageSummary', () => {
     expect(pageSummary(source)).toEqual({
       title: 'People',
       description: 'The people endpoints.',
+    })
+  })
+
+  it('ignores other exports and properties that are not strings', () => {
+    const source = [
+      "export const sections = [{ title: 'Guides', id: 'guides' }]",
+      "export const metadata = { title: `Template`, description: 'Kept.', other: 'Ignored.' }",
+      '',
+      '# Heading',
+      '',
+      'The lead.',
+    ].join('\n')
+    expect(pageSummary(source)).toEqual({
+      title: 'Heading',
+      description: 'Kept.',
     })
   })
 
@@ -62,7 +76,7 @@ describe('pageSummary', () => {
 
 describe('the page summaries', () => {
   it('describe every page in the navigation', () => {
-    for (const path of allPaths) {
+    for (const path of sitePaths(navigation)) {
       expect(pages[path]?.description, path).toBeTruthy()
     }
     expect(pages['/people']?.description).toMatch(
@@ -74,46 +88,19 @@ describe('the page summaries', () => {
   })
 })
 
-describe('robots.txt', () => {
-  it('lets every crawler in and points at the sitemap on the same host', () => {
-    expect(robotsTxt(origin)).toBe(
-      'User-agent: *\nAllow: /\n\nSitemap: https://docs.example.org/sitemap.xml\n',
-    )
-  })
-})
-
-describe('sitemap.xml', () => {
-  const xml = sitemapXml(origin, navigation)
-  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-    (match) => match[1],
-  )
-
-  it('is a sitemap of every page, once, on the host that was asked', () => {
-    expect(
-      xml.startsWith(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-      ),
-    ).toBe(true)
-    expect(xml.trimEnd().endsWith('</urlset>')).toBe(true)
-    expect(locs).toEqual(
-      [...new Set(allPaths)].map((path) => `${origin}${path}`),
-    )
-    expect(locs).toContain('https://docs.example.org/')
-    expect(locs).toContain('https://docs.example.org/people')
-  })
-
-  it('escapes what XML would read as markup', () => {
-    const odd = sitemapXml(origin, [
-      { title: 'Odd', links: [{ title: 'Odd', href: '/a?b=1&c=<2>' }] },
-    ])
-    expect(odd).toContain(
-      '<loc>https://docs.example.org/a?b=1&amp;c=&lt;2&gt;</loc>',
-    )
+describe('the sitemap', () => {
+  it('lists every page, the introduction first, on the host that was asked', () => {
+    const paths = sitePaths(navigation)
+    expect(paths[0]).toBe('/')
+    expect(new Set(paths).size).toBe(Object.keys(pages).length)
+    const xml = sitemapXml(origin, paths)
+    expect(xml).toContain('<loc>https://docs.example.org/</loc>')
+    expect(xml).toContain('<loc>https://docs.example.org/people</loc>')
   })
 })
 
 describe('llms.txt', () => {
-  const text = llmsTxt(origin, site, navigation, pages)
+  const text = apiLlmsTxt(origin, navigation, pages)
   const links = [...text.matchAll(/^- \[(.+?)\]\((\S+?)\)(?:: (.+))?$/gm)]
 
   it('opens with the site name and its summary', () => {
@@ -123,13 +110,14 @@ describe('llms.txt', () => {
     expect(summary).toBe(`> ${SITE_DESCRIPTION}`)
   })
 
-  it('lists every page under its group, by navigation title and description', () => {
+  it('lists every page under its group, by navigation title, with a description', () => {
     expect(links.map((match) => match[2])).toEqual(
-      allPaths.map((path) => `${origin}${path}`),
+      sitePaths(navigation).map((path) => `${origin}${path}`),
     )
     for (const group of navigation) {
       expect(text).toContain(`\n## ${group.title}\n`)
     }
+    expect(links.every((match) => match[3])).toBe(true)
     const people = links.find((match) => match[2] === `${origin}/people`)
     expect(people?.[1]).toBe('People')
     expect(people?.[3]).toBe(
@@ -138,26 +126,5 @@ describe('llms.txt', () => {
     expect(links.find((match) => match[2] === `${origin}/tickets`)?.[1]).toBe(
       'Tickets (deprecated)',
     )
-  })
-
-  it('keeps each entry on one line and its label intact', () => {
-    const odd = llmsTxt(
-      origin,
-      site,
-      [{ title: 'Odd', links: [{ title: 'A [b]', href: '/odd' }] }],
-      {
-        '/odd': { description: 'Two\n  lines.' },
-      },
-    )
-    expect(odd).toContain(
-      '- [A \\[b\\]](https://docs.example.org/odd): Two lines.\n',
-    )
-    const bare = llmsTxt(
-      origin,
-      site,
-      [{ title: 'Bare', links: [{ title: 'Bare', href: '/bare' }] }],
-      {},
-    )
-    expect(bare).toContain('- [Bare](https://docs.example.org/bare)\n')
   })
 })
