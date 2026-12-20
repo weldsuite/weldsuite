@@ -1,4 +1,4 @@
-import { BookOpen, Bot, ChevronRight, ConciergeBell, Database, Grid3x3, Mail, MessagesSquare, Phone, Route, Shuffle, Tags, Timer, Users, type LucideIcon } from 'lucide-react';
+import { BookOpen, Bot, ChevronRight, Clock, ConciergeBell, Database, Grid3x3, Mail, MessagesSquare, Phone, Route, Shuffle, Tags, Timer, Users, type LucideIcon } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { isRouteOffered } from '@/lib/edition-routes';
 import { getTranslations } from '@/lib/i18n';
@@ -55,6 +55,7 @@ export default function HelpdeskSettingsPage() {
         deskLink('routing', Route, th.routing.title, th.routing.description),
         deskLink('assignment', Shuffle, td.assignmentTitle, td.assignmentDescription),
         deskLink('sla-policies', Timer, td.slaPoliciesTitle, td.slaPoliciesDescription),
+        deskLink('business-hours', Clock, td.businessHoursTitle, td.businessHoursDescription),
         deskLink('priority-matrix', Grid3x3, td.priorityMatrixTitle, td.priorityMatrixDescription),
         deskLink('service-catalogue', ConciergeBell, td.serviceCatalogueTitle, td.serviceCatalogueDescription),
       ],

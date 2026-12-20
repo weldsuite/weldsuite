@@ -9,7 +9,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
-import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
@@ -24,7 +23,10 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@weldsuite/ui/components/sheet';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Textarea } from '@weldsuite/ui/components/textarea';
+import { Link } from '@/lib/router';
 import { getTranslations } from '@/lib/i18n';
+import { BusinessHoursFields } from '../business-hours-fields';
+import { useDeskBusinessHours } from '@/hooks/queries/use-desk-business-hours-queries';
 import { useDeskAttributeOptions } from '@/hooks/queries/use-desk-queries';
 import { useDeskWorkspaceMembers } from '@/hooks/queries/use-desk-workspace-members';
 import {
@@ -38,13 +40,12 @@ import {
   SLA_FIELD_OPERATORS,
   SLA_METRICS,
   SLA_PRIORITIES,
-  SLA_WEEKDAYS,
   createSlaFormSchema,
   isConditionField,
   newPolicyValues,
   policyToValues,
-  timezoneOptions,
   valuesToPayload,
+  type HoursFormValues,
   type SlaConditionField,
   type SlaFormValues,
   type SlaOperator,
@@ -554,10 +555,7 @@ function WarningSection({ form, t }: Readonly<SectionProps>) {
 
 function HoursSection({ form, t }: Readonly<SectionProps>) {
   const mode = useWatch({ control: form.control, name: 'operationalHours' });
-  const timezone = useWatch({ control: form.control, name: 'timezone' });
-  const zones = useMemo(() => timezoneOptions(timezone), [timezone]);
-  const holidays = useFieldArray({ control: form.control, name: 'holidays' });
-  const daysError = (form.formState.errors.days as { message?: string } | undefined)?.message;
+  const helpdeskHours = useDeskBusinessHours();
 
   const options: { value: 'business' | '24x7' | 'custom'; title: string; description: string }[] = [
     { value: '24x7', title: t.hours.options.always.title, description: t.hours.options.always.description },
@@ -589,152 +587,21 @@ function HoursSection({ form, t }: Readonly<SectionProps>) {
         )}
       />
 
+      {mode === 'business' && helpdeskHours.isSuccess && (
+        <p className="text-sm text-muted-foreground" data-testid="sla-helpdesk-hours-note">
+          {helpdeskHours.data ? t.hours.workspaceSet : t.hours.workspaceNotSet}{' '}
+          <Link href="/settings/apps/welddesk/business-hours" className="font-medium text-foreground underline">
+            {helpdeskHours.data ? t.hours.workspaceLinkEdit : t.hours.workspaceLinkSet}
+          </Link>
+        </p>
+      )}
+
       {mode === 'custom' && (
-        <div className="space-y-4" data-testid="sla-custom-hours">
-          <FormField
-            control={form.control}
-            name="timezone"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t.hours.timezone}</FormLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent className="max-h-72">
-                    {zones.map((zone) => (
-                      <SelectItem key={zone} value={zone}>
-                        {zone}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <div className="space-y-2">
-            {SLA_WEEKDAYS.map((day) => (
-              <DayRow key={day} day={day} form={form} t={t} />
-            ))}
-            {daysError && <p className="text-sm text-destructive">{daysError}</p>}
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-sm font-medium">{t.hours.holidays.title}</p>
-            <p className="text-xs text-muted-foreground">{t.hours.holidays.description}</p>
-            {holidays.fields.map((row, index) => (
-              <div key={row.id} className="grid gap-2 sm:grid-cols-[10rem_1fr_auto_auto]" data-testid="sla-holiday-row">
-                <FormField
-                  control={form.control}
-                  name={`holidays.${index}.date`}
-                  render={({ field }) => (
-                    <FormItem className="space-y-0">
-                      <FormControl>
-                        <Input type="date" aria-label={t.hours.holidays.date} {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name={`holidays.${index}.name`}
-                  render={({ field }) => (
-                    <FormItem className="space-y-0">
-                      <FormControl>
-                        <Input placeholder={t.hours.holidays.name} aria-label={t.hours.holidays.name} {...field} />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name={`holidays.${index}.isRecurring`}
-                  render={({ field }) => (
-                    <FormItem className="flex items-center gap-2 space-y-0">
-                      <FormControl>
-                        <Checkbox checked={field.value} onCheckedChange={(v) => field.onChange(v === true)} />
-                      </FormControl>
-                      <FormLabel className="text-sm font-normal">{t.hours.holidays.recurring}</FormLabel>
-                    </FormItem>
-                  )}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => holidays.remove(index)}
-                  aria-label={t.hours.holidays.remove}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => holidays.append({ date: '', name: '', isRecurring: false })}
-            >
-              <Plus className="mr-1.5 h-4 w-4" />
-              {t.hours.holidays.add}
-            </Button>
-          </div>
+        <div data-testid="sla-custom-hours">
+          {/* The calendar fields only read timezone, days and holidays, which every policy form has. */}
+          <BusinessHoursFields form={form as unknown as UseFormReturn<HoursFormValues>} t={t.hours} />
         </div>
       )}
     </Section>
-  );
-}
-
-function DayRow({ day, form, t }: Readonly<SectionProps & { day: (typeof SLA_WEEKDAYS)[number] }>) {
-  const isOpen = useWatch({ control: form.control, name: `days.${day}.isOpen` });
-  const closeError = (
-    form.formState.errors.days as Record<string, { closeTime?: { message?: string } } | undefined> | undefined
-  )?.[day]?.closeTime?.message;
-  return (
-    <div className="space-y-1">
-      <div className="grid grid-cols-[7rem_auto_1fr] items-center gap-3">
-        <span className="text-sm">{t.hours.weekdays[day]}</span>
-        <FormField
-          control={form.control}
-          name={`days.${day}.isOpen`}
-          render={({ field }) => (
-            <FormControl>
-              <Switch checked={field.value} onCheckedChange={field.onChange} aria-label={t.hours.weekdays[day]} />
-            </FormControl>
-          )}
-        />
-        {isOpen ? (
-          <div className="flex items-center gap-2">
-            <FormField
-              control={form.control}
-              name={`days.${day}.openTime`}
-              render={({ field }) => (
-                <FormControl>
-                  <Input type="time" className="w-28" aria-label={`${t.hours.weekdays[day]}: ${t.hours.from}`} {...field} />
-                </FormControl>
-              )}
-            />
-            <span className="text-sm text-muted-foreground">{t.hours.to}</span>
-            <FormField
-              control={form.control}
-              name={`days.${day}.closeTime`}
-              render={({ field }) => (
-                <FormControl>
-                  <Input type="time" className="w-28" aria-label={`${t.hours.weekdays[day]}: ${t.hours.to}`} {...field} />
-                </FormControl>
-              )}
-            />
-          </div>
-        ) : (
-          <span className="text-sm text-muted-foreground">{t.hours.closed}</span>
-        )}
-      </div>
-      {closeError && <p className="text-xs text-destructive">{closeError}</p>}
-    </div>
   );
 }
