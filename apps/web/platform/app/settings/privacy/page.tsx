@@ -49,9 +49,12 @@ export default function PrivacySettingsPage() {
               {ts.downloadData}
             </Link>
           </Button>
-          <Button variant="outline" className="text-destructive">
-            <Trash className="h-4 w-4 mr-0.5 text-red-600 dark:text-red-400" />
-            {ts.deleteAccount}
+          {/* Deleting the account happens on Settings → Security (DeleteAccountSection). */}
+          <Button variant="outline" className="text-destructive" asChild>
+            <Link href="/settings/security">
+              <Trash className="h-4 w-4 mr-0.5 text-red-600 dark:text-red-400" />
+              {ts.deleteAccount}
+            </Link>
           </Button>
         </div>
       </div>

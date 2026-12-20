@@ -81,8 +81,16 @@
     "version": "Versie {version}",
     "deleteAccount": "Account verwijderen",
     "deleteAccountTitle": "Je account verwijderen?",
-    "deleteAccountMessage": "Je account, je profiel en je toegang tot alle werkruimtes worden definitief verwijderd. Je rondt dit af op je accountpagina.",
-    "deleteAccountContinue": "Naar mijn account",
+    "deleteAccountChecking": "Controleren wat er wordt verwijderd…",
+    "deleteAccountWarning": "Je WeldSuite-account wordt definitief verwijderd: je aanmelding, je profiel en je toegang tot alle werkruimtes, in elke WeldSuite-app. Dit kan niet ongedaan worden gemaakt.",
+    "deleteAccountWorkspaces": "Deze werkruimtes hebben geen andere leden en worden daarom met je account verwijderd, met al hun gegevens:",
+    "deleteAccountKept": "Wat je hebt toegevoegd aan werkruimtes die je met anderen deelt, zoals berichten, taken en HR-gegevens, blijft bij die werkruimtes.",
+    "deleteAccountConfirmLabel": "Typ {word} om te bevestigen",
+    "deleteAccountDeleting": "Je account wordt verwijderd…",
+    "deleteAccountBlockedTitle": "Je account kan nog niet worden verwijderd",
+    "deleteAccountBlocked": "Je bent de enige beheerder van deze werkruimtes, en ze hebben nog andere leden. Maak in elke werkruimte iemand anders beheerder of verwijder de andere leden, en probeer het dan opnieuw.",
+    "deleteAccountOtherMembers": "Andere leden: {count}",
+    "deleteAccountFailed": "Je account kon niet worden verwijderd. Probeer het opnieuw.",
     "deleteAccountUnavailable": "Je server biedt dit niet in de app. Vraag de beheerder om je account te verwijderen."
   }
 }

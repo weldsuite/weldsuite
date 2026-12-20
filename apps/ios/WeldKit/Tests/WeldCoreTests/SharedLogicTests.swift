@@ -1,7 +1,8 @@
+import CoreAPI
 import XCTest
 @testable import WeldCore
 
-/// The realtime, push and formatting helpers the apps share.
+/// The realtime, push, account deletion and formatting helpers the apps share.
 final class SharedLogicTests: XCTestCase {
     func testRealtimeBaseDropsTheWsSuffixAndFallsBackToTheServer() {
         let server = URL(string: "https://app.weldsuite.eu")!
@@ -11,9 +12,37 @@ final class SharedLogicTests: XCTestCase {
         XCTAssertEqual(realtimeBase("  ", server: server).absoluteString, "wss://app.weldsuite.eu")
     }
 
-    func testTheDeletionPageIsTheServersSecuritySettings() {
-        XCTAssertEqual(deletionPage(URL(string: "https://app.weldsuite.eu")!).absoluteString, "https://app.weldsuite.eu/settings/security")
-        XCTAssertEqual(deletionPage(URL(string: "https://app.weldsuite.eu/")!).absoluteString, "https://app.weldsuite.eu/settings/security")
+    func testTheDeletionStatusReadsTheServersAnswer() throws {
+        let json = """
+        {"canDelete":false,"blockers":[{"workspaceId":"ws_shared","name":"Acme","reason":"sole_admin_with_members",
+        "otherMemberCount":2}],"workspacesToDelete":[{"workspaceId":"ws_solo","name":"Side project"}],"somethingNew":1}
+        """
+        let decoded = try JSONDecoder().decode(Components.Schemas.AccountDeletionStatus.self, from: Data(json.utf8))
+        let status = AccountDeletionStatus(decoded)
+        XCTAssertFalse(status.canDelete)
+        XCTAssertEqual(status.blockers, [.init(id: "ws_shared", name: "Acme", otherMemberCount: 2)])
+        XCTAssertEqual(status.workspacesToDelete, [.init(id: "ws_solo", name: "Side project")])
+    }
+
+    func testDeletingTheAccountNeedsNoBlockersAndDeleteTyped() {
+        let free = AccountDeletionStatus(canDelete: true, blockers: [], workspacesToDelete: [])
+        let blocked = AccountDeletionStatus(
+            canDelete: false,
+            blockers: [.init(id: "ws_shared", name: "Acme", otherMemberCount: 1)],
+            workspacesToDelete: []
+        )
+        XCTAssertTrue(canConfirmAccountDeletion(free, typed: "DELETE"))
+        XCTAssertTrue(canConfirmAccountDeletion(free, typed: " DELETE "))
+        XCTAssertFalse(canConfirmAccountDeletion(free, typed: "delete"))
+        XCTAssertFalse(canConfirmAccountDeletion(free, typed: "DELET"))
+        XCTAssertFalse(canConfirmAccountDeletion(blocked, typed: "DELETE"))
+        XCTAssertFalse(canConfirmAccountDeletion(nil, typed: "DELETE"))
+    }
+
+    func testAServerWithoutAccountDeletionAnswers404() {
+        XCTAssertEqual(accountDeletionCheck(failure: APIError(status: 404, code: "NOT_FOUND")), .unavailable)
+        XCTAssertEqual(accountDeletionCheck(failure: APIError(status: 500, code: nil)), .failed(APIError(status: 500, code: nil)))
+        XCTAssertEqual(accountDeletionCheck(failure: APIError(status: nil, code: nil)), .failed(APIError(status: nil, code: nil)))
     }
 
     func testATopicMatchesItselfAndItsChildren() {

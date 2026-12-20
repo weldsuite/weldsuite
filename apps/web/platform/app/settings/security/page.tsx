@@ -6,9 +6,9 @@ import { DeleteAccountSection } from './delete-account-section';
  * identity provider: say so and link to its account page.
  *
  * Deleting the WeldSuite account is self-service here (`/api/account`, which
- * deletes the user at the identity provider too). This page is the web
- * deletion resource the mobile apps' Delete account button opens, as the App
- * Store and Google Play require, and the one the help guide describes.
+ * deletes the user at the identity provider too). The mobile apps delete it
+ * in the app with the same endpoint; this page is the web deletion resource
+ * Google Play asks for, which the help guide links to.
  */
 export default function SecuritySettingsPage() {
   return (

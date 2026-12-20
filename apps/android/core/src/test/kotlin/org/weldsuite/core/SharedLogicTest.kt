@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.weldsuite.api.core.models.AccountDeletionStatus as ApiDeletionStatus
 import org.weldsuite.core.api.ApiException
 import org.weldsuite.core.push.PushPayload
 import org.weldsuite.core.realtime.realtimeBase
@@ -14,7 +15,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** The realtime, push and formatting helpers the apps share. */
+/** The realtime, push, account deletion and formatting helpers the apps share. */
 class SharedLogicTest {
     @Test
     fun realtimeBaseDropsTheWsSuffixAndFallsBackToTheServer() {
@@ -25,9 +26,40 @@ class SharedLogicTest {
     }
 
     @Test
-    fun theDeletionPageIsTheServersSecuritySettings() {
-        assertEquals("https://app.weldsuite.eu/settings/security", deletionPage("https://app.weldsuite.eu"))
-        assertEquals("https://app.weldsuite.eu/settings/security", deletionPage("https://app.weldsuite.eu/"))
+    fun theDeletionStatusReadsTheServersAnswer() {
+        val json = """
+            {"canDelete":false,"blockers":[{"workspaceId":"ws_shared","name":"Acme","reason":"sole_admin_with_members",
+            "otherMemberCount":2}],"workspacesToDelete":[{"workspaceId":"ws_solo","name":"Side project"}],"somethingNew":1}
+        """.trimIndent()
+        val status = AccountDeletionStatus.from(WeldJson.decodeFromString(ApiDeletionStatus.serializer(), json))
+        assertFalse(status.canDelete)
+        assertEquals(listOf(AccountDeletionStatus.Blocker("ws_shared", "Acme", 2)), status.blockers)
+        assertEquals(listOf(AccountDeletionStatus.Workspace("ws_solo", "Side project")), status.workspacesToDelete)
+    }
+
+    @Test
+    fun deletingTheAccountNeedsNoBlockersAndDeleteTyped() {
+        val free = AccountDeletionStatus(canDelete = true, blockers = emptyList(), workspacesToDelete = emptyList())
+        val blocked = AccountDeletionStatus(
+            canDelete = false,
+            blockers = listOf(AccountDeletionStatus.Blocker("ws_shared", "Acme", 1)),
+            workspacesToDelete = emptyList(),
+        )
+        assertTrue(canConfirmAccountDeletion(free, "DELETE"))
+        assertTrue(canConfirmAccountDeletion(free, " DELETE "))
+        assertFalse(canConfirmAccountDeletion(free, "delete"))
+        assertFalse(canConfirmAccountDeletion(free, "DELET"))
+        assertFalse(canConfirmAccountDeletion(blocked, "DELETE"))
+        assertFalse(canConfirmAccountDeletion(null, "DELETE"))
+    }
+
+    @Test
+    fun aServerWithoutAccountDeletionAnswers404() {
+        assertEquals(AccountDeletionCheck.Unavailable, accountDeletionCheck(ApiException(404, "NOT_FOUND", null)))
+        val failed = ApiException(500, null, null)
+        assertEquals(AccountDeletionCheck.Failed(failed), accountDeletionCheck(failed))
+        val offline = ApiException(null, null, "offline")
+        assertEquals(AccountDeletionCheck.Failed(offline), accountDeletionCheck(offline))
     }
 
     @Test

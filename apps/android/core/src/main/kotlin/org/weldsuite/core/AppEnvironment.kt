@@ -21,8 +21,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import org.weldsuite.api.core.apis.DefaultApi as CoreApi
+import org.weldsuite.api.core.models.AccountDeletionRequest
 import org.weldsuite.core.api.ApiAuth
 import org.weldsuite.core.api.ApiClient
+import org.weldsuite.core.api.ApiException
 import org.weldsuite.core.api.apiCall
 import org.weldsuite.core.auth.AuthSnapshot
 import org.weldsuite.core.auth.OidcSession
@@ -49,13 +51,6 @@ import org.weldsuite.core.storage.PreferencesStore
 import org.weldsuite.core.storage.SecureStore
 import java.util.Locale
 import java.util.concurrent.TimeUnit
-
-/**
- * The web app's Settings → Security page, where deleting the account is
- * self-service (Google Play's account-deletion requirement): the identity
- * provider's account page can't delete a WeldSuite account.
- */
-fun deletionPage(server: String): String = server.trimEnd('/') + "/settings/security"
 
 /** Where the app is, from the server down to the workspace. The app shows one screen per state. */
 sealed interface SessionState {
@@ -140,10 +135,6 @@ class AppEnvironment(
     var unavailableFeatures: Set<String> = emptySet()
         private set
 
-    /** Where a person deletes their account: Settings → Security on the server's web app. */
-    var accountUrl: String? = null
-        private set
-
     val state: StateFlow<SessionState> = combine(
         boot,
         sessionFlow.flatMapLatest { it?.snapshot ?: flowOf(AuthSnapshot()) },
@@ -185,7 +176,6 @@ class AppEnvironment(
                         )
                     }
                     unavailableFeatures = result.config.unavailableFeatures.orEmpty().toSet()
-                    accountUrl = deletionPage(serverOrigin)
                     val minimum = result.config.mobile?.minVersions?.get(app.code)
                     if (isBelowMinimumVersion(app.versionName, minimum)) {
                         boot.value = Boot.Outdated
@@ -261,6 +251,41 @@ class AppEnvironment(
         sessionFlow.value?.signOut()
         lock.lockNow()
     }
+
+    /** What deleting the account would delete, and what blocks it. */
+    suspend fun accountDeletionStatus(): AccountDeletionCheck {
+        if (!::api.isInitialized) return AccountDeletionCheck.Failed(notBooted())
+        return runCatching { apiCall { api.create<CoreApi>().getAccountDeletionStatus() }.data }
+            .fold({ AccountDeletionCheck.Loaded(AccountDeletionStatus.from(it)) }, ::accountDeletionCheck)
+    }
+
+    /**
+     * Deletes the account for good (`POST /api/account/delete`), then signs
+     * out on this phone. This device's push tokens go first, while the
+     * account still has its workspaces; the push token comes back if the
+     * deletion fails.
+     */
+    suspend fun deleteAccount(): AccountDeletionOutcome {
+        if (!::api.isInitialized) return AccountDeletionOutcome.Failed(notBooted())
+        pushTokens?.unregisterEverywhere()
+        val failure = runCatching {
+            apiCall { api.create<CoreApi>().deleteAccount(AccountDeletionRequest(confirmation = ACCOUNT_DELETION_CONFIRMATION)) }
+        }.exceptionOrNull()
+        if (failure == null) {
+            signOut()
+            return AccountDeletionOutcome.Deleted
+        }
+        val fresh = if ((failure as? ApiException)?.status == 409) accountDeletionStatus() else null
+        val outcome = when {
+            fresh is AccountDeletionCheck.Loaded && !fresh.status.canDelete -> AccountDeletionOutcome.Blocked(fresh.status)
+            accountDeletionCheck(failure) == AccountDeletionCheck.Unavailable -> AccountDeletionOutcome.Unavailable
+            else -> AccountDeletionOutcome.Failed(failure)
+        }
+        sessionFlow.value?.activeWorkspaceId?.let { didEnterWorkspace(it) }
+        return outcome
+    }
+
+    private fun notBooted() = ApiException(status = null, code = null, message = "Not booted")
 
     /**
      * The person is in [workspace] (`SessionGate` calls this): the realtime
