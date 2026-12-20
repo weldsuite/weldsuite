@@ -151,7 +151,8 @@ fn having_conditions(spec: &SessionsSpec, refs: &[String]) -> QueryResult<Vec<St
         let mut cond = named(frustration_name(*kind))?;
         // With an element, the signal happened on it, not just somewhere in the session.
         if let Some(element) = &element {
-            cond.push_str(&format!(" AND el = {element}"));
+            cond.push_str(" AND el = ");
+            cond.push_str(element);
         }
         having.push(format!("{} > 0", count(&cond)));
         signals += 1;
