@@ -1169,6 +1169,7 @@ export const weldmeet = {
       transcriptUnavailable: "La transcription des appels n'est pas encore disponible dans cette édition.",
       summaryTab: 'Résumé',
       summaryEmpty: 'Le résumé apparaît ici une fois l’appel transcrit.',
+      voicemailBadge: 'Messagerie vocale',
     },
     callDetailPage: {
       callNotFound: 'Appel introuvable.',

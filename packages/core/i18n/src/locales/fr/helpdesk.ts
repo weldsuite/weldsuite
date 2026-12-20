@@ -42,6 +42,7 @@ export const helpdesk = {
       endedAnsweredElsewhere: 'Pris par un collègue',
       endedCallerHungUp: 'L’appelant a raccroché',
       endedTimeout: 'L’appel n’a pas été pris à temps',
+      endedDeclined: 'Vous avez refusé l’appel',
       notificationBody: '{caller} vous appelle',
       titleCue: 'Appel entrant',
     },
@@ -91,6 +92,8 @@ export const helpdesk = {
       voicemail: 'Messagerie vocale',
       voicemailLength: '{seconds} s',
       voicemailUnavailable: 'L’enregistrement n’est pas disponible.',
+      voicemailPlay: 'Écouter le message vocal',
+      voicemailLoading: 'Chargement de l’enregistrement...',
     },
   },
   ticketTasks: {
@@ -3821,6 +3824,8 @@ export const helpdesk = {
       },
       minutes: '{count} min',
       seconds: '{count} s',
+      recordedGreeting: 'message d’accueil enregistré',
+      recordedPrompt: 'message enregistré',
     },
     editor: {
       title: 'Route de {name}',
@@ -3847,6 +3852,12 @@ export const helpdesk = {
       ai_agent: "Un agent vocal IA répond à l'appel.",
       forward: "L'appel est transféré vers un autre numéro.",
       hangup: "L'appel n'est pas décroché.",
+    },
+    audio: {
+      greetingHint: 'Diffusé à l’appelant quand l’appel arrive, avant que les agents ne sonnent. Laissez vide pour ne rien diffuser.',
+      voicemailHint: 'Diffusé avant le bip. Laissez vide pour passer directement au bip.',
+      menuPromptHint: 'Diffusé avant les choix, par exemple « Tapez 1 pour les ventes, 2 pour le support. » Un menu à touches sur un numéro d’opérateur nécessite un message enregistré.',
+      inboundUnavailable: 'Les appels entrants sur les numéros d’opérateur ne sont pas configurés sur ce serveur : les messages d’accueil ne peuvent pas encore être enregistrés.',
     },
     fields: {
       action: "Quand quelqu'un appelle",
@@ -3921,6 +3932,7 @@ export const helpdesk = {
       fallbackInvalid: "Choisissez l'un des choix ou raccrochez.",
       choicesRange: 'Ajoutez entre 1 et 9 choix.',
       languageInvalid: 'Utilisez une balise de langue telle que en-US ou nl-NL.',
+      recordingRequired: 'Enregistrez un message pour le menu.',
       invalid: "Cette valeur n'est pas valide.",
     },
   },

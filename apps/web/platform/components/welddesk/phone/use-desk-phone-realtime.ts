@@ -49,6 +49,7 @@ export function useDeskPhoneRealtime(): void {
           customerName: textOrNull(data.customerName),
           departmentId: textOrNull(data.departmentId),
           waitingSince: textOrNull(data.waitingSince) ?? new Date().toISOString(),
+          engine: data.engine === 'livekit' ? 'livekit' : 'telnyx',
           receivedAt: Date.now(),
         });
         return;

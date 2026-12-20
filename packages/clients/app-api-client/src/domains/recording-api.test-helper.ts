@@ -27,6 +27,7 @@ export function recordingApi(): { api: ClientApi; calls: RecordedCall[] } {
     patch: record('PATCH'),
     delete: record('DELETE'),
     postForm: () => Promise.reject(new Error('postForm is not used here')),
+    postBinary: () => Promise.reject(new Error('postBinary is not used here')),
   };
   return { api, calls };
 }

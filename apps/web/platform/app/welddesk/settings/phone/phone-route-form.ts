@@ -6,7 +6,9 @@
  *
  * Field keys: `voiceAgentId`, `forwardToE164`, `greeting`, `language`,
  * `departmentId`, `ringSeconds`, `maxWaitSeconds`, `voicemailGreeting`,
- * `menuPrompt`, `menuChoices`, `fallbackDigit` and `choice.<index>.<field>`.
+ * `menuPrompt`, `menuChoices`, `fallbackDigit` and `choice.<index>.<field>`; for
+ * a number on a carrier (recorded audio instead of spoken text): `greetingAudio`,
+ * `voicemailAudio` and `menuPromptAudio`, and `action` for a refused action.
  */
 
 import {
@@ -60,6 +62,10 @@ export interface PhoneRouteFormValues {
   whenUnanswered: UnansweredAction;
   voicemailGreeting: string;
   menuPrompt: string;
+  /** Storage keys of recorded clips (numbers on a carrier): the greeting, the voicemail prompt, the menu's prompt. */
+  greetingAudioKey: string;
+  voicemailAudioKey: string;
+  menuPromptAudioKey: string;
   menuChoices: MenuChoiceValues[];
   /** One of the choices' digits; empty hangs up. */
   fallbackDigit: MenuDigit | '';
@@ -75,6 +81,7 @@ export type FieldErrorCode =
   | 'fallbackInvalid'
   | 'choicesRange'
   | 'languageInvalid'
+  | 'recordingRequired'
   | 'invalid';
 
 /** A message from the client check (a code the editor translates) or from the server (shown as is). */
@@ -107,6 +114,9 @@ export function emptyRouteValues(): PhoneRouteFormValues {
     whenUnanswered: 'voicemail',
     voicemailGreeting: '',
     menuPrompt: '',
+    greetingAudioKey: '',
+    voicemailAudioKey: '',
+    menuPromptAudioKey: '',
     menuChoices: [],
     fallbackDigit: '',
   };
@@ -130,6 +140,9 @@ export function routeToValues(route: DeskPhoneRoute | undefined): PhoneRouteForm
     whenUnanswered: o.whenUnanswered ?? 'voicemail',
     voicemailGreeting: o.voicemailGreeting ?? '',
     menuPrompt: o.menu?.prompt ?? '',
+    greetingAudioKey: o.greetingAudioKey ?? '',
+    voicemailAudioKey: o.voicemailAudioKey ?? '',
+    menuPromptAudioKey: o.menu?.promptAudioKey ?? '',
     menuChoices: (o.menu?.choices ?? []).map((c) => ({
       uid: nextChoiceUid(),
       digit: c.digit,
@@ -163,13 +176,25 @@ export function usesVoicemail(values: PhoneRouteFormValues): boolean {
   return false;
 }
 
-function options(values: PhoneRouteFormValues): DeskPhoneRouteOptionsInput | null {
+/**
+ * How a number's route is spoken: `text` is read out by a synthetic voice
+ * (Telnyx numbers); `recorded` plays clips the member recorded (numbers on a
+ * carrier, which have no text to speech), kept as storage keys.
+ */
+export interface RouteSpeech {
+  recorded: boolean;
+}
+
+const TEXT_SPEECH: RouteSpeech = { recorded: false };
+
+function options(values: PhoneRouteFormValues, speech: RouteSpeech): DeskPhoneRouteOptionsInput | null {
   const trimmed = (s: string) => s.trim();
   const out: DeskPhoneRouteOptionsInput = {};
   const queue = usesQueue(values);
   const voicemail = usesVoicemail(values);
   if (values.action === 'agents') {
-    if (trimmed(values.greeting)) out.greeting = trimmed(values.greeting);
+    if (!speech.recorded && trimmed(values.greeting)) out.greeting = trimmed(values.greeting);
+    if (speech.recorded && values.greetingAudioKey) out.greetingAudioKey = values.greetingAudioKey;
     if (values.departmentId) out.departmentId = values.departmentId;
   }
   out.language = values.language.trim() || DEFAULT_LANGUAGE;
@@ -178,10 +203,17 @@ function options(values: PhoneRouteFormValues): DeskPhoneRouteOptionsInput | nul
     if (values.maxWaitSeconds !== undefined) out.maxWaitSeconds = values.maxWaitSeconds;
     out.whenUnanswered = values.whenUnanswered;
   }
-  if (voicemail && trimmed(values.voicemailGreeting)) out.voicemailGreeting = trimmed(values.voicemailGreeting);
+  if (voicemail && !speech.recorded && trimmed(values.voicemailGreeting)) {
+    out.voicemailGreeting = trimmed(values.voicemailGreeting);
+  }
+  if (voicemail && speech.recorded && values.voicemailAudioKey) out.voicemailAudioKey = values.voicemailAudioKey;
   if (values.action === 'menu') {
     out.menu = {
-      prompt: trimmed(values.menuPrompt),
+      ...(speech.recorded
+        ? values.menuPromptAudioKey
+          ? { promptAudioKey: values.menuPromptAudioKey }
+          : {}
+        : { prompt: trimmed(values.menuPrompt) }),
       choices: values.menuChoices.map((c) => ({
         digit: c.digit,
         ...(trimmed(c.label) ? { label: trimmed(c.label) } : {}),
@@ -197,7 +229,11 @@ function options(values: PhoneRouteFormValues): DeskPhoneRouteOptionsInput | nul
 }
 
 /** The request body for a number: only what the chosen action uses. */
-export function valuesToInput(voipPhoneNumberId: string, values: PhoneRouteFormValues): UpsertDeskPhoneRoute {
+export function valuesToInput(
+  voipPhoneNumberId: string,
+  values: PhoneRouteFormValues,
+  speech: RouteSpeech = TEXT_SPEECH,
+): UpsertDeskPhoneRoute {
   switch (values.action) {
     case 'ai_agent':
       return { voipPhoneNumberId, action: 'ai_agent', voiceAgentId: values.voiceAgentId };
@@ -206,7 +242,7 @@ export function valuesToInput(voipPhoneNumberId: string, values: PhoneRouteFormV
     case 'hangup':
       return { voipPhoneNumberId, action: 'hangup' };
     default:
-      return { voipPhoneNumberId, action: values.action, options: options(values) };
+      return { voipPhoneNumberId, action: values.action, options: options(values, speech) };
   }
 }
 
@@ -228,8 +264,11 @@ export function pathToField(path: ReadonlyArray<PathSegment>): string | null {
   if (first !== 'options' || typeof second !== 'string') return null;
   if (SIMPLE_KEYS.has(second)) return second;
   if (second === 'whenUnanswered') return 'whenUnanswered';
+  if (second === 'greetingAudioKey') return 'greetingAudio';
+  if (second === 'voicemailAudioKey') return 'voicemailAudio';
   if (second !== 'menu') return null;
   if (third === 'prompt') return 'menuPrompt';
+  if (third === 'promptAudioKey') return 'menuPromptAudio';
   if (third === 'fallbackDigit') return 'fallbackDigit';
   if (third === 'choices' && fourth === undefined) return 'menuChoices';
   if (third === 'choices' && typeof fourth === 'number' && typeof fifth === 'string') return `choice.${fourth}.${fifth}`;
@@ -253,6 +292,10 @@ function codeFor(field: string, issueCode: string): FieldErrorCode {
       return 'languageInvalid';
     case 'forwardToE164':
       return 'e164';
+    case 'greetingAudio':
+    case 'voicemailAudio':
+    case 'menuPromptAudio':
+      return 'invalid';
     case 'voiceAgentId':
       return 'required';
     case 'menuPrompt':
@@ -279,8 +322,18 @@ export function validateInput(input: UpsertDeskPhoneRoute): FormErrors {
 }
 
 /** Check the form: the schema's rules, plus the picks the schema cannot know about. */
-export function validateValues(voipPhoneNumberId: string, values: PhoneRouteFormValues): FormErrors {
-  return validateInput(valuesToInput(voipPhoneNumberId, values));
+export function validateValues(
+  voipPhoneNumberId: string,
+  values: PhoneRouteFormValues,
+  speech: RouteSpeech = TEXT_SPEECH,
+): FormErrors {
+  const errors = validateInput(valuesToInput(voipPhoneNumberId, values, speech));
+  // A menu with no recorded prompt: the schema's "needs a prompt" belongs on the recorder, not on a text field there is none of.
+  if (speech.recorded && errors.menuPrompt) {
+    delete errors.menuPrompt;
+    errors.menuPromptAudio = { code: 'recordingRequired' };
+  }
+  return errors;
 }
 
 /**
@@ -301,6 +354,9 @@ export function serverErrorToFormErrors(
   }
   if (Object.keys(errors).length > 0) return errors;
 
+  const coded = codedErrorToFormErrors(values, failure);
+  if (coded) return coded;
+
   const quoted = /ID '([^']+)' not found/.exec(failure.message)?.[1];
   const disabled = /Voice agent (\S+) is disabled/.exec(failure.message)?.[1];
   const entity = /^(Team|Voice agent) with ID/.exec(failure.message)?.[1];
@@ -320,6 +376,51 @@ export function serverErrorToFormErrors(
   }
   if (Object.keys(errors).length === 0) errors.form = { message: failure.message };
   return errors;
+}
+
+/** The `error.code` of a failed response, when the body has one. */
+function errorCode(body: unknown): string | null {
+  if (typeof body !== 'object' || body === null) return null;
+  const error = (body as { error?: unknown }).error;
+  if (typeof error !== 'object' || error === null) return null;
+  const code = (error as { code?: unknown }).code;
+  return typeof code === 'string' ? code : null;
+}
+
+/**
+ * The 422 answers for a number on a carrier, each put on the field it is about,
+ * in the server's own (translated) words: `PROMPT_REQUIRED` (a menu with no
+ * recorded prompt), `ROUTE_NOT_SUPPORTED` (an AI voice agent there) and
+ * `DESTINATION_BLOCKED` (a forward target the rate card does not allow).
+ */
+function codedErrorToFormErrors(
+  values: PhoneRouteFormValues,
+  failure: { body?: unknown; message: string },
+): FormErrors | null {
+  const code = errorCode(failure.body);
+  const message = { message: failure.message };
+  const errors: FormErrors = {};
+  const choiceFields = (action: MenuChoiceAction, field: string) =>
+    values.menuChoices.forEach((choice, index) => {
+      if (choice.action === action) errors[`choice.${index}.${field}`] = message;
+    });
+  switch (code) {
+    case 'PROMPT_REQUIRED':
+      errors.menuPromptAudio = message;
+      return errors;
+    case 'ROUTE_NOT_SUPPORTED':
+      if (values.action === 'menu') choiceFields('ai_agent', 'action');
+      else errors.action = message;
+      break;
+    case 'DESTINATION_BLOCKED':
+      if (values.action === 'menu') choiceFields('forward', 'forwardToE164');
+      else errors.forwardToE164 = message;
+      break;
+    default:
+      return null;
+  }
+  // A menu whose offending choice cannot be told apart is shown on the form as a whole.
+  return Object.keys(errors).length > 0 ? errors : { form: message };
 }
 
 /** Where a failed response keeps its issues: on the body itself, or under `error`. */

@@ -1,4 +1,5 @@
 import { format } from 'date-fns';
+import { useState } from 'react';
 import {
   Hash,
   Mic,
@@ -9,6 +10,8 @@ import {
   Voicemail,
   type LucideIcon,
 } from 'lucide-react';
+import { Button } from '@weldsuite/ui/components/button';
+import { useMintVoipCallRecordingLink } from '@/hooks/queries/use-voip-calls-queries';
 import { getTranslations } from '@/lib/i18n';
 import type { DeskMessage } from '@/hooks/queries/use-desk-queries';
 
@@ -44,6 +47,63 @@ function durationSeconds(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.round(value) : null;
 }
 
+/**
+ * A voicemail on a carrier number (DIDWW) has no public link: the recording
+ * sits in WeldSuite's own storage under the call. Asking to play mints an
+ * hour-long link (`POST /api/calls/:id/recording/access`), and only then does
+ * the player load, so listing a conversation fetches no audio.
+ */
+function StoredVoicemailPlayer({ callId }: Readonly<{ callId: string }>) {
+  const t = getTranslations('helpdesk').phone.timeline;
+  const mint = useMintVoipCallRecordingLink();
+  const [state, setState] = useState<{ status: 'idle' | 'loading' | 'failed' } | { status: 'ready'; url: string }>({
+    status: 'idle',
+  });
+
+  if (state.status === 'ready') {
+    return (
+      <audio
+        controls
+        autoPlay
+        src={state.url}
+        className="h-9 w-full"
+        data-testid="desk-inbox-voicemail-audio"
+        onError={() => setState({ status: 'failed' })}
+      />
+    );
+  }
+  const load = async () => {
+    setState({ status: 'loading' });
+    try {
+      const link = await mint(callId);
+      const url = safeRecordingUrl(link.url);
+      setState(url ? { status: 'ready', url } : { status: 'failed' });
+    } catch {
+      setState({ status: 'failed' });
+    }
+  };
+  return (
+    <div className="space-y-1">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={state.status === 'loading'}
+        onClick={load}
+        data-testid="desk-inbox-voicemail-play"
+      >
+        <Voicemail className="h-3.5 w-3.5" />
+        {state.status === 'loading' ? t.voicemailLoading : t.voicemailPlay}
+      </Button>
+      {state.status === 'failed' && (
+        <p role="alert" className="text-xs text-muted-foreground">
+          {t.voicemailUnavailable}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function PhoneTimelineRow({ message }: Readonly<{ message: DeskMessage }>) {
   const t = getTranslations('helpdesk').phone.timeline;
   const time = format(new Date(message.createdAt), 'HH:mm');
@@ -52,6 +112,7 @@ export function PhoneTimelineRow({ message }: Readonly<{ message: DeskMessage }>
   if (event === 'voicemail') {
     const url = safeRecordingUrl(message.metadata?.recordingUrl);
     const seconds = durationSeconds(message.metadata?.duration);
+    const callId = typeof message.metadata?.callId === 'string' ? message.metadata.callId : null;
     return (
       <div className="mx-auto my-2 w-full max-w-sm px-4" data-testid="desk-inbox-voicemail">
         <div className="rounded-lg border bg-muted/40 p-3">
@@ -67,6 +128,8 @@ export function PhoneTimelineRow({ message }: Readonly<{ message: DeskMessage }>
           </p>
           {url ? (
             <audio controls preload="none" src={url} className="h-9 w-full" data-testid="desk-inbox-voicemail-audio" />
+          ) : callId ? (
+            <StoredVoicemailPlayer callId={callId} />
           ) : (
             <p className="text-xs text-muted-foreground">{t.voicemailUnavailable}</p>
           )}

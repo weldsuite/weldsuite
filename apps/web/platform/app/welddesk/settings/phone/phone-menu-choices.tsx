@@ -24,11 +24,13 @@ import {
 import {
   Field,
   NONE,
+  RecordedClipField,
   SpokenTextField,
   TeamSelect,
   VoiceAgentSelect,
   errorText,
   type PhoneSettingsStrings,
+  type RecordedAudio,
 } from './phone-route-fields';
 
 export function MenuEditor({
@@ -38,6 +40,7 @@ export function MenuEditor({
   teams,
   agents,
   t,
+  recorded = null,
 }: Readonly<{
   values: PhoneRouteFormValues;
   set: <K extends keyof PhoneRouteFormValues>(key: K, value: PhoneRouteFormValues[K]) => void;
@@ -45,6 +48,8 @@ export function MenuEditor({
   teams: DeskTeam[];
   agents: DeskPhoneVoiceAgent[];
   t: PhoneSettingsStrings;
+  /** Set for a number on a carrier: the prompt is a recording and an AI voice agent is not offered. */
+  recorded?: RecordedAudio | null;
 }>) {
   const choices = values.menuChoices;
   const free = unusedDigits(choices);
@@ -72,15 +77,28 @@ export function MenuEditor({
 
   return (
     <div className="space-y-6" data-testid="phone-menu-editor">
-      <SpokenTextField
-        id="phone-menu-prompt"
-        label={t.menu.prompt}
-        hint={t.menu.promptHint}
-        value={values.menuPrompt}
-        onChange={(v) => set('menuPrompt', v)}
-        error={errorText(errors.menuPrompt, t)}
-        rows={3}
-      />
+      {recorded ? (
+        <RecordedClipField
+          id="phone-menu-prompt-audio"
+          slot="menu"
+          label={t.menu.prompt}
+          hint={t.audio.menuPromptHint}
+          audio={recorded}
+          audioKey={values.menuPromptAudioKey}
+          onChange={(key) => set('menuPromptAudioKey', key)}
+          error={errorText(errors.menuPromptAudio, t)}
+        />
+      ) : (
+        <SpokenTextField
+          id="phone-menu-prompt"
+          label={t.menu.prompt}
+          hint={t.menu.promptHint}
+          value={values.menuPrompt}
+          onChange={(v) => set('menuPrompt', v)}
+          error={errorText(errors.menuPrompt, t)}
+          rows={3}
+        />
+      )}
 
       <section className="space-y-3">
         <div className="flex items-start justify-between gap-4">
@@ -148,13 +166,13 @@ export function MenuEditor({
                 </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label={t.menu.action}>
+                <Field label={t.menu.action} error={errorText(errors[`${key}.action`], t)}>
                   <Select value={choice.action} onValueChange={(v) => v && patchChoice(index, { action: v as MenuChoiceAction })}>
-                    <SelectTrigger aria-label={`${t.menu.action} ${index + 1}`}>
+                    <SelectTrigger aria-label={`${t.menu.action} ${index + 1}`} aria-invalid={Boolean(errors[`${key}.action`])}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {MENU_CHOICE_ACTIONS.map((action) => (
+                      {MENU_CHOICE_ACTIONS.filter((action) => !recorded || action !== 'ai_agent' || choice.action === action).map((action) => (
                         <SelectItem key={action} value={action}>
                           {t.menu.choiceActions[action]}
                         </SelectItem>

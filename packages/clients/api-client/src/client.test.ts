@@ -121,6 +121,27 @@ describe('Accept-Language', () => {
   });
 });
 
+describe('postBinary', () => {
+  it('sends the file as the raw body with its own content type and the bearer token', async () => {
+    const fetch = vi.fn(async (_url: string, _init: RequestInit) => json({ data: { key: 'k' } }));
+    vi.stubGlobal('fetch', fetch);
+    const api = createClientApi({ getToken: () => Promise.resolve('at'), baseUrl: 'https://api.example.test' });
+    const body = new Blob(['RIFF'], { type: 'audio/wav' });
+
+    await expect(api.postBinary('/desk/phone/audio?slot=greeting', body, 'audio/wav')).resolves.toEqual({
+      data: { key: 'k' },
+    });
+
+    const [url, init] = fetch.mock.calls[0] ?? [];
+    expect(url).toBe('https://api.example.test/api/desk/phone/audio?slot=greeting');
+    expect(init?.method).toBe('POST');
+    expect(init?.body).toBe(body);
+    const headers = new Headers(init?.headers);
+    expect(headers.get('Content-Type')).toBe('audio/wav');
+    expect(headers.get('Authorization')).toBe('Bearer at');
+  });
+});
+
 describe('ApiError.code', () => {
   it('is the API error code, or null when the body has none', () => {
     expect(new ApiError('x', 404, { error: { code: 'NOT_FOUND', message: 'Gone' } }).code).toBe('NOT_FOUND');

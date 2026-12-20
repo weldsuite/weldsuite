@@ -54,6 +54,7 @@ export function MeetingIntelligence({
   tabs = ['transcript', 'speakers', 'meeting'],
   renderSidebar,
   headerActions,
+  headerBadge,
   headerMenuActions,
   onTitleChange,
   titleLabel,
@@ -803,6 +804,7 @@ ${transcriptionText}
         deleteRecordingLabel={headerMenuActions?.deleteRecordingLabel}
         onExportTranscript={headerMenuActions?.onExportTranscript}
         headerActions={headerActions}
+        headerBadge={headerBadge}
       />
       }
       sidebar={renderSidebar ? renderSidebar({ transcription }) : undefined}

@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import Markdown from 'react-markdown';
+import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { MeetingIntelligence } from '@/components/weldcrm/calls/meeting-intelligence';
 import type { MeetingIntelligenceCall, TranscriptionActions, TranscriptionData } from '@/components/weldcrm/calls/meeting-intelligence';
 import { usableTranscription } from '@/components/weldcrm/calls/meeting-intelligence/utils';
@@ -179,6 +180,7 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
       transcriptionActions={transcriptionActions}
       transcriptEmptyHint={canTranscribe ? undefined : td.transcriptUnavailable}
       enableWeldAgent
+      headerBadge={call.outcome === 'voicemail' ? <SoftBadge tone="neutral">{td.voicemailBadge}</SoftBadge> : undefined}
       onDelete={handleDelete}
       deleteRedirectUrl="/weldcall/history"
       backUrl="/weldcall/history"

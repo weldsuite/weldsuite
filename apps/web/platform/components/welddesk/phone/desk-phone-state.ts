@@ -18,6 +18,11 @@ export interface DeskPhoneIncoming {
   departmentId: string | null;
   /** ISO time the caller started waiting. */
   waitingSince: string;
+  /**
+   * Which engine rings this browser: `livekit` (carrier numbers: the card
+   * answers through the server and joins a room) or `telnyx` (the SDK's own ring).
+   */
+  engine: 'livekit' | 'telnyx';
   /** When the browser got the event (ms since epoch). */
   receivedAt: number;
 }

@@ -43,6 +43,7 @@ export const helpdesk = {
         endedAnsweredElsewhere: 'Aangenomen door een collega',
         endedCallerHungUp: 'De beller heeft opgehangen',
         endedTimeout: 'Het gesprek is niet op tijd aangenomen',
+        endedDeclined: 'Je hebt het gesprek geweigerd',
         notificationBody: '{caller} belt',
         titleCue: 'Inkomend gesprek',
       },
@@ -92,6 +93,8 @@ export const helpdesk = {
         voicemail: 'Voicemail',
         voicemailLength: '{seconds} s',
         voicemailUnavailable: 'De opname is niet beschikbaar.',
+        voicemailPlay: 'Voicemail afspelen',
+        voicemailLoading: 'Opname wordt geladen...',
       },
     },
     // WeldFlow-taken die vanuit een ticket zijn gemaakt (detailpaneel in de inbox).
@@ -4066,6 +4069,8 @@ export const helpdesk = {
         choiceNames: { agents: 'Medewerkers', voicemail: 'Voicemail', ai_agent: 'AI-agent', forward: 'Doorverbinden' },
         minutes: '{count} min',
         seconds: '{count} sec',
+        recordedGreeting: 'opgenomen begroeting',
+        recordedPrompt: 'opgenomen keuzetekst',
       },
       editor: {
         title: 'Route van {name}',
@@ -4092,6 +4097,12 @@ export const helpdesk = {
         ai_agent: 'Een AI-spraakagent neemt het gesprek aan.',
         forward: 'Het gesprek wordt doorverbonden naar een ander nummer.',
         hangup: 'Het gesprek wordt niet beantwoord.',
+      },
+      audio: {
+        greetingHint: 'Wordt afgespeeld wanneer het gesprek binnenkomt, voordat de medewerkers overgaan. Laat leeg om niets af te spelen.',
+        voicemailHint: 'Wordt afgespeeld voor de piep. Laat leeg om direct naar de piep te gaan.',
+        menuPromptHint: 'Wordt afgespeeld voor de keuzes, bijvoorbeeld "Druk 1 voor verkoop, 2 voor support." Een toetsenmenu op een carriernummer heeft een opgenomen keuzetekst nodig.',
+        inboundUnavailable: 'Inkomende gesprekken op carriernummers zijn op deze server niet ingesteld, dus begroetingen kunnen nog niet worden opgenomen.',
       },
       fields: {
         action: 'Als iemand belt',
@@ -4166,6 +4177,7 @@ export const helpdesk = {
         fallbackInvalid: 'Kies een van de keuzes, of hang op.',
         choicesRange: 'Voeg tussen 1 en 9 keuzes toe.',
         languageInvalid: 'Gebruik een taalcode zoals en-US of nl-NL.',
+        recordingRequired: 'Neem een keuzetekst voor het menu op.',
         invalid: 'Deze waarde is niet geldig.',
       },
     },

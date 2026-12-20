@@ -41,6 +41,8 @@ const call = vi.hoisted(() => ({
   incomingCall: null as Ring | null,
   acceptIncomingCall: vi.fn(),
   declineIncomingCall: vi.fn(),
+  acceptLiveKitIncomingCall: vi.fn(),
+  declineLiveKitIncomingCall: vi.fn(),
 }));
 vi.mock('@/contexts/call-context', () => ({ useCallSafe: () => call }));
 
@@ -62,6 +64,7 @@ function incoming(overrides: Partial<DeskPhoneIncoming> = {}): DeskPhoneIncoming
     customerName: 'Acme BV',
     departmentId: 'team_1',
     waitingSince: new Date(Date.now() - 65_000).toISOString(),
+    engine: 'telnyx',
     receivedAt: Date.now(),
     ...overrides,
   };
@@ -71,6 +74,8 @@ beforeEach(() => {
   call.incomingCall = null;
   call.acceptIncomingCall.mockReset();
   call.declineIncomingCall.mockReset();
+  call.acceptLiveKitIncomingCall.mockReset();
+  call.declineLiveKitIncomingCall.mockReset();
   notify.mockReset();
   ringSound.mockReset();
   toastError.mockReset();
@@ -234,6 +239,67 @@ describe('DeskIncomingCallCard', () => {
     call.incomingCall = null;
     rerender(<DeskIncomingCallCard />);
     expect(screen.getByTestId('desk-incoming-call-ended')).toHaveTextContent(text);
+  });
+
+  it.each([['declined', 'You declined the call']] as const)('words the %s reason', (reason, text) => {
+    store.set(deskPhoneIncomingAtom, incoming({ engine: 'livekit' }));
+    render(<DeskIncomingCallCard />);
+    act(() => {
+      store.set(deskPhoneEndedAtom, { callId: 'call_1', reason, at: Date.now() });
+    });
+    expect(screen.getByTestId('desk-incoming-call-ended')).toHaveTextContent(text);
+  });
+
+  describe('a call on a carrier number (LiveKit)', () => {
+    it('rings from the realtime event alone, with no SDK ring', () => {
+      store.set(deskPhoneIncomingAtom, incoming({ engine: 'livekit' }));
+      render(<DeskIncomingCallCard />);
+      expect(screen.getByTestId('desk-incoming-call-name')).toHaveTextContent('Ann Caller');
+      expect(ringSound).toHaveBeenCalled();
+    });
+
+    it('answers through the server with the caller details, and clears the ring', async () => {
+      call.acceptLiveKitIncomingCall.mockResolvedValue({ success: true });
+      store.set(deskPhoneIncomingAtom, incoming({ engine: 'livekit' }));
+      render(<DeskIncomingCallCard />);
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('desk-incoming-call-accept'));
+      });
+      expect(call.acceptLiveKitIncomingCall).toHaveBeenCalledWith(
+        expect.objectContaining({ callId: 'call_1', fromNumber: '+31612345678', customerName: 'Acme BV' }),
+      );
+      expect(call.acceptIncomingCall).not.toHaveBeenCalled();
+      expect(store.get(deskPhoneIncomingAtom)).toBeNull();
+    });
+
+    it('says a colleague took it and drops the ring', async () => {
+      call.acceptLiveKitIncomingCall.mockResolvedValue({ success: false, error: 'answered_elsewhere' });
+      store.set(deskPhoneIncomingAtom, incoming({ engine: 'livekit' }));
+      render(<DeskIncomingCallCard />);
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('desk-incoming-call-accept'));
+      });
+      expect(toastError).toHaveBeenCalledWith('Answered by a colleague');
+      expect(store.get(deskPhoneIncomingAtom)).toBeNull();
+    });
+
+    it('declines through the server', () => {
+      store.set(deskPhoneIncomingAtom, incoming({ engine: 'livekit' }));
+      render(<DeskIncomingCallCard />);
+      fireEvent.click(screen.getByTestId('desk-incoming-call-decline'));
+      expect(call.declineLiveKitIncomingCall).toHaveBeenCalledWith('call_1');
+      expect(call.declineIncomingCall).not.toHaveBeenCalled();
+      expect(store.get(deskPhoneIncomingAtom)).toBeNull();
+    });
+
+    it('does not hang up an SDK call when it ends', () => {
+      store.set(deskPhoneIncomingAtom, incoming({ engine: 'livekit' }));
+      render(<DeskIncomingCallCard />);
+      act(() => {
+        store.set(deskPhoneEndedAtom, { callId: 'call_1', reason: 'caller_hung_up', at: Date.now() });
+      });
+      expect(call.declineIncomingCall).not.toHaveBeenCalled();
+    });
   });
 
   it('ignores phone.ended for another call', () => {

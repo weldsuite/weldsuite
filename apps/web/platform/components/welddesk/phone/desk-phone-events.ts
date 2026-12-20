@@ -1,8 +1,8 @@
 /** The realtime events WeldDesk phone sends a member (call-api `lib/desk-phone-realtime.ts`). */
 
-export type DeskPhoneEndedReason = 'answered_elsewhere' | 'caller_hung_up' | 'timeout';
+export type DeskPhoneEndedReason = 'answered_elsewhere' | 'caller_hung_up' | 'timeout' | 'declined';
 
-const ENDED_REASONS: readonly string[] = ['answered_elsewhere', 'caller_hung_up', 'timeout'];
+const ENDED_REASONS: readonly string[] = ['answered_elsewhere', 'caller_hung_up', 'timeout', 'declined'];
 
 export function isDeskPhoneEndedReason(value: unknown): value is DeskPhoneEndedReason {
   return typeof value === 'string' && ENDED_REASONS.includes(value);
