@@ -12,16 +12,19 @@ This project is a **WeldSuite app**: a small Vite + React SPA that runs inside t
 ## Key files
 
 - `weldapp.json`, the manifest. `code` is the permanent identity; bump `version` (semver) before every deploy; declare storage `collections` and API `scopes` here.
-- `src/main.tsx`, mounts `WeldAppProvider` + `WeldAppGate`; don't remove them, the app cannot talk to WeldSuite without the provider.
-- `src/App.tsx`, app UI. Uses `useWeldApp()` (theme/locale/user/bridge), `useCollection('items')` (typed storage CRUD), and `api.people.list()` as a `/v1` example.
-- `src/styles.css`, themes via `:root[data-theme='dark']`; keep new styles working in both themes.
+- `src/main.tsx`, mounts `WeldAppProvider` + `WeldAppGate` and imports `@weldsuite/app-sdk/ui/styles.css`; don't remove them, the app cannot talk to WeldSuite without the provider.
+- `src/App.tsx`, the first screen, laid out like WeldCRM's People: an `EntityGrid` of the `items` collection (search, sort, New, inline status edits, bulk delete) inside a `SplitView`. Uses `useWeldApp()` (locale/user/bridge) and `useCollection('items')` (typed storage CRUD).
+- `src/ItemPanel.tsx`, the open item's `DetailPanel`: header with edit and delete, `Tabs`, a `PropertyList`, and the `Form` that adds and edits an item.
+- `src/items.ts`, the `Item` document type, its statuses and their pill colours.
+- `src/strings.ts`, every string the app shows (`en`, `nl`), picked by the member's `locale`. The kit's components hold no text: pass these as their `labels`. Add a language to `MESSAGES`.
+- `src/styles.css`, only the layout around the kit; colours come from the kit's `--wui-*` tokens, which follow the platform's theme.
 
 ## Storage API (via the SDK, don't hand-roll fetches)
 
 ```ts
 const items = useCollection<Item>('items');   // or api.records<Item>('items')
-await items.list({ limit: 50, filter: { done: false } }); // jsonb containment filter
-await items.create({ title: 'x', done: false });
+await items.list({ limit: 50, filter: { status: 'open' } }); // jsonb containment filter
+await items.create({ name: 'x', status: 'open', notes: '', owner: '' });
 await items.update(id, fullDocument);          // replaces the whole document
 await items.remove(id);
 await api.kv.set('key', value); await api.kv.get('key'); await api.kv.delete('key');

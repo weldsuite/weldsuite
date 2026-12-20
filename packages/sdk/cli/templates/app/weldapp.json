@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "icon": "Puzzle",
   "category": "Productivity",
-  "scopes": ["people:read"],
+  "scopes": [],
   "navigation": [
     {
       "id": "home",

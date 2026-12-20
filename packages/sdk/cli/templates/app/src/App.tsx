@@ -1,186 +1,207 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { CalendarDays, CircleDot, ListTodo, Plus, User } from 'lucide-react';
 import { useCollection, useWeldApp } from '@weldsuite/app-sdk/react';
-import { WeldApiError, type AppRecord, type PersonSummary } from '@weldsuite/app-sdk';
+import {
+  Alert,
+  Button,
+  EmptyState,
+  EntityGrid,
+  SplitView,
+  type GridColumnDef,
+} from '@weldsuite/app-sdk/ui';
+import { ItemPanel, NewItemPanel } from './ItemPanel';
+import {
+  formatDate,
+  ITEM_STATUSES,
+  statusStyles,
+  type Item,
+  type ItemFields,
+  type ItemRecord,
+} from './items';
+import { fill, gridLabels, useStrings } from './strings';
 
-interface Item extends Record<string, unknown> {
-  title: string;
-  done: boolean;
-}
-
-type Tab = 'items' | 'people';
-
-function peopleErrorMessage(cause: unknown): string {
-  if (cause instanceof WeldApiError && cause.status === 403) {
-    return 'This workspace has not granted people:read. Reinstall the app to consent.';
-  }
-  return cause instanceof Error ? cause.message : 'Failed to load people';
-}
-
-function ItemsList({
-  loading,
-  records,
-  onToggle,
-  onRemove,
-}: Readonly<{
-  loading: boolean;
-  records: AppRecord<Item>[];
-  onToggle: (record: AppRecord<Item>) => void;
-  onRemove: (record: AppRecord<Item>) => void;
-}>) {
-  if (loading) return <p className="status">Loading items…</p>;
-  if (records.length === 0) return <p className="status">No items yet — add your first one above.</p>;
-  return (
-    <ul className="items">
-      {records.map((record) => (
-        <li key={record.id} className={record.data.done ? 'done' : ''}>
-          <label>
-            <input type="checkbox" checked={record.data.done} onChange={() => onToggle(record)} />
-            <span>{record.data.title}</span>
-          </label>
-          <button type="button" onClick={() => onRemove(record)} aria-label="Remove item">
-            ×
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function PeopleList({
-  loading,
-  error,
-  people,
-}: Readonly<{
-  loading: boolean;
-  error: string | null;
-  people: PersonSummary[];
-}>) {
-  if (loading) return <p className="status">Loading people…</p>;
-  if (error) return <p className="status">{error}</p>;
-  if (people.length === 0) return <p className="status">No people in this workspace yet.</p>;
-  return (
-    <ul className="items">
-      {people.map((person) => (
-        <li key={person.id}>
-          <span>{person.displayName || person.fullName || person.email || person.id}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
+/**
+ * The app's first screen, laid out like WeldCRM's People: the items in a grid
+ * that fills the frame, and the open item's panel beside it.
+ */
 export default function App() {
-  const { theme, locale, user, bridge, api } = useWeldApp();
+  const { bridge, user, locale } = useWeldApp();
+  const t = useStrings();
   const items = useCollection<Item>('items');
-
-  const [tab, setTab] = useState<Tab>('items');
-  const [records, setRecords] = useState<AppRecord<Item>[]>([]);
-  const [title, setTitle] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [people, setPeople] = useState<PersonSummary[]>([]);
-  const [peopleError, setPeopleError] = useState<string | null>(null);
-  const [peopleLoading, setPeopleLoading] = useState(false);
+  const [records, setRecords] = useState<ItemRecord[] | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
-
-  const refresh = useCallback(async () => {
-    const response = await items.list({ limit: 50 });
-    setRecords(response.data);
-    setLoading(false);
-  }, [items]);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  useEffect(() => {
-    if (tab !== 'people') return;
     let cancelled = false;
-    setPeopleLoading(true);
-    setPeopleError(null);
-    void api.people
-      .list({ limit: 10 })
+    items
+      .list({ limit: 100 })
       .then((page) => {
-        if (!cancelled) setPeople(page.data);
+        if (!cancelled) setRecords(page.data);
       })
-      .catch((cause: unknown) => {
-        if (!cancelled) setPeopleError(peopleErrorMessage(cause));
-      })
-      .finally(() => {
-        if (!cancelled) setPeopleLoading(false);
+      .catch(() => {
+        if (!cancelled) setLoadFailed(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [api, tab]);
+  }, [items]);
 
-  const addItem = async (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = title.trim();
-    if (!trimmed) return;
-    await items.create({ title: trimmed, done: false });
-    setTitle('');
-    await bridge.toast('Item added', 'success');
-    await refresh();
+  const all = records ?? [];
+  const open = all.find((record) => record.id === openId);
+
+  /** Runs a storage call; when it fails, the error shows as a toast. */
+  const attempt = async (work: () => Promise<void>): Promise<boolean> => {
+    try {
+      await work();
+      return true;
+    } catch (cause) {
+      void bridge.toast(cause instanceof Error ? cause.message : t.error, 'error');
+      return false;
+    }
   };
 
-  const toggleItem = async (record: AppRecord<Item>) => {
-    await items.update(record.id, { ...record.data, done: !record.data.done });
-    await refresh();
+  /** Saves the whole document: `update` replaces it, it doesn't merge. */
+  const save = (record: ItemRecord, changes: Partial<Item>) =>
+    attempt(async () => {
+      const updated = await items.update(record.id, { ...record.data, ...changes });
+      setRecords((prev) => (prev ?? []).map((r) => (r.id === updated.id ? updated : r)));
+    });
+
+  const create = (fields: ItemFields) =>
+    attempt(async () => {
+      const created = await items.create({ ...fields, owner: user?.name ?? '' });
+      setRecords((prev) => [created, ...(prev ?? [])]);
+      setAdding(false);
+      setOpenId(created.id);
+      void bridge.toast(t.toast.created, 'success');
+    });
+
+  const remove = async (ids: string[]) => {
+    const only = ids.length === 1 ? all.find((record) => record.id === ids[0]) : undefined;
+    const confirmed = await bridge.confirm({
+      title: only
+        ? fill(t.remove.titleOne, { name: only.data.name })
+        : fill(t.remove.titleMany, { count: ids.length }),
+      description: t.remove.body,
+      confirmLabel: t.panel.delete,
+      cancelLabel: t.form.cancel,
+      destructive: true,
+    });
+    if (!confirmed) return;
+    const results = await Promise.allSettled(ids.map((id) => items.remove(id)));
+    const gone = new Set(ids.filter((_, index) => results[index].status === 'fulfilled'));
+    setRecords((prev) => (prev ?? []).filter((record) => !gone.has(record.id)));
+    if (openId && gone.has(openId)) setOpenId(null);
+    if (gone.size < ids.length) void bridge.toast(t.error, 'error');
+    else void bridge.toast(gone.size === 1 ? t.remove.doneOne : fill(t.remove.doneMany, { count: gone.size }));
   };
 
-  const removeItem = async (record: AppRecord<Item>) => {
-    await items.remove(record.id);
-    await bridge.toast('Item removed');
-    await refresh();
+  const startAdding = () => {
+    setOpenId(null);
+    setAdding(true);
   };
+
+  const columns = useMemo<GridColumnDef<ItemRecord>[]>(
+    () => [
+      { id: 'name', name: t.fields.name, type: 'text', width: 280, getValue: (r) => r.data.name },
+      {
+        id: 'status',
+        name: t.fields.status,
+        type: 'single-select',
+        width: 140,
+        icon: CircleDot,
+        options: [...ITEM_STATUSES],
+        selectConfig: statusStyles(t),
+        getValue: (r) => r.data.status,
+        // One click on a status edits it in the grid; onUpdateEntity saves it.
+        setValue: (_, value) => ({ status: value }),
+      },
+      { id: 'owner', name: t.fields.owner, type: 'text', width: 180, icon: User, getValue: (r) => r.data.owner },
+      {
+        id: 'created',
+        name: t.fields.created,
+        type: 'date',
+        width: 160,
+        icon: CalendarDays,
+        getValue: (r) => r.createdAt,
+        render: (r) => formatDate(r.createdAt, locale),
+      },
+    ],
+    [t, locale],
+  );
+
+  let panel: ReactNode = null;
+  if (adding) {
+    panel = <NewItemPanel onCreate={create} onClose={() => setAdding(false)} />;
+  } else if (open) {
+    panel = (
+      <ItemPanel
+        key={open.id}
+        item={open}
+        onSave={async (fields) => {
+          const saved = await save(open, fields);
+          if (saved) void bridge.toast(t.toast.saved, 'success');
+          return saved;
+        }}
+        onDelete={() => void remove([open.id])}
+        onClose={() => setOpenId(null)}
+      />
+    );
+  }
+
+  let emptyState: ReactNode;
+  if (loadFailed) {
+    emptyState = <Alert variant="destructive">{t.items.loadFailed}</Alert>;
+  } else if (records?.length === 0) {
+    emptyState = (
+      <EmptyState
+        icon={<ListTodo aria-hidden />}
+        title={t.items.emptyTitle}
+        description={t.items.emptyBody}
+        action={
+          <Button size="sm" onClick={startAdding}>
+            <Plus size={16} aria-hidden />
+            {t.items.new}
+          </Button>
+        }
+      />
+    );
+  }
 
   return (
-    <main className="app">
-      <header>
-        <h1>{{APP_NAME}}</h1>
-        <p className="meta">
-          Hi {user?.name ?? 'there'} — theme: {theme}, locale: {locale}
-        </p>
-        <nav className="tabs" aria-label="App sections">
-          <button type="button" className={tab === 'items' ? 'active' : ''} onClick={() => setTab('items')}>
-            Items
-          </button>
-          <button type="button" className={tab === 'people' ? 'active' : ''} onClick={() => setTab('people')}>
-            People
-          </button>
-        </nav>
-      </header>
-
-      {tab === 'items' ? (
-        <>
-          <form onSubmit={(event) => void addItem(event)} className="add-form">
-            <input
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder="Add an item…"
-              aria-label="New item title"
-            />
-            <button type="submit">Add</button>
-          </form>
-
-          <ItemsList
-            loading={loading}
-            records={records}
-            onToggle={(record) => void toggleItem(record)}
-            onRemove={(record) => void removeItem(record)}
-          />
-        </>
-      ) : (
-        <section>
-          <p className="meta">
-            Example WeldSuite App API call: <code>api.people.list()</code> against <code>/v1/people</code>.
-          </p>
-          <PeopleList loading={peopleLoading} error={peopleError} people={people} />
-        </section>
-      )}
-    </main>
+    <SplitView className="app-screen" panel={panel}>
+      <EntityGrid<ItemRecord>
+        config={{
+          entityName: t.items.one,
+          entityNamePlural: t.items.many,
+          columns,
+          getEntityId: (r) => r.id,
+          getEntityName: (r) => r.data.name,
+          showAvatar: true,
+          enableRowSelection: true,
+        }}
+        actions={{
+          // `changes` is what a column's setValue returned, e.g. { status: 'done' }.
+          onUpdateEntity: async (id, changes) => {
+            const record = all.find((r) => r.id === id);
+            return { success: !!record && (await save(record, changes as Partial<Item>)) };
+          },
+          onRowClick: (r) => {
+            setAdding(false);
+            setOpenId(r.id);
+          },
+          onCreateEntity: startAdding,
+          onBulkDelete: remove,
+        }}
+        entities={all}
+        isLoading={records === null && !loadFailed}
+        searchPlaceholder={t.items.search}
+        labels={gridLabels(t)}
+        emptyState={emptyState}
+        activeEntityId={open?.id ?? null}
+      />
+    </SplitView>
   );
 }
