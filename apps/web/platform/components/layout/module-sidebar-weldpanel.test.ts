@@ -22,17 +22,11 @@ describe('WeldPanel module registration', () => {
     expect(getModuleKey('/weldpanel/live')).toBe('weldpanel');
   });
 
-  it('lists the analysis pages, the pages of the later phases and the setup, each behind its permission', () => {
+  it('lists the overview, Reports (where every analysis is built), the pages of the later phases and the setup, each behind its permission', () => {
     expect(itemsOf(en).map((item) => [item.href, item.permission])).toEqual([
       ['/weldpanel', 'panel_projects:read'],
-      ['/weldpanel/insights', 'panel_reports:read'],
-      ['/weldpanel/funnels', 'panel_reports:read'],
-      ['/weldpanel/retention', 'panel_reports:read'],
-      ['/weldpanel/flows', 'panel_reports:read'],
-      ['/weldpanel/stickiness', 'panel_reports:read'],
-      ['/weldpanel/lifecycle', 'panel_reports:read'],
-      ['/weldpanel/impact', 'panel_reports:read'],
-      ['/weldpanel/signal', 'panel_reports:read'],
+      ['/weldpanel/reports', 'panel_reports:read'],
+      ['/weldpanel/dashboards', 'panel_reports:read'],
       ['/weldpanel/metric-trees', 'panel_reports:read'],
       ['/weldpanel/performance', 'panel_reports:read'],
       ['/weldpanel/live', 'panel_reports:read'],
@@ -41,8 +35,6 @@ describe('WeldPanel module registration', () => {
       ['/weldpanel/recordings', 'panel_recordings:read'],
       ['/weldpanel/heatmaps', 'panel_reports:read'],
       ['/weldpanel/frustration', 'panel_reports:read'],
-      ['/weldpanel/reports', 'panel_reports:read'],
-      ['/weldpanel/dashboards', 'panel_reports:read'],
       ['/weldpanel/cohorts', 'panel_reports:read'],
       ['/weldpanel/alerts', 'panel_reports:read'],
       ['/weldpanel/subscriptions', 'panel_reports:read'],
@@ -59,14 +51,8 @@ describe('WeldPanel module registration', () => {
   it('translates the section names', () => {
     expect(itemsOf(en).map((item) => item.title)).toEqual([
       'Overview',
-      'Insights',
-      'Funnels',
-      'Retention',
-      'Flows',
-      'Stickiness',
-      'Lifecycle',
-      'Impact',
-      'Signal',
+      'Reports',
+      'Dashboards',
       'Metric trees',
       'Performance',
       'Live',
@@ -75,8 +61,6 @@ describe('WeldPanel module registration', () => {
       'Recordings',
       'Heatmaps',
       'Frustration',
-      'Reports',
-      'Dashboards',
       'Cohorts',
       'Alerts',
       'Scheduled reports',
@@ -84,7 +68,7 @@ describe('WeldPanel module registration', () => {
       'Lexicon',
       'Data',
     ]);
-    expect(itemsOf(nl as unknown as typeof en).map((item) => item.title).slice(0, 2)).toEqual(['Overzicht', 'Inzichten']);
+    expect(itemsOf(nl as unknown as typeof en).map((item) => item.title).slice(0, 2)).toEqual(['Overzicht', 'Rapporten']);
   });
 
   it('lists only the projects where the edition has no analytics (Kubernetes)', () => {

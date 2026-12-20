@@ -9,7 +9,6 @@ import { Users } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import type { PanelProjectDto } from '@weldsuite/app-api-client/schemas/weldpanel';
 import type { PanelPersonDto } from '@weldsuite/app-api-client/schemas/weldpanel-objects';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig } from '@/components/panel-entity-list';
 import { useWeldPanelCohorts, useWeldPanelPeople } from '@/hooks/queries/use-weldpanel-queries';
@@ -22,6 +21,7 @@ import { QueryErrorState } from '../components/query-error-state';
 import { csvFilename } from '../lib/csv';
 import { formatDate } from '../lib/format';
 import { personDisplayName } from '../lib/people';
+import { VisitorAvatar } from '../components/visitor-avatar';
 import { PanelListSkeleton } from '../skeletons';
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -38,11 +38,6 @@ function useDebounced<T>(value: T, ms: number): T {
 
 /** A person's row: `id` is the distinct id, so the list can key and click it. */
 type PersonRow = PanelPersonDto & { id: string };
-
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  return ((words[0]?.[0] ?? '') + (words.length > 1 ? (words.at(-1)?.[0] ?? '') : '')).toUpperCase() || '?';
-}
 
 export default function UsersPage() {
   const { t } = useI18n();
@@ -91,11 +86,7 @@ function UsersList({ project }: Readonly<{ project: PanelProjectDto }>) {
         const name = personDisplayName(person);
         return (
           <div className="flex min-w-0 items-center gap-2.5">
-            <Avatar className="h-6 w-6 shrink-0">
-              <AvatarFallback className="bg-gray-200 text-[10px] font-medium text-gray-600 dark:bg-accent dark:text-muted-foreground">
-                {initials(name)}
-              </AvatarFallback>
-            </Avatar>
+            <VisitorAvatar name={name} />
             <span className="truncate font-medium">{name}</span>
           </div>
         );

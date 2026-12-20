@@ -12,17 +12,19 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useCan } from '@weldsuite/permissions/react';
 import type { PanelLiveDto } from '@weldsuite/app-api-client/schemas/weldpanel-objects';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { FigureRow } from '@weldsuite/ui/components/figure-row';
 import { RankedBars } from '@weldsuite/ui/components/ranked-bars';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { WorldMap } from '@weldsuite/ui/components/world-map';
+import { CountryFlag } from '@/components/country-flag';
 import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig } from '@/components/panel-entity-list';
 import { useWeldPanelLive } from '@/hooks/queries/use-weldpanel-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import { DeviceIcon } from '../components/device-icon';
 import { QueryErrorState } from '../components/query-error-state';
 import { countryName, formatDuration, formatNumber } from '../lib/format';
 import { visitorLabel } from '../lib/people';
+import { VisitorAvatar } from '../components/visitor-avatar';
 
 /**
  * Counts per key, biggest first. With `unique`, each key counts distinct
@@ -59,10 +61,12 @@ interface BreakdownProps {
   loading: boolean;
   /** Makes each row a button (the countries: fly the map there). */
   onSelect?: (value: string) => void;
+  /** A flag or icon in front of each row, as on the overview. */
+  icon?: (value: string) => ReactNode;
 }
 
 /** A top list: every row as a ranked bar. */
-function Breakdown({ title, dimension, rows, label = (value) => value, loading, onSelect }: Readonly<BreakdownProps>) {
+function Breakdown({ title, dimension, rows, label = (value) => value, loading, onSelect, icon }: Readonly<BreakdownProps>) {
   const { t, language, format } = useI18n();
   const tl = t.weldpanel.observe.live;
   const [all, setAll] = useState(false);
@@ -80,7 +84,7 @@ function Breakdown({ title, dimension, rows, label = (value) => value, loading, 
         <p className="py-4 text-center text-sm text-muted-foreground">{tl.noData}</p>
       ) : (
         <RankedBars
-          items={rows.map((row) => ({ key: row.value, label: label(row.value), value: row.count, display: formatNumber(row.count, language) }))}
+          items={rows.map((row) => ({ key: row.value, label: label(row.value), value: row.count, display: formatNumber(row.count, language), icon: icon?.(row.value) }))}
           limit={all ? undefined : 5}
           onShowAll={() => setAll(true)}
           showAllLabel={format(t.weldpanel.observe.common.showAll, { count: rows.length })}
@@ -96,11 +100,6 @@ function Breakdown({ title, dimension, rows, label = (value) => value, loading, 
 
 /** A live session's row: `id` is the session id, so the list can key it. */
 type LiveSessionRow = PanelLiveDto['sessions'][number] & { id: string };
-
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  return ((words[0]?.[0] ?? '') + (words.length > 1 ? (words.at(-1)?.[0] ?? '') : '')).toUpperCase() || '?';
-}
 
 /** The value a sessions filter looks at. */
 function sessionField(session: PanelLiveDto['sessions'][number], field: string): string | null {
@@ -169,9 +168,7 @@ function SessionsList({ live, canSeePeople }: Readonly<{ live: PanelLiveDto; can
         const name = canSeePeople ? session.distinctId : visitorLabel({ userId: null, distinctId: session.distinctId }, t.weldpanel.observe.common.anonymous);
         return (
           <div className="flex min-w-0 items-center gap-2.5">
-            <Avatar className="h-6 w-6 shrink-0">
-              <AvatarFallback className="bg-gray-200 text-[10px] font-medium text-gray-600 dark:bg-accent dark:text-muted-foreground">{initials(name)}</AvatarFallback>
-            </Avatar>
+            <VisitorAvatar name={name} />
             <span className="truncate font-medium">{name}</span>
           </div>
         );
@@ -191,7 +188,15 @@ function SessionsList({ live, canSeePeople }: Readonly<{ live: PanelLiveDto; can
       id: 'where',
       header: tl.where,
       width: 'hidden shrink-0 @6xl/list:block w-[150px]',
-      render: (session) => <span className="block truncate text-muted-foreground">{session.country ? countryName(session.country, language) : '–'}</span>,
+      render: (session) =>
+        session.country ? (
+          <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
+            <CountryFlag code={session.country} />
+            <span className="truncate">{countryName(session.country, language)}</span>
+          </span>
+        ) : (
+          <span className="text-muted-foreground">–</span>
+        ),
     },
     {
       id: 'since',
@@ -300,9 +305,24 @@ export function LivePanel({ projectId }: Readonly<{ projectId: string }>) {
 
       {/* The three lists side by side; the row's gap shows its border colour between them. */}
       <div className="grid gap-px border-b bg-border md:grid-cols-3">
-        <Breakdown title={tl.byCountry} dimension={tl.where} rows={breakdowns.countries} label={country} loading={isLoading} onSelect={showOnMap} />
+        <Breakdown
+          title={tl.byCountry}
+          dimension={tl.where}
+          rows={breakdowns.countries}
+          label={country}
+          loading={isLoading}
+          onSelect={showOnMap}
+          icon={(code) => <CountryFlag code={code} />}
+        />
         <Breakdown title={tl.byPage} dimension={tl.page} rows={breakdowns.pages} loading={isLoading} />
-        <Breakdown title={tl.byDevice} dimension={tl.device} rows={breakdowns.devices} label={(value) => devices[value as keyof typeof devices] ?? value} loading={isLoading} />
+        <Breakdown
+          title={tl.byDevice}
+          dimension={tl.device}
+          rows={breakdowns.devices}
+          label={(value) => devices[value as keyof typeof devices] ?? value}
+          loading={isLoading}
+          icon={(value) => <DeviceIcon list="devices" value={value} />}
+        />
       </div>
 
       {live && <SessionsList live={live} canSeePeople={canSeePeople} />}

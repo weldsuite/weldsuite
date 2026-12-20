@@ -11,7 +11,8 @@
  * such as pageviews next to visitors. When the list has a title row of its
  * own (a `ChartSection`), the number headings can sit on it instead:
  * `RankedBarsColumnHeadings` as the section's `actions`, `hideHeadings` on the
- * list, and they still line up over the numbers. Rows can be buttons (`onSelect`), and a
+ * list, and they still line up over the numbers. Rows can be buttons (`onSelect`), but for
+ * one marked `selectable: false` (an "Other" row that stands for many), and a
  * picked row (`selected`, a row the page is filtered on) is outlined. A long
  * list can stop at `limit` with a "show all" button under it (`onShowAll`).
  * The component holds no text of its own: labels and formatted values come
@@ -34,6 +35,8 @@ export interface RankedBarsItem {
   secondary?: string;
   /** Outlines the row, for one the page is filtered on. */
   selected?: boolean;
+  /** `false` keeps this row plain while the others are buttons (`onSelect`): an "Other" row that stands for many items. */
+  selectable?: boolean;
   /** A favicon, flag, avatar or icon, about 20px. */
   icon?: ReactNode;
 }
@@ -168,7 +171,7 @@ export function RankedBars({
                 item.selected && 'ring-1 ring-inset ring-[color-mix(in_oklab,var(--rank-color)_60%,transparent)]',
               )}
             >
-              {onSelect ? (
+              {onSelect && item.selectable !== false ? (
                 <button
                   type="button"
                   aria-pressed={item.selected}
