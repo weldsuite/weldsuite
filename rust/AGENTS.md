@@ -61,4 +61,6 @@ pnpm rust:catalogs      # re-export the TypeScript-owned catalogs
 Integration tests need throwaway services (Postgres, Valkey, NATS, S3, …) and
 are skipped without them; the variables are listed in the README. CI's
 `Rust` check aggregates `Rust · checks`, `Rust · image and chart`,
-`Rust · image arm64` and `Rust · deploy config`.
+`Rust · image arm64`, `Rust · deploy config` and `Rust · call worker`
+(the call worker, `bins/call-worker`, is its own Cargo workspace outside the
+backend's: `cd bins/call-worker && cargo test --locked`).

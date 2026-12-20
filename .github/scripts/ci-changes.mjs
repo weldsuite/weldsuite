@@ -35,6 +35,11 @@
  *                `weldsuite migrate`): Rust · upgrade, which installs the
  *                newest release and upgrades it to the PR. Decided like
  *                image, by its own paths alone.
+ *   callworker   the call worker (rust/bins/call-worker, its own Cargo workspace
+ *                with libwebrtc) or the wire fixtures it shares with the call
+ *                module changed (CALLWORKER_PATHS): Rust · call worker.
+ *                Decided like image, by its own paths alone; the main Rust
+ *                jobs do not build it.
  *   native       the native apps or what they're built from changed
  *                (NATIVE_PATHS): Native · Android and Native · iOS. Nothing
  *                else reads those files, so they turn no other area on, except
@@ -61,7 +66,7 @@ import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-const AREAS = ['libraries', 'platform', 'desktop', 'packages', 'rust', 'image', 'crossbuild', 'deploy', 'upgrade', 'native'];
+const AREAS = ['libraries', 'platform', 'desktop', 'packages', 'rust', 'image', 'crossbuild', 'deploy', 'upgrade', 'native', 'callworker'];
 
 /** Read by every job: a change here runs everything. */
 const GLOBAL = [
@@ -158,9 +163,10 @@ const MIGRATIONS_PACKAGE = 'packages/core/db';
  * Under rust/, but read by no Rust build or test (no `include_str!`, no test
  * reads them): the deploy configuration (the "deploy" area, and the image
  * area for the chart), the image's Dockerfile and helpers (the image area),
- * the docs. Markdown anywhere under rust/ counts too.
+ * the docs. Markdown anywhere under rust/ counts too. The call worker is its
+ * own Cargo workspace, outside the backend's (the "callworker" area).
  */
-const RUST_NOT_CODE = ['rust/deploy/', 'rust/docs/', 'rust/Dockerfile', 'rust/Dockerfile.dockerignore', 'rust/docker/'];
+const RUST_NOT_CODE = ['rust/bins/call-worker/', 'rust/deploy/', 'rust/docs/', 'rust/Dockerfile', 'rust/Dockerfile.dockerignore', 'rust/docker/'];
 const isRustNotCode = (file) => startsWithAny(file, RUST_NOT_CODE) || (file.startsWith('rust/') && file.endsWith('.md'));
 
 /** What Rust · deploy config (rust/deploy/validate.sh) reads: Flux, OpenTofu, the charts. */
@@ -187,6 +193,19 @@ const IMAGE_PATHS = [
   'rust/Cargo.toml',
   'rust/Cargo.lock',
   'rust/.cargo/',
+  '.github/workflows/ci.yml',
+];
+
+/**
+ * What the call worker's job builds and tests: the crate, the fixtures it
+ * parses, and what pins its toolchain and licences. ci.yml is here so a change
+ * to the job itself is tested.
+ */
+const CALLWORKER_PATHS = [
+  'rust/bins/call-worker/',
+  'rust/modules/call/tests/fixtures/call-worker/',
+  'rust/deny.toml',
+  'rust/rust-toolchain.toml',
   '.github/workflows/ci.yml',
 ];
 
@@ -355,6 +374,9 @@ function decide(files) {
   reasons.crossbuild = files
     .filter((f) => startsWithAny(f, CROSSBUILD_PATHS))
     .map((f) => `${f} can break the arm64 cross-build`);
+  reasons.callworker = files
+    .filter((f) => startsWithAny(f, CALLWORKER_PATHS))
+    .map((f) => `${f} is built by the call worker job`);
   reasons.upgrade = files
     .filter((f) => startsWithAny(f, UPGRADE_PATHS))
     .map((f) => `${f} is part of a self-hosted upgrade`);

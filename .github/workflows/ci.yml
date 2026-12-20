@@ -66,6 +66,7 @@ jobs:
       deploy: ${{ steps.areas.outputs.deploy }}
       upgrade: ${{ steps.areas.outputs.upgrade }}
       native: ${{ steps.areas.outputs.native }}
+      callworker: ${{ steps.areas.outputs.callworker }}
     steps:
       # Full history without file contents, so the diff against the base
       # branch works and the checkout stays small.
@@ -813,9 +814,50 @@ jobs:
             -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
 
+  # The call worker (rust/bins/call-worker, TASK-400): its own Cargo workspace,
+  # kept out of the backend's because the `livekit` crate links libwebrtc
+  # (webrtc-sys downloads a prebuilt copy while building). Runs only when the
+  # crate or the wire fixtures it shares with the call module change
+  # (ci-changes.mjs, "callworker"). The cache holds ~/.cargo and the crate's
+  # target dir (libwebrtc's download included), keyed on its Cargo.lock.
+  rust-call-worker:
+    name: Rust · call worker
+    needs: [changes]
+    if: ${{ !cancelled() && needs.changes.outputs.callworker != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries libwebrtc links against
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang libssl-dev libx11-dev libxext-dev libgl1-mesa-dev
+      - name: Install the pinned toolchain
+        working-directory: rust
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/bins/call-worker
+          save-if: ${{ github.event_name != 'pull_request' }}
+          cache-on-failure: true
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+      - name: Check the call worker
+        working-directory: rust/bins/call-worker
+        run: |
+          set -euo pipefail
+          cargo fmt --check
+          cargo deny --config ../../deny.toml check
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --locked
+
   rust-all:
     name: Rust
-    needs: [rust-checks, rust-image, rust-image-arm64, rust-deploy]
+    needs: [rust-checks, rust-image, rust-image-arm64, rust-deploy, rust-call-worker]
     if: always() && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -829,6 +871,7 @@ jobs:
           ok "image and chart" "${{ needs.rust-image.result }}"
           ok "image arm64" "${{ needs.rust-image-arm64.result }}"
           ok "deploy config" "${{ needs.rust-deploy.result }}"
+          ok "call worker" "${{ needs.rust-call-worker.result }}"
 
   # The shared TypeScript packages (packages/core, packages/domains): what the
   # platform, the portals, the admin console, collab-rooms and the Rust
