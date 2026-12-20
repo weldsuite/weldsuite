@@ -1,0 +1,211 @@
+{{- if include "weldsuite.callWorker.enabled" . }}
+{{- $cw := .Values.config.telephony.callWorker }}
+{{- if and (not .Values.secret.existingSecret) (not .Values.secret.generate) (not (hasKey .Values.secret.values "CALL_WORKER_SECRET")) }}
+{{- fail "config.telephony.callWorker.enabled needs CALL_WORKER_SECRET in the Secret (secret.values or secret.existingSecret, or generated with secret.generate): the server and the call worker share it" }}
+{{- end }}
+{{- /*
+WeldCall's call worker (TASK-400, rust/bins/call-worker): joins each inbound
+call's LiveKit room as a hidden participant, plays audio, collects keypresses
+and reports to the server, which decides everything (the flow, the queue, the
+timers). It holds no database, no LiveKit key and no tenant data: its token for
+a room comes from the server in the PUT that places the room on it.
+The server's first PUT for a room goes through the Service; every later call
+for that room goes straight to the pod's own address (workerUrl, from
+CALL_WORKER_ADVERTISE_URL), so the pods must be reachable by IP.
+*/}}
+{{- $svc := include "weldsuite.callWorker.fullname" . }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $svc }}
+  labels:
+    {{- include "weldsuite.callWorker.labels" . | nindent 4 }}
+spec:
+  replicas: {{ $cw.replicas }}
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      {{- include "weldsuite.callWorker.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- if not .Values.secret.existingSecret }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- end }}
+      labels:
+        {{- include "weldsuite.callWorker.labels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "weldsuite.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      # On SIGTERM the worker answers /readyz 503, leaves its rooms (the
+      # server moves those calls to another replica) and exits within about
+      # ten seconds: no long drain.
+      terminationGracePeriodSeconds: {{ $cw.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: call-worker
+          image: "{{ $cw.image.repository }}:{{ $cw.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ $cw.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8090
+              protocol: TCP
+          env:
+            - name: CALL_WORKER_PORT
+              value: "8090"
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            # Where the server reaches this replica directly, not through the Service.
+            - name: CALL_WORKER_ADVERTISE_URL
+              value: "http://$(POD_IP):8090"
+            # Names the worker in the server's events and logs.
+            - name: CALL_WORKER_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            # The server's Service: events and audio.
+            - name: CALL_SERVER_URL
+              value: {{ printf "http://%s.%s.svc:%v" (include "weldsuite.fullname" .) .Release.Namespace .Values.service.port | quote }}
+            - name: CALL_WORKER_SECRET
+              valueFrom:
+                {{- include "weldsuite.secretKeyRef" (dict "root" . "key" "CALL_WORKER_SECRET") | nindent 16 }}
+            - name: RUST_LOG
+              value: {{ .Values.config.logLevel | quote }}
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+            failureThreshold: 2
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          resources:
+            {{- toYaml $cw.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+      {{- if .Values.topologySpread.enabled }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "weldsuite.callWorker.selectorLabels" . | nindent 14 }}
+      {{- end }}
+      # The image is linux/amd64 only (rust/Dockerfile, the libwebrtc stage).
+      nodeSelector:
+        {{- toYaml (merge (dict "kubernetes.io/arch" "amd64") (.Values.nodeSelector | default dict)) | nindent 8 }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $svc }}
+  labels:
+    {{- include "weldsuite.callWorker.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8090
+      targetPort: http
+      protocol: TCP
+  selector:
+    {{- include "weldsuite.callWorker.selectorLabels" . | nindent 4 }}
+---
+# One replica at a time, so a node drain never takes both.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $svc }}
+  labels:
+    {{- include "weldsuite.callWorker.labels" . | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      {{- include "weldsuite.callWorker.selectorLabels" . | nindent 6 }}
+{{- if .Values.networkPolicy.enabled }}
+---
+# Only the server's pods call the worker (the Service and the pod addresses it
+# hands back). The worker calls the server's Service, the cluster's DNS and
+# LiveKit: signalling and the media transport of livekit-server, which runs on
+# the host network of its nodes (rust/deploy/flux/infrastructure/video/values/
+# livekit.yaml: 7880 signalling, 7881/tcp and 7882/udp media, TURN 3478/udp and
+# 5349/tcp), or its public wss://livekit.<domain> on 443. A host-network pod
+# can't be selected by labels, so those ports are open to any address.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $svc }}
+  labels:
+    {{- include "weldsuite.callWorker.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "weldsuite.callWorker.selectorLabels" . | nindent 6 }}
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - ports:
+        - port: http
+          protocol: TCP
+      from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/instance
+                operator: In
+                values: [{{ .Release.Name | quote }}]
+              - key: app.kubernetes.io/component
+                operator: In
+                values: ["api", "consume", "cron"]
+  egress:
+    # The server's pods, on the API's container port (the Service's targetPort).
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "weldsuite.selectorLabels" . | nindent 14 }}
+      ports:
+        - port: 8080
+          protocol: TCP
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    # LiveKit: signalling and the TCP media fallback.
+    - ports:
+        - port: 443
+          protocol: TCP
+        - port: 7880
+          protocol: TCP
+        - port: 7881
+          protocol: TCP
+        - port: 5349
+          protocol: TCP
+        - port: 7882
+          protocol: UDP
+        - port: 3478
+          protocol: UDP
+{{- end }}
+{{- end }}

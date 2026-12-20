@@ -102,6 +102,47 @@ config:
     # (ST_…), made once with `lk sip outbound create`
     # (LIVEKIT_SIP_OUTBOUND_TRUNK_ID). Empty: no outbound phone calls.
     sipOutboundTrunkId: ""
+    # The LiveKit inbound SIP trunk that takes calls from DIDWW (ST_…) and the
+    # dispatch rule that puts each call in a room of its own (SDR_…), both made
+    # once with `lk sip inbound create` and `lk sip dispatch create`
+    # (LIVEKIT_SIP_INBOUND_TRUNK_ID, LIVEKIT_SIP_DISPATCH_RULE_ID;
+    # rust/deploy/hetzner/README.md, "Inbound calls"). The server starts a call
+    # only for a SIP participant of exactly this rule and trunk. Empty: no
+    # inbound calls. Needs callWorker.enabled.
+    sipInboundTrunkId: ""
+    sipDispatchRuleId: ""
+    # The call worker (TASK-400): a pod of its own that joins each inbound
+    # call's room as a hidden participant and plays the greeting, menu and
+    # hold audio, collects keypresses and records voicemail, on instruction of
+    # the server over HTTP. The server asks it through its Service
+    # (CALL_WORKER_URL) and the worker reports to the server's Service
+    # (CALL_SERVER_URL), both with the bearer CALL_WORKER_SECRET, which the
+    # chart generates. Off: inbound calls on DIDWW numbers aren't answered.
+    # Turn it on after the trunk and the rule above exist and are set.
+    # linux/amd64 only (the image has no arm64 build), so its pods are put on
+    # amd64 nodes.
+    callWorker:
+      enabled: false
+      image:
+        repository: ghcr.io/weldsuite/weldsuite-call-worker
+        # Defaults to the chart's appVersion.
+        tag: ""
+        pullPolicy: IfNotPresent
+      # Two, so a rollout or a node failure leaves one to take calls. A call
+      # stays on the replica that joined it: when that one goes, the server
+      # puts the room on another and plays the current step again.
+      replicas: 2
+      # Call audio is real time: a request keeps the pod its share, and no CPU
+      # limit, because throttling breaks it up (as LiveKit SIP's).
+      resources:
+        requests:
+          cpu: 250m
+          memory: 256Mi
+        limits:
+          memory: 1Gi
+      # On SIGTERM it stops taking new calls, tells the server it left its
+      # rooms and exits within seconds; the server moves those calls on.
+      terminationGracePeriodSeconds: 30
     # Record calls on numbers with recording on (LIVEKIT_EGRESS_ENABLED): the
     # LiveKit server has an Egress recorder that writes into this install's
     # private bucket (S3_BUCKET_PRIVATE), as the Flux telephony layer's
@@ -772,6 +813,8 @@ secret:
   # BILLING_PAY_LINK_KEY, PRESENT_TOKEN_SECRET, FORMS_PORTAL_SECRET,
   # FORMS_SESSION_SECRET, ALTCHA_HMAC_KEY,
   # BOUND_LINK_KEY (only with boundPortal.enabled: WeldBound's link tokens),
+  # CALL_WORKER_SECRET (only with config.telephony.callWorker.enabled: the
+  # bearer between the server and the call worker),
   # STOREFRONT_RENDERER_SECRET (only with storefront.enabled, so the server
   # doesn't report a renderer it hasn't got), and the
   # bundled dependencies' credentials (bundle below). Every pod reads it before

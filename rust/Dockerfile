@@ -31,6 +31,7 @@
 #   docker build -f rust/Dockerfile --target storefront -t weldsuite-storefront:dev .
 #   docker build -f rust/Dockerfile --target admin -t weldsuite-admin:dev .
 #   docker build -f rust/Dockerfile --target collab-rooms -t weldsuite-collab-rooms:dev .
+#   docker build -f rust/Dockerfile --target call-worker -t weldsuite-call-worker:dev .   (linux/amd64 only)
 
 ARG RUST_VERSION=1.99.1
 ARG NODE_VERSION=22
@@ -419,6 +420,95 @@ ENV NODE_ENV=production \
 USER nonroot:nonroot
 EXPOSE 3000
 CMD ["node/server.mjs"]
+
+# ── The call worker's libwebrtc (TASK-400) ──────────────────────────────────
+# webrtc-sys (under the `livekit` crate) links a prebuilt libwebrtc from
+# livekit/rust-sdks' releases and would download it, unchecked, in its build
+# script. This stage fetches the exact zip webrtc-sys-build 0.3.22 asks for
+# (its WEBRTC_TAG, webrtc-sys 0.4.1 / livekit 0.14.0 in bins/call-worker's
+# Cargo.lock) with a sha256 check, and the build points LK_CUSTOM_WEBRTC at it.
+# The digest is the one GitHub shows on the release asset. Bump the tag and
+# the digest together with `livekit` (`gh api repos/livekit/rust-sdks/releases/
+# tags/<tag> --jq '.assets[] | [.name,.digest]'`).
+#
+# amd64 only: an arm64 zip exists for this tag
+# (webrtc-linux-arm64-release.zip, sha256
+# a64d2f14e125e51ceb7a855527401df0d3fce21772c67e2aef95afff0caebdf3), but
+# building it needs an arm64 clang 21 cross toolchain and sysroot that nobody
+# has run yet, and the worker runs on the amd64 LiveKit nodes. Add it here, in
+# the build stage below and in rust-images.yml together.
+FROM --platform=$BUILDPLATFORM debian:bookworm-slim AS libwebrtc
+ADD --checksum=sha256:f132b5744dc5b3d0a4a5cf5e06b8331a0a71fc955e73901cacb9f0ca027031fa \
+    https://github.com/livekit/rust-sdks/releases/download/webrtc-a6e4448/webrtc-linux-x64-release.zip /libwebrtc.zip
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends unzip; \
+    unzip -q /libwebrtc.zip -d /libwebrtc; \
+    test -f /libwebrtc/linux-x64-release/lib/libwebrtc.a; \
+    test -f /libwebrtc/linux-x64-release/webrtc.ninja
+
+# ── The call worker (rust/bins/call-worker, its own Cargo workspace) ────────
+# clang 21 or later is required: libwebrtc.a is built against Chromium's
+# hermetic libc++, whose headers need it (webrtc-sys's build script checks), and
+# bookworm ships 14, so it comes from apt.llvm.org, whose key is checked against
+# its fingerprint. glib's headers are only probed for their include paths.
+FROM --platform=$BUILDPLATFORM rust:${RUST_VERSION}-slim-bookworm AS call-worker-build
+ARG TARGETARCH
+ARG CLANG_VERSION=21
+WORKDIR /src
+RUN set -eux; \
+    [ "$TARGETARCH" = amd64 ] && [ "$(uname -m)" = x86_64 ] \
+      || { echo "the call worker image is linux/amd64 only (see the libwebrtc stage)" >&2; exit 1; }; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates curl gnupg pkg-config libglib2.0-dev; \
+    curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key -o /tmp/llvm.key; \
+    gpg --show-keys --with-colons /tmp/llvm.key | awk -F: '$1 == "fpr" { print $10 }' | grep -qx 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421; \
+    gpg --dearmor -o /usr/share/keyrings/llvm.gpg /tmp/llvm.key; \
+    echo "deb [signed-by=/usr/share/keyrings/llvm.gpg] http://apt.llvm.org/bookworm/ llvm-toolchain-bookworm-${CLANG_VERSION} main" > /etc/apt/sources.list.d/llvm.list; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends "clang-${CLANG_VERSION}"; \
+    ln -s "/usr/bin/clang-${CLANG_VERSION}" /usr/local/bin/clang; \
+    ln -s "/usr/bin/clang++-${CLANG_VERSION}" /usr/local/bin/clang++; \
+    rm -rf /var/lib/apt/lists/* /tmp/llvm.key
+COPY --from=libwebrtc /libwebrtc/linux-x64-release /libwebrtc
+# The toolchain is the image's (RUST_VERSION), as rust-toolchain.toml pins it;
+# copying that file would make rustup fetch the backend's wasm32 target too.
+COPY rust/.cargo .cargo
+COPY rust/bins/call-worker bins/call-worker
+# The build script finds libwebrtc here and downloads nothing.
+ENV LK_CUSTOM_WEBRTC=/libwebrtc \
+    CC=clang \
+    CXX=clang++
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/bins/call-worker/target,id=weldsuite-call-worker-target-amd64 \
+    cargo build --release --locked --manifest-path bins/call-worker/Cargo.toml \
+ && cp bins/call-worker/target/release/call-worker /call-worker \
+ # Everything the binary loads at start must be in the runtime image below
+ # (glibc, libgcc and the C++ runtime): libwebrtc's own C++ library is linked
+ # in, and the X11 and DRM libraries it uses for screen capture are loaded
+ # only on demand. A new library here fails the build instead of the pod.
+ && ldd /call-worker | awk '{ print $1 }' | grep -vE '^(linux-vdso\.so\.1|/lib64/ld-linux-x86-64\.so\.2|lib(c|m|dl|rt|pthread|gcc_s|stdc\+\+)\.so\.[0-9]+)$' | tee /unexpected-libs \
+ && [ ! -s /unexpected-libs ]
+
+# The call worker's container (TASK-400, WeldCall's inbound calls): libwebrtc
+# is linked into the binary, so glibc, libgcc and the C++ runtime that
+# distroless/cc carries are all it loads at start (checked above with ldd). No
+# shell, uid 65532. Configured by CALL_WORKER_SECRET, CALL_SERVER_URL,
+# CALL_WORKER_ID and CALL_WORKER_ADVERTISE_URL (the Helm chart's
+# config.telephony.callWorker sets them); it listens on 8090. If a call ever
+# needs a library this base lacks, switch to debian:bookworm-slim here and add
+# the package.
+#
+#   docker build -f rust/Dockerfile --target call-worker -t weldsuite-call-worker:dev .
+FROM gcr.io/distroless/cc-debian12:nonroot AS call-worker
+LABEL org.opencontainers.image.title="weldsuite-call-worker" \
+      org.opencontainers.image.description="WeldCall's call worker: plays audio into inbound calls and collects keypresses" \
+      org.opencontainers.image.source="https://github.com/weldsuite/weldsuite" \
+      org.opencontainers.image.licenses="AGPL-3.0-only"
+COPY --from=call-worker-build /call-worker /usr/local/bin/call-worker
+USER nonroot:nonroot
+EXPOSE 8090
+ENTRYPOINT ["/usr/local/bin/call-worker"]
 
 # ── The backend ─────────────────────────────────────────────────────────────
 FROM --platform=$BUILDPLATFORM rust:${RUST_VERSION}-slim-bookworm AS build

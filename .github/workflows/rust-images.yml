@@ -1,7 +1,8 @@
 name: Rust images
 
 # Publishes the Rust backend's images from main (and from a deploy/*
-# branch, should one exist), for linux/amd64 and linux/arm64:
+# branch, should one exist), for linux/amd64 and linux/arm64 (the call worker,
+# below, for linux/amd64 only):
 #   ghcr.io/weldsuite/weldsuite:sha-<12 characters of the commit>
 #   ghcr.io/weldsuite/weldsuite-sign-portal:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-forms-portal:sha-<same>
@@ -17,6 +18,7 @@ name: Rust images
 #   ghcr.io/weldsuite/weldsuite-haraka:sha-<same>  (WeldMail's MX, rust/deploy/haraka)
 #   ghcr.io/weldsuite/weldsuite-sandbox:sha-<same>  (WeldAgent's sandbox pods)
 #   ghcr.io/weldsuite/weldsuite-scanner:sha-<same>  (WeldMerge's scanner pods and merge-vulndb, rust/deploy/scanner)
+#   ghcr.io/weldsuite/weldsuite-call-worker:sha-<same>  (WeldCall's call worker, linux/amd64 only: rust/Dockerfile's libwebrtc stage)
 # A push to main also moves the tag `main` on the images to that build,
 # and publishes the weldsuite chart for it as
 #   oci://ghcr.io/weldsuite/charts/weldsuite:<chart version>-main.<run number>
@@ -112,7 +114,10 @@ env:
     weldsuite weldsuite-sign-portal weldsuite-forms-portal weldsuite-storefront
     weldsuite-pay-portal weldsuite-present-portal weldsuite-meet-portal weldsuite-bound-portal
     weldsuite-docs weldsuite-api-docs weldsuite-admin weldsuite-collab-rooms
-    weldsuite-haraka weldsuite-sandbox weldsuite-scanner
+    weldsuite-haraka weldsuite-sandbox weldsuite-scanner weldsuite-call-worker
+  # The images with no linux/arm64 build: the arm64 leg skips them, "publish"
+  # indexes them for amd64 only, and rust-release.yml checks them for amd64 only.
+  AMD64_ONLY_IMAGES: weldsuite-call-worker
 
 jobs:
   # The scanner's rule pack (rust/deploy/scanner/rules): every rule's own test
@@ -141,7 +146,7 @@ jobs:
       - name: Run the rules' tests
         run: docker run --rm scanner-rules:ci /rules-src/test.sh /out/rules-test /rules-src/known-failures.txt
 
-  # One platform's fifteen images, pushed by digest (untagged); "publish"
+  # One platform's images (sixteen, fifteen on arm64), pushed by digest (untagged); "publish"
   # tags them. The build is the one "Rust · image and chart" in ci.yml runs,
   # and reuses its layer cache.
   images:
@@ -190,7 +195,7 @@ jobs:
         org.opencontainers.image.source=https://github.com/${{ github.repository }}
         org.opencontainers.image.revision=${{ github.sha }}
     steps:
-      # Room for the swap file below and fifteen images' layers.
+      # Room for the swap file below and sixteen images' layers.
       - name: Free disk space
         run: |
           df -h /
@@ -465,6 +470,27 @@ jobs:
           labels: ${{ env.LABELS }}
           cache-from: type=gha,scope=${{ matrix.scanner-cache }}
           cache-to: type=gha,mode=max,scope=${{ matrix.scanner-cache }}
+      # WeldCall's call worker (TASK-400): the `call-worker` target of the
+      # backend's Dockerfile, which compiles bins/call-worker (its own Cargo
+      # workspace, linking a checked download of libwebrtc) on the amd64 build
+      # machine. amd64 only: the LiveKit nodes it runs beside are amd64, and an
+      # arm64 build would need a cross toolchain nobody has run. The EU values
+      # turn it on with config.telephony.callWorker.enabled.
+      - name: Build the call worker's image
+        id: weldsuite-call-worker
+        if: matrix.arch == 'amd64'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/Dockerfile
+          target: call-worker
+          platforms: ${{ env.PLATFORM }}
+          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-call-worker,push-by-digest=true,name-canonical=true,push=true
+          provenance: false
+          sbom: false
+          labels: ${{ env.LABELS }}
+          cache-from: type=gha,scope=rust-call-worker
+          cache-to: type=gha,mode=max,scope=rust-call-worker
       - name: Record the digests
         env:
           ARCH: ${{ matrix.arch }}
@@ -483,10 +509,12 @@ jobs:
           D_weldsuite_haraka: ${{ steps.weldsuite-haraka.outputs.digest }}
           D_weldsuite_sandbox: ${{ steps.weldsuite-sandbox.outputs.digest }}
           D_weldsuite_scanner: ${{ steps.weldsuite-scanner.outputs.digest }}
+          D_weldsuite_call_worker: ${{ steps.weldsuite-call-worker.outputs.digest }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/digests"
           for image in $IMAGES; do
+            case " $AMD64_ONLY_IMAGES " in *" $image "*) [ "$ARCH" = amd64 ] || continue ;; esac
             var="D_${image//-/_}"
             digest="${!var:-}"
             [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $image ($ARCH)"; exit 1; }
@@ -536,6 +564,7 @@ jobs:
           for arch in amd64 arm64; do
             complete=true
             for image in $IMAGES; do
+              case " $AMD64_ONLY_IMAGES " in *" $image "*) [ "$arch" = amd64 ] || continue ;; esac
               [ -s "$RUNNER_TEMP/digests/$image.$arch" ] || complete=false
             done
             if [ "$complete" = true ]; then archs="$archs $arch"; fi
@@ -585,7 +614,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/index"
           for image in $IMAGES; do
             sources=()
-            for arch in $ARCHS; do sources+=("$REGISTRY/$image@$(cat "$RUNNER_TEMP/digests/$image.$arch")"); done
+            for arch in $ARCHS; do
+              case " $AMD64_ONLY_IMAGES " in *" $image "*) [ "$arch" = amd64 ] || continue ;; esac
+              sources+=("$REGISTRY/$image@$(cat "$RUNNER_TEMP/digests/$image.$arch")")
+            done
             tags=(--tag "$REGISTRY/$image:$TAG")
             if [ "$MOVE_MAIN" = "true" ]; then tags+=(--tag "$REGISTRY/$image:main"); fi
             docker buildx imagetools create "${tags[@]}" \
@@ -687,6 +719,7 @@ jobs:
           - weldsuite-haraka
           - weldsuite-sandbox
           - weldsuite-scanner
+          - weldsuite-call-worker
     env:
       IMAGE: ${{ matrix.image }}
       TAG: ${{ needs.publish.outputs.tag }}

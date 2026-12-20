@@ -1025,9 +1025,9 @@ Cloudflare RealtimeKit (rust/README.md, "WeldMeet on LiveKit").
 
 WeldCall's phone calls are moving off Telnyx: DIDWW (Ireland) is the
 carrier, and LiveKit SIP the call engine, which turns each call into a
-participant in a LiveKit room. This part is the infrastructure and outbound
-calls; inbound calls on DIDWW numbers come in a later phase. All of it is
-opt-in: a cluster gets nothing but LiveKit's second webhook URL until its
+participant in a LiveKit room. This part is the infrastructure, outbound calls
+and inbound calls on DIDWW numbers (the call worker, "Inbound calls" below).
+All of it is opt-in: a cluster gets nothing but LiveKit's second webhook URL until its
 own repository (for WeldSuite's clusters, the deploy repository) turns it on.
 
 - **What runs.** The `telephony` layer (`flux/infrastructure/telephony`):
@@ -1062,8 +1062,11 @@ own repository (for WeldSuite's clusters, the deploy repository) turns it on.
   `nat_1_to_1_ip` to the source address of the node's default route (a
   routing-table lookup, no STUN). On a provider where that address is a
   private one behind NAT, the carrier can't reach it: patch the init
-  container's command to write the public one. Until an inbound trunk
-  exists it drops INVITEs without an answer (`hide_inbound_port`).
+  container's command to write the public one. It listens for INVITEs on
+  5060 as it does for the carrier's other traffic; an INVITE is only taken
+  when the inbound trunk's numbers, digest login and allowed addresses accept
+  it ("Inbound calls"), and the firewall keeps everyone but the carrier off
+  the port.
 - **Not in it yet:**
   - **SIP over TLS and SRTP.** LiveKit SIP needs a certificate for a name
     that points at the LiveKit nodes (`sip.<domain>`), and the cluster's
@@ -1088,8 +1091,10 @@ Test cluster first.
    to DIDWW's SIP signalling and media networks for the points of presence
    its trunks use (Amsterdam, Frankfurt), from DIDWW's own documentation
    ("Outbound SIP information" and its inbound counterpart), never from
-   memory. The media networks matter for outbound calls too: DIDWW's media
-   servers send audio from addresses of their own. DIDWW's network
+   memory. The list serves both directions: the addresses DIDWW sends
+   inbound INVITEs from (which can differ from the ones outbound calls go
+   to) and its media networks, because DIDWW's media servers send audio from
+   addresses of their own. DIDWW's network
    (`46.19.208.0/21`, `2a01:ad00::/32`) is where its API callbacks come from,
    which reach the server through the load balancer like any webhook; its
    SIP and media servers may be in it, but list what DIDWW documents. Then
@@ -1236,6 +1241,157 @@ summary. The recording starts at the dial, so it includes the ringing.
      server's log is Egress not running or not reaching Valkey; a
      `FAILED` one with an upload error is the bucket's keys or address
      (`livekit-egress-env`).
+
+### Inbound calls
+
+A call to a DIDWW number reaches the server in four hops: DIDWW's inbound
+trunk sends an INVITE to LiveKit SIP on a LiveKit node (UDP/TCP 5060); the
+inbound trunk and dispatch rule made below accept it and put it in a LiveKit
+room whose name starts with `in-`; LiveKit's webhook tells the server, which
+finds the number, applies its route (ring members, menu, queue, voicemail,
+forward) and starts a call; and the **call worker** (`weldsuite-call-worker`,
+a pod of its own) joins the room, which is what answers the call, and plays
+the greeting, menu and hold audio, collects keypresses and records the
+voicemail, on the server's instructions. The caller hears ringing until the
+worker has joined (a second or two), and LiveKit refuses the call with 486
+when nothing joins within the trunk's `ringing_timeout`. Signalling is TCP on
+5060 and the audio plain RTP, as for outbound calls, until SIP over TLS and
+SRTP ("Not in it yet", above); minutes are billed at 3 credits a minute of
+talk time, and voicemail is always recorded.
+
+Turn it on after "Turning it on" (outbound calls work), test cluster first:
+
+1. **The firewall** admits DIDWW's inbound signalling addresses and its media
+   networks: `sip_carrier_source_cidrs`, step 1 above, one list for both
+   directions. Check DIDWW's documentation for the networks of the points of
+   presence the inbound trunk uses; this repository does not list them, and
+   nothing here is a substitute for DIDWW's own list. Then `tofu plan` (only
+   the `livekit` firewall changes) and `tofu apply`.
+2. **LiveKit's inbound trunk and dispatch rule**, once, with `lk` as in step
+   5 above. Take the username and password at random (`openssl rand -hex
+   16` and `openssl rand -hex 32`): they are the digest login DIDWW's trunk
+   (step 4) will use, and go nowhere else. `allowed_addresses` is DIDWW's
+   signalling networks from its documentation (an INVITE from anywhere else
+   is refused; older LiveKit projects may need LiveKit to enable enforcing
+   it). Check the field names with `lk sip inbound create --help` if the
+   command refuses the file.
+
+   ```bash
+   cat > didww-inbound.json <<'EOF'
+   {
+     "trunk": {
+       "name": "DIDWW inbound",
+       "numbers": [],
+       "auth_username": "<random username>",
+       "auth_password": "<random password>",
+       "allowed_addresses": ["<DIDWW's signalling networks>"],
+       "ringing_timeout": "25s"
+     }
+   }
+   EOF
+   lk sip inbound create didww-inbound.json
+   lk sip inbound list          # the id again: ST_…
+   ```
+
+   `numbers: []` takes every number DIDWW sends, so a new number needs no
+   change here: the digest login and `allowed_addresses` are the gate, and
+   the server drops a call for a number it doesn't know. Then the rule, with
+   the trunk's id. It names the room after the number called, never the
+   caller's (room names end up in LiveKit's logs), and makes one room per
+   call. Do not set `hide_phone_number`: the caller's number is how the
+   server matches a contact and shows the caller ID.
+
+   ```bash
+   cat > didww-dispatch.json <<'EOF'
+   {
+     "dispatch_rule": {
+       "name": "WeldCall inbound",
+       "trunk_ids": ["ST_…"],
+       "rule": {
+         "dispatch_rule_callee": { "room_prefix": "in-", "randomize": true }
+       },
+       "attributes": { "weldsuite.inbound": "1" }
+     }
+   }
+   EOF
+   lk sip dispatch create didww-dispatch.json
+   lk sip dispatch list         # the id: SDR_…
+   rm didww-inbound.json didww-dispatch.json
+   ```
+3. **DIDWW's inbound trunk** (`voice_in_trunk`; Voice → Inbound Trunks in
+   DIDWW's panel): a SIP trunk, one destination per LiveKit node (host: the
+   node's public IPv4, `tofu output livekit_ipv4`, port 5060), transport
+   TCP, the digest username and password from step 2, codecs PCMA and PCMU
+   only, media encryption off (until TLS and SRTP), the caller's number
+   passed through as DIDWW received it (CLI/ANI as received, so the server
+   sees who is calling), and a capacity limit if wanted. This is the trunk
+   whose id is `config.telephony.didww.inboundTrunkId` ("Buying numbers"):
+   numbers bought in WeldCall are routed to it, and a number bought before it
+   was set needs routing by hand in DIDWW's panel. A replaced LiveKit node
+   comes back with a new address: change the trunk's destinations with it.
+   Which destination DIDWW tries when one is down is its own failover
+   setting; check it.
+4. **The server and the worker**: in the same HelmRelease patch as
+   `sipOutboundTrunkId` (step 6 above):
+
+   ```yaml
+               config:
+                 telephony:
+                   sipInboundTrunkId: ST_…
+                   sipDispatchRuleId: SDR_…
+                   callWorker:
+                     enabled: true
+   ```
+
+   The chart then runs `weldsuite-call-worker` (two pods, on amd64 nodes: the
+   image has no arm64 build) with its Service on 8090, generates
+   `CALL_WORKER_SECRET` (the bearer between it and the server), and gives the
+   server `LIVEKIT_SIP_INBOUND_TRUNK_ID`, `LIVEKIT_SIP_DISPATCH_RULE_ID` and
+   `CALL_WORKER_URL`. The server starts a call only for a SIP participant of
+   exactly this trunk and this rule, so a second rule someone adds to the
+   LiveKit project cannot open calls. Check: `kubectl -n weldsuite get pods
+   -l app.kubernetes.io/component=call-worker` are ready (`/readyz`), and
+   `kubectl -n weldsuite logs deploy/weldsuite-call-worker` shows it
+   listening on 8090. With `networkPolicy.enabled` the chart lets the server
+   reach the worker and the worker reach the server, DNS and LiveKit (7880,
+   7881/tcp, 7882/udp, 443, TURN 3478 and 5349); change those ports with the
+   LiveKit values.
+5. **A test call**, with a number you own routed to the trunk: in WeldCall's
+   settings give it a route that rings you (or a greeting and a voicemail),
+   call it from a mobile phone, answer in the platform, talk both ways, hang
+   up, and check the call on its page. Meanwhile `lk room list` shows an
+   `in-…` room for the length of the call, the worker's log shows it joining
+   and the server's log the call starting. Call again and let it ring out to
+   hear the voicemail prompt.
+
+What goes wrong:
+
+- **486 after about 25 seconds**: LiveKit accepted the call and nothing joined
+  the room, the worker never did. The server didn't start the call (its log
+  says why: unknown number, the number's rule or trunk id not the configured
+  ones, a number paused) or the worker isn't running or can't reach LiveKit.
+  `kubectl logs` of the server and the worker, and the server's
+  `/public/webhooks/livekit-call` requests (LiveKit's webhook URL must reach
+  it).
+- **403** (or 401, 407) at DIDWW: the digest login in DIDWW's trunk differs
+  from the LiveKit trunk's, or the INVITE came from an address outside
+  `allowed_addresses`.
+- **No ringing, DIDWW can't connect, or a timeout**: the firewall
+  (`sip_carrier_source_cidrs` lacks the address the INVITE comes from), a
+  wrong node address in DIDWW's trunk, or transport UDP at DIDWW (the
+  firewall allows both, but set the trunk to TCP).
+- **One-way or no audio**: the RTP range (UDP 10000-20000) isn't open to
+  DIDWW's media networks (the firewall list, step 1), the `external` address
+  in the SIP pod's log isn't the node's public one, or media encryption is on
+  at DIDWW (a 500 "No suitable media" in LiveKit SIP's log is SRTP on one
+  side only).
+- **A caller hears the call answered but silence**: the worker joined but
+  cannot publish or fetch audio: its log shows the audio fetch from the
+  server (`CALL_SERVER_URL`) or LiveKit's media transport (the network
+  policy's egress ports, the node's 7881 and 7882).
+- **Calls drop when the worker restarts**: they should not: the server puts
+  the room on another replica and plays the step again. A pod that stops
+  answers `/readyz` 503 and leaves within seconds.
 
 ### Buying numbers at DIDWW
 

@@ -830,11 +830,30 @@ jobs:
       CARGO_PROFILE_DEV_DEBUG: line-tables-only
     steps:
       - uses: actions/checkout@v4
-      - name: System libraries libwebrtc links against
+      # The same toolchain and libwebrtc as the image (rust/Dockerfile, stages
+      # libwebrtc and call-worker-build): clang 21 from apt.llvm.org, its key
+      # checked by fingerprint, and the prebuilt libwebrtc that webrtc-sys
+      # 0.4.1 links, fetched with a sha256 check so the build script
+      # downloads nothing (LK_CUSTOM_WEBRTC).
+      - name: Toolchain and libwebrtc for the call worker
         run: |
           set -euo pipefail
+          clang_version=21
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key -o /tmp/llvm.key
+          gpg --show-keys --with-colons /tmp/llvm.key | awk -F: '$1 == "fpr" { print $10 }' | grep -qx 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
+          sudo gpg --dearmor -o /usr/share/keyrings/llvm.gpg /tmp/llvm.key
+          codename="$(lsb_release -cs)"
+          echo "deb [signed-by=/usr/share/keyrings/llvm.gpg] http://apt.llvm.org/${codename}/ llvm-toolchain-${codename}-${clang_version} main" | sudo tee /etc/apt/sources.list.d/llvm.list >/dev/null
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang libssl-dev libx11-dev libxext-dev libgl1-mesa-dev
+          sudo apt-get install -y --no-install-recommends "clang-${clang_version}" libglib2.0-dev libssl-dev libx11-dev libxext-dev libgl1-mesa-dev
+          curl -fsSL -o /tmp/libwebrtc.zip https://github.com/livekit/rust-sdks/releases/download/webrtc-a6e4448/webrtc-linux-x64-release.zip
+          echo "f132b5744dc5b3d0a4a5cf5e06b8331a0a71fc955e73901cacb9f0ca027031fa  /tmp/libwebrtc.zip" | sha256sum -c -
+          unzip -q /tmp/libwebrtc.zip -d "$RUNNER_TEMP/libwebrtc"
+          {
+            echo "LK_CUSTOM_WEBRTC=$RUNNER_TEMP/libwebrtc/linux-x64-release"
+            echo "CC=clang-${clang_version}"
+            echo "CXX=clang++-${clang_version}"
+          } >> "$GITHUB_ENV"
       - name: Install the pinned toolchain
         working-directory: rust
         run: rustup toolchain install

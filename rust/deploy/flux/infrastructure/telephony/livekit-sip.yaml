@@ -4,6 +4,15 @@
 # own public address (Hetzner's load balancers don't carry UDP). The ports
 # below match the livekit firewall's SIP rules in hetzner/network.tf, which
 # open them to sip_carrier_source_cidrs only.
+#
+# Inbound calls: DIDWW sends an INVITE for each call to one of our numbers to
+# these nodes on 5060 (TCP, plain RTP, as outbound; no TLS yet). It is
+# answered by the inbound trunk and dispatch rule made with `lk sip inbound
+# create` and `lk sip dispatch create` (hetzner/README.md, "Inbound calls"),
+# which put each call in a room of its own, named with the prefix "in-", where the call worker
+# (the weldsuite chart's config.telephony.callWorker) answers it. An INVITE
+# that no trunk accepts (the numbers, the digest login, allowed_addresses) is
+# refused by LiveKit SIP; the firewall already limits who can send one.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -107,10 +116,6 @@ spec:
                 # Readiness (below). Beside livekit-server's 7880-7882 on the
                 # same host network; the firewall keeps it off the public side.
                 health_port: 7885
-                # Until a trunk takes inbound calls, every INVITE that comes
-                # in is refused: drop those without an answer, so the port
-                # doesn't show up to scanners.
-                hide_inbound_port: true
                 logging:
                   level: info
           # 1.1.1.1 only picks the route out to the internet: nothing is sent
