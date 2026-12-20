@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ComponentPropsWithoutRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentPropsWithoutRef } from 'react';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
@@ -30,10 +30,63 @@ export interface CountrySelectProps extends TriggerProps {
   placeholder?: string;
 }
 
+/** How far outside the list's visible part a row's flag starts loading. */
+const FLAG_PRELOAD_MARGIN = '96px 0px';
+
+/**
+ * Which rows of the open list have come near its visible part, by country
+ * code. cmdk mounts every row, not only the ones in view, so a row shows a
+ * placeholder until then and its flag loads only once it gets close: opening
+ * the picker loads the dozen or so flags in sight, and scrolling or searching
+ * loads the rest as they come up. One observer watches the list; a row is no
+ * longer watched once it has been seen. Without `IntersectionObserver` every
+ * row counts as seen.
+ */
+function useRowsInView() {
+  const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
+  const observer = useRef<{ root: Element; io: IntersectionObserver } | null>(null);
+
+  useEffect(() => () => observer.current?.io.disconnect(), []);
+
+  // A ref callback for a row's placeholder, which carries `data-country`.
+  const watch = useCallback((row: HTMLElement | null) => {
+    // The list's scroll container; a new one each time the picker opens.
+    const root = row?.closest('[cmdk-list]');
+    if (!row || !root) return undefined;
+    if (observer.current?.root !== root) {
+      observer.current?.io.disconnect();
+      observer.current = {
+        root,
+        io: new IntersectionObserver(
+          (entries, io) => {
+            const codes: string[] = [];
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              io.unobserve(entry.target);
+              const code = entry.target.getAttribute('data-country');
+              if (code) codes.push(code);
+            }
+            if (codes.length > 0) setSeen((prev) => new Set([...prev, ...codes]));
+          },
+          { root, rootMargin: FLAG_PRELOAD_MARGIN },
+        ),
+      };
+    }
+    const { io } = observer.current;
+    io.observe(row);
+    return () => io.unobserve(row);
+  }, []);
+
+  const canWatch = typeof IntersectionObserver !== 'undefined';
+  const isSeen = useCallback((code: string) => !canWatch || seen.has(code), [canWatch, seen]);
+  return { isSeen, watch };
+}
+
 /**
  * Searchable country picker (ISO alpha-2 codes) shared by Business settings and
  * the Billing details dialog, so both offer the same full list. Each country
- * shows its flag (`CountryFlag`, loaded one flag at a time). Extra props
+ * shows its flag (`CountryFlag`), loaded once its row comes into view (see
+ * `useRowsInView`). Extra props
  * (`id`, `aria-invalid`, `aria-describedby`, ... as a shadcn `FormControl`
  * passes them) land on the trigger button.
  */
@@ -42,6 +95,7 @@ export function CountrySelect({ value, onChange, placeholder, className, disable
   const st = useTranslations();
   const [open, setOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const { isSeen, watch } = useRowsInView();
   const countries = useMemo(() => localizedCountries(language), [language]);
   const selected = countries.find((country) => country.code === value);
 
@@ -99,7 +153,17 @@ export function CountrySelect({ value, onChange, placeholder, className, disable
                     className={cn('flex justify-between', isCurrent && 'bg-accent text-accent-foreground')}
                   >
                     <span className="flex min-w-0 items-center gap-2">
-                      <CountryFlag code={country.code} />
+                      {isSeen(country.code) ? (
+                        <CountryFlag code={country.code} />
+                      ) : (
+                        // The flag's size and loading look (`CountryFlag`), until the row is near the view.
+                        <span
+                          ref={watch}
+                          aria-hidden
+                          data-country={country.code}
+                          className="inline-flex h-3.5 w-[21px] shrink-0 rounded-[3px] bg-muted"
+                        />
+                      )}
                       <span className="truncate">{country.name}</span>
                     </span>
                     <Check className={cn('h-4 w-4', isCurrent ? 'opacity-100' : 'opacity-0')} />
