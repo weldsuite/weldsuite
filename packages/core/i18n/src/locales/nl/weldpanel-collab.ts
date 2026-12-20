@@ -40,6 +40,15 @@ export const weldpanelCollab = {
     deleteTitle: '"{label}" verwijderen?',
     deleteDescription: 'De markering verdwijnt van elke grafiek waarop ze staat.',
     actions: 'Acties voor {label}',
+    /** What kind of milestone a note is, guessed from its label: its marker's icon and colour. */
+    kinds: {
+      release: 'Release',
+      campaign: 'Campagne',
+      pricing: 'Prijzen',
+      fix: 'Oplossing',
+      incident: 'Storing',
+      note: 'Notitie',
+    },
   },
 
   comments: {

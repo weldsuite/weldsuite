@@ -13,6 +13,7 @@ describe('recordings filter pills', () => {
       countries: ['NL'],
       browsers: ['Safari'],
       frustration: ['rage'],
+      element: 'a#hero-cta',
       errors: true,
       favorites: true,
       cohort: 'coh_1',

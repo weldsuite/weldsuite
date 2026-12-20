@@ -121,10 +121,23 @@ describe('Reports', () => {
     expect(lastParams()).toEqual({ projectId: 'wpp_1', scope: 'mine' });
   });
 
-  it('starts a new report in the right builder', async () => {
+  it('starts a new report of any type in its builder, each type saying what it answers', async () => {
+    const kinds = en.weldpanel.analytics.kinds;
     render(<ReportsPage />);
     await userEvent.click(screen.getByRole('button', { name: new RegExp(tr.newReport) }));
-    expect((await screen.findByRole('menuitem', { name: tr.newKinds.retention })).getAttribute('href')).toBe('/weldpanel/retention');
+    const retention = await screen.findByRole('menuitem', { name: new RegExp(`^${kinds.retention}`) });
+    expect(retention.getAttribute('href')).toBe('/weldpanel/retention');
+    expect(retention.textContent).toContain(tr.kindDescriptions.retention);
+    expect(screen.getAllByRole('menuitem').map((item) => item.getAttribute('href'))).toEqual([
+      '/weldpanel/insights',
+      '/weldpanel/funnels',
+      '/weldpanel/retention',
+      '/weldpanel/flows',
+      '/weldpanel/stickiness',
+      '/weldpanel/lifecycle',
+      '/weldpanel/impact',
+      '/weldpanel/signal',
+    ]);
   });
 
   it('renames a report', async () => {

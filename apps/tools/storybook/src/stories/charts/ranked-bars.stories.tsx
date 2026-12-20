@@ -68,6 +68,17 @@ export const ClickableRows: Story = {
   args: { onSelect: fn() },
 };
 
+/** The rows open what they stand for, but the "Other" row (everything past the top few) stays plain. */
+export const OtherRowNotClickable: Story = {
+  name: 'Other row not clickable',
+  args: {
+    items: [...pages, { key: 'Other', label: 'Other', value: 520, display: '520', selectable: false }],
+    color: 'var(--chart-2)',
+    label: 'Top pages',
+    onSelect: fn(),
+  },
+};
+
 export const ViewAll: Story = {
   name: 'View all',
   args: { items: customers, limit: 5, onShowAll: fn(), showAllLabel: 'View all' },

@@ -218,11 +218,47 @@ describe('WeldPanel home', () => {
       expect(lastSpec().filters).toEqual([]);
     });
 
+    it('shows each country\'s flag in front of its name', async () => {
+      setData();
+      render(<WeldPanelHome />);
+      const row = (label: string) => screen.getByRole('button', { name: to.filterRow.replace('{value}', label) });
+      // The flags load one by one, as images of the same artwork the language picker uses.
+      await waitFor(() => expect(row('Netherlands').querySelector('[data-slot="flag"] img')).toBeTruthy());
+      expect(decodeURIComponent(row('Netherlands').querySelector('img')!.getAttribute('src')!)).toContain('#cd1f2a');
+      await waitFor(() => expect(row('Germany').querySelector('[data-slot="flag"] img')).toBeTruthy());
+    });
+
+    it('shows an icon for each device, and the brand of each browser and system', async () => {
+      setData();
+      render(<WeldPanelHome />);
+      const icon = (label: string) => screen.getByRole('button', { name: to.filterRow.replace('{value}', label) }).querySelector('[data-device-icon]')?.getAttribute('data-device-icon');
+      expect(icon(to.devices.desktop)).toBe('desktop');
+      expect(icon(to.devices.mobile)).toBe('mobile');
+      await pickList(to.devices.devices, to.devices.browsers);
+      expect(icon('Chrome')).toBe('chrome');
+      await pickList(to.devices.browsers, to.devices.operatingSystems);
+      expect(icon('Windows')).toBe('windows');
+    });
+
     it('credits DB-IP under the locations, as its licence asks', () => {
       setData();
       render(<WeldPanelHome />);
       const credit = screen.getByRole('link', { name: en.weldpanel.explore.overview.geoAttribution });
       expect(credit.getAttribute('href')).toBe('https://db-ip.com');
+    });
+
+    it('shows each source\'s logo: the brand mark of a known site, a link for direct visits, an envelope for email', async () => {
+      setData();
+      const { container } = render(<WeldPanelHome />);
+      const icon = (label: string) => screen.getByRole('button', { name: to.filterRow.replace('{value}', label) }).querySelector('[data-referrer-icon]');
+      expect(icon('google.com')?.getAttribute('data-referrer-icon')).toBe('google');
+      // Google's G keeps its four colours.
+      expect([...icon('google.com')!.querySelectorAll('path')].map((path) => path.getAttribute('fill'))).toEqual(['#4285F4', '#34A853', '#FBBC05', '#EA4335']);
+      expect(icon(to.sources.direct)?.getAttribute('data-referrer-icon')).toBe('direct');
+      // Other lists of the page (pages, devices) have no logos.
+      expect(container.querySelectorAll('[data-referrer-icon]')).toHaveLength(2);
+      await pickList(to.sources.referrers, to.sources.utmSource);
+      expect(icon('newsletter')?.getAttribute('data-referrer-icon')).toBe('email');
     });
 
     it('does not filter on the direct (empty) referrer', async () => {

@@ -21,6 +21,7 @@ import { ReportLayout } from '../components/report-layout';
 import { ImpactResultView } from '../components/results/impact-result';
 import { SavedReportNotices } from '../components/saved-report-notices';
 import { useSavedReport } from '../components/use-saved-report';
+import { withCarriedOver } from '../lib/analysis-kinds';
 import { defaultReportName, emptyImpactDraft, impactDraftFromSpec, isImpactReady, type ImpactDraft } from '../lib/builders';
 import { csvFilename } from '../lib/csv';
 import { todayYmd } from '../lib/date-range';
@@ -33,7 +34,7 @@ type ImpactMath = (typeof PANEL_IMPACT_MATHS)[number];
 function Builder({ projectId }: Readonly<{ projectId: string }>) {
   const { t } = useI18n();
   const tx = t.weldpanel.explore.impact;
-  const [draft, setDraft] = useState<ImpactDraft>(emptyImpactDraft);
+  const [draft, setDraft] = useState<ImpactDraft>(() => withCarriedOver(emptyImpactDraft()));
 
   const saved = useSavedReport({
     kind: 'impact',
@@ -56,6 +57,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
 
   return (
     <ReportLayout
+      draft={draft}
       title={tx.title}
       actions={<ReportTools projectId={projectId} report={saved.wrongKindPath ? null : saved.report} />}
       controls={<ReportSaveButtons projectId={projectId} spec={ready ? spec : null} report={saved.wrongKindPath ? null : saved.report} defaultName={defaultReportName(draft.launchEvent)} onSaved={saved.open} />}
@@ -159,7 +161,7 @@ export default function ImpactPage() {
   const { t } = useI18n();
   const tx = t.weldpanel.explore.impact;
   return (
-    <AnalyticsListPage title={tx.title} skeleton={<PanelReportSkeleton />}>
+    <AnalyticsListPage title={tx.title} skeleton={<PanelReportSkeleton />} inReports>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Builder projectId={project.id} />

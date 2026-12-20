@@ -76,7 +76,7 @@ export const weldpanel = {
     },
     kinds: {
       web: 'Analyse web',
-      trends: 'Analyse',
+      trends: 'Tendance',
       funnel: 'Entonnoir',
       retention: 'Rétention',
       flows: 'Parcours',
@@ -256,7 +256,7 @@ export const weldpanel = {
       filterRow: 'Filtrer sur {value}',
     },
     insights: {
-      title: 'Analyses',
+      title: 'Tendances',
       description: 'Comptez les événements dans le temps, comparez-les et ventilez-les.',
       series: 'Séries',
       seriesN: 'Série {letter}',
@@ -414,12 +414,18 @@ export const weldpanel = {
       title: 'Rapports',
       description: 'Les analyses que vous avez enregistrées. Ouvrez-en une pour la modifier ou placez-la sur un tableau de bord.',
       newReport: 'Nouveau rapport',
-      newKinds: {
-        trends: 'Analyse',
-        funnel: 'Entonnoir',
-        retention: 'Rétention',
-        flows: 'Parcours',
+      /** What each type answers, under its name in New report and the type switcher. */
+      kindDescriptions: {
+        trends: 'Comment un chiffre évolue dans le temps',
+        funnel: 'Où les personnes abandonnent entre les étapes',
+        retention: 'Combien de personnes reviennent',
+        flows: 'Quels parcours les personnes suivent',
+        stickiness: 'À quelle fréquence les personnes font quelque chose',
+        lifecycle: 'Personnes nouvelles, fidèles, revenues et inactives',
+        impact: 'Ce qu’un lancement a changé sur une métrique',
+        signal: 'Quelles actions mènent à un objectif',
       },
+      backToReports: 'Retour aux rapports',
       scopeLabel: 'Afficher',
       scopes: {
         all: 'Tous les rapports',
@@ -992,6 +998,8 @@ export const weldpanel = {
         pagesVisitedHint: 'Le chemin contient ce texte. Appuyez sur Entrée pour en ajouter un autre ; tous doivent correspondre.',
         entryPage: 'Page d’entrée',
         exitPage: 'Page de sortie',
+        /** The recordings filter on one element, by its CSS selector. */
+        element: 'Élément',
         pagePlaceholder: '/pricing',
         countries: 'Pays',
         countriesHint: 'Codes à deux lettres, comme NL ou DE.',
@@ -1237,15 +1245,17 @@ export const weldpanel = {
         label: 'Détails de la carte de chaleur',
         elements: 'Éléments',
         scroll: 'Profondeur de défilement',
+        scrollShort: 'Scroll',
         info: 'Infos',
         ai: 'Résumé par l’IA',
+        aiShort: 'IA',
       },
       ai: {
         title: 'Que font les visiteurs ici ?',
+        lead: 'L’IA regroupe les visites récentes par thème',
         description: 'L’IA lit jusqu’à 20 visites enregistrées récentes de ces pages, sur cet appareil et sur cette période, et regroupe ce que font les visiteurs par thèmes. Contenu masqué uniquement.',
         run: 'Résumer',
         running: 'Lecture des visites…',
-        costHint: 'Utilise des crédits de votre portefeuille. Les visites déjà résumées sont gratuites.',
         noSessions: 'Aucune visite enregistrée de ces pages sur cette période ; il n’y a donc rien à résumer.',
         readN: '{count} visites lues',
         themeVisits: '{count} visites',
@@ -1360,6 +1370,7 @@ export const weldpanel = {
       count: 'Nombre',
       watch: 'Regarder les enregistrements',
       watchPage: 'Regarder les enregistrements de {value}',
+      watchElement: 'Regarder les enregistrements avec des signaux sur {value}',
       noRecordingsPermission: 'Vous avez besoin d’une autorisation pour regarder les enregistrements.',
       emptyTitle: 'Aucun signal de frustration',
       emptyDescription: 'Rien n’agace vos visiteurs sur cette période, ou le SDK n’envoie pas encore ces événements.',
@@ -1499,20 +1510,17 @@ export const weldpanel = {
       refreshed: 'Utilisation actualisée',
       loadFailed: 'Impossible de charger l’utilisation.',
     },
-    banner: {
-      warning80: 'Vous avez utilisé {percent} des {what} de ce mois-ci. Au-delà du quota, des blocs sont facturés sur votre portefeuille.',
-      reached100: 'Vous avez dépassé le quota de {what} de ce mois-ci. L’utilisation supplémentaire est facturée sur votre portefeuille par blocs.',
-      replayBlocked: 'L’enregistrement est en pause : votre portefeuille ne peut pas couvrir d’autres enregistrements ce mois-ci. Les événements sont toujours collectés.',
-      eventsBlocked: 'WeldPanel ignore des événements : vous avez dépassé votre quota et votre portefeuille ne peut pas en couvrir davantage. Ajoutez des crédits ou changez d’offre pour reprendre.',
-      what: {
-        events: 'événements',
-        recordings: 'enregistrements',
-        both: 'événements et enregistrements',
-      },
-      viewUsage: 'Voir l’utilisation',
+    /** The usage meter at the foot of the sidebar, shown from 80% of an allowance. */
+    usageCard: {
+      events: 'Événements',
+      recordings: 'Enregistrements',
+      thisMonth: '{used} sur {allowance} ce mois-ci',
+      over: '{amount} en trop · {credits} crédits facturés',
+      overNoCharge: '{amount} au-delà du quota',
+      eventsBlocked: 'Événements ignorés',
+      replayBlocked: 'Enregistrement en pause',
       topUp: 'Ajouter des crédits',
       upgrade: 'Changer d’offre',
-      dismiss: 'Ignorer',
     },
   },
   collab: {
@@ -1549,6 +1557,15 @@ export const weldpanel = {
       deleteTitle: 'Supprimer « {label} » ?',
       deleteDescription: 'Le repère disparaît de tous les graphiques où il est affiché.',
       actions: 'Actions pour {label}',
+      /** What kind of milestone a note is, guessed from its label: its marker's icon and colour. */
+      kinds: {
+        release: 'Lancement',
+        campaign: 'Campagne',
+        pricing: 'Tarifs',
+        fix: 'Correctif',
+        incident: 'Incident',
+        note: 'Note',
+      },
     },
     comments: {
       title: 'Commentaires',
