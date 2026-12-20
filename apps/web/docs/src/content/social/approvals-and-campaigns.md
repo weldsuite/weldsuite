@@ -30,7 +30,7 @@ The post is marked Pending Approval and appears under **Approvals**.
 1. Read the post.
 2. Optionally write **Review Notes** for the author.
 3. Choose:
-   - **Approve**: the post is marked Approved.
+   - **Approve**: a post with a planned time becomes Scheduled and appears in the **Queue** and the **Calendar**. A post without a planned time goes back to **Drafts**, where you pick a time. The approval stays on record either way, and nothing is sent to a network.
    - **Request Revision**: the post goes back to **Drafts** so the author can change it.
    - **Reject**: the post goes back to **Drafts**.
 

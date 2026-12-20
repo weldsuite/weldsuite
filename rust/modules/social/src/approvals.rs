@@ -1,5 +1,6 @@
 //! `/api/social-approvals`: submitting a post for approval, approving it
-//! (which marks the post approved), rejecting it or asking for a
+//! (which schedules the post, or returns it to drafts when it has no time),
+//! rejecting it or asking for a
 //! revision, and the approvals themselves.
 
 use std::sync::Arc;
@@ -129,6 +130,31 @@ async fn live_post(caller: &Caller, id: &str) -> Result<bool, DbErr> {
         .one(&orm(&caller.db))
         .await?;
     Ok(row.is_some())
+}
+
+/// The status an approved post moves on to. Approving only records the
+/// decision; the post is never left `approved`, which no list shows. With a
+/// planned time it is `scheduled` (Queue, Calendar, dashboard); without one it
+/// goes back to `draft`, where someone picks a time. Nothing is published.
+fn status_after_approval(has_time: bool) -> SocialPostStatus {
+    if has_time {
+        SocialPostStatus::Scheduled
+    } else {
+        SocialPostStatus::Draft
+    }
+}
+
+/// Whether the live post has a planned time; `None` when there is no live post.
+async fn live_post_has_time(caller: &Caller, id: &str) -> Result<Option<bool>, DbErr> {
+    let row: Option<Option<PrimitiveDateTime>> = social_posts::Entity::find()
+        .select_only()
+        .column(social_posts::Column::ScheduledAt)
+        .filter(social_posts::Column::Id.eq(id))
+        .filter(social_posts::Column::DeletedAt.is_null())
+        .into_tuple()
+        .one(&orm(&caller.db))
+        .await?;
+    Ok(row.map(|scheduled_at| scheduled_at.is_some()))
 }
 
 /// `new Date(value)` as `toISOString()`; `None` for an Invalid Date.
@@ -352,9 +378,10 @@ async fn approve_inner(
     if status != SocialApprovalStatus::Pending {
         return Ok(ApiError::conflict("Approval is not pending").into_response());
     }
-    if !live_post(caller, &post_id).await? {
+    let Some(has_time) = live_post_has_time(caller, &post_id).await? else {
         return Ok(ApiError::not_found("Social post", Some(&post_id)).into_response());
-    }
+    };
+    let next = status_after_approval(has_time);
     let now = weldsuite_db::utc_now();
     decision(caller, id, SocialApprovalStatus::Approved, now, notes)
         .exec(&orm(&caller.db))
@@ -362,7 +389,7 @@ async fn approve_inner(
     social_posts::Entity::update_many()
         .col_expr(
             social_posts::Column::Status,
-            social_posts::Column::Status.save_as(Expr::val(SocialPostStatus::Approved)),
+            social_posts::Column::Status.save_as(Expr::val(next)),
         )
         .col_expr(social_posts::Column::ApprovedAt, Expr::val(now))
         .col_expr(
@@ -380,7 +407,20 @@ async fn approve_inner(
         id,
         &json!({ "id": id, "postId": post_id, "status": "approved" }),
     );
-    Ok(Data(json!({ "approvalId": id, "postId": post_id, "status": "approved" })).into_response())
+    let post_status = if has_time { "scheduled" } else { "draft" };
+    caller.publish(
+        state,
+        ev::SOCIAL_POST_UPDATED,
+        &post_id,
+        &json!({ "id": post_id, "status": post_status }),
+    );
+    Ok(Data(json!({
+        "approvalId": id,
+        "postId": post_id,
+        "status": "approved",
+        "postStatus": post_status,
+    }))
+    .into_response())
 }
 
 /// `POST /api/social-approvals/:id/reject[?revision=1|true] { decisionNotes?, rejectionReason? }`.
@@ -479,4 +519,21 @@ async fn reject_inner(
         &json!({ "id": post_id, "status": "draft" }),
     );
     Ok(Data(json!({ "approvalId": id, "postId": post_id, "status": next })).into_response())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_approved_post_with_a_time_is_scheduled() {
+        // Approve used to leave the post `approved`: no list shows that
+        // status, so the post never reached the Queue or the Calendar.
+        assert_eq!(status_after_approval(true), SocialPostStatus::Scheduled);
+    }
+
+    #[test]
+    fn an_approved_post_without_a_time_goes_back_to_drafts() {
+        assert_eq!(status_after_approval(false), SocialPostStatus::Draft);
+    }
 }
