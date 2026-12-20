@@ -292,6 +292,21 @@ describe('BillingSettingsSection (Mollie)', () => {
     expect(screen.queryByRole('button', { name: 'sweep.settings.billing.downgrade' })).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['names the subscription', { ...SUBSCRIPTION, planId: 'plan_business', planName: 'Business', pricePerCycle: 5800 }],
+    ['names none', null],
+  ])('keeps Free out when the plans load again after a failure and %s', async (_, subscription) => {
+    mocks.get
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ data: { plans: PLANS, subscription, partnerManaged: null } });
+    render(<BillingSettingsSection />);
+
+    // Its card and its column in the comparison table.
+    expect(await screen.findAllByRole('heading', { name: 'Business' })).toHaveLength(2);
+    expect(screen.queryByRole('heading', { name: 'Free' })).not.toBeInTheDocument();
+    expect(mocks.get).toHaveBeenCalledTimes(2);
+  });
+
   it('does not show the excluding-VAT note on Stripe', async () => {
     mocks.provider.mockReturnValue('stripe');
     render(<BillingSettingsSection />);
