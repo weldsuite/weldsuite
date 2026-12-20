@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isInlineCall, isReturningFromCall, type ConversationCall } from './inline-call';
+import { isInlineCall, isReturningFromCall, openConversationChannelId, type ConversationCall } from './inline-call';
 
 const call = (overrides: Partial<ConversationCall> = {}): ConversationCall => ({
   status: 'connected',
@@ -32,5 +32,19 @@ describe('isReturningFromCall', () => {
     expect(isReturningFromCall(call({ status: 'ended' }), 'ch_1')).toBe(true);
     expect(isReturningFromCall(call({ status: 'ended' }), 'ch_2')).toBe(false);
     expect(isReturningFromCall(call(), 'ch_1')).toBe(false);
+  });
+});
+
+describe('openConversationChannelId', () => {
+  it("is the channel in a channel's address", () => {
+    expect(openConversationChannelId({ currentChannelId: 'ch_1', activeChannelId: 'ch_1', isDmPage: false })).toBe('ch_1');
+    expect(openConversationChannelId({ currentChannelId: '', activeChannelId: null, isDmPage: false })).toBeNull();
+  });
+
+  it("is the DM's own channel, not the other person in its address, so a DM call is found too", () => {
+    const location = { currentChannelId: 'usr_2', activeChannelId: 'ch_dm', isDmPage: true };
+    expect(openConversationChannelId(location)).toBe('ch_dm');
+    expect(isInlineCall(call({ channelId: 'ch_dm' }), openConversationChannelId(location))).toBe(true);
+    expect(openConversationChannelId({ ...location, activeChannelId: null })).toBeNull();
   });
 });

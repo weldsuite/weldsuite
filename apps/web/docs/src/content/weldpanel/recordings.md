@@ -81,6 +81,7 @@ Search by a user id or anonymous id. Click **Filter** to add a filter:
 - **Cohort**;
 - **Did this event**, or with **is not**, the sessions that did not do it;
 - **Frustration**: rage clicks, dead clicks, quick backs or excessive scrolling;
+- **Element**: visits that clicked one element, by its CSS selector. With **Frustration** too, the signal happened on that element;
 - **Has errors** and **Favourites only**.
 
 The menu next to **Filter** sorts the list: **Newest first**, **Longest first**, **Most pages**, **Most frustration** or **Most errors**.

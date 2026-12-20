@@ -87,7 +87,7 @@ export const weldpanelAnalytics = {
 
   kinds: {
     web: 'Webanalyse',
-    trends: 'Inzicht',
+    trends: 'Trend',
     funnel: 'Funnel',
     retention: 'Retentie',
     flows: 'Stroom',
@@ -271,7 +271,7 @@ export const weldpanelAnalytics = {
   },
 
   insights: {
-    title: 'Inzichten',
+    title: 'Trends',
     description: 'Tel events over tijd, vergelijk ze en splits ze uit.',
     series: 'Reeksen',
     seriesN: 'Reeks {letter}',
@@ -433,12 +433,18 @@ export const weldpanelAnalytics = {
     title: 'Rapporten',
     description: 'Analyses die je hebt opgeslagen. Open er een om hem te wijzigen of zet hem op een dashboard.',
     newReport: 'Nieuw rapport',
-    newKinds: {
-      trends: 'Inzicht',
-      funnel: 'Funnel',
-      retention: 'Retentie',
-      flows: 'Stroom',
+    /** What each type answers, under its name in New report and the type switcher. */
+    kindDescriptions: {
+      trends: 'Hoe een getal verandert in de tijd',
+      funnel: 'Waar mensen afhaken tussen stappen',
+      retention: 'Hoeveel mensen terugkomen',
+      flows: 'Welke paden mensen nemen',
+      stickiness: 'Hoe vaak mensen iets doen',
+      lifecycle: 'Nieuwe, terugkerende, teruggekomen en slapende mensen',
+      impact: 'Wat een lancering deed met een meetwaarde',
+      signal: 'Welke acties tot een doel leiden',
     },
+    backToReports: 'Terug naar rapporten',
     scopeLabel: 'Toon',
     scopes: {
       all: 'Alle rapporten',

@@ -4,8 +4,8 @@ description: How many events and recordings your plan includes each month, what 
 screenshots_todo:
   - file: weldpanel-usage.png
     shows: WeldPanel Settings on the Usage tab with events and recordings against the allowance, the collection status and usage by project
-  - file: weldpanel-usage-banner.png
-    shows: The usage banner at the top of a WeldPanel page at 80% of the events allowance
+  - file: weldpanel-usage-meter.png
+    shows: The usage meter at the bottom of the WeldPanel sidebar, over the recordings allowance
 ---
 
 Every plan includes a number of events and recordings each month. Above that, usage is paid from your workspace's credit wallet, so tracking keeps running. {% .lead %}
@@ -54,7 +54,7 @@ After adding credits, open the **Usage** page and click **Check again** to resum
 
 WeldPanel warns you before data is lost:
 
-| When | Banner in WeldPanel | Email |
+| When | Usage meter in WeldPanel | Email |
 | --- | --- | --- |
 | 80% of the events or recordings allowance is used | Yes | Yes |
 | 100% is used, and blocks are being charged | Yes | Yes |
@@ -63,7 +63,7 @@ WeldPanel warns you before data is lost:
 
 The emails go to the workspace's owners (or, when no owner has an email address, its admins), once per step per month.
 
-The banner shows at the top of WeldPanel to people who can manage WeldPanel projects, with **View usage**, **Add credits** and **Upgrade**. You can dismiss the 80% and 100% warnings for the rest of your session; the banner about paused recording or dropped events stays until it is solved.
+The usage meter shows at the bottom of the WeldPanel sidebar to people who can manage WeldPanel projects. It shows how much of the allowance is used, turns amber from 80% and once you are over it says how far over you are and how many credits that has cost; while recording is paused or events are dropped it turns red. Click **Events** or **Recordings** on it to see your usage, or use **Add credits** and **Upgrade**. It stays until usage is back under 80%, at the start of the next month or after an upgrade.
 
 ---
 

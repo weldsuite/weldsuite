@@ -131,6 +131,9 @@ describe('ChartAnnotations', () => {
     expect(screen.getByText('Pricing page launched')).toBeTruthy();
     expect(screen.getByText('Three plans instead of four.')).toBeTruthy();
     expect(screen.getByText('Newsletter sent')).toBeTruthy();
+    // Each note says what kind it was read as.
+    expect(screen.getByText(ta.kinds.pricing)).toBeTruthy();
+    expect(screen.getByText(ta.kinds.campaign)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'leave' }));
     expect(screen.queryByText('Pricing page launched')).toBeNull();
   });
@@ -163,11 +166,14 @@ describe('annotation markers', () => {
     return render(<svg>{line!.props.label({ viewBox })}</svg>);
   }
 
-  it('draws a round marker at the bottom of the plot that names its notes', () => {
+  it('draws a round marker at the bottom of the plot, in its kind, that names its notes and their kinds', () => {
     const setHovered = vi.fn();
-    badge({ marks: [mark], setHovered }, { x: 120, y: 8, height: 218 });
-    const marker = screen.getByRole('button', { name: `${ta.button}: Pricing page launched` });
+    const { container } = badge({ marks: [mark], setHovered }, { x: 120, y: 8, height: 218 });
+    const marker = screen.getByRole('button', { name: `${ta.button}: ${ta.kinds.pricing}: Pricing page launched` });
     expect(marker.getAttribute('transform')).toBe('translate(120, 212)');
+    // "Pricing page launched" is a pricing change: an amber circle with a tag.
+    expect(container.querySelector('circle.fill-amber-600')).toBeTruthy();
+    expect(container.querySelector('svg.lucide-tag')).toBeTruthy();
     fireEvent.mouseEnter(marker);
     expect(setHovered).toHaveBeenLastCalledWith({ label: 'Nov 2', x: 120, y: 212 });
     fireEvent.mouseLeave(marker);
@@ -187,12 +193,15 @@ describe('annotation markers', () => {
     expect(onPickMark).toHaveBeenCalledTimes(2);
   });
 
-  it('counts the notes of a busy date, and draws the line only while hovered', () => {
-    const busy: AnnotationMark = { label: 'Nov 2', annotations: [annotation(), annotation({ id: 'wpan_2' })] };
+  it('counts the notes of a busy date, shows its most pressing kind, and draws the line only while hovered', () => {
+    const busy: AnnotationMark = { label: 'Nov 2', annotations: [annotation(), annotation({ id: 'wpan_2', label: 'Outage in the EU region' })] };
     const [line] = annotationMarkLines({ marks: [busy], hoveredMark: busy, setHovered: vi.fn() }) as Line[];
     expect(line!.props.stroke).toBe('var(--muted-foreground)');
-    badge({ marks: [busy], setHovered: vi.fn() }, { x: 0, y: 0, height: 100 });
+    const { container } = badge({ marks: [busy], setHovered: vi.fn() }, { x: 0, y: 0, height: 100 });
     expect(screen.getByText('2')).toBeTruthy();
+    // The outage outranks the pricing change: a red circle with a warning sign.
+    expect(container.querySelector('circle.fill-red-600')).toBeTruthy();
+    expect(container.querySelector('svg.lucide-triangle-alert')).toBeTruthy();
   });
 
   it('draws nothing before the chart has laid out', () => {

@@ -18,7 +18,7 @@ Reports, dashboards and cohorts belong to one project.
 
 ## Save a report
 
-On **Insights**, **Funnels**, **Retention** or **Flows**:
+On **Trends**, **Funnels**, **Retention** or **Flows**:
 
 1. Build the analysis.
 2. Click **Save as report**.
@@ -36,11 +36,11 @@ A report saved with a period such as **Last 30 days** shows fresh numbers every 
 
 ## Find your reports
 
-**Reports** (under **Saved**) lists the reports of the current project.
+**Reports** (under **Analyse**) lists the reports of the current project. It stays selected in the sidebar while you work on one.
 
 - **Show**: **All reports**, **My reports** or **Shared reports**.
-- **Type**: **Insight**, **Funnel**, **Retention** or **Flow**.
-- **New report** starts a new analysis of the type you pick.
+- **Type**: **Trend**, **Funnel**, **Retention**, **Flow**, **Stickiness**, **Lifecycle**, **Web vitals**, **Impact** or **Signal**.
+- **New report** starts a new analysis of the type you pick: **Trend**, **Funnel**, **Retention**, **Flow**, **Stickiness**, **Lifecycle**, **Impact** or **Signal**, each with a line on what it answers.
 
 The menu on each report has **Open**, **Rename**, **Make private** or **Share with the workspace**, and **Delete**. A deleted report is also removed from every dashboard it was on.
 
