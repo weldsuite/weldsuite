@@ -809,6 +809,12 @@ mod tests {
         let small = price("mistral/mistral-small-2603");
         assert!((small.input_per_m - 0.15).abs() < f64::EPSILON);
         assert!((small.output_per_m - 0.6).abs() < f64::EPSILON);
+        let nano = price("mistral/mistral-5-0-nano");
+        assert!((nano.input_per_m - 0.105).abs() < f64::EPSILON);
+        assert!((nano.output_per_m - 0.3).abs() < f64::EPSILON);
+        let flash = price("mistral/mistral-5-0-flash");
+        assert!((flash.input_per_m - 0.21).abs() < f64::EPSILON);
+        assert!((flash.output_per_m - 0.6).abs() < f64::EPSILON);
         assert_eq!(price("mistral/mistral-ocr-4-1").per_page, Some(0.004));
         assert_eq!(
             price("mistral/voxtral-mini-transcribe-3-0").per_minute,

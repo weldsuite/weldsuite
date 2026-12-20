@@ -86,6 +86,11 @@ export const MODEL_PRICES: Record<string, ModelPrice> = {
   'mistral/mistral-small-2603': { inputPerM: 0.15, outputPerM: 0.6 },
   'mistral/mistral-medium-3-5': { inputPerM: 1.5, outputPerM: 7.5 },
   'mistral/mistral-large-4-0': { inputPerM: 0.7, outputPerM: 2.1 },
+  // Mistral 5 Nano and Flash: public preview, prices as of 2026-12-20
+  // (docs.mistral.ai/inference/pricing). Cached input is cheaper at Mistral
+  // ($0.0125 and $0.025), but no row here prices cache hits apart.
+  'mistral/mistral-5-0-nano': { inputPerM: 0.105, outputPerM: 0.3 },
+  'mistral/mistral-5-0-flash': { inputPerM: 0.21, outputPerM: 0.6 },
   // OCR: $4 per 1,000 pages, $5 with document annotations.
   'mistral/mistral-ocr-4-1': { inputPerM: 0, outputPerM: 0, perPage: 0.004, perPageAnnotated: 0.005 },
   'mistral/mistral-embed-2312': { inputPerM: 0.1, outputPerM: 0 },

@@ -81,6 +81,14 @@ export const thirdParty = {
     medium: 'mistral/mistral-medium-3-5',
     /** Mistral Large 4: summaries, drafts, the assistant. 1M ctx. */
     large: 'mistral/mistral-large-4-0',
+    /**
+     * Mistral 5 Nano (public preview since 2026-12-17): high-volume, latency-
+     * and cost-sensitive work. 1M ctx. `mistral-5-0-nano`, not the
+     * `mistral-5-nano` alias, which moves to the next 5.x.
+     */
+    nano: 'mistral/mistral-5-0-nano',
+    /** Mistral 5 Flash (public preview since 2026-12-17): agentic and coding work. 1M ctx. */
+    flash: 'mistral/mistral-5-0-flash',
     /** Mistral OCR 4.1: `POST /v1/ocr`, with document annotations. */
     ocr: 'mistral/mistral-ocr-4-1',
     /** Mistral Embed: 1024 dimensions (the search index's `EMBED_DIMENSIONS`). */
