@@ -63,7 +63,7 @@ function useRowsInView() {
             for (const entry of entries) {
               if (!entry.isIntersecting) continue;
               io.unobserve(entry.target);
-              const code = entry.target.getAttribute('data-country');
+              const code = entry.target instanceof HTMLElement ? entry.target.dataset.country : undefined;
               if (code) codes.push(code);
             }
             if (codes.length > 0) setSeen((prev) => new Set([...prev, ...codes]));

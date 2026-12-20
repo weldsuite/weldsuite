@@ -48,13 +48,13 @@ class ControlledObserver {
 
   show(codes: string[]) {
     const entries = [...this.observed]
-      .filter((element) => codes.includes(element.getAttribute('data-country') ?? ''))
+      .filter((element) => element instanceof HTMLElement && codes.includes(element.dataset.country ?? ''))
       .map((target) => ({ target, isIntersecting: true }) as IntersectionObserverEntry);
     act(() => this.callback(entries, this as unknown as IntersectionObserver));
   }
 }
 
-const flagCodes = () => screen.queryAllByTestId('flag').map((flag) => flag.getAttribute('data-code'));
+const flagCodes = () => screen.queryAllByTestId('flag').map((flag) => flag.dataset.code);
 
 describe('CountrySelect', () => {
   beforeEach(() => {
@@ -86,6 +86,6 @@ describe('CountrySelect', () => {
     observer?.show(['DE', 'NL']);
     expect(flagCodes().sort()).toEqual(['DE', 'NL']);
     // A row that has been seen is no longer watched.
-    expect([...(observer?.observed ?? [])].some((row) => row.getAttribute('data-country') === 'NL')).toBe(false);
+    expect([...(observer?.observed ?? [])].some((row) => row instanceof HTMLElement && row.dataset.country === 'NL')).toBe(false);
   });
 });
