@@ -164,7 +164,7 @@ export function GenerationResult({
           <SalesTaxErrorNotice error={error} />
         </div>
       ) : null}
-      {generated && !generated.finalizeError && (
+      {generated && !generated.finalizeError && !generated.sendError && (
         <div className="px-4 pt-4 text-sm text-green-600">
           {trp.generatedInvoice.replace('{number}', generated.invoiceNumber ?? '')}
         </div>
@@ -175,6 +175,20 @@ export function GenerationResult({
             <p data-testid="finalize-error">
               {td.recurring.finalizeFailed.replace('{message}', generated.finalizeError)}
             </p>
+            <button
+              type="button"
+              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              onClick={() => onOpenInvoice(generated.invoiceId)}
+            >
+              {td.recurring.openInvoice}
+            </button>
+          </InfoBanner>
+        </div>
+      )}
+      {generated?.sendError && !generated.finalizeError && (
+        <div className="px-4 pt-4">
+          <InfoBanner variant="warning" title={td.recurring.sendFailedTitle}>
+            <p data-testid="send-error">{td.recurring.sendFailed.replace('{message}', generated.sendError)}</p>
             <button
               type="button"
               className="text-sm font-medium text-primary underline-offset-4 hover:underline"

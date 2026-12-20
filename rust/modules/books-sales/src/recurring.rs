@@ -429,6 +429,24 @@ fn recurring_dates_error(next_issue_date: Option<&str>, end_date: Option<&str>) 
         .then(|| Refusal::bad_request("The end date can not be before the next issue date."))
 }
 
+/// `autoSend` mails the invoice, which must be finalized first: it is only
+/// allowed with `autoFinalize` (the flags as they stand after the change).
+fn auto_send_refusal(auto_send: bool, auto_finalize: bool) -> Option<Refusal> {
+    (auto_send && !auto_finalize).then(|| {
+        Refusal::bad_request(
+            "Send each invoice automatically needs Finalize each invoice automatically.",
+        )
+    })
+}
+
+/// A flag of a body, else of the stored schedule, else off.
+fn flag_after(data: &Map<String, Value>, rec: Option<&Value>, key: &str) -> bool {
+    data.get(key)
+        .and_then(Value::as_bool)
+        .or_else(|| rec.and_then(|r| r[key].as_bool()))
+        .unwrap_or(false)
+}
+
 /// A body's text field, when it is a non-empty string (`data.x || fallback`).
 fn filled<'a>(data: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
     data.get(key)
@@ -456,6 +474,12 @@ async fn create(
             if let Some(refusal) =
                 recurring_dates_error(filled(&data, "nextIssueDate"), filled(&data, "endDate"))
             {
+                return Err(refusal);
+            }
+            if let Some(refusal) = auto_send_refusal(
+                flag_after(&data, None, "autoSend"),
+                flag_after(&data, None, "autoFinalize"),
+            ) {
                 return Err(refusal);
             }
             let at = now();
@@ -524,6 +548,16 @@ async fn update(
                 filled(&data, "nextIssueDate").or_else(|| text(&rec, "nextIssueDate")),
                 filled(&data, "endDate").or_else(|| text(&rec, "endDate")),
             ) {
+                return Err(refusal);
+            }
+            // Only a change of either flag is checked: a schedule saved with
+            // `autoSend` alone can still be edited otherwise.
+            if (data.contains_key("autoSend") || data.contains_key("autoFinalize"))
+                && let Some(refusal) = auto_send_refusal(
+                    flag_after(&data, Some(&rec), "autoSend"),
+                    flag_after(&data, Some(&rec), "autoFinalize"),
+                )
+            {
                 return Err(refusal);
             }
             let mut update = data.clone();
@@ -696,6 +730,8 @@ pub(crate) struct Generated {
     pub status: &'static str,
     pub journal_entry_id: Option<String>,
     pub finalize_error: Option<String>,
+    /// Why `autoSend` did not mail the invoice (it stays finalized, unsent).
+    pub send_error: Option<String>,
 }
 
 async fn generate(
@@ -726,6 +762,13 @@ async fn generate_route(caller: &Caller, state: &BooksState, id: &str) -> Reply 
         ));
     }
     let generated = match generate_recurring_invoice(caller, state, &rec).await {
+        Ok(mut generated) => {
+            send_if_auto(caller, state, &rec, &mut generated).await;
+            Ok(generated)
+        }
+        Err(error) => Err(error),
+    };
+    let generated = match generated {
         Ok(generated) => generated,
         Err(GenerateError::AlreadyGenerated) => {
             return Err(Refusal::conflict(
@@ -779,6 +822,7 @@ async fn generate_route(caller: &Caller, state: &BooksState, id: &str) -> Reply 
         "status": generated.status,
         "journalEntryId": generated.journal_entry_id,
         "finalizeError": generated.finalize_error,
+        "sendError": generated.send_error,
     })))
 }
 
@@ -901,6 +945,16 @@ async fn generate_on(
             .await
             .map_err(SalesError::from)?;
     let (display_name, billing_raw, shipping_raw) = contact.unwrap_or((None, None, None));
+    // The address the invoice is stored with: the contact's, as a new invoice does.
+    let contact_email = weldsuite_books_domain::contacts::document_contact_fields(
+        db,
+        Some(&contact_id),
+        None,
+        None,
+    )
+    .await
+    .map_err(SalesError::from)?
+    .email;
     let billing = normalize_postal_address(billing_raw.as_ref());
     let shipping = normalize_postal_address(shipping_raw.as_ref());
     let tax_address = shipping.clone().or_else(|| billing.clone());
@@ -1006,7 +1060,7 @@ async fn generate_on(
         "contactName".into(),
         json!(display_name.filter(|n| !n.is_empty())),
     );
-    invoice.insert("contactEmail".into(), Value::Null);
+    invoice.insert("contactEmail".into(), json!(contact_email));
     invoice.insert("issueDate".into(), json!(issue_at));
     invoice.insert("dueDate".into(), json!(due));
     invoice.insert("currency".into(), json!(currency));
@@ -1140,7 +1194,8 @@ async fn generate_on(
             &invoice_id,
             FinalizeOptions {
                 user_id: user.map(str::to_owned),
-                mark_sent: rec["autoSend"].as_bool().unwrap_or(false),
+                // Sent only once the mail went out (`send_if_auto`).
+                mark_sent: false,
                 runtime: rt,
                 http: rt.http.as_ref(),
             },
@@ -1158,7 +1213,67 @@ async fn generate_on(
         status,
         journal_entry_id,
         finalize_error,
+        send_error: None,
     })
+}
+
+/// What `autoSend` does with the invoice a run just made.
+#[derive(Debug, PartialEq, Eq)]
+enum AutoSend {
+    /// The schedule does not send.
+    Off,
+    /// It must, but the invoice cannot go (the reason).
+    Blocked(String),
+    Send,
+}
+
+fn auto_send_plan(
+    rec: &Value,
+    finalize_error: Option<&str>,
+    journal_entry_id: Option<&str>,
+) -> AutoSend {
+    if !rec["autoSend"].as_bool().unwrap_or(false) {
+        return AutoSend::Off;
+    }
+    if !rec["autoFinalize"].as_bool().unwrap_or(false) {
+        return AutoSend::Blocked(
+            "Cannot send: the invoice is not finalized (turn on finalizing automatically)."
+                .to_owned(),
+        );
+    }
+    if let Some(error) = finalize_error {
+        return AutoSend::Blocked(format!(
+            "Cannot send: the invoice is not finalized ({error})"
+        ));
+    }
+    if journal_entry_id.is_none() {
+        return AutoSend::Blocked("Cannot send: the invoice is not finalized.".to_owned());
+    }
+    AutoSend::Send
+}
+
+/// `autoSend`: mail the invoice a run made, after its transaction and its
+/// finalizing are done. A failure is the run's `send_error`; the invoice
+/// stays as it is (finalized, not sent).
+pub(crate) async fn send_if_auto(
+    caller: &Caller,
+    state: &BooksState,
+    rec: &Value,
+    generated: &mut Generated,
+) {
+    generated.send_error = match auto_send_plan(
+        rec,
+        generated.finalize_error.as_deref(),
+        generated.journal_entry_id.as_deref(),
+    ) {
+        AutoSend::Off => None,
+        AutoSend::Blocked(reason) => Some(reason),
+        AutoSend::Send => {
+            crate::delivery::send_generated_invoice(caller, state, &generated.invoice_id)
+                .await
+                .err()
+        }
+    };
 }
 
 /// `claimPeriod`: moves `nextIssueDate` on (with the schedule's new status)
@@ -1193,6 +1308,8 @@ pub struct SystemGenerated {
     pub invoice_id: String,
     pub invoice_number: String,
     pub finalize_error: Option<String>,
+    /// Why `autoSend` did not mail the invoice.
+    pub send_error: Option<String>,
 }
 
 /// Why [`generate_recurring_invoice_as_system`] made nothing.
@@ -1213,11 +1330,37 @@ pub async fn generate_recurring_invoice_as_system(
     runtime: &Runtime,
     rec: &Value,
 ) -> Result<SystemGenerated, SystemGenerateError> {
-    match generate_on(db, None, runtime, rec).await {
+    system_result(generate_on(db, None, runtime, rec).await)
+}
+
+/// [`generate_recurring_invoice_as_system`], then the schedule's `autoSend`:
+/// the invoice is mailed to its contact (after the generation committed) and
+/// marked sent only once the mail went out; why it was not is `send_error`.
+/// `caller` is the system caller of the sweep's workspace.
+pub async fn generate_and_send_recurring_invoice_as_system(
+    caller: &Caller,
+    state: &BooksState,
+    runtime: &Runtime,
+    rec: &Value,
+) -> Result<SystemGenerated, SystemGenerateError> {
+    match generate_on(&caller.db, None, runtime, rec).await {
+        Ok(mut generated) => {
+            send_if_auto(caller, state, rec, &mut generated).await;
+            system_result(Ok(generated))
+        }
+        Err(error) => system_result(Err(error)),
+    }
+}
+
+fn system_result(
+    result: Result<Generated, GenerateError>,
+) -> Result<SystemGenerated, SystemGenerateError> {
+    match result {
         Ok(generated) => Ok(SystemGenerated {
             invoice_id: generated.invoice_id,
             invoice_number: generated.invoice_number,
             finalize_error: generated.finalize_error,
+            send_error: generated.send_error,
         }),
         Err(GenerateError::AlreadyGenerated) => Err(SystemGenerateError::AlreadyGenerated),
         Err(GenerateError::Sales(error)) => Err(SystemGenerateError::Failed(error.message())),
@@ -1267,6 +1410,41 @@ mod tests {
             day_of(Some("2026-11-01T00:00:00.000Z")).as_deref(),
             Some("2026-11-01")
         );
+    }
+
+    #[test]
+    fn auto_send_needs_auto_finalize() {
+        assert!(auto_send_refusal(true, false).is_some());
+        assert!(auto_send_refusal(true, true).is_none());
+        assert!(auto_send_refusal(false, false).is_none());
+        let rec = json!({ "autoSend": true, "autoFinalize": false });
+        let none = Map::new();
+        assert!(!flag_after(&none, Some(&rec), "autoFinalize"));
+        let mut turn_on = Map::new();
+        turn_on.insert("autoFinalize".into(), json!(true));
+        assert!(flag_after(&turn_on, Some(&rec), "autoFinalize"));
+        assert!(flag_after(&none, Some(&rec), "autoSend"));
+    }
+
+    #[test]
+    fn the_invoice_is_only_sent_when_it_was_finalized() {
+        let on = json!({ "autoSend": true, "autoFinalize": true });
+        assert_eq!(auto_send_plan(&json!({}), None, None), AutoSend::Off);
+        assert_eq!(auto_send_plan(&on, None, Some("je_1")), AutoSend::Send);
+        // Never marked sent without a mail, never finalized for it.
+        assert!(matches!(
+            auto_send_plan(&on, None, None),
+            AutoSend::Blocked(_)
+        ));
+        assert!(matches!(
+            auto_send_plan(&on, Some("tax engine down"), None),
+            AutoSend::Blocked(m) if m.contains("tax engine down")
+        ));
+        let alone = json!({ "autoSend": true, "autoFinalize": false });
+        assert!(matches!(
+            auto_send_plan(&alone, None, Some("je_1")),
+            AutoSend::Blocked(_)
+        ));
     }
 
     #[test]

@@ -250,6 +250,21 @@ describe('RecurringInvoiceForm: new template', { timeout: 30_000 }, () => {
     env.create.mockReset().mockResolvedValue({ data: { id: 'ri_new' } });
   });
 
+  it('only allows auto-send while auto-finalize is on, and clears it when finalizing is turned off', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<RecurringInvoiceForm mode="add" onSaved={vi.fn()} />);
+
+    const send = screen.getByLabelText('Send each invoice automatically');
+    expect(send).toBeDisabled();
+    await user.click(screen.getByLabelText('Finalize each invoice automatically'));
+    expect(send).toBeEnabled();
+    await user.click(send);
+    expect(send).toBeChecked();
+    await user.click(screen.getByLabelText('Finalize each invoice automatically'));
+    expect(send).toBeDisabled();
+    expect(send).not.toBeChecked();
+  });
+
   it('starts its lines on the default rate, and has no heading of its own in add mode', async () => {
     const user = userEvent.setup();
     renderWithProviders(<RecurringInvoiceForm mode="add" onSaved={vi.fn()} />);

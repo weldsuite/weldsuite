@@ -73,6 +73,7 @@ export type NotificationType =
   | 'tax_deadline'
   | 'certificate_expiring'
   | 'nexus_exceeded'
+  | 'invoice_send_failed'
   // WeldHR
   | 'hr_announcement'
   // WeldForms (a response to a form the member follows)

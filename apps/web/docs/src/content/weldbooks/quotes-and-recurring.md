@@ -1,6 +1,11 @@
 ---
 title: Quotes, recurring invoices and time
 description: Send a quote your customer can accept online, invoice the same thing on a schedule, and bill the hours your team tracked in WeldFlow.
+screenshots_todo:
+  - file: weldbooks-recurring-auto-send.png
+    shows: The recurring invoice form with Finalize each invoice automatically ticked and Send each invoice automatically available below it
+  - file: weldbooks-recurring-send-failed.png
+    shows: The warning after Generate now when the invoice could not be e-mailed, with the Open the invoice button
 ---
 
 Three ways to make invoices with less typing: turn an accepted quote into an invoice, let a recurring invoice make one on a schedule, or invoice the billable hours from WeldFlow. {% .lead %}
@@ -66,8 +71,10 @@ For a retainer, a subscription or rent, let WeldBooks make the invoice for you.
 
 Each day WeldBooks makes the invoices that are due. Without **Finalize each invoice automatically**, each one waits as a draft for you to check.
 
-{% callout title="Automatic sending marks, it does not e-mail" %}
-**Send each invoice automatically** marks each finalized invoice as sent. It does not e-mail it to your customer. To e-mail it, open the invoice and click **Send**.
+{% callout title="Automatic sending needs automatic finalizing" %}
+**Send each invoice automatically** e-mails each new invoice to your customer, with the payment link and the PDF, the same way **Send** on an invoice does. It is only available together with **Finalize each invoice automatically**, because an invoice is sent once it is finalized. The invoice is marked as sent only when the e-mail went out.
+
+If it cannot be sent, for example because the customer has no e-mail address, the invoice stays finalized and is not marked as sent. **Generate now** shows the reason, and the daily run sends a notification to the owners and admins of your workspace. Open the invoice, fix the address and click **Send**.
 {% /callout %}
 
 On a recurring invoice you can:

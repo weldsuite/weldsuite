@@ -244,6 +244,29 @@ describe('RecurringInvoicePanel', () => {
     expect(panelOpen).toHaveBeenCalledWith({ type: 'invoice', id: 'inv_9', stack: true });
   });
 
+  it('shows why an invoice was not e-mailed when auto-send fails, instead of the success line', async () => {
+    const user = userEvent.setup();
+    env.generate.mockResolvedValue({
+      data: {
+        invoiceId: 'inv_9',
+        invoiceNumber: 'INV-0009',
+        nextIssueDate: '2026-05-01',
+        status: 'active',
+        journalEntryId: 'je_1',
+        finalizeError: null,
+        sendError: 'Cannot send: the contact has no e-mail address.',
+      },
+    });
+    await renderPanel();
+
+    await user.click(screen.getByRole('button', { name: /Generate now/ }));
+
+    const banner = await screen.findByTestId('send-error');
+    expect(banner).toHaveTextContent('Cannot send: the contact has no e-mail address.');
+    expect(banner).toHaveTextContent('did not receive it');
+    expect(screen.queryByText(/INV-0009/)).not.toBeInTheDocument();
+  });
+
   it('shows a sales tax refusal of the generation as a notice with its link', async () => {
     const user = userEvent.setup();
     env.generate.mockRejectedValue(Object.assign(new Error('refused'), { code: 'TAX_RATES_NOT_CONFIGURED', status: 400 }));

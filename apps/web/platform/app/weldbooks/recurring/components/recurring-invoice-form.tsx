@@ -201,7 +201,7 @@ export function RecurringInvoiceForm({ mode, recurring, onSaved, onCancel }: Rea
       nextIssueDate: toCalendarDate(recurring?.nextIssueDate) ?? today(),
       endDate: toCalendarDate(recurring?.endDate) ?? '',
       autoFinalize: Boolean(recurring?.autoFinalize),
-      autoSend: Boolean(recurring?.autoSend),
+      autoSend: Boolean(recurring?.autoSend) && Boolean(recurring?.autoFinalize),
       paymentTermsDays: template?.paymentTermsDays ?? 30,
       reference: template?.reference ?? '',
       notes: template?.notes ?? '',
@@ -383,7 +383,11 @@ export function RecurringInvoiceForm({ mode, recurring, onSaved, onCancel }: Rea
               <Checkbox
                 id="recurring-autoFinalize"
                 checked={watched.autoFinalize}
-                onCheckedChange={(checked) => form.setValue('autoFinalize', checked === true, { shouldDirty: true })}
+                onCheckedChange={(checked) => {
+                  form.setValue('autoFinalize', checked === true, { shouldDirty: true });
+                  // An invoice is sent only once it is finalized.
+                  if (checked !== true) form.setValue('autoSend', false, { shouldDirty: true });
+                }}
               />
               {tr.autoFinalize}
             </label>
@@ -391,10 +395,12 @@ export function RecurringInvoiceForm({ mode, recurring, onSaved, onCancel }: Rea
               <Checkbox
                 id="recurring-autoSend"
                 checked={watched.autoSend}
+                disabled={!watched.autoFinalize}
                 onCheckedChange={(checked) => form.setValue('autoSend', checked === true, { shouldDirty: true })}
               />
               {tr.autoSend}
             </label>
+            {!watched.autoFinalize && <p className="text-xs text-muted-foreground">{tr.autoSendNeedsFinalize}</p>}
           </div>
         </CardContent>
       </Card>
