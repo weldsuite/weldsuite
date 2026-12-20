@@ -6,42 +6,89 @@ import { Input } from '../input';
 import { Popover, PopoverContent, PopoverTrigger } from '../popover';
 import type { ActiveFilter, FilterConfig } from './types';
 
+/** The words the filter bar shows; pass them in the app's language. */
+export interface FilterPillsLabels {
+  filter: string;
+  addFilter: string;
+  removeFilter: string;
+  selectCondition: string;
+  apply: string;
+  yes: string;
+  no: string;
+  enterValue: string;
+  search: string;
+  noOptions: string;
+  noResults: string;
+  /** Placeholder for a value still to pick, from the field's label. */
+  selectValue: (field: string) => string;
+  /** Placeholder for a value still to type, from the field's label. */
+  typeValue: (field: string) => string;
+  operators: Record<FilterOperator, string>;
+}
+
+export type FilterOperator =
+  | 'contains'
+  | 'not contains'
+  | 'is'
+  | 'is not'
+  | 'equals'
+  | 'gt'
+  | 'lt'
+  | 'before'
+  | 'after';
+
+export const DEFAULT_FILTER_LABELS: FilterPillsLabels = {
+  filter: 'Filter',
+  addFilter: 'Add filter',
+  removeFilter: 'Remove filter',
+  selectCondition: 'Select condition',
+  apply: 'Apply',
+  yes: 'Yes',
+  no: 'No',
+  enterValue: 'Enter value',
+  search: 'Search…',
+  noOptions: 'No options available',
+  noResults: 'No results',
+  selectValue: (field) => `Select ${field.toLowerCase()}`,
+  typeValue: (field) => `Type ${field.toLowerCase()}`,
+  operators: {
+    contains: 'contains',
+    'not contains': 'not contains',
+    is: 'is',
+    'is not': 'is not',
+    equals: 'equals',
+    gt: 'greater than',
+    lt: 'less than',
+    before: 'before',
+    after: 'after',
+  },
+};
+
 export interface FilterPillsBarProps {
   filters: ActiveFilter[];
   filterConfigs: FilterConfig[];
   maxFilters?: number;
   onFiltersChange: (filters: ActiveFilter[]) => void;
+  /** Overrides for the bar's words; English by default. */
+  labels?: Partial<FilterPillsLabels>;
 }
 
-function getOperatorsForType(filterType?: FilterConfig['filterType']) {
-  switch (filterType) {
-    case 'text':
-      return [
-        { value: 'contains', label: 'contains' },
-        { value: 'not contains', label: 'not contains' },
-        { value: 'is', label: 'is' },
-        { value: 'is not', label: 'is not' },
-      ];
-    case 'number':
-      return [
-        { value: 'equals', label: 'equals' },
-        { value: 'gt', label: 'greater than' },
-        { value: 'lt', label: 'less than' },
-      ];
-    case 'date':
-      return [
-        { value: 'is', label: 'is' },
-        { value: 'before', label: 'before' },
-        { value: 'after', label: 'after' },
-      ];
-    case 'boolean':
-      return [{ value: 'is', label: 'is' }];
-    default:
-      return [
-        { value: 'is', label: 'is' },
-        { value: 'is not', label: 'is not' },
-      ];
-  }
+const OPERATORS_BY_TYPE: Record<NonNullable<FilterConfig['filterType']>, FilterOperator[]> = {
+  text: ['contains', 'not contains', 'is', 'is not'],
+  number: ['equals', 'gt', 'lt'],
+  date: ['is', 'before', 'after'],
+  boolean: ['is'],
+  select: ['is', 'is not'],
+};
+
+function getOperatorsForType(
+  filterType: FilterConfig['filterType'],
+  labels: FilterPillsLabels,
+): { value: FilterOperator; label: string }[] {
+  return OPERATORS_BY_TYPE[filterType ?? 'select'].map((value) => ({
+    value,
+    label: labels.operators[value],
+  }));
 }
 
 export function FilterPills({
@@ -49,7 +96,13 @@ export function FilterPills({
   filterConfigs,
   maxFilters = 5,
   onFiltersChange,
+  labels: labelOverrides,
 }: Readonly<FilterPillsBarProps>) {
+  const labels: FilterPillsLabels = {
+    ...DEFAULT_FILTER_LABELS,
+    ...labelOverrides,
+    operators: { ...DEFAULT_FILTER_LABELS.operators, ...labelOverrides?.operators },
+  };
   const filterIdCounterRef = useRef(0);
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const [editingFilterIndex, setEditingFilterIndex] = useState<number | null>(null);
@@ -68,7 +121,7 @@ export function FilterPills({
   const getFilterDisplayValue = (filter: ActiveFilter) => {
     const config = getFilterConfig(filter.field);
     if (config?.getDisplayValue) return config.getDisplayValue(filter.value);
-    if (config?.filterType === 'boolean') return filter.value === 'true' ? 'Yes' : 'No';
+    if (config?.filterType === 'boolean') return filter.value === 'true' ? labels.yes : labels.no;
     if (config?.filterType === 'date') {
       try {
         return new Date(filter.value).toLocaleDateString();
@@ -82,15 +135,15 @@ export function FilterPills({
 
   const getOperatorLabel = (filter: ActiveFilter) => {
     const config = getFilterConfig(filter.field);
-    const operators = getOperatorsForType(config?.filterType);
+    const operators = getOperatorsForType(config?.filterType, labels);
     return operators.find((o) => o.value === filter.operator)?.label || filter.operator;
   };
 
   const getPlaceholder = (field: string) => {
     const config = getFilterConfig(field);
-    if (config?.filterType === 'text') return `Type ${config.label.toLowerCase()}`;
-    if (config?.filterType === 'number') return 'Enter value';
-    return `Select ${config?.label.toLowerCase() || 'value'}`;
+    if (config?.filterType === 'text') return labels.typeValue(config.label);
+    if (config?.filterType === 'number') return labels.enterValue;
+    return labels.selectValue(config?.label ?? field);
   };
 
   const handlePickField = (field: string) => {
@@ -173,7 +226,7 @@ export function FilterPills({
                 className="wui-elist-filter-input"
               />
               <Button type="submit" size="sm" className="wui-elist-filter-apply">
-                Apply
+                {labels.apply}
               </Button>
             </form>
           </div>
@@ -193,11 +246,11 @@ export function FilterPills({
                 type="number"
                 value={textInputValue}
                 onChange={(e) => setTextInputValue(e.target.value)}
-                placeholder="Enter value"
+                placeholder={labels.enterValue}
                 className="wui-elist-filter-input"
               />
               <Button type="submit" size="sm" className="wui-elist-filter-apply">
-                Apply
+                {labels.apply}
               </Button>
             </form>
           </div>
@@ -226,7 +279,7 @@ export function FilterPills({
               className="wui-elist-filter-option"
               onClick={() => onSelect('true')}
             >
-              <span>Yes</span>
+              <span>{labels.yes}</span>
               {currentValue === 'true' && <Check className="wui-elist-icon wui-elist-icon--sm" />}
             </button>
             <button
@@ -234,7 +287,7 @@ export function FilterPills({
               className="wui-elist-filter-option"
               onClick={() => onSelect('false')}
             >
-              <span>No</span>
+              <span>{labels.no}</span>
               {currentValue === 'false' && <Check className="wui-elist-icon wui-elist-icon--sm" />}
             </button>
           </>
@@ -243,7 +296,7 @@ export function FilterPills({
       default: {
         if (!config?.options || config.options.length === 0) {
           return (
-            <div className="wui-elist-filter-empty">No options available</div>
+            <div className="wui-elist-filter-empty">{labels.noOptions}</div>
           );
         }
         const filtered = config.searchable
@@ -261,14 +314,15 @@ export function FilterPills({
                   autoFocus
                   value={valueSearchQuery}
                   onChange={(e) => setValueSearchQuery(e.target.value)}
-                  placeholder="Search..."
+                  placeholder={labels.search}
+                  aria-label={labels.search}
                   className="wui-elist-filter-search-input"
                 />
               </div>
             )}
             <div className={cn(config.searchable && 'wui-elist-filter-options-scroll')}>
               {filtered.length === 0 ? (
-                <div className="wui-elist-filter-empty">No results</div>
+                <div className="wui-elist-filter-empty">{labels.noResults}</div>
               ) : (
                 filtered.map((option) => (
                   <button
@@ -299,14 +353,14 @@ export function FilterPills({
   let addFilterTrigger: ReactNode = null;
   if (filters.length > 0 && filters.length < maxFilters) {
     addFilterTrigger = (
-      <button type="button" className="wui-elist-filter-add-icon" aria-label="Add filter">
+      <button type="button" className="wui-elist-filter-add-icon" aria-label={labels.addFilter}>
         <Plus className="wui-elist-icon wui-elist-icon--sm" />
       </button>
     );
   } else if (filters.length === 0) {
     addFilterTrigger = (
       <Button variant="outline" className="wui-elist-filter-add-btn">
-        Filter
+        {labels.filter}
       </Button>
     );
   }
@@ -315,7 +369,7 @@ export function FilterPills({
     <div className="wui-elist-filters">
       {filters.map((filter, index) => {
         const config = getFilterConfig(filter.field);
-        const operators = getOperatorsForType(config?.filterType);
+        const operators = getOperatorsForType(config?.filterType, labels);
 
         return (
           <div key={filter.id} className="wui-elist-filter-pill">
@@ -341,7 +395,7 @@ export function FilterPills({
                       : 'wui-elist-filter-pill__segment--placeholder',
                   )}
                 >
-                  {filter.operator ? getOperatorLabel(filter) : 'Select condition'}
+                  {filter.operator ? getOperatorLabel(filter) : labels.selectCondition}
                 </button>
               </PopoverTrigger>
               <PopoverContent align="start" className="wui-elist-filter-popover">
@@ -411,7 +465,7 @@ export function FilterPills({
               type="button"
               className="wui-elist-filter-pill__remove"
               onClick={() => removeFilter(index)}
-              aria-label="Remove filter"
+              aria-label={labels.removeFilter}
             >
               <X className="wui-elist-icon wui-elist-icon--sm" />
             </button>

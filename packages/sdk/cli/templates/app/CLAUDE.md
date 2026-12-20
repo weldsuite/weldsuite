@@ -41,4 +41,5 @@ Every collection used in code must be declared in `weldapp.json` → `collection
 
 - Keep TypeScript strict; no `any`, no `@ts-ignore`.
 - The bridge connects inside WeldSuite, or in **local preview** when `localDev` is opted in (scaffold uses `import.meta.env.DEV`). Open `http://localhost:5173/` for a bare tab; use `weld app dev` for the local shell (sidebar chrome + real bridge) or `--tunnel` / platform `/apps/{code}` for real API.
+- Build screens from `@weldsuite/app-sdk/ui` so the app looks like the platform: `EntityGrid` for record lists, `SplitView` + `DetailPanel` for a record, `Form` / `FormField` for forms (skill §3, "Looking like the platform").
 - New user-visible behaviour should respect `theme` and degrade gracefully while `status !== 'ready'`.

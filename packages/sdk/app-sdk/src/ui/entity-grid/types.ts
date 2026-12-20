@@ -1,4 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
+import type { ActiveFilter, FilterConfig } from '../entity-list/types';
+import type { FilterPillsLabels } from '../entity-list/filter-pills';
 
 export type FieldType =
   | 'checkbox'
@@ -16,7 +18,7 @@ export type FieldType =
 
 export interface StatusStyle {
   label: string;
-  /** Inline CSS color for text. */
+  /** Inline CSS color for text; without it the pill takes the secondary colours. */
   color?: string;
   /** Inline CSS background. */
   bg?: string;
@@ -44,6 +46,14 @@ export interface EntityGridConfig<TEntity> {
   columns: GridColumnDef<TEntity>[];
   getEntityId: (entity: TEntity) => string;
   getEntityName: (entity: TEntity) => string;
+  /**
+   * The record's picture for the first column, as WeldCRM shows people. With it
+   * (or `showAvatar`) the first column shows an avatar, initials when no picture.
+   */
+  getEntityAvatar?: (entity: TEntity) => string | null | undefined;
+  showAvatar?: boolean;
+  /** The Sort button in the toolbar; on by default when a column sorts. */
+  enableSort?: boolean;
   enableInlineEditing?: boolean;
   enableRowSelection?: boolean;
   enableExport?: boolean;
@@ -67,6 +77,13 @@ export interface EntityGridLabels {
   newEntity?: string;
   search?: string;
   export?: string;
+  sort?: string;
+  sortAscending?: string;
+  sortDescending?: string;
+  clearSort?: string;
+  selectAll?: string;
+  /** The checkbox name for one row, from the record's name. */
+  selectRow?: (name: string) => string;
   selected?: string;
   delete?: string;
   clearSelection?: string;
@@ -89,7 +106,17 @@ export interface EntityGridProps<TEntity> {
   serverSearch?: boolean;
   labels?: EntityGridLabels;
   hideToolbar?: boolean;
+  /** Extra controls at the left of the toolbar, after Sort and Filter. */
   toolbarActions?: ReactNode;
+  /** Filters the toolbar offers; the app filters `entities` by `activeFilters`. */
+  filterConfigs?: FilterConfig[];
+  activeFilters?: ActiveFilter[];
+  onFiltersChange?: (filters: ActiveFilter[]) => void;
+  filterLabels?: Partial<FilterPillsLabels>;
+  /** Shown instead of the table while there are no records at all. */
+  emptyState?: ReactNode;
+  /** The record whose panel is open; its name cell is outlined. */
+  activeEntityId?: string | null;
   onLoadMore?: () => void;
   hasMore?: boolean;
   isFetchingMore?: boolean;

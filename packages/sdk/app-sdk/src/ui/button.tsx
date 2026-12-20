@@ -2,7 +2,8 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from './cn';
 
 export type ButtonVariant = 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
-export type ButtonSize = 'default' | 'sm' | 'lg' | 'icon';
+/** `icon-sm` is 32px and `icon-xs` 28px, as the platform's toolbar and panel header buttons. */
+export type ButtonSize = 'default' | 'sm' | 'lg' | 'icon' | 'icon-sm' | 'icon-xs';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -24,6 +25,8 @@ const sizeClass: Record<ButtonSize, string> = {
   sm: 'wui-btn--sm',
   lg: 'wui-btn--lg',
   icon: 'wui-btn--icon',
+  'icon-sm': 'wui-btn--icon wui-btn--icon-sm',
+  'icon-xs': 'wui-btn--icon wui-btn--icon-xs',
 };
 
 /** Suite-styled button (platform Button variants). */

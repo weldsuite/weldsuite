@@ -234,7 +234,7 @@ Open `/apps/{code}` in WeldSuite. Hot reload; other workspace members still see 
 
 ## Suite UI kit (`@weldsuite/app-sdk/ui`)
 
-WeldApps should look like platform modules — shared tokens and primitives, not one-off marketing CSS. The UI entry mirrors platform Button / Input / Badge / list chrome without depending on the AGPL `@weldsuite/ui` package.
+WeldApps should look like the platform's own modules: the same tokens and components, not CSS of their own. The UI entry copies the platform's buttons, inputs, badges, record lists and record panels without depending on the AGPL `@weldsuite/ui` package.
 
 ```tsx
 import '@weldsuite/app-sdk/ui/styles.css';
@@ -246,6 +246,10 @@ import {
   Badge,
   PanelEntityList,
   EntityGrid,
+  SplitView,
+  DetailPanel,
+  Tabs,
+  PropertyRow,
   EmptyStateIllustration,
   statusBadgeVariant,
   type ColumnDef,
@@ -255,11 +259,41 @@ import {
 
 Import the CSS once in your app entry (`main.tsx`). Inside WeldSuite the bridge applies the theme and the platform's live design tokens for you (tokens honor both `data-theme="dark"` and `html.dark`); the values in `styles.css` are fallbacks. Peer: `lucide-react`.
 
-**Primitives:** `Page`, `PageHeader`, `Button`, `Input`, `Select`, `Textarea`, `Label`, `Badge`, `Table` (+ helpers), `Toolbar`, `EmptyState`, `Alert`, `Form` / `FormField` / `FormActions`, `DescriptionList`, `LoadingState`, `DropdownMenu`, `Popover`, `statusBadgeVariant()`.
+**Primitives:** `Page`, `PageHeader`, `Button`, `Input`, `Select`, `Textarea`, `Label`, `Badge`, `Table` (+ helpers), `Toolbar`, `EmptyState`, `Alert`, `Form` / `FormField` / `FormActions`, `DescriptionList`, `LoadingState`, `DropdownMenu`, `Popover`, `Avatar`, `statusBadgeVariant()`.
 
 **Entity list (panel chrome):** `EntityList`, `PanelEntityList`, `FilterPills`, `EmptyStateIllustration` — searchable rows with optional edit/delete menu, filters, groups, infinite scroll. Controlled `searchQuery` / `onSearchChange` skips client-side filtering when you already filter on the server.
 
-**Entity grid (spreadsheet):** `EntityGrid` — sortable columns, optional row selection + bulk delete, inline edit (text/number/select/checkbox), CSV export, infinite scroll. No router/URL coupling: pass `searchValue` / `onSearchChange`, set `serverSearch` when the host already filtered. Injectable `labels` for i18n.
+**Entity grid (the platform's record list):** `EntityGrid` draws a list the way WeldCRM's People and Companies do: a toolbar with Sort and Filter on the left and search, Export and New on the right; the name in the first column with a checkbox and an avatar (`showAvatar` or `getEntityAvatar`); statuses as coloured pills (`selectConfig`); single-click editing (text, number, select, checkbox); CSV export; infinite scroll. Pass `filterConfigs`, `activeFilters` and `onFiltersChange` for the platform's filter pills, `activeEntityId` to outline the record whose panel is open, and `emptyState` for an empty list. No router or URL coupling: pass `searchValue` / `onSearchChange`, and set `serverSearch` when the host already filtered. Every label can be translated (`labels`, `filterLabels`).
+
+**Record panel:** `SplitView` puts a list beside a `DetailPanel` (400px, full screen on phones; Escape closes it). Inside: `DetailPanelHeader` (avatar, title, `PanelButton` actions, previous, next and close), `Tabs` / `TabList` / `Tab` / `TabPanel` (the platform's underlined tabs, arrow-key navigation, counts), and `PropertyList` / `PropertyGroup` / `PropertyRow` for the label-and-value rows of a record's details. `Avatar` and `StatusPill` match the grid's.
+
+```tsx
+<SplitView
+  panel={
+    client && (
+      <DetailPanel aria-label={client.name} onClose={close}>
+        <DetailPanelHeader title={client.name} avatar={<Avatar name={client.name} />} onClose={close} />
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabList aria-label={client.name}>
+            <Tab value="details" icon={User}>Details</Tab>
+            <Tab value="notes" icon={StickyNote} count={notes.length}>Notes</Tab>
+          </TabList>
+          <TabPanel value="details">
+            <DetailPanelBody>
+              <PropertyList>
+                <PropertyRow label="Email" icon={Mail} placeholder="Set email…">{client.email}</PropertyRow>
+              </PropertyList>
+            </DetailPanelBody>
+          </TabPanel>
+          <TabPanel value="notes">…</TabPanel>
+        </Tabs>
+      </DetailPanel>
+    )
+  }
+>
+  <EntityGrid config={config} actions={actions} entities={clients} activeEntityId={client?.id} />
+</SplitView>
+```
 
 ## License
 

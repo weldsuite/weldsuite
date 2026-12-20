@@ -149,6 +149,15 @@ await api.post('/v1/tasks', { title: 'Follow up' });
 
 Errors throw `WeldApiError` with `status`, `code`, `message`.
 
+### Looking like the platform
+
+Build the screens from `@weldsuite/app-sdk/ui`, the MIT copy of the platform's components, so the app reads like a WeldSuite module, not a website. Import `@weldsuite/app-sdk/ui/styles.css` once in `main.tsx` (peer: `lucide-react`); inside WeldSuite the host pushes the live theme and design tokens, so don't hard-code colours.
+
+- **A list of records** (clients, orders, …): `EntityGrid`, full width with no page title, like WeldCRM's People. The first column holds the name (checkbox and `Avatar`), statuses are `selectConfig` pills, filters are `filterConfigs` + `activeFilters`, `onRowClick` opens the record.
+- **A record**: `SplitView` with a `DetailPanel` beside the grid: `DetailPanelHeader` (avatar, title, `PanelButton` actions, previous, next and close), `Tabs` for its sections, `PropertyList` / `PropertyGroup` / `PropertyRow` for its fields.
+- **Forms**: `Form`, `FormField`, `Input`, `Select`, `Textarea`, `FormActions`. **Messages**: `Alert`, `EmptyState`, `bridge.toast()`, `bridge.confirm()`.
+- Pass translated `labels` (and `filterLabels`) in the member's `locale`; the kit's defaults are English.
+
 ## 4. Storage endpoints (what the SDK calls)
 
 All on the external API (called through the host; the install's granted scopes apply); responses use `{ data }` / `{ data, pagination: { totalCount, hasMore, cursor } }` envelopes, errors `{ error: { code, message } }`.
@@ -199,6 +208,7 @@ Env: `WELD_API_KEY` (a `wsk_…` workspace API key with `user-apps:manage`, from
 - [ ] Every storage collection used in code is declared in `weldapp.json` → `collections`.
 - [ ] Every custom field the app reads or writes on a record is declared in `weldapp.json` → `customFields`.
 - [ ] Every non-storage API call is covered by a scope in `weldapp.json` → `scopes` (narrowest possible).
+- [ ] Screens are built from `@weldsuite/app-sdk/ui` (record lists as `EntityGrid`, records in a `DetailPanel`), not hand-made CSS.
 - [ ] UI respects both themes (`light` and `dark` via `data-theme`) and renders sensibly while `status` is `connecting` / `error`.
 - [ ] `update()` calls send the **full document** (PATCH replaces, not merges).
 - [ ] `version` in `weldapp.json` bumped (semver) before `weld app deploy`.

@@ -1,23 +1,32 @@
 /**
+ * The platform's record grid (WeldCRM People and the other module lists),
+ * without its router coupling.
+ *
  * Required CSS (shipped in @weldsuite/app-sdk/ui/styles.css):
  * .wui-egrid, .wui-egrid-toolbar*, .wui-egrid-table*, .wui-egrid-row*,
- * .wui-egrid-cell*, .wui-egrid-selection*, .wui-egrid-editor*, .wui-egrid-badge*
+ * .wui-egrid-cell*, .wui-egrid-selection*, .wui-egrid-editor*, .wui-egrid-pill*
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  Download,
-  Loader2,
-  Plus,
-  Search,
-  Trash2,
-  X,
-} from 'lucide-react';
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
+import { ArrowDown, ArrowUp, Check, Download, Loader2, Plus, Search, Trash2, X } from 'lucide-react';
 import { cn } from '../cn';
 import { Button } from '../button';
-import { Input } from '../input';
+import { Avatar } from '../avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '../dropdown-menu';
+import { FilterPills } from '../entity-list/filter-pills';
 import { CheckboxEditor, NumberEditor, SelectEditor, TextEditor } from './editors';
 import type {
   EditingCell,
@@ -27,25 +36,36 @@ import type {
   EntityGridProps,
   GridColumnDef,
   GridSortConfig,
+  StatusStyle,
 } from './types';
-import {
-  exportEntitiesCsv,
-  filterEntities,
-  formatDisplayValue,
-  sortEntities,
-} from './utils';
+import { exportEntitiesCsv, filterEntities, formatDisplayValue, sortEntities } from './utils';
 import { asText } from '../../as-text';
 
 const DEFAULT_LABELS = {
   newEntity: 'New',
-  search: 'Search…',
+  search: 'Search',
   export: 'Export CSV',
+  sort: 'Sort',
+  sortAscending: 'Ascending',
+  sortDescending: 'Descending',
+  clearSort: 'Clear sort',
+  selectAll: 'Select all',
   selected: 'selected',
   delete: 'Delete',
   clearSelection: 'Clear',
   noResults: 'No results',
   loading: 'Loading…',
 } as const;
+
+type ResolvedLabels = Record<keyof typeof DEFAULT_LABELS, string> & {
+  selectRow: (name: string) => string;
+};
+
+function resolveLabels(labels: EntityGridLabels | undefined): ResolvedLabels {
+  const merged = { ...DEFAULT_LABELS, ...labels } as ResolvedLabels;
+  merged.selectRow = labels?.selectRow ?? ((name: string) => `Select ${name}`);
+  return merged;
+}
 
 export function EntityGrid<TEntity>({
   config,
@@ -59,11 +79,17 @@ export function EntityGrid<TEntity>({
   labels,
   hideToolbar,
   toolbarActions,
+  filterConfigs,
+  activeFilters,
+  onFiltersChange,
+  filterLabels,
+  emptyState,
+  activeEntityId,
   onLoadMore,
   hasMore,
   isFetchingMore,
 }: Readonly<EntityGridProps<TEntity>>) {
-  const mergedLabels = { ...DEFAULT_LABELS, ...labels };
+  const text = resolveLabels(labels);
   const [internalSearch, setInternalSearch] = useState('');
   const searchValue = controlledSearch ?? internalSearch;
   const setSearchValue = onSearchChange ?? setInternalSearch;
@@ -97,7 +123,8 @@ export function EntityGrid<TEntity>({
     [config, optimistic],
   );
 
-  const handleSort = (fieldId: string) => {
+  /** Header clicks cycle ascending, descending, unsorted. */
+  const cycleSort = (fieldId: string) => {
     setSort((prev) => {
       if (prev.field !== fieldId) return { field: fieldId, direction: 'asc' };
       if (prev.direction === 'asc') return { field: fieldId, direction: 'desc' };
@@ -158,57 +185,60 @@ export function EntityGrid<TEntity>({
   };
 
   const sentinelRef = useLoadMoreSentinel(onLoadMore, hasMore, isFetchingMore);
-
   const tableWidth = computeTableWidth(config, columns);
+  const showEmptyState = !isLoading && entities.length === 0 && emptyState !== undefined;
 
   return (
     <div className="wui-egrid" data-testid="entity-grid">
-      {!hideToolbar && (
+      {hideToolbar ? null : (
         <GridToolbar
           config={config}
+          columns={columns}
           actions={actions}
           labels={labels}
-          mergedLabels={mergedLabels}
+          text={text}
           searchValue={searchValue}
           onSearchChange={setSearchValue}
           searchPlaceholder={searchPlaceholder}
+          sort={sort}
+          onSortChange={setSort}
+          filters={
+            filterConfigs && filterConfigs.length > 0 && onFiltersChange ? (
+              <FilterPills
+                filters={activeFilters ?? []}
+                filterConfigs={filterConfigs}
+                onFiltersChange={onFiltersChange}
+                labels={filterLabels}
+              />
+            ) : null
+          }
           toolbarActions={toolbarActions}
           onExport={() => void handleExport()}
         />
       )}
 
-      {selectedRows.size > 0 && config.enableRowSelection ? (
-        <GridSelectionBar
-          count={selectedRows.size}
-          mergedLabels={mergedLabels}
-          canBulkDelete={!!actions.onBulkDelete}
-          onBulkDelete={() => void handleBulkDelete()}
-          onClear={() => setSelectedRows(new Set())}
-        />
-      ) : null}
-
       <div className="wui-egrid-scroll">
         {isLoading ? (
           <div className="wui-egrid-loading">
-            <Loader2 className="wui-egrid-icon wui-egrid-icon--spin" />
-            {mergedLabels.loading}
+            <Loader2 className="wui-egrid-icon wui-egrid-icon--spin" aria-hidden />
+            {text.loading}
           </div>
-        ) : (
+        ) : null}
+        {showEmptyState ? <div className="wui-egrid-empty-state">{emptyState}</div> : null}
+        {isLoading || showEmptyState ? null : (
           <table className="wui-egrid-table" style={{ minWidth: tableWidth }}>
             <GridTableHead
               config={config}
               columns={columns}
               sort={sort}
-              onSort={handleSort}
+              onSort={cycleSort}
+              text={text}
               allSelected={displayEntities.length > 0 && selectedRows.size === displayEntities.length}
               onToggleAll={toggleAll}
             />
             <tbody>
               {displayEntities.length === 0 ? (
-                <GridEmptyRow
-                  colSpan={computeColumnSpan(config, columns)}
-                  label={mergedLabels.noResults}
-                />
+                <GridEmptyRow colSpan={computeColumnSpan(config, columns)} label={text.noResults} />
               ) : (
                 displayEntities.map((raw, index) => {
                   const entity = getEntityWithOptimistic(raw);
@@ -220,8 +250,10 @@ export function EntityGrid<TEntity>({
                       id={id}
                       index={index}
                       selected={selectedRows.has(id)}
+                      active={activeEntityId === id}
                       columns={columns}
                       config={config}
+                      text={text}
                       editingCell={editingCell}
                       onRowClick={actions.onRowClick}
                       onToggle={toggleRow}
@@ -237,10 +269,22 @@ export function EntityGrid<TEntity>({
         )}
         {onLoadMore && hasMore ? (
           <div ref={sentinelRef} className="wui-egrid-sentinel">
-            {isFetchingMore ? <Loader2 className="wui-egrid-icon wui-egrid-icon--spin" /> : null}
+            {isFetchingMore ? (
+              <Loader2 className="wui-egrid-icon wui-egrid-icon--spin" aria-hidden />
+            ) : null}
           </div>
         ) : null}
       </div>
+
+      {selectedRows.size > 0 && config.enableRowSelection ? (
+        <GridSelectionBar
+          count={selectedRows.size}
+          text={text}
+          canBulkDelete={!!actions.onBulkDelete}
+          onBulkDelete={() => void handleBulkDelete()}
+          onClear={() => setSelectedRows(new Set())}
+        />
+      ) : null}
     </div>
   );
 }
@@ -249,18 +293,14 @@ function computeTableWidth<TEntity>(
   config: EntityGridConfig<TEntity>,
   columns: GridColumnDef<TEntity>[],
 ): number {
-  return (
-    columns.reduce((sum, c) => sum + c.width, 0) +
-    (config.enableRowSelection ? 40 : 0) +
-    (config.showRowNumbers ? 48 : 0)
-  );
+  return columns.reduce((sum, c) => sum + c.width, 0) + (config.showRowNumbers ? 48 : 0);
 }
 
 function computeColumnSpan<TEntity>(
   config: EntityGridConfig<TEntity>,
   columns: GridColumnDef<TEntity>[],
 ): number {
-  return columns.length + (config.enableRowSelection ? 1 : 0) + (config.showRowNumbers ? 1 : 0);
+  return columns.length + (config.showRowNumbers ? 1 : 0);
 }
 
 function GridEmptyRow({ colSpan, label }: Readonly<{ colSpan: number; label: string }>) {
@@ -272,8 +312,6 @@ function GridEmptyRow({ colSpan, label }: Readonly<{ colSpan: number; label: str
     </tr>
   );
 }
-
-type ResolvedLabels = Record<keyof typeof DEFAULT_LABELS, string>;
 
 function useLoadMoreSentinel(
   onLoadMore: (() => void) | undefined,
@@ -297,53 +335,67 @@ function useLoadMoreSentinel(
   return sentinelRef;
 }
 
+/**
+ * Left: Sort, Filter, the app's own controls. Right: search, export and the
+ * primary New button, in the platform's order.
+ */
 function GridToolbar<TEntity>({
   config,
+  columns,
   actions,
   labels,
-  mergedLabels,
+  text,
   searchValue,
   onSearchChange,
   searchPlaceholder,
+  sort,
+  onSortChange,
+  filters,
   toolbarActions,
   onExport,
 }: Readonly<{
   config: EntityGridConfig<TEntity>;
+  columns: GridColumnDef<TEntity>[];
   actions: EntityGridActions<TEntity>;
   labels: EntityGridLabels | undefined;
-  mergedLabels: ResolvedLabels;
+  text: ResolvedLabels;
   searchValue: string;
   onSearchChange: (value: string) => void;
   searchPlaceholder: string | undefined;
+  sort: GridSortConfig;
+  onSortChange: (sort: GridSortConfig) => void;
+  filters: ReactNode;
   toolbarActions: ReactNode;
   onExport: () => void;
 }>) {
+  const sortable = columns.filter((c) => c.sortable !== false);
+  const showSort = config.enableSort !== false && sortable.length > 0;
   return (
     <div className="wui-egrid-toolbar">
       <div className="wui-egrid-toolbar__left">
-        {actions.onCreateEntity ? (
-          <Button size="sm" onClick={actions.onCreateEntity}>
-            <Plus className="wui-egrid-icon" />
-            {labels?.newEntity ?? `New ${config.entityName.toLowerCase()}`}
-          </Button>
+        {showSort ? (
+          <SortMenu columns={sortable} sort={sort} onSortChange={onSortChange} text={text} />
         ) : null}
+        {filters}
         {toolbarActions}
       </div>
       <div className="wui-egrid-toolbar__right">
-        <div className="wui-egrid-search">
-          <Search className="wui-egrid-search__icon" />
-          <Input
-            value={searchValue}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={searchPlaceholder ?? mergedLabels.search}
-            className="wui-egrid-search__input"
-            aria-label={mergedLabels.search}
-          />
-        </div>
-        {config.enableExport !== false ? (
-          <Button variant="outline" size="sm" onClick={onExport}>
-            <Download className="wui-egrid-icon" />
-            {mergedLabels.export}
+        <SearchButton
+          value={searchValue}
+          onChange={onSearchChange}
+          label={text.search}
+          placeholder={searchPlaceholder ?? text.search}
+        />
+        {config.enableExport === false ? null : (
+          <Button variant="outline" size="sm" className="wui-egrid-tool" onClick={onExport}>
+            <Download className="wui-egrid-icon" aria-hidden />
+            {text.export}
+          </Button>
+        )}
+        {actions.onCreateEntity ? (
+          <Button size="sm" className="wui-egrid-new" onClick={actions.onCreateEntity}>
+            <Plus className="wui-egrid-icon wui-egrid-icon--new" aria-hidden />
+            {labels?.newEntity ?? `New ${config.entityName.toLowerCase()}`}
           </Button>
         ) : null}
       </div>
@@ -351,37 +403,172 @@ function GridToolbar<TEntity>({
   );
 }
 
+function SortMenu<TEntity>({
+  columns,
+  sort,
+  onSortChange,
+  text,
+}: Readonly<{
+  columns: GridColumnDef<TEntity>[];
+  sort: GridSortConfig;
+  onSortChange: (sort: GridSortConfig) => void;
+  text: ResolvedLabels;
+}>) {
+  const active = sort.field !== null && sort.direction !== null;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          className={cn('wui-egrid-tool', active && 'wui-egrid-tool--active')}
+        >
+          {text.sort}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="wui-egrid-sort-menu">
+        {columns.map((column) =>
+          (['asc', 'desc'] as const).map((direction) => {
+            const current = sort.field === column.id && sort.direction === direction;
+            return (
+              <DropdownMenuItem
+                key={`${column.id}-${direction}`}
+                className="wui-egrid-sort-item"
+                role="menuitemradio"
+                aria-checked={current}
+                onClick={() => onSortChange({ field: column.id, direction })}
+              >
+                {direction === 'asc' ? (
+                  <ArrowUp className="wui-egrid-icon" aria-hidden />
+                ) : (
+                  <ArrowDown className="wui-egrid-icon" aria-hidden />
+                )}
+                <span className="wui-egrid-sort-item__label">
+                  {column.name} · {direction === 'asc' ? text.sortAscending : text.sortDescending}
+                </span>
+                {current ? <Check className="wui-egrid-icon" aria-hidden /> : null}
+              </DropdownMenuItem>
+            );
+          }),
+        )}
+        {active ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className="wui-egrid-sort-item"
+              onClick={() => onSortChange({ field: null, direction: null })}
+            >
+              <X className="wui-egrid-icon" aria-hidden />
+              <span className="wui-egrid-sort-item__label">{text.clearSort}</span>
+            </DropdownMenuItem>
+          </>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** An icon button that opens into a search field and closes again when left empty. */
+function SearchButton({
+  value,
+  onChange,
+  label,
+  placeholder,
+}: Readonly<{ value: string; onChange: (value: string) => void; label: string; placeholder: string }>) {
+  const [open, setOpen] = useState(value !== '');
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const expanded = open || value !== '';
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+
+  if (!expanded) {
+    return (
+      <Button
+        variant="outline"
+        size="icon-sm"
+        className="wui-egrid-tool"
+        aria-label={label}
+        title={label}
+        onClick={() => setOpen(true)}
+      >
+        <Search className="wui-egrid-icon" aria-hidden />
+      </Button>
+    );
+  }
+  return (
+    <div className="wui-egrid-search">
+      <Search className="wui-egrid-search__icon" aria-hidden />
+      <input
+        ref={inputRef}
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={() => {
+          if (value === '') setOpen(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape') return;
+          e.preventDefault();
+          onChange('');
+          setOpen(false);
+        }}
+        placeholder={placeholder}
+        aria-label={label}
+        className="wui-egrid-search__input"
+      />
+    </div>
+  );
+}
+
 function GridSelectionBar({
   count,
-  mergedLabels,
+  text,
   canBulkDelete,
   onBulkDelete,
   onClear,
 }: Readonly<{
   count: number;
-  mergedLabels: ResolvedLabels;
+  text: ResolvedLabels;
   canBulkDelete: boolean;
   onBulkDelete: () => void;
   onClear: () => void;
 }>) {
   return (
-    <div className="wui-egrid-selection">
-      <span>
-        {count} {mergedLabels.selected}
+    <div className="wui-egrid-selection" role="status">
+      <span className="wui-egrid-selection__count">
+        <span className="wui-egrid-selection__badge">{count}</span>
+        {text.selected}
       </span>
-      <div className="wui-egrid-selection__actions">
-        {canBulkDelete ? (
-          <Button variant="destructive" size="sm" onClick={onBulkDelete}>
-            <Trash2 className="wui-egrid-icon" />
-            {mergedLabels.delete}
-          </Button>
-        ) : null}
-        <Button variant="ghost" size="sm" onClick={onClear}>
-          <X className="wui-egrid-icon" />
-          {mergedLabels.clearSelection}
+      {canBulkDelete ? (
+        <Button variant="destructive" size="sm" onClick={onBulkDelete}>
+          <Trash2 className="wui-egrid-icon" aria-hidden />
+          {text.delete}
         </Button>
-      </div>
+      ) : null}
+      <Button variant="ghost" size="sm" onClick={onClear}>
+        <X className="wui-egrid-icon" aria-hidden />
+        {text.clearSelection}
+      </Button>
     </div>
+  );
+}
+
+function GridCheckbox({
+  checked,
+  onChange,
+  label,
+}: Readonly<{ checked: boolean; onChange: () => void; label: string }>) {
+  return (
+    <input
+      type="checkbox"
+      className="wui-egrid-checkbox"
+      checked={checked}
+      onChange={onChange}
+      onClick={(e) => e.stopPropagation()}
+      aria-label={label}
+    />
   );
 }
 
@@ -390,6 +577,7 @@ function GridTableHead<TEntity>({
   columns,
   sort,
   onSort,
+  text,
   allSelected,
   onToggleAll,
 }: Readonly<{
@@ -397,66 +585,75 @@ function GridTableHead<TEntity>({
   columns: GridColumnDef<TEntity>[];
   sort: GridSortConfig;
   onSort: (fieldId: string) => void;
+  text: ResolvedLabels;
   allSelected: boolean;
   onToggleAll: () => void;
 }>) {
   return (
     <thead>
       <tr>
-        {config.enableRowSelection ? (
-          <th className="wui-egrid-th wui-egrid-th--check">
-            <input
-              type="checkbox"
-              className="wui-egrid-checkbox"
-              checked={allSelected}
-              onChange={onToggleAll}
-              aria-label="Select all"
-            />
-          </th>
-        ) : null}
         {config.showRowNumbers ? <th className="wui-egrid-th wui-egrid-th--num">#</th> : null}
-        {columns.map((col) => (
-          <GridHeaderCell key={col.id} column={col} sort={sort} onSort={onSort} />
+        {columns.map((col, index) => (
+          <GridHeaderCell
+            key={col.id}
+            column={col}
+            primary={index === 0}
+            sort={sort}
+            onSort={onSort}
+            leading={
+              index === 0 && config.enableRowSelection ? (
+                <GridCheckbox checked={allSelected} onChange={onToggleAll} label={text.selectAll} />
+              ) : null
+            }
+          />
         ))}
       </tr>
     </thead>
   );
 }
 
-function sortIconFor(active: boolean, direction: GridSortConfig['direction']) {
-  if (!active || !direction) return ArrowUpDown;
-  return direction === 'asc' ? ArrowUp : ArrowDown;
-}
+const ARIA_SORT = { asc: 'ascending', desc: 'descending' } as const;
 
 function GridHeaderCell<TEntity>({
   column,
+  primary,
   sort,
   onSort,
+  leading,
 }: Readonly<{
   column: GridColumnDef<TEntity>;
+  primary: boolean;
   sort: GridSortConfig;
   onSort: (fieldId: string) => void;
+  leading: ReactNode;
 }>) {
-  const active = sort.field === column.id;
-  const SortIcon = sortIconFor(active, sort.direction);
+  const active = sort.field === column.id && sort.direction !== null;
+  const ariaSort = active ? ARIA_SORT[sort.direction ?? 'asc'] : undefined;
+  const Arrow = sort.direction === 'desc' ? ArrowDown : ArrowUp;
+  // The first (name) column has no icon, as on the platform.
+  const icon = !primary && column.icon ? <column.icon className="wui-egrid-th__icon" /> : null;
+  const label = <span className="wui-egrid-th__text">{column.name}</span>;
   return (
-    <th className="wui-egrid-th" style={{ width: column.width, minWidth: column.width }}>
-      {column.sortable !== false ? (
-        <button
-          type="button"
-          className={cn('wui-egrid-th__sort', active && 'wui-egrid-th__sort--active')}
-          onClick={() => onSort(column.id)}
-        >
-          {column.icon ? <column.icon className="wui-egrid-icon" /> : null}
-          <span>{column.name}</span>
-          <SortIcon className="wui-egrid-icon wui-egrid-icon--sm" />
-        </button>
-      ) : (
-        <span className="wui-egrid-th__label">
-          {column.icon ? <column.icon className="wui-egrid-icon" /> : null}
-          {column.name}
-        </span>
-      )}
+    <th
+      className={cn('wui-egrid-th', primary && 'wui-egrid-th--primary')}
+      style={{ width: column.width, minWidth: column.width }}
+      aria-sort={ariaSort}
+    >
+      <div className="wui-egrid-th__inner">
+        {leading}
+        {column.sortable === false ? (
+          <span className="wui-egrid-th__label">
+            {icon}
+            {label}
+          </span>
+        ) : (
+          <button type="button" className="wui-egrid-th__label" onClick={() => onSort(column.id)}>
+            {icon}
+            {label}
+            {active ? <Arrow className="wui-egrid-th__arrow" aria-hidden /> : null}
+          </button>
+        )}
+      </div>
     </th>
   );
 }
@@ -474,8 +671,10 @@ function GridRow<TEntity>({
   id,
   index,
   selected,
+  active,
   columns,
   config,
+  text,
   editingCell,
   onRowClick,
   onToggle,
@@ -487,8 +686,10 @@ function GridRow<TEntity>({
   id: string;
   index: number;
   selected: boolean;
+  active: boolean;
   columns: GridColumnDef<TEntity>[];
   config: EntityGridConfig<TEntity>;
+  text: ResolvedLabels;
   editingCell: EditingCell | null;
   onRowClick?: (entity: TEntity) => void;
   onToggle: (id: string) => void;
@@ -498,50 +699,109 @@ function GridRow<TEntity>({
 }>) {
   return (
     <tr
-      className={cn('wui-egrid-row', selected && 'wui-egrid-row--selected')}
+      className={cn(
+        'wui-egrid-row',
+        selected && 'wui-egrid-row--selected',
+        active && 'wui-egrid-row--active',
+        onRowClick && 'wui-egrid-row--link',
+      )}
       onClick={() => onRowClick?.(entity)}
     >
-      {config.enableRowSelection ? (
-        <td className="wui-egrid-td wui-egrid-td--check" onClick={(e) => e.stopPropagation()}>
-          <input
-            type="checkbox"
-            className="wui-egrid-checkbox"
-            checked={selected}
-            onChange={() => onToggle(id)}
-            aria-label={`Select ${config.getEntityName(entity)}`}
-          />
-        </td>
-      ) : null}
-      {config.showRowNumbers ? (
-        <td className="wui-egrid-td wui-egrid-td--num">{index + 1}</td>
-      ) : null}
-      {columns.map((col) => {
-        const editable = isCellEditable(config, col);
-        const isEditing =
-          editable && editingCell?.rowId === id && editingCell?.fieldId === col.id;
+      {config.showRowNumbers ? <td className="wui-egrid-td wui-egrid-td--num">{index + 1}</td> : null}
+      {columns.map((col, columnIndex) => {
+        const primary = columnIndex === 0;
+        const editable = !primary && isCellEditable(config, col);
+        const isEditing = editable && editingCell?.rowId === id && editingCell?.fieldId === col.id;
+        // One click edits an editable cell, as on the platform; others open the record.
+        const onCellClick = (event: MouseEvent) => {
+          if (!editable || isEditing) return;
+          event.stopPropagation();
+          onStartEdit({ rowId: id, fieldId: col.id });
+        };
         return (
           <td
             key={col.id}
-            className="wui-egrid-td"
+            className={cn(
+              'wui-egrid-td',
+              primary && 'wui-egrid-td--primary',
+              editable && 'wui-egrid-td--editable',
+            )}
             style={{ width: col.width, minWidth: col.width }}
-            onDoubleClick={(e) => {
-              if (!editable) return;
-              e.stopPropagation();
-              onStartEdit({ rowId: id, fieldId: col.id });
-            }}
+            onClick={onCellClick}
           >
-            <GridCellContent
-              entity={entity}
-              column={col}
-              editable={editable}
-              isEditing={isEditing}
-              onCommit={(next) => onCommit(col, next)}
-              onCancel={onStopEdit}
-            />
+            <div className="wui-egrid-cell">
+              {primary ? (
+                <PrimaryCell
+                  entity={entity}
+                  column={col}
+                  config={config}
+                  selectable={!!config.enableRowSelection}
+                  selected={selected}
+                  onToggle={() => onToggle(id)}
+                  selectLabel={text.selectRow(config.getEntityName(entity))}
+                  onOpen={onRowClick ? () => onRowClick(entity) : undefined}
+                />
+              ) : (
+                <GridCellContent
+                  entity={entity}
+                  column={col}
+                  editable={editable}
+                  isEditing={isEditing}
+                  onCommit={(next) => onCommit(col, next)}
+                  onCancel={onStopEdit}
+                />
+              )}
+            </div>
           </td>
         );
       })}
     </tr>
+  );
+}
+
+/** The name cell: checkbox, avatar and the record's name, which opens it. */
+function PrimaryCell<TEntity>({
+  entity,
+  column,
+  config,
+  selectable,
+  selected,
+  onToggle,
+  selectLabel,
+  onOpen,
+}: Readonly<{
+  entity: TEntity;
+  column: GridColumnDef<TEntity>;
+  config: EntityGridConfig<TEntity>;
+  selectable: boolean;
+  selected: boolean;
+  onToggle: () => void;
+  selectLabel: string;
+  onOpen?: () => void;
+}>) {
+  const name = config.getEntityName(entity);
+  const value = column.getValue(entity);
+  const content = column.render ? column.render(entity, value) : name;
+  const showAvatar = !!config.getEntityAvatar || config.showAvatar === true;
+  return (
+    <div className="wui-egrid-primary">
+      {selectable ? <GridCheckbox checked={selected} onChange={onToggle} label={selectLabel} /> : null}
+      {showAvatar ? <Avatar name={name} src={config.getEntityAvatar?.(entity)} /> : null}
+      {onOpen ? (
+        <button
+          type="button"
+          className="wui-egrid-primary__name"
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpen();
+          }}
+        >
+          {content}
+        </button>
+      ) : (
+        <span className="wui-egrid-primary__name">{content}</span>
+      )}
+    </div>
   );
 }
 
@@ -573,6 +833,19 @@ function GridCellContent<TEntity>({
   return <DefaultCell column={column} value={value} />;
 }
 
+/** A status pill as the platform's grids show them: the option's colours, or secondary ones. */
+export function StatusPill({ style, value }: Readonly<{ style?: StatusStyle; value: string }>) {
+  const coloured = !!(style?.color || style?.bg);
+  return (
+    <span
+      className={cn('wui-egrid-pill', !coloured && 'wui-egrid-pill--plain')}
+      style={coloured ? { color: style?.color, background: style?.bg } : undefined}
+    >
+      {style?.label ?? value}
+    </span>
+  );
+}
+
 function DefaultCell<TEntity>({
   column,
   value,
@@ -580,22 +853,24 @@ function DefaultCell<TEntity>({
   column: GridColumnDef<TEntity>;
   value: unknown;
 }>) {
-  if (column.type === 'single-select' && typeof value === 'string' && column.selectConfig?.[value]) {
-    const style = column.selectConfig[value];
+  if (column.type === 'single-select' && typeof value === 'string' && value !== '') {
+    return <StatusPill style={column.selectConfig?.[value]} value={value} />;
+  }
+  if (column.type === 'multi-select' && Array.isArray(value)) {
+    const items = value.filter((item): item is string => typeof item === 'string' && item !== '');
+    if (items.length === 0) return null;
     return (
-      <span
-        className="wui-egrid-badge"
-        style={{
-          color: style.color,
-          background: style.bg,
-        }}
-      >
-        {style.label}
+      <span className="wui-egrid-pills">
+        {items.map((item) => (
+          <StatusPill key={item} style={column.selectConfig?.[item]} value={item} />
+        ))}
       </span>
     );
   }
   const text = formatDisplayValue(column.type, value);
-  return <span className="wui-egrid-cell-text">{text || '—'}</span>;
+  // An empty cell stays empty, as on the platform.
+  if (!text) return null;
+  return <span className="wui-egrid-cell-text">{text}</span>;
 }
 
 function toEditorNumber(value: unknown): number | null {
@@ -625,13 +900,7 @@ function CellEditor<TEntity>({
   onCancel: () => void;
 }>) {
   if (column.type === 'number' || column.type === 'currency' || column.type === 'percent') {
-    return (
-      <NumberEditor
-        value={toEditorNumber(value)}
-        onCommit={onCommit}
-        onCancel={onCancel}
-      />
-    );
+    return <NumberEditor value={toEditorNumber(value)} onCommit={onCommit} onCancel={onCancel} />;
   }
   if (column.type === 'single-select' && column.options) {
     return (
