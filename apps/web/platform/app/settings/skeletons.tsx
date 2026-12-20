@@ -261,18 +261,34 @@ export function SettingsFormPageSkeleton() {
   );
 }
 
-/** Role detail (`/settings/roles/$roleId`): back button, title with Save, name fields, the permission matrix. */
+/**
+ * Role detail (`/settings/roles/$roleId`): the apps column, then back button,
+ * title, name fields and the permission matrix, in the page's grid. Save is in
+ * the floating save bar, which shows only once something changed.
+ */
 export function SettingsRoleDetailSkeleton() {
   return (
-    <ScreenSkeleton className="space-y-8">
-      <Skeleton className="h-9 w-28" />
-      <SettingsTitle action />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Skeleton className="h-9 w-full" />
-        <Skeleton className="h-9 w-full" />
+    <ScreenSkeleton className="lg:grid lg:grid-cols-[minmax(0,1fr)_17rem_minmax(0,878px)_minmax(0,1fr)]">
+      <div className="border-b border-border px-4 py-4 lg:col-start-2 lg:border-b-0 lg:border-r lg:py-6 lg:pl-8 lg:pr-3">
+        <Skeleton className="mb-4 h-3 w-12" />
+        <div className="flex gap-1 overflow-hidden lg:flex-col">
+          {Array.from({ length: 12 }, (_, i) => (
+            <Skeleton key={`app-${i}`} className="h-9 w-28 shrink-0 lg:w-full" />
+          ))}
+        </div>
       </div>
-      <div className="overflow-hidden rounded-lg border">
-        <TableSkeleton columns={3} rows={9} avatar={false} dense />
+      <div className="min-w-0 lg:col-span-2 lg:col-start-3">
+        <div className="max-w-[878px] space-y-8 p-4 md:p-6 lg:pl-8">
+          <Skeleton className="h-9 w-28" />
+          <SettingsTitle />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Skeleton className="h-9 w-full" />
+            <Skeleton className="h-9 w-full" />
+          </div>
+          <div className="overflow-hidden rounded-lg border">
+            <TableSkeleton columns={6} rows={9} avatar={false} dense />
+          </div>
+        </div>
       </div>
     </ScreenSkeleton>
   );
@@ -377,7 +393,7 @@ export function SettingsAiSkeleton() {
   );
 }
 
-/** Single sign-on, outside-EU services and other pages of stacked step cards (`max-w-4xl`). */
+/** Outside-EU services and other pages of stacked cards (`max-w-4xl`). */
 export function SettingsStepsSkeleton() {
   return (
     <ScreenSkeleton className="max-w-4xl space-y-8">
@@ -399,11 +415,44 @@ export function SettingsStepsSkeleton() {
   );
 }
 
-/** Security (`/settings/security`): the identity provider card, then account deletion. */
+/**
+ * Single sign-on (`/settings/sso`): the title with its status, then the setup
+ * steps as `StepCard` draws them: a numbered circle with a line down to the
+ * next step, and the step's title, description and first control beside it.
+ */
+export function SettingsSsoSkeleton() {
+  return (
+    <ScreenSkeleton className="max-w-4xl space-y-8">
+      <SettingsTitle badge />
+      <div>
+        {Array.from({ length: 3 }, (_, i) => (
+          <div key={`step-${i}`} className="group/step flex gap-4">
+            <div className="flex flex-col items-center">
+              <Skeleton className="size-6 shrink-0 rounded-full" />
+              <div className="my-2 w-px flex-1 bg-border group-last/step:hidden" />
+            </div>
+            <div className="min-w-0 flex-1 space-y-4 pb-10 group-last/step:pb-0">
+              <div className="space-y-1.5">
+                <Skeleton className="h-5 w-48" />
+                <Skeleton className="h-4 w-80 max-w-full" />
+              </div>
+              <Skeleton className="h-9 w-full max-w-md" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </ScreenSkeleton>
+  );
+}
+
+/**
+ * Security (`/settings/security`): the identity provider section, in the
+ * settings column like the page.
+ */
 export function SettingsSecuritySkeleton() {
   return (
-    <ScreenSkeleton className="mx-auto max-w-xl space-y-6 px-6 py-6">
-      <div className="space-y-3 rounded-xl border p-6">
+    <ScreenSkeleton className="space-y-8">
+      <div className="space-y-3">
         <Skeleton className="h-6 w-48" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-2/3" />
