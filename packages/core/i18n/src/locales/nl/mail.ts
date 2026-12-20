@@ -100,6 +100,7 @@ export const mail = {
       unfilledPlaceholdersTitle: 'Verzenden met niet-ingevulde plaatshouders?',
       unfilledPlaceholdersDescription: 'Niet ingevuld, precies zo verzonden: {placeholders}. Alleen de variabelen uit Variabele invoegen worden ingevuld, en alleen bij een mail met één ontvanger in Aan.',
       unfilledPlaceholdersBlank: 'Blijft leeg, omdat je contacten geen waarde voor deze ontvanger hebben: {placeholders}.',
+      unfilledPlaceholdersNoAccess: 'Niet ingevuld, precies zo verzonden, omdat invullen toegang tot WeldCRM-contacten vereist: {placeholders}.',
       sendAnyway: 'Toch verzenden',
       goBack: 'Terug',
       discardDraftTitle: 'Dit concept verwijderen?',

@@ -100,6 +100,7 @@ export const mail = {
       unfilledPlaceholdersTitle: 'Send with unfilled placeholders?',
       unfilledPlaceholdersDescription: 'Not filled in, sent exactly as written: {placeholders}. Only the variables from Insert variable are filled in, and only for a mail with one recipient in To.',
       unfilledPlaceholdersBlank: 'Left blank, because your contacts have no value for this recipient: {placeholders}.',
+      unfilledPlaceholdersNoAccess: 'Not filled in, sent exactly as written, because filling them in needs access to WeldCRM contacts: {placeholders}.',
       sendAnyway: 'Send anyway',
       goBack: 'Go back',
       discardDraftTitle: 'Delete this draft?',

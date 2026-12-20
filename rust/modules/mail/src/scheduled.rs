@@ -280,6 +280,7 @@ pub(crate) async fn deliver(
     org: &str,
     user_id: &str,
     message: &ScheduledRow,
+    crm_access: bool,
 ) -> Result<SendResult, SendError> {
     let attachments = stored_attachments(deps.db, &message.id)
         .await
@@ -307,8 +308,9 @@ pub(crate) async fn deliver(
         idempotency_key: None,
         from_address: scheduled_from_address(&row["from"]),
     };
-    // The compose variables, filled when the mail goes out (TASK-74).
-    weldsuite_mail_domain::variables::fill_send_input(deps.db, &mut input)
+    // The compose variables, filled when the mail goes out (TASK-74); the CRM
+    // ones only when the sender may read CRM people.
+    weldsuite_mail_domain::variables::fill_send_input(deps.db, &mut input, crm_access)
         .await
         .map_err(internal)?;
     let options = SendOptions {
@@ -383,6 +385,25 @@ struct Params {
     message_id: String,
 }
 
+/// Whether the user who scheduled a mail may read WeldCRM people now: only
+/// then does its send fill the compose variables from the CRM (TASK-74). A
+/// permission lookup that fails answers no, so the variables stay as written.
+async fn may_read_crm_people(db: &PgPool, user_id: &str) -> bool {
+    if user_id.is_empty() || user_id == "system" {
+        return false;
+    }
+    let queries = weldsuite_db::TenantPermissionQueries::new(db.clone());
+    weldsuite_permissions::resolve_effective_permissions(&queries, user_id)
+        .await
+        .is_ok_and(|resolved| {
+            weldsuite_permissions::has_app_permission(
+                &resolved,
+                weldsuite_catalogs::permission_keys::PEOPLE_READ,
+                None,
+            )
+        })
+}
+
 /// `SendScheduledEmailWorkflow`: at the scheduled time (the job starts
 /// then), send the stored message unless it was cancelled, rescheduled or
 /// sent meanwhile. A refusal marks it failed.
@@ -420,7 +441,16 @@ impl SendScheduledEmailJob {
             ),
         );
         let deps = context.deps_for(&db);
-        match deliver(&deps, &params.workspace_id, &params.user_id, &message).await {
+        let crm_access = may_read_crm_people(&db, &params.user_id).await;
+        match deliver(
+            &deps,
+            &params.workspace_id,
+            &params.user_id,
+            &message,
+            crm_access,
+        )
+        .await
+        {
             Ok(_) => Ok("sent".to_owned()),
             Err(SendError::Mail { code, .. }) if code == "PARTIALLY_SENT" => Ok("sent".to_owned()),
             Err(error) => {

@@ -25,29 +25,84 @@ export function placeholdersNeedingLookup(placeholders: readonly string[]): bool
   });
 }
 
+/** The server's answer for one recipient (`POST /mail-accounts/send-variables`). */
+export interface SendVariablesAnswer {
+  /** False when the sender may not read WeldCRM people: the CRM variables then go out as written. */
+  crmAccess: boolean;
+  /** Per variable, whether the recipient has a value for it (never the value). */
+  filled: Readonly<Record<string, boolean>>;
+}
+
 export interface PlaceholderWarning {
   /** Go out exactly as written: with several recipients, or not a variable the send knows. */
   asWritten: string[];
+  /** Go out as written because the sender may not read WeldCRM contacts. */
+  noAccess: string[];
   /** Are filled in, but the recipient has no value: go out blank. */
   blank: string[];
 }
 
 /**
  * What a send would do wrong with `placeholders`. The server fills the
- * variables only when To has one address; `filled` says which of them the
- * recipient has a value for (`null` when that could not be looked up: then
- * they may be blank).
+ * variables only when To has one address, and the CRM ones only for a sender
+ * who may read WeldCRM contacts; `answer` is what it said for that recipient
+ * (`null` when it could not be asked: then they may be blank).
  */
 export function placeholderWarning(
   placeholders: readonly string[],
   recipientCount: number,
-  filled: Readonly<Record<string, boolean>> | null,
+  answer: SendVariablesAnswer | null,
 ): PlaceholderWarning {
-  const warning: PlaceholderWarning = { asWritten: [], blank: [] };
+  const warning: PlaceholderWarning = { asWritten: [], noAccess: [], blank: [] };
   for (const placeholder of placeholders) {
     const key = placeholder.slice(2, -2);
-    if (recipientCount !== 1 || !SEND_VARIABLES.has(key)) warning.asWritten.push(placeholder);
-    else if (key !== 'email' && !filled?.[key]) warning.blank.push(placeholder);
+    if (recipientCount !== 1 || !SEND_VARIABLES.has(key)) {
+      warning.asWritten.push(placeholder);
+    } else if (key !== 'email') {
+      // `{{email}}` always comes from the address.
+      if (answer && !answer.crmAccess) warning.noAccess.push(placeholder);
+      else if (!answer?.filled[key]) warning.blank.push(placeholder);
+    }
   }
   return warning;
+}
+
+/** The addresses a send goes to: the committed recipients plus a typed, not yet committed one. */
+export function recipientsForSend(committed: readonly string[], typed: string): string[] {
+  const pending = typed.trim();
+  return pending ? [...committed, pending] : [...committed];
+}
+
+/**
+ * The warning a send of `placeholders` to `to` needs, or `null` when it can
+ * go. For one recipient it asks the server (`lookup`) which variables it can
+ * fill; a failed lookup counts them as possibly blank.
+ */
+export async function checkPlaceholders(
+  placeholders: readonly string[],
+  to: readonly string[],
+  lookup: (to: string[]) => Promise<SendVariablesAnswer>,
+): Promise<PlaceholderWarning | null> {
+  let answer: SendVariablesAnswer | null = null;
+  if (to.length === 1 && placeholdersNeedingLookup(placeholders)) {
+    answer = await lookup([...to]).catch(() => null);
+  }
+  const warning = placeholderWarning(placeholders, to.length, answer);
+  const count = warning.asWritten.length + warning.noAccess.length + warning.blank.length;
+  return count > 0 ? warning : null;
+}
+
+/** One sentence per kind of warning, each with `{placeholders}`. */
+export interface PlaceholderWarningStrings {
+  asWritten: string;
+  noAccess: string;
+  blank: string;
+}
+
+/** The confirm dialog's text for `warning`. */
+export function placeholderWarningText(warning: PlaceholderWarning, strings: PlaceholderWarningStrings): string {
+  return (['asWritten', 'noAccess', 'blank'] as const)
+    .filter((kind) => warning[kind].length > 0)
+    .map((kind) => strings[kind].replace('{placeholders}', warning[kind].join(', ')))
+    .join(' ');
 }

@@ -4,7 +4,10 @@
 //! one recipient fills them from that recipient's WeldCRM person (TASK-74).
 //!
 //! Rules, the same as the template renderer's: a variable with no value
-//! becomes the empty string; values put into HTML are escaped.
+//! becomes the empty string; values put into HTML are escaped. Only a sender
+//! who may read WeldCRM people gets CRM values: for anyone else the CRM
+//! variables stay as written, since the filled mail lands in their Sent
+//! folder (and in a Bcc to themselves).
 
 use std::sync::LazyLock;
 
@@ -152,12 +155,18 @@ pub async fn recipient_variables(db: &PgPool, address: &str) -> Result<Recipient
 /// version, as in a mail merge). With several To addresses nothing is filled:
 /// there is no one value to put in. Subject and text are filled as written, the
 /// HTML with escaped values. A known variable with no value becomes empty; a
-/// name outside [`SEND_VARIABLES`] stays as written.
+/// name outside [`SEND_VARIABLES`] stays as written. Without `crm_access` (the
+/// sender may not read WeldCRM people) the CRM is not read and only
+/// `{{email}}` is filled.
 ///
 /// # Errors
 ///
 /// A database error, before the input changes.
-pub async fn fill_send_input(db: &PgPool, input: &mut SendInput) -> Result<(), DbErr> {
+pub async fn fill_send_input(
+    db: &PgPool,
+    input: &mut SendInput,
+    crm_access: bool,
+) -> Result<(), DbErr> {
     let [to] = input.to.as_slice() else {
         return Ok(());
     };
@@ -169,15 +178,28 @@ pub async fn fill_send_input(db: &PgPool, input: &mut SendInput) -> Result<(), D
     if used.is_empty() {
         return Ok(());
     }
-    let values = recipient_variables(db, to).await?;
-    apply(input, &values);
+    let values = if crm_access {
+        recipient_variables(db, to).await?
+    } else {
+        RecipientVariables {
+            email: Some(to.trim().to_owned()),
+            ..RecipientVariables::default()
+        }
+    };
+    apply(input, &values, crm_access);
     Ok(())
 }
 
+/// Whether a send fills `key`: a send variable, and for one that comes from
+/// the CRM only with `crm_access`.
+pub fn fills(key: &str, crm_access: bool) -> bool {
+    is_send_variable(key) && (crm_access || key == "email")
+}
+
 /// [`fill_send_input`] with the values already known.
-pub fn apply(input: &mut SendInput, values: &RecipientVariables) {
+pub fn apply(input: &mut SendInput, values: &RecipientVariables, crm_access: bool) {
     let lookup =
-        |key: &str| is_send_variable(key).then(|| values.get(key).unwrap_or_default().to_owned());
+        |key: &str| fills(key, crm_access).then(|| values.get(key).unwrap_or_default().to_owned());
     for value in [&mut input.subject, &mut input.body].into_iter().flatten() {
         *value = substitute(value, &lookup, false, false);
     }
@@ -220,13 +242,32 @@ mod tests {
     #[test]
     fn fills_subject_text_and_escaped_html() {
         let mut mail = input(&["jane@acme.test"]);
-        apply(&mut mail, &jane());
+        apply(&mut mail, &jane(), true);
         assert_eq!(mail.subject.as_deref(), Some("Hello Jane"));
         assert_eq!(mail.body.as_deref(), Some("Hi Jane from  {{other}}"));
         assert_eq!(
             mail.html_body.as_deref(),
             Some("<p>Hi Jane &lt;Doe&gt; at </p>")
         );
+    }
+
+    #[test]
+    fn without_crm_access_only_email_is_filled() {
+        let mut mail = input(&["jane@acme.test"]);
+        mail.subject = Some("For {{email}}: {{first_name}}".to_owned());
+        apply(&mut mail, &jane(), false);
+        assert_eq!(
+            mail.subject.as_deref(),
+            Some("For jane@acme.test: {{first_name}}")
+        );
+        assert_eq!(
+            mail.body.as_deref(),
+            Some("Hi {{ first_name }} from {{company}} {{other}}")
+        );
+        assert!(fills("email", false));
+        assert!(!fills("company", false));
+        assert!(fills("company", true));
+        assert!(!fills("other", true));
     }
 
     #[test]

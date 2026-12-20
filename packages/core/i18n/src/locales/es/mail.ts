@@ -93,6 +93,7 @@ export const mail = {
     unfilledPlaceholdersTitle: '¿Enviar con marcadores sin rellenar?',
     unfilledPlaceholdersDescription: 'Sin rellenar, se envía tal cual está escrito: {placeholders}. Solo se rellenan las variables de Insertar variable, y solo en un correo con un destinatario en Para.',
     unfilledPlaceholdersBlank: 'Se deja en blanco, porque tus contactos no tienen un valor para este destinatario: {placeholders}.',
+    unfilledPlaceholdersNoAccess: 'Sin rellenar, se envía tal cual está escrito, porque rellenarlas requiere acceso a los contactos de WeldCRM: {placeholders}.',
     sendAnyway: 'Enviar de todos modos',
     goBack: 'Volver',
     discardDraftTitle: '¿Eliminar este borrador?',

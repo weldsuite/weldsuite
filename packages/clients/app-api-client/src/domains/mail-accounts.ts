@@ -62,6 +62,8 @@ export interface MailAccountLabelOption {
 /** `POST /api/mail-accounts/send-variables`. */
 export interface SendVariablesResponse {
   fillable: boolean;
+  /** False when the caller may not read WeldCRM people: the send leaves the CRM variables as written. */
+  crmAccess: boolean;
   /** Per variable, whether the recipient has a value for it (never the value). */
   filled: Record<string, boolean>;
 }

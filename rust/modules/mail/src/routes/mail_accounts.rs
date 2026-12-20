@@ -25,7 +25,7 @@ use weldsuite_catalogs::entity_events::{
     EMAIL_EMAIL_SENT, MAIL_ACCOUNT_CREATED, MAIL_ACCOUNT_DELETED, MAIL_ACCOUNT_UPDATED,
 };
 use weldsuite_catalogs::permission_keys::{
-    ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ, ACCOUNTS_UPDATE, MESSAGES_CREATE,
+    ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ, ACCOUNTS_UPDATE, MESSAGES_CREATE, PEOPLE_READ,
 };
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Format, Issues, Number, Presence, Text, json_body};
@@ -1482,7 +1482,8 @@ pub(crate) async fn email_event_data(caller: &Caller, account_id: &str, mut data
 /// would fill with a value, so the compose screen warns only about the ones
 /// that would go out empty. `fillable` is false unless To is one address (the
 /// send fills nothing otherwise). Only whether a value exists is answered,
-/// never the value: the caller needs mail access, not access to the CRM.
+/// never the value. `crmAccess` is false when the caller may not read WeldCRM
+/// people: the send then leaves the CRM variables as written.
 async fn send_variables(caller: Caller, headers: HeaderMap, body: Bytes) -> Response {
     let to = match validate(&headers, &body, |issues, body| {
         emails(issues, body, "to", Presence::Required, Some(1))
@@ -1493,14 +1494,18 @@ async fn send_variables(caller: Caller, headers: HeaderMap, body: Bytes) -> Resp
     let result: MailResult<Response> = async {
         let mut filled = Map::new();
         let fillable = to.len() == 1;
+        let crm_access = caller.can(PEOPLE_READ);
         let found = match to.as_slice() {
-            [one] => variables::recipient_variables(&caller.db, one).await?,
+            [one] if crm_access => variables::recipient_variables(&caller.db, one).await?,
             _ => variables::RecipientVariables::default(),
         };
         for key in variables::SEND_VARIABLES {
             filled.insert(key.to_owned(), json!(found.get(key).is_some()));
         }
-        Ok(Data(json!({ "fillable": fillable, "filled": filled })).into_response())
+        Ok(
+            Data(json!({ "fillable": fillable, "crmAccess": crm_access, "filled": filled }))
+                .into_response(),
+        )
     }
     .await;
     answer(result, "Failed to send email")
@@ -1529,9 +1534,12 @@ async fn send(
     let context = SendContext::new(&state, &caller, doh);
     let options = SendOptions::default();
     // `{{first_name}}` and the other variables of the compose button, from the
-    // CRM person of the one recipient (TASK-74).
+    // CRM person of the one recipient, for a sender who may read CRM people
+    // (TASK-74).
     let mut data = data;
-    if let Err(error) = variables::fill_send_input(&caller.db, &mut data).await {
+    if let Err(error) =
+        variables::fill_send_input(&caller.db, &mut data, caller.can(PEOPLE_READ)).await
+    {
         tracing::error!(%error, "[mail/send] Could not fill the mail's variables");
         return ApiError::internal()
             .with_message("Failed to send email")

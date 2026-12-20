@@ -85,8 +85,9 @@ import { ComposeLinkButton } from '@/app/weldmail/components/compose-link-button
 import { SignaturePicker, useComposeSignature } from '@/app/weldmail/components/compose-signature';
 import type { SignatureMode } from '@/app/weldmail/lib/signature';
 import {
-  placeholderWarning,
-  placeholdersNeedingLookup,
+  checkPlaceholders,
+  placeholderWarningText,
+  recipientsForSend,
   unfilledPlaceholders,
   type PlaceholderWarning,
 } from '@/app/weldmail/lib/compose-placeholders';
@@ -538,13 +539,16 @@ export function ComposeSurface({
   }, [hasRecipient]);
 
   // A send to one recipient fills `{{placeholders}}` in from that person's CRM
-  // record. A mail where one would go out as written (several recipients) or
-  // blank (the CRM has no value) asks before it goes.
+  // record, for a sender who may read CRM contacts. A mail where one would go
+  // out as written or blank asks before it goes.
   const [unfilled, setUnfilled] = useState<PlaceholderWarning | null>(null);
   const sendVariables = useMailSendVariables();
+  // One send at a time: the lookup runs before `onSend`, while `isSending` is still false.
+  const checkingRef = useRef(false);
   const [discardOpen, setDiscardOpen] = useState(false);
 
   const handleSend = async () => {
+    if (isSending || checkingRef.current) return;
     if (!hasRecipient) {
       setRecipientMissing(true);
       toFieldRef.current?.focus();
@@ -552,18 +556,15 @@ export function ComposeSurface({
     }
     const placeholders = unfilledPlaceholders(subject, editorRef.current?.textContent);
     if (placeholders.length > 0) {
-      const typed = toInput.trim();
-      const to = typed ? [...toRecipients, typed] : toRecipients;
-      let filled: Record<string, boolean> | null = null;
-      if (to.length === 1 && placeholdersNeedingLookup(placeholders)) {
-        try {
-          filled = (await sendVariables.mutateAsync(to)).filled;
-        } catch {
-          filled = null;
-        }
-      }
-      const warning = placeholderWarning(placeholders, to.length, filled);
-      if (warning.asWritten.length > 0 || warning.blank.length > 0) {
+      checkingRef.current = true;
+      const warning = await checkPlaceholders(
+        placeholders,
+        recipientsForSend(toRecipients, toInput),
+        sendVariables.mutateAsync,
+      ).finally(() => {
+        checkingRef.current = false;
+      });
+      if (warning) {
         setUnfilled(warning);
         return;
       }
@@ -1180,7 +1181,7 @@ export function ComposeSurface({
                 type="button"
                 data-testid={`${testIdPrefix}-send-btn`}
                 onClick={() => void handleSend()}
-                disabled={isSending}
+                disabled={isSending || sendVariables.isPending}
                 size="sm"
                 className="ml-1 !px-3"
                 title="Ctrl+Enter" // i18n-ignore: keyboard shortcut
@@ -1204,16 +1205,15 @@ export function ComposeSurface({
           if (!open) setUnfilled(null);
         }}
         title={t.mail.compose.unfilledPlaceholdersTitle}
-        description={[
-          unfilled?.asWritten.length
-            ? t.mail.compose.unfilledPlaceholdersDescription.replace('{placeholders}', unfilled.asWritten.join(', '))
-            : '',
-          unfilled?.blank.length
-            ? t.mail.compose.unfilledPlaceholdersBlank.replace('{placeholders}', unfilled.blank.join(', '))
-            : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
+        description={
+          unfilled
+            ? placeholderWarningText(unfilled, {
+                asWritten: t.mail.compose.unfilledPlaceholdersDescription,
+                noAccess: t.mail.compose.unfilledPlaceholdersNoAccess,
+                blank: t.mail.compose.unfilledPlaceholdersBlank,
+              })
+            : ''
+        }
         confirmLabel={t.mail.compose.sendAnyway}
         cancelLabel={t.mail.compose.goBack}
         onConfirm={() => {

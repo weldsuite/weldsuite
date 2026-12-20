@@ -93,6 +93,7 @@ export const mail = {
     unfilledPlaceholdersTitle: 'Envoyer avec des variables non remplies ?',
     unfilledPlaceholdersDescription: 'Non rempli, envoyé tel quel : {placeholders}. Seules les variables d’Insérer une variable sont remplies, et uniquement pour un e-mail avec un seul destinataire dans À.',
     unfilledPlaceholdersBlank: 'Laissé vide, car vos contacts n’ont pas de valeur pour ce destinataire : {placeholders}.',
+    unfilledPlaceholdersNoAccess: 'Non rempli, envoyé tel quel, car le remplissage nécessite l’accès aux contacts WeldCRM : {placeholders}.',
     sendAnyway: 'Envoyer quand même',
     goBack: 'Revenir en arrière',
     discardDraftTitle: 'Supprimer ce brouillon ?',
