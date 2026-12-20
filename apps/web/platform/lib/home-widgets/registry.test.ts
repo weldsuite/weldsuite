@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { HOME_WIDGETS, isWidgetEnabled, isWidgetOffered } from './registry';
+import { HOME_WIDGETS, isWidgetEnabled, isWidgetOffered, widgetAppIcon } from './registry';
 import { setRuntimeConfig } from '@/lib/runtime-config';
 
 afterEach(() => setRuntimeConfig(null));
@@ -35,5 +35,12 @@ describe('home widgets · edition flags', () => {
     expect(isWidgetOffered(HOME_WIDGETS['weldflow-my-tasks'])).toBe(false);
     expect(isWidgetOffered(HOME_WIDGETS['analytics-activity'])).toBe(false);
     expect(isWidgetEnabled('weldmail-inbox')).toBe(false);
+  });
+});
+
+describe('widgetAppIcon', () => {
+  it("shows WeldSocial's widgets with its app icon, keyed by its route", () => {
+    expect(widgetAppIcon('weldsocial')).toBe('social');
+    expect(widgetAppIcon('weldcrm')).toBe('weldcrm');
   });
 });

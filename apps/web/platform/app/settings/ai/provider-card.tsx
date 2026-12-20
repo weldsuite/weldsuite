@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Input } from '@weldsuite/ui/components/input';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Switch } from '@weldsuite/ui/components/switch';
-import { AiMetaBadge, useAiProviderName } from '@/components/ai/ai-meta-badge';
+import { useAiProviderName } from '@/components/ai/ai-meta-badge';
 import {
   useRemoveAiKey,
   useSetAiKey,
@@ -26,9 +26,10 @@ export function defaultKeySource(provider: AiProviderState): AiKeySource {
 }
 
 /**
- * One provider on the Providers list: its region, the switch (the install's
- * default has none), and for an enabled one the key source, the masked key
- * field, the saved hint, Test and the key's status.
+ * One row of the Providers list (the list draws the frame and the lines
+ * between rows): its region, the switch (the install's default has none), and
+ * for an enabled one the key source, the masked key field, the saved hint,
+ * Test and the key's status.
  */
 export function ProviderCard({ provider, canManage }: Readonly<{ provider: AiProviderState; canManage: boolean }>) {
   const { t } = useI18n();
@@ -56,13 +57,10 @@ export function ProviderCard({ provider, canManage }: Readonly<{ provider: AiPro
   };
 
   return (
-    <div className="rounded-xl border p-4" data-testid={`ai-provider-${provider.id}`}>
+    <div className="p-4" data-testid={`ai-provider-${provider.id}`}>
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-medium">{name}</h3>
-            <AiMetaBadge ai={{ provider: provider.id, region: provider.region }} hideIcon />
-          </div>
+          <h3 className="text-sm font-medium">{name}</h3>
           <p className="text-sm text-muted-foreground">{regionText}</p>
           {!provider.install && !provider.offered && (
             <p className="text-sm text-muted-foreground">{ta.providers.notOffered}</p>
@@ -79,7 +77,7 @@ export function ProviderCard({ provider, canManage }: Readonly<{ provider: AiPro
       </div>
 
       {provider.enabled && !provider.install && (
-        <div className="mt-4 space-y-4 border-t pt-4">
+        <div className="mt-4 space-y-4">
           {provider.keySources.length > 1 && (
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium">{ta.providers.keySourceTitle}</legend>

@@ -3,7 +3,7 @@ import * as React from "react"
 import { useRouter } from '@/lib/router'
 import { useI18n } from '@/lib/i18n/provider'
 import type { TranslationNamespaces } from '@/lib/i18n'
-import { ChevronRight, Factory } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { IntegrationsListSkeleton } from '@/app/settings/integrations/skeletons'
 import { Button } from "@weldsuite/ui/components/button"
 import { Badge } from "@weldsuite/ui/components/badge"
@@ -16,7 +16,10 @@ import { useWorkflowIntegrations } from '@/hooks/queries/use-workflow-integratio
 import { LISTED_WORKFLOW_PROVIDERS, liveConnection, workflowProviderIconUrl } from '@/app/settings/integrations/workflow/providers'
 import { isRouteOffered } from '@/lib/edition-routes'
 import { EmptyState } from "@weldsuite/ui/components/empty-state"
-import { OutsideEuBadge, OutsideEuNotice } from '@/components/outside-eu/outside-eu-notice'
+import { OutsideEuBadge } from '@/components/outside-eu/outside-eu-notice'
+import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list'
+import { ExpandingSearchInput } from '@/components/settings/expanding-search-input'
+import { outsideEuServiceFor, useOutsideEuServices } from '@/hooks/queries/use-outside-eu-queries'
 
 type IntegrationListStrings = TranslationNamespaces['settings']['integrations']['list']
 
@@ -129,7 +132,7 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
         src="https://upload.wikimedia.org/wikipedia/commons/f/fe/Model_Context_Protocol_logo.svg"
         // i18n-ignore: brand name
         alt="MCP Servers"
-        className="h-[21px] w-[21px]"
+        className="h-[21px] w-[21px] dark:invert"
         loading="lazy"
       />
     ),
@@ -167,7 +170,7 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     name: 'WooCommerce',
     descriptionKey: 'woocommerce',
     category: 'E-Commerce',
-    icon: <BrandLogo slug="woocommerce" alt="WooCommerce" />,
+    icon: <BrandLogo slug="woocommerce-icon" alt="WooCommerce" />,
     configurable: true,
     href: '/settings/integrations/woocommerce',
   },
@@ -219,7 +222,15 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     name: 'Odoo',
     descriptionKey: 'odoo',
     category: 'ERP',
-    icon: <Factory className="h-5 w-5 text-muted-foreground" aria-hidden="true" />,
+    icon: (
+      <img
+        src="https://icons.duckduckgo.com/ip3/odoo.com.ico"
+        // i18n-ignore: brand name
+        alt="Odoo"
+        className="h-6 w-6 rounded-[4px]"
+        loading="lazy"
+      />
+    ),
     configurable: true,
     href: '/settings/integrations/odoo',
   },
@@ -263,6 +274,30 @@ const CATEGORY_LABEL_KEYS: Record<string, keyof IntegrationListStrings['categori
   'Developer Tools': 'developerTools',
 }
 
+/** Whether an integration passes one filter pill; a pill without a value lets everything through. */
+function matchesIntegrationFilter(
+  integration: Integration,
+  filter: ActiveFilter,
+  leavesEu: (code: string) => boolean,
+): boolean {
+  if (!filter.value) return true
+  let matches: boolean
+  switch (filter.field) {
+    case 'status':
+      matches = filter.value === 'connected' ? integration.connected : !integration.connected
+      break
+    case 'category':
+      matches = integration.category === filter.value
+      break
+    case 'location':
+      matches = filter.value === 'outside' ? leavesEu(integration.id) : !leavesEu(integration.id)
+      break
+    default:
+      return true
+  }
+  return filter.operator === 'is not' ? !matches : matches
+}
+
 export function IntegrationsSection() {
   const router = useRouter()
   const { t } = useI18n()
@@ -272,6 +307,10 @@ export function IntegrationsSection() {
     return key ? list.categories[key] : category
   }
   const [hoveredIntegration, setHoveredIntegration] = React.useState<string | null>(null)
+  const [filters, setFilters] = React.useState<ActiveFilter[]>([])
+  const [search, setSearch] = React.useState('')
+  // EU edition: which integrations send data outside the EU, for the "Data location" filter.
+  const { data: outsideEu } = useOutsideEuServices()
 
   const { data: integrationConnectionsResult, isLoading: connectionsLoading } = useIntegrationConnections()
   const { data: channelIntegrationsResult, isLoading: channelLoading } = useChannelIntegrations()
@@ -325,9 +364,59 @@ export function IntegrationsSection() {
     })
   }, [integrationConnectionsResult, channelIntegrationsResult, githubConnectionResult, connectorCatalogResult, workflowConnectionsResult, list])
 
+  const filterConfigs = React.useMemo<FilterConfig[]>(() => {
+    const label = (category: string) => {
+      const key = CATEGORY_LABEL_KEYS[category]
+      return key ? list.categories[key] : category
+    }
+    const present = new Set(integrations.map((integration) => integration.category))
+    const categories = [...CATEGORY_ORDER.filter((c) => present.has(c)), ...[...present].filter((c) => !CATEGORY_ORDER.includes(c))]
+    const configs: FilterConfig[] = [
+      {
+        field: 'status',
+        label: list.filters.status,
+        filterType: 'select',
+        options: [
+          { value: 'connected', label: list.connected },
+          { value: 'notConnected', label: list.filters.notConnected },
+        ],
+      },
+      {
+        field: 'category',
+        label: list.filters.category,
+        filterType: 'select',
+        options: categories.map((category) => ({ value: category, label: label(category) })),
+      },
+    ]
+    if (outsideEu?.enforced) {
+      configs.push({
+        field: 'location',
+        label: list.filters.dataLocation,
+        filterType: 'select',
+        options: [
+          { value: 'eu', label: list.filters.staysInEu },
+          { value: 'outside', label: list.filters.leavesEu },
+        ],
+      })
+    }
+    return configs
+  }, [integrations, list, outsideEu?.enforced])
+
+  const visibleIntegrations = React.useMemo(() => {
+    const leavesEu = (code: string) => Boolean(outsideEu?.enforced && outsideEuServiceFor(outsideEu, code))
+    const query = search.trim().toLowerCase()
+    return integrations.filter((integration) => {
+      if (!filters.every((filter) => matchesIntegrationFilter(integration, filter, leavesEu))) return false
+      if (!query) return true
+      const key = CATEGORY_LABEL_KEYS[integration.category]
+      const category = key ? list.categories[key] : integration.category
+      return [integration.name, integration.description, category].join(' ').toLowerCase().includes(query)
+    })
+  }, [integrations, filters, search, outsideEu, list])
+
   const { integrationsByCategory, sortedCategories } = React.useMemo(() => {
     const grouped: Record<string, Integration[]> = {}
-    integrations.forEach((integration) => {
+    visibleIntegrations.forEach((integration) => {
       if (!grouped[integration.category]) grouped[integration.category] = []
       grouped[integration.category].push(integration)
     })
@@ -336,7 +425,7 @@ export function IntegrationsSection() {
       if (!sorted.includes(cat)) sorted.push(cat)
     })
     return { integrationsByCategory: grouped, sortedCategories: sorted }
-  }, [integrations])
+  }, [visibleIntegrations])
 
   const scrollToCategory = (category: string) => {
     const element = document.getElementById(`category-${category.replace(/\s+/g, '-').toLowerCase()}`)
@@ -363,9 +452,11 @@ export function IntegrationsSection() {
           {/* Categories Section */}
           <div className="hidden md:flex md:w-60 md:shrink-0 py-6 md:pl-8 border-r border-border">
             <div className="sticky top-6 w-full">
-              <h2 className="text-[0.7rem] font-semibold text-muted-foreground tracking-wider mb-4 uppercase">
-                {list.categoriesHeading}
-              </h2>
+              {sortedCategories.length > 0 && (
+                <h2 className="text-[0.7rem] font-semibold text-muted-foreground tracking-wider mb-4 uppercase">
+                  {list.categoriesHeading}
+                </h2>
+              )}
               <div className="flex flex-col gap-1">
                 {sortedCategories.map((category) => (
                   <Button
@@ -373,7 +464,7 @@ export function IntegrationsSection() {
                     variant="ghost"
                     onClick={() => scrollToCategory(category)}
                     className={cn(
-                      'py-2 px-3 text-left text-sm border-none rounded-lg cursor-pointer transition-all -ml-3 mr-3',
+                      'justify-start py-2 px-3 text-left text-sm border-none rounded-lg cursor-pointer transition-all -ml-3 mr-3',
                       'hover:bg-accent hover:text-foreground',
                       'text-muted-foreground font-normal'
                     )}
@@ -387,8 +478,30 @@ export function IntegrationsSection() {
 
           {/* Integrations Content */}
           <div className="flex-1 p-4 md:p-6 md:pl-8">
-            {/* EU edition: integrations outside the EU that are switched off, and where to switch them on. */}
-            <OutsideEuNotice services={integrations.map((integration) => integration.id)} className="mb-6" />
+            <search className="flex items-center justify-between gap-2 mb-6">
+              <div className="flex min-w-0 items-center gap-2">
+                <FilterPills filters={filters} filterConfigs={filterConfigs} maxFilters={5} onFiltersChange={setFilters} />
+              </div>
+              <ExpandingSearchInput value={search} onChange={setSearch} placeholder={list.searchPlaceholder} />
+            </search>
+            {visibleIntegrations.length === 0 && (
+              <EmptyState
+                title={list.noMatchTitle}
+                description={list.noMatchDescription}
+                action={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setFilters([])
+                      setSearch('')
+                    }}
+                  >
+                    {list.clearFilters}
+                  </Button>
+                }
+              />
+            )}
             {sortedCategories.map((category, index) => (
               <div
                 key={category}

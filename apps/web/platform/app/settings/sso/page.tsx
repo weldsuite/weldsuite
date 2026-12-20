@@ -90,7 +90,7 @@ export default function SsoSettingsPage() {
       {!canManage && <InfoBanner variant="neutral">{ts.readOnlyNotice}</InfoBanner>}
 
       {oidc ? (
-        <div className="space-y-4">
+        <div className="divide-y">
           <SsoOidcConnectionStep config={config} oidc={oidc} canManage={canManage} />
           <SsoOidcDomainsStep oidc={oidc} canManage={canManage} />
           <SsoOidcSignInStep config={config} oidc={oidc} canManage={canManage} />
@@ -99,7 +99,7 @@ export default function SsoSettingsPage() {
         <>
           <SsoAddonCard />
 
-          <div className="space-y-4">
+          <div className="divide-y">
             <SsoDomainStep config={config} canManage={canManage} />
             <SsoConnectionStep config={config} canManage={canManage} />
             <SsoActivateStep config={config} canManage={canManage} />

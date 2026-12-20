@@ -171,6 +171,10 @@ export const MULTI_SELECT_LABELS = {
   remove: "Remove {label}",
 }
 
+export const SAVE_BAR_LABELS = {
+  unsaved: "You have unsaved changes.",
+}
+
 export const PAGE_TABS_LABELS = {
   moreTabs: "More tabs",
   moreCount: "+{count} more",

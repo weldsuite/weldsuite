@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Factory, Globe, FileText, Plus, Settings } from 'lucide-react';
+import { Globe, FileText, Plus, Settings } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
@@ -64,10 +64,7 @@ const PROVIDER_WEBSITE_HREF: Record<ConnectorProvider, string> = {
 };
 
 function ProviderIcon({ provider, alt }: Readonly<{ provider: ConnectorProvider; alt: string }>) {
-  if (provider === 'odoo') {
-    return <Factory className="h-7 w-7 text-muted-foreground" aria-label={alt} />;
-  }
-  if (provider === 'moneybird' || provider === 'picqer') {
+  if (provider === 'moneybird' || provider === 'picqer' || provider === 'odoo') {
     return (
       <img
         src={`https://icons.duckduckgo.com/ip3/${provider}.com.ico`}
@@ -76,7 +73,7 @@ function ProviderIcon({ provider, alt }: Readonly<{ provider: ConnectorProvider;
       />
     );
   }
-  return <BrandLogo slug={provider === 'woocommerce' ? 'woocommerce' : 'shopify'} alt={alt} />;
+  return <BrandLogo slug={provider === 'woocommerce' ? 'woocommerce-icon' : 'shopify'} alt={alt} />;
 }
 
 export function EcommerceConnectorSettingsPage({
@@ -149,6 +146,7 @@ export function EcommerceConnectorSettingsPage({
     <>
       <IntegrationDetailLayout
         name={copy.title}
+        outsideEuCode={provider}
         description={copy.description}
         category={category}
         icon={<ProviderIcon provider={provider} alt={copy.title} />}

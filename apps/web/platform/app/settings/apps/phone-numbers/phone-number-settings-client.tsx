@@ -82,7 +82,6 @@ import {
 import { isApiError } from '@weldsuite/api-client';
 import { tokensText } from './new-number/number-step';
 import { isFeatureAvailable } from '@/lib/edition';
-import { OutsideEuNotice } from '@/components/outside-eu/outside-eu-notice';
 
 interface PhoneNumberSettingsClientProps {
   phoneNumbers: VoipPhoneNumber[];
@@ -602,9 +601,6 @@ export function PhoneNumberSettingsClient({
         <h1 className="text-2xl font-semibold tracking-tight">{tp.title}</h1>
         <p className="text-muted-foreground">{tp.description}</p>
       </div>
-
-      {/* EU edition: telephony runs on Telnyx, outside the EU (ADR OPS-026). */}
-      <OutsideEuNotice services={['telnyx']} />
 
       <PendingPortsSection />
 

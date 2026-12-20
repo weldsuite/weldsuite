@@ -479,6 +479,7 @@ export default function GithubSettingsPage() {
     <>
       <IntegrationDetailLayout
         name={github.title}
+        outsideEuCode="github"
         description={github.subtitle}
         category="Developer Tools"
         icon={githubIcon}

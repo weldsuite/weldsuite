@@ -9,8 +9,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
-import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
@@ -99,26 +98,6 @@ function SettingsForm({ settings, canUpdate }: Readonly<{ settings: CommerceSett
 
   return (
     <div className="min-w-0 space-y-8">
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        {canUpdate && (
-          <div className="flex items-center gap-2">
-            {hasChanges && <span className="hidden text-xs text-muted-foreground sm:inline">{t.unsaved}</span>}
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={!hasChanges || update.isPending}
-              onClick={() => form.reset(toFormValues(settings))}
-            >
-              {getTranslations('common').actions.cancel}
-            </Button>
-            <Button size="sm" disabled={!hasChanges || update.isPending} onClick={() => void save()}>
-              {update.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
-              {update.isPending ? t.saving : t.save}
-            </Button>
-          </div>
-        )}
-      </div>
-
       {!canUpdate && <InfoBanner variant="info">{t.readOnly}</InfoBanner>}
 
       <Form {...form}>
@@ -190,6 +169,17 @@ function SettingsForm({ settings, canUpdate }: Readonly<{ settings: CommerceSett
           </fieldset>
         </form>
       </Form>
+
+      {canUpdate && (
+        <FloatingSaveBar
+          dirty={hasChanges}
+          saving={update.isPending}
+          onSave={() => void save()}
+          onCancel={() => form.reset(toFormValues(settings))}
+          saveLabel={t.save}
+          message={t.unsaved}
+        />
+      )}
     </div>
   );
 }

@@ -14,12 +14,25 @@ vi.mock('@/lib/router', () => ({
   ),
 }));
 const desk = vi.hoisted(() => ({ installed: true }));
+// The integration page's "switched off outside the EU" line: nothing switched off here.
+vi.mock('@/hooks/queries/use-outside-eu-queries', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/queries/use-outside-eu-queries')>()),
+  useOutsideEuServices: () => ({ data: undefined }),
+  useOutsideEuServiceFor: () => null,
+}));
 vi.mock('@/hooks/use-app-access', () => ({ useAppAccess: () => ({ isInstalled: desk.installed, isLoading: false }) }));
 vi.mock('@/app/welddesk/settings/integrations/slack/helpdesk-slack-section', () => ({
   HelpdeskSlackSection: () => <p>helpdesk channel</p>,
 }));
+vi.mock('../workflow/use-workflow-connection', () => ({ useWorkflowConnection: () => ({}) }));
 vi.mock('../workflow/workflow-connection-section', () => ({
-  WorkflowConnectionSection: ({ type }: { type: string }) => <p>workflow actions for {type}</p>,
+  WorkflowConnectionAction: () => <button type="button">workflow connect</button>,
+  WorkflowConnectionSectionView: ({ type, showAction }: { type: string; showAction?: boolean }) => (
+    <p>
+      workflow actions for {type}
+      {showAction === false ? '' : ' with its button'}
+    </p>
+  ),
 }));
 
 import { en } from '@weldsuite/i18n/locales/en';
@@ -39,6 +52,13 @@ describe('Settings → Integrations → Slack', () => {
     expect(screen.getByRole('heading', { name: 'Slack' })).toBeInTheDocument();
     expect(screen.getByText(en.settings.integrations.slackPage.overview)).toBeInTheDocument();
     expect(screen.getByText('helpdesk channel')).toBeInTheDocument();
+    expect(screen.getByText('workflow actions for slack')).toBeInTheDocument();
+  });
+
+  it("puts the workflow connection's button in the header, not in its section", () => {
+    render(<SlackIntegrationPage />);
+    const header = screen.getByRole('heading', { name: 'Slack' }).closest('.justify-between');
+    expect(header).toContainElement(screen.getByRole('button', { name: 'workflow connect' }));
     expect(screen.getByText('workflow actions for slack')).toBeInTheDocument();
   });
 

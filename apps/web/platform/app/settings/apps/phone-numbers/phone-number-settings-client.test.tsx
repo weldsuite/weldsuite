@@ -40,7 +40,6 @@ vi.mock('@/lib/edition', () => ({
   isFeatureAvailable: (feature: string) =>
     feature === 'call-recording' ? mocks.recordingAvailable.value : mocks.purchaseAvailable.value,
 }));
-vi.mock('@/components/outside-eu/outside-eu-notice', () => ({ OutsideEuNotice: () => null }));
 // The dialog has its own tests: here it only shows which number is being fixed.
 vi.mock('./resubmit-verification-dialog', () => ({
   ResubmitVerificationDialog: ({

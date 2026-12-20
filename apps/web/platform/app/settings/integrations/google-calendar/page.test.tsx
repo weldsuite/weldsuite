@@ -20,10 +20,17 @@ vi.mock('@/hooks/queries/use-integration-queries', () => ({
   useTriggerSync: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('@/components/outside-eu/outside-eu-notice', () => ({
-  OutsideEuNotice: ({ services }: { services: string[] }) => <p>outside the EU: {services.join(', ')}</p>,
+  OutsideEuSwitchedOff: ({ code }: { code: string }) => <p>switched off outside the EU: {code}</p>,
 }));
+vi.mock('../workflow/use-workflow-connection', () => ({ useWorkflowConnection: () => ({}) }));
 vi.mock('../workflow/workflow-connection-section', () => ({
-  WorkflowConnectionSection: ({ type }: { type: string }) => <p>workflow actions for {type}</p>,
+  WorkflowConnectionAction: () => <button type="button">workflow connect</button>,
+  WorkflowConnectionSectionView: ({ type, showAction }: { type: string; showAction?: boolean }) => (
+    <p>
+      workflow actions for {type}
+      {showAction ? ' with its connect button' : ''}
+    </p>
+  ),
 }));
 
 import { en } from '@weldsuite/i18n/locales/en';
@@ -50,14 +57,18 @@ describe('Settings → Integrations → Google Calendar', () => {
     render(<GoogleCalendarSettingsPage />);
     expect(connectButton()).toBeInTheDocument();
     expect(screen.getByText(copy.connectDescription)).toBeInTheDocument();
-    expect(screen.getByText('outside the EU: google_calendar')).toBeInTheDocument();
-    expect(screen.getByText('workflow actions for google_calendar')).toBeInTheDocument();
+    expect(screen.getByText('switched off outside the EU: google_calendar')).toBeInTheDocument();
+    // The calendar sync's Connect is in the header; the workflow section keeps its own button.
+    expect(screen.getByText('workflow actions for google_calendar with its connect button')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'workflow connect' })).toBeNull();
   });
 
   it('keeps only the workflow connection while the install has no Google OAuth client', () => {
     euInstall(['integration-sync', 'google-calendar-sync']);
     render(<GoogleCalendarSettingsPage />);
     expect(connectButton()).toBeNull();
+    // The workflow connection is the page's one connect: its button moves to the header.
+    expect(screen.getByRole('button', { name: 'workflow connect' })).toBeInTheDocument();
     expect(screen.getByText('workflow actions for google_calendar')).toBeInTheDocument();
   });
 

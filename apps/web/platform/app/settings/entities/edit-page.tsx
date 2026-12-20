@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { AlertCircle, ArrowLeft, Building2, Calculator } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -367,6 +368,7 @@ export default function EditEntityPage() {
         <EntityDetailsForm
           key={entity.id}
           entity={entity}
+          active={activeTab === 'details'}
           canUpdate={canUpdate}
           canRevealTaxIds={canRevealTaxIds}
           language={language || 'en'}
@@ -388,6 +390,8 @@ export default function EditEntityPage() {
 
 interface EntityDetailsFormProps {
   entity: AccountingEntity;
+  /** The details tab is open: the form stays mounted on the other tab, its save bar does not. */
+  active: boolean;
   canUpdate: boolean;
   canRevealTaxIds: boolean;
   language: string;
@@ -401,6 +405,7 @@ interface EntityDetailsFormProps {
 
 function EntityDetailsForm({
   entity,
+  active,
   canUpdate,
   canRevealTaxIds,
   language,
@@ -488,7 +493,7 @@ function EntityDetailsForm({
 
   return (
     <>
-      <form onSubmit={form.handleSubmit(submit)} className="space-y-6">
+      <form id="entity-details" onSubmit={form.handleSubmit(submit)} className="space-y-6">
         <Card>
           <CardHeader>
             <CardTitle>{te.general}</CardTitle>
@@ -755,12 +760,14 @@ function EntityDetailsForm({
           </CardContent>
         </Card>
 
-        {canUpdate && (
-          <div className="flex justify-end">
-            <Button type="submit" disabled={updateEntity.isPending}>
-              {updateEntity.isPending ? te.saving : te.save}
-            </Button>
-          </div>
+        {canUpdate && active && (
+          <FloatingSaveBar
+            formId="entity-details"
+            dirty={form.formState.isDirty}
+            saving={updateEntity.isPending}
+            onCancel={() => form.reset(initial)}
+            saveLabel={te.save}
+          />
         )}
       </form>
 

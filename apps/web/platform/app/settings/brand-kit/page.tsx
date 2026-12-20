@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import type { BrandKit, BrandKitInput } from '@weldsuite/app-api-client/schemas/presentations';
 import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FormField } from '@weldsuite/ui/components/form-field';
@@ -44,6 +45,9 @@ const DEFAULT_COLORS: Record<(typeof SLOTS)[number], string> = {
   folHlink: '7C3AED',
 };
 
+/** The heading and body font a new kit starts with. */
+const DEFAULT_FONT = 'Calibri'; // i18n-ignore: a font name
+
 export default function BrandKitPage() {
   const { t } = useI18n();
   const tb = t.weldslides.brandKit;
@@ -60,11 +64,22 @@ function BrandKitForm({ kit }: { kit: BrandKit | null }) {
   const canManage = useCan('settings:manage');
   const { save, remove } = useBrandKitMutations();
   const { uploadFile, isUploading } = useFileUpload({ folder: 'weldslides', maxFileSize: MAX_LOGO_BYTES, allowedTypes: ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'] });
-  const [name, setName] = useState(kit?.name ?? '');
-  const [logos, setLogos] = useState<BrandKitInput['logos']>(kit?.logos ?? []);
-  const [colors, setColors] = useState<Record<string, string>>({ ...DEFAULT_COLORS, ...(kit?.colors ?? {}) });
-  const [heading, setHeading] = useState(kit?.fonts.heading ?? 'Calibri');
-  const [body, setBody] = useState(kit?.fonts.body ?? 'Calibri');
+  // What the form starts from (the saved kit, or the defaults): Cancel goes back to it.
+  const initial = useMemo(
+    () => ({
+      name: kit?.name ?? '',
+      logos: kit?.logos ?? [],
+      colors: { ...DEFAULT_COLORS, ...kit?.colors } as Record<string, string>,
+      heading: kit?.fonts.heading ?? DEFAULT_FONT,
+      body: kit?.fonts.body ?? DEFAULT_FONT,
+    }),
+    [kit],
+  );
+  const [name, setName] = useState(initial.name);
+  const [logos, setLogos] = useState<BrandKitInput['logos']>(initial.logos);
+  const [colors, setColors] = useState<Record<string, string>>(initial.colors);
+  const [heading, setHeading] = useState(initial.heading);
+  const [body, setBody] = useState(initial.body);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const picking = useRef<(typeof VARIANTS)[number]>('light');
   const input = useRef<HTMLInputElement>(null);
@@ -72,6 +87,14 @@ function BrandKitForm({ kit }: { kit: BrandKit | null }) {
   const invalid = useMemo(() => SLOTS.filter((slot) => !HEX.test(colors[slot] ?? '')), [colors]);
   const ready = name.trim().length > 0 && invalid.length === 0 && heading.trim() && body.trim();
   const ro = !canManage;
+  const dirty = JSON.stringify({ name, logos, colors, heading, body }) !== JSON.stringify(initial);
+  const cancel = () => {
+    setName(initial.name);
+    setLogos(initial.logos);
+    setColors(initial.colors);
+    setHeading(initial.heading);
+    setBody(initial.body);
+  };
 
   const upload = async (file: File | undefined) => {
     if (!file) return;
@@ -94,6 +117,7 @@ function BrandKitForm({ kit }: { kit: BrandKit | null }) {
 
   return (
     <form
+      id="brand-kit"
       className="min-w-0 space-y-5"
       onSubmit={(e) => {
         e.preventDefault();
@@ -202,19 +226,22 @@ function BrandKitForm({ kit }: { kit: BrandKit | null }) {
         </div>
       </Section>
 
-      {!ro && (
-        <div className="flex items-center justify-between gap-2">
-          {kit ? (
-            <Button type="button" variant="ghost" className="text-destructive" disabled={remove.isPending} onClick={() => setConfirmRemove(true)}>
-              {tb.remove}
-            </Button>
-          ) : (
-            <span />
-          )}
-          <Button type="submit" disabled={!ready || save.isPending || isUploading}>
-            {tb.save}
+      {!ro && kit ? (
+        <div>
+          <Button type="button" variant="ghost" className="text-destructive" disabled={remove.isPending} onClick={() => setConfirmRemove(true)}>
+            {tb.remove}
           </Button>
         </div>
+      ) : null}
+      {!ro && (
+        <FloatingSaveBar
+          formId="brand-kit"
+          dirty={dirty}
+          saving={save.isPending}
+          saveDisabled={!ready || isUploading}
+          onCancel={cancel}
+          saveLabel={tb.save}
+        />
       )}
 
       <ConfirmDialog

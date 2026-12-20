@@ -132,6 +132,9 @@ export const uiLibrary = {
     remove: 'Remove {label}',
   },
   pageTabs: { moreTabs: 'More tabs', moreCount: '+{count} more' },
+  saveBar: {
+    unsaved: 'You have unsaved changes.',
+  },
   sidebar: {
     title: 'Sidebar',
     description: 'Displays the mobile sidebar.',

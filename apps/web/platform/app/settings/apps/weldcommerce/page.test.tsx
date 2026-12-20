@@ -102,10 +102,10 @@ describe('WeldCommerceSettingsPage', () => {
     expect(screen.getByText(/The next order gets WC-1001/)).toBeTruthy();
   });
 
-  it('keeps Save off until something changed, and previews a changed prefix', async () => {
+  it('shows Save only once something changed, and previews a changed prefix', async () => {
     const user = userEvent.setup();
     render(<WeldCommerceSettingsPage />);
-    expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty('disabled', true);
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
     await user.clear(screen.getByLabelText('Order number prefix'));
     await user.type(screen.getByLabelText('Order number prefix'), 'SO-');
     expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty('disabled', false);

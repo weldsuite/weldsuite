@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { ReplenishmentSettings, SalesHistoryImport } from '@weldsuite/app-api-client/schemas/replenishment';
 import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
@@ -110,7 +111,7 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form id="weldstash-replenishment-settings" onSubmit={form.handleSubmit(onSubmit)}>
         <SectionCard title={t.title} description={t.description}>
           <div className="space-y-5">
             <FormField
@@ -210,9 +211,13 @@ function SettingsForm({ settings }: Readonly<{ settings: ReplenishmentSettings }
             </div>
 
             {canManage ? (
-              <Button type="submit" disabled={update.isPending || !form.formState.isDirty}>
-                {update.isPending ? t.saving : t.save}
-              </Button>
+              <FloatingSaveBar
+                formId="weldstash-replenishment-settings"
+                dirty={form.formState.isDirty}
+                saving={update.isPending}
+                onCancel={() => form.reset(settingsToForm(settings))}
+                saveLabel={t.save}
+              />
             ) : (
               <p className="text-sm text-muted-foreground">{t.readOnly}</p>
             )}

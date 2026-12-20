@@ -1,8 +1,9 @@
 
 import * as React from "react"
 import { useTranslations } from '@weldsuite/i18n/client'
-import { Upload, Loader2, Check, ChevronsUpDown } from "lucide-react"
+import { Upload, Check, ChevronsUpDown } from "lucide-react"
 import { Button } from "@weldsuite/ui/components/button"
+import { FloatingSaveBar } from "@weldsuite/ui/components/floating-save-bar"
 import { Input } from "@weldsuite/ui/components/input"
 import { Label } from "@weldsuite/ui/components/label"
 import { Textarea } from "@weldsuite/ui/components/textarea"
@@ -35,7 +36,10 @@ export interface ProfileData {
 interface ProfileSectionProps {
   profileData: ProfileData
   profileChanged: boolean
+  /** A save or an avatar upload is running: the avatar and file buttons wait. */
   loading: boolean
+  /** The profile is being saved: the save bar stays up with its spinner. Defaults to `loading`. */
+  profileSaving?: boolean
   fileInputRef: React.RefObject<HTMLInputElement | null>
   onProfileChange: (field: keyof ProfileData, value: string) => void
   onProfileSave: () => void
@@ -47,6 +51,7 @@ export function ProfileSection({
   profileData,
   profileChanged,
   loading,
+  profileSaving = loading,
   fileInputRef,
   onProfileChange,
   onProfileSave,
@@ -264,33 +269,15 @@ export function ProfileSection({
               </PopoverContent>
             </Popover>
           </div>
-          {profileChanged && (
-            <div className="flex items-center justify-end gap-2 pt-4">
-              <Button
-                variant="outline"
-                size="sm"
-                className="shadow-none"
-                onClick={onProfileCancel}
-              >
-                {t('sweep.settings.profile.cancel')}
-              </Button>
-              <Button
-                size="sm"
-                className="shadow-none"
-                onClick={onProfileSave}
-                disabled={loading || hasProfileErrors(errors)}
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {t('sweep.settings.profile.saving')}
-                  </>
-                ) : (
-                  t('sweep.settings.profile.saveChanges')
-                )}
-              </Button>
-            </div>
-          )}
+          <FloatingSaveBar
+            dirty={profileChanged}
+            saving={profileSaving}
+            saveDisabled={hasProfileErrors(errors)}
+            onSave={onProfileSave}
+            onCancel={onProfileCancel}
+            saveLabel={t('sweep.settings.profile.saveChanges')}
+            cancelLabel={t('sweep.settings.profile.cancel')}
+          />
         </div>
       </div>
     </div>

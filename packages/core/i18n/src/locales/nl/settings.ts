@@ -156,6 +156,8 @@ export const settings = {
       },
       language: {
         title: 'Taal',
+        searchPlaceholder: 'Taal zoeken...',
+        noResults: 'Geen taal gevonden.',
       },
       messages: {
         themeError: 'Kan themavoorkeur niet opslaan',
@@ -1215,6 +1217,18 @@ export const settings = {
         noneOfferedTitle: 'Nog geen integraties in deze editie',
         noneOfferedDescription: 'Integraties met andere diensten hebben services nodig die deze editie nog niet draait.',
         connected: 'Verbonden',
+        searchPlaceholder: 'Integraties zoeken',
+        filters: {
+          status: 'Status',
+          notConnected: 'Niet verbonden',
+          category: 'Categorie',
+          dataLocation: 'Gegevenslocatie',
+          staysInEu: 'Blijft in de EU',
+          leavesEu: 'Verlaat de EU',
+        },
+        noMatchTitle: 'Geen integraties gevonden',
+        noMatchDescription: 'Probeer een andere zoekterm of haal een filter weg',
+        clearFilters: 'Filters wissen',
         categories: {
           crm: 'CRM',
           ecommerce: 'E-commerce',
@@ -2045,6 +2059,8 @@ export const settings = {
       loadFailed: 'De juridische entiteiten konden niet worden geladen.',
       retry: 'Opnieuw proberen',
       add: 'Juridische entiteit toevoegen',
+      searchPlaceholder: 'Juridische entiteiten zoeken',
+      clearSearch: 'Zoekopdracht wissen',
       filters: {
         status: 'Status',
         active: 'Actief',
@@ -2071,6 +2087,7 @@ export const settings = {
         description: 'Voeg je bedrijf toe. De eerste juridische entiteit wordt de standaard.',
         archivedTitle: 'Geen juridische entiteiten gevonden',
         archivedDescription: 'Er zijn geen gearchiveerde juridische entiteiten. Verwijder het filter om de actieve te zien.',
+        noMatchDescription: 'Probeer een andere zoekterm of haal het filter weg.',
       },
       create: {
         title: 'Juridische entiteit toevoegen',
@@ -3888,6 +3905,8 @@ export const settings = {
       loading: 'Laden...',
       noTemplates: 'Nog geen sjablonen.',
       noTemplatesForEntity: 'Nog geen sjablonen voor {entity}.',
+      searchPlaceholder: 'Sjablonen zoeken',
+      noMatch: 'Geen sjablonen gevonden voor je zoekopdracht.',
       openMenu: 'Menu openen',
       menu: {
         edit: 'Bewerken',
@@ -4012,6 +4031,12 @@ export const settings = {
       emptyDescription: 'Maak uw eerste webhook aan om events op uw endpoint te ontvangen',
       create: 'Webhook aanmaken',
       searchPlaceholder: 'Webhooks zoeken...',
+      filters: {
+        event: 'Gebeurtenis',
+      },
+      noMatchTitle: 'Geen webhooks gevonden',
+      noMatchDescription: 'Probeer een andere zoekterm of haal een filter weg',
+      clearFilters: 'Filters wissen',
       columns: {
         name: 'Naam',
         url: 'URL',
@@ -4257,6 +4282,28 @@ export const settings = {
       leavesEu: 'Verlaat de EU',
       statusOn: 'Aan',
       statusOff: 'Uit',
+      searchPlaceholder: 'Diensten zoeken...',
+      filters: {
+        status: 'Status',
+        account: 'Account',
+        category: 'Categorie',
+      },
+      account: {
+        weldsuite: 'Account van WeldSuite',
+        workspace: 'Je eigen account',
+      },
+      categories: {
+        communication: 'Communicatie',
+        productivity: 'Productiviteit',
+        crm: 'CRM',
+        developerTools: 'Ontwikkeltools',
+        ecommerce: 'E-commerce',
+        domains: 'Domeinen',
+        other: 'Overig',
+      },
+      noMatchTitle: 'Geen diensten gevonden',
+      noMatchDescription: 'Probeer een andere zoekterm of filter.',
+      clearFilters: 'Filters wissen',
       sections: {
         weldsuite: {
           title: 'Op het account van WeldSuite',
@@ -4297,6 +4344,8 @@ export const settings = {
         off: 'Deze diensten draaien buiten de EU en staan uit voor deze werkruimte, dus de functies die ze nodig hebben werken niet. Een eigenaar of beheerder van de werkruimte kan ze aanzetten.',
         on: 'Gebruikt {services}, buiten de EU, zoals aangezet voor deze werkruimte.',
         link: 'Diensten buiten de EU',
+        switchedOff: 'Uitgezet bij {link}. Zet het daar aan om het te koppelen.',
+        switchedOffReadOnly: 'Uitgezet bij {link}. Een eigenaar of beheerder van de werkruimte kan het daar aanzetten.',
       },
       countries: {
         US: 'Verenigde Staten',

@@ -1,10 +1,10 @@
 import { useEffect, useMemo } from 'react';
 import { useForm, type FieldPath } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2, ShieldOff } from 'lucide-react';
+import { ShieldOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
-import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
@@ -156,7 +156,7 @@ function PolicyForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={onSubmit} className="max-w-2xl space-y-10" aria-label={ts.title}>
+      <form id="weldmerge-security" onSubmit={onSubmit} className="max-w-2xl space-y-10" aria-label={ts.title}>
         {settings.data.githubChecks === 'missing' && (
           <InfoBanner variant="warning">{ts.githubChecksMissing}</InfoBanner>
         )}
@@ -331,15 +331,14 @@ function PolicyForm() {
         </fieldset>
 
         {canManage && (
-          <div className="flex items-center gap-2">
-            <Button type="submit" disabled={!form.formState.isDirty || update.isPending}>
-              {update.isPending && <Loader2 className="animate-spin" />}
-              {ts.save}
-            </Button>
-            <Button type="button" variant="outline" onClick={() => form.reset()} disabled={!form.formState.isDirty || update.isPending}>
-              {ts.reset}
-            </Button>
-          </div>
+          <FloatingSaveBar
+            formId="weldmerge-security"
+            dirty={form.formState.isDirty}
+            saving={update.isPending}
+            onCancel={() => form.reset()}
+            saveLabel={ts.save}
+            cancelLabel={ts.reset}
+          />
         )}
       </form>
     </Form>

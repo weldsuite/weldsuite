@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import {
+  Calendar,
   Loader2,
   RefreshCw,
   CheckCircle2,
@@ -14,8 +15,8 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { IntegrationDetailLayout } from '@/components/settings';
 import { isFeatureAvailable } from '@/lib/edition';
-import { OutsideEuNotice } from '@/components/outside-eu/outside-eu-notice';
-import { WorkflowConnectionSection } from '../workflow/workflow-connection-section';
+import { useWorkflowConnection } from '../workflow/use-workflow-connection';
+import { WorkflowConnectionAction, WorkflowConnectionSectionView } from '../workflow/workflow-connection-section';
 import { connectErrorMessage } from '../connect-error';
 import {
   Table,
@@ -92,6 +93,15 @@ function syncTriggerLabel(triggeredBy: string, labels: SyncTriggerLabels): strin
   }
 }
 
+const googleIcon = (
+  <img
+    src="https://api.iconify.design/logos/google-icon.svg"
+    className="h-4 w-4"
+    // i18n-ignore: brand name
+    alt="Google"
+  />
+);
+
 const googleCalendarIcon = (
   <img
     src="https://api.iconify.design/logos/google-calendar.svg"
@@ -111,6 +121,7 @@ export default function GoogleCalendarSettingsPage() {
   const connectMutation = useConnectProvider();
   const disconnectMutation = useDisconnectIntegration();
   const syncMutation = useTriggerSync();
+  const workflow = useWorkflowConnection('google_calendar', ts.title);
 
   const connections = connectionsResult?.data;
   const gcalConnection = connections?.find(c => c.provider === 'google_calendar');
@@ -167,8 +178,10 @@ export default function GoogleCalendarSettingsPage() {
     <>
       <IntegrationDetailLayout
         name={ts.title}
+        outsideEuCode="google_calendar"
         description={ts.description}
         category={t.settings.integrations.list.categories.calendar}
+        categoryIcon={Calendar}
         icon={googleCalendarIcon}
         connected={connected}
         canManage={syncAvailable}
@@ -178,6 +191,9 @@ export default function GoogleCalendarSettingsPage() {
         onConnect={handleConnect}
         onDisconnect={() => setDisconnectOpen(true)}
         provider="Google"
+        providerIcon={googleIcon}
+        // Without the sync, the workflow connection is the page's one connect: its button sits in the header.
+        headerAction={syncAvailable ? undefined : <WorkflowConnectionAction state={workflow} />}
         resources={[
           { label: st('sweep.settings.integrationConnectionCard.website'), href: 'https://calendar.google.com', icon: Globe },
           { label: st('sweep.settings.integrationConnectionCard.documentation'), href: 'https://developers.google.com/calendar', icon: FileText },
@@ -188,8 +204,6 @@ export default function GoogleCalendarSettingsPage() {
             : format(t.settings.integrations.workflowConnections.overview, { provider: ts.title })
         }
       >
-        {/* EU edition: the sync and the workflow steps call Google, outside the EU (ADR OPS-026). */}
-        <OutsideEuNotice services={['google_calendar']} className="mb-10" />
         {connected && gcalConnection && (
           <div>
             <hr className="border-border/70 mb-10" />
@@ -316,7 +330,12 @@ export default function GoogleCalendarSettingsPage() {
             </div>
           </div>
         )}
-        <WorkflowConnectionSection type="google_calendar" providerName={ts.title} />
+        <WorkflowConnectionSectionView
+          state={workflow}
+          type="google_calendar"
+          providerName={ts.title}
+          showAction={syncAvailable}
+        />
       </IntegrationDetailLayout>
 
       {/* Disconnect confirmation */}

@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { SettingRow, SettingsPage, SettingsSection } from '@weldsuite/ui/components/settings-layout';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
+import { SettingRow, SettingsSection } from '@weldsuite/ui/components/settings-layout';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
 import { useAiProviderName } from '@/components/ai/ai-meta-badge';
 import { useAiSettings, useUpdateAiSettings } from '@/hooks/queries/use-ai-settings-queries';
@@ -88,22 +88,22 @@ function AiSettingsForm({
     });
   };
 
+  // Plain page header, as on the other settings pages; Save and Cancel float
+  // at the bottom of the screen.
   return (
-    <SettingsPage
-      title={ta.title}
-      description={ta.description}
-      hasChanges={pending !== null}
-      saving={update.isPending}
-      onSave={save}
-      onCancel={() => setDraft({ defaultProvider: settings.defaultProvider, features: {} })}
-    >
+    <div className="space-y-10">
+      <div className="min-w-0 space-y-2">
+        <h1 className="text-2xl font-semibold tracking-tight">{ta.title}</h1>
+        <p className="text-muted-foreground">{ta.description}</p>
+      </div>
+
       <SettingsSection title={ta.providers.title} description={ta.providers.description}>
-        <div className="space-y-3">
+        <div className="divide-y rounded-xl border">
           {settings.providers.map((provider) => (
             <ProviderCard key={provider.id} provider={provider} canManage={settings.canManage} />
           ))}
         </div>
-        <InfoBanner variant="neutral">{ta.providers.disabledNote}</InfoBanner>
+        <p className="text-sm text-muted-foreground">{ta.providers.disabledNote}</p>
       </SettingsSection>
 
       <SettingsSection title={ta.default.title} description={ta.default.description}>
@@ -144,6 +144,14 @@ function AiSettingsForm({
       </SettingsSection>
 
       <UsageSection />
-    </SettingsPage>
+      {settings.canManage && (
+        <FloatingSaveBar
+          dirty={pending !== null}
+          saving={update.isPending}
+          onSave={save}
+          onCancel={() => setDraft({ defaultProvider: settings.defaultProvider, features: {} })}
+        />
+      )}
+    </div>
   );
 }

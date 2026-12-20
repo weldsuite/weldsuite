@@ -20,6 +20,11 @@ export const WIDGETS_BY_MODULE: Record<WidgetModule, HomeWidgetDefinition[]> = W
 
 export type NullableSlot = HomeWidgetSlot | null;
 
+/** The code `AppIcon` knows a widget's app by: WeldSocial's assets are keyed by its route, `social`. */
+export function widgetAppIcon(module: WidgetModule): string {
+  return module === 'weldsocial' ? 'social' : module;
+}
+
 /** Default = no widgets picked. Home shows a setup CTA instead. */
 export function emptySlots(): [NullableSlot, NullableSlot] {
   return [null, null];

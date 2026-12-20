@@ -3,9 +3,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
 import type { LegalEntity, UpdateLegalEntityInput } from '@weldsuite/app-api-client/schemas/legal-entities';
-import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
@@ -217,7 +216,7 @@ export function GeneralTab({ entity, canEdit }: Readonly<GeneralTabProps>) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-3xl space-y-6">
+      <form id="legal-entity-general" onSubmit={form.handleSubmit(onSubmit)} className="max-w-3xl space-y-6">
         {!canEdit && <InfoBanner variant="neutral">{tg.readOnly}</InfoBanner>}
         <ErrorBanner error={submitError} onDismiss={() => setSubmitError(null)} />
         <fieldset disabled={!canEdit} className="min-w-0 space-y-6">
@@ -364,12 +363,13 @@ export function GeneralTab({ entity, canEdit }: Readonly<GeneralTabProps>) {
         </fieldset>
 
         {canEdit && (
-          <div className="flex justify-end">
-            <Button type="submit" disabled={update.isPending || !form.formState.isDirty}>
-              {update.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {tg.save}
-            </Button>
-          </div>
+          <FloatingSaveBar
+            formId="legal-entity-general"
+            dirty={form.formState.isDirty}
+            saving={update.isPending}
+            onCancel={() => form.reset(toFormValues(entity))}
+            saveLabel={tg.save}
+          />
         )}
       </form>
     </Form>

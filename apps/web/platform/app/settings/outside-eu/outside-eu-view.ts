@@ -38,13 +38,88 @@ export function switchedOnText(
   return user ? fill(strings.enabledBy, { user, date }) : null;
 }
 
-/** The services in their two groups: WeldSuite's account first, then what the workspace connects. */
-export function groupServices(services: readonly OutsideEuService[]): {
-  weldsuite: OutsideEuService[];
-  workspace: OutsideEuService[];
-} {
-  return {
-    weldsuite: services.filter((s) => s.account === 'weldsuite'),
-    workspace: services.filter((s) => s.account === 'workspace'),
-  };
+/** The groups the page lists services in, in this order. */
+export const SERVICE_CATEGORIES = [
+  'communication',
+  'productivity',
+  'crm',
+  'developerTools',
+  'ecommerce',
+  'domains',
+  'other',
+] as const;
+export type ServiceCategory = (typeof SERVICE_CATEGORIES)[number];
+
+const CATEGORY_OF: Readonly<Record<string, ServiceCategory>> = {
+  telnyx: 'communication',
+  twilio: 'communication',
+  slack: 'communication',
+  discord: 'communication',
+  google: 'productivity',
+  microsoft: 'productivity',
+  notion: 'productivity',
+  airtable: 'productivity',
+  asana: 'productivity',
+  hubspot: 'crm',
+  attio: 'crm',
+  github: 'developerTools',
+  gitlab: 'developerTools',
+  atlassian: 'developerTools',
+  shopify: 'ecommerce',
+  cloudflare: 'domains',
+};
+
+/** A service's group; "other" for one a newer backend added. */
+export function categoryOf(service: Pick<OutsideEuService, 'id'>): ServiceCategory {
+  return CATEGORY_OF[service.id] ?? 'other';
+}
+
+/** The services by group, in `SERVICE_CATEGORIES` order, leaving out empty groups. */
+export function groupByCategory(
+  services: readonly OutsideEuService[],
+): Array<{ category: ServiceCategory; services: OutsideEuService[] }> {
+  return SERVICE_CATEGORIES.map((category) => ({
+    category,
+    services: services.filter((s) => categoryOf(s) === category),
+  })).filter((group) => group.services.length > 0);
+}
+
+/** Whether a service passes one filter pill; a pill without a value lets everything through. */
+export function matchesServiceFilter(
+  service: OutsideEuService,
+  filter: { field: string; operator: string; value?: string | null },
+): boolean {
+  if (!filter.value) return true;
+  let matches: boolean;
+  switch (filter.field) {
+    case 'status':
+      matches = filter.value === 'on' ? service.enabled : !service.enabled;
+      break;
+    case 'account':
+      matches = service.account === filter.value;
+      break;
+    case 'category':
+      matches = categoryOf(service) === filter.value;
+      break;
+    default:
+      return true;
+  }
+  return filter.operator === 'is not' ? !matches : matches;
+}
+
+/** Whether the search text appears in the service's name, company, data or uses (translated). */
+export function matchesServiceSearch(strings: OutsideEuStrings, service: OutsideEuService, query: string): boolean {
+  const q = query.trim().toLocaleLowerCase();
+  if (!q) return true;
+  return [
+    service.name,
+    service.company,
+    countryName(strings, service.country),
+    serviceData(strings, service),
+    strings.categories[categoryOf(service)],
+    ...service.uses.map((use) => labelOfUse(strings, use)),
+  ]
+    .join(' ')
+    .toLocaleLowerCase()
+    .includes(q);
 }
