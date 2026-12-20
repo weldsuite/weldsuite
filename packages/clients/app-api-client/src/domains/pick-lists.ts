@@ -1,5 +1,5 @@
 /**
- * App-API pick lists domain — generate / pick / pack / ship.
+ * App-API pick lists domain — generate / start / pick / complete / pack / ship.
  */
 
 import type { ClientApi, DataResponse, ListResponse } from '../types';
@@ -124,7 +124,10 @@ export function createPickListsApi(api: ClientApi) {
       return `/pick-lists/${id}/packing-slip`;
     },
 
-    /** Ship a packed list: issues the stock and fulfils the order. No carrier is called. */
+    /**
+     * Ship a packed list: issues the picked stock and fulfils the order. Labelled
+     * parcels (PostNL/DHL, created beforehand) ship with it; the list itself calls no carrier.
+     */
     ship(id: string): Promise<DataResponse<{
       id: string;
       status: string;

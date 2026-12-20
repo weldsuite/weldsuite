@@ -1,6 +1,9 @@
 ---
 title: Pick lists, packing and shipping
-description: Generate pick lists for orders, pack them, print packing slips, create PostNL or DHL Parcel labels, mark orders as shipped and follow each parcel.
+description: Generate pick lists for orders, pick them by scanning, pack them, print packing slips, create PostNL or DHL Parcel labels, mark orders as shipped and follow each parcel.
+screenshots_todo:
+  - file: weldstash-picking-screen.png
+    shows: The picking screen of a pick list in progress, with the scan field on top, two line cards (location, product, SKU, quantity, Mark picked, Short pick and Skip line) and the Complete pick list button at the bottom
 ---
 
 A pick list tells your warehouse what to collect for an order. Once it is picked, you pack it, create shipping labels if you use a carrier, and mark it as shipped. {% .lead %}
@@ -20,22 +23,33 @@ WeldStash lists the order's items and sets the stock aside for them: it moves fr
 
 The **Pick lists** page shows each list's number, status, progress (items picked out of the total), assignee and number of orders. Click a list to see its items. While a list is not started yet, you can assign it to someone from its panel with **Assign**.
 
-{% callout title="Picking" %}
-WeldStash has no screen for confirming picked items yet. When every item on a list is picked, its status becomes **Completed** and it moves to **Packing**.
-{% /callout %}
+---
+
+## Pick the items
+
+Open a pick list that is **Pending**, **Assigned** or **In progress** and click **Start picking** (it says **Continue picking** once picking has begun). You find the button in the list's row on the **Pick lists** page and in its panel. The picking screen opens and starts the list.
+
+Each line shows where the item is (its **Location**), the product, its **SKU** and how many to take. Lines are in walking order. The screen works on a handheld scanner or phone as well as on a keyboard.
+
+- **Scan:** click the **Scan a product** field, scan the barcode (or type the SKU) and press Enter. Each scan counts one unit on the matching line, and a message under the field says what was counted, or that no open line matches the code. When the count reaches the quantity asked, the line is picked.
+- **Mark picked:** takes the whole quantity of a line without scanning. This needs the line's SKU; without one, scan the barcode instead.
+- **Short pick:** use the **+** and **−** buttons (or type) to set the quantity you found, then click **Short pick**. The rest of the stock set aside for the line is released.
+- **Skip line:** picks nothing for the line and releases its stock. Use it when the item cannot be found.
+
+A line you pick, pick short or skip is done and cannot be changed on this screen. A bar at the bottom shows how many lines are done. When every line is picked, short or skipped, click **Complete pick list**. The list becomes **Completed** and you go to **Packing**.
 
 ---
 
 ## Pack and ship
 
-The **Packing** page lists the pick lists that are picked or packed.
+The **Packing** page lists the pick lists that are completed or packed.
 
-1. Click **Pack** on a picked list.
+1. Click **Pack** on a completed list.
 2. Click **Print packing slip** to print the slip that goes in the box.
 3. If you ship with PostNL or DHL Parcel, click **Create labels**. See [Create shipping labels](#create-shipping-labels).
 4. Click **Mark as shipped** and confirm.
 
-Marking a list as shipped takes the picked stock out of the warehouse and marks the order as shipped. You don't need a carrier for this: if you ship another way, skip the labels and mark the list as shipped.
+Marking a list as shipped takes the picked stock out of the warehouse, marks the order as shipped and ships any labelled parcels with it. You don't need a carrier for this: if you ship another way, skip the labels and mark the list as shipped.
 
 ---
 

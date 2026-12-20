@@ -10471,12 +10471,12 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar page | What it shows |\n| --- | --- |\n| **Overview** | How many products, suppliers and warehouses you have, and how many items are low on stock |\n| **Products** | Your product catalogue |\n| **Suppliers** | The companies you buy from |\n| **Warehouses** | The places you keep stock |\n| **Stock** | Stock per product and warehouse |\n| **Purchase orders** | Orders to your suppliers, and the goods received on them |\n| **Replenishment** | What to reorder, and when |\n| **Pick lists** | The items to collect for each order |\n| **Packing** | Picked orders waiting to be packed and shipped |\n| **Shipments** | Parcels with a carrier label, and their tracking status |\n\nYou only see the pages your role allows. On the overview, click **Low-stock items** to open the stock list with just the items at or below their low-stock level.",
+          "text": "| Sidebar page | What it shows |\n| --- | --- |\n| **Overview** | How many products, suppliers and warehouses you have, and how many items are low on stock |\n| **Products** | Your product catalogue |\n| **Suppliers** | The companies you buy from |\n| **Warehouses** | The places you keep stock |\n| **Stock** | Stock per product and warehouse |\n| **Purchase orders** | Orders to your suppliers, and the goods received on them |\n| **Replenishment** | What to reorder, and when |\n| **Pick lists** | The items to collect for each order |\n| **Packing** | Completed picks waiting to be packed and shipped |\n| **Shipments** | Parcels with a carrier label, and their tracking status |\n\nYou only see the pages your role allows. On the overview, click **Low-stock items** to open the stock list with just the items at or below their low-stock level.",
           "title": "Where things are"
         },
         {
           "id": "a-typical-flow",
-          "text": "1. Add your [warehouses and products](/weldstash/products).\n2. Book your opening stock with **Adjust stock** on the [Stock](/weldstash/stock) page, or receive it on a [purchase order](/weldstash/purchase-orders).\n3. Let [replenishment](/weldstash/replenishment) work out what to order, and turn its suggestions into draft purchase orders.\n4. [Generate a pick list](/weldstash/pick-lists-and-shipping) for an order, pack it, create the shipping labels and mark it as shipped. Shipping takes the picked stock out of the warehouse.",
+          "text": "1. Add your [warehouses and products](/weldstash/products).\n2. Book your opening stock with **Adjust stock** on the [Stock](/weldstash/stock) page, or receive it on a [purchase order](/weldstash/purchase-orders).\n3. Let [replenishment](/weldstash/replenishment) work out what to order, and turn its suggestions into draft purchase orders.\n4. [Generate a pick list](/weldstash/pick-lists-and-shipping) for an order, pick it on the picking screen, pack it, create the shipping labels and mark it as shipped. Shipping takes the picked stock out of the warehouse.",
           "title": "A typical flow"
         },
         {
@@ -10504,7 +10504,7 @@
     },
     {
       "app": "WeldStash",
-      "description": "Generate pick lists for orders, pack them, print packing slips, create PostNL or DHL Parcel labels, mark orders as shipped and follow each parcel.",
+      "description": "Generate pick lists for orders, pick them by scanning, pack them, print packing slips, create PostNL or DHL Parcel labels, mark orders as shipped and follow each parcel.",
       "path": "/weldstash/pick-lists-and-shipping",
       "sections": [
         {
@@ -10514,12 +10514,17 @@
         },
         {
           "id": "generate-a-pick-list",
-          "text": "1. Open **WeldStash** and choose **Pick lists** in the sidebar.\n2. Click **Generate pick list**.\n3. Enter the order's ID in **Order ID**.\n4. Choose the **Warehouse** to pick from, or leave it on **Default warehouse**.\n5. Optionally enter the user to assign it to.\n6. Click **Generate pick list**.\n\nWeldStash lists the order's items and sets the stock aside for them: it moves from available to allocated on the [Stock](/weldstash/stock) page until the order ships.\n\nThe **Pick lists** page shows each list's number, status, progress (items picked out of the total), assignee and number of orders. Click a list to see its items. While a list is not started yet, you can assign it to someone from its panel with **Assign**.\n\n**Picking**\nWeldStash has no screen for confirming picked items yet. When every item on a list is picked, its status becomes **Completed** and it moves to **Packing**.",
+          "text": "1. Open **WeldStash** and choose **Pick lists** in the sidebar.\n2. Click **Generate pick list**.\n3. Enter the order's ID in **Order ID**.\n4. Choose the **Warehouse** to pick from, or leave it on **Default warehouse**.\n5. Optionally enter the user to assign it to.\n6. Click **Generate pick list**.\n\nWeldStash lists the order's items and sets the stock aside for them: it moves from available to allocated on the [Stock](/weldstash/stock) page until the order ships.\n\nThe **Pick lists** page shows each list's number, status, progress (items picked out of the total), assignee and number of orders. Click a list to see its items. While a list is not started yet, you can assign it to someone from its panel with **Assign**.",
           "title": "Generate a pick list"
         },
         {
+          "id": "pick-the-items",
+          "text": "Open a pick list that is **Pending**, **Assigned** or **In progress** and click **Start picking** (it says **Continue picking** once picking has begun). You find the button in the list's row on the **Pick lists** page and in its panel. The picking screen opens and starts the list.\n\nEach line shows where the item is (its **Location**), the product, its **SKU** and how many to take. Lines are in walking order. The screen works on a handheld scanner or phone as well as on a keyboard.\n\n- **Scan:** click the **Scan a product** field, scan the barcode (or type the SKU) and press Enter. Each scan counts one unit on the matching line, and a message under the field says what was counted, or that no open line matches the code. When the count reaches the quantity asked, the line is picked.\n- **Mark picked:** takes the whole quantity of a line without scanning. This needs the line's SKU; without one, scan the barcode instead.\n- **Short pick:** use the **+** and **−** buttons (or type) to set the quantity you found, then click **Short pick**. The rest of the stock set aside for the line is released.\n- **Skip line:** picks nothing for the line and releases its stock. Use it when the item cannot be found.\n\nA line you pick, pick short or skip is done and cannot be changed on this screen. A bar at the bottom shows how many lines are done. When every line is picked, short or skipped, click **Complete pick list**. The list becomes **Completed** and you go to **Packing**.",
+          "title": "Pick the items"
+        },
+        {
           "id": "pack-and-ship",
-          "text": "The **Packing** page lists the pick lists that are picked or packed.\n\n1. Click **Pack** on a picked list.\n2. Click **Print packing slip** to print the slip that goes in the box.\n3. If you ship with PostNL or DHL Parcel, click **Create labels**. See [Create shipping labels](#create-shipping-labels).\n4. Click **Mark as shipped** and confirm.\n\nMarking a list as shipped takes the picked stock out of the warehouse and marks the order as shipped. You don't need a carrier for this: if you ship another way, skip the labels and mark the list as shipped.",
+          "text": "The **Packing** page lists the pick lists that are completed or packed.\n\n1. Click **Pack** on a completed list.\n2. Click **Print packing slip** to print the slip that goes in the box.\n3. If you ship with PostNL or DHL Parcel, click **Create labels**. See [Create shipping labels](#create-shipping-labels).\n4. Click **Mark as shipped** and confirm.\n\nMarking a list as shipped takes the picked stock out of the warehouse, marks the order as shipped and ships any labelled parcels with it. You don't need a carrier for this: if you ship another way, skip the labels and mark the list as shipped.",
           "title": "Pack and ship"
         },
         {

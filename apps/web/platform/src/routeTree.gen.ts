@@ -649,6 +649,7 @@ import { Route as WeldpassVaultsVaultIdIndexRouteImport } from './routes/weldpas
 import { Route as WeldreachCampaignsCampaignIdIndexRouteImport } from './routes/weldreach/campaigns/$campaignId/index'
 import { Route as WeldsignTemplatesTemplateIdIndexRouteImport } from './routes/weldsign/templates/$templateId/index'
 import { Route as WeldslidesPresentationIdShowsShowIdRouteImport } from './routes/weldslides/$presentationId/shows/$showId'
+import { Route as WeldstashPickListsPickListIdIndexRouteImport } from './routes/weldstash/pick-lists/$pickListId/index'
 import { Route as WeldstashPurchaseOrdersOrderIdIndexRouteImport } from './routes/weldstash/purchase-orders/$orderId/index'
 import { Route as PreviewSettingsRolesRoleIdIndexRouteImport } from './routes/preview/settings/roles/$roleId/index'
 import { Route as PreviewWeldboundCampaignsCampaignIdIndexRouteImport } from './routes/preview/weldbound/campaigns/$campaignId/index'
@@ -4244,6 +4245,12 @@ const WeldslidesPresentationIdShowsShowIdRoute =
     path: '/$presentationId/shows/$showId',
     getParentRoute: () => WeldslidesRouteRoute,
   } as any)
+const WeldstashPickListsPickListIdIndexRoute =
+  WeldstashPickListsPickListIdIndexRouteImport.update({
+    id: '/pick-lists/$pickListId/',
+    path: '/pick-lists/$pickListId/',
+    getParentRoute: () => WeldstashRouteRoute,
+  } as any)
 const WeldstashPurchaseOrdersOrderIdIndexRoute =
   WeldstashPurchaseOrdersOrderIdIndexRouteImport.update({
     id: '/purchase-orders/$orderId/',
@@ -5714,6 +5721,7 @@ export interface FileRoutesByFullPath {
   '/weldpass/vaults/$vaultId/': typeof WeldpassVaultsVaultIdIndexRoute
   '/weldreach/campaigns/$campaignId/': typeof WeldreachCampaignsCampaignIdIndexRoute
   '/weldsign/templates/$templateId/': typeof WeldsignTemplatesTemplateIdIndexRoute
+  '/weldstash/pick-lists/$pickListId/': typeof WeldstashPickListsPickListIdIndexRoute
   '/weldstash/purchase-orders/$orderId/': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId': typeof WeldflowProjectProjectIdSprintsSprintIdRouteRouteWithChildren
   '/preview/settings/roles/$roleId/': typeof PreviewSettingsRolesRoleIdIndexRoute
@@ -6414,6 +6422,7 @@ export interface FileRoutesByTo {
   '/weldpass/vaults/$vaultId': typeof WeldpassVaultsVaultIdIndexRoute
   '/weldreach/campaigns/$campaignId': typeof WeldreachCampaignsCampaignIdIndexRoute
   '/weldsign/templates/$templateId': typeof WeldsignTemplatesTemplateIdIndexRoute
+  '/weldstash/pick-lists/$pickListId': typeof WeldstashPickListsPickListIdIndexRoute
   '/weldstash/purchase-orders/$orderId': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
   '/preview/settings/roles/$roleId': typeof PreviewSettingsRolesRoleIdIndexRoute
   '/preview/weldbound/campaigns/$campaignId': typeof PreviewWeldboundCampaignsCampaignIdIndexRoute
@@ -7194,6 +7203,7 @@ export interface FileRoutesById {
   '/weldpass/vaults/$vaultId/': typeof WeldpassVaultsVaultIdIndexRoute
   '/weldreach/campaigns/$campaignId/': typeof WeldreachCampaignsCampaignIdIndexRoute
   '/weldsign/templates/$templateId/': typeof WeldsignTemplatesTemplateIdIndexRoute
+  '/weldstash/pick-lists/$pickListId/': typeof WeldstashPickListsPickListIdIndexRoute
   '/weldstash/purchase-orders/$orderId/': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId': typeof WeldflowProjectProjectIdSprintsSprintIdRouteRouteWithChildren
   '/preview/settings/roles/$roleId/': typeof PreviewSettingsRolesRoleIdIndexRoute
@@ -7976,6 +7986,7 @@ export interface FileRouteTypes {
     | '/weldpass/vaults/$vaultId/'
     | '/weldreach/campaigns/$campaignId/'
     | '/weldsign/templates/$templateId/'
+    | '/weldstash/pick-lists/$pickListId/'
     | '/weldstash/purchase-orders/$orderId/'
     | '/weldflow/project/$projectId/sprints/$sprintId'
     | '/preview/settings/roles/$roleId/'
@@ -8676,6 +8687,7 @@ export interface FileRouteTypes {
     | '/weldpass/vaults/$vaultId'
     | '/weldreach/campaigns/$campaignId'
     | '/weldsign/templates/$templateId'
+    | '/weldstash/pick-lists/$pickListId'
     | '/weldstash/purchase-orders/$orderId'
     | '/preview/settings/roles/$roleId'
     | '/preview/weldbound/campaigns/$campaignId'
@@ -9455,6 +9467,7 @@ export interface FileRouteTypes {
     | '/weldpass/vaults/$vaultId/'
     | '/weldreach/campaigns/$campaignId/'
     | '/weldsign/templates/$templateId/'
+    | '/weldstash/pick-lists/$pickListId/'
     | '/weldstash/purchase-orders/$orderId/'
     | '/weldflow/project/$projectId/sprints/$sprintId'
     | '/preview/settings/roles/$roleId/'
@@ -14172,6 +14185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldslidesPresentationIdShowsShowIdRouteImport
       parentRoute: typeof WeldslidesRouteRoute
     }
+    '/weldstash/pick-lists/$pickListId/': {
+      id: '/weldstash/pick-lists/$pickListId/'
+      path: '/pick-lists/$pickListId'
+      fullPath: '/weldstash/pick-lists/$pickListId/'
+      preLoaderRoute: typeof WeldstashPickListsPickListIdIndexRouteImport
+      parentRoute: typeof WeldstashRouteRoute
+    }
     '/weldstash/purchase-orders/$orderId/': {
       id: '/weldstash/purchase-orders/$orderId/'
       path: '/purchase-orders/$orderId'
@@ -16919,6 +16939,7 @@ interface WeldstashRouteRouteChildren {
   WeldstashStockIndexRoute: typeof WeldstashStockIndexRoute
   WeldstashSuppliersIndexRoute: typeof WeldstashSuppliersIndexRoute
   WeldstashWarehousesIndexRoute: typeof WeldstashWarehousesIndexRoute
+  WeldstashPickListsPickListIdIndexRoute: typeof WeldstashPickListsPickListIdIndexRoute
   WeldstashPurchaseOrdersOrderIdIndexRoute: typeof WeldstashPurchaseOrdersOrderIdIndexRoute
 }
 
@@ -16933,6 +16954,8 @@ const WeldstashRouteRouteChildren: WeldstashRouteRouteChildren = {
   WeldstashStockIndexRoute: WeldstashStockIndexRoute,
   WeldstashSuppliersIndexRoute: WeldstashSuppliersIndexRoute,
   WeldstashWarehousesIndexRoute: WeldstashWarehousesIndexRoute,
+  WeldstashPickListsPickListIdIndexRoute:
+    WeldstashPickListsPickListIdIndexRoute,
   WeldstashPurchaseOrdersOrderIdIndexRoute:
     WeldstashPurchaseOrdersOrderIdIndexRoute,
 }

@@ -33,7 +33,7 @@ WeldStash is your warehouse in WeldSuite: the products you sell, the suppliers y
 | **Purchase orders** | Orders to your suppliers, and the goods received on them |
 | **Replenishment** | What to reorder, and when |
 | **Pick lists** | The items to collect for each order |
-| **Packing** | Picked orders waiting to be packed and shipped |
+| **Packing** | Completed picks waiting to be packed and shipped |
 | **Shipments** | Parcels with a carrier label, and their tracking status |
 
 You only see the pages your role allows. On the overview, click **Low-stock items** to open the stock list with just the items at or below their low-stock level.
@@ -45,7 +45,7 @@ You only see the pages your role allows. On the overview, click **Low-stock item
 1. Add your [warehouses and products](/weldstash/products).
 2. Book your opening stock with **Adjust stock** on the [Stock](/weldstash/stock) page, or receive it on a [purchase order](/weldstash/purchase-orders).
 3. Let [replenishment](/weldstash/replenishment) work out what to order, and turn its suggestions into draft purchase orders.
-4. [Generate a pick list](/weldstash/pick-lists-and-shipping) for an order, pack it, create the shipping labels and mark it as shipped. Shipping takes the picked stock out of the warehouse.
+4. [Generate a pick list](/weldstash/pick-lists-and-shipping) for an order, pick it on the picking screen, pack it, create the shipping labels and mark it as shipped. Shipping takes the picked stock out of the warehouse.
 
 ---
 

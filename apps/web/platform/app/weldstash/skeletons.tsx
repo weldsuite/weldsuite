@@ -84,6 +84,24 @@ export function StashPurchaseOrderSkeleton() {
   );
 }
 
+/** The picking screen (`/weldstash/pick-lists/$pickListId`): header, the scan field, then the line cards. */
+export function StashPickingSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <DetailPageSkeleton>
+        <DetailHeaderSkeleton back badges={1} actions={0} />
+        <Skeleton className="h-11 w-full" />
+        <SectionCardSkeleton>
+          <FieldGridSkeleton rows={3} />
+        </SectionCardSkeleton>
+        <SectionCardSkeleton>
+          <FieldGridSkeleton rows={3} />
+        </SectionCardSkeleton>
+      </DetailPageSkeleton>
+    </ScreenSkeleton>
+  );
+}
+
 /** The plan rows of a replenishment tab, while its plans load. */
 export function StashReplenishmentRowsSkeleton() {
   return (

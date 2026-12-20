@@ -7,6 +7,7 @@ import type { WeldstashPickList } from '@/hooks/queries/use-weldstash-queries';
 import { getTranslations } from '@/lib/i18n';
 import { buildPickListColumns } from '../config/pick-list-columns';
 import { GeneratePickListDialog } from './generate-pick-list-dialog';
+import { StartPickingButton } from './start-picking-button';
 
 interface PickListsListProps {
   pickLists: WeldstashPickList[];
@@ -31,7 +32,22 @@ export function PickListsList({
   const { open: openObjectPanel } = useObjectPanel();
   useObjectPanelUrlSync('/weldstash/pick-lists');
   const [createOpen, setCreateOpen] = useState(false);
-  const columns = useMemo(() => buildPickListColumns(), []);
+  const columns = useMemo(
+    () => [
+      ...buildPickListColumns(),
+      {
+        id: 'actions',
+        header: '',
+        width: 'w-[190px]',
+        render: (row: WeldstashPickList) => (
+          <div className="flex justify-end">
+            <StartPickingButton pickListId={row.id} status={row.status} />
+          </div>
+        ),
+      },
+    ],
+    [],
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
