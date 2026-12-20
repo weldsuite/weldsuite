@@ -16,8 +16,11 @@ const HUBSPOT_TOKEN_URL: &str = "https://api.hubapi.com/oauth/v1/token";
 const GOOGLE_AUTHORIZE_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const CALENDAR_API_BASE: &str = "https://www.googleapis.com/calendar/v3";
-const GOOGLE_SCOPES: &str =
-    "https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/userinfo.email";
+/// The sync reads, creates, updates, deletes and watches events on the
+/// primary calendar (`events.*`, `events.watch`, `channels.stop`), which
+/// `calendar.events` covers. It never touches calendars themselves, so it
+/// does not ask for the full `calendar` scope.
+const GOOGLE_SCOPES: &str = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/userinfo.email";
 const HUBSPOT_SCOPES: &str = "crm.objects.contacts.read crm.objects.contacts.write crm.objects.companies.read crm.objects.companies.write crm.objects.deals.read crm.objects.deals.write crm.schemas.deals.read";
 
 /// A provider with an OAuth adapter (`getOAuthAdapter`).
@@ -643,6 +646,15 @@ mod tests {
     fn hubspot_scopes_are_space_separated() {
         let url = Provider::Hubspot.authorize_url("cid", "https://x/cb", "st");
         assert!(url.contains("scope=crm.objects.contacts.read+crm.objects.contacts.write"));
+    }
+
+    #[test]
+    fn google_calendar_asks_for_events_only() {
+        let url = Provider::GoogleCalendar.authorize_url("cid", "https://x/cb", "st");
+        assert!(url.contains(
+            "scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcalendar.events+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email&"
+        ));
+        assert!(!url.contains("auth%2Fcalendar+"));
     }
 
     #[test]
