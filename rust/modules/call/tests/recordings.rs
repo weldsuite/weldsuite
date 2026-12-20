@@ -214,6 +214,7 @@ impl Setup {
             jobs: records.then(|| Arc::clone(&self.jobs) as Arc<dyn DynJobs>),
             worker: None,
             worker_secret: None,
+            server_url: None,
         }
     }
 }

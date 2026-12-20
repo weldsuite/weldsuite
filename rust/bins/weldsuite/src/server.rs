@@ -951,6 +951,7 @@ mod tests {
             phone_numbers: false,
             google_calendar_sync: false,
             call_recording: false,
+            call_inbound: false,
             domain_purchase: false,
             mobile_min_versions: [("weldpass".to_owned(), "2.0.0".to_owned())]
                 .into_iter()

@@ -1233,6 +1233,10 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
             .ok()
             .map(|secret| secret.trim().to_owned())
             .filter(|secret| !secret.is_empty()),
+        server_url: std::env::var("CALL_SERVER_URL")
+            .ok()
+            .map(|url| url.trim().to_owned())
+            .filter(|url| !url.is_empty()),
     }
 }
 

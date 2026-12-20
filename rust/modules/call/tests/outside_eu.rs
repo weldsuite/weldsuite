@@ -100,6 +100,7 @@ fn app(tenant: PgPool, master: PgPool, telnyx: &Arc<FakeTelnyx>) -> Router {
         jobs: None,
         worker: None,
         worker_secret: None,
+        server_url: None,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

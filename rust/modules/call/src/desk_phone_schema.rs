@@ -50,7 +50,27 @@ pub(crate) struct Options {
     max_wait_seconds: Option<i64>,
     when_unanswered: Option<String>,
     voicemail_greeting: Option<String>,
+    /// A recorded greeting (numbers on the media server).
+    greeting_audio_key: Option<String>,
+    /// A recorded voicemail prompt (numbers on the media server).
+    voicemail_audio_key: Option<String>,
     menu: Option<Menu>,
+}
+
+/// `DESK_PHONE_AUDIO_KEY_MAX_LENGTH`.
+const AUDIO_KEY_MAX_LENGTH: usize = 512;
+
+/// `audioKey.optional()`: `z.string().min(1).max(512)`.
+fn audio_key(issues: &mut Issues, fields: &Map<String, Value>, key: &str) -> Option<String> {
+    issues
+        .text(
+            fields,
+            key,
+            Presence::Optional,
+            Some(1),
+            Some(AUDIO_KEY_MAX_LENGTH),
+        )
+        .into_option()
 }
 
 /// `/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/`: a BCP 47 tag such as `en-US`.
@@ -218,15 +238,9 @@ fn read_menu(
 ) -> (Menu, bool) {
     let start = issues.count();
     let here = issues.path_here();
-    let prompt = issues
-        .text_with(
-            fields,
-            "prompt",
-            Presence::Required,
-            Text::trimmed(Some(1), Some(TEXT_MAX_LENGTH)),
-        )
-        .into_option()
-        .unwrap_or_default();
+    // `spokenText.optional()`; the menu's refinement wants a text or a clip.
+    let prompt = spoken(issues, fields, "prompt").unwrap_or_default();
+    let prompt_audio = audio_key(issues, fields, "promptAudioKey");
     // Each item's digit, by index, for the refinement.
     let mut digits: Vec<Option<String>> = Vec::new();
     let mut choice_aborted = false;
@@ -251,6 +265,9 @@ fn read_menu(
         .into_option();
     let aborted = choice_aborted || aborted_since(issues, start);
     if !aborted {
+        if prompt.is_empty() && prompt_audio.is_none() {
+            deferred.push(custom(&here, &[json!("prompt")], "A menu needs a prompt"));
+        }
         let mut seen: Vec<&str> = Vec::new();
         for (index, digit) in digits.iter().enumerate() {
             let digit = digit.as_deref().unwrap_or_default();
@@ -275,6 +292,7 @@ fn read_menu(
     }
     let menu = Menu {
         prompt,
+        prompt_audio,
         choices,
         fallback_digit,
     };
@@ -316,6 +334,8 @@ pub(crate) fn read_options(
         )
         .into_option();
     let voicemail_greeting = spoken(issues, fields, "voicemailGreeting");
+    let greeting_audio_key = audio_key(issues, fields, "greetingAudioKey");
+    let voicemail_audio_key = audio_key(issues, fields, "voicemailAudioKey");
     let mut menu = None;
     let mut menu_aborted = false;
     issues.nested(fields, "menu", Presence::Optional, |issues, fields| {
@@ -331,6 +351,8 @@ pub(crate) fn read_options(
         max_wait_seconds,
         when_unanswered,
         voicemail_greeting,
+        greeting_audio_key,
+        voicemail_audio_key,
         menu,
     };
     (options, menu_aborted || aborted_since(issues, start))
@@ -347,8 +369,10 @@ fn option_keys(action: &str) -> &'static [&'static str] {
             "maxWaitSeconds",
             "whenUnanswered",
             "voicemailGreeting",
+            "greetingAudioKey",
+            "voicemailAudioKey",
         ],
-        "voicemail" => &["language", "voicemailGreeting"],
+        "voicemail" => &["language", "voicemailGreeting", "voicemailAudioKey"],
         "menu" => &[
             "language",
             "menu",
@@ -356,6 +380,7 @@ fn option_keys(action: &str) -> &'static [&'static str] {
             "maxWaitSeconds",
             "whenUnanswered",
             "voicemailGreeting",
+            "voicemailAudioKey",
         ],
         _ => &[],
     }
@@ -408,6 +433,8 @@ pub(crate) fn normalize(action: &str, options: Option<&Options>) -> Option<Value
     text("departmentId", &options.department_id);
     text("whenUnanswered", &options.when_unanswered);
     text("voicemailGreeting", &options.voicemail_greeting);
+    text("greetingAudioKey", &options.greeting_audio_key);
+    text("voicemailAudioKey", &options.voicemail_audio_key);
     for (key, value) in [
         ("ringSeconds", options.ring_seconds),
         ("maxWaitSeconds", options.max_wait_seconds),
@@ -422,7 +449,12 @@ pub(crate) fn normalize(action: &str, options: Option<&Options>) -> Option<Value
         && let Some(menu) = &options.menu
     {
         let mut stored = Map::new();
-        stored.insert("prompt".to_owned(), json!(menu.prompt));
+        if !menu.prompt.is_empty() {
+            stored.insert("prompt".to_owned(), json!(menu.prompt));
+        }
+        if let Some(key) = menu.prompt_audio.as_deref().filter(|key| !key.is_empty()) {
+            stored.insert("promptAudioKey".to_owned(), json!(key));
+        }
         stored.insert(
             "choices".to_owned(),
             menu.choices.iter().map(normalize_choice).collect(),
@@ -576,13 +608,28 @@ mod tests {
         assert!(aborted);
         assert_eq!(issues[0].1, "Must be a BCP 47 language tag");
         assert_eq!(issues[1].0, "invalid_enum_value options.whenUnanswered");
-        // Blank texts trim to nothing; a menu's prompt needs a character.
+        // Blank texts trim to nothing; a menu needs a text or a recorded prompt.
         assert_eq!(
             found(&json!({ "greeting": "   ", "menu": {
                 "prompt": "   ",
                 "choices": [{ "digit": "1", "action": "voicemail" }],
             } })),
-            ["too_small options.menu.prompt"]
+            ["custom options.menu.prompt"]
+        );
+        assert_eq!(
+            found(&json!({ "menu": {
+                "promptAudioKey": "workspaces/ws_1/call-audio/vpn_1/menu-ab12cd34.wav",
+                "choices": [{ "digit": "1", "action": "voicemail" }],
+            } })),
+            Vec::<String>::new()
+        );
+        // A clip's key is a string of 1 to 512 characters.
+        assert_eq!(
+            found(&json!({ "greetingAudioKey": "", "voicemailAudioKey": 7 })),
+            [
+                "too_small options.greetingAudioKey",
+                "invalid_type options.voicemailAudioKey"
+            ]
         );
     }
 
@@ -601,10 +648,6 @@ mod tests {
         assert!(!aborted);
         let expected = [
             (
-                "too_small options.menu.prompt",
-                "String must contain at least 1 character(s)",
-            ),
-            (
                 "too_big options.menu.choices.1.label",
                 "String must contain at most 100 character(s)",
             ),
@@ -616,6 +659,7 @@ mod tests {
                 "custom options.menu.choices.2.forwardToE164",
                 "forwardToE164 is required for forward choices",
             ),
+            ("custom options.menu.prompt", "A menu needs a prompt"),
             (
                 "custom options.menu.choices.1.digit",
                 "Digit 1 is used twice",
@@ -752,6 +796,37 @@ mod tests {
             assert_eq!(normalize(action, Some(&options)), None);
         }
         assert_eq!(normalize("agents", None), None);
+    }
+
+    #[test]
+    fn recorded_clips_are_kept_where_the_action_uses_them() {
+        let all = json!({
+            "greeting": "Hi.",
+            "greetingAudioKey": "g.wav",
+            "voicemailAudioKey": "v.wav",
+            "menu": { "promptAudioKey": "m.wav", "choices": [
+                { "digit": "1", "action": "voicemail" },
+            ] },
+        });
+        let (options, aborted, issues) = read(&all);
+        assert!(issues.is_empty() && !aborted, "{issues:?}");
+        let stored = |action| normalize(action, Some(&options)).unwrap_or(Value::Null);
+        assert_eq!(
+            stored("agents"),
+            json!({ "greeting": "Hi.", "greetingAudioKey": "g.wav", "voicemailAudioKey": "v.wav" })
+        );
+        assert_eq!(stored("voicemail"), json!({ "voicemailAudioKey": "v.wav" }));
+        // The menu has no greeting of its own; its prompt is the clip alone.
+        assert_eq!(
+            stored("menu"),
+            json!({
+                "voicemailAudioKey": "v.wav",
+                "menu": { "promptAudioKey": "m.wav", "choices": [
+                    { "digit": "1", "action": "voicemail" },
+                ] },
+            })
+        );
+        assert_eq!(stored("forward"), Value::Null);
         assert_eq!(normalize("agents", Some(&Options::default())), None);
     }
 }

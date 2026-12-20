@@ -150,6 +150,9 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- end }}
 - name: CALL_WORKER_URL
   value: {{ printf "http://%s.%s.svc:8090" (include "weldsuite.callWorker.fullname" .) .Release.Namespace | quote }}
+{{- /* The server's own Service, as the worker reaches it: the recorded greetings it fetches are at this address. */}}
+- name: CALL_SERVER_URL
+  value: {{ printf "http://%s.%s.svc:%v" (include "weldsuite.fullname" .) .Release.Namespace .Values.service.port | quote }}
 {{- end }}
 {{- with (.Values.config.telephony | default dict).didww }}
 {{- with .callbackBaseUrl }}

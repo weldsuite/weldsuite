@@ -105,6 +105,18 @@ pub fn call_media(get: impl Fn(&str) -> Option<String>, http: OutboundHttp) -> O
     })
 }
 
+/// Whether phone calls run on `LiveKit` here and inbound calls can start:
+/// [`call_media`]'s settings and both of the inbound trunk's ids, without
+/// building the client.
+pub fn takes_inbound_calls(get: impl Fn(&str) -> Option<String>) -> bool {
+    let set = |name: &str| get(name).is_some_and(|value| !value.trim().is_empty());
+    set("LIVEKIT_SIP_OUTBOUND_TRUNK_ID")
+        && set("LIVEKIT_URL")
+        && LiveKitConfig::from_env(&get).is_some()
+        && set("LIVEKIT_SIP_INBOUND_TRUNK_ID")
+        && set("LIVEKIT_SIP_DISPATCH_RULE_ID")
+}
+
 /// `LIVEKIT_EGRESS_ENABLED`: the `LiveKit` server has an Egress recorder.
 fn egress_enabled(get: &impl Fn(&str) -> Option<String>) -> bool {
     get("LIVEKIT_EGRESS_ENABLED").is_some_and(|on| {

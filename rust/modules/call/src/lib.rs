@@ -45,6 +45,7 @@
 //! TypeScript worker's; its tests run against this crate in the `call`
 //! conformance suites (`rust/conformance/suites.json`).
 
+mod call_audio;
 mod call_recordings;
 mod call_rooms;
 mod call_transcription;
@@ -53,6 +54,7 @@ mod credits;
 mod crm;
 mod desk_phone;
 mod desk_phone_audio;
+mod desk_phone_carrier;
 mod desk_phone_inbound;
 mod desk_phone_ingest;
 mod desk_phone_legs;
@@ -192,6 +194,10 @@ pub struct CallState {
     /// (`CALL_WORKER_SECRET`): the worker presents it on its calls to the
     /// server's `/internal/call-worker` routes.
     pub worker_secret: Option<String>,
+    /// The server's own address as the worker reaches it
+    /// (`CALL_SERVER_URL`, the Service): where the worker fetches recorded
+    /// greetings from (`call_audio::worker_audio_url`).
+    pub server_url: Option<String>,
 }
 
 impl std::fmt::Debug for CallState {
@@ -352,6 +358,16 @@ where
         .route(
             "/routes",
             put(desk_phone::upsert_route).route_layer(settings_manage()),
+        )
+        .route(
+            "/audio",
+            post(call_audio::upload)
+                .layer(call_audio::upload_limit())
+                .route_layer(settings_manage()),
+        )
+        .route(
+            "/audio/access",
+            post(call_audio::access).route_layer(conversations_read()),
         )
         .route(
             "/forward-live",
@@ -660,6 +676,14 @@ where
         .route(
             &format!("{}/{{token}}", call_recordings::PUBLIC_PATH),
             get(call_recordings::stream),
+        )
+        .route(
+            &format!("{}/{{token}}", call_audio::PUBLIC_PATH),
+            get(call_audio::stream),
+        )
+        .route(
+            &format!("{}/{{*key}}", call_audio::WORKER_PATH),
+            get(call_audio::worker_fetch),
         )
         .route(
             desk_phone_audio::RINGBACK_PATH,
