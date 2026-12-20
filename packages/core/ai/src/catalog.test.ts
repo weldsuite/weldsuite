@@ -142,6 +142,18 @@ describe("AI catalog", () => {
     ).toBe(true);
     expect(aiFeature("search-index").tasks).toEqual(["embed"]);
   });
+
+  it("offers Mistral 5 Nano and Flash as EU chat models with a 1M context", () => {
+    for (const id of ["mistral/mistral-5-0-nano", "mistral/mistral-5-0-flash"]) {
+      const model = aiModel(id);
+      expect(model?.provider, id).toBe("mistral");
+      expect(model?.context, id).toBe(1_000_000);
+      expect(model?.retires, id).toBeNull();
+      expect(modelHas(id, featureNeeds("assistant", "copilot")), id).toBe(true);
+      expect(modelHas(id, featureNeeds("mail", "draft")), id).toBe(true);
+      expect(modelHas(id, ["computer_use"]), id).toBe(false);
+    }
+  });
 });
 
 describe("page and minute prices", () => {
@@ -195,5 +207,11 @@ describe("page and minute prices", () => {
         outputTokens: 1_000_000,
       }),
     ).toBeCloseTo(0.75, 10);
+  });
+
+  it("prices Mistral 5 Nano and Flash at their list prices", () => {
+    const million = { inputTokens: 1_000_000, outputTokens: 1_000_000 };
+    expect(providerCostUsd("mistral/mistral-5-0-nano", million)).toBeCloseTo(0.405, 10);
+    expect(providerCostUsd("mistral/mistral-5-0-flash", million)).toBeCloseTo(0.81, 10);
   });
 });
