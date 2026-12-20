@@ -670,32 +670,32 @@
     },
     {
       "app": "Settings",
-      "description": "How to delete your WeldSuite account yourself, on the web or from a WeldSuite mobile app such as WeldHR, and what happens to your data.",
+      "description": "How to delete your WeldSuite account yourself, on the web or in a WeldSuite mobile app such as WeldHR, what is deleted, what is kept and for how long.",
       "path": "/settings/delete-account",
       "sections": [
         {
           "id": null,
-          "text": "You can delete your WeldSuite account yourself at any time, in **Settings** → **Security**. Deletion is permanent.\n\nOne WeldSuite account signs you in to every WeldSuite app, including **WeldHR**, WeldMail, WeldChat, WeldFlow, WeldBooks, WeldDesk and WeldCalendar, so deleting it removes your access to all of them.",
+          "text": "You can delete your WeldSuite account yourself at any time: on the web in **Settings** → **Security**, or in any WeldSuite mobile app under **Settings** → **Delete account**. Deletion is permanent.\n\nOne WeldSuite account signs you in to every WeldSuite app, on the web and on your phone, including **WeldHR**, WeldMail, WeldChat, WeldFlow, WeldBooks, WeldDesk and WeldCalendar. Deleting it removes your access to all of them.",
           "title": null
         },
         {
-          "id": "delete-your-account",
-          "text": "1. Sign in to WeldSuite on the web and go to **Settings** → **Security**.\n2. Under **Danger zone**, click **Delete account**.\n3. Check the list of workspaces that will be deleted with your account: every workspace in which you are the only member.\n4. Type `DELETE` in the box and click **Permanently delete account**.\n\nYou are signed out straight away.\n\n**Leaving one workspace is different**\nTo leave a single workspace but keep your account, ask an owner or admin of that workspace to remove you. See [Remove someone](/settings/team-and-permissions#remove-someone).",
-          "title": "Delete your account"
+          "id": "on-the-web",
+          "text": "1. Sign in to WeldSuite and open [Settings → Security](https://app.weldsuite.eu/settings/security).\n2. Under **Danger zone**, click **Delete account**.\n3. Check the list of workspaces that will be deleted with your account: every workspace in which you are the only member.\n4. Type `DELETE` in the box and click **Permanently delete account**.\n\nYou are signed out straight away.\n\n**Leaving one workspace is different**\nTo leave a single workspace but keep your account, ask an owner or admin of that workspace to remove you. See [Remove someone](/settings/team-and-permissions#remove-someone).",
+          "title": "On the web"
         },
         {
-          "id": "from-a-mobile-app",
-          "text": "1. In a WeldSuite mobile app, open **Settings** and tap **Delete account** under **Account**.\n2. The app explains what is removed. Tap **Go to my account**.\n3. **Settings** → **Security** opens in your browser. Sign in if you're asked to, then follow the steps above.",
-          "title": "From a mobile app"
+          "id": "in-a-mobile-app",
+          "text": "The WeldSuite apps for iPhone and Android delete your account in the app itself.\n\n1. Open **Settings** and tap **Delete account** under **Account**. In WeldFlow it is also under **More** → **Privacy & account**.\n2. The app checks your account and lists the workspaces that will be deleted with it: every workspace in which you are the only member.\n3. Type `DELETE` and tap **Delete account**.\n\nThe app signs you out straight away, and your account no longer works in any WeldSuite app.",
+          "title": "In a mobile app"
         },
         {
           "id": "if-your-account-cant-be-deleted-yet",
-          "text": "The dialog says **Your account cannot be deleted yet** when you are the only administrator of a workspace that still has other members. It lists those workspaces.\n\nFor each one, either make someone else an administrator in **Settings** → **Team Members**, or remove the other members. Then try again.",
+          "text": "WeldSuite tells you that your account can't be deleted yet when you are the only administrator of a workspace that still has other members. It lists those workspaces, with how many other members each one has.\n\nFor each one, either make someone else an administrator in **Settings** → **Team Members**, or remove the other members. Then try again.",
           "title": "If your account can't be deleted yet"
         },
         {
           "id": "what-is-deleted",
-          "text": "- Your WeldSuite login: your password, passkeys, two-step verification and every signed-in session.\n- Your profile: name, email address, phone number, job title, bio and profile picture.\n- Your membership of every workspace.\n- Every workspace in which you are the **only** member, including all of its data.",
+          "text": "- Your WeldSuite login: your password, passkeys, two-step verification and every signed-in session, on the web and in the apps.\n- Your profile: name, email address, phone number, job title, bio and profile picture.\n- Your membership of every workspace.\n- Every workspace in which you are the **only** member, including all of its data.\n\nYour login, profile and memberships are deleted straight away. A workspace that is deleted with your account can't be opened any more, and it leaves WeldSuite's systems with all of its data within 30 days, as WeldSuite's [Data Processing Agreement](https://www.weldsuite.eu/dpa) promises.",
           "title": "What is deleted"
         },
         {
