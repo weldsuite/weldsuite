@@ -364,6 +364,9 @@ impl CrmSyncJob {
             conflict_strategy: Some(connection.conflict_strategy.clone()),
             entity_config: connection.entity_config.clone().filter(|v| !v.is_null()),
         };
+        // What an event imported from Google is created with. An event the
+        // connection already has keeps its calendar, organizer and type: one
+        // pushed to Google from another calendar stays there.
         let defaults: Vec<(&str, Option<Value>)> = if entity_type == "calendar_event" {
             vec![
                 (

@@ -45,7 +45,7 @@ use weldsuite_schema::tenant::{
     sync_logs,
 };
 
-use self::oauth::{Provider, Tokens, hubspot_portal_id, webhook_worker_url};
+use self::oauth::{Provider, Tokens, google_account_id, hubspot_portal_id, webhook_worker_url};
 use crate::js::{next_cursor, page, page_limit, query_truthy, truthy};
 use crate::runs::{CrmSyncRuns, RequestCrmSyncRuns};
 use crate::{Caller, IntegrationsState, Refusal, internal as internal_error, now, validate};
@@ -1505,23 +1505,19 @@ async fn generic_callback(
         } else {
             registration.secret.clone()
         };
-        let external_account_id = if adapter == Provider::Hubspot {
-            hubspot_portal_id(&http, tokens.bearer()).await
-        } else {
-            None
+        let external_account_id = match adapter {
+            Provider::Hubspot => hubspot_portal_id(&http, tokens.bearer()).await,
+            Provider::GoogleCalendar => google_account_id(&http, tokens.bearer()).await,
+            Provider::Attio => None,
         };
         let connected_by = text_of(&stored, "userId").unwrap_or_default();
         let settings = if calendar {
-            let calendar_id = generate_id("cal");
-            calendars::Entity::insert(calendars::ActiveModel {
-                id: Set(calendar_id.clone()),
-                name: Set("Google Calendar".to_owned()),
-                color: Set(Some("#4285f4".to_owned())),
-                owner_id: Set(connected_by.clone()),
-                is_default: Set(Some(false)),
-                ..Default::default()
-            })
-            .exec_without_returning(&orm(&caller.db))
+            let calendar_id = google_calendar_for(
+                &caller.db,
+                &id,
+                &connected_by,
+                external_account_id.as_deref(),
+            )
             .await
             .map_err(|error| thrown(db_message(&error)))?;
             Some(json!({ "googleCalendarId": calendar_id }))
@@ -1574,6 +1570,131 @@ async fn generic_callback(
     }
     .await;
     result.unwrap_or_else(|refusal| refusal.respond("OAuth callback failed"))
+}
+
+/// How many event mappings one insert copies (well under Postgres's 65535
+/// bind parameters).
+const MAPPING_COPY_BATCH: usize = 500;
+
+/// The calendar a new Google Calendar connection syncs into.
+///
+/// A reconnect of a Google account this user connected before (usually a
+/// disconnect, then a connect) carries over that connection's calendar,
+/// when it is still there, and copies its event mappings to the new
+/// connection first. Its first sync then finds the events it already has
+/// instead of importing every one of them again into a second calendar, and
+/// a change to an event made before the reconnect updates the Google event
+/// instead of creating another one. Any other connect gets a calendar of its
+/// own.
+async fn google_calendar_for(
+    db: &PgPool,
+    connection_id: &str,
+    owner: &str,
+    account: Option<&str>,
+) -> Result<String, DbErr> {
+    let previous = if owner.is_empty() {
+        None
+    } else {
+        previous_google_connection(db, owner, account).await?
+    };
+    if let Some(previous) = &previous {
+        let copied = copy_event_mappings(db, &previous.id, connection_id).await?;
+        tracing::info!(
+            "[app-api/integrations] Google Calendar reconnect: {copied} event mappings carried over from {}",
+            previous.id
+        );
+        if let Some(calendar) = live_calendar(db, previous, owner).await? {
+            return Ok(calendar);
+        }
+    }
+    let calendar_id = generate_id("cal");
+    calendars::Entity::insert(calendars::ActiveModel {
+        id: Set(calendar_id.clone()),
+        name: Set("Google Calendar".to_owned()),
+        color: Set(Some("#4285f4".to_owned())),
+        owner_id: Set(owner.to_owned()),
+        is_default: Set(Some(false)),
+        ..Default::default()
+    })
+    .exec_without_returning(&orm(db))
+    .await?;
+    Ok(calendar_id)
+}
+
+/// The newest earlier Google Calendar connection of `owner`, disconnected or
+/// not, for the same Google account. A connection made before the account
+/// was recorded (no `external_account_id`) counts as the same account: the
+/// same person reconnecting is far more likely than a switch of account,
+/// and a switch only leaves the other account's mappings unused.
+async fn previous_google_connection(
+    db: &PgPool,
+    owner: &str,
+    account: Option<&str>,
+) -> Result<Option<Model>, DbErr> {
+    let mut same_account = Condition::any().add(Column::ExternalAccountId.is_null());
+    if let Some(account) = account {
+        same_account = same_account.add(Column::ExternalAccountId.eq(account));
+    }
+    connections::Entity::find()
+        .filter(Column::Provider.eq("google_calendar"))
+        .filter(Column::ConnectedBy.eq(owner))
+        .filter(same_account)
+        .order_by_desc(Column::CreatedAt)
+        .order_by_desc(Column::Id)
+        .one(&orm(db))
+        .await
+}
+
+/// The connection's calendar, when `owner` still has it.
+async fn live_calendar(
+    db: &PgPool,
+    connection: &Model,
+    owner: &str,
+) -> Result<Option<String>, DbErr> {
+    let Some(id) = connection
+        .settings
+        .as_ref()
+        .and_then(|settings| settings.get("googleCalendarId"))
+        .and_then(Value::as_str)
+        .filter(|id| !id.is_empty())
+    else {
+        return Ok(None);
+    };
+    calendars::Entity::find_by_id(id.to_owned())
+        .select_only()
+        .column(calendars::Column::Id)
+        .filter(calendars::Column::OwnerId.eq(owner))
+        .filter(calendars::Column::DeletedAt.is_null())
+        .into_tuple()
+        .one(&orm(db))
+        .await
+}
+
+/// Copies `from`'s event mappings (Google id ↔ WeldSuite event, with the
+/// checksum last synced) to `to`; the number copied.
+async fn copy_event_mappings(db: &PgPool, from: &str, to: &str) -> Result<usize, DbErr> {
+    use integration_entity_mappings as mappings;
+    let rows = mappings::Entity::find()
+        .filter(mappings::Column::ConnectionId.eq(from))
+        .filter(mappings::Column::InternalEntityType.eq("calendar_event"))
+        .all(&orm(db))
+        .await?;
+    for batch in rows.chunks(MAPPING_COPY_BATCH) {
+        mappings::Entity::insert_many(batch.iter().map(|row| mappings::ActiveModel {
+            id: Set(generate_id("iem")),
+            connection_id: Set(to.to_owned()),
+            external_entity_type: Set(row.external_entity_type.clone()),
+            external_entity_id: Set(row.external_entity_id.clone()),
+            internal_entity_type: Set(row.internal_entity_type.clone()),
+            internal_entity_id: Set(row.internal_entity_id.clone()),
+            last_synced_at: Set(row.last_synced_at),
+            sync_checksum: Set(row.sync_checksum.clone()),
+            ..Default::default()
+        }))
+        .exec_without_returning(&orm(db))
+        .await?;
+    }
+    Ok(rows.len())
 }
 
 /// `buildDefaultFieldMappings`: every supported entity's defaults, one
