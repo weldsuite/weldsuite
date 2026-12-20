@@ -11,6 +11,7 @@ import {
   CommandItem,
   CommandList,
 } from '@weldsuite/ui/components/command';
+import { CountryFlag } from '@/components/country-flag';
 import { useI18n } from '@/lib/i18n/provider';
 import { localizedCountries } from '@/lib/constants/countries';
 import { cn } from '@/lib/utils';
@@ -31,7 +32,8 @@ export interface CountrySelectProps extends TriggerProps {
 
 /**
  * Searchable country picker (ISO alpha-2 codes) shared by Business settings and
- * the Billing details dialog, so both offer the same full list. Extra props
+ * the Billing details dialog, so both offer the same full list. Each country
+ * shows its flag (`CountryFlag`, loaded one flag at a time). Extra props
  * (`id`, `aria-invalid`, `aria-describedby`, ... as a shadcn `FormControl`
  * passes them) land on the trigger button.
  */
@@ -55,7 +57,10 @@ export function CountrySelect({ value, onChange, placeholder, className, disable
           className={cn('w-full justify-between font-normal', !selected && 'text-muted-foreground', className)}
           {...triggerProps}
         >
-          <span className="truncate">{selected ? selected.name : placeholder ?? t.settings.generalSettings.selectCountry}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            {selected && <CountryFlag code={selected.code} />}
+            <span className="truncate">{selected ? selected.name : placeholder ?? t.settings.generalSettings.selectCountry}</span>
+          </span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -93,7 +98,10 @@ export function CountrySelect({ value, onChange, placeholder, className, disable
                     }}
                     className={cn('flex justify-between', isCurrent && 'bg-accent text-accent-foreground')}
                   >
-                    {country.name}
+                    <span className="flex min-w-0 items-center gap-2">
+                      <CountryFlag code={country.code} />
+                      <span className="truncate">{country.name}</span>
+                    </span>
                     <Check className={cn('h-4 w-4', isCurrent ? 'opacity-100' : 'opacity-0')} />
                   </CommandItem>
                 );
