@@ -26,8 +26,6 @@ public final class AppEnvironment {
     public private(set) var api: APIConfiguration?
     /// What the server says it doesn't offer (`unavailableFeatures` in `/config.json`).
     public private(set) var unavailableFeatures: Set<String> = []
-    /// Where a person deletes their account: Settings → Security on the server's web app.
-    public private(set) var accountURL: URL?
     /// The workspace hub, once the server has booted (`realtimeUrl` in `/config.json`).
     public private(set) var realtime: RealtimeClient?
     /// This device's push tokens on the server, for an app that uses push.
@@ -90,7 +88,6 @@ public final class AppEnvironment {
             boot = .failed(problem)
         case let .loaded(config, _):
             unavailableFeatures = Set(config.unavailableFeatures ?? [])
-            accountURL = deletionPage(serverURL)
             let minimum = config.mobile?.minVersions?.additionalProperties[app.code]
             if isBelowMinimumVersion(app.version, minimum: minimum) {
                 boot = .outdated
@@ -207,13 +204,6 @@ public final class AppEnvironment {
         case outdated
         case ready
     }
-}
-
-/// The web app's Settings → Security page, where deleting the account is
-/// self-service (the App Store's in-app deletion requirement): the identity
-/// provider's account page can't delete a WeldSuite account.
-func deletionPage(_ server: URL) -> URL {
-    server.appendingPathComponent("settings/security")
 }
 
 /// The realtime service's base URL: the server's `realtimeUrl` without a

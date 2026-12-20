@@ -27,7 +27,8 @@ tags: [smoke]
       platform: iOS
     commands:
       - tapOn: "More"
-# Privacy & account: the policy links and account deletion (not confirmed).
+# Privacy & account: the policy links and account deletion in the app, which
+# opens on what would be deleted (or what blocks it) and is cancelled here.
 - tapOn:
     id: more-privacy
 - assertVisible:
@@ -35,7 +36,8 @@ tags: [smoke]
 - tapOn:
     id: delete-account
 - assertVisible: "Delete your account.*"
-- tapOn: "Cancel"
+- tapOn:
+    id: delete-account-cancel
 - runFlow:
     when:
       platform: Android

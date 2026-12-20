@@ -4,21 +4,23 @@ info:
   version: 1.0.0
   description: |
     The core endpoints every native WeldSuite app uses: the server's
-    `/config.json`, the signed-in person's workspaces and the device's push
-    tokens.
+    `/config.json`, the signed-in person's workspaces, the device's push
+    tokens and deleting the person's account.
 
     Hand-written. The Rust server is the source of truth: change both
     together, and see "Changing the contract" in apps/mobile-shared/README.md
     for what apps already on phones can read.
 
     Checked against the server: `getRuntimeConfig` in
-    rust/bins/weldsuite/src/server.rs, `listWorkspaces` and the push token
-    operations in rust/modules/core-team/tests/openapi_contract.rs. They fail when an
+    rust/bins/weldsuite/src/server.rs, `listWorkspaces`, the push token
+    operations and the account deletion operations in
+    rust/modules/core-team/tests/openapi_contract.rs. They fail when an
     answer doesn't fit (status, required fields, nulls, types, enums).
 
     Every `/api` request carries `Authorization: Bearer <WeldID access token>`
     and names its workspace in `X-Weld-Workspace` (`workspaces.id`), except
-    `GET /api/workspaces`, which lists them.
+    `GET /api/workspaces`, which lists them. `/api/account` needs no
+    workspace: the server ignores the header there.
 servers:
   - url: https://app.weldsuite.eu
 paths:
@@ -88,6 +90,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PushTokenUnregistered'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/account/deletion-status:
+    get:
+      operationId: getAccountDeletionStatus
+      summary: What deleting the signed-in person's account would delete, and what blocks it.
+      description: |
+        Read before `deleteAccount`, to show the person what happens. A
+        workspace in which they are the only member is deleted with the
+        account (`workspacesToDelete`). A workspace in which they are the
+        only admin while it has other members blocks the deletion
+        (`blockers`) until someone else is made an admin or the members are
+        removed.
+      responses:
+        '200':
+          description: The deletion status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountDeletionStatusResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/account/delete:
+    post:
+      operationId: deleteAccount
+      summary: Delete the signed-in person's WeldSuite account for good.
+      description: |
+        Deletes the workspaces in `workspacesToDelete`, the person at the
+        identity provider (sign-in, sessions, memberships) and their profile.
+        Refused with 409 `CONFLICT` while a blocker remains
+        (`error.details.blockers`, as `getAccountDeletionStatus` lists them),
+        and with 400 when `confirmation` isn't `DELETE`. The app signs out
+        afterwards: the token no longer works.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountDeletionRequest'
+      responses:
+        '200':
+          description: Deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountDeleted'
         default:
           $ref: '#/components/responses/Error'
 components:
@@ -240,6 +288,68 @@ components:
             deviceId:
               type: string
             unregistered:
+              type: boolean
+    AccountDeletionStatusResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AccountDeletionStatus'
+    AccountDeletionStatus:
+      type: object
+      required: [canDelete, blockers, workspacesToDelete]
+      properties:
+        canDelete:
+          type: boolean
+          description: True when `blockers` is empty.
+        blockers:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountDeletionBlocker'
+        workspacesToDelete:
+          type: array
+          description: The workspaces the person is the only member of, deleted with the account.
+          items:
+            $ref: '#/components/schemas/AccountDeletionWorkspace'
+    AccountDeletionBlocker:
+      type: object
+      required: [workspaceId, name, reason, otherMemberCount]
+      properties:
+        workspaceId:
+          type: string
+        name:
+          type: string
+        reason:
+          type: string
+          description: |
+            `sole_admin_with_members` today. A string, not an enum, so a new
+            reason doesn't break apps already on phones.
+        otherMemberCount:
+          type: integer
+    AccountDeletionWorkspace:
+      type: object
+      required: [workspaceId, name]
+      properties:
+        workspaceId:
+          type: string
+        name:
+          type: string
+    AccountDeletionRequest:
+      type: object
+      required: [confirmation]
+      properties:
+        confirmation:
+          type: string
+          description: '`DELETE`, what the person typed to confirm; anything else is refused.'
+    AccountDeleted:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [deleted]
+          properties:
+            deleted:
               type: boolean
     ErrorResponse:
       type: object

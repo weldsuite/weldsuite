@@ -81,8 +81,16 @@
     "version": "Version {version}",
     "deleteAccount": "Delete account",
     "deleteAccountTitle": "Delete your account?",
-    "deleteAccountMessage": "Your account, profile and access to every workspace are removed for good. You finish this on your account page.",
-    "deleteAccountContinue": "Go to my account",
+    "deleteAccountChecking": "Checking what would be deleted…",
+    "deleteAccountWarning": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone.",
+    "deleteAccountWorkspaces": "These workspaces have no other members, so they are deleted with your account, with all their data:",
+    "deleteAccountKept": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces.",
+    "deleteAccountConfirmLabel": "Type {word} to confirm",
+    "deleteAccountDeleting": "Deleting your account…",
+    "deleteAccountBlockedTitle": "Your account can’t be deleted yet",
+    "deleteAccountBlocked": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again.",
+    "deleteAccountOtherMembers": "Other members: {count}",
+    "deleteAccountFailed": "Your account couldn’t be deleted. Try again.",
     "deleteAccountUnavailable": "Your server doesn’t offer this in the app. Ask its administrator to delete your account."
   }
 }

@@ -30,9 +30,10 @@ public enum AppAppearance: String, CaseIterable, Identifiable, Sendable {
 
 /// The settings every app has, as `Section`s for the app's own settings
 /// `Form`, below its own: the workspace (and switching it), the app lock,
-/// notifications, appearance, language, and the account with sign-out and the
-/// version. Accessibility identifiers: `switch-workspace`, `app-lock`,
-/// `appearance`, `language`, `notifications`, `sign-out`.
+/// notifications, appearance, language, and the account with sign-out,
+/// account deletion and the version. Accessibility identifiers:
+/// `switch-workspace`, `app-lock`, `appearance`, `language`, `notifications`,
+/// `sign-out`, `delete-account`.
 public struct CommonSettingsSections: View {
     let env: AppEnvironment
     let appName: String
@@ -42,9 +43,8 @@ public struct CommonSettingsSections: View {
     @Binding var appearance: AppAppearance
 
     @State private var confirmSignOut = false
-    @State private var confirmDelete = false
+    @State private var deletingAccount = false
     @State private var notificationsAllowed: Bool?
-    @Environment(\.openURL) private var openURL
 
     public init(
         env: AppEnvironment,
@@ -140,23 +140,14 @@ public struct CommonSettingsSections: View {
                 } message: {
                     Text(CoreStrings.settingsSignOutMessage(app: appName))
                 }
-            // In-app account deletion (App Store guideline 5.1.1(v)): finished on
-            // the web app's Settings → Security page.
-            Button(CoreStrings.settingsDeleteAccount, role: .destructive) { confirmDelete = true }
+            // Account deletion in the app (App Store guideline 5.1.1(v)).
+            Button(CoreStrings.settingsDeleteAccount, role: .destructive) { deletingAccount = true }
                 .accessibilityIdentifier("delete-account")
+                .sheet(isPresented: $deletingAccount) { DeleteAccountView(env: env) }
         } header: {
             Text(CoreStrings.settingsAccount)
         } footer: {
             Text(CoreStrings.settingsVersion(version: env.app.version))
-        }
-        .alert(CoreStrings.settingsDeleteAccountTitle, isPresented: $confirmDelete) {
-            if let page = env.accountURL {
-                Button(CoreStrings.settingsDeleteAccountContinue, role: .destructive) { openURL(page) }
-                    .accessibilityIdentifier("delete-account-continue")
-            }
-            Button(CoreStrings.commonCancel, role: .cancel) {}
-        } message: {
-            Text(env.accountURL != nil ? CoreStrings.settingsDeleteAccountMessage : CoreStrings.settingsDeleteAccountUnavailable)
         }
     }
 

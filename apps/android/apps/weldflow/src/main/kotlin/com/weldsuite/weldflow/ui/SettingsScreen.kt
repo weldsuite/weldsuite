@@ -6,12 +6,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +23,7 @@ import com.weldsuite.weldflow.R
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.SessionState
 import org.weldsuite.ui.AppearancePreference
+import org.weldsuite.ui.DeleteAccountDialog
 import org.weldsuite.ui.SettingsHeader
 import org.weldsuite.ui.commonSettingsItems
 import org.weldsuite.ui.tagged
@@ -73,7 +72,7 @@ fun SettingsScreen(
     }
 }
 
-/** Privacy & account: the privacy policy, terms and support, and account deletion at the sign-in provider. */
+/** Privacy & account: the privacy policy, terms and support, and deleting the account in the app. */
 @Composable
 fun PrivacyScreen(env: AppEnvironment, onBack: () -> Unit) {
     val uri = LocalUriHandler.current
@@ -97,26 +96,7 @@ fun PrivacyScreen(env: AppEnvironment, onBack: () -> Unit) {
         }
     }
     if (deleting) {
-        val page = env.accountUrl
-        AlertDialog(
-            onDismissRequest = { deleting = false },
-            title = { Text(stringResource(CoreR.string.core_settings_delete_account_title)) },
-            text = {
-                Text(stringResource(if (page != null) CoreR.string.core_settings_delete_account_message else CoreR.string.core_settings_delete_account_unavailable))
-            },
-            confirmButton = {
-                if (page != null) {
-                    TextButton(
-                        onClick = {
-                            deleting = false
-                            openLink(page)
-                        },
-                        modifier = Modifier.tagged("delete-account-continue"),
-                    ) { Text(stringResource(CoreR.string.core_settings_delete_account_continue), color = MaterialTheme.colorScheme.error) }
-                }
-            },
-            dismissButton = { TextButton(onClick = { deleting = false }) { Text(stringResource(R.string.weldflow_common_cancel)) } },
-        )
+        DeleteAccountDialog(env, onDismiss = { deleting = false })
     }
 }
 
