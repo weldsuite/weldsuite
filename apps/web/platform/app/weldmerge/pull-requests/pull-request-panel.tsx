@@ -8,7 +8,8 @@
  * Tabs, each its own body like a company's tabs: Details (state, branches,
  * review, checks, reviewers, labels, sync, and under them the provider's
  * comments and review threads with the chat composer) · Description · Files
- * changed (the diff with inline review threads) · Issues (linked issues, like a
+ * changed (the diff with inline review threads) · Checks (each check on the
+ * head commit, live from the provider) · Issues (linked issues, like a
  * company's People) · Merge (while open, for members who may merge). No
  * sidebar: the provider's conversation is part of Details, not a chat. Members with `merge_pull_requests:review` review and comment as their
  * own linked provider account, with `:merge` they merge; members who can
@@ -98,6 +99,7 @@ import { LinkIssuePopover } from '../components/link-issue-popover';
 import { PullRequestSecurity } from '../security/components/pull-request-security';
 import { Conversation } from '../components/review/conversation';
 import { MergeBox } from '../components/review/merge-box';
+import { PullRequestChecks } from '../components/review/pull-request-checks';
 import { ReviewPopover } from '../components/review/review-popover';
 import {
   ChecksIndicator,
@@ -116,7 +118,7 @@ import { MERGE_PULL_REQUEST_PANEL_TYPE } from './pull-request-panel-type';
 /** The width every record panel opens at, so a pull request takes the same room as a company. */
 const PULL_REQUEST_PANEL_WIDTH = 400;
 
-type PullRequestTab = 'overview' | 'description' | 'files' | 'issues' | 'security' | 'merge';
+type PullRequestTab = 'overview' | 'description' | 'files' | 'checks' | 'issues' | 'security' | 'merge';
 
 let draftSequence = 0;
 
@@ -200,7 +202,10 @@ function PullRequestActions({
 
 // ─── Details body ──────────────────────────────────────────────────────────
 
-function PullRequestProperties({ pr }: Readonly<{ pr: MergePullRequestDetailDto }>) {
+function PullRequestProperties({
+  pr,
+  onOpenChecks,
+}: Readonly<{ pr: MergePullRequestDetailDto; onOpenChecks: () => void }>) {
   const { t, language } = useI18n();
   const tm = t.weldmerge;
   const tp = tm.pullRequests;
@@ -257,7 +262,16 @@ function PullRequestProperties({ pr }: Readonly<{ pr: MergePullRequestDetailDto 
         icon={ListChecks}
         label={tp.checksTitle}
         value={tm.checks[pr.checksStatus ?? 'neutral']}
-        renderValue={() => <ChecksIndicator status={pr.checksStatus} withLabel />}
+        renderValue={() => (
+          // Opens the Checks tab, which lists them one by one.
+          <button
+            type="button"
+            onClick={onOpenChecks}
+            className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <ChecksIndicator status={pr.checksStatus} withLabel />
+          </button>
+        )}
       />
       <PanelRow
         icon={FileDiff}
@@ -486,6 +500,7 @@ export function PullRequestPanel(props: Readonly<ObjectPanelComponentProps>) {
       { id: 'overview', label: st('sweep.entities.detailsTab'), icon: ChartNoAxesGantt },
       { id: 'description', label: tr.tabs.description, icon: FileText },
       { id: 'files', label: tr.tabs.files, icon: FileDiff, count: pr?.changedFiles ?? undefined },
+      { id: 'checks', label: tr.tabs.checks, icon: ListChecks },
       { id: 'issues', label: tr.tabs.issues, icon: CircleDot, count: pr?.issues.length || undefined },
       ...(securityOn && canReadSecurity
         ? [{ id: 'security' as const, label: tm.security.pullRequest.title, icon: ShieldAlert }]
@@ -623,7 +638,7 @@ export function PullRequestPanel(props: Readonly<ObjectPanelComponentProps>) {
           <div className="flex min-h-full flex-col">
             <div className="space-y-4 p-4">
               {!canReview && !canMerge && <PanelNotice>{tp.readOnlyNote}</PanelNotice>}
-              <PullRequestProperties pr={pr} />
+              <PullRequestProperties pr={pr} onOpenChecks={() => setActiveTab('checks')} />
             </div>
             <Conversation pullRequestId={id} canReview={canReview} onReply={reply} onComment={generalComment} />
           </div>
@@ -647,6 +662,8 @@ export function PullRequestPanel(props: Readonly<ObjectPanelComponentProps>) {
             onUnlink={setUnlinking}
           />
         )}
+
+        {pr && activeTab === 'checks' && <PullRequestChecks pullRequestId={id} provider={pr.provider} />}
 
         {pr && activeTab === 'security' && <PullRequestSecurity pullRequestId={id} />}
 

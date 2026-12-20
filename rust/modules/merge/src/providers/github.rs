@@ -11,18 +11,20 @@ use serde_json::{Map, Value, json};
 use weldsuite_ports::OutboundHttp;
 
 use super::http::{Body, bearer, credentials_from_token, request_json};
+use super::shared::arr;
 use super::{
     AdapterContext, IssueWriteInput, ListIssuesOptions, NormalizedIssue, NormalizedIssueComment,
     OAuthUser, RemoteRepository, RepositoryRef,
 };
 use crate::MergeError;
+use crate::checks::{self, Check};
 use crate::credentials::StoredCredentials;
 use crate::github::{
     MirrorFields, combine_check_suites, iso_of, js_string, map_github_pull_request,
     review_decision_from_reviews,
 };
 use crate::github_client::{
-    get_repository_by_id, list_check_suites, list_installation_repositories,
+    encode_uri_component, get_repository_by_id, list_check_suites, list_installation_repositories,
     list_pull_request_reviews, list_pull_requests_for_backfill as backfill,
 };
 
@@ -119,6 +121,48 @@ pub(crate) async fn checks_status(
     Ok(combine_check_suites(
         &list_check_suites(&ctx.github(), &repository.full_name, head_sha).await?,
     ))
+}
+
+/// Check runs read per page, and at most this many pages.
+const CHECK_PAGE: usize = 100;
+const CHECK_PAGES: usize = 3;
+
+/// The head commit's checks: the latest run of each check
+/// (`/commits/:sha/check-runs`), then its commit statuses (`/commits/:sha/status`,
+/// the newest per context), which older integrations report instead.
+/// Statuses need the App's "Commit statuses" permission: without it GitHub
+/// answers 403, and the list holds the check runs alone.
+pub(crate) async fn list_checks(
+    ctx: &AdapterContext,
+    repository: &RepositoryRef,
+    head_sha: &str,
+) -> Result<Vec<Check>, MergeError> {
+    let client = ctx.github();
+    let base = format!(
+        "/repos/{}/commits/{}",
+        repository.full_name,
+        encode_uri_component(head_sha)
+    );
+    let mut out: Vec<Check> = Vec::new();
+    for page in 1..=CHECK_PAGES {
+        let body = client
+            .get(&format!(
+                "{base}/check-runs?per_page={CHECK_PAGE}&page={page}"
+            ))
+            .await?;
+        let runs = arr(body.as_ref().and_then(|b| b.get("check_runs")));
+        out.extend(runs.iter().map(checks::github_run));
+        if runs.len() < CHECK_PAGE {
+            break;
+        }
+    }
+    let statuses = match client.get(&format!("{base}/status?per_page=100")).await {
+        Ok(body) => arr(body.as_ref().and_then(|b| b.get("statuses"))),
+        Err(MergeError::GithubApi(403)) => Vec::new(),
+        Err(error) => return Err(error),
+    };
+    out.extend(statuses.iter().map(checks::github_status));
+    Ok(out)
 }
 
 // ── Issue payloads ─────────────────────────────────────────────────────────

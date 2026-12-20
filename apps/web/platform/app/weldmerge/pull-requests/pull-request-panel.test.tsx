@@ -4,7 +4,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { en } from '@weldsuite/i18n/locales/en';
 import { nl } from '@weldsuite/i18n/locales/nl';
 import { I18nProvider } from '@weldsuite/i18n/provider';
-import type { MergePullRequestFile, MergeReviewThread } from '@weldsuite/app-api-client/schemas/weldmerge-review';
+import type {
+  MergePullRequestChecks,
+  MergePullRequestFile,
+  MergeReviewThread,
+} from '@weldsuite/app-api-client/schemas/weldmerge-review';
 import { PullRequestPanel } from './pull-request-panel';
 import { makePullRequest } from '../test-fixtures';
 import { fill } from '../lib/format';
@@ -27,12 +31,53 @@ const THREAD: MergeReviewThread = {
   comments: [{ id: 'c1', body: 'Why three?', author: { login: 'sanne', avatarUrl: null }, createdAt: '2026-11-05T10:00:00.000Z', url: null }],
 };
 
+const CHECKS: MergePullRequestChecks = {
+  headSha: 'abc1234def',
+  status: 'failure',
+  checks: [
+    {
+      id: 'run:1',
+      name: 'test',
+      status: 'failure',
+      source: 'GitHub Actions',
+      description: '2 tests failed',
+      url: 'https://github.com/weldsuite/weldsuite/actions/runs/1',
+      startedAt: '2026-11-05T10:00:00.000Z',
+      completedAt: '2026-11-05T10:02:14.000Z',
+    },
+    {
+      id: 'status:2',
+      name: 'lint',
+      status: 'pending',
+      source: null,
+      description: null,
+      // Set by whoever posted the status: never a link.
+      url: 'javascript:alert(1)',
+      startedAt: null,
+      completedAt: null,
+    },
+    {
+      id: 'run:3',
+      name: 'build',
+      status: 'success',
+      source: 'GitHub Actions',
+      description: null,
+      url: 'https://github.com/weldsuite/weldsuite/actions/runs/3',
+      startedAt: '2026-11-05T10:00:00.000Z',
+      completedAt: '2026-11-05T10:00:45.000Z',
+    },
+  ],
+};
+
 const state = vi.hoisted(() => ({
   can: true,
   pr: null as unknown,
   prError: null as unknown,
   files: [] as unknown[],
   threads: [] as unknown[],
+  checks: null as unknown,
+  checksError: false,
+  checksRefetch: vi.fn(),
   review: vi.fn(),
   comment: vi.fn(),
   merge: vi.fn(),
@@ -97,6 +142,12 @@ vi.mock('@/hooks/queries/use-weldmerge-review-queries', async (importActual) => 
   ...(await importActual<typeof import('@/hooks/queries/use-weldmerge-review-queries')>()),
   useMergePullRequestFiles: () => ({ isLoading: false, isError: false, data: state.files, refetch: vi.fn() }),
   useMergePullRequestThreads: () => ({ isLoading: false, isError: false, isSuccess: true, data: state.threads, refetch: vi.fn() }),
+  useMergePullRequestChecks: () => ({
+    isLoading: false,
+    isError: state.checksError,
+    data: state.checksError ? undefined : state.checks,
+    refetch: state.checksRefetch,
+  }),
   useSubmitMergeReview: () => ({ mutateAsync: state.review, isPending: false }),
   useCreateMergePullRequestComment: () => ({ mutateAsync: state.comment, isPending: false }),
   useMergePullRequestOnProvider: () => ({ mutateAsync: state.merge, isPending: false }),
@@ -137,6 +188,9 @@ describe('WeldMerge pull request panel', () => {
     state.prError = null;
     state.files = [FILE];
     state.threads = [THREAD];
+    state.checks = CHECKS;
+    state.checksError = false;
+    state.checksRefetch = vi.fn();
     state.review = vi.fn().mockResolvedValue({});
     state.comment = vi.fn().mockResolvedValue({});
     state.merge = vi.fn().mockResolvedValue({});
@@ -163,9 +217,51 @@ describe('WeldMerge pull request panel', () => {
       en.sweep.entities.detailsTab,
       tr.tabs.description,
       tr.tabs.files,
+      tr.tabs.checks,
       tr.tabs.issues,
       tr.tabs.merge,
     ]);
+  });
+
+  it('lists each check with its result and links it to its run on the provider', () => {
+    renderPanel();
+    openTab(tr.tabs.checks);
+    expect(screen.getByText(tm.checks.failure)).toBeTruthy();
+    expect(screen.getByText('abc1234')).toBeTruthy();
+    const items = screen.getAllByRole('listitem');
+    expect(items.map((item) => item.querySelector('.font-medium')?.textContent)).toEqual(['test', 'lint', 'build']);
+    expect(items[0]!.textContent).toContain(`${tr.checks.status.failure} · GitHub Actions · 2 tests failed`);
+    expect(items[0]!.textContent).toContain('2m 14s');
+    const link = screen.getByRole('link', { name: /^test/ });
+    expect(link.getAttribute('href')).toBe('https://github.com/weldsuite/weldsuite/actions/runs/1');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(link.textContent).toContain(fill(tr.checks.opensOnProvider, { provider: tm.provider.github }));
+    // A check without an http(s) run to open is a row, not a link.
+    expect(screen.queryByRole('link', { name: /^lint/ })).toBeNull();
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+  });
+
+  it('opens the Checks tab from the checks row under the details', () => {
+    state.threads = [];
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: tm.checks.success }));
+    expect(screen.getByRole('tab', { name: tr.tabs.checks }).getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('says so when no check has reported, and offers a retry when the provider fails', () => {
+    state.checks = { headSha: 'abc1234def', status: null, checks: [] };
+    const view = renderPanel();
+    openTab(tr.tabs.checks);
+    expect(screen.getByText(tr.checks.empty)).toBeTruthy();
+    view.unmount();
+
+    state.checksError = true;
+    renderPanel();
+    openTab(tr.tabs.checks);
+    expect(screen.getByText(tr.checks.loadFailed)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: tm.retry }));
+    expect(state.checksRefetch).toHaveBeenCalled();
   });
 
   it('shows the description in its own tab, and says so when there is none', () => {

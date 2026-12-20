@@ -69,6 +69,7 @@ import type {
 import type {
   CreateMergePullRequestCommentInput,
   MergeMergePullRequestInput,
+  MergePullRequestChecks,
   MergePullRequestCommentResult,
   MergePullRequestFile,
   MergeReviewResult,
@@ -279,6 +280,10 @@ export function createWeldMergeApi(api: ClientApi) {
       /** Review threads and general comments, live from the provider. */
       threads(id: string): Promise<ListResponse<MergeReviewThread>> {
         return api.get(`${base}/pull-requests/${id}/threads`);
+      },
+      /** The head commit's checks one by one, with links to their runs, live from the provider. */
+      checks(id: string): Promise<DataResponse<MergePullRequestChecks>> {
+        return api.get(`${base}/pull-requests/${id}/checks`);
       },
       /** Approve, request changes or comment, as the member's own linked account. */
       review(id: string, input: SubmitMergeReviewInput): Promise<DataResponse<MergeReviewResult>> {

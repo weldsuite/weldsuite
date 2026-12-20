@@ -28,20 +28,20 @@ struct Route {
 
 /// Answers by method and a substring of the URL, first match wins; the last
 /// reply of a route repeats. Anything else is a 404. Every request is kept.
-struct Stub {
+pub(super) struct Stub {
     routes: Vec<Route>,
     log: Mutex<Vec<HttpRequest>>,
 }
 
 impl Stub {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         Self {
             routes: Vec::new(),
             log: Mutex::new(Vec::new()),
         }
     }
 
-    fn on(self, method: &'static str, needle: &str, status: u16, body: &str) -> Self {
+    pub(super) fn on(self, method: &'static str, needle: &str, status: u16, body: &str) -> Self {
         self.on_headers(method, needle, status, &[], body)
     }
 
@@ -95,7 +95,7 @@ impl Stub {
     }
 
     /// The requests of a method whose URL has `needle`.
-    fn calls(&self, method: &str, needle: &str) -> Vec<HttpRequest> {
+    pub(super) fn calls(&self, method: &str, needle: &str) -> Vec<HttpRequest> {
         self.requests()
             .into_iter()
             .filter(|request| request.method == method && request.url.contains(needle))
@@ -166,7 +166,7 @@ fn state() -> MergeState {
     }
 }
 
-fn context(provider: &str, host: Option<&str>, stub: &Arc<Stub>) -> AdapterContext {
+pub(super) fn context(provider: &str, host: Option<&str>, stub: &Arc<Stub>) -> AdapterContext {
     AdapterContext {
         state: state(),
         overrides: Overrides {
@@ -182,7 +182,11 @@ fn context(provider: &str, host: Option<&str>, stub: &Arc<Stub>) -> AdapterConte
     }
 }
 
-fn repository(external_id: &str, full_name: &str, project: Option<&str>) -> RepositoryRef {
+pub(super) fn repository(
+    external_id: &str,
+    full_name: &str,
+    project: Option<&str>,
+) -> RepositoryRef {
     RepositoryRef {
         external_id: external_id.to_owned(),
         full_name: full_name.to_owned(),
@@ -241,7 +245,7 @@ fn body_json(request: &HttpRequest) -> Value {
     serde_json::from_slice(request.body.as_deref().unwrap_or(b"null")).unwrap_or(Value::Null)
 }
 
-const INSTALLATION_TOKEN: &str =
+pub(super) const INSTALLATION_TOKEN: &str =
     r#"{"token":"installation-token","expires_at":"2099-01-01T00:00:00Z"}"#;
 const SCOPED_TOKEN: &str = r#"{"token":"scoped-token","expires_at":"2099-01-01T00:00:00Z"}"#;
 
