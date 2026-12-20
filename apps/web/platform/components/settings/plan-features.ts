@@ -8,6 +8,29 @@ import type { Billing } from '@/lib/api/types/apps/billing.types';
 // can never disagree with what is enforced.
 const PLAN_FEATURE_SLUGS: Record<string, true> = { free: true, business: true, scale: true, enterprise: true };
 
+/**
+ * The plans to offer a workspace on `currentPlanId`. Free is no longer offered
+ * (ADR BILL-020): it is listed only to a workspace still on it, as its current
+ * plan. `GET /billing/plans-page` leaves it out for the others too.
+ */
+export function offeredPlans<P extends Pick<Billing.BillingPlan, 'id' | 'slug'>>(
+  plans: readonly P[],
+  currentPlanId: string | null | undefined,
+): P[] {
+  return plans.filter((plan) => plan.slug !== 'free' || plan.id === currentPlanId);
+}
+
+/**
+ * `left` of the 1px line centred in the 16px gap (`gap-4`) after column
+ * `index` of a grid of `columns` plan cards: `calc(25% - 4.5px)` after the
+ * first of four.
+ */
+export function planGridLineLeft(index: number, columns: number): string {
+  const percent = Number(((100 * index) / columns).toFixed(4));
+  const offset = Number((16 * (index / columns - 0.5) - 0.5).toFixed(4));
+  return `calc(${percent}% ${offset < 0 ? '-' : '+'} ${Math.abs(offset)}px)`;
+}
+
 // The slug is the stable key; the lowercased display name is only a fallback.
 export function resolvePlanKey(plan: Pick<Billing.BillingPlan, 'slug' | 'name'>, known: Record<string, unknown>): string {
   if (plan.slug && plan.slug in known) return plan.slug;

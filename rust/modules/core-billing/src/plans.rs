@@ -111,6 +111,13 @@ impl Plan {
         self.slug == "free"
     }
 
+    /// Whether `GET /plans-page` lists this plan to a workspace on
+    /// `current_plan_id`. Free is no longer offered (ADR BILL-020): only a
+    /// workspace still on it sees it, as its current plan.
+    pub(crate) fn offered_to(&self, current_plan_id: Option<&str>) -> bool {
+        !self.is_free() || current_plan_id == Some(self.id.as_str())
+    }
+
     /// Per seat per month, cents.
     pub(crate) fn monthly_cents(&self) -> i64 {
         cents(&self.price_monthly)
@@ -286,6 +293,19 @@ mod tests {
         assert_eq!(starter.page_json()["monthlyPrice"], 1200);
         assert_eq!(enterprise.page_json()["requiresContact"], true);
         assert_eq!(starter.list_json()["priceYearly"], "120.00");
+    }
+
+    #[test]
+    fn free_is_listed_only_to_a_workspace_on_it() {
+        let free = plan("free", "0", "0", "EUR");
+        assert!(free.offered_to(Some("plan_free")));
+        assert!(!free.offered_to(Some("plan_business")));
+        // A workspace without a plan (waiting for its trial) isn't on Free.
+        assert!(!free.offered_to(None));
+
+        let business = plan("business", "25.00", "0", "EUR");
+        assert!(business.offered_to(Some("plan_free")));
+        assert!(business.offered_to(None));
     }
 
     #[test]

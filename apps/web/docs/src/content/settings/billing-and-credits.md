@@ -23,6 +23,8 @@ Some changes take effect later, for example a downgrade at the end of the period
 
 A new workspace starts with a 14-day free trial. See [Start your free trial](/getting-started#start-your-free-trial).
 
+The Free plan is no longer offered. A workspace that is already on Free keeps it and sees it on the **Plans** page as its current plan.
+
 ---
 
 ## Seats

@@ -42,7 +42,7 @@ import { useManagedBilling } from '@/hooks/queries/use-partner-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { getLocale } from '@/lib/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
-import { withStorefrontFeeLine } from '@/components/settings/plan-features';
+import { offeredPlans, withStorefrontFeeLine } from '@/components/settings/plan-features';
 
 // Monthly email options (values in emails)
 const EMAIL_CREDIT_OPTIONS = [
@@ -862,11 +862,10 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
   };
 
   // Filter excluded plans for display (show all plans including current).
-  // Free is only listed as the current plan: it has no Stripe price and
+  // Free is only listed as the current plan: it is no longer offered, and
   // POST /billing/checkout rejects it, so it can never be a target.
-  const displayPlans = allPlans.filter(p =>
-    !excludePlans.includes(p.name.toLowerCase()) &&
-    (p.slug !== 'free' || p.id === subscription?.planId)
+  const displayPlans = offeredPlans(allPlans, subscription?.planId).filter(
+    (p) => !excludePlans.includes(p.name.toLowerCase()),
   );
 
 
