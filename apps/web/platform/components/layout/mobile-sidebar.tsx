@@ -9,7 +9,7 @@ import {
   ArrowLeftRight,
   LogOut,
   Check,
- Box, Puzzle } from 'lucide-react';
+ Box } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -39,6 +39,7 @@ import { CalendarLogoIcon } from '@/components/calendar-logo-icon';
 import { Button } from '@weldsuite/ui/components/button';
 import { PartnerPortalMobileEntry } from '@/components/partner/partner-portal-link';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
+import { UserAppIcon } from '@/components/apps/user-app-icon';
 import { ColoredSquareIcon } from '@/components/layout/colored-square-icon';
 import { isModuleOffered } from '@/lib/edition';
 import { orderRailApps, railAppHref } from '@/lib/apps/rail-apps';
@@ -63,10 +64,6 @@ function BoxRailFallback() {
   return <Box className="h-6 w-6" />;
 }
 
-function PuzzleRailFallback() {
-  return <Puzzle className="h-6 w-6" />;
-}
-
 function RailAppIcon({ appCode, name, icon, appType }: Readonly<RailIconProps>) {
   if (appType === 'object') {
     return (
@@ -78,10 +75,7 @@ function RailAppIcon({ appCode, name, icon, appType }: Readonly<RailIconProps>) 
     );
   }
   if (appType === 'user') {
-    if (icon) {
-      return <LucideDynamicIcon name={icon} className="h-6 w-6" fallback={<PuzzleRailFallback />} />;
-    }
-    return <Puzzle className="h-6 w-6" />;
+    return <UserAppIcon icon={icon} />;
   }
   if (appCode === 'weldcalendar') {
     return <CalendarLogoIcon className={getAppSidebarIconClass(appCode) || 'h-6 w-6'} />;

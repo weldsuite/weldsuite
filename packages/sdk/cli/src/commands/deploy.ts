@@ -7,7 +7,7 @@ import { flagBool, flagString, type ParsedArgs } from '../args.js';
 import { defaultExternalApiUrl } from '../env.js';
 import { gitDeployAudience, githubOidcAvailable, githubOidcToken } from '../github-oidc.js';
 import { bold, cyan, dim, info, success } from '../log.js';
-import { loadManifest } from '../manifest.js';
+import { isBundleIconPath, loadManifest, MAX_BUNDLE_ICON_BYTES, type Manifest } from '../manifest.js';
 
 export const help = `${bold('weld app deploy')} — build and upload a new version
 
@@ -106,6 +106,24 @@ export async function collectFiles(root: string, dir = root): Promise<BundleFile
   return files;
 }
 
+/**
+ * Why the icon `weldapp.json` names in the bundle can't ship, if it can't:
+ * it isn't in the build output, or it is too large. The server checks the
+ * same, and that the file is the image its extension says.
+ */
+export function bundleIconProblem(manifest: Pick<Manifest, 'icon'>, files: BundleFile[]): string | null {
+  const icon = manifest.icon?.trim();
+  if (!icon || !isBundleIconPath(icon)) return null;
+  const file = files.find((candidate) => candidate.path === icon);
+  if (!file) {
+    return `weldapp.json names icon "${icon}", but the build output has no such file. Put it where your build copies it (public/${icon} in a Vite app).`;
+  }
+  if (file.bytes.byteLength > MAX_BUNDLE_ICON_BYTES) {
+    return `Icon "${icon}" is ${formatBytes(file.bytes.byteLength)}; an app icon may be at most ${formatBytes(MAX_BUNDLE_ICON_BYTES)}.`;
+  }
+  return null;
+}
+
 export function formatBytes(total: number): string {
   if (total < 1024) {
     return `${total} B`;
@@ -165,6 +183,10 @@ export async function run(args: ParsedArgs): Promise<void> {
   const files = await collectFiles(bundleDir);
   if (files.length === 0) {
     throw new CliError(`Bundle directory ${bundleDir} is empty — nothing to upload.`);
+  }
+  const iconProblem = bundleIconProblem(manifest, files);
+  if (iconProblem) {
+    throw new CliError(iconProblem);
   }
   const totalBytes = files.reduce((sum, file) => sum + file.bytes.byteLength, 0);
   info(`Uploading ${bold(String(files.length))} files (${formatBytes(totalBytes)}) as version ${bold(manifest.version)} …`);

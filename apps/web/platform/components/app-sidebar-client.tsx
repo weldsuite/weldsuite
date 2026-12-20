@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, usePathname, useRouter } from '@/lib/router';
 import { cn } from '@/lib/utils';
-import { Plus, Box, Puzzle } from 'lucide-react';
+import { Plus, Box } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { useI18n } from '@/lib/i18n/provider';
 import type { InstalledApp } from '@/lib/api/apps';
@@ -34,6 +34,7 @@ import { applyVisibleOrder, sortByAppOrder } from '@/lib/apps/app-rail-order';
 import { CalendarLogoIcon } from '@/components/calendar-logo-icon';
 import { useWorkspaceHref } from '@/lib/workspace-url-rewrite';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
+import { UserAppIcon } from '@/components/apps/user-app-icon';
 import { isModuleOffered } from '@/lib/edition';
 import { WELDAGENT_RAIL_CODE, railAppHref, rememberRailAppCodes, withAgentRailApp } from '@/lib/apps/rail-apps';
 import { useScrollEdgeFade } from '@/hooks/use-scroll-edge-fade';
@@ -45,7 +46,6 @@ import { usePreviewInstalledAppsOverride } from '@/contexts/preview-installed-ap
 const appNavTestId = (appCode: string) => `app-nav-${appCode}`;
 
 const ObjectIconFallback = () => <Box className="h-6 w-6" />;
-const UserAppIconFallback = () => <Puzzle className="h-6 w-6" />;
 
 function SidebarAppIcon({
   appCode,
@@ -71,13 +71,10 @@ function SidebarAppIcon({
     );
   }
   if (appType === 'user') {
-    // WeldApps aren't in APP_REGISTRY (that's first-party apps only) — render
-    // the developer-declared lucide icon name, falling back to a generic
-    // Puzzle icon for apps that didn't set one or set an unknown name.
-    if (icon) {
-      return <LucideDynamicIcon name={icon} className="h-6 w-6" fallback={<UserAppIconFallback />} />;
-    }
-    return <Puzzle className="h-6 w-6" />;
+    // WeldApps aren't in APP_REGISTRY (that's first-party apps only): the
+    // image the app ships or the Lucide icon it names, else a puzzle piece.
+    // The rail link carries the app's name.
+    return <UserAppIcon icon={icon} />;
   }
   if (appCode === 'weldcalendar') {
     return <CalendarLogoIcon className={getAppSidebarIconClass(appCode) || 'h-6 w-6'} />;

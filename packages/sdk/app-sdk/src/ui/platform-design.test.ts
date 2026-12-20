@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -5,6 +6,8 @@ import {
   Avatar,
   DetailPanel,
   DetailPanelHeader,
+  EmptyState,
+  EmptyStateIllustration,
   EntityGrid,
   FilterPills,
   PropertyRow,
@@ -210,5 +213,25 @@ describe('PropertyRow', () => {
     );
     expect(html).toContain('class="wui-props__placeholder">Set weight…<');
     expect(html).toContain('<dd class="wui-props__value">Personal training</dd>');
+  });
+});
+
+describe('EmptyState', () => {
+  it('has a rule for every class it draws, with an illustration as its icon', () => {
+    const html = renderToStaticMarkup(
+      h(EmptyState, {
+        title: 'No plans yet',
+        description: 'Add the plans you sell.',
+        icon: h(EmptyStateIllustration, null, h('svg')),
+      }),
+    );
+    const css = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
+    const classes = new Set(
+      [...html.matchAll(/class="([^"]+)"/g)].flatMap((match) => match[1].split(/\s+/)).filter((name) => name.startsWith('wui-')),
+    );
+    expect(classes.size).toBeGreaterThan(4);
+    for (const name of classes) {
+      expect(css, name).toContain(`.${name}`);
+    }
   });
 });

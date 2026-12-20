@@ -37,7 +37,9 @@ repository.
 - **Manifest** (`weldapp.json`): Zod schema in
   `@weldsuite/app-api-client/schemas/user-apps`, copied into the CLI. It
   declares scopes, storage collections and `agentTools`, which the MCP server
-  exposes automatically.
+  exposes automatically. Its `icon` may name an image in the bundle; the upload checks
+  it, and the bundle host serves it at `/public/user-apps/<code>/_icon/<version>`
+  (`rust/crates/apps-domain/src/icon.rs`).
 - **APIs**: management in `rust/modules/core-apps` (member session); the CLI
   surface in `rust/modules/external-api/src/user_apps.rs` (`wsk_` keys, scope
   `user-apps:manage`); the data plane at `/v1/app-storage`

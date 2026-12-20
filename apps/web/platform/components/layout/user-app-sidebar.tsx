@@ -3,6 +3,7 @@ import { Puzzle } from 'lucide-react';
 import type { MenuGroupProps, AppLogo } from '@/components/app-sidebar-layout';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { getAppLogoConfig, getAppLucideIcon } from '@/lib/apps/app-registry';
+import { UserAppIcon, userAppIconSrc } from '@/components/apps/user-app-icon';
 import type { ModuleSidebarConfig } from './module-sidebar-configs';
 
 /** Manifest navigation item shape (from weldapp.json → installed app manifest). */
@@ -13,15 +14,6 @@ export interface UserAppNavItem {
   icon?: string;
   permission?: string;
   group?: string;
-}
-
-function isAppLogoUrl(value?: string | null): boolean {
-  if (!value) return false;
-  return (
-    /^https?:\/\//i.test(value) ||
-    value.startsWith('/') ||
-    value.startsWith('data:image/')
-  );
 }
 
 function navIcon(name?: string): ComponentType<{ className?: string }> {
@@ -39,16 +31,9 @@ function navIcon(name?: string): ComponentType<{ className?: string }> {
 }
 
 function appMarkIcon(icon?: string | null, appCode?: string): ComponentType<{ className?: string }> {
-  if (icon && isAppLogoUrl(icon)) {
-    const src = icon;
+  if (icon && userAppIconSrc(icon)) {
     return function UserAppLogoIcon({ className }: { className?: string }) {
-      return (
-        <img
-          src={src}
-          alt=""
-          className={className ? `${className} object-contain` : 'h-5 w-5 object-contain'}
-        />
-      );
+      return <UserAppIcon icon={icon} className={className ?? 'h-5 w-5'} />;
     };
   }
   if (icon) return navIcon(icon);
@@ -56,8 +41,9 @@ function appMarkIcon(icon?: string | null, appCode?: string): ComponentType<{ cl
 }
 
 function appMarkLogo(icon?: string | null, appCode?: string): AppLogo | undefined {
-  if (icon && isAppLogoUrl(icon)) {
-    return { iconLight: icon, iconDark: icon };
+  const src = userAppIconSrc(icon);
+  if (src) {
+    return { iconLight: src, iconDark: src };
   }
   return appCode ? getAppLogoConfig(appCode) : undefined;
 }
@@ -100,7 +86,7 @@ export function buildUserAppSidebarConfig(input: {
                 id: 'home',
                 label: t.navigation.home,
                 path: '/',
-                icon: isAppLogoUrl(input.icon) ? 'LayoutDashboard' : (input.icon ?? 'LayoutDashboard'),
+                icon: userAppIconSrc(input.icon) ? 'LayoutDashboard' : (input.icon ?? 'LayoutDashboard'),
               },
             ];
       const groups = new Map<string, MenuGroupProps['items']>();

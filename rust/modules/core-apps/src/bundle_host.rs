@@ -36,6 +36,10 @@ use crate::bundle_access::{
 use crate::code_routes::decode_uri_component;
 use crate::publish::resolve_bundle_for_code;
 use crate::scopes::{content_type_for, has_file_extension, is_hashed_asset};
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
+use weldsuite_apps_domain::icon::{ICON_SEGMENT, bundle_icon_content_type, bundle_icon_path};
+use weldsuite_db::orm;
+use weldsuite_schema::master::{user_app_versions, user_apps};
 
 const IMMUTABLE_CACHE: &str = "public, max-age=31536000, immutable";
 /// The browser never keeps a gated asset longer than this.
@@ -45,6 +49,7 @@ pub(crate) fn router() -> Router<CoreAppsState> {
     Router::new()
         .route("/{code}", get(bare))
         .route("/{code}/", get(nested))
+        .route(&format!("/{{code}}/{ICON_SEGMENT}/{{version}}"), get(icon))
         .route("/{code}/{*rest}", get(nested))
 }
 
@@ -88,6 +93,115 @@ async fn nested(
         return not_found("Asset not found");
     };
     handle(&state, &public, &headers, &code, &rest).await
+}
+
+/// What an icon may do when opened on its own: nothing but draw.
+const ICON_CONTENT_SECURITY_POLICY: &str =
+    "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox";
+
+/// `GET /public/user-apps/:code/_icon/:version`: the image a version's
+/// manifest names as the app's icon, which the app's `icon` column points
+/// at once that version is live. Open on every origin and without a link:
+/// the platform draws it in an `<img>`, which carries no session, and an
+/// icon is no secret. A version's files never change, so it is cached for
+/// good.
+async fn icon(
+    State(state): State<CoreAppsState>,
+    public: Public,
+    Path((code, version)): Path<(String, String)>,
+) -> Response {
+    match serve_icon(&state, &public, &code, &version).await {
+        Ok(response) => response,
+        Err(error) => {
+            tracing::error!(error, "core-apps: app icon serve failed");
+            json_error(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "INTERNAL_ERROR",
+                "Failed to serve the app icon",
+            )
+        }
+    }
+}
+
+async fn serve_icon(
+    state: &CoreAppsState,
+    public: &Public,
+    code: &str,
+    version: &str,
+) -> Result<Response, String> {
+    let overrides = &public.overrides;
+    let Some(storage) = overrides.storage(state) else {
+        return Ok(json_error(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "INTERNAL_ERROR",
+            "Storage is not configured",
+        ));
+    };
+    let master = orm(&overrides.master(state));
+    let app_id: Option<String> = user_apps::Entity::find()
+        .select_only()
+        .column(user_apps::Column::Id)
+        .filter(user_apps::Column::Code.eq(code))
+        .filter(user_apps::Column::DeletedAt.is_null())
+        .into_tuple()
+        .one(&master)
+        .await
+        .map_err(|error| error.to_string())?;
+    let Some(app_id) = app_id else {
+        return Ok(not_found("Icon not found"));
+    };
+    let row: Option<(Option<Value>, String)> = user_app_versions::Entity::find()
+        .select_only()
+        .columns([
+            user_app_versions::Column::Manifest,
+            user_app_versions::Column::BundleKey,
+        ])
+        .filter(user_app_versions::Column::Id.eq(version))
+        .filter(user_app_versions::Column::AppId.eq(app_id))
+        .filter(user_app_versions::Column::Status.is_in(["published", "superseded"]))
+        .into_tuple()
+        .one(&master)
+        .await
+        .map_err(|error| error.to_string())?;
+    let Some((Some(manifest), bundle_key)) = row else {
+        return Ok(not_found("Icon not found"));
+    };
+    let Some(path) = manifest
+        .get("icon")
+        .and_then(Value::as_str)
+        .and_then(bundle_icon_path)
+    else {
+        return Ok(not_found("Icon not found"));
+    };
+    let key = format!("{bundle_key}/{path}");
+    if !weldsuite_ports::files::is_safe_key(&key) {
+        return Ok(not_found("Icon not found"));
+    }
+    let Some(object) = storage
+        .get_boxed(&key)
+        .await
+        .map_err(|error| error.to_string())?
+    else {
+        return Ok(not_found("Icon not found"));
+    };
+    let mut response = Response::new(Body::from(object.bytes));
+    let out = response.headers_mut();
+    for (name, value) in [
+        (CONTENT_TYPE, bundle_icon_content_type(path)),
+        (CACHE_CONTROL, IMMUTABLE_CACHE),
+        (
+            http::header::CONTENT_SECURITY_POLICY,
+            ICON_CONTENT_SECURITY_POLICY,
+        ),
+        (http::header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        (
+            http::HeaderName::from_static("cross-origin-resource-policy"),
+            "cross-origin",
+        ),
+    ] {
+        out.insert(name, HeaderValue::from_static(value));
+    }
+    Ok(response)
 }
 
 /// The request's origin as the client reached it.

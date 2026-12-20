@@ -702,6 +702,55 @@ dialog.wui-popover-content {
   flex-direction: row;
 }
 
+/* The dashed grid behind an empty state's drawing (EmptyStateIllustration),
+   fading out at the edges, with the drawing centred on it. */
+.wui-elist-empty-illustration {
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+
+.wui-elist-empty-illustration__frame {
+  position: relative;
+}
+
+.wui-elist-empty-illustration__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: color-mix(in srgb, var(--wui-foreground) 8%, transparent);
+}
+
+.wui-elist-empty-illustration__content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in srgb, var(--wui-muted-foreground) 60%, transparent);
+}
+
+.wui-elist-empty-illustration__content > svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  stroke-width: 1.5;
+}
+
+/* An EmptyState whose icon is an illustration draws it bare, as the
+   platform's list pages do: no icon tile, no dashed card around it. */
+.wui-empty:has(> .wui-empty__icon > .wui-elist-empty-illustration) {
+  border: 0;
+  background: none;
+}
+
+.wui-empty__icon:has(> .wui-elist-empty-illustration) {
+  width: auto;
+  height: auto;
+  margin-bottom: 0;
+  border-radius: 0;
+  background: none;
+}
+
 .wui-elist-topbar {
   display: flex;
   align-items: center;

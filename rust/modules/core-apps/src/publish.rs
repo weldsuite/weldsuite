@@ -12,6 +12,7 @@ use sea_orm::sea_query::Expr;
 use sea_orm::{ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use time::OffsetDateTime;
+use weldsuite_apps_domain::icon::icon_column;
 use weldsuite_db::{PgPool, orm, utc_timestamp};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::id::generate_id;
@@ -269,7 +270,12 @@ pub(crate) async fn publish_app_version(
         .await?;
 
     let requested = string_list(manifest.get("scopes"));
-    manifest_columns(manifest, &requested)?
+    let mut update = manifest_columns(manifest, &requested)?;
+    // The manifest's icon, an image in the bundle as the URL it is served at.
+    if let Some(icon) = icon_column(manifest, version_id) {
+        update = update.col_expr(user_apps::Column::Icon, Expr::value(icon));
+    }
+    update
         .col_expr(user_apps::Column::CurrentVersionId, Expr::value(version_id))
         .col_expr(user_apps::Column::UpdatedAt, Expr::value(now))
         .filter(user_apps::Column::Id.eq(app_id))
