@@ -8,6 +8,7 @@ import { isFeatureAvailable } from '@/lib/edition';
 import { installedAppsKeys } from '@/hooks/use-installed-apps';
 import { useIdleAwareRefetchInterval } from '@/hooks/use-user-idle';
 import { getAppApiUrl } from '@/lib/api/public-env';
+import { isApiError } from '@weldsuite/api-client';
 import type { z } from 'zod';
 import type { cliAuthApproveSchema } from '@weldsuite/app-api-client/schemas/cli-auth';
 import type { connectUserAppGitSchema, UserAppCustomField } from '@weldsuite/app-api-client/schemas/user-apps';
@@ -284,8 +285,14 @@ export function useUserAppOauthClient(id: string, enabled = true) {
     queryKey: userAppsKeys.oauthClient(id),
     queryFn: async () => {
       const client = await getClient();
-      const result = await client.get<{ data: UserAppOauthClient | null }>(`/user-apps/${id}/oauth-client`);
-      return result.data;
+      try {
+        const result = await client.get<{ data: UserAppOauthClient }>(`/user-apps/${id}/oauth-client`);
+        return result.data;
+      } catch (err) {
+        // The server answers 404 while the app has no OAuth client yet, as the CLI expects.
+        if (isApiError(err) && err.status === 404) return null;
+        throw err;
+      }
     },
     enabled: !!id && enabled,
   });
