@@ -94,7 +94,7 @@ function syncTriggerLabel(triggeredBy: string, labels: SyncTriggerLabels): strin
 
 const googleCalendarIcon = (
   <img
-    src="https://api.iconify.design/logos:google-calendar.svg"
+    src="https://api.iconify.design/logos/google-calendar.svg"
     className="h-6 w-6"
     // i18n-ignore: brand name
     alt="Google Calendar"
