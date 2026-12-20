@@ -109,6 +109,13 @@ export interface SlaHolidayValues {
   isRecurring: boolean;
 }
 
+/** The calendar part of a form: a policy's own hours and the helpdesk's business hours share it. */
+export interface HoursFormValues {
+  timezone: string;
+  days: Record<SlaWeekday, SlaDayValues>;
+  holidays: SlaHolidayValues[];
+}
+
 export type SlaOperationalHoursValue = 'business' | '24x7' | 'custom';
 
 export interface SlaFormValues {
@@ -166,7 +173,7 @@ export function timezoneOptions(current: string): string[] {
   return current && !zones.includes(current) ? [current, ...zones] : zones;
 }
 
-const defaultDays = (): Record<SlaWeekday, SlaDayValues> =>
+export const defaultDays = (): Record<SlaWeekday, SlaDayValues> =>
   Object.fromEntries(
     SLA_WEEKDAYS.map((day) => [
       day,
@@ -206,12 +213,8 @@ export function newPolicyValues(nextPriority: number): SlaFormValues {
   };
 }
 
-export function policyToValues(policy: DeskSlaPolicy): SlaFormValues {
-  const own = policy.businessHours;
-  // The engine counts a 'business' policy that carries its own hours on those
-  // hours, so that is a custom calendar as far as the form is concerned.
-  const operationalHours: SlaOperationalHoursValue =
-    policy.operationalHours === 'business' && own ? 'custom' : policy.operationalHours;
+/** Stored hours as form values; the weekday defaults and the browser's zone when there are none. */
+export function hoursToValues(own: DeskSlaBusinessHours | null | undefined): HoursFormValues {
   const days = defaultDays();
   if (own) {
     for (const day of SLA_WEEKDAYS) {
@@ -221,6 +224,19 @@ export function policyToValues(policy: DeskSlaPolicy): SlaFormValues {
         : { ...days[day], isOpen: false };
     }
   }
+  return {
+    timezone: own?.timezone || browserTimezone(),
+    days,
+    holidays: (own?.holidays ?? []).map((h) => ({ date: h.date, name: h.name, isRecurring: h.isRecurring === true })),
+  };
+}
+
+export function policyToValues(policy: DeskSlaPolicy): SlaFormValues {
+  const own = policy.businessHours;
+  // The engine counts a 'business' policy that carries its own hours on those
+  // hours, so that is a custom calendar as far as the form is concerned.
+  const operationalHours: SlaOperationalHoursValue =
+    policy.operationalHours === 'business' && own ? 'custom' : policy.operationalHours;
   const warnMinutes = Math.max(0, ...beforeBreach(policy.reminders).map((r) => r.time));
   return {
     name: policy.name,
@@ -240,9 +256,7 @@ export function policyToValues(policy: DeskSlaPolicy): SlaFormValues {
     },
     warnBefore: cellFromMinutes(warnMinutes),
     operationalHours,
-    timezone: own?.timezone || browserTimezone(),
-    days,
-    holidays: (own?.holidays ?? []).map((h) => ({ date: h.date, name: h.name, isRecurring: h.isRecurring === true })),
+    ...hoursToValues(own),
   };
 }
 
@@ -301,7 +315,7 @@ export function createSlaFormSchema(m: SlaFormMessages) {
     })
     .superRefine((values, ctx) => {
       checkTargets(values, ctx);
-      if (values.operationalHours === 'custom') checkCustomHours(values, ctx);
+      if (values.operationalHours === 'custom') checkHours(values as HoursFormValues, ctx, m);
     });
 
   /** At least one target, none longer than the maximum (and the warning too). */
@@ -321,24 +335,41 @@ export function createSlaFormSchema(m: SlaFormMessages) {
       ctx.addIssue({ code: 'custom', message: m.timeTooLong, path: ['warnBefore', 'hours'] });
     }
   }
+}
 
-  /** The policy's own hours: a timezone, an open day, and holidays with a date. */
-  function checkCustomHours(values: SlaTimesValues, ctx: z.RefinementCtx) {
-    if (!values.timezone.trim()) ctx.addIssue({ code: 'custom', message: m.timezoneRequired, path: ['timezone'] });
-    const open = SLA_WEEKDAYS.filter((day) => values.days[day]?.isOpen);
-    if (open.length === 0) ctx.addIssue({ code: 'custom', message: m.noOpenDay, path: ['days'] });
-    for (const day of open) {
-      const { openTime, closeTime } = values.days[day];
-      if (!openTime || !closeTime || openTime >= closeTime) {
-        ctx.addIssue({ code: 'custom', message: m.closeBeforeOpen, path: ['days', day, 'closeTime'] });
-      }
+/** Messages the calendar checks report. */
+export type HoursFormMessages = Pick<
+  SlaFormMessages,
+  'timezoneRequired' | 'noOpenDay' | 'closeBeforeOpen' | 'holidayDateRequired'
+>;
+
+/** A calendar: a timezone, an open day, closing after opening, and holidays with a date. */
+export function checkHours(values: HoursFormValues, ctx: z.RefinementCtx, m: HoursFormMessages) {
+  if (!values.timezone.trim()) ctx.addIssue({ code: 'custom', message: m.timezoneRequired, path: ['timezone'] });
+  const open = SLA_WEEKDAYS.filter((day) => values.days[day]?.isOpen);
+  if (open.length === 0) ctx.addIssue({ code: 'custom', message: m.noOpenDay, path: ['days'] });
+  for (const day of open) {
+    const { openTime, closeTime } = values.days[day];
+    if (!openTime || !closeTime || openTime >= closeTime) {
+      ctx.addIssue({ code: 'custom', message: m.closeBeforeOpen, path: ['days', day, 'closeTime'] });
     }
-    values.holidays.forEach((holiday, index) => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(holiday.date)) {
-        ctx.addIssue({ code: 'custom', message: m.holidayDateRequired, path: ['holidays', index, 'date'] });
-      }
-    });
   }
+  values.holidays.forEach((holiday, index) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(holiday.date)) {
+      ctx.addIssue({ code: 'custom', message: m.holidayDateRequired, path: ['holidays', index, 'date'] });
+    }
+  });
+}
+
+/** The schema of a form that is only a calendar (the helpdesk's business hours). */
+export function createHoursFormSchema(m: HoursFormMessages) {
+  return z
+    .object({
+      timezone: z.string(),
+      days: z.record(z.string(), z.object({ isOpen: z.boolean(), openTime: z.string(), closeTime: z.string() })),
+      holidays: z.array(z.object({ date: z.string(), name: z.string(), isRecurring: z.boolean() })),
+    })
+    .superRefine((values, ctx) => checkHours(values as HoursFormValues, ctx, m));
 }
 
 /** A metric's targets as stored: this form's priorities from the cells, the rest as they were. */
@@ -377,7 +408,8 @@ function remindersPayload(warn: SlaTargetCell, stored: DeskSlaReminder[]): DeskS
   return [{ type: 'before_breach', time, recipients }, ...others];
 }
 
-function hoursPayload(values: SlaFormValues): DeskSlaBusinessHours {
+/** A calendar as stored: the shape the SLA engine reads and `/api/helpdesk-settings/business-hours` writes. */
+export function hoursPayload(values: HoursFormValues): DeskSlaBusinessHours {
   const hours: DeskSlaBusinessHours = { timezone: values.timezone.trim() };
   for (const day of SLA_WEEKDAYS) {
     const v = values.days[day];

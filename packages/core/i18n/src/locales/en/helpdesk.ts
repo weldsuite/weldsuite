@@ -105,6 +105,23 @@ export const helpdesk = {
       latestCustomerMessage: 'Latest customer message',
     },
 
+    businessHours: {
+      title: 'Business hours',
+      description: 'The opening hours of your helpdesk. SLA policies set to "Helpdesk business hours" only count the time inside them.',
+      hoursTitle: 'Opening hours',
+      hoursDescription: 'The days and times your team is available, in one time zone, and the days it is closed.',
+      notSet: {
+        title: 'No business hours are set',
+        description: 'Until you save them, SLA policies set to "Helpdesk business hours" count around the clock, nights, weekends and holidays included.',
+      },
+      slaNote: 'Policies choose which hours they count on under',
+      slaLink: 'SLA policies',
+      save: 'Save',
+      saved: 'Business hours saved',
+      saveError: 'Could not save the business hours',
+      loadError: 'Could not load the business hours',
+    },
+
     // Impact × urgency → priority (Settings > Apps > WeldDesk > Priority matrix, and the inbox details panel).
     priorityMatrix: {
       title: 'Priority matrix',
@@ -405,6 +422,10 @@ export const helpdesk = {
             description: 'Set opening hours and holidays for this policy only.',
           },
         },
+        workspaceSet: 'These hours are set in the helpdesk business hours.',
+        workspaceNotSet: 'No helpdesk business hours are set yet, so this policy counts around the clock until you set them.',
+        workspaceLinkEdit: 'Edit the business hours',
+        workspaceLinkSet: 'Set the business hours',
         timezone: 'Timezone',
         closed: 'Closed',
         from: 'Opens',

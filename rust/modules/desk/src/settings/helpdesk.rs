@@ -85,6 +85,7 @@ where
             delete(delete_widget).route_layer(need("settings:delete")),
         )
         .merge(super::priority_matrix::routes(gate))
+        .merge(super::business_hours::routes(gate))
 }
 
 // ── schemas ─────────────────────────────────────────────────────────────────

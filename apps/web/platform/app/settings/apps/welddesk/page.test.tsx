@@ -51,6 +51,7 @@ describe('WeldDesk settings page', () => {
       '/settings/apps/welddesk/routing',
       '/settings/apps/welddesk/assignment',
       '/settings/apps/welddesk/sla-policies',
+      '/settings/apps/welddesk/business-hours',
       '/settings/apps/welddesk/priority-matrix',
       '/settings/apps/welddesk/service-catalogue',
       '/settings/apps/welddesk/bi-connector',

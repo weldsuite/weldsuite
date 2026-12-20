@@ -14,6 +14,7 @@
 
 mod analytics;
 mod assignment;
+mod business_hours;
 mod email;
 mod export;
 mod helpcenter;

@@ -61,6 +61,7 @@ export function SettingsLayoutClient({ children }: Readonly<{ children: React.Re
     '/settings/apps/welddesk/routing': t.helpdesk.routing.title,
     '/settings/apps/welddesk/assignment': ts.welddesk.assignmentTitle,
     '/settings/apps/welddesk/sla-policies': ts.welddesk.slaPoliciesTitle,
+    '/settings/apps/welddesk/business-hours': ts.welddesk.businessHoursTitle,
     '/settings/apps/welddesk/priority-matrix': ts.welddesk.priorityMatrixTitle,
     '/settings/apps/welddesk/asset-register': t.helpdesk.assets.settingsTitle,
     '/settings/apps/welddesk/bi-connector': t.deskBi.title,

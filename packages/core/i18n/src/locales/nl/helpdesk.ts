@@ -105,6 +105,23 @@ export const helpdesk = {
       latestCustomerMessage: 'Laatste bericht van de klant',
     },
 
+    businessHours: {
+      title: 'Openingstijden',
+      description: 'De openingstijden van je helpdesk. SLA-beleid op "Openingstijden van de helpdesk" telt alleen de tijd binnen deze uren.',
+      hoursTitle: 'Openingstijden',
+      hoursDescription: 'De dagen en tijden waarop je team bereikbaar is, in één tijdzone, en de dagen dat het gesloten is.',
+      notSet: {
+        title: 'Er zijn geen openingstijden ingesteld',
+        description: 'Zolang je ze niet opslaat, telt SLA-beleid op "Openingstijden van de helpdesk" de klok rond, ook nachten, weekenden en feestdagen.',
+      },
+      slaNote: 'Beleid kiest welke uren meetellen onder',
+      slaLink: 'SLA-beleid',
+      save: 'Opslaan',
+      saved: 'Openingstijden opgeslagen',
+      saveError: 'De openingstijden konden niet worden opgeslagen',
+      loadError: 'De openingstijden konden niet worden geladen',
+    },
+
     // Impact × urgentie → prioriteit (Instellingen > Apps > WeldDesk > Prioriteitsmatrix, en het detailpaneel in de inbox).
     priorityMatrix: {
       title: 'Prioriteitsmatrix',
@@ -405,6 +422,10 @@ export const helpdesk = {
             description: 'Stel openingstijden en feestdagen in voor alleen dit beleid.',
           },
         },
+        workspaceSet: 'Deze uren komen uit de openingstijden van de helpdesk.',
+        workspaceNotSet: 'Er zijn nog geen openingstijden voor de helpdesk ingesteld, dus dit beleid telt de klok rond totdat je ze instelt.',
+        workspaceLinkEdit: 'Openingstijden bewerken',
+        workspaceLinkSet: 'Openingstijden instellen',
         timezone: 'Tijdzone',
         closed: 'Gesloten',
         from: 'Opent',

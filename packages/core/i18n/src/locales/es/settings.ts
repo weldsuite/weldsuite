@@ -2445,6 +2445,8 @@ export const settings = {
     assignmentDescription: 'Cómo se reparten las conversaciones nuevas entre los agentes.',
     slaPoliciesTitle: 'Políticas de SLA',
     slaPoliciesDescription: 'Objetivos de respuesta y resolución para tus conversaciones.',
+    businessHoursTitle: 'Horario comercial',
+    businessHoursDescription: 'Horario y festivos que cuentan las políticas de SLA.',
     priorityMatrixTitle: 'Matriz de prioridad',
     priorityMatrixDescription: 'Define la prioridad de un ticket según su impacto y urgencia.',
     serviceCatalogueTitle: 'Catálogo de servicios',

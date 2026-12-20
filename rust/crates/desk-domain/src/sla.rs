@@ -1522,4 +1522,63 @@ mod tests {
         assert_eq!(clocks[1].status, ClockStatus::Paused);
         assert_eq!(clocks[1].elapsed_seconds, 90 * 60);
     }
+
+    /// The first-response due time of a customer message at `at`, for a
+    /// policy on "Helpdesk business hours" and the helpdesk's `workspace`
+    /// hours as `load_workspace_hours` reads them.
+    fn first_response_due(workspace: &Value, at: i64) -> Option<i64> {
+        let policy = policy(&json!({ "operationalHours": "business" }));
+        let calendar = to_calendar(&business_hours(&policy, workspace));
+        let targets = targets(&policy, None).expect("valid");
+        let timeline = vec![TimelineEntry {
+            at,
+            kind: "message".to_owned(),
+            author_type: "visitor".to_owned(),
+            event_type: None,
+        }];
+        let clocks = derive_clocks(&timeline, &targets, calendar.as_ref(), at);
+        clocks
+            .iter()
+            .find(|clock| clock.metric == Metric::FirstResponse)
+            .and_then(|clock| clock.due_at)
+    }
+
+    fn instant(text: &str) -> i64 {
+        text.parse::<jiff::Timestamp>()
+            .expect("valid")
+            .as_millisecond()
+    }
+
+    #[test]
+    fn helpdesk_hours_skip_closed_time_and_holidays() {
+        let weekdays = json!({ "isOpen": true, "openTime": "09:00", "closeTime": "17:00" });
+        let helpdesk = json!({
+            "timezone": "Europe/Amsterdam",
+            "monday": weekdays, "tuesday": weekdays, "wednesday": weekdays,
+            "thursday": weekdays, "friday": weekdays,
+            "saturday": { "isOpen": false }, "sunday": { "isOpen": false },
+            "holidays": [{ "date": "2026-12-25", "name": "Christmas", "isRecurring": false }],
+        });
+        // Thursday 24 Dec 16:30 local: 30 minutes left, then Christmas Day and
+        // the weekend are closed, so the last 30 minutes run on Monday 28 Dec.
+        assert_eq!(
+            first_response_due(&helpdesk, instant("2026-12-24T15:30:00Z")),
+            Some(instant("2026-12-28T08:30:00Z"))
+        );
+        // After closing time the clock waits for the next opening.
+        assert_eq!(
+            first_response_due(&helpdesk, instant("2026-12-22T20:00:00Z")),
+            Some(instant("2026-12-23T09:00:00Z"))
+        );
+    }
+
+    #[test]
+    fn helpdesk_hours_not_set_count_around_the_clock() {
+        // The state of every workspace before it can save hours: nothing
+        // stored, so the policy runs on wall-clock time.
+        assert_eq!(
+            first_response_due(&Value::Null, instant("2026-12-24T15:30:00Z")),
+            Some(instant("2026-12-24T16:30:00Z"))
+        );
+    }
 }
