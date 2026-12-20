@@ -1,3 +1,4 @@
+// i18n-ignore-file: brand names (the marks' titles) are product names, not text to translate.
 import type { ReactElement } from 'react';
 import { SocialPlatformIcon, type SocialPlatformKey } from '@/components/social/social-platform-icon';
 

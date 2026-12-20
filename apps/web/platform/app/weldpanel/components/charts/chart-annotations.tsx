@@ -94,13 +94,14 @@ function MarkBadge({ viewBox, mark, active, onHover, onPick }: Readonly<MarkBadg
   const { icon: Icon, fill } = ANNOTATION_KIND_STYLES[markKind(mark.annotations)];
   const show = () => onHover({ label: mark.label, x, y });
   const hide = () => onHover(null);
+  // The kind is in the name too, as the icon and colour can't be seen by everyone.
+  const names = mark.annotations.map((a) => `${ta.kinds[annotationKind(a)]}: ${a.label}`).join(', ');
   return (
     <g
       transform={`translate(${x}, ${y})`}
       role="button"
       tabIndex={0}
-      // The kind is in the name too, as the icon and colour can't be seen by everyone.
-      aria-label={`${ta.button}: ${mark.annotations.map((a) => `${ta.kinds[annotationKind(a)]}: ${a.label}`).join(', ')}`}
+      aria-label={`${ta.button}: ${names}`}
       className="cursor-pointer outline-none"
       onMouseEnter={show}
       onMouseLeave={hide}

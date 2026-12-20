@@ -58,10 +58,17 @@ export function DeviceIcon({ list, value }: Readonly<{ list: DeviceIconList; val
     );
   }
   const brand = lookup(list === 'browsers' ? BROWSERS : SYSTEMS, value);
+  if (brand) {
+    return (
+      <span className="flex" data-device-icon={brand}>
+        <BrandMark brand={brand} />
+      </span>
+    );
+  }
   const letter = /[\p{L}\p{N}]/u.exec(value)?.[0];
   return (
-    <span className="flex" data-device-icon={brand ?? (letter ? 'letter' : 'none')}>
-      {brand ? <BrandMark brand={brand} /> : letter ? <LetterTile letter={letter.toLocaleUpperCase()} /> : <span aria-hidden className="size-4" />}
+    <span className="flex" data-device-icon={letter ? 'letter' : 'none'}>
+      {letter ? <LetterTile letter={letter.toLocaleUpperCase()} /> : <span aria-hidden className="size-4" />}
     </span>
   );
 }

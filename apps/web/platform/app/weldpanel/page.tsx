@@ -260,8 +260,9 @@ function SourcesSection({ result, loading, tab, onTabChange, filters, onToggle }
   const rows = tab === 'channels' ? toBreakdownRows(data, channelLabel) : columnRows(data, SOURCE_COLUMN[tab]!);
   const column = SOURCE_COLUMN[tab];
   // Sites get their logo; no referrer is a direct visit, no UTM source just an empty slot.
-  const iconFor =
-    tab === 'referrers' ? (key: string) => <ReferrerIcon value={key} /> : tab === 'utmSource' ? (key: string) => <ReferrerIcon value={key} blankWhenEmpty /> : undefined;
+  let iconFor: ((key: string) => ReactNode) | undefined;
+  if (tab === 'referrers') iconFor = (key) => <ReferrerIcon value={key} />;
+  else if (tab === 'utmSource') iconFor = (key) => <ReferrerIcon value={key} blankWhenEmpty />;
 
   return (
     <BreakdownSection
