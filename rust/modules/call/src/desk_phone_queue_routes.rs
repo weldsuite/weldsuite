@@ -125,21 +125,32 @@ pub(crate) async fn pickup(
         if call.control().is_none() {
             return Ok(ApiError::conflict("The call cannot be picked up yet").into_response());
         }
-        let sip_username: Option<Option<String>> = desk_phone_agents::Entity::find()
-            .select_only()
-            .column(desk_phone_agents::Column::SipUsername)
-            .filter(desk_phone_agents::Column::UserId.eq(&caller.user_id))
-            .limit(1)
-            .into_tuple()
-            .one(&orm(&caller.db))
-            .await
-            .map_err(|error| error.to_string())?;
-        let Some(sip_username) = sip_username.flatten().filter(|sip| !sip.is_empty()) else {
-            return Ok(ApiError::conflict("You have no softphone credential yet").into_response());
+        // A call on the media server rings the member's browser through
+        // realtime: no credential and no Telnyx account are involved.
+        let sip_username = if call.media {
+            String::new()
+        } else {
+            let sip_username: Option<Option<String>> = desk_phone_agents::Entity::find()
+                .select_only()
+                .column(desk_phone_agents::Column::SipUsername)
+                .filter(desk_phone_agents::Column::UserId.eq(&caller.user_id))
+                .limit(1)
+                .into_tuple()
+                .one(&orm(&caller.db))
+                .await
+                .map_err(|error| error.to_string())?;
+            let Some(sip_username) = sip_username.flatten().filter(|sip| !sip.is_empty()) else {
+                return Ok(
+                    ApiError::conflict("You have no softphone credential yet").into_response()
+                );
+            };
+            if caller.env("TELNYX_API_KEY").is_none()
+                || caller.env("TELNYX_CONNECTION_ID").is_none()
+            {
+                return Ok(ApiError::bad_request("Phone service is not activated").into_response());
+            }
+            sip_username
         };
-        if caller.env("TELNYX_API_KEY").is_none() || caller.env("TELNYX_CONNECTION_ID").is_none() {
-            return Ok(ApiError::bad_request("Phone service is not activated").into_response());
-        }
         let options = desk_phone_options::for_number(&caller.db, &call.to_number)
             .await
             .map_err(|error| error.to_string())?;

@@ -69,6 +69,12 @@ pub(crate) fn sip_identity(call_id: &str) -> String {
     format!("{SIP_PREFIX}{call_id}")
 }
 
+/// The identity of the number an inbound call is forwarded to:
+/// `sip-fwd-{call id}` (a `sip-` identity, so it is a phone leg too).
+pub(crate) fn forward_identity(call_id: &str) -> String {
+    format!("{SIP_PREFIX}fwd-{call_id}")
+}
+
 /// Whether `identity` is the dialled number.
 pub(crate) fn is_sip_identity(identity: &str) -> bool {
     identity.starts_with(SIP_PREFIX)
@@ -81,10 +87,6 @@ pub(crate) fn is_inbound_room(name: &str) -> bool {
 
 /// The identity of the call worker in an inbound call's room:
 /// `worker-{call id}`.
-#[allow(
-    dead_code,
-    reason = "the call flow (TASK-400 slice 4) mints the worker's token"
-)]
 pub(crate) fn worker_identity(call_id: &str) -> String {
     format!("{WORKER_PREFIX}{call_id}")
 }
@@ -174,6 +176,14 @@ mod tests {
         assert!(is_worker("worker-vcall_1"));
         assert!(!is_worker(&member_identity("user_1", "ab")));
         assert!(!is_worker(&sip_identity("vcall_1")));
+    }
+
+    #[test]
+    fn the_forward_leg_is_a_phone_leg_of_its_own() {
+        let forward = forward_identity("vcall_1");
+        assert_eq!(forward, "sip-fwd-vcall_1");
+        assert!(is_sip_identity(&forward));
+        assert_ne!(forward, sip_identity("vcall_1"));
     }
 
     #[test]

@@ -92,6 +92,10 @@ pub(crate) struct Call {
     pub(crate) department_id: Option<String>,
     pub(crate) is_recorded: bool,
     pub(crate) answered_by_user_id: Option<String>,
+    /// A call on the media server (provider `didww`, TASK-400): its members
+    /// ring in the browser through realtime and answer through the server's
+    /// own route; nothing is dialled at Telnyx.
+    pub(crate) media: bool,
     /// `(queueEnteredAt ?? initiatedAt).toISOString()`.
     waiting_since: Value,
     /// `isWaitingCall(call)`.
@@ -124,6 +128,7 @@ impl Call {
             department_id: text("departmentId"),
             is_recorded: row["isRecorded"] == true,
             answered_by_user_id: text("answeredByUserId"),
+            media: row["provider"] == "didww",
             waiting_since: if queued.is_null() {
                 row["initiatedAt"].clone()
             } else {
@@ -193,14 +198,36 @@ pub(crate) async fn staffed_agents(
     db: &PgPool,
     department_id: Option<&str>,
 ) -> Result<Vec<StaffedAgent>, String> {
-    let rows: Vec<(String, Option<String>)> = desk_phone_agents::Entity::find()
+    staffed(db, department_id, true).await
+}
+
+/// [`staffed_agents`] for a call on the media server: the browser rings
+/// through realtime, so a member needs no softphone credential.
+pub(crate) async fn media_agents(
+    db: &PgPool,
+    department_id: Option<&str>,
+) -> Result<Vec<StaffedAgent>, String> {
+    staffed(db, department_id, false).await
+}
+
+/// The staffed members of a team, with a softphone credential (`with_sip`)
+/// or without asking for one.
+async fn staffed(
+    db: &PgPool,
+    department_id: Option<&str>,
+    require_sip: bool,
+) -> Result<Vec<StaffedAgent>, String> {
+    let mut found = desk_phone_agents::Entity::find()
         .select_only()
         .columns([
             desk_phone_agents::Column::UserId,
             desk_phone_agents::Column::SipUsername,
         ])
-        .filter(desk_phone_agents::Column::Available.eq(true))
-        .filter(desk_phone_agents::Column::SipUsername.is_not_null())
+        .filter(desk_phone_agents::Column::Available.eq(true));
+    if require_sip {
+        found = found.filter(desk_phone_agents::Column::SipUsername.is_not_null());
+    }
+    let rows: Vec<(String, Option<String>)> = found
         .into_tuple()
         .all(&orm(db))
         .await
@@ -208,12 +235,18 @@ pub(crate) async fn staffed_agents(
     let with_sip: Vec<StaffedAgent> = rows
         .into_iter()
         .filter_map(|(user_id, sip_username)| {
-            sip_username
-                .filter(|sip| !sip.is_empty())
-                .map(|sip_username| StaffedAgent {
+            let sip_username = sip_username.filter(|sip| !sip.is_empty());
+            match (sip_username, require_sip) {
+                (Some(sip_username), _) => Some(StaffedAgent {
                     user_id,
                     sip_username,
-                })
+                }),
+                (None, false) => Some(StaffedAgent {
+                    user_id,
+                    sip_username: String::new(),
+                }),
+                (None, true) => None,
+            }
         })
         .collect();
     if with_sip.is_empty() {
@@ -388,7 +421,7 @@ async fn describe_caller(
 /// (`PhoneIncomingEvent`).
 async fn incoming_event(phone: &Phone<'_>, call: &Call) -> Result<Value, String> {
     let (caller_name, customer_name) = describe_caller(phone.db, call).await?;
-    Ok(json!({
+    let mut event = json!({
         "callId": call.id,
         "conversationId": call.desk_conversation_id,
         "fromNumber": call.from_number,
@@ -396,7 +429,12 @@ async fn incoming_event(phone: &Phone<'_>, call: &Call) -> Result<Value, String>
         "customerName": customer_name,
         "departmentId": call.department_id,
         "waitingSince": call.waiting_since,
-    }))
+    });
+    // The browser answers a media call through the server, not on a softphone.
+    if call.media {
+        event["engine"] = json!("livekit");
+    }
+    Ok(event)
 }
 
 /// `endLeg(db, legId)`: mark a leg ended; true when this call did it (a
@@ -462,6 +500,12 @@ async fn ring_leg(
     .map_err(|error| error.to_string())?;
     if inserted == 0 {
         return Ok(MemberRing::Already);
+    }
+    if call.media {
+        // Nothing to dial: the member's browser rings through realtime and
+        // answers with `POST /api/desk/phone/calls/:id/answer`.
+        send_inbox_event(phone, &agent.user_id, "phone.incoming", incoming.clone()).await;
+        return Ok(MemberRing::Ringing);
     }
     let Some(connection_id) = phone.env("TELNYX_CONNECTION_ID") else {
         tracing::error!("[desk-phone] TELNYX_CONNECTION_ID is not set, cannot ring agents");
@@ -557,7 +601,11 @@ pub(crate) async fn ring_agents(
     ring_seconds: &Value,
     ignore_call_ids: &[&str],
 ) -> Result<RingResult, String> {
-    let staffed = staffed_agents(phone.db, call.department_id.as_deref()).await?;
+    let staffed = if call.media {
+        media_agents(phone.db, call.department_id.as_deref()).await?
+    } else {
+        staffed_agents(phone.db, call.department_id.as_deref()).await?
+    };
     if staffed.is_empty() {
         return Ok(RingResult {
             staffed: 0,
@@ -711,7 +759,7 @@ async fn try_ring_waiting_calls(
         .map_err(|error| error.to_string())?;
     let ignore: Vec<&str> = finished_call_id.into_iter().collect();
     for call in rows.into_iter().map(Call::from_model) {
-        if call.control().is_none() {
+        if !call.media && call.control().is_none() {
             continue;
         }
         if ringing_legs(db, &call.id).await? > 0 {

@@ -1160,6 +1160,13 @@ fn call(router: Router<AppState>, state: &AppState) -> Router<AppState> {
                 events: call.events.clone(),
             });
     }
+    // The timers of an inbound call on a carrier number: ring rounds, the
+    // join deadline, the voicemail's end.
+    if call.jobs.is_some() && call.worker.is_some() {
+        for job in weldsuite_call::InboundJob::all(&call) {
+            state.infra.job_registry.register(job);
+        }
+    }
     router.merge(weldsuite_call::router(call, &state.permissions))
 }
 

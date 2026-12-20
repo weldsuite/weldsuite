@@ -28,7 +28,7 @@
 //!   `completed` when a member answered it (its length is the talk time) and
 //!   `canceled` otherwise, with the outcome the flow stored (`voicemail`) or
 //!   `abandoned` (the caller left the queue) or `missed`. Talk time is
-//!   charged at the flat 3 credits a minute (ADR CALL-013, owner decision of
+//!   charged at the flat 3 credits a minute (ADR CALL-012, owner decision of
 //!   TASK-400; the rate card has outbound rows only), once, on `voip:{call}`.
 //!
 //! Nothing here iterates workspaces. Every change is conditional, so a
@@ -59,7 +59,8 @@ use crate::desk_phone_ring::ring_waiting_calls;
 use crate::inbound_flow::{self, FlowCtx};
 use crate::livekit_calls::PROVIDER;
 use crate::livekit_webhook::{
-    Leg, dedupe_key, disconnect_reason, leg_of, remember, seen, text, timestamp_of_seconds,
+    Leg, answer_time, dedupe_key, disconnect_reason, leg_of, remember, seen, text,
+    timestamp_of_seconds,
 };
 use crate::registry::{self, normalize_e164};
 use crate::{CallState, PublicCtx};
@@ -117,6 +118,8 @@ struct Arrival {
     call_id_full: Option<String>,
     /// The participant's sid.
     sid: Option<String>,
+    /// The participant's identity in the room.
+    identity: Option<String>,
 }
 
 impl Arrival {
@@ -135,6 +138,9 @@ impl Arrival {
             call_id_full: owned("sip.callIDFull"),
             sid: text(participant, "sid")
                 .filter(|sid| !sid.is_empty())
+                .map(str::to_owned),
+            identity: text(participant, "identity")
+                .filter(|identity| !identity.is_empty())
                 .map(str::to_owned),
         })
     }
@@ -179,7 +185,9 @@ pub(crate) async fn handle(
     match kind {
         "participant_joined" => {
             if let Some(arrival) = Arrival::read(participant) {
-                start(state, ctx, event, room, &arrival).await?;
+                Box::pin(start(state, ctx, event, room, &arrival)).await?;
+            } else if leg_of(participant) == Leg::Member {
+                later(state, ctx, event, kind, room, egress).await?;
             }
         }
         "participant_left" | "room_finished" | "egress_ended" => {
@@ -302,7 +310,12 @@ async fn start(
     // A delivery seen before: the call exists. One that stopped before the
     // desk conversation picks up there.
     let (call, created) = match call_of_room(&db, room).await? {
-        Some(call) if call.desk_conversation_id.is_some() || call.ended_at.is_some() => {
+        // The flow's stage is its first step done: a call that has none yet
+        // runs the flow again.
+        Some(call)
+            if call.ended_at.is_some()
+                || (call.desk_conversation_id.is_some() && call.flow_stage.is_some()) =>
+        {
             return Ok(());
         }
         Some(call) => (call, false),
@@ -335,7 +348,7 @@ async fn start(
             }
         }
     };
-    let result = finish_start(
+    let result = Box::pin(finish_start(
         state,
         ctx,
         media,
@@ -351,9 +364,10 @@ async fn start(
             caller: &caller,
             room,
             created,
+            caller_identity: arrival.identity.as_deref(),
         },
         &call,
-    )
+    ))
     .await;
     if result.is_err() {
         release(state, room).await;
@@ -444,6 +458,8 @@ struct StartedCall<'a> {
     room: &'a str,
     /// This delivery inserted the call (it was not found).
     created: bool,
+    /// The caller's identity in the room, for recording what they say.
+    caller_identity: Option<&'a str>,
 }
 
 /// The call row exists: tell the room and the cache which call it is, put
@@ -477,58 +493,77 @@ async fn finish_start(
         tracing::warn!(%error, room, "[LiveKit inbound] caching the room's call failed");
     }
 
+    if let (Some(cache), Some(identity)) = (&state.cache, started.caller_identity)
+        && let Err(error) = cache
+            .put_boxed(
+                &inbound_flow::caller_identity_key(room),
+                identity,
+                Some(std::time::Duration::from_secs(ROOM_CACHE_TTL_SECONDS)),
+            )
+            .await
+    {
+        tracing::warn!(%error, room, "[LiveKit inbound] caching the caller's identity failed");
+    }
+
     let db = started.db;
-    let now = utc_now();
-    let desk = ingest_desk_phone(
-        db,
-        IngestPhone {
-            from_number: started.from_number,
-            to_number: started.to_number,
-            call_id: &call.id,
-            call_control_id: None,
-            name: started.caller.caller_name.as_deref(),
-            contact_id: started.caller.contact_id.as_deref(),
-        },
-    )
-    .await
-    .map_err(|error| error.to_string())?;
-    let conversation_id = crate::js::string(&desk.conversation["id"]);
-    sync_conversation_caller(
-        db,
-        &desk.conversation,
-        &conversation_id,
-        started.caller,
-        now,
-    )
-    .await?;
-    mark_sla_due(
-        started.master,
-        started.workspace_ref,
-        desk.sla_check_at,
-        "LiveKit inbound",
-    )
-    .await;
-    // Hub events, then routing and auto-assignment, as the widget and email do.
-    crate::desk_routing::announce_call(
-        state,
-        db,
-        started.master,
-        started.workspace_ref,
-        &conversation_id,
-        &desk.message,
-        desk.created,
-    )
-    .await;
-    voip_calls::Entity::update_many()
-        .col_expr(
-            voip_calls::Column::DeskConversationId,
-            Expr::value(&conversation_id),
+    // A start that runs again (the flow failed after the conversation was
+    // made) keeps its conversation.
+    let conversation_id = if let Some(existing) = call.desk_conversation_id.clone() {
+        existing
+    } else {
+        let now = utc_now();
+        let desk = ingest_desk_phone(
+            db,
+            IngestPhone {
+                from_number: started.from_number,
+                to_number: started.to_number,
+                call_id: &call.id,
+                call_control_id: None,
+                name: started.caller.caller_name.as_deref(),
+                contact_id: started.caller.contact_id.as_deref(),
+            },
         )
-        .col_expr(voip_calls::Column::UpdatedAt, Expr::value(utc_now()))
-        .filter(voip_calls::Column::Id.eq(&call.id))
-        .exec(&orm(db))
         .await
         .map_err(|error| error.to_string())?;
+        let conversation_id = crate::js::string(&desk.conversation["id"]);
+        sync_conversation_caller(
+            db,
+            &desk.conversation,
+            &conversation_id,
+            started.caller,
+            now,
+        )
+        .await?;
+        mark_sla_due(
+            started.master,
+            started.workspace_ref,
+            desk.sla_check_at,
+            "LiveKit inbound",
+        )
+        .await;
+        // Hub events, then routing and auto-assignment, as the widget and email do.
+        crate::desk_routing::announce_call(
+            state,
+            db,
+            started.master,
+            started.workspace_ref,
+            &conversation_id,
+            &desk.message,
+            desk.created,
+        )
+        .await;
+        voip_calls::Entity::update_many()
+            .col_expr(
+                voip_calls::Column::DeskConversationId,
+                Expr::value(&conversation_id),
+            )
+            .col_expr(voip_calls::Column::UpdatedAt, Expr::value(utc_now()))
+            .filter(voip_calls::Column::Id.eq(&call.id))
+            .exec(&orm(db))
+            .await
+            .map_err(|error| error.to_string())?;
+        conversation_id
+    };
     if started.created {
         publish(
             state,
@@ -547,7 +582,7 @@ async fn finish_start(
     let route: Option<Route> = load_route(db, started.number_id).await?;
     let mut call = call.clone();
     call.desk_conversation_id = Some(conversation_id.clone());
-    inbound_flow::start(
+    Box::pin(inbound_flow::start(
         &FlowCtx {
             state,
             ctx,
@@ -564,7 +599,7 @@ async fn finish_start(
         },
         &call,
         route.as_ref(),
-    )
+    ))
     .await
 }
 
@@ -575,15 +610,15 @@ fn publish(state: &CallState, workspace_id: &str, event: EventName, call_id: &st
 }
 
 /// An inbound call, found.
-struct Located {
-    workspace_id: String,
-    db: PgPool,
-    call: voip_calls::Model,
+pub(crate) struct Located {
+    pub(crate) workspace_id: String,
+    pub(crate) db: PgPool,
+    pub(crate) call: voip_calls::Model,
 }
 
 /// The call of `room` in the workspace `workspace` (`workspaces.id` or its
 /// registry reference), when it is a `didww` call of that room.
-async fn find_in(
+pub(crate) async fn find_in(
     state: &CallState,
     ctx: &PublicCtx,
     workspace: &str,
@@ -669,6 +704,34 @@ async fn locate(
     Ok(None)
 }
 
+/// The inbound call of `room`, for the call worker's events: the cache, then
+/// the room's own metadata on the media server.
+pub(crate) async fn of_room(
+    state: &CallState,
+    ctx: &PublicCtx,
+    room: &str,
+) -> Result<Option<Located>, String> {
+    if let Some(found) = locate(state, ctx, &Value::Null, room, &Value::Null).await? {
+        return Ok(Some(found));
+    }
+    let Some(media) = &state.media else {
+        return Ok(None);
+    };
+    let rooms = media
+        .rooms
+        .list_call_rooms(room)
+        .await
+        .map_err(|error| error.to_string())?;
+    let Some((workspace, call)) = rooms
+        .iter()
+        .find(|info| info.name == room)
+        .and_then(|info| parse_inbound_metadata(&info.metadata))
+    else {
+        return Ok(None);
+    };
+    find_in(state, ctx, &workspace, Some(&call), room).await
+}
+
 /// An event after the start.
 async fn later(
     state: &CallState,
@@ -698,6 +761,14 @@ async fn later(
     };
     let participant = event.get("participant").unwrap_or(&Value::Null);
     match kind {
+        "participant_joined" if leg_of(participant) == Leg::Member => {
+            call.member_joined(room).await?;
+        }
+        "participant_left" if leg_of(participant) == Leg::Sip && !call.is_caller(participant) => {
+            // The number the call was forwarded to hung up.
+            call.forward_ended(participant).await?;
+            call.close_room(room).await;
+        }
         "participant_left" if call.is_caller(participant) => {
             if call.end(disconnect_reason(participant)).await? {
                 call.close_room(room).await;
@@ -860,8 +931,147 @@ impl InboundEvent<'_> {
                 .map_err(|error| error.to_string())?;
         }
         let outcome = self.call.outcome.as_deref();
+        if outcome == Some("voicemail") {
+            self.post_voicemail().await;
+        }
         self.publish(&json!({ "id": self.call.id, "status": status, "outcome": outcome }));
         Ok(true)
+    }
+
+    /// The caller left a message: a line on the desk conversation, once the
+    /// call is over (its length is what the caller said; the file comes with
+    /// the recorder's `egress_ended`).
+    async fn post_voicemail(&self) {
+        let Some(master) = self.ctx.master(self.state) else {
+            return;
+        };
+        let org = match registry::reference_of(&master, self.workspace_id).await {
+            Ok(Some(org)) => org,
+            Ok(None) => return,
+            Err(error) => {
+                tracing::error!(%error, "[LiveKit inbound] the workspace's reference failed");
+                return;
+            }
+        };
+        let seconds = self.call.flow_deadline_at.map_or(0, |deadline| {
+            let started = deadline
+                - time::Duration::seconds(
+                    i64::try_from(inbound_flow::VOICEMAIL_MAX_SECONDS).unwrap_or(180),
+                );
+            (self.at - started).whole_seconds().clamp(
+                0,
+                i64::try_from(inbound_flow::VOICEMAIL_MAX_SECONDS).unwrap_or(180),
+            )
+        });
+        let telnyx = self.ctx.telnyx(self.state);
+        let phone = self.ctx.phone(self.state, &telnyx, &self.db, &org);
+        crate::desk_phone_messages::post_phone_message(
+            &phone,
+            self.call.desk_conversation_id.as_deref(),
+            format!("Voicemail ({seconds}s)"),
+            json!({ "event": "voicemail", "callId": self.call.id, "durationSeconds": seconds }),
+        )
+        .await;
+    }
+
+    /// The member's browser joined the room: the call is connected.
+    async fn member_joined(&self, room: &str) -> Result<(), String> {
+        let moved = voip_calls::Entity::update_many()
+            .col_expr(
+                voip_calls::Column::FlowStage,
+                Expr::value(inbound_flow::STAGE_CONNECTED),
+            )
+            .col_expr(
+                voip_calls::Column::FlowDeadlineAt,
+                Expr::value(Option::<PrimitiveDateTime>::None),
+            )
+            .col_expr(voip_calls::Column::UpdatedAt, Expr::value(utc_now()))
+            .filter(voip_calls::Column::Id.eq(&self.call.id))
+            .filter(voip_calls::Column::FlowStage.eq(inbound_flow::STAGE_ANSWERING))
+            .filter(voip_calls::Column::EndedAt.is_null())
+            .exec(&orm(&self.db))
+            .await
+            .map_err(|error| error.to_string())?;
+        if moved.rows_affected > 0 {
+            tracing::info!(
+                room,
+                call = self.call.id,
+                "[LiveKit inbound] the member joined"
+            );
+            self.publish(&json!({ "id": self.call.id, "status": "active" }));
+        }
+        Ok(())
+    }
+
+    /// The number a call was forwarded to hung up (or never answered): the
+    /// call ends, and what it talked is charged at the destination's rate on
+    /// its own ledger key (`voip:{call}:fwd`), the call answered by the
+    /// destination, not by a member.
+    async fn forward_ended(&self, participant: &Value) -> Result<(), String> {
+        let reason = disconnect_reason(participant);
+        self.end(reason).await?;
+        let Some(answered) = answer_time(participant) else {
+            return Ok(());
+        };
+        let seconds = (self.at - answered).whole_seconds().max(0);
+        if seconds == 0 {
+            return Ok(());
+        }
+        let settled = match self.ctx.master(self.state) {
+            Some(master) => {
+                let rate = match attribute(participant, "weldsuite.forwardTo") {
+                    Some(to) => match credits::destination_rate(&master, to)
+                        .await
+                        .map_err(|error| error.to_string())?
+                    {
+                        credits::Rate::PerMinute(rate) => rate,
+                        credits::Rate::Blocked => FLAT_RATE,
+                    },
+                    None => FLAT_RATE,
+                };
+                Some(
+                    credits::settle_call_keyed(
+                        &master,
+                        self.workspace_id,
+                        &self.call.id,
+                        ":fwd",
+                        seconds,
+                        rate,
+                        ("direction", json!("forward")),
+                        None,
+                    )
+                    .await?,
+                )
+            }
+            None => None,
+        };
+        let mut update = voip_calls::Entity::update_many()
+            .col_expr(voip_calls::Column::Status, Expr::value("completed"))
+            .col_expr(
+                voip_calls::Column::Duration,
+                Expr::value(i32::try_from(seconds).unwrap_or(i32::MAX)),
+            )
+            .col_expr(voip_calls::Column::Outcome, Expr::value("answered"))
+            .col_expr(voip_calls::Column::UpdatedAt, Expr::value(utc_now()));
+        if let Some((taken, transaction)) = settled {
+            update = update
+                .col_expr(
+                    voip_calls::Column::CreditsConsumed,
+                    Expr::value(i32::try_from(taken).unwrap_or(i32::MAX)),
+                )
+                .col_expr(
+                    voip_calls::Column::CreditTransactionId,
+                    Expr::value(transaction),
+                );
+        }
+        update
+            .filter(voip_calls::Column::Id.eq(&self.call.id))
+            .filter(voip_calls::Column::AgentAnsweredAt.is_null())
+            .exec(&orm(&self.db))
+            .await
+            .map_err(|error| error.to_string())?;
+        self.publish(&json!({ "id": self.call.id, "status": "completed", "outcome": "answered" }));
+        Ok(())
     }
 
     /// A call that ended with no member on it: a caller who left the queue

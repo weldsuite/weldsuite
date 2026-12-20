@@ -29,10 +29,10 @@ use crate::{CallState, Caller, internal};
 pub(crate) const PROVIDER: &str = "didww";
 
 /// How long the callee may ring.
-const RINGING_TIMEOUT_SECS: u32 = 45;
+pub(crate) const RINGING_TIMEOUT_SECS: u32 = 45;
 
 /// The longest a call may last.
-const MAX_DURATION_SECS: u32 = 4 * 60 * 60;
+pub(crate) const MAX_DURATION_SECS: u32 = 4 * 60 * 60;
 
 /// How long a room waits for its first participant.
 const EMPTY_TIMEOUT_SECS: u32 = 120;

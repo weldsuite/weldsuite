@@ -107,7 +107,7 @@ pub(crate) async fn receive(
             );
         }
     };
-    match handle(&state, &ctx, &event).await {
+    match Box::pin(handle(&state, &ctx, &event)).await {
         Ok(()) => answer(StatusCode::OK, &json!({ "ok": true })),
         Err(error) => {
             tracing::error!(%error, "[LiveKit call webhook] Error processing event");
@@ -233,7 +233,7 @@ struct Ending {
 
 /// The time the callee answered, from the number's attributes: Unix
 /// milliseconds as a string (or a number); `None` when absent or unreadable.
-fn answer_time(participant: &Value) -> Option<PrimitiveDateTime> {
+pub(crate) fn answer_time(participant: &Value) -> Option<PrimitiveDateTime> {
     let value = participant.get("attributes")?.get(ANSWER_TIME_ATTRIBUTE)?;
     let millis = match value {
         Value::String(text) => text.trim().parse::<i64>().ok()?,
@@ -574,7 +574,7 @@ async fn handle(state: &CallState, ctx: &PublicCtx, event: &Value) -> Result<(),
         return Ok(());
     };
     if is_inbound_room(room) {
-        return livekit_inbound::handle(state, ctx, event, room, egress).await;
+        return Box::pin(livekit_inbound::handle(state, ctx, event, room, egress)).await;
     }
     let Some((workspace_id, call_id)) = parse_room(room) else {
         return Ok(());

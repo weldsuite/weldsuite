@@ -233,15 +233,10 @@ pub(crate) fn clip_keys(options: Option<&Value>) -> Vec<String> {
 /// The URL the call worker fetches a clip from: the server's own internal
 /// address (`CALL_SERVER_URL`, the Service the worker reports to as well)
 /// and a stable path per key. `None` without that address.
-#[allow(
-    dead_code,
-    reason = "the inbound call flow (the next slice) plays recorded greetings through it"
-)]
 pub(crate) fn worker_audio_url(state: &CallState, key: &str) -> Option<String> {
     audio_url(state.server_url.as_deref(), key)
 }
 
-#[allow(dead_code, reason = "used by `worker_audio_url`")]
 fn audio_url(base: Option<&str>, key: &str) -> Option<String> {
     let base = base?.trim_end_matches('/');
     (!base.is_empty()).then(|| format!("{base}{WORKER_PATH}/{key}"))

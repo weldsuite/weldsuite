@@ -452,6 +452,29 @@ pub(crate) async fn handle_gather_ended(ev: &CallEventInput<'_>) -> Result<(), S
     Ok(())
 }
 
+/// The menu choice a finished gather ends in: the key pressed when it is on
+/// the menu, else the fallback choice. `(choice, fallback)`; `fallback` says
+/// the caller made no valid choice, whether or not a fallback is set (no
+/// choice at all hangs the call up). Shared by the media server's menu.
+pub(crate) fn pick_choice<'a>(
+    menu: &'a desk_phone_options::Menu,
+    status: Option<&str>,
+    digits: Option<&str>,
+) -> (Option<&'a MenuChoice>, bool) {
+    let pressed = match (status, digits) {
+        (Some("valid"), Some(digits)) if !digits.is_empty() => menu.choice(digits),
+        _ => None,
+    };
+    let fallback = pressed.is_none();
+    let choice = pressed.or_else(|| {
+        menu.fallback_digit
+            .as_deref()
+            .filter(|digit| !digit.is_empty())
+            .and_then(|digit| menu.choice(digit))
+    });
+    (choice, fallback)
+}
+
 /// The body of [`handle_gather_ended`] the worker runs in its `try`.
 async fn run_gathered(
     inbound: &InboundCall<'_>,
@@ -472,17 +495,7 @@ async fn run_gathered(
     let Some(menu) = &options.menu else {
         return hangup().await;
     };
-    let pressed = match (status, digits) {
-        (Some("valid"), Some(digits)) if !digits.is_empty() => menu.choice(digits),
-        _ => None,
-    };
-    let fallback = pressed.is_none();
-    let choice = pressed.or_else(|| {
-        menu.fallback_digit
-            .as_deref()
-            .filter(|digit| !digit.is_empty())
-            .and_then(|digit| menu.choice(digit))
-    });
+    let (choice, fallback) = pick_choice(menu, status, digits);
     let Some(choice) = choice else {
         post_phone_message(
             phone,
@@ -574,6 +587,42 @@ pub(crate) async fn execute_route(inbound: &InboundCall<'_>, route: Option<&Rout
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn menu() -> desk_phone_options::Menu {
+        let choice = |digit: &str, action: &str| MenuChoice {
+            digit: digit.to_owned(),
+            action: action.to_owned(),
+            ..MenuChoice::default()
+        };
+        desk_phone_options::Menu {
+            choices: vec![choice("1", "agents"), choice("2", "voicemail")],
+            fallback_digit: Some("2".to_owned()),
+            ..desk_phone_options::Menu::default()
+        }
+    }
+
+    #[test]
+    fn a_pressed_key_on_the_menu_is_the_choice_and_anything_else_the_fallback() {
+        let menu = menu();
+        let (choice, fallback) = pick_choice(&menu, Some("valid"), Some("1"));
+        assert_eq!(choice.map(|c| c.action.as_str()), Some("agents"));
+        assert!(!fallback);
+        for (status, digits) in [
+            (Some("valid"), Some("9")),
+            (Some("timeout"), None),
+            (Some("invalid"), None),
+            (None, None),
+        ] {
+            let (choice, fallback) = pick_choice(&menu, status, digits);
+            assert_eq!(choice.map(|c| c.action.as_str()), Some("voicemail"));
+            assert!(fallback);
+        }
+        let bare = desk_phone_options::Menu {
+            fallback_digit: None,
+            ..menu
+        };
+        assert_eq!(pick_choice(&bare, Some("timeout"), None), (None, true));
+    }
 
     #[test]
     fn the_assistant_is_told_who_is_calling() {
