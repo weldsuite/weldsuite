@@ -293,7 +293,7 @@ pub(crate) async fn deliver(
             .filter_map(|r| r.as_str().map(str::to_owned))
             .collect::<Vec<_>>()
     });
-    let input = SendInput {
+    let mut input = SendInput {
         to: addresses(&row["to"]),
         cc: (!cc.is_empty()).then_some(cc),
         bcc: (!bcc.is_empty()).then_some(bcc),
@@ -307,6 +307,10 @@ pub(crate) async fn deliver(
         idempotency_key: None,
         from_address: scheduled_from_address(&row["from"]),
     };
+    // The compose variables, filled when the mail goes out (TASK-74).
+    weldsuite_mail_domain::variables::fill_send_input(deps.db, &mut input)
+        .await
+        .map_err(internal)?;
     let options = SendOptions {
         source: Some("scheduled".to_owned()),
         ..SendOptions::default()

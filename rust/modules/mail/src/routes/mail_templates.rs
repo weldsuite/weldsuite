@@ -2,7 +2,7 @@
 //! `services/mail/templates.ts`): the workspace's email templates, their
 //! categories, copies, and rendering with `{{variable}}` substitution.
 
-use std::sync::{Arc, LazyLock};
+use std::sync::Arc;
 
 use axum::Router;
 use axum::body::Bytes;
@@ -10,7 +10,6 @@ use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, patch, post};
 use http::HeaderMap;
-use regex::Regex;
 use sea_orm::sea_query::{Expr, Func, Query};
 use sea_orm::{
     ActiveEnum, ActiveValue::Set, ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait,
@@ -28,6 +27,7 @@ use weldsuite_core_domain::js::{Js, as_text, parse_body};
 use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
+use weldsuite_mail_domain::variables;
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::enums::MailTemplateType;
 use weldsuite_schema::tenant::mail_templates::{self, Column};
@@ -632,31 +632,16 @@ async fn copy_template(caller: &Caller, id: &str, new_id: &str) -> Result<(), Db
     Ok(())
 }
 
-static VARIABLE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}").expect("the variable pattern compiles")
-});
-
-/// `htmlEscape(s)`.
-fn html_escape(text: &str) -> String {
-    text.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-        .replace('\'', "&#39;")
-}
-
-/// `substitute(input, vars, escapeHtml)`.
+/// `substitute(input, vars, escapeHtml)`: the shared substitution
+/// ([`weldsuite_mail_domain::variables`]), with the template's variables.
 fn substitute(input: &str, vars: &[(String, Js)], escape: bool) -> String {
-    VARIABLE
-        .replace_all(input, |caps: &regex::Captures<'_>| {
-            let key = &caps[1];
-            let raw = match vars.iter().find(|(k, _)| k == key).map(|(_, v)| v) {
-                None | Some(Js::Null) => String::new(),
-                Some(value) => as_text(value),
-            };
-            if escape { html_escape(&raw) } else { raw }
+    let lookup = |key: &str| {
+        Some(match vars.iter().find(|(k, _)| k == key).map(|(_, v)| v) {
+            None | Some(Js::Null) => String::new(),
+            Some(value) => as_text(value),
         })
-        .into_owned()
+    };
+    variables::substitute(input, &lookup, escape, true)
 }
 
 /// `POST /:id/render` (`renderTemplate`): subject, HTML (escaped values) and

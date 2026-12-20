@@ -36,6 +36,7 @@ use weldsuite_mail_domain::access::{
 };
 use weldsuite_mail_domain::outbound::limits::{SHARED_WELDMAIL_APEXES, is_shared_weldmail_domain};
 use weldsuite_mail_domain::send::{SendInput, SendOptions, send_and_persist};
+use weldsuite_mail_domain::variables;
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::master::{mail_account_registry as registry, workspaces};
 use weldsuite_schema::tenant::enums::{
@@ -95,6 +96,10 @@ where
         .route(
             "/mail-accounts/{id}/assign-users",
             patch(assign_users).route_layer(update()),
+        )
+        .route(
+            "/mail-accounts/send-variables",
+            post(send_variables).route_layer(gate.require([MESSAGES_CREATE])),
         )
         .route(
             "/mail-accounts/{id}/send",
@@ -1473,6 +1478,33 @@ pub(crate) async fn email_event_data(caller: &Caller, account_id: &str, mut data
     data
 }
 
+/// `POST /send-variables`: what a send to these recipients would fill the
+/// compose variables with, so the compose screen warns only about variables
+/// that would go out empty. `fillable` is false unless To is one address (the
+/// send fills nothing otherwise); a variable with no value is `null`.
+async fn send_variables(caller: Caller, headers: HeaderMap, body: Bytes) -> Response {
+    let to = match validate(&headers, &body, |issues, body| {
+        emails(issues, body, "to", Presence::Required, Some(1))
+    }) {
+        Ok(to) => to.unwrap_or_default(),
+        Err(error) => return error.respond(""),
+    };
+    let result: MailResult<Response> = async {
+        let mut values = Map::new();
+        let fillable = to.len() == 1;
+        let found = match to.as_slice() {
+            [one] => variables::recipient_variables(&caller.db, one).await?,
+            _ => variables::RecipientVariables::default(),
+        };
+        for key in variables::SEND_VARIABLES {
+            values.insert(key.to_owned(), json!(found.get(key)));
+        }
+        Ok(Data(json!({ "fillable": fillable, "values": values })).into_response())
+    }
+    .await;
+    answer(result, "Failed to send email")
+}
+
 /// `POST /:id/send`.
 async fn send(
     State(state): State<MailState>,
@@ -1495,6 +1527,15 @@ async fn send(
         .or_else(|| state.doh.clone());
     let context = SendContext::new(&state, &caller, doh);
     let options = SendOptions::default();
+    // `{{first_name}}` and the other variables of the compose button, from the
+    // CRM person of the one recipient (TASK-74).
+    let mut data = data;
+    if let Err(error) = variables::fill_send_input(&caller.db, &mut data).await {
+        tracing::error!(%error, "[mail/send] Could not fill the mail's variables");
+        return ApiError::internal()
+            .with_message("Failed to send email")
+            .into_response();
+    }
     let result = send_and_persist(
         &context.deps(&caller),
         &org,

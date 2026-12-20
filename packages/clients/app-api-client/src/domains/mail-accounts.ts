@@ -59,6 +59,12 @@ export interface MailAccountLabelOption {
   color?: string | null;
 }
 
+/** `POST /api/mail-accounts/send-variables`. */
+export interface SendVariablesResponse {
+  fillable: boolean;
+  values: Record<string, string | null>;
+}
+
 export interface SendMailResponse {
   messageId: string;
   smtpMessageId: string;
@@ -114,6 +120,15 @@ export function createMailAccountsApi(api: ClientApi) {
 
     send(id: string, data: SendMailMessageInput): Promise<DataResponse<SendMailResponse>> {
       return api.post<DataResponse<SendMailResponse>>(`/mail-accounts/${id}/send`, data);
+    },
+
+    /**
+     * What a send to `to` would fill the compose variables with
+     * (`POST /mail-accounts/send-variables`). `fillable` is false unless To
+     * is one address; a variable with no value is `null`.
+     */
+    sendVariables(to: string[]): Promise<DataResponse<SendVariablesResponse>> {
+      return api.post<DataResponse<SendVariablesResponse>>('/mail-accounts/send-variables', { to });
     },
 
     delete(id: string): Promise<void> {
