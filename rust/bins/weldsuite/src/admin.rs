@@ -69,6 +69,10 @@ without writing.
   billing uncomp <workspace> --reason <text>
         ends the comp now; without a paid subscription the workspace goes
         to Free
+  billing plan <workspace> --plan <id|slug> [--seats <n>] --price <cents>
+        --reason <text>
+        a workspace paying through Mollie: plan and seats now, the price per
+        seat per cycle (before VAT) from the next renewal (ADR BILL-021)
   billing refund <bpy_…|tr_…> [--amount <cents>] --reason <text>
         refunds a paid charge through Mollie (in full by default); make the
         credit note in WeldBooks, in the issuer workspace

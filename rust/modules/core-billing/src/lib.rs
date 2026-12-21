@@ -48,6 +48,10 @@
 //!   the billing owners when the plan's credits, or all credits, run out,
 //!   and tops up a wallet with auto top-up on that ran low, on the mandate,
 //!   at most once a day.
+//! - **Staff change a paying workspace's plan** ([`staff`], ADR BILL-021):
+//!   plan, seats and a seat price of their own, at once, from the admin
+//!   console or `weldsuite admin billing plan`; the price is charged from
+//!   the next renewal.
 //! - **One webhook** (`/api/webhooks/mollie`, shared with BILL-013's top-up):
 //!   [`settle::settle_payment`] reads the payment back and applies it once.
 
@@ -71,6 +75,7 @@ mod routes;
 mod seats;
 pub mod settings;
 pub mod settle;
+pub mod staff;
 mod store;
 mod storefront_fees;
 pub mod top_up;

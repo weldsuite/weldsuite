@@ -14,7 +14,9 @@
 //! free, its billing owners reminded once seven days before its end, charged
 //! when it ends, and ended without Free to fall back to, with an email that
 //! says when the workspace will be deleted; a cancelled trial gets no
-//! reminder, and that email when it ends.
+//! reminder, and that email when it ends. And staff moving a paying
+//! workspace to another plan at a price of their own (ADR BILL-021): now,
+//! nothing charged, the renewal charging their price.
 
 #![allow(
     clippy::disallowed_methods,
@@ -33,6 +35,7 @@ use weldsuite_core_billing::engine::{self, Actor, CheckoutAnswer, CheckoutInput}
 use weldsuite_core_billing::moved::open_account;
 use weldsuite_core_billing::period::Cycle;
 use weldsuite_core_billing::renewals::run_renewals;
+use weldsuite_core_billing::staff::{Applied, PlanChange, Refusal, change_plan};
 use weldsuite_core_billing::trial;
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
@@ -41,6 +44,7 @@ use weldsuite_core_billing::{
     UsageMail, WalletMail, WalletMailKind, charge_inbox_added, inbox_line, quote_top_up,
     settle_payment,
 };
+use weldsuite_db::OrmConn;
 use weldsuite_ports::{
     BoxFuture, DynOutboundHttp, HttpRequest, HttpResponse, OutboundHttp, PortError,
 };
@@ -1940,6 +1944,157 @@ async fn a_cancelled_trial_ends_with_a_deletion_notice() {
     let report = run_renewals(&state, datetime!(2026-12-25 09:30:00 UTC)).await;
     assert_eq!(report.ended, 0, "{report:?}");
     assert_eq!(trial_mails(&mailer).len(), 1);
+
+    reset(&master, &tenant).await;
+}
+
+/// Scale: €40 per seat per month, at most 10 seats.
+const SCALE: &str = "plan_billingdb_scale";
+
+/// [`weldsuite_core_billing::staff::change_plan`] in a transaction of its
+/// own, committed when it applies.
+async fn staff_change(
+    state: &BillingState,
+    master: &PgPool,
+    change: &PlanChange,
+    now: OffsetDateTime,
+) -> Result<Applied, Refusal> {
+    let mut tx = master.begin().await.expect("begin");
+    let result = change_plan(Some(state), master, &OrmConn::new(&mut tx), WS, change, now)
+        .await
+        .expect("database");
+    if result.is_ok() {
+        tx.commit().await.expect("commit");
+    }
+    result
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::too_many_lines)] // one staff change, checkout to renewal
+async fn staff_move_a_paying_workspace_to_their_own_price() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    reset(&master, &tenant).await;
+    seed(&master, &tenant).await;
+    exec(
+        &master,
+        "insert into plans (id, name, slug, price_monthly, price_yearly, currency, included_users,
+             max_users, monthly_credits, sort_order, is_active)
+         values ($1, 'Scale', 'billingdb-scale', 40, 0, 'EUR', 0, 10, 200, 3, true)
+         on conflict (id) do update set price_monthly = 40, max_users = 10, deleted_at = null",
+        &[SCALE],
+    )
+    .await;
+    let mollie = Arc::new(FakeMollie::default());
+    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    let actor = Actor {
+        workspace_id: WS.to_owned(),
+        user_id: Some("user_billingdb".to_owned()),
+        tenant: Some(tenant.clone()),
+    };
+    let scale = |seats: i64, unit_amount: i64| PlanChange {
+        plan_id: SCALE.to_owned(),
+        seats,
+        unit_amount,
+    };
+
+    // Not paying through Mollie yet: refused, nothing written.
+    let t0 = datetime!(2026-11-14 10:00:00 UTC);
+    assert_eq!(
+        staff_change(&state, &master, &scale(4, 1900), t0).await,
+        Err(Refusal::NotPaying)
+    );
+
+    // Business, 3 seats at €25, paid.
+    engine::checkout(
+        &state,
+        &master,
+        None,
+        &actor,
+        &CheckoutInput {
+            plan_id: PLAN.to_owned(),
+            seats: 3,
+            cycle: Cycle::Monthly,
+            success_url: None,
+            cancel_url: None,
+        },
+        t0,
+    )
+    .await
+    .expect("checkout");
+    assert_eq!(
+        pay(&state, &mollie, "tr_billingdb1", t0).await,
+        Settled::Activated
+    );
+    // The customer schedules fewer seats for the period end.
+    let t1 = datetime!(2026-11-20 09:00:00 UTC);
+    engine::set_seats(&state, &master, None, &actor, 2, t1)
+        .await
+        .expect("scheduled");
+    assert_eq!(account(&master).await["scheduled_seats"], 2);
+    let charges = mollie.created.lock().expect("lock").len();
+
+    // Staff: Scale, 4 seats, at €19 a seat. Now, and nothing charged.
+    let applied = staff_change(&state, &master, &scale(4, 1900), t1)
+        .await
+        .expect("applied");
+    assert_eq!(applied.from_plan_id.as_deref(), Some(PLAN));
+    assert_eq!(
+        (applied.from_seats, applied.from_unit_amount),
+        (3, Some(2500))
+    );
+    assert_eq!(applied.plan_name, "Scale");
+    assert_eq!((applied.cycle, applied.list_price), ("monthly", Some(4000)));
+    assert!(applied.dropped_scheduled);
+    let ws = workspace(&master).await;
+    assert_eq!(
+        (ws["plan"].as_str(), ws["seats"].as_i64()),
+        (Some(SCALE), Some(4))
+    );
+    assert_eq!(ws["end"], "2026-12-14T10:00:00", "the period stays");
+    let acc = account(&master).await;
+    assert_eq!(acc["unit_amount"], 1900);
+    assert!(
+        acc["scheduled_seats"].is_null(),
+        "the scheduled change is dropped"
+    );
+    assert_eq!(mollie.created.lock().expect("lock").len(), charges);
+
+    // The same again, too few or too many seats, a price out of range.
+    assert_eq!(
+        staff_change(&state, &master, &scale(4, 1900), t1).await,
+        Err(Refusal::Unchanged)
+    );
+    assert_eq!(
+        staff_change(&state, &master, &scale(11, 1900), t1).await,
+        Err(Refusal::Seats {
+            min: 1,
+            max: Some(10)
+        })
+    );
+    assert_eq!(
+        staff_change(&state, &master, &scale(4, 1_000_001), t1).await,
+        Err(Refusal::Price)
+    );
+
+    // The renewal charges the staff price: 4 × €19 + 21% = €91.96.
+    let t2 = datetime!(2026-12-14 10:30:00 UTC);
+    let report = run_renewals(&state, t2).await;
+    assert_eq!(report.charged, 1, "{report:?}");
+    assert_eq!(mollie.last_created()["amount"]["value"], "91.96");
+    let ws = workspace(&master).await;
+    assert_eq!(
+        (ws["plan"].as_str(), ws["seats"].as_i64()),
+        (Some(SCALE), Some(4))
+    );
+    assert_eq!(account(&master).await["unit_amount"], 1900, "it stays");
 
     reset(&master, &tenant).await;
 }

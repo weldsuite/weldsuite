@@ -11,7 +11,10 @@ import { fill } from './i18n';
  * install licence (`./licence-api.ts`) are built on it.
  */
 
-export type InternalApiResult<T> = { ok: true; data: T } | { ok: false; code: string; error: string };
+export type InternalApiResult<T> =
+  | { ok: true; data: T }
+  /** `details` is the server's `error.details`, when it sent any. */
+  | { ok: false; code: string; error: string; details?: unknown };
 
 /** What a screen gets for a live panel; never throws. */
 export type LiveState<T> = { kind: 'ok'; data: T } | { kind: 'not_configured' } | { kind: 'error'; message: string };
@@ -79,12 +82,16 @@ export async function callInternalApi<T>(
     };
   }
 
-  const payload = (await res.json().catch(() => null)) as { data?: T; error?: { code?: string; message?: string } } | null;
+  const payload = (await res.json().catch(() => null)) as {
+    data?: T;
+    error?: { code?: string; message?: string; details?: unknown };
+  } | null;
   if (res.ok && payload && 'data' in payload) return { ok: true, data: payload.data as T };
   return {
     ok: false,
     code: payload?.error?.code ?? `HTTP_${res.status}`,
     error: payload?.error?.message ?? fill(t.answered, { status: res.status }),
+    ...(payload?.error?.details === undefined ? {} : { details: payload.error.details }),
   };
 }
 

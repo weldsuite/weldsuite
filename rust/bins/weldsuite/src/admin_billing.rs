@@ -9,6 +9,10 @@
 //!   still grants the plan's credits; it ends the comp on `--until`.
 //! - `uncomp <workspace>`: ends the comp now; without a paid subscription
 //!   under it the workspace goes to Free.
+//! - `plan <workspace> --plan <id|slug> [--seats <n>] --price <cents>`: a
+//!   workspace paying through Mollie moves to the plan and seats now, at a
+//!   seat price of staff's own from the next renewal (ADR BILL-021,
+//!   `weldsuite_core_billing::staff`).
 //! - `refund <charge> [--amount <cents>]`: refunds a paid charge (its
 //!   `bpy_` id or the Mollie `tr_` id) through Mollie, in full by default.
 //!   The credit note is made in WeldBooks, in the issuer workspace.
@@ -22,6 +26,7 @@ use sea_orm::{
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use time::OffsetDateTime;
+use weldsuite_core_billing::staff::{Applied, PlanChange, Refusal};
 use weldsuite_db::{OrmConn, orm, orm_error, utc_timestamp};
 use weldsuite_schema::master::{billing_accounts, billing_payments, plans, workspaces};
 use weldsuite_staff_domain::access::find_workspace;
@@ -47,6 +52,14 @@ pub(crate) enum BillingCommand {
     },
     Uncomp {
         workspace: String,
+    },
+    Plan {
+        workspace: String,
+        plan: String,
+        /// The seats the workspace has when not given.
+        seats: Option<i64>,
+        /// Per seat per billing cycle, in cents before VAT.
+        price: i64,
     },
     Refund {
         charge: String,
@@ -108,6 +121,17 @@ impl BillingCommand {
             }
             Some("uncomp") => Self::Uncomp {
                 workspace: target("workspace")?,
+            },
+            Some("plan") => Self::Plan {
+                workspace: target("workspace")?,
+                plan: take("--plan").ok_or_else(|| "plan needs --plan <id|slug>".to_owned())?,
+                seats: number("--seats", take("--seats"))?,
+                price: take("--price")
+                    .ok_or_else(|| "plan needs --price <cents>".to_owned())?
+                    .parse::<i64>()
+                    .ok()
+                    .filter(|cents| *cents >= 0)
+                    .ok_or_else(|| "--price is a whole number of cents, 0 or more".to_owned())?,
             },
             Some("refund") => Self::Refund {
                 charge: target("charge (bpy_… or tr_…)")?,
@@ -271,11 +295,117 @@ fn pretty(value: &Value) -> String {
     text
 }
 
+/// `select id from plans where (id = $1 or slug = $1) and deleted_at is null`.
+pub(crate) async fn resolve_plan(master: &PgPool, plan: &str) -> StaffResult<String> {
+    plans::Entity::find()
+        .select_only()
+        .column(plans::Column::Id)
+        .filter(
+            Condition::any()
+                .add(plans::Column::Id.eq(plan))
+                .add(plans::Column::Slug.eq(plan)),
+        )
+        .filter(plans::Column::DeletedAt.is_null())
+        .into_tuple()
+        .one(&orm(master))
+        .await?
+        .ok_or_else(|| StaffError::Refused(format!("No plan \"{plan}\".")))
+}
+
+/// `plan` (ADR BILL-021), for the command line and `/internal/billing`:
+/// the change of [`weldsuite_core_billing::staff::change_plan`] and its
+/// `workspace.billing.plan` audit row in one master transaction, rolled
+/// back on a dry run. `actor` is a writer already
+/// ([`staff::writer`]); a refusal writes nothing.
+pub(crate) async fn change_plan(
+    master: &PgPool,
+    state: Option<&weldsuite_core_billing::BillingState>,
+    workspace_id: &str,
+    change: &PlanChange,
+    actor: &str,
+    reason: &str,
+    dry_run: bool,
+) -> StaffResult<Result<Applied, Refusal>> {
+    let now = OffsetDateTime::now_utc();
+    let mut tx = master.begin().await?;
+    let applied = match weldsuite_core_billing::staff::change_plan(
+        state,
+        master,
+        &OrmConn::new(&mut tx),
+        workspace_id,
+        change,
+        now,
+    )
+    .await?
+    {
+        Ok(applied) => applied,
+        // Dropping the transaction rolls it back.
+        Err(refusal) => return Ok(Err(refusal)),
+    };
+    if dry_run {
+        tx.rollback().await?;
+        return Ok(Ok(applied));
+    }
+    let details = plan_change_details(&applied);
+    let entry = AuditEntry {
+        workspace_id: Some(workspace_id),
+        target_type: "workspace",
+        target_id: workspace_id,
+        action: PLAN_AUDIT_ACTION,
+        actor_email: actor,
+        reason: Some(reason),
+        details: Some(details),
+    };
+    record_success(&OrmConn::new(&mut tx), &entry).await?;
+    tx.commit().await?;
+    Ok(Ok(applied))
+}
+
+/// The audit action of [`change_plan`], next to `workspace.billing.comp` and
+/// the console's `workspace.billing.seat_price`.
+pub(crate) const PLAN_AUDIT_ACTION: &str = "workspace.billing.plan";
+
+/// The audit row's details: before and after, the list price, the cycle and
+/// what the change replaced.
+fn plan_change_details(applied: &Applied) -> Value {
+    json!({
+        "from": {
+            "plan": applied.from_plan_id,
+            "seats": applied.from_seats,
+            "unitAmount": applied.from_unit_amount,
+        },
+        "to": {
+            "plan": applied.to.plan_id,
+            "seats": applied.to.seats,
+            "unitAmount": applied.to.unit_amount,
+        },
+        "currency": "EUR",
+        "listPrice": applied.list_price,
+        "cycle": applied.cycle,
+        "droppedScheduled": applied.dropped_scheduled,
+        "undidCancel": applied.undid_cancel,
+    })
+}
+
 /// Runs `command`; writes need `actor` (an active non-viewer staff row) and
 /// `reason`.
-#[allow(clippy::too_many_lines)] // one arm per action
 pub(crate) async fn execute(
     master: &PgPool,
+    command: &BillingCommand,
+    actor: Option<&str>,
+    reason: &str,
+    dry_run: bool,
+) -> StaffResult<String> {
+    execute_with(master, None, command, actor, reason, dry_run).await
+}
+
+/// [`execute`] with the server's plan billing, when there is one (the
+/// identity provider counts open invitations as seats in use); otherwise
+/// it is made from the environment where an action needs it.
+#[allow(clippy::too_many_lines)] // one arm per action
+pub(crate) async fn execute_with(
+    master: &PgPool,
+    state: Option<&weldsuite_core_billing::BillingState>,
     command: &BillingCommand,
     actor: Option<&str>,
     reason: &str,
@@ -302,21 +432,7 @@ pub(crate) async fn execute(
         } => {
             let found = find_workspace(master, workspace).await?;
             let plan_id: Option<String> = match plan {
-                Some(plan) => Some(
-                    plans::Entity::find()
-                        .select_only()
-                        .column(plans::Column::Id)
-                        .filter(
-                            Condition::any()
-                                .add(plans::Column::Id.eq(plan))
-                                .add(plans::Column::Slug.eq(plan)),
-                        )
-                        .filter(plans::Column::DeletedAt.is_null())
-                        .into_tuple()
-                        .one(&orm(master))
-                        .await?
-                        .ok_or_else(|| StaffError::Refused(format!("No plan \"{plan}\".")))?,
-                ),
+                Some(plan) => Some(resolve_plan(master, plan).await?),
                 None => None,
             };
             // A workspace paying through Mollie keeps its paid plan under a
@@ -452,7 +568,11 @@ pub(crate) async fn execute(
                     found.name
                 ));
             }
-            if let Ok(state) = billing(master) {
+            let billing = match state {
+                Some(state) => Ok(state.clone()),
+                None => billing(master),
+            };
+            if let Ok(state) = billing {
                 weldsuite_core_billing::engine::end_subscription(&state, master, &found.id, now)
                     .await
                     .map_err(|error| StaffError::Refused(format!("{error:?}")))?;
@@ -484,6 +604,60 @@ pub(crate) async fn execute(
                     found.name
                 ))
             }
+        }
+        BillingCommand::Plan {
+            workspace,
+            plan,
+            seats,
+            price,
+        } => {
+            let found = find_workspace(master, workspace).await?;
+            if found.deleted {
+                return Err(StaffError::Refused(format!("{} is deleted.", found.name)));
+            }
+            let plan_id = resolve_plan(master, plan).await?;
+            let seats = match seats {
+                Some(seats) => *seats,
+                None => workspaces::Entity::find_by_id(found.id.clone())
+                    .select_only()
+                    .column(workspaces::Column::PurchasedSeats)
+                    .into_tuple::<i32>()
+                    .one(&orm(master))
+                    .await?
+                    .map_or(0, i64::from),
+            };
+            let change = PlanChange {
+                plan_id,
+                seats,
+                unit_amount: *price,
+            };
+            let state = match state {
+                Some(state) => Some(state.clone()),
+                None => billing(master).ok(),
+            };
+            let applied = change_plan(
+                master,
+                state.as_ref(),
+                &found.id,
+                &change,
+                &actor.email,
+                reason,
+                dry_run,
+            )
+            .await?
+            .map_err(|refusal| StaffError::Refused(refusal.message(&found.name)))?;
+            let verb = if dry_run { "Would move" } else { "Moved" };
+            Ok(format!(
+                "{verb} {} ({}) to {}, {} seats at {} cents per seat ({}), from the renewal on {}: {}\n",
+                found.name,
+                found.id,
+                applied.plan_name,
+                applied.to.seats,
+                applied.to.unit_amount,
+                applied.cycle,
+                applied.period_end.as_deref().unwrap_or("-"),
+                plan_change_details(&applied)
+            ))
         }
         BillingCommand::Refund { charge, amount } => {
             let row: Option<ChargeRow> = {
@@ -718,6 +892,59 @@ mod tests {
                 workspace: String::new()
             }
             .writes()
+        );
+    }
+
+    #[test]
+    fn parses_the_plan_action() {
+        assert_eq!(
+            parse(
+                "plan",
+                Some("acme"),
+                &[
+                    ("--plan", "business"),
+                    ("--seats", "5"),
+                    ("--price", "1900")
+                ]
+            ),
+            Ok(BillingCommand::Plan {
+                workspace: "acme".to_owned(),
+                plan: "business".to_owned(),
+                seats: Some(5),
+                price: 1900,
+            })
+        );
+        // Free seats; the seats it has when not given.
+        assert_eq!(
+            parse(
+                "plan",
+                Some("acme"),
+                &[("--plan", "business"), ("--price", "0")]
+            ),
+            Ok(BillingCommand::Plan {
+                workspace: "acme".to_owned(),
+                plan: "business".to_owned(),
+                seats: None,
+                price: 0,
+            })
+        );
+        assert!(parse("plan", Some("acme"), &[("--price", "1900")]).is_err());
+        assert!(parse("plan", Some("acme"), &[("--plan", "business")]).is_err());
+        assert!(
+            parse(
+                "plan",
+                Some("acme"),
+                &[("--plan", "business"), ("--price", "-1")]
+            )
+            .is_err()
+        );
+        assert!(
+            parse(
+                "plan",
+                Some("acme"),
+                &[("--plan", "business"), ("--price", "19.00")]
+            )
+            .is_err()
         );
     }
 }
