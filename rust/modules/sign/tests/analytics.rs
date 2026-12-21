@@ -233,7 +233,7 @@ async fn recipient(
 /// still out, and one that expired on 10 March without the sweep having
 /// marked it), a template and a draft that never count; the colleague sent
 /// one to the member's address, which only the manager's numbers count.
-async fn seed(db: &PgPool, member: &str, member_email: &str, colleague: &str) {
+async fn seed(db: &PgPool, member: &str, member_email: &str, colleague: &str) -> Vec<String> {
     let ids: Vec<String> = (0..7).map(|_| fresh("env_sa")).collect();
     let id = |index: usize| ids[index].as_str();
     let mine = |index: usize, kind, status, sent_at, completed_at, expires_at| Envelope {
@@ -311,6 +311,23 @@ async fn seed(db: &PgPool, member: &str, member_email: &str, colleague: &str) {
     )
     .await;
     recipient(db, id(6), member_email, "sent", None).await;
+    ids
+}
+
+/// Takes away the envelopes [`seed`] wrote. The tests share one tenant
+/// database, and the overdue one would be expired by every later lifecycle
+/// sweep.
+async fn remove(db: &PgPool, envelopes: &[String]) {
+    for sql in [
+        "delete from sign_recipients where envelope_id = any($1)",
+        "delete from sign_envelopes where id = any($1)",
+    ] {
+        sqlx::query(sql)
+            .bind(envelopes)
+            .execute(db)
+            .await
+            .expect("removed");
+    }
 }
 
 /// The value of metric `index` of an answer.
@@ -349,21 +366,31 @@ async fn a_member_counts_what_they_sent_and_a_manager_everything() {
     let member = fresh("user_sa");
     let colleague = fresh("user_sb");
     let email = format!("{member}@sign-analytics.test");
-    seed(&db, &member, &email, &colleague).await;
+    let envelopes = seed(&db, &member, &email, &colleague).await;
 
     let analyst = app(db.clone(), &member, &[ANALYTICS_READ, SIGN_ENVELOPES_READ]);
-    let (status, overview) = get(
+    let (overview_status, overview) = get(
         &analyst,
         &format!("/api/sign-analytics/overview?range={RANGE}&compare=false"),
     )
     .await;
-    assert_eq!(status, StatusCode::OK, "{overview}");
+    let (status, metrics) = post(&analyst, "/api/sign-analytics/metrics", &ask()).await;
+    let (list_status, list) = get(&analyst, "/api/sign/envelopes?limit=200").await;
+    let manager = app(
+        db.clone(),
+        &fresh("user_sm"),
+        &[ANALYTICS_READ, SIGN_ENVELOPES_MANAGE],
+    );
+    let (manager_status, workspace) = post(&manager, "/api/sign-analytics/metrics", &ask()).await;
+    // Before any assertion, so a failing one leaves nothing behind.
+    remove(&db, &envelopes).await;
+
+    assert_eq!(overview_status, StatusCode::OK, "{overview}");
     assert_eq!(overview["data"]["app"], "weldsign");
     assert_eq!(overview["data"]["kpis"].as_array().map(Vec::len), Some(5));
 
     // The member: their four sent, never the template, the draft or the
     // colleague's request to them.
-    let (status, metrics) = post(&analyst, "/api/sign-analytics/metrics", &ask()).await;
     assert_eq!(status, StatusCode::OK, "{metrics}");
     assert_eq!(value(&metrics, 0)["value"], 4, "sent: {metrics}");
     assert_eq!(value(&metrics, 1)["value"], 1, "completed: {metrics}");
@@ -380,8 +407,7 @@ async fn a_member_counts_what_they_sent_and_a_manager_everything() {
     assert_eq!(rows[0]["key"], member.as_str());
 
     // The member's count matches what their own list shows as theirs.
-    let (status, list) = get(&analyst, "/api/sign/envelopes?limit=200").await;
-    assert_eq!(status, StatusCode::OK, "{list}");
+    assert_eq!(list_status, StatusCode::OK, "{list}");
     let listed = list["data"]
         .as_array()
         .expect("envelopes")
@@ -397,14 +423,8 @@ async fn a_member_counts_what_they_sent_and_a_manager_everything() {
     assert_eq!(value(&metrics, 0)["value"], listed, "{metrics}");
 
     // A manager sees the workspace: the colleague's request counts, per sender.
-    let manager = app(
-        db.clone(),
-        &fresh("user_sm"),
-        &[ANALYTICS_READ, SIGN_ENVELOPES_MANAGE],
-    );
-    let (status, metrics) = post(&manager, "/api/sign-analytics/metrics", &ask()).await;
-    assert_eq!(status, StatusCode::OK, "{metrics}");
-    let sent = |key: &str| row(&metrics, 5, key).map(|row| row["value"]["value"].clone());
-    assert_eq!(sent(&member), Some(json!(4)), "{metrics}");
-    assert_eq!(sent(&colleague), Some(json!(1)), "{metrics}");
+    assert_eq!(manager_status, StatusCode::OK, "{workspace}");
+    let sent = |key: &str| row(&workspace, 5, key).map(|row| row["value"]["value"].clone());
+    assert_eq!(sent(&member), Some(json!(4)), "{workspace}");
+    assert_eq!(sent(&colleague), Some(json!(1)), "{workspace}");
 }

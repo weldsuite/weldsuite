@@ -361,12 +361,23 @@ mod tests {
             .await
             .expect("member");
         }
+        let (rep_denies, owner_denies) = (
+            denies(&db, Some(&rep)).await,
+            denies(&db, Some(&owner)).await,
+        );
+        // The tests share one tenant database: take the members away before
+        // any assertion, so later tests that count members never see them.
+        sqlx::query("delete from workspace_members where user_id = any($1)")
+            .bind([rep.as_str(), owner.as_str()])
+            .execute(&db)
+            .await
+            .expect("members removed");
         assert_eq!(
-            denies(&db, Some(&rep)).await.expect("denies"),
+            rep_denies.expect("denies"),
             ["weldcrm:opportunities:scope:all"]
         );
         assert!(
-            denies(&db, Some(&owner)).await.expect("denies").is_empty(),
+            owner_denies.expect("denies").is_empty(),
             "the owner is never restricted"
         );
     }

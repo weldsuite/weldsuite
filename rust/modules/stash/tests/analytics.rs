@@ -391,6 +391,39 @@ async fn seed(db: &PgPool, warehouse: &str, picker: &str) {
     .await;
 }
 
+/// Takes away everything [`seed`] wrote for `warehouse`. The tests share one
+/// tenant database: low-stock products left behind would be in every later
+/// test's replenishment run.
+async fn remove(db: &PgPool, warehouse: &str) {
+    let products: Vec<String> =
+        sqlx::query_scalar("select product_id from inventory where warehouse_id = $1")
+            .bind(warehouse)
+            .fetch_all(db)
+            .await
+            .expect("the products");
+    for sql in [
+        "delete from stock_adjustments where warehouse_id = $1",
+        "delete from pick_lists where warehouse_id = $1",
+        "delete from inventory where warehouse_id = $1",
+    ] {
+        sqlx::query(sql)
+            .bind(warehouse)
+            .execute(db)
+            .await
+            .expect("removed");
+    }
+    sqlx::query("delete from products where id = any($1)")
+        .bind(&products)
+        .execute(db)
+        .await
+        .expect("the products removed");
+    sqlx::query("delete from warehouses where id = $1")
+        .bind(warehouse)
+        .execute(db)
+        .await
+        .expect("the warehouse removed");
+}
+
 #[tokio::test]
 async fn the_numbers_follow_the_warehouse_the_ledger_and_the_pick_lists() {
     let Some(db) = tenant() else { return };
@@ -399,18 +432,11 @@ async fn the_numbers_follow_the_warehouse_the_ledger_and_the_pick_lists() {
     seed(&db, &warehouse, &picker).await;
     let analyst = app(db.clone(), &[ANALYTICS_READ, INVENTORY_READ]);
 
-    let (status, overview) = get(
+    let (overview_status, overview) = get(
         &analyst,
         &format!("/api/stash-analytics/overview?range={RANGE}&compare=false"),
     )
     .await;
-    assert_eq!(status, StatusCode::OK, "{overview}");
-    assert_eq!(overview["data"]["app"], "weldstash");
-    assert_eq!(
-        overview["data"]["kpis"].as_array().map(Vec::len),
-        Some(8),
-        "{overview}"
-    );
 
     let filters = json!({ "warehouseId": warehouse });
     let body = json!({
@@ -431,6 +457,16 @@ async fn the_numbers_follow_the_warehouse_the_ledger_and_the_pick_lists() {
         ],
     });
     let (status, metrics) = post(&analyst, "/api/stash-analytics/metrics", &body).await;
+    // Before any assertion, so a failing one leaves nothing behind.
+    remove(&db, &warehouse).await;
+
+    assert_eq!(overview_status, StatusCode::OK, "{overview}");
+    assert_eq!(overview["data"]["app"], "weldstash");
+    assert_eq!(
+        overview["data"]["kpis"].as_array().map(Vec::len),
+        Some(8),
+        "{overview}"
+    );
     assert_eq!(status, StatusCode::OK, "{metrics}");
     let results = metrics["data"]["results"].as_array().expect("results");
 
@@ -486,22 +522,23 @@ async fn low_stock_counts_what_the_inventory_list_shows() {
     seed(&db, &warehouse, &fresh("user_sa")).await;
     let analyst = app(db.clone(), &[ANALYTICS_READ, INVENTORY_READ]);
 
-    let (status, listed) = get(
+    let (list_status, listed) = get(
         &analyst,
         &format!("/api/inventory?lowStockOnly=true&warehouseId={warehouse}"),
     )
     .await;
-    assert_eq!(status, StatusCode::OK, "{listed}");
-    let total = listed["pagination"]["totalCount"]
-        .as_i64()
-        .expect("a total");
-
     let body = json!({
         "metrics": [
             { "id": "stash.low_stock_items", "filters": { "warehouseId": warehouse } },
         ],
     });
     let (status, metrics) = post(&analyst, "/api/stash-analytics/metrics", &body).await;
+    remove(&db, &warehouse).await;
+
+    assert_eq!(list_status, StatusCode::OK, "{listed}");
+    let total = listed["pagination"]["totalCount"]
+        .as_i64()
+        .expect("a total");
     assert_eq!(status, StatusCode::OK, "{metrics}");
     assert_eq!(
         metrics["data"]["results"][0]["value"]["value"].as_i64(),
