@@ -74,4 +74,53 @@ describe('a booking opened from its email', () => {
     const moved = reducer(picked, { type: 'moved', booking, text: 'done' })
     expect([moved.step, moved.moving, moved.pendingMove, moved.notice?.tone]).toEqual(['confirmed', false, null, 'success'])
   })
+
+  it('fetches the day again in a new zone, or opens on that zone\'s today when no day is picked', () => {
+    const zoned = reducer(base, { type: 'set-timezone', timezone: 'Pacific/Kiritimati', now })
+    expect([zoned.timezone, zoned.slotsStatus, zoned.month]).toEqual(['Pacific/Kiritimati', 'idle', { year: 2026, month: 12 }])
+    const picked = reducer(reducer(base, { type: 'select-date', date: '2026-12-23' }), { type: 'pick-slot', slot })
+    const moved = reducer({ ...picked, step: 'pick' }, { type: 'set-timezone', timezone: 'America/New_York', now })
+    expect([moved.slotsStatus, moved.slot, moved.slots, moved.month]).toEqual(['loading', null, [], { year: 2026, month: 12 }])
+  })
+
+  it('keeps the small settings and the panels', () => {
+    expect(reducer(base, { type: 'set-use24h', use24h: false }).use24h).toBe(false)
+    expect(reducer(base, { type: 'show-month', month: { year: 2027, month: 1 } }).month).toEqual({ year: 2027, month: 1 })
+    expect(reducer(base, { type: 'refresh-slots' }).slotsStatus).toBe('idle')
+    const day = reducer(base, { type: 'select-date', date: '2026-12-23' })
+    expect(reducer({ ...day, slotsStatus: 'ready' }, { type: 'refresh-slots' }).slotsStatus).toBe('loading')
+    expect(reducer(base, { type: 'open-cancel' }).cancelOpen).toBe(true)
+    expect(reducer({ ...base, cancelOpen: true }, { type: 'close-cancel' }).cancelOpen).toBe(false)
+    expect(reducer(base, { type: 'busy', busy: 'moving' }).busy).toBe('moving')
+    const notice = { tone: 'error' as const, text: 'no' }
+    expect(reducer(base, { type: 'notice', notice }).notice).toEqual(notice)
+  })
+
+  it('reports slots that failed to load, only for the picked day', () => {
+    const day = reducer(base, { type: 'select-date', date: '2026-12-23' })
+    expect(reducer(day, { type: 'slots-failed', date: '2026-12-22', text: 'x' })).toBe(day)
+    const failed = reducer(day, { type: 'slots-failed', date: '2026-12-23', text: 'down' })
+    expect([failed.slotsStatus, failed.notice]).toEqual(['failed', { tone: 'error', text: 'down' }])
+  })
+
+  it('stops a move, drops a picked new time, and ends on cancelled or another step', () => {
+    const opened = openedBooking(base, { kind: 'view', link: { ...link, action: 'reschedule' }, view: view('confirmed') }, now)
+    const picked = reducer(opened, { type: 'pick-slot', slot })
+    expect(reducer(picked, { type: 'clear-pending-move' }).pendingMove).toBeNull()
+    const kept = reducer(picked, { type: 'stop-move' })
+    expect([kept.step, kept.moving, kept.pendingMove]).toEqual(['confirmed', false, null])
+    const started = reducer(picked, { type: 'show', step: 'started' })
+    expect([started.step, started.moving, started.pendingMove]).toEqual(['started', false, null])
+    const cancelled = reducer({ ...opened, cancelOpen: true, busy: 'cancelling' }, { type: 'cancelled', notice: null })
+    expect([cancelled.step, cancelled.cancelOpen, cancelled.busy]).toEqual(['cancelled', false, null])
+  })
+
+  it('starts a move from the confirmation, and books into the confirmation', () => {
+    const confirmed = openedBooking(base, { kind: 'view', link, view: view('confirmed') }, now)
+    const moving = reducer({ ...confirmed, cancelOpen: true }, { type: 'start-move' })
+    expect([moving.step, moving.moving, moving.cancelOpen]).toEqual(['pick', true, false])
+    const details = { name: 'Ada', email: 'ada@example.org', answers: [], notes: '', guests: [] }
+    const booked = reducer(reducer(base, { type: 'pick-slot', slot }), { type: 'booked', booking: confirmed.booking as Booking, details })
+    expect([booked.step, booked.details, booked.busy]).toEqual(['confirmed', details, null])
+  })
 })
