@@ -230,6 +230,9 @@ function DayCell({ date, selected, pickable, isToday, tabbable, onFocus, onPick 
   let label = full
   if (!pickable) label = fill(t.calendar.unavailable, { date: full })
   else if (isToday) label = fill(t.calendar.today, { date: full })
+  let look = 'cursor-default text-muted-foreground/60'
+  if (selected) look = 'accent-fill font-semibold'
+  else if (pickable) look = 'bg-muted font-medium hover:bg-muted/70'
   return (
     <td role="gridcell" aria-selected={selected} className="p-0 text-center">
       <button
@@ -245,7 +248,7 @@ function DayCell({ date, selected, pickable, isToday, tabbable, onFocus, onPick 
         className={cn(
           'relative mx-auto flex aspect-square w-full min-w-9 items-center justify-center rounded-md text-sm tabular-nums outline-none transition-colors',
           'focus-visible:ring-ring/60 focus-visible:ring-[3px]',
-          selected ? 'accent-fill font-semibold' : pickable ? 'bg-muted font-medium hover:bg-muted/70' : 'cursor-default text-muted-foreground/60',
+          look,
         )}
       >
         <span aria-hidden="true">{Number(date.slice(8))}</span>

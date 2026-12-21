@@ -62,6 +62,11 @@ export interface FlowState {
   notice: Notice | null
   /** What was typed in the details form, kept when the booker goes back to the times. */
   details: DetailsValues | null
+  /**
+   * The page still takes bookings. False for a booking opened from its link
+   * after its page was switched off or deleted: it can be cancelled, not moved.
+   */
+  bookable: boolean
 }
 
 export type FlowAction =
@@ -112,6 +117,7 @@ export function initialState({ timezone, today, use24h = true }: InitialInput): 
     busy: null,
     notice: null,
     details: null,
+    bookable: true,
   }
 }
 
@@ -138,26 +144,50 @@ export function bookingFromView(link: ManageLink, view: ManageView): Booking {
 export function openedBooking(base: FlowState, start: ManageStart, now: Date): FlowState {
   if (start.kind === 'invalid') return { ...base, step: 'invalid-link' }
   const booking = bookingFromView(start.link, start.view)
-  if (start.view.booking.status === 'cancelled') return { ...base, booking, step: 'cancelled' }
-  if (new Date(booking.start).getTime() <= now.getTime()) return { ...base, booking, step: 'started' }
-  const moving = start.link.action === 'reschedule'
-  return { ...base, booking, step: moving ? 'pick' : 'confirmed', moving, cancelOpen: start.link.action === 'cancel' }
+  const bookable = start.view.page.bookable
+  if (start.view.booking.status === 'cancelled') return { ...base, booking, bookable, step: 'cancelled' }
+  if (new Date(booking.start).getTime() <= now.getTime()) return { ...base, booking, bookable, step: 'started' }
+  // A booking whose page takes no more bookings opens on its confirmation, where it can still be cancelled.
+  const moving = start.link.action === 'reschedule' && bookable
+  return { ...base, booking, bookable, step: moving ? 'pick' : 'confirmed', moving, cancelOpen: start.link.action === 'cancel' }
+}
+
+/** The booker's zone changed: the day's slots are cut from the booker's day, so they are fetched again. */
+function withTimezone(state: FlowState, timezone: string, now: Date): FlowState {
+  return {
+    ...state,
+    timezone,
+    slots: [],
+    slotsStatus: state.date ? 'loading' : 'idle',
+    emptyDays: {},
+    slot: null,
+    pendingMove: null,
+    month: state.date ? state.month : monthOf(dateInZone(now, timezone)),
+  }
+}
+
+/** The slots of `date` arrived; a day with none free is remembered, so the grid can grey it out. */
+function withSlots(state: FlowState, date: string, slots: Slot[]): FlowState {
+  if (date !== state.date) return state
+  const full = !slots.some((slot) => slot.available)
+  return {
+    ...state,
+    slots,
+    slotsStatus: 'ready',
+    emptyDays: full ? { ...state.emptyDays, [date]: true } : state.emptyDays,
+  }
+}
+
+/** A time was picked: the new time of a booking being moved, else the time of a new booking. */
+function withPickedSlot(state: FlowState, slot: Slot): FlowState {
+  if (state.moving) return { ...state, pendingMove: slot }
+  return { ...state, slot, step: 'details', notice: null }
 }
 
 export function reducer(state: FlowState, action: FlowAction): FlowState {
   switch (action.type) {
     case 'set-timezone':
-      return {
-        ...state,
-        timezone: action.timezone,
-        // The day's slots are cut from the booker's day: fetch them again.
-        slots: [],
-        slotsStatus: state.date ? 'loading' : 'idle',
-        emptyDays: {},
-        slot: null,
-        pendingMove: null,
-        month: state.date ? state.month : monthOf(dateInZone(action.now, action.timezone)),
-      }
+      return withTimezone(state, action.timezone, action.now)
     case 'set-use24h':
       return { ...state, use24h: action.use24h }
     case 'show-month':
@@ -175,23 +205,13 @@ export function reducer(state: FlowState, action: FlowAction): FlowState {
       }
     case 'refresh-slots':
       return { ...state, slotsStatus: state.date ? 'loading' : 'idle' }
-    case 'slots-loaded': {
-      if (action.date !== state.date) return state
-      const open = action.slots.some((slot) => slot.available)
-      return {
-        ...state,
-        slots: action.slots,
-        slotsStatus: 'ready',
-        emptyDays: open || !state.date ? state.emptyDays : { ...state.emptyDays, [state.date]: true },
-      }
-    }
+    case 'slots-loaded':
+      return withSlots(state, action.date, action.slots)
     case 'slots-failed':
       if (action.date !== state.date) return state
       return { ...state, slots: [], slotsStatus: 'failed', notice: { tone: 'error', text: action.text } }
     case 'pick-slot':
-      return state.moving
-        ? { ...state, pendingMove: action.slot }
-        : { ...state, slot: action.slot, step: 'details', notice: null }
+      return withPickedSlot(state, action.slot)
     case 'back-to-pick':
       return { ...state, step: 'pick', slot: null, notice: null }
     case 'busy':
@@ -209,6 +229,7 @@ export function reducer(state: FlowState, action: FlowAction): FlowState {
         notice: null,
       }
     case 'start-move':
+      if (!state.bookable) return state
       return { ...state, step: 'pick', moving: true, slot: null, pendingMove: null, cancelOpen: false, notice: null }
     case 'stop-move':
       return { ...state, step: 'confirmed', moving: false, pendingMove: null, notice: null }

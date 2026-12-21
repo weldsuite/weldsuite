@@ -24,7 +24,10 @@
 //! cancelled and moved until it starts.
 //!
 //! Two bookers cannot take the same slot: the booking runs in one transaction
-//! behind a per-page advisory lock and re-checks the slot there. The event, the
+//! behind an advisory lock on the page's host and re-checks the slot there.
+//! The lock is the host's, not the page's: a slot is free when the host is,
+//! across all their calendars, so two pages of one host must not pass the
+//! check at the same time. The event, the
 //! booking and (for a video page without a link of its own) the WeldMeet
 //! meeting are written together. The entity events are the guest's own
 //! (`guest:<email>`).
@@ -750,23 +753,20 @@ async fn page_slots(
             .filter(|date| is_calendar_date(date))
             .ok_or_else(invalid_details)?;
         let workspace = open_workspace(&state, &workspace).await?;
-        let page = page_or_404(&workspace.db, &page_slug).await?;
-        // The booking being moved does not block its own slots, when its
-        // token says the caller may move it.
-        let mut exclude = Exclude::default();
-        if let (Some(booking_id), Some(token), Ok(secret)) = (
-            query_param(query.as_deref(), "booking"),
-            bearer(&headers),
-            secret(&state),
-        ) && verify(&secret, &workspace.id, &booking_id, token)
-            && let Ok(Some(booking)) = booking_row(&workspace.db, &booking_id).await
-            && text(&booking, "bookingPageId") == text(&page, "id")
-        {
-            exclude = Exclude {
-                event_id: booking["calendarEventId"].as_str().map(str::to_owned),
-                booking_id: Some(booking_id),
+        let (page, exclude) =
+            match moving_booking(&state, &workspace, &headers, query.as_deref()).await {
+                Some((booking_id, booking)) => (
+                    moving_page(&workspace.db, &booking).await?,
+                    Exclude {
+                        event_id: booking["calendarEventId"].as_str().map(str::to_owned),
+                        booking_id: Some(booking_id),
+                    },
+                ),
+                None => (
+                    page_or_404(&workspace.db, &page_slug).await?,
+                    Exclude::default(),
+                ),
             };
-        }
         let slots =
             match slots::slots_on(&orm(&workspace.db), &page, &date, now_ms(), &exclude).await {
                 Ok(slots) => slots,
@@ -788,6 +788,37 @@ async fn page_slots(
     }
     .await
     .unwrap_or_else(|response| response)
+}
+
+/// The booking a reschedule is picking a new time for: named by `?booking=`
+/// and opened by the bearer token. None without one, or when the token does
+/// not open it; the page's slots are then those of a new booking.
+async fn moving_booking(
+    state: &CalendarState,
+    workspace: &Workspace,
+    headers: &HeaderMap,
+    query: Option<&str>,
+) -> Option<(String, Value)> {
+    let booking_id = query_param(query, "booking")?;
+    let token = bearer(headers)?;
+    let secret = secret(state).ok()?;
+    if !verify(&secret, &workspace.id, &booking_id, token) {
+        return None;
+    }
+    let booking = booking_row(&workspace.db, &booking_id).await.ok()??;
+    Some((booking_id, booking))
+}
+
+/// The page of a booking being moved: its own, not the one the address
+/// names (slugs are not unique, and a page can be renamed), so the times
+/// offered are the ones the reschedule checks. A page that takes no more
+/// bookings offers none.
+async fn moving_page(db: &PgPool, booking: &Value) -> Result<Value, Response> {
+    page_by_id(db, text(booking, "bookingPageId"))
+        .await
+        .map_err(|error| failed(&error, "booking page lookup"))?
+        .filter(bookable)
+        .ok_or_else(not_found)
 }
 
 // ── bookings ───────────────────────────────────────────────────────────────
@@ -841,14 +872,24 @@ async fn owner_calendar(db: &PgPool, owner_id: &str) -> Result<(String, bool), D
     Ok((text(&calendar, "id").to_owned(), created))
 }
 
-/// Serialises the bookings of one page for the length of the transaction, so
-/// two people booking the same slot at once cannot both pass the check.
-async fn lock_page(conn: &OrmConn<'_>, page_id: &str) -> Result<(), DbErr> {
+/// Serialises the bookings of one host, through any of their pages, for the
+/// length of the transaction, so two people booking overlapping times at once
+/// cannot both pass the check. The slot check reads the host's busy times
+/// across all their calendars, so a lock per page would let two pages of the
+/// same host double-book them.
+async fn lock_host(conn: &OrmConn<'_>, owner_id: &str) -> Result<(), DbErr> {
     let mut lock = Query::select();
     lock.expr(
-        Func::cust("pg_advisory_xact_lock").arg(Func::cust("hashtext").arg(page_id.to_owned())),
+        Func::cust("pg_advisory_xact_lock")
+            .arg(Func::cust("hashtext").arg(format!("calendar-booking-host:{owner_id}"))),
     );
     conn.execute(&lock).await.map(|_| ())
+}
+
+/// The page still takes bookings: switched on and not deleted. A booking of
+/// a page that does not can still be opened and cancelled, not moved.
+fn bookable(page: &Value) -> bool {
+    page["deletedAt"].is_null() && page["isActive"].as_bool() != Some(false)
 }
 
 /// `wm-abc-def-ghi` from nine random bytes.
@@ -1170,11 +1211,11 @@ fn people_json(people: &[Person]) -> Value {
     )
 }
 
-/// The event, the booking and the meeting, behind the page's lock and a
+/// The event, the booking and the meeting, behind the host's lock and a
 /// re-check of the slot, in the one transaction.
 async fn write_new(conn: &mut PgConnection, plan: NewBooking) -> Result<Written, crate::Refusal> {
     let conn = OrmConn::new(conn);
-    lock_page(&conn, &plan.page_id).await?;
+    lock_host(&conn, text(&plan.page, "ownerId")).await?;
     if !slots::slot_is_available(
         &conn,
         &plan.page,
@@ -1685,9 +1726,10 @@ async fn view(
             .and_then(|event| event["meetingUrl"].as_str())
             .filter(|url| !url.is_empty())
             .map_or(Value::Null, |url| json!(url));
-        let location_value = Some(text(&managed.page, "locationValue").trim())
-            .filter(|value| !value.is_empty())
-            .map_or(Value::Null, |value| json!(value));
+        // The booking's own page, whatever it is called now or whether it is
+        // still on: the link in the email keeps working.
+        let mut page = page_json(&managed.page);
+        page["bookable"] = json!(bookable(&managed.page));
         Ok(Data(json!({
             "booking": {
                 "id": booking["id"],
@@ -1702,14 +1744,7 @@ async fn view(
                 "timezone": booking["timezone"],
                 "meetingUrl": meeting_url,
             },
-            "page": {
-                "name": managed.page["name"],
-                "slug": managed.page["slug"],
-                "duration": managed.page["duration"],
-                "locationType": managed.page["locationType"],
-                "locationValue": location_value,
-                "timezone": managed.page["timezone"],
-            },
+            "page": page,
             "workspace": workspace_json(&workspace, &look),
             "host": host_json(&host, &workspace),
         }))
@@ -1924,8 +1959,7 @@ async fn reschedule(
         let (start, end) = span(&body.start_time, &body.end_time).ok_or_else(invalid_details)?;
         guard_state(&managed, false)?;
         // A page that is off or gone takes no more bookings.
-        if !managed.page["deletedAt"].is_null() || managed.page["isActive"].as_bool() == Some(false)
-        {
+        if !bookable(&managed.page) {
             return Err(not_found());
         }
         let Some(event) = managed.event.clone() else {
@@ -2026,11 +2060,11 @@ struct Move {
     now_ms: i64,
 }
 
-/// Move the booking and its event, behind the page's lock; `false` when the
+/// Move the booking and its event, behind the host's lock; `false` when the
 /// new slot is not free (the booking's own old slot does not count).
 async fn write_move(conn: &mut PgConnection, plan: Move) -> Result<bool, crate::Refusal> {
     let conn = OrmConn::new(conn);
-    lock_page(&conn, text(&plan.page, "id")).await?;
+    lock_host(&conn, text(&plan.page, "ownerId")).await?;
     let exclude = Exclude {
         event_id: Some(plan.event_id.clone()),
         booking_id: Some(plan.booking_id.clone()),
@@ -2108,6 +2142,16 @@ mod tests {
             "garbage"
         );
         assert!(!token.contains(['+', '/', '=']), "url safe, unpadded");
+    }
+
+    #[test]
+    fn a_page_that_is_off_or_deleted_takes_no_more_bookings() {
+        assert!(bookable(&json!({ "isActive": true, "deletedAt": null })));
+        assert!(bookable(&json!({})), "no switch is on");
+        assert!(!bookable(&json!({ "isActive": false, "deletedAt": null })));
+        assert!(!bookable(
+            &json!({ "isActive": true, "deletedAt": "2026-12-20T10:00:00Z" })
+        ));
     }
 
     #[test]

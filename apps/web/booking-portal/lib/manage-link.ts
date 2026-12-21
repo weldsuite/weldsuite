@@ -34,5 +34,6 @@ export function withoutManageParams(path: string, search: string, hash = ''): st
   const params = new URLSearchParams(search)
   for (const name of ['booking', 'token', 'action']) params.delete(name)
   const rest = params.toString()
-  return `${path}${rest ? `?${rest}` : ''}${hash}`
+  const query = rest ? '?' + rest : ''
+  return path + query + hash
 }

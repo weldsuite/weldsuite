@@ -35,6 +35,12 @@ token in memory only and sends it as `Authorization: Bearer` on the booking's
 calls (view, cancel, reschedule, and the slots call while moving). A reload
 leaves manage mode: the booker uses the link in the email again.
 
+A manage link opens from its booking, which comes with its own page
+(`lib/load-page.ts`), so it keeps working after the page is renamed, switched
+off or deleted. Such a booking can still be cancelled; it can be moved only
+while its page takes bookings (`bookable`). Only a link that opens no booking
+falls back to the page the address names.
+
 ## Environment
 
 | Variable | |

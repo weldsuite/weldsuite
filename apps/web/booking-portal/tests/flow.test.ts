@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { initialState, openedBooking, reducer, type Booking } from '@/lib/flow'
 import type { ManageView } from '@/lib/contract'
+import { info } from './fixtures'
 
 const base = initialState({ timezone: 'Europe/Amsterdam', today: '2026-12-21' })
 const slot = { start: '2026-12-23T09:00:00Z', end: '2026-12-23T09:30:00Z', available: true }
 const now = new Date('2026-12-21T09:00:00Z')
 const link = { bookingId: 'bk_1', token: 'a'.repeat(20), action: null }
-const view = (status: string, startTime = '2026-12-23T09:00:00Z'): ManageView => ({
+const view = (status: string, startTime = '2026-12-23T09:00:00Z', bookable = true): ManageView => ({
   booking: { id: 'bk_1', status, startTime, endTime: '2026-12-23T09:30:00Z', bookerName: 'Ada', guests: [], timezone: null, meetingUrl: null },
-  page: { name: 'Intro', slug: 'intro', duration: 30, locationType: null, locationValue: null, timezone: 'UTC' },
+  page: { ...info.page, bookable },
   workspace: { slug: 'acme', name: 'Acme', logoUrl: null },
   host: { name: 'Host' },
 })
@@ -57,6 +58,12 @@ describe('a booking opened from its email', () => {
     expect(openedBooking(base, { kind: 'view', link, view: view('cancelled') }, now).step).toBe('cancelled')
     expect(openedBooking(base, { kind: 'view', link, view: view('confirmed', '2026-12-21T08:00:00Z') }, now).step).toBe('started')
     expect(openedBooking(base, { kind: 'invalid' }, now).step).toBe('invalid-link')
+  })
+
+  it('opens a reschedule link on a page that takes no more bookings on the confirmation, and does not move it', () => {
+    const opened = openedBooking(base, { kind: 'view', link: { ...link, action: 'reschedule' }, view: view('confirmed', undefined, false) }, now)
+    expect([opened.step, opened.moving, opened.bookable]).toEqual(['confirmed', false, false])
+    expect(reducer(opened, { type: 'start-move' })).toBe(opened)
   })
 
   it('moves a booking only after the new time is confirmed', () => {

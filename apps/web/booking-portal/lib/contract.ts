@@ -50,27 +50,30 @@ export type BookingQuestion = z.infer<typeof questionSchema>
 const workspaceSchema = z.object({ slug: z.string(), name: text, logoUrl: nullable })
 const hostSchema = z.object({ name: text })
 
+/** A booking page: its rules, its questions, how it looks. */
+const pageSchema = z.object({
+  id: z.string(),
+  name: text,
+  slug: z.string(),
+  description: nullable,
+  duration: z.number().int().positive(),
+  color: nullable,
+  locationType: nullable,
+  locationValue: nullable,
+  availability: availabilitySchema,
+  dateOverrides: dateOverridesSchema,
+  questions: z.array(questionSchema).catch([]),
+  minNotice: z.number().int().nullish().transform((value) => value ?? null),
+  maxAdvance: z.number().int().nullish().transform((value) => value ?? null),
+  confirmationMessage: nullable,
+  timezone: z.string().min(1),
+})
+
 /** `GET /pages/{workspace}/{pageSlug}`: what the booking page shows. */
 export const pageInfoSchema = z.object({
   workspace: workspaceSchema,
   host: hostSchema,
-  page: z.object({
-    id: z.string(),
-    name: text,
-    slug: z.string(),
-    description: nullable,
-    duration: z.number().int().positive(),
-    color: nullable,
-    locationType: nullable,
-    locationValue: nullable,
-    availability: availabilitySchema,
-    dateOverrides: dateOverridesSchema,
-    questions: z.array(questionSchema).catch([]),
-    minNotice: z.number().int().nullish().transform((value) => value ?? null),
-    maxAdvance: z.number().int().nullish().transform((value) => value ?? null),
-    confirmationMessage: nullable,
-    timezone: z.string().min(1),
-  }),
+  page: pageSchema,
 })
 export type PageInfo = z.infer<typeof pageInfoSchema>
 
@@ -98,7 +101,12 @@ export type BookingResult = z.infer<typeof bookingResultSchema>
 /** An invited guest, as an email address: the backend may send the address alone or with a name. */
 const guestSchema = z.union([z.string(), z.object({ email: z.string() })]).transform((value) => (typeof value === 'string' ? value : value.email))
 
-/** `GET /bookings/{workspace}/{bookingId}`: a booking, opened from the link in its email. */
+/**
+ * `GET /bookings/{workspace}/{bookingId}`: a booking, opened from the link in
+ * its email, with its own page. That page may since have been renamed,
+ * switched off or deleted: the link still opens the booking, and `bookable`
+ * says whether it can still be moved.
+ */
 export const manageViewSchema = z.object({
   booking: z.object({
     id: z.string(),
@@ -110,14 +118,7 @@ export const manageViewSchema = z.object({
     timezone: nullable,
     meetingUrl: nullable,
   }),
-  page: z.object({
-    name: text,
-    slug: z.string(),
-    duration: z.number().int().positive().catch(30),
-    locationType: nullable,
-    locationValue: nullable,
-    timezone: z.string().catch('UTC'),
-  }),
+  page: pageSchema.extend({ bookable: z.boolean().catch(true) }),
   workspace: workspaceSchema,
   host: hostSchema,
 })

@@ -4,16 +4,9 @@ import { Button } from '@weldsuite/ui/components/button'
 import { BookingFlow } from '@/components/booking-flow'
 import { MessageScreen } from '@/components/message-screen'
 import { usePortal } from '@/components/portal-context'
-import { getBooking, getPage } from '@/lib/client/api'
-import type { PageInfo } from '@/lib/contract'
 import { errorMessage } from '@/lib/errors'
-import type { ManageStart } from '@/lib/flow'
+import { loadPage, type Load } from '@/lib/load-page'
 import { parseManageLink, withoutManageParams, type ManageLink } from '@/lib/manage-link'
-
-type Load =
-  | { status: 'loading' }
-  | { status: 'failed'; code: string }
-  | { status: 'ready'; info: PageInfo; manage: ManageStart | null }
 
 /**
  * A booking page at `/<workspace>/<slug>`. Everything on it happens in the
@@ -40,26 +33,9 @@ export function BookingPage({ workspace, slug }: Readonly<{ workspace: string; s
           window.history.replaceState(window.history.state, '', withoutManageParams(pathname, search, hash))
         }
       }
-      const manageLink = link.current
       setLoad({ status: 'loading' })
-      void Promise.all([getPage(workspace, slug), manageLink ? getBooking(workspace, manageLink.bookingId, manageLink.token) : null]).then(([page, booking]) => {
-        if (isCancelled()) return
-        if (!page.ok) {
-          setLoad({ status: 'failed', code: page.code })
-          return
-        }
-        let manage: ManageStart | null = null
-        if (manageLink && booking) {
-          if (booking.ok) {
-            manage = { kind: 'view', link: manageLink, view: booking.data }
-          } else if (booking.code === 'INVALID_TOKEN' || booking.code === 'NOT_FOUND') {
-            manage = { kind: 'invalid' }
-          } else {
-            setLoad({ status: 'failed', code: booking.code })
-            return
-          }
-        }
-        setLoad({ status: 'ready', info: page.data, manage })
+      void loadPage(workspace, slug, link.current).then((next) => {
+        if (!isCancelled()) setLoad(next)
       })
     },
     [workspace, slug],
@@ -88,6 +64,7 @@ export function BookingPage({ workspace, slug }: Readonly<{ workspace: string; s
       </main>
     )
   }
+  if (load.status === 'invalid-link') return <MessageScreen title={t.invalidLink.title} body={t.invalidLink.body} />
   if (load.status === 'failed') {
     if (load.code === 'NOT_FOUND') return <MessageScreen title={t.errors.notFoundTitle} body={t.errors.notFound} />
     return (

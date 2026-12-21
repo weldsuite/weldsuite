@@ -35,8 +35,17 @@ function BookAgain({ info, label }: Readonly<{ info: PageInfo; label: string }>)
   )
 }
 
+interface CancelledCardProps {
+  info: PageInfo
+  booking: Booking | null
+  timezone: string
+  use24h: boolean
+  /** The page still takes bookings, so a new one can be made there. */
+  canBookAgain: boolean
+}
+
 /** The booking was cancelled (now, or earlier). */
-export function CancelledCard({ info, booking, timezone, use24h }: Readonly<{ info: PageInfo; booking: Booking | null; timezone: string; use24h: boolean }>) {
+export function CancelledCard({ info, booking, timezone, use24h, canBookAgain }: Readonly<CancelledCardProps>) {
   const { t, fill, intl } = usePortal()
   const start = booking ? new Date(booking.start) : null
   return (
@@ -48,7 +57,7 @@ export function CancelledCard({ info, booking, timezone, use24h }: Readonly<{ in
           {info.page.name} · {formatDate(start, timezone, intl)} · {formatTime(start, timezone, intl, use24h)}
         </p>
       ) : null}
-      <BookAgain info={info} label={t.cancel.bookAgain} />
+      {canBookAgain ? <BookAgain info={info} label={t.cancel.bookAgain} /> : null}
     </Card>
   )
 }

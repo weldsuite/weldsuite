@@ -111,7 +111,7 @@ describe('booking a time', () => {
 describe('a booking opened from its email', () => {
   const view = {
     booking: { id: 'bk_1', status: 'confirmed', startTime: '2026-12-23T08:00:00Z', endTime: '2026-12-23T08:30:00Z', bookerName: 'Ada', guests: [], timezone: null, meetingUrl: null },
-    page: { name: 'Intro call', slug: 'intro-call', duration: 30, locationType: 'video', locationValue: null, timezone: 'Europe/Amsterdam' },
+    page: { ...info.page, bookable: true },
     workspace: info.workspace,
     host: info.host,
   }
@@ -133,6 +133,15 @@ describe('a booking opened from its email', () => {
     expect(call.url).toBe('/api/bookings/acme/bk_1/cancel')
     expect(call.headers.Authorization).toBe(`Bearer ${token}`)
     expect(call.body).toEqual({ reason: 'Clash' })
+  })
+
+  it('offers only Cancel when the page takes no more bookings', () => {
+    const link = { bookingId: 'bk_1', token, action: 'reschedule' as const }
+    const closed = { ...view, page: { ...view.page, bookable: false } }
+    renderInPortal(<BookingFlow workspace="acme" info={info} manage={{ kind: 'view', link, view: closed }} />)
+    expect(screen.getByRole('heading', { name: t.confirmed.title })).toBeTruthy()
+    expect(screen.getByRole('button', { name: t.confirmed.cancel })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: t.confirmed.reschedule })).toBeNull()
   })
 
   it('shows a link that did not open a booking, and one whose booking has started', () => {

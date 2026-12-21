@@ -16,7 +16,7 @@ import { isDayOpen, lastWindowDay } from '@/lib/calendar-days'
 import { accentVars } from '@/lib/color'
 import type { PageInfo as PageInfoData } from '@/lib/contract'
 import type { ManageStart, Notice } from '@/lib/flow'
-import { useBookingFlow } from '@/lib/use-booking-flow'
+import { useBookingFlow, type BookingFlow as BookingFlowState } from '@/lib/use-booking-flow'
 import { dateInZone } from '@/lib/zone'
 
 export interface BookingFlowProps {
@@ -35,7 +35,7 @@ export interface BookingFlowProps {
 export function BookingFlow({ workspace, info, manage }: Readonly<BookingFlowProps>) {
   const { t, locale } = usePortal()
   const flow = useBookingFlow({ workspace, info, manage, t, locale })
-  const { state, rules, now } = flow
+  const { state } = flow
   const cardRef = useRef<HTMLDivElement>(null)
 
   // When the step changes, focus its heading: the booker's place moves with the page. Not on the first render.
@@ -48,51 +48,70 @@ export function BookingFlow({ workspace, info, manage }: Readonly<BookingFlowPro
     cardRef.current?.querySelector<HTMLElement>('[data-step-heading]')?.focus()
   }, [stepKey])
 
-  const timezone = state.timezone
-  const today = dateInZone(now, timezone)
-  const last = lastWindowDay(rules, timezone, now)
-  const booking = state.booking
+  return (
+    <div ref={cardRef} style={accentVars(info.page.color)} className="w-full max-w-[1040px] overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm">
+      {state.notice ? <NoticeBanner notice={state.notice} /> : null}
+      <FlowStep flow={flow} info={info} />
+    </div>
+  )
+}
 
-  let content: React.ReactNode = null
-  if (state.step === 'confirmed' && booking) {
-    content = (
-      <ConfirmationCard
-        info={info}
-        booking={booking}
-        timezone={timezone}
-        use24h={state.use24h}
-        cancelOpen={state.cancelOpen}
-        busy={state.busy}
-        onReschedule={flow.startMove}
-        onOpenCancel={flow.openCancel}
-        onCloseCancel={flow.closeCancel}
-        onCancel={(reason) => void flow.confirmCancel(reason)}
-      />
-    )
-  } else if (state.step === 'cancelled') {
-    content = <CancelledCard info={info} booking={booking} timezone={timezone} use24h={state.use24h} />
-  } else if (state.step === 'started') {
-    content = <StartedCard info={info} />
-  } else if (state.step === 'invalid-link') {
-    content = <InvalidLinkCard info={info} />
-  } else if (state.step === 'details' && state.slot) {
-    content = (
-      <div className="grid md:grid-cols-[16rem_minmax(0,1fr)] md:divide-x">
-        <PageInfo info={info} headingIsPage={false} timezone={timezone} />
-        <DetailsForm
-          questions={info.page.questions}
-          slot={state.slot}
+/** The step the flow is on. */
+function FlowStep({ flow, info }: Readonly<{ flow: BookingFlowState; info: PageInfoData }>) {
+  const { state } = flow
+  const { booking, timezone, use24h } = state
+  switch (state.step) {
+    case 'confirmed':
+      if (!booking) return null
+      return (
+        <ConfirmationCard
+          info={info}
+          booking={booking}
           timezone={timezone}
-          use24h={state.use24h}
-          initial={state.details}
-          submitting={state.busy === 'submitting'}
-          onBack={flow.backToPick}
-          onSubmit={flow.submitDetails}
+          use24h={use24h}
+          cancelOpen={state.cancelOpen}
+          busy={state.busy}
+          onReschedule={state.bookable ? flow.startMove : null}
+          onOpenCancel={flow.openCancel}
+          onCloseCancel={flow.closeCancel}
+          onCancel={(reason) => void flow.confirmCancel(reason)}
         />
-      </div>
-    )
-  } else if (state.step === 'pick' && state.moving && state.pendingMove && booking) {
-    content = (
+      )
+    case 'cancelled':
+      return <CancelledCard info={info} booking={booking} timezone={timezone} use24h={use24h} canBookAgain={state.bookable} />
+    case 'started':
+      return <StartedCard info={info} />
+    case 'invalid-link':
+      return <InvalidLinkCard info={info} />
+    case 'details':
+      if (!state.slot) return null
+      return (
+        <div className="grid md:grid-cols-[16rem_minmax(0,1fr)] md:divide-x">
+          <PageInfo info={info} headingIsPage={false} timezone={timezone} />
+          <DetailsForm
+            questions={info.page.questions}
+            slot={state.slot}
+            timezone={timezone}
+            use24h={use24h}
+            initial={state.details}
+            submitting={state.busy === 'submitting'}
+            onBack={flow.backToPick}
+            onSubmit={flow.submitDetails}
+          />
+        </div>
+      )
+    case 'pick':
+      return <PickStep flow={flow} info={info} />
+  }
+}
+
+/** Pick a day and a time: for a new booking, or the new time of one being moved, which the booker then confirms. */
+function PickStep({ flow, info }: Readonly<{ flow: BookingFlowState; info: PageInfoData }>) {
+  const { t } = usePortal()
+  const { state, rules, now } = flow
+  const { booking, timezone } = state
+  if (state.moving && state.pendingMove && booking) {
+    return (
       <RescheduleConfirm
         current={booking}
         next={state.pendingMove}
@@ -103,54 +122,45 @@ export function BookingFlow({ workspace, info, manage }: Readonly<BookingFlowPro
         onBack={flow.clearPendingMove}
       />
     )
-  } else if (state.step === 'pick') {
-    content = (
-      <>
-        {state.moving ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/40 px-4 py-3 md:px-6">
-            <StepHeading className="text-sm font-medium">{t.reschedule.pickNew}</StepHeading>
-            <Button type="button" variant="link" size="sm" className="px-0" onClick={flow.stopMove}>
-              {t.reschedule.keepCurrent}
-            </Button>
-          </div>
-        ) : null}
-        <div className="grid md:grid-cols-[15rem_minmax(0,1fr)_14rem] md:divide-x lg:grid-cols-[17rem_minmax(0,1fr)_16rem]">
-          <PageInfo info={info} headingIsPage={!state.moving} timezone={null}>
-            <TimezoneSelect value={timezone} pageZone={info.page.timezone} now={now} onChange={flow.setTimezone} />
-          </PageInfo>
-          <CalendarGrid
-            month={state.month}
-            onMonthChange={flow.showMonth}
-            selected={state.date}
-            today={today}
-            last={last}
-            isOpen={(date) => isDayOpen(date, rules, timezone, now)}
-            emptyDays={state.emptyDays}
-            onSelect={flow.pickDate}
-          />
-          <SlotList
-            date={state.date}
-            status={state.slotsStatus}
-            slots={state.slots}
-            timezone={timezone}
-            use24h={state.use24h}
-            onUse24hChange={flow.setUse24h}
-            currentStart={state.moving && booking ? booking.start : null}
-            onPick={flow.pickSlot}
-          />
-        </div>
-      </>
-    )
   }
-
   return (
-    <div ref={cardRef} style={accentVars(info.page.color)} className="w-full max-w-[1040px] overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm">
-      {state.notice ? <NoticeBanner notice={state.notice} /> : null}
-      {content}
-    </div>
+    <>
+      {state.moving ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/40 px-4 py-3 md:px-6">
+          <StepHeading className="text-sm font-medium">{t.reschedule.pickNew}</StepHeading>
+          <Button type="button" variant="link" size="sm" className="px-0" onClick={flow.stopMove}>
+            {t.reschedule.keepCurrent}
+          </Button>
+        </div>
+      ) : null}
+      <div className="grid md:grid-cols-[15rem_minmax(0,1fr)_14rem] md:divide-x lg:grid-cols-[17rem_minmax(0,1fr)_16rem]">
+        <PageInfo info={info} headingIsPage={!state.moving} timezone={null}>
+          <TimezoneSelect value={timezone} pageZone={info.page.timezone} now={now} onChange={flow.setTimezone} />
+        </PageInfo>
+        <CalendarGrid
+          month={state.month}
+          onMonthChange={flow.showMonth}
+          selected={state.date}
+          today={dateInZone(now, timezone)}
+          last={lastWindowDay(rules, timezone, now)}
+          isOpen={(date) => isDayOpen(date, rules, timezone, now)}
+          emptyDays={state.emptyDays}
+          onSelect={flow.pickDate}
+        />
+        <SlotList
+          date={state.date}
+          status={state.slotsStatus}
+          slots={state.slots}
+          timezone={timezone}
+          use24h={state.use24h}
+          onUse24hChange={flow.setUse24h}
+          currentStart={state.moving && booking ? booking.start : null}
+          onPick={flow.pickSlot}
+        />
+      </div>
+    </>
   )
 }
-
 /** What the last action did, when it did not move the booker on: an error says so at once (role alert), a success politely. */
 function NoticeBanner({ notice }: Readonly<{ notice: Notice }>) {
   const error = notice.tone === 'error'

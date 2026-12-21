@@ -71,13 +71,12 @@ export function DetailsForm({ questions, slot, timezone, use24h, initial, submit
     if (!guestInput.trim()) return
     const result = addGuest(guests, guestInput)
     if (!result.ok) {
-      setGuestError(
-        result.reason === 'invalid'
-          ? t.details.guestInvalid
-          : result.reason === 'duplicate'
-            ? t.details.guestDuplicate
-            : fill(t.details.guestsTooMany, { max: MAX_GUESTS }),
-      )
+      const reasons = {
+        invalid: t.details.guestInvalid,
+        duplicate: t.details.guestDuplicate,
+        full: fill(t.details.guestsTooMany, { max: MAX_GUESTS }),
+      }
+      setGuestError(reasons[result.reason])
       return
     }
     setGuestError(null)
