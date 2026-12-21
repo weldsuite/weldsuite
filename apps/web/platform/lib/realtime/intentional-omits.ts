@@ -45,6 +45,8 @@ export const PLATFORM_SYNC_MAP_INTENTIONAL_OMITS = {
   parcel_pickup: 'Shipping removed: no platform pickups cache',
   parcel_wallet: 'Shipping removed: no platform parcel wallet cache',
   parcel_settings: 'Shipping removed: no platform parcel settings cache',
+  connector_customer:
+    'A customer created in a connected service (Square) through the public API: WeldSuite keeps no copy and no screen lists them',
   workspace_export:
     'Owner-only: kept off the member hub; Settings → Data export polls while an export runs, and the owner gets an email',
 } as const satisfies Record<string, string>;

@@ -214,12 +214,16 @@ impl ProviderClient {
 
 /// `testConnectorCredentials(provider, credentials)`: a client that cannot
 /// be built is a failed test with its message (`Unknown connector …`
-/// otherwise).
+/// otherwise). Square has no sync client: its test reads the seller
+/// ([`crate::square::test`]).
 pub async fn test_connector_credentials(
     provider: &str,
     credentials: &Map<String, Value>,
     http: Option<&OutboundHttp>,
 ) -> Result<Tested, String> {
+    if provider == crate::square::PROVIDER {
+        return crate::square::test(credentials, http).await;
+    }
     match ProviderClient::new(provider, credentials, None) {
         Ok(client) => client.test(http).await,
         Err(error) => Err(error.message),

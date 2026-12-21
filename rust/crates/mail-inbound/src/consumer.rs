@@ -145,6 +145,9 @@ impl MailInboundSubscriber {
             &SpamOptions {
                 attachment_names: names,
                 is_existing_ham_thread: false,
+                // A mailbox's "Not spam" rules are its own, as Block sender's
+                // are: they don't reach the helpdesk or accounting inboxes.
+                is_allowed_sender: false,
                 recipient_emails: Some(collect_recipient_emails(&email)),
             },
         );

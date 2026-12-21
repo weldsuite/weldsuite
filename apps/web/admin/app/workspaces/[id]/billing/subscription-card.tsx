@@ -1,27 +1,35 @@
 'use client';
 
+import { useState } from 'react';
 import { AlertTriangle, Gift, Receipt } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
+import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
+import { ChangePlanDialog, EndCompDialog, type PlanDialogWorkspace } from '@/components/billing/change-plan-dialog';
 import { adminCopy, fill } from '@/lib/i18n';
 import { formatDay, statusLabel, statusTone } from '@/lib/billing-format';
-import type { PlanOption, WorkspaceBilling } from '@/lib/billing-types';
+import type { PlanOption } from '@/lib/billing-types';
 import { mollieBillingCopy } from '@/lib/mollie-billing-copy';
 
 /**
- * The workspace's plan as the master database has it. Read-only: billing
- * changes run from the CLI, except the seat price on the Mollie card.
+ * The workspace's plan as the master database has it. Staff change it with
+ * Change plan (a paid plan on Mollie at their own price, or a comp; ADR
+ * BILL-021) and end a comp from its banner; refunds and retries run from the
+ * CLI.
  */
 export function SubscriptionCard({
-  billing,
+  workspace,
   plans,
   canWrite,
 }: Readonly<{
-  billing: WorkspaceBilling;
+  workspace: PlanDialogWorkspace;
   plans: PlanOption[];
   canWrite: boolean;
 }>) {
   const t = adminCopy();
+  const c = mollieBillingCopy();
+  const { billing } = workspace;
+  const [dialog, setDialog] = useState<'change' | 'end-comp' | null>(null);
   const comped = billing.comp !== null;
   const status = comped ? 'comped' : billing.subscriptionStatus;
 
@@ -53,7 +61,7 @@ export function SubscriptionCard({
         <Card className="border-emerald-500/30 bg-emerald-500/5 py-4">
           <CardContent className="flex gap-3 px-4">
             <Gift className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-            <div className="space-y-0.5 text-sm">
+            <div className="flex-1 space-y-0.5 text-sm">
               <div className="font-medium">{t.comp.bannerTitle}</div>
               <div>
                 {fill(t.comp.bannerBody, { plan: compPlan?.name ?? billing.planName ?? '—', seats: billing.purchasedSeats })}{' '}
@@ -67,16 +75,28 @@ export function SubscriptionCard({
                 {billing.comp.reason ? ` “${billing.comp.reason}”` : ''}
               </div>
             </div>
+            {canWrite && (
+              <Button type="button" size="sm" variant="outline" className="self-start" onClick={() => setDialog('end-comp')}>
+                {c.planDialog.endComp.title}
+              </Button>
+            )}
           </CardContent>
         </Card>
       )}
 
       <Card className="py-4">
         <CardContent className="space-y-4 px-4">
-          <div className="flex items-center gap-2">
-            <Receipt className="h-4 w-4 text-muted-foreground" />
-            <h2 className="text-sm font-medium">{t.subscription.title}</h2>
-            <Badge variant={comped ? 'success' : statusTone(status)}>{statusLabel(t, status)}</Badge>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Receipt className="h-4 w-4 text-muted-foreground" />
+              <h2 className="text-sm font-medium">{t.subscription.title}</h2>
+              <Badge variant={comped ? 'success' : statusTone(status)}>{statusLabel(t, status)}</Badge>
+            </div>
+            {canWrite && (
+              <Button type="button" size="sm" variant="outline" onClick={() => setDialog('change')}>
+                {c.planDialog.title}
+              </Button>
+            )}
           </div>
 
           <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
@@ -88,11 +108,14 @@ export function SubscriptionCard({
             ))}
           </dl>
 
-          {canWrite && (
-            <p className="border-t pt-4 text-xs text-muted-foreground">{mollieBillingCopy().readOnlyHint}</p>
-          )}
+          {canWrite && <p className="border-t pt-4 text-xs text-muted-foreground">{c.readOnlyHint}</p>}
         </CardContent>
       </Card>
+
+      {dialog === 'change' && (
+        <ChangePlanDialog workspace={workspace} plans={plans} onClose={() => setDialog(null)} />
+      )}
+      {dialog === 'end-comp' && <EndCompDialog workspace={workspace} onClose={() => setDialog(null)} />}
     </div>
   );
 }

@@ -1,0 +1,6 @@
+{
+  "commandId": "cmd_03",
+  "source": { "kind": "audio", "url": "http://weldsuite.weldsuite.svc/internal/call-worker/audio/cat_01HXTESTTOKEN" },
+  "loop": false,
+  "interruptOnDigit": true
+}

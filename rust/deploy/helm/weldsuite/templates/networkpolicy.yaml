@@ -71,6 +71,12 @@ spec:
             matchLabels:
               {{- include "weldsuite.admin.selectorLabels" $ | nindent 14 }}
         {{- end }}
+        {{- if include "weldsuite.callWorker.enabled" $ }}
+        # The call worker posts its events to /internal/call-worker and fetches the audio.
+        - podSelector:
+            matchLabels:
+              {{- include "weldsuite.callWorker.selectorLabels" $ | nindent 14 }}
+        {{- end }}
         {{- if $.Values.storefront.enabled }}
         # The storefront renderer calls /public/storefront and /storefront/v1.
         - podSelector:

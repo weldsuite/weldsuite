@@ -1,6 +1,6 @@
 # Admin console
 
-The staff console for WeldSuite: workspaces, WeldReach access, the app
+The staff console for WeldSuite: workspaces, users, WeldReach access, the app
 catalog, plans, outbound mail, warm-up, WeldForms moderation, staff, feature
 flags and the activity log. TanStack Start (ADR FE-018), built as a Node
 server for the Kubernetes editions (EU, self-hosted).

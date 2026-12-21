@@ -10,6 +10,35 @@
  * imports this file.
  */
 
+/** `AudioClipInput`: record, upload, play and remove one short clip. */
+export const AUDIO_CLIP_INPUT_LABELS = {
+  record: "Record",
+  stopRecording: "Stop recording",
+  upload: "Upload file",
+  play: "Play",
+  stopPlaying: "Stop playing",
+  remove: "Remove",
+  /** Spoken to assistive technology when recording starts. */
+  recording: "Recording",
+  processing: "Preparing the audio...",
+  saving: "Saving...",
+  empty: "No recording yet",
+  /** `{seconds}`: the clip's length. */
+  length: "Length: {seconds} s",
+  /** `{seconds}`: the longest clip. */
+  maxLength: "Up to {seconds} s",
+  errors: {
+    microphoneDenied: "Microphone access is denied. Allow the microphone in your browser settings and try again.",
+    microphoneUnavailable: "No microphone is available, or another app is using it.",
+    unsupported: "This browser cannot record or convert audio. Upload a file instead.",
+    decodeFailed: "This file is not audio this browser can read.",
+    empty: "The clip is empty.",
+    /** `{seconds}`: the longest clip. */
+    tooLong: "The clip is longer than {seconds} s.",
+    playFailed: "The clip could not be played.",
+  },
+}
+
 export const AUTOCOMPLETE_LABELS = {
   placeholder: "Select an option...",
   searchPlaceholder: "Search...",

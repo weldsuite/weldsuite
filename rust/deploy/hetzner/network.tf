@@ -137,11 +137,12 @@ resource "hcloud_firewall" "livekit" {
 
   # LiveKit SIP (rust/deploy/flux/infrastructure/telephony, opt-in) on the
   # same nodes: the carrier's signalling and call audio, from its networks
-  # only (sip_carrier_source_cidrs; none, no rules). Even outbound calls need
-  # them: the carrier's media servers send audio from addresses of their own,
-  # and its in-call requests (a hang-up) can come after the firewall has
-  # forgotten the call. The ports match livekit-sip.yaml there; 5061 waits
-  # for SIP over TLS.
+  # only (sip_carrier_source_cidrs; none, no rules). Both directions need
+  # them: inbound calls arrive as INVITEs from the carrier's signalling
+  # addresses (which may differ from the ones outbound calls go to), and its
+  # media servers send audio from addresses of their own; its in-call
+  # requests (a hang-up) can come after the firewall has forgotten the call.
+  # The ports match livekit-sip.yaml there; 5061 waits for SIP over TLS.
   dynamic "rule" {
     for_each = length(var.sip_carrier_source_cidrs) > 0 ? local.sip_rules : []
     content {

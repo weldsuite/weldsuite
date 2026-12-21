@@ -150,7 +150,17 @@ export function WorkspaceDetail({
           </TabsList>
 
           <TabsContent value="billing" className="space-y-4">
-            <SubscriptionCard billing={billing} plans={plans} canWrite={canWrite} />
+            <SubscriptionCard
+              workspace={{
+                workspaceId: workspace.id,
+                name: workspace.name,
+                billing,
+                account: mollieBilling,
+                inUse: active.length,
+              }}
+              plans={plans}
+              canWrite={canWrite}
+            />
             {mollieBilling && (
               <MollieBillingCard
                 workspaceId={workspace.id}

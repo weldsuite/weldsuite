@@ -44,6 +44,8 @@ export interface ClientApi {
   patch<T>(path: string, data?: unknown): Promise<T>;
   delete<T>(path: string): Promise<T>;
   postForm<T>(path: string, form: FormData): Promise<T>;
+  /** POST a file as the raw request body (no JSON, no multipart), with its own `Content-Type`. */
+  postBinary<T>(path: string, body: Blob, contentType: string): Promise<T>;
 }
 
 export interface PaginationMeta {

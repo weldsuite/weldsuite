@@ -1,0 +1,330 @@
+export const metadata = {
+  title: 'Square',
+  description:
+    'Read payments and customers from the Square account a WeldSuite workspace connected, and create customers, through the WeldSuite API.',
+}
+
+# Square
+
+When a workspace connects Square under **Settings → Integrations → Square**, these endpoints call Square for it: they read the seller's payments, locations and customers, and create customers. The Square access token stays in WeldSuite, encrypted; neither your key nor an app ever sees it. Reads require the `square:read` scope, creating a customer `square:write`. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  Square is a service outside the EU. On the EU edition a workspace switches it on under **Settings → Services outside the EU**; until then every endpoint but `GET /v1/square/connection` answers `403` with the code `OUTSIDE_EU_SERVICE_OFF`. A personal key, and an app acting for a member, is also held to the member's role: reading needs permission to view integrations, creating a customer permission to add or change them.
+</Note>
+
+Each call goes to Square while you wait, so Square's own limits apply on top of your plan's [rate limits](/authentication#rate-limits). Nothing is copied into WeldSuite. When several Square accounts are connected, the one connected last answers.
+
+---
+
+## Errors
+
+Besides the [usual errors](/errors):
+
+| Status | Code | When |
+| --- | --- | --- |
+| `409` | `SQUARE_NOT_CONNECTED` | The workspace has no Square connection. |
+| `502` | `SQUARE_UNAUTHORIZED` | Square refused the stored token (revoked, expired, or a Sandbox token stored as production). The connection is marked as needing a new token. |
+| `502` | `SQUARE_FORBIDDEN` | The token lacks a Square permission the request needs. `details.detail` says which. |
+| `429` | `SQUARE_RATE_LIMITED` | Square is limiting requests. Try again later. |
+| `400` | `SQUARE_REFUSED` | Square refused the request; `details` carries Square's `status`, `code`, `detail` and `field`. |
+| `502` / `503` | `SQUARE_UNAVAILABLE` | Square could not be reached. |
+
+---
+
+## The payment model
+
+Money is `{ "amount": 1250, "currency": "USD" }`, the amount in the currency's smallest unit (cents), or `null`.
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Square's payment id.</Property>
+  <Property name="status" type="string">`APPROVED`, `PENDING`, `COMPLETED`, `CANCELED` or `FAILED`.</Property>
+  <Property name="createdAt" type="timestamp">When the payment was made.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+  <Property name="amount" type="money">The amount charged, before tip.</Property>
+  <Property name="total" type="money">The amount charged with tip.</Property>
+  <Property name="refunded" type="money">What has been refunded, or `null`.</Property>
+  <Property name="sourceType" type="string">How it was paid: `CARD`, `CASH`, `WALLET`, `BANK_ACCOUNT`, … or `null`.</Property>
+  <Property name="customerId" type="string">The Square customer it is for, or `null`.</Property>
+  <Property name="buyerEmailAddress" type="string">The buyer's email address, or `null`.</Property>
+  <Property name="locationId" type="string">The location that took it.</Property>
+  <Property name="orderId" type="string">The Square order, or `null`.</Property>
+  <Property name="note" type="string">The seller's note, or `null`.</Property>
+  <Property name="receiptNumber" type="string">The receipt number, or `null`.</Property>
+  <Property name="receiptUrl" type="string">The receipt's web address, or `null`.</Property>
+</Properties>
+
+---
+
+## The customer model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Square's customer id.</Property>
+  <Property name="givenName" type="string">First name, or `null`.</Property>
+  <Property name="familyName" type="string">Last name, or `null`.</Property>
+  <Property name="companyName" type="string">Company, or `null`.</Property>
+  <Property name="emailAddress" type="string">Email address, or `null`.</Property>
+  <Property name="phoneNumber" type="string">Phone number, or `null`.</Property>
+  <Property name="referenceId" type="string">Your own reference, such as a WeldCRM person id, or `null`.</Property>
+  <Property name="createdAt" type="timestamp">When the customer was created.</Property>
+</Properties>
+
+---
+
+## Get the connection {{ tag: 'GET', label: '/v1/square/connection' }}
+
+<Row>
+  <Col>
+
+    Whether Square is connected and to which seller, read from Square. Without a connection the answer is `{ "connected": false }`. When the workspace hasn't switched Square on, `status` is `outside_eu_off` and `error` says so; the seller's details are then left out.
+
+    ### Properties
+
+    <Properties>
+      <Property name="connected" type="boolean">Whether a Square account is connected.</Property>
+      <Property name="connectionId" type="string">The connector connection (`cc_…`).</Property>
+      <Property name="environment" type="string">`production` or `sandbox`.</Property>
+      <Property name="merchantId" type="string">The seller's Square id.</Property>
+      <Property name="businessName" type="string">The seller's business name.</Property>
+      <Property name="country" type="string">Two-letter country code.</Property>
+      <Property name="currency" type="string">The seller's currency.</Property>
+      <Property name="mainLocationId" type="string">The location Square uses when none is named.</Property>
+      <Property name="status" type="string">`active`, or `outside_eu_off`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/square/connection">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/square/connection \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "connected": true,
+        "connectionId": "cc_abc123",
+        "environment": "production",
+        "merchantId": "MLQW1EXAMPLE",
+        "businessName": "Studio Fit",
+        "country": "US",
+        "currency": "USD",
+        "mainLocationId": "L1EXAMPLE",
+        "status": "active"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## List locations {{ tag: 'GET', label: '/v1/square/locations' }}
+
+<Row>
+  <Col>
+
+    The seller's locations, each with `id`, `name`, `status` (`ACTIVE` or `INACTIVE`), `currency` and `country`. Payments are listed per location.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/square/locations">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/square/locations \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        { "id": "L1EXAMPLE", "name": "Studio", "status": "ACTIVE", "currency": "USD", "country": "US" }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## List payments {{ tag: 'GET', label: '/v1/square/payments' }}
+
+<Row>
+  <Col>
+
+    One page of [payments](#the-payment-model) by the time they were made, newest first unless `sortOrder` is `asc`. Without `beginTime`, Square starts a year back. Square lists payments eventually: one made a moment ago may appear a little later, so read back some overlap when you poll. `pagination.totalCount` is the number on this page, and `cursor` reads the next one.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="beginTime" type="timestamp">Payments made at or after this time, with its offset (`2026-12-01T00:00:00Z`).</Property>
+      <Property name="endTime" type="timestamp">Payments made before this time.</Property>
+      <Property name="locationId" type="string">The location; the seller's main location when left out.</Property>
+      <Property name="sortOrder" type="string">`desc` (default) or `asc`.</Property>
+      <Property name="limit" type="integer">Payments per page, 1 to 100. Default 100.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/square/payments">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/square/payments \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d beginTime=2026-12-01T00:00:00Z \
+      -d locationId=L1EXAMPLE \
+      -d sortOrder=asc
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "bP9mAsEMYPUGjjGNaNO5ZDVyLhSZY",
+          "status": "COMPLETED",
+          "createdAt": "2026-12-15T10:02:11.123Z",
+          "updatedAt": "2026-12-15T10:02:13.456Z",
+          "amount": { "amount": 5000, "currency": "USD" },
+          "total": { "amount": 5000, "currency": "USD" },
+          "refunded": null,
+          "sourceType": "CARD",
+          "customerId": "JDKYHBWT1D4F8MFH63DBMEN8Y4",
+          "buyerEmailAddress": "anna@example.com",
+          "locationId": "L1EXAMPLE",
+          "orderId": null,
+          "note": null,
+          "receiptNumber": "bP9m",
+          "receiptUrl": "https://squareup.com/receipt/preview/bP9mAsEMYPUGjjGNaNO5ZDVyLhSZY"
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Search customers {{ tag: 'GET', label: '/v1/square/customers' }}
+
+<Row>
+  <Col>
+
+    [Customers](#the-customer-model) by exact email address, by phone number or by exact reference id. Give at least one; several narrow the search.
+
+    ### Query parameters
+
+    <Properties>
+      <Property name="email" type="string">The exact email address.</Property>
+      <Property name="phone" type="string">A phone number; only its digits are compared.</Property>
+      <Property name="referenceId" type="string">The exact reference id.</Property>
+      <Property name="limit" type="integer">Customers per page, 1 to 100.</Property>
+      <Property name="cursor" type="string">The `pagination.cursor` of the previous page.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/square/customers">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/square/customers \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      --data-urlencode email=anna@example.com
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "JDKYHBWT1D4F8MFH63DBMEN8Y4",
+          "givenName": "Anna",
+          "familyName": "de Vries",
+          "companyName": null,
+          "emailAddress": "anna@example.com",
+          "phoneNumber": "+15555550123",
+          "referenceId": "per_abc123",
+          "createdAt": "2026-11-02T09:00:00Z"
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create a customer {{ tag: 'POST', label: '/v1/square/customers' }}
+
+<Row>
+  <Col>
+
+    Creates a [customer](#the-customer-model) in Square and answers `201` with it. Give at least a name, a company name, an email address or a phone number. Publishes the `connector_customer.created` event.
+
+    ### Body
+
+    <Properties>
+      <Property name="givenName" type="string">First name.</Property>
+      <Property name="familyName" type="string">Last name.</Property>
+      <Property name="companyName" type="string">Company.</Property>
+      <Property name="emailAddress" type="string">Email address.</Property>
+      <Property name="phoneNumber" type="string">Phone number.</Property>
+      <Property name="referenceId" type="string">Your own reference, such as a WeldCRM person id.</Property>
+      <Property name="note" type="string">A note on the customer.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/square/customers">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/square/customers \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "givenName": "Anna", "familyName": "de Vries", "emailAddress": "anna@example.com", "referenceId": "per_abc123" }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "JDKYHBWT1D4F8MFH63DBMEN8Y4",
+        "givenName": "Anna",
+        "familyName": "de Vries",
+        "companyName": null,
+        "emailAddress": "anna@example.com",
+        "phoneNumber": null,
+        "referenceId": "per_abc123",
+        "createdAt": "2026-12-21T09:00:00Z"
+      }
+    }
+    ```
+
+  </Col>
+</Row>

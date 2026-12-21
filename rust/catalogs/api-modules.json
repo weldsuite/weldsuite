@@ -476,6 +476,8 @@
       "/api/internal/telephony",
       "/api/porting",
       "/api/telephony",
+      "/internal/call-worker",
+      "/public/call-audio",
       "/public/call-recordings",
       "/public/webhooks/didww",
       "/public/webhooks/livekit-call",

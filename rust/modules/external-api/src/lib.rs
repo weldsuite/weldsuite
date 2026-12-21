@@ -69,6 +69,7 @@ mod settings;
 mod simple;
 mod social;
 mod social_posts;
+mod square;
 mod table;
 #[rustfmt::skip]
 mod tables_gen;
@@ -218,7 +219,8 @@ where
         // Before authentication: the client credentials are the auth.
         .route("/oauth/token", post(oauth::token));
     let router = if mounts("core") {
-        core(weldapps(router))
+        // Square is an integration, so core's (ADR INT-014, INT-015).
+        square::routes(core(weldapps(router)))
     } else {
         router
     };

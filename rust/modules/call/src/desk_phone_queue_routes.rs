@@ -119,27 +119,47 @@ pub(crate) async fn pickup(
         let Some(call) = load_call(&caller.db, &call_id).await? else {
             return Ok(ApiError::not_found("Call", Some(&call_id)).into_response());
         };
+        // The route's layer lets every request through on a server with
+        // inbound media; a Telnyx call still needs the workspace's switch.
+        if !call.media
+            && let Err(error) =
+                weldsuite_outside_eu::require(&caller.db, weldsuite_outside_eu::ServiceId::Telnyx)
+                    .await
+        {
+            return Ok(error.to_api_error().into_response());
+        }
         if !call.waiting {
             return Ok(ApiError::conflict("The call is no longer waiting").into_response());
         }
         if call.control().is_none() {
             return Ok(ApiError::conflict("The call cannot be picked up yet").into_response());
         }
-        let sip_username: Option<Option<String>> = desk_phone_agents::Entity::find()
-            .select_only()
-            .column(desk_phone_agents::Column::SipUsername)
-            .filter(desk_phone_agents::Column::UserId.eq(&caller.user_id))
-            .limit(1)
-            .into_tuple()
-            .one(&orm(&caller.db))
-            .await
-            .map_err(|error| error.to_string())?;
-        let Some(sip_username) = sip_username.flatten().filter(|sip| !sip.is_empty()) else {
-            return Ok(ApiError::conflict("You have no softphone credential yet").into_response());
+        // A call on the media server rings the member's browser through
+        // realtime: no credential and no Telnyx account are involved.
+        let sip_username = if call.media {
+            String::new()
+        } else {
+            let sip_username: Option<Option<String>> = desk_phone_agents::Entity::find()
+                .select_only()
+                .column(desk_phone_agents::Column::SipUsername)
+                .filter(desk_phone_agents::Column::UserId.eq(&caller.user_id))
+                .limit(1)
+                .into_tuple()
+                .one(&orm(&caller.db))
+                .await
+                .map_err(|error| error.to_string())?;
+            let Some(sip_username) = sip_username.flatten().filter(|sip| !sip.is_empty()) else {
+                return Ok(
+                    ApiError::conflict("You have no softphone credential yet").into_response()
+                );
+            };
+            if caller.env("TELNYX_API_KEY").is_none()
+                || caller.env("TELNYX_CONNECTION_ID").is_none()
+            {
+                return Ok(ApiError::bad_request("Phone service is not activated").into_response());
+            }
+            sip_username
         };
-        if caller.env("TELNYX_API_KEY").is_none() || caller.env("TELNYX_CONNECTION_ID").is_none() {
-            return Ok(ApiError::bad_request("Phone service is not activated").into_response());
-        }
         let options = desk_phone_options::for_number(&caller.db, &call.to_number)
             .await
             .map_err(|error| error.to_string())?;

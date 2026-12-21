@@ -234,6 +234,23 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     configurable: true,
     href: '/settings/integrations/odoo',
   },
+  {
+    id: 'square',
+    name: 'Square',
+    descriptionKey: 'square',
+    category: 'Payments',
+    icon: (
+      <img
+        src="https://icons.duckduckgo.com/ip3/squareup.com.ico"
+        // i18n-ignore: brand name
+        alt="Square"
+        className="h-6 w-6 rounded-[4px]"
+        loading="lazy"
+      />
+    ),
+    configurable: true,
+    href: '/settings/integrations/square',
+  },
   // The providers only workflow steps use; Slack, Google Calendar and GitHub
   // are listed above with the page their other uses share.
   ...LISTED_WORKFLOW_PROVIDERS.filter((provider) => !provider.ownPage).map((provider) => ({
@@ -256,13 +273,14 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
 
 /** Connectors the backend may leave out of its catalog on this edition (Odoo runs only on the Kubernetes editions). */
 const EDITION_CONNECTORS = new Set(['odoo'])
-const CONNECTOR_IDS = new Set(['woocommerce', 'shopify', 'moneybird', 'picqer', 'odoo'])
+const CONNECTOR_IDS = new Set(['woocommerce', 'shopify', 'moneybird', 'picqer', 'odoo', 'square'])
 
-const CATEGORY_ORDER = ['CRM', 'E-Commerce', 'Warehouse', 'Accounting', 'ERP', 'Communication', 'Productivity', 'Support', 'Calendar', 'AI', 'Developer Tools']
+const CATEGORY_ORDER = ['CRM', 'E-Commerce', 'Payments', 'Warehouse', 'Accounting', 'ERP', 'Communication', 'Productivity', 'Support', 'Calendar', 'AI', 'Developer Tools']
 
 const CATEGORY_LABEL_KEYS: Record<string, keyof IntegrationListStrings['categories']> = {
   CRM: 'crm',
   'E-Commerce': 'ecommerce',
+  Payments: 'payments',
   Warehouse: 'warehouse',
   Accounting: 'accounting',
   ERP: 'erp',

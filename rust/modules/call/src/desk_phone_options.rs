@@ -34,7 +34,10 @@ pub(crate) struct MenuChoice {
 /// `DeskPhoneMenu`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub(crate) struct Menu {
+    /// The spoken text; empty when the prompt is a recording.
     pub(crate) prompt: String,
+    /// The recorded prompt (numbers on the media server).
+    pub(crate) prompt_audio: Option<String>,
     pub(crate) choices: Vec<MenuChoice>,
     pub(crate) fallback_digit: Option<String>,
 }
@@ -45,6 +48,7 @@ impl Menu {
         let text = |value: &Value| value.as_str().map(str::to_owned);
         Self {
             prompt: text(&menu["prompt"]).unwrap_or_default(),
+            prompt_audio: text(&menu["promptAudioKey"]).filter(|key| !key.is_empty()),
             choices: menu["choices"]
                 .as_array()
                 .into_iter()
@@ -81,6 +85,10 @@ pub(crate) struct RouteOptions {
     /// `voicemail` or `hangup`.
     pub(crate) when_unanswered: String,
     pub(crate) voicemail_greeting: Option<String>,
+    /// The recorded greeting played before the call rings (media server).
+    pub(crate) greeting_audio: Option<String>,
+    /// The recorded voicemail prompt, played before the beep (media server).
+    pub(crate) voicemail_audio: Option<String>,
     pub(crate) menu: Option<Menu>,
 }
 
@@ -90,6 +98,14 @@ fn spoken(value: &Value) -> Option<String> {
         .as_str()
         .map(js_trim)
         .filter(|text| !text.is_empty())
+        .map(str::to_owned)
+}
+
+/// A stored clip's key, `None` when there is none.
+fn audio_key(value: &Value) -> Option<String> {
+    value
+        .as_str()
+        .filter(|key| !key.is_empty())
         .map(str::to_owned)
 }
 
@@ -121,6 +137,8 @@ pub(crate) fn resolve(options: Option<&Value>) -> RouteOptions {
             .unwrap_or("voicemail")
             .to_owned(),
         voicemail_greeting: spoken(&o["voicemailGreeting"]),
+        greeting_audio: audio_key(&o["greetingAudioKey"]),
+        voicemail_audio: audio_key(&o["voicemailAudioKey"]),
         menu: (!o["menu"].is_null()).then(|| Menu::stored(&o["menu"])),
     }
 }
@@ -211,6 +229,27 @@ mod tests {
         assert_eq!(menu.choice("1").map(|c| c.action.as_str()), Some("agents"));
         assert!(menu.choice("2").is_none());
         assert_eq!(menu.fallback_digit.as_deref(), Some("1"));
+    }
+
+    #[test]
+    fn recorded_clips_resolve_beside_the_texts() {
+        let none = resolve(Some(
+            &json!({ "greetingAudioKey": "", "menu": { "prompt": "Pick." } }),
+        ));
+        assert_eq!(none.greeting_audio, None);
+        assert_eq!(none.voicemail_audio, None);
+        assert_eq!(none.menu.expect("menu").prompt_audio, None);
+        let stored = json!({
+            "greetingAudioKey": "g.wav",
+            "voicemailAudioKey": "v.wav",
+            "menu": { "promptAudioKey": "m.wav", "choices": [] },
+        });
+        let resolved = resolve(Some(&stored));
+        assert_eq!(resolved.greeting_audio.as_deref(), Some("g.wav"));
+        assert_eq!(resolved.voicemail_audio.as_deref(), Some("v.wav"));
+        let menu = resolved.menu.expect("menu");
+        assert_eq!(menu.prompt_audio.as_deref(), Some("m.wav"));
+        assert_eq!(menu.prompt, "");
     }
 
     #[test]

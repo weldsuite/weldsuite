@@ -72,6 +72,14 @@ describe('useDeskPhoneRealtime', () => {
     });
   });
 
+  it('keeps which engine carries the call, and treats an absent one as Telnyx', () => {
+    renderHook(() => useDeskPhoneRealtime());
+    send('phone.incoming', { callId: 'call_1', fromNumber: '+3161', engine: 'livekit' });
+    expect(store.get(deskPhoneIncomingAtom)).toMatchObject({ callId: 'call_1', engine: 'livekit' });
+    send('phone.incoming', { callId: 'call_2', fromNumber: '+3161' });
+    expect(store.get(deskPhoneIncomingAtom)).toMatchObject({ callId: 'call_2', engine: 'telnyx' });
+  });
+
   it('records why a ring ended, and ignores a reason it does not know', () => {
     renderHook(() => useDeskPhoneRealtime());
     send('phone.ended', { callId: 'call_1', reason: 'caller_hung_up' });

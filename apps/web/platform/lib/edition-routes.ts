@@ -45,6 +45,8 @@ export const CORE_INTEGRATION_PAGES: readonly string[] = [
   'moneybird',
   'picqer',
   'odoo',
+  // Payments: apps read Square through /v1/square.
+  'square',
   // Providers workflow steps use; Slack and Google Calendar share their page.
   'slack',
   'google-calendar',

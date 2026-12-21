@@ -4,10 +4,11 @@
 //! and `finalizeOpFromStates`, and the Postgres store's `inbound.finalize`.
 
 use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use serde_json::Value;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_mail_domain::labels::{add_labels, remove_labels};
+use weldsuite_mail_domain::sender_rules::NEVER_SPAM;
 use weldsuite_schema::tenant::{mail_messages, mail_rules};
 
 use crate::parsed::{EmailAddress, ParsedEmail};
@@ -267,6 +268,10 @@ fn apply_action(state: &RuleState, action: &Value) -> (RuleState, bool) {
             next.is_spam = true;
             return (next, true);
         }
+        // The spam scorer has honoured it already ([`allows_message`]). A
+        // message still in Spam failed DMARC, poses as a brand or carries a
+        // threat, which the rule doesn't override.
+        NEVER_SPAM => return (next, true),
         "delete" => next.deleted = true,
         "mark_as_read" => next.is_read = true,
         "mark_as_unread" => next.is_read = false,
@@ -382,6 +387,47 @@ pub fn fold_rules(
         }),
         applied_rules,
     )
+}
+
+/// The mailbox's active rules as Drizzle returns them, highest priority
+/// first: the order [`fold_rules`] runs them in.
+pub async fn active_rules(db: &PgPool, account_id: &str) -> Result<Vec<Value>, DbErr> {
+    let rows = mail_rules::Entity::find()
+        .filter(mail_rules::Column::AccountId.eq(account_id))
+        .filter(mail_rules::Column::IsActive.eq(true))
+        .filter(mail_rules::Column::DeletedAt.is_null())
+        .order_by_desc(mail_rules::Column::Priority)
+        .all(&orm(db))
+        .await?;
+    rows.into_iter()
+        .map(serde_json::to_value)
+        .collect::<Result<Vec<Value>, _>>()
+        .map_err(|error| DbErr::Json(error.to_string()))
+}
+
+/// Whether one of `rules` says never to send `email` to Spam: an incoming
+/// rule with a `never_spam` action (what "Not spam" makes for a sender,
+/// `weldsuite_mail_domain::sender_rules`) that matches the message as it
+/// arrives, in the inbox. A condition that would throw matches nothing.
+pub fn allows_message(rules: &[Value], email: &ParsedEmail) -> bool {
+    let labels = ["INBOX".to_owned()];
+    let message = MatchMessage {
+        from: &email.from,
+        to: &email.to,
+        cc: &email.cc,
+        subject: &email.subject,
+        text_body: email.text_body.as_deref(),
+        html_body: email.html_body.as_deref(),
+        has_attachments: email.has_attachments,
+        is_spam: false,
+        labels: &labels,
+    };
+    rules.iter().any(|rule| {
+        rule["actions"]
+            .as_array()
+            .is_some_and(|actions| actions.iter().any(|a| a["type"] == NEVER_SPAM))
+            && rule_matches(rule, &message) == Ok(true)
+    })
 }
 
 /// `applyMailRules(db, rules, email, messageId, state)`: every rule matched
@@ -529,6 +575,44 @@ mod tests {
             &json!({ "type": "move_to_folder", "labelId": "Work" }),
         );
         assert_eq!(next.labels, ["Work"]);
+        // The scorer honours never_spam; the fold leaves the message be.
+        let (next, applied) = apply_action(&state(), &json!({ "type": "never_spam" }));
+        assert!(applied);
+        assert_eq!(next, state());
+    }
+
+    #[test]
+    fn a_never_spam_rule_allows_its_sender() {
+        let raw = b"From: Alice <Alice@Self-Hosted.example>\r\nTo: inbox@example.com\r\nSubject: Project update\r\nMessage-ID: <a1@self-hosted.example>\r\n\r\nHello.\r\n";
+        let (email, _) = crate::parsed::parse_inbound(raw, &[], "e1", "seed", 0).expect("parses");
+        let rule = |value: &str, action: &str| {
+            json!({
+                "id": "rule_1",
+                "scope": "incoming",
+                "conditions": [{ "field": "from", "operator": "equals", "value": value }],
+                "actions": [{ "type": action }],
+            })
+        };
+        assert!(allows_message(
+            &[rule("alice@self-hosted.example", "never_spam")],
+            &email
+        ));
+        // Another sender's, a rule of another kind, an outgoing rule.
+        assert!(!allows_message(
+            &[rule("bob@self-hosted.example", "never_spam")],
+            &email
+        ));
+        assert!(!allows_message(
+            &[rule("alice@self-hosted.example", "star")],
+            &email
+        ));
+        let mut outgoing = rule("alice@self-hosted.example", "never_spam");
+        outgoing["scope"] = json!("outgoing");
+        assert!(!allows_message(&[outgoing], &email));
+        // A condition that would throw matches nothing.
+        let mut broken = rule("alice@self-hosted.example", "never_spam");
+        broken["conditions"][0]["value"] = json!(42);
+        assert!(!allows_message(&[broken], &email));
     }
 
     #[test]

@@ -202,6 +202,7 @@ impl Setup {
                 client_url: "wss://lk.example.eu".to_owned(),
                 trunk_id: "ST_test".to_owned(),
                 records,
+                inbound: None,
             }),
             livekit_keys: Some(LiveKitKeys {
                 api_key: LIVEKIT_KEY.to_owned(),
@@ -211,6 +212,9 @@ impl Setup {
             recordings: records.then(|| Arc::clone(&self.store) as Arc<dyn DynFileStore>),
             ai: records.then(|| fake_ai(&self.fake)),
             jobs: records.then(|| Arc::clone(&self.jobs) as Arc<dyn DynJobs>),
+            worker: None,
+            worker_secret: None,
+            server_url: None,
         }
     }
 }

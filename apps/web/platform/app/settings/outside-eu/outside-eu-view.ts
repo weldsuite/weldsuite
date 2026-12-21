@@ -66,6 +66,7 @@ const CATEGORY_OF: Readonly<Record<string, ServiceCategory>> = {
   gitlab: 'developerTools',
   atlassian: 'developerTools',
   shopify: 'ecommerce',
+  square: 'ecommerce',
   cloudflare: 'domains',
 };
 

@@ -102,6 +102,7 @@ export function billingCliCommands(workspaceId: string): Array<{ key: BillingCli
       args: `comp ${workspaceId} [--plan <id|slug>] [--seats <n>] [--until <YYYY-MM-DD>|none] ${change}`,
     },
     { key: 'uncomp', args: `uncomp ${workspaceId} ${change}` },
+    { key: 'plan', args: `plan ${workspaceId} --plan <id|slug> [--seats <n>] --price <cents> ${change}` },
     { key: 'refund', args: `refund <bpy_…|tr_…> [--amount <cents>] ${change}` },
     { key: 'retryNow', args: `retry-now ${workspaceId} ${change}` },
   ];

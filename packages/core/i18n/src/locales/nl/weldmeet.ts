@@ -1171,6 +1171,7 @@ export const weldmeet = {
       transcriptUnavailable: 'Gesprekken transcriberen is in deze editie nog niet beschikbaar.',
       summaryTab: 'Samenvatting',
       summaryEmpty: 'De samenvatting verschijnt hier zodra het gesprek is uitgeschreven.',
+      voicemailBadge: 'Voicemail',
     },
     callDetailPage: {
       callNotFound: 'Gesprek niet gevonden.',

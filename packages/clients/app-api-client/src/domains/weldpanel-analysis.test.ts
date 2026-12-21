@@ -28,6 +28,7 @@ function recordingApi(): { api: ClientApi; calls: RecordedCall[] } {
     patch: record('PATCH'),
     delete: record('DELETE'),
     postForm: () => Promise.reject(new Error('postForm is not used by the WeldPanel analysis client')),
+    postBinary: () => Promise.reject(new Error('postBinary is not used by the WeldPanel analysis client')),
   };
   return { api, calls };
 }

@@ -14,6 +14,7 @@ WeldCall makes phone calls from your browser. You call from a phone number your 
 - **Call** any phone number from the dialer, or call a person from your CRM with one click.
 - **Choose** which of your workspace's numbers the person you call sees.
 - **Use** mute, hold and the keypad during a call.
+- **Take** calls on your numbers: WeldDesk rings your team in the browser, plays a menu or takes a voicemail. See [Phone channel](/welddesk/phone-channel).
 - **Look back** at every call: who called whom, when, how long and how it ended.
 - **Manage** your workspace's phone numbers in Settings.
 
@@ -37,7 +38,9 @@ WeldCall needs a phone number to call from. A workspace admin gets one in **Sett
 
 ## What a call costs
 
-Calls are charged by the minute at the rate of the country you call, from your workspace's balance. Only answered calls are charged: a call nobody picks up, or that is busy, costs nothing. If the balance is too low, WeldCall says "Not enough credits to start a call"; top up in **Settings** → **Billing**.
+Calls you make are charged by the minute at the rate of the country you call, from your workspace's balance. Only answered calls are charged: a call nobody picks up, or that is busy, costs nothing. If the balance is too low, WeldCall says "Not enough credits to start a call"; top up in **Settings** → **Billing**.
+
+Calls to your numbers cost a flat 3 credits a minute of talk time once a member answers. Ringing, waiting and voicemail cost nothing. A call forwarded to another number is charged at the rate of the country it's forwarded to.
 
 Each phone number also has a monthly price, paid from your workspace's bought tokens.
 
@@ -49,7 +52,7 @@ Each phone number also has a monthly price, paid from your workspace's bought to
 | --- | --- |
 | [Make calls](/weldcall/make-calls) | The dialer, calling people from your CRM, and the controls during a call |
 | [Call history](/weldcall/call-history) | Find past calls, filter them and open a call's details |
-| [Phone numbers](/weldcall/phone-numbers) | Get a number, registration with the carrier, and managing your numbers |
+| [Phone numbers](/weldcall/phone-numbers) | Get a number, registration with the carrier, calls to your numbers, and managing them |
 
 ---
 

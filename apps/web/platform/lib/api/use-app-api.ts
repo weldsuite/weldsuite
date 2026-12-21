@@ -157,6 +157,7 @@ function lazyClientFrom(getClient: () => Promise<ClientApi>): ClientApi {
     patch: handler('patch'),
     delete: handler('delete'),
     postForm: handler('postForm'),
+    postBinary: handler('postBinary'),
   } as ClientApi;
 }
 

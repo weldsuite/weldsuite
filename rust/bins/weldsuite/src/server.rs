@@ -214,6 +214,15 @@ pub(crate) fn router(state: AppState) -> Router {
                 secret: crate::config::env_value("OUTBOUND_ADMIN_SECRET").map(Arc::from),
             }),
         )
+        // The admin console's Change plan dialog (ADR BILL-021), server to server.
+        .nest(
+            "/internal/billing",
+            crate::billing_api::routes(crate::billing_api::BillingApi {
+                master: state.workspaces.master().clone(),
+                billing: crate::billing::billing_state(&state),
+                secret: crate::config::env_value("OUTBOUND_ADMIN_SECRET").map(Arc::from),
+            }),
+        )
         .fallback(not_found)
         .with_state(state)
         .layer(axum::middleware::from_fn_with_state(
@@ -951,6 +960,7 @@ mod tests {
             phone_numbers: false,
             google_calendar_sync: false,
             call_recording: false,
+            call_inbound: false,
             domain_purchase: false,
             mobile_min_versions: [("weldpass".to_owned(), "2.0.0".to_owned())]
                 .into_iter()

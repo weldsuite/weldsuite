@@ -29,10 +29,10 @@ use crate::{CallState, Caller, internal};
 pub(crate) const PROVIDER: &str = "didww";
 
 /// How long the callee may ring.
-const RINGING_TIMEOUT_SECS: u32 = 45;
+pub(crate) const RINGING_TIMEOUT_SECS: u32 = 45;
 
 /// The longest a call may last.
-const MAX_DURATION_SECS: u32 = 4 * 60 * 60;
+pub(crate) const MAX_DURATION_SECS: u32 = 4 * 60 * 60;
 
 /// How long a room waits for its first participant.
 const EMPTY_TIMEOUT_SECS: u32 = 120;
@@ -283,6 +283,7 @@ pub(crate) async fn open_room(
             .display_name
             .clone()
             .unwrap_or_else(|| "WeldSuite member".to_owned()),
+        hidden: false,
     };
     match plan.media.rooms.join_token(&room, &participant).await {
         Ok(joined) => Created(json!({
@@ -453,6 +454,16 @@ pub(crate) async fn dial(
     }
 }
 
+/// The room a call's hang-up closes: the one stored on the call (inbound
+/// calls live in `in-…` rooms the start named), else the name the browser's
+/// own calls derive from the workspace and the call.
+fn hangup_room(stored: Option<&str>, workspace_id: &str, call_id: &str) -> Option<String> {
+    match stored.filter(|room| !room.is_empty()) {
+        Some(room) => Some(room.to_owned()),
+        None => room_name(workspace_id, call_id),
+    }
+}
+
 /// `POST /api/calls/:id/hangup`: close the call's room, which hangs up the
 /// line; the media server's webhook does the bookkeeping. Closing a room that
 /// is already gone is fine, so a second hang-up answers like the first.
@@ -472,7 +483,7 @@ pub(crate) async fn hangup(
     if call.provider != PROVIDER {
         return cannot_end_here();
     }
-    let Some(room) = room_name(&caller.workspace_id, &id) else {
+    let Some(room) = hangup_room(call.room_name.as_deref(), &caller.workspace_id, &id) else {
         return internal(&"ids not fit for a room name", "Failed to end call");
     };
     match media.rooms.delete_room(&room).await {
@@ -486,7 +497,18 @@ pub(crate) async fn hangup(
 
 #[cfg(test)]
 mod tests {
-    use super::e164;
+    use super::{e164, hangup_room};
+
+    #[test]
+    fn hangup_closes_the_stored_room_else_the_derived_one() {
+        assert_eq!(
+            hangup_room(Some("in-abc"), "ws_1", "vcall_1").as_deref(),
+            Some("in-abc")
+        );
+        let derived = hangup_room(None, "ws_1", "vcall_1");
+        assert_eq!(derived.as_deref(), Some("call-ws_1-vcall_1"));
+        assert_eq!(hangup_room(Some(""), "ws_1", "vcall_1"), derived);
+    }
 
     #[test]
     fn accepts_international_numbers_only() {

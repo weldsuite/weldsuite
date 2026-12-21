@@ -121,6 +121,13 @@ export const EDITION_FEATURES = [
    */
   'call-transcription',
   /**
+   * Inbound calls on carrier numbers (DIDWW): LiveKit's SIP trunk and the call
+   * worker that plays recorded greetings and reads keypad choices. Unavailable
+   * where the server has no trunk, rule or worker set up: the route editor
+   * then says so, and a carrier number's route is not offered recorded audio.
+   */
+  'call-inbound',
+  /**
    * WeldChat clip transcripts (`POST /api/chat-clips/:channelId`): a background
    * job sends the voice or video clip to the install's speech-to-text model and
    * charges the workspace's credits. Unavailable without an AI provider.

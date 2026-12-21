@@ -37,6 +37,12 @@ pub fn syncs(connector: &Value) -> &[Value] {
     connector["syncs"].as_array().map_or(&[], Vec::as_slice)
 }
 
+/// Whether the connector syncs anything. Square doesn't: it only holds a
+/// token for the apps' `/v1/square` calls, so the catch-up leaves it alone.
+pub fn has_syncs(provider: &str) -> bool {
+    get_connector(provider).is_some_and(|connector| !syncs(connector).is_empty())
+}
+
 /// `getDefaultConnectorFieldMappings(entityType, provider)`.
 pub fn default_field_mappings(entity_type: &str, provider: Option<&str>) -> Vec<Value> {
     if provider == Some("picqer") && entity_type == "product" {
@@ -116,6 +122,17 @@ mod tests {
         assert_ne!(default_field_mappings("product", None).len(), 0);
         assert_eq!(default_field_mappings("product", Some("picqer")).len(), 7);
         assert_eq!(default_field_mappings("nothing", None).first(), None);
+    }
+
+    #[test]
+    fn square_syncs_nothing() {
+        let square = get_connector("square").expect("Square is in the catalog");
+        assert_eq!(square["category"], "payments");
+        assert_eq!(square["auth"]["kind"], "api_key");
+        assert!(!has_syncs("square"));
+        assert_eq!(entity_types("square"), Vec::<String>::new());
+        assert!(has_syncs("woocommerce"));
+        assert!(!has_syncs("nope"));
     }
 
     #[test]

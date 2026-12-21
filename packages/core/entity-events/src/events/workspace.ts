@@ -73,4 +73,13 @@ export const WORKSPACE_ENTITY_EVENTS = {
     'sync_started',
     'auth_error',
   ],
+  /**
+   * A customer created at a connector's provider through the public API
+   * (Square's customer directory, `POST /v1/square/customers`; ADR INT-015),
+   * for instance when a WeldApp links a person to a Square customer. Named
+   * for the capability, not the vendor. The event data names the provider,
+   * the connection, the provider's customer id and the reference (the
+   * WeldSuite person id), never the customer's contact details.
+   */
+  connector_customer: ['created'],
 } as const;

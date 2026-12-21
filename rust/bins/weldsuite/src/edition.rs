@@ -22,7 +22,9 @@
 //!   [`GOOGLE_CALENDAR_SYNC_FEATURE`], without Google's OAuth client for it
 //!   (`GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`);
 //!   [`CALL_RECORDING_FEATURE`], without the call engine's recorder
-//!   (`LIVEKIT_EGRESS_ENABLED`) and the private bucket, and
+//!   (`LIVEKIT_EGRESS_ENABLED`) and the private bucket,
+//!   [`CALL_INBOUND_FEATURE`], without the inbound trunk, the call worker and
+//!   the private bucket, and
 //!   [`CALL_TRANSCRIPTION_FEATURE`], without those or an AI provider;
 //!   [`DOMAIN_PURCHASE_FEATURE`], without plan billing, Realtime Register,
 //!   its contact handle and Hetzner's DNS;
@@ -232,11 +234,36 @@ fn google_calendar_sync_configured(lookup: &impl Fn(&str) -> Option<String>) -> 
 /// the platform hides the number's "Record calls" switch.
 pub(crate) const CALL_RECORDING_FEATURE: &str = "call-recording";
 
+/// WeldCall: inbound calls on carrier (DIDWW) numbers (TASK-400). `LiveKit`
+/// SIP takes the call into a room and the call worker plays the recorded
+/// greetings and reads the keypresses, so it needs the call engine with its
+/// inbound trunk and dispatch rule (`LIVEKIT_SIP_INBOUND_TRUNK_ID`,
+/// `LIVEKIT_SIP_DISPATCH_RULE_ID`), the worker (`CALL_WORKER_URL`,
+/// `CALL_WORKER_SECRET`, and `CALL_SERVER_URL`, where it fetches the
+/// greetings) and the private bucket the greetings are kept in
+/// (`S3_BUCKET_PRIVATE`). Without them the route editor says inbound calls on
+/// carrier numbers are not set up on this server.
+pub(crate) const CALL_INBOUND_FEATURE: &str = "call-inbound";
+
 /// WeldCall call transcripts (`POST /api/call-intelligence/calls/:id/transcription`
 /// and the transcript a recording starts by itself): a recorded call's
 /// recording through the install's transcription model. Unavailable without
 /// [`CALL_RECORDING_FEATURE`] or an AI provider; the route answers 503.
 pub(crate) const CALL_TRANSCRIPTION_FEATURE: &str = "call-transcription";
+
+/// Whether the environment has everything [`CALL_INBOUND_FEATURE`] needs.
+fn call_inbound_configured(lookup: &impl Fn(&str) -> Option<String>) -> bool {
+    weldsuite_video_rooms::takes_inbound_calls(lookup)
+        && [
+            "CALL_WORKER_URL",
+            "CALL_WORKER_SECRET",
+            "CALL_SERVER_URL",
+            "S3_ENDPOINT",
+            "S3_BUCKET_PRIVATE",
+        ]
+        .iter()
+        .all(|name| lookup(name).is_some_and(|value| !value.trim().is_empty()))
+}
 
 /// WeldHost: buying and renewing domains (ADR HOST-009). A domain is paid
 /// through plan billing's Mollie account (`BILLING_PROVIDER=mollie`),
@@ -399,6 +426,8 @@ pub(crate) struct EditionConfig {
     pub(crate) google_calendar_sync: bool,
     /// Calls on carrier numbers can be recorded: [`CALL_RECORDING_FEATURE`].
     pub(crate) call_recording: bool,
+    /// Carrier numbers take inbound calls: [`CALL_INBOUND_FEATURE`].
+    pub(crate) call_inbound: bool,
     /// Credits can be bought through Mollie: [`CREDIT_TOP_UP_FEATURE`].
     pub(crate) credit_top_up: bool,
     /// Plans are billed through Mollie (`BILLING_PROVIDER=mollie`):
@@ -476,6 +505,7 @@ impl Default for EditionConfig {
             phone_numbers: false,
             google_calendar_sync: false,
             call_recording: false,
+            call_inbound: false,
             credit_top_up: false,
             plan_billing: false,
             sandbox: false,
@@ -547,6 +577,7 @@ impl EditionConfig {
                 && ["S3_ENDPOINT", "S3_BUCKET_PRIVATE"]
                     .iter()
                     .all(|name| lookup(name).is_some_and(|value| !value.trim().is_empty())),
+            call_inbound: call_inbound_configured(lookup),
             edition,
             public_env,
             mobile_min_versions,
@@ -650,6 +681,9 @@ impl EditionConfig {
         }
         if !self.call_recording {
             features.push(CALL_RECORDING_FEATURE);
+        }
+        if !self.call_inbound {
+            features.push(CALL_INBOUND_FEATURE);
         }
         if !self.call_recording || self.ai.is_none() {
             features.push(CALL_TRANSCRIPTION_FEATURE);
@@ -818,7 +852,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 20
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 21
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
@@ -1031,8 +1065,10 @@ mod tests {
             OUTSIDE_EU_SERVICES_FEATURE,
             // No DIDWW account configured.
             PHONE_NUMBER_PURCHASE_FEATURE,
-            // No call recorder, so nothing to transcribe either.
+            // No call recorder, so nothing to transcribe either; and no call
+            // engine or worker for inbound calls.
             CALL_RECORDING_FEATURE,
+            CALL_INBOUND_FEATURE,
             CALL_TRANSCRIPTION_FEATURE,
             // No plan billing, registrar or DNS host.
             DOMAIN_PURCHASE_FEATURE,
@@ -1502,6 +1538,59 @@ mod tests {
         }
     }
 
+    /// Inbound calls need the call engine with its inbound trunk and rule,
+    /// the call worker (and the address it fetches greetings from) and the
+    /// private bucket.
+    #[test]
+    fn call_inbound_follows_the_engine_the_worker_and_the_private_bucket() {
+        let all = [
+            ("LIVEKIT_URL", "wss://lk.example.eu"),
+            ("LIVEKIT_API_KEY", "key"),
+            ("LIVEKIT_API_SECRET", "secret"),
+            ("LIVEKIT_SIP_OUTBOUND_TRUNK_ID", "ST_1"),
+            ("LIVEKIT_SIP_INBOUND_TRUNK_ID", "ST_in"),
+            ("LIVEKIT_SIP_DISPATCH_RULE_ID", "SDR_1"),
+            ("CALL_WORKER_URL", "http://call-worker.ns.svc:8090"),
+            ("CALL_WORKER_SECRET", "worker-secret"),
+            ("CALL_SERVER_URL", "http://weldsuite.ns.svc:8080"),
+            ("S3_ENDPOINT", "https://s3.example.eu"),
+            ("S3_BUCKET_PRIVATE", "private"),
+        ];
+        let (on, problems) = read(&all);
+        assert!(problems.is_empty(), "{problems:?}");
+        assert!(on.call_inbound);
+        assert!(!on.unavailable_features().contains(&CALL_INBOUND_FEATURE));
+        // The recorder is its own switch.
+        assert!(on.unavailable_features().contains(&CALL_RECORDING_FEATURE));
+        for (missing, _) in all {
+            let without: Vec<(&str, &str)> = all
+                .iter()
+                .copied()
+                .filter(|(name, _)| *name != missing)
+                .collect();
+            let (off, _) = read(&without);
+            assert!(
+                off.unavailable_features().contains(&CALL_INBOUND_FEATURE),
+                "{missing}"
+            );
+        }
+        // A blank value is not set.
+        let blank: Vec<(&str, &str)> = all
+            .iter()
+            .map(|&(name, value)| {
+                if name == "CALL_WORKER_SECRET" {
+                    (name, " ")
+                } else {
+                    (name, value)
+                }
+            })
+            .collect();
+        assert!(!read(&blank).0.call_inbound);
+        // Nothing configured: off, and listed as unavailable.
+        let (none, _) = read(&[]);
+        assert!(none.unavailable_features().contains(&CALL_INBOUND_FEATURE));
+    }
+
     #[test]
     fn domain_purchase_needs_billing_the_registrar_and_the_dns_host() {
         let billing = [
@@ -1556,6 +1645,7 @@ mod tests {
             &PHONE_NUMBER_PURCHASE_FEATURE,
             &GOOGLE_CALENDAR_SYNC_FEATURE,
             &CALL_RECORDING_FEATURE,
+            &CALL_INBOUND_FEATURE,
             &CALL_TRANSCRIPTION_FEATURE,
             &DOMAIN_PURCHASE_FEATURE,
             &REACH_BILLING_FEATURE,

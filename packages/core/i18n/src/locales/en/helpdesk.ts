@@ -43,6 +43,7 @@ export const helpdesk = {
         endedAnsweredElsewhere: 'Answered by a colleague',
         endedCallerHungUp: 'The caller hung up',
         endedTimeout: 'The call was not answered in time',
+        endedDeclined: 'You declined the call',
         notificationBody: '{caller} is calling',
         titleCue: 'Incoming call',
       },
@@ -92,6 +93,8 @@ export const helpdesk = {
         voicemail: 'Voicemail',
         voicemailLength: '{seconds} s',
         voicemailUnavailable: 'The recording is not available.',
+        voicemailPlay: 'Play voicemail',
+        voicemailLoading: 'Loading the recording...',
       },
     },
     // WeldFlow tasks created from a ticket (the inbox details panel).
@@ -4077,8 +4080,8 @@ export const helpdesk = {
         ring: 'With "Ring agents" the caller hears a ringing tone while the browsers of all available agents ring at once. The first to accept gets the call.',
         takeCalls: 'Agents take calls by switching "Take calls" on in the inbox. If nobody has it switched on, the "When nobody answers" action runs at once; otherwise it runs after the maximum wait.',
         voicemail: 'A voicemail lands on the phone conversation in the inbox, with the recording.',
-        metering: 'Waiting minutes are metered like talk minutes.',
-        voice: 'Greetings and prompts are read out by a synthetic voice in the language you choose.',
+        metering: 'On numbers bought in WeldCall, talk time costs a flat rate once an agent answers. On Telnyx numbers, waiting minutes are metered like talk minutes.',
+        voice: 'On numbers bought in WeldCall you record the greetings and prompts. On Telnyx numbers they are read out by a synthetic voice in the language you choose.',
       },
       list: {
         edit: 'Edit route',
@@ -4100,6 +4103,8 @@ export const helpdesk = {
         choiceNames: { agents: 'Agents', voicemail: 'Voicemail', ai_agent: 'AI agent', forward: 'Forward' },
         minutes: '{count} min',
         seconds: '{count} sec',
+        recordedGreeting: 'recorded greeting',
+        recordedPrompt: 'recorded prompt',
       },
       editor: {
         title: 'Route of {name}',
@@ -4126,6 +4131,12 @@ export const helpdesk = {
         ai_agent: 'An AI voice agent answers the call.',
         forward: 'The call is transferred to another number.',
         hangup: 'The call is not answered.',
+      },
+      audio: {
+        greetingHint: 'Played to callers when the call comes in, before the agents ring. Leave empty to play nothing.',
+        voicemailHint: 'Played before the beep. Leave empty to go straight to the beep.',
+        menuPromptHint: 'Played before the choices, for example "Press 1 for sales, 2 for support." A keypad menu on a carrier number needs a recorded prompt.',
+        inboundUnavailable: 'Inbound calls on carrier numbers are not set up on this server, so greetings cannot be recorded yet.',
       },
       fields: {
         action: 'When someone calls',
@@ -4200,6 +4211,7 @@ export const helpdesk = {
         fallbackInvalid: 'Pick one of the choices, or hang up.',
         choicesRange: 'Add between 1 and 9 choices.',
         languageInvalid: 'Use a language tag such as en-US or nl-NL.',
+        recordingRequired: 'Record a prompt for the menu.',
         invalid: 'This value is not valid.',
       },
     },

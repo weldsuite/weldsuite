@@ -10935,6 +10935,7 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-square",
 ]
 
 [[package]]
@@ -11602,6 +11603,7 @@ dependencies = [
  "weldsuite-ports",
  "weldsuite-record-access",
  "weldsuite-schema",
+ "weldsuite-square",
  "weldsuite-zod",
 ]
 
@@ -12859,6 +12861,16 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-permissions",
  "weldsuite-schema",
+]
+
+[[package]]
+name = "weldsuite-square"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "tokio",
+ "url",
+ "weldsuite-ports",
 ]
 
 [[package]]

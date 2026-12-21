@@ -741,6 +741,11 @@ export function PhoneNumberSettingsClient({
                 />
               </div>
             )}
+            {selectedNumber?.provider === 'didww' && (
+              <p className="text-sm text-muted-foreground" data-testid="phone-number-routing-hint">
+                {tp.editDialog.routingHint}
+              </p>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
