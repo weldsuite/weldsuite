@@ -70,15 +70,13 @@ With custom hours and a team that is closed at the weekend, a message that arriv
 
 ## SLA in the inbox
 
-Each conversation with a target shows an SLA badge in the list and in the header:
+Each conversation with a target shows an SLA badge in the inbox list:
 
 | Badge | Meaning |
 | --- | --- |
 | **First response in 2h** | The next target and the time left. |
 | **First response overdue 15m** | The target has passed. |
 | **SLA breached** | A target was missed. |
-| **SLA paused** | The team is waiting on the customer, so the clock is paused. |
-| **SLA met** | The conversation met its targets. |
 
 When a target is about to run out, and when it is missed, WeldDesk notes it in the conversation. To work on the most urgent conversations first, open **Filter** in the inbox and set **Sort** to **Next SLA target**.
 

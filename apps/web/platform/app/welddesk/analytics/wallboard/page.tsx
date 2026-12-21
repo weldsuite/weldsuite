@@ -1,38 +1,32 @@
 /**
  * WeldDesk → Reports → Wallboard: the live queue for a screen on the wall
- * (TASK-1230). Big numbers, few words. Refetches every 15 seconds and when a
- * conversation or the phone queue changes; a failed refresh keeps the last
- * numbers on screen and says so.
+ * (TASK-1230). Laid out like the WeldBooks and WeldPanel dashboards: the
+ * controls in a toolbar, no title row (the breadcrumb names the page), then
+ * the figures bare on the page and the lists under them. Refetches every 15
+ * seconds and when a conversation or the phone queue changes; a failed
+ * refresh keeps the last numbers on screen and says so.
  */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import {
-  CheckCircle2,
-  Clock,
-  Hourglass,
-  Inbox,
-  Maximize2,
-  Minimize2,
-  ShieldAlert,
-  ShieldCheck,
-  Timer,
-  UserX,
-  Sparkles,
-} from 'lucide-react';
+import { Maximize2, Minimize2 } from 'lucide-react';
 import { useRealtimeEvent } from '@weldsuite/realtime/react';
 import { Link, useSearchParams } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { Button } from '@weldsuite/ui/components/button';
-import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
-import { SectionCard } from '@weldsuite/ui/components/section-card';
-import { WallboardBodySkeleton } from '@/app/welddesk/skeletons';
-import { ErrorState } from '@weldsuite/ui/components/error-banner';
+import { ChartSection } from '@weldsuite/ui/components/chart-section';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
+import { FigureRow } from '@weldsuite/ui/components/figure-row';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
+import { ListToolbar } from '@weldsuite/ui/components/list-toolbar';
+import { PageColumn } from '@weldsuite/ui/components/page-layout';
+import { RankedBars, RankedBarsColumnHeadings, type RankedBarsColumns } from '@weldsuite/ui/components/ranked-bars';
+import { StatusDot } from '@weldsuite/ui/components/status-dot';
+import { ToolbarSelect } from '@weldsuite/ui/components/toolbar-select';
+import { MemberAvatar } from '@/components/member-avatar';
+import { WallboardBodySkeleton } from '@/app/welddesk/skeletons';
 import { cn } from '@/lib/utils';
 import { useDeskWallboard } from '@/hooks/queries/use-desk-reports-queries';
 import type { DeskWallboard } from '@weldsuite/core-api-client/schemas/helpdesk-live-reports';
@@ -48,6 +42,8 @@ type ReportsT = ReturnType<typeof useI18n>['t']['helpdesk']['reports'];
 const ALL_TEAMS = '__all__';
 /** Realtime events refetch at most this often. */
 const REALTIME_REFETCH_MS = 2_000;
+/** The lists under the figures: two columns from `md`, as on the WeldPanel overview. */
+const LIST_GRID = 'grid gap-x-12 gap-y-14 md:grid-cols-2';
 
 /** The current time, ticking once a second so waits and countdowns run live. */
 function useNow(): number {
@@ -59,96 +55,130 @@ function useNow(): number {
   return now;
 }
 
+function formatCount(value: number): string {
+  return value.toLocaleString(getIntlLocale(getLocale()));
+}
+
 function formatTime(iso: string): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleTimeString(getIntlLocale(getLocale()), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
-function Tiles({ data, now, t, tr }: Readonly<{ data: DeskWallboard; now: number; t: WallboardT; tr: ReportsT }>) {
+/**
+ * When the numbers are from, on the toolbar: a green dot that pulses while
+ * the board is live, an amber one once a refresh has failed.
+ */
+function LiveStatus({ generatedAt, stale, t }: Readonly<{ generatedAt: string; stale: boolean; t: WallboardT }>) {
+  return (
+    <span className="hidden h-8 items-center gap-2 rounded-md border px-3 text-sm text-muted-foreground sm:flex">
+      <span
+        aria-hidden
+        className={cn('size-2 rounded-full', stale ? 'bg-amber-500' : 'bg-emerald-500 motion-safe:animate-pulse')}
+      />
+      <span className="tabular-nums">{t.updatedAt.replace('{time}', formatTime(generatedAt))}</span>
+    </span>
+  );
+}
+
+/** The queue in big figures, then the SLA and today's numbers in a row under them. */
+function Figures({ data, now, t, tr }: Readonly<{ data: DeskWallboard; now: number; t: WallboardT; tr: ReportsT }>) {
   const { queue, sla, today } = data;
   const longestWait = liveSeconds(queue.oldestWaitingSeconds, data.generatedAt, now);
   return (
-    <div className="space-y-4">
-      <KpiGrid className="lg:grid-cols-4">
-        <KpiCard size="large" label={t.tiles.open} icon={Inbox} value={queue.open.toLocaleString(getIntlLocale(getLocale()))} />
-        <KpiCard size="large" label={t.tiles.unassigned} icon={UserX} value={queue.unassigned.toLocaleString(getIntlLocale(getLocale()))} />
-        <KpiCard size="large" label={t.tiles.waiting} icon={Hourglass} value={queue.waiting.toLocaleString(getIntlLocale(getLocale()))} />
-        <KpiCard size="large" label={t.tiles.longestWait} icon={Clock} value={formatClock(longestWait, tr)} />
-      </KpiGrid>
-      <KpiGrid className="lg:grid-cols-3 xl:grid-cols-5">
-        <KpiCard
-          size="large"
-          label={t.tiles.slaBreached}
-          icon={ShieldAlert}
-          tone={sla.breached > 0 ? 'danger' : 'default'}
-          value={sla.breached.toLocaleString(getIntlLocale(getLocale()))}
-        />
-        <KpiCard
-          size="large"
-          label={t.tiles.slaAtRisk}
-          icon={ShieldCheck}
-          tone={sla.atRisk > 0 ? 'warning' : 'default'}
-          value={sla.atRisk.toLocaleString(getIntlLocale(getLocale()))}
-        />
-        <KpiCard size="large" label={t.tiles.newToday} icon={Sparkles} value={today.created.toLocaleString(getIntlLocale(getLocale()))} />
-        <KpiCard size="large" label={t.tiles.resolvedToday} icon={CheckCircle2} value={today.resolved.toLocaleString(getIntlLocale(getLocale()))} />
-        <KpiCard
-          size="large"
-          label={t.tiles.firstResponseMedian}
-          icon={Timer}
-          value={formatDuration(today.firstResponseMedianSeconds, tr)}
-        />
-      </KpiGrid>
+    <div className="space-y-10">
+      <FigureRow
+        size="large"
+        items={[
+          { key: 'open', label: t.tiles.open, value: formatCount(queue.open) },
+          { key: 'unassigned', label: t.tiles.unassigned, value: formatCount(queue.unassigned) },
+          { key: 'waiting', label: t.tiles.waiting, value: formatCount(queue.waiting) },
+          { key: 'longestWait', label: t.tiles.longestWait, value: formatClock(longestWait, tr) },
+        ]}
+      />
+      <FigureRow
+        columns={5}
+        items={[
+          {
+            key: 'breached',
+            label: t.tiles.slaBreached,
+            value: formatCount(sla.breached),
+            tone: sla.breached > 0 ? 'destructive' : undefined,
+          },
+          {
+            key: 'atRisk',
+            label: t.tiles.slaAtRisk,
+            value: formatCount(sla.atRisk),
+            tone: sla.atRisk > 0 ? 'warning' : undefined,
+          },
+          { key: 'created', label: t.tiles.newToday, value: formatCount(today.created) },
+          { key: 'resolved', label: t.tiles.resolvedToday, value: formatCount(today.resolved) },
+          { key: 'firstResponse', label: t.tiles.firstResponseMedian, value: formatDuration(today.firstResponseMedianSeconds, tr) },
+        ]}
+      />
     </div>
   );
 }
 
-/** The badge tone of a due SLA: red once breached or overdue, amber when at risk. */
-function dueTone(status: DeskWallboard['sla']['dueSoon'][number]['status'], overdue: boolean): 'danger' | 'warning' | 'neutral' {
+type DueTone = 'danger' | 'warning' | 'neutral';
+
+/** The tone of a due SLA: red once breached or overdue, amber when at risk. */
+function dueTone(status: DeskWallboard['sla']['dueSoon'][number]['status'], overdue: boolean): DueTone {
   if (status === 'breached' || overdue) return 'danger';
   return status === 'warning' ? 'warning' : 'neutral';
 }
 
+const DUE_DOT: Record<DueTone, string> = {
+  danger: 'bg-destructive',
+  warning: 'bg-amber-500',
+  neutral: 'bg-muted-foreground/40',
+};
+
+const DUE_TEXT: Record<DueTone, string> = {
+  danger: 'text-destructive',
+  warning: 'text-amber-600 dark:text-amber-400',
+  neutral: 'text-muted-foreground',
+};
+
 function DueNext({ data, now, t, tr }: Readonly<{ data: DeskWallboard; now: number; t: WallboardT; tr: ReportsT }>) {
   const rows = data.sla.dueSoon;
   return (
-    <SectionCard title={t.dueNext.title}>
+    <ChartSection title={t.dueNext.title}>
       {rows.length === 0 ? (
         <EmptyText>{t.dueNext.empty}</EmptyText>
       ) : (
-        <ul className="divide-y">
+        <ul className="-mx-2 grid">
           {rows.map((row) => {
             const { overdue, seconds } = countdownTo(row.dueAt, now);
-            const time = formatClock(seconds, tr);
             const tone = dueTone(row.status, overdue);
             const metric = row.metric ? (tr.labels.slaMetric as Record<string, string>)[row.metric] ?? row.metric : null;
             return (
               <li key={row.conversationId}>
                 <Link
                   href={`/welddesk/inbox/${row.conversationId}`}
-                  className="flex items-center justify-between gap-4 py-3 hover:bg-accent/40"
+                  className="flex items-center gap-3 rounded-md px-2 py-2.5 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="truncate text-lg font-medium">
-                      <span className="tabular-nums text-muted-foreground">
+                  <span aria-hidden className={cn('size-2 shrink-0 rounded-full', DUE_DOT[tone])} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">
+                      <span className="font-normal tabular-nums text-muted-foreground">
                         {t.dueNext.conversation.replace('{number}', String(row.conversationNumber))}
                       </span>{' '}
                       {row.name}
                     </p>
-                    <p className="truncate text-sm text-muted-foreground">
+                    <p className="truncate text-xs text-muted-foreground">
                       {[metric, row.assigneeName ?? t.dueNext.unassigned].filter(Boolean).join(' · ')}
                     </p>
                   </div>
-                  <SoftBadge tone={tone} className="shrink-0 px-3 py-1 text-lg tabular-nums">
-                    {(overdue ? t.dueNext.overdueBy : t.dueNext.dueIn).replace('{time}', time)}
-                  </SoftBadge>
+                  <span className={cn('shrink-0 text-sm font-medium tabular-nums', DUE_TEXT[tone])}>
+                    {(overdue ? t.dueNext.overdueBy : t.dueNext.dueIn).replace('{time}', formatClock(seconds, tr))}
+                  </span>
                 </Link>
               </li>
             );
           })}
         </ul>
       )}
-    </SectionCard>
+    </ChartSection>
   );
 }
 
@@ -160,104 +190,122 @@ function PhoneBlock({
   tr,
 }: Readonly<{ phone: NonNullable<DeskWallboard['phone']>; generatedAt: string; now: number; t: WallboardT; tr: ReportsT }>) {
   const longestWait = liveSeconds(phone.longestWaitSeconds, generatedAt, now);
-  const items: Array<{ label: string; value: string; tone?: 'warning' }> = [
-    { label: t.phone.waiting, value: phone.waiting.toLocaleString(getIntlLocale(getLocale())), tone: phone.waiting > 0 ? 'warning' : undefined },
-    { label: t.phone.longestWait, value: formatClock(longestWait, tr) },
-    { label: t.phone.availableAgents, value: phone.availableAgents.toLocaleString(getIntlLocale(getLocale())) },
-    { label: t.phone.answeredToday, value: phone.answeredToday.toLocaleString(getIntlLocale(getLocale())) },
-    { label: t.phone.missedToday, value: phone.missedToday.toLocaleString(getIntlLocale(getLocale())) },
-    { label: t.phone.abandonedToday, value: phone.abandonedToday.toLocaleString(getIntlLocale(getLocale())) },
-  ];
   return (
-    <SectionCard title={t.phone.title}>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
-        {items.map((item) => (
-          <div key={item.label} className="space-y-1">
-            <dt className="text-sm text-muted-foreground">
-              {item.label}
-            </dt>
-            <dd
-              className={cn(
-                'text-4xl font-bold tabular-nums',
-                item.tone === 'warning' && 'text-amber-600 dark:text-amber-400',
-              )}
-            >
-              {item.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </SectionCard>
+    <ChartSection title={t.phone.title}>
+      <FigureRow
+        columns={3}
+        items={[
+          { key: 'waiting', label: t.phone.waiting, value: formatCount(phone.waiting), tone: phone.waiting > 0 ? 'warning' : undefined },
+          { key: 'longestWait', label: t.phone.longestWait, value: formatClock(longestWait, tr) },
+          { key: 'agents', label: t.phone.availableAgents, value: formatCount(phone.availableAgents) },
+          { key: 'answered', label: t.phone.answeredToday, value: formatCount(phone.answeredToday) },
+          { key: 'missed', label: t.phone.missedToday, value: formatCount(phone.missedToday) },
+          { key: 'abandoned', label: t.phone.abandonedToday, value: formatCount(phone.abandonedToday) },
+        ]}
+      />
+    </ChartSection>
   );
 }
 
+const TEAM_NUMBER = 'w-20 px-2 text-right tabular-nums';
+
 function TeamLoad({ teams, t }: Readonly<{ teams: DeskWallboard['teams']; t: WallboardT }>) {
   return (
-    <SectionCard title={t.teams.title}>
+    <ChartSection title={t.teams.title}>
       {teams.length === 0 ? (
         <EmptyText>{t.teams.empty}</EmptyText>
       ) : (
-        <table className="w-full text-lg">
-          <thead>
-            <tr className="text-left text-sm text-muted-foreground">
-              <th className="pb-2 font-medium">{t.teams.name}</th>
-              <th className="pb-2 text-right font-medium">{t.teams.open}</th>
-              <th className="pb-2 text-right font-medium">{t.teams.unassigned}</th>
-              <th className="pb-2 text-right font-medium">{t.teams.waiting}</th>
-              <th className="pb-2 text-right font-medium">{t.teams.breached}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {teams.map((team) => (
-              <tr key={team.id}>
-                <td className="py-2 font-medium">{team.name}</td>
-                <td className="py-2 text-right tabular-nums">{team.open.toLocaleString(getIntlLocale(getLocale()))}</td>
-                <td className="py-2 text-right tabular-nums">{team.unassigned.toLocaleString(getIntlLocale(getLocale()))}</td>
-                <td className="py-2 text-right tabular-nums">{team.waiting.toLocaleString(getIntlLocale(getLocale()))}</td>
-                <td
-                  className={cn(
-                    'py-2 text-right tabular-nums',
-                    team.breached > 0 && 'font-semibold text-destructive',
-                  )}
-                >
-                  {team.breached.toLocaleString(getIntlLocale(getLocale()))}
-                </td>
+        // Scrolls sideways on a narrow screen; focusable so the keyboard can scroll it too.
+        <div
+          role="region"
+          aria-label={t.teams.title}
+          tabIndex={0}
+          className="-mx-2 overflow-x-auto rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <table className="w-full min-w-[26rem] text-sm">
+            <thead>
+              <tr className="text-xs text-muted-foreground">
+                <th scope="col" className="px-2 pb-2 text-left font-normal">
+                  {t.teams.name}
+                </th>
+                <th scope="col" className={cn(TEAM_NUMBER, 'pb-2 font-normal')}>
+                  {t.teams.open}
+                </th>
+                <th scope="col" className={cn(TEAM_NUMBER, 'pb-2 font-normal')}>
+                  {t.teams.unassigned}
+                </th>
+                <th scope="col" className={cn(TEAM_NUMBER, 'pb-2 font-normal')}>
+                  {t.teams.waiting}
+                </th>
+                <th scope="col" className={cn(TEAM_NUMBER, 'pb-2 font-normal')}>
+                  {t.teams.breached}
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {teams.map((team) => (
+                <tr key={team.id} className="border-t border-border/70">
+                  <th scope="row" className="truncate px-2 py-2.5 text-left font-medium">
+                    {team.name}
+                  </th>
+                  <td className={cn(TEAM_NUMBER, 'py-2.5')}>{formatCount(team.open)}</td>
+                  <td className={cn(TEAM_NUMBER, 'py-2.5')}>{formatCount(team.unassigned)}</td>
+                  <td className={cn(TEAM_NUMBER, 'py-2.5')}>{formatCount(team.waiting)}</td>
+                  <td
+                    className={cn(
+                      TEAM_NUMBER,
+                      'py-2.5',
+                      team.breached > 0 ? 'font-medium text-destructive' : 'text-muted-foreground',
+                    )}
+                  >
+                    {formatCount(team.breached)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
-    </SectionCard>
+    </ChartSection>
+  );
+}
+
+/** An agent's avatar with a dot for whether they take conversations: green, or amber when away. */
+function AgentAvatar({ agent }: Readonly<{ agent: DeskWallboard['agents'][number] }>) {
+  return (
+    <span className="relative flex">
+      <MemberAvatar userId={agent.id} name={agent.name} className="size-5" fallbackClassName="text-[9px]" aria-hidden />
+      <StatusDot
+        status={agent.away ? 'away' : 'online'}
+        size="sm"
+        showTooltip
+        className="absolute -right-0.5 -bottom-0.5 box-content"
+      />
+    </span>
   );
 }
 
 function AgentLoad({ agents, t }: Readonly<{ agents: DeskWallboard['agents']; t: WallboardT }>) {
-  const max = Math.max(...agents.map((agent) => agent.open), 1);
+  const columns: RankedBarsColumns = { value: t.teams.open };
   return (
-    <SectionCard title={t.agents.title}>
-      {agents.length === 0 ? (
-        <EmptyText>{t.agents.empty}</EmptyText>
-      ) : (
-        <ul className="space-y-3">
-          {agents.map((agent) => (
-            <li key={agent.id} className={cn('space-y-1', agent.away && 'opacity-60')}>
-              <div className="flex items-center justify-between gap-3 text-lg">
-                <span className="flex min-w-0 items-center gap-2">
-                  <span className="truncate font-medium">{agent.name}</span>
-                  {agent.away && <SoftBadge tone="neutral">{t.agents.away}</SoftBadge>}
-                </span>
-                <span className="shrink-0 tabular-nums text-muted-foreground">
-                  {t.agents.open.replace('{count}', agent.open.toLocaleString(getIntlLocale(getLocale())))}
-                </span>
-              </div>
-              <div className="h-2 rounded-full bg-muted">
-                <div className="h-2 rounded-full bg-primary" style={{ width: `${(agent.open / max) * 100}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </SectionCard>
+    <ChartSection
+      title={t.agents.title}
+      actions={agents.length > 0 ? <RankedBarsColumnHeadings columns={columns} /> : undefined}
+    >
+      <RankedBars
+        label={t.agents.title}
+        columns={columns}
+        hideHeadings
+        emptyText={t.agents.empty}
+        items={agents.map((agent) => ({
+          key: agent.id,
+          label: agent.name,
+          value: agent.open,
+          display: formatCount(agent.open),
+          icon: <AgentAvatar agent={agent} />,
+        }))}
+      />
+    </ChartSection>
   );
 }
 
@@ -349,13 +397,16 @@ export default function DeskWallboardPage() {
             {tw.stale.replace('{time}', formatTime(data.generatedAt))}
           </InfoBanner>
         )}
-        <Tiles data={data} now={now} t={tw} tr={tr} />
-        <div className="grid gap-6 lg:grid-cols-2">
+        <Figures data={data} now={now} t={tw} tr={tr} />
+        {/* The tall SLA list on the left, the phone queue and the agents stacked beside it, the teams across the page. */}
+        <div className={LIST_GRID}>
           <DueNext data={data} now={now} t={tw} tr={tr} />
-          {data.phone && <PhoneBlock phone={data.phone} generatedAt={data.generatedAt} now={now} t={tw} tr={tr} />}
-          <TeamLoad teams={data.teams} t={tw} />
-          <AgentLoad agents={data.agents} t={tw} />
+          <div className="space-y-14">
+            {data.phone && <PhoneBlock phone={data.phone} generatedAt={data.generatedAt} now={now} t={tw} tr={tr} />}
+            <AgentLoad agents={data.agents} t={tw} />
+          </div>
         </div>
+        <TeamLoad teams={data.teams} t={tw} />
       </>
     );
   }
@@ -365,36 +416,32 @@ export default function DeskWallboardPage() {
     teamId && !knownTeams.some((team) => team.id === teamId) ? [...knownTeams, { id: teamId, name: teamId }] : knownTeams;
 
   return (
-    <div ref={rootRef} className="h-full overflow-y-auto bg-background text-foreground">
-      <div className="container mx-auto max-w-[1800px] space-y-6 p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 space-y-1">
-            <h1 className="text-3xl font-semibold">{tw.title}</h1>
-            <p className="text-sm text-muted-foreground">
-              {data ? tw.updatedAt.replace('{time}', formatTime(data.generatedAt)) : tw.description}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Select value={teamId ?? ALL_TEAMS} onValueChange={(value) => selectTeam(value === ALL_TEAMS ? null : value)}>
-              <SelectTrigger size="sm" aria-label={tw.teamFilter} className="h-8 w-auto min-w-[10rem] shadow-none">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL_TEAMS}>{tw.allTeams}</SelectItem>
-                {teamOptions.map((team) => (
-                  <SelectItem key={team.id} value={team.id}>
-                    {team.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+    <div ref={rootRef} className="flex h-full flex-col bg-background text-foreground">
+      <ListToolbar
+        leading={
+          <ToolbarSelect
+            label={tw.teamFilter}
+            value={teamId ?? ALL_TEAMS}
+            options={[{ value: ALL_TEAMS, label: tw.allTeams }, ...teamOptions.map((team) => ({ value: team.id, label: team.name }))]}
+            onValueChange={(value) => selectTeam(value === ALL_TEAMS ? null : value)}
+          />
+        }
+        actionButtons={
+          <div className="flex items-center gap-2">
+            {data && <LiveStatus generatedAt={data.generatedAt} stale={isError} t={tw} />}
             <Button variant="outline" size="sm" onClick={toggleFullscreen}>
-              <FullscreenIcon className="mr-2 h-4 w-4" aria-hidden />
+              <FullscreenIcon aria-hidden />
               {fullscreen ? tw.exitFullscreen : tw.fullscreen}
             </Button>
           </div>
-        </div>
-        {body}
+        }
+      />
+      <div className="flex-1 overflow-y-auto">
+        {/* No title row, as on the WeldBooks dashboard: the breadcrumb names the page. */}
+        <h1 className="sr-only">{tw.title}</h1>
+        <PageColumn belowToolbar className={cn('space-y-14 pb-6', fullscreen && 'max-w-none md:[--page-side:2rem]')}>
+          {body}
+        </PageColumn>
       </div>
     </div>
   );

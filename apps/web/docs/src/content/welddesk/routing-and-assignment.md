@@ -96,7 +96,7 @@ When a conversation has a team with members, WeldDesk picks among that team's me
 
 ## Go away for a while
 
-When assignment is on and you are in the rotation, the inbox shows your status above the conversation list: **Available** or **Away**. Click it to switch.
+When assignment is on and you are in the rotation, the inbox shows your status above the conversation list: **Available** or **Away**. Click it and choose the other one. The same menu has **Take calls** when your workspace has a phone number.
 
 While you are away, new conversations go to your teammates. Conversations you already own stay with you. You can also switch **Available for new conversations** on the **Assignment** settings page.
 

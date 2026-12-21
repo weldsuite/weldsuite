@@ -1154,8 +1154,9 @@ pub async fn resolve_authors(
 }
 
 /// `isPublicDeskMessage`: notes, ticket-field changes, SLA events,
-/// linked-ticket changes (links, merges, major incidents), problem links and
-/// a service request's approval and fulfilment events stay with the team.
+/// linked-ticket changes (links, merges, major incidents), problem links,
+/// a service request's approval and fulfilment events and forwarded emails
+/// stay with the team.
 pub fn is_public(message: &Value) -> bool {
     if message["kind"] == "note" {
         return false;
@@ -1179,6 +1180,7 @@ pub fn is_public(message: &Value) -> bool {
                 | "approval_approved"
                 | "approval_rejected"
                 | "fulfilment_started"
+                | "forwarded"
         )
     );
     !(message["kind"] == "event" && internal)

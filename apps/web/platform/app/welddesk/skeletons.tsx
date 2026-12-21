@@ -6,11 +6,11 @@ import {
   FieldGridSkeleton,
   KpiGridSkeleton,
   ListSkeleton,
-  PageHeaderSkeleton,
   ScreenSkeleton,
   SectionCardSkeleton,
+  SkeletonText,
+  SplitViewSkeleton,
   TableSkeleton,
-  TabsSkeleton,
   ToolbarSkeleton,
 } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
@@ -136,72 +136,74 @@ export function DeskCustomReportsSkeleton() {
 // Approvals, problems
 // ---------------------------------------------------------------------------
 
-/** Approvals (`/welddesk/approvals`): a centred 4xl column, the title with the scope buttons, then bordered rows. */
+/** Approvals (`/welddesk/approvals`): WeldFlow's My reviews layout, the list column with its 53px toolbar beside the empty reading pane. */
 export function DeskApprovalsSkeleton() {
   return (
-    <ScreenSkeleton className="mx-auto max-w-4xl space-y-6 p-4 md:p-6">
-      <PageHeaderSkeleton actions={2} />
-      <ApprovalRowsSkeleton />
+    <ScreenSkeleton className="bg-white dark:bg-background">
+      <SplitViewSkeleton />
     </ScreenSkeleton>
   );
 }
 
-/** The approval rows only: a bordered, divided list of three-line rows. */
-export function ApprovalRowsSkeleton() {
-  return (
-    <ScreenSkeleton inline className="divide-y rounded-lg border">
-      {Array.from({ length: 5 }, (_, i) => (
-        <div key={i} className="flex items-center gap-3 p-4">
-          <div className="min-w-0 flex-1 space-y-2">
-            <Skeleton className="h-4 w-48" />
-            <Skeleton className="h-3.5 w-72 max-w-full" />
-            <Skeleton className="h-3 w-96 max-w-full" />
-          </div>
-          <Skeleton className="size-4 shrink-0" />
-        </div>
-      ))}
-    </ScreenSkeleton>
-  );
-}
-
-/** Problems (`/welddesk/problems`): the page title, the view tabs with the search, then the problem table. */
+/** Problems (`/welddesk/problems`): the list beside the empty reading pane. */
 export function DeskProblemsSkeleton() {
   return (
-    <ScreenSkeleton>
-      <DashboardPageSkeleton>
-        <ProblemsBodySkeleton />
-      </DashboardPageSkeleton>
+    <ScreenSkeleton className="bg-white dark:bg-background">
+      <SplitViewSkeleton />
     </ScreenSkeleton>
   );
 }
 
-/** The problems list's tabs and table, without the title row. */
-function ProblemsBodySkeleton() {
-  return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <TabsSkeleton count={4} className="min-w-0 flex-1" />
-        <Skeleton className="h-9 w-64" />
-      </div>
-      <TableSkeleton columns={6} avatar={false} />
-    </>
-  );
-}
-
-/** A problem (`/welddesk/problems/$problemId`): a 5xl column with the header, the title card, details and text cards. */
+/** A problem (`/welddesk/problems/$problemId`): the list beside the problem's reading pane. */
 export function DeskProblemSkeleton() {
   return (
-    <ScreenSkeleton>
-      <DetailPageSkeleton className="mx-auto max-w-5xl">
-        <DetailHeaderSkeleton back badges={1} actions={2} />
-        <SectionCardSkeleton lines={1} />
-        <SectionCardSkeleton description={false}>
-          <FieldGridSkeleton rows={1} columns={3} />
-        </SectionCardSkeleton>
-        <SectionCardSkeleton lines={3} />
-        <SectionCardSkeleton lines={3} />
-      </DetailPageSkeleton>
+    <ScreenSkeleton className="bg-white dark:bg-background">
+      <SplitViewSkeleton detail={<ProblemPaneBones />} />
     </ScreenSkeleton>
+  );
+}
+
+/** The problem's reading pane while it loads, beside a list that is already drawn. */
+export function DeskProblemPaneSkeleton() {
+  return (
+    <ScreenSkeleton inline className="flex h-full flex-col bg-white dark:bg-background">
+      <ProblemPaneBones />
+    </ScreenSkeleton>
+  );
+}
+
+/** The reading pane: the title bar, who logged it, the four properties and the texts. */
+function ProblemPaneBones() {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex h-[53px] items-center gap-2 border-b px-4">
+        <Skeleton className="h-5 w-64" />
+        <Skeleton className="h-5 w-16" />
+      </div>
+      <div className="flex items-center gap-3 px-4 pt-5">
+        <Skeleton className="size-7 rounded-full" />
+        <div className="space-y-1.5">
+          <Skeleton className="h-3.5 w-32" />
+          <Skeleton className="h-3 w-48" />
+        </div>
+      </div>
+      <div className="space-y-6 pl-[calc(1rem+40px)] pr-4 pt-6">
+        <div className="grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
+          {[0, 1, 2, 3].map((key) => (
+            <div key={key} className="space-y-1.5">
+              <Skeleton className="h-3 w-14" />
+              <Skeleton className="h-7 w-full max-w-[160px]" />
+            </div>
+          ))}
+        </div>
+        {[0, 1, 2].map((key) => (
+          <div key={key} className="max-w-3xl space-y-2">
+            <Skeleton className="h-3 w-24" />
+            <SkeletonText lines={2} />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -339,37 +341,61 @@ export function DeskReportSchedulesSkeleton() {
   );
 }
 
-/** The wallboard's tiles and cards, without the title row. */
+/** A row of bare figures (`FigureRow`): a title, then the value; `large` for the wallboard's big numbers. */
+function FigureRowSkeleton({ count, large = false }: Readonly<{ count: number; large?: boolean }>) {
+  return (
+    <div className={cn('grid gap-x-8 gap-y-6 sm:grid-cols-2', count === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4')}>
+      {Array.from({ length: count }, (_, i) => `figure-${i}`).map((slot) => (
+        <div key={slot} className="space-y-2">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className={large ? 'h-12 w-24' : 'h-7 w-16'} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The wallboard under its toolbar: the big queue figures, the SLA and today row, the lists beside each other, then the teams. */
 export function WallboardBodySkeleton() {
   return (
-    <ScreenSkeleton inline className="space-y-6">
-      <KpiGridSkeleton count={4} />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <SectionCardSkeleton description={false} lines={4} />
-        <SectionCardSkeleton description={false} lines={4} />
-        <SectionCardSkeleton description={false} lines={4} />
-        <SectionCardSkeleton description={false} lines={4} />
+    <ScreenSkeleton inline className="space-y-14">
+      <div className="space-y-10">
+        <FigureRowSkeleton count={4} large />
+        <FigureRowSkeleton count={5} />
+      </div>
+      <div className="grid gap-x-12 gap-y-14 md:grid-cols-2">
+        <div className="space-y-3">
+          <Skeleton className="h-5 w-32" />
+          <TableSkeleton columns={1} rows={8} header={false} avatar={false} dense />
+        </div>
+        <div className="space-y-14">
+          {['phone', 'agents'].map((list) => (
+            <div key={list} className="space-y-3">
+              <Skeleton className="h-5 w-32" />
+              <TableSkeleton columns={1} rows={4} header={false} avatar={false} dense />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="space-y-3">
+        <Skeleton className="h-5 w-32" />
+        <TableSkeleton columns={5} rows={4} avatar={false} dense />
       </div>
     </ScreenSkeleton>
   );
 }
 
-/** The wallboard (`/welddesk/reports/wallboard`): a wide 1800px column with a large title, tiles and four cards. */
+/** The wallboard (`/welddesk/reports/wallboard`): the toolbar (team, live status, full screen), then the body in the dashboard column. */
 export function DeskWallboardSkeleton() {
   return (
-    <ScreenSkeleton className="h-full overflow-hidden bg-background">
-      <div className="container mx-auto max-w-[1800px] space-y-6 p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <Skeleton className="h-9 w-56" />
-            <Skeleton className="h-5 w-72 max-w-full" />
-          </div>
-          <div className="flex items-center gap-2">
-            <Skeleton className="h-8 w-40" />
-            <Skeleton className="h-8 w-28" />
+    <ScreenSkeleton className="flex h-full flex-col overflow-hidden bg-background">
+      <ToolbarSkeleton filters={0} search={false} create={false} actions={2} leading={<Skeleton className="h-8 w-28" />} />
+      <div className="flex-1 overflow-hidden">
+        <div className="@container">
+          <div className="mx-auto w-full max-w-7xl px-3 pb-6 pt-3 md:px-4 @7xl:pt-16">
+            <WallboardBodySkeleton />
           </div>
         </div>
-        <WallboardBodySkeleton />
       </div>
     </ScreenSkeleton>
   );

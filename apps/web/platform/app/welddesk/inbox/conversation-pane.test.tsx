@@ -23,6 +23,7 @@ vi.mock('@/hooks/queries/use-desk-queries', () => ({
   deskKeys: { conversationDetail: (id: string) => ['desk', id] },
   useDeskConversation: () => ({ data: state.conversation ? { data: state.conversation } : undefined, isLoading: false, isError: false }),
   useReplyToDeskConversation: () => ({ mutate: vi.fn() }),
+  useForwardDeskConversation: () => ({ mutateAsync: vi.fn() }),
 }));
 vi.mock('@/hooks/queries/use-desk-workspace-members', () => ({ useDeskWorkspaceMembers: () => ({ data: [] }) }));
 vi.mock('@/hooks/welddesk/use-desk-live', () => ({
@@ -39,11 +40,12 @@ vi.mock('@/components/objects/person/use-person-data', () => ({
 }));
 vi.mock('./translation/translation-state', () => ({ useTakeDraftTranslation: () => () => ({}) }));
 vi.mock('./conversation-header', () => ({
-  ConversationHeader: (props: { detailsOpen?: boolean; onToggleDetails?: () => void }) => (
-    <button type="button" onClick={props.onToggleDetails}>
-      toggle-details:{String(props.detailsOpen)}
-    </button>
-  ),
+  ConversationHeader: (props: { detailsOpen?: boolean; onToggleDetails?: () => void }) =>
+    props.onToggleDetails ? (
+      <button type="button" onClick={props.onToggleDetails}>
+        toggle-details:{String(props.detailsOpen)}
+      </button>
+    ) : null,
 }));
 vi.mock('./messages-timeline', () => ({ MessagesTimeline: () => null }));
 vi.mock('./composer', () => ({
@@ -53,8 +55,8 @@ vi.mock('./composer', () => ({
   },
 }));
 vi.mock('./customer-panel', () => ({
-  CustomerPanel: (props: { onClose: () => void; overlay?: boolean }) => (
-    <div data-testid="customer-panel" data-overlay={props.overlay ? 'true' : 'false'}>
+  CustomerPanel: (props: { onClose: () => void; overlay?: boolean; pinned?: boolean }) => (
+    <div data-testid="customer-panel" data-overlay={props.overlay ? 'true' : 'false'} data-pinned={props.pinned ? 'true' : 'false'}>
       <span>customer-panel</span>
       <button type="button" onClick={props.onClose}>
         close-panel
@@ -100,11 +102,13 @@ afterEach(() => {
 });
 
 describe('ConversationPane details panel', () => {
-  it('shows the panel on a wide pane', () => {
+  it('pins the panel on a wide pane, with no toggle in the header', () => {
     render(<ConversationPane conversationId="dconv_1" />);
     setWidth(1000);
     expect(screen.getByText('customer-panel')).toBeTruthy();
     expect(screen.getByTestId('customer-panel').dataset.overlay).toBe('false');
+    expect(screen.getByTestId('customer-panel').dataset.pinned).toBe('true');
+    expect(screen.queryByText(/toggle-details/)).toBeNull();
   });
 
   it('hides the panel on a narrow pane and lets the header toggle open and close it', () => {
@@ -114,11 +118,21 @@ describe('ConversationPane details panel', () => {
 
     fireEvent.click(screen.getByText(/toggle-details/));
     expect(screen.getByText('customer-panel')).toBeTruthy();
-    // Too narrow to share: the panel lies over the thread instead of squeezing it.
+    // Too narrow to share: the panel lies over the thread instead of squeezing it, and can be closed.
     expect(screen.getByTestId('customer-panel').dataset.overlay).toBe('true');
+    expect(screen.getByTestId('customer-panel').dataset.pinned).toBe('false');
 
     fireEvent.click(screen.getByText('close-panel'));
     expect(screen.queryByText('customer-panel')).toBeNull();
+  });
+
+  it('pins the panel again once the pane is wide enough, even after it was closed', () => {
+    render(<ConversationPane conversationId="dconv_1" />);
+    setWidth(700);
+    fireEvent.click(screen.getByText(/toggle-details/));
+    fireEvent.click(screen.getByText('close-panel'));
+    setWidth(1000);
+    expect(screen.getByTestId('customer-panel').dataset.pinned).toBe('true');
   });
 
   it('keeps the panel closed while WeldAgent is open and disconnects the observer on unmount', () => {

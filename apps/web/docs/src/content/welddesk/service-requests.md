@@ -52,15 +52,17 @@ The item sets the ticket's type, team and priority and starts its approval steps
 
 ## Approve or reject a request
 
-Open **WeldDesk** and click **Approvals** in the sidebar. It lists the service requests waiting for a decision, with who requested them, the step and how long they have been waiting.
+Open **WeldDesk** and click **Approvals** in the sidebar. The list shows the service requests waiting for a decision: who requested them, the ticket number, the step and how long they have been waiting. The ones waiting for you are in bold.
 
-1. Under **Whose approvals**, choose **Mine** for the requests waiting for you, or **Everyone** if you manage settings.
-2. Click a request to open its ticket.
-3. Under **Service request**, click **Approve** or **Reject**, add an optional **Comment** and confirm.
+1. If you manage settings, choose **Everyone** instead of **Mine** at the top of the list to see every waiting request. **Filter** narrows the list to one catalogue item.
+2. Click a request. Its approval steps open beside the list: who decides each step, where it stands and any comment.
+3. Click **Approve** or **Reject**, add an optional note, then click **Approve** or **Reject** below the note to send it (or press **Ctrl+Enter**, **Cmd+Enter** on a Mac).
+
+To read the whole ticket, click **Open request** below the steps.
 
 Only the approver of a step can decide it. A step without an approver is decided by someone who manages the catalogue. A rejected step stops the request.
 
-If the fulfilment tasks weren't created after the approval, click **Create the tasks** on the request.
+If the fulfilment tasks weren't created after the approval, open the ticket and click **Create the tasks** under **Service request**.
 
 ---
 

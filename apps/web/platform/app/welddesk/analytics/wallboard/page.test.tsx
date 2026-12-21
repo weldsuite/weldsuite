@@ -55,17 +55,32 @@ vi.mock('@/lib/i18n/provider', async () => {
 
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefined }));
 
-// A native select stands in for the Radix one, which needs a real layout.
-vi.mock('@weldsuite/ui/components/select', () => ({
-  Select: ({ value, onValueChange, children }: { value: string; onValueChange: (v: string) => void; children: ReactNode }) => (
-    <select aria-label="Team" value={value} onChange={(event) => onValueChange(event.target.value)}>
-      {children}
+// A native select stands in for the toolbar's Radix menu, which needs a real layout.
+vi.mock('@weldsuite/ui/components/toolbar-select', () => ({
+  ToolbarSelect: ({
+    label,
+    value,
+    options,
+    onValueChange,
+  }: {
+    label: string;
+    value: string;
+    options: Array<{ value: string; label: string }>;
+    onValueChange: (v: string) => void;
+  }) => (
+    <select aria-label={label} value={value} onChange={(event) => onValueChange(event.target.value)}>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
     </select>
   ),
-  SelectTrigger: () => null,
-  SelectValue: () => null,
-  SelectContent: ({ children }: { children: ReactNode }) => <>{children}</>,
-  SelectItem: ({ value, children }: { value: string; children: ReactNode }) => <option value={value}>{children}</option>,
+}));
+
+// The avatar looks the member's picture up through a query; initials are enough here.
+vi.mock('@/components/member-avatar', () => ({
+  MemberAvatar: ({ name }: { name?: string | null }) => <span aria-hidden>{name?.charAt(0)}</span>,
 }));
 
 import DeskWallboardPage from './page';
@@ -173,13 +188,15 @@ describe('DeskWallboardPage', () => {
     expect(screen.getByText('Unassigned', { selector: 'p' })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Printer on fire/ }).getAttribute('href')).toBe('/welddesk/inbox/dconv_soon');
 
-    // Teams, agents (away marked), phone.
+    // Teams, agents (each with their open count and whether they are away), phone.
     const teams = within(screen.getByRole('table'));
     expect(teams.getByText('Billing')).toBeTruthy();
     expect(teams.getByText('Technical')).toBeTruthy();
-    expect(screen.getByText('Alex Away')).toBeTruthy();
-    expect(screen.getByText('Away')).toBeTruthy();
-    expect(screen.getByText('8 open')).toBeTruthy();
+    const agents = within(screen.getByRole('list', { name: 'Agents' }));
+    expect(agents.getByText('Alex Away')).toBeTruthy();
+    expect(agents.getByText('8')).toBeTruthy();
+    expect(agents.getByRole('img', { name: 'Away' })).toBeTruthy();
+    expect(agents.getByRole('img', { name: 'Available' })).toBeTruthy();
     expect(screen.getByText('Phone')).toBeTruthy();
     expect(screen.getByText('Calls waiting')).toBeTruthy();
     expect(screen.getByText('Agents taking calls')).toBeTruthy();
@@ -187,14 +204,16 @@ describe('DeskWallboardPage', () => {
     expect(screen.getByText('1:35')).toBeTruthy();
   });
 
-  it('colours the SLA tiles only when above zero', () => {
+  it('colours the SLA figures only when above zero', () => {
     const { rerender } = render(<DeskWallboardPage />);
-    const breached = () => screen.getByText('SLA breached').closest('[class*="rounded"]') as HTMLElement;
-    expect(within(breached()).getByText('3').className).toContain('text-destructive');
+    const figure = (label: string) => screen.getByText(label).parentElement as HTMLElement;
+    expect(within(figure('SLA breached')).getByText('3').className).toContain('text-destructive');
+    expect(within(figure('SLA at risk')).getByText('5').className).toContain('text-amber-600');
 
     loaded(board({ sla: { breached: 0, atRisk: 0, dueSoon: [] } }));
     rerender(<DeskWallboardPage />);
-    expect(within(breached()).getByText('0').className).not.toContain('text-destructive');
+    expect(within(figure('SLA breached')).getByText('0').className).not.toContain('text-destructive');
+    expect(within(figure('SLA at risk')).getByText('0').className).not.toContain('text-amber-600');
     expect(screen.getByText('No SLA clocks running.')).toBeTruthy();
   });
 
@@ -210,6 +229,8 @@ describe('DeskWallboardPage', () => {
     render(<DeskWallboardPage />);
     expect(screen.getByTestId('wallboard-stale').textContent).toContain('Connection lost. Showing the numbers from');
     expect(screen.getByText('41')).toBeTruthy();
+    // The toolbar still says when the numbers are from.
+    expect(screen.getByText(/^Updated /)).toBeTruthy();
   });
 
   it('shows an error with a way out only when there are no numbers at all', () => {

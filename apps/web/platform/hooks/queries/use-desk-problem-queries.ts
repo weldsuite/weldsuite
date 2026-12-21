@@ -6,7 +6,7 @@
  * refusal answers 409 with `details.reason` (see `deskLinkRefusal`).
  */
 
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { deskKeys, type DeskConversation, type DeskMessage, type DeskPriority } from './use-desk-queries';
 import { deskLinkKeys, type DeskLinkSummary } from './use-desk-link-queries';
@@ -124,6 +124,8 @@ export function useDeskProblems(filters: DeskProblemFilters) {
       return client.get<ProblemPage>(`/desk/problems?${deskProblemQuery(filters, pageParam)}`);
     },
     getNextPageParam: (last) => (last.pagination.hasMore ? last.pagination.cursor ?? undefined : undefined),
+    // Another view or search keeps the rows on screen until its own arrive, so the list never blanks out while typing.
+    placeholderData: keepPreviousData,
   });
 }
 

@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Cloud, CreditCard, LogOut, Mail, Plus, Settings, User, UserPlus } from "lucide-react";
+import { Bell, Cloud, CreditCard, LogOut, Mail, Moon, Plus, Settings, User, UserPlus } from "lucide-react";
+import { useState } from "react";
 
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -110,4 +112,45 @@ export const RadioIndicators: Story = {
       ))}
     </div>
   ),
+};
+
+function SwitchItemsDemo() {
+  const [notify, setNotify] = useState(true);
+  const [dark, setDark] = useState(false);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">Preferences</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-56">
+        <DropdownMenuCheckboxItem
+          indicator="switch"
+          checked={notify}
+          onCheckedChange={setNotify}
+          onSelect={(event) => event.preventDefault()}
+        >
+          <Bell />
+          Notifications
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem
+          indicator="switch"
+          checked={dark}
+          onCheckedChange={setDark}
+          onSelect={(event) => event.preventDefault()}
+        >
+          <Moon />
+          Dark mode
+        </DropdownMenuCheckboxItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * `indicator="switch"` shows a checkbox item as a switch at the end of the row,
+ * for a setting that turns something on. Prevent `onSelect` to keep the menu
+ * open while it is switched.
+ */
+export const SwitchItems: Story = {
+  render: () => <SwitchItemsDemo />,
 };

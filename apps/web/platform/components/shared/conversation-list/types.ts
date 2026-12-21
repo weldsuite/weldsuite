@@ -60,6 +60,8 @@ export interface ConversationListProps {
   emptyMessage?: string;
   isLoading?: boolean;
   footer?: ReactNode;
+  /** Rows above the list, under the toolbar, that scroll with it (WeldDesk's waiting calls). */
+  header?: ReactNode;
   /**
    * When set, the search box belongs to the caller: every change is reported
    * here and the list is not filtered locally (the caller searches its whole
@@ -92,4 +94,9 @@ export interface ConversationListItemProps {
   avatarInitials?: 1 | 2;
   /** How many lines the subject takes (1 by default); with 2 both are kept, even for a short one. */
   subjectLines?: 1 | 2;
+  /**
+   * A control at the row's bottom right, such as Pick up on a waiting call. It sits
+   * beside the row's link or button, never inside it, so it stays a control of its own.
+   */
+  action?: ReactNode;
 }

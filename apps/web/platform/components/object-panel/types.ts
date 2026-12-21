@@ -37,6 +37,11 @@ export interface ObjectPanelComponentProps {
    * header arrows.
    */
   navigation?: ObjectPanelNavigation;
+  /**
+   * False leaves out the header's close button, for a host that keeps the
+   * panel pinned open beside its own content (the WeldDesk inbox). Default true.
+   */
+  showCloseButton?: boolean;
 }
 
 export interface ObjectPanelNavigation {

@@ -161,6 +161,9 @@ export function useCreateTask() {
       personId?: string;
       labels?: string[];
       repeat?: NonNullable<Task['repeat']>;
+      /** The record the task is created from (a WeldDesk ticket); the ticket lists its tasks. */
+      sourceType?: 'desk_conversation';
+      sourceId?: string;
     }) => {
       const client = await getClient();
       try {
@@ -178,6 +181,8 @@ export function useCreateTask() {
           startDate: data.startDate ? data.startDate.toISOString() : undefined,
           labels: data.labels,
           repeat: data.repeat,
+          sourceType: data.sourceType,
+          sourceId: data.sourceId,
         });
         return { success: true as const };
       } catch (err) {

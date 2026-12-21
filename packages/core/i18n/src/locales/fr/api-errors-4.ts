@@ -604,4 +604,6 @@ export const apiErrors: Record<string, string> = {
   "This call cannot be dialled": "Cet appel ne peut pas être composé",
   "This call cannot be ended from here": "Cet appel ne peut pas être terminé d'ici",
   "Failed to dial call": "Échec de la composition de l'appel",
+  "Only email conversations can be forwarded": "Seules les conversations par e-mail peuvent être transférées",
+  "This conversation has no address to send from": "Cette conversation n'a pas d'adresse d'envoi",
 };

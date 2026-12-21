@@ -64,6 +64,7 @@ export function PickOne({
   onChange,
   disabled,
   testId,
+  id,
 }: Readonly<{
   value: string | null | undefined;
   noneLabel: string;
@@ -71,6 +72,8 @@ export function PickOne({
   onChange: (value: string | null) => void;
   disabled?: boolean;
   testId?: string;
+  /** For a `<label htmlFor>` that names the picker. */
+  id?: string;
 }>) {
   return (
     <Select
@@ -78,7 +81,7 @@ export function PickOne({
       onValueChange={(next) => onChange(next === NONE ? null : next)}
       disabled={disabled}
     >
-      <SelectTrigger className="h-7 w-full max-w-[160px] text-sm shadow-none" data-testid={testId}>
+      <SelectTrigger id={id} className="h-7 w-full max-w-[160px] text-sm shadow-none" data-testid={testId}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

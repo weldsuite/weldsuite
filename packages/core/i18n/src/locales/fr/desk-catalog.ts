@@ -225,6 +225,10 @@ export const deskCatalog = {
     noApprover: 'Aucun approbateur',
     itemRemoved: 'Élément supprimé',
     open: 'Ouvrir la demande n° {number}',
+    allItems: 'Tous les éléments',
+    stepsTitle: 'Étapes d’approbation',
+    selectTitle: 'Sélectionnez une demande',
+    selectDescription: 'Choisissez une demande pour voir ses étapes et l’approuver ou la refuser.',
   },
   timeline: {
     step: 'étape {number}',

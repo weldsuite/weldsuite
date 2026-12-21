@@ -1,6 +1,6 @@
 //! `routes/desk-conversations/index.ts`: the webchat inbox at
 //! `/api/desk/conversations` (list, thread, agent file uploads, replies and
-//! notes, close / reopen / assign). Writes go through
+//! notes, forwarding an email, close / reopen / assign). Writes go through
 //! [`super::webchat::append_desk_message`]; every change is published live
 //! (workspace hub, and the visitor's conversation room for public entries)
 //! and as entity events.
@@ -57,6 +57,7 @@ where
                 .layer(DefaultBodyLimit::max(64 * 1024 * 1024)),
         )
         .route("/{id}/reply", post(reply).route_layer(update()))
+        .route("/{id}/forward", post(forward).route_layer(update()))
         .route("/{id}/manage", post(manage).route_layer(update()))
 }
 
@@ -800,6 +801,34 @@ struct ReplyBody {
     attachments: Option<Vec<Value>>,
     /// `deskReplyTranslationSchema`: what the agent wrote before translating.
     translation: Option<Map<String, Value>>,
+    /// An email reply's Cc (reply all): the other people on the customer's
+    /// email. Kept on the message, ignored on a note.
+    cc: Vec<String>,
+}
+
+/// One address of a `to` or `cc` list.
+fn read_address(issues: &mut Issues, item: &Value) -> Option<String> {
+    issues.item_text(
+        item,
+        Text {
+            format: Some(Format::Email),
+            ..Text::trimmed(Some(1), Some(320))
+        },
+    )
+}
+
+/// A `to` or `cc` list of up to 20 addresses.
+fn read_addresses(
+    issues: &mut Issues,
+    body: &Map<String, Value>,
+    key: &str,
+    presence: Presence,
+    min: Option<usize>,
+) -> Vec<String> {
+    issues
+        .list(body, key, presence, min, Some(20), read_address)
+        .into_option()
+        .unwrap_or_default()
 }
 
 /// `deskMessageAttachmentSchema`: Zod strips unknown keys.
@@ -880,6 +909,7 @@ fn reply_schema(issues: &mut Issues, body: &Map<String, Value>) -> ReplyBody {
             super::translation::read,
         )
         .into_option();
+    let cc = read_addresses(issues, body, "cc", Presence::Optional, None);
     // The refinement sees the parsed data even where an attachment failed a
     // string check, so it counts the items sent.
     let sent = body
@@ -894,7 +924,36 @@ fn reply_schema(issues: &mut Issues, body: &Map<String, Value>) -> ReplyBody {
         body: text,
         attachments,
         translation,
+        cc,
     }
+}
+
+/// Whether every file was uploaded to this conversation first
+/// (`POST /:id/attachments`): a reply or a forward sends only those.
+fn uploaded_here(ctx: &Ctx, id: &str, attachments: &[Value]) -> bool {
+    let Some((_, prefix)) = attachment_location(ctx, id) else {
+        return false;
+    };
+    attachments.iter().all(|a| {
+        a["url"]
+            .as_str()
+            .unwrap_or_default()
+            .strip_prefix(prefix.as_str())
+            .is_some_and(is_uploaded_name)
+    })
+}
+
+/// A reply's metadata (internal only: the visitor's view of a message has
+/// none): the text before translating, and an email reply's Cc.
+fn reply_metadata(data: &ReplyBody) -> Option<Map<String, Value>> {
+    let mut metadata = Map::new();
+    if let Some(translation) = data.translation.clone() {
+        metadata.insert("translation".to_owned(), Value::Object(translation));
+    }
+    if data.kind == "message" && !data.cc.is_empty() {
+        metadata.insert("emailCc".to_owned(), json!(data.cc));
+    }
+    (!metadata.is_empty()).then_some(metadata)
 }
 
 async fn reply(
@@ -908,24 +967,11 @@ async fn reply(
         Ok(data) => data,
         Err(refusal) => return refusal.respond("Failed to reply"),
     };
-    if let Some(attachments) = data.attachments.as_ref().filter(|a| !a.is_empty()) {
-        let location = attachment_location(&ctx, &id);
-        let owned = |url: &str| {
-            location.as_ref().is_some_and(|(_, prefix)| {
-                url.strip_prefix(prefix.as_str())
-                    .is_some_and(is_uploaded_name)
-            })
-        };
-        if location.is_none()
-            || attachments
-                .iter()
-                .any(|a| !owned(a["url"].as_str().unwrap_or_default()))
-        {
-            return ApiError::bad_request(
-                "Attachments must be uploaded to this conversation first",
-            )
+    if let Some(attachments) = data.attachments.as_ref().filter(|a| !a.is_empty())
+        && !uploaded_here(&ctx, &id, attachments)
+    {
+        return ApiError::bad_request("Attachments must be uploaded to this conversation first")
             .into_response();
-        }
     }
     let caller = &ctx.caller;
     let appended = webchat::append(
@@ -937,12 +983,7 @@ async fn reply(
             author_id: Some(&caller.user_id),
             body: (!data.body.is_empty()).then(|| data.body.clone()),
             attachments: data.attachments.clone(),
-            // Internal only: the visitor's view of a message has no metadata.
-            metadata: data.translation.clone().map(|translation| {
-                let mut metadata = Map::new();
-                metadata.insert("translation".to_owned(), Value::Object(translation));
-                metadata
-            }),
+            metadata: reply_metadata(&data),
             assignee_id: None,
         },
     )
@@ -1181,6 +1222,7 @@ pub(crate) async fn deliver_email_reply(
         ReplyFiles::None => (Vec::new(), Vec::new()),
     };
     let text = email_text_body(message["body"].as_str(), &attached, &linked);
+    let cc = reply_cc(&message["metadata"]["emailCc"], recipient, &from);
     let mut headers = Vec::new();
     if let Some(last) = &thread.last_email_message_id {
         headers.push(("In-Reply-To".to_owned(), last.clone()));
@@ -1200,6 +1242,7 @@ pub(crate) async fn deliver_email_reply(
     );
     input.subject_line = Some(subject.clone());
     input.text = Some(text.clone());
+    input.cc.clone_from(&cc);
     input.attachments = attached
         .iter()
         .map(|a| ScreenAttachment {
@@ -1210,7 +1253,7 @@ pub(crate) async fn deliver_email_reply(
     let params = SendEmailParams {
         from: from.clone(),
         to: vec![recipient.to_owned()],
-        cc: Vec::new(),
+        cc,
         bcc: Vec::new(),
         subject,
         text: Some(text),
@@ -1251,6 +1294,359 @@ pub(crate) async fn deliver_email_reply(
             tracing::error!(%error, "[app-api/desk-conversations] outbound email failed");
         }
     }
+}
+
+/// A reply's Cc from its metadata: each address once, without the customer
+/// (already the To) or the support address it is sent from.
+fn reply_cc(stored: &Value, recipient: &str, from: &str) -> Vec<String> {
+    let mut cc: Vec<String> = Vec::new();
+    let stored = stored.as_array().into_iter().flatten();
+    for address in stored.filter_map(Value::as_str) {
+        let address = weldsuite_kit::validation::js_trim(address);
+        let taken = address.is_empty()
+            || address.eq_ignore_ascii_case(recipient)
+            || address.eq_ignore_ascii_case(from)
+            || cc.iter().any(|c| c.eq_ignore_ascii_case(address));
+        if !taken {
+            cc.push(address.to_owned());
+        }
+    }
+    cc
+}
+
+// ── POST /:id/forward ─────────────────────────────────────────────────────────
+
+/// Forward one email of an email conversation to other people, from the
+/// conversation's support address, with the agent's own text above it.
+struct ForwardBody {
+    message_id: String,
+    to: Vec<String>,
+    cc: Vec<String>,
+    body: String,
+    attachments: Option<Vec<Value>>,
+}
+
+fn forward_schema(issues: &mut Issues, body: &Map<String, Value>) -> ForwardBody {
+    let message_id = issues
+        .text(body, "messageId", Presence::Required, Some(1), Some(255))
+        .into_option()
+        .unwrap_or_default();
+    let to = read_addresses(issues, body, "to", Presence::Required, Some(1));
+    let cc = read_addresses(issues, body, "cc", Presence::Optional, None);
+    let text = issues
+        .text_with(
+            body,
+            "body",
+            Presence::Optional,
+            Text::trimmed(None, Some(20_000)),
+        )
+        .into_option()
+        .unwrap_or_default();
+    let attachments = issues
+        .list(
+            body,
+            "attachments",
+            Presence::Optional,
+            None,
+            Some(10),
+            read_attachment,
+        )
+        .into_option();
+    ForwardBody {
+        message_id,
+        to,
+        cc,
+        body: text,
+        attachments,
+    }
+}
+
+/// `Fwd: <subject>`, once.
+fn forward_subject(subject: Option<&str>) -> String {
+    let trimmed = weldsuite_kit::validation::js_trim(subject.unwrap_or_default());
+    let trimmed = if trimmed.is_empty() {
+        "Support"
+    } else {
+        trimmed
+    };
+    let lower = trimmed.to_ascii_lowercase();
+    if lower.starts_with("fwd:") || lower.starts_with("fw:") {
+        trimmed.to_owned()
+    } else {
+        format!("Fwd: {trimmed}")
+    }
+}
+
+/// `2026-12-19 08:52 UTC` from a message's `createdAt`.
+fn forward_date(created_at: &str) -> String {
+    match (created_at.get(..10), created_at.get(11..16)) {
+        (Some(day), Some(time)) if created_at.as_bytes().get(10) == Some(&b'T') => {
+            format!("{day} {time} UTC")
+        }
+        _ => created_at.to_owned(),
+    }
+}
+
+/// The forwarded email, as mail programs quote one.
+struct Forwarded<'a> {
+    from: String,
+    date: String,
+    subject: &'a str,
+    to: Vec<String>,
+    body: &'a str,
+}
+
+/// The agent's text, then the forwarded email under the separator mail
+/// programs use (a convention, not translated, like a reply's "Re:").
+fn forward_text(note: &str, original: &Forwarded<'_>) -> String {
+    let mut lines = Vec::new();
+    let note = weldsuite_kit::validation::js_trim(note);
+    if !note.is_empty() {
+        lines.push(note.to_owned());
+        lines.push(String::new());
+    }
+    lines.push("---------- Forwarded message ---------".to_owned());
+    lines.push(format!("From: {}", original.from));
+    if !original.date.is_empty() {
+        lines.push(format!("Date: {}", original.date));
+    }
+    lines.push(format!("Subject: {}", original.subject));
+    if !original.to.is_empty() {
+        lines.push(format!("To: {}", original.to.join(", ")));
+    }
+    lines.push(String::new());
+    lines.push(original.body.to_owned());
+    lines.join("\n")
+}
+
+fn address_list(value: &Value) -> Vec<String> {
+    value
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter(|a| !a.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+/// `Name <address>`, or the address alone.
+fn named_address(name: Option<&str>, address: &str) -> String {
+    let name = name.map(weldsuite_kit::validation::js_trim);
+    match name.filter(|n| !n.is_empty()) {
+        Some(name) => format!("{name} <{address}>"),
+        None => address.to_owned(),
+    }
+}
+
+/// Who the forwarded email was from and to: the customer's from its stored
+/// headers, a reply's from the support address to the customer.
+fn forwarded_parties(
+    conversation: &Value,
+    original: &Value,
+    helpdesk_address: &str,
+    authors: &HashMap<String, Author>,
+) -> (String, Vec<String>) {
+    let meta = &original["metadata"];
+    let customer = conversation["email"].as_str().unwrap_or_default();
+    if original["authorType"] == "visitor" {
+        let address = meta["emailFrom"]
+            .as_str()
+            .filter(|a| !a.is_empty())
+            .unwrap_or(customer);
+        return (
+            named_address(conversation["name"].as_str(), address),
+            address_list(&meta["emailTo"]),
+        );
+    }
+    let name = original["authorId"]
+        .as_str()
+        .and_then(|id| authors.get(id))
+        .map(|author| author.name.as_str());
+    let mut to = Vec::new();
+    if !customer.is_empty() {
+        to.push(customer.to_owned());
+    }
+    to.extend(address_list(&meta["emailCc"]));
+    (named_address(name, helpdesk_address), to)
+}
+
+#[allow(clippy::too_many_lines)] // load, check, send, record: one route
+async fn forward(
+    State(state): State<DeskState>,
+    ctx: Ctx,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let data = match validate(&headers, &body, forward_schema) {
+        Ok(data) => data,
+        Err(refusal) => return refusal.respond("Failed to forward email"),
+    };
+    if let Some(attachments) = data.attachments.as_ref().filter(|a| !a.is_empty())
+        && !uploaded_here(&ctx, &id, attachments)
+    {
+        return ApiError::bad_request("Attachments must be uploaded to this conversation first")
+            .into_response();
+    }
+    let caller = &ctx.caller;
+    let failed = |error: &dyn std::fmt::Display| {
+        tracing::error!(%error, "[app-api/desk-conversations] forward failed");
+        ApiError::internal()
+            .with_message("Failed to forward email")
+            .into_response()
+    };
+    let (conversation, messages) = match webchat::get(&caller.db, &id, true).await {
+        Ok(Some(found)) => found,
+        Ok(None) => return ApiError::not_found("Conversation", Some(&id)).into_response(),
+        Err(error) => return failed(&error),
+    };
+    if conversation["channel"] != "email" {
+        return ApiError::bad_request("Only email conversations can be forwarded").into_response();
+    }
+    let Some(original) = messages
+        .iter()
+        .find(|m| m["id"] == data.message_id.as_str() && m["kind"] == "message")
+    else {
+        return ApiError::not_found("Message", Some(&data.message_id)).into_response();
+    };
+    let thread = match webchat::email_thread(&caller.db, &id).await {
+        Ok(thread) => thread,
+        Err(error) => return failed(&error),
+    };
+    let Some(from) = thread.as_ref().and_then(|t| t.helpdesk_address.clone()) else {
+        return ApiError::bad_request("This conversation has no address to send from")
+            .into_response();
+    };
+    let master = caller.master.as_ref().map(|master| &master.0);
+    let original_authors = load_author(&caller.db, master, original["authorId"].as_str()).await;
+    let (original_from, original_to) =
+        forwarded_parties(&conversation, original, &from, &original_authors);
+    let thread_subject = thread
+        .as_ref()
+        .and_then(|t| t.subject.as_deref())
+        .or_else(|| conversation["title"].as_str())
+        .unwrap_or_default()
+        .to_owned();
+    let original_subject = original["metadata"]["emailSubject"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .unwrap_or(thread_subject.as_str())
+        .to_owned();
+    let mut files: Vec<Value> = original["attachments"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    files.extend(data.attachments.clone().unwrap_or_default());
+    let (attached, linked) = email_attachments(&ctx, &state, &files).await;
+    let forwarded = forward_text(
+        &data.body,
+        &Forwarded {
+            from: original_from,
+            date: forward_date(original["createdAt"].as_str().unwrap_or_default()),
+            subject: &original_subject,
+            to: original_to,
+            body: original["body"].as_str().unwrap_or_default(),
+        },
+    );
+    let text = email_text_body(Some(forwarded.as_str()), &attached, &linked);
+    let subject = forward_subject(Some(&original_subject));
+    let mut input = CheckOutboundInput::new(
+        SubjectInput::Workspace {
+            clerk_org_id: caller.clerk_org_id.clone(),
+            workspace_id: None,
+        },
+        "desk",
+        OutboundKind::Forward,
+        &from,
+        data.to.clone(),
+    );
+    input.cc.clone_from(&data.cc);
+    input.subject_line = Some(subject.clone());
+    input.text = Some(text.clone());
+    input.attachments = attached
+        .iter()
+        .map(|a| ScreenAttachment {
+            filename: a.filename.clone(),
+            content_type: a.content_type.clone(),
+        })
+        .collect();
+    let params = SendEmailParams {
+        from: from.clone(),
+        to: data.to.clone(),
+        cc: data.cc.clone(),
+        bcc: Vec::new(),
+        subject,
+        text: Some(text),
+        html: None,
+        reply_to: None,
+        headers: Vec::new(),
+        attachments: attached,
+    };
+    let outbound = outbound(&ctx, &state);
+    let transport = outbound.transport.clone();
+    let sent = guarded_send(&outbound.guard, Some(&caller.db), &input, || async {
+        match &transport {
+            Some(transport) => send_email(transport.as_ref(), &params).await,
+            None => Err(TransmitError::Config(
+                "SEND_EMAIL binding missing".to_owned(),
+            )),
+        }
+    })
+    .await;
+    match sent {
+        Ok(_) => {}
+        Err(GuardedSendError::Denied(denied)) => {
+            let status = http::StatusCode::from_u16(denied.status());
+            let status = status.unwrap_or(http::StatusCode::FORBIDDEN);
+            let code = denied.code().as_str().to_owned();
+            return ApiError::new(status, code, denied.message()).into_response();
+        }
+        Err(GuardedSendError::Send(error)) => return failed(&error),
+    }
+    // The team sees who it went to, and what the agent wrote, on the timeline.
+    let mut metadata = Map::new();
+    metadata.insert("eventType".to_owned(), json!("forwarded"));
+    metadata.insert("to".to_owned(), json!(data.to));
+    metadata.insert("cc".to_owned(), json!(data.cc));
+    metadata.insert("forwardedMessageId".to_owned(), json!(data.message_id));
+    let appended = webchat::append(
+        &caller.db,
+        Append {
+            conversation_id: &id,
+            kind: "event",
+            author_type: "agent",
+            author_id: Some(&caller.user_id),
+            body: (!data.body.is_empty()).then(|| data.body.clone()),
+            attachments: data.attachments.clone(),
+            metadata: Some(metadata),
+            assignee_id: None,
+        },
+    )
+    .await;
+    let (conversation, message) = match appended {
+        Ok(done) => done.pair(),
+        Err(AppendError::NotFound) => {
+            return ApiError::not_found("Conversation", Some(&id)).into_response();
+        }
+        Err(AppendError::Write(error)) => return failed(&error),
+    };
+    publish_events(
+        &ctx,
+        &state,
+        ev::DESK_CONVERSATION_UPDATED,
+        &conversation,
+        &message,
+    );
+    let authors = load_author(&caller.db, master, Some(&caller.user_id)).await;
+    publish_change(
+        &state,
+        &caller.clerk_org_id,
+        &conversation,
+        &message,
+        &authors,
+    );
+    Created(json!({ "conversation": conversation, "message": message })).into_response()
 }
 
 /// The guard and transport: the request's bindings, and the master database
@@ -1446,4 +1842,137 @@ async fn manage(
         super::links::publish_changes(&ctx, &state, &all).await;
     }
     Data(json!({ "conversation": conversation, "message": message })).into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SUPPORT: &str = "support@weldsuite.eu";
+
+    fn read<T>(body: &Value, schema: fn(&mut Issues, &Map<String, Value>) -> T) -> (T, usize) {
+        let mut issues = Issues::default();
+        let body = body.as_object().cloned().unwrap_or_default();
+        let value = schema(&mut issues, &body);
+        (value, issues.count())
+    }
+
+    #[test]
+    fn a_reply_keeps_its_cc() {
+        let body = json!({ "body": "Thanks", "cc": [" anna@example.com ", "bram@example.com"] });
+        let (reply, problems) = read(&body, reply_schema);
+        assert_eq!(problems, 0);
+        assert_eq!(reply.cc, ["anna@example.com", "bram@example.com"]);
+        let metadata = reply_metadata(&reply).expect("a Cc is kept on the message");
+        assert_eq!(metadata["emailCc"], json!(reply.cc));
+    }
+
+    #[test]
+    fn a_cc_must_be_addresses() {
+        let body = json!({ "body": "Hi", "cc": ["not an address"] });
+        let (_, problems) = read(&body, reply_schema);
+        assert_eq!(problems, 1);
+    }
+
+    #[test]
+    fn a_note_keeps_no_cc() {
+        let body = json!({ "kind": "note", "body": "Internal", "cc": ["anna@example.com"] });
+        let (note, _) = read(&body, reply_schema);
+        assert!(reply_metadata(&note).is_none());
+    }
+
+    #[test]
+    fn the_cc_leaves_out_the_customer_the_support_address_and_repeats() {
+        let stored = json!([
+            "Customer@Example.com",
+            SUPPORT,
+            "anna@example.com",
+            "ANNA@example.com",
+            "",
+            "bram@example.com"
+        ]);
+        let cc = reply_cc(&stored, "customer@example.com", SUPPORT);
+        assert_eq!(cc, ["anna@example.com", "bram@example.com"]);
+        assert!(reply_cc(&Value::Null, "customer@example.com", SUPPORT).is_empty());
+    }
+
+    #[test]
+    fn a_forward_needs_an_email_and_someone_to_send_it_to() {
+        let (_, problems) = read(&json!({ "to": [] }), forward_schema);
+        assert_eq!(problems, 2);
+        let body = json!({
+            "messageId": "dmsg_1",
+            "to": ["finance@example.com"],
+            "cc": ["anna@example.com"],
+            "body": "  Can you check this?  "
+        });
+        let (forward, problems) = read(&body, forward_schema);
+        assert_eq!(problems, 0);
+        assert_eq!(forward.message_id, "dmsg_1");
+        assert_eq!(forward.to, ["finance@example.com"]);
+        assert_eq!(forward.cc, ["anna@example.com"]);
+        assert_eq!(forward.body, "Can you check this?");
+    }
+
+    #[test]
+    fn a_forward_subject_is_marked_once() {
+        assert_eq!(forward_subject(Some("Invoice")), "Fwd: Invoice");
+        assert_eq!(forward_subject(Some("FWD: Invoice")), "FWD: Invoice");
+        assert_eq!(forward_subject(Some("Fw: Invoice")), "Fw: Invoice");
+        assert_eq!(forward_subject(Some("  ")), "Fwd: Support");
+    }
+
+    #[test]
+    fn a_forward_quotes_the_email_under_the_agents_text() {
+        let original = Forwarded {
+            from: "Pieter Visser <p.visser@example.com>".to_owned(),
+            date: forward_date("2026-12-19T08:52:11.000Z"),
+            subject: "Charged twice",
+            to: vec![SUPPORT.to_owned()],
+            body: "I was charged twice.",
+        };
+        let lines = [
+            "Can you check this?",
+            "",
+            "---------- Forwarded message ---------",
+            "From: Pieter Visser <p.visser@example.com>",
+            "Date: 2026-12-19 08:52 UTC",
+            "Subject: Charged twice",
+            "To: support@weldsuite.eu",
+            "",
+            "I was charged twice.",
+        ];
+        let text = forward_text("Can you check this?", &original);
+        assert_eq!(text, lines.join("\n"));
+    }
+
+    #[test]
+    fn the_forwarded_email_names_who_wrote_it() {
+        let conversation = json!({ "name": "Pieter Visser", "email": "p.visser@example.com" });
+        let from_customer = json!({
+            "authorType": "visitor",
+            "metadata": { "emailFrom": "p.visser@example.com", "emailTo": [SUPPORT] }
+        });
+        let authors = HashMap::new();
+        let (from, to) = forwarded_parties(&conversation, &from_customer, SUPPORT, &authors);
+        assert_eq!(from, "Pieter Visser <p.visser@example.com>");
+        assert_eq!(to, [SUPPORT]);
+
+        let from_agent = json!({
+            "authorType": "agent",
+            "authorId": "user_1",
+            "metadata": { "emailCc": ["anna@example.com"] }
+        });
+        let mut authors = HashMap::new();
+        authors.insert(
+            "user_1".to_owned(),
+            Author {
+                name: "Sanne".to_owned(),
+                avatar: Value::Null,
+            },
+        );
+        let (from, to) = forwarded_parties(&conversation, &from_agent, SUPPORT, &authors);
+        assert_eq!(from, "Sanne <support@weldsuite.eu>");
+        assert_eq!(to, ["p.visser@example.com", "anna@example.com"]);
+    }
 }

@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import { getTranslations } from '@/lib/i18n';
-import { cn } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -8,7 +7,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
-import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@weldsuite/ui/components/command';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@weldsuite/ui/components/command';
+import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
 import type { DeskConversation } from '@/hooks/queries/use-desk-queries';
 import { useDeskConversationSearch } from '@/hooks/queries/use-desk-link-queries';
@@ -60,45 +67,46 @@ export function TicketPickerDialog({
         if (!next) setQuery('');
       }}
     >
-      <DialogContent className="sm:max-w-lg p-0 gap-0" data-testid="desk-ticket-picker">
-        <DialogHeader className="px-4 pt-4 pb-2">
+      <DialogContent
+        className="sm:max-w-lg"
+        data-testid="desk-ticket-picker"
+        // Without a description there is nothing to point at (Radix warns otherwise).
+        {...(description ? {} : { 'aria-describedby': undefined })}
+      >
+        <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        {notice && <div className="px-4 pb-2">{notice}</div>}
-        <Command shouldFilter={false} className="border-t">
+        {notice}
+        <Command shouldFilter={false} className="rounded-lg border">
           <CommandInput placeholder={t.searchPlaceholder} value={query} onValueChange={setQuery} maxLength={200} />
-          <CommandList className="max-h-72">
+          <CommandList className="max-h-80">
             {isFetching && results.length === 0 ? (
-              <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
-                <InlineSpinner />
-                {t.searching}
-              </div>
+              <InlineSpinner label={t.searching} className="py-6" />
             ) : (
               <CommandEmpty>{t.noResults}</CommandEmpty>
             )}
-            {results.map((conversation) => (
-              <CommandItem
-                key={conversation.id}
-                value={conversation.id}
-                disabled={disabled}
-                onSelect={() => onPick(conversation)}
-                className="flex items-center gap-2"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm">{ticketLabel(conversation)}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{customerLabel(conversation)}</span>
-                </span>
-                <span
-                  className={cn(
-                    'shrink-0 text-xs',
-                    conversation.state === 'open' ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground',
-                  )}
-                >
-                  {conversation.state === 'open' ? t.stateOpen : t.stateClosed}
-                </span>
-              </CommandItem>
-            ))}
+            {results.length > 0 && (
+              <CommandGroup heading={query.trim() ? t.searchResults : t.recentTickets}>
+                {results.map((conversation) => (
+                  <CommandItem
+                    key={conversation.id}
+                    value={conversation.id}
+                    disabled={disabled}
+                    onSelect={() => onPick(conversation)}
+                    className="gap-3 py-2"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-medium">{ticketLabel(conversation)}</div>
+                      <div className="truncate text-xs text-muted-foreground">{customerLabel(conversation)}</div>
+                    </div>
+                    <SoftBadge tone={conversation.state === 'open' ? 'success' : 'neutral'} className="shrink-0">
+                      {conversation.state === 'open' ? t.stateOpen : t.stateClosed}
+                    </SoftBadge>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
           </CommandList>
         </Command>
       </DialogContent>

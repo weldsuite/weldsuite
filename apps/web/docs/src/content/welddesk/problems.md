@@ -13,7 +13,11 @@ Open **WeldDesk** and click **Problems** in the sidebar. You need permission to 
 
 A ticket is one customer's request. A problem is the cause behind one or more tickets, for example "Invoices fail to send when the customer has no VAT number". Agents keep answering each ticket, while someone works on the problem.
 
-The **Problems** list shows each problem with its **Status**, **Priority**, **Owner**, **Team** and the number of **Open / total tickets** linked to it. Use the tabs to see the **Open** problems, the **Known errors**, the **Resolved & closed** ones or **All**.
+The **Problems** page lists the problems on the left, newest change first, and shows the one you click on the right. Each row shows who logged the problem, its title, its number, its team, how many of its linked tickets are still open, its **Status** and **Priority**, and the owner's picture.
+
+- Use the menu at the top left to see the **Open** problems, the **Known errors**, the **Resolved & closed** ones or **All**.
+- Click **Filter** to see only the problems of one priority.
+- Click the magnifying glass to search by title, text, workaround or `#number`.
 
 ---
 
@@ -35,7 +39,7 @@ From a ticket in the inbox:
 ## Link tickets to a problem
 
 - On a ticket: under **Problem**, click **Link to a problem**, search by title or number and pick the problem.
-- On the problem: under **Linked tickets**, click **Link a ticket** and pick the ticket.
+- On the problem: click **Link a ticket** at the bottom and pick the ticket.
 
 Once linked, the ticket's **Problem** section shows the problem's **Workaround** and **Root cause**, so every agent can see what to tell the customer. To remove the link, click **Unlink from problem** on the ticket or **Unlink ticket** on the problem.
 
@@ -45,7 +49,7 @@ A closed problem takes no new tickets. Reopen it to link more.
 
 ## Work on the problem
 
-Open the problem from the list. Changes to its **Status**, **Priority**, **Owner** and **Team** are saved right away. Fill in what you learn in the texts:
+Click the problem in the list. Changes to its **Status**, **Priority**, **Owner** and **Team** are saved right away. To rename it, click its title at the top. Fill in what you learn in the texts:
 
 | Field | What to write |
 | --- | --- |
@@ -54,7 +58,7 @@ Open the problem from the list. Changes to its **Status**, **Priority**, **Owner
 | **Workaround** | What agents can tell customers until the fix is in. |
 | **Resolution** | The permanent fix. |
 
-Click **Save** to keep the texts. The statuses are:
+Click a text to edit it. Once you change the title or a text, **Save** and **Discard changes** appear at the bottom: click **Save** to keep your changes. The statuses are:
 
 | Status | Use it when |
 | --- | --- |
@@ -70,21 +74,21 @@ Click **Save** to keep the texts. The statuses are:
 
 Send the workaround to every open ticket linked to the problem in one go.
 
-1. Open the problem and click **Share workaround with linked tickets**.
-2. Choose **How to share it**:
+1. Open the problem and click **Share workaround with linked tickets** at the bottom. A reply box opens with the workaround in it.
+2. Choose how to share it in the menu at the top of the box:
    - **Internal note**: only your team sees it, and agents pass it on themselves.
    - **Reply to the customer**: sent to each customer on the channel of their ticket.
-3. Check the **Text** and click **Share**.
+3. Check the text and click **Share**, or press Ctrl+Enter (Cmd+Enter on a Mac).
 
-The dialog tells you how many open tickets get it.
+Under the text, the box tells you how many open tickets get it.
 
 ---
 
 ## Turn the answer into an article
 
-Click **Create article** on the problem to draft a help article from it. The problem's **Article** field then links to it, and **Open article** takes you there. See [Knowledge base](/welddesk/knowledge-base).
+Click **Create article** at the bottom of the problem to draft a help article from it. The button then reads **Open article** and takes you there. See [Knowledge base](/welddesk/knowledge-base).
 
-To delete a problem, click **Delete problem**. Its tickets stay as they are and are only unlinked.
+To delete a problem, click the bin icon at the top right of the problem. Its tickets stay as they are and are only unlinked.
 
 ---
 

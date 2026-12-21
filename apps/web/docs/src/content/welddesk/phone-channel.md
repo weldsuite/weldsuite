@@ -68,14 +68,14 @@ The ringing and voicemail settings apply to the choices that ring agents or take
 ## Take calls in your browser
 
 1. Open the WeldDesk inbox.
-2. Switch on **Take calls** above the conversation list.
+2. Click your status above the conversation list (**Available**, **Away** or **Take calls**) and switch on **Take calls**. The status button then shows a phone: green when your browser is ready to ring.
 3. Allow your browser to use the microphone when it asks.
 
 When a call comes in, a card shows who is calling and how long they have waited, with **Accept** and **Decline**. Click **Accept** to answer. During the call, click **Open conversation** on the card to see the phone conversation in the inbox. Its header shows **Live call**.
 
-Calls that are waiting for an agent are listed under **Waiting calls** in the inbox, with how long the caller has waited. Click **Pick up** to take one. You need **Take calls** on to pick up.
+Calls that are waiting for an agent are the first rows of the inbox list, under **Waiting calls**, in **All open**, **Assigned to me**, **Unassigned** and **Phone**. Each row shows the caller, the team, how long they have waited, and **Ringing** while the call rings an agent. Click **Pick up** to take one. You need **Take calls** on to pick up.
 
-If the microphone is blocked, allow it in your browser's site settings and switch **Take calls** on again.
+When your browser isn't ready, the menu says why next to **Take calls**: **Connecting**, **Microphone blocked** or **Not connected**, with **Try again**. If the microphone is blocked, allow it in your browser's site settings and switch **Take calls** on again.
 
 ---
 

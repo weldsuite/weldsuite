@@ -146,6 +146,12 @@ interface TaskDialogProps {
   defaultAssignee?: string;
   /** Pre-selects the status field — e.g. the column a board "New task" button was clicked in. */
   defaultStatus?: Task['status'];
+  /**
+   * A new task's name and description when the dialog opens (WeldDesk starts one from a ticket).
+   * Read as it opens, so a change while it is open does not reset what was typed.
+   */
+  defaultTitle?: string;
+  defaultDescription?: string;
   recordLabel?: string;
   /** What the record row is called ("Project" in WeldFlow); "Linked to" by default. */
   recordRowLabel?: string;
@@ -1275,6 +1281,8 @@ export function TaskDialog({
   defaultRecord,
   defaultAssignee,
   defaultStatus,
+  defaultTitle,
+  defaultDescription,
   recordLabel = 'Select record',
   recordRowLabel,
   recordIcon = Link2,
@@ -1302,6 +1310,8 @@ export function TaskDialog({
   // Read when the dialog opens; not a dependency, so a new array does not reset the form.
   const availableStatusesRef = useRef(availableStatuses);
   availableStatusesRef.current = availableStatuses;
+  const defaultTextRef = useRef({ title: defaultTitle, description: defaultDescription });
+  defaultTextRef.current = { title: defaultTitle, description: defaultDescription };
   const [assigneeList, setAssigneeList] = useState<string[]>([]);
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
   const [record, setRecord] = useState<string | null>(null);
@@ -1530,6 +1540,10 @@ export function TaskDialog({
     if (open) {
       isSubmittingRef.current = false;
       const initial = getInitialFormState(editingTask, defaultAssignee, defaultRecord, defaultStatus, availableStatusesRef.current);
+      if (!editingTask) {
+        initial.title = defaultTextRef.current.title ?? '';
+        initial.description = defaultTextRef.current.description ?? '';
+      }
       setTitle(initial.title);
       setDescription(initial.description);
       setStatus(initial.status);

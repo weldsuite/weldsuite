@@ -213,6 +213,10 @@ export const deskCatalog = {
     noApprover: 'No approver',
     itemRemoved: 'Removed item',
     open: 'Open request #{number}',
+    allItems: 'All items',
+    stepsTitle: 'Approval steps',
+    selectTitle: 'Select a request',
+    selectDescription: 'Choose a request to see its steps and approve or reject it.',
   },
   timeline: {
     step: 'step {number}',

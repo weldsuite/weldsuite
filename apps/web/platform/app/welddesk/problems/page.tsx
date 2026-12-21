@@ -1,164 +1,124 @@
 /**
  * WeldDesk → Problems: the causes behind recurring tickets (TASK-1231), with
- * the known-error database one tab away. Tabs filter by where a problem
- * stands; the search matches title, text, workaround and `#number`.
+ * the known-error database one view away. Laid out as WeldFlow's My reviews:
+ * the list on the left, the open problem in the reading pane. The problem is
+ * in the address (`/welddesk/problems/$problemId`), and so are the list's
+ * view, priority filter and search, so they stay put when a problem opens.
  */
 
-import { useDeferredValue, useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useCan } from '@weldsuite/permissions/react';
-import { Button } from '@weldsuite/ui/components/button';
-import { DashboardPage } from '@weldsuite/ui/components/page-layout';
-import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
-import { TableSkeleton } from '@weldsuite/ui/components/screen-skeleton';
-import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { PageTabs } from '@weldsuite/ui/components/page-tabs';
-import { SearchInput } from '@weldsuite/ui/components/search-input';
-import { getTranslations } from '@/lib/i18n';
-import { useRouter } from '@/lib/router';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
+import { getTranslations } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/provider';
+import { useParams, useRouter, useSearchParams } from '@/lib/router';
+import { cn } from '@/lib/utils';
 import { useDeskAttributeOptions } from '@/hooks/queries/use-desk-queries';
 import { useDeskWorkspaceMembers } from '@/hooks/queries/use-desk-workspace-members';
-import { useDeskProblems, type DeskProblem, type DeskProblemView } from '@/hooks/queries/use-desk-problem-queries';
-import { PRIORITY_DOT } from '../inbox/ticket-fields';
+import { useDeskProblems, type DeskProblemView } from '@/hooks/queries/use-desk-problem-queries';
+import { DeskEmptyPane } from '../components/desk-empty-pane';
+import { DeskProblemSkeleton, DeskProblemsSkeleton } from '../skeletons';
 import { CreateProblemDialog } from './create-problem-dialog';
-import { ProblemStatusBadge } from './problem-status-badge';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
-import { getLocale } from '@weldsuite/i18n';
+import { ProblemDetail } from './problem-detail';
+import { PRIORITY_FILTERS, PROBLEM_VIEWS, ProblemList, priorityOf, problemGroups, type PriorityFilter } from './problem-list';
 
-const VIEWS: DeskProblemView[] = ['open', 'known_errors', 'done', 'all'];
+const toView = (value: string | null): DeskProblemView =>
+  PROBLEM_VIEWS.includes(value as DeskProblemView) ? (value as DeskProblemView) : 'open';
 
-function formatDate(iso: string): string {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString(getIntlLocale(getLocale()), { dateStyle: 'medium' });
-}
+const toPriority = (value: string | null): PriorityFilter | undefined =>
+  PRIORITY_FILTERS.includes(value as PriorityFilter) ? (value as PriorityFilter) : undefined;
 
 export default function DeskProblemsPage() {
   const t = getTranslations('deskProblems');
+  const { t: i18n } = useI18n();
+  const { problemId } = useParams<{ problemId?: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const canCreate = useCan('problems:create');
-  const [view, setView] = useState<DeskProblemView>('open');
-  const [search, setSearch] = useState('');
+  const view = toView(searchParams.get('view'));
+  const priority = toPriority(searchParams.get('priority'));
+  const [search, setSearch] = useState(() => searchParams.get('q') ?? '');
   const [creating, setCreating] = useState(false);
   const q = useDeferredValue(search.trim());
-  const { data, isLoading, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useDeskProblems({ view, q });
+  const problemsQuery = useDeskProblems({ view, q });
   const { data: members = [] } = useDeskWorkspaceMembers();
   const { data: options } = useDeskAttributeOptions();
+  // The header names the page, as WeldFlow's "WeldFlow › My reviews": the page's own title is for screen readers only.
+  useBreadcrumbs([{ label: i18n.helpdesk.dashboard.helpdeskBreadcrumb, href: '/welddesk/inbox' }, { label: t.list.title }]);
 
-  useBreadcrumbs([{ label: getTranslations('helpdesk').title, href: '/welddesk' }, { label: t.list.title }]);
+  /** The address of `path` with the list's state, changed by `patch`. */
+  const hrefWith = (path: string, patch: Record<string, string | undefined> = {}) => {
+    const params = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(patch)) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
+    const query = params.toString();
+    return query ? `${path}?${query}` : path;
+  };
+  const here = problemId ? `/welddesk/problems/${problemId}` : '/welddesk/problems';
 
-  const problems = useMemo(() => data?.pages.flatMap((page) => page.data) ?? [], [data]);
-  const ownerOf = (id: string | null) => (id ? members.find((member) => member.userId === id)?.name ?? id : null);
-  const teamOf = (id: string | null) => (id ? options?.teams.find((team) => team.id === id)?.name ?? null : null);
+  // The search follows into the address once typing pauses, so it is still there when a problem opens.
+  useEffect(() => {
+    if (q === (searchParams.get('q') ?? '')) return;
+    router.replace(hrefWith(here, { q: q || undefined }));
+    // hrefWith and here derive from what is listed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, searchParams, here, router]);
 
-  const columns: ListTableColumn<DeskProblem>[] = [
-    { id: 'number', header: t.list.columns.number, width: 'w-[64px]', cell: (row) => <span className="text-muted-foreground">#{row.problemNumber}</span> },
-    { id: 'title', header: t.list.columns.title, cell: (row) => <span className="font-medium">{row.title}</span> },
-    { id: 'status', header: t.list.columns.status, width: 'w-[130px]', cell: (row) => <ProblemStatusBadge status={row.status} /> },
-    {
-      id: 'priority',
-      header: t.list.columns.priority,
-      width: 'w-[100px]',
-      cell: (row) =>
-        row.priority ? (
-          <span className="inline-flex items-center gap-2">
-            <span className={`h-2 w-2 rounded-full ${PRIORITY_DOT[row.priority]}`} />
-            {t.priority[row.priority]}
-          </span>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        ),
-    },
-    {
-      id: 'owner',
-      header: t.list.columns.owner,
-      width: 'w-[150px]',
-      cell: (row) => ownerOf(row.assigneeId) ?? <span className="text-muted-foreground">{t.list.unowned}</span>,
-    },
-    {
-      id: 'team',
-      header: t.list.columns.team,
-      width: 'w-[130px]',
-      cell: (row) => teamOf(row.departmentId) ?? <span className="text-muted-foreground">{t.list.noTeam}</span>,
-    },
-    {
-      id: 'incidents',
-      header: t.list.columns.incidents,
-      width: 'w-[130px]',
-      align: 'right',
-      cell: (row) => (
-        <span data-testid="desk-problem-incidents">
-          {t.list.countOf.replace('{open}', String(row.openIncidentCount)).replace('{total}', String(row.incidentCount))}
-        </span>
-      ),
-    },
-    { id: 'updated', header: t.list.columns.updated, width: 'w-[120px]', cell: (row) => <span className="text-muted-foreground">{formatDate(row.updatedAt)}</span> },
-  ];
+  const problems = useMemo(() => problemsQuery.data?.pages.flatMap((page) => page.data) ?? [], [problemsQuery.data]);
+  const member = (userId: string | null) => (userId ? (members.find((m) => m.userId === userId) ?? null) : null);
+  const teamOf = (id: string | null) => (id ? (options?.teams.find((team) => team.id === id)?.name ?? null) : null);
+  const filtered = priority ? problems.filter((problem) => priorityOf(problem) === priority) : problems;
+  const groups = problemGroups(filtered, { t, member, teamOf });
 
-  const tabs = VIEWS.map((id) => ({
-    id,
-    label: id === 'known_errors' ? t.list.tabs.knownErrors : t.list.tabs[id],
-  }));
+  let empty: { title: string; description?: string } = { title: t.list.empty, description: t.list.emptyHint };
+  if (q !== '' || priority) empty = { title: t.list.emptySearch };
+  else if (view === 'known_errors') empty = { title: t.list.emptyKnownErrors };
 
-  const searching = q !== '';
-  const emptyTitle = view === 'known_errors' ? t.list.emptyKnownErrors : t.list.empty;
+  // The screen's own shape until the first rows arrive; later views and searches keep the rows on screen.
+  if (problemsQuery.isLoading) return problemId ? <DeskProblemSkeleton /> : <DeskProblemsSkeleton />;
 
   return (
-    <DashboardPage
-      title={t.list.title}
-      description={t.list.description}
-      actions={
-        canCreate && (
-          <Button onClick={() => setCreating(true)} data-testid="desk-problem-new">
-            <Plus className="mr-1.5 h-4 w-4" />
-            {t.list.newProblem}
-          </Button>
-        )
-      }
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageTabs tabs={tabs} activeTab={view} onTabChange={(id) => setView(id as DeskProblemView)} className="min-w-0 flex-1" />
-        <SearchInput
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t.list.searchPlaceholder}
-          aria-label={t.list.searchPlaceholder}
-          maxLength={200}
-          className="w-64"
-        />
-      </div>
-
-      {isLoading && <TableSkeleton columns={6} avatar={false} />}
-      {isError && <ErrorState message={t.list.loadError} onRetry={() => void refetch()} retryLabel={t.list.retry} />}
-      {!isLoading && !isError && (
-        <>
-          <ListTable
-            columns={columns}
-            data={problems}
-            rowKey={(row) => row.id}
-            rowLabel={(row) => t.list.openProblem.replace('{number}', String(row.problemNumber))}
-            onRowClick={(row) => router.push(`/welddesk/problems/${row.id}`)}
-            emptyState={
-              searching
-                ? { title: t.list.emptySearch }
-                : { title: emptyTitle, description: view === 'known_errors' ? undefined : t.list.emptyHint }
-            }
-          />
-          {hasNextPage && (
-            <div className="flex justify-center">
-              <Button variant="outline" onClick={() => void fetchNextPage()} disabled={isFetchingNextPage}>
-                {t.list.loadMore}
-              </Button>
-            </div>
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-background" data-testid="desk-problems-page">
+      <h1 className="sr-only">{t.list.title}</h1>
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <div
+          className={cn(
+            'w-full flex-shrink-0 overflow-hidden border-gray-200 dark:border-border md:block md:w-[420px] md:border-r',
+            problemId ? 'hidden' : 'block',
           )}
-        </>
-      )}
+        >
+          <ProblemList
+            view={view}
+            onViewChange={(next) => router.replace(hrefWith(here, { view: next === 'open' ? undefined : next }))}
+            priority={priority}
+            onPriorityChange={(next) => router.replace(hrefWith(here, { priority: next }))}
+            problems={problems}
+            groups={groups}
+            search={search}
+            onSearchChange={setSearch}
+            state={problemsQuery}
+            empty={empty}
+            selectedId={problemId ?? null}
+            onSelect={(id) => router.push(hrefWith(`/welddesk/problems/${id}`))}
+            onCreate={canCreate ? () => setCreating(true) : undefined}
+          />
+        </div>
+        <div className={cn('flex-1 overflow-hidden bg-white dark:bg-background md:block', problemId ? 'block' : 'hidden')}>
+          {problemId ? (
+            <ProblemDetail key={problemId} problemId={problemId} onClose={() => router.push(hrefWith('/welddesk/problems'))} />
+          ) : (
+            <DeskEmptyPane title={t.list.selectTitle} description={t.list.selectDescription} />
+          )}
+        </div>
+      </div>
 
       <CreateProblemDialog
         open={creating}
         onOpenChange={setCreating}
-        onCreated={(problem) => router.push(`/welddesk/problems/${problem.id}`)}
+        onCreated={(problem) => router.push(hrefWith(`/welddesk/problems/${problem.id}`))}
       />
-    </DashboardPage>
+    </div>
   );
 }
