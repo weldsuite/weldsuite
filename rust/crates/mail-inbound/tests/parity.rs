@@ -207,6 +207,7 @@ fn spam_scores_match() {
             &SpamOptions {
                 attachment_names: strings(&options["attachmentNames"]),
                 is_existing_ham_thread: options["isExistingHamThread"] == true,
+                is_allowed_sender: options["isAllowedSender"] == true,
                 recipient_emails: options
                     .get("recipientEmails")
                     .filter(|v| !v.is_null())

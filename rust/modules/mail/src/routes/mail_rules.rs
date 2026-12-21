@@ -26,6 +26,7 @@ use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Format, Issues, Number, Presence, Text};
 use weldsuite_kit::{Created, Data, NoContent, generate_id};
 use weldsuite_mail_domain::access::check_account_access;
+use weldsuite_mail_domain::sender_rules;
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::enums::{MailRuleMatchType, MailRuleScope};
 use weldsuite_schema::tenant::mail_rules;
@@ -58,7 +59,7 @@ const OPERATORS: [&str; 10] = [
     "is_true",
     "is_false",
 ];
-const ACTIONS: [&str; 13] = [
+const ACTIONS: [&str; 14] = [
     "move_to_folder",
     "copy_to_folder",
     "delete",
@@ -72,6 +73,7 @@ const ACTIONS: [&str; 13] = [
     "flag",
     "archive",
     "mark_as_spam",
+    "never_spam",
 ];
 
 pub(crate) fn routes<S, Q>(state: MailState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
@@ -146,6 +148,49 @@ fn scope(scope: &str) -> Result<MailRuleScope, DbErr> {
 
 fn event(row: &Value, id: &str) -> Value {
     json!({ "id": id, "accountId": row["accountId"], "name": row["name"], "isActive": row["isActive"] })
+}
+
+/// "Not spam" on mail from `senders` in the mailbox `account`, after the
+/// move out of Spam: each sender's allow rule made and its block rule
+/// removed ([`sender_rules::remember_not_spam`]), with their entity events.
+/// Best effort: the move stands when this fails, and the failure is logged.
+pub(crate) async fn remember_not_spam(
+    state: &MailState,
+    caller: &Caller,
+    account: &str,
+    senders: &[String],
+) {
+    if senders.is_empty() {
+        return;
+    }
+    let changed = match sender_rules::remember_not_spam(
+        &caller.db,
+        account,
+        senders,
+        time::OffsetDateTime::now_utc(),
+    )
+    .await
+    {
+        Ok(changed) => changed,
+        Err(error) => {
+            tracing::error!(%error, account, "[Mail] Could not remember the senders marked as not spam");
+            return;
+        }
+    };
+    for (rows, kind) in [
+        (changed.created, EMAIL_RULE_CREATED),
+        (changed.removed, EMAIL_RULE_DELETED),
+    ] {
+        for rule in rows {
+            let id = rule.id.clone();
+            match js(rule) {
+                Ok(row) => caller.publish(state, kind, &id, &event(&row, &id)),
+                Err(error) => {
+                    tracing::error!(%error, rule = %id, "[Mail] Rule event not published");
+                }
+            }
+        }
+    }
 }
 
 /// `GET /` (`listRules`): one mailbox's rules, or every rule.

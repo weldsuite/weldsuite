@@ -3,14 +3,14 @@
 //! the contact upsert, the hub `email:created` and each member's realtime
 //! `mail:new`, bell row and push.
 
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
+use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_events::{EntityEvent, EventContext, EventSource, EventType};
 use weldsuite_mail_domain::contacts::{ContactAddress, upsert_mail_contacts};
 use weldsuite_notifications::{NewNotification, Notifier, channel_preferences, create_and_deliver};
 use weldsuite_ports::RealtimeMessage;
-use weldsuite_schema::tenant::{mail_labels, mail_rules};
+use weldsuite_schema::tenant::mail_labels;
 
 use crate::auto_label::{AiLabelCandidate, AutoLabel, run_auto_label};
 use crate::context::InboundContext;
@@ -19,7 +19,7 @@ use crate::push::send_new_email_push;
 use crate::recipients::{
     Member, RecipientAccount, delivery_recipient_emails, find_recipient_accounts,
 };
-use crate::rules::{RuleState, apply_mail_rules, finalize_inbound};
+use crate::rules::{RuleState, active_rules, apply_mail_rules, finalize_inbound};
 use crate::store::{Stored, inbound_labels, preview, store_email};
 use crate::threats::MessageThreats;
 
@@ -183,18 +183,7 @@ pub async fn run_rules_with(
     }
     let mut marked_spam = false;
     let rules = async {
-        let rows = mail_rules::Entity::find()
-            .filter(mail_rules::Column::AccountId.eq(account_id))
-            .filter(mail_rules::Column::IsActive.eq(true))
-            .filter(mail_rules::Column::DeletedAt.is_null())
-            .order_by_desc(mail_rules::Column::Priority)
-            .all(&conn)
-            .await?;
-        let rules = rows
-            .into_iter()
-            .map(serde_json::to_value)
-            .collect::<Result<Vec<Value>, _>>()
-            .map_err(|error| DbErr::Json(error.to_string()))?;
+        let rules = active_rules(&db, account_id).await?;
         apply_mail_rules(&db, &rules, email, message_id, &state).await
     };
     match rules.await {

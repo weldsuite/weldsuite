@@ -214,6 +214,10 @@ pub struct SpamInput<'a> {
 pub struct SpamOptions {
     pub attachment_names: Vec<String>,
     pub is_existing_ham_thread: bool,
+    /// The mailbox has a rule never to send this message to Spam (a
+    /// `never_spam` action, which "Not spam" makes for the sender:
+    /// [`crate::rules::allows_message`]).
+    pub is_allowed_sender: bool,
     /// `recipientEmails`; `None` falls back to the `To` addresses.
     pub recipient_emails: Option<Vec<String>>,
 }
@@ -640,7 +644,8 @@ pub fn score_inbound_spam(email: &SpamInput<'_>, options: &SpamOptions) -> SpamS
     if is_display_name_spoof(from, &recipients) {
         signals.push((3, "from_display_spoof"));
     }
-    if let Some(threat) = sender_threat(Some(from), dmarc) {
+    let threat = sender_threat(Some(from), dmarc);
+    if let Some(threat) = &threat {
         signals.push((SPAM_SCORE_THRESHOLD, threat.reason.spam_reason()));
     }
     let reply_to = parse_reply_to(header_value(email.headers, "reply-to"));
@@ -654,10 +659,23 @@ pub fn score_inbound_spam(email: &SpamInput<'_>, options: &SpamOptions) -> SpamS
 
     let mut score: i64 = signals.iter().map(|(points, _)| points).sum();
     let mut reasons: Vec<String> = signals.iter().map(|(_, r)| (*r).to_owned()).collect();
-    // The thread cap is for real correspondents: a message that failed
-    // DMARC may be anyone claiming to be them (a thread hijack).
-    if options.is_existing_ham_thread && dmarc != Some("fail") && score >= SPAM_SCORE_THRESHOLD {
-        reasons.push("capped_existing_ham_thread".to_owned());
+    // Mail the mailbox already trusts stays out of Spam: a reply in a
+    // conversation that is not spam, or a sender the reader marked as not
+    // spam. Neither holds for a message that failed DMARC: it may be anyone
+    // claiming to be that correspondent (a thread hijack, a spoofed known
+    // address). An allowed sender posing as a brand stays phishing.
+    let cap = if options.is_existing_ham_thread {
+        Some("capped_existing_ham_thread")
+    } else if options.is_allowed_sender && threat.is_none() {
+        Some("capped_allowed_sender")
+    } else {
+        None
+    };
+    if let Some(cap) = cap
+        && dmarc != Some("fail")
+        && score >= SPAM_SCORE_THRESHOLD
+    {
+        reasons.push(cap.to_owned());
         score = SPAM_SCORE_THRESHOLD - 1;
     }
     SpamScore {
@@ -816,6 +834,59 @@ mod tests {
         assert_eq!(
             (reply.score, reply.is_spam),
             (SPAM_SCORE_THRESHOLD - 1, false)
+        );
+    }
+
+    /// [`scored`] for a sender the mailbox allows ("Not spam").
+    fn allowed(from: &EmailAddress, subject: &str, auth: [Option<&str>; 3]) -> SpamScore {
+        let to = [EmailAddress::new("security@weldsuite.org", None)];
+        score_inbound_spam(
+            &SpamInput {
+                from: Some(from),
+                to: &to,
+                subject: Some(subject),
+                text_body: Some("Please review your account."),
+                spf_status: auth[0],
+                dkim_status: auth[1],
+                dmarc_status: auth[2],
+                ..SpamInput::default()
+            },
+            &SpamOptions {
+                is_allowed_sender: true,
+                ..SpamOptions::default()
+            },
+        )
+    }
+
+    #[test]
+    fn a_sender_marked_not_spam_stays_out_of_spam() {
+        // A self-hosted server with neither SPF nor DKIM, marked as not spam.
+        let alice = EmailAddress::new("alice@self-hosted.example", Some("Alice"));
+        let next = allowed(&alice, "Project update", NONE);
+        assert_eq!(
+            (next.score, next.is_spam),
+            (SPAM_SCORE_THRESHOLD - 1, false)
+        );
+        assert_eq!(next.reasons, ["unauthenticated", "capped_allowed_sender"]);
+        // A DMARC fail is someone else using the address: still spam.
+        let spoofed = allowed(
+            &alice,
+            "Project update",
+            [Some("none"), Some("none"), Some("fail")],
+        );
+        assert!(spoofed.is_spam);
+        assert!(
+            !spoofed
+                .reasons
+                .contains(&"capped_allowed_sender".to_owned())
+        );
+        // So is the same address posing as a brand.
+        let posing = EmailAddress::new("alice@self-hosted.example", Some("PayPal"));
+        let phishing = allowed(&posing, "Project update", NONE);
+        assert!(phishing.is_spam);
+        assert_eq!(
+            phishing.reasons,
+            ["unauthenticated", "from_brand_unauthenticated"]
         );
     }
 
