@@ -89,10 +89,42 @@ function fieldWords(el: Element): string {
   return ` ${text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 }
 
-const PASSWORD_WORDS = / (?:pass|password\S*|passwd|passcode|passphrase|pwd|wachtwoord\S*|mot de passe|contraseña|passwort\S*) /;
-const CARD_WORDS = / (?:cc ?(?:number|num|nr|csc|cvc|cvv|exp)|card ?(?:number|num|nr|no|cvc|cvv|code)|credit ?card\S*|creditcard\S*|kaartnummer|cvc\d?|cvv\d?|cvn|csc) /;
-const SENSITIVE_WORDS =
-  / (?:e ?mail\S*|username|user ?name|phone\S*|telephone|tel|telefoon\S*|mobile|mobiel\S*|gsm|iban|bic|bsn|burgerservicenummer|sofinummer|ssn|social security|passport\S*|paspoort\S*|pin|pincode|otp|totp|one ?time|2fa|mfa|verification ?code|security ?code|sms ?code|token|secret|api ?key|apikey|account ?number|rekeningnummer|bank ?account|routing ?number|sort ?code|tax ?id|birth\S*|bday|dob|geboortedatum) /;
+/**
+ * Whether {@link fieldWords} hold one of these phrases. A phrase matches as
+ * whole words, with or without the spaces between them (`card number`,
+ * `cardnumber`); one ending in `*` also matches a longer last word
+ * (`password*`: `passwords`).
+ */
+function hasPhrase(words: string, phrases: readonly string[]): boolean {
+  return phrases.some((phrase) => {
+    const prefix = phrase.endsWith('*');
+    const text = prefix ? phrase.slice(0, -1) : phrase;
+    return [text, text.replace(/ /g, '')].some((form) => words.includes(prefix ? ` ${form}` : ` ${form} `));
+  });
+}
+
+const PASSWORD_WORDS = ['pass', 'password*', 'passwd', 'passcode', 'passphrase', 'pwd', 'wachtwoord*', 'mot de passe', 'contraseña', 'passwort*'];
+const CARD_WORDS = [
+  ...['number', 'num', 'nr', 'csc', 'cvc', 'cvv', 'exp'].map((w) => `cc ${w}`),
+  ...['number', 'num', 'nr', 'no', 'cvc', 'cvv', 'code'].map((w) => `card ${w}`),
+  'credit card*',
+  'kaartnummer',
+  'cvc*',
+  'cvv*',
+  'cvn',
+  'csc',
+];
+const SENSITIVE_WORDS = [
+  // Contact details and identity
+  'e mail*', 'user name', 'phone*', 'telephone', 'tel', 'telefoon*', 'mobile', 'mobiel*', 'gsm',
+  'passport*', 'paspoort*', 'birth*', 'bday', 'dob', 'geboortedatum',
+  // Government and bank numbers
+  'iban', 'bic', 'bsn', 'burgerservicenummer', 'sofinummer', 'ssn', 'social security', 'tax id',
+  'account number', 'rekeningnummer', 'bank account', 'routing number', 'sort code',
+  // Codes and secrets
+  'pin', 'pincode', 'otp', 'totp', 'one time', '2fa', 'mfa', 'verification code', 'security code', 'sms code',
+  'token', 'secret', 'api key',
+];
 const SENSITIVE_TYPES = /^(?:email|tel|hidden|file)$/;
 const SENSITIVE_AUTOCOMPLETE = /^(?:email|tel(?:-.*)?|username|one-time-code|bday(?:-.*)?)$/;
 
@@ -102,8 +134,8 @@ export function neverShown(el: Element, words = fieldWords(el)): boolean {
     (el as HTMLInputElement).type === 'password' ||
     el.hasAttribute('data-rr-is-password') ||
     autocompleteTokens(el).some((t) => t === 'current-password' || t === 'new-password' || t.indexOf('cc-') === 0) ||
-    PASSWORD_WORDS.test(words) ||
-    CARD_WORDS.test(words)
+    hasPhrase(words, PASSWORD_WORDS) ||
+    hasPhrase(words, CARD_WORDS)
   );
 }
 
@@ -125,7 +157,7 @@ function personalData(el: Element, words: string): boolean {
     SENSITIVE_TYPES.test(((el as HTMLInputElement).type || '').toLowerCase()) ||
     autocompleteTokens(el).some((t) => SENSITIVE_AUTOCOMPLETE.test(t)) ||
     /^(?:email|tel)$/.test((el.getAttribute('inputmode') || '').toLowerCase()) ||
-    SENSITIVE_WORDS.test(words)
+    hasPhrase(words, SENSITIVE_WORDS)
   );
 }
 
@@ -148,7 +180,14 @@ export function inputVisible(el: Element | null, level: ClientConfig['maskingLev
 export function maskInput(text: string, el: Element | null, level: ClientConfig['maskingLevel']): string {
   if (!text) return text;
   const mode = el ? inputMode(el, level) : 'fixed';
-  return mode === 'shown' ? text : mode === 'fixed' ? FIXED_MASK : '*'.repeat(text.length);
+  if (mode === 'shown') return text;
+  return mode === 'fixed' ? FIXED_MASK : '*'.repeat(text.length);
+}
+
+/** The elements whose text is masked at this level. */
+function maskedTextSelector(level: ClientConfig['maskingLevel']): string {
+  if (level === 'balanced') return `${MASK},${EDITABLE}`;
+  return level === 'relaxed' ? MASK : '*';
 }
 
 const stars = (text: string): string => text.replace(/\S/g, '*');
@@ -168,7 +207,7 @@ export function recordingOptions(level: ClientConfig['maskingLevel']): recordOpt
   const inputLevel = strict ? 'strict' : level;
   return {
     blockSelector: `${BLOCK},video,audio${strict ? ',img,picture,image' : ''}`,
-    maskTextSelector: strict ? '*' : level === 'balanced' ? `${MASK},${EDITABLE}` : MASK,
+    maskTextSelector: maskedTextSelector(level),
     maskTextFn: (text, el) => (el && unmasked(el) ? text : stars(text)),
     maskInputOptions: MASK_EVERY_INPUT,
     maskInputFn: (text, el) => maskInput(text, el, inputLevel),
