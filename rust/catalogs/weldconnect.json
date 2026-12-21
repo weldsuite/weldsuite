@@ -4523,6 +4523,7 @@
     "connector_connection.resumed",
     "connector_connection.sync_started",
     "connector_connection.auth_error",
+    "connector_customer.created",
     "social_account.created",
     "social_account.updated",
     "social_account.deleted",

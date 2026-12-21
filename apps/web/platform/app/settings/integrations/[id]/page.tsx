@@ -3,6 +3,7 @@ import {
   EcommerceConnectorSettingsPage,
   isConnectorProvider,
 } from '@/app/settings/integrations/connectors/ecommerce-connector-client';
+import SquareSettingsPage from '@/app/settings/integrations/square/page';
 import { sharedPageProviderBySlug } from '@/app/settings/integrations/workflow/providers';
 import { WorkflowProviderPage } from '@/app/settings/integrations/workflow/workflow-provider-page';
 import { IntegrationDetailClient } from './integration-detail-client';
@@ -13,6 +14,10 @@ export default function IntegrationDetailPage() {
 
   if (isConnectorProvider(id)) {
     return <EcommerceConnectorSettingsPage provider={id} />;
+  }
+
+  if (id === 'square') {
+    return <SquareSettingsPage />;
   }
 
   const workflowProvider = sharedPageProviderBySlug(id);

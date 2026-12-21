@@ -166,7 +166,7 @@ pub async fn due_connections(db: &PgPool) -> Result<Vec<DueConnection>, DbErr> {
             continue;
         };
         let (id, provider) = (id.to_owned(), provider.to_owned());
-        if get_connector(&provider).is_none() {
+        if !crate::catalog::has_syncs(&provider) {
             continue;
         }
         let status = row["status"].as_str().unwrap_or_default();
@@ -251,7 +251,9 @@ pub async fn schedule(env: &SyncEnv, workspace: &str, connection: &Value, succee
         return;
     };
     let provider = connection["provider"].as_str().unwrap_or_default();
-    if connection["status"] == "paused" || get_connector(provider).is_none() {
+    // A connector without syncs (Square) has nothing to catch up on: marking
+    // the workspace due would only open its database for nothing.
+    if connection["status"] == "paused" || !crate::catalog::has_syncs(provider) {
         return;
     }
     let workspace_id = if due.workspace_id.is_empty() {

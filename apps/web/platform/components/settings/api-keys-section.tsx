@@ -122,6 +122,8 @@ const PERMISSION_ENTITIES = [
   // Automation
   { entityKey: 'workflows', group: 'automation', scopes: rw('workflows') },
   { entityKey: 'webhooks', group: 'automation', scopes: rw('webhooks') },
+  // The Square connector's account (`/v1/square`): read payments and customers, create customers.
+  { entityKey: 'square', group: 'automation', scopes: rw('square') },
   // WeldBooks — the public API reads accounting data; only contacts can be
   // written there (documents are posted through the books services).
   { entityKey: 'accountingEntities', group: 'weldbooks', scopes: ro('accounting_entities') },

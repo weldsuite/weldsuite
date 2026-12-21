@@ -102,6 +102,7 @@ const SCOPE_OBJECTS: &[(&str, &str, Option<&str>)] = &[
     ("social_campaigns", "campaigns", Some("weldsocial")),
     ("social_posts", "posts", Some("weldsocial")),
     ("sprints", "projects", Some("weldflow")),
+    ("square", "integrations", None),
     ("task_comments", "tasks", None),
     ("task_tags", "tasks", None),
     ("tasks", "tasks", None),

@@ -21,6 +21,7 @@ export const outsideEuServiceIdSchema = z.enum([
   'gitlab',
   'atlassian',
   'shopify',
+  'square',
   'twilio',
   'notion',
   'airtable',

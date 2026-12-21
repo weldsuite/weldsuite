@@ -1,0 +1,20 @@
+[package]
+name = "weldsuite-square"
+description = "Square's API over the outbound HTTP port: the merchant, its locations, payments and customers, for the Square connector a workspace connects with its own access token (ADR INT-015)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+weldsuite-ports = { workspace = true }
+serde_json = { workspace = true }
+url = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

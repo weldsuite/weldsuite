@@ -62,6 +62,8 @@ export const weldapps = {
     'people:write': 'Create and edit people in your workspace',
     'activities:read': 'Read activities on records in your workspace',
     'activities:write': 'Log and edit activities on records in your workspace',
+    'square:read': 'Read payments and customers from your connected Square account',
+    'square:write': 'Create customers in your connected Square account',
     'contacts:read': 'Read your contacts',
     'contacts:write': 'Create and edit your contacts',
     'customers:read': 'Read your customers',
