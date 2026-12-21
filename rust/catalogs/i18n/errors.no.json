@@ -1884,7 +1884,6 @@
   "Slide": "Lysbilde",
   "Slug '{0}' is already in use": "Kortnavnet «{0}» er allerede i bruk",
   "Slug '{0}' is already taken": "Kortnavnet «{0}» er allerede tatt",
-  "Slug '{0}' is reserved": "Kortnavnet «{0}» er reservert",
   "Slug is already taken": "Kortnavnet er allerede tatt",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Smarte lister kan ikke brukes her ennå. Velg en liste du fyller ut for hånd.",
   "Snooze time must be in the future": "Utsettelsestidspunktet må være i fremtiden",

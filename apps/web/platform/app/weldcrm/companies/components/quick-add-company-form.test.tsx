@@ -2,6 +2,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const mutateAsync = vi.fn();
+// The workspace's statuses in its order: it moved "Lead in" to the top.
+const statusOptions = vi.hoisted(() => ({
+  current: [
+    { value: 'lead_in', label: 'Lead in', color: 'teal' },
+    { value: 'prospect', label: 'Prospect', color: 'blue' },
+  ],
+}));
 
 vi.mock('@/lib/router', () => ({
   Link: ({ href, children, ...rest }: { href: string; children?: React.ReactNode }) => <a href={href} {...rest}>{children}</a>,
@@ -24,6 +31,10 @@ vi.mock('@/lib/auth', async (importOriginal) => ({
 
 vi.mock('@/hooks/queries/use-companies-queries', () => ({
   useCreateCompany: () => ({ mutateAsync, isPending: false }),
+}));
+
+vi.mock('@/hooks/queries/use-weldcrm-customer-statuses', () => ({
+  useCustomerStatusOptions: () => ({ options: statusOptions.current, isLoading: false }),
 }));
 
 vi.mock('@/app/settings/object-templates/use-template-picker', () => ({
@@ -62,7 +73,7 @@ describe('QuickAddCompanyForm', () => {
     expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ name: 'Acme' }));
   });
 
-  it('saves the company as owned by whoever adds it, with the Prospect status', async () => {
+  it("saves the company as owned by whoever adds it, with the workspace's first status", async () => {
     mutateAsync.mockClear();
     mutateAsync.mockResolvedValue({ data: { id: 'cmp_2', displayName: 'Globex' } });
 
@@ -70,6 +81,6 @@ describe('QuickAddCompanyForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'crm.quickAddCompany.saveButton' }));
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
-    expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ ownerId: 'user_me', status: 'prospect' }));
+    expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ ownerId: 'user_me', status: 'lead_in' }));
   });
 });

@@ -1890,7 +1890,6 @@
   "Slide": "Dia",
   "Slug '{0}' is already in use": "Tunnus '{0}' on jo käytössä",
   "Slug '{0}' is already taken": "Tunnus '{0}' on jo varattu",
-  "Slug '{0}' is reserved": "Tunnus '{0}' on varattu",
   "Slug is already taken": "Tunnus on jo varattu",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Älylistoja ei voi vielä käyttää tässä. Valitse käsin täytettävä lista.",
   "Snooze time must be in the future": "Torkun ajan on oltava tulevaisuudessa",

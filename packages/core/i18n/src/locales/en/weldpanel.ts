@@ -210,7 +210,7 @@ export const weldpanel = {
     },
     maskingLabel: 'Masking',
     maskingDescription:
-      'What is hidden in session recordings and in the text captured for clicked elements. Password fields are always masked.',
+      'What is hidden in session recordings and in the text captured for clicked elements. Passwords, card fields and sensitive fields such as email, phone and IBAN are always masked.',
     masking: {
       strict: {
         label: 'Strict',
@@ -218,11 +218,11 @@ export const weldpanel = {
       },
       balanced: {
         label: 'Balanced',
-        description: 'Masks all inputs. Page text stays visible.',
+        description: 'Masks all inputs and text typed into editable areas. Page text stays visible.',
       },
       relaxed: {
         label: 'Relaxed',
-        description: 'Masks only password fields and fields you mark as sensitive.',
+        description: 'Shows most inputs. Passwords, card fields, sensitive fields such as email and IBAN, and fields you mark stay masked.',
       },
     },
     excludedLabel: 'Excluded pages',

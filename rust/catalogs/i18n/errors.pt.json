@@ -1883,7 +1883,6 @@
   "Slack integration": "Integração com o Slack",
   "Slug '{0}' is already in use": "O slug '{0}' já está em uso",
   "Slug '{0}' is already taken": "O slug '{0}' já foi usado",
-  "Slug '{0}' is reserved": "O slug '{0}' é reservado",
   "Slug is already taken": "O slug já foi usado",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Listas inteligentes ainda não podem ser usadas aqui. Escolha uma lista que você preenche manualmente.",
   "Snooze time must be in the future": "O horário de adiamento deve estar no futuro",

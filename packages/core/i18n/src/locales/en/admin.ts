@@ -2081,6 +2081,7 @@ export const admin = {
         explain: 'A comp makes the workspace free: nothing is charged while it runs, and the plan’s credits still come.',
         replaces: 'This replaces the comp it has now.',
         keepsPaidPlan: 'It keeps {plan} with {seats} seats; renewals charge nothing while the comp runs.',
+        dropsRenewal: 'It has no payment method on Mollie, so the comp replaces its renewal on {date}. When the comp ends, the plan ends as for any workspace that doesn’t pay.',
         until: 'Free until (optional)',
         untilHint: 'YYYY-MM-DD. Leave it empty to keep the workspace free until you end the comp.',
         submit: 'Comp workspace',

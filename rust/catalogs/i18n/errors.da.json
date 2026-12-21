@@ -1871,7 +1871,6 @@
   "Slack integration": "Slack-integration",
   "Slug '{0}' is already in use": "Slug'en '{0}' er allerede i brug",
   "Slug '{0}' is already taken": "Slug'en '{0}' er allerede taget",
-  "Slug '{0}' is reserved": "Slug'en '{0}' er reserveret",
   "Slug is already taken": "Slug'en er allerede taget",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Smarte lister kan endnu ikke bruges her. Vælg en liste, du udfylder manuelt.",
   "Snooze time must be in the future": "Udsættelsestidspunktet skal ligge i fremtiden",

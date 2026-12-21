@@ -210,7 +210,7 @@ export const weldpanel = {
     },
     maskingLabel: 'Maskering',
     maskingDescription:
-      'Wat verborgen wordt in sessie-opnames en in de tekst die bij aangeklikte elementen wordt vastgelegd. Wachtwoordvelden worden altijd gemaskeerd.',
+      'Wat verborgen wordt in sessie-opnames en in de tekst die bij aangeklikte elementen wordt vastgelegd. Wachtwoorden, kaartvelden en gevoelige velden zoals e-mail, telefoon en IBAN worden altijd gemaskeerd.',
     masking: {
       strict: {
         label: 'Streng',
@@ -218,11 +218,11 @@ export const weldpanel = {
       },
       balanced: {
         label: 'Gebalanceerd',
-        description: 'Maskeert alle invoer. Paginatekst blijft zichtbaar.',
+        description: 'Maskeert alle invoer en tekst die in bewerkbare gebieden wordt getypt. Paginatekst blijft zichtbaar.',
       },
       relaxed: {
         label: 'Soepel',
-        description: 'Maskeert alleen wachtwoordvelden en velden die jij als gevoelig markeert.',
+        description: 'Toont de meeste invoer. Wachtwoorden, kaartvelden, gevoelige velden zoals e-mail en IBAN, en velden die jij markeert blijven gemaskeerd.',
       },
     },
     excludedLabel: 'Uitgesloten pagina’s',

@@ -576,7 +576,11 @@ pub(crate) async fn create_identity(
         if !input.contains_key("name") {
             input.insert("name".into(), json!(data.full_name));
         }
-        input.insert("status".into(), json!("active"));
+        // `active`, unless the workspace deleted that status.
+        let status =
+            weldsuite_crm_domain::customer_statuses::status_or_default(&caller.db, "active")
+                .await?;
+        input.insert("status".into(), json!(status));
         insert(&mut input, "primaryAddress", primary);
         insert(&mut input, "ownerId", owner.map(Value::String));
         let company = create_company(&caller.db, &input, None).await?;

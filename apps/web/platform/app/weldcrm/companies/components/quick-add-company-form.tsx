@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useAuth } from '@/lib/auth';
 import { useCreateCompany, type Company } from '@/hooks/queries/use-companies-queries';
+import { useCustomerStatusOptions } from '@/hooks/queries/use-weldcrm-customer-statuses';
 import { useTemplatePicker } from '@/app/settings/object-templates/use-template-picker';
 import { TemplateFieldsRenderer } from '@/app/settings/object-templates/template-fields-renderer';
 import { DialogFooter } from '@weldsuite/ui/components/dialog';
@@ -85,16 +86,22 @@ export function QuickAddCompanyForm({ initialName, onCreated, onCancel }: Readon
       website: '',
       industry: '',
       // What the API gives a new company when these are left out: its creator
-      // as owner, and the "prospect" status. Shown, so they can be changed.
+      // as owner, and the workspace's first status (set below once the
+      // statuses are in). Shown, so they can be changed.
       ownerId: userId ?? '',
       accountManagerId: '',
-      status: 'prospect',
+      status: '',
       lifecycleStage: '',
       vatNumber: '',
       registrationNumber: '',
       customFields: {},
     },
   });
+
+  const firstStatus = useCustomerStatusOptions().options[0]?.value;
+  useEffect(() => {
+    if (firstStatus && !form.getFieldState('status').isDirty) form.setValue('status', firstStatus);
+  }, [firstStatus, form]);
 
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);

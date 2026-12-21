@@ -206,16 +206,22 @@ fun builtInStatusLabel(value: String): String = when (value) {
 }
 
 /**
- * The status choices as the platform shows them: the workspace's own
- * (`/api/customer-statuses`) when it has any, else the built-in five.
+ * The status choices as the platform shows them: the workspace's
+ * (`/api/customer-statuses`, the built-in ones among them unless it deleted
+ * them) when it has any, else the built-in five.
  */
 @Composable
 fun statusOptions(custom: List<StatusOption>?): List<SheetOption> =
     if (!custom.isNullOrEmpty()) {
-        custom.map { SheetOption(it.value, it.label, hexColor(it.color)) }
+        custom.map { SheetOption(it.value, statusLabel(it), hexColor(it.color)) }
     } else {
         CrmLogic.BUILT_IN_STATUSES.map { (value, color) -> SheetOption(value, builtInStatusLabel(value), hexColor(color)) }
     }
+
+/** A workspace status's label: a built-in one in the user's language while the workspace keeps the name it started with. */
+@Composable
+fun statusLabel(status: StatusOption): String =
+    if (CrmLogic.isUnrenamedBuiltIn(status.value, status.label)) builtInStatusLabel(status.value) else status.label
 
 @Composable
 fun dealStatusLabel(status: String): String = when (status) {

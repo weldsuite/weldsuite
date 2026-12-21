@@ -122,7 +122,11 @@ describe('chunks', () => {
     vi.setSystemTime(new Date('2026-11-14T10:00:03Z'));
     move();
     expect(rr.runs).toHaveLength(1);
-    expect(rr.runs[0].options).toMatchObject({ maskAllInputs: true, recordCanvas: false, recordCrossOriginIframes: false });
+    expect(rr.runs[0].options).toMatchObject({
+      maskInputOptions: { input: true, textarea: true, select: true },
+      recordCanvas: false,
+      recordCrossOriginIframes: false,
+    });
     vi.advanceTimersByTime(9999);
     expect(requests).toHaveLength(0);
     vi.advanceTimersByTime(1);

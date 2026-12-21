@@ -348,7 +348,7 @@ describe('autocapture', () => {
       el: {
         tag: 'button',
         selector: 'section.hero.main > div.card > button.btn.btn-primary',
-        text: 'Pay * * * * to *',
+        text: 'Pay * to *',
         action: 'click',
       },
       x: 10,

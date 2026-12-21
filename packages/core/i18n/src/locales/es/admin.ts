@@ -1945,6 +1945,7 @@ export const admin = {
         explain: 'Un plan de cortesía hace gratuito el espacio de trabajo: no se cobra nada mientras dura, y los créditos del plan se siguen recibiendo.',
         replaces: 'Esto sustituye el plan de cortesía que tiene ahora.',
         keepsPaidPlan: 'Mantiene {plan} con {seats} usuarios; las renovaciones no cobran nada mientras dure la cortesía.',
+        dropsRenewal: 'No tiene método de pago en Mollie, así que la cortesía sustituye su renovación del {date}. Cuando la cortesía termine, el plan termina como el de cualquier espacio de trabajo que no paga.',
         until: 'Gratis hasta (opcional)',
         untilHint: 'AAAA-MM-DD. Déjalo vacío para mantenerlo gratuito hasta que finalices la cortesía.',
         submit: 'Dar plan de cortesía',

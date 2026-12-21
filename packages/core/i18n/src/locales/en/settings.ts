@@ -2521,13 +2521,6 @@ export const settings = {
         openMenu: 'Open menu',
         menuEdit: 'Edit',
         menuDelete: 'Delete',
-        builtin: {
-          prospect: 'Prospect',
-          active: 'Active',
-          inactive: 'Inactive',
-          churned: 'Churned',
-          blacklisted: 'Blacklisted',
-        },
       },
     },
 

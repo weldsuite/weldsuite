@@ -33,6 +33,7 @@ use weldsuite_video_rooms::{HOST_PRESET, NewParticipant, RoomOptions};
 
 use crate::attendees::{self, Attendee, Invitee, ResolvedInvitee};
 use crate::billing::{self, BillingError};
+use crate::guest::invite_only;
 use crate::invitations;
 use crate::js::{iso_of_ms, js_limit, now_ms, query_param, text};
 use crate::lifecycle;
@@ -40,7 +41,7 @@ use crate::participants::{self, Input};
 use crate::recording::{self, Outcome};
 use crate::sessions::{
     CursorRow, avatars, before, build_participant, ensure_presets, leave_other_calls_later,
-    limit_of, page_and_count, page_of, write_mappings,
+    limit_of, may_join, page_and_count, page_of, write_mappings,
 };
 use crate::table::{iso, js_instant, now_both, row_json, sql_timestamp};
 use crate::tables::MEETINGS;
@@ -701,6 +702,7 @@ async fn ai_pricing(State(state): State<MeetState>, caller: Caller) -> Response 
     }
 }
 
+/// The meeting a join code belongs to, for who may join it (`may_join`).
 async fn join_code(caller: Caller, Path(code): Path<String>) -> Response {
     if let Err(response) = org_of(&caller) {
         return *response;
@@ -711,9 +713,14 @@ async fn join_code(caller: Caller, Path(code): Path<String>) -> Response {
         .one(&orm(&caller.db))
         .await
         .and_then(|row| row.map(row_json).transpose());
-    match row {
-        Ok(Some(row)) => Data(row).into_response(),
-        Ok(None) => ApiError::not_found("Meeting", None).into_response(),
+    let row = match row {
+        Ok(Some(row)) => row,
+        Ok(None) => return ApiError::not_found("Meeting", None).into_response(),
+        Err(error) => return internal(&error, "Failed to resolve join code"),
+    };
+    match may_join(&caller.db, &row, &caller.user_id).await {
+        Ok(true) => Data(row).into_response(),
+        Ok(false) => invite_only(),
         Err(error) => internal(&error, "Failed to resolve join code"),
     }
 }

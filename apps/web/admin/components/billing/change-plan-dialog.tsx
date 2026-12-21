@@ -359,13 +359,17 @@ function PaidNotes({ c, workspace, free }: Readonly<{ c: Copy; workspace: PlanDi
 /** The comp mode: the plan and seats (unless it keeps its paid plan) and the end date. */
 function CompSection({ c, workspace, offer, form, plans, touched, touch, refs }: SectionProps<CompForm>) {
   const d = c.planDialog;
-  const { billing } = workspace;
+  const { billing, account } = workspace;
   const problem = problemField(form.problem);
   const message = () => compProblemMessage(d, form.problem ?? 'until', form.range);
+  const warning = 'text-xs text-amber-600 dark:text-amber-400';
   return (
     <>
       <p className="text-sm text-muted-foreground">{d.comp.explain}</p>
-      {offer.comped && <p className="text-xs text-amber-600 dark:text-amber-400">{d.comp.replaces}</p>}
+      {offer.comped && <p className={warning}>{d.comp.replaces}</p>}
+      {offer.dropsRenewal && (
+        <p className={warning}>{fill(d.comp.dropsRenewal, { date: formatDay(account?.nextChargeAt) })}</p>
+      )}
       {form.withPlan ? (
         <>
           <PlanSelect id="plan-change-comp-plan" label={d.plan} plans={compPlanOptions(plans, billing.planId)} value={form.planId} onChange={form.setPlanId} />

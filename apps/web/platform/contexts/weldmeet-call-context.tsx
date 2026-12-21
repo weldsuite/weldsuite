@@ -15,6 +15,7 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import { createWeldmeetRecordingsApi } from '@weldsuite/app-api-client/domains/weldmeet-recordings';
 import type { RecordingAiOptionsInput } from '@weldsuite/app-api-client/schemas/weldmeet-recordings';
 import { apiUrl } from '@/lib/api/public-env';
+import { explainInviteOnly } from '@/lib/weldmeet/invite-only';
 import { consumeStartHandoff } from '@/lib/weldmeet/start-handoff';
 import { usePathname } from '@/lib/router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -1204,7 +1205,7 @@ export function WeldMeetCallProvider({ children }: Readonly<{ children: React.Re
 
       await initMeeting(authToken, type, audioOn, videoOn, initOpts);
     } catch (err) {
-      console.error('[WeldMeet] Failed to connect to meeting:', err);
+      if (!explainInviteOnly(err)) console.error('[WeldMeet] Failed to connect to meeting:', err);
       setStatus('idle');
     }
   }, [getClient, initMeeting, queryClient]);

@@ -779,6 +779,8 @@ export const weldmeet = {
     live: 'Live',
     meetingNotFound: 'Vergadering niet gevonden',
     meetingNotFoundHint: 'Controleer de code of link en probeer opnieuw.',
+    inviteOnly: 'Je bent niet uitgenodigd voor deze vergadering',
+    inviteOnlyHint: 'Alleen genodigden kunnen deelnemen. Vraag de organisator om je uit te nodigen.',
     meetingInOtherWorkspace: 'Deze vergadering hoort bij een andere werkruimte',
     meetingInOtherWorkspaceHint: 'Open de link om als gast deel te nemen.',
     openLink: 'Link openen',

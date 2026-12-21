@@ -3,11 +3,13 @@ import { en } from '@weldsuite/i18n/locales/en';
 import { nl } from '@weldsuite/i18n/locales/nl';
 import { companyColumns } from '@/app/weldcrm/companies/config/company-grid-config';
 import { personColumns } from '@/app/weldcrm/people/config/person-grid-config';
-import { CUSTOMER_STATUS_OPTIONS } from '@/app/settings/weldcrm/customer-statuses/constants';
 import {
+  BUILT_IN_STATUS_NAMES,
   columnLabelKey,
   customerStatusLabel,
+  isBuiltInStatus,
   isBuiltInStatusSlug,
+  statusLabel,
   translateColumnNames,
 } from './crm-labels';
 
@@ -32,9 +34,26 @@ describe('CRM labels', () => {
   });
 
   it.each(locales)('%s names every built-in customer status', (_name, tree) => {
-    for (const option of CUSTOMER_STATUS_OPTIONS) {
-      expect(lookup(tree, `crm.customerStatus.${option.value}`), option.value).toEqual(expect.any(String));
+    for (const slug of Object.keys(BUILT_IN_STATUS_NAMES)) {
+      expect(lookup(tree, `crm.customerStatus.${slug}`), slug).toEqual(expect.any(String));
     }
+  });
+
+  it('names the built-in names the server gives them in English', () => {
+    for (const [slug, name] of Object.entries(BUILT_IN_STATUS_NAMES)) {
+      expect(lookup(en as unknown as Tree, `crm.customerStatus.${slug}`)).toBe(name);
+    }
+  });
+
+  it('translates a workspace status while it keeps its built-in name', () => {
+    const t = (path: string) => `t:${path}`;
+    expect(isBuiltInStatus('churned')).toBe(true);
+    expect(isBuiltInStatus('on_hold')).toBe(false);
+    expect(statusLabel({ slug: 'churned', name: 'Churned' }, t)).toBe('t:crm.customerStatus.churned');
+    // Renamed, a built-in status reads as the workspace named it.
+    expect(statusLabel({ slug: 'churned', name: 'Lost' }, t)).toBe('Lost');
+    // A workspace's own status keeps its name, whatever it is.
+    expect(statusLabel({ slug: 'on_hold', name: 'Active' }, t)).toBe('Active');
   });
 
   it('translates built-in statuses by slug and keeps custom ones', () => {

@@ -1,6 +1,7 @@
 //! `/api/customer-statuses` (`routes/customer-statuses/index.ts`): the
-//! workspace's own customer lifecycle states (`crm_customer_statuses`).
-//! Slugs are unique per workspace; the built-in ones are reserved.
+//! workspace's customer lifecycle states (`crm_customer_statuses`), the
+//! built-in ones included (`weldsuite_crm_domain::customer_statuses`). Slugs
+//! are unique per workspace, and a built-in status keeps its slug.
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};
@@ -11,9 +12,11 @@ use sea_orm::{
     ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect,
 };
 use serde_json::{Map, Value, json};
+use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::{
     CUSTOMER_STATUS_CREATED, CUSTOMER_STATUS_DELETED, CUSTOMER_STATUS_UPDATED,
 };
+use weldsuite_crm_domain::customer_statuses::{ensure_built_ins, is_built_in};
 use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
@@ -24,9 +27,6 @@ use crate::schema::{self, OPT, REQ, Spec, int, partial, s, st};
 use crate::{Answer, Caller, CrmState, answer, validate};
 
 const LOG: &str = "customer-statuses";
-
-/// Slugs of the built-in statuses the client hardcodes.
-const BUILTIN_SLUGS: [&str; 5] = ["prospect", "active", "inactive", "churned", "blacklisted"];
 
 /// `createCustomerStatusSchema` without its slug, which has a regex.
 const NAME: Spec = Spec::new("name", st(Some(1), Some(60)), REQ);
@@ -105,22 +105,58 @@ async fn by_id(caller: &Caller, id: &str, live: bool) -> Result<Option<Value>, D
     row.map(|row| json(serde_json::to_value(row))).transpose()
 }
 
-/// A live status other than `except` with this slug.
-async fn slug_taken(caller: &Caller, slug: &str, except: Option<&str>) -> Result<bool, DbErr> {
+/// The status other than `except` with this slug, as `(id, deleted)`. Slugs
+/// are unique over deleted rows too (`crm_customer_statuses_slug_uniq`).
+async fn holder(
+    caller: &Caller,
+    slug: &str,
+    except: Option<&str>,
+) -> Result<Option<(String, bool)>, DbErr> {
     let mut find = statuses::Entity::find()
         .select_only()
         .column(Column::Id)
-        .filter(Column::Slug.eq(slug))
-        .filter(Column::DeletedAt.is_null());
+        .column(Column::DeletedAt)
+        .filter(Column::Slug.eq(slug));
     if let Some(except) = except {
         find = find.filter(Column::Id.ne(except));
     }
-    let found: Option<String> = find.into_tuple().one(&orm(&caller.db)).await?;
-    Ok(found.is_some())
+    let found: Option<(String, Option<PrimitiveDateTime>)> =
+        find.into_tuple().one(&orm(&caller.db)).await?;
+    Ok(found.map(|(id, deleted_at)| (id, deleted_at.is_some())))
+}
+
+/// The sort order after the last live status: where a new one goes, so it
+/// never takes the first place (the status new companies get) unasked.
+async fn next_sort_order(caller: &Caller) -> Result<i32, DbErr> {
+    let last: Option<i32> = statuses::Entity::find()
+        .select_only()
+        .column(Column::SortOrder)
+        .filter(Column::DeletedAt.is_null())
+        .order_by_desc(Column::SortOrder)
+        .into_tuple()
+        .one(&orm(&caller.db))
+        .await?;
+    Ok(last.map_or(0, |order| order.saturating_add(1)))
+}
+
+/// The body's `sortOrder`, or the place after the last live status.
+async fn sort_order_of(caller: &Caller, data: &Map<String, Value>) -> Result<i32, DbErr> {
+    match data
+        .get("sortOrder")
+        .and_then(Value::as_i64)
+        .and_then(|n| i32::try_from(n).ok())
+    {
+        Some(order) => Ok(order),
+        None => next_sort_order(caller).await,
+    }
 }
 
 pub(crate) async fn list(caller: Caller) -> Response {
-    let result = async { Ok(Data(ordered(&caller).await?).into_response()) }.await;
+    let result = async {
+        ensure_built_ins(&caller.db).await?;
+        Ok(Data(ordered(&caller).await?).into_response())
+    }
+    .await;
     answer(result, LOG, "Failed to list customer statuses")
 }
 
@@ -198,17 +234,17 @@ pub(crate) async fn create(
         Err(refusal) => return refusal.respond(LOG, "Invalid request body"),
     };
     let result = async {
+        // A built-in slug is taken by its row, deleted or not.
+        ensure_built_ins(&caller.db).await?;
         let slug = data.get("slug").and_then(Value::as_str).unwrap_or_default();
-        if BUILTIN_SLUGS.contains(&slug) {
-            return Ok(ApiError::conflict(format!("Slug '{slug}' is reserved")).into_response());
-        }
-        if slug_taken(&caller, slug, None).await? {
+        let held = holder(&caller, slug, None).await?;
+        if matches!(held, Some((_, false))) {
             return Ok(
                 ApiError::conflict(format!("Slug '{slug}' is already in use")).into_response(),
             );
         }
-        let id = generate_id("ccst");
         let now = utc_now();
+        let sort_order = sort_order_of(&caller, &data).await?;
         // `name` and `color` are required by the schema.
         let text = |key: &str| {
             data.get(key)
@@ -216,22 +252,35 @@ pub(crate) async fn create(
                 .unwrap_or_default()
                 .to_owned()
         };
-        statuses::Entity::insert(statuses::ActiveModel {
-            id: Set(id.clone()),
-            name: Set(text("name")),
-            slug: Set(slug.to_owned()),
-            color: Set(text("color")),
-            sort_order: Set(data
-                .get("sortOrder")
-                .and_then(Value::as_i64)
-                .and_then(|n| i32::try_from(n).ok())
-                .unwrap_or(0)),
-            created_at: Set(now),
-            updated_at: Set(now),
-            ..Default::default()
-        })
-        .exec_without_returning(&orm(&caller.db))
-        .await?;
+        let id = if let Some((id, _)) = held {
+            // A deleted status with this slug comes back, a built-in one
+            // included: the slug is still its row's.
+            statuses::Entity::update_many()
+                .col_expr(Column::DeletedAt, Expr::value(None::<PrimitiveDateTime>))
+                .col_expr(Column::Name, Expr::value(text("name")))
+                .col_expr(Column::Color, Expr::value(text("color")))
+                .col_expr(Column::SortOrder, Expr::value(sort_order))
+                .col_expr(Column::UpdatedAt, Expr::value(now))
+                .filter(Column::Id.eq(id.as_str()))
+                .exec(&orm(&caller.db))
+                .await?;
+            id
+        } else {
+            let id = generate_id("ccst");
+            statuses::Entity::insert(statuses::ActiveModel {
+                id: Set(id.clone()),
+                name: Set(text("name")),
+                slug: Set(slug.to_owned()),
+                color: Set(text("color")),
+                sort_order: Set(sort_order),
+                created_at: Set(now),
+                updated_at: Set(now),
+                ..Default::default()
+            })
+            .exec_without_returning(&orm(&caller.db))
+            .await?;
+            id
+        };
         let row = by_id(&caller, &id, false).await?;
         caller.publish(
             &state,
@@ -262,11 +311,23 @@ pub(crate) async fn update(
         let Some(existing) = by_id(&caller, &id, true).await? else {
             return Ok(ApiError::not_found("Customer status", Some(&id)).into_response());
         };
-        if let Some(slug) = data.get("slug").and_then(Value::as_str) {
-            if BUILTIN_SLUGS.contains(&slug) {
-                return Ok(ApiError::conflict(format!("Slug '{slug}' is reserved")).into_response());
+        let current = existing
+            .get("slug")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        if let Some(slug) = data
+            .get("slug")
+            .and_then(Value::as_str)
+            .filter(|s| *s != current)
+        {
+            // Records store the slug; a built-in's is what the platform
+            // relies on, so only its name, colour and place change.
+            if is_built_in(current) {
+                return Ok(ApiError::bad_request("A built-in status keeps its slug")
+                    .with_details(json!({ "field": "slug" }))
+                    .into_response());
             }
-            if slug_taken(&caller, slug, Some(&id)).await? {
+            if holder(&caller, slug, Some(&id)).await?.is_some() {
                 return Ok(
                     ApiError::conflict(format!("Slug '{slug}' is already in use")).into_response(),
                 );

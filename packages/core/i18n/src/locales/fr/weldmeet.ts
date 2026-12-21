@@ -782,6 +782,8 @@ export const weldmeet = {
     live: 'En direct',
     meetingNotFound: 'Réunion introuvable',
     meetingNotFoundHint: 'Vérifiez le code ou le lien et réessayez.',
+    inviteOnly: "Vous n'êtes pas invité à cette réunion",
+    inviteOnlyHint: "Seules les personnes invitées peuvent la rejoindre. Demandez à l'organisateur de vous inviter.",
     meetingInOtherWorkspace: 'Cette réunion appartient à un autre espace de travail',
     meetingInOtherWorkspaceHint: 'Ouvrez le lien pour la rejoindre en tant qu’invité.',
     openLink: 'Ouvrir le lien',

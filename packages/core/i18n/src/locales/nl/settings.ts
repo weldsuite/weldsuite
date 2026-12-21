@@ -2516,13 +2516,6 @@ export const settings = {
         openMenu: 'Menu openen',
         menuEdit: 'Bewerken',
         menuDelete: 'Verwijderen',
-        builtin: {
-          prospect: 'Prospect',
-          active: 'Actief',
-          inactive: 'Inactief',
-          churned: 'Vertrokken',
-          blacklisted: 'Op de zwarte lijst',
-        },
       },
     },
 

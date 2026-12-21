@@ -1890,7 +1890,6 @@
   "Slide": "Slayt",
   "Slug '{0}' is already in use": "'{0}' kısa adı zaten kullanımda",
   "Slug '{0}' is already taken": "'{0}' kısa adı zaten alınmış",
-  "Slug '{0}' is reserved": "'{0}' kısa adı ayrılmış",
   "Slug is already taken": "Kısa ad zaten alınmış",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Akıllı listeler henüz burada kullanılamaz. Elle doldurduğunuz bir liste seçin.",
   "Snooze time must be in the future": "Erteleme zamanı gelecekte olmalı",

@@ -9,14 +9,18 @@ WeldCRM's settings are in **Settings → Apps → WeldCRM**. They have three tab
 
 ## Customer statuses
 
-Every company and person has a status. WeldCRM comes with five built-in statuses that cannot be changed: Prospect, Active, Inactive, Churned and Blacklisted. Add your own for the stages your customers go through.
+Every company and person has a status. WeldCRM starts with five built-in statuses: Prospect, Active, Inactive, Churned and Blacklisted. Rename, recolor or delete them, and add your own for the stages your customers go through.
 
 1. Click **Add status**.
 2. Enter a **Name**, such as On hold.
 3. Check the **Slug**: a short code made of lowercase letters, numbers and underscores, such as `on_hold`. It must not be used by another status.
 4. Pick a **Color** and click **Create status**.
 
-Drag custom statuses to change their order. Edit or delete one from its row. When you delete a status, records that have it keep the value, shown as a plain badge.
+Drag statuses to change their order. A new company gets the status at the top, unless you pick another one.
+
+Edit or delete a status from its row. A built-in status keeps its slug, because companies and people store it; you can change its name and color. While you keep its original name, everyone sees it in their own language.
+
+When you delete a status, records that have it keep the value, shown as a plain badge. To bring a deleted status back, add a status with the same slug.
 
 You need permission to manage settings to change statuses.
 

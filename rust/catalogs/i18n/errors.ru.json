@@ -1892,7 +1892,6 @@
   "Slide": "Слайд",
   "Slug '{0}' is already in use": "Адрес «{0}» уже используется",
   "Slug '{0}' is already taken": "Адрес «{0}» уже занят",
-  "Slug '{0}' is reserved": "Адрес «{0}» зарезервирован",
   "Slug is already taken": "Адрес уже занят",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Смарт-списки здесь пока нельзя использовать. Выберите список, который заполняете вручную.",
   "Snooze time must be in the future": "Время отсрочки должно быть в будущем",

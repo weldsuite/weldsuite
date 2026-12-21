@@ -2079,6 +2079,7 @@ export const admin = {
         explain: 'Een comp maakt de werkruimte gratis: zolang die loopt wordt er niets afgeschreven, en de credits van het plan komen gewoon.',
         replaces: 'Dit vervangt de comp die de werkruimte nu heeft.',
         keepsPaidPlan: 'De werkruimte houdt {plan} met {seats} gebruikers; verlengingen schrijven niets af zolang de comp loopt.',
+        dropsRenewal: 'De werkruimte heeft geen betaalmethode bij Mollie, dus de comp vervangt de verlenging van {date}. Als de comp eindigt, eindigt het plan zoals bij elke werkruimte die niet betaalt.',
         until: 'Gratis tot (optioneel)',
         untilHint: 'JJJJ-MM-DD. Laat leeg om de werkruimte gratis te houden tot je de comp beëindigt.',
         submit: 'Gratis maken',

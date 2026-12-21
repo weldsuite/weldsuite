@@ -773,7 +773,7 @@ export const weldpanel = {
       },
     },
     maskingLabel: 'Enmascaramiento',
-    maskingDescription: 'Qué se oculta en las grabaciones de sesión y en el texto capturado de los elementos pulsados. Los campos de contraseña siempre se enmascaran.',
+    maskingDescription: 'Qué se oculta en las grabaciones de sesión y en el texto capturado de los elementos pulsados. Las contraseñas, los campos de tarjeta y los campos sensibles como el correo electrónico, el teléfono y el IBAN siempre se enmascaran.',
     masking: {
       strict: {
         label: 'Estricto',
@@ -781,11 +781,11 @@ export const weldpanel = {
       },
       balanced: {
         label: 'Equilibrado',
-        description: 'Enmascara todos los campos de entrada. El texto de la página sigue visible.',
+        description: 'Enmascara todos los campos de entrada y el texto escrito en áreas editables. El texto de la página sigue visible.',
       },
       relaxed: {
         label: 'Flexible',
-        description: 'Enmascara solo los campos de contraseña y los campos que marques como sensibles.',
+        description: 'Muestra la mayoría de los campos de entrada. Las contraseñas, los campos de tarjeta, los campos sensibles como el correo electrónico y el IBAN, y los campos que marques siguen enmascarados.',
       },
     },
     excludedLabel: 'Páginas excluidas',
