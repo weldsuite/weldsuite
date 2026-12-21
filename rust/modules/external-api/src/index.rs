@@ -14,7 +14,7 @@ use weldsuite_kit::ApiError;
 use crate::session::{ApiSession, Key, internal, internal_with};
 
 /// Every object group the public API documents, in the worker's order.
-const ENDPOINTS: [&str; 90] = [
+const ENDPOINTS: [&str; 91] = [
     "/v1/accounting-contacts",
     "/v1/accounting-documents",
     "/v1/accounting-entities",
@@ -94,6 +94,7 @@ const ENDPOINTS: [&str; 90] = [
     "/v1/social-media",
     "/v1/social-posts",
     "/v1/sprints",
+    "/v1/square",
     "/v1/tax-rates",
     "/v1/task-comments",
     "/v1/task-tags",

@@ -68,6 +68,7 @@ mod settings;
 mod simple;
 mod social;
 mod social_posts;
+mod square;
 mod table;
 #[rustfmt::skip]
 mod tables_gen;
@@ -263,7 +264,7 @@ where
         router
     };
     let router = if mounts("connect") {
-        connect::routes(router)
+        square::routes(connect::routes(router))
     } else {
         router
     };

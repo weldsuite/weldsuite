@@ -25,6 +25,7 @@ const LOGOS: Readonly<Record<string, { src: string; invert?: boolean; size?: str
   // The `atlassian` service is Bitbucket.
   atlassian: { src: iconify('bitbucket') },
   shopify: { src: iconify('shopify'), size: 'h-[22px] w-[22px]' },
+  square: { src: 'https://icons.duckduckgo.com/ip3/squareup.com.ico', size: 'h-6 w-6 rounded-[4px]' },
   twilio: { src: iconify('twilio-icon') },
   notion: { src: iconify('notion-icon'), invert: true },
   airtable: { src: iconify('airtable') },

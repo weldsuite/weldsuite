@@ -22,6 +22,8 @@ fn aliased_module(object: &str) -> Option<&'static str> {
         // WeldDesk's BI connector: the OData feed of helpdesk tables.
         "odata" => Some("desk"),
         "quotes" => Some("crm"),
+        // The Square connector's calls (ADR INT-015).
+        "square" => Some("connect"),
         _ => None,
     }
 }
