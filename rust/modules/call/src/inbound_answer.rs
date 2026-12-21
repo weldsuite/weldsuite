@@ -14,6 +14,7 @@
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
 use http::StatusCode;
+use sea_orm::prelude::TimeDateTime;
 use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::json;
@@ -22,6 +23,7 @@ use weldsuite_db::orm;
 use weldsuite_kit::{ApiError, Data, NoContent};
 use weldsuite_ports::call_rooms::CallParticipant;
 use weldsuite_schema::tenant::desk_phone_call_legs as legs;
+use weldsuite_schema::tenant::voip_calls;
 
 use crate::call_rooms::member_identity;
 use crate::desk_phone_legs::claim_call;
@@ -46,6 +48,18 @@ fn not_ringing_for_you() -> Response {
         "This call is not ringing for you",
     )
     .into_response()
+}
+
+/// Whether a member has answered the call, as the database has it now.
+async fn answered(caller: &Caller, call_id: &str) -> Result<bool, String> {
+    let at: Option<Option<TimeDateTime>> = voip_calls::Entity::find_by_id(call_id)
+        .select_only()
+        .column(voip_calls::Column::AgentAnsweredAt)
+        .into_tuple()
+        .one(&orm(&caller.db))
+        .await
+        .map_err(|error| error.to_string())?;
+    Ok(matches!(at, Some(Some(_))))
 }
 
 /// The member's legs of the call, with their status: `(id, status)`.
@@ -91,8 +105,10 @@ pub(crate) async fn answer(
         // Only a member whose own leg rings may answer.
         let mine = legs_of(&caller, &call_id).await?;
         let Some((leg_id, _)) = mine.iter().find(|(_, status)| status == "ringing") else {
-            // A leg that ended because a colleague got there first.
-            return Ok(if !mine.is_empty() && live.call.agent_answered_at.is_some() {
+            // A leg that ended because a colleague got there first. The call
+            // read above may predate that colleague's claim (two members
+            // answering at once), so ask the database again.
+            return Ok(if !mine.is_empty() && answered(&caller, &call_id).await? {
                 already_answered()
             } else {
                 not_ringing_for_you()
