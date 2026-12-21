@@ -9,7 +9,9 @@
 // - **Comp:** any workspace gets a plan free of charge (ADR BILL-011), until a
 //   date or open-ended. A workspace paying through Mollie keeps its paid plan
 //   and seats under a comp (renewals charge nothing until it ends), so it is
-//   comped without a plan or seats.
+//   comped without a plan or seats. Paying means a payment method on Mollie:
+//   a workspace that moved from Global renews there without one until its
+//   billing owners add it, and a comp with a plan drops that renewal.
 
 import { parseMajorUnitsToCents } from './billing-format';
 import type { MollieBillingAccount, PlanOption, WorkspaceBilling } from './billing-types';
@@ -23,6 +25,8 @@ export interface PlanChangeOffer {
   paidBlock: PaidChangeBlock | null;
   /** The workspace pays through Mollie: a comp keeps its plan and seats. */
   payingThroughMollie: boolean;
+  /** It renews on Mollie without a payment method: a comp drops that renewal. */
+  dropsRenewal: boolean;
   /** A comp is in force (and may be ended). */
   comped: boolean;
 }
@@ -40,12 +44,18 @@ export function planChangeOffer(
   now: Date,
 ): PlanChangeOffer {
   const comped = compActive(billing, now);
-  const payingThroughMollie = account !== null && account.nextChargeAt !== null;
+  const renews = account !== null && account.nextChargeAt !== null;
+  const payingThroughMollie = renews && hasPaymentMethod(account);
   let paidBlock: PaidChangeBlock | null = null;
   if (!account || !canAdjustSeatPrice(account, billing, now)) paidBlock = 'not_paying';
   else if (account.pastDue) paidBlock = 'past_due';
   else if (comped) paidBlock = 'comped';
-  return { paidBlock, payingThroughMollie, comped };
+  return { paidBlock, payingThroughMollie, dropsRenewal: renews && !payingThroughMollie, comped };
+}
+
+/** A Mollie customer and mandate that renewals can charge. */
+function hasPaymentMethod(account: MollieBillingAccount | null): boolean {
+  return account?.customerId != null && account.mandateId != null;
 }
 
 /** The plans a paid change may move to: every plan but Free, in EUR. */

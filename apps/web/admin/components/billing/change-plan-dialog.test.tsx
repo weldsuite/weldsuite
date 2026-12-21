@@ -278,6 +278,29 @@ describe('ChangePlanDialog, comp', () => {
     });
   });
 
+  it('comps a workspace renewing on Mollie without a payment method with a plan and seats', async () => {
+    server.compWorkspace.mockResolvedValue({ ok: true, data: null });
+    // Moved from Global, past its renewal with no card added.
+    const html = render({
+      account: account({ customerId: null, mandateId: null, mandateMethod: null, mandateLabel: null }),
+      billing: { subscriptionStatus: 'past_due', currentPeriodEnd: '2020-01-14T10:00:00.000Z' },
+    });
+    expect(html).toContain(d.comp.explain);
+    expect(html).toContain('the comp replaces its renewal on 14 Jan 2099');
+    expect(html).not.toContain('It keeps Business');
+    expect(seen.inputs['plan-change-comp-seats'].value).toBe('3');
+    expect(seen.dialog?.submitLabel).toBe(d.comp.submit);
+    expect(html).toContain('data-value="plan_scale"');
+    await seen.dialog!.onSubmit('Partner');
+    expect(server.compWorkspace).toHaveBeenCalledWith({
+      workspaceId: 'ws_acme',
+      planId: 'plan_business',
+      seats: 3,
+      until: null,
+      reason: 'Partner',
+    });
+  });
+
   it('refuses an end date that has passed', async () => {
     render({ account: null, billing: { comp: { ...comp, endsAt: '2020-01-01T00:00:00.000Z' } } });
     await expect(seen.dialog!.onSubmit('Partner')).resolves.toEqual({ ok: false, error: d.errors.until });

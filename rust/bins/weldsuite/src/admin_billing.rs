@@ -6,7 +6,10 @@
 //!   latest charges and invoices.
 //! - `comp <workspace> [--plan <id|slug>] [--seats <n>] [--until <date>]`:
 //!   a complimentary plan (BILL-011): the renewal job charges nothing and
-//!   still grants the plan's credits; it ends the comp on `--until`.
+//!   still grants the plan's credits; it ends the comp on `--until`. A
+//!   workspace paying through Mollie keeps its plan and seats; one renewing
+//!   there without a payment method loses that renewal to `--plan` or
+//!   `--seats`.
 //! - `uncomp <workspace>`: ends the comp now; without a paid subscription
 //!   under it the workspace goes to Free.
 //! - `plan <workspace> --plan <id|slug> [--seats <n>] --price <cents>`: a
@@ -222,21 +225,44 @@ async fn summary_document(master: &PgPool, workspace_id: &str) -> sqlx::Result<O
 }
 
 /// `select exists (select 1 from billing_accounts where workspace_id = $1
-/// and next_charge_at is not null)`: whether the workspace pays for its plan
-/// through Mollie.
+/// and next_charge_at is not null)`: whether the workspace renews on Mollie,
+/// with a payment method or without one.
+async fn renews_on_mollie<C: ConnectionTrait>(db: &C, workspace_id: &str) -> Result<bool, DbErr> {
+    renewing_account(db, workspace_id, false).await
+}
+
+/// [`renews_on_mollie`] `and customer_id is not null and mandate_id is not
+/// null`: whether the workspace pays for its plan through Mollie. A
+/// workspace that moved from Global renews without a payment method until
+/// its billing owners add one (`weldsuite_core_billing::moved`).
 async fn pays_through_mollie<C: ConnectionTrait>(
     db: &C,
     workspace_id: &str,
 ) -> Result<bool, DbErr> {
+    renewing_account(db, workspace_id, true).await
+}
+
+/// `select exists (select 1 from billing_accounts where workspace_id = $1
+/// and next_charge_at is not null)`, and with `with_method` a Mollie
+/// customer and mandate to charge.
+async fn renewing_account<C: ConnectionTrait>(
+    db: &C,
+    workspace_id: &str,
+    with_method: bool,
+) -> Result<bool, DbErr> {
     use billing_accounts::{Column, Entity};
+    let mut condition = Condition::all()
+        .add(Column::WorkspaceId.eq(workspace_id))
+        .add(Column::NextChargeAt.is_not_null());
+    if with_method {
+        condition = condition
+            .add(Column::CustomerId.is_not_null())
+            .add(Column::MandateId.is_not_null());
+    }
     let account = Query::select()
         .expr(Expr::val(1))
         .from(Entity)
-        .cond_where(
-            Condition::all()
-                .add(Column::WorkspaceId.eq(workspace_id))
-                .add(Column::NextChargeAt.is_not_null()),
-        )
+        .cond_where(condition)
         .to_owned();
     let mut select = Query::select();
     select.expr_as(Expr::exists(account), Alias::new("paying"));
@@ -284,6 +310,40 @@ async fn grant_comp(
     update
         .col_expr(Column::UpdatedAt, Expr::current_timestamp())
         .filter(Column::Id.eq(workspace_id))
+        .exec(db)
+        .await?;
+    Ok(())
+}
+
+/// The comp's writes to the billing account (`update billing_accounts set …
+/// where workspace_id = $1`). A comp pays what is open: nothing stays past
+/// due under it. With `drops_renewal`, the renewal ends too, as
+/// `weldsuite_core_billing`'s `account::end` ends it: no next charge, seat
+/// price or scheduled change; the customer and mandate stay.
+async fn settle_account_for_comp(
+    db: &OrmConn<'_>,
+    workspace_id: &str,
+    drops_renewal: bool,
+) -> Result<(), DbErr> {
+    use billing_accounts::{Column, Entity};
+    let no_time = || Expr::value(Option::<time::PrimitiveDateTime>::None);
+    let no_text = || Expr::value(Option::<String>::None);
+    let mut update = Entity::update_many()
+        .col_expr(Column::PastDueSince, no_time())
+        .col_expr(Column::PastDuePaymentId, no_text())
+        .col_expr(Column::DunningRemindedAt, no_time());
+    if drops_renewal {
+        let no_number = || Expr::value(Option::<i32>::None);
+        update = update
+            .col_expr(Column::NextChargeAt, no_time())
+            .col_expr(Column::UnitAmount, no_number())
+            .col_expr(Column::ScheduledPlanId, no_text())
+            .col_expr(Column::ScheduledSeats, no_number())
+            .col_expr(Column::ScheduledCycle, no_text());
+    }
+    update
+        .col_expr(Column::UpdatedAt, Expr::current_timestamp())
+        .filter(Column::WorkspaceId.eq(workspace_id))
         .exec(db)
         .await?;
     Ok(())
@@ -440,15 +500,27 @@ pub(crate) async fn execute_with(
             // the comp can't change plan or seats: uncomp would resume billing
             // the comped plan at the paid plan's seat price.
             let paying = pays_through_mollie(&orm(master), &found.id).await?;
-            if paying && (plan_id.is_some() || seats.is_some()) {
+            let replaces_plan = plan_id.is_some() || seats.is_some();
+            if paying && replaces_plan {
                 return Err(StaffError::Refused(format!(
                     "{} pays for its plan through Mollie. Comp it without --plan and --seats \
                      (it then pays nothing until the comp ends), or have its plan changed first.",
                     found.name
                 )));
             }
+            // One renewing on Mollie without a payment method (it moved from
+            // Global and never added one) has no paid plan to keep: a comp
+            // with a plan or seats drops that renewal, for the same reason,
+            // and the comp's end then ends the plan as for any workspace
+            // that doesn't pay.
+            let drops_renewal = replaces_plan && renews_on_mollie(&orm(master), &found.id).await?;
             let ends = until.as_ref().map(|date| format!("{date}T23:59:59.999Z"));
-            let details = json!({ "plan": plan_id, "seats": seats, "until": ends });
+            let details = json!({
+                "plan": plan_id,
+                "seats": seats,
+                "until": ends,
+                "droppedRenewal": drops_renewal,
+            });
             if dry_run {
                 return Ok(format!(
                     "Would comp {} ({}): {details}\n",
@@ -477,27 +549,7 @@ pub(crate) async fn execute_with(
             // plan's end paused.
             weldsuite_core_billing::addons::resume_inboxes(&mut tx, &found.id).await?;
             let db = OrmConn::new(&mut tx);
-            // A comp pays what is open: nothing stays past due under it.
-            billing_accounts::Entity::update_many()
-                .col_expr(
-                    billing_accounts::Column::PastDueSince,
-                    Expr::value(Option::<time::PrimitiveDateTime>::None),
-                )
-                .col_expr(
-                    billing_accounts::Column::PastDuePaymentId,
-                    Expr::value(Option::<String>::None),
-                )
-                .col_expr(
-                    billing_accounts::Column::DunningRemindedAt,
-                    Expr::value(Option::<time::PrimitiveDateTime>::None),
-                )
-                .col_expr(
-                    billing_accounts::Column::UpdatedAt,
-                    Expr::current_timestamp(),
-                )
-                .filter(billing_accounts::Column::WorkspaceId.eq(&found.id))
-                .exec(&db)
-                .await?;
+            settle_account_for_comp(&db, &found.id, drops_renewal).await?;
             workspaces::Entity::update_many()
                 .col_expr(
                     workspaces::Column::SubscriptionStatus,
@@ -548,7 +600,9 @@ pub(crate) async fn execute_with(
             };
             let mut tx = master.begin().await?;
             let db = OrmConn::new(&mut tx);
-            let paying = pays_through_mollie(&db, &found.id).await?;
+            // A renewal under the comp goes on after it, paid or asking for
+            // a payment method.
+            let paying = renews_on_mollie(&db, &found.id).await?;
             let no_time = || Expr::value(Option::<time::PrimitiveDateTime>::None);
             let no_text = || Expr::value(Option::<String>::None);
             workspaces::Entity::update_many()
