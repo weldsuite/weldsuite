@@ -29,6 +29,8 @@ use weldsuite_schema::tenant::meeting_sessions::{self, Column as Session};
 use weldsuite_schema::tenant::{meetings, workspace_members};
 use weldsuite_video_rooms::{NewParticipant, RoomOptions, member_preset};
 
+use crate::attendees;
+use crate::guest::{invite_only, is_invited};
 use crate::js::{js_limit, js_slice, now_ms, parse_ms, query_param, sql_limit, text, truthy};
 use crate::lifecycle::{self, EndIfEmpty, Env};
 use crate::participants::{self, AvatarStore, Input, Link};
@@ -557,6 +559,12 @@ async fn start_session(
     if text(&meeting, "status") == Some("cancelled") {
         return Ok(ApiError::bad_request("Meeting is cancelled").into_response());
     }
+    if !may_join(db, &meeting, &caller.user_id)
+        .await
+        .map_err(|e| e.to_string())?
+    {
+        return Ok(invite_only());
+    }
     let env = lifecycle_env(state, caller);
     if let Some(active) = text(&meeting, "activeSessionId").filter(|a| !a.is_empty()) {
         let ok = stale_session_or_conflict(state, &env, db, org, meeting_id, active)
@@ -742,6 +750,33 @@ async fn stale_session_or_conflict(
 
 // ── POST /:id/join ─────────────────────────────────────────────────────────
 
+/// Whether "Who can join" (`accessType`) lets this member in. Every member,
+/// unless the meeting is for invited people only: then its organizer and who
+/// was invited, whatever their role (an admin is invited like anyone else).
+pub(crate) async fn may_join(db: &PgPool, meeting: &Value, user_id: &str) -> Result<bool, DbErr> {
+    if admits(meeting, user_id, "") {
+        return Ok(true);
+    }
+    let email: Option<Option<String>> = workspace_members::Entity::find()
+        .select_only()
+        .column(workspace_members::Column::Email)
+        .filter(workspace_members::Column::UserId.eq(user_id))
+        .into_tuple()
+        .one(&orm(db))
+        .await?;
+    let email = attendees::normalize_email(email.flatten().as_deref());
+    Ok(admits(meeting, user_id, &email))
+}
+
+/// [`may_join`]'s rule for a member with this (lowercase) email, empty when
+/// not known. An attendee a calendar event added has an email and no user id.
+fn admits(meeting: &Value, user_id: &str, email: &str) -> bool {
+    text(meeting, "accessType") != Some("invited_only")
+        || text(meeting, "organizerId") == Some(user_id)
+        || attendees::is_invited_member(&attendees::stored(meeting), user_id)
+        || (!email.is_empty() && is_invited(meeting, email))
+}
+
 /// `checkJoinPolicy(meeting, session, userId)`.
 fn join_policy(meeting: &Value, session: &Value, user_id: &str) -> Option<&'static str> {
     if truthy(meeting.get("lockAfterStart")) && text(session, "status") == Some("active") {
@@ -855,6 +890,13 @@ async fn join_session(
     let meeting = lifecycle::meeting_row(db, &meeting_id)
         .await
         .map_err(|e| e.to_string())?;
+    if let Some(meeting) = &meeting
+        && !may_join(db, meeting, &caller.user_id)
+            .await
+            .map_err(|e| e.to_string())?
+    {
+        return Ok(invite_only());
+    }
     // Live transcription (billed per speaker minute) only with live captions on.
     let captions = meeting
         .as_ref()
@@ -1560,6 +1602,37 @@ mod tests {
     use sea_orm::{DbBackend, QueryTrait};
 
     use super::*;
+
+    #[test]
+    fn invited_only_admits_the_organizer_and_who_was_invited() {
+        let meeting = |access: &str| {
+            json!({
+                "accessType": access,
+                "organizerId": "u_host",
+                "attendees": [
+                    { "userId": "u_ann", "email": "ann@x.io" },
+                    { "userId": "", "email": "Bob@x.io" },
+                    { "userId": "u_walk", "email": "walk@x.io", "source": "walk_in" },
+                ],
+            })
+        };
+        for access in ["workspace", "anyone_with_link"] {
+            assert!(admits(&meeting(access), "u_other", "other@x.io"));
+        }
+        let invited = meeting("invited_only");
+        assert!(admits(&invited, "u_host", ""));
+        assert!(admits(&invited, "u_ann", ""));
+        // By address: the entry of a calendar event's attendee.
+        assert!(admits(&invited, "u_bob", "bob@x.io"));
+        assert!(!admits(&invited, "u_bob", ""));
+        // Having walked in as a guest is no invitation.
+        assert!(!admits(&invited, "u_walk", "walk@x.io"));
+        assert!(!admits(&invited, "u_other", "other@x.io"));
+        let nobody =
+            json!({ "accessType": "invited_only", "organizerId": "u_host", "attendees": null });
+        assert!(admits(&nobody, "u_host", ""));
+        assert!(!admits(&nobody, "u_other", "other@x.io"));
+    }
 
     #[test]
     fn a_removed_guest_joins_the_stored_list() {

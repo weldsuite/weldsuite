@@ -110,7 +110,9 @@ paths:
   /api/meetings/join/{code}:
     get:
       operationId: getMeetingByJoinCode
-      summary: The meeting a join code (`wm-abc-def-ghi`) belongs to.
+      summary: |
+        The meeting a join code (`wm-abc-def-ghi`) belongs to. 403
+        `INVITE_ONLY` when only invited people can join and the caller isn't one.
       parameters:
         - name: code
           in: path
@@ -249,7 +251,10 @@ paths:
   /api/meeting-sessions/start:
     post:
       operationId: startSession
-      summary: Start a meeting's session. With `join=true` the caller joins it too and gets the room's token.
+      summary: |
+        Start a meeting's session. With `join=true` the caller joins it too and
+        gets the room's token. 403 `INVITE_ONLY` when only invited people can
+        join and the caller isn't one.
       parameters:
         - name: join
           in: query
@@ -277,7 +282,8 @@ paths:
       summary: |
         Join a running session: the room's token. While the host must join
         first and hasn't, `status` is `waiting` with a `reason` and no token.
-        403 when the meeting is locked.
+        403 when the meeting is locked, and 403 `INVITE_ONLY` when only invited
+        people can join and the caller isn't one.
       parameters:
         - $ref: '#/components/parameters/SessionId'
       responses:
