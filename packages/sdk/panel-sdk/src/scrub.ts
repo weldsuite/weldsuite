@@ -62,7 +62,7 @@ export function isSecretParam(name: string, value: string): boolean {
     .split(/[^a-z0-9]+/);
   const squashed = name.toLowerCase().replace(/[^a-z0-9]/g, '');
   return (
-    words.some((w) => SECRET_WORDS.indexOf(w) >= 0) ||
+    words.some((w) => SECRET_WORDS.includes(w)) ||
     SECRET_SUFFIXES.some((s) => squashed.endsWith(s)) ||
     value.split(/\s+/).some(emailWord)
   );
@@ -98,7 +98,7 @@ function scrubParams(params: string): string {
 export function scrubUrl(url: string): string {
   // `https://user:pass@host/`: drop the user info.
   let out = url.replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/?#]*@/i, '$1');
-  if (out.indexOf('=') < 0) return out;
+  if (!out.includes('=')) return out;
   const hashAt = out.indexOf('#');
   let hash = hashAt < 0 ? '' : out.slice(hashAt);
   out = hashAt < 0 ? out : out.slice(0, hashAt);
@@ -107,7 +107,7 @@ export function scrubUrl(url: string): string {
   if (hash) {
     const hq = hash.indexOf('?');
     if (hq >= 0) hash = hash.slice(0, hq + 1) + scrubParams(hash.slice(hq + 1));
-    else if (hash.indexOf('=') >= 0) hash = `#${scrubParams(hash.slice(1))}`;
+    else if (hash.includes('=')) hash = `#${scrubParams(hash.slice(1))}`;
   }
   return out + hash;
 }

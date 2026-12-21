@@ -84,7 +84,7 @@ function autocompleteTokens(el: Element): string[] {
 function fieldWords(el: Element): string {
   const parts = [el.getAttribute('name'), el.id, el.getAttribute('aria-label'), el.getAttribute('placeholder')];
   const labels = (el as HTMLInputElement).labels;
-  if (labels) for (let i = 0; i < labels.length; i++) parts.push(labels[i].textContent);
+  if (labels) for (const label of labels) parts.push(label.textContent);
   const text = parts.join(' ').replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2').toLowerCase();
   return ` ${text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 }
@@ -132,8 +132,8 @@ const SENSITIVE_AUTOCOMPLETE = /^(?:email|tel(?:-.*)?|username|one-time-code|bda
 export function neverShown(el: Element, words = fieldWords(el)): boolean {
   return (
     (el as HTMLInputElement).type === 'password' ||
-    el.hasAttribute('data-rr-is-password') ||
-    autocompleteTokens(el).some((t) => t === 'current-password' || t === 'new-password' || t.indexOf('cc-') === 0) ||
+    (el as HTMLElement).dataset?.rrIsPassword !== undefined ||
+    autocompleteTokens(el).some((t) => t === 'current-password' || t === 'new-password' || t.startsWith('cc-')) ||
     hasPhrase(words, PASSWORD_WORDS) ||
     hasPhrase(words, CARD_WORDS)
   );
