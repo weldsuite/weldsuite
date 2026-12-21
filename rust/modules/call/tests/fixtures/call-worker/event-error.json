@@ -1,0 +1,9 @@
+{
+  "room": "in-31201234567-abc123",
+  "type": "error",
+  "commandId": "cmd_03",
+  "message": "audio fetch failed: status 404",
+  "seq": 7,
+  "workerId": "weldsuite-call-worker-7d9c5b6f4-x2k8p",
+  "workerUrl": "http://10.42.3.17:8090"
+}

@@ -464,6 +464,17 @@ describe('PhoneNumberSettingsClient', () => {
         );
       });
 
+      it('says a DIDWW number without a WeldDesk route rings its assignee, then takes a voicemail', async () => {
+        await openSettings(phone());
+        expect(await screen.findByTestId('phone-number-routing-hint')).toHaveTextContent(tp.editDialog.routingHint);
+      });
+
+      it('shows no routing hint for a number of another provider', async () => {
+        await openSettings(phone({ provider: 'telnyx' }));
+        expect(await screen.findByLabelText(tp.editDialog.displayNameLabel)).toBeInTheDocument();
+        expect(screen.queryByTestId('phone-number-routing-hint')).not.toBeInTheDocument();
+      });
+
       it.each([
         ['where the install records no calls', phone(), false],
         ['for a number of another provider', phone({ provider: 'telnyx' }), true],

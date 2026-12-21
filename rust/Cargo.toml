@@ -7,6 +7,9 @@
 [workspace]
 resolver = "3"
 members = ["bins/*", "crates/*", "modules/*"]
+# The call worker is its own workspace (own lock file and CI job): its LiveKit
+# SDK downloads and links libwebrtc, which no other crate should build.
+exclude = ["bins/call-worker"]
 
 [workspace.package]
 version = "0.0.0"

@@ -3076,6 +3076,7 @@ export const settings = {
         displayNameDescription: 'Geef dit nummer een herkenbare naam',
         recordCallsLabel: 'Gesprekken opnemen',
         recordCallsDescription: 'Gesprekken vanaf dit nummer worden opgenomen en bij het gesprek bewaard, waar ze uitgeschreven kunnen worden. Laat de mensen die je belt dat weten.',
+        routingHint: 'Een carriernummer zonder WeldDesk-route laat de persoon overgaan aan wie het is toegewezen en neemt daarna een voicemail op.',
         cancel: 'Annuleren',
         save: 'Opslaan',
         saving: 'Opslaan...',

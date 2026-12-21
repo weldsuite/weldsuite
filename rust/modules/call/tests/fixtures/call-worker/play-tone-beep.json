@@ -1,0 +1,6 @@
+{
+  "commandId": "cmd_02",
+  "source": { "kind": "tone", "name": "beep" },
+  "loop": false,
+  "interruptOnDigit": false
+}

@@ -21,6 +21,10 @@ export interface RouteSummaryStrings {
   choiceNames: { agents: string; voicemail: string; ai_agent: string; forward: string };
   minutes: string;
   seconds: string;
+  /** Appended to a route that plays a recorded greeting (numbers on a carrier). */
+  recordedGreeting: string;
+  /** Appended to a menu that plays a recorded prompt. */
+  recordedPrompt: string;
 }
 
 export interface RouteSummaryLookups {
@@ -61,17 +65,19 @@ export function summarizeRoute(
       return s.voicemail;
     case 'agents': {
       const team = options.departmentId ? (lookups.teamName(options.departmentId) ?? options.departmentId) : s.allAgents;
-      return fill(s.agents, {
+      const line = fill(s.agents, {
         team,
         then: options.whenUnanswered === 'hangup' ? s.thenHangup : s.thenVoicemail,
         wait: formatWait(options.maxWaitSeconds ?? DEFAULT_MAX_WAIT_SECONDS, s),
       });
+      return options.greetingAudioKey ? `${line} · ${s.recordedGreeting}` : line;
     }
     case 'menu': {
       const choices = (options.menu?.choices ?? []).map(
         (choice) => `${choice.digit} ${choice.label?.trim() || s.choiceNames[choice.action]}`,
       );
-      return fill(s.menu, { choices: choices.join(', ') });
+      const line = fill(s.menu, { choices: choices.join(', ') });
+      return options.menu?.promptAudioKey ? `${line} · ${s.recordedPrompt}` : line;
     }
   }
 }

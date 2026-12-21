@@ -15,11 +15,20 @@ vi.mock('./use-microphone-permission', () => ({
   useMicrophonePermission: () => ({ permission: perms.mic, request: vi.fn() }),
 }));
 
+const realtime = vi.hoisted(() => ({ connected: true }));
+vi.mock('@weldsuite/realtime/react', () => ({ useRealtimeConnection: () => ({ isConnected: realtime.connected }) }));
+
 const perms = vi.hoisted(() => ({ canRead: true, installed: true, mic: 'granted' as string }));
 
 const softphone = vi.hoisted(() => ({
   data: { configured: true, available: true, registered: true, sipUsername: 'sip_me' } as
-    | { configured: boolean; available: boolean; registered: boolean; sipUsername: string | null }
+    | {
+        configured: boolean;
+        available: boolean;
+        registered: boolean;
+        sipUsername: string | null;
+        engine?: 'livekit' | 'telnyx';
+      }
     | undefined,
 }));
 const mintToken = vi.hoisted(() => vi.fn());
@@ -67,6 +76,7 @@ beforeEach(() => {
   perms.canRead = true;
   perms.installed = true;
   perms.mic = 'granted';
+  realtime.connected = true;
   softphone.data = { configured: true, available: true, registered: true, sipUsername: 'sip_me' };
   mintToken.mockReset();
   mintToken.mockResolvedValue({ token: 'member-token', configured: true, sipUsername: 'sip_me' });
@@ -93,6 +103,35 @@ describe('signInDelay', () => {
     expect(signInDelay(1, false)).toBe(SIGNIN_BACKOFF_MS * 2);
     expect(signInDelay(0, true)).toBe(SIGNIN_BACKOFF_MS);
     expect(signInDelay(20, true)).toBe(60_000);
+  });
+});
+
+describe('DeskSoftphoneBridge on a carrier engine (LiveKit)', () => {
+  beforeEach(() => {
+    realtime.connected = true;
+    softphone.data = { configured: true, available: true, registered: true, sipUsername: null, engine: 'livekit' };
+  });
+
+  it('signs in nowhere: calls arrive over the realtime connection', async () => {
+    render(<DeskSoftphoneBridge />);
+    await settle(5000);
+    expect(mintToken).not.toHaveBeenCalled();
+    expect(call.value.initializeVoip).not.toHaveBeenCalled();
+    expect(store.get(deskSoftphoneStatusAtom)).toBe('connected');
+  });
+
+  it('is connecting until the realtime connection is up', async () => {
+    realtime.connected = false;
+    render(<DeskSoftphoneBridge />);
+    await settle();
+    expect(store.get(deskSoftphoneStatusAtom)).toBe('connecting');
+  });
+
+  it('reports a blocked microphone', async () => {
+    perms.mic = 'denied';
+    render(<DeskSoftphoneBridge />);
+    await settle();
+    expect(store.get(deskSoftphoneStatusAtom)).toBe('mic_blocked');
   });
 });
 

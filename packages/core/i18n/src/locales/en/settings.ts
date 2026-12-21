@@ -3081,6 +3081,7 @@ export const settings = {
         displayNameDescription: 'Give this number a friendly name to easily identify it',
         recordCallsLabel: 'Record calls',
         recordCallsDescription: 'Calls from this number are recorded and kept with the call, where they can be transcribed. Let the people you call know.',
+        routingHint: 'A carrier number that has no WeldDesk route rings the person it is assigned to, then takes a voicemail.',
         cancel: 'Cancel',
         save: 'Save',
         saving: 'Saving...',

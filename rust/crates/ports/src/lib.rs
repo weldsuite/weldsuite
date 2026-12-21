@@ -37,6 +37,7 @@ use std::pin::Pin;
 
 pub mod cache;
 pub mod call_rooms;
+pub mod call_worker;
 pub mod collab;
 pub mod consume;
 pub mod database;

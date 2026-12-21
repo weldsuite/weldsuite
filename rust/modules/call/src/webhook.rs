@@ -34,16 +34,17 @@ use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_desk_domain::phone::{IngestPhone, ingest_desk_phone};
 use weldsuite_schema::master::telnyx_porting_order_index as porting_index;
 use weldsuite_schema::tenant::{
-    desk_conversations, desk_messages, desk_phone_routes, notifications, voip_calls,
-    voip_phone_numbers as voip_numbers, voip_porting_orders as porting_orders,
+    desk_messages, notifications, voip_calls, voip_phone_numbers as voip_numbers,
+    voip_porting_orders as porting_orders,
 };
 
 use crate::credits;
 use crate::crm::{self, Hit};
 use crate::desk_phone::now_seconds;
 use crate::desk_phone_inbound::{
-    InboundCall, Route, execute_route, handle_gather_ended, match_caller_safe,
+    InboundCall, execute_route, handle_gather_ended, match_caller_safe,
 };
+use crate::desk_phone_ingest::{load_phone, load_route, mark_sla_due, sync_conversation_caller};
 use crate::desk_phone_legs::{handle_agent_leg_event, handle_caller_left_queue};
 use crate::desk_phone_messages::{self, append, meta};
 use crate::desk_phone_queue::{
@@ -880,20 +881,6 @@ async fn porting_exception(
 
 // ── inbound calls ───────────────────────────────────────────────────────────
 
-/// A number the call came in on: `(id, assignedUserId, allowInbound,
-/// enableRecording, sipTrunkId, providerConnectionId)`.
-type PhoneRow = (
-    String,
-    Option<String>,
-    Option<bool>,
-    Option<bool>,
-    Option<String>,
-    Option<String>,
-);
-
-/// A number's route: `(action, voiceAgentId, forwardToE164, options)`.
-type RouteRow = (String, Option<String>, Option<String>, Option<Value>);
-
 /// `handleInboundInitiated(env, payload)`.
 #[allow(clippy::too_many_lines)] // the TypeScript function, step by step
 async fn inbound(hook: &Hook<'_>, payload: &Value) -> Result<(), String> {
@@ -932,22 +919,7 @@ async fn inbound(hook: &Hook<'_>, payload: &Value) -> Result<(), String> {
         return Ok(());
     };
     let db = hook.tenant(&workspace).await?;
-    let phone: Option<PhoneRow> = voip_numbers::Entity::find()
-        .select_only()
-        .columns([
-            voip_numbers::Column::Id,
-            voip_numbers::Column::AssignedUserId,
-            voip_numbers::Column::AllowInbound,
-            voip_numbers::Column::EnableRecording,
-            voip_numbers::Column::SipTrunkId,
-            voip_numbers::Column::ProviderConnectionId,
-        ])
-        .filter(voip_numbers::Column::Id.eq(&number_id))
-        .filter(voip_numbers::Column::DeletedAt.is_null())
-        .into_tuple()
-        .one(&orm(&db))
-        .await
-        .map_err(|e| e.to_string())?;
+    let phone = load_phone(&db, &number_id).await?;
     let Some((phone_id, assigned, allow_inbound, recording, sip_trunk, phone_connection)) =
         phone.filter(|(_, _, allow, _, _, _)| *allow != Some(false))
     else {
@@ -997,25 +969,7 @@ async fn inbound(hook: &Hook<'_>, payload: &Value) -> Result<(), String> {
             .map_err(|e| e.to_string())?;
         return Ok(());
     }
-    let route: Option<RouteRow> = desk_phone_routes::Entity::find()
-        .select_only()
-        .columns([
-            desk_phone_routes::Column::Action,
-            desk_phone_routes::Column::VoiceAgentId,
-            desk_phone_routes::Column::ForwardToE164,
-            desk_phone_routes::Column::Options,
-        ])
-        .filter(desk_phone_routes::Column::VoipPhoneNumberId.eq(&phone_id))
-        .into_tuple()
-        .one(&orm(&db))
-        .await
-        .map_err(|e| e.to_string())?;
-    let route = route.map(|(action, voice_agent_id, forward_to_e164, options)| Route {
-        action,
-        voice_agent_id,
-        forward_to_e164,
-        options,
-    });
+    let route = load_route(&db, &phone_id).await?;
     let call_id = weldsuite_kit::generate_id("vcall");
     let now = utc_now();
     let caller: crm::Caller = match_caller_safe(&db, &from_number).await;
@@ -1033,52 +987,8 @@ async fn inbound(hook: &Hook<'_>, payload: &Value) -> Result<(), String> {
     .await
     .map_err(|e| e.to_string())?;
     let conversation_id = js::string(&desk.conversation["id"]);
-    // syncConversationCaller
-    if let Some(contact) = caller.contact_id.as_deref() {
-        let linked = js::truthy(&desk.conversation["contactId"])
-            && desk.conversation["name"].as_str() == caller.caller_name.as_deref();
-        if !linked {
-            desk_conversations::Entity::update_many()
-                .set(desk_conversations::ActiveModel {
-                    contact_id: Set(Some(contact.to_owned())),
-                    name: Set(caller
-                        .caller_name
-                        .clone()
-                        .or_else(|| desk.conversation["name"].as_str().map(str::to_owned))),
-                    email: Set(caller
-                        .email
-                        .clone()
-                        .or_else(|| desk.conversation["email"].as_str().map(str::to_owned))),
-                    updated_at: Set(now),
-                    ..Default::default()
-                })
-                .filter(desk_conversations::Column::Id.eq(&conversation_id))
-                .exec(&orm(&db))
-                .await
-                .map_err(|e| e.to_string())?;
-        }
-    }
-    // The caller's message may start an SLA clock: tell desk-api's SLA sweep
-    // (best effort). The registry has the Clerk org id; the due index is
-    // keyed by `workspaces.id`.
-    if let Some(at) = desk
-        .sla_check_at
-        .and_then(weldsuite_desk_domain::sla::instant)
-    {
-        match crate::credits::resolve_workspace(&master, &workspace).await {
-            Ok(Some(workspace_id)) => {
-                weldsuite_db::due_index::mark_due(
-                    &master,
-                    weldsuite_desk_domain::sla::DUE_KIND,
-                    &workspace_id,
-                    at,
-                )
-                .await;
-            }
-            Ok(None) => {}
-            Err(error) => tracing::warn!(%error, "[Telnyx Webhook] desk SLA due mark failed"),
-        }
-    }
+    sync_conversation_caller(&db, &desk.conversation, &conversation_id, &caller, now).await?;
+    mark_sla_due(&master, &workspace, desk.sla_check_at, "Telnyx Webhook").await;
     // Hub events, then routing and auto-assignment, as the widget and email do.
     crate::desk_routing::announce_call(
         hook.state,

@@ -234,6 +234,18 @@ export function createClientApi(options: ClientApiOptions): ClientApi {
       return handleResponse<T>(response);
     },
 
+    async postBinary<T>(path: string, body: Blob, contentType: string): Promise<T> {
+      const response = await send(async () => ({
+        path,
+        init: {
+          method: 'POST',
+          headers: { ...(await getAuthHeadersNoContentType()), 'Content-Type': contentType },
+          body,
+        },
+      }));
+      return handleResponse<T>(response);
+    },
+
     async postForm<T>(path: string, form: FormData): Promise<T> {
       const response = await send(async () => ({
         path,

@@ -7,18 +7,30 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
-import type { deskVoiceAgentSchema, UpsertDeskPhoneRoute } from '@weldsuite/core-api-client/schemas/desk-phone';
-import type { deskPhoneRouteSchema } from '@weldsuite/app-api-client/schemas/call-responses';
+import type {
+  DeskPhoneAudioSlot,
+  deskVoiceAgentSchema,
+  UpsertDeskPhoneRoute,
+} from '@weldsuite/core-api-client/schemas/desk-phone';
+import {
+  deskPhoneAudioAccessSchema,
+  deskPhoneAudioSchema,
+  type deskPhoneRouteSchema,
+} from '@weldsuite/app-api-client/schemas/call-responses';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 
 export type DeskPhoneRoute = z.infer<typeof deskPhoneRouteSchema>;
 export type DeskPhoneVoiceAgent = z.infer<typeof deskVoiceAgentSchema>;
+/** A stored recorded clip (`POST /api/desk/phone/audio`). */
+export type DeskPhoneAudio = z.infer<typeof deskPhoneAudioSchema>;
 
 export interface DeskPhoneNumber {
   id: string;
   phoneNumber: string;
   displayName: string | null;
   status: string;
+  /** `telnyx`, `didww` or `sip_trunk`; absent on servers that do not say. */
+  provider?: string;
   /** The customer's own phone system the number lives on, when it is not one of ours. */
   sipTrunkId?: string | null;
 }
@@ -93,4 +105,33 @@ export function useSaveDeskPhoneRoute() {
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: deskPhoneSettingsKeys.routes() }),
   });
+}
+
+/**
+ * Upload a recorded clip for a number's route (`slot`: the greeting, the keypad
+ * menu's prompt or the voicemail prompt). The body is the WAV the browser made
+ * (16 kHz mono 16-bit); the answer is the key the route then stores
+ * (`greetingAudioKey`, `menu.promptAudioKey`, `voicemailAudioKey`). A refused
+ * clip rejects with an `ApiError` (`AUDIO_INVALID`, `AUDIO_TOO_LONG`).
+ */
+export function useUploadDeskPhoneAudio() {
+  const { getClient } = useAppApiClient();
+  return useMutation({
+    mutationFn: async (input: { numberId: string; slot: DeskPhoneAudioSlot; wav: Blob }): Promise<DeskPhoneAudio> => {
+      const client = await getClient();
+      const query = `numberId=${encodeURIComponent(input.numberId)}&slot=${input.slot}`;
+      const res = await client.postBinary<{ data: unknown }>(`/desk/phone/audio?${query}`, input.wav, 'audio/wav');
+      return deskPhoneAudioSchema.parse(res.data);
+    },
+  });
+}
+
+/** `POST /api/desk/phone/audio/access`: an hour-long link that plays a stored clip (the editor's play button). */
+export function useMintDeskPhoneAudioLink() {
+  const { getClient } = useAppApiClient();
+  return async (key: string): Promise<string> => {
+    const client = await getClient();
+    const res = await client.post<{ data: unknown }>('/desk/phone/audio/access', { key });
+    return deskPhoneAudioAccessSchema.parse(res.data).url;
+  };
 }

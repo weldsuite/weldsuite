@@ -42,6 +42,7 @@ export const helpdesk = {
       endedAnsweredElsewhere: 'Contestada por un compañero',
       endedCallerHungUp: 'El llamante colgó',
       endedTimeout: 'La llamada no se contestó a tiempo',
+      endedDeclined: 'Rechazaste la llamada',
       notificationBody: '{caller} está llamando',
       titleCue: 'Llamada entrante',
     },
@@ -91,6 +92,8 @@ export const helpdesk = {
       voicemail: 'Buzón de voz',
       voicemailLength: '{seconds} s',
       voicemailUnavailable: 'La grabación no está disponible.',
+      voicemailPlay: 'Reproducir el buzón de voz',
+      voicemailLoading: 'Cargando la grabación...',
     },
   },
   ticketTasks: {
@@ -3793,8 +3796,8 @@ export const helpdesk = {
       ring: 'Con "Llamar a los agentes", quien llama oye un tono de llamada mientras suenan a la vez los navegadores de todos los agentes disponibles. El primero que acepta recibe la llamada.',
       takeCalls: 'Los agentes atienden llamadas activando "Atender llamadas" en la bandeja. Si nadie lo tiene activado, la acción de "Cuando nadie responde" se ejecuta de inmediato; en caso contrario, se ejecuta tras la espera máxima.',
       voicemail: 'Un mensaje de voz llega a la conversación telefónica de la bandeja, con la grabación.',
-      metering: 'Los minutos de espera se miden igual que los minutos de conversación.',
-      voice: 'Los saludos y mensajes los lee una voz sintética en el idioma que elijas.',
+      metering: 'En los números comprados en WeldCall, el tiempo de conversación tiene una tarifa fija desde que un agente contesta. En los números de Telnyx, los minutos de espera se miden igual que los minutos de conversación.',
+      voice: 'En los números comprados en WeldCall, tú grabas los saludos y mensajes. En los números de Telnyx los lee una voz sintética en el idioma que elijas.',
     },
     list: {
       edit: 'Editar ruta',
@@ -3821,6 +3824,8 @@ export const helpdesk = {
       },
       minutes: '{count} min',
       seconds: '{count} s',
+      recordedGreeting: 'saludo grabado',
+      recordedPrompt: 'mensaje grabado',
     },
     editor: {
       title: 'Ruta de {name}',
@@ -3847,6 +3852,12 @@ export const helpdesk = {
       ai_agent: 'Un agente de voz de IA responde a la llamada.',
       forward: 'La llamada se transfiere a otro número.',
       hangup: 'La llamada no se contesta.',
+    },
+    audio: {
+      greetingHint: 'Se reproduce a quien llama cuando entra la llamada, antes de que suenen los agentes. Déjalo vacío para no reproducir nada.',
+      voicemailHint: 'Se reproduce antes del pitido. Déjalo vacío para ir directamente al pitido.',
+      menuPromptHint: 'Se reproduce antes de las opciones, por ejemplo "Pulse 1 para ventas, 2 para soporte." Un menú de teclado en un número de operador necesita un mensaje grabado.',
+      inboundUnavailable: 'Las llamadas entrantes en números de operador no están configuradas en este servidor, así que aún no se pueden grabar saludos.',
     },
     fields: {
       action: 'Cuando alguien llama',
@@ -3921,6 +3932,7 @@ export const helpdesk = {
       fallbackInvalid: 'Elige una de las opciones o cuelga.',
       choicesRange: 'Añade entre 1 y 9 opciones.',
       languageInvalid: 'Usa una etiqueta de idioma como en-US o nl-NL.',
+      recordingRequired: 'Graba un mensaje para el menú.',
       invalid: 'Este valor no es válido.',
     },
   },

@@ -45,7 +45,7 @@ weldsuite-schema = { workspace = true }
 # Signs LiveKit webhook deliveries (tests/recordings.rs).
 jsonwebtoken = { workspace = true }
 time = { workspace = true, features = ["macros"] }
-tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync"] }
 tower = { workspace = true }
 # The native WeldCRM apps' call history, held against their OpenAPI file
 # (tests/weldcrm_openapi_contract.rs).

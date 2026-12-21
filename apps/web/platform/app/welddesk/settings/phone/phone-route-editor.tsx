@@ -12,6 +12,7 @@ import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { InlineError } from '@weldsuite/ui/components/error-banner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@weldsuite/ui/components/sheet';
+import { isFeatureAvailable } from '@/lib/edition';
 import { getTranslations } from '@/lib/i18n';
 import type { DeskTeam } from '@/hooks/queries/use-desk-routing-queries';
 import {
@@ -35,11 +36,13 @@ import {
   Field,
   LanguageField,
   QueueFields,
+  RecordedClipField,
   SpokenTextField,
   TeamSelect,
   VoiceAgentSelect,
   errorText,
   type PhoneSettingsStrings,
+  type RecordedAudio,
 } from './phone-route-fields';
 import { MenuEditor } from './phone-menu-choices';
 
@@ -103,12 +106,20 @@ export function PhoneRouteForm({
   const set = <K extends keyof PhoneRouteFormValues>(key: K, value: PhoneRouteFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
 
+  // A number on a carrier (DIDWW) plays recordings; there is no text to speech there. Telnyx numbers keep their text fields.
+  const onCarrier = number.provider === 'didww';
+  const inboundAvailable = !onCarrier || isFeatureAvailable('call-inbound');
+  const recorded: RecordedAudio | null = onCarrier ? { numberId: number.id, available: inboundAvailable } : null;
+  const speech = { recorded: onCarrier };
+  // An AI voice agent is not offered on a carrier number; a route that already has one can still be changed.
+  const actions = ROUTE_ACTIONS.filter((a) => !onCarrier || a !== 'ai_agent' || route?.action === 'ai_agent');
+
   const submit = async () => {
-    const found = validateValues(number.id, values);
+    const found = validateValues(number.id, values, speech);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     try {
-      await save.mutateAsync(valuesToInput(number.id, values));
+      await save.mutateAsync(valuesToInput(number.id, values, speech));
       toast.success(t.editor.saved);
       onClose();
     } catch (err) {
@@ -137,14 +148,19 @@ export function PhoneRouteForm({
     >
       <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6">
         {!canEdit && <InfoBanner variant="neutral">{t.editor.readOnly}</InfoBanner>}
+        {onCarrier && !inboundAvailable && (
+          <InfoBanner variant="warning" data-testid="phone-inbound-unavailable">
+            {t.audio.inboundUnavailable}
+          </InfoBanner>
+        )}
         <fieldset disabled={!canEdit || save.isPending} className="space-y-6">
-          <Field label={t.fields.action} hint={t.actionHints[action]}>
+          <Field label={t.fields.action} hint={t.actionHints[action]} error={errorText(errors.action, t)}>
             <Select value={action} onValueChange={(v) => set('action', v as PhoneRouteFormValues['action'])}>
               <SelectTrigger aria-label={t.fields.action}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {ROUTE_ACTIONS.map((a) => (
+                {actions.map((a) => (
                   <SelectItem key={a} value={a}>
                     {t.actions[a]}
                   </SelectItem>
@@ -164,37 +180,56 @@ export function PhoneRouteForm({
                 hint={t.fields.teamHint}
                 error={errorText(errors.departmentId, t)}
               />
-              <SpokenTextField
-                id="phone-greeting"
-                label={t.fields.greeting}
-                hint={t.fields.greetingHint}
-                value={values.greeting}
-                onChange={(v) => set('greeting', v)}
-                error={errorText(errors.greeting, t)}
-              />
-              <LanguageField value={values.language} onChange={(v) => set('language', v)} t={t} error={errorText(errors.language, t)} />
-              <QueueFields values={values} set={set} errors={errors} t={t} />
+              {recorded ? (
+                <RecordedClipField
+                  id="phone-greeting-audio"
+                  slot="greeting"
+                  label={t.fields.greeting}
+                  hint={t.audio.greetingHint}
+                  audio={recorded}
+                  audioKey={values.greetingAudioKey}
+                  onChange={(key) => set('greetingAudioKey', key)}
+                  error={errorText(errors.greetingAudio, t)}
+                />
+              ) : (
+                <>
+                  <SpokenTextField
+                    id="phone-greeting"
+                    label={t.fields.greeting}
+                    hint={t.fields.greetingHint}
+                    value={values.greeting}
+                    onChange={(v) => set('greeting', v)}
+                    error={errorText(errors.greeting, t)}
+                  />
+                  <LanguageField value={values.language} onChange={(v) => set('language', v)} t={t} error={errorText(errors.language, t)} />
+                </>
+              )}
+              <QueueFields values={values} set={set} errors={errors} t={t} recorded={recorded} />
             </div>
           )}
 
           {action === 'voicemail' && (
             <div className="space-y-6" data-testid="phone-fields-voicemail">
-              <LanguageField value={values.language} onChange={(v) => set('language', v)} t={t} error={errorText(errors.language, t)} />
-              <QueueFields values={values} set={set} errors={errors} t={t} />
+              {!recorded && (
+                <LanguageField value={values.language} onChange={(v) => set('language', v)} t={t} error={errorText(errors.language, t)} />
+              )}
+              <QueueFields values={values} set={set} errors={errors} t={t} recorded={recorded} />
             </div>
           )}
 
           {action === 'menu' && (
             <div className="space-y-6" data-testid="phone-fields-menu">
-              <LanguageField value={values.language} onChange={(v) => set('language', v)} t={t} error={errorText(errors.language, t)} />
-              <MenuEditor values={values} set={set} errors={errors} teams={teams} agents={agents} t={t} />
+              {!recorded && (
+                <LanguageField value={values.language} onChange={(v) => set('language', v)} t={t} error={errorText(errors.language, t)} />
+              )}
+              <MenuEditor values={values} set={set} errors={errors} teams={teams} agents={agents} t={t} recorded={recorded} />
               {(usesQueue(values) || usesVoicemail(values)) && (
                 <section className="space-y-4">
                   <div>
                     <h3 className="font-medium">{t.menu.sharedTitle}</h3>
                     <p className="text-sm text-muted-foreground">{t.menu.sharedHint}</p>
                   </div>
-                  <QueueFields values={values} set={set} errors={errors} t={t} />
+                  <QueueFields values={values} set={set} errors={errors} t={t} recorded={recorded} />
                 </section>
               )}
             </div>

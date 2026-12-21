@@ -2975,6 +2975,7 @@ export const settings = {
       displayNameDescription: 'Donnez à ce numéro un nom convivial pour l’identifier facilement',
       recordCallsLabel: 'Enregistrer les appels',
       recordCallsDescription: 'Les appels passés depuis ce numéro sont enregistrés et conservés avec l’appel, où ils peuvent être transcrits. Prévenez les personnes que vous appelez.',
+      routingHint: 'Un numéro d’opérateur sans route WeldDesk fait sonner la personne à qui il est attribué, puis prend un message vocal.',
       cancel: 'Annuler',
       save: 'Enregistrer',
       saving: 'Enregistrement...',

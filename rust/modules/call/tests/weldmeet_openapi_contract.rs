@@ -65,6 +65,9 @@ fn app(tenant: &PgPool) -> Router {
         recordings: None,
         ai: None,
         jobs: None,
+        worker: None,
+        worker_secret: None,
+        server_url: None,
     };
     let resolved = ResolvedPermissions {
         permissions: vec![ACTIVITIES_READ.to_owned(), "companies:read".to_owned()],

@@ -58,5 +58,6 @@ export function withWeldPanelSampleData(api: ClientApi): ClientApi {
     patch: <T>(path: string, data?: unknown) => answer<T>('PATCH', path, data, () => api.patch<T>(path, data)),
     delete: <T>(path: string) => answer<T>('DELETE', path, undefined, () => api.delete<T>(path)),
     postForm: <T>(path: string, form: FormData) => api.postForm<T>(path, form),
+    postBinary: <T>(path: string, body: Blob, contentType: string) => api.postBinary<T>(path, body, contentType),
   };
 }
