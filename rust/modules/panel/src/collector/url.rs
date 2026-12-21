@@ -4,7 +4,11 @@
 
 use regex::Regex;
 
-/// Words that mark a query parameter as sensitive.
+/// Words that mark a query parameter as sensitive: secrets, then personal
+/// data (phone numbers, bank and identity numbers, card codes, PINs). The
+/// recorder scrubs the same parameters from a recording's address
+/// (`SECRET_WORDS` in packages/sdk/panel-sdk/src/scrub.ts); keep both lists
+/// the same.
 const SECRET_WORDS: &[&str] = &[
     "token",
     "key",
@@ -27,9 +31,26 @@ const SECRET_WORDS: &[&str] = &[
     "session",
     "credential",
     "credentials",
+    "phone",
+    "telephone",
+    "tel",
+    "iban",
+    "bsn",
+    "ssn",
+    "cvc",
+    "cvv",
+    "csc",
+    "pin",
 ];
-/// Run-together names (`accesstoken`, `apikey`) end in one of these.
-const SECRET_SUFFIXES: &[&str] = &["token", "secret", "password", "apikey"];
+/// Run-together names (`accesstoken`, `apikey`, `cardnumber`) end in one of these.
+const SECRET_SUFFIXES: &[&str] = &[
+    "token",
+    "secret",
+    "password",
+    "apikey",
+    "cardnumber",
+    "ccnumber",
+];
 
 const MAX_UTM: usize = 256;
 const MAX_PATTERN_LENGTH: usize = 256;
@@ -318,10 +339,26 @@ mod tests {
             "apikey",
             "code",
             "Email",
+            "phoneNumber",
+            "telephone",
+            "iban",
+            "customer_bsn",
+            "cardNumber",
+            "cc_number",
+            "cvc",
+            "pin",
         ] {
             assert!(is_secret_param(name, "x"), "{name}");
         }
-        for name in ["keyword", "author", "lang", "utm_source"] {
+        for name in [
+            "keyword",
+            "author",
+            "lang",
+            "utm_source",
+            "card",
+            "mobile",
+            "spinner",
+        ] {
             assert!(!is_secret_param(name, "x"), "{name}");
         }
         assert!(is_secret_param("ref", "jane@acme.com."));

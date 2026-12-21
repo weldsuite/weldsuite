@@ -39,16 +39,20 @@ The project's **Masking** level, on the **Privacy & collection** tab, decides wh
 | Level | Text on the page | Form fields | Images |
 | --- | --- | --- | --- |
 | **Strict** | Masked | Masked | Blocked |
-| **Balanced** (default) | Visible | Masked | Visible |
-| **Relaxed** | Visible | Only passwords, card fields and fields you mark as sensitive are masked | Visible |
+| **Balanced** (default) | Visible, except text typed into editable areas | Masked | Visible |
+| **Relaxed** | Visible | Sensitive fields (see below) and fields you mark as sensitive are masked; other fields are visible | Visible |
 
 At every level:
 
-- Password fields are always masked, also after a "show password" toggle.
-- Canvas, video, audio and iframes from other sites are not recorded.
-- Masked text keeps its length (`****`), so the page layout replays as it was.
+- Passwords and payment card fields are always masked, also after a "show password" toggle, and also inside an element marked `data-panel-unmask`.
+- Sensitive fields are always masked: email addresses, phone numbers, user names, IBANs and account numbers, BSNs and other identity numbers, PINs, one-time and verification codes, dates of birth, and hidden and file fields. WeldPanel recognises them by the field's type and `autocomplete` value, and by words in its name, label or placeholder, in English and Dutch. To show one anyway, mark it `data-panel-unmask`.
+- Passwords, card fields and sensitive fields show a fixed `********`, so not even their length is recorded. Other masked text keeps its length (`****`), so the page layout replays as it was.
+- Sensitive values in the page address, such as `?token=` or `?email=`, are replaced by `*`.
+- Canvas, video, audio and iframes from other sites are not recorded. Recordings don't capture console output or network requests.
 
-The level also decides the text sent with autocaptured clicks: none with **Strict**; with **Balanced** and **Relaxed**, the element's visible text, with email addresses and long numbers replaced by `*`.
+Masking happens in the visitor's browser: masked values never reach WeldSuite.
+
+The level also decides the text sent with autocaptured clicks: none with **Strict**; with **Balanced** and **Relaxed**, the element's visible text, with email addresses, long numbers and numbers written in groups (such as `123-45-678`) replaced by `*`.
 
 ### Mark elements yourself
 
@@ -57,7 +61,7 @@ Add these attributes to your HTML to change masking for one element and everythi
 | Attribute | Effect |
 | --- | --- |
 | `data-panel-mask` | The text and fields are masked in recordings, and the text is not sent with clicks. |
-| `data-panel-unmask` | The text and fields are shown even where the masking level would mask them. Passwords stay masked. |
+| `data-panel-unmask` | The text and fields are shown even where the masking level would mask them. Passwords and card fields stay masked. |
 | `data-panel-block` | Recordings show an empty box of the same size, and clicks inside it are not captured. |
 
 ```html

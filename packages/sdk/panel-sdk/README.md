@@ -192,8 +192,10 @@ The events:
     keyboard clicks or submits);
   - `el.text`, depending on the project's masking level: none with **strict**;
     with **balanced** and **relaxed**, the element's visible text, whitespace
-    collapsed, cut to 255 characters, with email addresses and runs of four or
-    more digits replaced by `*`. For a submit, the submit button's text.
+    collapsed, cut to 255 characters, with email addresses, runs of four or
+    more digits and seven or more digits written in groups (`123-45-678`,
+    `+31 6 12 34 56 78`) replaced by `*`. For a submit, the submit button's
+    text.
 - **`$identify`**: from `identify()`, with `anon_id` and `user_id`.
 - **Frustration signals**, worked out in the browser:
 
@@ -234,7 +236,7 @@ Per element:
 - `data-panel-mask`: the element's text is not sent (the click still is), and
   recordings mask its text and fields.
 - `data-panel-unmask`: recordings show the element's text and fields even
-  where the masking level would mask them (never a password).
+  where the masking level would mask them (never a password or card field).
 
 Pages matching the project's **excluded URLs** (patterns on the path, `*` for
 any characters, for example `/admin/*`) send nothing: no pageview, page leave,
@@ -305,14 +307,34 @@ Masking follows the project's masking level:
 | Level | Text | Fields | Images |
 |---|---|---|---|
 | **strict** | masked | masked | blocked |
-| **balanced** (default) | visible | masked | visible |
-| **relaxed** | visible | only passwords, card fields (`autocomplete="cc-…"`) and fields inside `data-panel-mask` masked | visible |
+| **balanced** (default) | visible, except text typed into `contenteditable` elements | masked | visible |
+| **relaxed** | visible | sensitive fields (below) and fields inside `data-panel-mask` masked, others visible | visible |
 
-At every level: password fields are always masked (also after a "show
-password" toggle), `data-panel-mask` / `data-panel-unmask` / `data-panel-block`
-adjust per element, and canvas, video and audio, cross-origin iframes, fonts
-and scripts are not recorded. Masked text keeps its shape (`****`), so the
-layout replays as it was.
+At every level:
+
+- Passwords and payment card fields are masked, also after a "show password"
+  toggle and inside `data-panel-unmask`. A field counts as one by
+  `type="password"`, `autocomplete` (`current-password`, `new-password`,
+  `cc-…`) or its name, id, labels, `aria-label` or placeholder (password,
+  wachtwoord, card number, cvc, cvv, …).
+- Sensitive fields are masked: `type` `email`, `tel`, `hidden` or `file`;
+  `autocomplete` `email`, `tel…`, `username`, `one-time-code` or `bday…`;
+  `inputmode` `email` or `tel`; or words in the name, id, labels, `aria-label`
+  or placeholder such as email, phone, IBAN, BSN, SSN, PIN, OTP, verification
+  code, token, secret, account number or date of birth (also in Dutch). Only
+  `data-panel-unmask` shows one.
+- Passwords, card and sensitive fields show a fixed `********`, so their
+  length isn't recorded. Other masked text and fields keep their shape
+  (`****`), so the layout replays as it was.
+- `data-panel-mask` / `data-panel-unmask` / `data-panel-block` adjust per
+  element.
+- The page's address keeps no secret or personal parameter values: the value
+  of `token`, `code`, `key`, `password`, `email`, `phone`, `iban`, `pin` and
+  the other parameters the collector leaves out of events' URLs becomes `*`,
+  as does any value holding an email address; a user name and password before
+  the host are dropped.
+- Canvas, video and audio, cross-origin iframes, fonts and scripts are not
+  recorded, and recordings carry no console output or network requests.
 
 Recordings are sent in chunks, gzipped, to `POST {collector}/r`: every 10
 seconds, at about 64 KB of events, when the tab is hidden and on page hide.

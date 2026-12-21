@@ -20,7 +20,25 @@ describe('maskText', () => {
     expect(maskText('a@b and a@.com and a@b.')).toBe('a@b and a@.com and a@b.');
   });
 
-  it('masks runs of 4 or more digits', () => {
-    expect(maskText('Pay 4242 4242 4242 4242, order 123')).toBe('Pay * * * *, order 123');
+  it('masks runs of 4 or more digits, and digit groups as one', () => {
+    expect(maskText('Pay 4242 4242 4242 4242, order 123')).toBe('Pay *, order 123');
+    expect(maskText('Order 2026 of 12')).toBe('Order * of 12');
+  });
+
+  it("masks an IBAN's account number, with or without spaces", () => {
+    expect(maskText('Pay to NL91ABNA0417164300 today')).toBe('Pay to NL91ABNA* today');
+    expect(maskText('Pay to NL91 ABNA 0417 1643 00 today')).toBe('Pay to NL91 ABNA * today');
+    expect(maskText('Pay to BE68 5390 0754 7034')).toBe('Pay to BE*');
+  });
+
+  it('masks BSNs and phone numbers written in groups', () => {
+    expect(maskText('BSN 123-45-678')).toBe('BSN *');
+    expect(maskText('BSN 123.456.782')).toBe('BSN *');
+    expect(maskText('Call +31 6 12 34 56 78 now')).toBe('Call * now');
+    expect(maskText('Call 020-123 45 67')).toBe('Call *');
+  });
+
+  it('leaves prices, short numbers and times alone', () => {
+    expect(maskText('€ 12,50 for 3 items at 10:30')).toBe('€ 12,50 for 3 items at 10:30');
   });
 });
