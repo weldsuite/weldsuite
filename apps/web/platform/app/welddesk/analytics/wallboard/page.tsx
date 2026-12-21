@@ -219,6 +219,7 @@ function TeamLoad({ teams, t }: Readonly<{ teams: DeskWallboard['teams']; t: Wal
         <div
           role="region"
           aria-label={t.teams.title}
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           className="-mx-2 overflow-x-auto rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
