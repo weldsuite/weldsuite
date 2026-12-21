@@ -35,7 +35,7 @@ When you click a link in a message, WeldMail checks it first. A link that is kno
 
 A message whose sender calls itself a well-known company, such as a bank, PayPal or Microsoft, but that was not sent from that company's own verified domain is probably phishing. WeldMail moves it to **Spam** and shows a red **This message is probably phishing** banner that names the domain it really came from. Don't click its links, open its attachments or reply with passwords, codes or payment details.
 
-The arrow next to the recipients shows the message's details. Under **Security** you see the sender checks: SPF, DKIM and DMARC. **Sender not verified** means none of them passed, so anyone could have sent the message under that name. Mail without any passing check that also looks like an account alert ("your account has been placed on hold") goes to **Spam** as well.
+The arrow next to the recipients shows the message's details. Under **Security** you see the sender checks: SPF, DKIM and DMARC. **Sender not verified** means none of them passed, so anyone could have sent the message under that name. WeldMail moves such mail to **Spam** too: nearly every real sender passes at least one of these checks. If a message you expected lands there, open it in **Spam** and choose **Not spam**.
 
 This doesn't apply to someone you are already writing with: a reply in an existing conversation stays where it is.
 
