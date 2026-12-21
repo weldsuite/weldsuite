@@ -2443,13 +2443,6 @@ export const settings = {
       openMenu: 'Abrir menú',
       menuEdit: 'Editar',
       menuDelete: 'Eliminar',
-      builtin: {
-        prospect: 'Prospecto',
-        active: 'Activo',
-        inactive: 'Inactivo',
-        churned: 'Baja',
-        blacklisted: 'En lista negra',
-      },
     },
   },
   welddesk: {

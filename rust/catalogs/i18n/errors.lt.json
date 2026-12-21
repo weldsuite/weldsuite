@@ -1891,7 +1891,6 @@
   "Slide": "Skaidrė",
   "Slug '{0}' is already in use": "Trumpasis pavadinimas „{0}“ jau naudojamas",
   "Slug '{0}' is already taken": "Trumpasis pavadinimas „{0}“ jau užimtas",
-  "Slug '{0}' is reserved": "Trumpasis pavadinimas „{0}“ rezervuotas",
   "Slug is already taken": "Trumpasis pavadinimas jau užimtas",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Išmaniųjų sąrašų čia dar negalima naudoti. Pasirinkite sąrašą, kurį pildote rankiniu būdu.",
   "Snooze time must be in the future": "Atidėjimo laikas turi būti ateityje",

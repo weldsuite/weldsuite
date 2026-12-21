@@ -22,9 +22,10 @@ import { cn } from '@/lib/utils';
 import { createCustomerStatusSchema } from '@weldsuite/core-api-client/schemas/customer-statuses';
 import type { CustomerStatus } from '@weldsuite/core-api-client/schemas/customer-statuses';
 import { COLOR_OPTIONS, COLOR_SWATCH_MAP } from '@/hooks/queries/use-weldcrm-customer-statuses';
+import { useTranslations } from '@weldsuite/i18n/client';
 import { useI18n } from '@/lib/i18n/provider';
 import { isApiError } from '@weldsuite/api-client';
-import { CUSTOMER_STATUS_OPTIONS } from './constants';
+import { isBuiltInStatus, statusLabel } from '@/lib/crm/crm-labels';
 
 type CreateValues = z.infer<typeof createCustomerStatusSchema>;
 
@@ -34,7 +35,8 @@ interface StatusFormDialogProps {
   status?: CustomerStatus;
   /**
    * Persist the status. When it rejects with a slug conflict (409) the dialog
-   * shows the reason on the Slug field.
+   * shows the reason on the Slug field. A built-in status's name comes in the
+   * reader's language when nobody renamed it, and its slug as it is.
    */
   onSubmit: (values: CreateValues) => void | Promise<void>;
   isPending: boolean;
@@ -48,10 +50,7 @@ function trimUnderscores(value: string): string {
   return value.slice(start, end);
 }
 
-/** Slugs of the built-in statuses; the API refuses them for a custom status (409). */
-const BUILTIN_SLUGS = new Set(CUSTOMER_STATUS_OPTIONS.map((o) => o.value));
-
-/** The API answers 409 when a slug is reserved or already used by another status. */
+/** The API answers 409 when a slug is already used by another status, a deleted built-in one's included. */
 export function isSlugConflict(err: unknown): boolean {
   return isApiError(err) && err.status === 409;
 }
@@ -68,13 +67,17 @@ export function StatusFormDialog({
   isPending,
 }: Readonly<StatusFormDialogProps>) {
   const { t } = useI18n();
+  const tr = useTranslations();
   const ts = t.crm.settings.customerStatuses;
   const isEdit = !!status;
+  // Records store the slug, so a built-in status keeps its own.
+  const slugLocked = !!status && isBuiltInStatus(status.slug);
+  const name = status ? statusLabel(status, tr) : '';
 
   const form = useForm<CreateValues>({
     resolver: zodResolver(createCustomerStatusSchema),
     defaultValues: {
-      name: status?.name ?? '',
+      name,
       slug: status?.slug ?? '',
       color: status?.color ?? 'blue',
     },
@@ -83,12 +86,12 @@ export function StatusFormDialog({
   useEffect(() => {
     if (open) {
       form.reset({
-        name: status?.name ?? '',
+        name,
         slug: status?.slug ?? '',
         color: status?.color ?? 'blue',
       });
     }
-  }, [open, status, form]);
+  }, [open, status, name, form]);
 
   const nameValue = form.watch('name');
   const colorValue = form.watch('color');
@@ -103,20 +106,16 @@ export function StatusFormDialog({
     }
   }, [nameValue, isEdit, form]);
 
-  const slugConflictMessage = (slug: string) =>
-    (BUILTIN_SLUGS.has(slug) ? ts.form.slugReserved : ts.form.slugTaken).replace('{slug}', slug);
-
   const handleSubmit = form.handleSubmit(async (values) => {
-    // Refuse a built-in slug up front, without a round trip (TASK-1031).
-    if (BUILTIN_SLUGS.has(values.slug) && values.slug !== status?.slug) {
-      form.setError('slug', { type: 'validate', message: slugConflictMessage(values.slug) }, { shouldFocus: true });
-      return;
-    }
     try {
       await onSubmit(values);
     } catch (err) {
       if (isSlugConflict(err)) {
-        form.setError('slug', { type: 'server', message: slugConflictMessage(values.slug) }, { shouldFocus: true });
+        form.setError(
+          'slug',
+          { type: 'server', message: ts.form.slugTaken.replace('{slug}', values.slug) },
+          { shouldFocus: true },
+        );
       }
     }
   });
@@ -155,15 +154,23 @@ export function StatusFormDialog({
                 },
               })}
               placeholder={ts.form.slugPlaceholder}
-              className="shadow-none font-mono text-sm"
+              readOnly={slugLocked}
+              aria-describedby="status-slug-hint"
+              aria-invalid={form.formState.errors.slug ? true : undefined}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              className={cn('shadow-none font-mono text-sm', slugLocked && 'bg-muted text-muted-foreground')}
             />
             {form.formState.errors.slug ? (
-              <p className="text-xs text-destructive">
+              <p id="status-slug-hint" className="text-xs text-destructive">
                 {/* The schema's pattern check only says "Invalid": name the rule instead (TASK-1463). */}
                 {form.formState.errors.slug.type === 'invalid_format' ? ts.form.slugHint : form.formState.errors.slug.message}
               </p>
             ) : (
-              <p className="text-xs text-muted-foreground">{ts.form.slugHint}</p>
+              <p id="status-slug-hint" className="text-xs text-muted-foreground">
+                {slugLocked ? ts.form.slugLocked : ts.form.slugHint}
+              </p>
             )}
           </div>
 

@@ -214,13 +214,20 @@ func builtInStatusLabel(_ value: String) -> String {
     }
 }
 
-/// The status choices as the platform shows them: the workspace's own
-/// (`/api/customer-statuses`) when it has any, else the built-in five.
+/// The status choices as the platform shows them: the workspace's
+/// (`/api/customer-statuses`, the built-in ones among them unless it deleted
+/// them) when it has any, else the built-in five.
 func statusOptions(_ custom: [StatusOption]?) -> [SheetOption] {
     if let custom, !custom.isEmpty {
-        return custom.map { SheetOption(value: $0.value, label: $0.label, color: hexColor($0.color)) }
+        return custom.map { SheetOption(value: $0.value, label: statusLabel($0), color: hexColor($0.color)) }
     }
     return CRMLogic.builtInStatuses.map { SheetOption(value: $0.value, label: builtInStatusLabel($0.value), color: hexColor($0.color)) }
+}
+
+/// A workspace status's label: a built-in one in the user's language while
+/// the workspace keeps the name it started with, any other as it was named.
+func statusLabel(_ status: StatusOption) -> String {
+    CRMLogic.isUnrenamedBuiltIn(slug: status.value, name: status.label) ? builtInStatusLabel(status.value) : status.label
 }
 
 func dealStatusLabel(_ status: String) -> String {

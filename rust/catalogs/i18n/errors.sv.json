@@ -1878,7 +1878,6 @@
   "Slide": "Bild",
   "Slug '{0}' is already in use": "Slugen '{0}' används redan",
   "Slug '{0}' is already taken": "Slugen '{0}' är redan upptagen",
-  "Slug '{0}' is reserved": "Slugen '{0}' är reserverad",
   "Slug is already taken": "Slugen är redan upptagen",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Smarta listor kan inte användas här ännu. Välj en lista som du fyller i manuellt.",
   "Snooze time must be in the future": "Uppskjutningstiden måste ligga i framtiden",

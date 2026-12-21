@@ -1889,7 +1889,6 @@
   "Slide": "Dia",
   "Slug '{0}' is already in use": "A(z) „{0}” azonosító már használatban van",
   "Slug '{0}' is already taken": "A(z) „{0}” azonosító már foglalt",
-  "Slug '{0}' is reserved": "A(z) „{0}” azonosító le van foglalva",
   "Slug is already taken": "Az azonosító már foglalt",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Az intelligens listák itt még nem használhatók. Válasszon egy kézzel feltöltött listát.",
   "Snooze time must be in the future": "A halasztás időpontjának a jövőben kell lennie",

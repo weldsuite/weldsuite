@@ -577,7 +577,7 @@ pub async fn get_company(
 
 /// The create/import input columns copied as they are, in `insertCompanyRow`'s
 /// order, with the default of each (`?? null` unless noted).
-const COPIED: [(&str, Option<&str>); 36] = [
+const COPIED: [(&str, Option<&str>); 35] = [
     ("registrationNumber", None),
     ("vatNumber", None),
     ("industry", None),
@@ -601,7 +601,6 @@ const COPIED: [(&str, Option<&str>); 36] = [
     ("twitterFollowerCount", None),
     ("ownerId", None),
     ("accountManagerId", None),
-    ("status", Some("\"prospect\"")),
     ("lifecycleStage", None),
     ("segment", None),
     ("rating", None),
@@ -658,6 +657,13 @@ async fn insert_company_row(
     for (key, fallback) in COPIED {
         values.insert(key.into(), or_null(input, key, fallback));
     }
+    // Left out, a company gets the workspace's first status (`prospect`
+    // until the workspace reorders or deletes it).
+    let status = match input.get("status") {
+        Some(status) if !status.is_null() => status.clone(),
+        _ => json!(crate::customer_statuses::default_status(db).await?),
+    };
+    values.insert("status".into(), status);
     values.insert(
         "foundationDate".into(),
         match text("foundationDate") {
@@ -1059,13 +1065,19 @@ pub async fn status_lookup(db: &PgPool) -> DomainResult<StatusLookup> {
 }
 
 /// Insert a company for the importer (`importAsNew`'s `insertCompanyRow`).
+/// A row without a status gets `default_status`, read once per import
+/// (`StatusLookup::default`) rather than once per row.
 pub async fn insert_imported(
     db: &PgPool,
     record: &Map<String, Value>,
     owner: Option<&str>,
+    default_status: &str,
 ) -> DomainResult<Value> {
     let mut input = record.clone();
     input.insert("ownerId".into(), owner.map_or(Value::Null, |o| json!(o)));
+    if input.get("status").is_none_or(Value::is_null) && !default_status.is_empty() {
+        input.insert("status".into(), json!(default_status));
+    }
     let created = insert_company_row(db, &input, owner).await?;
     let id = created
         .get("id")

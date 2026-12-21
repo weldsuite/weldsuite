@@ -1,10 +1,12 @@
 import { z } from 'zod';
 
 // ============================================================================
-// Customer Statuses — workspace-defined lifecycle states for customers
-// (e.g. prospect, active, churned). Slugs must be unique per workspace;
-// built-in slugs (prospect, active, inactive, churned, blacklisted) are
-// reserved and cannot be created via API.
+// Customer Statuses — the workspace's lifecycle states for companies and
+// people, in their order (the first is what a new company gets). Every
+// workspace starts with the built-in ones (prospect, active, inactive,
+// churned, blacklisted), which it can rename, recolour, reorder and delete
+// like its own; a built-in status keeps its slug. Slugs are unique per
+// workspace; creating a status with a deleted one's slug brings it back.
 //
 // Backed by the `crm_customer_statuses` table.
 // Permission prefix: `customers:read` (list), `settings:manage` (mutate).

@@ -18,13 +18,18 @@ const PILL_BASE =
 
 interface StatusRowProps {
   status: CustomerStatus;
+  /** Its name as the reader sees it (a built-in one translated). */
+  label: string;
+  /** One of the statuses every workspace starts with. */
+  builtIn: boolean;
   isLast: boolean;
   onEdit: (status: CustomerStatus) => void;
   onDelete: (status: CustomerStatus) => void;
 }
 
-export function StatusRow({ status, isLast, onEdit, onDelete }: Readonly<StatusRowProps>) {
+export function StatusRow({ status, label, builtIn, isLast, onEdit, onDelete }: Readonly<StatusRowProps>) {
   const ts = getTranslations('settings');
+  const crm = getTranslations('crm');
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: status.id,
   });
@@ -54,7 +59,7 @@ export function StatusRow({ status, isLast, onEdit, onDelete }: Readonly<StatusR
             (STATUS_STYLE_MAP[status.color] ?? STATUS_STYLE_MAP.gray).bg
           )}
         >
-          {status.name}
+          {label}
         </span>
       </td>
       <td className="h-[42px] px-3 align-middle text-xs text-muted-foreground font-mono">
@@ -62,7 +67,7 @@ export function StatusRow({ status, isLast, onEdit, onDelete }: Readonly<StatusR
       </td>
       <td className="h-[42px] px-3 align-middle">
         <span className={cn(PILL_BASE, 'border border-border text-muted-foreground')}>
-          {ts.weldcrm.customBadge}
+          {builtIn ? crm.settings.customerStatuses.builtInBadge : ts.weldcrm.customBadge}
         </span>
       </td>
       <td

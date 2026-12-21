@@ -1892,7 +1892,6 @@
   "Slide": "Слайд",
   "Slug '{0}' is already in use": "Краткото име „{0}“ вече се използва",
   "Slug '{0}' is already taken": "Краткото име „{0}“ вече е заето",
-  "Slug '{0}' is reserved": "Краткото име „{0}“ е запазено",
   "Slug is already taken": "Краткото име вече е заето",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Интелигентните списъци още не могат да се използват тук. Изберете списък, който попълвате ръчно.",
   "Snooze time must be in the future": "Времето за отлагане трябва да е в бъдещето",

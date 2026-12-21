@@ -32,7 +32,6 @@ export const apiErrors: Record<string, string> = {
   "Slack integration": "Slack-integratie",
   "Slug '{0}' is already in use": "Slug '{0}' is al in gebruik",
   "Slug '{0}' is already taken": "Slug '{0}' is al vergeven",
-  "Slug '{0}' is reserved": "Slug '{0}' is gereserveerd",
   "Slug is already taken": "Slug is al vergeven",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Slimme lijsten kunnen hier nog niet worden gebruikt. Kies een lijst die je zelf vult.",
   "Snooze time must be in the future": "De sluimertijd moet in de toekomst liggen",

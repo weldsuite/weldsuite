@@ -4,16 +4,12 @@
 use std::collections::{HashMap, HashSet};
 
 use sea_orm::sea_query::{Alias, Expr, Func, Order, Query};
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use serde_json::{Map, Value};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::{crm_customer_statuses, workspace_members};
 
 use crate::{DomainError, DomainResult};
-
-/// `BUILTIN_CUSTOMER_STATUSES`.
-pub const BUILTIN_CUSTOMER_STATUSES: [&str; 5] =
-    ["prospect", "active", "inactive", "churned", "blacklisted"];
 
 /// `assertValidMemberFields(db, input)`: `ownerId` and `accountManagerId`,
 /// when set, must name live workspace members.
@@ -60,16 +56,21 @@ pub async fn assert_valid_member_fields(
     Ok(())
 }
 
-/// `CustomerStatusLookup`: the configured status keys, and a forgiving
-/// lowercase slug or name → key map for imports.
+/// `CustomerStatusLookup`: the configured status keys, a forgiving
+/// lowercase slug or name → key map for imports, and the status a new
+/// company gets (the first one; empty in a lookup not loaded from the
+/// database).
 #[derive(Debug, Clone, Default)]
 pub struct StatusLookup {
     pub keys: HashSet<String>,
     pub by_loose_name: HashMap<String, String>,
+    pub default: String,
 }
 
-/// `loadCustomerStatusLookup(db)`.
+/// `loadCustomerStatusLookup(db)`: the workspace's live statuses, the
+/// built-in ones included unless it deleted them.
 pub async fn load_status_lookup(db: &PgPool) -> DomainResult<StatusLookup> {
+    crate::customer_statuses::ensure_built_ins(db).await?;
     let rows: Vec<(String, String)> = crm_customer_statuses::Entity::find()
         .select_only()
         .columns([
@@ -77,14 +78,18 @@ pub async fn load_status_lookup(db: &PgPool) -> DomainResult<StatusLookup> {
             crm_customer_statuses::Column::Name,
         ])
         .filter(crm_customer_statuses::Column::DeletedAt.is_null())
+        .order_by_asc(crm_customer_statuses::Column::SortOrder)
+        .order_by_asc(crm_customer_statuses::Column::Name)
         .into_tuple()
         .all(&orm(db))
         .await?;
-    let mut lookup = StatusLookup::default();
-    for key in BUILTIN_CUSTOMER_STATUSES {
-        lookup.keys.insert(key.to_owned());
-        lookup.by_loose_name.insert(key.to_owned(), key.to_owned());
-    }
+    let mut lookup = StatusLookup {
+        default: rows.first().map_or_else(
+            || crate::customer_statuses::FALLBACK_STATUS.to_owned(),
+            |(slug, _)| slug.clone(),
+        ),
+        ..StatusLookup::default()
+    };
     for (slug, name) in rows {
         lookup.keys.insert(slug.clone());
         lookup

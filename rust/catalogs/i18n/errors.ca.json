@@ -1885,7 +1885,6 @@
   "Slide": "Diapositiva",
   "Slug '{0}' is already in use": "El slug '{0}' ja s'està fent servir",
   "Slug '{0}' is already taken": "El slug '{0}' ja està ocupat",
-  "Slug '{0}' is reserved": "El slug '{0}' està reservat",
   "Slug is already taken": "El slug ja està ocupat",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Les llistes intel·ligents encara no es poden fer servir aquí. Tria una llista que omplis a mà.",
   "Snooze time must be in the future": "L'hora d'ajornament ha de ser en el futur",

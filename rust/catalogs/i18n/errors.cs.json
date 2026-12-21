@@ -1885,7 +1885,6 @@
   "Slide": "Snímek",
   "Slug '{0}' is already in use": "Identifikátor „{0}“ se již používá.",
   "Slug '{0}' is already taken": "Identifikátor „{0}“ je již obsazen.",
-  "Slug '{0}' is reserved": "Identifikátor „{0}“ je rezervován.",
   "Slug is already taken": "Identifikátor je již obsazen.",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Chytré seznamy zde zatím nelze použít. Vyberte seznam, který vyplňujete ručně.",
   "Snooze time must be in the future": "Čas odložení musí být v budoucnosti.",

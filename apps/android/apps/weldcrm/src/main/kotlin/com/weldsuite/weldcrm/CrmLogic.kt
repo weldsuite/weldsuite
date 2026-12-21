@@ -370,7 +370,10 @@ object CrmLogic {
 
     val LIFECYCLE_STAGES = listOf("subscriber", "lead", "marketing_qualified", "sales_qualified", "opportunity", "customer", "evangelist")
 
-    /** The statuses every workspace has, with their colours; the workspace's own come from `/api/customer-statuses`. */
+    /**
+     * The statuses every workspace starts with, with their colours: shown when
+     * `/api/customer-statuses` lists none (a server from before they were rows).
+     */
     val BUILT_IN_STATUSES = listOf(
         "prospect" to "#3B82F6",
         "active" to "#10B981",
@@ -378,6 +381,17 @@ object CrmLogic {
         "churned" to "#EF4444",
         "blacklisted" to "#52525B",
     )
+
+    /**
+     * The English name the server gives each built-in status. A workspace may
+     * rename one; until it does, the app shows it in the user's language.
+     */
+    val BUILT_IN_STATUS_NAMES = mapOf(
+        "prospect" to "Prospect", "active" to "Active", "inactive" to "Inactive", "churned" to "Churned", "blacklisted" to "Blacklisted",
+    )
+
+    /** Whether a workspace status is a built-in one still named as it started, so its label comes from the app's strings. */
+    fun isUnrenamedBuiltIn(slug: String, name: String): Boolean = BUILT_IN_STATUS_NAMES[slug] == name
 
     private val NAMED_COLORS = mapOf(
         "blue" to "#3B82F6", "green" to "#10B981", "gray" to "#9CA3AF", "grey" to "#9CA3AF", "red" to "#EF4444",
