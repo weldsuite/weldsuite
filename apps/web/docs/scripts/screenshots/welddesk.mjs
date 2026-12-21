@@ -1,9 +1,11 @@
-// WeldDesk: the inbox with a conversation open (welddesk/index.md) and an
-// internal note being written (welddesk/handle-tickets.md). The fixtures come from the support
-// video (`../videos/welddesk-handle-tickets.mjs`); `extend` adds a fuller
-// inbox, ticket fields and a longer conversation.
+// WeldDesk: the inbox with a conversation open (welddesk/index.md), an
+// internal note being written (welddesk/handle-tickets.md) and the route of a
+// WeldCall number with its recorded greetings (welddesk/phone-channel.md). The
+// inbox fixtures come from the support video
+// (`../videos/welddesk-handle-tickets.mjs`); `extend` adds a fuller inbox,
+// ticket fields and a longer conversation.
 import ticketsVideo from '../videos/welddesk-handle-tickets.mjs'
-import { minutesAgo, moduleShot } from './shot.mjs'
+import { daysAgo, fixtures, minutesAgo, moduleShot } from './shot.mjs'
 
 /** Answers `handlers` first and hands every other call on to `base` (a video's `mockRoutes`). */
 const extend = (base, handlers) => async (page, env) => {
@@ -150,6 +152,58 @@ const inbox = extend(ticketsVideo.mockRoutes, [
 
 const OPEN = 'Damaged mug #4821'
 
+// Settings → Apps → WeldDesk → Phone: two WeldCall (DIDWW) numbers, whose
+// routes play recordings. The clips' keys only need to be there: the recorder
+// shows Play and Remove for a stored clip without loading it.
+const phoneNumbers = [
+  { id: 'vpn_brussels', provider: 'didww', phoneNumber: '+3225550142', displayName: 'Support line', status: 'active', sipTrunkId: null },
+  { id: 'vpn_amsterdam', provider: 'didww', phoneNumber: '+31201234567', displayName: 'Amsterdam office', status: 'active', sipTrunkId: null },
+]
+const phoneRoute = (id, number, action, options) => ({
+  id,
+  createdAt: daysAgo(40),
+  updatedAt: daysAgo(2),
+  voipPhoneNumberId: number,
+  action,
+  voiceAgentId: null,
+  forwardToE164: null,
+  schedule: null,
+  options,
+})
+const phoneRoutes = [
+  phoneRoute('dpr_support', 'vpn_brussels', 'agents', {
+    departmentId: 'dep_support',
+    greetingAudioKey: 'desk-phone/vpn_brussels/greeting.wav',
+    ringSeconds: 20,
+    maxWaitSeconds: 180,
+    whenUnanswered: 'voicemail',
+    voicemailAudioKey: 'desk-phone/vpn_brussels/voicemail.wav',
+  }),
+  phoneRoute('dpr_office', 'vpn_amsterdam', 'menu', {
+    menu: {
+      promptAudioKey: 'desk-phone/vpn_amsterdam/menu.wav',
+      choices: [
+        { digit: '1', label: 'Customer support', action: 'agents', departmentId: 'dep_support' },
+        { digit: '2', label: 'Billing', action: 'agents', departmentId: 'dep_billing' },
+        { digit: '3', label: 'Leave a message', action: 'voicemail' },
+      ],
+      fallbackDigit: '1',
+    },
+    ringSeconds: 20,
+    maxWaitSeconds: 120,
+    whenUnanswered: 'voicemail',
+  }),
+]
+const teams = attributes.teams.map((team, index) => ({ ...team, createdAt: daysAgo(90), description: null, agentIds: [], isActive: true, sortOrder: index }))
+const phoneSettings = fixtures([
+  ['GET /api/dashboard/installed-apps', () => ({ data: ['weldcrm', 'welddesk', 'weldmail', 'weldcall'] })],
+  ['GET /api/call-intelligence/phone-numbers', () => ({ data: phoneNumbers })],
+  ['GET /api/desk/phone/routes', () => ({ data: phoneRoutes })],
+  ['GET /api/desk/phone/agents', () => ({ data: [] })],
+  ['GET /api/desk/phone/sip-trunks', () => ({ data: [] })],
+  ['GET /api/helpdesk-departments', () => ({ data: teams, pagination: { totalCount: teams.length, hasMore: false, cursor: null } })],
+])
+
 export default [
   moduleShot('welddesk-inbox.png', '/welddesk/inbox', `text=${OPEN}`, {
     selector: '[data-video-frame]',
@@ -168,6 +222,16 @@ export default [
       await page.getByTestId('desk-inbox-timeline').getByText('send the broken one back').waitFor({ state: 'visible' })
       await page.getByTestId('desk-inbox-composer-note').click()
       await page.getByTestId('desk-inbox-composer-textarea').fill('Sarah can keep the broken mug. Noor, can you ask the carrier about the damaged box?')
+      await page.mouse.move(160, 800)
+    },
+  }),
+  moduleShot('welddesk-phone-route.png', '/settings/apps/welddesk/phone', '[data-testid="phone-number-list"]', {
+    selector: '[data-video-frame]',
+    mockRoutes: phoneSettings,
+    steps: async (page) => {
+      await page.getByRole('button', { name: 'Edit the route of Support line' }).click()
+      await page.getByTestId('phone-clip-greeting').waitFor({ state: 'visible' })
+      await page.getByTestId('phone-clip-voicemail').waitFor({ state: 'visible' })
       await page.mouse.move(160, 800)
     },
   }),

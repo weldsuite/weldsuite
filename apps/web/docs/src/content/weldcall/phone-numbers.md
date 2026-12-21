@@ -1,9 +1,9 @@
 ---
 title: Phone numbers
-description: Get a phone number for your workspace, register it with the carrier, choose the default number and remove numbers you no longer need.
+description: Get a phone number for your workspace, register it with the carrier, take calls on it, choose the default number and remove numbers you no longer need.
 ---
 
-Your workspace calls from its own phone numbers. You find, register and pay for them in **Settings** → **Phone Numbers**. {% .lead %}
+Your workspace calls from its own phone numbers, and customers call you on them. You find, register and pay for them in **Settings** → **Phone Numbers**. {% .lead %}
 
 ---
 
@@ -65,6 +65,16 @@ Open the menu at the end of a number's row:
 | **Settings** | Changes the **Display Name**, a name that makes the number easy to recognise, such as "Support". |
 | **Register for emergency calls** | Registers the number for calls to emergency services, where the number supports it. |
 | **Delete** | Removes the number. See below. |
+
+---
+
+## Take calls on a number
+
+Once a number is **Active**, people can call it. You decide what happens in WeldDesk: go to **Settings** → **Apps** → **WeldDesk** → **Phone** and edit the number's route. It can ring your agents in their browser, play a keypad menu, take a voicemail or forward the call to another number. Greetings and menu prompts are recordings you make in your browser or upload. See [Phone channel](/welddesk/phone-channel).
+
+A number without a WeldDesk route rings the member it's assigned to, then takes a voicemail; the number's **Settings** say so as well. A number without a route that isn't assigned to anyone hangs up.
+
+A call costs a flat 3 credits a minute of talk time once a member answers, from your workspace's balance. A call nobody answers, or that ends in voicemail, costs nothing. A forwarded call is charged at the rate of the country it's forwarded to.
 
 ---
 

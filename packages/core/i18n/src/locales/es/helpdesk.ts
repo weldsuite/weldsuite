@@ -3796,8 +3796,8 @@ export const helpdesk = {
       ring: 'Con "Llamar a los agentes", quien llama oye un tono de llamada mientras suenan a la vez los navegadores de todos los agentes disponibles. El primero que acepta recibe la llamada.',
       takeCalls: 'Los agentes atienden llamadas activando "Atender llamadas" en la bandeja. Si nadie lo tiene activado, la acción de "Cuando nadie responde" se ejecuta de inmediato; en caso contrario, se ejecuta tras la espera máxima.',
       voicemail: 'Un mensaje de voz llega a la conversación telefónica de la bandeja, con la grabación.',
-      metering: 'Los minutos de espera se miden igual que los minutos de conversación.',
-      voice: 'Los saludos y mensajes los lee una voz sintética en el idioma que elijas.',
+      metering: 'En los números comprados en WeldCall, el tiempo de conversación tiene una tarifa fija desde que un agente contesta. En los números de Telnyx, los minutos de espera se miden igual que los minutos de conversación.',
+      voice: 'En los números comprados en WeldCall, tú grabas los saludos y mensajes. En los números de Telnyx los lee una voz sintética en el idioma que elijas.',
     },
     list: {
       edit: 'Editar ruta',

@@ -4046,8 +4046,8 @@ export const helpdesk = {
         ring: 'Bij "Medewerkers laten bellen" hoort de beller een beltoon terwijl de browsers van alle beschikbare medewerkers tegelijk overgaan. Wie het eerst opneemt, krijgt het gesprek.',
         takeCalls: 'Medewerkers nemen gesprekken aan door "Gesprekken aannemen" in de inbox aan te zetten. Heeft niemand dat aan, dan start de actie bij "Als niemand opneemt" meteen; anders na de maximale wachttijd.',
         voicemail: 'Een voicemail komt met de opname op het telefoongesprek in de inbox te staan.',
-        metering: 'Wachtminuten tellen mee zoals gespreksminuten.',
-        voice: 'Begroetingen en keuzeteksten worden voorgelezen door een synthetische stem in de taal die je kiest.',
+        metering: 'Op nummers die je in WeldCall koopt, kost gesprekstijd een vast tarief zodra een medewerker opneemt. Op Telnyx-nummers tellen wachtminuten mee zoals gespreksminuten.',
+        voice: 'Op nummers die je in WeldCall koopt, neem je de begroetingen en keuzeteksten zelf op. Op Telnyx-nummers worden ze voorgelezen door een synthetische stem in de taal die je kiest.',
       },
       list: {
         edit: 'Route bewerken',

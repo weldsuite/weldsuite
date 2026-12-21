@@ -3796,8 +3796,8 @@ export const helpdesk = {
       ring: "Avec « Faire sonner les agents », l'appelant entend une tonalité de sonnerie pendant que les navigateurs de tous les agents disponibles sonnent en même temps. Le premier qui accepte prend l'appel.",
       takeCalls: "Les agents prennent les appels en activant « Prendre les appels » dans la boîte de réception. Si personne ne l'a activé, l'action « Quand personne ne répond » s'exécute immédiatement ; sinon, elle s'exécute après l'attente maximale.",
       voicemail: "Un message vocal arrive dans la conversation téléphonique de la boîte de réception, avec l'enregistrement.",
-      metering: "Les minutes d'attente sont comptabilisées comme les minutes de conversation.",
-      voice: "Les messages d'accueil et les invites sont lus par une voix synthétique dans la langue que vous choisissez.",
+      metering: "Sur les numéros achetés dans WeldCall, le temps de conversation est facturé à un tarif fixe dès qu'un agent répond. Sur les numéros Telnyx, les minutes d'attente sont comptabilisées comme les minutes de conversation.",
+      voice: "Sur les numéros achetés dans WeldCall, vous enregistrez les messages d'accueil et les invites. Sur les numéros Telnyx, ils sont lus par une voix synthétique dans la langue que vous choisissez.",
     },
     list: {
       edit: 'Modifier la route',
