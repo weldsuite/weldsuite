@@ -83,7 +83,7 @@ export function useMailAccounts(enabled = true) {
       // app-settings query, not mailKeys — invalidate it too.
       qc.invalidateQueries({ queryKey: appSettingsKeys.mail() });
       // The first mailbox on a WeldHost domain sets the domain up as well.
-      qc.invalidateQueries({ queryKey: mailKeys.domains() });
+      void qc.invalidateQueries({ queryKey: mailKeys.domains() });
     },
   });
 }
