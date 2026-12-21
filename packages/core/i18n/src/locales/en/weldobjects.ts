@@ -70,7 +70,6 @@ export const weldobjects = {
     subtitle: 'Define your own record types with custom fields and relationships.',
     newObject: 'New object',
     emptyTitle: 'No custom objects yet',
-    emptyBody: 'Create your first object to track something WeldSuite does not cover.',
     notFound: 'Object not found',
     backToObjects: 'Back to custom objects',
     fields: 'Fields',
@@ -85,7 +84,6 @@ export const weldobjects = {
     titleFieldAuto: 'Automatic',
     titleFieldHelp: 'The field shown as each record’s name in lists and search.',
     noFieldsTitle: 'No fields yet',
-    noFieldsBody: 'Add fields to describe what this object stores.',
     activate: 'Activate',
     activateNeedsFields: 'Add at least one field first',
     disable: 'Disable',
@@ -125,8 +123,6 @@ export const weldobjects = {
   links: {
     add: 'Add relationship',
     emptyTitle: 'No relationships yet',
-    emptyBody:
-      'Link this object to customers, people, tickets or another custom object so related records appear on both sides.',
     dialogTitle: 'New relationship',
     dialogDescription: 'Connect {object} to another type of record.',
     target: 'Related to',

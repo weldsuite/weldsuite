@@ -6,11 +6,10 @@
  */
 
 import { useState } from 'react';
-import { Archive, Pencil, Plus, Store } from 'lucide-react';
+import { Archive, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
@@ -123,7 +122,7 @@ export function ChannelsTab({
   const rows = channels.data.data ?? [];
   const newButton = canCreate ? (
     <Button type="button" size="sm" onClick={() => setDialog({})}>
-      <Plus className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+      <Plus aria-hidden="true" />
       {tc.newButton}
     </Button>
   ) : undefined;
@@ -147,13 +146,10 @@ export function ChannelsTab({
           <h2 className="text-base font-semibold">{tc.title}</h2>
           <p className="text-sm text-muted-foreground">{tc.description}</p>
         </div>
-        {rows.length > 0 && newButton}
+        {newButton}
       </div>
 
-      {rows.length === 0 ? (
-        <EmptyState icon={Store} title={tc.empty} description={tc.emptyDescription} action={newButton} />
-      ) : (
-        <div className="@container rounded-md border">
+      <div className="@container rounded-md border">
           <Table>
             <TableHeader>
               <TableRow>
@@ -170,6 +166,13 @@ export function ChannelsTab({
               </TableRow>
             </TableHeader>
             <TableBody>
+              {rows.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={8} className="h-24 text-center text-sm text-muted-foreground">
+                    {tc.empty}
+                  </TableCell>
+                </TableRow>
+              )}
               {rows.map((channel) => (
                 <ChannelRow
                   key={channel.id}
@@ -184,7 +187,6 @@ export function ChannelsTab({
             </TableBody>
           </Table>
         </div>
-      )}
 
       {dialog && (
         <ChannelDialog

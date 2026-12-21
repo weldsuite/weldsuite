@@ -189,7 +189,6 @@ export const weldstash = {
       connect: 'Conectar transportista',
       loadError: 'No se pudieron cargar los transportistas.',
       empty: 'Ningún transportista conectado',
-      emptyDescription: 'Conecta un transportista para crear etiquetas con números de seguimiento desde la pantalla de embalaje.',
       colCarrier: 'Transportista',
       colName: 'Nombre',
       colContract: 'Contrato',

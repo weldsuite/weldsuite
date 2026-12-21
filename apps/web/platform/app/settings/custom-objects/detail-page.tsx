@@ -1,10 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { ArrowLeft, Box, Plus, Trash2, GripVertical } from 'lucide-react';
+import { ArrowLeft, Box, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useParams, useRouter } from '@/lib/router';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
@@ -110,6 +111,46 @@ export default function CustomObjectDetailPage() {
     }
   }
 
+  const fieldColumns: ListTableColumn<CustomFieldDefinition>[] = [
+    {
+      id: 'name',
+      header: t.list.nameColumn,
+      width: 'min-w-[200px] flex-1',
+      cell: (field) => (
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="truncate text-sm font-medium">{field.name}</span>
+            {field.required ? <Badge variant="outline">{t.settings.required}</Badge> : null}
+            {object.titleFieldId === field.id ? <Badge>{t.settings.titleField}</Badge> : null}
+          </div>
+          <p className="truncate text-xs text-muted-foreground">
+            {field.slug} · {field.fieldType}
+          </p>
+        </div>
+      ),
+    },
+  ];
+
+  const fieldActions: ListTableAction<CustomFieldDefinition>[] = [
+    {
+      id: 'edit',
+      label: t.settings.editField,
+      icon: Pencil,
+      onClick: (field) => {
+        setEditingField(field);
+        setFieldDialogOpen(true);
+      },
+    },
+    {
+      id: 'delete',
+      label: t.detail.delete,
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      onClick: (field) => setPendingFieldDelete(field),
+    },
+  ];
+
   const titleCandidates = (fields ?? []).filter((f) => TITLE_ELIGIBLE.has(f.fieldType));
   const canActivate = (fields?.length ?? 0) > 0;
 
@@ -163,65 +204,33 @@ export default function CustomObjectDetailPage() {
         <TabsContent value="fields" className="space-y-4 pt-4">
           <div className="flex justify-end">
             <Button
+              size="sm"
               onClick={() => {
                 setEditingField(null);
                 setFieldDialogOpen(true);
               }}
             >
-              <Plus className="mr-2 h-4 w-4" />
+              <Plus />
               {t.settings.addField}
             </Button>
           </div>
 
-          {(fields?.length ?? 0) === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
-                <p className="font-medium">{t.settings.noFieldsTitle}</p>
-                <p className="text-sm text-muted-foreground">{t.settings.noFieldsBody}</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-2">
-              {fields!.map((field) => (
-                <Card key={field.id}>
-                  <CardContent className="flex items-center gap-3 py-3">
-                    <GripVertical className="h-4 w-4 text-muted-foreground" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">{field.name}</span>
-                        {field.required ? (
-                          <Badge variant="outline">{t.settings.required}</Badge>
-                        ) : null}
-                        {object.titleFieldId === field.id ? (
-                          <Badge>{t.settings.titleField}</Badge>
-                        ) : null}
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {field.slug} · {field.fieldType}
-                      </p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setEditingField(field);
-                        setFieldDialogOpen(true);
-                      }}
-                    >
-                      {t.settings.editField}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setPendingFieldDelete(field)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
+          <ListTable
+            columns={fieldColumns}
+            data={fields ?? []}
+            // Framed like the other settings lists, and kept as a table (frame and
+            // column headers) with one line inside when there is nothing to list.
+            className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+            rowKey={(field) => field.id}
+            rowLabel={(field) => field.name}
+            onRowClick={(field) => {
+              setEditingField(field);
+              setFieldDialogOpen(true);
+            }}
+            actions={fieldActions}
+            emptyMessage={<span className="text-sm">{t.settings.noFieldsTitle}</span>}
+            headerWhenEmpty
+          />
         </TabsContent>
 
         {/* ── Relationships ──────────────────────────────────────────────── */}

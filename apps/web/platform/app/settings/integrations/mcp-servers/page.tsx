@@ -6,6 +6,7 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Badge } from '@weldsuite/ui/components/badge';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import {
   Select,
   SelectContent,
@@ -20,32 +21,15 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@weldsuite/ui/components/dialog';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@weldsuite/ui/components/card';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@weldsuite/ui/components/dropdown-menu';
 import { Separator } from '@weldsuite/ui/components/separator';
 import { IntegrationDetailLayout } from '@/components/settings';
 import {
-  Server,
   Plus,
-  MoreVertical,
   Trash2,
   RefreshCw,
   Zap,
-  Wrench,
   CheckCircle2,
   XCircle,
-  Loader2,
   AlertCircle,
   Pencil,
   Globe,
@@ -291,6 +275,84 @@ export default function McpServersPage() {
   if (isSaving) submitLabel = tm.dialog.saving;
   else if (editingId) submitLabel = tm.dialog.save;
 
+  const columns: ListTableColumn<(typeof connections)[number]>[] = [
+    {
+      id: 'name',
+      header: tm.dialog.nameLabel,
+      width: 'min-w-[220px] flex-1',
+      cell: (conn) => {
+        const tools = conn.settings?.discoveredTools || [];
+        const { color: statusColor, Icon: StatusIcon } = getConnectionStatusStyle(conn.status);
+        return (
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="truncate text-sm font-medium">{conn.name || tm.unnamed}</span>
+              <StatusIcon className={`h-4 w-4 shrink-0 ${statusColor}`} />
+            </div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+              {conn.settings?.authType && conn.settings.authType !== 'none' && (
+                <Badge variant="outline" className="text-xs">
+                  {tm.authBadge.replace('{type}', conn.settings.authType)}
+                </Badge>
+              )}
+              <Badge variant="secondary" className="text-xs">
+                {plural(tools.length, { one: tm.toolsCount, other: tm.toolsCountPlural }, getLocale())}
+              </Badge>
+            </div>
+            {conn.lastError && <p className="mt-1 truncate text-xs text-red-500">{conn.lastError}</p>}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'url',
+      header: tm.dialog.urlLabel,
+      width: 'min-w-[160px] flex-1',
+      cell: (conn) => (
+        <span className="truncate text-xs text-muted-foreground">{conn.settings?.url || tm.noUrl}</span>
+      ),
+    },
+    {
+      id: 'lastDiscovered',
+      header: tm.lastDiscovered,
+      width: 'w-[140px]',
+      cell: (conn) =>
+        conn.settings?.lastDiscoveredAt ? (
+          <span className="text-sm tabular-nums">
+            {new Date(conn.settings.lastDiscoveredAt).toLocaleDateString(getIntlLocale(getLocale()))}
+          </span>
+        ) : (
+          <span className="text-sm text-muted-foreground">-</span>
+        ),
+    },
+  ];
+
+  const actions: ListTableAction<(typeof connections)[number]>[] = [
+    { id: 'edit', label: tm.menu.edit, icon: Pencil, onClick: openEdit },
+    {
+      id: 'test',
+      label: tm.menu.testConnection,
+      icon: Zap,
+      disabled: (conn) => testingId === conn.id,
+      onClick: (conn) => testConnection(conn.id),
+    },
+    {
+      id: 'discover',
+      label: tm.menu.discoverTools,
+      icon: RefreshCw,
+      disabled: (conn) => discoveringId === conn.id,
+      onClick: (conn) => discoverTools(conn.id),
+    },
+    {
+      id: 'remove',
+      label: tm.menu.remove,
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      onClick: (conn) => setDeleteConfirmId(conn.id),
+    },
+  ];
+
   return (
     <>
       <IntegrationDetailLayout
@@ -321,127 +383,25 @@ export default function McpServersPage() {
             </h2>
           )}
           <Button onClick={openCreate} size="sm" className={connected ? '' : 'ml-auto'}>
-            <Plus className="h-4 w-4 mr-2" />
+            <Plus />
             {tm.addServer}
           </Button>
         </div>
 
-        {connections.length === 0 && !isLoading ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="rounded-full bg-muted p-4 mb-4">
-              <Server className="h-8 w-8 text-muted-foreground" />
-            </div>
-            <h3 className="text-lg font-medium mb-2">{tm.noServers}</h3>
-            <p className="text-sm text-muted-foreground max-w-md">
-              {tm.noServersDescription}
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {connections.map((conn) => {
-              const tools = conn.settings?.discoveredTools || [];
-              const { color: statusColor, Icon: StatusIcon } = getConnectionStatusStyle(conn.status);
-
-              return (
-                <Card key={conn.id}>
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="rounded-lg bg-blue-100 dark:bg-blue-900/30 p-2 flex-shrink-0">
-                          <Server className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <CardTitle className="text-base">{conn.name || tm.unnamed}</CardTitle>
-                            <StatusIcon className={`h-4 w-4 ${statusColor}`} />
-                          </div>
-                          <p className="text-xs text-muted-foreground truncate mt-0.5">
-                            {conn.settings?.url || tm.noUrl}
-                          </p>
-                        </div>
-                      </div>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => openEdit(conn)}>
-                            <Pencil className="h-4 w-4 mr-2" /> {tm.menu.edit}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => testConnection(conn.id)}
-                            disabled={testingId === conn.id}
-                          >
-                            {testingId === conn.id ? (
-                              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                            ) : (
-                              <Zap className="h-4 w-4 mr-2" />
-                            )}
-                            {tm.menu.testConnection}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => discoverTools(conn.id)}
-                            disabled={discoveringId === conn.id}
-                          >
-                            {discoveringId === conn.id ? (
-                              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                            ) : (
-                              <RefreshCw className="h-4 w-4 mr-2" />
-                            )}
-                            {tm.menu.discoverTools}
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            className="text-destructive"
-                            onClick={() => setDeleteConfirmId(conn.id)}
-                          >
-                            <Trash2 className="h-4 w-4 mr-2" /> {tm.menu.remove}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {conn.settings?.authType && conn.settings.authType !== 'none' && (
-                        <Badge variant="outline" className="text-xs">
-                          {tm.authBadge.replace('{type}', conn.settings.authType)}
-                        </Badge>
-                      )}
-                      <Badge variant="secondary" className="text-xs">
-                        <Wrench className="h-3 w-3 mr-1" />
-                        {plural(tools.length, { one: tm.toolsCount, other: tm.toolsCountPlural }, getLocale())}
-                      </Badge>
-                      {conn.settings?.lastDiscoveredAt && (
-                        <span className="text-xs text-muted-foreground">
-                          {tm.lastDiscovered} <span className="text-foreground tabular-nums">{new Date(conn.settings.lastDiscoveredAt).toLocaleDateString(getIntlLocale(getLocale()))}</span>
-                        </span>
-                      )}
-                    </div>
-                    {conn.lastError && (
-                      <p className="text-xs text-red-500 mt-2 truncate">{conn.lastError}</p>
-                    )}
-                    {tools.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-1">
-                        {tools.slice(0, 8).map((t) => (
-                          <Badge key={t.name} variant="outline" className="text-xs font-mono font-normal">
-                            {t.name}
-                          </Badge>
-                        ))}
-                        {tools.length > 8 && (
-                          <Badge variant="outline" className="text-xs font-normal">
-                            {tm.moreTools.replace('{count}', String(tools.length - 8))}
-                          </Badge>
-                        )}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+        {!isLoading && (
+          <ListTable
+            columns={columns}
+            data={connections}
+            // Framed like the other settings lists, and kept as a table (frame and
+            // column headers) with one line inside when there is nothing to list.
+            className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+            rowKey={(conn) => conn.id}
+            rowLabel={(conn) => conn.name || tm.unnamed}
+            onRowClick={openEdit}
+            actions={actions}
+            emptyMessage={<span className="text-sm">{tm.noServers}</span>}
+            headerWhenEmpty
+          />
         )}
       </IntegrationDetailLayout>
 

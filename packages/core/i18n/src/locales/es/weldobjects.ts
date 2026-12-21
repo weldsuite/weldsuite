@@ -51,7 +51,6 @@ export const weldobjects = {
     subtitle: 'Define tus propios tipos de registro con campos y relaciones personalizados.',
     newObject: 'Nuevo objeto',
     emptyTitle: 'Aún no hay objetos personalizados',
-    emptyBody: 'Crea tu primer objeto para hacer el seguimiento de algo que WeldSuite no cubre.',
     notFound: 'Objeto no encontrado',
     backToObjects: 'Volver a objetos personalizados',
     fields: 'Campos',
@@ -66,7 +65,6 @@ export const weldobjects = {
     titleFieldAuto: 'Automático',
     titleFieldHelp: 'El campo que se muestra como nombre de cada registro en las listas y en la búsqueda.',
     noFieldsTitle: 'Aún no hay campos',
-    noFieldsBody: 'Añade campos para describir lo que almacena este objeto.',
     activate: 'Activar',
     activateNeedsFields: 'Añade primero al menos un campo',
     disable: 'Desactivar',
@@ -101,7 +99,6 @@ export const weldobjects = {
   links: {
     add: 'Añadir relación',
     emptyTitle: 'Aún no hay relaciones',
-    emptyBody: 'Vincula este objeto con clientes, personas, tickets u otro objeto personalizado para que los registros relacionados aparezcan en ambos lados.',
     dialogTitle: 'Nueva relación',
     dialogDescription: 'Conecta {object} con otro tipo de registro.',
     target: 'Relacionado con',

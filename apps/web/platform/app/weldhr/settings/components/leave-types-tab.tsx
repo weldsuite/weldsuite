@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { CalendarDays, Loader2 } from 'lucide-react';
+import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -25,9 +25,10 @@ import {
   useDeleteHrLeaveType,
 } from '@/hooks/queries/use-weldhr-queries';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { PanelEntityList, type ColumnDef, type GroupConfig } from '@/components/panel-entity-list';
+import { ListTable, type ListTableAction, type ListTableColumn, type ListTableGroup } from '@weldsuite/ui/components/list-table';
+import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import { errorMessage } from '../../components/shared';
-import { emptyIcon } from '../../components/page-kit';
 import { ColorField } from './color-field';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 
@@ -71,7 +72,7 @@ export function LeaveTypesTab() {
     return all.filter((lt) => lt.name.toLowerCase().includes(q));
   }, [leaveTypes, search]);
 
-  const groups: GroupConfig<HrLeaveType>[] = [
+  const groups: ListTableGroup<HrLeaveType>[] = [
     { id: 'active', label: t('weldhr.settings.leaveTypes.active'), sortOrder: 1, filter: (i) => i.isActive },
     { id: 'inactive', label: t('weldhr.settings.leaveTypes.inactive'), sortOrder: 2, filter: (i) => !i.isActive },
   ];
@@ -81,12 +82,12 @@ export function LeaveTypesTab() {
     return plural(days, tt.weldhr.settings.leaveTypes.daysPerYear);
   };
 
-  const columns: ColumnDef<HrLeaveType>[] = [
+  const columns: ListTableColumn<HrLeaveType>[] = [
     {
       id: 'name',
       header: t('weldhr.settings.leaveTypes.name'),
       width: 'flex-1',
-      render: (leaveType) => (
+      cell: (leaveType) => (
         <div className="flex items-center gap-2">
           <span
             className="h-2.5 w-2.5 shrink-0 rounded-full border"
@@ -100,7 +101,7 @@ export function LeaveTypesTab() {
       id: 'paid',
       header: t('weldhr.settings.leaveTypes.paid'),
       width: 'w-[70px]',
-      render: (leaveType) => (
+      cell: (leaveType) => (
         <span className="text-muted-foreground">{leaveType.isPaid ? t('weldhr.common.yes') : t('weldhr.common.no')}</span>
       ),
     },
@@ -109,7 +110,7 @@ export function LeaveTypesTab() {
       header: t('weldhr.settings.leaveTypes.requiresApproval'),
       // Wide enough for the header on one line, in English and Dutch.
       width: 'w-[140px] shrink-0',
-      render: (leaveType) => (
+      cell: (leaveType) => (
         <span className="text-muted-foreground">
           {leaveType.requiresApproval ? t('weldhr.common.yes') : t('weldhr.common.no')}
         </span>
@@ -119,7 +120,7 @@ export function LeaveTypesTab() {
       id: 'allowance',
       header: t('weldhr.settings.leaveTypes.allowance'),
       width: 'w-[140px] shrink-0',
-      render: (leaveType) => (
+      cell: (leaveType) => (
         <span className="tabular-nums">
           {formatAllowance(leaveType.defaultAllowanceDays)}
           {leaveType.overAllowance === 'block' && leaveType.defaultAllowanceDays !== null && (
@@ -130,47 +131,66 @@ export function LeaveTypesTab() {
     },
   ];
 
+  const openEdit = (leaveType: HrLeaveType) =>
+    setForm({
+      id: leaveType.id,
+      name: leaveType.name,
+      color: leaveType.color ?? '',
+      isPaid: leaveType.isPaid,
+      requiresApproval: leaveType.requiresApproval,
+      defaultAllowanceDays: leaveType.defaultAllowanceDays?.toString() ?? '',
+      blockOverAllowance: leaveType.overAllowance === 'block',
+      isActive: leaveType.isActive,
+    });
+
+  const actions: ListTableAction<HrLeaveType>[] = [
+    { id: 'edit', label: t('weldhr.common.edit'), icon: Pencil, onClick: openEdit },
+    {
+      id: 'delete',
+      label: t('weldhr.common.delete'),
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      onClick: setDeleteTarget,
+    },
+  ];
+
   return (
     <>
-      <PanelEntityList<HrLeaveType>
-        items={items}
-        isLoading={isLoading}
-        error={error as Error | null}
-        columns={columns}
-        groups={groups}
-        onEdit={
-          canManage
-            ? (leaveType) =>
-                setForm({
-                  id: leaveType.id,
-                  name: leaveType.name,
-                  color: leaveType.color ?? '',
-                  isPaid: leaveType.isPaid,
-                  requiresApproval: leaveType.requiresApproval,
-                  defaultAllowanceDays: leaveType.defaultAllowanceDays?.toString() ?? '',
-                  blockOverAllowance: leaveType.overAllowance === 'block',
-                  isActive: leaveType.isActive,
-                })
-            : undefined
-        }
-        onDelete={canManage ? setDeleteTarget : undefined}
-        searchQuery={search}
-        onSearchChange={setSearch}
-        searchPlaceholder={t('weldhr.settings.leaveTypes.name')}
-        actionButtons={
+      <div className="space-y-3">
+        <div className="flex items-center justify-end gap-2">
           <label className="flex h-8 items-center gap-2 px-1 text-sm">
             <Switch checked={includeInactive} onCheckedChange={setIncludeInactive} />
             <span className="hidden text-muted-foreground md:inline">{t('weldhr.settings.leaveTypes.includeInactive')}</span>
           </label>
-        }
-        createButton={canManage ? { label: t('weldhr.settings.leaveTypes.add'), onClick: () => setForm({ ...EMPTY_FORM }) } : undefined}
-        emptyState={{
-          icon: emptyIcon(CalendarDays),
-          title: t('weldhr.settings.leaveTypes.emptyTitle'),
-          description: t('weldhr.settings.leaveTypes.emptyDescription'),
-          action: canManage ? { label: t('weldhr.settings.leaveTypes.add'), onClick: () => setForm({ ...EMPTY_FORM }) } : undefined,
-        }}
-      />
+          <ExpandingSearchInput value={search} onChange={setSearch} placeholder={t('weldhr.settings.leaveTypes.name')} />
+          {canManage && (
+            <Button size="sm" onClick={() => setForm({ ...EMPTY_FORM })}>
+              <Plus />
+              {t('weldhr.settings.leaveTypes.add')}
+            </Button>
+          )}
+        </div>
+        {error && <ErrorBanner error={errorMessage(error, '')} />}
+        {isLoading ? (
+          <PageLoader fullScreen={false} className="min-h-[120px] pb-0" />
+        ) : (
+          <ListTable
+            columns={columns}
+            data={items}
+            groups={groups}
+            // Framed like the other settings lists, and kept as a table (frame and
+            // column headers) with one line inside when there is nothing to list.
+            className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+            rowKey={(leaveType) => leaveType.id}
+            rowLabel={(leaveType) => leaveType.name}
+            onRowClick={canManage ? openEdit : undefined}
+            actions={canManage ? actions : undefined}
+            emptyMessage={<span className="text-sm">{t('weldhr.settings.leaveTypes.emptyTitle')}</span>}
+            headerWhenEmpty
+          />
+        )}
+      </div>
 
       {form && <LeaveTypeDialog form={form} onClose={() => setForm(null)} />}
 

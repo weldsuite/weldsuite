@@ -52,7 +52,7 @@ function render(ui: React.ReactElement) {
   return renderPlain(<I18nProvider initialLanguage="en">{ui}</I18nProvider>);
 }
 
-/** The list row (a `group` div of the standard list) of a value, found by its click target. */
+/** The list row (a `group` div of the list table) of a value, found by its click target. */
 function rowOf(name: string): HTMLElement {
   const row = screen.getByRole('button', { name }).closest<HTMLElement>('div.group');
   if (!row) throw new Error(`No list row for ${name}`);
@@ -110,7 +110,7 @@ describe('DimensionsPage', () => {
     const user = userEvent.setup();
     render(<DimensionsPage />);
 
-    const names = Array.from(document.querySelectorAll<HTMLElement>('div.group [data-row-overlay]')).map((button) =>
+    const names = Array.from(document.querySelectorAll<HTMLElement>('div.group > button[aria-label]')).map((button) =>
       button.getAttribute('aria-label'),
     );
     expect(names).toEqual(['East', 'East 1']);
@@ -124,7 +124,7 @@ describe('DimensionsPage', () => {
   it('searches by name or code', async () => {
     const user = userEvent.setup();
     render(<DimensionsPage />);
-    await user.type(screen.getAllByPlaceholderText('Search by name or code')[0], 'east 1');
+    await user.type(screen.getByPlaceholderText('Search by name or code'), 'east 1');
     const rows = Array.from(document.querySelectorAll<HTMLElement>('div.group'));
     expect(rows).toHaveLength(1);
     expect(rows[0]).toHaveTextContent('East 1');
@@ -173,7 +173,7 @@ describe('DimensionsPage', () => {
   it('does not offer a value or its children as its own parent', async () => {
     const user = userEvent.setup();
     render(<DimensionsPage />);
-    await user.click(within(rowOf('East')).getByRole('button', { name: 'Edit: East' }));
+    await user.click(within(rowOf('East')).getByRole('button', { name: 'Open row actions' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Edit' }));
 
     const dialog = await screen.findByRole('dialog');
@@ -185,7 +185,7 @@ describe('DimensionsPage', () => {
   it('deactivates a value from its menu', async () => {
     const user = userEvent.setup();
     render(<DimensionsPage />);
-    await user.click(within(rowOf('East 1')).getByRole('button', { name: 'Edit: East 1' }));
+    await user.click(within(rowOf('East 1')).getByRole('button', { name: 'Open row actions' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Deactivate' }));
 
     await waitFor(() => expect(mocks.updateValue).toHaveBeenCalledWith({ id: 'east-1', data: { isActive: false } }));
@@ -195,7 +195,7 @@ describe('DimensionsPage', () => {
   it('deletes a value that is not in use after a confirmation', async () => {
     const user = userEvent.setup();
     render(<DimensionsPage />);
-    await user.click(within(rowOf('East 1')).getByRole('button', { name: 'Edit: East 1' }));
+    await user.click(within(rowOf('East 1')).getByRole('button', { name: 'Open row actions' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
 
     const dialog = await screen.findByRole('dialog');
@@ -211,7 +211,7 @@ describe('DimensionsPage', () => {
     const user = userEvent.setup();
     mocks.deleteValue.mockRejectedValue(conflict("This class is used on bookings — deactivate it instead"));
     render(<DimensionsPage />);
-    await user.click(within(rowOf('East 1')).getByRole('button', { name: 'Edit: East 1' }));
+    await user.click(within(rowOf('East 1')).getByRole('button', { name: 'Open row actions' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
 
@@ -227,7 +227,7 @@ describe('DimensionsPage', () => {
     const user = userEvent.setup();
     mocks.deleteValue.mockRejectedValue(new Error('Boom'));
     render(<DimensionsPage />);
-    await user.click(within(rowOf('East 1')).getByRole('button', { name: 'Edit: East 1' }));
+    await user.click(within(rowOf('East 1')).getByRole('button', { name: 'Open row actions' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
 
@@ -235,11 +235,12 @@ describe('DimensionsPage', () => {
     expect(screen.queryByText('East 1 is in use')).not.toBeInTheDocument();
   });
 
-  it('shows an empty state with an add button', () => {
+  it('keeps the table with one line when empty, and the add button above it', () => {
     mocks.list = { ...mocks.list, data: [] };
     render(<DimensionsPage />);
     expect(screen.getByText('No classes yet')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Add class' })).toHaveLength(2);
+    expect(screen.getByText('Name')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Add class' })).toHaveLength(1);
   });
 
   it('shows a retryable error', async () => {
@@ -255,7 +256,7 @@ describe('DimensionsPage', () => {
     mocks.permissions = { create: false, update: false, delete: false };
     render(<DimensionsPage />);
     expect(screen.queryByRole('button', { name: 'Add class' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Edit:/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open row actions' })).not.toBeInTheDocument();
     expect(screen.getByText(/you need permission to update accounts to change them/)).toBeInTheDocument();
   });
 });

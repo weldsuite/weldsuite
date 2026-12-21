@@ -500,7 +500,6 @@ export const weldpanelCollab = {
     newExport: 'Nieuwe export',
     loadFailed: 'De exports konden niet worden geladen.',
     emptyTitle: 'Nog geen exports',
-    emptyDescription: 'Stuur de ruwe data van dit project elk uur of elke dag naar je datawarehouse of datalake.',
     needProject: 'Kies een project in de balk hierboven.',
     columns: {
       name: 'Export',

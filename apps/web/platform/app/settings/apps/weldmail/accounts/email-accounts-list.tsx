@@ -68,6 +68,8 @@ export interface EmailAccount {
 
 interface EmailAccountsListProps {
   accounts: EmailAccount[];
+  /** The line shown when there are no rows; defaults to the no-results text. */
+  emptyMessage?: string;
 }
 
 interface RawWorkspaceMember {
@@ -270,7 +272,7 @@ function buildEmailAccountColumns({
   ];
 }
 
-export function EmailAccountsList({ accounts }: Readonly<EmailAccountsListProps>) {
+export function EmailAccountsList({ accounts, emptyMessage }: Readonly<EmailAccountsListProps>) {
   const ts = getTranslations('settings');
   const ta = ts.weldmail.accounts;
   const deleteAccountMutation = useDeleteMailAccount();
@@ -409,8 +411,8 @@ export function EmailAccountsList({ accounts }: Readonly<EmailAccountsListProps>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
-                  {ta.noResults}
+                <TableCell colSpan={columns.length} className="h-24 text-center text-sm text-muted-foreground">
+                  {emptyMessage ?? ta.noResults}
                 </TableCell>
               </TableRow>
             )}

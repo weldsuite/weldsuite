@@ -1,9 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { Link2, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
-import { Card, CardContent } from '@weldsuite/ui/components/card';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -118,47 +118,64 @@ export function LinksSection({ object }: Readonly<{ object: CustomObject }>) {
     }
   }
 
+  const columns: ListTableColumn<CustomObjectLink>[] = [
+    {
+      id: 'target',
+      header: t.links.target,
+      width: 'min-w-[200px] flex-1',
+      cell: (link) => (
+        <div className="min-w-0">
+          <span className="truncate text-sm font-medium">{link.targetLabel}</span>
+          <p className="truncate text-xs text-muted-foreground">
+            {object.labelSingular} → {targetLabelFor(link.targetEntityKey)}
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: 'cardinality',
+      header: t.links.cardinalityLabel,
+      width: 'w-[160px]',
+      cell: (link) => <Badge variant="outline">{t.links.cardinality[link.cardinality]}</Badge>,
+    },
+    {
+      id: 'onDelete',
+      header: t.links.onDeleteLabel,
+      width: 'w-[160px]',
+      cell: (link) => <span className="truncate text-sm">{t.links.onDelete[link.onDelete]}</span>,
+    },
+  ];
+
+  const actions: ListTableAction<CustomObjectLink>[] = [
+    {
+      id: 'delete',
+      label: t.detail.delete,
+      icon: Trash2,
+      variant: 'destructive',
+      onClick: (link) => setPendingDelete(link),
+    },
+  ];
+
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button onClick={() => setDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
+        <Button size="sm" onClick={() => setDialogOpen(true)}>
+          <Plus />
           {t.links.add}
         </Button>
       </div>
 
-      {(links?.length ?? 0) === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
-            <Link2 className="h-8 w-8 text-muted-foreground" />
-            <p className="font-medium">{t.links.emptyTitle}</p>
-            <p className="max-w-md text-sm text-muted-foreground">{t.links.emptyBody}</p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-2">
-          {links!.map((link) => (
-            <Card key={link.id}>
-              <CardContent className="flex items-center gap-3 py-3">
-                <Link2 className="h-4 w-4 text-muted-foreground" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium">{link.targetLabel}</span>
-                    <Badge variant="outline">{t.links.cardinality[link.cardinality]}</Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {object.labelSingular} → {targetLabelFor(link.targetEntityKey)} ·{' '}
-                    {t.links.onDelete[link.onDelete]}
-                  </p>
-                </div>
-                <Button variant="ghost" size="icon" onClick={() => setPendingDelete(link)}>
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+      <ListTable
+        columns={columns}
+        data={links ?? []}
+        // Framed like the other settings lists, and kept as a table (frame and
+        // column headers) with one line inside when there is nothing to list.
+        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        rowKey={(link) => link.id}
+        actions={actions}
+        emptyMessage={<span className="text-sm">{t.links.emptyTitle}</span>}
+        headerWhenEmpty
+      />
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-lg">

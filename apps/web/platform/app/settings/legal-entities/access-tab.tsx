@@ -129,12 +129,8 @@ export function AccessTab({ entity }: Readonly<AccessTabProps>) {
   if (isLoading) return <PageLoader fullScreen={false} className="min-h-[200px] pb-0" />;
   if (error || !access) return <ErrorState message={ta.loadFailed} onRetry={() => refetch()} />;
 
-  let membersBody: ReactNode;
-  if (access.members.length === 0) {
-    membersBody = <EmptyText>{ta.noMembers}</EmptyText>;
-  } else {
-    membersBody = (
-      <div className="overflow-x-auto rounded-md border">
+  const membersBody: ReactNode = (
+      <div className="overflow-x-auto rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow>
@@ -145,6 +141,13 @@ export function AccessTab({ entity }: Readonly<AccessTabProps>) {
             </TableRow>
           </TableHeader>
           <TableBody>
+            {access.members.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={4} className="h-24 text-center text-sm text-muted-foreground">
+                  {ta.noMembers}
+                </TableCell>
+              </TableRow>
+            )}
             {access.members.map((member) => {
               const known = member.roleId === null || roles.some((role) => role.id === member.roleId);
               return (
@@ -205,8 +208,7 @@ export function AccessTab({ entity }: Readonly<AccessTabProps>) {
           </TableBody>
         </Table>
       </div>
-    );
-  }
+  );
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -237,7 +239,7 @@ export function AccessTab({ entity }: Readonly<AccessTabProps>) {
         title={ta.members}
         action={
           <Button size="sm" onClick={() => setAdding(true)}>
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus />
             {ta.add}
           </Button>
         }

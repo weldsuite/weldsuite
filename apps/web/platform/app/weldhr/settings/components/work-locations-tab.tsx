@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { Loader2, LocateFixed, MapPin } from 'lucide-react';
+import { Loader2, LocateFixed, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   Dialog,
@@ -32,8 +32,9 @@ import {
   useUpdateHrWorkLocation,
 } from '@/hooks/queries/use-weldhr-queries';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { PanelEntityList, type ColumnDef, type GroupConfig } from '@/components/panel-entity-list';
-import { emptyIcon } from '../../components/page-kit';
+import { ListTable, type ListTableAction, type ListTableColumn, type ListTableGroup } from '@weldsuite/ui/components/list-table';
+import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import { errorMessage } from '../../components/shared';
 import { GeolocationError, getDevicePosition, type GeolocationFailure } from '../../lib/geolocation';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
@@ -82,17 +83,17 @@ export function WorkLocationsTab() {
     }
   }
 
-  const groups: GroupConfig<HrWorkLocation>[] = [
+  const groups: ListTableGroup<HrWorkLocation>[] = [
     { id: 'active', label: t('weldhr.settings.workLocations.active'), sortOrder: 1, filter: (l) => l.isActive },
     { id: 'inactive', label: t('weldhr.settings.workLocations.inactive'), sortOrder: 2, filter: (l) => !l.isActive },
   ];
 
-  const columns: ColumnDef<HrWorkLocation>[] = [
+  const columns: ListTableColumn<HrWorkLocation>[] = [
     {
       id: 'name',
       header: t('weldhr.settings.workLocations.name'),
       width: 'flex-1 min-w-[140px]',
-      render: (l) => (
+      cell: (l) => (
         <div className="min-w-0">
           <p className="truncate font-medium">{l.name}</p>
           {l.address && <p className="truncate text-xs text-muted-foreground">{l.address}</p>}
@@ -103,7 +104,7 @@ export function WorkLocationsTab() {
       id: 'coordinates',
       header: t('weldhr.settings.workLocations.coordinates'),
       width: 'hidden shrink-0 @2xl:block w-[170px]',
-      render: (l) => (
+      cell: (l) => (
         <span className="block truncate tabular-nums text-muted-foreground">
           {l.latitude.toFixed(5)}, {l.longitude.toFixed(5)}
         </span>
@@ -114,7 +115,19 @@ export function WorkLocationsTab() {
       header: t('weldhr.settings.workLocations.radius'),
       // Wide enough for "Radius (metres)" on one line.
       width: 'shrink-0 w-[130px]',
-      render: (l) => <span className="tabular-nums">{t('weldhr.settings.workLocations.radiusValue', { count: l.radiusMeters })}</span>,
+      cell: (l) => <span className="tabular-nums">{t('weldhr.settings.workLocations.radiusValue', { count: l.radiusMeters })}</span>,
+    },
+  ];
+
+  const actions: ListTableAction<HrWorkLocation>[] = [
+    { id: 'edit', label: t('weldhr.common.edit'), icon: Pencil, onClick: setDialogState },
+    {
+      id: 'delete',
+      label: t('weldhr.common.delete'),
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      onClick: setDeleteTarget,
     },
   ];
 
@@ -136,25 +149,36 @@ export function WorkLocationsTab() {
         {requireLocation && locations && !hasActive && <InfoBanner variant="warning">{t('weldhr.settings.workLocations.noActiveWarning')}</InfoBanner>}
       </div>
 
-      <PanelEntityList<HrWorkLocation>
-        items={items}
-        isLoading={isLoading}
-        error={error}
-        columns={columns}
-        groups={groups}
-        onEdit={canManage ? setDialogState : undefined}
-        onDelete={canManage ? setDeleteTarget : undefined}
-        searchQuery={search}
-        onSearchChange={setSearch}
-        searchPlaceholder={t('weldhr.settings.workLocations.name')}
-        createButton={canManage ? { label: t('weldhr.settings.workLocations.add'), onClick: () => setDialogState('create') } : undefined}
-        emptyState={{
-          icon: emptyIcon(MapPin),
-          title: t('weldhr.settings.workLocations.emptyTitle'),
-          description: t('weldhr.settings.workLocations.emptyDescription'),
-          action: canManage ? { label: t('weldhr.settings.workLocations.add'), onClick: () => setDialogState('create') } : undefined,
-        }}
-      />
+      <div className="space-y-3">
+        <div className="flex items-center justify-end gap-2">
+          <ExpandingSearchInput value={search} onChange={setSearch} placeholder={t('weldhr.settings.workLocations.name')} />
+          {canManage && (
+            <Button size="sm" onClick={() => setDialogState('create')}>
+              <Plus />
+              {t('weldhr.settings.workLocations.add')}
+            </Button>
+          )}
+        </div>
+        {error && <ErrorBanner error={errorMessage(error, '')} />}
+        {isLoading ? (
+          <PageLoader fullScreen={false} className="min-h-[120px] pb-0" />
+        ) : (
+          <ListTable
+            columns={columns}
+            data={items}
+            groups={groups}
+            // Framed like the other settings lists, and kept as a table (frame and
+            // column headers) with one line inside when there is nothing to list.
+            className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+            rowKey={(l) => l.id}
+            rowLabel={(l) => l.name}
+            onRowClick={canManage ? setDialogState : undefined}
+            actions={canManage ? actions : undefined}
+            emptyMessage={<span className="text-sm">{t('weldhr.settings.workLocations.emptyTitle')}</span>}
+            headerWhenEmpty
+          />
+        )}
+      </div>
 
       {dialogState && <WorkLocationDialog location={dialogState === 'create' ? undefined : dialogState} onClose={() => setDialogState(null)} />}
 

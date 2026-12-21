@@ -9,10 +9,9 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import { ExternalLink, Rocket, Trash2, UploadCloud } from 'lucide-react';
+import { ExternalLink, Rocket, Trash2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SettingsSection } from '@weldsuite/ui/components/settings-layout';
@@ -91,7 +90,6 @@ export function OnlineStoreDeploymentsSection({
   let body;
   if (deployments.isPending) body = <PageLoader fullScreen={false} />;
   else if (deployments.isError) body = <ErrorState message={t.loadFailed} onRetry={() => void deployments.refetch()} />;
-  else if (rows.length === 0) body = <EmptyState icon={UploadCloud} title={t.empty} description={t.emptyDescription} />;
   else {
     body = (
       <div className="@container rounded-md border">
@@ -107,6 +105,13 @@ export function OnlineStoreDeploymentsSection({
             </TableRow>
           </TableHeader>
           <TableBody>
+            {rows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={4} className="h-24 text-center text-sm text-muted-foreground">
+                  {t.empty}
+                </TableCell>
+              </TableRow>
+            )}
             {rows.map((deployment) => {
               const date = deploymentDate(deployment);
               return (

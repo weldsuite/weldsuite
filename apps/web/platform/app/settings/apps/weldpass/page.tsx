@@ -4,7 +4,6 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
@@ -95,8 +94,7 @@ function DevicesSection() {
     <SettingsSection title={td.title} description={canManage ? td.descriptionAll : td.descriptionOwn}>
       {isLoading && <InlineSpinner />}
       {!isLoading && (isError || !devices) && <ErrorState message={td.loadFailed} onRetry={() => void refetch()} />}
-      {devices?.length === 0 && <EmptyState icon={Smartphone} title={td.empty} />}
-      {devices && devices.length > 0 && (
+      {devices && (
         // A focusable, named section (a region landmark), so the table scrolls by keyboard on a narrow screen.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         <section tabIndex={0} aria-labelledby="weldpass-devices-caption" className="rounded-md border">
@@ -119,6 +117,13 @@ function DevicesSection() {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {devices.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={canManage ? 8 : 7} className="h-24 text-center text-sm text-muted-foreground">
+                    {td.empty}
+                  </TableCell>
+                </TableRow>
+              )}
               {devices.map((device) => {
                 const active = !device.revokedAt;
                 return (

@@ -30,6 +30,8 @@ import ExportSettingsPage from './page';
 import { exportDownloadUrl, formatBytes } from './format';
 
 const ts = en.settings.export;
+// The list's row menu button, labelled by the UI library's default label.
+const ROW_MENU = 'Open row actions';
 
 function makeExport(overrides: Partial<WorkspaceExport> = {}): WorkspaceExport {
   return {
@@ -66,18 +68,22 @@ beforeEach(() => {
 });
 
 describe('ExportSettingsPage', () => {
-  it('shows an owner the explanation, the button and the list', async () => {
+  it('shows an owner the guide link, the button and the list', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<ExportSettingsPage />);
 
     expect(await screen.findByText('Sam Owner')).toBeTruthy();
     expect(screen.getByRole('heading', { name: ts.title })).toBeTruthy();
-    expect(screen.getByText(ts.about.everyone)).toBeTruthy();
+    // What an export holds is in the guide, linked from the header.
+    expect(screen.getByRole('link', { name: ts.helpLink })).toBeTruthy();
     expect(screen.getByText(ts.status.ready)).toBeTruthy();
     expect(screen.getByText('2.5 GB')).toBeTruthy();
     expect((screen.getByRole('button', { name: ts.start.button }) as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.getByRole('button', { name: ts.actions.download })).toBeTruthy();
-    // The table sits in a named, focusable region, so it can be scrolled by keyboard.
-    expect(screen.getByRole('region', { name: ts.list.tableLabel }).tabIndex).toBe(0);
+
+    // A ready export is downloaded or deleted from its row menu.
+    await user.click(screen.getByRole('button', { name: ROW_MENU }));
+    expect(await screen.findByRole('menuitem', { name: ts.actions.download })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: ts.actions.delete })).toBeTruthy();
   });
 
   it('tells a non-owner only the owner can export, without a button or a list request', () => {
@@ -85,7 +91,7 @@ describe('ExportSettingsPage', () => {
     renderWithProviders(<ExportSettingsPage />);
 
     expect(screen.getByText(ts.ownerOnly)).toBeTruthy();
-    expect(screen.getByText(ts.about.data)).toBeTruthy();
+    expect(screen.getByRole('link', { name: ts.helpLink })).toBeTruthy();
     expect(screen.queryByRole('button', { name: ts.start.button })).toBeNull();
     expect(api.workspaceExports.list).not.toHaveBeenCalled();
   });
@@ -95,6 +101,29 @@ describe('ExportSettingsPage', () => {
     renderWithProviders(<ExportSettingsPage />);
 
     expect(await screen.findByText(ts.list.emptyTitle)).toBeTruthy();
+    // It stays a table: the column headers sit above the empty state.
+    expect(screen.getByText(ts.columns.requestedAt)).toBeTruthy();
+    expect(screen.getByText(ts.columns.expires)).toBeTruthy();
+    // A quiet line, not a second export button: the toolbar has the only one.
+    expect(screen.getAllByRole('button', { name: ts.start.button })).toHaveLength(1);
+  });
+
+  it('narrows the list by who asked for the export, and says so when a search finds nothing', async () => {
+    const user = userEvent.setup();
+    items = [makeExport(), makeExport({ id: 'wsexp_5', requestedByName: 'Robin Admin' })];
+    renderWithProviders(<ExportSettingsPage />);
+
+    expect(await screen.findByText('Robin Admin')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: ts.list.searchPlaceholder }));
+    await user.type(screen.getByPlaceholderText(ts.list.searchPlaceholder), 'robin');
+    expect(screen.queryByText('Sam Owner')).toBeNull();
+    expect(screen.getByText('Robin Admin')).toBeTruthy();
+
+    await user.type(screen.getByPlaceholderText(ts.list.searchPlaceholder), 'x');
+    expect(await screen.findByText(ts.list.noMatchTitle)).toBeTruthy();
+    expect(screen.queryByText(ts.list.emptyTitle)).toBeNull();
+    await user.clear(screen.getByPlaceholderText(ts.list.searchPlaceholder));
+    expect(await screen.findByText('Sam Owner')).toBeTruthy();
   });
 
   it('asks for confirmation, then starts an export', async () => {
@@ -127,6 +156,7 @@ describe('ExportSettingsPage', () => {
   });
 
   it('disables the button while an export is pending or running, offers no delete for it, and shows a failure', async () => {
+    const user = userEvent.setup();
     items = [
       makeExport({ id: 'wsexp_3', status: 'running', bytes: null, tables: null, rows: null, files: null, expiresAt: null }),
       makeExport({ id: 'wsexp_4', status: 'failed', error: 'Out of disk space', bytes: null, expiresAt: null }),
@@ -135,16 +165,20 @@ describe('ExportSettingsPage', () => {
 
     expect(await screen.findByText(ts.failedHint)).toBeTruthy();
     expect((screen.getByRole('button', { name: ts.start.button }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.queryByRole('button', { name: ts.actions.download })).toBeNull();
-    // Only the failed export can be deleted; the running one has no delete button.
-    expect(screen.getAllByRole('button', { name: ts.actions.delete })).toHaveLength(1);
+    // Only the failed export has a row menu, with a delete and no download; the
+    // running one has none.
+    expect(screen.getAllByRole('button', { name: ROW_MENU })).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: ROW_MENU }));
+    expect(await screen.findByRole('menuitem', { name: ts.actions.delete })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: ts.actions.download })).toBeNull();
   });
 
   it('deletes an export after confirming', async () => {
     const user = userEvent.setup();
     renderWithProviders(<ExportSettingsPage />);
 
-    await user.click(await screen.findByRole('button', { name: ts.actions.delete }));
+    await user.click(await screen.findByRole('button', { name: ROW_MENU }));
+    await user.click(await screen.findByRole('menuitem', { name: ts.actions.delete }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: ts.delete.confirm }));
 

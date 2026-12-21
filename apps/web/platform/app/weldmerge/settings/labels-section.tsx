@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2, Pencil, Plus, Tag, Trash2 } from 'lucide-react';
+import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { useCan } from '@weldsuite/permissions/react';
@@ -14,10 +14,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { Input } from '@weldsuite/ui/components/input';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import type { MergeLabelDto, MergeTeamDto } from '@weldsuite/app-api-client/schemas/weldmerge';
@@ -203,6 +203,37 @@ export function LabelsSection() {
 
   const rows = labels.data ?? [];
 
+  const columns: ListTableColumn<MergeLabelDto>[] = [
+    {
+      id: 'name',
+      header: tl.name,
+      width: 'min-w-[160px] flex-1',
+      cell: (label) => <LabelChip name={label.name} color={label.color} />,
+    },
+    {
+      id: 'team',
+      header: tl.team,
+      width: 'min-w-[160px] flex-1',
+      cell: (label) => (
+        <span className="truncate text-sm text-muted-foreground">
+          {label.teamId ? (teamById.get(label.teamId)?.name ?? '') : tl.workspaceWide}
+        </span>
+      ),
+    },
+  ];
+
+  const actions: ListTableAction<MergeLabelDto>[] = [
+    { id: 'edit', label: t.common.actions.edit, icon: Pencil, onClick: setEditing },
+    {
+      id: 'delete',
+      label: t.common.actions.delete,
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      onClick: setDeleting,
+    },
+  ];
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -218,30 +249,19 @@ export function LabelsSection() {
         )}
       </div>
 
-      {rows.length === 0 ? (
-        <EmptyState icon={Tag} title={tl.empty} />
-      ) : (
-        <ul className="divide-y rounded-md border">
-          {rows.map((label) => (
-            <li key={label.id} className="flex items-center gap-3 px-3 py-2">
-              <LabelChip name={label.name} color={label.color} />
-              <span className="flex-1 text-sm text-muted-foreground">
-                {label.teamId ? (teamById.get(label.teamId)?.name ?? '') : tl.workspaceWide}
-              </span>
-              {canManage && (
-                <span className="flex">
-                  <Button variant="ghost" size="icon" className="size-8" aria-label={t.common.actions.edit} onClick={() => setEditing(label)}>
-                    <Pencil />
-                  </Button>
-                  <Button variant="ghost" size="icon" className="size-8" aria-label={t.common.actions.delete} onClick={() => setDeleting(label)}>
-                    <Trash2 />
-                  </Button>
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      <ListTable
+        columns={columns}
+        data={rows}
+        // Framed like the other settings lists, and kept as a table (frame and
+        // column headers) with one line inside when there is nothing to list.
+        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        rowKey={(label) => label.id}
+        rowLabel={(label) => label.name}
+        onRowClick={canManage ? setEditing : undefined}
+        actions={canManage ? actions : undefined}
+        emptyMessage={<span className="text-sm">{tl.empty}</span>}
+        headerWhenEmpty
+      />
 
       <LabelFormDialog open={creating} onOpenChange={setCreating} label={null} teams={teams.data ?? []} />
       <LabelFormDialog

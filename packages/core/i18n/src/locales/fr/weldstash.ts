@@ -189,7 +189,6 @@ export const weldstash = {
       connect: 'Connecter un transporteur',
       loadError: 'Impossible de charger les transporteurs.',
       empty: 'Aucun transporteur connecté',
-      emptyDescription: "Connectez un transporteur pour créer des étiquettes avec numéros de suivi depuis l'écran d'emballage.",
       colCarrier: 'Transporteur',
       colName: 'Nom',
       colContract: 'Contrat',

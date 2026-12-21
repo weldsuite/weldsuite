@@ -1,16 +1,20 @@
 /** Settings → Entities — the WeldBooks legal entities (the Accounting tab). */
 
+import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Switch } from '@weldsuite/ui/components/switch';
-import { Building2 } from 'lucide-react';
+import { Pencil, Plus } from 'lucide-react';
+import { Button } from '@weldsuite/ui/components/button';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
+import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
+import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import { useAccountingJurisdictions } from '@/hooks/queries/use-accounting-queries';
 import { localToday } from '@/lib/weldbooks/format';
 import { DEFAULT_TERMINOLOGY } from '@/lib/weldbooks/jurisdiction';
-import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
-import { EmptyStateIllustration } from '@/components/entity-list';
 import { RowChip, RowText, RowTitle } from '@/components/accounting/weldbooks-row-cells';
 import { weldbooksApi } from '@/lib/api/weldbooks-client';
 import { useI18n } from '@/lib/i18n/provider';
@@ -41,7 +45,8 @@ export function AccountingEntitiesTab() {
   const { t } = useI18n();
   const te = t.accounting.entities;
 
-  const { data = [], isLoading, error } = useQuery<EntityRow[]>({
+  const [search, setSearch] = useState('');
+  const { data = [], isLoading, error, refetch } = useQuery<EntityRow[]>({
     queryKey: ['accounting', 'entities'],
     queryFn: async () => {
       const res = await weldbooksApi.get<{ data: EntityRow[] } | EntityRow[]>('/accounting-entities');
@@ -81,13 +86,13 @@ export function AccountingEntitiesTab() {
   const openEntity = (e: EntityRow) => navigate({ to: '/settings/entities/$id/edit', params: { id: e.id } });
   const openCreate = () => navigate({ to: '/settings/entities/add' });
 
-  const columns: ColumnDef<EntityRow>[] = [
+  const columns: ListTableColumn<EntityRow>[] = [
     {
       id: 'name',
       header: te.colName,
       width: 'min-w-[160px] flex-1',
       // The legal name sits under the title: a column of its own does not fit the settings width.
-      render: (e) => (
+      cell: (e) => (
         <div className="min-w-0">
           <RowTitle
             chips={
@@ -107,7 +112,7 @@ export function AccountingEntitiesTab() {
       id: 'jurisdiction',
       header: te.colJurisdiction,
       width: 'w-[150px]',
-      render: (e) => (
+      cell: (e) => (
         <div className="min-w-0">
           <RowText>{`${e.jurisdictionCode} · ${e.baseCurrency}`}</RowText>
           {e.entityType ? <RowText className="text-xs">{entityTypeLabel(e.entityType)}</RowText> : null}
@@ -118,7 +123,7 @@ export function AccountingEntitiesTab() {
       id: 'taxIds',
       header: te.colTaxIds,
       width: 'w-[170px]',
-      render: (e) => {
+      cell: (e) => {
         const terminology = jurisdictionOf(e)?.terminology ?? DEFAULT_TERMINOLOGY;
         const parts = [
           e.taxIdentifiers?.vatNumber ? `${tt.taxId[terminology.taxId]}: ${e.taxIdentifiers.vatNumber}` : null,
@@ -141,7 +146,7 @@ export function AccountingEntitiesTab() {
             id: 'kor',
             header: te.colKor,
             width: 'w-[110px]',
-            render: (e: EntityRow) =>
+            cell: (e: EntityRow) =>
               jurisdictionOf(e)?.features.smallBusinessScheme ? (
                 <div title={e.jurisdictionSettings?.kor?.enabled ? te.korEnabled : te.korDisabled}>
                   <Switch
@@ -158,31 +163,50 @@ export function AccountingEntitiesTab() {
       : []),
   ];
 
+  const actions: ListTableAction<EntityRow>[] = canUpdate
+    ? [{ id: 'edit', label: te.editEntity, icon: Pencil, onClick: openEntity }]
+    : [];
+
+  const query = search.trim().toLowerCase();
+  const rows = query
+    ? data.filter((e) => [e.name, e.legalName].some((text) => text?.toLowerCase().includes(query)))
+    : data;
+
+  let list;
+  if (isLoading) {
+    list = <PageLoader fullScreen={false} className="min-h-[120px] pb-0" />;
+  } else if (error) {
+    list = <ErrorState message={(error as Error).message} onRetry={() => refetch()} />;
+  } else {
+    list = (
+      <ListTable
+        columns={columns}
+        data={rows}
+        // Like the other settings lists: framed, and kept as a table with one
+        // line inside when there is nothing to list.
+        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        rowKey={(e) => e.id}
+        rowLabel={(e) => e.name}
+        onRowClick={openEntity}
+        actions={actions.length ? actions : undefined}
+        emptyMessage={<span className="text-sm">{te.noEntities2}</span>}
+        headerWhenEmpty
+      />
+    );
+  }
+
   return (
-    <PanelEntityList<EntityRow>
-      items={data}
-      isLoading={isLoading}
-      error={error as Error | null}
-      columns={columns}
-      onRowClick={openEntity}
-      onEdit={openEntity}
-      searchFields={['name', 'legalName']}
-      searchPlaceholder={te.colName}
-      // Like the other settings lists: the toolbar on its own row, the list
-      // in a bordered box under it.
-      topBarClassName="h-auto border-b-0 px-0 pb-3 md:px-0"
-      listClassName="rounded-lg border"
-      createButton={canCreate ? { label: te.newEntity2, onClick: openCreate } : undefined}
-      emptyState={{
-        icon: (
-          <EmptyStateIllustration>
-            <Building2 className="h-10 w-10 text-muted-foreground/60" strokeWidth={1.5} />
-          </EmptyStateIllustration>
-        ),
-        title: te.noEntities2,
-        description: te.emptyDescription,
-        action: canCreate ? { label: te.newEntity2, onClick: openCreate } : undefined,
-      }}
-    />
+    <div className="space-y-3">
+      <div className="flex items-center justify-end gap-2">
+        <ExpandingSearchInput value={search} onChange={setSearch} placeholder={te.colName} />
+        {canCreate && (
+          <Button size="sm" onClick={openCreate}>
+            <Plus />
+            {te.newEntity2}
+          </Button>
+        )}
+      </div>
+      {list}
+    </div>
   );
 }

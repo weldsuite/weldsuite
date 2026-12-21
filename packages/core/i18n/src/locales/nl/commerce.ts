@@ -793,7 +793,6 @@ export const commerce = {
     newButton: 'Nieuw kanaal',
     loadFailed: 'De kanalen konden niet worden geladen.',
     empty: 'Nog geen kanalen',
-    emptyDescription: 'Maak een kanaal aan om via je eigen webwinkel te verkopen of orders handmatig in te voeren.',
     columns: {
       name: 'Naam',
       type: 'Type',
@@ -876,7 +875,6 @@ export const commerce = {
         'Je winkel gebruikt een sleutel om de winkel-API aan te roepen. Publiceerbare sleutels staan in code in de browser en werken alleen vanaf de origins die je opgeeft; privésleutels zijn voor je eigen server; deploysleutels uploaden een winkel die je zelf bouwt.',
       add: 'Nieuwe sleutel',
       empty: 'Nog geen sleutels',
-      emptyDescription: 'Maak een sleutel aan om een winkel aan dit kanaal te koppelen.',
       loadFailed: 'De sleutels konden niet worden geladen.',
       columns: {
         name: 'Naam',
@@ -939,7 +937,6 @@ export const commerce = {
       description: 'De tarieven waaruit klanten kiezen, per zone. Een klant ziet de actieve tarieven die zijn land dekken, in deze volgorde.',
       add: 'Nieuw tarief',
       empty: 'Nog geen verzendtarieven',
-      emptyDescription: 'Voeg een tarief toe voor de landen waarnaar je verzendt.',
       loadFailed: 'De verzendtarieven konden niet worden geladen.',
       columns: {
         zone: 'Zone',
@@ -1664,7 +1661,6 @@ export const commerce = {
         description: 'Uploads van je eigen winkelcode. Bezoekers zien de productiedeployment.',
         loadFailed: 'De deployments konden niet worden geladen.',
         empty: 'Nog geen deployments',
-        emptyDescription: 'Zet je winkel online met de opdrachtregeltool van WeldSuite, zoals hieronder beschreven.',
         columns: { created: 'Geüpload', status: 'Status', files: 'Bestanden', actions: 'Acties' },
         status: { uploading: 'Uploaden', ready: 'Klaar', failed: 'Mislukt' },
         production: 'Productie',

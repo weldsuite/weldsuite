@@ -13,7 +13,6 @@ import type { ReplenishmentSettings, SalesHistoryImport } from '@weldsuite/app-a
 import { Button } from '@weldsuite/ui/components/button';
 import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { Input } from '@weldsuite/ui/components/input';
@@ -287,7 +286,7 @@ function ImportsSection({ settings }: Readonly<{ settings: ReplenishmentSettings
       action={
         canManage ? (
           <Button size="sm" variant="outline" onClick={() => setWizardOpen(true)}>
-            <Upload className="mr-1 size-4" />
+            <Upload />
             {t.import}
           </Button>
         ) : undefined
@@ -295,11 +294,13 @@ function ImportsSection({ settings }: Readonly<{ settings: ReplenishmentSettings
     >
       {imports.isLoading && <InlineSpinner className="py-6" />}
       {imports.isError && <ErrorState message={(imports.error as Error)?.message || t.loadError} onRetry={() => void imports.refetch()} />}
-      {imports.data && rows.length === 0 && <EmptyText>{t.empty}</EmptyText>}
-      {rows.length > 0 && (
+      {imports.data && (
         <ListTable<SalesHistoryImport>
           columns={columns}
           data={rows}
+          className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+          emptyMessage={<span className="text-sm">{t.empty}</span>}
+          headerWhenEmpty
           rowKey={(row) => row.id}
           dense
           actions={

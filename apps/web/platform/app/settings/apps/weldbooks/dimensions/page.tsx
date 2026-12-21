@@ -1,20 +1,15 @@
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { AlertCircle, Layers, MapPin, MoreHorizontal, Pencil, Power, Trash2 } from 'lucide-react';
+import { AlertCircle, Pencil, Plus, Power, Trash2 } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@weldsuite/ui/components/dropdown-menu';
 import { Tabs, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
+import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyStateIllustration, type ColumnDef } from '@/components/entity-list';
-import { WeldbooksEntityList } from '@/components/accounting/weldbooks-entity-list';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
+import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import { RowNumberChip, RowText, RowTitle, StatusChip } from '@/components/accounting/weldbooks-row-cells';
 import {
   useDeleteDimensionValue,
@@ -108,52 +103,69 @@ export default function DimensionsPage() {
     }
   };
 
-  const copy =
-    dimension === 'class'
-      ? { add: td.addClass, Icon: Layers, empty: td.emptyClasses, emptyDescription: td.emptyClassesDescription }
-      : { add: td.addLocation, Icon: MapPin, empty: td.emptyLocations, emptyDescription: td.emptyLocationsDescription };
+  const copy = dimension === 'class' ? { add: td.addClass, empty: td.emptyClasses } : { add: td.addLocation, empty: td.emptyLocations };
   const canManage = canUpdate || canDelete;
-  const createAction = canCreate ? { label: copy.add, onClick: () => setForm({ value: null }) } : undefined;
-  const emptyState =
-    values.length > 0
-      ? { title: td.noMatches, description: '' }
-      : {
-          icon: (
-            <EmptyStateIllustration>
-              <copy.Icon className="h-10 w-10 text-muted-foreground/60" strokeWidth={1.5} />
-            </EmptyStateIllustration>
-          ),
-          title: copy.empty,
-          description: copy.emptyDescription,
-          action: createAction,
-        };
+  const emptyTitle = values.length > 0 ? td.noMatches : copy.empty;
 
-  const columns: ColumnDef<DimensionListRow>[] = [
+  const columns: ListTableColumn<DimensionListRow>[] = [
     {
       id: 'name',
       header: td.colName,
-      width: 'min-w-[200px] flex-1 gap-2',
-      render: ({ value, depth }) => (
-        <>
+      width: 'min-w-[200px] flex-1',
+      cell: ({ value, depth }) => (
+        <div className={cn('flex min-w-0 items-center gap-2', !value.isActive && 'opacity-60')}>
           {depth > 0 ? <span aria-hidden="true" className="flex-shrink-0" style={{ width: `${depth * 1.25}rem` }} /> : null}
           {value.code ? <RowNumberChip>{value.code}</RowNumberChip> : null}
           <RowTitle>{value.name}</RowTitle>
-        </>
+        </div>
       ),
     },
     {
       id: 'parent',
       header: td.colParent,
       width: 'w-[200px]',
-      render: ({ parentName }) => <RowText>{parentName}</RowText>,
+      cell: ({ parentName }) => <RowText>{parentName}</RowText>,
     },
     {
       id: 'status',
       header: td.colStatus,
       width: 'w-[110px]',
-      render: ({ value }) => (
+      cell: ({ value }) => (
         <StatusChip tone={value.isActive ? 'green' : 'gray'}>{value.isActive ? td.active : td.inactive}</StatusChip>
       ),
+    },
+  ];
+
+  const actions: ListTableAction<DimensionListRow>[] = [
+    {
+      id: 'edit',
+      label: td.edit,
+      icon: Pencil,
+      hidden: () => !canUpdate,
+      onClick: ({ value }) => setForm({ value }),
+    },
+    {
+      id: 'deactivate',
+      label: td.deactivate,
+      icon: Power,
+      hidden: ({ value }) => !canUpdate || !value.isActive,
+      onClick: ({ value }) => void setActive(value, false),
+    },
+    {
+      id: 'activate',
+      label: td.activate,
+      icon: Power,
+      hidden: ({ value }) => !canUpdate || value.isActive,
+      onClick: ({ value }) => void setActive(value, true),
+    },
+    {
+      id: 'delete',
+      label: td.delete,
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: canUpdate,
+      hidden: () => !canDelete,
+      onClick: ({ value }) => setToDelete(value),
     },
   ];
 
@@ -175,57 +187,9 @@ export default function DimensionsPage() {
         <p className="m-4 rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">{td.noPermission}</p>
       ) : null}
 
-      <WeldbooksEntityList<DimensionListRow>
-        items={rows}
-        isLoading={query.isLoading}
-        columns={columns}
-        onRowClick={canUpdate ? (row) => setForm({ value: row.value }) : undefined}
-        getRowLabel={(row) => row.name}
-        getRowClassName={(row) => (row.value.isActive ? '' : 'opacity-60')}
-        renderRowMenu={
-          canManage
-            ? ({ value }) => (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`${td.edit}: ${value.name}`}>
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {canUpdate ? (
-                      <>
-                        <DropdownMenuItem onSelect={() => setForm({ value })}>
-                          <Pencil className="mr-2 h-4 w-4" aria-hidden />
-                          {td.edit}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => void setActive(value, !value.isActive)}>
-                          <Power className="mr-2 h-4 w-4" aria-hidden />
-                          {value.isActive ? td.deactivate : td.activate}
-                        </DropdownMenuItem>
-                      </>
-                    ) : null}
-                    {canUpdate && canDelete ? <DropdownMenuSeparator /> : null}
-                    {canDelete ? (
-                      <DropdownMenuItem
-                        className="text-destructive focus:text-destructive"
-                        onSelect={() => setToDelete(value)}
-                      >
-                        <Trash2 className="mr-2 h-4 w-4" aria-hidden />
-                        {td.delete}
-                      </DropdownMenuItem>
-                    ) : null}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )
-            : undefined
-        }
-        filters={[]}
-        searchQuery={search}
-        onSearchChange={setSearch}
-        searchFields={['name']}
-        searchPlaceholder={td.search}
-        leftActionButtons={
-          <>
+      <div className="space-y-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-4">
             <Tabs
               value={dimension}
               onValueChange={(next) => {
@@ -242,12 +206,35 @@ export default function DimensionsPage() {
               <Checkbox checked={showInactive} onCheckedChange={(checked) => setShowInactive(checked === true)} />
               {td.showInactive}
             </label>
-          </>
-        }
-        createButton={createAction}
-        emptyState={emptyState}
-        noResultsState={{ title: td.noMatches, description: '' }}
-      />
+          </div>
+          <div className="flex items-center gap-2">
+            <ExpandingSearchInput value={search} onChange={setSearch} placeholder={td.search} />
+            {canCreate ? (
+              <Button size="sm" onClick={() => setForm({ value: null })}>
+                <Plus />
+                {copy.add}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+        {query.isLoading ? (
+          <PageLoader fullScreen={false} className="min-h-[120px] pb-0" />
+        ) : (
+          <ListTable
+            columns={columns}
+            data={rows}
+            // Framed like the other settings lists, and kept as a table (frame and
+            // column headers) with one line inside when there is nothing to list.
+            className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+            rowKey={(row) => row.id}
+            rowLabel={(row) => row.name}
+            onRowClick={canUpdate ? (row) => setForm({ value: row.value }) : undefined}
+            actions={canManage ? actions : undefined}
+            emptyMessage={<span className="text-sm">{emptyTitle}</span>}
+            headerWhenEmpty
+          />
+        )}
+      </div>
 
       <DimensionFormDialog
         open={form !== null}

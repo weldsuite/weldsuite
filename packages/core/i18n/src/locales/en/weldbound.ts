@@ -976,7 +976,6 @@ export const weldbound = {
       add: 'Add topic',
       empty: {
         title: 'No topics',
-        description: 'Add a topic so people can subscribe to it.',
       },
       columns: {
         name: 'Topic',
@@ -1019,7 +1018,10 @@ export const weldbound = {
       description: 'Marketing email is sent from a domain you verified, with its own DKIM keys. Domains are added and verified in WeldMail; enable a verified domain here for marketing.',
       empty: {
         title: 'No sender domains',
-        description: 'Add a domain in WeldMail first, then enable it for marketing here.',
+      },
+      columns: {
+        domain: 'Domain',
+        status: 'Status',
       },
       verified: 'Domain verified',
       dkim: 'DKIM',
@@ -1053,7 +1055,6 @@ export const weldbound = {
       add: 'Create key',
       empty: {
         title: 'No signup keys',
-        description: 'Create a key to collect signups from your website.',
       },
       columns: {
         label: 'Label',

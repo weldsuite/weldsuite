@@ -815,7 +815,6 @@ export const commerce = {
     newButton: 'Nuevo canal',
     loadFailed: 'No se pudieron cargar los canales.',
     empty: 'Aún no hay canales',
-    emptyDescription: 'Crea un canal para vender en tu propia tienda o registrar pedidos a mano.',
     columns: {
       name: 'Nombre',
       type: 'Tipo',
@@ -915,7 +914,6 @@ export const commerce = {
       description: 'Tu tienda usa una clave para llamar a la API de la tienda. Las claves publicables van en el código del navegador y solo funcionan desde los orígenes que indiques; las claves privadas son para tu propio servidor.',
       add: 'Nueva clave',
       empty: 'Aún no hay claves',
-      emptyDescription: 'Crea una clave para conectar una tienda a este canal.',
       loadFailed: 'No se pudieron cargar las claves.',
       columns: {
         name: 'Nombre',
@@ -982,7 +980,6 @@ export const commerce = {
       description: 'Las tarifas entre las que eligen los clientes, por zona. Un cliente ve las tarifas activas que cubren su país, en este orden.',
       add: 'Nueva tarifa',
       empty: 'Aún no hay tarifas de envío',
-      emptyDescription: 'Añade una tarifa para los países a los que envías.',
       loadFailed: 'No se pudieron cargar las tarifas de envío.',
       columns: {
         zone: 'Zona',
@@ -1769,7 +1766,6 @@ export const commerce = {
         description: 'Subidas del código de tu propia tienda. Los visitantes ven el despliegue de producción.',
         loadFailed: 'No se pudieron cargar los despliegues.',
         empty: 'Todavía no hay despliegues',
-        emptyDescription: 'Despliega tu tienda con la herramienta de línea de comandos de WeldSuite, como se describe abajo.',
         columns: {
           created: 'Subido',
           status: 'Estado',

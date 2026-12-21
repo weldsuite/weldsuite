@@ -2786,7 +2786,6 @@ export const accounting = {
     previewAlt: 'Vista previa de {name}',
   },
   entities: {
-    emptyDescription: 'Crea tu primera entidad para empezar',
     title: 'Administraciones',
     newEntity: 'Nueva Administración',
     entityName: 'Nombre',

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
-import { EllipsisVertical, Loader2, Mail, Plus, Unplug } from 'lucide-react';
+import { Loader2, Mail, Plus, Unplug } from 'lucide-react';
 import { toast } from 'sonner';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@weldsuite/ui/components/button';
@@ -11,22 +11,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@weldsuite/ui/components/dropdown-menu';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useI18n } from '@/lib/i18n/provider';
 import { useAppApiClient } from '@/lib/api/use-app-api';
-import { EmptyStateIllustration, FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
+import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
 import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
-import { DeskSettingsFormSkeleton } from '@/app/settings/apps/welddesk/skeletons';
+import { DeskEmailSkeleton } from '@/app/settings/apps/welddesk/skeletons';
 
 interface HelpdeskEmailAddress {
   id: string;
@@ -55,29 +49,12 @@ interface MailAccount {
 
 const domainOf = (email: string) => email.slice(email.lastIndexOf('@') + 1).toLowerCase();
 
-/** An envelope with an @, for the empty list (as on WeldMail's accounts tab). */
-function EmailIllustration() {
-  return (
-    <EmptyStateIllustration>
-      <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect x="24" y="38" width="72" height="48" rx="4" className="fill-white dark:fill-secondary stroke-gray-300 dark:stroke-border" strokeWidth="1.2" />
-        <path d="M24 42 L60 66 L96 42" className="stroke-gray-300 dark:stroke-border" strokeWidth="1.2" fill="none" />
-        <path d="M24 86 L48 66" className="stroke-gray-200 dark:stroke-border" strokeWidth="0.7" />
-        <path d="M96 86 L72 66" className="stroke-gray-200 dark:stroke-border" strokeWidth="0.7" />
-        <circle cx="88" cy="78" r="14" className="fill-white dark:fill-secondary stroke-gray-300 dark:stroke-border" strokeWidth="1.2" />
-        <text x="88" y="82" textAnchor="middle" className="fill-gray-400 dark:fill-muted-foreground" fontSize="14" fontWeight="500">
-          @
-        </text>
-      </svg>
-    </EmptyStateIllustration>
-  );
-}
-
 /**
  * Settings → Apps → WeldDesk → Email: the addresses whose mail becomes
  * helpdesk conversations. Laid out like every app settings page (WeldMail's
  * accounts tab): title and description, a toolbar with Filter, search and
- * "Connect address", and a table of the connected addresses. Connecting
+ * "Connect address", and a table of the connected addresses, kept (with one
+ * line inside) when there are none. Connecting
  * (an existing mail account, or a new address on a verified domain) is a
  * dialog.
  */
@@ -183,7 +160,7 @@ export function EmailSettingsClient() {
     ];
   }, [activeAddresses, ei.emailFilterDomain]);
 
-  if (addressesLoading) return <DeskSettingsFormSkeleton />;
+  if (addressesLoading) return <DeskEmailSkeleton />;
 
   const query = searchQuery.trim().toLowerCase();
   const shown = activeAddresses.filter(
@@ -196,12 +173,43 @@ export function EmailSettingsClient() {
       }),
   );
 
-  const connectButton = (
-    <Button size="sm" onClick={() => setConnectOpen(true)} data-testid="desk-email-connect">
-      <Plus className="h-4 w-4" />
-      {ei.emailConnectAddress}
-    </Button>
-  );
+  const columns: ListTableColumn<HelpdeskEmailAddress>[] = [
+    {
+      id: 'address',
+      header: ei.emailColAddress,
+      width: 'min-w-[200px] flex-1',
+      cell: (address) => <span className="block truncate text-sm font-medium">{address.email}</span>,
+    },
+    {
+      id: 'account',
+      header: ei.emailColAccount,
+      width: 'w-[180px]',
+      cell: (address) => <span className="block truncate text-sm text-muted-foreground">{accountName(address.accountId)}</span>,
+    },
+    {
+      id: 'connected',
+      header: ei.emailColConnected,
+      width: 'w-[120px]',
+      cell: (address) => (
+        <span className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
+          {format(new Date(address.createdAt), 'd MMM yyyy')}
+        </span>
+      ),
+    },
+  ];
+
+  const actions: ListTableAction<HelpdeskEmailAddress>[] = [
+    {
+      id: 'disconnect',
+      label: ei.emailDisconnect,
+      icon: Unplug,
+      variant: 'destructive',
+      disabled: () => disconnectMutation.isPending,
+      onClick: (address) => disconnectMutation.mutate(address.id),
+    },
+  ];
+
+  const narrowed = query !== '' || activeFilters.some((filter) => filter.value);
 
   return (
     <div className="space-y-6">
@@ -210,93 +218,37 @@ export function EmailSettingsClient() {
         <p className="text-muted-foreground">{ei.emailSettingsDesc}</p>
       </div>
 
-      {activeAddresses.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <EmailIllustration />
-          <h3 className="text-lg font-medium mb-1">{ei.emailNoAddresses}</h3>
-          <p className="text-sm text-muted-foreground mb-6">{ei.emailEmptyDescription}</p>
-          {connectButton}
-        </div>
-      ) : (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <FilterPills
-                filters={activeFilters}
-                filterConfigs={filterConfigs}
-                maxFilters={5}
-                onFiltersChange={setActiveFilters}
-              />
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <ExpandingSearchInput value={searchQuery} onChange={setSearchQuery} placeholder={ei.emailSearchPlaceholder} />
-              {connectButton}
-            </div>
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <FilterPills
+              filters={activeFilters}
+              filterConfigs={filterConfigs}
+              maxFilters={5}
+              onFiltersChange={setActiveFilters}
+            />
           </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <ExpandingSearchInput value={searchQuery} onChange={setSearchQuery} placeholder={ei.emailSearchPlaceholder} />
+            <Button size="sm" onClick={() => setConnectOpen(true)} data-testid="desk-email-connect">
+              <Plus className="h-4 w-4" />
+              {ei.emailConnectAddress}
+            </Button>
+          </div>
+        </div>
 
-          <div className="overflow-hidden rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-[13.5px]">{ei.emailColAddress}</TableHead>
-                  <TableHead className="text-[13.5px]">{ei.emailColAccount}</TableHead>
-                  <TableHead className="w-[140px] text-[13.5px]">{ei.emailColConnected}</TableHead>
-                  <TableHead className="w-[48px]" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {shown.length > 0 ? (
-                  shown.map((address) => (
-                    <TableRow key={address.id} className="group">
-                      <TableCell className="h-[42px] py-0 px-3">
-                        <span className="font-medium">{address.email}</span>
-                      </TableCell>
-                      <TableCell className="h-[42px] py-0 px-3">
-                        <span className="text-sm text-muted-foreground">{accountName(address.accountId)}</span>
-                      </TableCell>
-                      <TableCell className="h-[42px] py-0 px-3">
-                        <span className="text-sm tabular-nums text-muted-foreground">
-                          {format(new Date(address.createdAt), 'd MMM yyyy')}
-                        </span>
-                      </TableCell>
-                      <TableCell className="h-[42px] py-0 px-3 text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              aria-label={`${t.common.actions.openMenu}: ${address.email}`}
-                              className="h-7 w-7 p-0 text-gray-400 opacity-0 hover:text-gray-600 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
-                            >
-                              <EllipsisVertical className="h-3.5 w-3.5" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              onSelect={() => disconnectMutation.mutate(address.id)}
-                              disabled={disconnectMutation.isPending}
-                              className="text-destructive focus:bg-destructive/10 focus:text-destructive"
-                            >
-                              <Unplug className="mr-0.5 h-4 w-4 text-destructive" />
-                              {ei.emailDisconnect}
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={4} className="h-24 text-center text-sm text-muted-foreground">
-                      {ei.emailNoResults}
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </div>
-      )}
+        <ListTable
+          columns={columns}
+          data={shown}
+          // Framed like the other settings lists, and kept as a table (frame and
+          // column headers) with one line inside when there is nothing to list.
+          className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+          rowKey={(address) => address.id}
+          actions={actions}
+          emptyMessage={<span className="text-sm">{narrowed ? ei.emailNoResults : ei.emailNoAddresses}</span>}
+          headerWhenEmpty
+        />
+      </div>
 
       <Dialog open={connectOpen} onOpenChange={setConnectOpen}>
         <DialogContent className="sm:max-w-lg">

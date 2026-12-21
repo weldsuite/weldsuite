@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { isApiError } from '@weldsuite/api-client';
@@ -15,12 +15,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { Input } from '@weldsuite/ui/components/input';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
-import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import type { MergeTeamDto } from '@weldsuite/app-api-client/schemas/weldmerge';
 import {
@@ -211,6 +210,51 @@ export function TeamsSection() {
 
   const rows = teams.data ?? [];
 
+  const columns: ListTableColumn<MergeTeamDto>[] = [
+    {
+      id: 'name',
+      header: tt.name,
+      width: 'min-w-[160px] flex-1',
+      cell: (team) => (
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: team.color ?? DEFAULT_COLOR }} />
+          <span className="truncate text-sm font-medium">{team.name}</span>
+        </span>
+      ),
+    },
+    {
+      id: 'key',
+      header: tt.key,
+      width: 'w-[100px]',
+      cell: (team) => (
+        <span className="rounded border px-1.5 text-xs text-muted-foreground">{team.key}</span>
+      ),
+    },
+    {
+      id: 'description',
+      header: tt.descriptionLabel,
+      width: 'min-w-[200px] flex-1',
+      cell: (team) => (
+        <span className="truncate text-sm text-muted-foreground">
+          {team.description ? `${team.description} · ` : ''}
+          {plural(team.openIssueCount, tt.openIssues, getLocale())}
+        </span>
+      ),
+    },
+  ];
+
+  const actions: ListTableAction<MergeTeamDto>[] = [
+    { id: 'edit', label: t.common.actions.edit, icon: Pencil, onClick: setEditing },
+    {
+      id: 'delete',
+      label: t.common.actions.delete,
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      onClick: setDeleting,
+    },
+  ];
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -226,42 +270,19 @@ export function TeamsSection() {
         )}
       </div>
 
-      {rows.length === 0 ? (
-        <EmptyState icon={Users} title={tt.empty} />
-      ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
-          {rows.map((team) => (
-            <li key={team.id}>
-              <SectionCard
-                title={
-                  <span className="flex items-center gap-2">
-                    <span className="size-3 rounded-full" style={{ backgroundColor: team.color ?? DEFAULT_COLOR }} />
-                    {team.name}
-                    <span className="rounded border px-1.5 text-xs font-normal text-muted-foreground">{team.key}</span>
-                  </span>
-                }
-                action={
-                  canManage ? (
-                    <span className="flex">
-                      <Button variant="ghost" size="icon" className="size-8" aria-label={t.common.actions.edit} onClick={() => setEditing(team)}>
-                        <Pencil />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="size-8" aria-label={t.common.actions.delete} onClick={() => setDeleting(team)}>
-                        <Trash2 />
-                      </Button>
-                    </span>
-                  ) : undefined
-                }
-              >
-                <p className="text-sm text-muted-foreground">
-                  {team.description ? `${team.description} · ` : ''}
-                  {plural(team.openIssueCount, tt.openIssues, getLocale())}
-                </p>
-              </SectionCard>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ListTable
+        columns={columns}
+        data={rows}
+        // Framed like the other settings lists, and kept as a table (frame and
+        // column headers) with one line inside when there is nothing to list.
+        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        rowKey={(team) => team.id}
+        rowLabel={(team) => team.name}
+        onRowClick={canManage ? setEditing : undefined}
+        actions={canManage ? actions : undefined}
+        emptyMessage={<span className="text-sm">{tt.empty}</span>}
+        headerWhenEmpty
+      />
 
       <TeamFormDialog open={creating} onOpenChange={setCreating} team={null} />
       <TeamFormDialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} team={editing} />

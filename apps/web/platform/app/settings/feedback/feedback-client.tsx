@@ -115,14 +115,8 @@ export function FeedbackClient({ initialRequests, initialStats }: Readonly<Feedb
     );
   } else if (requests.length === 0) {
     requestList = (
-      <div className="text-center py-12 border rounded-lg bg-muted/50">
-        <h3 className="text-lg font-medium mb-2">{ts.noRequests}</h3>
-        <p className="text-sm text-muted-foreground mb-4">
-          {ts.noRequestsDescription}
-        </p>
-        <Button onClick={() => setSubmitDialogOpen(true)}>
-          {ts.submitIdea}
-        </Button>
+      <div className="flex h-24 items-center justify-center rounded-lg border text-sm text-muted-foreground">
+        {ts.noRequests}
       </div>
     );
   } else {

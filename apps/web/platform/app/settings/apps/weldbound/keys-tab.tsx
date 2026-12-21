@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { KeyRound, Loader2, Plus, Trash2 } from 'lucide-react';
+import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import type { BoundPublishableKey } from '@weldsuite/app-api-client/schemas/bound';
@@ -17,7 +17,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FormField } from '@weldsuite/ui/components/form-field';
 import { Input } from '@weldsuite/ui/components/input';
@@ -72,7 +71,7 @@ export function KeysTab() {
         </div>
         {canCreate && (
           <Button size="sm" onClick={() => setCreateOpen(true)}>
-            <Plus className="mr-1.5 h-4 w-4" />
+            <Plus />
             {tk.add}
           </Button>
         )}
@@ -80,11 +79,8 @@ export function KeysTab() {
 
       {keys.isPending && <SettingsTabListSkeleton header={false} />}
       {keys.isError && <ErrorState message={t.weldbound.settings.loadFailed} onRetry={() => void keys.refetch()} />}
-      {keys.isSuccess && keys.data.length === 0 && (
-        <EmptyState icon={KeyRound} title={tk.empty.title} description={tk.empty.description} />
-      )}
-      {keys.isSuccess && keys.data.length > 0 && (
-        <div className="overflow-x-auto rounded-md border">
+      {keys.isSuccess && (
+        <div className="overflow-x-auto rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>
@@ -101,6 +97,13 @@ export function KeysTab() {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {keys.data.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5 + (canDelete ? 1 : 0)} className="h-24 text-center text-sm text-muted-foreground">
+                    {tk.empty.title}
+                  </TableCell>
+                </TableRow>
+              )}
               {keys.data.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className="font-medium">{item.label ?? tk.noLabel}</TableCell>

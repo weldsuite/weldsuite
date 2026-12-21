@@ -1,24 +1,20 @@
-
-import { useState, useCallback, useMemo } from 'react';
-import { useDeskWidgets, useCreateDeskWidget, useDeleteDeskWidget } from '@/hooks/queries/use-desk-queries';
-import { Button } from '@weldsuite/ui/components/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@weldsuite/ui/components/dialog';
-import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { Input } from '@weldsuite/ui/components/input';
-import { Label } from '@weldsuite/ui/components/label';
-import { MessageSquare, EllipsisVertical, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from '@tanstack/react-router';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@weldsuite/ui/components/dropdown-menu';
-import { EntityList, EmptyStateIllustration, type HeaderColumn } from '@/components/entity-list';
-import { useI18n } from '@/lib/i18n/provider';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
+import { Button } from '@weldsuite/ui/components/button';
+import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@weldsuite/ui/components/dialog';
+import { Input } from '@weldsuite/ui/components/input';
+import { Label } from '@weldsuite/ui/components/label';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
+import { cn } from '@weldsuite/ui/lib/utils';
+import { DeskWidgetListSkeleton } from '@/app/settings/apps/welddesk/skeletons';
+import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
+import { useDeskWidgets, useCreateDeskWidget, useDeleteDeskWidget } from '@/hooks/queries/use-desk-queries';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { useI18n } from '@/lib/i18n/provider';
 
 interface Widget {
   id: string;
@@ -27,15 +23,20 @@ interface Widget {
   createdAt: string;
 }
 
+/**
+ * Settings → Apps → WeldDesk → Chat widget: the workspace's widgets, as a
+ * settings list (title, toolbar, framed table). A row opens its editor.
+ */
 export default function ChatWidgetPage() {
   const { t } = useI18n();
+  const td = t.settings.welddesk;
   const tw = t.helpdesk.chatWidget;
-  const tcp = t.helpdesk.chatWidgetPage;
   const { data, isLoading } = useDeskWidgets();
   const createWidget = useCreateDeskWidget();
   const deleteWidget = useDeleteDeskWidget();
   const navigate = useNavigate();
 
+  const [search, setSearch] = useState('');
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState<string | null>(null);
   const [newWidgetName, setNewWidgetName] = useState('');
@@ -49,6 +50,14 @@ export default function ChatWidgetPage() {
     })),
     [data, tw.unnamedWidget],
   );
+
+  const query = search.trim().toLowerCase();
+  const rows = query
+    ? widgets.filter((w) => w.widgetName.toLowerCase().includes(query) || w.widgetId.toLowerCase().includes(query))
+    : widgets;
+
+  const openWidget = (widget: Widget) =>
+    navigate({ to: '/settings/apps/welddesk/chat-widget/$widgetId', params: { widgetId: widget.widgetId } });
 
   const handleCreate = async () => {
     try {
@@ -74,104 +83,77 @@ export default function ChatWidgetPage() {
     }
   };
 
-  const headerColumns: HeaderColumn[] = useMemo(() => [
-    { id: 'name', header: tw.name, width: 'min-w-[200px] flex-1' },
-    { id: 'widgetId', header: tw.widgetId, width: 'w-[200px]' },
-    { id: 'created', header: tw.created, width: 'w-[100px]' },
-  ], [tw]);
+  const columns: ListTableColumn<Widget>[] = [
+    {
+      id: 'name',
+      header: tw.name,
+      width: 'min-w-[160px] flex-1',
+      cell: (widget) => <span className="block truncate text-sm font-medium">{widget.widgetName}</span>,
+    },
+    {
+      id: 'widgetId',
+      header: tw.widgetId,
+      width: 'w-[200px]',
+      cell: (widget) => (
+        <code className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">{widget.widgetId}</code>
+      ),
+    },
+    {
+      id: 'created',
+      header: tw.created,
+      width: 'w-[100px]',
+      cell: (widget) => (
+        <span className={cn('whitespace-nowrap text-sm tabular-nums', !widget.createdAt && 'text-muted-foreground')}>
+          {widget.createdAt ? new Date(widget.createdAt).toLocaleDateString(getIntlLocale(getLocale())) : '—'}
+        </span>
+      ),
+    },
+  ];
 
-  const renderRow = useCallback((widget: Widget) => {
-    const openWidget = () => navigate({ to: '/settings/apps/welddesk/chat-widget/$widgetId', params: { widgetId: widget.widgetId } });
-    return (
-      <div
-        key={widget.id}
-        className="relative flex items-center gap-4 px-4 py-3 hover:bg-gray-50 dark:hover:bg-secondary/50 border-b border-gray-200/70 dark:border-border group"
-      >
-        {/* Name */}
-        <div className="min-w-[200px] flex-1 flex items-center gap-2">
-          <span className="text-sm font-medium text-gray-900 dark:text-foreground truncate">
-            {widget.widgetName}
-          </span>
-        </div>
+  // The last widget can be deleted too; the list then shows its empty line.
+  const actions: ListTableAction<Widget>[] = [
+    {
+      id: 'delete',
+      label: tw.delete,
+      icon: Trash2,
+      variant: 'destructive',
+      onClick: (widget) => setShowDeleteDialog(widget.widgetId),
+    },
+  ];
 
-        {/* Widget ID */}
-        <div className="w-[200px]">
-          <code className="text-xs text-gray-500 dark:text-muted-foreground bg-gray-100 dark:bg-muted px-2 py-0.5 rounded">
-            {widget.widgetId}
-          </code>
-        </div>
-
-        {/* Created */}
-        <div className="w-[100px]">
-          <span className={`text-sm tabular-nums${widget.createdAt ? '' : ' text-muted-foreground'}`}>
-            {widget.createdAt ? new Date(widget.createdAt).toLocaleDateString(getIntlLocale(getLocale())) : '—'}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          aria-label={widget.widgetName}
-          onClick={openWidget}
-          className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-        />
-        {/* Actions: the last widget can be deleted too; the list then shows its empty state. */}
-        <div className="relative z-10 w-[40px] flex justify-end">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent"
-                aria-label={tcp.widgetActionsAria.replace('{name}', widget.widgetName)}
-              >
-                <EllipsisVertical className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem className="text-red-600 focus:bg-red-50 focus:text-red-600 dark:focus:bg-red-950" onClick={() => setShowDeleteDialog(widget.widgetId)}>
-                <Trash2 className="h-3.5 w-3.5 mr-0.5 text-red-600" />
-                {tw.delete}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
-    );
-  }, [navigate, tw.delete, tcp.widgetActionsAria]);
+  if (isLoading) return <DeskWidgetListSkeleton />;
 
   return (
-    <>
-      <EntityList<Widget>
-        items={widgets}
-        isLoading={isLoading}
-        error={null}
-        headerColumns={headerColumns}
-        filters={[]}
-        renderRow={renderRow}
-        searchPlaceholder={tw.searchWidgets}
-        searchFields={['widgetName', 'widgetId']}
-        topBarClassName="pt-2 pb-2"
-        stickyOffset={-16}
-        createButton={{
-          label: tw.newWidget,
-          onClick: () => setShowCreateDialog(true),
-        }}
-        emptyState={{
-          icon: (
-            <EmptyStateIllustration>
-              <MessageSquare className="h-12 w-12 text-gray-300 dark:text-muted-foreground" />
-            </EmptyStateIllustration>
-          ),
-          title: tw.noWidgetsYet,
-          description: tw.createFirstWidget,
-          action: {
-            label: tw.createWidget,
-            onClick: () => setShowCreateDialog(true),
-          },
-        }}
-      />
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">{td.chatWidgetTitle}</h1>
+        <p className="text-muted-foreground">{td.chatWidgetDescription}</p>
+      </div>
 
-      {/* Create Widget Dialog */}
+      <div className="space-y-3">
+        {/* Toolbar right above the list, as on the other settings lists. */}
+        <div className="flex items-center justify-end gap-2">
+          <ExpandingSearchInput value={search} onChange={setSearch} placeholder={tw.searchWidgets} />
+          <Button size="sm" onClick={() => setShowCreateDialog(true)}>
+            <Plus />
+            {tw.newWidget}
+          </Button>
+        </div>
+        <ListTable
+          columns={columns}
+          data={rows}
+          // Framed like the other settings lists, and kept as a table (frame and
+          // column headers) with one line inside when there is nothing to list.
+          className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+          rowKey={(widget) => widget.id}
+          onRowClick={openWidget}
+          rowLabel={(widget) => widget.widgetName}
+          actions={actions}
+          emptyMessage={<span className="text-sm">{query ? tw.noWidgetsMatch : tw.noWidgetsYet}</span>}
+          headerWhenEmpty
+        />
+      </div>
+
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
         <DialogContent>
           <DialogHeader>
@@ -197,7 +179,6 @@ export default function ChatWidgetPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Dialog */}
       <ConfirmDialog
         open={!!showDeleteDialog}
         onOpenChange={(next) => !next && setShowDeleteDialog(null)}
@@ -209,6 +190,6 @@ export default function ChatWidgetPage() {
         loading={deleteWidget.isPending}
         onConfirm={() => (showDeleteDialog ? handleDelete(showDeleteDialog) : undefined)}
       />
-    </>
+    </div>
   );
 }

@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { Lock, Plus, Scale } from 'lucide-react';
+import { Lock, Plus } from 'lucide-react';
 import type { LegalEntity } from '@weldsuite/app-api-client/schemas/legal-entities';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -129,23 +129,8 @@ export default function LegalEntitiesSettingsPage() {
     },
   ];
 
-  // A search that finds nothing offers to clear it; otherwise the list is empty
-  // (or has no archived entities) and the add button is offered.
-  const emptyState = () => {
-    if (query) {
-      return {
-        title: tl.empty.archivedTitle,
-        description: tl.empty.noMatchDescription,
-        action: { label: tl.clearSearch, onClick: () => setSearch('') },
-      };
-    }
-    if (includeArchived) return { title: tl.empty.archivedTitle, description: tl.empty.archivedDescription };
-    return {
-      title: tl.empty.title,
-      description: tl.empty.description,
-      action: canCreate ? { label: tl.add, onClick: () => setCreating(true) } : undefined,
-    };
-  };
+  // One muted line inside the table: no entities at all, none archived, or no match.
+  const emptyTitle = query || includeArchived ? tl.empty.archivedTitle : tl.empty.title;
 
   let content;
   if (!canRead) {
@@ -159,17 +144,14 @@ export default function LegalEntitiesSettingsPage() {
       <ListTable
         columns={columns}
         data={rows}
-        // Framed like the other settings lists; the last row's divider would
-        // double the bottom edge, so it goes. Left off for the empty state,
-        // which draws its own block.
-        className={rows.length ? 'overflow-clip rounded-lg border [&>*:last-child]:border-b-0' : undefined}
+        // Framed like the other settings lists, and kept as a table (frame and
+        // column headers) with one line inside when there is nothing to list.
+        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
         rowKey={(entity) => entity.id}
         rowLabel={(entity) => entity.name}
         onRowClick={(entity) => navigate({ to: '/settings/legal-entities/$id', params: { id: entity.id } })}
-        emptyState={{
-          icon: <Scale className="h-8 w-8" />,
-          ...emptyState(),
-        }}
+        emptyMessage={<span className="text-sm">{emptyTitle}</span>}
+        headerWhenEmpty
       />
     );
   }

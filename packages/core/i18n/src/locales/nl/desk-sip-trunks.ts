@@ -5,11 +5,9 @@
 export const deskSipTrunks = {
   section: {
     title: 'Eigen telefooncentrale',
-    description:
-      'Houd Xelion, Dstny of een andere telefooncentrale (SIP-trunk of PBX) in plaats van je nummers over te zetten. Gesprekken naar de nummers komen binnen in WeldDesk en volgen de route die je hieronder instelt.',
+    description: 'Koppel Xelion, Dstny of een andere SIP-trunk of centrale.',
     connect: 'Telefooncentrale koppelen',
     emptyTitle: 'Geen telefooncentrale gekoppeld',
-    emptyDescription: 'Koppel je SIP-trunk of centrale om gesprekken naar je bestaande nummers in WeldDesk aan te nemen.',
     loadError: 'Je telefooncentrales konden niet worden geladen',
   },
   providers: {
@@ -36,6 +34,7 @@ export const deskSipTrunks = {
     noCalls: 'Nog geen gesprek ontvangen',
     manage: 'Beheren',
     manageFor: '{name} beheren',
+    columns: { name: 'Telefooncentrale', status: 'Status', numbers: 'Nummers', lastCall: 'Laatste oproep' },
   },
   wizard: {
     title: 'Telefooncentrale koppelen',

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { CheckCircle2, Circle, Copy, Globe, Loader2, RefreshCw, Trash2 } from 'lucide-react';
+import { CheckCircle2, Circle, Copy, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Label } from '@weldsuite/ui/components/label';
 import { Button } from '@weldsuite/ui/components/button';
@@ -25,7 +25,6 @@ import {
   SelectValue,
 } from '@weldsuite/ui/components/select';
 import { useCan } from '@weldsuite/permissions/react';
-import { EmptyStateIllustration } from '@/components/entity-list';
 import { useMailAppSettings } from '@/hooks/queries/use-app-settings-queries';
 import {
   useCreateMailDomain,
@@ -87,18 +86,6 @@ export default function MailDomainsSettingsPage() {
 
   if (isLoading) return <SettingsTabListSkeleton />;
 
-  const empty = (
-    <div className="flex flex-col items-center justify-center py-16">
-      <EmptyStateIllustration>
-        <Globe className="h-16 w-16 text-muted-foreground/50" />
-      </EmptyStateIllustration>
-      <h3 className="text-lg font-medium mb-1">{td.noDomains}</h3>
-      <p className="text-sm text-muted-foreground max-w-md text-center">
-        {td.selfServedNoDomainsDescription}
-      </p>
-    </div>
-  );
-
   // A mail domain is added and checked here: it need not be a WeldHost zone,
   // and the customer publishes its records at their own DNS provider (ADR
   // MAIL-010, MAIL-011).
@@ -107,7 +94,23 @@ export default function MailDomainsSettingsPage() {
       <p className="text-sm text-muted-foreground">{td.selfServedDescription}</p>
       <AddDomainForm labels={td} />
       {customDomains.length === 0 ? (
-        empty
+        <div className="overflow-clip rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{td.addLabel}</TableHead>
+                <TableHead>{td.columns.status}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow>
+                <TableCell colSpan={2} className="h-24 text-center text-sm text-muted-foreground">
+                  {td.noDomains}
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
       ) : (
         <ul className="divide-y rounded-lg border">
           {customDomains.map((domain) => (

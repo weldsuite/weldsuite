@@ -199,7 +199,6 @@ export const weldstash = {
       connect: 'Connect carrier',
       loadError: 'Carriers could not be loaded.',
       empty: 'No carriers connected',
-      emptyDescription: 'Connect a carrier to create labels with tracking numbers from the packing screen.',
       colCarrier: 'Carrier',
       colName: 'Name',
       colContract: 'Contract',
