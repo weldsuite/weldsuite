@@ -773,7 +773,7 @@ export const weldpanel = {
       },
     },
     maskingLabel: 'Masquage',
-    maskingDescription: 'Ce qui est masqué dans les enregistrements de sessions et dans le texte capturé pour les éléments cliqués. Les champs de mot de passe sont toujours masqués.',
+    maskingDescription: 'Ce qui est masqué dans les enregistrements de sessions et dans le texte capturé pour les éléments cliqués. Les mots de passe, les champs de carte et les champs sensibles comme l’e-mail, le téléphone et l’IBAN sont toujours masqués.',
     masking: {
       strict: {
         label: 'Strict',
@@ -781,11 +781,11 @@ export const weldpanel = {
       },
       balanced: {
         label: 'Équilibré',
-        description: 'Masque tous les champs de saisie. Le texte de la page reste visible.',
+        description: 'Masque tous les champs de saisie et le texte saisi dans les zones modifiables. Le texte de la page reste visible.',
       },
       relaxed: {
         label: 'Souple',
-        description: 'Masque uniquement les champs de mot de passe et les champs que vous marquez comme sensibles.',
+        description: 'Affiche la plupart des champs de saisie. Les mots de passe, les champs de carte, les champs sensibles comme l’e-mail et l’IBAN, et les champs que vous marquez restent masqués.',
       },
     },
     excludedLabel: 'Pages exclues',

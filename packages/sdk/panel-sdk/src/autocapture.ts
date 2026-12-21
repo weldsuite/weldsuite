@@ -67,13 +67,15 @@ function looksLikeEmail(word: string): boolean {
 }
 
 /**
- * Email addresses and runs of 4 or more digits (cards, phones, ids, codes)
- * become `*`. A word that holds an address is masked whole, punctuation and all.
+ * Email addresses, seven or more digits with single spaces, dots, dashes or
+ * slashes between them (`123-45-678`, `+31 6 1234 5678`, an IBAN's account
+ * number) and runs of 4 or more digits (cards, phones, ids, codes) become
+ * `*`. A word that holds an address is masked whole, punctuation and all.
  */
 export function maskText(text: string): string {
   return text
     .replace(/\S+/g, (word) => (looksLikeEmail(word) ? '*' : word))
-    .replace(/\d{4,}/g, '*');
+    .replace(/\+?\d(?:[ ./-]?\d){6,}|\d{4,}/g, '*');
 }
 
 function collectText(node: Node, out: string[], budget: { left: number }): void {
