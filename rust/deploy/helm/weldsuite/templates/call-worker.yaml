@@ -110,9 +110,10 @@ spec:
             matchLabels:
               {{- include "weldsuite.callWorker.selectorLabels" . | nindent 14 }}
       {{- end }}
-      # The image is linux/amd64 only (rust/Dockerfile, the libwebrtc stage).
+      {{- with .Values.nodeSelector }}
       nodeSelector:
-        {{- toYaml (merge (dict "kubernetes.io/arch" "amd64") (.Values.nodeSelector | default dict)) | nindent 8 }}
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       {{- with .Values.tolerations }}
       tolerations:
         {{- toYaml . | nindent 8 }}

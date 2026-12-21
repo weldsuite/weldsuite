@@ -1,8 +1,7 @@
 name: Rust images
 
 # Publishes the Rust backend's images from main (and from a deploy/*
-# branch, should one exist), for linux/amd64 and linux/arm64 (the call worker,
-# below, for linux/amd64 only):
+# branch, should one exist), for linux/amd64 and linux/arm64:
 #   ghcr.io/weldsuite/weldsuite:sha-<12 characters of the commit>
 #   ghcr.io/weldsuite/weldsuite-sign-portal:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-forms-portal:sha-<same>
@@ -18,7 +17,7 @@ name: Rust images
 #   ghcr.io/weldsuite/weldsuite-haraka:sha-<same>  (WeldMail's MX, rust/deploy/haraka)
 #   ghcr.io/weldsuite/weldsuite-sandbox:sha-<same>  (WeldAgent's sandbox pods)
 #   ghcr.io/weldsuite/weldsuite-scanner:sha-<same>  (WeldMerge's scanner pods and merge-vulndb, rust/deploy/scanner)
-#   ghcr.io/weldsuite/weldsuite-call-worker:sha-<same>  (WeldCall's call worker, linux/amd64 only: rust/Dockerfile's libwebrtc stage)
+#   ghcr.io/weldsuite/weldsuite-call-worker:sha-<same>  (WeldCall's call worker, rust/bins/call-worker)
 # A push to main also moves the tag `main` on the images to that build,
 # and publishes the weldsuite chart for it as
 #   oci://ghcr.io/weldsuite/charts/weldsuite:<chart version>-main.<run number>
@@ -117,7 +116,8 @@ env:
     weldsuite-haraka weldsuite-sandbox weldsuite-scanner weldsuite-call-worker
   # The images with no linux/arm64 build: the arm64 leg skips them, "publish"
   # indexes them for amd64 only, and rust-release.yml checks them for amd64 only.
-  AMD64_ONLY_IMAGES: weldsuite-call-worker
+  # None now; the call worker was the last (it cross-builds, like the backend).
+  AMD64_ONLY_IMAGES: ''
 
 jobs:
   # The scanner's rule pack (rust/deploy/scanner/rules): every rule's own test
@@ -473,12 +473,11 @@ jobs:
       # WeldCall's call worker (TASK-400): the `call-worker` target of the
       # backend's Dockerfile, which compiles bins/call-worker (its own Cargo
       # workspace, linking a checked download of libwebrtc) on the amd64 build
-      # machine. amd64 only: the LiveKit nodes it runs beside are amd64, and an
-      # arm64 build would need a cross toolchain nobody has run. The EU values
+      # machine, cross-compiling for arm64 like the backend (ci.yml's
+      # "Rust · call worker image" builds it on a pull request). The EU values
       # turn it on with config.telephony.callWorker.enabled.
       - name: Build the call worker's image
         id: weldsuite-call-worker
-        if: matrix.arch == 'amd64'
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -489,8 +488,8 @@ jobs:
           provenance: false
           sbom: false
           labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-call-worker
-          cache-to: type=gha,mode=max,scope=rust-call-worker
+          cache-from: type=gha,scope=rust-call-worker-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=rust-call-worker-${{ matrix.arch }}
       - name: Record the digests
         env:
           ARCH: ${{ matrix.arch }}

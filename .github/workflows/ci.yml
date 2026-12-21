@@ -874,9 +874,40 @@ jobs:
           cargo clippy --all-targets --locked -- -D warnings
           cargo test --locked
 
+  # The call worker's image for linux/amd64 and linux/arm64. amd64 builds
+  # natively; arm64 is cross-compiled on this x86 runner like the backend's
+  # (rust-image-arm64): the Dockerfile's `call-worker` target builds the release binary for aarch64-unknown-linux-gnu with clang
+  # 21 and the arm64 libwebrtc (sha256-checked), checks its dynamic section
+  # against what distroless/cc carries, and assembles the image. Not pushed.
+  # rust-images.yml builds the same target on main, and rust-release.yml
+  # refuses a build whose arm64 leg failed, so a break here would block every
+  # release: it is proven on the pull request. Same trigger as "Rust · call
+  # worker" (ci-changes.mjs, "callworker", which includes the Dockerfile).
+  rust-call-worker-image:
+    name: Rust · call worker image
+    needs: [changes]
+    if: ${{ !cancelled() && needs.changes.outputs.callworker != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+        with:
+          cleanup: false
+      - name: Build the call worker image for amd64 and arm64
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/Dockerfile
+          target: call-worker
+          platforms: linux/amd64,linux/arm64
+          outputs: type=cacheonly
+          cache-from: type=gha,scope=rust-call-worker-image
+          cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max,scope=rust-call-worker-image' || '' }}
+
   rust-all:
     name: Rust
-    needs: [rust-checks, rust-image, rust-image-arm64, rust-deploy, rust-call-worker]
+    needs: [rust-checks, rust-image, rust-image-arm64, rust-deploy, rust-call-worker, rust-call-worker-image]
     if: always() && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -891,6 +922,7 @@ jobs:
           ok "image arm64" "${{ needs.rust-image-arm64.result }}"
           ok "deploy config" "${{ needs.rust-deploy.result }}"
           ok "call worker" "${{ needs.rust-call-worker.result }}"
+          ok "call worker image" "${{ needs.rust-call-worker-image.result }}"
 
   # The shared TypeScript packages (packages/core, packages/domains): what the
   # platform, the portals, the admin console, collab-rooms and the Rust

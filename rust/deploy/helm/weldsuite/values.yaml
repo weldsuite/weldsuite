@@ -119,8 +119,6 @@ config:
     # (CALL_SERVER_URL), both with the bearer CALL_WORKER_SECRET, which the
     # chart generates. Off: inbound calls on DIDWW numbers aren't answered.
     # Turn it on after the trunk and the rule above exist and are set.
-    # linux/amd64 only (the image has no arm64 build), so its pods are put on
-    # amd64 nodes.
     callWorker:
       enabled: false
       image:

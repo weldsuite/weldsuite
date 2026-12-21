@@ -1343,8 +1343,8 @@ Turn it on after "Turning it on" (outbound calls work), test cluster first:
                      enabled: true
    ```
 
-   The chart then runs `weldsuite-call-worker` (two pods, on amd64 nodes: the
-   image has no arm64 build) with its Service on 8090, generates
+   The chart then runs `weldsuite-call-worker` (two pods; the image is
+   linux/amd64 and arm64) with its Service on 8090, generates
    `CALL_WORKER_SECRET` (the bearer between it and the server), and gives the
    server `LIVEKIT_SIP_INBOUND_TRUNK_ID`, `LIVEKIT_SIP_DISPATCH_RULE_ID` and
    `CALL_WORKER_URL`. The server starts a call only for a SIP participant of

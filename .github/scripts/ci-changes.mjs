@@ -37,7 +37,9 @@
  *                image, by its own paths alone.
  *   callworker   the call worker (rust/bins/call-worker, its own Cargo workspace
  *                with libwebrtc) or the wire fixtures it shares with the call
- *                module changed (CALLWORKER_PATHS): Rust · call worker.
+ *                module changed (CALLWORKER_PATHS): Rust · call worker and
+ *                Rust · call worker image (the Dockerfile's `call-worker`
+ *                target, amd64 and arm64 cross-compiled).
  *                Decided like image, by its own paths alone; the main Rust
  *                jobs do not build it.
  *   native       the native apps or what they're built from changed
@@ -197,12 +199,15 @@ const IMAGE_PATHS = [
 ];
 
 /**
- * What the call worker's job builds and tests: the crate, the fixtures it
- * parses, and what pins its toolchain and licences. ci.yml is here so a change
- * to the job itself is tested.
+ * What the call worker's jobs build and test: the crate, the fixtures it
+ * parses, and what pins its toolchain and licences, and the Dockerfile that
+ * builds its image (the arm64 job). ci.yml is here so a change to the jobs
+ * themselves is tested.
  */
 const CALLWORKER_PATHS = [
   'rust/bins/call-worker/',
+  'rust/Dockerfile',
+  'rust/Dockerfile.dockerignore',
   'rust/modules/call/tests/fixtures/call-worker/',
   'rust/deny.toml',
   'rust/rust-toolchain.toml',
