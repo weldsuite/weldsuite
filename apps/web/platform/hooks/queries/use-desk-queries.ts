@@ -515,7 +515,7 @@ export function useForwardDeskConversation() {
         const messages = (old.data.messages ?? []).filter((m) => m.id !== message.id);
         return { ...old, data: { ...old.data, ...conversation, messages: [...messages, message] } };
       });
-      qc.invalidateQueries({ queryKey: [...deskKeys.conversations(), 'list'] });
+      void qc.invalidateQueries({ queryKey: [...deskKeys.conversations(), 'list'] });
     },
   });
 }

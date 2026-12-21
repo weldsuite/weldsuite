@@ -75,13 +75,13 @@ export function ProblemIncidentsSection({ problem, canUpdate, picking, onPicking
         </InfoBanner>
       ) : null}
       {isLoading ? (
-        <div className="max-w-3xl space-y-3 rounded-lg border border-gray-200 p-3 dark:border-border" role="status">
+        <output className="block max-w-3xl space-y-3 rounded-lg border border-gray-200 p-3 dark:border-border">
           <Skeleton className="h-4 w-48" />
           <Skeleton className="h-3 w-32" />
-        </div>
+        </output>
       ) : null}
       {isError ? <ErrorState message={all.detail.loadError} onRetry={() => void refetch()} /> : null}
-      {incidents && incidents.length === 0 ? <p className="text-muted-foreground">{t.empty}</p> : null}
+      {incidents?.length === 0 ? <p className="text-muted-foreground">{t.empty}</p> : null}
       {incidents && incidents.length > 0 ? (
         <ul
           className="max-w-3xl divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200 dark:divide-border dark:border-border"

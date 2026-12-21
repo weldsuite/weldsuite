@@ -216,8 +216,7 @@ function TeamLoad({ teams, t }: Readonly<{ teams: DeskWallboard['teams']; t: Wal
         <EmptyText>{t.teams.empty}</EmptyText>
       ) : (
         // Scrolls sideways on a narrow screen; focusable so the keyboard can scroll it too.
-        <div
-          role="region"
+        <section
           aria-label={t.teams.title}
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
@@ -265,7 +264,7 @@ function TeamLoad({ teams, t }: Readonly<{ teams: DeskWallboard['teams']; t: Wal
               ))}
             </tbody>
           </table>
-        </div>
+        </section>
       )}
     </ChartSection>
   );

@@ -189,10 +189,10 @@ export function ApprovalList({
     );
   } else if (state.isLoading) {
     body = (
-      <div className="flex flex-col items-center justify-center py-20" role="status">
+      <output className="flex flex-col items-center justify-center py-20">
         <div className="size-5 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-muted-foreground" aria-hidden />
         <span className="sr-only">{i18n.common.labels.loading}</span>
-      </div>
+      </output>
     );
   } else if (visible.length === 0) {
     body = (

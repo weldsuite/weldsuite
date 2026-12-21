@@ -165,10 +165,11 @@ export function ApprovalDetail({ row, nameOf, me, canManage, onClose }: Readonly
 
           <InboxSection title={t.stepsTitle}>
             {isLoading ? (
-              <div className="max-w-3xl space-y-3 rounded-lg border border-gray-200 p-3 dark:border-border" role="status">
+              <output className="block max-w-3xl space-y-3 rounded-lg border border-gray-200 p-3 dark:border-border">
+                <span className="sr-only">{i18n.common.labels.loading}</span>
                 <Skeleton className="h-4 w-40" />
                 <Skeleton className="h-3 w-56" />
-              </div>
+              </output>
             ) : (
               <StepList steps={request?.approvals ?? []} nameOf={nameOf} />
             )}
@@ -327,7 +328,7 @@ function StepList({ steps, nameOf }: Readonly<{ steps: Step[]; nameOf: (userId: 
                   />
                 ) : null}
                 <span className="truncate">
-                  {approver ? approver : tr.noApprover}
+                  {approver ?? tr.noApprover}
                   {decidedBy ? ` · ${tr.decidedBy.replace('{name}', decidedBy)}` : ''}
                 </span>
               </p>

@@ -66,7 +66,7 @@ export const deskMessageAttachmentSchema = z.object({
 });
 
 /** One address of an email's To or Cc. */
-export const deskEmailAddressSchema = z.string().trim().min(1).max(320).email();
+export const deskEmailAddressSchema = z.string().trim().max(320).pipe(z.email());
 
 /** A reply needs text, files, or both. */
 export const replyToConversationSchema = z
