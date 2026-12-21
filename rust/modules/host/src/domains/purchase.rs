@@ -26,13 +26,14 @@ use std::time::Duration as StdDuration;
 
 use weldsuite_catalogs::entity_events::EventName;
 use weldsuite_events::{EntityEvent, EventContext, EventSource};
+use weldsuite_host_domain::dns_host::{DnsHost, RecordInput, Zone, ZoneError};
 use weldsuite_notifications::{NewNotification, create_and_deliver};
 use weldsuite_ports::OutboundHttp;
 use weldsuite_schema::master::workspaces;
 use weldsuite_schema::tenant::{workspace_members, workspace_settings};
 
 use super::{
-    ApiError, BigDecimal, Caller, CheckResult, ColumnTrait, Created, DNS_ZONE_CREATED,
+    ApiError, BigDecimal, Caller, CheckResult, ColumnTrait, Condition, Created, DNS_ZONE_CREATED,
     DOMAIN_CREATED, DOMAIN_DELETED, DOMAIN_UPDATED, Data, DbErr, Duration, EntityTrait, Expr,
     HostDnsProvider, HostDomainRegistrationStatus, HostDomainStatus, HostState, IntoResponse, Map,
     OffsetDateTime, PgPool, Pricing, PrimitiveDateTime, Providers, QueryFilter, QueryOrder,
@@ -453,7 +454,18 @@ pub(super) async fn start_checkout(
 /// A paid checkout the webhook hasn't settled yet (it is late, or can't
 /// reach this install), read back from Mollie for the success page's poll.
 pub(super) async fn refresh_checkout(state: &HostState, caller: &Caller, row: &Value) {
-    if text(row, "registrationStatus") != Some("pending_payment") {
+    // `pending_registration` too: a claim that was cut off is taken over by
+    // `register_one`, once it is old enough.
+    let waiting = match text(row, "registrationStatus") {
+        Some("pending_payment") => true,
+        Some("pending_registration") => row
+            .get("updatedAt")
+            .and_then(Value::as_str)
+            .and_then(|at| timestamp_of(at).ok())
+            .is_some_and(|claimed| claim_is_stale(claimed, utc_now())),
+        _ => false,
+    };
+    if !waiting {
         return;
     }
     let Some(billing) = &state.billing else {
@@ -467,7 +479,9 @@ pub(super) async fn refresh_checkout(state: &HostState, caller: &Caller, row: &V
             if payment.state != DomainPaymentState::Open
                 && payment.workspace_id == caller.workspace_id =>
         {
-            if let Err(error) = settle_in(state, &caller.db, &caller.workspace_id, &payment).await {
+            if let Err(error) =
+                settle_detached(state, &caller.db, &caller.workspace_id, &payment).await
+            {
                 tracing::warn!(%error, payment = %payment.payment_id, "[host] domain payment not settled from the poll");
             }
         }
@@ -521,7 +535,34 @@ pub async fn settle_domain_payment(
         .as_ref()
         .ok_or_else(|| "no tenant databases".to_owned())?;
     let (db, workspace_id) = tenants(payment.workspace_id.clone()).await?;
-    settle_in(state, &db, &workspace_id, payment).await
+    settle_detached(state, &db, &workspace_id, payment).await
+}
+
+/// [`settle_in`] for a web request (Mollie's webhook, the success page's
+/// poll): a request whose client hangs up is dropped where it stands, which
+/// would leave a paid domain claimed and never registered.
+async fn settle_detached(
+    state: &HostState,
+    db: &PgPool,
+    workspace_id: &str,
+    payment: &DomainPayment,
+) -> Result<(), String> {
+    let (state, db, workspace_id, payment) = (
+        state.clone(),
+        db.clone(),
+        workspace_id.to_owned(),
+        payment.clone(),
+    );
+    detached(async move { settle_in(&state, &db, &workspace_id, &payment).await }).await
+}
+
+/// Runs `work` to its end, also when the caller is dropped while waiting.
+async fn detached(
+    work: impl Future<Output = Result<(), String>> + Send + 'static,
+) -> Result<(), String> {
+    tokio::spawn(work)
+        .await
+        .unwrap_or_else(|error| Err(format!("settling stopped: {error}")))
 }
 
 async fn settle_in(
@@ -530,6 +571,9 @@ async fn settle_in(
     workspace_id: &str,
     payment: &DomainPayment,
 ) -> Result<(), String> {
+    // Before the work too: if the server stops halfway, the sweep still
+    // comes by for what was left.
+    mark_sweep(state, workspace_id).await;
     let result = match (payment.kind, payment.state) {
         (_, DomainPaymentState::Open) => Ok(()),
         (DomainPaymentKind::Registration, DomainPaymentState::Paid) => {
@@ -576,6 +620,12 @@ async fn settle_in(
             Ok(())
         }
     };
+    mark_sweep(state, workspace_id).await;
+    result
+}
+
+/// Has the daily sweep look at the workspace.
+async fn mark_sweep(state: &HostState, workspace_id: &str) {
     if let Some(master) = &state.master {
         weldsuite_db::due_index::mark_due(
             master,
@@ -585,7 +635,6 @@ async fn settle_in(
         )
         .await;
     }
-    result
 }
 
 /// Registers each paid domain of the order.
@@ -640,12 +689,36 @@ enum ZoneStep {
     Fail(String),
 }
 
+/// The zone an attempt that was cut off made at the DNS host before its row
+/// was written: `None` when the host has none. It may have stopped before
+/// the branded nameservers were added, so they are added again (one already
+/// there stays as it is). The host refuses a zone of another workspace.
+async fn leftover_zone(dns: &dyn DnsHost, domain: &str) -> Result<Option<Zone>, ZoneError> {
+    let Some(zone) = dns.get_zone(domain).await? else {
+        return Ok(None);
+    };
+    for nameserver in &zone.nameservers {
+        let record = RecordInput {
+            kind: "NS".to_owned(),
+            name: "@".to_owned(),
+            content: nameserver.clone(),
+            ttl: None,
+            priority: None,
+            comment: None,
+        };
+        dns.create_record(&zone.id, &record).await?;
+    }
+    Ok(Some(zone))
+}
+
 /// The domain's zone and its nameservers: the one an earlier attempt made,
-/// or a new one (its row's id, to announce).
+/// or a new one (its row's id, to announce). `cut_off`: an earlier attempt
+/// ended halfway, and may have left a zone without a row.
 async fn zone_for(
     db: &PgPool,
     row: &domains::Model,
     dns: &weldsuite_host_domain::dns_host::Dns,
+    cut_off: bool,
 ) -> Result<(Vec<String>, Option<String>), ZoneStep> {
     let existing = dns_zones::Entity::find()
         .filter(dns_zones::Column::DomainId.eq(&row.id))
@@ -669,17 +742,24 @@ async fn zone_for(
             return Ok((nameservers, None));
         }
     }
-    let zone = dns
-        .create_zone(&row.full_domain)
-        .await
-        .map_err(|error| match error.kind {
-            ZoneErrorKind::InAnotherAccount | ZoneErrorKind::InvalidDomain => {
-                ZoneStep::Fail(error.message)
-            }
-            ZoneErrorKind::AuthFailed | ZoneErrorKind::Unknown => {
-                ZoneStep::Retry(error.to_string())
-            }
-        })?;
+    let leftover = if cut_off {
+        leftover_zone(dns.as_ref(), &row.full_domain)
+            .await
+            .map_err(|error| ZoneStep::Retry(error.to_string()))?
+    } else {
+        None
+    };
+    let made_now = leftover.is_none();
+    let created = match leftover {
+        Some(zone) => Ok(zone),
+        None => dns.create_zone(&row.full_domain).await,
+    };
+    let zone = created.map_err(|error| match error.kind {
+        ZoneErrorKind::InAnotherAccount | ZoneErrorKind::InvalidDomain => {
+            ZoneStep::Fail(error.message)
+        }
+        ZoneErrorKind::AuthFailed | ZoneErrorKind::Unknown => ZoneStep::Retry(error.to_string()),
+    })?;
     let zone_row_id = generate_id("zone");
     if let Err(error) = persist_zone(
         db,
@@ -692,14 +772,17 @@ async fn zone_for(
     )
     .await
     {
-        dns.delete_zone(&zone.id).await;
+        if made_now {
+            dns.delete_zone(&zone.id).await;
+        }
         return Err(ZoneStep::Retry(error.to_string()));
     }
     Ok((zone.nameservers, Some(zone_row_id)))
 }
 
 /// Registers one paid row of `order_id`, once: only the call that moves it
-/// from `pending_payment` to `pending_registration` goes on. `Err` to be
+/// from `pending_payment` to `pending_registration` goes on, or that takes
+/// over a claim cut off before it ended ([`CLAIM_STALE`]). `Err` to be
 /// retried (the row is left unpaid-looking again for the retry to claim):
 /// the DNS host or the registrar was unreachable. A registrar that answers
 /// with a refusal leaves the row `registration_failed`.
@@ -728,18 +811,27 @@ async fn register_one(
     }
     // Stamped once: a paid row left `pending_payment` by a retry is one the
     // sweep finishes (`retry_paid_registrations`), unlike an unpaid one.
-    let paid = json!({ PAID_AT: paid_at(row.metadata.as_ref(), OffsetDateTime::now_utc()) });
+    let mut paid = json!({ PAID_AT: paid_at(row.metadata.as_ref(), OffsetDateTime::now_utc()) });
+    let now = utc_now();
+    let mut uncertain = uncertain_since(row.metadata.as_ref());
+    if row.registration_status == Some(HostDomainRegistrationStatus::PendingRegistration)
+        && uncertain.is_none()
+    {
+        // Cut off at an unknown point: the registrar may have the domain.
+        uncertain = Some(row.updated_at);
+        paid[REGISTRATION_UNCERTAIN] = json!(iso_timestamp(row.updated_at.assume_utc()));
+    }
     let claimed = domains::Entity::update_many()
         .set(domains::ActiveModel {
             registration_status: Set(Some(HostDomainRegistrationStatus::PendingRegistration)),
             metadata: Set(Some(merge_metadata(row.metadata.as_ref(), &paid))),
-            updated_at: Set(utc_now()),
+            updated_at: Set(now),
             ..Default::default()
         })
         .filter(domains::Column::Id.eq(id))
-        .filter(
-            domains::Column::RegistrationStatus.eq(HostDomainRegistrationStatus::PendingPayment),
-        )
+        // The status it was read with, so a claim made since is left alone.
+        .filter(domains::Column::RegistrationStatus.eq(row.registration_status))
+        .filter(claimable(now))
         .filter(domains::Column::DeletedAt.is_null())
         .filter(of_order(order_id))
         .exec(&orm(db))
@@ -758,7 +850,8 @@ async fn register_one(
         }
         return Ok(());
     }
-    let (nameservers, new_zone) = match zone_for(db, &row, registrar.dns).await {
+    let (nameservers, new_zone) = match zone_for(db, &row, registrar.dns, uncertain.is_some()).await
+    {
         Ok(zone) => zone,
         Err(ZoneStep::Retry(message)) => {
             unclaim(db, id).await;
@@ -794,7 +887,6 @@ async fn register_one(
         privacy_protect: privacy,
         period_months: years * PERIOD_MONTHS,
     };
-    let uncertain = uncertain_since(row.metadata.as_ref());
     if uncertain.is_some() {
         // An earlier call got no answer: if it went through, the domain is
         // in our account already, and registering it again would fail.
@@ -898,6 +990,31 @@ fn uncertain_since(metadata: Option<&Value>) -> Option<PrimitiveDateTime> {
         .and_then(|iso| timestamp_of(iso).ok())
 }
 
+/// How long a claim (`pending_registration`) may take. An older one was cut
+/// off (the server stopped, or the database refused the result) and is taken
+/// over. Longer than the zone and registrar calls of one domain can take.
+const CLAIM_STALE: Duration = Duration::minutes(10);
+
+/// Whether a claim last written at `claimed` was cut off.
+fn claim_is_stale(claimed: PrimitiveDateTime, now: PrimitiveDateTime) -> bool {
+    now - claimed >= CLAIM_STALE
+}
+
+/// The rows a registration may claim: paid ones waiting, and claims that
+/// were cut off ([`claim_is_stale`]).
+fn claimable(now: PrimitiveDateTime) -> Condition {
+    Condition::any()
+        .add(domains::Column::RegistrationStatus.eq(HostDomainRegistrationStatus::PendingPayment))
+        .add(
+            Condition::all()
+                .add(
+                    domains::Column::RegistrationStatus
+                        .eq(HostDomainRegistrationStatus::PendingRegistration),
+                )
+                .add(domains::Column::UpdatedAt.lte(now - CLAIM_STALE)),
+        )
+}
+
 /// Whether a refusal may still be the registrar finishing an earlier call.
 fn still_settling(since: Option<PrimitiveDateTime>, now: PrimitiveDateTime) -> bool {
     since.is_some_and(|since| now - since < UNCERTAIN_WAIT)
@@ -913,7 +1030,8 @@ fn paid_at(metadata: Option<&Value>, now: OffsetDateTime) -> String {
 
 /// Paid registrations still waiting (`pending_payment` with `paidAt`): the
 /// DNS host or the registrar was unreachable, or an unanswered call was
-/// still settling, and Mollie may have stopped calling the webhook. Each
+/// still settling, and Mollie may have stopped calling the webhook. Or a
+/// claim (`pending_registration`) that was cut off. Each
 /// payment is read back and applied again, so the domain is registered, or
 /// once the wait is over marked `registration_failed` for staff. Called by
 /// the daily sweep; answers how many rows were waiting.
@@ -924,9 +1042,10 @@ pub(crate) async fn retry_paid_registrations(
 ) -> Result<usize, String> {
     let rows = domains::Entity::find()
         .filter(domains::Column::DeletedAt.is_null())
-        .filter(
-            domains::Column::RegistrationStatus.eq(HostDomainRegistrationStatus::PendingPayment),
-        )
+        .filter(domains::Column::RegistrationStatus.is_in([
+            HostDomainRegistrationStatus::PendingPayment,
+            HostDomainRegistrationStatus::PendingRegistration,
+        ]))
         .filter(Expr::cust_with_values(
             "(metadata ->> $1) IS NOT NULL",
             [PAID_AT.to_owned()],
@@ -1694,6 +1813,8 @@ pub(crate) async fn warn_admins(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use weldsuite_host_domain::dns_host::{Created as HostCreated, DnsRecord, Written};
+    use weldsuite_ports::BoxFuture;
 
     #[test]
     fn paid_at_keeps_the_first_time() {
@@ -1717,6 +1838,124 @@ mod tests {
         assert_eq!(uncertain_since(Some(&json!({}))), None);
         assert_eq!(uncertain_since(None), None);
         assert!(!still_settling(None, datetime!(2026-12-16 10:05)));
+    }
+
+    #[test]
+    fn a_claim_is_taken_over_once_it_was_cut_off() {
+        use sea_orm::{DbBackend, QueryTrait};
+        use time::macros::datetime;
+        let claimed = datetime!(2026-12-21 10:00);
+        assert!(!claim_is_stale(claimed, datetime!(2026-12-21 10:09:59)));
+        assert!(claim_is_stale(claimed, datetime!(2026-12-21 10:10)));
+
+        let sql = domains::Entity::find()
+            .filter(claimable(datetime!(2026-12-21 10:10)))
+            .build(DbBackend::Postgres)
+            .to_string();
+        let (_, filter) = sql.split_once("WHERE").expect("filtered");
+        assert!(filter.contains("pending_payment"), "{filter}");
+        assert!(filter.contains("pending_registration"), "{filter}");
+        assert!(filter.contains("<= '2026-12-21 10:00:00"), "{filter}");
+    }
+
+    /// A DNS host with one zone (or none) that records what is written.
+    struct OneZone {
+        zone: Option<Zone>,
+        written: std::sync::Mutex<Vec<String>>,
+    }
+
+    impl DnsHost for OneZone {
+        fn create_zone<'a>(&'a self, _: &'a str) -> BoxFuture<'a, Result<Zone, ZoneError>> {
+            unreachable!("a leftover zone is never made again")
+        }
+        fn get_zone<'a>(&'a self, _: &'a str) -> BoxFuture<'a, Result<Option<Zone>, ZoneError>> {
+            Box::pin(std::future::ready(Ok(self.zone.clone())))
+        }
+        fn delete_zone<'a>(&'a self, _: &'a str) -> BoxFuture<'a, ()> {
+            unreachable!("a leftover zone is never deleted")
+        }
+        fn list_records<'a>(
+            &'a self,
+            _: &'a str,
+        ) -> BoxFuture<'a, Result<Vec<DnsRecord>, ZoneError>> {
+            unreachable!()
+        }
+        fn create_record<'a>(
+            &'a self,
+            zone: &'a str,
+            record: &'a RecordInput,
+        ) -> BoxFuture<'a, Result<Written, ZoneError>> {
+            self.written.lock().expect("lock").push(format!(
+                "{zone} {} {} {}",
+                record.name, record.kind, record.content
+            ));
+            Box::pin(std::future::ready(Ok(Written {
+                outcome: HostCreated::Created,
+                id: None,
+            })))
+        }
+        fn update_record<'a>(
+            &'a self,
+            _: &'a str,
+            _: &'a str,
+            _: &'a RecordInput,
+        ) -> BoxFuture<'a, Result<Option<String>, ZoneError>> {
+            unreachable!()
+        }
+        fn delete_record<'a>(
+            &'a self,
+            _: &'a str,
+            _: &'a str,
+        ) -> BoxFuture<'a, Result<(), ZoneError>> {
+            unreachable!()
+        }
+    }
+
+    #[tokio::test]
+    async fn a_zone_left_by_a_cut_off_attempt_is_finished() {
+        let host = OneZone {
+            zone: Some(Zone {
+                id: "example.eu".to_owned(),
+                nameservers: vec!["ns1.weldhost.com".to_owned(), "ns2.weldhost.com".to_owned()],
+                status: "pending".to_owned(),
+            }),
+            written: std::sync::Mutex::default(),
+        };
+        let zone = leftover_zone(&host, "example.eu").await.expect("read");
+        assert_eq!(zone.map(|z| z.id).as_deref(), Some("example.eu"));
+        assert_eq!(
+            *host.written.lock().expect("lock"),
+            [
+                "example.eu @ NS ns1.weldhost.com",
+                "example.eu @ NS ns2.weldhost.com"
+            ]
+        );
+
+        let none = OneZone {
+            zone: None,
+            written: std::sync::Mutex::default(),
+        };
+        assert!(
+            leftover_zone(&none, "example.eu")
+                .await
+                .expect("read")
+                .is_none()
+        );
+    }
+
+    #[tokio::test]
+    async fn settling_goes_on_when_the_request_is_dropped() {
+        let (go, wait) = tokio::sync::oneshot::channel::<()>();
+        let (done, finished) = tokio::sync::oneshot::channel::<()>();
+        let mut request = Box::pin(detached(async move {
+            wait.await.map_err(|e| e.to_string())?;
+            done.send(()).map_err(|()| "gone".to_owned())
+        }));
+        // The request started the work, then its client hung up.
+        assert!(futures_util::poll!(&mut request).is_pending());
+        drop(request);
+        go.send(()).expect("the work still runs");
+        finished.await.expect("the work finished");
     }
 
     fn check(name: &str, available: bool, price: Option<f64>, currency: &str) -> CheckResult {
