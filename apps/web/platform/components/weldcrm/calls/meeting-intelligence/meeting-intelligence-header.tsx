@@ -1,4 +1,5 @@
 
+import type { ReactNode } from 'react';
 import { Button } from '@weldsuite/ui/components/button';
 import { RecordingHeader } from '@weldsuite/ui/components/recording-layout';
 import {
@@ -46,6 +47,7 @@ interface MeetingIntelligenceHeaderProps {
   deleteRecordingLabel?: string;
   onExportTranscript?: () => void;
   headerActions?: HeaderAction[];
+  headerBadge?: ReactNode;
 }
 
 export function MeetingIntelligenceHeader({
@@ -68,6 +70,7 @@ export function MeetingIntelligenceHeader({
   deleteRecordingLabel,
   onExportTranscript,
   headerActions,
+  headerBadge,
 }: Readonly<MeetingIntelligenceHeaderProps>) {
   const t = useTranslations();
   const _callDate = new Date(call.date);
@@ -92,6 +95,7 @@ export function MeetingIntelligenceHeader({
       titleLabel={titleLabel}
       actions={
         <>
+          {headerBadge}
           {!hasTranscription && !isLoadingTranscription && onTranscribe && (
             <Button
               variant="outline"

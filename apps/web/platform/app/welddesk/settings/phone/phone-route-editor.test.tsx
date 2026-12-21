@@ -12,9 +12,14 @@ import { PhoneRouteForm } from './phone-route-editor';
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const save = vi.fn();
+const upload = vi.fn();
 vi.mock('@/hooks/queries/use-desk-phone-settings-queries', () => ({
   useSaveDeskPhoneRoute: () => ({ mutateAsync: save, isPending: false }),
+  useUploadDeskPhoneAudio: () => ({ mutateAsync: upload, isPending: false }),
+  useMintDeskPhoneAudioLink: () => vi.fn(),
 }));
+const edition = vi.hoisted(() => ({ inbound: true }));
+vi.mock('@/lib/edition', () => ({ isFeatureAvailable: (feature: string) => (feature === 'call-inbound' ? edition.inbound : true) }));
 
 const t = getTranslations('helpdesk').phoneSettings;
 
@@ -333,5 +338,68 @@ describe('PhoneRouteForm: server errors', () => {
     renderForm(agentsRoute());
     submit();
     expect(await screen.findByText('Something broke')).toBeInTheDocument();
+  });
+});
+
+
+describe('PhoneRouteForm: a number on a carrier (DIDWW)', () => {
+  const didww: DeskPhoneNumber = { ...number, provider: 'didww' };
+  const renderDidww = (r: DeskPhoneRoute | undefined) =>
+    render(<PhoneRouteForm number={didww} route={r} teams={teams} agents={agents} canEdit onClose={vi.fn()} />);
+
+  beforeEach(() => {
+    edition.inbound = true;
+    upload.mockReset();
+  });
+
+  it('records the greeting and the voicemail prompt instead of typing them', () => {
+    renderDidww(agentsRoute({ whenUnanswered: 'voicemail' }));
+    expect(screen.getByTestId('phone-clip-greeting')).toBeInTheDocument();
+    expect(screen.getByTestId('phone-clip-voicemail')).toBeInTheDocument();
+    expect(screen.queryByLabelText(t.fields.language)).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: t.fields.greeting })).not.toBeInTheDocument();
+  });
+
+  it('records the menu prompt, and does not offer an AI voice agent action', () => {
+    renderDidww(menuRoute);
+    expect(screen.getByTestId('phone-clip-menu')).toBeInTheDocument();
+    expect(screen.queryByLabelText(t.menu.prompt, { selector: 'textarea' })).not.toBeInTheDocument();
+  });
+
+  it('refuses a menu with no recorded prompt, on the recorder', async () => {
+    renderDidww(route({ action: 'menu', options: { menu: { choices: [{ digit: '1', label: 'Sales', action: 'voicemail' }] } } }));
+    submit();
+    await waitFor(() => expect(screen.getByText(t.errors.recordingRequired)).toBeInTheDocument());
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('sends the stored keys and no spoken text', async () => {
+    renderDidww(
+      route({
+        action: 'agents',
+        options: { greetingAudioKey: 'g.wav', voicemailAudioKey: 'v.wav', whenUnanswered: 'voicemail' },
+      }),
+    );
+    submit();
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    const { options } = save.mock.calls[0][0];
+    expect(options).toMatchObject({ greetingAudioKey: 'g.wav', voicemailAudioKey: 'v.wav' });
+    expect(options).not.toHaveProperty('greeting');
+  });
+
+  it('says where inbound calls are not set up, and locks the recorders', () => {
+    edition.inbound = false;
+    renderDidww(agentsRoute({ whenUnanswered: 'voicemail' }));
+    expect(screen.getByTestId('phone-inbound-unavailable')).toHaveTextContent(t.audio.inboundUnavailable);
+    const record = within(screen.getByTestId('phone-clip-greeting')).getByRole('button', { name: /upload/i });
+    expect(record).toBeDisabled();
+  });
+
+  it('leaves Telnyx numbers on text fields, with no banner', () => {
+    edition.inbound = false;
+    renderForm(agentsRoute({ whenUnanswered: 'voicemail' }));
+    expect(screen.getByLabelText(t.fields.greeting)).toBeInTheDocument();
+    expect(screen.queryByTestId('phone-clip-greeting')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('phone-inbound-unavailable')).not.toBeInTheDocument();
   });
 });

@@ -4,6 +4,7 @@ import * as React from "react"
 import type { Locale } from "date-fns"
 import {
   ANALYTICS_RANGE_PICKER_LABELS,
+  AUDIO_CLIP_INPUT_LABELS,
   AS_OF_STAMP_LABELS,
   AUTOCOMPLETE_LABELS,
   BREADCRUMB_LABELS,
@@ -82,6 +83,7 @@ export interface UiLabels {
   }
   analyticsRangePicker: typeof ANALYTICS_RANGE_PICKER_LABELS
   asOfStamp: typeof AS_OF_STAMP_LABELS
+  audioClipInput: typeof AUDIO_CLIP_INPUT_LABELS
   autocomplete: typeof AUTOCOMPLETE_LABELS
   breadcrumb: typeof BREADCRUMB_LABELS
   colorPicker: typeof COLOR_PICKER_LABELS
@@ -139,6 +141,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
   },
   analyticsRangePicker: ANALYTICS_RANGE_PICKER_LABELS,
   asOfStamp: AS_OF_STAMP_LABELS,
+  audioClipInput: AUDIO_CLIP_INPUT_LABELS,
   autocomplete: AUTOCOMPLETE_LABELS,
   breadcrumb: BREADCRUMB_LABELS,
   colorPicker: COLOR_PICKER_LABELS,
@@ -171,6 +174,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
 export const UI_LABEL_GROUPS = [
   "analyticsRangePicker",
   "asOfStamp",
+  "audioClipInput",
   "autocomplete",
   "breadcrumb",
   "colorPicker",

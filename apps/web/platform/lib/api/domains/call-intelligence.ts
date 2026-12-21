@@ -31,6 +31,8 @@ export interface VoipCall {
   providerLegId?: string;
   direction: 'inbound' | 'outbound';
   status: string;
+  /** How an inbound call ended for the caller: answered, abandoned, missed or left a voicemail. */
+  outcome?: 'answered' | 'abandoned' | 'missed' | 'voicemail';
   fromNumber: string;
   toNumber: string;
   fromNumberFormatted?: string;

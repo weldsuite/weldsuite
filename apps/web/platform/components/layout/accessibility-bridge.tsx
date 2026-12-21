@@ -38,6 +38,7 @@ export function AccessibilityBridge({ children }: Readonly<{ children: ReactNode
       auditTimeline: t.common.auditTimeline,
       analyticsRangePicker: t.uiLibrary.analyticsRangePicker,
       asOfStamp: t.uiLibrary.asOfStamp,
+      audioClipInput: t.uiLibrary.audioClipInput,
       autocomplete: t.uiLibrary.autocomplete,
       breadcrumb: t.uiLibrary.breadcrumb,
       colorPicker: t.uiLibrary.colorPicker,

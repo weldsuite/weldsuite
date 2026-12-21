@@ -1,0 +1,8 @@
+{
+  "commandId": "cmd_05",
+  "prompt": null,
+  "validDigits": "0123456789",
+  "maxDigits": 4,
+  "timeoutMs": 5000,
+  "tries": 1
+}

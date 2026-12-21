@@ -155,6 +155,23 @@ pub struct Model {
     #[sea_orm(column_type = "Text")]
     #[serde(rename = "notes")]
     pub notes: Option<String>,
+    /// The LiveKit room the SIP dispatch rule made for an inbound call (`in-…`).
+    /// Looks a call up from its room when the room metadata and cache miss.
+    #[sea_orm(column_type = "String(StringLen::N(128))")]
+    #[serde(rename = "roomName")]
+    pub room_name: Option<String>,
+    /// Where an inbound call is in its flow: `menu`, `queue`, `ringing_member`,
+    /// `voicemail_prompt`, `voicemail`, `connected` or `done`. A restarted
+    /// worker or server picks the call back up from it.
+    #[sea_orm(column_type = "String(StringLen::N(24))")]
+    #[serde(rename = "flowStage")]
+    pub flow_stage: Option<String>,
+    /// The queue's ring round for an inbound call, 0-based.
+    #[serde(rename = "flowRound")]
+    pub flow_round: Option<i32>,
+    /// When the round job of the current stage fires; recovery re-arms it.
+    #[serde(rename = "flowDeadlineAt", with = "crate::js::timestamp::option")]
+    pub flow_deadline_at: Option<TimeDateTime>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -361,6 +378,17 @@ pub const DDL: Table = Table {
             name: "voip_calls_queue_entered_at_idx",
             columns: &[IndexColumn {
                 expression: "queue_entered_at",
+                is_expression: false,
+                asc: true,
+            }],
+            unique: false,
+            method: "btree",
+            filter: None,
+        },
+        Index {
+            name: "voip_calls_room_name_idx",
+            columns: &[IndexColumn {
+                expression: "room_name",
                 is_expression: false,
                 asc: true,
             }],

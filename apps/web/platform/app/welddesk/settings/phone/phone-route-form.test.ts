@@ -300,6 +300,88 @@ describe('phone route form: server errors', () => {
   });
 });
 
+describe('phone route form: recorded audio (numbers on a carrier)', () => {
+  const recorded = { recorded: true };
+
+  it('sends the audio keys and no spoken text', () => {
+    const agents: PhoneRouteFormValues = {
+      ...emptyRouteValues(),
+      action: 'agents',
+      greeting: 'Typed text',
+      greetingAudioKey: 'desk-phone/ws/vpn_1/greeting.wav',
+      voicemailGreeting: 'Typed voicemail',
+      voicemailAudioKey: 'desk-phone/ws/vpn_1/voicemail.wav',
+    };
+    const options = valuesToInput(NUMBER, agents, recorded).options;
+    expect(options?.greetingAudioKey).toBe('desk-phone/ws/vpn_1/greeting.wav');
+    expect(options?.voicemailAudioKey).toBe('desk-phone/ws/vpn_1/voicemail.wav');
+    expect(options).not.toHaveProperty('greeting');
+    expect(options).not.toHaveProperty('voicemailGreeting');
+  });
+
+  it('sends the menu prompt as a key, with no text prompt', () => {
+    const values = menuValues({ menuPrompt: 'Typed', menuPromptAudioKey: 'desk-phone/ws/vpn_1/menu.wav' });
+    const menu = valuesToInput(NUMBER, values, recorded).options?.menu;
+    expect(menu?.promptAudioKey).toBe('desk-phone/ws/vpn_1/menu.wav');
+    expect(menu).not.toHaveProperty('prompt');
+  });
+
+  it('keeps Telnyx numbers on text', () => {
+    const values = menuValues({ menuPromptAudioKey: 'desk-phone/ws/vpn_1/menu.wav' });
+    const menu = valuesToInput(NUMBER, values).options?.menu;
+    expect(menu?.prompt).toBe('Press 1 for sales');
+    expect(menu).not.toHaveProperty('promptAudioKey');
+  });
+
+  it('asks for a recording, not for text, when a menu has no prompt', () => {
+    const errors = validateValues(NUMBER, menuValues({ menuPrompt: '' }), recorded);
+    expect(errors.menuPrompt).toBeUndefined();
+    expect(errors.menuPromptAudio).toEqual({ code: 'recordingRequired' });
+    expect(validateValues(NUMBER, menuValues({ menuPromptAudioKey: 'k.wav' }), recorded)).toEqual({});
+  });
+
+  it('reads the keys back into the form', () => {
+    const values = routeToValues(
+      route({
+        action: 'menu',
+        options: {
+          voicemailAudioKey: 'v.wav',
+          menu: { promptAudioKey: 'm.wav', choices: [{ digit: '1', label: 'Sales', action: 'voicemail' }] },
+        },
+      }),
+    );
+    expect(values.menuPromptAudioKey).toBe('m.wav');
+    expect(values.voicemailAudioKey).toBe('v.wav');
+  });
+
+  it('puts the 422 codes on the field they are about', () => {
+    const values = menuValues({
+      menuChoices: [
+        { ...emptyChoice('1'), label: 'Bot', action: 'ai_agent', voiceAgentId: 'dva_1' },
+        { ...emptyChoice('2'), label: 'Boss', action: 'forward', forwardToE164: '+31207654321' },
+      ],
+    });
+    const body = (code: string) => ({ error: { code, message: 'No' } });
+    expect(serverErrorToFormErrors(values, { status: 422, message: 'No', body: body('PROMPT_REQUIRED') })).toEqual({
+      menuPromptAudio: { message: 'No' },
+    });
+    expect(serverErrorToFormErrors(values, { status: 422, message: 'No', body: body('ROUTE_NOT_SUPPORTED') })).toEqual({
+      'choice.0.action': { message: 'No' },
+    });
+    expect(serverErrorToFormErrors(values, { status: 422, message: 'No', body: body('DESTINATION_BLOCKED') })).toEqual({
+      'choice.1.forwardToE164': { message: 'No' },
+    });
+    const forward: PhoneRouteFormValues = { ...emptyRouteValues(), action: 'forward', forwardToE164: '+31207654321' };
+    expect(serverErrorToFormErrors(forward, { status: 422, message: 'No', body: body('DESTINATION_BLOCKED') })).toEqual({
+      forwardToE164: { message: 'No' },
+    });
+    const ai: PhoneRouteFormValues = { ...emptyRouteValues(), action: 'ai_agent', voiceAgentId: 'dva_1' };
+    expect(serverErrorToFormErrors(ai, { status: 422, message: 'No', body: body('ROUTE_NOT_SUPPORTED') })).toEqual({
+      action: { message: 'No' },
+    });
+  });
+});
+
 const strings: RouteSummaryStrings = {
   notSet: 'No route set',
   hangup: 'Hangs up',
@@ -315,6 +397,8 @@ const strings: RouteSummaryStrings = {
   choiceNames: { agents: 'Agents', voicemail: 'Voicemail', ai_agent: 'AI agent', forward: 'Forward' },
   minutes: '{count} min',
   seconds: '{count} sec',
+  recordedGreeting: 'recorded greeting',
+  recordedPrompt: 'recorded prompt',
 };
 const lookups = {
   teamName: (id: string) => (id === 'dept_support' ? 'Support' : undefined),

@@ -2942,6 +2942,7 @@ export const settings = {
       displayNameDescription: 'Asigna un nombre descriptivo a este número para identificarlo fácilmente',
       recordCallsLabel: 'Grabar llamadas',
       recordCallsDescription: 'Las llamadas desde este número se graban y se guardan con la llamada, donde se pueden transcribir. Avisa a las personas a las que llamas.',
+      routingHint: 'Un número de operador sin ruta de WeldDesk hace sonar a la persona asignada y después toma un mensaje de voz.',
       cancel: 'Cancelar',
       save: 'Guardar',
       saving: 'Guardando...',

@@ -19,12 +19,15 @@
 //! | `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | the API key pair |
 //! | `LIVEKIT_TOKEN_TTL_SECONDS` | how long a join token can be used to connect (default 600) |
 //! | `LIVEKIT_SIP_OUTBOUND_TRUNK_ID` | the `LiveKit` outbound trunk to the carrier phone calls dial through ([`call_media`]) |
+//! | `LIVEKIT_SIP_INBOUND_TRUNK_ID`, `LIVEKIT_SIP_DISPATCH_RULE_ID` | the inbound trunk and dispatch rule ops created for inbound calls; both, or inbound is off ([`call_media`]) |
+//! | `CALL_WORKER_URL`, `CALL_WORKER_SECRET` | the call worker's internal API and the bearer secret both sides share ([`HttpCallWorker`]) |
 //! | `LIVEKIT_EGRESS_ENABLED` | `true` when `LiveKit` Egress runs and writes into the private bucket, so calls can be recorded ([`call_media`]) |
 //! | `CF_ACCOUNT_ID`, `CF_REALTIME_APP_ID`, `CF_REALTIME_APP_SECRET` | `RealtimeKit` |
 //!
 //! [`configured`] says whether the chosen provider has what it needs; the
 //! server hides WeldMeet when it hasn't.
 
+mod call_worker;
 mod livekit;
 mod livekit_webhook;
 mod realtimekit;
@@ -32,6 +35,7 @@ mod realtimekit;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
+pub use call_worker::{CallWorkerConfig, HttpCallWorker};
 pub use livekit::{LiveKit, LiveKitConfig, WAITING_ATTRIBUTE};
 pub use livekit_webhook::{WebhookRejected, verify_livekit_webhook};
 pub use realtimekit::{
@@ -41,7 +45,8 @@ pub use realtimekit::{
 };
 use weldsuite_ports::OutboundHttp;
 pub use weldsuite_ports::call_rooms::{
-    CallMedia, CallParticipant, CallRecording, DynCallRooms, NewCallRoom, SipDial, SipParticipant,
+    CallMedia, CallParticipant, CallRecording, CallRoomInfo, DynCallRooms, InboundConfig,
+    NewCallRoom, ParticipantRecording, SipDial, SipParticipant,
 };
 pub use weldsuite_ports::video_rooms::{
     DynVideoRooms, JoinToken, NewParticipant, RoomOptions, RoomParticipant, UnconfiguredVideoRooms,
@@ -82,12 +87,34 @@ pub fn call_media(get: impl Fn(&str) -> Option<String>, http: OutboundHttp) -> O
     let client_url = value("LIVEKIT_URL")?.trim_end_matches('/').to_owned();
     let config = LiveKitConfig::from_env(&get)?;
     let records = egress_enabled(&get);
+    // Both ids, or inbound stays off: a trunk without its rule (or the other
+    // way round) cannot start a call.
+    let inbound = match (
+        value("LIVEKIT_SIP_INBOUND_TRUNK_ID"),
+        value("LIVEKIT_SIP_DISPATCH_RULE_ID"),
+    ) {
+        (Some(trunk_id), Some(rule_id)) => Some(InboundConfig { trunk_id, rule_id }),
+        _ => None,
+    };
     Some(CallMedia {
         rooms: Arc::new(LiveKit::new(config, http)),
         client_url,
         trunk_id,
         records,
+        inbound,
     })
+}
+
+/// Whether phone calls run on `LiveKit` here and inbound calls can start:
+/// [`call_media`]'s settings and both of the inbound trunk's ids, without
+/// building the client.
+pub fn takes_inbound_calls(get: impl Fn(&str) -> Option<String>) -> bool {
+    let set = |name: &str| get(name).is_some_and(|value| !value.trim().is_empty());
+    set("LIVEKIT_SIP_OUTBOUND_TRUNK_ID")
+        && set("LIVEKIT_URL")
+        && LiveKitConfig::from_env(&get).is_some()
+        && set("LIVEKIT_SIP_INBOUND_TRUNK_ID")
+        && set("LIVEKIT_SIP_DISPATCH_RULE_ID")
 }
 
 /// `LIVEKIT_EGRESS_ENABLED`: the `LiveKit` server has an Egress recorder.
@@ -350,6 +377,37 @@ mod tests {
                 .flatten()),
             "no trunk, no calls to record"
         );
+    }
+
+    #[test]
+    fn call_media_reads_the_inbound_ids_only_as_a_pair() {
+        let fake = Fake::new(|_| json(200, &serde_json::json!({})));
+        let env = |trunk: Option<&'static str>, rule: Option<&'static str>| {
+            move |name: &str| match name {
+                "LIVEKIT_URL" => Some("wss://lk.example.com".to_owned()),
+                "LIVEKIT_API_KEY" => Some("k".to_owned()),
+                "LIVEKIT_API_SECRET" => Some("s".to_owned()),
+                "LIVEKIT_SIP_OUTBOUND_TRUNK_ID" => Some("ST_out".to_owned()),
+                "LIVEKIT_SIP_INBOUND_TRUNK_ID" => trunk.map(str::to_owned),
+                "LIVEKIT_SIP_DISPATCH_RULE_ID" => rule.map(str::to_owned),
+                _ => None,
+            }
+        };
+        let inbound = |trunk, rule| {
+            call_media(env(trunk, rule), OutboundHttp(fake.clone()))
+                .expect("configured")
+                .inbound
+        };
+        assert_eq!(
+            inbound(Some(" ST_in "), Some("SDR_1")),
+            Some(InboundConfig {
+                trunk_id: "ST_in".to_owned(),
+                rule_id: "SDR_1".to_owned(),
+            })
+        );
+        assert_eq!(inbound(Some("ST_in"), None), None);
+        assert_eq!(inbound(None, Some("SDR_1")), None);
+        assert_eq!(inbound(Some(" "), Some("SDR_1")), None);
     }
 
     #[test]

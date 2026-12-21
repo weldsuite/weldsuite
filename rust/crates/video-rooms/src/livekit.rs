@@ -25,7 +25,8 @@ use serde_json::{Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 use weldsuite_ports::call_rooms::{
-    CallParticipant, CallRecording, DynCallRooms, NewCallRoom, SipDial, SipParticipant,
+    CallParticipant, CallRecording, CallRoomInfo, DynCallRooms, NewCallRoom, ParticipantRecording,
+    SipDial, SipParticipant,
 };
 use weldsuite_ports::video_rooms::{
     DynVideoRooms, JoinToken, NewParticipant, RoomParticipant, VideoError,
@@ -102,6 +103,8 @@ struct VideoGrant<'a> {
     room_admin: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     room_record: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    hidden: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     can_publish: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -615,8 +618,10 @@ impl DynCallRooms for LiveKit {
                     room_join: true,
                     can_publish: Some(true),
                     can_subscribe: Some(true),
-                    // DTMF digits travel as data messages.
-                    can_publish_data: Some(true),
+                    // DTMF digits travel as data messages. The call worker
+                    // (hidden) never publishes data.
+                    can_publish_data: Some(!participant.hidden),
+                    hidden: participant.hidden,
                     ..VideoGrant::default()
                 },
             })?;
@@ -712,6 +717,109 @@ impl DynCallRooms for LiveKit {
                 .ok_or_else(|| {
                     VideoError::new(None, "LiveKit Egress returned no egress id".to_owned())
                 })
+        })
+    }
+
+    fn set_room_metadata<'a>(
+        &'a self,
+        room: &'a str,
+        metadata: &'a str,
+    ) -> BoxFuture<'a, Result<(), VideoError>> {
+        Box::pin(async move {
+            self.twirp(
+                "UpdateRoomMetadata",
+                Some(room),
+                &json!({ "room": room, "metadata": metadata }),
+            )
+            .await
+            .map(|_| ())
+            .map_err(|error| error.into_video("update LiveKit room metadata"))
+        })
+    }
+
+    /// `ListRooms` has only an exact-name filter, so the prefix is applied
+    /// here to the server's answer.
+    fn list_call_rooms<'a>(
+        &'a self,
+        prefix: &'a str,
+    ) -> BoxFuture<'a, Result<Vec<CallRoomInfo>, VideoError>> {
+        Box::pin(async move {
+            let answer = self
+                .twirp("ListRooms", None, &json!({}))
+                .await
+                .map_err(|error| error.into_video("list LiveKit rooms"))?;
+            Ok(answer["rooms"]
+                .as_array()
+                .map(Vec::as_slice)
+                .unwrap_or_default()
+                .iter()
+                .filter_map(|room| {
+                    let name = room["name"]
+                        .as_str()
+                        .filter(|name| name.starts_with(prefix))?;
+                    Some(CallRoomInfo {
+                        name: name.to_owned(),
+                        metadata: room["metadata"].as_str().unwrap_or_default().to_owned(),
+                    })
+                })
+                .collect())
+        })
+    }
+
+    /// A participant egress, audio only: the participant's microphone track
+    /// (a SIP caller has no camera), one MP3.
+    fn record_participant<'a>(
+        &'a self,
+        recording: &'a ParticipantRecording,
+    ) -> BoxFuture<'a, Result<String, VideoError>> {
+        Box::pin(async move {
+            let body = json!({
+                "room_name": recording.room,
+                "identity": recording.identity,
+                "file_outputs": [{
+                    "file_type": "MP3",
+                    "filepath": recording.key,
+                }],
+            });
+            let answer = self
+                .twirp_service(
+                    "Egress",
+                    "StartParticipantEgress",
+                    Some(&recording.room),
+                    Extra::Record,
+                    &body,
+                )
+                .await
+                .map_err(|error| error.into_video("start a LiveKit participant recording"))?;
+            answer["egress_id"]
+                .as_str()
+                .or_else(|| answer["egressId"].as_str())
+                .filter(|id| !id.is_empty())
+                .map(str::to_owned)
+                .ok_or_else(|| {
+                    VideoError::new(None, "LiveKit Egress returned no egress id".to_owned())
+                })
+        })
+    }
+
+    /// `StopEgress`. An egress that is gone (`not_found`) or already over
+    /// (`failed_precondition`) is stopped.
+    fn stop_recording<'a>(&'a self, egress_id: &'a str) -> BoxFuture<'a, Result<(), VideoError>> {
+        Box::pin(async move {
+            let stopped = self
+                .twirp_service(
+                    "Egress",
+                    "StopEgress",
+                    None,
+                    Extra::Record,
+                    &json!({ "egress_id": egress_id }),
+                )
+                .await;
+            match stopped {
+                Ok(_) => Ok(()),
+                Err(error) if error.not_found() || error.code == "failed_precondition" => Ok(()),
+                Err(error) => Err(error.into_video("stop a LiveKit Egress recording")),
+            }
         })
     }
 }
@@ -1043,6 +1151,7 @@ mod tests {
                 &CallParticipant {
                     identity: "member-user_1~ab".to_owned(),
                     name: "Ann".to_owned(),
+                    hidden: false,
                 },
             )
             .await
@@ -1234,6 +1343,183 @@ mod tests {
                 .await
                 .is_err()
         );
+    }
+
+    #[tokio::test]
+    async fn the_worker_token_is_hidden_and_publishes_no_data() {
+        let fake = Fake::new(|_| answer(200, &json!({})));
+        let joined = livekit(&fake)
+            .join_token(
+                "in-31201234567-abc",
+                &CallParticipant {
+                    identity: "worker-vcall_1".to_owned(),
+                    name: "Call worker".to_owned(),
+                    hidden: true,
+                },
+            )
+            .await
+            .expect("a token");
+        assert_eq!(fake.requests().len(), 0);
+        let claims = decode(&joined.token);
+        assert_eq!(claims["sub"], "worker-vcall_1");
+        assert_eq!(
+            claims["video"],
+            json!({ "room": "in-31201234567-abc", "roomJoin": true, "hidden": true, "canPublish": true, "canSubscribe": true, "canPublishData": false })
+        );
+    }
+
+    #[tokio::test]
+    async fn sets_a_rooms_metadata() {
+        let fake = Fake::new(|_| answer(200, &json!({ "name": "in-x", "metadata": "m" })));
+        livekit(&fake)
+            .set_room_metadata("in-x", "{\"workspaceId\":\"ws_1\",\"callId\":\"vcall_1\"}")
+            .await
+            .expect("updated");
+        let sent = fake.requests();
+        assert_eq!(
+            sent[0].url,
+            "https://lk.example.com/twirp/livekit.RoomService/UpdateRoomMetadata"
+        );
+        assert_eq!(
+            body_of(&sent[0]),
+            json!({ "room": "in-x", "metadata": "{\"workspaceId\":\"ws_1\",\"callId\":\"vcall_1\"}" })
+        );
+        let claims = decode(&bearer_of(&sent[0]));
+        assert_eq!(claims["video"]["room"], "in-x");
+        assert_eq!(claims["video"]["roomAdmin"], true);
+
+        let gone = Fake::new(|_| {
+            answer(
+                404,
+                &json!({ "code": "not_found", "msg": "room does not exist" }),
+            )
+        });
+        let error = livekit(&gone)
+            .set_room_metadata("in-x", "{}")
+            .await
+            .expect_err("no such room");
+        assert_eq!(error.status, Some(404));
+    }
+
+    #[tokio::test]
+    async fn lists_the_call_rooms_with_a_prefix() {
+        let fake = Fake::new(|_| {
+            answer(
+                200,
+                &json!({ "rooms": [
+                    { "name": "in-31201234567-a", "metadata": "{\"callId\":\"vcall_1\"}" },
+                    { "name": "call-ws_1-vcall_2", "metadata": "{}" },
+                    { "name": "in-31201234567-b" },
+                ] }),
+            )
+        });
+        let rooms = livekit(&fake).list_call_rooms("in-").await.expect("rooms");
+        assert_eq!(
+            rooms,
+            vec![
+                CallRoomInfo {
+                    name: "in-31201234567-a".to_owned(),
+                    metadata: "{\"callId\":\"vcall_1\"}".to_owned(),
+                },
+                CallRoomInfo {
+                    name: "in-31201234567-b".to_owned(),
+                    metadata: String::new(),
+                },
+            ]
+        );
+        let sent = fake.requests();
+        assert_eq!(
+            sent[0].url,
+            "https://lk.example.com/twirp/livekit.RoomService/ListRooms"
+        );
+        assert_eq!(body_of(&sent[0]), json!({}));
+        let down = Fake::new(|_| answer(503, &json!({ "code": "unavailable", "msg": "down" })));
+        assert!(livekit(&down).list_call_rooms("in-").await.is_err());
+    }
+
+    #[tokio::test]
+    async fn records_one_participant_as_an_mp3() {
+        let fake = Fake::new(|_| {
+            answer(
+                200,
+                &json!({ "egress_id": "EG_p", "status": "EGRESS_STARTING" }),
+            )
+        });
+        let id = livekit(&fake)
+            .record_participant(&ParticipantRecording {
+                room: "in-x".to_owned(),
+                identity: "sip_+31612345678".to_owned(),
+                key: "workspaces/ws_1/call-recordings/vcall_1.mp3".to_owned(),
+            })
+            .await
+            .expect("started");
+        assert_eq!(id, "EG_p");
+        let sent = fake.requests();
+        assert_eq!(
+            sent[0].url,
+            "https://lk.example.com/twirp/livekit.Egress/StartParticipantEgress"
+        );
+        assert_eq!(
+            body_of(&sent[0]),
+            json!({
+                "room_name": "in-x",
+                "identity": "sip_+31612345678",
+                "file_outputs": [{
+                    "file_type": "MP3",
+                    "filepath": "workspaces/ws_1/call-recordings/vcall_1.mp3",
+                }],
+            })
+        );
+        let claims = decode(&bearer_of(&sent[0]));
+        assert_eq!(claims["video"]["roomRecord"], true);
+        assert_eq!(claims["video"]["room"], "in-x");
+
+        let refused =
+            Fake::new(|_| answer(503, &json!({ "code": "unavailable", "msg": "no egress" })));
+        let recording = ParticipantRecording {
+            room: "r".to_owned(),
+            identity: "i".to_owned(),
+            key: "k.mp3".to_owned(),
+        };
+        assert!(
+            livekit(&refused)
+                .record_participant(&recording)
+                .await
+                .is_err()
+        );
+        let empty = Fake::new(|_| answer(200, &json!({})));
+        assert!(
+            livekit(&empty)
+                .record_participant(&recording)
+                .await
+                .is_err()
+        );
+    }
+
+    #[tokio::test]
+    async fn stops_a_recording_and_tolerates_one_that_is_over() {
+        let fake = Fake::new(|_| answer(200, &json!({ "egress_id": "EG_p" })));
+        livekit(&fake)
+            .stop_recording("EG_p")
+            .await
+            .expect("stopped");
+        let sent = fake.requests();
+        assert_eq!(
+            sent[0].url,
+            "https://lk.example.com/twirp/livekit.Egress/StopEgress"
+        );
+        assert_eq!(body_of(&sent[0]), json!({ "egress_id": "EG_p" }));
+        assert_eq!(decode(&bearer_of(&sent[0]))["video"]["roomRecord"], true);
+
+        for code in ["not_found", "failed_precondition"] {
+            let over = Fake::new(move |_| answer(400, &json!({ "code": code, "msg": "over" })));
+            livekit(&over)
+                .stop_recording("EG_p")
+                .await
+                .expect("stopped");
+        }
+        let down = Fake::new(|_| answer(503, &json!({ "code": "unavailable", "msg": "down" })));
+        assert!(livekit(&down).stop_recording("EG_p").await.is_err());
     }
 
     /// A room service token cannot record or dial.

@@ -1,0 +1,8 @@
+{
+  "commandId": "cmd_04",
+  "prompt": { "kind": "audio", "url": "http://weldsuite.weldsuite.svc/internal/call-worker/audio/cat_01HXTESTMENU" },
+  "validDigits": "123",
+  "maxDigits": 1,
+  "timeoutMs": 8000,
+  "tries": 2
+}

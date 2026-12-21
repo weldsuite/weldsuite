@@ -1,0 +1,5 @@
+# libwebrtc's prebuilt Windows libraries are built with the static CRT; Rust's
+# MSVC target links the dynamic one by default, which fails at link time with
+# LNK2038. Linux (CI, the image) needs nothing.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

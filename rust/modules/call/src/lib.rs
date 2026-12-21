@@ -41,10 +41,21 @@
 //! charged per destination from the rate card (`credits`). `staff_numbers` is
 //! what `weldsuite admin phone-numbers` uses to attach such a number.
 //!
+//! Calls *to* such a number (TASK-400) come in through the media server's
+//! SIP trunk into a room of their own (`livekit_inbound` starts the call from
+//! the webhook), and the route runs on the server (`inbound_flow`): the call
+//! worker (`rust/bins/call-worker`) joins the room to play the recorded
+//! greetings, the ringback and the menu, and reports the keypresses
+//! (`inbound_worker`); ring rounds, the join deadline and the voicemail's
+//! end are durable timers (`inbound_jobs`); members answer or decline in the
+//! browser (`inbound_answer`) and the server hands the winner a token for
+//! that room.
+//!
 //! Paths, bodies, status codes, messages and entity events are the
 //! TypeScript worker's; its tests run against this crate in the `call`
 //! conformance suites (`rust/conformance/suites.json`).
 
+mod call_audio;
 mod call_recordings;
 mod call_rooms;
 mod call_transcription;
@@ -53,7 +64,9 @@ mod credits;
 mod crm;
 mod desk_phone;
 mod desk_phone_audio;
+mod desk_phone_carrier;
 mod desk_phone_inbound;
+mod desk_phone_ingest;
 mod desk_phone_legs;
 mod desk_phone_messages;
 mod desk_phone_options;
@@ -70,10 +83,15 @@ mod didww_callback;
 mod didww_registration;
 mod didww_search;
 mod didww_support;
+mod inbound_answer;
+mod inbound_flow;
+mod inbound_jobs;
+mod inbound_worker;
 mod intelligence;
 mod internal;
 mod js;
 mod livekit_calls;
+mod livekit_inbound;
 mod livekit_webhook;
 mod numbers;
 mod porting;
@@ -114,6 +132,7 @@ use weldsuite_kit::validation::{Issues, json_body};
 use weldsuite_kit::{ApiError, RequestEnv};
 use weldsuite_outside_eu::ServiceId;
 use weldsuite_permissions::{PermissionGate, PermissionQueries, Permissions};
+use weldsuite_ports::call_worker::DynCallWorker;
 use weldsuite_ports::{
     BoxFuture, DynCache, DynFileStore, DynJobs, DynOutboundHttp, DynRealtimePublisher, HttpRequest,
     HttpResponse, OutboundHttp, PortError, PresenceReader, RequestCache, StorageBuckets,
@@ -123,6 +142,7 @@ pub use crate::call_transcription::{
     CALL_TRANSCRIPTION_JOB, CallTranscriptionJob, CallTranscriptionRun,
 };
 use crate::desk_phone_ring::Phone;
+pub use crate::inbound_jobs::InboundJob;
 pub use crate::livekit_webhook::LiveKitKeys;
 pub use weldsuite_ports::call_rooms::CallMedia;
 
@@ -180,6 +200,18 @@ pub struct CallState {
     pub ai: Option<weldsuite_ai::Ai>,
     /// Durable jobs: a recording's transcription.
     pub jobs: Option<Arc<dyn DynJobs>>,
+    /// The call worker that plays audio into an inbound call's room and
+    /// reads the caller's keypresses (`CALL_WORKER_URL`); without it inbound
+    /// calls on carrier numbers cannot be answered.
+    pub worker: Option<Arc<dyn DynCallWorker>>,
+    /// The bearer secret the worker and the server share
+    /// (`CALL_WORKER_SECRET`): the worker presents it on its calls to the
+    /// server's `/internal/call-worker` routes.
+    pub worker_secret: Option<String>,
+    /// The server's own address as the worker reaches it
+    /// (`CALL_SERVER_URL`, the Service): where the worker fetches recorded
+    /// greetings from (`call_audio::worker_audio_url`).
+    pub server_url: Option<String>,
 }
 
 impl std::fmt::Debug for CallState {
@@ -194,6 +226,7 @@ impl std::fmt::Debug for CallState {
             .field("recordings", &self.recordings.is_some())
             .field("ai", &self.ai.is_some())
             .field("jobs", &self.jobs.is_some())
+            .field("worker", &self.worker.is_some())
             .finish_non_exhaustive()
     }
 }
@@ -216,6 +249,36 @@ async fn telnyx_switch(request: axum::extract::Request, next: axum::middleware::
     next.run(request).await
 }
 
+/// [`telnyx_switch`] for the routes a member of a carrier-number install
+/// uses as well (the "take calls" switch, a queue pickup): those answer
+/// without Telnyx when the media server takes inbound calls, which run
+/// nowhere near it.
+async fn telnyx_or_media_switch(
+    axum::extract::State(state): axum::extract::State<CallState>,
+    request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> Response {
+    if weldsuite_outside_eu::enforced() && !inbound_media(&state) {
+        let db = request.extensions().get::<Tenant>().map(|t| t.db.clone());
+        if let Some(db) = db
+            && let Err(error) = weldsuite_outside_eu::require(&db, ServiceId::Telnyx).await
+        {
+            return error.to_api_error().into_response();
+        }
+    }
+    next.run(request).await
+}
+
+/// Whether inbound calls on carrier numbers are set up on this server: the
+/// media server with its inbound trunk and rule, and the call worker.
+pub(crate) fn inbound_media(state: &CallState) -> bool {
+    state.worker.is_some()
+        && state
+            .media
+            .as_ref()
+            .is_some_and(|media| media.inbound.is_some())
+}
+
 /// call-api's routes, relative to `/api`, to merge behind the session,
 /// tenant database, licence and flag layers. Each route carries its
 /// `requirePermission` from `gate`; the ones that call Telnyx also its
@@ -236,6 +299,10 @@ where
     let conversations_read = || gate.require([CONVERSATIONS_READ]);
     let conversations_update = || gate.require([CONVERSATIONS_UPDATE]);
     let telnyx = || axum::middleware::from_fn(telnyx_switch);
+    let telnyx_gate_state = state.clone();
+    let telnyx_or_media = move || {
+        axum::middleware::from_fn_with_state(telnyx_gate_state.clone(), telnyx_or_media_switch)
+    };
     // The routes that talk to DIDWW answer 503 `TELEPHONY_UNAVAILABLE` on a
     // server without it.
     let gate_state = state.clone();
@@ -341,6 +408,16 @@ where
             put(desk_phone::upsert_route).route_layer(settings_manage()),
         )
         .route(
+            "/audio",
+            post(call_audio::upload)
+                .layer(call_audio::upload_limit())
+                .route_layer(settings_manage()),
+        )
+        .route(
+            "/audio/access",
+            post(call_audio::access).route_layer(conversations_read()),
+        )
+        .route(
             "/forward-live",
             post(desk_phone::forward_live)
                 .route_layer(telnyx())
@@ -353,7 +430,7 @@ where
         .route(
             "/softphone",
             put(desk_phone_softphone::set_available)
-                .route_layer(telnyx())
+                .route_layer(telnyx_or_media())
                 .route_layer(conversations_update()),
         )
         .route(
@@ -369,8 +446,16 @@ where
         .route(
             "/queue/{call_id}/pickup",
             post(desk_phone_queue_routes::pickup)
-                .route_layer(telnyx())
+                .route_layer(telnyx_or_media())
                 .route_layer(conversations_update()),
+        )
+        .route(
+            "/calls/{call_id}/answer",
+            post(inbound_answer::answer).route_layer(conversations_update()),
+        )
+        .route(
+            "/calls/{call_id}/decline",
+            post(inbound_answer::decline).route_layer(conversations_update()),
         )
         .route(
             "/sip-trunks",
@@ -649,6 +734,16 @@ where
             get(call_recordings::stream),
         )
         .route(
+            &format!("{}/{{token}}", call_audio::PUBLIC_PATH),
+            get(call_audio::stream),
+        )
+        .route(
+            &format!("{}/{{*key}}", call_audio::WORKER_PATH),
+            get(call_audio::worker_fetch),
+        )
+        .route("/internal/call-worker/events", post(inbound_worker::events))
+        .route("/internal/call-worker/resume", post(inbound_worker::resume))
+        .route(
             desk_phone_audio::RINGBACK_PATH,
             get(desk_phone_audio::ringback),
         )
@@ -858,6 +953,18 @@ impl<S: Send + Sync> FromRequestParts<S> for PublicCtx {
 }
 
 impl PublicCtx {
+    /// A context with no request behind it (a durable job, the worker's
+    /// events): the install's own databases and environment.
+    pub(crate) fn background() -> Self {
+        Self {
+            env: None,
+            master: None,
+            tenant: None,
+            http: None,
+            presence: None,
+        }
+    }
+
     /// The phone flows' handle on a webhook event:
     /// `{ env, db, workspaceId }` for the workspace `org` (its Clerk org id)
     /// and its tenant database.
@@ -950,3 +1057,8 @@ pub(crate) fn internal(error: &dyn std::fmt::Display, message: &str) -> Response
     tracing::error!(%error, "[call-api] {message}");
     ApiError::internal().with_message(message).into_response()
 }
+
+// Last, so the i18n extractor (which reads a file up to its first test module)
+// sees the whole of this one.
+#[cfg(test)]
+mod inbound_tests;

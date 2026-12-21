@@ -4,12 +4,15 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 vi.mock('@/lib/i18n', async () => {
   const { en: english } = await import('@weldsuite/i18n/locales/en');
   return { getTranslations: (ns: keyof typeof english) => english[ns] };
 });
+
+const mint = vi.hoisted(() => vi.fn());
+vi.mock('@/hooks/queries/use-voip-calls-queries', () => ({ useMintVoipCallRecordingLink: () => mint }));
 
 import type { DeskMessage } from '@/hooks/queries/use-desk-queries';
 import { isPhoneTimelineMessage, PhoneTimelineRow, safeRecordingUrl } from './phone-timeline';
@@ -62,6 +65,36 @@ describe('PhoneTimelineRow', () => {
     expect(screen.getByTestId('desk-inbox-voicemail')).toHaveTextContent('Voicemail');
     expect(screen.getByTestId('desk-inbox-voicemail-length')).toHaveTextContent('23 s');
     expect(screen.getByTestId('desk-inbox-voicemail-audio')).toHaveAttribute('src', 'https://recordings.example.com/a.mp3');
+  });
+
+  describe('a voicemail kept in WeldSuite storage (carrier numbers)', () => {
+    const stored = () => message({ event: 'voicemail', callId: 'call_9', duration: 12 });
+
+    it('loads no audio until asked, then mints a link for the call and plays it', async () => {
+      mint.mockReset().mockResolvedValue({ url: 'https://files.example.com/vm.wav', expiresAt: '2026-11-09T11:15:00.000Z' });
+      render(<PhoneTimelineRow message={stored()} />);
+      expect(screen.queryByTestId('desk-inbox-voicemail-audio')).toBeNull();
+      expect(mint).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByTestId('desk-inbox-voicemail-play'));
+      await waitFor(() =>
+        expect(screen.getByTestId('desk-inbox-voicemail-audio')).toHaveAttribute('src', 'https://files.example.com/vm.wav'),
+      );
+      expect(mint).toHaveBeenCalledWith('call_9');
+    });
+
+    it('says so when no link can be made', async () => {
+      mint.mockReset().mockRejectedValue(new Error('gone'));
+      render(<PhoneTimelineRow message={stored()} />);
+      fireEvent.click(screen.getByTestId('desk-inbox-voicemail-play'));
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('The recording is not available.'));
+      expect(screen.queryByTestId('desk-inbox-voicemail-audio')).toBeNull();
+    });
+
+    it('prefers a public link when the message has one', () => {
+      render(<PhoneTimelineRow message={message({ event: 'voicemail', callId: 'call_9', recordingUrl: 'https://r.example.com/a.mp3' })} />);
+      expect(screen.queryByTestId('desk-inbox-voicemail-play')).toBeNull();
+    });
   });
 
   it('copes with a voicemail without a length', () => {

@@ -11,7 +11,7 @@ use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::DESK_CONVERSATION_ASSIGNED;
-use weldsuite_db::{orm, utc_now};
+use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_desk_domain::realtime::now_ms;
 use weldsuite_desk_domain::webchat::{Append, append_desk_message};
 use weldsuite_events::{EntityEvent, EventContext, EventSource};
@@ -119,24 +119,8 @@ async fn on_agent_answered(
         .map_or_else(|| "system".to_owned(), |call| call.user_id);
     // The claim: one conditional update, so of two agents answering at once
     // only one finds the call unanswered.
-    let now = utc_now();
-    let won = voip_calls::Entity::update_many()
-        .col_expr(voip_calls::Column::AgentAnsweredAt, Expr::value(now))
-        .col_expr(
-            voip_calls::Column::AnsweredByUserId,
-            Expr::value(&leg.user_id),
-        )
-        .col_expr(voip_calls::Column::UserId, Expr::value(&leg.user_id))
-        .col_expr(voip_calls::Column::Outcome, Expr::value("answered"))
-        .col_expr(voip_calls::Column::UpdatedAt, Expr::value(now))
-        .filter(voip_calls::Column::Id.eq(&leg.call_id))
-        .filter(voip_calls::Column::AgentAnsweredAt.is_null())
-        .filter(voip_calls::Column::EndedAt.is_null())
-        .filter(voip_calls::Column::Outcome.is_null())
-        .exec_with_returning(&orm(db))
-        .await
-        .map_err(|error| error.to_string())?;
-    let Some(won) = won.into_iter().next().map(Call::from_model) else {
+    let won = claim_call(db, &leg.call_id, &leg.user_id, false).await?;
+    let Some(won) = won.map(Call::from_model) else {
         // The same event delivered twice for the winner must not hang the
         // winner up.
         let call = load_call(db, &leg.call_id).await?;
@@ -219,19 +203,72 @@ async fn on_agent_answered(
     Ok(())
 }
 
-/// The bridge failed, so nobody is on the call: give it back to the queue
-/// (the claim undone, its owner as before). The other ringing legs are
-/// untouched.
-async fn return_to_queue(
-    phone: &Phone<'_>,
-    leg: &Leg,
+/// The claim of a call by the member `user_id`: one conditional update, so
+/// of two members answering at once only one finds the call unanswered.
+/// `media` is a call on the media server, whose answer is also the start of
+/// its talk time (`answered_at`, status `active`) and of the wait for the
+/// member's browser to join (`flow_stage` `answering`). The call as it is
+/// now, or `None` when someone else got it (or it ended).
+pub(crate) async fn claim_call(
+    db: &PgPool,
     call_id: &str,
+    user_id: &str,
+    media: bool,
+) -> Result<Option<voip_calls::Model>, String> {
+    let now = utc_now();
+    let mut claim = voip_calls::Entity::update_many()
+        .col_expr(voip_calls::Column::AgentAnsweredAt, Expr::value(now))
+        .col_expr(voip_calls::Column::AnsweredByUserId, Expr::value(user_id))
+        .col_expr(voip_calls::Column::UserId, Expr::value(user_id))
+        .col_expr(voip_calls::Column::Outcome, Expr::value("answered"))
+        .col_expr(voip_calls::Column::UpdatedAt, Expr::value(now));
+    if media {
+        claim = claim
+            .col_expr(voip_calls::Column::AnsweredAt, Expr::value(now))
+            .col_expr(voip_calls::Column::Status, Expr::value("active"))
+            .col_expr(voip_calls::Column::FlowStage, Expr::value("answering"));
+    }
+    let won = claim
+        .filter(voip_calls::Column::Id.eq(call_id))
+        .filter(voip_calls::Column::AgentAnsweredAt.is_null())
+        .filter(voip_calls::Column::EndedAt.is_null())
+        .filter(voip_calls::Column::Outcome.is_null())
+        .exec_with_returning(&orm(db))
+        .await
+        .map_err(|error| error.to_string())?;
+    Ok(won.into_iter().next())
+}
+
+/// Undo [`claim_call`] of `user_id`: the call is waiting again, its owner as
+/// before. `true` when this undid it. A call on the media server also loses
+/// its answer time and goes back to `initiated`. `requeue` (media calls) is
+/// the flow stage and round the call goes back to; it makes the undo
+/// conditional on the call still being in the `answering` stage, so a member
+/// whose browser joined in the meantime (`connected`) keeps the call.
+pub(crate) async fn unclaim_call(
+    db: &PgPool,
+    call_id: &str,
+    user_id: &str,
     previous_user_id: &str,
-    agent_control: Option<&str>,
-) -> Result<(), String> {
-    end_leg(phone.db, &leg.id).await?;
-    hangup_best_effort(phone, agent_control).await;
-    voip_calls::Entity::update_many()
+    media: bool,
+    requeue: Option<(&str, i32)>,
+) -> Result<bool, String> {
+    let mut undo = voip_calls::Entity::update_many();
+    if media {
+        undo = undo
+            .col_expr(
+                voip_calls::Column::AnsweredAt,
+                Expr::value(Option::<PrimitiveDateTime>::None),
+            )
+            .col_expr(voip_calls::Column::Status, Expr::value("initiated"));
+    }
+    if let Some((stage, round)) = requeue {
+        undo = undo
+            .col_expr(voip_calls::Column::FlowStage, Expr::value(stage))
+            .col_expr(voip_calls::Column::FlowRound, Expr::value(round))
+            .filter(voip_calls::Column::FlowStage.eq("answering"));
+    }
+    let undone = undo
         .col_expr(
             voip_calls::Column::AgentAnsweredAt,
             Expr::value(Option::<PrimitiveDateTime>::None),
@@ -247,11 +284,35 @@ async fn return_to_queue(
         .col_expr(voip_calls::Column::UserId, Expr::value(previous_user_id))
         .col_expr(voip_calls::Column::UpdatedAt, Expr::value(utc_now()))
         .filter(voip_calls::Column::Id.eq(call_id))
-        .filter(voip_calls::Column::AnsweredByUserId.eq(&leg.user_id))
+        .filter(voip_calls::Column::AnsweredByUserId.eq(user_id))
         .filter(voip_calls::Column::EndedAt.is_null())
-        .exec(&orm(phone.db))
+        .exec(&orm(db))
         .await
         .map_err(|error| error.to_string())?;
+    Ok(undone.rows_affected > 0)
+}
+
+/// The bridge failed, so nobody is on the call: give it back to the queue
+/// (the claim undone, its owner as before). The other ringing legs are
+/// untouched.
+async fn return_to_queue(
+    phone: &Phone<'_>,
+    leg: &Leg,
+    call_id: &str,
+    previous_user_id: &str,
+    agent_control: Option<&str>,
+) -> Result<(), String> {
+    end_leg(phone.db, &leg.id).await?;
+    hangup_best_effort(phone, agent_control).await;
+    unclaim_call(
+        phone.db,
+        call_id,
+        &leg.user_id,
+        previous_user_id,
+        false,
+        None,
+    )
+    .await?;
     send_inbox_event(
         phone,
         &leg.user_id,
@@ -266,7 +327,7 @@ async fn return_to_queue(
 
 /// `recordAnswer(ctx, call, userId)`: give the conversation to the answerer
 /// (when nobody owns it) and say who answered.
-async fn record_answer(phone: &Phone<'_>, call: &Call, user_id: &str) {
+pub(crate) async fn record_answer(phone: &Phone<'_>, call: &Call, user_id: &str) {
     let Some(conversation_id) = call.conversation() else {
         return;
     };

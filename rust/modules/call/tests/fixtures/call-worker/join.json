@@ -1,0 +1,6 @@
+{
+  "url": "wss://livekit.example.test",
+  "token": "eyJhbGciOiJIUzI1NiJ9.worker-token.signature",
+  "callId": "vcall_01HXTEST0001",
+  "workspaceId": "ws_01HXTEST0001"
+}
