@@ -682,11 +682,23 @@ struct Registrar<'a> {
 }
 
 /// Why a zone wasn't made.
+#[derive(Debug, PartialEq, Eq)]
 enum ZoneStep {
     /// Try again later (the DNS host or the database was unreachable).
     Retry(String),
     /// It won't work for this domain.
     Fail(String),
+}
+
+impl From<ZoneError> for ZoneStep {
+    fn from(error: ZoneError) -> Self {
+        match error.kind {
+            ZoneErrorKind::InAnotherAccount | ZoneErrorKind::InvalidDomain => {
+                Self::Fail(error.message)
+            }
+            ZoneErrorKind::AuthFailed | ZoneErrorKind::Unknown => Self::Retry(error.to_string()),
+        }
+    }
 }
 
 /// The zone an attempt that was cut off made at the DNS host before its row
@@ -745,7 +757,7 @@ async fn zone_for(
     let leftover = if cut_off {
         leftover_zone(dns.as_ref(), &row.full_domain)
             .await
-            .map_err(|error| ZoneStep::Retry(error.to_string()))?
+            .map_err(ZoneStep::from)?
     } else {
         None
     };
@@ -754,12 +766,7 @@ async fn zone_for(
         Some(zone) => Ok(zone),
         None => dns.create_zone(&row.full_domain).await,
     };
-    let zone = created.map_err(|error| match error.kind {
-        ZoneErrorKind::InAnotherAccount | ZoneErrorKind::InvalidDomain => {
-            ZoneStep::Fail(error.message)
-        }
-        ZoneErrorKind::AuthFailed | ZoneErrorKind::Unknown => ZoneStep::Retry(error.to_string()),
-    })?;
+    let zone = created.map_err(ZoneStep::from)?;
     let zone_row_id = generate_id("zone");
     if let Err(error) = persist_zone(
         db,
@@ -1941,6 +1948,21 @@ mod tests {
                 .expect("read")
                 .is_none()
         );
+    }
+
+    #[test]
+    fn a_zone_of_another_workspace_is_not_retried() {
+        let step = |kind| {
+            ZoneStep::from(ZoneError {
+                kind,
+                message: "boom".to_owned(),
+            })
+        };
+        assert_eq!(
+            step(ZoneErrorKind::InAnotherAccount),
+            ZoneStep::Fail("boom".to_owned())
+        );
+        assert!(matches!(step(ZoneErrorKind::Unknown), ZoneStep::Retry(_)));
     }
 
     #[tokio::test]

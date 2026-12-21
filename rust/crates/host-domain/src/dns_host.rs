@@ -13,6 +13,7 @@ use weldsuite_ports::BoxFuture;
 /// What went wrong with a zone call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ZoneErrorKind {
+    /// The zone exists in another account, or belongs to another workspace.
     InAnotherAccount,
     AuthFailed,
     InvalidDomain,
