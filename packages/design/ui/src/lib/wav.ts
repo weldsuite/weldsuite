@@ -54,7 +54,7 @@ export function encodeWav(samples: Float32Array, sampleRate: number = WAV_SAMPLE
   const buffer = new ArrayBuffer(HEADER_BYTES + dataBytes)
   const view = new DataView(buffer)
   const ascii = (offset: number, text: string) => {
-    for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i))
+    for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.codePointAt(i) ?? 0)
   }
 
   ascii(0, "RIFF")
@@ -77,6 +77,8 @@ export function encodeWav(samples: Float32Array, sampleRate: number = WAV_SAMPLE
 }
 
 /** A blob's bytes. `Blob.arrayBuffer` is everywhere the app runs; the reader covers older engines. */
+// Browsers take arrayBuffer(); the FileReader path is for test environments
+// (jsdom) whose Blob has no arrayBuffer().
 function readBlob(blob: Blob): Promise<ArrayBuffer> {
   if (typeof blob.arrayBuffer === "function") return blob.arrayBuffer()
   return new Promise((resolve, reject) => {

@@ -2,10 +2,10 @@
 
 export type DeskPhoneEndedReason = 'answered_elsewhere' | 'caller_hung_up' | 'timeout' | 'declined';
 
-const ENDED_REASONS: readonly string[] = ['answered_elsewhere', 'caller_hung_up', 'timeout', 'declined'];
+const ENDED_REASONS: ReadonlySet<string> = new Set(['answered_elsewhere', 'caller_hung_up', 'timeout', 'declined']);
 
 export function isDeskPhoneEndedReason(value: unknown): value is DeskPhoneEndedReason {
-  return typeof value === 'string' && ENDED_REASONS.includes(value);
+  return typeof value === 'string' && ENDED_REASONS.has(value);
 }
 
 /** A string, or null for anything else (the events are untyped on the wire). */

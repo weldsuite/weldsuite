@@ -7,13 +7,16 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
-import type { deskVoiceAgentSchema, UpsertDeskPhoneRoute } from '@weldsuite/core-api-client/schemas/desk-phone';
+import type {
+  DeskPhoneAudioSlot,
+  deskVoiceAgentSchema,
+  UpsertDeskPhoneRoute,
+} from '@weldsuite/core-api-client/schemas/desk-phone';
 import {
   deskPhoneAudioAccessSchema,
   deskPhoneAudioSchema,
   type deskPhoneRouteSchema,
 } from '@weldsuite/app-api-client/schemas/call-responses';
-import type { DeskPhoneAudioSlot } from '@weldsuite/core-api-client/schemas/desk-phone';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 
 export type DeskPhoneRoute = z.infer<typeof deskPhoneRouteSchema>;

@@ -351,7 +351,7 @@ export function AudioClipInput({
         </div>
       )}
 
-      <p role="status" className="text-sm text-muted-foreground">
+      <output className="block text-sm text-muted-foreground">
         {phase === 'recording' && labels.recording}
         {phase === 'processing' && (
           <span className="inline-flex items-center gap-1.5">
@@ -366,7 +366,7 @@ export function AudioClipInput({
           </span>
         )}
         {phase === 'idle' && !saving && summary}
-      </p>
+      </output>
 
       {shownProblem && (
         <p className="text-sm text-destructive" role="alert" data-testid="audio-clip-error">

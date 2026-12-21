@@ -75,10 +75,10 @@ export const deskPhoneMenuChoiceSchema = z
   })
   .superRefine((choice, ctx) => {
     if (choice.action === 'ai_agent' && !choice.voiceAgentId) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'voiceAgentId is required for ai_agent choices', path: ['voiceAgentId'] });
+      ctx.addIssue({ code: 'custom', message: 'voiceAgentId is required for ai_agent choices', path: ['voiceAgentId'] });
     }
     if (choice.action === 'forward' && !choice.forwardToE164) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'forwardToE164 is required for forward choices', path: ['forwardToE164'] });
+      ctx.addIssue({ code: 'custom', message: 'forwardToE164 is required for forward choices', path: ['forwardToE164'] });
     }
   });
 
@@ -96,17 +96,17 @@ export const deskPhoneMenuSchema = z
   })
   .superRefine((menu, ctx) => {
     if (!menu.prompt && !menu.promptAudioKey) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A menu needs a prompt', path: ['prompt'] });
+      ctx.addIssue({ code: 'custom', message: 'A menu needs a prompt', path: ['prompt'] });
     }
     const seen = new Set<string>();
     menu.choices.forEach((choice, index) => {
       if (seen.has(choice.digit)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Digit ${choice.digit} is used twice`, path: ['choices', index, 'digit'] });
+        ctx.addIssue({ code: 'custom', message: `Digit ${choice.digit} is used twice`, path: ['choices', index, 'digit'] });
       }
       seen.add(choice.digit);
     });
     if (menu.fallbackDigit && !seen.has(menu.fallbackDigit)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'fallbackDigit must be one of the choices', path: ['fallbackDigit'] });
+      ctx.addIssue({ code: 'custom', message: 'fallbackDigit must be one of the choices', path: ['fallbackDigit'] });
     }
   });
 
@@ -242,21 +242,21 @@ export const upsertDeskPhoneRouteSchema = z.object({
 }).superRefine((data, ctx) => {
   if (data.action === 'menu' && !data.options?.menu) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       message: 'options.menu is required for menu routes',
       path: ['options', 'menu'],
     });
   }
   if (data.action === 'ai_agent' && !data.voiceAgentId) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       message: 'voiceAgentId is required for ai_agent routes',
       path: ['voiceAgentId'],
     });
   }
   if (data.action === 'forward' && !data.forwardToE164) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       message: 'forwardToE164 is required for forward routes',
       path: ['forwardToE164'],
     });
