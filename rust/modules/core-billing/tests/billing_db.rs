@@ -2030,7 +2030,7 @@ async fn staff_move_a_paying_workspace_to_their_own_price() {
     .await
     .expect("checkout");
     assert_eq!(
-        pay(&state, &mollie, "tr_billingdb_staff1", t0).await,
+        pay(&state, &mollie, "tr_billingdb1", t0).await,
         Settled::Activated
     );
     // The customer schedules fewer seats for the period end.
