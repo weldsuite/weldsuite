@@ -104,6 +104,19 @@ function StoredVoicemailPlayer({ callId }: Readonly<{ callId: string }>) {
   );
 }
 
+/** A voicemail with a link plays at once; one stored with the call mints its link on Play. */
+function VoicemailPlayer({
+  url,
+  callId,
+  unavailable,
+}: Readonly<{ url: string | null; callId: string | null; unavailable: string }>) {
+  if (url) {
+    return <audio controls preload="none" src={url} className="h-9 w-full" data-testid="desk-inbox-voicemail-audio" />;
+  }
+  if (callId) return <StoredVoicemailPlayer callId={callId} />;
+  return <p className="text-xs text-muted-foreground">{unavailable}</p>;
+}
+
 export function PhoneTimelineRow({ message }: Readonly<{ message: DeskMessage }>) {
   const t = getTranslations('helpdesk').phone.timeline;
   const time = format(new Date(message.createdAt), 'HH:mm');
@@ -126,13 +139,7 @@ export function PhoneTimelineRow({ message }: Readonly<{ message: DeskMessage }>
             )}
             <span className="ml-auto font-normal text-muted-foreground">{time}</span>
           </p>
-          {url ? (
-            <audio controls preload="none" src={url} className="h-9 w-full" data-testid="desk-inbox-voicemail-audio" />
-          ) : callId ? (
-            <StoredVoicemailPlayer callId={callId} />
-          ) : (
-            <p className="text-xs text-muted-foreground">{t.voicemailUnavailable}</p>
-          )}
+          <VoicemailPlayer url={url} callId={callId} unavailable={t.voicemailUnavailable} />
         </div>
       </div>
     );

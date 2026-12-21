@@ -40,6 +40,26 @@ export function DeskSoftphoneBridge() {
   return <ActiveBridge />;
 }
 
+/** What the take-calls switch shows, from where the softphone stands. */
+function softphoneStatus(s: {
+  loaded: boolean;
+  configured: boolean;
+  available: boolean;
+  liveKit: boolean;
+  realtimeConnected: boolean;
+  micBlocked: boolean;
+  gaveUp: boolean;
+  signedIn: boolean;
+}): DeskSoftphoneStatus {
+  if (!s.loaded || (s.configured && !s.available)) return 'off';
+  if (!s.configured) return 'not_configured';
+  // On LiveKit a ring arrives over realtime: connected once that is up.
+  const ready = s.liveKit ? s.realtimeConnected : s.signedIn;
+  if (!s.liveKit && s.gaveUp) return 'failed';
+  if (!ready) return 'connecting';
+  return s.micBlocked ? 'mic_blocked' : 'connected';
+}
+
 function ActiveBridge() {
   useDeskPhoneRealtime();
   const call = useCallSafe();
@@ -131,14 +151,16 @@ function ActiveBridge() {
     };
   }, [available, liveKit, credential, connection, busy, initializeVoip, resetVoip, mintToken, tick]);
 
-  let status: DeskSoftphoneStatus;
-  if (!softphone) status = 'off';
-  else if (!configured) status = 'not_configured';
-  else if (!available) status = 'off';
-  else if (liveKit) status = !realtimeConnected ? 'connecting' : permission === 'denied' ? 'mic_blocked' : 'connected';
-  else if (gaveUp) status = 'failed';
-  else if (credential === 'member' && connection === 'ready') status = permission === 'denied' ? 'mic_blocked' : 'connected';
-  else status = 'connecting';
+  const status = softphoneStatus({
+    loaded: Boolean(softphone),
+    configured,
+    available,
+    liveKit,
+    realtimeConnected,
+    micBlocked: permission === 'denied',
+    gaveUp,
+    signedIn: credential === 'member' && connection === 'ready',
+  });
 
   useEffect(() => {
     setStatus(status);

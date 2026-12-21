@@ -187,44 +187,61 @@ export interface RouteSpeech {
 
 const TEXT_SPEECH: RouteSpeech = { recorded: false };
 
+type RouteMenu = NonNullable<DeskPhoneRouteOptionsInput['menu']>;
+
+/** The greeting fields: typed text on Telnyx numbers, a recorded clip on carrier numbers. */
+function agentOptions(values: PhoneRouteFormValues, speech: RouteSpeech, out: DeskPhoneRouteOptionsInput): void {
+  const greeting = values.greeting.trim();
+  if (!speech.recorded && greeting) out.greeting = greeting;
+  if (speech.recorded && values.greetingAudioKey) out.greetingAudioKey = values.greetingAudioKey;
+  if (values.departmentId) out.departmentId = values.departmentId;
+}
+
+function queueOptions(values: PhoneRouteFormValues, out: DeskPhoneRouteOptionsInput): void {
+  if (values.ringSeconds !== undefined) out.ringSeconds = values.ringSeconds;
+  if (values.maxWaitSeconds !== undefined) out.maxWaitSeconds = values.maxWaitSeconds;
+  out.whenUnanswered = values.whenUnanswered;
+}
+
+function voicemailOptions(values: PhoneRouteFormValues, speech: RouteSpeech, out: DeskPhoneRouteOptionsInput): void {
+  const greeting = values.voicemailGreeting.trim();
+  if (!speech.recorded && greeting) out.voicemailGreeting = greeting;
+  if (speech.recorded && values.voicemailAudioKey) out.voicemailAudioKey = values.voicemailAudioKey;
+}
+
+/** The menu's prompt: typed text, or the recorded clip (none yet: left out, the server asks for it). */
+function menuPrompt(values: PhoneRouteFormValues, speech: RouteSpeech): Pick<RouteMenu, 'prompt' | 'promptAudioKey'> {
+  if (!speech.recorded) return { prompt: values.menuPrompt.trim() };
+  return values.menuPromptAudioKey ? { promptAudioKey: values.menuPromptAudioKey } : {};
+}
+
+function menuChoice(c: MenuChoiceValues): RouteMenu['choices'][number] {
+  const label = c.label.trim();
+  return {
+    digit: c.digit,
+    ...(label ? { label } : {}),
+    action: c.action,
+    ...(c.action === 'ai_agent' ? { voiceAgentId: c.voiceAgentId } : {}),
+    ...(c.action === 'agents' && c.departmentId ? { departmentId: c.departmentId } : {}),
+    ...(c.action === 'forward' ? { forwardToE164: c.forwardToE164.trim() } : {}),
+  };
+}
+
+function menuOptions(values: PhoneRouteFormValues, speech: RouteSpeech): RouteMenu {
+  return {
+    ...menuPrompt(values, speech),
+    choices: values.menuChoices.map(menuChoice),
+    ...(values.fallbackDigit ? { fallbackDigit: values.fallbackDigit } : {}),
+  };
+}
+
 function options(values: PhoneRouteFormValues, speech: RouteSpeech): DeskPhoneRouteOptionsInput | null {
-  const trimmed = (s: string) => s.trim();
   const out: DeskPhoneRouteOptionsInput = {};
-  const queue = usesQueue(values);
-  const voicemail = usesVoicemail(values);
-  if (values.action === 'agents') {
-    if (!speech.recorded && trimmed(values.greeting)) out.greeting = trimmed(values.greeting);
-    if (speech.recorded && values.greetingAudioKey) out.greetingAudioKey = values.greetingAudioKey;
-    if (values.departmentId) out.departmentId = values.departmentId;
-  }
+  if (values.action === 'agents') agentOptions(values, speech, out);
   out.language = values.language.trim() || DEFAULT_LANGUAGE;
-  if (queue) {
-    if (values.ringSeconds !== undefined) out.ringSeconds = values.ringSeconds;
-    if (values.maxWaitSeconds !== undefined) out.maxWaitSeconds = values.maxWaitSeconds;
-    out.whenUnanswered = values.whenUnanswered;
-  }
-  if (voicemail && !speech.recorded && trimmed(values.voicemailGreeting)) {
-    out.voicemailGreeting = trimmed(values.voicemailGreeting);
-  }
-  if (voicemail && speech.recorded && values.voicemailAudioKey) out.voicemailAudioKey = values.voicemailAudioKey;
-  if (values.action === 'menu') {
-    out.menu = {
-      ...(speech.recorded
-        ? values.menuPromptAudioKey
-          ? { promptAudioKey: values.menuPromptAudioKey }
-          : {}
-        : { prompt: trimmed(values.menuPrompt) }),
-      choices: values.menuChoices.map((c) => ({
-        digit: c.digit,
-        ...(trimmed(c.label) ? { label: trimmed(c.label) } : {}),
-        action: c.action,
-        ...(c.action === 'ai_agent' ? { voiceAgentId: c.voiceAgentId } : {}),
-        ...(c.action === 'agents' && c.departmentId ? { departmentId: c.departmentId } : {}),
-        ...(c.action === 'forward' ? { forwardToE164: c.forwardToE164.trim() } : {}),
-      })),
-      ...(values.fallbackDigit ? { fallbackDigit: values.fallbackDigit } : {}),
-    };
-  }
+  if (usesQueue(values)) queueOptions(values, out);
+  if (usesVoicemail(values)) voicemailOptions(values, speech, out);
+  if (values.action === 'menu') out.menu = menuOptions(values, speech);
   return out;
 }
 
@@ -357,25 +374,31 @@ export function serverErrorToFormErrors(
   const coded = codedErrorToFormErrors(values, failure);
   if (coded) return coded;
 
-  const quoted = /ID '([^']+)' not found/.exec(failure.message)?.[1];
-  const disabled = /Voice agent (\S+) is disabled/.exec(failure.message)?.[1];
-  const entity = /^(Team|Voice agent) with ID/.exec(failure.message)?.[1];
-  const id = quoted ?? disabled;
-  if (id) {
-    const wantsTeam = entity === 'Team';
-    const wantsAgent = entity === 'Voice agent' || disabled !== undefined;
-    const message = { message: failure.message };
-    if (wantsAgent && values.voiceAgentId === id && values.action === 'ai_agent') errors.voiceAgentId = message;
-    if (wantsTeam && values.action === 'agents' && values.departmentId === id) errors.departmentId = message;
-    if (values.action === 'menu') {
-      values.menuChoices.forEach((choice, index) => {
-        if (wantsAgent && choice.action === 'ai_agent' && choice.voiceAgentId === id) errors[`choice.${index}.voiceAgentId`] = message;
-        if (wantsTeam && choice.action === 'agents' && choice.departmentId === id) errors[`choice.${index}.departmentId`] = message;
-      });
-    }
-  }
+  missingRecordErrors(values, failure.message, errors);
   if (Object.keys(errors).length === 0) errors.form = { message: failure.message };
   return errors;
+}
+
+/**
+ * A 404 that names a team or voice agent, or a 400 that says a voice agent is
+ * disabled: put it on every field that picks that record.
+ */
+function missingRecordErrors(values: PhoneRouteFormValues, text: string, errors: FormErrors): void {
+  const quoted = /ID '([^']+)' not found/.exec(text)?.[1];
+  const disabled = /Voice agent (\S+) is disabled/.exec(text)?.[1];
+  const entity = /^(Team|Voice agent) with ID/.exec(text)?.[1];
+  const id = quoted ?? disabled;
+  if (!id) return;
+  const wantsTeam = entity === 'Team';
+  const wantsAgent = entity === 'Voice agent' || disabled !== undefined;
+  const message = { message: text };
+  if (wantsAgent && values.voiceAgentId === id && values.action === 'ai_agent') errors.voiceAgentId = message;
+  if (wantsTeam && values.action === 'agents' && values.departmentId === id) errors.departmentId = message;
+  if (values.action !== 'menu') return;
+  values.menuChoices.forEach((choice, index) => {
+    if (wantsAgent && choice.action === 'ai_agent' && choice.voiceAgentId === id) errors[`choice.${index}.voiceAgentId`] = message;
+    if (wantsTeam && choice.action === 'agents' && choice.departmentId === id) errors[`choice.${index}.departmentId`] = message;
+  });
 }
 
 /** The `error.code` of a failed response, when the body has one. */

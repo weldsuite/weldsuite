@@ -532,7 +532,10 @@ ENV LK_CUSTOM_WEBRTC=/libwebrtc \
     CFLAGS_aarch64_unknown_linux_gnu="--sysroot=/sysroot-arm64 --gcc-install-dir=/usr/lib/gcc-cross/aarch64-linux-gnu/12" \
     CXXFLAGS_aarch64_unknown_linux_gnu="--sysroot=/sysroot-arm64 --gcc-install-dir=/usr/lib/gcc-cross/aarch64-linux-gnu/12" \
     PKG_CONFIG_ALLOW_CROSS=1
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
+# One registry cache per target: a build for both platforms runs this step
+# twice at once, and two cargos unpacking into one registry collide
+# ("failed to unpack package ... File exists").
+RUN --mount=type=cache,target=/usr/local/cargo/registry,id=weldsuite-call-worker-registry-${TARGETARCH} \
     --mount=type=cache,target=/src/bins/call-worker/target,id=weldsuite-call-worker-target-${TARGETARCH} \
     set -eux; \
     target="$(cat /rust-target)"; \
