@@ -2459,9 +2459,18 @@ insert into calendar_events (id, title, type, start_time, end_time, status, cale
             .await
             .ok()
             .expect("slots");
+        // 09:00-12:00 in Amsterdam is 08:00-11:00 UTC in March: six slots,
+        // the third of which is the busy event.
         assert_eq!(day.len(), 6);
-        assert_eq!(day[0]["available"], false);
-        assert_eq!(day[1]["available"], true);
+        assert_eq!(day[0]["start"], iso(at("2030-03-05T08:00:00Z")));
+        let available = |start: i64| {
+            day.iter()
+                .find(|slot| slot["start"] == iso(start))
+                .map(|slot| slot["available"].clone())
+        };
+        assert_eq!(available(busy.0), Some(json!(false)));
+        assert_eq!(available(free.0), Some(json!(true)));
+        assert_eq!(available(at("2030-03-05T08:00:00Z")), Some(json!(true)));
         // A day with no window offers nothing.
         let empty = slots::slots_on(&conn, &page, "2030-03-06", now, &none)
             .await
