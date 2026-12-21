@@ -56,6 +56,7 @@ use sea_orm::{
     ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect,
 };
 use serde::Deserialize;
+use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
 use sqlx::PgConnection;
 use weldsuite_catalogs::entity_events::{
@@ -72,7 +73,7 @@ use weldsuite_kit::portal::rate_limit::{
 };
 use weldsuite_kit::portal::signin::Namespace;
 use weldsuite_kit::portal::workspace::{PortalSlugEntry, resolve_slug};
-use weldsuite_kit::validation::Format;
+use weldsuite_kit::validation::{Format, json_body};
 use weldsuite_kit::{ApiError, Created, Data, generate_id};
 use weldsuite_schema::master::{users, workspaces};
 use weldsuite_schema::tenant::{
@@ -154,6 +155,15 @@ fn invalid_details() -> Response {
         "Please check your details and try again.",
     )
     .into_response()
+}
+
+/// A booker's JSON body as `T`, read the way the kit reads every route's
+/// body: into an untyped JSON tree first, so the raw bytes never go through
+/// typed deserialization, then `T` from that tree. A body that isn't JSON,
+/// or isn't a `T`, is details to check.
+fn read_body<T: DeserializeOwned>(body: &[u8]) -> Result<T, Response> {
+    let tree = json_body(Some("application/json"), body).map_err(|_| invalid_details())?;
+    serde_json::from_value(tree).map_err(|_| invalid_details())
 }
 
 fn invalid_answers() -> Response {
@@ -1102,7 +1112,7 @@ fn span(start: &str, end: &str) -> Option<(i64, i64)> {
 }
 
 fn parse_create(body: &Bytes) -> Result<CreateInput, Response> {
-    let body: CreateBody = serde_json::from_slice(body).map_err(|_| invalid_details())?;
+    let body: CreateBody = read_body(body)?;
     let name = body.booker_name.trim().to_owned();
     let email = body.booker_email.trim().to_owned();
     let notes = body
@@ -1824,7 +1834,7 @@ async fn cancel(
         let body: CancelBody = if body.iter().all(u8::is_ascii_whitespace) {
             CancelBody::default()
         } else {
-            serde_json::from_slice(&body).map_err(|_| invalid_details())?
+            read_body(&body)?
         };
         let reason = body
             .reason
@@ -1955,7 +1965,7 @@ async fn reschedule(
     async {
         limit(&state, &headers, "reschedule", MANAGE_LIMIT).await?;
         let (workspace, managed) = open_booking(&state, &headers, &workspace, &booking_id).await?;
-        let body: RescheduleBody = serde_json::from_slice(&body).map_err(|_| invalid_details())?;
+        let body: RescheduleBody = read_body(&body)?;
         let (start, end) = span(&body.start_time, &body.end_time).ok_or_else(invalid_details)?;
         guard_state(&managed, false)?;
         // A page that is off or gone takes no more bookings.
@@ -2333,6 +2343,25 @@ mod tests {
         let mut odd = good;
         odd["timezone"] = json!("Mars/Base");
         assert_eq!(parse_create(&body(odd)).expect("valid").timezone, None);
+    }
+
+    #[test]
+    fn a_body_is_read_as_a_tree_then_as_the_request() {
+        let moved: RescheduleBody =
+            read_body(br#"{"startTime":"2030-03-05T09:30:00Z","endTime":"2030-03-05T10:00:00Z"}"#)
+                .expect("a request");
+        assert_eq!(moved.start_time, "2030-03-05T09:30:00Z");
+        let cancel: CancelBody = read_body(br#"{"reason":"Ill"}"#).expect("a request");
+        assert_eq!(cancel.reason.as_deref(), Some("Ill"));
+        for bad in [
+            &b""[..],
+            b"{",
+            b"not json",
+            br#"{"startTime":"2030-03-05T09:30:00Z"}"#,
+        ] {
+            let refused = read_body::<RescheduleBody>(bad).expect_err("refused");
+            assert_eq!(refused.status(), StatusCode::BAD_REQUEST, "{bad:?}");
+        }
     }
 
     #[test]
