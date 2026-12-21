@@ -67,8 +67,29 @@ describe('planChangeOffer', () => {
     expect(planChangeOffer(billing, account, now)).toEqual({
       paidBlock: null,
       payingThroughMollie: true,
+      dropsRenewal: false,
       comped: false,
     });
+  });
+
+  it('takes a renewal without a payment method for not paying through Mollie, and drops it on a comp', () => {
+    // A workspace that moved from Global, past its renewal with no card added.
+    const moved = { ...account, customerId: null, mandateId: null, mandateMethod: null, mandateLabel: null };
+    const ended = { ...billing, subscriptionStatus: 'past_due', currentPeriodEnd: '2026-12-01T00:00:00.000Z' };
+    expect(planChangeOffer(ended, moved, now)).toEqual({
+      paidBlock: 'not_paying',
+      payingThroughMollie: false,
+      dropsRenewal: true,
+      comped: false,
+    });
+    // A Mollie customer without a mandate can't be charged either.
+    expect(planChangeOffer(billing, { ...account, mandateId: null }, now)).toMatchObject({
+      payingThroughMollie: false,
+      dropsRenewal: true,
+    });
+    // Nothing renews: nothing to drop.
+    expect(planChangeOffer(billing, { ...moved, nextChargeAt: null }, now).dropsRenewal).toBe(false);
+    expect(planChangeOffer(billing, null, now).dropsRenewal).toBe(false);
   });
 
   it('offers only a comp without a running subscription on Mollie', () => {

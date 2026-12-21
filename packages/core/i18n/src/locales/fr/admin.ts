@@ -1945,6 +1945,7 @@ export const admin = {
         explain: 'Un forfait offert rend l’espace de travail gratuit : rien n’est facturé tant qu’il dure, et les crédits du forfait sont toujours attribués.',
         replaces: 'Ceci remplace le forfait offert qu’il a actuellement.',
         keepsPaidPlan: 'Il garde {plan} avec {seats} sièges ; les renouvellements ne facturent rien tant que le forfait offert dure.',
+        dropsRenewal: 'Il n’a pas de moyen de paiement chez Mollie : le forfait offert remplace donc son renouvellement du {date}. À la fin du forfait offert, le forfait se termine comme pour tout espace de travail qui ne paie pas.',
         until: 'Gratuit jusqu’au (facultatif)',
         untilHint: 'AAAA-MM-JJ. Laissez vide pour qu’il reste gratuit jusqu’à ce que vous mettiez fin au forfait offert.',
         submit: 'Offrir le forfait',
