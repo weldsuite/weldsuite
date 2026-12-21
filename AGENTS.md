@@ -85,6 +85,7 @@ Screens live in `apps/web/platform/app/<app code>/`, routes in
 | WeldAds | Ad campaigns, kept locally (no ad-platform connection) | `ads` |
 | WeldData | Lead database and enrichment | `data` |
 | WeldPanel | Product and web analytics, session recordings | `panel` |
+| WeldInsights | Cross-app dashboard of every installed app's headline numbers | none yet (the browser calls each app's analytics routes) |
 | WeldMerge | Pull requests and issues across Git providers | `merge` |
 | WeldPass | Secret vaults and team password manager | `pass` |
 | WeldConnect | Workflow automation | `connect`, `integrations` |

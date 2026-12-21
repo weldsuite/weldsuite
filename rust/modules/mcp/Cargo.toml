@@ -33,6 +33,7 @@ sea-orm = { workspace = true }
 weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
+weldsuite-insights-domain = { workspace = true }
 weldsuite-events = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt"] }
 

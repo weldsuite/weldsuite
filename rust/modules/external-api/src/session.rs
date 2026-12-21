@@ -10,6 +10,7 @@ use http::request::Parts;
 use serde::{Deserialize, Serialize};
 use weldsuite_db::{PgPool, Tenant};
 use weldsuite_kit::ApiError;
+use weldsuite_permissions::Grants;
 
 /// Whose key it is: a member's own (`personal`), the workspace's
 /// (`workspace`), or an installed app's token (`app`).
@@ -82,6 +83,16 @@ pub trait MemberScopeRule: Send + Sync {
     ) -> Result<(), String>;
     /// `hasScope(session.scopes, scope)` inside a route.
     fn holds(&self, scope: &str) -> bool;
+    /// The member's effective permissions, for a route whose answer follows
+    /// what the member may see in the app (`/v1/analytics`); `None` when the
+    /// rule has none to give, which such a route refuses.
+    fn grants(&self) -> Option<&Grants> {
+        None
+    }
+    /// Whether the member calls through the MCP server rather than a key.
+    fn through_mcp(&self) -> bool {
+        false
+    }
 }
 
 /// The member's scope rule, carried on its [`ApiSession`].

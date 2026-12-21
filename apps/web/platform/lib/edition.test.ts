@@ -155,7 +155,8 @@ describe('edition flags', () => {
   });
 
   it('maps no first-party app code to core by accident', () => {
-    const core = new Set(['welddrive', 'drive', 'weldsuite']);
+    // WeldInsights has no backend of its own: it calls each app's analytics routes.
+    const core = new Set(['welddrive', 'drive', 'weldsuite', 'weldinsights']);
     const codes = new Set([
       ...PERMISSION_APPS.map((app) => app.code),
       ...Object.keys(APP_CODE_ALIASES),

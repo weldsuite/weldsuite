@@ -11,6 +11,7 @@ publish.workspace = true
 [dependencies]
 weldsuite-i18n = { workspace = true }
 weldsuite-ai = { workspace = true }
+weldsuite-analytics = { workspace = true }
 weldsuite-auth = { workspace = true }
 weldsuite-bound-domain = { workspace = true }
 weldsuite-catalogs = { workspace = true }
@@ -22,6 +23,7 @@ weldsuite-desk-domain = { workspace = true }
 weldsuite-emails = { workspace = true }
 weldsuite-events = { workspace = true }
 weldsuite-flow-domain = { workspace = true }
+weldsuite-forms-domain = { workspace = true }
 weldsuite-forms-engine = { workspace = true }
 weldsuite-kit = { workspace = true }
 weldsuite-mail-domain = { workspace = true }
@@ -34,6 +36,7 @@ base64 = { workspace = true }
 form_urlencoded = { workspace = true }
 hex = { workspace = true }
 http = { workspace = true }
+jiff = { workspace = true }
 regex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -47,6 +50,7 @@ weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }
+tower = { workspace = true }
 
 [lints]
 workspace = true

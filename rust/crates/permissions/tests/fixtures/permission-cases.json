@@ -2848,6 +2848,7 @@
           "weldreach:analytics:read",
           "weldbound:analytics:read",
           "weldhr:analytics:read",
+          "weldinsights:dashboards:read",
           "weldpass:secrets:read"
         ],
         "role": "ADMIN",
@@ -3474,7 +3475,8 @@
       "weldmerge:analytics:read",
       "weldreach:analytics:read",
       "weldbound:analytics:read",
-      "weldhr:analytics:read"
+      "weldhr:analytics:read",
+      "weldinsights:dashboards:read"
     ],
     [
       "leads:read"

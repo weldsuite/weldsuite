@@ -115,6 +115,7 @@ import {
   Gauge,
   Bug,
   ScrollText,
+  ChartNoAxesCombined,
 } from 'lucide-react';
 import type { MenuGroupProps, AppLogo } from '@/components/app-sidebar-layout';
 import { HR_DASHBOARD_PERMISSIONS, MY_HR_GROUP_KEY, MY_HR_PATHS } from '@/app/weldhr/access';
@@ -217,6 +218,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           ...(isFeatureAvailable('stash-shipping')
             ? [{ title: t.navigation.moduleSidebar.weldstash.shipments, href: '/weldstash/shipments', icon: PackageSearch, permission: 'weldstash:parcels:read' }]
             : []),
+          { title: t.navigation.moduleSidebar.weldstash.analytics, href: '/weldstash/analytics', icon: BarChart3, permission: 'weldstash:analytics:read' },
         ],
       },
     ],
@@ -271,6 +273,7 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
         items: [
           { title: t.navigation.moduleSidebar.weldsign.envelopes, href: '/weldsign', icon: Signature, permission: 'sign_envelopes:read' },
           { title: t.navigation.moduleSidebar.weldsign.templates, href: '/weldsign/templates', icon: LayoutTemplate, permission: 'sign_templates:read' },
+          { title: t.navigation.moduleSidebar.weldsign.analytics, href: '/weldsign/analytics', icon: BarChart3, permission: 'weldsign:analytics:read' },
         ],
       },
     ],
@@ -367,7 +370,20 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
         group: t.navigation.moduleSidebar.groups.general,
         items: [
           { title: t.navigation.moduleSidebar.weldforms.forms, href: '/weldforms', icon: ClipboardList, permission: 'forms:read' },
+          { title: t.navigation.moduleSidebar.weldforms.analytics, href: '/weldforms/analytics', icon: BarChart3, permission: 'weldforms:analytics:read' },
         ],
+      },
+    ],
+  },
+  // WeldInsights: one dashboard page (the app itself is built under app/weldinsights).
+  weldinsights: {
+    appName: 'WeldInsights',
+    appIcon: ChartNoAxesCombined,
+    appLogo: getAppLogoConfig('weldinsights'),
+    getMenuItems: (t) => [
+      {
+        group: t.navigation.moduleSidebar.groups.general,
+        items: [{ title: t.navigation.moduleSidebar.weldinsights.dashboard, href: '/weldinsights', icon: LayoutDashboard, permission: 'weldinsights:dashboards:read' }],
       },
     ],
   },

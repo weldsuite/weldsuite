@@ -207,6 +207,15 @@ export const PERMISSION_APPS: readonly PermissionAppDefinition[] = [
     label: 'WeldHR',
     objects: ['employees', 'attendance', 'leave', 'declarations', 'absences', 'coaching', 'evaluations', 'announcements', 'payroll', 'companies', 'people', 'analytics'],
   },
+  {
+    // The cross-app dashboard of every installed app's headline numbers (ADR EVT-023).
+    // It reads each app's own analytics routes, so it holds no records of its own:
+    // `weldinsights:dashboards:read` opens the page, `<app>:analytics:read` decides
+    // which apps' numbers are on it.
+    code: 'weldinsights',
+    label: 'WeldInsights',
+    objects: ['dashboards'],
+  },
 ];
 
 /**

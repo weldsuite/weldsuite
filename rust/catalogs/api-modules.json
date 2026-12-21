@@ -357,6 +357,7 @@
       "/api/purchase-orders",
       "/api/putaway",
       "/api/replenishment",
+      "/api/stash-analytics",
       "/api/stock-adjustments",
       "/api/warehouse-locations",
       "/api/warehouse-zones",
@@ -669,7 +670,8 @@
     "devPort": 8823,
     "id": "sign",
     "prefixes": [
-      "/api/sign"
+      "/api/sign",
+      "/api/sign-analytics"
     ],
     "rust": true,
     "rustOnly": false,
@@ -743,6 +745,7 @@
     "id": "forms",
     "prefixes": [
       "/api/forms",
+      "/api/forms-analytics",
       "/public/forms"
     ],
     "rust": true,

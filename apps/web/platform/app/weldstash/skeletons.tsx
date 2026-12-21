@@ -1,4 +1,5 @@
 import {
+  DashboardPageSkeleton,
   DetailHeaderSkeleton,
   DetailPageSkeleton,
   FieldGridSkeleton,
@@ -9,6 +10,7 @@ import {
   TabsSkeleton,
   ToolbarSkeleton,
 } from '@weldsuite/ui/components/screen-skeleton';
+import { AnalyticsOverviewSkeleton } from '@weldsuite/ui/components/analytics-overview';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 
 /*
@@ -140,6 +142,17 @@ export function StashReplenishmentSkeleton() {
       </div>
       <TabsSkeleton count={2} className="mt-2 px-4" />
       <StashReplenishmentTabSkeleton />
+    </ScreenSkeleton>
+  );
+}
+
+/** Analytics (`/weldstash/analytics`): the title row with the range picker, then the overview's tiles, charts and breakdowns. */
+export function StashAnalyticsSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <DashboardPageSkeleton description={false} actions={2}>
+        <AnalyticsOverviewSkeleton />
+      </DashboardPageSkeleton>
     </ScreenSkeleton>
   );
 }

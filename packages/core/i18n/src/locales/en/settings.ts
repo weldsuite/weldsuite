@@ -3798,7 +3798,7 @@ export const settings = {
         },
         appAnalytics: {
           name: 'App analytics',
-          description: 'Every app\'s Analytics overview and metrics; numbers count only what the key\'s owner can see',
+          description: 'Every app\'s Analytics metrics; a personal key counts only what its owner can see, a workspace key the whole workspace',
         },
         auditLogs: {
           name: 'Audit log',

@@ -100,6 +100,7 @@ import { weldstashPurchasing } from './weldstash-purchasing';
 import { weldstashReplenishment } from './weldstash-replenishment';
 import { uiLibrary } from './ui-library';
 import { analytics } from './analytics';
+import { weldinsights } from './weldinsights';
 import { platformShell } from './platform-shell';
 import { weldcall } from './weldcall';
 import { weldagent } from './weldagent';
@@ -206,6 +207,7 @@ export const fr = {
   weldstashReplenishment,
   uiLibrary,
   analytics,
+  weldinsights,
   platformShell,
   weldcall,
   weldagent,

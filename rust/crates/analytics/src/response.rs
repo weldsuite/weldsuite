@@ -145,6 +145,16 @@ pub struct MetricAsk {
 }
 
 impl MetricAsk {
+    /// The total of `id`, ungrouped and unfiltered.
+    pub fn total(id: impl Into<String>) -> Self {
+        Self {
+            id: id.into(),
+            group_by: None,
+            limit: None,
+            filters: BTreeMap::new(),
+        }
+    }
+
     /// The breakdown limit, checked: 10 when left out.
     pub fn limit(&self) -> Result<usize, AnalyticsError> {
         match self.limit {
@@ -165,6 +175,11 @@ pub struct MetricsRequest {
     pub range: Option<String>,
     #[serde(default)]
     pub compare: Option<bool>,
+    /// Also the catalogue's headline metrics, as totals, before `metrics`:
+    /// what WeldInsights shows of the app, without naming its metric ids.
+    #[serde(default)]
+    pub headlines: bool,
+    #[serde(default)]
     pub metrics: Vec<MetricAsk>,
 }
 
@@ -174,14 +189,30 @@ impl MetricsRequest {
         self.compare.unwrap_or(true)
     }
 
-    /// From 1 to [`MAX_METRICS`] metrics. A metric's own mistakes (an
-    /// unknown id, a grouping or filter it doesn't take) are answered in its
-    /// own entry, so one bad entry doesn't lose the others.
+    /// Up to [`MAX_METRICS`] metrics, and at least one or the headlines. A
+    /// metric's own mistakes (an unknown id, a grouping or filter it doesn't
+    /// take) are answered in its own entry, so one bad entry doesn't lose the
+    /// others.
     pub fn check(&self) -> Result<(), AnalyticsError> {
-        if self.metrics.is_empty() || self.metrics.len() > MAX_METRICS {
+        if (self.metrics.is_empty() && !self.headlines) || self.metrics.len() > MAX_METRICS {
             return Err(AnalyticsError::MetricCount);
         }
         Ok(())
+    }
+
+    /// The metrics to answer, in order: the `headlines` asked for (each as a
+    /// total, unless `metrics` lists it too), then `metrics`.
+    pub fn asks<'a>(&self, headlines: impl IntoIterator<Item = &'a str>) -> Vec<MetricAsk> {
+        let mut asks = Vec::with_capacity(self.metrics.len() + 4);
+        if self.headlines {
+            for id in headlines {
+                if !self.metrics.iter().any(|ask| ask.id == id) {
+                    asks.push(MetricAsk::total(id));
+                }
+            }
+        }
+        asks.extend(self.metrics.iter().cloned());
+        asks
     }
 }
 
@@ -300,6 +331,28 @@ mod tests {
         let empty: MetricsRequest =
             serde_json::from_value(json!({ "metrics": [] })).expect("a request");
         assert_eq!(empty.check().expect_err("refused").code(), "BAD_REQUEST");
+        let nothing: MetricsRequest = serde_json::from_value(json!({})).expect("a request");
+        assert!(nothing.check().is_err());
+
+        // WeldInsights asks for the headlines without naming them; one
+        // listed too keeps its own grouping and comes once.
+        let headlines: MetricsRequest = serde_json::from_value(json!({
+            "headlines": true,
+            "metrics": [{ "id": "crm.won_value", "groupBy": "owner" }],
+        }))
+        .expect("a request");
+        assert!(headlines.check().is_ok());
+        let asks = headlines.asks(["crm.deals_won", "crm.won_value"]);
+        let ids: Vec<&str> = asks.iter().map(|ask| ask.id.as_str()).collect();
+        assert_eq!(ids, ["crm.deals_won", "crm.won_value"]);
+        assert_eq!(asks[0], MetricAsk::total("crm.deals_won"));
+        assert_eq!(asks[1].group_by.as_deref(), Some("owner"));
+        let only: MetricsRequest =
+            serde_json::from_value(json!({ "headlines": true })).expect("a request");
+        assert!(only.check().is_ok());
+        assert_eq!(only.asks(["crm.deals_won"]).len(), 1);
+        // Headlines not asked for: none added.
+        assert_eq!(request.asks(["crm.deals_won"]).len(), 2);
         for limit in [0, 101, -1] {
             let ask: MetricAsk =
                 serde_json::from_value(json!({ "id": "a", "limit": limit })).expect("an ask");

@@ -173,6 +173,7 @@ export const navigation = {
         purchaseOrders: 'Inkooporders',
         replenishment: 'Aanvulling',
         shipments: 'Zendingen',
+        analytics: 'Analyse',
       },
       welddata: {
         findLeads: 'Leads zoeken',
@@ -189,6 +190,7 @@ export const navigation = {
       weldsign: {
         envelopes: 'Ondertekenverzoeken',
         templates: 'Sjablonen',
+        analytics: 'Analyse',
       },
       weldpanel: {
         overview: 'Overzicht',
@@ -227,6 +229,7 @@ export const navigation = {
       weldforms: {
         forms: 'Formulieren',
         settings: 'Instellingen',
+        analytics: 'Analyse',
       },
       weldmerge: {
         inbox: 'Inbox',
@@ -239,6 +242,9 @@ export const navigation = {
       },
       weldslides: {
         presentations: 'Presentaties',
+      },
+      weldinsights: {
+        dashboard: 'Dashboard',
       },
       weldbound: {
         overview: 'Overzicht',

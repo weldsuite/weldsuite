@@ -3688,7 +3688,7 @@ export const settings = {
       },
       appAnalytics: {
         name: 'Analíticas de las apps',
-        description: 'El resumen de analíticas y las métricas de cada app; las cifras solo cuentan lo que el propietario de la clave puede ver',
+        description: 'Las métricas de analíticas de cada app; una clave personal solo cuenta lo que su propietario puede ver, una clave del espacio de trabajo cuenta todo el espacio',
       },
       auditLogs: {
         name: 'Registro de auditoría',

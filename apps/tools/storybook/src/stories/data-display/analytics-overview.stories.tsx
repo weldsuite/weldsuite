@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { BarChart3, Clock, Euro, Percent, Users } from 'lucide-react';
@@ -52,7 +52,7 @@ const SOURCES = [
   { key: 'mail', label: 'Email', value: 120, display: '120' },
 ];
 
-function Page({ notice = false }: Readonly<{ notice?: boolean }>) {
+function Page({ notice = false, footer }: Readonly<{ notice?: boolean; footer?: ReactNode }>) {
   const [range, setRange] = useState('last_30_days');
   const [compare, setCompare] = useState(true);
   return (
@@ -70,6 +70,7 @@ function Page({ notice = false }: Readonly<{ notice?: boolean }>) {
           />
         }
         asOf={<AsOfStamp asOf={new Date().toISOString()} onRefresh={() => undefined} />}
+        footer={footer}
         notice={notice ? <InfoBanner variant="warning">Your plan keeps 30 days of history, so the range starts later.</InfoBanner> : undefined}
         kpis={
           <KpiRow
@@ -124,6 +125,21 @@ export const Default: Story = { render: () => <Page /> };
 
 /** The plan's history window cut the start of the range. */
 export const WithNotice: Story = { render: () => <Page notice /> };
+
+/** A quiet link under the page, such as the one to the cross-app dashboard. */
+export const WithFooter: Story = {
+  render: () => (
+    <Page
+      footer={
+        <p className="text-sm text-muted-foreground">
+          <a className="underline underline-offset-4 hover:text-foreground" href="#insights">
+            See every app&apos;s numbers in WeldInsights
+          </a>
+        </p>
+      }
+    />
+  ),
+};
 
 export const Loading: Story = {
   render: () => (

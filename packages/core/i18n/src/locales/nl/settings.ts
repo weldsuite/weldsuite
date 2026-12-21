@@ -3793,7 +3793,7 @@ export const settings = {
         },
         appAnalytics: {
           name: 'App-analyse',
-          description: 'De analyseoverzichten en cijfers van elke app; cijfers tellen alleen wat de eigenaar van de sleutel kan zien',
+          description: 'De analysecijfers van elke app; een persoonlijke sleutel telt alleen wat de eigenaar kan zien, een werkruimtesleutel de hele werkruimte',
         },
         auditLogs: {
           name: 'Auditlogboek',

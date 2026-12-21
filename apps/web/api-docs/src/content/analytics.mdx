@@ -1,0 +1,260 @@
+export const metadata = {
+  title: 'App analytics',
+  description:
+    'Read the business numbers of WeldSuite apps through the external API: the metric catalogue of WeldCRM, WeldMail, WeldStash, WeldForms and WeldSign, and any metric as a total, a series or a breakdown.',
+}
+
+# App analytics
+
+Every app with an Analytics page counts its numbers from one metric catalogue: won deals and pipeline in WeldCRM, mail received and reply times in WeldMail, stock and picking in WeldStash, responses in WeldForms, signature requests in WeldSign. Through the API an integration lists those metrics and reads any of them for a date range: as a total compared with the previous period, as a series by day, week or month, or broken down by a dimension such as owner or warehouse. Everything is read-only and requires the `analytics:read` scope. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+---
+
+## Who a key reads as
+
+The numbers follow access, as on the app's own Analytics page:
+
+- **A personal key** acts as its owner. It reads an app's metrics only when the owner has that app's analytics permission (`weldcrm:analytics:read`, `weldstash:analytics:read`, …), and the numbers count only the records the owner can see in the app: a sales rep's own deals, the mailboxes they may open, the forms whose responses they may read, the signature requests they sent. An app the owner may not read answers `403 FORBIDDEN`.
+- **A workspace key** (and an app token) counts the whole workspace of every app with analytics. In WeldMail that is the shared mailboxes; nobody's personal mailbox.
+
+Days, weeks and months are cut in the workspace's time zone. In a partner-managed workspace, an app the workspace is not licensed for answers `403 APP_NOT_LICENSED`.
+
+---
+
+## The metric model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">`<app>.<name>`, e.g. `crm.won_value` or `stash.units_out`.</Property>
+  <Property name="app" type="string">The app: `weldcrm`, `weldmail`, `weldstash`, `weldforms` or `weldsign`.</Property>
+  <Property name="labelKey" type="string">The key of the metric's label in WeldSuite's translations.</Property>
+  <Property name="description" type="string">What the metric counts, in one sentence.</Property>
+  <Property name="kind" type="string">`count`, `money`, `ratio` or `duration`; it decides the shape of each value.</Property>
+  <Property name="polarity" type="string">`higher_is_better`, `lower_is_better` or `neutral`: which way a change is good.</Property>
+  <Property name="buckets" type="string[]">The buckets a series of it can use (`day`, `week`, `month`, …). Empty for a metric that is a value right now.</Property>
+  <Property name="dimensions" type="string[]">What a breakdown of it can group by (`owner`, `stage`, `warehouse`, `form`, …).</Property>
+  <Property name="filters" type="string[]">The filters it reads (`pipelineId`, `warehouseId`, …). Any other answers `400 BAD_FILTER`.</Property>
+  <Property name="compare" type="boolean">Whether it is compared with the previous period. A metric that is a value right now (open pipeline, stock value, outstanding requests) is not.</Property>
+  <Property name="source" type="string">`live`: read from the workspace's data when asked.</Property>
+  <Property name="headline" type="boolean">One of the three or four numbers that stand for the app on the WeldInsights dashboard.</Property>
+</Properties>
+
+### Values
+
+A value has the metric's `kind`:
+
+<Properties>
+  <Property name="count" type="value">`{ "kind": "count", "value": 42 }`.</Property>
+  <Property name="money" type="value">`{ "kind": "money", "totals": [{ "currency": "EUR", "minor": 1250000 }] }`: per currency, in minor units (cents), the largest total first. Amounts in different currencies are never added up.</Property>
+  <Property name="ratio" type="value">`{ "kind": "ratio", "numerator": 12, "denominator": 40, "value": 0.3 }`; `value` is `null` when there is no denominator.</Property>
+  <Property name="duration" type="value">`{ "kind": "duration", "medianSeconds": 5400, "averageSeconds": 7200, "count": 18 }`; the seconds are `null` when nothing was measured.</Property>
+</Properties>
+
+### Ranges
+
+`range` is a preset: `today`, `yesterday`, `last_7_days`, `last_14_days`, `last_30_days` (the default), `last_90_days`, `last_180_days`, `last_365_days`, `this_week`, `last_week`, `this_month`, `last_month`, `this_quarter`, `last_quarter`, `this_year`, `last_year` or `all_time`; or days, `2026-11-01..2026-11-30`, both included. The answer's `range` says which days were counted, in which time zone, and the period compared with.
+
+---
+
+## List the metrics {{ tag: 'GET', label: '/v1/analytics/metrics' }}
+
+<Row>
+  <Col>
+
+    The metric catalogue of every app the key may read, or of one.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="app" type="string">Only this app: `weldcrm`, `weldmail`, `weldstash`, `weldforms` or `weldsign`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/analytics/metrics">
+
+    ```bash {{ title: 'cURL' }}
+    curl "https://api.weldsuite.eu/v1/analytics/metrics?app=weldstash" \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "app": "weldstash",
+          "metrics": [
+            {
+              "id": "stash.units_out",
+              "app": "weldstash",
+              "labelKey": "stash.unitsOut",
+              "description": "Units that left stock: shipped, damaged or removed by hand; moves between your own warehouses are left out.",
+              "kind": "count",
+              "polarity": "neutral",
+              "buckets": ["day", "week", "month"],
+              "dimensions": ["warehouse", "type"],
+              "filters": ["warehouseId"],
+              "compare": true,
+              "source": "live",
+              "headline": true
+            }
+          ]
+        }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Read a metric {{ tag: 'GET', label: '/v1/analytics/metrics/:id' }}
+
+<Row>
+  <Col>
+
+    One metric for a range: its total and the change against the previous period of the same length, a series, or a breakdown. Every query parameter other than the four below is one of the metric's filters, e.g. `pipelineId=pl_abc123`.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="range" type="string">A preset or `from..to`; `last_30_days` when left out.</Property>
+      <Property name="compare" type="boolean">`false` leaves out the previous period. Default `true`.</Property>
+      <Property name="groupBy" type="string">`day`, `week` or `month` for a series, or one of the metric's dimensions for a breakdown. The total alone when left out.</Property>
+      <Property name="limit" type="integer">At most this many rows in a breakdown, 1 to 100 (default 10); the rest are added up in `other`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/analytics/metrics/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl "https://api.weldsuite.eu/v1/analytics/metrics/crm.won_value?range=this_quarter&groupBy=owner&limit=5" \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "app": "weldcrm",
+        "asOf": "2026-12-21T09:30:00Z",
+        "range": {
+          "key": "this_quarter",
+          "from": "2026-10-01",
+          "to": "2026-12-31",
+          "timeZone": "Europe/Amsterdam",
+          "bucket": "week",
+          "previous": { "from": "2026-07-01", "to": "2026-09-30" },
+          "limited": false
+        },
+        "metrics": [{ "id": "crm.won_value", "kind": "money", "...": "..." }],
+        "results": [
+          {
+            "id": "crm.won_value",
+            "value": { "kind": "money", "totals": [{ "currency": "EUR", "minor": 4820000 }] },
+            "previous": { "kind": "money", "totals": [{ "currency": "EUR", "minor": 3910000 }] },
+            "change": { "direction": "up", "percent": 23.3, "good": true },
+            "series": null,
+            "breakdown": {
+              "metric": "crm.won_value",
+              "dimension": "owner",
+              "rows": [
+                {
+                  "key": "user_abc123",
+                  "label": "Sanne de Vries",
+                  "value": { "kind": "money", "totals": [{ "currency": "EUR", "minor": 2100000 }] },
+                  "previous": { "kind": "money", "totals": [{ "currency": "EUR", "minor": 1500000 }] }
+                }
+              ],
+              "other": null
+            },
+            "error": null
+          }
+        ]
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Read several metrics {{ tag: 'POST', label: '/v1/analytics/query' }}
+
+<Row>
+  <Col>
+
+    Up to 25 metrics of one app in one call, each with its own grouping, limit and filters. A metric that fails carries its own `error` and the others are still answered.
+
+    ### Body
+
+    <Properties>
+      <Property name="app" type="string">The app. May be left out when the metric ids name it.</Property>
+      <Property name="range" type="string">A preset or `from..to`; `last_30_days` when left out.</Property>
+      <Property name="compare" type="boolean">`false` leaves out the previous period. Default `true`.</Property>
+      <Property name="headlines" type="boolean">Also the app's headline metrics, as totals, before the ones listed: what WeldInsights shows of the app.</Property>
+      <Property name="metrics" type="object[]">`{ id, groupBy?, limit?, filters? }` per metric; `filters` is an object such as `{ "warehouseId": "wh_abc123" }`.</Property>
+    </Properties>
+
+    Every metric must be of the same app; ask one app at a time. An unknown metric answers `400 UNKNOWN_METRIC`, a grouping it does not take `400 BAD_GROUPING`.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/analytics/query">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/analytics/query \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "range": "last_30_days",
+        "metrics": [
+          { "id": "stash.units_out", "groupBy": "week" },
+          { "id": "stash.low_stock_items", "groupBy": "warehouse" }
+        ]
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "app": "weldstash",
+        "asOf": "2026-12-21T09:30:00Z",
+        "range": { "key": "last_30_days", "from": "2026-11-22", "to": "2026-12-21", "...": "..." },
+        "metrics": [{ "id": "stash.units_out", "...": "..." }, { "id": "stash.low_stock_items", "...": "..." }],
+        "results": [
+          {
+            "id": "stash.units_out",
+            "value": { "kind": "count", "value": 1840 },
+            "previous": { "kind": "count", "value": 1610 },
+            "change": { "direction": "up", "percent": 14.3, "good": null },
+            "series": {
+              "metric": "stash.units_out",
+              "bucket": "week",
+              "points": [{ "start": "2026-11-16", "value": { "kind": "count", "value": 312 } }],
+              "previous": [{ "start": "2026-10-19", "value": { "kind": "count", "value": 280 } }]
+            },
+            "breakdown": null,
+            "error": null
+          }
+        ]
+      }
+    }
+    ```
+
+  </Col>
+</Row>

@@ -72,6 +72,7 @@ export const RESERVED_WORKSPACE_SLUGS: readonly string[] = [
   'weldforms',
   'weldhost',
   'weldhr',
+  'weldinsights',
   'weldknow',
   'weldmail',
   'weldmeet',

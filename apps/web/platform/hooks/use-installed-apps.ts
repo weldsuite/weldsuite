@@ -38,6 +38,7 @@ const APP_NAMES: Record<string, string> = {
   weldsign: 'WeldSign',
   weldpanel: 'WeldPanel',
   weldmerge: 'WeldMerge',
+  weldinsights: 'WeldInsights',
   weldforms: 'WeldForms',
   welddocs: 'WeldDocs',
   weldboard: 'WeldBoard',

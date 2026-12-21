@@ -225,13 +225,20 @@ export const analyticsMetricQuerySchema = z.object({
 });
 export type AnalyticsMetricQuery = z.infer<typeof analyticsMetricQuerySchema>;
 
-/** The body of `POST /api/<app>-analytics/metrics`. */
-export const analyticsMetricsRequestSchema = z.object({
-  range: analyticsRangeParamSchema.optional(),
-  /** Compare with the previous period of the same length (default true). */
-  compare: z.boolean().optional(),
-  metrics: z.array(analyticsMetricQuerySchema).min(1).max(25),
-});
+/** The body of `POST /api/<app>-analytics/metrics`: some metrics, the app's headline metrics, or both. */
+export const analyticsMetricsRequestSchema = z
+  .object({
+    range: analyticsRangeParamSchema.optional(),
+    /** Compare with the previous period of the same length (default true). */
+    compare: z.boolean().optional(),
+    /** Also the app's headline metrics, as totals, before `metrics` (what WeldInsights shows). */
+    headlines: z.boolean().optional(),
+    metrics: z.array(analyticsMetricQuerySchema).max(25).optional(),
+  })
+  .refine((request) => request.headlines === true || (request.metrics?.length ?? 0) > 0, {
+    message: 'Ask for at least one metric, or for the headlines',
+    path: ['metrics'],
+  });
 export type AnalyticsMetricsRequest = z.infer<typeof analyticsMetricsRequestSchema>;
 
 /** One metric's answer; `error` set and the rest empty when that metric failed. */

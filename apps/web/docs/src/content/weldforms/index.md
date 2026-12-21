@@ -45,3 +45,4 @@ Both run the same logic, so you can switch while you build and check the result 
 | [Integrations](/weldforms/integrations) | CRM, Desk, Flow, Sheets, WeldConnect and webhooks |
 | [Limits and quota](/weldforms/limits-and-quota) | Monthly responses and what happens at the limit |
 | [Privacy and safety](/weldforms/privacy-and-safety) | Sensitive fields, partial responses, receipts and abuse |
+| [Analytics](/weldforms/analytics) | Responses, starts, completion rate and time to complete, per form and source |

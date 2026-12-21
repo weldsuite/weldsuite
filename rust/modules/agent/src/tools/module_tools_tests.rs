@@ -251,6 +251,8 @@ fn the_catalog_is_the_global_one_without_the_in_sandbox_tools() {
             "merge.list_findings",
             "merge.get_finding",
             "merge.update_finding",
+            "analytics.list_metrics",
+            "analytics.get_metric",
             "agent.show_chart",
             "agent.show_stats",
             "agent.show_table",
@@ -273,7 +275,7 @@ fn the_catalog_is_the_global_one_without_the_in_sandbox_tools() {
     assert!(!ids.contains(&"sandbox.exec"));
     assert!(!ids.contains(&"web.search"));
     let permissions = super::list_tool_permissions();
-    assert_eq!(permissions.len(), 25, "{permissions:?}");
+    assert_eq!(permissions.len(), 26, "{permissions:?}");
     assert!(!permissions.iter().any(|p| p == "computer:use"));
     // The model is still offered the sandbox tools.
     assert!(
@@ -300,6 +302,7 @@ fn every_global_tool_is_in_the_registry() {
         "merge_issues:read",
         "merge_pull_requests:review",
         "merge_connections:read",
+        "analytics:read",
         "browser:use",
     ] {
         assert!(permissions.iter().any(|p| p == key), "{key}");

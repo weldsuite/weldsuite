@@ -423,6 +423,8 @@ const APP_MODULE_OVERRIDES: Readonly<Record<string, ApiModuleId>> = {
   weldagent: 'agent',
   agent: 'agent',
   welddrive: 'core',
+  // WeldInsights has no backend of its own: the browser calls each app's analytics routes.
+  weldinsights: 'core',
   weldsuite: 'core',
 };
 

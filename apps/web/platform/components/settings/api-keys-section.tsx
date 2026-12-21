@@ -146,7 +146,7 @@ const PERMISSION_ENTITIES = [
   { entityKey: 'panelAnalytics', group: 'weldpanel', scopes: ro('panel') },
   // App analytics: every app's overview and metrics, read only (`/v1/analytics`,
   // ADR EVT-023; served from phase 8 of weldsuite-documentation/plans/app-analytics.md).
-  // A personal key's numbers count only what its owner can see.
+  // A personal key's numbers count only what its owner can see; a workspace key's, the whole workspace.
   { entityKey: 'appAnalytics', group: 'analytics', scopes: ro('analytics') },
   // Settings
   { entityKey: 'settings', group: 'settings', scopes: ro('settings') },

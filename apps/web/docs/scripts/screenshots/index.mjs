@@ -22,6 +22,7 @@ import welddesk from './welddesk.mjs'
 import welddocs from './welddocs.mjs'
 import welddrive from './welddrive.mjs'
 import weldflow from './weldflow.mjs'
+import weldforms from './weldforms.mjs'
 import weldhr from './weldhr.mjs'
 import weldknow from './weldknow.mjs'
 import weldmail from './weldmail.mjs'
@@ -56,6 +57,7 @@ export const moduleShots = [
   ...welddocs,
   ...welddrive,
   ...weldflow,
+  ...weldforms,
   ...weldhr,
   ...weldknow,
   ...weldmail,

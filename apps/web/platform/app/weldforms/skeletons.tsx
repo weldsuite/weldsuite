@@ -1,5 +1,6 @@
 import {
   CardGridSkeleton,
+  DashboardPageSkeleton,
   FormSkeleton,
   KpiGridSkeleton,
   ScreenSkeleton,
@@ -9,6 +10,7 @@ import {
   TabsSkeleton,
   ToolbarSkeleton,
 } from '@weldsuite/ui/components/screen-skeleton';
+import { AnalyticsOverviewSkeleton } from '@weldsuite/ui/components/analytics-overview';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { cn } from '@/lib/utils';
 import { MatchedScreenSkeleton } from '@/components/route-pending-skeleton';
@@ -229,6 +231,17 @@ export function WeldformsFillSkeleton() {
         <Skeleton className="h-8 w-64 max-w-full" />
         <FormSkeleton fields={3} />
       </div>
+    </ScreenSkeleton>
+  );
+}
+
+/** Analytics (`/weldforms/analytics`): the title row with the range picker, then the overview's tiles, charts and breakdowns. */
+export function WeldformsAnalyticsSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <DashboardPageSkeleton description={false} actions={2}>
+        <AnalyticsOverviewSkeleton />
+      </DashboardPageSkeleton>
     </ScreenSkeleton>
   );
 }

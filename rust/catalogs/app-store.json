@@ -1273,6 +1273,62 @@
   },
   {
     "category": "Productivity",
+    "code": "weldinsights",
+    "contactUrl": "mailto:support@weldsuite.eu",
+    "description": "One dashboard with the headline numbers of every WeldSuite app you use, next to the previous period.",
+    "documentationUrl": "https://help.weldsuite.eu/weldinsights",
+    "features": [
+      "The headline numbers of every installed app on one dashboard",
+      "The same range presets as each app’s Analytics, with the change against the previous period",
+      "A link from every section to that app’s full Analytics page",
+      "Only the apps you can open and whose Analytics you may read",
+      "Each app loads on its own, so a slow app never holds up the others",
+      "Not for website analytics: that is WeldPanel"
+    ],
+    "howItWorks": [
+      {
+        "description": "Add it from the App Store; it is available on every plan.",
+        "title": "Install WeldInsights"
+      },
+      {
+        "description": "One section per app you use, with its headline numbers.",
+        "title": "Open the dashboard"
+      },
+      {
+        "description": "Today, last 30 days, this quarter or your own dates, compared with the previous period.",
+        "title": "Pick a range"
+      },
+      {
+        "description": "Follow a section’s link to the app’s own Analytics page.",
+        "title": "Go deeper"
+      }
+    ],
+    "icon": "ChartNoAxesCombined",
+    "name": "WeldInsights",
+    "overview": "WeldInsights puts the headline numbers of your WeldSuite apps on one page: won deals in WeldCRM, mail sent in WeldMail, stock moved in WeldStash, form submissions in WeldForms, signed documents in WeldSign. Pick a range once and every app answers for it, each with its change against the previous period and a link to that app’s own Analytics page for the detail. You only see the apps you can open and whose Analytics you may read, and each number counts only the records you can already see. Not to be confused with WeldPanel: WeldPanel measures the visitors of your website or app, WeldInsights measures your own business inside WeldSuite.",
+    "path": "/weldinsights",
+    "provider": "WeldSuite",
+    "releasedAt": "2026-12-21",
+    "screenshots": [
+      {
+        "alt": "The Velvoort Cycles dashboard: the headline numbers of WeldCRM, WeldMail and WeldStash over the last 30 days, each with its change",
+        "url": "/app-store/weldinsights/1.webp"
+      },
+      {
+        "alt": "The dashboard for this quarter, with the range picker open and the comparison with the previous quarter",
+        "url": "/app-store/weldinsights/2.webp"
+      },
+      {
+        "alt": "The WeldForms and WeldSign sections, each with a link to its own Analytics page",
+        "url": "/app-store/weldinsights/3.webp"
+      }
+    ],
+    "verified": true,
+    "version": "0.1.0",
+    "websiteUrl": "https://weldsuite.eu"
+  },
+  {
+    "category": "Productivity",
     "code": "weldboard",
     "contactUrl": "mailto:support@weldsuite.eu",
     "description": "Sketch ideas together on an online whiteboard with sticky notes, shapes and ready made templates.",

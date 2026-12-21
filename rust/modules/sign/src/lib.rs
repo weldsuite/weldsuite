@@ -9,11 +9,15 @@
 //! lifecycle sweep (`weldsuite cron sign-lifecycle`), and the signer
 //! portal's operations at `/public/sign-portal` (ADR FE-017, [`portal_router`]).
 //!
+//! `/api/sign-analytics` ([`analytics_router`]) serves the Analytics overview
+//! (ADR EVT-023): sent, completed, declined, time to sign and outstanding.
+//!
 //! Who sees what: without `sign_envelopes:manage` a member sees the envelopes
 //! they sent and the sent requests they are a recipient of (by email); one
 //! they may not see is a 404. Only the owner changes an envelope, and only a
 //! draft (409 otherwise). Templates belong to the workspace.
 
+mod analytics;
 mod documents;
 mod eidas;
 mod envelopes;
@@ -37,6 +41,8 @@ mod standard_fonts;
 mod sweep;
 mod templates;
 
+/// `/api/sign-analytics`: nest it next to [`router`], under `/api`.
+pub use analytics::router as analytics_router;
 pub use eidas::{Eidas, PRICING_KEY};
 pub use finalize::{
     BuiltPdf, FINALIZE_JOB, FinalizeJob, FinalizeParams, TenantRef, TenantResolver,

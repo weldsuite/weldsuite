@@ -163,7 +163,12 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
                 master: state.workspaces.master().clone(),
                 services: sign.services(),
             });
-        router.nest("/sign", weldsuite_sign::router(sign, &state.permissions))
+        router
+            .nest(
+                "/sign-analytics",
+                weldsuite_sign::analytics_router(sign.clone(), &state.permissions),
+            )
+            .nest("/sign", weldsuite_sign::router(sign, &state.permissions))
     } else {
         router
     };
@@ -785,7 +790,12 @@ fn forms(router: Router<AppState>, state: &AppState) -> Router<AppState> {
             request: http::Extensions::new(),
             steps: weldsuite_forms::process_steps(),
         });
-    router.nest("/forms", weldsuite_forms::router(forms, &state.permissions))
+    router
+        .nest(
+            "/forms-analytics",
+            weldsuite_forms::analytics_router(forms.clone(), &state.permissions),
+        )
+        .nest("/forms", weldsuite_forms::router(forms, &state.permissions))
 }
 
 /// WeldForms' handle on the app: the master database, the buckets, the cache

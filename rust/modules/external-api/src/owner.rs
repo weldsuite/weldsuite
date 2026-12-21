@@ -308,6 +308,10 @@ impl MemberScopeRule for OwnerRule {
     fn holds(&self, scope: &str) -> bool {
         has_scope(&self.scopes, scope) && owner_may(&self.grants, scope, None, None)
     }
+
+    fn grants(&self) -> Option<&Grants> {
+        Some(&self.grants)
+    }
 }
 
 #[cfg(test)]
