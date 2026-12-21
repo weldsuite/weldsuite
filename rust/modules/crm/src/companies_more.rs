@@ -317,7 +317,8 @@ async fn import_one(
     if norm(record.get("name")).is_empty() {
         return Ok(Some("Missing required field: name".to_owned()));
     }
-    let row = service::insert_imported(db, record, Some(&caller.user_id)).await?;
+    let row =
+        service::insert_imported(db, record, Some(&caller.user_id), &statuses.default).await?;
     index(by_code, by_email, &row);
     let id = row
         .get("id")

@@ -115,6 +115,8 @@ async fn a_new_company_gets_the_first_status() {
     .expect("first status");
 
     assert_eq!(default_status(&db).await.expect("default"), slug);
+    let lookup = load_status_lookup(&db).await.expect("lookup");
+    assert_eq!(lookup.default, slug);
     let mut input = Map::new();
     input.insert("name".into(), json!(format!("Statusless {tag}")));
     let company = weldsuite_crm_domain::companies::create_company(&db, &input, None)

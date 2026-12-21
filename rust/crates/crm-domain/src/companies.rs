@@ -1065,13 +1065,19 @@ pub async fn status_lookup(db: &PgPool) -> DomainResult<StatusLookup> {
 }
 
 /// Insert a company for the importer (`importAsNew`'s `insertCompanyRow`).
+/// A row without a status gets `default_status`, read once per import
+/// (`StatusLookup::default`) rather than once per row.
 pub async fn insert_imported(
     db: &PgPool,
     record: &Map<String, Value>,
     owner: Option<&str>,
+    default_status: &str,
 ) -> DomainResult<Value> {
     let mut input = record.clone();
     input.insert("ownerId".into(), owner.map_or(Value::Null, |o| json!(o)));
+    if input.get("status").is_none_or(Value::is_null) && !default_status.is_empty() {
+        input.insert("status".into(), json!(default_status));
+    }
     let created = insert_company_row(db, &input, owner).await?;
     let id = created
         .get("id")

@@ -968,22 +968,15 @@ async fn create_customer(
                 input.insert(key.to_owned(), value.clone());
             }
         }
-        // A chosen status must still exist; the default falls back to the
-        // workspace's first status once the workspace deleted `active`.
-        let status = match customer
+        // The step's status (`active` unless the editor picked another),
+        // or the workspace's first status once the workspace deleted it, so
+        // a step saved before the deletion keeps working.
+        let wanted = customer
             .get("status")
             .and_then(Value::as_str)
             .filter(|s| !s.is_empty())
-        {
-            Some(status) => status.to_owned(),
-            None => {
-                weldsuite_crm_domain::customer_statuses::status_or_default(
-                    db,
-                    DEFAULT_CUSTOMER_STATUS,
-                )
-                .await?
-            }
-        };
+            .unwrap_or(DEFAULT_CUSTOMER_STATUS);
+        let status = weldsuite_crm_domain::customer_statuses::status_or_default(db, wanted).await?;
         input.insert("status".into(), json!(status));
         input.insert("source".into(), json!("weldconnect"));
         put(&mut input, "ownerId", owner_id);
