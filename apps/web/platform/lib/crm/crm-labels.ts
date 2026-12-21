@@ -51,7 +51,37 @@ export function translateColumnNames<TEntity>(
   });
 }
 
-/** Slugs of the statuses every workspace has: their names are translated, a custom status keeps its own. */
+/**
+ * The customer statuses every workspace starts with, by slug, with the English
+ * name the server gives them (`weldsuite_crm_domain::customer_statuses`). A
+ * workspace can rename, recolour, reorder or delete them; only the slug is
+ * fixed.
+ */
+export const BUILT_IN_STATUS_NAMES: Readonly<Record<string, string>> = {
+  prospect: 'Prospect', // i18n-ignore: the stored name, compared, never shown
+  active: 'Active', // i18n-ignore: the stored name, compared, never shown
+  inactive: 'Inactive', // i18n-ignore: the stored name, compared, never shown
+  churned: 'Churned', // i18n-ignore: the stored name, compared, never shown
+  blacklisted: 'Blacklisted', // i18n-ignore: the stored name, compared, never shown
+};
+
+/** Whether a workspace status is one of the built-in ones, whose slug can't be changed. */
+export function isBuiltInStatus(slug: string): boolean {
+  return Object.hasOwn(BUILT_IN_STATUS_NAMES, slug);
+}
+
+/**
+ * The name of one of the workspace's statuses: a built-in one in the reader's
+ * language while the workspace keeps the name it started with, any other by
+ * the name it was given.
+ */
+export function statusLabel(status: { slug: string; name: string }, t: Translate): string {
+  return isBuiltInStatus(status.slug) && BUILT_IN_STATUS_NAMES[status.slug] === status.name
+    ? t(`crm.customerStatus.${status.slug}`)
+    : status.name;
+}
+
+/** Slugs of the statuses a record can have without a workspace row (people's included): translated by slug. */
 const BUILT_IN_STATUS_SLUGS: ReadonlySet<string> = new Set([
   'prospect',
   'active',

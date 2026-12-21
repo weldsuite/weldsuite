@@ -968,16 +968,23 @@ async fn create_customer(
                 input.insert(key.to_owned(), value.clone());
             }
         }
-        input.insert(
-            "status".into(),
-            json!(
-                customer
-                    .get("status")
-                    .and_then(Value::as_str)
-                    .filter(|s| !s.is_empty())
-                    .unwrap_or(DEFAULT_CUSTOMER_STATUS)
-            ),
-        );
+        // A chosen status must still exist; the default falls back to the
+        // workspace's first status once the workspace deleted `active`.
+        let status = match customer
+            .get("status")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+        {
+            Some(status) => status.to_owned(),
+            None => {
+                weldsuite_crm_domain::customer_statuses::status_or_default(
+                    db,
+                    DEFAULT_CUSTOMER_STATUS,
+                )
+                .await?
+            }
+        };
+        input.insert("status".into(), json!(status));
         input.insert("source".into(), json!("weldconnect"));
         put(&mut input, "ownerId", owner_id);
         let company = weldsuite_crm_domain::companies::create_company(db, &input, None).await?;

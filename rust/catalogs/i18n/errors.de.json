@@ -1872,7 +1872,6 @@
   "Slide": "Folie",
   "Slug '{0}' is already in use": "Slug '{0}' wird bereits verwendet",
   "Slug '{0}' is already taken": "Slug '{0}' ist bereits vergeben",
-  "Slug '{0}' is reserved": "Slug '{0}' ist reserviert",
   "Slug is already taken": "Slug ist bereits vergeben",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Intelligente Listen können hier noch nicht verwendet werden. Wähle eine Liste, die du manuell füllst.",
   "Snooze time must be in the future": "Die Zeit für das Verschieben muss in der Zukunft liegen",

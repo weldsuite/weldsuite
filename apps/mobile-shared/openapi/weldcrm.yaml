@@ -605,7 +605,7 @@ paths:
   /api/customer-statuses:
     get:
       operationId: listCustomerStatuses
-      summary: The workspace's own record statuses, by sort order.
+      summary: The workspace's record statuses, built-in ones included, by sort order.
       responses:
         '200':
           description: The statuses.
@@ -1425,8 +1425,9 @@ components:
     Person:
       type: object
       description: |
-        A person. `status` is a built-in status (prospect, active, inactive,
-        churned, blacklisted) or one of the workspace's own (`listCustomerStatuses`);
+        A person. `status` is the slug of one of the workspace's statuses
+        (`listCustomerStatuses`: the built-in prospect, active, inactive, churned
+        and blacklisted unless it deleted them, and its own);
         `lifecycleStage` subscriber, lead, marketing_qualified, sales_qualified,
         opportunity, customer or evangelist. `customFields` is read from the
         JSON (see the file's description).

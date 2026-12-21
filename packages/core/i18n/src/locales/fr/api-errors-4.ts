@@ -32,7 +32,6 @@ export const apiErrors: Record<string, string> = {
   "Slack integration": "Intégration Slack",
   "Slug '{0}' is already in use": "Le slug '{0}' est déjà utilisé",
   "Slug '{0}' is already taken": "Le slug '{0}' est déjà pris",
-  "Slug '{0}' is reserved": "Le slug '{0}' est réservé",
   "Slug is already taken": "Ce slug est déjà pris",
   "Smart lists cannot be used here yet. Pick a list you fill by hand.": "Les listes intelligentes ne peuvent pas encore être utilisées ici. Choisissez une liste que vous remplissez à la main.",
   "Snooze time must be in the future": "L'heure de report doit se situer dans le futur",

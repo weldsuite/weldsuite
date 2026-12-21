@@ -520,7 +520,8 @@ enum CRMLogic {
 
     static let lifecycleStages = ["subscriber", "lead", "marketing_qualified", "sales_qualified", "opportunity", "customer", "evangelist"]
 
-    /// The statuses every workspace has, with their colours; the workspace's own come from `/api/customer-statuses`.
+    /// The statuses every workspace starts with, with their colours: shown when
+    /// `/api/customer-statuses` lists none (a server from before they were rows).
     static let builtInStatuses: [(value: String, color: String)] = [
         ("prospect", "#3B82F6"),
         ("active", "#10B981"),
@@ -528,6 +529,18 @@ enum CRMLogic {
         ("churned", "#EF4444"),
         ("blacklisted", "#52525B"),
     ]
+
+    /// The English name the server gives each built-in status. A workspace may
+    /// rename one; until it does, the app shows it in the user's language.
+    static let builtInStatusNames = [
+        "prospect": "Prospect", "active": "Active", "inactive": "Inactive", "churned": "Churned", "blacklisted": "Blacklisted",
+    ]
+
+    /// Whether a workspace status is a built-in one still named as it started,
+    /// so its label comes from the app's strings.
+    static func isUnrenamedBuiltIn(slug: String, name: String) -> Bool {
+        builtInStatusNames[slug] == name
+    }
 
     private static let namedColors = [
         "blue": "#3B82F6", "green": "#10B981", "gray": "#9CA3AF", "grey": "#9CA3AF", "red": "#EF4444",

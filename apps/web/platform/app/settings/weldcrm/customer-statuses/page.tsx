@@ -21,16 +21,16 @@ import {
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
 import { usePermissions } from '@weldsuite/permissions/react';
+import { useTranslations } from '@weldsuite/i18n/client';
 import { useI18n } from '@/lib/i18n/provider';
 import { getTranslations } from '@/lib/i18n';
-import { CUSTOMER_STATUS_OPTIONS } from './constants';
+import { isBuiltInStatus, statusLabel } from '@/lib/crm/crm-labels';
 import {
   useCustomerStatusesQuery,
   useCreateCustomerStatusMutation,
   useUpdateCustomerStatusMutation,
   useDeleteCustomerStatusMutation,
   useReorderCustomerStatusesMutation,
-  STATUS_STYLE_MAP,
 } from '@/hooks/queries/use-weldcrm-customer-statuses';
 import type { CustomerStatus, CreateCustomerStatusInput } from '@weldsuite/core-api-client/schemas/customer-statuses';
 import { StatusRow } from './status-row';
@@ -41,6 +41,7 @@ const TH_CLASS =
 
 export default function CustomerStatusesPage() {
   const { t } = useI18n();
+  const tr = useTranslations();
   const ts = t.crm.settings.customerStatuses;
   const settingsT = getTranslations('settings');
   const { can } = usePermissions();
@@ -56,8 +57,9 @@ export default function CustomerStatusesPage() {
   const [editingStatus, setEditingStatus] = useState<CustomerStatus | undefined>(undefined);
   const [deletingStatus, setDeletingStatus] = useState<CustomerStatus | undefined>(undefined);
 
-  const customStatuses = [...(data?.data ?? [])].sort((a, b) => a.sortOrder - b.sortOrder);
-  const totalRows = CUSTOMER_STATUS_OPTIONS.length + customStatuses.length;
+  // Every status, the built-in ones included, in the workspace's order: the
+  // first is what a new company gets.
+  const statuses = [...(data?.data ?? [])].sort((a, b) => a.sortOrder - b.sortOrder);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
@@ -65,21 +67,24 @@ export default function CustomerStatusesPage() {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
-    const oldIndex = customStatuses.findIndex((s) => s.id === active.id);
-    const newIndex = customStatuses.findIndex((s) => s.id === over.id);
+    const oldIndex = statuses.findIndex((s) => s.id === active.id);
+    const newIndex = statuses.findIndex((s) => s.id === over.id);
     if (oldIndex === -1 || newIndex === -1) return;
 
-    const reordered = arrayMove(customStatuses, oldIndex, newIndex);
+    const reordered = arrayMove(statuses, oldIndex, newIndex);
     reorderMutation.mutate(reordered.map((s) => s.id));
   }
 
-  // A slug conflict (409: reserved for a built-in status, or already used) is
-  // re-thrown so the dialog shows the reason on the Slug field; any other
-  // failure is a toast.
+  // A slug conflict (409: already used by another status) is re-thrown so the
+  // dialog shows the reason on the Slug field; any other failure is a toast.
   async function handleFormSubmit(values: CreateCustomerStatusInput) {
     if (editingStatus) {
+      // An unchanged name isn't sent: a built-in status keeps showing in each
+      // reader's language until someone really renames it.
+      const { name, ...rest } = values;
+      const patch = name === statusLabel(editingStatus, tr) ? rest : values;
       try {
-        await updateMutation.mutateAsync({ id: editingStatus.id, data: values });
+        await updateMutation.mutateAsync({ id: editingStatus.id, data: patch });
         toast.success(ts.messages.updated);
         setFormOpen(false);
         setEditingStatus(undefined);
@@ -163,7 +168,7 @@ export default function CustomerStatusesPage() {
             onDragEnd={handleDragEnd}
           >
             <SortableContext
-              items={customStatuses.map((s) => s.id)}
+              items={statuses.map((s) => s.id)}
               strategy={verticalListSortingStrategy}
             >
               <table className="w-full bg-white dark:bg-background text-sm">
@@ -176,57 +181,24 @@ export default function CustomerStatusesPage() {
                   </tr>
                 </thead>
                 <tbody className="bg-white dark:bg-background">
-                  {CUSTOMER_STATUS_OPTIONS.map((opt, idx) => {
-                    const style = STATUS_STYLE_MAP[opt.color] ?? STATUS_STYLE_MAP.gray;
-                    const rowIndex = idx;
-                    const isLast = rowIndex === totalRows - 1;
-                    return (
-                      <tr
-                        key={opt.value}
-                        className={cn(
-                          'bg-white dark:bg-background hover:bg-muted/50 transition-colors',
-                          !isLast && 'border-b'
-                        )}
-                      >
-                        <td className="h-[42px] px-3 align-middle">
-                          <span
-                            className={cn(
-                              'inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none',
-                              style.color,
-                              style.bg
-                            )}
-                          >
-                            {settingsT.weldcrm.customerStatuses.builtin[opt.value as keyof typeof settingsT.weldcrm.customerStatuses.builtin] ?? opt.value}
-                          </span>
-                        </td>
-                        <td className="h-[42px] px-3 align-middle text-xs text-muted-foreground font-mono">
-                          {opt.value}
-                        </td>
-                        <td className="h-[42px] px-3 align-middle">
-                          <span
-                            className={cn(
-                              'inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none border border-border text-muted-foreground'
-                            )}
-                          >
-                            {ts.builtInBadge}
-                          </span>
-                        </td>
-                        <td className="h-[42px] px-3 align-middle text-right" />
-                      </tr>
-                    );
-                  })}
-                  {customStatuses.map((status, idx) => {
-                    const rowIndex = CUSTOMER_STATUS_OPTIONS.length + idx;
-                    return (
-                      <StatusRow
-                        key={status.id}
-                        status={status}
-                        isLast={rowIndex === totalRows - 1}
-                        onEdit={handleEdit}
-                        onDelete={setDeletingStatus}
-                      />
-                    );
-                  })}
+                  {statuses.map((status, idx) => (
+                    <StatusRow
+                      key={status.id}
+                      status={status}
+                      label={statusLabel(status, tr)}
+                      builtIn={isBuiltInStatus(status.slug)}
+                      isLast={idx === statuses.length - 1}
+                      onEdit={handleEdit}
+                      onDelete={setDeletingStatus}
+                    />
+                  ))}
+                  {statuses.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="h-[42px] px-3 align-middle text-sm text-muted-foreground">
+                        {ts.emptyState}
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </SortableContext>
@@ -252,7 +224,7 @@ export default function CustomerStatusesPage() {
           <DialogHeader>
             <DialogTitle>{ts.deleteDialog.title}</DialogTitle>
             <DialogDescription>
-              {ts.deleteDialog.description.replace('{name}', deletingStatus?.name ?? '')}
+              {ts.deleteDialog.description.replace('{name}', deletingStatus ? statusLabel(deletingStatus, tr) : '')}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

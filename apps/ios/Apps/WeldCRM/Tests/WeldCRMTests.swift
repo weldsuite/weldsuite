@@ -7,6 +7,17 @@ final class WeldCRMTests: XCTestCase {
     }
 }
 
+/// A built-in status reads in the user's language until the workspace renames it.
+final class CRMStatusTests: XCTestCase {
+    func testABuiltInStatusIsTranslatedUntilRenamed() {
+        XCTAssertTrue(CRMLogic.isUnrenamedBuiltIn(slug: "prospect", name: "Prospect"))
+        XCTAssertFalse(CRMLogic.isUnrenamedBuiltIn(slug: "prospect", name: "Lead in"))
+        XCTAssertFalse(CRMLogic.isUnrenamedBuiltIn(slug: "on_hold", name: "Active"))
+        XCTAssertEqual(statusLabel(StatusOption(value: "on_hold", label: "On hold", color: nil)), "On hold")
+        XCTAssertEqual(Set(CRMLogic.builtInStatuses.map(\.value)), Set(CRMLogic.builtInStatusNames.keys))
+    }
+}
+
 /// The rules of `CRMLogic` (the Android app's `CrmLogic.kt`).
 final class CRMLogicTests: XCTestCase {
     private var utc: Calendar {

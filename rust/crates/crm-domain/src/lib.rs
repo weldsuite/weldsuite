@@ -12,6 +12,7 @@ pub mod analytics;
 pub mod auto_add;
 pub mod companies;
 pub mod company_attributes;
+pub mod customer_statuses;
 pub mod events;
 pub use weldsuite_core_domain::js;
 pub mod leads;

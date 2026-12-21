@@ -321,4 +321,14 @@ class CrmLogicTest {
         assertEquals("—", CrmLogic.auditValue(JsonNull))
         assertEquals("a, b", CrmLogic.auditValue(JsonArray(listOf(JsonPrimitive("a"), JsonPrimitive("b")))))
     }
+
+    // --- Statuses ----------------------------------------------------------
+
+    @Test
+    fun `a built-in status is translated until the workspace renames it`() {
+        assertTrue(CrmLogic.isUnrenamedBuiltIn("prospect", "Prospect"))
+        assertFalse(CrmLogic.isUnrenamedBuiltIn("prospect", "Lead in"))
+        assertFalse(CrmLogic.isUnrenamedBuiltIn("on_hold", "Active"))
+        assertEquals(CrmLogic.BUILT_IN_STATUSES.map { it.first }, CrmLogic.BUILT_IN_STATUS_NAMES.keys.toList())
+    }
 }

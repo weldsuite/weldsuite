@@ -3,6 +3,7 @@ import { useState, useRef, useCallback, useId, type ComponentType, type ReactNod
 import { useCustomFields } from '@/hooks/use-custom-fields';
 import { usePipelines, usePipelineStages } from '@/hooks/queries/use-pipelines-queries';
 import { useProjects } from '@/hooks/queries/use-projects-queries';
+import { useCustomerStatusOptions } from '@/hooks/queries/use-weldcrm-customer-statuses';
 import { AiUnavailable } from '@/components/ai/ai-unavailable';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -825,10 +826,11 @@ function ConditionForm({
 // ============================================================================
 // Delay Form
 // ============================================================================
-// Statuses offered for a workflow-created customer — a subset of the CRM
-// company statuses. The server defaults to `active` when none is chosen
-// (apps/workers/connect-api/src/services/workflow-actions.ts).
-const CUSTOMER_STATUS_OPTIONS = ['active', 'prospect', 'inactive'] as const;
+// Offered for a workflow-created customer when the workspace's own statuses
+// can't be read (no CRM access). The server defaults to `active`, or the
+// workspace's first status once `active` is deleted
+// (rust/modules/connect/src/workflow_actions.rs).
+const FALLBACK_CUSTOMER_STATUSES = ['active', 'prospect', 'inactive'] as const;
 
 function CreateCustomerForm({
   config,
@@ -841,6 +843,12 @@ function CreateCustomerForm({
 }: VariableStepFormProps) {
   const { t } = useI18n();
   const acf = t.weldconnect.actionConfigForm;
+  // The workspace's company statuses, renamed and custom ones included.
+  const { options: workspaceStatuses } = useCustomerStatusOptions();
+  const statusOptions =
+    workspaceStatuses.length > 0
+      ? workspaceStatuses.map((o) => ({ value: o.value, label: o.label }))
+      : FALLBACK_CUSTOMER_STATUSES.map((value) => ({ value, label: acf.customerStatuses[value] }));
   const variableProps = { triggerType, steps, workflowVariables, extraVariableGroups, excludeGroups };
   const textField = (key: 'name' | 'email' | 'phone' | 'website', label: string, required = false, description?: string) => (
     <FormField label={label} required={required} description={description}>
@@ -880,9 +888,9 @@ function CreateCustomerForm({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {CUSTOMER_STATUS_OPTIONS.map((status) => (
-              <SelectItem key={status} value={status}>
-                {acf.customerStatuses[status]}
+            {statusOptions.map((status) => (
+              <SelectItem key={status.value} value={status.value}>
+                {status.label}
               </SelectItem>
             ))}
           </SelectContent>

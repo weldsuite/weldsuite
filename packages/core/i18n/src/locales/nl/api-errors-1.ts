@@ -15,6 +15,7 @@ export const apiErrors: Record<string, string> = {
   "A 'manifest' field with the weldapp.json contents is required": "Een 'manifest'-veld met de inhoud van weldapp.json is vereist",
   "A GitHub connection is created by installing the GitHub App": "Een GitHub-koppeling wordt gemaakt door de GitHub App te installeren",
   "A Mollie API key starts with live_ or test_": "Een Mollie API-sleutel begint met live_ of test_",
+  "A built-in status keeps its slug": "Een ingebouwde status houdt zijn slug",
   "A calendar cannot be shared with yourself or its owner": "Een agenda kan niet worden gedeeld met jezelf of de eigenaar",
   "A call is already active in this channel": "Er is al een oproep actief in dit kanaal",
   "A category cannot be its own parent": "Een categorie kan niet zijn eigen bovenliggende categorie zijn",

@@ -6,8 +6,7 @@ import type {
   UpdateCustomerStatusInput,
 } from '@weldsuite/app-api-client/schemas/customer-statuses';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { customerStatusLabel } from '@/lib/crm/crm-labels';
-import { CUSTOMER_STATUS_OPTIONS } from '@/app/settings/weldcrm/customer-statuses/constants';
+import { statusLabel } from '@/lib/crm/crm-labels';
 
 interface DataResponse<T> {
   data: T;
@@ -72,10 +71,9 @@ export interface CustomerStatusOption {
 }
 
 /**
- * Merge the five locked built-in statuses with the workspace's custom ones
- * (Settings > WeldCRM > Customer statuses) into a single ordered list for any
- * CRM status picker. Built-ins come first (matching the settings page order),
- * then custom statuses by `sortOrder`.
+ * The workspace's statuses (Settings > Apps > WeldCRM > Customer statuses) in
+ * their order, for any CRM status picker. The built-in ones are among them
+ * unless the workspace deleted them; the first is what a new company gets.
  *
  * The person panel reuses this too — there is no dedicated person-status
  * settings surface, so the company/customer status vocabulary (and its
@@ -84,12 +82,9 @@ export interface CustomerStatusOption {
 export function useCustomerStatusOptions(): { options: CustomerStatusOption[]; isLoading: boolean } {
   const t = useTranslations();
   const { data, isLoading } = useCustomerStatusesQuery();
-  const custom = [...(data?.data ?? [])].sort((a, b) => a.sortOrder - b.sortOrder);
-  const options: CustomerStatusOption[] = [
-    // Built-in statuses are named by their slug in the user's language; a custom one keeps its own name.
-    ...CUSTOMER_STATUS_OPTIONS.map((o) => ({ ...o, label: customerStatusLabel(o.value, o.value, t) })),
-    ...custom.map((s) => ({ value: s.slug, label: s.name, color: s.color })),
-  ];
+  const options: CustomerStatusOption[] = [...(data?.data ?? [])]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((s) => ({ value: s.slug, label: statusLabel(s, t), color: s.color }));
   return { options, isLoading };
 }
 
