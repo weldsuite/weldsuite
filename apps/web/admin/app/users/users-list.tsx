@@ -54,7 +54,7 @@ export function UsersList({
     const params = new URLSearchParams();
     if (next.trim()) params.set('search', next.trim());
     const qs = params.toString();
-    router.push(qs ? `/users?${qs}` : '/users');
+    void router.push(qs ? `/users?${qs}` : '/users');
   }
 
   return (

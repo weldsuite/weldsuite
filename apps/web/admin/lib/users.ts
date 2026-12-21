@@ -332,5 +332,5 @@ export function isManagerRole(role: string): boolean {
  * literally (backslash is Postgres' default LIKE escape).
  */
 export function likeContains(term: string): string {
-  return `%${term.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`;
+  return `%${term.replace(/[\\%_]/g, '\\$&')}%`;
 }

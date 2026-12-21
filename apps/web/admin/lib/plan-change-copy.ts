@@ -5,7 +5,16 @@
 import { formatCents } from './billing-format';
 import { fill } from './i18n';
 import type { MollieBillingCopy } from './mollie-billing-copy';
-import type { CompFormProblem, PaidChangeBlock, PaidFormProblem } from './plan-change';
+import {
+  parseSeats,
+  parseUntil,
+  problemField,
+  type CompFormProblem,
+  type PaidChangeBlock,
+  type PaidFormProblem,
+  type PaidFormState,
+  type PlanFormField,
+} from './plan-change';
 import { MAX_SEAT_PRICE_CENTS, SEAT_PRICE_CURRENCY } from './seat-price';
 
 type PlanDialogCopy = MollieBillingCopy['planDialog'];
@@ -115,4 +124,49 @@ export function planRefusalMessage(
     default:
       return fallback;
   }
+}
+
+type SeatRange = { min: number; max: number | null };
+
+/** A submit the dialog refuses: why, and the field to focus. */
+export interface RefusedSubmit {
+  ok: false;
+  error: string;
+  focus: PlanFormField | null;
+}
+
+/** Submitting the paid form: the seats and seat price to send, or why not. */
+export function paidSubmission(
+  copy: PlanDialogCopy,
+  paid: PaidFormState | null,
+  block: PaidChangeBlock | null,
+  range: SeatRange,
+): RefusedSubmit | { ok: true; seats: number; unitAmount: number } {
+  if (!paid || block) return { ok: false, error: paidBlockMessage(copy, block ?? 'not_paying'), focus: null };
+  if (paid.problem || paid.seats === null || paid.cents === null) {
+    const problem = paid.problem ?? 'price';
+    return { ok: false, error: paidProblemMessage(copy, problem, range), focus: problemField(problem) };
+  }
+  return { ok: true, seats: paid.seats, unitAmount: paid.cents };
+}
+
+/**
+ * Submitting the comp form: what to send, or why not. A workspace paying
+ * through Mollie (`withPlan` false) sends no plan or seats; an empty date
+ * leaves the comp open-ended.
+ */
+export function compSubmission(
+  copy: PlanDialogCopy,
+  problem: CompFormProblem | null,
+  range: SeatRange,
+  input: { planId: string; seats: string; until: string; withPlan: boolean },
+  now: Date,
+): RefusedSubmit | { ok: true; planId: string | null; seats: number | null; until: string | null } {
+  if (problem) return { ok: false, error: compProblemMessage(copy, problem, range), focus: problemField(problem) };
+  return {
+    ok: true,
+    planId: input.withPlan ? input.planId : null,
+    seats: input.withPlan ? parseSeats(input.seats) : null,
+    until: input.until.trim() === '' ? null : parseUntil(input.until, now),
+  };
 }

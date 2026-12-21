@@ -159,3 +159,23 @@ export function compFormProblem(
   if (input.until.trim() !== '' && parseUntil(input.until, now) === null) return 'until';
   return null;
 }
+
+/** A field of the Change plan form that a problem is shown under. */
+export type PlanFormField = 'seats' | 'price' | 'until';
+
+/** The field a problem belongs to, to show it under and focus; null for the plan or the form as a whole. */
+export function problemField(problem: PaidFormProblem | CompFormProblem | null): PlanFormField | null {
+  switch (problem) {
+    case 'seats':
+    case 'too_few_seats':
+    case 'too_many_seats':
+      return 'seats';
+    case 'price':
+    case 'price_too_high':
+      return 'price';
+    case 'until':
+      return 'until';
+    default:
+      return null;
+  }
+}
