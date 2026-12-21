@@ -9,6 +9,7 @@ import {
   useDeskConversation,
   useForwardDeskConversation,
   useReplyToDeskConversation,
+  type DeskConversation,
   type DeskMessage,
   type DeskMessageAttachment,
 } from '@/hooks/queries/use-desk-queries';
@@ -39,6 +40,32 @@ function newClientId(): string {
   return `tmp_${Date.now().toString(36)}${crypto.randomUUID().slice(0, 8)}`;
 }
 
+/** A phone call that has started (the voice agent answered or someone picked up) and not ended. */
+function isLiveCall(conversation: DeskConversation | undefined, messages: DeskMessage[]): boolean {
+  if (conversation?.channel !== 'phone') return false;
+  const events = new Set(messages.map((m) => m.metadata?.event).filter(Boolean));
+  const started = events.has('ai_answered') || events.has('ai_transcript') || events.has('call_started');
+  return started && !events.has('call_ended');
+}
+
+/** The conversation's CRM person, for {{customer.name}}: its contact, else the person with the customer's email. */
+function useConversationPerson(conversation: DeskConversation | undefined) {
+  // The same queries the details panel runs (TanStack dedupes them).
+  const contactId = conversation?.contactId ?? null;
+  const visitorEmail = contactId ? null : conversation?.email?.trim() || null;
+  const linkedPerson = usePerson(contactId ?? '', Boolean(contactId)).data?.data;
+  const emailPerson = usePeopleByEmails(visitorEmail ? [visitorEmail] : [], Boolean(visitorEmail)).data?.data?.[0];
+  return linkedPerson ?? emailPerson;
+}
+
+type EmailComposerState = { id: string; tab: ComposerTab; mode: EmailComposeMode };
+
+/** The reply box an email button opens: Internal note on the note tab, the others on the reply tab in their mode. */
+function emailComposerFor(id: string, choice: EmailReplyChoice): EmailComposerState {
+  if (choice === 'note') return { id, tab: 'note', mode: 'reply' };
+  return { id, tab: 'reply', mode: choice };
+}
+
 export function ConversationPane({ conversationId }: Readonly<ConversationPaneProps>) {
   const t = getTranslations('deskInbox2');
   const qc = useQueryClient();
@@ -63,17 +90,10 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
   const showCustomerPanel = panelWanted && !weldAgentOpen;
   // An email conversation shows WeldMail's reply bar under the newest email; Reply, Reply all, Forward or Internal note
   // opens the reply box in that mode, for this conversation only. Closing it, or sending, brings the bar back.
-  const [emailComposer, setEmailComposer] = useState<{ id: string; tab: ComposerTab; mode: EmailComposeMode } | null>(
-    null,
-  );
+  const [emailComposer, setEmailComposer] = useState<EmailComposerState | null>(null);
 
   const conversation = data?.data;
-  // The linked CRM person's name for {{customer.name}}: the same queries the details panel runs (TanStack dedupes them).
-  const contactId = conversation?.contactId ?? null;
-  const visitorEmail = contactId ? null : conversation?.email?.trim() || null;
-  const linkedPerson = usePerson(contactId ?? '', Boolean(contactId)).data?.data;
-  const emailPerson = usePeopleByEmails(visitorEmail ? [visitorEmail] : [], Boolean(visitorEmail)).data?.data?.[0];
-  const person = linkedPerson ?? emailPerson;
+  const person = useConversationPerson(conversation);
   const personFirstName = person?.firstName;
   const personLastName = person?.lastName;
   const paneMounted = Boolean(conversation);
@@ -86,13 +106,7 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
   }, [paneMounted]);
   useReportPageSidePanel(showCustomerPanel && Boolean(conversation));
   const messages = conversation?.messages ?? [];
-  const events = new Set(messages.map((m) => m.metadata?.event).filter(Boolean));
-  const liveCall =
-    conversation?.channel === 'phone' &&
-    (events.has('ai_answered') ||
-      events.has('ai_transcript') ||
-      events.has('call_started')) &&
-    !events.has('call_ended');
+  const liveCall = isLiveCall(conversation, messages);
 
   // Phone transcripts are written by the voice agent without a realtime
   // publish, so a live call still polls.
@@ -196,12 +210,7 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
   const openEmailComposer = emailComposer?.id === conversationId ? emailComposer : null;
   const showComposer = !isEmail || openEmailComposer !== null;
   const ccForReplyAll = isEmail ? replyAllCc(messages, conversation) : [];
-  const openEmail = (choice: EmailReplyChoice) =>
-    setEmailComposer({
-      id: conversationId,
-      tab: choice === 'note' ? 'note' : 'reply',
-      mode: choice === 'note' ? 'reply' : choice,
-    });
+  const openEmail = (choice: EmailReplyChoice) => setEmailComposer(emailComposerFor(conversationId, choice));
 
   return (
     <div ref={paneRef} className="relative h-full flex bg-white dark:bg-background overflow-hidden">
@@ -209,7 +218,7 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
         <ConversationHeader
           conversation={conversation}
           messages={messages}
-          liveCall={Boolean(liveCall)}
+          liveCall={liveCall}
           detailsOpen={showCustomerPanel}
           onToggleDetails={panelFits ? undefined : () => setPanelChoice({ id: conversationId, open: !showCustomerPanel })}
         />

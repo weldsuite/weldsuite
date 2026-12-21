@@ -145,14 +145,8 @@ export function DeskApprovalsSkeleton() {
   );
 }
 
-/** Problems (`/welddesk/problems`): the list beside the empty reading pane. */
-export function DeskProblemsSkeleton() {
-  return (
-    <ScreenSkeleton className="bg-white dark:bg-background">
-      <SplitViewSkeleton />
-    </ScreenSkeleton>
-  );
-}
+/** Problems (`/welddesk/problems`): the same list beside the empty reading pane. */
+export const DeskProblemsSkeleton = DeskApprovalsSkeleton;
 
 /** A problem (`/welddesk/problems/$problemId`): the list beside the problem's reading pane. */
 export function DeskProblemSkeleton() {

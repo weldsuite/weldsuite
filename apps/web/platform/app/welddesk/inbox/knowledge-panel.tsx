@@ -175,7 +175,7 @@ export function KnowledgeButton({ conversationId, onInsert }: Readonly<Knowledge
           />
           {canLink && (
             <p id={keysHintId} className="sr-only">
-              {`Enter: ${k.insertLink}. ${formatShortcut(['mod', 'Enter'])}: ${k.openArticle}.`}
+              {`${formatShortcut(['Enter'])}: ${k.insertLink}. ${formatShortcut(['mod', 'Enter'])}: ${k.openArticle}.`}
             </p>
           )}
           <CommandList className="max-h-80" data-testid="desk-knowledge-results">

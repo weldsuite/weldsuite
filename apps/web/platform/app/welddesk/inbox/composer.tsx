@@ -102,6 +102,12 @@ function slashQuery(body: string): string | null {
   return match ? match[1] : null;
 }
 
+/** The "/" menu's highlight after an arrow key: round the ends; from none, the first or the last. */
+function highlightAfterArrow(at: number, down: boolean, count: number): number {
+  if (at < 0) return down ? 0 : count - 1;
+  return (at + (down ? 1 : -1) + count) % count;
+}
+
 export function Composer({
   conversationId,
   savedReplyVariables,
@@ -287,9 +293,7 @@ export function Composer({
     if (slashMenuOpen && replies.length > 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault();
       const at = replies.findIndex((r) => r.id === activeReplyId);
-      const step = e.key === 'ArrowDown' ? 1 : -1;
-      const next = at < 0 ? (step > 0 ? 0 : replies.length - 1) : (at + step + replies.length) % replies.length;
-      setActiveReplyId(replies[next].id);
+      setActiveReplyId(replies[highlightAfterArrow(at, e.key === 'ArrowDown', replies.length)].id);
       return;
     }
     const active = replies.find((r) => r.id === activeReplyId) ?? replies[0];

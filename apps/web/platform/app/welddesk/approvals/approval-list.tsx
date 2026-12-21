@@ -43,6 +43,16 @@ export function itemColor(row: Pick<DeskPendingApproval, 'catalogItemName'>, t: 
   return getLabelColor(itemName(row, t));
 }
 
+/** "Step: Finance", when the approval is a step of a chain. */
+export function stepLine(row: Pick<DeskPendingApproval, 'stepName'>, t: Strings): string | null {
+  return row.stepName ? t.step.replace('{name}', row.stepName) : null;
+}
+
+/** Who decides it: "Approver: Anna", or that nobody is set. */
+export function approverLine(approver: string | null | undefined, t: Strings): string {
+  return approver ? t.approverLabel.replace('{name}', approver) : t.noApprover;
+}
+
 export interface ApprovalGroup {
   key: string;
   label: string;
@@ -67,8 +77,8 @@ export function approvalGroups(
       const approver = nameOf(row.approverId);
       const details = [
         `#${row.conversationNumber}`,
-        row.stepName ? t.step.replace('{name}', row.stepName) : null,
-        scope === 'all' ? (approver ? t.approverLabel.replace('{name}', approver) : t.noApprover) : null,
+        stepLine(row, t),
+        scope === 'all' ? approverLine(approver, t) : null,
       ].filter(Boolean);
       const label = itemName(row, t);
       return {

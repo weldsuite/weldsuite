@@ -25,7 +25,7 @@ import { formatLocalized } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { DESK_PRIORITIES, useDeskAttributeOptions, type DeskPriority } from '@/hooks/queries/use-desk-queries';
-import { useDeskWorkspaceMembers } from '@/hooks/queries/use-desk-workspace-members';
+import { useDeskWorkspaceMembers, type DeskWorkspaceMember } from '@/hooks/queries/use-desk-workspace-members';
 import { deskLinkErrorMessage, deskLinkRefusal } from '@/hooks/queries/use-desk-link-queries';
 import {
   DESK_PROBLEM_STATUSES,
@@ -165,6 +165,53 @@ function PropertyLabel({ htmlFor, children }: Readonly<{ htmlFor: string; childr
   );
 }
 
+/** The draft kept for the problem shown; the one of the problem open before doesn't count. */
+function draftFor(state: DraftState | null, problem: DeskProblem | undefined): DraftState | null {
+  if (!state || !problem) return null;
+  return state.problemId === problem.id ? state : null;
+}
+
+/** A member by user id, for the author and the reply box's "from". */
+function memberLookup(members: readonly DeskWorkspaceMember[]) {
+  return (userId: string | null): DeskWorkspaceMember | null => {
+    if (!userId) return null;
+    return members.find((m) => m.userId === userId) ?? null;
+  };
+}
+
+/** The signed-in member's name: as the workspace knows them, else their account's. */
+function displayName(member: DeskWorkspaceMember | null, fullName: string | null | undefined): string {
+  return member?.name ?? fullName ?? '';
+}
+
+/** The help center article: open the one written from this problem, or write it. */
+function ProblemArticleAction({
+  articleId,
+  canWrite,
+  creating,
+  onCreate,
+  labels,
+}: Readonly<{
+  articleId: string | null | undefined;
+  canWrite: boolean;
+  creating: boolean;
+  onCreate: () => void;
+  labels: ReturnType<typeof getTranslations<'deskProblems'>>['detail']['actions'];
+}>) {
+  if (articleId) {
+    return <InboxActionLink label={labels.openArticle} href={`/welddesk/help-center/articles/${articleId}/edit`} />;
+  }
+  if (!canWrite) return null;
+  return (
+    <InboxActionButton
+      label={creating ? labels.creatingArticle : labels.createArticle}
+      onClick={onCreate}
+      disabled={creating}
+      data-testid="desk-problem-create-article"
+    />
+  );
+}
+
 interface ProblemDetailProps {
   problemId: string;
   /** Back to the list (the list alone on a phone). */
@@ -204,14 +251,14 @@ export function ProblemDetail({ problemId, onClose }: Readonly<ProblemDetailProp
   }, [problemId]);
 
   // The draft of the problem that was open before is not this one's: wait for the reset.
-  const active = state && problem && state.problemId === problem.id ? state : null;
+  const active = draftFor(state, problem);
   if (isLoading || (problem && !active)) return <DeskProblemPaneSkeleton />;
   if (isError || !problem || !active) {
     return <ProblemLoadError error={error} t={t} onBack={onClose} onRetry={() => void refetch()} />;
   }
 
   const refusalText = (err: unknown, fallback: string) => refusalMessage(t.refusals, err, fallback);
-  const member = (userId: string | null) => (userId ? (members.find((m) => m.userId === userId) ?? null) : null);
+  const member = memberLookup(members);
 
   const { draft, baseline } = active;
   const setDraft = (next: Draft) => setState({ ...active, draft: next });
@@ -223,7 +270,7 @@ export function ProblemDetail({ problemId, onClose }: Readonly<ProblemDetailProp
   const canLink = canUpdate && canWriteTickets;
   const author = authorName(problem, { member }, t);
   const authorEmail = member(problem.createdById)?.email;
-  const myName = member(user?.id ?? null)?.name ?? user?.fullName ?? '';
+  const myName = displayName(member(user?.id ?? null), user?.fullName);
 
   const save = () =>
     update.mutate(
@@ -277,19 +324,18 @@ export function ProblemDetail({ problemId, onClose }: Readonly<ProblemDetailProp
     { field: 'resolution', label: td.texts.resolution, hint: td.texts.resolutionHint },
   ];
 
-  const articleAction = problem.articleId ? (
-    <InboxActionLink label={td.actions.openArticle} href={`/welddesk/help-center/articles/${problem.articleId}/edit`} />
-  ) : (
-    canWriteArticle && (
-      <InboxActionButton
-        label={createArticle.isPending ? td.actions.creatingArticle : td.actions.createArticle}
-        onClick={writeArticle}
-        disabled={createArticle.isPending}
-        data-testid="desk-problem-create-article"
-      />
-    )
+  const articleAction = (
+    <ProblemArticleAction
+      articleId={problem.articleId}
+      canWrite={canWriteArticle}
+      creating={createArticle.isPending}
+      onCreate={writeArticle}
+      labels={td.actions}
+    />
   );
-  const hasActions = canLink || Boolean(problem.articleId) || canWriteArticle || (canUpdate && dirty);
+  // Save shows while there are changes the member may keep.
+  const canSave = canUpdate && dirty;
+  const hasActions = canLink || Boolean(problem.articleId) || canWriteArticle || canSave;
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-white dark:bg-background" data-testid="desk-problem-detail">
@@ -485,7 +531,7 @@ export function ProblemDetail({ problemId, onClose }: Readonly<ProblemDetailProp
               />
             ) : null}
             {articleAction}
-            {canUpdate && dirty ? (
+            {canSave ? (
               <div className="flex w-full items-center justify-end gap-2 md:ml-auto md:w-auto" data-testid="desk-problem-save-bar">
                 <span className="text-sm text-muted-foreground">{td.unsaved}</span>
                 <Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => setState(freshDraft(problem))} disabled={update.isPending}>

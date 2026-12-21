@@ -272,6 +272,9 @@ export function ProblemList({
     );
   }
 
+  // Open, the search takes the toolbar's width beside the New button.
+  const createButtonWidth = onCreate ? 112 : 0;
+  const searchWidth = searchOpen ? `calc(100% - ${createButtonWidth}px)` : '32px';
   return (
     <div className="flex h-full flex-col overflow-hidden bg-white dark:bg-background">
       <div className="flex h-[53px] flex-shrink-0 items-center justify-between gap-2 border-b border-border px-4">
@@ -322,7 +325,7 @@ export function ProblemList({
         <div className="flex flex-1 items-center justify-end gap-2">
           <div
             className="flex items-center overflow-hidden transition-[width] duration-200 ease-out"
-            style={{ width: searchOpen ? `calc(100% - ${onCreate ? 112 : 0}px)` : '32px' }}
+            style={{ width: searchWidth }}
           >
             {searchOpen ? (
               <div className="relative w-full">

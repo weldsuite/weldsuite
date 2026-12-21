@@ -35,7 +35,7 @@ import {
   InboxSection,
 } from '@/app/weldflow/components/inbox-parts';
 import { failureMessage } from '@/app/welddesk/inbox/service-request-section';
-import { itemColor, itemName } from './approval-list';
+import { approverLine, itemColor, itemName, stepLine } from './approval-list';
 
 type Step = DeskConversationRequest['approvals'][number];
 
@@ -86,10 +86,7 @@ export function ApprovalDetail({ row, nameOf, me, canManage, onClose }: Readonly
   const mayDecide = Boolean((me && row.approverId === me) || canManage);
   const label = itemName(row, t);
   const title = row.title ?? label;
-  const context = [
-    row.stepName ? t.step.replace('{name}', row.stepName) : null,
-    approver ? t.approverLabel.replace('{name}', approver) : t.noApprover,
-  ].filter(Boolean);
+  const context = [stepLine(row, t), approverLine(approver, t)].filter(Boolean);
   const decisionLabel = { approved: tr.approve, rejected: tr.reject };
   const ModeIcon = mode ? DECISION_ICON[mode] : Check;
 

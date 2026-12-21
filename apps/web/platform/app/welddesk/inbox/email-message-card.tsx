@@ -121,6 +121,12 @@ function EmailDetailsPopover({
   );
 }
 
+/** The sender row's padding: a collapsed row is tight, the newest email sits a little lower than the rest. */
+function headerPadding(expanded: boolean, newest: boolean): string {
+  if (!expanded) return 'py-3';
+  return newest ? 'pt-5 pb-2' : 'py-4';
+}
+
 function openAttachment(url: string) {
   window.open(url, '_blank', 'noopener,noreferrer');
 }
@@ -171,7 +177,7 @@ export function EmailMessageCard({
       data-testid="desk-email-message"
       data-expanded={expanded}
     >
-      <div className={cn('relative flex items-center gap-3 px-3 md:px-4', expanded ? (newest ? 'pt-5 pb-2' : 'py-4') : 'py-3')}>
+      <div className={cn('relative flex items-center gap-3 px-3 md:px-4', headerPadding(expanded, newest))}>
         <button
           type="button"
           aria-expanded={expanded}

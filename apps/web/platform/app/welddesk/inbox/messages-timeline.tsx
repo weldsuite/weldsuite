@@ -320,6 +320,106 @@ function emailOpenByDefault(messages: DeskMessage[]): (message: DeskMessage, ind
   return (message, index) => index >= latestEmail || message.pending === 'failed';
 }
 
+/** One chat message: a bubble, its avatar beside it and the time inside it (Intercom's inbox). */
+function ChatMessageRow({
+  conversation,
+  messages,
+  message,
+  label,
+  memberPicture,
+  online,
+  showDay,
+  now,
+  onRetry,
+}: Readonly<{
+  conversation: DeskConversation;
+  messages: DeskMessage[];
+  message: DeskMessage;
+  label: string;
+  memberPicture?: string | null;
+  /** The customer's latest message while they are online. */
+  online: boolean;
+  showDay: boolean;
+  now: number;
+  onRetry: (message: DeskMessage) => void;
+}>) {
+  const t = getTranslations('deskInbox2');
+  const created = new Date(message.createdAt);
+  const isVisitor = message.authorType === 'visitor';
+  const isNote = message.kind === 'note';
+  const isBot = message.authorType === 'bot';
+  return (
+    <div>
+      {showDay && <DaySeparator date={created} />}
+      <div className={cn('flex items-end gap-2 px-4 pt-3', isVisitor ? 'flex-row' : 'flex-row-reverse')}>
+        <MessageAvatar
+          label={label}
+          authorId={message.authorId}
+          memberPicture={memberPicture}
+          isVisitor={isVisitor}
+          isBot={isBot}
+          onlineLabel={online ? t.pane.online : undefined}
+        />
+        <div className={cn('flex flex-col max-w-[70%] min-w-0', isVisitor ? 'items-start' : 'items-end')}>
+          <div
+            className={cn(
+              // The corner beside the avatar (bottom left for the customer, bottom right for the team) is sharp.
+              'rounded-xl px-3.5 pt-2.5 pb-2 text-[14px] leading-relaxed',
+              isVisitor ? 'rounded-bl-[4px]' : 'rounded-br-[4px]',
+              isVisitor && 'bg-muted text-foreground',
+              !isVisitor && !isNote && 'bg-indigo-100 text-gray-900 dark:bg-indigo-500/20 dark:text-foreground',
+              isNote &&
+                'bg-amber-50 text-amber-950 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-100 dark:border-amber-900',
+              message.pending === 'sending' && 'opacity-70',
+              message.pending === 'failed' && 'opacity-60 ring-1 ring-destructive/60',
+            )}
+          >
+            <span className="sr-only">{label}: </span>
+            {message.body && (
+              <div className="whitespace-pre-wrap break-words">
+                <LinkifiedText text={message.body} />
+              </div>
+            )}
+            <AttachmentList attachments={message.attachments} spaced={Boolean(message.body)} />
+            <div
+              className={cn(
+                'mt-1 flex items-center gap-1 text-[11px] leading-4',
+                isVisitor && 'text-muted-foreground',
+                !isVisitor && !isNote && 'justify-end text-gray-500 dark:text-muted-foreground',
+                isNote && 'justify-end text-amber-700 dark:text-amber-400',
+              )}
+            >
+              {isNote && (
+                <>
+                  <Lock className="h-3 w-3" aria-hidden="true" />
+                  <span>{t.pane.internalNote}</span>
+                  <span aria-hidden="true">·</span>
+                </>
+              )}
+              {message.pending === 'sending' ? (
+                <span>{t.pane.sending}</span>
+              ) : (
+                <time dateTime={message.createdAt} title={formatLocalized(created, 'PPpp')}>
+                  {shortAgo(created, now, t)}
+                </time>
+              )}
+            </div>
+          </div>
+          <MessageTranslation conversation={conversation} messages={messages} message={message} />
+          {message.pending === 'failed' && (
+            <span className="mt-1 text-[11px] text-destructive">
+              {t.pane.notSent} ·{' '}
+              <button type="button" className="underline underline-offset-2" onClick={() => onRetry(message)}>
+                {t.pane.retry}
+              </button>
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function MessagesTimeline({ conversation, messages, members, typing, visitorOnline = false, onRetry, footer }: Readonly<MessagesTimelineProps>) {
   const t = getTranslations('deskInbox2');
   // Email conversations read as WeldMail's thread: messages as rows that open and close, no bubbles or day lines.
@@ -414,9 +514,6 @@ export function MessagesTimeline({ conversation, messages, members, typing, visi
             );
           }
 
-          const isVisitor = message.authorType === 'visitor';
-          const isNote = message.kind === 'note';
-          const isBot = message.authorType === 'bot';
           const member = members.find((m) => m.userId === message.authorId);
           const label = authorLabel(message, members, visitorLabel);
 
@@ -440,75 +537,18 @@ export function MessagesTimeline({ conversation, messages, members, typing, visi
           }
 
           return (
-            <div key={message.clientId ?? message.id}>
-              {showDay && <DaySeparator date={created} />}
-              {/* One bubble per message, its avatar beside it and the time inside it (Intercom's inbox). */}
-              <div className={cn('flex items-end gap-2 px-4 pt-3', isVisitor ? 'flex-row' : 'flex-row-reverse')}>
-                <MessageAvatar
-                  label={label}
-                  authorId={message.authorId}
-                  memberPicture={member?.picture}
-                  isVisitor={isVisitor}
-                  isBot={isBot}
-                  onlineLabel={message.id === latestVisitorId ? t.pane.online : undefined}
-                />
-                <div className={cn('flex flex-col max-w-[70%] min-w-0', isVisitor ? 'items-start' : 'items-end')}>
-                  <div
-                    className={cn(
-                      // The corner beside the avatar (bottom left for the customer, bottom right for the team) is sharp.
-                      'rounded-xl px-3.5 pt-2.5 pb-2 text-[14px] leading-relaxed',
-                      isVisitor ? 'rounded-bl-[4px]' : 'rounded-br-[4px]',
-                      isVisitor && 'bg-muted text-foreground',
-                      !isVisitor && !isNote && 'bg-indigo-100 text-gray-900 dark:bg-indigo-500/20 dark:text-foreground',
-                      isNote &&
-                        'bg-amber-50 text-amber-950 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-100 dark:border-amber-900',
-                      message.pending === 'sending' && 'opacity-70',
-                      message.pending === 'failed' && 'opacity-60 ring-1 ring-destructive/60',
-                    )}
-                  >
-                    <span className="sr-only">{label}: </span>
-                    {message.body && (
-                      <div className="whitespace-pre-wrap break-words">
-                        <LinkifiedText text={message.body} />
-                      </div>
-                    )}
-                    <AttachmentList attachments={message.attachments} spaced={Boolean(message.body)} />
-                    <div
-                      className={cn(
-                        'mt-1 flex items-center gap-1 text-[11px] leading-4',
-                        isVisitor && 'text-muted-foreground',
-                        !isVisitor && !isNote && 'justify-end text-gray-500 dark:text-muted-foreground',
-                        isNote && 'justify-end text-amber-700 dark:text-amber-400',
-                      )}
-                    >
-                      {isNote && (
-                        <>
-                          <Lock className="h-3 w-3" aria-hidden="true" />
-                          <span>{t.pane.internalNote}</span>
-                          <span aria-hidden="true">·</span>
-                        </>
-                      )}
-                      {message.pending === 'sending' ? (
-                        <span>{t.pane.sending}</span>
-                      ) : (
-                        <time dateTime={message.createdAt} title={formatLocalized(created, 'PPpp')}>
-                          {shortAgo(created, now, t)}
-                        </time>
-                      )}
-                    </div>
-                  </div>
-                  <MessageTranslation conversation={conversation} messages={messages} message={message} />
-                  {message.pending === 'failed' && (
-                    <span className="mt-1 text-[11px] text-destructive">
-                      {t.pane.notSent} ·{' '}
-                      <button type="button" className="underline underline-offset-2" onClick={() => onRetry(message)}>
-                        {t.pane.retry}
-                      </button>
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
+            <ChatMessageRow
+              key={message.clientId ?? message.id}
+              conversation={conversation}
+              messages={messages}
+              message={message}
+              label={label}
+              memberPicture={member?.picture}
+              online={message.id === latestVisitorId}
+              showDay={showDay}
+              now={now}
+              onRetry={onRetry}
+            />
           );
         })}
         {!isEmail && typing.length > 0 && <TypingBubble names={typing} />}
