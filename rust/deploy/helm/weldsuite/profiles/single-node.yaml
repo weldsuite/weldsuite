@@ -56,6 +56,8 @@ presentPortal:
   replicaCount: 1
 meetPortal:
   replicaCount: 1
+bookingPortal:
+  replicaCount: 1
 boundPortal:
   replicaCount: 1
 docs:

@@ -772,6 +772,7 @@ export const weldmeet = {
     scheduleInCalendar: 'Schedule in calendar',
     meetingReady: "Your meeting's ready",
     meetingReadyDescription: 'Anyone with this link can join the meeting, no account needed.',
+    meetingReadyDescriptionSignIn: 'People with this link can join the meeting after signing in to WeldSuite.',
     upcomingMeetings: 'Upcoming meetings',
     viewAll: 'View all',
     live: 'Live',

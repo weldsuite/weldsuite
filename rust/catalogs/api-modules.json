@@ -402,7 +402,8 @@
       "/api/bookings",
       "/api/calendar-events",
       "/api/calendars",
-      "/api/working-hours"
+      "/api/working-hours",
+      "/public/booking"
     ],
     "rust": true,
     "rustOnly": false,

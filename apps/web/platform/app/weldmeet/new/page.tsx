@@ -6,7 +6,7 @@ import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useWorkspaceId } from '@/contexts/workspace-context';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { setStartHandoff } from '@/lib/weldmeet/start-handoff';
-import { buildMeetingShareUrl, parseMeetingJoinInput } from '@/lib/weldmeet/share-link';
+import { buildMeetingShareUrl, meetingLinkNeedsSignIn, parseMeetingJoinInput } from '@/lib/weldmeet/share-link';
 import { useWeldMeetCallOptional } from '@/contexts/weldmeet-call-context';
 import { useCallSwitchOptional } from '@/contexts/active-call-context';
 import { meetingCallLabel } from '@/lib/call-switch-labels';
@@ -314,7 +314,7 @@ export default function NewMeetingPage() {
                       <X className="h-3.5 w-3.5" />
                     </Button>
                   </div>
-                  <p className="text-[14px] text-muted-foreground mb-4">{t.newMeetingPage.meetingReadyDescription}</p>
+                  <p className="text-[14px] text-muted-foreground mb-4">{meetingLinkNeedsSignIn() ? t.newMeetingPage.meetingReadyDescriptionSignIn : t.newMeetingPage.meetingReadyDescription}</p>
 
                   <div className="flex items-center gap-2 h-[35px] rounded-lg border bg-muted/40 pl-3 pr-1">
                     <span className="flex-1 text-[12px] font-mono text-muted-foreground truncate select-all">{meetingLink.replace(/^https?:\/\//, '')}</span>

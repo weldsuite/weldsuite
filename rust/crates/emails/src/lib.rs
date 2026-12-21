@@ -39,6 +39,7 @@
 pub mod ai;
 pub mod auth;
 pub mod billing;
+pub mod booking;
 pub mod calendar;
 mod catalog;
 pub mod commerce;

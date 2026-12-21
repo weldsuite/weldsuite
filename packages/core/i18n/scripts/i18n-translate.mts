@@ -800,6 +800,7 @@ const NAMESPACE_FILES: readonly NamespaceFile[] = [
   { file: 'sign-portal.ts', name: 'signPortal', dir: 'apps/web/sign-portal/lib/locales' },
   { file: 'pay-portal.ts', name: 'payPortal', dir: 'apps/web/pay-portal/lib/locales' },
   { file: 'meet-portal.ts', name: 'meetPortal', dir: 'apps/web/meet-portal/lib/locales' },
+  { file: 'booking-portal.ts', name: 'bookingPortal', dir: 'apps/web/booking-portal/lib/locales' },
 ];
 
 /**

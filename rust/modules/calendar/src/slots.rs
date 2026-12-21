@@ -5,7 +5,9 @@
 //! booking horizon, or the day already has its maximum of bookings.
 
 use sea_orm::sea_query::{Expr, Func};
-use sea_orm::{ColumnTrait, Condition, EntityTrait, PaginatorTrait, QueryFilter, QuerySelect};
+use sea_orm::{
+    ColumnTrait, Condition, ConnectionTrait, EntityTrait, PaginatorTrait, QueryFilter, QuerySelect,
+};
 use serde_json::{Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_db::{PgPool, orm};
@@ -70,15 +72,24 @@ fn template(value: &Value) -> String {
     }
 }
 
-/// The owner's busy events that overlap `[day_start, day_end)`: confirmed
-/// or tentative, organised by them or on one of their calendars, an event
-/// without an end taking 30 minutes. Their `(start, end)`.
-async fn busy_events(
-    db: &PgPool,
+/// What to leave out while an existing booking is being moved: its own event
+/// and booking must not block the slots it is moving to.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct Exclude {
+    pub(crate) event_id: Option<String>,
+    pub(crate) booking_id: Option<String>,
+}
+
+/// The owner's busy events that overlap `[from, to)`: confirmed or tentative,
+/// organised by them or on one of their calendars, an event without an end
+/// taking 30 minutes. Their `(start, end)`.
+async fn busy_events<C: ConnectionTrait>(
+    db: &C,
     owner: &str,
     owned_calendars: Vec<String>,
     day_start: i64,
     day_end: i64,
+    exclude: &Exclude,
 ) -> Result<Vec<(PrimitiveDateTime, Option<PrimitiveDateTime>)>, sea_orm::DbErr> {
     // `coalesce(end_time, start_time + interval '30 minutes')`.
     let ends_at = Func::coalesce([
@@ -88,10 +99,14 @@ async fn busy_events(
             sea_orm::ExprTrait::cast_as(Expr::value("30 minutes"), "interval"),
         ),
     ]);
-    events::Entity::find()
+    let mut query = events::Entity::find()
         .select_only()
         .columns([events::Column::StartTime, events::Column::EndTime])
-        .filter(events::Column::DeletedAt.is_null())
+        .filter(events::Column::DeletedAt.is_null());
+    if let Some(event_id) = &exclude.event_id {
+        query = query.filter(events::Column::Id.ne(event_id.as_str()));
+    }
+    query
         .filter(
             Condition::any()
                 .add(events::Column::OrganizerId.eq(owner))
@@ -101,7 +116,7 @@ async fn busy_events(
         .filter(events::Column::StartTime.lt(timestamp_at(day_end)))
         .filter(sea_orm::ExprTrait::gt(ends_at, timestamp_at(day_start)))
         .into_tuple()
-        .all(&orm(db))
+        .all(db)
         .await
 }
 
@@ -111,12 +126,63 @@ fn number(value: &Value) -> Option<f64> {
 }
 
 /// `computeAvailableSlots` for a page row, on `date` (`YYYY-MM-DD`, page zone).
-#[allow(clippy::too_many_lines)] // the TypeScript function, step by step
 pub(crate) async fn available_slots(
     db: &PgPool,
     page: &Value,
     date: &str,
     now: i64,
+) -> Outcome<Vec<Value>> {
+    slots_on(&orm(db), page, date, now, &Exclude::default()).await
+}
+
+/// The calendar date of an instant in the page's zone (`YYYY-MM-DD`).
+fn date_in_zone(instant: i64, zone_name: &str) -> Outcome<String> {
+    let zone = time_zone(zone_name).ok_or_else(|| {
+        invalid(format!(
+            "RangeError: Invalid time zone specified: {zone_name}"
+        ))
+    })?;
+    let at =
+        jiff::Timestamp::from_millisecond(instant).map_err(|error| invalid(error.to_string()))?;
+    Ok(at.to_zoned(zone).date().strftime("%Y-%m-%d").to_string())
+}
+
+/// Whether the exact slot `[start, end)` is on offer right now: the day it
+/// starts on (page zone) offers a slot with exactly this start and end, and
+/// that slot is available. A time off the page's grid is never available.
+pub(crate) async fn slot_is_available<C: ConnectionTrait>(
+    db: &C,
+    page: &Value,
+    start: i64,
+    end: i64,
+    exclude: &Exclude,
+    now: i64,
+) -> Outcome<bool> {
+    let zone_name = page["timezone"]
+        .as_str()
+        .filter(|z| !z.is_empty())
+        .unwrap_or("UTC");
+    let date = date_in_zone(start, zone_name)?;
+    let (start, end) = (iso(start), iso(end));
+    Ok(slots_on(db, page, &date, now, exclude)
+        .await?
+        .iter()
+        .any(|slot| {
+            slot["start"].as_str() == Some(start.as_str())
+                && slot["end"].as_str() == Some(end.as_str())
+                && slot["available"].as_bool() == Some(true)
+        }))
+}
+
+/// [`available_slots`] on any connection (a transaction included), leaving
+/// out what `exclude` names.
+#[allow(clippy::too_many_lines)] // the TypeScript function, step by step
+pub(crate) async fn slots_on<C: ConnectionTrait>(
+    db: &C,
+    page: &Value,
+    date: &str,
+    now: i64,
+    exclude: &Exclude,
 ) -> Outcome<Vec<Value>> {
     let availability = match &page["availability"] {
         Value::Null => Value::Object(serde_json::Map::new()),
@@ -157,8 +223,24 @@ pub(crate) async fn available_slots(
     let day_end = from_zoned_time(&format!("{}T00:00:00", next_date(date)?), &zone)?;
 
     let owner = text(page, "ownerId");
-    let owned_calendars = crate::access::owned_calendar_ids(db, owner).await?;
-    let events = busy_events(db, owner, owned_calendars, day_start, day_end).await?;
+    let owned_calendars = crate::access::owned_calendar_ids_on(db, owner).await?;
+    #[allow(clippy::cast_possible_truncation)]
+    let minutes =
+        |key: &str, fallback: f64| (number(&page[key]).unwrap_or(fallback) * 60_000.0) as i64;
+    let buffer_before = minutes("bufferBefore", 0.0);
+    let buffer_after = minutes("bufferAfter", 0.0);
+    // A slot's buffers reach past the day's edges, so the events that
+    // matter start before the day ends plus the buffer after, and end after
+    // it starts minus the buffer before.
+    let events = busy_events(
+        db,
+        owner,
+        owned_calendars,
+        day_start - buffer_before,
+        day_end + buffer_after,
+        exclude,
+    )
+    .await?;
     let busy: Vec<(i64, i64)> = events
         .into_iter()
         .map(|(start, end)| {
@@ -177,11 +259,6 @@ pub(crate) async fn available_slots(
     }
     #[allow(clippy::cast_possible_truncation)]
     let duration_ms = (duration * 60_000.0) as i64;
-    #[allow(clippy::cast_possible_truncation)]
-    let minutes =
-        |key: &str, fallback: f64| (number(&page[key]).unwrap_or(fallback) * 60_000.0) as i64;
-    let buffer_before = minutes("bufferBefore", 0.0);
-    let buffer_after = minutes("bufferAfter", 0.0);
     let min_notice = minutes("minNotice", 60.0);
     #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
     let beyond_horizon = number(&page["maxAdvance"])
@@ -189,14 +266,16 @@ pub(crate) async fn available_slots(
 
     let mut day_full = false;
     if let Some(cap) = number(&page["maxBookingsPerDay"]).filter(|cap| *cap > 0.0) {
-        let count = calendar_bookings::Entity::find()
+        let mut count = calendar_bookings::Entity::find()
             .filter(calendar_bookings::Column::BookingPageId.eq(text(page, "id")))
             .filter(calendar_bookings::Column::DeletedAt.is_null())
             .filter(calendar_bookings::Column::Status.ne("cancelled"))
             .filter(calendar_bookings::Column::StartTime.gte(timestamp_at(day_start)))
-            .filter(calendar_bookings::Column::StartTime.lt(timestamp_at(day_end)))
-            .count(&orm(db))
-            .await?;
+            .filter(calendar_bookings::Column::StartTime.lt(timestamp_at(day_end)));
+        if let Some(booking_id) = &exclude.booking_id {
+            count = count.filter(calendar_bookings::Column::Id.ne(booking_id.as_str()));
+        }
+        let count = count.count(db).await?;
         #[allow(clippy::cast_precision_loss)]
         {
             day_full = count as f64 >= cap;

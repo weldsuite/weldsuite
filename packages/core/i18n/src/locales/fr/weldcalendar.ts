@@ -496,7 +496,7 @@ export const weldcalendar = {
     bookingPageNamePlaceholder: 'ex. Réunion de 30 minutes',
     bookingLinkTitle: 'Lien de réservation',
     bookingLinkHint: 'L’URL publique que les gens utilisent pour réserver une réunion',
-    bookingLinkNoPortal: 'Cette édition ne propose pas encore le portail de réservation public : les invités ne peuvent donc pas ouvrir les liens de réservation.',
+    bookingLinkNoPortal: 'Cette installation ne propose pas le portail de réservation public : les invités ne peuvent donc pas ouvrir les liens de réservation.',
     bookingLinkPlaceholder: 'ma-page-de-reservation',
     slugSavedAs: 'Enregistré sous',
     slugRequired: 'Le slug d’URL est obligatoire',
