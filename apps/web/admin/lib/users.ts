@@ -327,10 +327,13 @@ export function isManagerRole(role: string): boolean {
   return role === 'org:owner' || role === 'org:admin';
 }
 
+/** A backslash before the matched character (`$&`). */
+const LIKE_ESCAPE = String.raw`\$&`;
+
 /**
  * A search term as an ILIKE "contains" pattern. `%`, `_` and `\` are matched
  * literally (backslash is Postgres' default LIKE escape).
  */
 export function likeContains(term: string): string {
-  return `%${term.replace(/[\\%_]/g, '\\$&')}%`;
+  return `%${term.replace(/[\\%_]/g, LIKE_ESCAPE)}%`;
 }
