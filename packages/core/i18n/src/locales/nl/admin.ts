@@ -926,6 +926,8 @@ export const admin = {
     moderationGroup: 'Moderatie',
     tenantsGroup: 'Tenants',
     allWorkspaces: 'Alle werkruimtes',
+    users: 'Gebruikers',
+    allUsers: 'Alle gebruikers',
     consoleName: 'WeldSuite Admin',
     pageTitle: 'WeldSuite Admin',
     pageDescription: 'Interne beheeromgeving van WeldSuite',
@@ -1609,6 +1611,70 @@ export const admin = {
     },
   },
 
+  /** De gebruikersschermen: elk account op de installatie, met de werkruimtes waar het bij hoort. */
+  users: {
+    title: 'Gebruikers',
+    description:
+      'Elk account op deze installatie, nieuwste eerst, met de werkruimtes waar het lid van is of voor is uitgenodigd.',
+    stats: {
+      shown: 'Getoonde gebruikers',
+      withWorkspace: 'Met een werkruimte',
+      withoutWorkspace: 'Zonder werkruimte',
+      deactivated: 'Gedeactiveerd',
+    },
+    searchLabel: 'Gebruikers zoeken',
+    searchPlaceholder: 'Zoek op naam, e-mail of gebruikers-id…',
+    search: 'Zoeken',
+    /** Het bijschrift van de tabel, voor schermlezers. */
+    caption: 'Gebruikers en hun werkruimtes',
+    columns: {
+      user: 'Gebruiker',
+      status: 'Status',
+      workspaces: 'Werkruimtes',
+      created: 'Aangemaakt',
+    },
+    empty: 'Nog geen gebruikers.',
+    emptySearch: 'Geen gebruikers gevonden voor “{search}”.',
+    limitNote: {
+      one: 'De nieuwste gebruiker wordt getoond. Zoek om anderen te vinden.',
+      other: 'De nieuwste {count} gebruikers worden getoond. Zoek om anderen te vinden.',
+    },
+    states: {
+      active: 'Actief',
+      deactivated: 'Gedeactiveerd',
+    },
+    noWorkspaces: 'Geen werkruimtes',
+    moreWorkspaces: {
+      one: '+{count} meer',
+      other: '+{count} meer',
+    },
+    /** Markeert een werkruimte waarvan de uitnodiging nog niet is geaccepteerd. */
+    invited: 'uitgenodigd',
+    /** Markeert een verwijderde werkruimte. */
+    deleted: 'verwijderd',
+    noPlan: 'Geen plan',
+    /** Rollen zonder hun `org:`-voorvoegsel; andere worden met een hoofdletter getoond. */
+    roles: {
+      owner: 'Eigenaar',
+      admin: 'Beheerder',
+      member: 'Lid',
+    } as Record<string, string>,
+    allUsers: 'Alle gebruikers',
+    created: 'Aangemaakt op {date}',
+    detailStats: {
+      workspaces: 'Werkruimtes',
+      manages: 'Eigenaar of beheerder',
+      pending: 'Openstaande uitnodigingen',
+    },
+    workspacesHeading: 'Werkruimtes',
+    noMemberships: 'Deze gebruiker hoort bij geen enkele werkruimte en heeft geen openstaande uitnodigingen.',
+    joined: 'Lid sinds {date}',
+    invitedOn: 'Uitgenodigd op {date}',
+    /** Markeert een Mollie-stoelprijs die afwijkt van de lijstprijs van het plan. */
+    custom: 'Aangepast',
+    listPrice: 'Lijstprijs {amount}',
+  },
+
   /** De licentiepagina van de installatie (ADR OPS-028): wat de licentie toestaat en een nieuwe toepassen. */
   licence: {
     title: 'Installatielicentie',
@@ -1982,8 +2048,69 @@ export const admin = {
         notFound: 'Werkruimte niet gevonden.',
       },
     },
+    planDialog: {
+      title: 'Plan wijzigen',
+      description: 'Zet {workspace} op een ander plan, aantal gebruikers of andere prijs, of maak de werkruimte gratis.',
+      modeLabel: 'Hoe de werkruimte betaalt',
+      modes: {
+        paid: 'Betaald via Mollie',
+        comp: 'Gratis (comp)',
+      },
+      current: 'Nu op {plan}, {seats} gebruikers voor {amount}.',
+      plan: 'Plan',
+      seats: 'Gebruikers',
+      seatsHint: 'Minstens {min}, één per lid.',
+      seatsHintMax: 'Van {min}, één per lid, tot {max}, het maximum van dit plan.',
+      price: 'Prijs per gebruiker per {interval} (EUR, excl. btw)',
+      onRequest: 'Dit plan heeft geen lijstprijs.',
+      listPrice: 'Lijstprijs: {amount}.',
+      when: 'Het plan en het aantal gebruikers wijzigen nu. Voor de huidige periode wordt niets afgeschreven of terugbetaald: de verlenging op {date} schrijft deze prijs af, net als elke verlenging daarna tot het plan of de factuurcyclus wijzigt.',
+      cycleStays: 'De factuurcyclus blijft {cycle}.',
+      scheduledDropped: 'De wijziging die de klant voor {date} had gepland, vervalt.',
+      undoesCancel: 'De werkruimte staat op opzeggen aan het einde van de periode; hiermee loopt ze door.',
+      submit: 'Plan wijzigen',
+      success: '{workspace} staat nu op {plan}.',
+      paidBlocked: {
+        notPaying: 'Deze werkruimte betaalt niet via Mollie, dus er is geen betaald plan om te wijzigen. Maak haar gratis, of laat de klant eerst afrekenen.',
+        pastDue: 'Deze werkruimte heeft een openstaande betaling. Los die op (weldsuite admin billing retry-now) voordat je het plan wijzigt.',
+        comped: 'Deze werkruimte is gratis (comp). Beëindig de comp voordat je het betaalde plan wijzigt.',
+      },
+      comp: {
+        explain: 'Een comp maakt de werkruimte gratis: zolang die loopt wordt er niets afgeschreven, en de credits van het plan komen gewoon.',
+        replaces: 'Dit vervangt de comp die de werkruimte nu heeft.',
+        keepsPaidPlan: 'De werkruimte houdt {plan} met {seats} gebruikers; verlengingen schrijven niets af zolang de comp loopt.',
+        until: 'Gratis tot (optioneel)',
+        untilHint: 'JJJJ-MM-DD. Laat leeg om de werkruimte gratis te houden tot je de comp beëindigt.',
+        submit: 'Gratis maken',
+        success: 'Werkruimte is gratis gemaakt.',
+      },
+      endComp: {
+        title: 'Comp beëindigen',
+        descriptionPaying: 'De comp stopt nu en de werkruimte betaalt vanaf de volgende verlenging weer via Mollie.',
+        descriptionFree: 'De comp stopt nu. Er loopt geen betaald abonnement onder, dus het plan stopt zoals een onbetaald plan.',
+        submit: 'Comp beëindigen',
+        success: 'Comp beëindigd.',
+      },
+      errors: {
+        plan: 'Kies een plan.',
+        seats: 'Vul een heel aantal gebruikers in.',
+        tooFewSeats: 'De werkruimte heeft minstens {min} gebruikers nodig voor haar leden en openstaande uitnodigingen.',
+        tooManySeats: 'Dit plan staat hoogstens {max} gebruikers toe.',
+        seatRange: 'Kies tussen {min} en {max} gebruikers.',
+        price: 'Vul een bedrag in zoals 20, 19,50 of 0.',
+        priceTooHigh: 'Een gebruiker kost hoogstens {max}.',
+        unchanged: 'Dat zijn al het plan, het aantal gebruikers en de prijs.',
+        until: 'Vul een datum na vandaag in, als JJJJ-MM-DD.',
+        notEur: 'Deze werkruimte wordt niet in EUR gefactureerd, dus het plan kan hier niet worden gewijzigd.',
+        planUnavailable: 'Dat plan kan niet tegen een prijs worden verkocht. Kies een betaald plan in EUR.',
+        notFound: 'Werkruimte niet gevonden.',
+      },
+    },
     activity: {
       'workspace.billing.seat_price': 'Prijs per gebruiker gewijzigd',
+      'workspace.billing.plan': 'Plan gewijzigd',
+      'workspace.billing.comp': 'Gratis gemaakt',
+      'workspace.billing.uncomp': 'Comp beëindigd',
     },
     methods: {
       creditcard: 'Kaart',
@@ -2006,15 +2133,16 @@ export const admin = {
       reminded: 'Factuurbeheerders laatst herinnerd op {date}.',
     },
     cli: {
-      intro: 'Andere wijzigingen lopen via de CLI, niet via deze console. Elke opdracht draait in de serverpod:',
+      intro: 'Elke factuurwijziging kan ook via de CLI; terugbetalingen en nieuwe pogingen alleen daar. Elke opdracht draait in de serverpod:',
       show: 'plan, gebruikers, het Mollie-account en de laatste betalingen',
       comp: 'een gratis plan: er wordt niets afgeschreven, de credits van het plan komen wel',
       uncomp: 'beëindigt het gratis plan nu',
+      plan: 'een ander plan of aantal gebruikers tegen een prijs die jij kiest, afgeschreven vanaf de volgende verlenging',
       refund: 'betaalt een betaalde afschrijving via Mollie terug; maak de creditnota in WeldBooks',
       retryNow: 'schrijft de openstaande betaling van een achterstallige werkruimte opnieuw af via het mandaat',
     },
     readOnlyHint:
-      'In deze editie pas je de prijs per gebruiker aan op de Mollie-factureringskaart; andere factuurwijzigingen lopen via de CLI (weldsuite admin billing comp, uncomp, refund of retry-now).',
+      'In deze editie zet Plan wijzigen de werkruimte op een ander plan of andere prijs, of maakt haar gratis, en pas je de prijs per gebruiker aan op de Mollie-factureringskaart; terugbetalingen en nieuwe pogingen lopen via de CLI (weldsuite admin billing refund of retry-now).',
     history: {
       mollie: 'Mollie',
       weldbooks: 'WeldBooks',

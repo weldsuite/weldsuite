@@ -18,6 +18,7 @@ describe('getNavAreas', () => {
         '/domain-pricing',
         '/weldforms',
         '/workspaces',
+        '/users',
         '/plans',
         '/plans/new',
         '/activity',
@@ -32,6 +33,14 @@ describe('getNavAreas', () => {
       expect(area.groups.flatMap((group) => group.items).length).toBeGreaterThan(0);
     }
   });
+
+  it('lists Users right after Workspaces, in the rail and under Jump to', () => {
+    const keys = getNavAreas().map((area) => area.key);
+    expect(keys.indexOf('users')).toBe(keys.indexOf('workspaces') + 1);
+
+    const jumpTo = getNavAreas()[0]!.groups[1]!.items.map((item) => item.href);
+    expect(jumpTo.indexOf('/users')).toBe(jumpTo.indexOf('/workspaces') + 1);
+  });
 });
 
 describe('getActiveArea', () => {
@@ -39,6 +48,8 @@ describe('getActiveArea', () => {
     expect(getActiveArea('/plans/new').key).toBe('billing');
     expect(getActiveArea('/activity').key).toBe('billing');
     expect(getActiveArea('/domain-pricing').key).toBe('domain-pricing');
+    expect(getActiveArea('/users').key).toBe('users');
+    expect(getActiveArea('/users/usr_1').key).toBe('users');
   });
 
   it('falls back to Overview', () => {
