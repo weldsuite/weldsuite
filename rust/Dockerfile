@@ -476,10 +476,13 @@ FROM libwebrtc-${TARGETARCH} AS libwebrtc
 # emulation): rustc targets aarch64-unknown-linux-gnu and links with the
 # aarch64 gcc, while clang compiles webrtc-sys's C++ (cc-rs passes it
 # --target) against the aarch64 libc and libstdc++ headers of the Debian cross
-# packages: clang gets /sysroot-arm64 (symlinks to /usr/aarch64-linux-gnu,
-# which keeps the host's x86 headers out) and the cross gcc's install dir
-# (the cxx crate compiles its own C++ with libstdc++; webrtc-sys uses the
-# hermetic libc++ instead). The cross gcc is the linker, with the crt files
+# packages: clang gets the cross gcc's install dir, which puts
+# /usr/aarch64-linux-gnu/include ahead of /usr/include (the cxx crate compiles
+# its own C++ with libstdc++; webrtc-sys uses the hermetic libc++ instead). No
+# --sysroot: with one, /usr/include stops being a system directory, and the
+# `-I /usr/include` webrtc-sys takes from pkg-config then comes before libc++'s
+# own C headers, which libc++ refuses ("tried including <wchar.h> but didn't
+# find libc++'s <wchar.h> header"). The cross gcc is the linker, with the crt files
 # and libc of those packages. pkg-config only
 # has to find glib's headers, which are the build machine's
 # (PKG_CONFIG_ALLOW_CROSS): the arm64 ones come from libwebrtc's own sysroot
@@ -512,11 +515,6 @@ RUN set -eux; \
     ln -s "/usr/bin/clang-${CLANG_VERSION}" /usr/local/bin/clang; \
     ln -s "/usr/bin/clang++-${CLANG_VERSION}" /usr/local/bin/clang++; \
     rm -rf /var/lib/apt/lists/* /tmp/llvm.key; \
-    if [ "$TARGETARCH" = arm64 ]; then \
-      mkdir -p /sysroot-arm64/usr; \
-      ln -s /usr/aarch64-linux-gnu/include /sysroot-arm64/usr/include; \
-      ln -s /usr/aarch64-linux-gnu/lib /sysroot-arm64/usr/lib; \
-    fi; \
     rustup target add "$(cat /rust-target)"
 COPY --from=libwebrtc /libwebrtc /libwebrtc
 # The toolchain is the image's (RUST_VERSION), as rust-toolchain.toml pins it;
@@ -529,8 +527,8 @@ ENV LK_CUSTOM_WEBRTC=/libwebrtc \
     CXX=clang++ \
     CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
     AR_aarch64_unknown_linux_gnu=aarch64-linux-gnu-ar \
-    CFLAGS_aarch64_unknown_linux_gnu="--sysroot=/sysroot-arm64 --gcc-install-dir=/usr/lib/gcc-cross/aarch64-linux-gnu/12" \
-    CXXFLAGS_aarch64_unknown_linux_gnu="--sysroot=/sysroot-arm64 --gcc-install-dir=/usr/lib/gcc-cross/aarch64-linux-gnu/12" \
+    CFLAGS_aarch64_unknown_linux_gnu="--gcc-install-dir=/usr/lib/gcc-cross/aarch64-linux-gnu/12" \
+    CXXFLAGS_aarch64_unknown_linux_gnu="--gcc-install-dir=/usr/lib/gcc-cross/aarch64-linux-gnu/12" \
     PKG_CONFIG_ALLOW_CROSS=1
 # One registry cache per target: a build for both platforms runs this step
 # twice at once, and two cargos unpacking into one registry collide
