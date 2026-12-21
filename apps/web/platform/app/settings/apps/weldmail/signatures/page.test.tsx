@@ -115,7 +115,7 @@ describe('WeldMail signatures settings', () => {
     expect(screen.getByText(ts.accountCount.replace('{count}', '2'))).toBeInTheDocument();
     expect(screen.getByText(new RegExp(ts.peopleCount.replace('{count}', '3')))).toBeInTheDocument();
     expect(screen.getAllByText(ts.allAccounts).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Kind regards').length).toBe(5);
+    expect(screen.getAllByText('Kind regards')).toHaveLength(5);
   });
 
   it('leaves the shared signatures read-only without the mail admin permission', () => {
