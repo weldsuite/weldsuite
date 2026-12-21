@@ -218,7 +218,8 @@ where
         // Before authentication: the client credentials are the auth.
         .route("/oauth/token", post(oauth::token));
     let router = if mounts("core") {
-        core(weldapps(router))
+        // Square is an integration, so core's (ADR INT-014, INT-015).
+        square::routes(core(weldapps(router)))
     } else {
         router
     };
@@ -264,7 +265,7 @@ where
         router
     };
     let router = if mounts("connect") {
-        square::routes(connect::routes(router))
+        connect::routes(router)
     } else {
         router
     };

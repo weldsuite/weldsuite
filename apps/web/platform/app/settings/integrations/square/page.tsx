@@ -92,7 +92,9 @@ export default function SquareSettingsPage() {
 
   const connected = connections.length > 0;
   const showForm = canConnect && (!connected || replacing);
-  const needsToken = connections.some((connection) => connection.status === 'auth_error');
+  // Only the account in use (the newest) matters: an older one Square refused
+  // stays listed after a token for another seller replaced it.
+  const needsToken = connections[0]?.status === 'auth_error';
 
   const handleConnect = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

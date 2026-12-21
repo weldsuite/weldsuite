@@ -147,6 +147,19 @@ describe('SquareSettingsPage', () => {
     expect(screen.getByText(ts.authError)).toBeInTheDocument();
   });
 
+  it('asks for no token when only an older account was refused', () => {
+    mocks.catalog.data = {
+      data: [
+        square([
+          connection({ id: 'old', status: 'auth_error', connectedAt: '2026-01-01T00:00:00Z' }),
+          connection({ id: 'new', status: 'active', connectedAt: '2026-12-01T00:00:00Z' }),
+        ]),
+      ],
+    };
+    render(<SquareSettingsPage />);
+    expect(screen.queryByText(ts.authError)).not.toBeInTheDocument();
+  });
+
   it('disconnects after confirmation', () => {
     mocks.catalog.data = { data: [square([connection()])] };
     render(<SquareSettingsPage />);
