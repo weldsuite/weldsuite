@@ -176,7 +176,24 @@ const IMPERSONATED_BRANDS: &[&str] = &[
     "mcafee",
     "ebay",
     "booking com",
+    "squareup",
+    "stripe",
+    "revolut",
+    "klarna",
+    "mollie",
+    "tikkie",
+    "adyen",
+    "venmo",
+    "cash app",
+    "zelle",
+    "western union",
+    "moneygram",
 ];
+
+/// Brands whose name is also an everyday word ("Times Square", "Wise Owl
+/// Books"): they count only as the whole display name (`Square
+/// <squarepayment@secure.net>`).
+const IMPERSONATED_BRAND_NAMES: &[&str] = &["square", "wise", "visa", "apple", "google"];
 
 /// `SpamScoreEmail`.
 #[derive(Debug, Clone, Default)]
@@ -197,6 +214,10 @@ pub struct SpamInput<'a> {
 pub struct SpamOptions {
     pub attachment_names: Vec<String>,
     pub is_existing_ham_thread: bool,
+    /// The mailbox has a rule never to send this message to Spam (a
+    /// `never_spam` action, which "Not spam" makes for the sender:
+    /// [`crate::rules::allows_message`]).
+    pub is_allowed_sender: bool,
     /// `recipientEmails`; `None` falls back to the `To` addresses.
     pub recipient_emails: Option<Vec<String>>,
 }
@@ -218,6 +239,34 @@ fn domain_of(email: &str) -> Option<String> {
 
 fn is_auth_fail(status: Option<&str>) -> bool {
     matches!(status, Some("fail" | "softfail"))
+}
+
+/// The signal for mail with no SPF, DKIM or DMARC pass.
+///
+/// When the MX checked all three and none passed, nothing vouches for the
+/// sender: anyone could have sent the message under that name. The big
+/// mailbox providers have required SPF or DKIM of every sender since 2024,
+/// so real mail rarely looks like this, and it is spam on its own. A reply
+/// in a conversation that is not spam keeps the thread's cap
+/// ([`score_inbound_spam`]).
+///
+/// A result that is missing (no `Authentication-Results` from the MX) or a
+/// `temperror` (a DNS failure at the MX) says nothing about the sender, so
+/// that mail only counts as weakly suspect: an outage must not send every
+/// message to Spam.
+fn unauthenticated_signal(
+    spf: Option<&str>,
+    dkim: Option<&str>,
+    dmarc: Option<&str>,
+) -> (i64, &'static str) {
+    let checked = [spf, dkim, dmarc]
+        .iter()
+        .all(|status| status.is_some_and(|s| s != "temperror"));
+    if checked {
+        (SPAM_SCORE_THRESHOLD, "unauthenticated")
+    } else {
+        (2, "unauthenticated_unchecked")
+    }
 }
 
 /// Whether the subject reads like an account alert ("your account has been
@@ -270,7 +319,8 @@ pub struct SenderThreat {
     pub domain: String,
 }
 
-/// The brand `from`'s display name claims, matched on whole words.
+/// The brand `from`'s display name claims, matched on whole words, or as
+/// the whole name for [`IMPERSONATED_BRAND_NAMES`].
 fn named_brand(from: &EmailAddress) -> Option<&'static str> {
     let lower = from.name.as_deref().unwrap_or_default().to_lowercase();
     let mut words = String::new();
@@ -287,6 +337,13 @@ fn named_brand(from: &EmailAddress) -> Option<&'static str> {
     let words = js_trim(&words);
     if words.is_empty() {
         return None;
+    }
+    if let Some(brand) = IMPERSONATED_BRAND_NAMES
+        .iter()
+        .find(|brand| **brand == words)
+        .copied()
+    {
+        return Some(brand);
     }
     let padded = format!(" {words} ");
     IMPERSONATED_BRANDS
@@ -548,10 +605,7 @@ pub fn score_inbound_spam(email: &SpamInput<'_>, options: &SpamOptions) -> SpamS
     if is_auth_fail(spf) && dkim == Some("fail") && dmarc == Some("fail") {
         signals.push((2, "auth_all_fail"));
     } else if ![spf, dkim, dmarc].contains(&Some("pass")) {
-        // Nothing vouches for the sender: no SPF, DKIM or DMARC pass. The
-        // big mailbox providers have required SPF or DKIM of every sender
-        // since 2024, so real mail rarely looks like this.
-        signals.push((2, "unauthenticated"));
+        signals.push(unauthenticated_signal(spf, dkim, dmarc));
     }
     // "Your account has been placed on hold" from a domain that did not
     // authenticate it: real account alerts pass DMARC.
@@ -590,7 +644,8 @@ pub fn score_inbound_spam(email: &SpamInput<'_>, options: &SpamOptions) -> SpamS
     if is_display_name_spoof(from, &recipients) {
         signals.push((3, "from_display_spoof"));
     }
-    if let Some(threat) = sender_threat(Some(from), dmarc) {
+    let threat = sender_threat(Some(from), dmarc);
+    if let Some(threat) = &threat {
         signals.push((SPAM_SCORE_THRESHOLD, threat.reason.spam_reason()));
     }
     let reply_to = parse_reply_to(header_value(email.headers, "reply-to"));
@@ -604,10 +659,23 @@ pub fn score_inbound_spam(email: &SpamInput<'_>, options: &SpamOptions) -> SpamS
 
     let mut score: i64 = signals.iter().map(|(points, _)| points).sum();
     let mut reasons: Vec<String> = signals.iter().map(|(_, r)| (*r).to_owned()).collect();
-    // The thread cap is for real correspondents: a message that failed
-    // DMARC may be anyone claiming to be them (a thread hijack).
-    if options.is_existing_ham_thread && dmarc != Some("fail") && score >= SPAM_SCORE_THRESHOLD {
-        reasons.push("capped_existing_ham_thread".to_owned());
+    // Mail the mailbox already trusts stays out of Spam: a reply in a
+    // conversation that is not spam, or a sender the reader marked as not
+    // spam. Neither holds for a message that failed DMARC: it may be anyone
+    // claiming to be that correspondent (a thread hijack, a spoofed known
+    // address). An allowed sender posing as a brand stays phishing.
+    let cap = if options.is_existing_ham_thread {
+        Some("capped_existing_ham_thread")
+    } else if options.is_allowed_sender && threat.is_none() {
+        Some("capped_allowed_sender")
+    } else {
+        None
+    };
+    if let Some(cap) = cap
+        && dmarc != Some("fail")
+        && score >= SPAM_SCORE_THRESHOLD
+    {
+        reasons.push(cap.to_owned());
         score = SPAM_SCORE_THRESHOLD - 1;
     }
     SpamScore {
@@ -717,19 +785,42 @@ mod tests {
     }
 
     #[test]
-    fn unauthenticated_mail_needs_more_to_be_spam() {
+    fn a_brand_that_is_an_everyday_word_counts_as_the_whole_name() {
+        // The message from 2026-12-21: secure.net publishes no SPF, DKIM or
+        // DMARC, and "New Payment Deposits" is no account alert.
+        let square = EmailAddress::new("squarepayment@secure.net", Some("Square"));
+        let spam = scored(&square, "New Payment Deposits", NONE, false);
+        assert!(spam.is_spam);
+        assert_eq!(
+            spam.reasons,
+            ["unauthenticated", "from_brand_unauthenticated"]
+        );
+        // The word inside a longer name is no brand.
+        let hotel = EmailAddress::new("info@timessquare.example", Some("Times Square Hotel"));
+        assert_eq!(sender_threat(Some(&hotel), Some("none")), None);
+        // A distinctive brand counts anywhere in the name.
+        let revolut = EmailAddress::new("help@secure-revolut.example", Some("Revolut Support"));
+        assert_eq!(
+            sender_threat(Some(&revolut), Some("none")).map(|t| t.reason),
+            Some(SenderThreatReason::BrandUnauthenticated)
+        );
+    }
+
+    #[test]
+    fn mail_nothing_authenticates_is_spam() {
         let alice = EmailAddress::new("alice@example.com", Some("Alice"));
         let plain = scored(&alice, "Project update", NONE, false);
-        assert_eq!((plain.score, plain.is_spam), (2, false));
+        assert_eq!((plain.score, plain.is_spam), (SPAM_SCORE_THRESHOLD, true));
         assert_eq!(plain.reasons, ["unauthenticated"]);
         // A permerror vouches for nothing either.
         let permerror = scored(
             &alice,
             "Project update",
-            [Some("permerror"), None, Some("none")],
+            [Some("permerror"), Some("none"), Some("none")],
             false,
         );
         assert_eq!(permerror.reasons, ["unauthenticated"]);
+        assert!(permerror.is_spam);
         // Any pass is enough.
         let spf = scored(
             &alice,
@@ -738,10 +829,90 @@ mod tests {
             false,
         );
         assert_eq!(spf.score, 0);
-        // An account alert on unauthenticated mail is.
-        let alert = scored(&alice, "Unusual activity on your account", NONE, false);
+        // A reply in a conversation that is not spam keeps the thread's cap.
+        let reply = scored(&alice, "Re: Project update", NONE, true);
+        assert_eq!(
+            (reply.score, reply.is_spam),
+            (SPAM_SCORE_THRESHOLD - 1, false)
+        );
+    }
+
+    /// [`scored`] for a sender the mailbox allows ("Not spam").
+    fn allowed(from: &EmailAddress, subject: &str, auth: [Option<&str>; 3]) -> SpamScore {
+        let to = [EmailAddress::new("security@weldsuite.org", None)];
+        score_inbound_spam(
+            &SpamInput {
+                from: Some(from),
+                to: &to,
+                subject: Some(subject),
+                text_body: Some("Please review your account."),
+                spf_status: auth[0],
+                dkim_status: auth[1],
+                dmarc_status: auth[2],
+                ..SpamInput::default()
+            },
+            &SpamOptions {
+                is_allowed_sender: true,
+                ..SpamOptions::default()
+            },
+        )
+    }
+
+    #[test]
+    fn a_sender_marked_not_spam_stays_out_of_spam() {
+        // A self-hosted server with neither SPF nor DKIM, marked as not spam.
+        let alice = EmailAddress::new("alice@self-hosted.example", Some("Alice"));
+        let next = allowed(&alice, "Project update", NONE);
+        assert_eq!(
+            (next.score, next.is_spam),
+            (SPAM_SCORE_THRESHOLD - 1, false)
+        );
+        assert_eq!(next.reasons, ["unauthenticated", "capped_allowed_sender"]);
+        // A DMARC fail is someone else using the address: still spam.
+        let spoofed = allowed(
+            &alice,
+            "Project update",
+            [Some("none"), Some("none"), Some("fail")],
+        );
+        assert!(spoofed.is_spam);
+        assert!(
+            !spoofed
+                .reasons
+                .contains(&"capped_allowed_sender".to_owned())
+        );
+        // So is the same address posing as a brand.
+        let posing = EmailAddress::new("alice@self-hosted.example", Some("PayPal"));
+        let phishing = allowed(&posing, "Project update", NONE);
+        assert!(phishing.is_spam);
+        assert_eq!(
+            phishing.reasons,
+            ["unauthenticated", "from_brand_unauthenticated"]
+        );
+    }
+
+    #[test]
+    fn mail_the_mx_could_not_check_is_only_suspect() {
+        let alice = EmailAddress::new("alice@example.com", Some("Alice"));
+        // No Authentication-Results from the MX.
+        let missing = scored(&alice, "Project update", [None, None, None], false);
+        assert_eq!((missing.score, missing.is_spam), (2, false));
+        assert_eq!(missing.reasons, ["unauthenticated_unchecked"]);
+        // A DNS failure at the MX.
+        let temperror = [Some("temperror"), Some("none"), Some("temperror")];
+        let dns = scored(&alice, "Project update", temperror, false);
+        assert_eq!((dns.score, dns.is_spam), (2, false));
+        // An account alert on such mail still is spam.
+        let alert = scored(
+            &alice,
+            "Unusual activity on your account",
+            [None, None, None],
+            false,
+        );
         assert!(alert.is_spam);
-        assert_eq!(alert.reasons, ["unauthenticated", "subject_account_alert"]);
+        assert_eq!(
+            alert.reasons,
+            ["unauthenticated_unchecked", "subject_account_alert"]
+        );
     }
 
     #[test]

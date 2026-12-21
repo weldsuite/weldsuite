@@ -28,12 +28,14 @@ use weldsuite_mail_domain::labels::{
     self, CreateMailLabel, MailLabelError, UpdateMailLabel, apply_label_to_thread,
 };
 use weldsuite_mail_domain::messages::{existing_ids, locate_messages};
+use weldsuite_mail_domain::sender_rules::{spam_senders, spam_senders_in_thread};
 use weldsuite_mail_domain::threads::{
     ThreadQuery, decode_thread_cursor, encode_thread_cursor, list_threads,
 };
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::mail_messages;
 
+use crate::routes::mail_rules::remember_not_spam;
 use crate::util::{
     MailError, MailResult, answer, bump_mailbox_directory, unhandled, validate, validate_query,
 };
@@ -41,6 +43,12 @@ use crate::{Caller, MailState};
 
 pub(crate) const NO_ACCESS: &str = "Access to this mail account is not allowed";
 pub(crate) const NO_ACCESS_SOME: &str = "Access to one or more mail accounts is not allowed";
+
+/// Whether adding `label` moves mail into the inbox: out of Spam, that is
+/// "Not spam", which remembers the sender ([`remember_not_spam`]).
+pub(crate) fn is_inbox(label: &str) -> bool {
+    labels::normalize_label(label) == labels::INBOX
+}
 
 pub(crate) fn routes<S, Q>(state: MailState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
 where
@@ -283,11 +291,17 @@ async fn bulk_label(
         let located = locate_messages(&caller.db, &ids, &accessible, false).await?;
         let now = OffsetDateTime::now_utc();
         let mut affected = 0;
-        for (_, group) in group_by_account(&located) {
+        for (account, group) in group_by_account(&located) {
             let live = existing_ids(&caller.db, &group).await?;
             if !live.is_empty() {
                 if add {
+                    let senders = if is_inbox(&label) {
+                        spam_senders(&caller.db, &account, &live).await?
+                    } else {
+                        Vec::new()
+                    };
                     labels::bulk_add_label(&caller.db, &label, &live, now).await?;
+                    remember_not_spam(state, caller, &account, &senders).await;
                 } else {
                     labels::bulk_remove_label(&caller.db, &label, &live, now).await?;
                 }
@@ -364,6 +378,12 @@ async fn apply_to_thread(
         if !check_account_access(&caller.db, &account, &caller.user_id).await? {
             return Err(MailError::forbidden(NO_ACCESS));
         }
+        // Whose mail was in Spam, read before the move takes it out.
+        let senders = if action == "add" && is_inbox(&label) {
+            spam_senders_in_thread(&caller.db, &account, &thread).await?
+        } else {
+            Vec::new()
+        };
         let ids = apply_label_to_thread(
             &caller.db,
             &account,
@@ -373,6 +393,7 @@ async fn apply_to_thread(
             OffsetDateTime::now_utc(),
         )
         .await?;
+        remember_not_spam(&state, &caller, &account, &senders).await;
         caller.publish(
             &state,
             EMAIL_UPDATED,

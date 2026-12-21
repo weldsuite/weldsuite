@@ -28,6 +28,9 @@ export const mailRuleActionType = z.enum([
   'move_to_folder', 'copy_to_folder', 'delete', 'mark_as_read', 'mark_as_unread',
   'star', 'add_label', 'remove_label', 'forward_to', 'auto_reply', 'flag', 'archive',
   'mark_as_spam',
+  // Keeps the spam scorer from sending the mail to Spam ("Not spam" makes one
+  // per sender); a DMARC fail or a sender posing as a brand still goes there.
+  'never_spam',
 ]);
 
 export const mailRuleActionSchema = z.object({

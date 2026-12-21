@@ -76,7 +76,7 @@
     "result": {
       "score": 2,
       "reasons": [
-        "unauthenticated"
+        "unauthenticated_unchecked"
       ],
       "isSpam": false
     }
@@ -230,7 +230,7 @@
       ]
     },
     "result": {
-      "score": 13,
+      "score": 16,
       "reasons": [
         "spf_fail",
         "unauthenticated",

@@ -660,6 +660,19 @@ pub async fn store_email(
     }
 }
 
+/// Whether the mailbox has a rule never to send `email` to Spam
+/// ([`crate::rules::allows_message`]). Rules that can't be read allow
+/// nothing: the message goes to Spam, where "Not spam" recovers it.
+async fn allowed_sender(db: &PgPool, account_id: &str, email: &ParsedEmail) -> bool {
+    match crate::rules::active_rules(db, account_id).await {
+        Ok(rules) => crate::rules::allows_message(&rules, email),
+        Err(error) => {
+            tracing::warn!(%error, account = %account_id, "[Spam] Could not read the allow rules");
+            false
+        }
+    }
+}
+
 #[allow(clippy::too_many_lines)] // `storeEmail`, step by step
 async fn store(
     ctx: &InboundContext,
@@ -682,24 +695,29 @@ async fn store(
     let message_id = format!("msg_{}", nanoid());
     let mut recipients = vec![account.account_email.clone()];
     recipients.extend(collect_recipient_emails(email));
-    let spam = score_inbound_spam(
-        &SpamInput {
-            from: Some(&email.from),
-            to: &email.to,
-            subject: Some(&email.subject),
-            text_body: email.text_body.as_deref(),
-            html_body: email.html_body.as_deref(),
-            headers: &email.headers,
-            spf_status: email.spf_status.as_deref(),
-            dkim_status: email.dkim_status.as_deref(),
-            dmarc_status: email.dmarc_status.as_deref(),
-        },
-        &SpamOptions {
-            attachment_names: attachment_names.to_vec(),
-            is_existing_ham_thread: resolved.is_existing_ham_thread,
-            recipient_emails: Some(recipients),
-        },
-    );
+    let input = SpamInput {
+        from: Some(&email.from),
+        to: &email.to,
+        subject: Some(&email.subject),
+        text_body: email.text_body.as_deref(),
+        html_body: email.html_body.as_deref(),
+        headers: &email.headers,
+        spf_status: email.spf_status.as_deref(),
+        dkim_status: email.dkim_status.as_deref(),
+        dmarc_status: email.dmarc_status.as_deref(),
+    };
+    let mut options = SpamOptions {
+        attachment_names: attachment_names.to_vec(),
+        is_existing_ham_thread: resolved.is_existing_ham_thread,
+        is_allowed_sender: false,
+        recipient_emails: Some(recipients),
+    };
+    let mut spam = score_inbound_spam(&input, &options);
+    // Only mail headed for Spam needs the mailbox's allow rules ("Not spam").
+    if spam.is_spam && allowed_sender(db, &account.account_id, email).await {
+        options.is_allowed_sender = true;
+        spam = score_inbound_spam(&input, &options);
+    }
     tracing::info!(
         message_id,
         score = spam.score,
