@@ -119,6 +119,15 @@ pub(crate) async fn pickup(
         let Some(call) = load_call(&caller.db, &call_id).await? else {
             return Ok(ApiError::not_found("Call", Some(&call_id)).into_response());
         };
+        // The route's layer lets every request through on a server with
+        // inbound media; a Telnyx call still needs the workspace's switch.
+        if !call.media
+            && let Err(error) =
+                weldsuite_outside_eu::require(&caller.db, weldsuite_outside_eu::ServiceId::Telnyx)
+                    .await
+        {
+            return Ok(error.to_api_error().into_response());
+        }
         if !call.waiting {
             return Ok(ApiError::conflict("The call is no longer waiting").into_response());
         }

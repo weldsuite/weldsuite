@@ -17,6 +17,13 @@ on `resume`. The server sends the first `PUT` through the Service and every
 later command for that room (`play`, `gather`, `stop`, `DELETE`) straight to
 `workerUrl`: another replica does not hold the room and answers 404.
 
+`workerId` is per process, not per pod: `{CALL_WORKER_ID or hostname}-{boot}`,
+with an 8-digit hex `boot` made at start. `seq` restarts at 1 in a new
+process, and the server drops an event it has seen under the same
+`(workerId, room, seq)` for an hour, so a container restarted under the same
+pod name must not reuse its id. The server only uses it as that dedupe key
+and in logs.
+
 A replica that is shutting down answers `/readyz` with 503 at once (the Service
 stops sending it new `PUT`s), then leaves its rooms, each reporting
 `left{shutdown}`; the server places those rooms on another replica.

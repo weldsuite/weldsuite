@@ -106,8 +106,16 @@ interface AudioContextWindow {
  * Rejects with a `WavError`: `unsupported` (no Web Audio), `decode_failed`,
  * `empty` (no samples) or `too_long` (past `maxDurationMs`, checked on the
  * decoded length before anything is resampled).
+ *
+ * With `trim`, a source past `maxDurationMs` is cut to it instead: a recording
+ * stopped at its limit runs a fraction of a second over (the recorder flushes
+ * after `stop()`), and reaching the limit is not an error.
  */
-export async function normalizeToWav(source: Blob | ArrayBuffer, maxDurationMs: number): Promise<NormalizedWav> {
+export async function normalizeToWav(
+  source: Blob | ArrayBuffer,
+  maxDurationMs: number,
+  options: { trim?: boolean } = {},
+): Promise<NormalizedWav> {
   const w = window as unknown as AudioContextWindow
   const Context = w.AudioContext ?? w.webkitAudioContext
   const Offline = w.OfflineAudioContext ?? w.webkitOfflineAudioContext
@@ -125,9 +133,12 @@ export async function normalizeToWav(source: Blob | ArrayBuffer, maxDurationMs: 
   }
 
   if (decoded.length === 0 || decoded.duration === 0) throw new WavError("empty")
-  if (decoded.duration * 1000 > maxDurationMs) throw new WavError("too_long")
+  const tooLong = decoded.duration * 1000 > maxDurationMs
+  if (tooLong && !options.trim) throw new WavError("too_long")
 
-  const frames = Math.max(1, Math.ceil(decoded.duration * WAV_SAMPLE_RATE))
+  const seconds = tooLong ? maxDurationMs / 1000 : decoded.duration
+  // Rendering stops at the context's length, which is what cuts a trimmed clip.
+  const frames = Math.max(1, tooLong ? Math.floor(seconds * WAV_SAMPLE_RATE) : Math.ceil(seconds * WAV_SAMPLE_RATE))
   const offline = new Offline(1, frames, WAV_SAMPLE_RATE)
   const node = offline.createBufferSource()
   node.buffer = decoded

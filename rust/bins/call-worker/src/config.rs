@@ -36,10 +36,13 @@ impl Config {
         if !(server_url.starts_with("http://") || server_url.starts_with("https://")) {
             return Err("CALL_SERVER_URL must start with http:// or https://".into());
         }
-        let worker_id = present("CALL_WORKER_ID")
+        let base = present("CALL_WORKER_ID")
             .or_else(|| present("HOSTNAME"))
             .or_else(|| present("COMPUTERNAME"))
             .unwrap_or_else(|| "call-worker".to_owned());
+        // Per process: `seq` restarts at 1 with every start, and the server
+        // drops an event it has seen under the same `(workerId, room, seq)`.
+        let worker_id = format!("{base}-{}", boot_id());
         let advertise_url = match present("CALL_WORKER_ADVERTISE_URL") {
             Some(url) => {
                 if !(url.starts_with("http://") || url.starts_with("https://")) {
@@ -65,6 +68,16 @@ impl Config {
     }
 }
 
+/// A short value that differs per process start (time and process id), so a
+/// container restarted under the same pod name reports as a new worker.
+fn boot_id() -> String {
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.as_nanos());
+    let mixed = nanos ^ (u128::from(std::process::id()) << 96);
+    format!("{:08x}", mixed % 0xffff_ffff)
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
@@ -88,7 +101,11 @@ mod tests {
         ]))
         .expect("config");
         assert_eq!(c.listen.port(), 8090);
-        assert_eq!(c.worker_id, "pod-1");
+        let boot = c
+            .worker_id
+            .strip_prefix("pod-1-")
+            .expect("pod name and boot id");
+        assert_eq!(boot.len(), 8);
         assert_eq!(c.advertise_url, "http://127.0.0.1:8090", "local default");
         assert!(Config::from_lookup(lookup(&[("CALL_SERVER_URL", "http://x")])).is_err());
         assert!(Config::from_lookup(lookup(&[("CALL_WORKER_SECRET", "s")])).is_err());
@@ -143,7 +160,8 @@ mod tests {
             ("HOSTNAME", "ignored"),
         ]))
         .expect("config");
-        assert_eq!((c.listen.port(), c.worker_id.as_str()), (9000, "w1"));
+        assert_eq!(c.listen.port(), 9000);
+        assert!(c.worker_id.starts_with("w1-"), "{}", c.worker_id);
         assert!(
             Config::from_lookup(lookup(&[
                 ("CALL_WORKER_SECRET", "s"),

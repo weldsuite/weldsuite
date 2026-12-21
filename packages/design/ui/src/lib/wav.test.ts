@@ -92,12 +92,13 @@ describe('encodeWav', () => {
 function stubWebAudio(options: { seconds?: number; decodeFails?: boolean } = {}) {
   const seconds = options.seconds ?? 1;
   const decoded = { length: Math.round(seconds * 44_100), duration: seconds };
+  const offlineArgs: number[][] = [];
+  // Like the browser, rendering stops at the offline context's length.
   const render = vi.fn(async () => {
-    const frames = Math.ceil(seconds * 16_000);
+    const frames = offlineArgs.at(-1)?.[1] ?? Math.ceil(seconds * 16_000);
     const channel = new Float32Array(frames).fill(0.5);
     return { numberOfChannels: 1, getChannelData: () => channel };
   });
-  const offlineArgs: number[][] = [];
   class FakeContext {
     decodeAudioData = vi.fn(async () => {
       if (options.decodeFails) throw new DOMException('bad', 'EncodingError');
@@ -135,6 +136,16 @@ describe('normalizeToWav', () => {
     const { offlineArgs } = stubWebAudio({ seconds: 61 });
     await expect(normalizeToWav(new ArrayBuffer(8), 60_000)).rejects.toMatchObject({ code: 'too_long' });
     expect(offlineArgs).toHaveLength(0);
+  });
+
+  it('cuts a recording that ran past the limit to the limit when asked to trim', async () => {
+    // A recorder stopped at 60 s flushes a little later.
+    const { offlineArgs } = stubWebAudio({ seconds: 60.18 });
+    const result = await normalizeToWav(new ArrayBuffer(8), 60_000, { trim: true });
+
+    expect(offlineArgs).toEqual([[1, 960_000, 16_000]]);
+    expect(result.durationMs).toBe(60_000);
+    expect(result.wav.size).toBe(wavBytesFor(60));
   });
 
   it('says so when the browser cannot decode the file', async () => {

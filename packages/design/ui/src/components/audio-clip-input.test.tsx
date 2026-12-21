@@ -81,7 +81,7 @@ describe('AudioClipInput', () => {
     const { onClip } = setup();
     await pickFile(new File(['x'], 'greeting.mp3', { type: 'audio/mpeg' }));
 
-    expect(normalize).toHaveBeenCalledWith(expect.any(File), 60_000);
+    expect(normalize).toHaveBeenCalledWith(expect.any(File), 60_000, {});
     expect(onClip).toHaveBeenCalledWith({ wav: expect.any(Blob), durationMs: 4200 });
   });
 
@@ -111,7 +111,8 @@ describe('AudioClipInput', () => {
     });
 
     expect(stopTrack).toHaveBeenCalled();
-    expect(normalize).toHaveBeenCalledWith(expect.any(Blob), 60_000);
+    // A recording is cut to its limit rather than refused.
+    expect(normalize).toHaveBeenCalledWith(expect.any(Blob), 60_000, { trim: true });
     expect(onClip).toHaveBeenCalledWith(expect.objectContaining({ durationMs: 4200 }));
     expect(screen.getByRole('button', { name: 'Record' })).not.toBeNull();
   });

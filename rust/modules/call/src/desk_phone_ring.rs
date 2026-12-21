@@ -758,9 +758,28 @@ async fn try_ring_waiting_calls(
         .await
         .map_err(|error| error.to_string())?;
     let ignore: Vec<&str> = finished_call_id.into_iter().collect();
+    // Asked at most once, and only for a Telnyx call: a workspace with
+    // Telnyx switched off rings nothing through it (calls on the media server
+    // do not involve it).
+    let mut telnyx_on: Option<bool> = None;
     for call in rows.into_iter().map(Call::from_model) {
         if !call.media && call.control().is_none() {
             continue;
+        }
+        if !call.media {
+            if telnyx_on.is_none() {
+                telnyx_on = Some(
+                    weldsuite_outside_eu::allowed(
+                        db,
+                        weldsuite_outside_eu::ServiceId::Telnyx,
+                        "ringing the waiting calls",
+                    )
+                    .await,
+                );
+            }
+            if telnyx_on != Some(true) {
+                continue;
+            }
         }
         if ringing_legs(db, &call.id).await? > 0 {
             continue;

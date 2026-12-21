@@ -25,7 +25,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
 use weldsuite_auth::AuthContext;
-use weldsuite_catalogs::permission_keys::CONVERSATIONS_UPDATE;
+use weldsuite_catalogs::permission_keys::{ACTIVITIES_UPDATE, CONVERSATIONS_UPDATE};
 use weldsuite_db::{Tenant, TenantPermissionQueries, WorkspaceRestrictions, master_pool};
 use weldsuite_events::{EntityEventPublisher, TaskTracker};
 use weldsuite_kit::{ApiError, generate_id};
@@ -421,7 +421,10 @@ impl Rig {
             Err::<TenantPermissionQueries, _>(ApiError::internal())
         }));
         let resolved = ResolvedPermissions {
-            permissions: vec![CONVERSATIONS_UPDATE.to_owned()],
+            permissions: vec![
+                CONVERSATIONS_UPDATE.to_owned(),
+                ACTIVITIES_UPDATE.to_owned(),
+            ],
             ..ResolvedPermissions::default()
         };
         let db = self.db.clone();
@@ -1099,6 +1102,69 @@ async fn a_member_who_joined_keeps_the_call_past_the_deadline() {
     let row = rig.row(&call).await;
     assert_eq!(row["flow_stage"], "connected");
     assert_eq!(row["answered_by_user_id"], member);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_member_who_joins_between_the_deadline_check_and_the_undo_keeps_the_call() {
+    let Some(rig) = Rig::new().await else { return };
+    let member = rig.member().await;
+    let number = rig.number(None).await;
+    let (call, _room) = rig.call(&number, false).await;
+    rig.live(&call)
+        .await
+        .run(Some(&route("agents", None)), None)
+        .await
+        .unwrap();
+    let (status, _) = post(
+        &rig.app(&member),
+        &format!("/api/desk/phone/calls/{call}/answer"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    // The deadline job read the call while it was `answering` ...
+    let stale = rig.live(&call).await;
+    // ... and the member's browser joined before the undo ran.
+    sqlx::query("update voip_calls set flow_stage = 'connected' where id = $1")
+        .bind(&call)
+        .execute(&rig.db)
+        .await
+        .unwrap();
+    let before = rig.row(&call).await;
+    let holds = rig.holds();
+
+    stale.return_to_queue().await.unwrap();
+
+    let after = rig.row(&call).await;
+    assert_eq!(after["flow_stage"], "connected");
+    assert_eq!(after["flow_round"], before["flow_round"]);
+    assert_eq!(after["status"], "active");
+    assert_eq!(after["answered_by_user_id"], member);
+    assert!(!after["agent_answered_at"].is_null());
+    assert!(!after["answered_at"].is_null());
+    assert_eq!(after["outcome"], "answered");
+    assert_eq!(rig.holds(), holds);
+    let legs = rig.leg_statuses(&call, &member).await;
+    assert_eq!(legs.last().map(String::as_str), Some("answered"));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn ending_an_answered_inbound_call_closes_its_own_room() {
+    let Some(rig) = Rig::new().await else { return };
+    let member = rig.member().await;
+    let number = rig.number(None).await;
+    let (call, room) = rig.call(&number, false).await;
+    sqlx::query("update voip_calls set user_id = $2 where id = $1")
+        .bind(&call)
+        .bind(&member)
+        .execute(&rig.db)
+        .await
+        .unwrap();
+
+    let (status, _) = post(&rig.app(&member), &format!("/api/calls/{call}/hangup")).await;
+
+    assert_eq!(status, StatusCode::OK);
+    assert!(rig.rooms.logged(&format!("delete:{room}")));
+    assert!(!rig.rooms.logged("delete:call-"));
 }
 
 #[tokio::test(flavor = "multi_thread")]

@@ -475,7 +475,10 @@ jobs:
       # workspace, linking a checked download of libwebrtc) on the amd64 build
       # machine, cross-compiling for arm64 like the backend (ci.yml's
       # "Rust · call worker image" builds it on a pull request). The EU values
-      # turn it on with config.telephony.callWorker.enabled.
+      # turn it on with config.telephony.callWorker.enabled. Its layers come
+      # from ci.yml's cache, which that job writes on main for both platforms
+      # in one scope; this build writes none, so the Actions cache (close to
+      # its 10 GB) holds one copy of the libwebrtc and clang layers, not three.
       - name: Build the call worker's image
         id: weldsuite-call-worker
         uses: docker/build-push-action@v6
@@ -488,8 +491,7 @@ jobs:
           provenance: false
           sbom: false
           labels: ${{ env.LABELS }}
-          cache-from: type=gha,scope=rust-call-worker-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=rust-call-worker-${{ matrix.arch }}
+          cache-from: type=gha,scope=rust-call-worker-image
       - name: Record the digests
         env:
           ARCH: ${{ matrix.arch }}

@@ -136,11 +136,12 @@ export function AudioClipInput({
   );
 
   const accept = useCallback(
-    async (source: Blob) => {
+    async (source: Blob, options: { trim?: boolean } = {}) => {
       setPhase('processing');
       setProblem(null);
       try {
-        const clip = await normalizeToWav(source, maxDurationMs);
+        // A recording stopped at its limit is cut to it; a file that is too long is refused.
+        const clip = await normalizeToWav(source, maxDurationMs, options);
         const url = URL.createObjectURL(clip.wav);
         if (urlFor.current) URL.revokeObjectURL(urlFor.current);
         urlFor.current = url;
@@ -225,7 +226,7 @@ export function AudioClipInput({
     mediaRecorder.onstop = () => {
       release();
       setElapsedMs(0);
-      void accept(new Blob(chunks, { type: mediaRecorder.mimeType }));
+      void accept(new Blob(chunks, { type: mediaRecorder.mimeType }), { trim: true });
     };
 
     setElapsedMs(0);

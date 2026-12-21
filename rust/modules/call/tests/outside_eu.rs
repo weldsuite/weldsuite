@@ -18,6 +18,7 @@ use http::{Request, StatusCode};
 use serde_json::{Value, json};
 use tower::ServiceExt;
 use weldsuite_auth::AuthContext;
+use weldsuite_call::CallMedia;
 use weldsuite_call::CallState;
 use weldsuite_db::{MasterDb, PgPool, Tenant, WorkspaceRestrictions, master_pool};
 use weldsuite_events::{EntityEventPublisher, TaskTracker};
@@ -27,9 +28,15 @@ use weldsuite_outside_eu::{Change, Enforcement, OFF_CODE, ServiceId, Via, store}
 use weldsuite_permissions::{
     MemberRow, PermissionGate, PermissionQueries, Permissions, ResolvedPermissions,
 };
+use weldsuite_ports::call_rooms::{
+    CallParticipant, CallRecording, CallRoomInfo, DynCallRooms, InboundConfig, NewCallRoom,
+    ParticipantRecording, SipDial, SipParticipant,
+};
+use weldsuite_ports::call_worker::{DynCallWorker, FakeCallWorker};
 use weldsuite_ports::{
     BoxFuture, DynOutboundHttp, HttpRequest, HttpResponse, OutboundHttp, PortError,
 };
+use weldsuite_video_rooms::{JoinToken, VideoError};
 
 struct NoQueries;
 
@@ -80,8 +87,89 @@ impl DynOutboundHttp for FakeTelnyx {
     }
 }
 
+/// A media server that accepts everything: the server only needs to be
+/// set up for inbound calls here.
+struct NoRooms;
+
+impl DynCallRooms for NoRooms {
+    fn create_call_room<'a>(
+        &'a self,
+        _room: &'a NewCallRoom,
+    ) -> BoxFuture<'a, Result<(), VideoError>> {
+        Box::pin(std::future::ready(Ok(())))
+    }
+
+    fn join_token<'a>(
+        &'a self,
+        _room: &'a str,
+        participant: &'a CallParticipant,
+    ) -> BoxFuture<'a, Result<JoinToken, VideoError>> {
+        Box::pin(std::future::ready(Ok(JoinToken {
+            participant_id: participant.identity.clone(),
+            token: String::new(),
+        })))
+    }
+
+    fn dial<'a>(&'a self, dial: &'a SipDial) -> BoxFuture<'a, Result<SipParticipant, VideoError>> {
+        Box::pin(std::future::ready(Ok(SipParticipant {
+            participant_id: String::new(),
+            identity: dial.identity.clone(),
+            room: dial.room.clone(),
+            sip_call_id: String::new(),
+        })))
+    }
+
+    fn delete_room<'a>(&'a self, _room: &'a str) -> BoxFuture<'a, Result<(), VideoError>> {
+        Box::pin(std::future::ready(Ok(())))
+    }
+
+    fn record<'a>(
+        &'a self,
+        _recording: &'a CallRecording,
+    ) -> BoxFuture<'a, Result<String, VideoError>> {
+        Box::pin(std::future::ready(Ok(String::new())))
+    }
+
+    fn set_room_metadata<'a>(
+        &'a self,
+        _room: &'a str,
+        _metadata: &'a str,
+    ) -> BoxFuture<'a, Result<(), VideoError>> {
+        Box::pin(std::future::ready(Ok(())))
+    }
+
+    fn list_call_rooms<'a>(
+        &'a self,
+        _prefix: &'a str,
+    ) -> BoxFuture<'a, Result<Vec<CallRoomInfo>, VideoError>> {
+        Box::pin(std::future::ready(Ok(Vec::new())))
+    }
+
+    fn record_participant<'a>(
+        &'a self,
+        _recording: &'a ParticipantRecording,
+    ) -> BoxFuture<'a, Result<String, VideoError>> {
+        Box::pin(std::future::ready(Ok(String::new())))
+    }
+
+    fn stop_recording<'a>(&'a self, _egress_id: &'a str) -> BoxFuture<'a, Result<(), VideoError>> {
+        Box::pin(std::future::ready(Ok(())))
+    }
+}
+
 /// The router as the server serves it, for a member with `telephony:manage`.
 fn app(tenant: PgPool, master: PgPool, telnyx: &Arc<FakeTelnyx>) -> Router {
+    app_with(tenant, master, telnyx, false)
+}
+
+/// [`app`], on a server that also takes inbound calls on the media server
+/// when `inbound_media`.
+fn app_with(
+    tenant: PgPool,
+    master: PgPool,
+    telnyx: &Arc<FakeTelnyx>,
+    inbound_media: bool,
+) -> Router {
     let http = OutboundHttp(Arc::clone(telnyx) as Arc<dyn DynOutboundHttp>);
     let state = CallState {
         events: EntityEventPublisher::new(None, TaskTracker::new()),
@@ -92,19 +180,32 @@ fn app(tenant: PgPool, master: PgPool, telnyx: &Arc<FakeTelnyx>) -> Router {
         tenants: None,
         cache: None,
         assignment: None,
-        media: None,
+        media: inbound_media.then(|| CallMedia {
+            rooms: Arc::new(NoRooms) as Arc<dyn DynCallRooms>,
+            client_url: "wss://lk.example.eu".to_owned(),
+            trunk_id: "ST_out".to_owned(),
+            records: false,
+            inbound: Some(InboundConfig {
+                trunk_id: "ST_in".to_owned(),
+                rule_id: "SDR_rule".to_owned(),
+            }),
+        }),
         livekit_keys: None,
         didww: None,
         recordings: None,
         ai: None,
         jobs: None,
-        worker: None,
+        worker: inbound_media.then(|| Arc::new(FakeCallWorker::new()) as Arc<dyn DynCallWorker>),
         worker_secret: None,
         server_url: None,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {
-        permissions: vec!["telephony:read".to_owned(), "telephony:manage".to_owned()],
+        permissions: vec![
+            "telephony:read".to_owned(),
+            "telephony:manage".to_owned(),
+            "conversations:update".to_owned(),
+        ],
         ..ResolvedPermissions::default()
     };
     let env = RequestEnv(Arc::new(HashMap::from([(
@@ -219,6 +320,7 @@ async fn telnyx_follows_the_switch(master: PgPool, tenant: PgPool) {
     assert!(weldsuite_outside_eu::enforced());
     switch(&tenant, false).await;
     let telnyx = Arc::new(FakeTelnyx::default());
+    let app_master = master.clone();
     let app = app(tenant.clone(), master, &telnyx);
 
     // Off: refused before anything reaches Telnyx, and the platform is told why.
@@ -253,4 +355,47 @@ async fn telnyx_follows_the_switch(master: PgPool, tenant: PgPool) {
     let (status, _) = call(&app, "POST", "/telephony/phone-numbers/sync", None).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     assert_eq!(telnyx.urls().len(), 1);
+
+    pickup_follows_the_switch(app_master, tenant).await;
+}
+
+/// With inbound media set up the pickup route's layer lets every request
+/// through; a waiting Telnyx call is still Telnyx's, so its pickup answers
+/// 403 while the workspace has Telnyx off. Run by the test above, which owns
+/// the workspace's switch.
+#[allow(
+    clippy::disallowed_methods,
+    reason = "a fixture row in the call table, written as the carrier webhooks leave it"
+)]
+async fn pickup_follows_the_switch(master: PgPool, tenant: PgPool) {
+    switch(&tenant, false).await;
+    let id = weldsuite_kit::generate_id("vcall");
+    sqlx::query(
+        "insert into voip_calls (id, user_id, provider, provider_call_id, direction, status, \
+         from_number, to_number, initiated_at) values \
+         ($1, 'system', 'telnyx', 'cc-outside-eu', 'inbound', 'initiated', '+31612345678', \
+         '+31201270001', now())",
+    )
+    .bind(&id)
+    .execute(&tenant)
+    .await
+    .expect("insert call");
+    let telnyx = Arc::new(FakeTelnyx::default());
+    let app = app_with(tenant.clone(), master, &telnyx, true);
+
+    let (status, body) = call(
+        &app,
+        "POST",
+        &format!("/desk/phone/queue/{id}/pickup"),
+        None,
+    )
+    .await;
+    sqlx::query("delete from voip_calls where id = $1")
+        .bind(&id)
+        .execute(&tenant)
+        .await
+        .expect("delete call");
+    assert_eq!(status, StatusCode::FORBIDDEN, "{body}");
+    assert_eq!(body["error"]["code"], OFF_CODE);
+    assert!(telnyx.urls().is_empty(), "{:?}", telnyx.urls());
 }

@@ -241,13 +241,17 @@ pub(crate) async fn claim_call(
 
 /// Undo [`claim_call`] of `user_id`: the call is waiting again, its owner as
 /// before. `true` when this undid it. A call on the media server also loses
-/// its answer time and goes back to `initiated`.
+/// its answer time and goes back to `initiated`. `requeue` (media calls) is
+/// the flow stage and round the call goes back to; it makes the undo
+/// conditional on the call still being in the `answering` stage, so a member
+/// whose browser joined in the meantime (`connected`) keeps the call.
 pub(crate) async fn unclaim_call(
     db: &PgPool,
     call_id: &str,
     user_id: &str,
     previous_user_id: &str,
     media: bool,
+    requeue: Option<(&str, i32)>,
 ) -> Result<bool, String> {
     let mut undo = voip_calls::Entity::update_many();
     if media {
@@ -257,6 +261,12 @@ pub(crate) async fn unclaim_call(
                 Expr::value(Option::<PrimitiveDateTime>::None),
             )
             .col_expr(voip_calls::Column::Status, Expr::value("initiated"));
+    }
+    if let Some((stage, round)) = requeue {
+        undo = undo
+            .col_expr(voip_calls::Column::FlowStage, Expr::value(stage))
+            .col_expr(voip_calls::Column::FlowRound, Expr::value(round))
+            .filter(voip_calls::Column::FlowStage.eq("answering"));
     }
     let undone = undo
         .col_expr(
@@ -294,7 +304,15 @@ async fn return_to_queue(
 ) -> Result<(), String> {
     end_leg(phone.db, &leg.id).await?;
     hangup_best_effort(phone, agent_control).await;
-    unclaim_call(phone.db, call_id, &leg.user_id, previous_user_id, false).await?;
+    unclaim_call(
+        phone.db,
+        call_id,
+        &leg.user_id,
+        previous_user_id,
+        false,
+        None,
+    )
+    .await?;
     send_inbox_event(
         phone,
         &leg.user_id,

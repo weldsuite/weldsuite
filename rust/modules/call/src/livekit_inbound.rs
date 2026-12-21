@@ -185,7 +185,12 @@ pub(crate) async fn handle(
     match kind {
         "participant_joined" => {
             if let Some(arrival) = Arrival::read(participant) {
-                Box::pin(start(state, ctx, event, room, &arrival)).await?;
+                if !Box::pin(start(state, ctx, event, room, &arrival)).await? {
+                    // Another delivery of this start is running: this one
+                    // is not remembered, so a retry after that one's failure
+                    // is not taken for a repeat.
+                    return Ok(());
+                }
             } else if leg_of(participant) == Leg::Member {
                 later(state, ctx, event, kind, room, egress).await?;
             }
@@ -218,6 +223,7 @@ async fn call_of_room(db: &PgPool, room: &str) -> Result<Option<voip_calls::Mode
 }
 
 /// The first SIP participant of an inbound room joined: the call starts.
+/// `false` when another delivery of this start holds it.
 #[allow(clippy::too_many_lines)] // the checks, then the steps, in order
 async fn start(
     state: &CallState,
@@ -225,17 +231,17 @@ async fn start(
     event: &Value,
     room: &str,
     arrival: &Arrival,
-) -> Result<(), String> {
+) -> Result<bool, String> {
     let Some(media) = state.media.as_ref() else {
         tracing::warn!(room, "[LiveKit inbound] no call media configured, ignored");
-        return Ok(());
+        return Ok(true);
     };
     let Some(inbound) = media.inbound.as_ref() else {
         tracing::warn!(
             room,
             "[LiveKit inbound] inbound calls are not configured (LIVEKIT_SIP_INBOUND_TRUNK_ID, LIVEKIT_SIP_DISPATCH_RULE_ID), ignored"
         );
-        return Ok(());
+        return Ok(true);
     };
     if !arrival.through(&inbound.trunk_id, &inbound.rule_id) {
         tracing::warn!(
@@ -244,7 +250,7 @@ async fn start(
             rule = arrival.rule_id.as_deref(),
             "[LiveKit inbound] a SIP call that did not come in through the configured trunk and rule, ignored"
         );
-        return Ok(());
+        return Ok(true);
     }
     let master = ctx.master(state).ok_or("no master database")?;
     let to_number = normalize_e164(&arrival.dialled);
@@ -253,45 +259,45 @@ async fn start(
         .map_err(|error| error.to_string())?
     else {
         refuse(media, room, "no phone registry entry").await;
-        return Ok(());
+        return Ok(true);
     };
     if registry::is_paused(&master, &to_number)
         .await
         .map_err(|error| error.to_string())?
     {
         refuse(media, room, "the number is paused").await;
-        return Ok(());
+        return Ok(true);
     }
     let Some(workspace_id) = credits::resolve_workspace(&master, &workspace_ref)
         .await
         .map_err(|error| error.to_string())?
     else {
         refuse(media, room, "the number's workspace is gone").await;
-        return Ok(());
+        return Ok(true);
     };
     let db = ctx.tenant(state, &workspace_ref).await?;
     let Some((status, provider)) = phone_status(&db, &number_id).await? else {
         refuse(media, room, "the number is deleted").await;
-        return Ok(());
+        return Ok(true);
     };
     if status != "active" || provider != PROVIDER {
         refuse(media, room, "the number is not an active carrier number").await;
-        return Ok(());
+        return Ok(true);
     }
     let Some((phone_id, assigned, allow_inbound, recording, sip_trunk, _)) =
         load_phone(&db, &number_id).await?
     else {
         refuse(media, room, "the number is deleted").await;
-        return Ok(());
+        return Ok(true);
     };
     if allow_inbound == Some(false) {
         refuse(media, room, "the number takes no inbound calls").await;
-        return Ok(());
+        return Ok(true);
     }
     // A number on a customer's own phone system is phase 6.
     if sip_trunk.as_deref().is_some_and(|trunk| !trunk.is_empty()) {
         refuse(media, room, "a customer's own trunk's number (phase 6)").await;
-        return Ok(());
+        return Ok(true);
     }
     let assigned = assigned.filter(|user| !user.is_empty());
 
@@ -316,13 +322,20 @@ async fn start(
             if call.ended_at.is_some()
                 || (call.desk_conversation_id.is_some() && call.flow_stage.is_some()) =>
         {
-            return Ok(());
+            return Ok(true);
         }
-        Some(call) => (call, false),
+        Some(call) => {
+            // The start was cut short: finishing it is the claim's too, so an
+            // overlapping delivery does not ingest the call a second time.
+            if !claim(state, room).await? {
+                return Ok(false);
+            }
+            (call, false)
+        }
         None => {
             if !claim(state, room).await? {
                 // Another delivery of this start is running.
-                return Ok(());
+                return Ok(false);
             }
             let recorded = recording == Some(true) && call_recordings::can_record(state);
             let inserted = insert_call(
@@ -372,7 +385,7 @@ async fn start(
     if result.is_err() {
         release(state, room).await;
     }
-    result
+    result.map(|()| true)
 }
 
 /// The right to start the call of `room`; `false` when another delivery

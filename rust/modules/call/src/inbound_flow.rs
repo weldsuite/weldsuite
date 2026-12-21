@@ -1307,6 +1307,28 @@ impl<'a> Live<'a> {
             return Ok(());
         };
         phone!(self, phone);
+        let owner = self.number_owner().await?;
+        let member_route = self.is_member_route(owner.as_deref()).await?;
+        let round = self.call.flow_round.unwrap_or(0) + 1;
+        let stage = if member_route {
+            STAGE_RINGING_MEMBER
+        } else {
+            STAGE_QUEUE
+        };
+        // One conditional update: a member whose browser joined meanwhile
+        // (stage `connected`) keeps the call, and nothing else is touched.
+        if !unclaim_call(
+            &self.db,
+            &self.call.id,
+            &user_id,
+            owner.as_deref().unwrap_or("system"),
+            true,
+            Some((stage, round)),
+        )
+        .await?
+        {
+            return Ok(());
+        }
         let answered: Vec<String> = legs::Entity::find()
             .select_only()
             .column(legs::Column::Id)
@@ -1320,18 +1342,6 @@ impl<'a> Live<'a> {
         for leg in answered {
             end_leg(&self.db, &leg).await?;
         }
-        let owner = self.number_owner().await?;
-        if !unclaim_call(
-            &self.db,
-            &self.call.id,
-            &user_id,
-            owner.as_deref().unwrap_or("system"),
-            true,
-        )
-        .await?
-        {
-            return Ok(());
-        }
         send_inbox_event(
             &phone,
             &user_id,
@@ -1339,19 +1349,6 @@ impl<'a> Live<'a> {
             json!({ "callId": self.call.id, "reason": "timeout" }),
         )
         .await;
-        let member_route = self.is_member_route(owner.as_deref()).await?;
-        let round = self.call.flow_round.unwrap_or(0) + 1;
-        let stage = if member_route {
-            STAGE_RINGING_MEMBER
-        } else {
-            STAGE_QUEUE
-        };
-        self.update()
-            .col_expr(voip_calls::Column::FlowStage, Expr::value(stage))
-            .col_expr(voip_calls::Column::FlowRound, Expr::value(round))
-            .exec(&orm(&self.db))
-            .await
-            .map_err(|error| error.to_string())?;
         self.publish(&json!({ "id": self.call.id, "status": "initiated" }));
         publish_queue_change(&phone).await;
         self.hold().await?;
