@@ -8,9 +8,11 @@ const state = vi.hoisted(() => ({
   settings: { data: undefined as unknown, isLoading: false },
   create: vi.fn(),
   verify: vi.fn(),
+  publish: vi.fn(),
+  denied: [] as string[],
   remove: vi.fn(),
   update: vi.fn(),
-  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() },
   dmarcAvailable: true,
   dmarc: { data: undefined as unknown, isLoading: false, isError: false },
   mark: vi.fn(),
@@ -28,13 +30,21 @@ vi.mock('@/hooks/queries/use-app-settings-queries', () => ({
 vi.mock('@/hooks/queries/use-mail-queries', () => ({
   useCreateMailDomain: () => ({ mutateAsync: state.create, isPending: false }),
   useVerifyMailDomain: () => ({ mutateAsync: state.verify, isPending: false }),
+  usePublishMailDomainDns: () => ({ mutateAsync: state.publish, isPending: false }),
   useDeleteMailDomain: () => ({ mutateAsync: state.remove, isPending: false }),
   useUpdateMailDomain: () => ({ mutateAsync: state.update, isPending: false }),
   useMailDmarcSummary: () => state.dmarc,
   useMarkDmarcSource: () => ({ mutateAsync: state.mark, isPending: false }),
 }));
 
-vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => true }));
+vi.mock('@weldsuite/permissions/react', () => ({
+  useCan: (key: string) => !state.denied.includes(key),
+}));
+vi.mock('@/lib/router', () => ({
+  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
 vi.mock('sonner', () => ({ toast: state.toast }));
 vi.mock('@weldsuite/ui/components/page-loader', () => ({
   PageLoader: () => <div data-testid="page-loader" />,
@@ -149,6 +159,7 @@ function withSummary(data: DmarcSummary) {
 }
 
 beforeEach(() => {
+  state.denied = [];
   state.dmarcAvailable = true;
   state.dmarc = { data: undefined, isLoading: false, isError: false };
   state.mark.mockReset();
@@ -159,6 +170,7 @@ beforeEach(() => {
   for (const fn of [
     state.create,
     state.verify,
+    state.publish,
     state.remove,
     state.update,
     ...Object.values(state.toast),
@@ -262,6 +274,197 @@ describe('MailDomainsSettingsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: td.add }));
     await waitFor(() => expect(state.create).toHaveBeenCalledWith('acme.nl'));
     await waitFor(() => expect(state.toast.success).toHaveBeenCalledWith(td.messages.added));
+  });
+});
+
+describe('MailDomainsSettingsPage with a WeldHost zone', () => {
+  type DnsRecord = NonNullable<MailDomainRow['dnsRecords']>[number];
+  const wh = td.weldHost;
+  const mx: DnsRecord = {
+    type: 'MX',
+    name: 'acme.nl',
+    value: 'mx.weldsuite.eu',
+    priority: 10,
+    purpose: 'mx',
+    verified: false,
+  };
+  const spf: DnsRecord = {
+    type: 'TXT',
+    name: 'acme.nl',
+    value: 'v=spf1 include:spf.weldsuite.eu ~all',
+    purpose: 'spf',
+    verified: false,
+  };
+  const dkim: DnsRecord = {
+    type: 'TXT',
+    name: 'ws1._domainkey.acme.nl',
+    value: 'v=DKIM1; k=rsa; p=abc',
+    purpose: 'dkim',
+    verified: false,
+  };
+  const inWeldHost = (records: DnsRecord[], overrides: Partial<MailDomainRow> = {}) =>
+    domain({ weldHostDomainId: 'dom_1', dnsRecords: records, ...overrides });
+  const show = (row: MailDomainRow) => {
+    state.settings = { data: { accounts: [], domains: [row], usage: null }, isLoading: false };
+    return render(<MailDomainsSettingsPage />);
+  };
+
+  it('adds the missing records and says that they are on their way', async () => {
+    show(inWeldHost([mx, spf]));
+    const row = screen.getByTestId('mail-domain-acme.nl');
+    expect(within(row).getByText(wh.hint)).toBeInTheDocument();
+    expect(within(row).queryByText(td.recordsHint)).not.toBeInTheDocument();
+    state.publish.mockResolvedValue({
+      data: inWeldHost([
+        { ...mx, zone: { state: 'present' } },
+        { ...spf, zone: { state: 'present' } },
+      ]),
+    });
+    fireEvent.click(within(row).getByRole('button', { name: wh.publish }));
+    await waitFor(() => expect(state.publish).toHaveBeenCalledWith('mdom_1'));
+    await waitFor(() => expect(state.toast.info).toHaveBeenCalledWith(wh.messages.added));
+    // The button goes away with the records in place: the focus stays in the row.
+    expect(within(row).getByRole('button', { name: td.check })).toHaveFocus();
+  });
+
+  it('says when the domain is verified at once, needs attention, or could not be written', async () => {
+    show(inWeldHost([mx]));
+    const button = screen.getByRole('button', { name: wh.publish });
+    state.publish.mockResolvedValueOnce({
+      data: inWeldHost([{ ...mx, verified: true, zone: { state: 'present' } }], {
+        dnsStatus: 'verified',
+      }),
+    });
+    fireEvent.click(button);
+    await waitFor(() => expect(state.toast.success).toHaveBeenCalledWith(td.messages.verified));
+
+    state.publish.mockResolvedValueOnce({
+      data: inWeldHost([{ ...mx, zone: { state: 'conflict', found: ['mx.other.example'] } }]),
+    });
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(state.toast.warning).toHaveBeenCalledWith(wh.messages.needsAttention),
+    );
+
+    state.publish.mockRejectedValueOnce({});
+    fireEvent.click(button);
+    await waitFor(() => expect(state.toast.error).toHaveBeenCalledWith(wh.messages.failed));
+  });
+
+  it('waits without the button once every record is in the zone', () => {
+    show(
+      inWeldHost([
+        { ...mx, verified: true, zone: { state: 'present' } },
+        { ...spf, zone: { state: 'present' } },
+      ]),
+    );
+    expect(screen.queryByRole('button', { name: wh.publish })).not.toBeInTheDocument();
+    expect(screen.getByText(wh.waiting)).toBeInTheDocument();
+    expect(screen.getByText(td.recordFound)).toBeInTheDocument();
+    expect(screen.getByText(wh.statusAdded)).toBeInTheDocument();
+    expect(screen.queryByTestId('weldhost-notes')).not.toBeInTheDocument();
+  });
+
+  it('explains a conflict on MX and SPF, with the way to WeldHost', () => {
+    show(
+      inWeldHost([
+        { ...mx, zone: { state: 'conflict', found: ['10 mx.other.example'] } },
+        { ...spf, zone: { state: 'conflict', found: ['v=spf1 include:other.example -all'] } },
+        { ...dkim, zone: { state: 'present' } },
+      ]),
+    );
+    const notes = screen.getByTestId('weldhost-notes');
+    expect(within(notes).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(notes).getByText(/^Mail for this domain goes to 10 mx\.other\.example now/)).toBeInTheDocument();
+    expect(
+      within(notes).getByText(
+        /already has an SPF record: v=spf1 include:other\.example -all\..*also contains include:spf\.weldsuite\.eu,/,
+      ),
+    ).toBeInTheDocument();
+    expect(within(notes).getByRole('link', { name: wh.open })).toHaveAttribute(
+      'href',
+      '/weldhost/domains/dom_1',
+    );
+    expect(screen.getAllByText(wh.statusConflict)).toHaveLength(2);
+  });
+
+  it('explains records that are held, locked, kept by WeldReach or refused', () => {
+    const dmarc: DnsRecord = {
+      type: 'TXT',
+      name: '_dmarc.acme.nl',
+      value: 'v=DMARC1; p=none',
+      purpose: 'dmarc',
+      verified: false,
+    };
+    const { unmount } = show(
+      inWeldHost([
+        { ...mx, zone: { state: 'locked', found: ['10 mx.old.example'], reason: 'Kept.' } },
+        { ...spf, zone: { state: 'held', found: ['10 mx.old.example'] } },
+        { ...dkim, zone: { state: 'conflict', found: ['v=DKIM1; p=old'] } },
+        { ...dmarc, zone: { state: 'failed', message: 'zone is busy' } },
+      ]),
+    );
+    const notes = screen.getByTestId('weldhost-notes');
+    expect(within(notes).getByText(/A locked record.*lock: Kept\.$/)).toBeInTheDocument();
+    expect(
+      within(notes).getByText(/^The SPF record waits while .* goes to 10 mx\.old\.example\./),
+    ).toBeInTheDocument();
+    expect(
+      within(notes).getByText(/in the way at ws1\._domainkey\.acme\.nl: v=DKIM1; p=old\./),
+    ).toBeInTheDocument();
+    expect(within(notes).getByText(/answered: zone is busy$/)).toBeInTheDocument();
+    expect(screen.getByText(wh.statusHeld)).toBeInTheDocument();
+    expect(screen.getByText(wh.statusFailed)).toBeInTheDocument();
+    unmount();
+
+    // One sentence for everything WeldReach keeps.
+    show(
+      inWeldHost([
+        { ...mx, zone: { state: 'weldreach', found: ['10 mx.reach.example'] } },
+        { ...spf, zone: { state: 'weldreach', found: ['v=spf1 mx -all'] } },
+      ]),
+    );
+    expect(within(screen.getByTestId('weldhost-notes')).getAllByRole('listitem')).toHaveLength(1);
+    expect(
+      screen.getByText(new RegExp(`${td.purposes.mx}, ${td.purposes.spf}`)),
+    ).toBeInTheDocument();
+  });
+
+  it('leaves a DMARC record of the domain to the DMARC banner', () => {
+    show(
+      inWeldHost([
+        {
+          type: 'TXT',
+          name: '_dmarc.acme.nl',
+          value: 'v=DMARC1; p=none; rua=mailto:r-abc@dmarc.weldsuite.eu',
+          purpose: 'dmarc',
+          verified: false,
+          zone: { state: 'conflict', found: ['v=DMARC1; p=none'] },
+          dmarc: {
+            state: 'ok',
+            found: ['v=DMARC1; p=none'],
+            policy: null,
+            reportsToWeldSuite: false,
+          },
+        },
+      ]),
+    );
+    expect(screen.getByText(td.dmarcRecord.notReporting)).toBeInTheDocument();
+    expect(screen.queryByTestId('weldhost-notes')).not.toBeInTheDocument();
+  });
+
+  it('keeps the manual steps without the DNS permission', () => {
+    state.denied = ['weldhost:dns:create'];
+    show(inWeldHost([mx]));
+    expect(screen.queryByRole('button', { name: wh.publish })).not.toBeInTheDocument();
+    expect(screen.getByText(wh.noPermission)).toBeInTheDocument();
+    expect(screen.getByText('mx.weldsuite.eu')).toBeInTheDocument();
+  });
+
+  it('keeps the manual steps for a domain outside WeldHost', () => {
+    show(domain({ weldHostDomainId: null, dnsRecords: [mx] }));
+    expect(screen.queryByRole('button', { name: wh.publish })).not.toBeInTheDocument();
+    expect(screen.getByText(td.recordsHint)).toBeInTheDocument();
   });
 });
 

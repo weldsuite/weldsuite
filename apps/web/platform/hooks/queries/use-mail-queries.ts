@@ -82,6 +82,8 @@ export function useMailAccounts(enabled = true) {
       // The WeldMail settings page reads accounts from the combined
       // app-settings query, not mailKeys — invalidate it too.
       qc.invalidateQueries({ queryKey: appSettingsKeys.mail() });
+      // The first mailbox on a WeldHost domain sets the domain up as well.
+      qc.invalidateQueries({ queryKey: mailKeys.domains() });
     },
   });
 }
@@ -855,6 +857,11 @@ export function useCreateMailDomain() {
 /** Look a domain's DNS records up again ("Check DNS"). */
 export function useVerifyMailDomain() {
   return useMailDomainMutation((api, id: string) => api.verify(id));
+}
+
+/** Add the records a domain misses to its WeldHost zone, then look them up (ADR MAIL-019). */
+export function usePublishMailDomainDns() {
+  return useMailDomainMutation((api, id: string) => api.publishDns(id));
 }
 
 export function useDeleteMailDomain() {
