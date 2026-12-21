@@ -7,15 +7,17 @@
 //!
 //! When a person drives the turn (a chat, an approval, their assistant) the
 //! numbers are that person's, by each app's own access rule, with the agent's
-//! grants narrowed to theirs, as on the app's Analytics page: a sales rep
-//! asking a workspace agent gets their own deals, not the team's. An agent
+//! grants narrowed to theirs and their member denies applied, as on the
+//! app's Analytics page: a sales rep asking a workspace agent gets their own
+//! deals, not the team's. An agent
 //! running on its own (a routine, an event) counts the whole workspace of the
 //! apps it holds `<app>:analytics:read` for, as a workspace API key does.
 
 use serde_json::{Value, json};
 use weldsuite_analytics::{AnalyticsError, MetricAsk, MetricsRequest, Via};
+use weldsuite_db::{PgPool, TenantPermissionQueries};
 use weldsuite_insights_domain::{self as insights, App, Asker};
-use weldsuite_permissions::Grants;
+use weldsuite_permissions::{Grants, resolve_effective_permissions};
 
 use super::{ToolContext, ToolError, ToolSpec, effective_agent_permissions};
 
@@ -64,15 +66,29 @@ Metric ids come from list_analytics_metrics. Money is in minor units per currenc
     ]
 }
 
-/// The agent's grants, narrowed to the person it works for.
-fn grants(ctx: &ToolContext) -> Grants {
+/// The agent's grants, narrowed to the person it works for, with that
+/// person's denies: a deny always wins, as on the app's Analytics page.
+fn grants(ctx: &ToolContext, denies: Vec<String>) -> Grants {
     Grants {
         permissions: effective_agent_permissions(
             &ctx.agent_permissions,
             ctx.actor_permissions.as_deref(),
         ),
-        denies: Vec::new(),
+        denies,
     }
+}
+
+/// The member denies of the person the agent works for. `actor_permissions`
+/// are a member's grants with their denies kept apart, so the denies are
+/// read here, when the tool runs. Nobody drives an unattended run.
+async fn denies(db: &PgPool, person: Option<&str>) -> Result<Vec<String>, ToolError> {
+    let Some(user_id) = person else {
+        return Ok(Vec::new());
+    };
+    let queries = TenantPermissionQueries::new(db.clone());
+    Ok(resolve_effective_permissions(&queries, user_id)
+        .await?
+        .denies)
 }
 
 /// Whose numbers: the person driving the turn, else nobody (the workspace).
@@ -109,8 +125,17 @@ fn text(args: &Value, key: &str) -> Option<String> {
 }
 
 pub(super) async fn execute(ctx: &ToolContext, id: &str, args: &Value) -> Result<Value, ToolError> {
-    let grants = grants(ctx);
-    let asker = asker(ctx, &grants);
+    let grants = grants(ctx, denies(&ctx.db, person(ctx)).await?);
+    answer(ctx, &grants, id, args).await
+}
+
+async fn answer(
+    ctx: &ToolContext,
+    grants: &Grants,
+    id: &str,
+    args: &Value,
+) -> Result<Value, ToolError> {
+    let asker = asker(ctx, grants);
     match id {
         "analytics.list_metrics" => {
             let apps: Vec<App> = match args.get("app").and_then(Value::as_str) {
@@ -206,15 +231,20 @@ mod tests {
         }
     }
 
+    /// `execute` once the person's denies are read: these checks read no
+    /// database.
+    async fn run(ctx: &ToolContext, denies: &[&str], id: &str, args: &Value) -> Value {
+        let grants = grants(ctx, denies.iter().map(|d| (*d).to_owned()).collect());
+        answer(ctx, &grants, id, args).await.expect("an answer")
+    }
+
     #[tokio::test]
     async fn the_catalogue_lists_the_apps_the_agent_may_read() {
         let ctx = ctx(
             &["weldcrm:analytics:read", "weldstash:analytics:read"],
             Some("user_1"),
         );
-        let answer = execute(&ctx, "analytics.list_metrics", &json!({}))
-            .await
-            .expect("an answer");
+        let answer = run(&ctx, &[], "analytics.list_metrics", &json!({})).await;
         let apps: Vec<&str> = answer["apps"]
             .as_array()
             .expect("apps")
@@ -223,38 +253,122 @@ mod tests {
             .collect();
         assert_eq!(apps, ["weldcrm", "weldstash"]);
 
-        let refused = execute(
+        let refused = run(
             &ctx,
+            &[],
             "analytics.list_metrics",
             &json!({ "app": "weldmail" }),
         )
-        .await
-        .expect("an answer");
+        .await;
         assert!(refused["error"].is_string(), "{refused}");
     }
 
     #[tokio::test]
     async fn a_metric_of_an_app_it_may_not_read_is_refused_before_any_query() {
         let ctx = ctx(&["weldcrm:analytics:read"], Some("user_1"));
-        let refused = execute(
+        let refused = run(
             &ctx,
+            &[],
             "analytics.get_metric",
             &json!({ "metric": "sign.sent", "range": "last_7_days" }),
         )
-        .await
-        .expect("an answer");
+        .await;
         assert_eq!(
             refused["error"], "You may not read weldsign's analytics",
             "{refused}"
         );
-        let unknown = execute(
+        let unknown = run(
             &ctx,
+            &[],
             "analytics.get_metric",
             &json!({ "metric": "nothing" }),
         )
-        .await
-        .expect("an answer");
+        .await;
         assert_eq!(unknown["code"], "UNKNOWN_METRIC", "{unknown}");
+    }
+
+    #[tokio::test]
+    async fn the_persons_deny_wins_over_the_agents_grant() {
+        let ctx = ctx(&["weldcrm:*", "weldstash:*"], Some("user_rep"));
+        let denies = ["weldcrm:analytics:read"];
+        let listed = run(&ctx, &denies, "analytics.list_metrics", &json!({})).await;
+        let apps: Vec<&str> = listed["apps"]
+            .as_array()
+            .expect("apps")
+            .iter()
+            .filter_map(|app| app["app"].as_str())
+            .collect();
+        assert_eq!(apps, ["weldstash"]);
+        let refused = run(
+            &ctx,
+            &denies,
+            "analytics.get_metric",
+            &json!({ "metric": "crm.won_value" }),
+        )
+        .await;
+        assert_eq!(
+            refused["error"], "You may not read weldcrm's analytics",
+            "{refused}"
+        );
+    }
+
+    #[tokio::test]
+    async fn an_unattended_run_reads_no_denies() {
+        let ctx = ctx(&["weldcrm:analytics:read"], None);
+        assert_eq!(
+            denies(&ctx.db, person(&ctx)).await.expect("no query"),
+            Vec::<String>::new()
+        );
+    }
+
+    /// The denies come from the person's membership, as the platform reads
+    /// them. Needs `WELDSUITE_TEST_TENANT_URL` (CI sets it); skipped without.
+    #[tokio::test]
+    #[allow(clippy::disallowed_methods, reason = "test fixtures")]
+    async fn the_denies_are_the_persons_membership() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let db = sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy(&url)
+            .expect("tenant pool");
+        let suffix = weldsuite_kit::id::generate_id("");
+        let (rep, owner) = (format!("usr_rep_{suffix}"), format!("usr_own_{suffix}"));
+        for (id, user, role, denies) in [
+            (
+                format!("mem_rep_{suffix}"),
+                &rep,
+                "MEMBER",
+                json!(["weldcrm:opportunities:scope:all"]),
+            ),
+            (
+                format!("mem_own_{suffix}"),
+                &owner,
+                "OWNER",
+                json!(["weldcrm:analytics:read"]),
+            ),
+        ] {
+            sqlx::query(
+                "insert into workspace_members (id, user_id, role, status, permission_denies) \
+                 values ($1, $2, $3, 'ACTIVE', $4)",
+            )
+            .bind(id)
+            .bind(user)
+            .bind(role)
+            .bind(denies)
+            .execute(&db)
+            .await
+            .expect("member");
+        }
+        assert_eq!(
+            denies(&db, Some(&rep)).await.expect("denies"),
+            ["weldcrm:opportunities:scope:all"]
+        );
+        assert!(
+            denies(&db, Some(&owner)).await.expect("denies").is_empty(),
+            "the owner is never restricted"
+        );
     }
 
     #[tokio::test]

@@ -264,6 +264,41 @@ async fn pick_list(
     .expect("a pick list");
 }
 
+/// The ledger rows [`seed`] books on the costed product: type, quantity,
+/// source, approval and when.
+const LEDGER: [(&str, i32, &str, &str, &str); 12] = [
+    ("increase", 10, "putaway", "approved", "2026-03-02 12:00"),
+    (
+        "received",
+        5,
+        "purchase_order",
+        "approved",
+        "2026-03-03 12:00",
+    ),
+    ("correction", 1, "manual", "approved", "2026-03-04 12:00"),
+    ("shipped", -3, "pick_list", "approved", "2026-03-05 12:00"),
+    ("decrease", -2, "manual", "approved", "2026-03-06 12:00"),
+    ("cycle_count", 0, "manual", "approved", "2026-03-07 12:00"),
+    ("transfer_in", 4, "transfer", "approved", "2026-03-08 12:00"),
+    (
+        "transfer_out",
+        -4,
+        "transfer",
+        "approved",
+        "2026-03-08 12:00",
+    ),
+    (
+        "transfer_out",
+        -2,
+        "transfer",
+        "approved",
+        "2026-03-08 13:00",
+    ),
+    ("correction", 2, "transfer", "approved", "2026-03-08 13:00"),
+    ("increase", 7, "manual", "pending", "2026-03-09 12:00"),
+    ("increase", 100, "manual", "approved", "2026-02-20 12:00"),
+];
+
 /// A warehouse of the run's own, with stock lines, ledger rows and pick
 /// lists in March 2026.
 ///
@@ -275,8 +310,9 @@ async fn pick_list(
 ///
 /// Ledger: in 10 (putaway) + 5 (receipt) + 1 (manual correction); out 3
 /// (shipped) + 2 (manual decrease); a cycle count of 0; a transfer in and
-/// out of 4 that count as neither; an unapproved increase and one in
-/// February that don't count.
+/// out of 4 that count as neither, nor does a failed transfer's debit of 2
+/// and the correction that gives it back; an unapproved increase and one
+/// in February that don't count.
 ///
 /// Pick lists: four completed in the range (two with a start time, 60 and
 /// 30 minutes; one without; one started after it was completed), one
@@ -303,31 +339,7 @@ async fn seed(db: &PgPool, warehouse: &str, picker: &str) {
     bucket(db, &free, warehouse, 6, None, false).await;
     bucket(db, &gone, warehouse, 0, None, true).await;
 
-    let rows = [
-        ("increase", 10, "putaway", "approved", "2026-03-02 12:00"),
-        (
-            "received",
-            5,
-            "purchase_order",
-            "approved",
-            "2026-03-03 12:00",
-        ),
-        ("correction", 1, "manual", "approved", "2026-03-04 12:00"),
-        ("shipped", -3, "pick_list", "approved", "2026-03-05 12:00"),
-        ("decrease", -2, "manual", "approved", "2026-03-06 12:00"),
-        ("cycle_count", 0, "manual", "approved", "2026-03-07 12:00"),
-        ("transfer_in", 4, "transfer", "approved", "2026-03-08 12:00"),
-        (
-            "transfer_out",
-            -4,
-            "transfer",
-            "approved",
-            "2026-03-08 12:00",
-        ),
-        ("increase", 7, "manual", "pending", "2026-03-09 12:00"),
-        ("increase", 100, "manual", "approved", "2026-02-20 12:00"),
-    ];
-    for row in rows {
+    for row in LEDGER {
         ledger(db, &costed, warehouse, row).await;
     }
 
@@ -422,7 +434,8 @@ async fn the_numbers_follow_the_warehouse_the_ledger_and_the_pick_lists() {
     assert_eq!(status, StatusCode::OK, "{metrics}");
     let results = metrics["data"]["results"].as_array().expect("results");
 
-    // A transfer counts in neither; the unapproved and February rows don't.
+    // A transfer counts in neither, a failed one's correction included; the
+    // unapproved and February rows don't.
     assert_eq!(results[0]["value"]["value"], 16, "units in: {metrics}");
     assert_eq!(results[1]["value"]["value"], 5, "units out: {metrics}");
     // The manual correction, the manual decrease and the cycle count.

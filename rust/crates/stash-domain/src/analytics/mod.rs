@@ -39,6 +39,7 @@ mod ledger;
 mod picking;
 mod stock;
 
+use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use jiff::civil::Date;
@@ -229,24 +230,39 @@ pub(crate) async fn aggregated<E: EntityTrait>(
             let Some(key) = dimension_key(dimension) else {
                 return Ok(empty(spec, query));
             };
-            let rows = per_key(db, find, key, value).await?;
+            let rows = keyed(per_key(db, find, key, value).await?);
             let total = rows
                 .iter()
                 .fold(0_i64, |total, (_, amount)| total.saturating_add(*amount));
             let rows = rows
                 .into_iter()
-                .map(|(key, amount)| {
-                    let key = key
-                        .filter(|key| !key.trim().is_empty())
-                        .unwrap_or_else(|| NONE.to_owned());
-                    Row::new(key.clone(), key, MetricValue::count(amount))
-                })
+                .map(|(key, amount)| Row::new(key.clone(), key, MetricValue::count(amount)))
                 .collect();
             let mut answer = MetricAnswer::breakdown(MetricValue::count(total), rows, query.limit);
             labels::relabel(db, dimension, &mut answer).await?;
             Ok(answer)
         }
     }
+}
+
+/// Each row under its breakdown key, summed per key: no key and a blank one
+/// (`pick_lists.assigned_to` may be `''`) are both [`NONE`], which SQL
+/// groups apart.
+fn keyed(rows: Vec<(Option<String>, i64)>) -> Vec<(String, i64)> {
+    let mut index: HashMap<String, usize> = HashMap::with_capacity(rows.len());
+    let mut merged: Vec<(String, i64)> = Vec::with_capacity(rows.len());
+    for (key, amount) in rows {
+        let key = key
+            .filter(|key| !key.trim().is_empty())
+            .unwrap_or_else(|| NONE.to_owned());
+        if let Some(&at) = index.get(&key) {
+            merged[at].1 = merged[at].1.saturating_add(amount);
+        } else {
+            index.insert(key.clone(), merged.len());
+            merged.push((key, amount));
+        }
+    }
+    merged
 }
 
 /// The aggregate `value` of `find`'s rows per `key`.
@@ -268,6 +284,25 @@ async fn per_key<E: EntityTrait>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn no_key_and_a_blank_one_are_one_row() {
+        let rows = keyed(vec![
+            (Some("usr_1".into()), 3),
+            (None, 2),
+            (Some(String::new()), 4),
+            (Some("  ".into()), 1),
+            (Some("usr_2".into()), 5),
+        ]);
+        assert_eq!(
+            rows,
+            [
+                ("usr_1".to_owned(), 3),
+                (NONE.to_owned(), 7),
+                ("usr_2".to_owned(), 5)
+            ]
+        );
+    }
 
     #[test]
     fn the_catalogue_and_its_layout_are_valid() {

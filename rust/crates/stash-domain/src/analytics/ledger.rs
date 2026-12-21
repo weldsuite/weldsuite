@@ -62,8 +62,10 @@ pub(crate) const STOCK_ADJUSTMENTS: MetricSpec = MetricSpec {
 };
 
 /// Whether a ledger row counts as stock that moved in or out: approved
-/// (a row without a status is, as the ledger writes it), and not a leg of a
-/// transfer between the workspace's own warehouses.
+/// (a row without a status is, as the ledger writes it), and no part of a
+/// transfer between the workspace's own warehouses: not a leg, and not the
+/// compensating `correction` a failed transfer writes back (its source is
+/// `transfer`), which would count as units in for a debit left out.
 pub(crate) fn moved() -> Condition {
     Condition::all()
         .add(
@@ -72,6 +74,11 @@ pub(crate) fn moved() -> Condition {
                 .add(Column::ApprovalStatus.eq("approved")),
         )
         .add(Column::Type.is_not_in(TRANSFERS))
+        .add(
+            Condition::any()
+                .add(Column::SourceType.is_null())
+                .add(Column::SourceType.ne("transfer")),
+        )
 }
 
 /// A correction made by hand or by a cycle count: a manual adjustment of
@@ -278,6 +285,12 @@ mod tests {
         );
         assert!(sql.contains("\"approval_status\" IS NULL OR"), "{sql}");
         assert!(sql.contains("\"approval_status\" = 'approved'"), "{sql}");
+        assert!(
+            sql.contains(
+                "\"source_type\" IS NULL OR \"stock_adjustments\".\"source_type\" <> 'transfer'"
+            ),
+            "{sql}"
+        );
     }
 
     #[test]
