@@ -214,6 +214,15 @@ pub(crate) fn router(state: AppState) -> Router {
                 secret: crate::config::env_value("OUTBOUND_ADMIN_SECRET").map(Arc::from),
             }),
         )
+        // The admin console's Change plan dialog (ADR BILL-021), server to server.
+        .nest(
+            "/internal/billing",
+            crate::billing_api::routes(crate::billing_api::BillingApi {
+                master: state.workspaces.master().clone(),
+                billing: crate::billing::billing_state(&state),
+                secret: crate::config::env_value("OUTBOUND_ADMIN_SECRET").map(Arc::from),
+            }),
+        )
         .fallback(not_found)
         .with_state(state)
         .layer(axum::middleware::from_fn_with_state(
