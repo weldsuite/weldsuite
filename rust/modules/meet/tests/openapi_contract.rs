@@ -65,7 +65,8 @@ delete from workspace_members where user_id in ('user_meet_openapi_contract', 'u
 /// The fixtures. Every nullable field the apps read gets a value in one row
 /// and none in another: a recorded meeting with a transcript and summary, a
 /// bare one, a failed recording, a meeting whose host must join first (its
-/// session waiting), a locked one, and one with people in its waiting room.
+/// session waiting), a locked one, one with people in its waiting room, and
+/// one for invited people only that a member once walked in on as a guest.
 const FIXTURES: &str = r#"
 insert into workspace_members (id, user_id, email, name, role, status, member_type) values
     ('mt_oc_wm_host', 'user_meet_openapi_contract', 'host@meet-oc.example.test', 'Hannah Host', 'ADMIN', 'ACTIVE', 'INTERNAL'),
@@ -79,7 +80,10 @@ insert into meetings (id, title, description, organizer_id, attendees, meeting_t
     ('mt_oc_failed', 'Failed recording', null, 'user_meet_openapi_contract', '[]', 'video', 'completed', 'workspace', false, true, true, false, false, 'wm-oct-fai-bbb', null, null, null, false, now() - interval '5 days', now() - interval '5 days'),
     ('mt_oc_hf', 'Host joins first', null, 'user_meet_openapi_contract', '[]', 'video', 'in_progress', 'workspace', false, true, true, true, false, 'wm-oct-hos-ccc', 'mt_oc_s_hf', null, null, false, now() - interval '6 days', now() - interval '6 days'),
     ('mt_oc_lock', 'Locked meeting', null, 'user_meet_openapi_contract', '[]', 'video', 'in_progress', 'workspace', false, true, true, false, true, 'wm-oct-loc-ddd', 'mt_oc_s_lock', null, null, false, now() - interval '7 days', now() - interval '7 days'),
-    ('mt_oc_wait', 'Waiting room', null, 'user_meet_openapi_contract', '[]', 'video', 'in_progress', 'anyone_with_link', true, true, true, false, false, 'wm-oct-wai-eee', 'mt_oc_s_wait', null, null, false, now() - interval '8 days', now() - interval '8 days');
+    ('mt_oc_wait', 'Waiting room', null, 'user_meet_openapi_contract', '[]', 'video', 'in_progress', 'anyone_with_link', true, true, true, false, false, 'wm-oct-wai-eee', 'mt_oc_s_wait', null, null, false, now() - interval '8 days', now() - interval '8 days'),
+    ('mt_oc_inv', 'Invited only', null, 'user_meet_openapi_contract',
+     '[{"userId":"","email":"Guest@meet-oc.example.test","name":"Gus","status":"accepted","role":"attendee","source":"walk_in"}]',
+     'video', 'in_progress', 'invited_only', false, true, true, false, false, 'wm-oct-inv-fff', 'mt_oc_s_inv', null, null, false, now() - interval '9 days', now() - interval '9 days');
 
 insert into meeting_sessions (id, meeting_id, session_type, status, cf_app_id, started_by, started_by_name, participants, started_at, ended_at, duration, max_participants, recording_status, recording_video_key, recording_audio_key, recording_size_bytes, recording_duration_seconds, recording_ready_at, recording_error, summary_status, summary_text, created_at, updated_at) values
     ('mt_oc_s_rec', 'mt_oc_rec', 'video', 'ended', 'room_rec', 'user_meet_openapi_contract', 'Hannah Host',
@@ -91,6 +95,9 @@ insert into meeting_sessions (id, meeting_id, session_type, status, cf_app_id, s
      '[{"userId":"user_meet_oc_other","userName":"Sam Someone","joinedAt":"2026-01-01T10:00:00.000Z"}]',
      now() - interval '1 minute', null, null, 1, null, null, null, null, null, null, null, null, null, now() - interval '1 minute', now() - interval '1 minute'),
     ('mt_oc_s_wait', 'mt_oc_wait', 'video', 'active', 'room_wait', 'user_meet_openapi_contract', 'Hannah Host',
+     '[{"userId":"user_meet_oc_other","userName":"Sam Someone","joinedAt":"2026-01-01T10:00:00.000Z"}]',
+     now() - interval '1 minute', null, null, 1, null, null, null, null, null, null, null, null, null, now() - interval '1 minute', now() - interval '1 minute'),
+    ('mt_oc_s_inv', 'mt_oc_inv', 'video', 'active', 'room_inv', 'user_meet_openapi_contract', 'Hannah Host',
      '[{"userId":"user_meet_oc_other","userName":"Sam Someone","joinedAt":"2026-01-01T10:00:00.000Z"}]',
      now() - interval '1 minute', null, null, 1, null, null, null, null, null, null, null, null, null, now() - interval '1 minute', now() - interval '1 minute');
 
@@ -351,16 +358,18 @@ async fn weldmeet_answers_what_the_native_apps_read() {
     let tracker = TaskTracker::new();
     let host = app(db.clone(), &tracker, HOST, &["*"]);
     let guest = app(
-        db,
+        db.clone(),
         &tracker,
         GUEST,
         &["meetings:read", "sessions:read", "sessions:create"],
     );
+    let admin = app(db, &tracker, GUEST, &["*"]);
     let contract = Contract::load("weldmeet");
 
     let scheduled = meetings(&contract, &host).await;
     sessions(&contract, &host, &guest, &tracker, &scheduled).await;
     waiting_for_the_host(&contract, &host, &guest).await;
+    invited_only(&contract, &host, &guest, &admin).await;
     chat(&contract, &host).await;
     waiting_room(&contract, &host, &guest).await;
     recordings(&contract, &host, &scheduled).await;
@@ -886,6 +895,83 @@ async fn waiting_for_the_host(contract: &Contract, host: &Router, guest: &Router
         .failure(guest, "joinSession", &[("sessionId", "mt_oc_s_lock")], None)
         .await;
     assert_eq!(locked.status, 403);
+}
+
+/// "Who can join" on invited only: a member who isn't invited can't look the
+/// meeting up by its code, join it or start it, whatever their role and though
+/// their address is on the list as a walk-in; the organizer can, and so can
+/// the member once invited (by an attendee entry without a user id, as a
+/// calendar event adds one).
+async fn invited_only(contract: &Contract, host: &Router, guest: &Router, admin: &Router) {
+    for member in [guest, admin] {
+        let looked_up = contract
+            .failure(
+                member,
+                "getMeetingByJoinCode",
+                &[("code", "wm-oct-inv-fff")],
+                None,
+            )
+            .await;
+        let joined = contract
+            .failure(member, "joinSession", &[("sessionId", "mt_oc_s_inv")], None)
+            .await;
+        let started = contract
+            .failure(
+                member,
+                "startSession",
+                &[],
+                Some(&json!({ "meetingId": "mt_oc_bare" })),
+            )
+            .await;
+        for refused in [looked_up, joined, started] {
+            let body = refused.body.unwrap_or_default();
+            assert_eq!(refused.status, 403, "{body}");
+            assert_eq!(body["error"]["code"], "INVITE_ONLY", "{body}");
+        }
+    }
+    let organizer = contract
+        .success(
+            host,
+            "joinSession",
+            &[("sessionId", "mt_oc_s_inv")],
+            &[],
+            None,
+        )
+        .await;
+    assert!(organizer["data"]["authToken"].is_string(), "{organizer}");
+
+    contract
+        .success(
+            host,
+            "inviteToMeeting",
+            &[("meetingId", "mt_oc_inv")],
+            &[],
+            Some(&json!({
+                "invitees": [{ "email": "guest@meet-oc.example.test" }],
+                "sendEmail": false,
+            })),
+        )
+        .await;
+    let found = contract
+        .success(
+            guest,
+            "getMeetingByJoinCode",
+            &[("code", "wm-oct-inv-fff")],
+            &[],
+            None,
+        )
+        .await;
+    assert_eq!(found["data"]["attendees"][0]["userId"], "", "{found}");
+    let invited = contract
+        .success(
+            guest,
+            "joinSession",
+            &[("sessionId", "mt_oc_s_inv")],
+            &[],
+            None,
+        )
+        .await;
+    assert!(invited["data"]["authToken"].is_string(), "{invited}");
 }
 
 /// Writing in a meeting's chat and paging back through it.

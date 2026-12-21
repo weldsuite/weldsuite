@@ -8189,7 +8189,7 @@
         },
         {
           "id": "join-a-meeting",
-          "text": "- Click the meeting link you received, or\n- On **New Meeting**, paste the code or link in \"Enter a code or link\" and press **Enter**.\n\nYou can also join from the meeting's event in WeldCalendar, or with **Join** on the meeting's details page.\n\n**Who can join**\nOn weldsuite.eu, the meeting link opens WeldSuite's own join page, so people sign in to your workspace to join. Joining as a guest without a WeldSuite account isn't available yet.",
+          "text": "- Click the meeting link you received, or\n- On **New Meeting**, paste the code or link in \"Enter a code or link\" and press **Enter**.\n\nYou can also join from the meeting's event in WeldCalendar, or with **Join** on the meeting's details page.\n\n**Who can join**\nWhen you add WeldMeet to a new event in WeldCalendar, **Meeting settings** has **Who can join**:\n\n- **Anyone with the link**: also guests without a WeldSuite account, who join with their name and email.\n- **People in workspace**: only people who sign in to your workspace.\n- **Invited only**: only the organiser and the people who were invited, by the email address of their invitation. Workspace admins need an invitation too.\n\nWith **Waiting room** on, guests who weren't invited wait until the host lets them in. People from your workspace don't wait.",
           "title": "Join a meeting"
         },
         {

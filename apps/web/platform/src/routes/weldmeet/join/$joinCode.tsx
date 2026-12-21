@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { useJoinByCode } from '@/hooks/queries/use-weldmeet-queries';
 import { getTranslations } from '@/lib/i18n';
+import { explainInviteOnly } from '@/lib/weldmeet/invite-only';
 
 function JoinByCodePage() {
   const { joinCode } = Route.useParams();
@@ -15,12 +16,14 @@ function JoinByCodePage() {
       onSuccess: (meeting) => {
         navigate({ to: '/weldmeet/$meetingId/room', params: { meetingId: meeting.id } });
       },
-      onError: () => {
+      onError: (err) => {
         // Say why we are bouncing the user back instead of dropping them on the
         // meetings list with no explanation.
-        // Read at call time so the effect doesn't depend on the translations.
-        const copy = getTranslations('weldmeet').newMeetingPage;
-        toast.error(copy.meetingNotFound, { description: copy.meetingNotFoundHint });
+        if (!explainInviteOnly(err)) {
+          // Read at call time so the effect doesn't depend on the translations.
+          const copy = getTranslations('weldmeet').newMeetingPage;
+          toast.error(copy.meetingNotFound, { description: copy.meetingNotFoundHint });
+        }
         navigate({ to: '/weldmeet' });
       },
     });

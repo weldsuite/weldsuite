@@ -52,7 +52,13 @@ If your browser blocks the camera or microphone, you can still join; others won'
 You can also join from the meeting's event in WeldCalendar, or with **Join** on the meeting's details page.
 
 {% callout title="Who can join" %}
-On weldsuite.eu, the meeting link opens WeldSuite's own join page, so people sign in to your workspace to join. Joining as a guest without a WeldSuite account isn't available yet.
+When you add WeldMeet to a new event in WeldCalendar, **Meeting settings** has **Who can join**:
+
+- **Anyone with the link**: also guests without a WeldSuite account, who join with their name and email.
+- **People in workspace**: only people who sign in to your workspace.
+- **Invited only**: only the organiser and the people who were invited, by the email address of their invitation. Workspace admins need an invitation too.
+
+With **Waiting room** on, guests who weren't invited wait until the host lets them in. People from your workspace don't wait.
 {% /callout %}
 
 ---

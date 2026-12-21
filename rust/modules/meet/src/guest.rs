@@ -159,7 +159,8 @@ fn workspace_only() -> Response {
     .into_response()
 }
 
-fn invite_only() -> Response {
+/// The 403 of a meeting for invited people only (the member join's too).
+pub(crate) fn invite_only() -> Response {
     ApiError::new(
         StatusCode::FORBIDDEN,
         "INVITE_ONLY",
@@ -370,7 +371,7 @@ fn find_attendee<'a>(meeting: &'a Value, email: &str) -> Option<&'a Value> {
 /// `isInvitedAttendee`: an attendee the organizer invited. A walk-in is
 /// written to the list on a guest's first attempt and must not count, or one
 /// attempt would skip the waiting room and the lock for every later one.
-fn is_invited(meeting: &Value, email: &str) -> bool {
+pub(crate) fn is_invited(meeting: &Value, email: &str) -> bool {
     find_attendee(meeting, email)
         .is_some_and(|attendee| text(attendee, "source") != Some("walk_in"))
 }

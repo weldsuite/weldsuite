@@ -111,6 +111,7 @@ vi.mock('@/lib/i18n', () => ({
             recording: {},
           },
           leaveMenu: { hostEnded: 'The host ended the meeting', endFailed: "Couldn't end the meeting for everyone" },
+          newMeetingPage: { inviteOnly: "You're not invited to this meeting", inviteOnlyHint: 'Ask the organizer.' },
         }
       : {
           switchCallDialog: {
@@ -165,6 +166,7 @@ vi.mock('@weldsuite/realtime/react', async () => {
   };
 });
 
+import { ApiError } from '@weldsuite/api-client';
 import { WeldMeetCallProvider, useWeldMeetCall } from './weldmeet-call-context';
 import { ActiveCallProvider, useCallSwitchDialog, useCallSwitchOptional } from './active-call-context';
 import { setStartHandoff } from '@/lib/weldmeet/start-handoff';
@@ -371,6 +373,22 @@ describe('WeldMeetCallProvider · noise cancellation', () => {
 
     await waitFor(() => expect(installGetUserMediaPatch).toHaveBeenCalledTimes(1));
     expect(meetCall.noiseCancellationAvailable).toBe(true);
+  });
+});
+
+describe('WeldMeetCallProvider · a meeting for invited people only', () => {
+  it('says why when the server refuses a member who is not invited', async () => {
+    api.get.mockResolvedValue({ data: { id: 'ses_1', status: 'active' } });
+    api.post.mockRejectedValue(new ApiError('Refused', 403, { error: { code: 'INVITE_ONLY', message: 'Refused' } }));
+    mount();
+
+    await act(async () => {
+      await meetCall.joinMeeting('mtg_1', { skipPreview: true, title: 'Standup', meetingType: 'video' });
+    });
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+    expect(toast.error).toHaveBeenCalledWith("You're not invited to this meeting", { description: 'Ask the organizer.' });
+    expect(meetCall.status).toBe('idle');
   });
 });
 

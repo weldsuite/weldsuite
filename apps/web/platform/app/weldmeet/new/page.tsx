@@ -6,6 +6,7 @@ import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useWorkspaceId } from '@/contexts/workspace-context';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { setStartHandoff } from '@/lib/weldmeet/start-handoff';
+import { explainInviteOnly } from '@/lib/weldmeet/invite-only';
 import { buildMeetingShareUrl, parseMeetingJoinInput } from '@/lib/weldmeet/share-link';
 import { useWeldMeetCallOptional } from '@/contexts/weldmeet-call-context';
 import { useCallSwitchOptional } from '@/contexts/active-call-context';
@@ -243,7 +244,8 @@ export default function NewMeetingPage() {
     try {
       const meeting = await joinByCode.mutateAsync(parsed.joinCode);
       navigate({ to: '/weldmeet/$meetingId/room', params: { meetingId: meeting.id } });
-    } catch {
+    } catch (err) {
+      if (explainInviteOnly(err)) return;
       toast.error(t.newMeetingPage.meetingNotFound, {
         description: t.newMeetingPage.meetingNotFoundHint,
       });
