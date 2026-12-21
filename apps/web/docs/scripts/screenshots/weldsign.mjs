@@ -1,6 +1,7 @@
 // WeldSign: the signature requests (weldsign/index.md) and a draft in the
 // request editor, with its PDF, recipients and fields (weldsign/send-for-signature.md).
 // The PDF is drawn here, so the editor renders a real page with pdf.js.
+import { change, count, dayPoints, duration, metric, overview, row, sum } from './analytics-fixture.mjs'
 import { daysAgo, daysFromNow, fixtures, hoursAgo, list, moduleShot, PREVIEW_API_ORIGIN } from './shot.mjs'
 
 // ---------------------------------------------------------------------------
@@ -277,6 +278,44 @@ async function mockRoutes(page, env) {
   )
 }
 
+
+// The Analytics overview (weldsign/analytics.md), in the shape of
+// `GET /api/sign-analytics/overview`.
+const sentByDay = [6, 5, 0, 0, 7, 8, 6, 5, 4, 0, 0, 7, 9, 6, 5, 4, 0, 0, 8, 7, 6, 5, 4, 0, 0, 7, 6, 5, 6, 4]
+const sentBefore = [5, 4, 0, 0, 6, 7, 5, 4, 3, 0, 0, 6, 8, 5, 4, 3, 0, 0, 7, 6, 5, 4, 3, 0, 0, 6, 5, 4, 5, 3]
+const completedByDay = [4, 5, 0, 0, 5, 7, 5, 5, 3, 0, 0, 6, 8, 5, 4, 3, 0, 0, 6, 6, 5, 4, 3, 0, 0, 6, 5, 4, 5, 3]
+const completedBefore = [4, 3, 0, 0, 5, 6, 4, 3, 3, 0, 0, 5, 7, 4, 4, 2, 0, 0, 6, 5, 4, 3, 2, 0, 0, 5, 4, 3, 4, 3]
+const signMetric = (id, labelKey, kind, extra = {}) =>
+  metric('weldsign', id, labelKey, kind, { dimensions: ['sender'], ...extra })
+const signOverview = overview('weldsign', {
+  metrics: [
+    signMetric('sign.sent', 'sign.sent', 'count'),
+    signMetric('sign.completed', 'sign.completed', 'count'),
+    signMetric('sign.declined', 'sign.declined', 'count', { polarity: 'lower_is_better' }),
+    signMetric('sign.time_to_sign', 'sign.timeToSign', 'duration', { polarity: 'lower_is_better', buckets: ['day', 'week', 'month'] }),
+    signMetric('sign.outstanding', 'sign.outstanding', 'count', { buckets: [], compare: false, headline: false }),
+  ],
+  kpis: [
+    { metric: 'sign.sent', value: count(sum(sentByDay)), previous: count(sum(sentBefore)), change: change('up', 17.2, null) },
+    { metric: 'sign.completed', value: count(sum(completedByDay)), previous: count(sum(completedBefore)), change: change('up', 18.9, null) },
+    { metric: 'sign.declined', value: count(4), previous: count(6), change: change('down', -33.3, true) },
+    { metric: 'sign.time_to_sign', value: duration(26 * 60, 41 * 60, 112), previous: duration(33 * 60, 48 * 60, 94), change: change('down', -21.2, true) },
+    { metric: 'sign.outstanding', value: count(19), previous: null, change: null },
+  ],
+  series: [
+    { metric: 'sign.sent', bucket: 'day', points: dayPoints(sentByDay), previous: dayPoints(sentBefore, 59) },
+    { metric: 'sign.completed', bucket: 'day', points: dayPoints(completedByDay), previous: dayPoints(completedBefore, 59) },
+  ],
+  breakdowns: [
+    { metric: 'sign.sent', dimension: 'sender', rows: [row('u_1', 'Alex Morgan', count(61)), row('u_2', 'Jonas Weber', count(47)), row('u_3', 'Priya Shah', count(23))], other: null },
+    { metric: 'sign.completed', dimension: 'sender', rows: [row('u_1', 'Alex Morgan', count(55)), row('u_2', 'Jonas Weber', count(41)), row('u_3', 'Priya Shah', count(19))], other: null },
+    { metric: 'sign.outstanding', dimension: 'sender', rows: [row('u_2', 'Jonas Weber', count(9)), row('u_1', 'Alex Morgan', count(7)), row('u_3', 'Priya Shah', count(3))], other: null },
+  ],
+})
+
+/** The JSON fixtures of the Analytics page (the same preview API origin as the lists). */
+const signAnalytics = fixtures([['GET /api/sign-analytics/overview', () => ({ data: signOverview })]])
+
 export default [
   moduleShot('weldsign-requests.png', '/weldsign', 'text=Office lease renewal 2027', { mockRoutes }),
   moduleShot('weldsign-request-editor.png', '/weldsign/senv_1', 'canvas', {
@@ -294,6 +333,13 @@ export default [
       // The date field takes focus with its day selected; show it at rest.
       await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur())
       await page.waitForTimeout(500)
+    },
+  }),
+  moduleShot('weldsign-analytics.png', '/weldsign/analytics', 'text=Outstanding', {
+    selector: '[data-video-frame]',
+    mockRoutes: signAnalytics,
+    steps: async (page) => {
+      await page.mouse.move(160, 800)
     },
   }),
 ]

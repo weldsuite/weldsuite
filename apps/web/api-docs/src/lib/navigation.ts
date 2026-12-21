@@ -177,6 +177,7 @@ export const navigation: Array<NavGroup> = [
     links: [
       { title: 'Workspace and Members', href: '/workspace' },
       { title: 'Legal Entities', href: '/legal-entities' },
+      { title: 'App Analytics', href: '/analytics' },
       { title: 'Audit Logs', href: '/audit-logs' },
       { title: 'OData feed (BI)', href: '/odata' },
     ],

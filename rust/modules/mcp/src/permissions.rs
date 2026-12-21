@@ -105,6 +105,14 @@ impl MemberScopeRule for MemberRule {
     fn holds(&self, scope: &str) -> bool {
         can_use_scope(&self.0, scope)
     }
+
+    fn grants(&self) -> Option<&Grants> {
+        Some(&self.0)
+    }
+
+    fn through_mcp(&self) -> bool {
+        true
+    }
 }
 
 #[cfg(test)]

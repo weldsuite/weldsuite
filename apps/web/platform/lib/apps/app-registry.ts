@@ -28,6 +28,7 @@ import {
   Presentation,
   Signature,
   ChartSpline,
+  ChartNoAxesCombined,
   GitPullRequest,
   ClipboardList,
   Newspaper,
@@ -183,6 +184,17 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
     logo: {
       iconLight: '/assets/images/weldforms/logo-light.svg?v=2',
       iconDark: '/assets/images/weldforms/logo-dark.svg?v=2',
+    },
+    sidebarIconClass: 'h-6 w-6 object-contain',
+  },
+  // WeldInsights. Icon-only logo like WeldSheets: a filled square with three
+  // rising bars and a trend line cut out. `?v=2` as for WeldPanel.
+  weldinsights: {
+    lucideIcon: ChartNoAxesCombined,
+    icon: '/assets/images/weldinsights/icon.svg?v=2',
+    logo: {
+      iconLight: '/assets/images/weldinsights/logo-light.svg?v=2',
+      iconDark: '/assets/images/weldinsights/logo-dark.svg?v=2',
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
   },

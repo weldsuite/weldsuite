@@ -14,6 +14,7 @@
 //! "stash: products" suite still checks it.
 
 mod activity;
+mod analytics;
 mod args;
 mod crud;
 mod incoming;
@@ -129,6 +130,7 @@ where
         .nest("/wms-suppliers", crud::routes(&crud::SUPPLIERS, gate))
         .nest("/wms-activity", activity::routes(gate))
         .nest("/stock-adjustments", stock_adjustments::routes(gate))
+        .nest("/stash-analytics", analytics::routes(gate))
         .with_state(state)
 }
 

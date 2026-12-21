@@ -72,6 +72,7 @@ What you can do in WeldSign depends on your workspace role. Seeing requests, cre
 | [What signers see](/weldsign/what-signers-see) | The email, the signing page and the signed copy |
 | [Track requests](/weldsign/track-requests) | Progress, reminders, voiding, the activity log and the signed PDF |
 | [Templates](/weldsign/templates) | Reusable requests with roles |
+| [Analytics](/weldsign/analytics) | How many requests were sent, signed or declined, and how fast people sign |
 
 ---
 

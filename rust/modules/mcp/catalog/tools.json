@@ -18613,6 +18613,135 @@
    }
   },
   {
+   "name": "list_analytics_metrics",
+   "scope": "analytics:read",
+   "method": "GET",
+   "path": "/v1/analytics/metrics",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "list_analytics_metrics",
+    "title": "List analytics metrics",
+    "description": "List the business numbers WeldSuite's apps count (WeldCRM, WeldMail, WeldStash, WeldForms, WeldSign) that the user may read: each metric's id, what it counts, its kind (count, money, ratio, duration), how it can be grouped (by day, week or month, or by a dimension such as owner or warehouse) and filtered. Call it to pick a metric id for get_analytics_metric.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "app": {
+       "type": "string",
+       "enum": [
+        "weldcrm",
+        "weldmail",
+        "weldstash",
+        "weldforms",
+        "weldsign"
+       ],
+       "description": "Only this app's metrics; every app the user may read when left out"
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "List analytics metrics",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_analytics_metric",
+   "scope": "analytics:read",
+   "method": "GET",
+   "path": "/v1/analytics/metrics/:id",
+   "pathParams": [
+    [
+     "id",
+     "metric"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "get_analytics_metric",
+    "title": "Get analytics metric",
+    "description": "Get one metric of a WeldSuite app for a date range, counted in the workspace's time zone and only over the records the user can see in that app: its total with the change against the previous period of the same length, a series (groupBy day, week or month) or a breakdown (groupBy one of the metric's dimensions). Metric ids come from list_analytics_metrics, e.g. crm.won_value or stash.units_out; a metric takes only the filters it lists there. Money is in minor units per currency.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "metric": {
+       "type": "string",
+       "description": "The metric's id from list_analytics_metrics, e.g. crm.won_value"
+      },
+      "range": {
+       "type": "string",
+       "description": "A preset (today, yesterday, last_7_days, last_14_days, last_30_days, last_90_days, last_180_days, last_365_days, this_week, last_week, this_month, last_month, this_quarter, last_quarter, this_year, last_year, all_time) or a custom range YYYY-MM-DD..YYYY-MM-DD; last_30_days when left out"
+      },
+      "compare": {
+       "type": "boolean",
+       "description": "Also the previous period of the same length, for the change (default true)"
+      },
+      "groupBy": {
+       "type": "string",
+       "description": "day, week or month for a series, or one of the metric's dimensions for a breakdown; the total alone when left out"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "At most this many rows in a breakdown (default 10)"
+      },
+      "pipelineId": {
+       "type": "string",
+       "description": "Filter, where the metric takes it. WeldCRM deals: only this pipeline (its id)"
+      },
+      "ownerId": {
+       "type": "string",
+       "description": "Filter, where the metric takes it. WeldCRM: only this owner's records (their user id)"
+      },
+      "source": {
+       "type": "string",
+       "description": "Filter, where the metric takes it. WeldCRM leads: only leads from this source"
+      },
+      "type": {
+       "type": "string",
+       "description": "Filter, where the metric takes it. WeldCRM activities or WeldStash adjustments: only this type"
+      },
+      "mailboxId": {
+       "type": "string",
+       "description": "Filter, where the metric takes it. WeldMail: only this mailbox (its id)"
+      },
+      "warehouseId": {
+       "type": "string",
+       "description": "Filter, where the metric takes it. WeldStash: only this warehouse (its id)"
+      },
+      "formId": {
+       "type": "string",
+       "description": "Filter, where the metric takes it. WeldForms: only this form (its id)"
+      }
+     },
+     "required": [
+      "metric"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get analytics metric",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
    "name": "find_presentations",
    "scope": "presentations:read",
    "method": "GET",
@@ -19856,6 +19985,18 @@
   [
    "DELETE",
    "/v1/activities/:id"
+  ],
+  [
+   "GET",
+   "/v1/analytics/metrics"
+  ],
+  [
+   "GET",
+   "/v1/analytics/metrics/:id"
+  ],
+  [
+   "POST",
+   "/v1/analytics/query"
   ],
   [
    "GET",

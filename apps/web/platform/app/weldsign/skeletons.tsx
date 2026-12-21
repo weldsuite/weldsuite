@@ -1,4 +1,5 @@
-import { ScreenSkeleton, TableSkeleton, ToolbarSkeleton } from '@weldsuite/ui/components/screen-skeleton';
+import { DashboardPageSkeleton, ScreenSkeleton, TableSkeleton, ToolbarSkeleton } from '@weldsuite/ui/components/screen-skeleton';
+import { AnalyticsOverviewSkeleton } from '@weldsuite/ui/components/analytics-overview';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 
 /*
@@ -61,6 +62,17 @@ export function SignEditorSkeleton() {
         <Skeleton className="h-8 w-20" />
         <Skeleton className="h-8 w-20" />
       </div>
+    </ScreenSkeleton>
+  );
+}
+
+/** Analytics (`/weldsign/analytics`): the title row with the range picker, then the overview's tiles, charts and breakdowns. */
+export function SignAnalyticsSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <DashboardPageSkeleton description={false} actions={2}>
+        <AnalyticsOverviewSkeleton />
+      </DashboardPageSkeleton>
     </ScreenSkeleton>
   );
 }

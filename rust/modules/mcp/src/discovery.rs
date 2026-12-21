@@ -297,6 +297,7 @@ fn app_words(scope: &str) -> &'static str {
         "domains" | "dns" => "host weldhost",
         "presentations" => "weldslides",
         "panel" => "weldpanel product analytics",
+        "analytics" => "weldinsights insights kpi dashboard numbers crm mail stash forms sign",
         "merge_security" => "merge weldmerge security code",
         "user-apps" => "app weldapps",
         other if other.starts_with("mail_") => "weldmail email",

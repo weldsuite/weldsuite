@@ -262,6 +262,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Integrations', href: '/weldforms/integrations' },
           { title: 'Limits and quota', href: '/weldforms/limits-and-quota' },
           { title: 'Privacy and safety', href: '/weldforms/privacy-and-safety' },
+          { title: 'Analytics', href: '/weldforms/analytics' },
         ],
       },
       {
@@ -272,6 +273,7 @@ export const groups: Array<NavGroup> = [
           { title: 'What signers see', href: '/weldsign/what-signers-see' },
           { title: 'Track requests', href: '/weldsign/track-requests' },
           { title: 'Templates', href: '/weldsign/templates' },
+          { title: 'Analytics', href: '/weldsign/analytics' },
         ],
       },
       {
@@ -364,6 +366,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Purchase orders and receiving', href: '/weldstash/purchase-orders' },
           { title: 'Replenishment', href: '/weldstash/replenishment' },
           { title: 'Pick lists, packing and shipping', href: '/weldstash/pick-lists-and-shipping' },
+          { title: 'Analytics', href: '/weldstash/analytics' },
         ],
       },
     ],
@@ -466,6 +469,10 @@ export const groups: Array<NavGroup> = [
           { title: 'Create a custom object', href: '/weldobjects/create-an-object' },
           { title: 'Work with records', href: '/weldobjects/records' },
         ],
+      },
+      {
+        title: 'WeldInsights',
+        links: [{ title: 'WeldInsights', href: '/weldinsights' }],
       },
     ],
   },

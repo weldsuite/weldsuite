@@ -1,0 +1,22 @@
+/**
+ * The apps whose headline numbers WeldInsights shows (ADR EVT-023): every app
+ * with an Analytics overview that answers `POST <apiPrefix>/metrics` with
+ * `headlines: true`. The one place to add an app to the dashboard; the order is
+ * the order of the sections.
+ */
+export interface InsightApp {
+  /** The permission app code (`weldcrm`). */
+  app: string;
+  /** The app's analytics route prefix (`/api/crm-analytics`). */
+  apiPrefix: string;
+  /** The app's own Analytics overview. */
+  analyticsHref: string;
+}
+
+export const INSIGHT_APPS: readonly InsightApp[] = [
+  { app: 'weldcrm', apiPrefix: '/api/crm-analytics', analyticsHref: '/weldcrm/analytics' },
+  { app: 'weldmail', apiPrefix: '/api/mail-analytics', analyticsHref: '/weldmail/analytics' },
+  { app: 'weldstash', apiPrefix: '/api/stash-analytics', analyticsHref: '/weldstash/analytics' },
+  { app: 'weldforms', apiPrefix: '/api/forms-analytics', analyticsHref: '/weldforms/analytics' },
+  { app: 'weldsign', apiPrefix: '/api/sign-analytics', analyticsHref: '/weldsign/analytics' },
+];

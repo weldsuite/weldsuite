@@ -27,6 +27,7 @@ import {
 } from './analytics-format';
 import { dimensionLabel, metricLabel } from './analytics-labels';
 import { AnalyticsSeriesCard } from './analytics-series-card';
+import { WeldInsightsLink } from './weldinsights-link';
 import { useAnalyticsRangeState } from './use-analytics-range-state';
 
 /** What a custom `renderSeries` / `renderBreakdown` gets to work with. */
@@ -105,7 +106,7 @@ export function AnalyticsOverviewPage({
   );
 
   const shell = (body: Partial<Parameters<typeof AnalyticsOverview>[0]>) => (
-    <AnalyticsOverview title={title ?? ta.title} controls={controls} {...body} />
+    <AnalyticsOverview title={title ?? ta.title} controls={controls} footer={<WeldInsightsLink />} {...body} />
   );
 
   if (isPending) return shell({ empty: <AnalyticsOverviewSkeleton /> });

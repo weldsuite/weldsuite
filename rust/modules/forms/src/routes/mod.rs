@@ -1,8 +1,10 @@
 //! The routes: the member side at `/api/forms` (this file and [`fill`]) and
 //! the respondent side at `/public/forms` ([`public`]). Paths, status codes,
 //! error codes and bodies are forms-api's (`apps/workers/forms-api/src/routes/`).
+//! WeldForms' Analytics overview is [`analytics_router`], at `/api/forms-analytics`.
 
 mod ai;
+mod analytics;
 mod cross;
 mod domains;
 mod fill;
@@ -37,6 +39,7 @@ use weldsuite_events::{EventContext, publish_entity_event};
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination};
 use weldsuite_permissions::{PermissionGate, PermissionQueries, Permissions};
 
+pub use self::analytics::routes as analytics_router;
 pub use self::public::{
     FORMS_HOST_HEADER, FORMS_PORTAL_KEY_HEADER, RESPONDENT_IP_HEADER, public_router,
 };

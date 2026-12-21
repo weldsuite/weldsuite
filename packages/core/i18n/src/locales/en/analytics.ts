@@ -65,6 +65,10 @@ export const analytics = {
     pipeline: 'pipeline',
     mailbox: 'mailbox',
     hour_of_day: 'hour of day',
+    warehouse: 'warehouse',
+    picker: 'picker',
+    form: 'form',
+    sender: 'sender',
   },
   metrics: {
     /** WeldCRM (`rust/crates/crm-domain/src/analytics`). */
@@ -86,5 +90,42 @@ export const analytics = {
       firstReplyTime: 'First reply time',
       unansweredThreads: 'Unanswered threads',
     },
+    /** WeldStash (`rust/crates/stash-domain/src/analytics`). */
+    stash: {
+      unitsIn: 'Units in',
+      unitsOut: 'Units out',
+      stockAdjustments: 'Stock adjustments',
+      pickListsCompleted: 'Pick lists completed',
+      pickTime: 'Pick time',
+      stockValue: 'Stock value',
+      lowStockItems: 'Low stock items',
+      outOfStockItems: 'Out of stock items',
+    },
+    /** WeldForms (`rust/crates/forms-domain/src/analytics`). */
+    forms: {
+      responses: 'Responses',
+      started: 'Started',
+      completionRate: 'Completion rate',
+      timeToComplete: 'Time to complete',
+    },
+    /** WeldSign (`rust/crates/sign-domain/src/analytics`). */
+    sign: {
+      sent: 'Sent',
+      completed: 'Completed',
+      declined: 'Declined',
+      timeToSign: 'Time to sign',
+      outstanding: 'Outstanding',
+    },
   } as AnalyticsMetricLabels,
+  /** Labels of the rows a breakdown keys by a raw value (WeldStash's adjustment `type`). */
+  adjustmentTypes: {
+    increase: 'Increase',
+    decrease: 'Decrease',
+    correction: 'Correction',
+    damage: 'Damage',
+    return: 'Return',
+    received: 'Received',
+    shipped: 'Shipped',
+    cycle_count: 'Cycle count',
+  },
 };

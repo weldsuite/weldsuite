@@ -16,11 +16,12 @@ describe('WeldSign module registration', () => {
     expect(getModuleKey('/weldsign/templates/sgn_1')).toBe('weldsign');
   });
 
-  it('lists the signature requests and the templates, each gated on its own read permission', () => {
+  it('lists the signature requests, the templates and Analytics, each gated on its own permission', () => {
     const items = config.getMenuItems(en).flatMap((group) => group.items);
     expect(items.map((item) => [item.href, item.permission])).toEqual([
       ['/weldsign', 'sign_envelopes:read'],
       ['/weldsign/templates', 'sign_templates:read'],
+      ['/weldsign/analytics', 'weldsign:analytics:read'],
     ]);
   });
 
@@ -32,8 +33,8 @@ describe('WeldSign module registration', () => {
 
   it('translates the section names', () => {
     const titles = (language: typeof en) => config.getMenuItems(language).flatMap((group) => group.items.map((item) => item.title));
-    expect(titles(en)).toEqual(['Signature requests', 'Templates']);
-    expect(titles(nl as unknown as typeof en)).toEqual(['Ondertekenverzoeken', 'Sjablonen']);
+    expect(titles(en)).toEqual(['Signature requests', 'Templates', 'Analytics']);
+    expect(titles(nl as unknown as typeof en)).toEqual(['Ondertekenverzoeken', 'Sjablonen', 'Analyse']);
   });
 
   it('has an icon and its permission objects', () => {

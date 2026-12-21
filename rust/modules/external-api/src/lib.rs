@@ -30,6 +30,7 @@ macro_rules! scope {
     };
 }
 
+mod analytics;
 mod app_storage;
 mod audit_logs;
 mod auth;
@@ -361,19 +362,23 @@ fn weldapps(router: Router<ExternalApiState>) -> Router<ExternalApiState> {
 /// The core platform's own objects: `/v1/settings`, the legal entities, the
 /// audit log, and the drive (files, folders).
 fn core(router: Router<ExternalApiState>) -> Router<ExternalApiState> {
-    audit_logs::routes(legal_entities::routes(drive::routes(router)))
-        .route(
-            "/settings/workspace",
-            get(settings::workspace).route_layer(scope!("settings:read")),
-        )
-        .route(
-            "/settings/members",
-            get(settings::members).route_layer(scope!("members:read")),
-        )
-        .route(
-            "/settings/members/{id}",
-            get(settings::member).route_layer(scope!("members:read")),
-        )
+    // Every app's analytics (ADR EVT-023): the route checks the app's own
+    // `<app>:analytics:read` and licence.
+    analytics::routes(audit_logs::routes(legal_entities::routes(drive::routes(
+        router,
+    ))))
+    .route(
+        "/settings/workspace",
+        get(settings::workspace).route_layer(scope!("settings:read")),
+    )
+    .route(
+        "/settings/members",
+        get(settings::members).route_layer(scope!("members:read")),
+    )
+    .route(
+        "/settings/members/{id}",
+        get(settings::member).route_layer(scope!("members:read")),
+    )
 }
 
 /// The worker's `notFound`, also for a known path with another method.

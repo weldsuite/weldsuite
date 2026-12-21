@@ -4,6 +4,7 @@
 
 use std::collections::BTreeMap;
 
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -145,6 +146,16 @@ pub struct MetricAsk {
 }
 
 impl MetricAsk {
+    /// The total of `id`, ungrouped and unfiltered.
+    pub fn total(id: impl Into<String>) -> Self {
+        Self {
+            id: id.into(),
+            group_by: None,
+            limit: None,
+            filters: BTreeMap::new(),
+        }
+    }
+
     /// The breakdown limit, checked: 10 when left out.
     pub fn limit(&self) -> Result<usize, AnalyticsError> {
         match self.limit {
@@ -157,6 +168,16 @@ impl MetricAsk {
     }
 }
 
+/// A route's JSON body as `T`, read the way the kit reads every route's body:
+/// into an untyped JSON tree first, so the raw bytes (which axum's body limit
+/// caps) never go through typed or polymorphic deserialization, then `T` from
+/// that tree. A body that isn't JSON is an error, whatever its content type.
+pub fn read_body<T: DeserializeOwned>(body: &[u8]) -> Result<T, serde_json::Error> {
+    let tree = weldsuite_kit::validation::json_body(Some("application/json"), body)
+        .map_err(|_| <serde_json::Error as serde::de::Error>::custom("malformed JSON"))?;
+    serde_json::from_value(tree)
+}
+
 /// The body of `POST /api/<app>-analytics/metrics`
 /// (`analyticsMetricsRequestSchema`).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -165,6 +186,11 @@ pub struct MetricsRequest {
     pub range: Option<String>,
     #[serde(default)]
     pub compare: Option<bool>,
+    /// Also the catalogue's headline metrics, as totals, before `metrics`:
+    /// what WeldInsights shows of the app, without naming its metric ids.
+    #[serde(default)]
+    pub headlines: bool,
+    #[serde(default)]
     pub metrics: Vec<MetricAsk>,
 }
 
@@ -174,14 +200,30 @@ impl MetricsRequest {
         self.compare.unwrap_or(true)
     }
 
-    /// From 1 to [`MAX_METRICS`] metrics. A metric's own mistakes (an
-    /// unknown id, a grouping or filter it doesn't take) are answered in its
-    /// own entry, so one bad entry doesn't lose the others.
+    /// Up to [`MAX_METRICS`] metrics, and at least one or the headlines. A
+    /// metric's own mistakes (an unknown id, a grouping or filter it doesn't
+    /// take) are answered in its own entry, so one bad entry doesn't lose the
+    /// others.
     pub fn check(&self) -> Result<(), AnalyticsError> {
-        if self.metrics.is_empty() || self.metrics.len() > MAX_METRICS {
+        if (self.metrics.is_empty() && !self.headlines) || self.metrics.len() > MAX_METRICS {
             return Err(AnalyticsError::MetricCount);
         }
         Ok(())
+    }
+
+    /// The metrics to answer, in order: the `headlines` asked for (each as a
+    /// total, unless `metrics` lists it too), then `metrics`.
+    pub fn asks<'a>(&self, headlines: impl IntoIterator<Item = &'a str>) -> Vec<MetricAsk> {
+        let mut asks = Vec::with_capacity(self.metrics.len() + 4);
+        if self.headlines {
+            for id in headlines {
+                if !self.metrics.iter().any(|ask| ask.id == id) {
+                    asks.push(MetricAsk::total(id));
+                }
+            }
+        }
+        asks.extend(self.metrics.iter().cloned());
+        asks
     }
 }
 
@@ -300,6 +342,28 @@ mod tests {
         let empty: MetricsRequest =
             serde_json::from_value(json!({ "metrics": [] })).expect("a request");
         assert_eq!(empty.check().expect_err("refused").code(), "BAD_REQUEST");
+        let nothing: MetricsRequest = serde_json::from_value(json!({})).expect("a request");
+        assert!(nothing.check().is_err());
+
+        // WeldInsights asks for the headlines without naming them; one
+        // listed too keeps its own grouping and comes once.
+        let headlines: MetricsRequest = serde_json::from_value(json!({
+            "headlines": true,
+            "metrics": [{ "id": "crm.won_value", "groupBy": "owner" }],
+        }))
+        .expect("a request");
+        assert!(headlines.check().is_ok());
+        let asks = headlines.asks(["crm.deals_won", "crm.won_value"]);
+        let ids: Vec<&str> = asks.iter().map(|ask| ask.id.as_str()).collect();
+        assert_eq!(ids, ["crm.deals_won", "crm.won_value"]);
+        assert_eq!(asks[0], MetricAsk::total("crm.deals_won"));
+        assert_eq!(asks[1].group_by.as_deref(), Some("owner"));
+        let only: MetricsRequest =
+            serde_json::from_value(json!({ "headlines": true })).expect("a request");
+        assert!(only.check().is_ok());
+        assert_eq!(only.asks(["crm.deals_won"]).len(), 1);
+        // Headlines not asked for: none added.
+        assert_eq!(request.asks(["crm.deals_won"]).len(), 2);
         for limit in [0, 101, -1] {
             let ask: MetricAsk =
                 serde_json::from_value(json!({ "id": "a", "limit": limit })).expect("an ask");
@@ -331,5 +395,30 @@ mod tests {
                 "error": { "code": "UNKNOWN_METRIC", "message": "Unknown metric crm.nope" },
             })
         );
+    }
+
+    #[test]
+    fn a_body_is_read_as_a_tree_then_as_the_request() {
+        let request: MetricsRequest =
+            read_body(br#"{"range":"30d","metrics":[{"id":"crm.deals_won","limit":5}]}"#)
+                .expect("a request");
+        assert_eq!(request.range.as_deref(), Some("30d"));
+        assert_eq!(request.metrics.len(), 1);
+        // `{}` reads, and so does `[]` (serde reads a struct from a list
+        // too); `check` is what refuses them.
+        for nothing in [&b"{}"[..], b"[]"] {
+            let nothing: MetricsRequest = read_body(nothing).expect("a request");
+            assert!(nothing.check().is_err());
+        }
+        for bad in [
+            &b""[..],
+            b"{",
+            b"not json",
+            br#"{"metrics":"crm.deals_won"}"#,
+        ] {
+            assert!(read_body::<MetricsRequest>(bad).is_err(), "{bad:?}");
+        }
+        let malformed = read_body::<MetricsRequest>(b"{").expect_err("refused");
+        assert_eq!(malformed.to_string(), "malformed JSON");
     }
 }

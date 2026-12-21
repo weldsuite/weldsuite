@@ -829,8 +829,11 @@ pub(crate) async fn metrics(
     body: Bytes,
 ) -> Response {
     let result = async {
-        let request: MetricsRequest = serde_json::from_slice(&body)
+        let request: MetricsRequest = weldsuite_analytics::read_body(&body)
             .map_err(|_| ApiError::bad_request("Invalid request body"))?;
+        // Before any query: `{}` parses (headlines and metrics are optional)
+        // but asks for nothing.
+        request.check().map_err(refused)?;
         let asked = ask(&caller, &state, request.range.as_deref(), request.compare()).await?;
         let answered = domain::catalogue()
             .metrics(&asked.run(), &request)

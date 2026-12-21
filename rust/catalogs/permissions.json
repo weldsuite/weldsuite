@@ -397,6 +397,13 @@
         "people",
         "analytics"
       ]
+    },
+    {
+      "code": "weldinsights",
+      "label": "WeldInsights",
+      "objects": [
+        "dashboards"
+      ]
     }
   ],
   "employeeMemberPermissions": [
@@ -2430,6 +2437,16 @@
       ]
     },
     {
+      "key": "dashboards",
+      "label": "Dashboards (WeldInsights)",
+      "permissions": [
+        {
+          "key": "dashboards:read",
+          "label": "View dashboards (weldinsights)"
+        }
+      ]
+    },
+    {
       "key": "ad_accounts",
       "label": "Ad Accounts",
       "permissions": [
@@ -3998,7 +4015,8 @@
         "weldmerge:analytics:read",
         "weldreach:analytics:read",
         "weldbound:analytics:read",
-        "weldhr:analytics:read"
+        "weldhr:analytics:read",
+        "weldinsights:dashboards:read"
       ]
     },
     "MEMBER": {
@@ -4288,7 +4306,8 @@
         "weldforms:analytics:read",
         "weldmerge:analytics:read",
         "weldreach:analytics:read",
-        "weldbound:analytics:read"
+        "weldbound:analytics:read",
+        "weldinsights:dashboards:read"
       ]
     },
     "OWNER": {
@@ -4427,7 +4446,8 @@
         "weldforms:analytics:read",
         "weldmerge:analytics:read",
         "weldreach:analytics:read",
-        "weldbound:analytics:read"
+        "weldbound:analytics:read",
+        "weldinsights:dashboards:read"
       ]
     }
   }

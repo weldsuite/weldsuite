@@ -10,6 +10,8 @@ publish.workspace = true
 
 [dependencies]
 weldsuite-i18n = { workspace = true }
+weldsuite-analytics = { workspace = true }
+weldsuite-sign-domain = { workspace = true }
 weldsuite-auth = { workspace = true }
 weldsuite-catalogs = { workspace = true }
 weldsuite-core-domain = { workspace = true }

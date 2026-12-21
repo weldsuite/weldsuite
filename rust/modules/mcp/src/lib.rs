@@ -40,6 +40,8 @@
 
 mod annotations;
 #[rustfmt::skip]
+#[cfg(test)]
+mod analytics_tests;
 mod args_gen;
 pub mod assistant;
 pub mod auth;

@@ -654,6 +654,9 @@ export const PERMISSION_CATALOG_OBJECTS: ObjectDefinition[] = [
   // ── Analytics: each app's Analytics overview (ADR EVT-023), per app ───
   objectPermissions('analytics',     'Analytics',            ['read']),
 
+  // ── WeldInsights: the cross-app dashboard (ADR EVT-023) ───────────────
+  objectPermissions('dashboards',    'Dashboards (WeldInsights)', ['read']),
+
   // ── WeldAds (paid advertising) ────────────────────────────────────────
   objectPermissions('ad_accounts',   'Ad Accounts',          ['read', 'update']),
   objectPermissions('ad_campaigns',  'Ad Campaigns',         ['read', 'create', 'update']),
@@ -1357,6 +1360,14 @@ function withAppAnalytics(permissions: string[]): string[] {
   return [...granted, ...analytics];
 }
 
+/**
+ * Every system role opens WeldInsights' dashboard (`weldinsights:dashboards:read`):
+ * it holds no records of its own, and shows an app's numbers only where the
+ * caller holds that app's `<app>:analytics:read` and the app is installed. The
+ * app itself is still installed from the App Store.
+ */
+const INSIGHTS_DASHBOARD_READ = 'weldinsights:dashboards:read';
+
 export const SYSTEM_ROLES: Record<string, SystemRoleDefinition> = {
   OWNER: {
     name: 'Owner',
@@ -1368,19 +1379,19 @@ export const SYSTEM_ROLES: Record<string, SystemRoleDefinition> = {
     name: 'Admin',
     description: 'Can manage team members, roles, and most settings',
     isSystem: true,
-    permissions: withAppAnalytics(migratePermissionKeys(LEGACY_ADMIN_PERMISSIONS)),
+    permissions: [...withAppAnalytics(migratePermissionKeys(LEGACY_ADMIN_PERMISSIONS)), INSIGHTS_DASHBOARD_READ],
   },
   MEMBER: {
     name: 'Member',
     description: 'Standard access to assigned apps and features',
     isSystem: true,
-    permissions: withAppAnalytics(migratePermissionKeys(LEGACY_MEMBER_PERMISSIONS)),
+    permissions: [...withAppAnalytics(migratePermissionKeys(LEGACY_MEMBER_PERMISSIONS)), INSIGHTS_DASHBOARD_READ],
   },
   VIEWER: {
     name: 'Viewer',
     description: 'Read-only access to workspace data',
     isSystem: true,
-    permissions: withAppAnalytics(migratePermissionKeys(LEGACY_VIEWER_PERMISSIONS)),
+    permissions: [...withAppAnalytics(migratePermissionKeys(LEGACY_VIEWER_PERMISSIONS)), INSIGHTS_DASHBOARD_READ],
   },
 };
 

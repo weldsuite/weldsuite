@@ -6476,6 +6476,39 @@
     },
     {
       "app": "WeldForms",
+      "description": "See how many people answered your forms, how many finished, and how long it took, with responses, starts, completion rate and time to complete.",
+      "path": "/weldforms/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldForms sidebar shows how your forms are doing, all together on one page: how many people started and answered, how many finished, and how long it took them.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldForms sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Responses** | The responses submitted in the range. |\n| **Started** | The forms people started in the range, finished or not. |\n| **Completion rate** | Of the forms started in the range, the share that was finished by now. A recent range can read low while people are still filling in. |\n| **Time to complete** | How long people took from starting a form to submitting it: the median, with the average under it. Shorter is better. |\n\n**Completion rate** and **Time to complete** are worked out the same way as on the **Insights** tab of a form, so a form's numbers here match its tab. See [Read the results](/weldforms/results).\n\nBelow the numbers, charts show the responses and starts day by day. Bars show the responses per form, and per source: **Link**, **Invitation**, **QR code** or **Direct**, the same sources the **Insights** tab shows.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-forms-count",
+          "text": "The numbers count the forms whose responses you may read:\n\n- With the **Manage forms** permission, that is every form in the workspace.\n- Otherwise it is the forms you may read the responses of. Forms you can't read never count in your numbers.\n\nSo two people can see different numbers on the same page. To open Analytics at all, a role needs the WeldForms **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose forms count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Read the results](/weldforms/results)\n- [Share a form](/weldforms/share-a-form)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldForms",
       "description": "Start a WeldForms form from a template or with AI, add blocks, and publish it.",
       "path": "/weldforms/create-a-form",
       "sections": [
@@ -6567,7 +6600,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Create a form](/weldforms/create-a-form) | Start from a template or AI, add blocks, publish |\n| [Logic and quizzes](/weldforms/logic-and-quizzes) | Jumps, variables, recall, endings and scoring |\n| [Design and themes](/weldforms/design-and-themes) | Fonts, colours, backgrounds and logo |\n| [Share a form](/weldforms/share-a-form) | Link, QR code, embeds, invitations and reminders |\n| [Who can respond](/weldforms/respondents) | Anyone, verified email or members only |\n| [Read the results](/weldforms/results) | Summary, responses, insights, export and erasing data |\n| [Integrations](/weldforms/integrations) | CRM, Desk, Flow, Sheets, WeldConnect and webhooks |\n| [Limits and quota](/weldforms/limits-and-quota) | Monthly responses and what happens at the limit |\n| [Privacy and safety](/weldforms/privacy-and-safety) | Sensitive fields, partial responses, receipts and abuse |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Create a form](/weldforms/create-a-form) | Start from a template or AI, add blocks, publish |\n| [Logic and quizzes](/weldforms/logic-and-quizzes) | Jumps, variables, recall, endings and scoring |\n| [Design and themes](/weldforms/design-and-themes) | Fonts, colours, backgrounds and logo |\n| [Share a form](/weldforms/share-a-form) | Link, QR code, embeds, invitations and reminders |\n| [Who can respond](/weldforms/respondents) | Anyone, verified email or members only |\n| [Read the results](/weldforms/results) | Summary, responses, insights, export and erasing data |\n| [Integrations](/weldforms/integrations) | CRM, Desk, Flow, Sheets, WeldConnect and webhooks |\n| [Limits and quota](/weldforms/limits-and-quota) | Monthly responses and what happens at the limit |\n| [Privacy and safety](/weldforms/privacy-and-safety) | Sensitive fields, partial responses, receipts and abuse |\n| [Analytics](/weldforms/analytics) | Responses, starts, completion rate and time to complete, per form and source |",
           "title": "Guides"
         }
       ],
@@ -7430,6 +7463,44 @@
         }
       ],
       "title": "Set up and run payroll"
+    },
+    {
+      "app": "WeldInsights",
+      "description": "One dashboard with the headline numbers of every WeldSuite app you use, each compared with the previous period.",
+      "path": "/weldinsights",
+      "sections": [
+        {
+          "id": null,
+          "text": "WeldInsights shows how your business is doing across WeldSuite on one page. Each app you use gets a section with its headline numbers, such as won deals in WeldCRM or form submissions in WeldForms, and the change against the previous period.\n\n**Not the same as WeldPanel**\nWeldInsights measures your business inside WeldSuite: deals, mail, stock, forms and signatures. [WeldPanel](/weldpanel) measures the visitors of your own website or app. They do not share data.",
+          "title": null
+        },
+        {
+          "id": "install-weld-insights",
+          "text": "WeldInsights is an app like any other. It is not turned on by default, and it is available on every plan.\n\n1. Open the **App Store**.\n2. Open **WeldInsights** and select **Install**.\n3. WeldInsights appears in the sidebar. It has one item, **Dashboard**.\n\nIf you cannot install apps, ask an owner or admin of your workspace.",
+          "title": "Install WeldInsights"
+        },
+        {
+          "id": "what-the-dashboard-shows",
+          "text": "The dashboard has one section per app. Each section holds the app's headline numbers as tiles, each with its change against the previous period, and a link to that app's own **Analytics** page for the full detail.\n\nAt the top you pick the range: today, the last 30 days, this quarter, a custom range and the other presets the Analytics pages offer. The comparison switch works the same way as on an app's own Analytics page. The range applies to every section at once.\n\nThe apps with numbers today:\n\n| App | Where the detail is |\n| --- | --- |\n| WeldCRM | **Analytics** in WeldCRM |\n| WeldMail | **Analytics** in WeldMail |\n| WeldStash | **Analytics** in WeldStash |\n| WeldForms | **Analytics** in WeldForms |\n| WeldSign | **Analytics** in WeldSign |\n\nEach section loads on its own. If one app is slow or cannot be reached, only its section shows a loading or error state, with a button to try again, and the others stay as they are.",
+          "title": "What the dashboard shows"
+        },
+        {
+          "id": "who-sees-what",
+          "text": "A section appears only when all three are true:\n\n- The app is installed in your workspace.\n- You can open the app.\n- Your role allows you to read the app's Analytics.\n\nThe numbers in a section count only the records you can already see in that app, exactly as on the app's own Analytics page. A colleague with a different role can see different sections and different numbers on the same dashboard. If none of your apps has numbers to show, the dashboard says so.\n\n**Default permissions**\nWorkspace admins can change these per role, see [Team and permissions](/settings/team-and-permissions). By default **owners, admins, members and viewers** can open the WeldInsights dashboard. What each of them sees on it follows their access to the other apps' Analytics.",
+          "title": "Who sees what"
+        },
+        {
+          "id": "go-deeper",
+          "text": "Every section links to the app's own Analytics page, with its charts and breakdowns. From any of those pages, a quiet link at the bottom takes you to WeldInsights when it is installed, or to its App Store page when it is not.",
+          "title": "Go deeper"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [WeldPanel](/weldpanel), for the visitors of your website or app\n- [Team and permissions](/settings/team-and-permissions)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "WeldInsights"
     },
     {
       "app": "WeldKnow",
@@ -9936,6 +10007,39 @@
     },
     {
       "app": "WeldSign",
+      "description": "See how many signature requests were sent, completed and declined, how fast people sign, and what still waits for a signature.",
+      "path": "/weldsign/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldSign sidebar shows how your signature requests are doing, on one page: how many you sent, how many were signed or declined, how long signing took, and which requests are still waiting.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldSign sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Sent** | The signature requests sent in the range. Drafts don't count until they are sent. |\n| **Completed** | The requests that everyone signed in the range, on the day the last person signed. |\n| **Declined** | The requests a signer declined in the range. |\n| **Time to sign** | How long completed requests took, from sending to the last signature: the median, with the average under it. Shorter is better. |\n| **Outstanding** | The requests sent and still waiting for signatures right now; expired requests don't count. It shows the state right now and doesn't change with the range. |\n\nBelow the numbers, charts show the requests sent and completed day by day. Bars show the numbers per sender.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-requests-count",
+          "text": "- **A member** sees the numbers of the requests they sent.\n- **Someone who may see every signature request** sees the whole workspace, with the bars per sender.\n\nSo two people can see different numbers on the same page. To open Analytics at all, a role needs the WeldSign **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose requests count"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Track requests](/weldsign/track-requests)\n- [Send a document for signature](/weldsign/send-for-signature)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldSign",
       "description": "Send PDFs for electronic signature, follow who has signed, and keep the signed copy with its certificate of completion.",
       "path": "/weldsign",
       "sections": [
@@ -9966,7 +10070,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Send a document for signature](/weldsign/send-for-signature) | Documents, recipients, signing order, identity checks, fields, reminders and sending |\n| [What signers see](/weldsign/what-signers-see) | The email, the signing page and the signed copy |\n| [Track requests](/weldsign/track-requests) | Progress, reminders, voiding, the activity log and the signed PDF |\n| [Templates](/weldsign/templates) | Reusable requests with roles |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Send a document for signature](/weldsign/send-for-signature) | Documents, recipients, signing order, identity checks, fields, reminders and sending |\n| [What signers see](/weldsign/what-signers-see) | The email, the signing page and the signed copy |\n| [Track requests](/weldsign/track-requests) | Progress, reminders, voiding, the activity log and the signed PDF |\n| [Templates](/weldsign/templates) | Reusable requests with roles |\n| [Analytics](/weldsign/analytics) | How many requests were sent, signed or declined, and how fast people sign |",
           "title": "Guides"
         },
         {
@@ -10471,6 +10575,39 @@
     },
     {
       "app": "WeldStash",
+      "description": "See how much stock came in and went out, how fast you pick, and what stock you hold now, with units in and out, adjustments, pick time, stock value and low stock.",
+      "path": "/weldstash/analytics",
+      "sections": [
+        {
+          "id": null,
+          "text": "**Analytics** in the WeldStash sidebar shows how your warehouses are doing, on one page: how much stock came in and went out, how many corrections you made, how fast your pickers work, and what you hold right now.",
+          "title": null
+        },
+        {
+          "id": "open-analytics",
+          "text": "Click **Analytics** in the WeldStash sidebar. The page opens on the last 30 days, compared with the 30 days before.\n\n- **Pick a range** with the date button at the top: a preset such as **This month** or **Last quarter**, or a **Custom range**.\n- **Compare with previous period** shows how each number changed against the period of the same length just before. Turn it off to see the numbers alone.\n- Days follow your workspace's time zone, which the page shows under its title.\n\nThe numbers are read when you open the page. **Refresh** reads them again.",
+          "title": "Open Analytics"
+        },
+        {
+          "id": "what-the-numbers-mean",
+          "text": "| Number | What it counts |\n| --- | --- |\n| **Units in** | The units that came into stock in the range: goods received, returns and increases made by hand. Moving stock between your own warehouses doesn't count. |\n| **Units out** | The units that left stock in the range: shipped, damaged or removed. Moving stock between your own warehouses doesn't count. |\n| **Stock adjustments** | How many corrections were made by hand (an increase, decrease, correction or damage) or by a cycle count in the range. Goods received, shipped and moved are not corrections. |\n| **Pick lists completed** | How many pick lists were finished in the range. |\n| **Pick time** | How long a pick list took, from the start of picking to its completion: the median, with the average under it. Shorter is better. |\n| **Stock value** | What the stock you hold right now is worth at cost: the item's cost in that warehouse, else the product's cost price. Stock without a cost adds nothing. It shows the state right now and doesn't change with the range. |\n| **Low stock items** | The products at or below their low-stock level right now (5 when the product sets none), counted once per warehouse that holds them: the same number as the low-stock card on the WeldStash overview. It doesn't change with the range. |\n| **Out of stock items** | The products with nothing on hand right now, counted once per warehouse. It doesn't change with the range. |\n\nBelow the numbers, charts show the units in and out day by day. Bars show the numbers per warehouse, the adjustments per type (**Increase**, **Decrease**, **Correction**, **Damage**, **Return**, **Received**, **Shipped** and **Cycle count**) and the pick lists per picker.",
+          "title": "What the numbers mean"
+        },
+        {
+          "id": "whose-stock-counts",
+          "text": "Everyone who may open **Analytics** sees every warehouse: the numbers don't depend on which warehouses or pick lists you work with. To open Analytics at all, a role needs the WeldStash **Analytics** permission. Roles are set in [Team and permissions](/settings/team-and-permissions).",
+          "title": "Whose stock counts"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Stock levels and adjustments](/weldstash/stock)\n- [Pick lists, packing and shipping](/weldstash/pick-lists-and-shipping)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Analytics"
+    },
+    {
+      "app": "WeldStash",
       "description": "Keep track of products, suppliers, warehouses and stock, buy stock with purchase orders, and pick, pack and ship orders.",
       "path": "/weldstash",
       "sections": [
@@ -10486,7 +10623,7 @@
         },
         {
           "id": "where-things-are",
-          "text": "| Sidebar page | What it shows |\n| --- | --- |\n| **Overview** | How many products, suppliers and warehouses you have, and how many items are low on stock |\n| **Products** | Your product catalogue |\n| **Suppliers** | The companies you buy from |\n| **Warehouses** | The places you keep stock |\n| **Stock** | Stock per product and warehouse |\n| **Purchase orders** | Orders to your suppliers, and the goods received on them |\n| **Replenishment** | What to reorder, and when |\n| **Pick lists** | The items to collect for each order |\n| **Packing** | Completed picks waiting to be packed and shipped |\n| **Shipments** | Parcels with a carrier label, and their tracking status |\n\nYou only see the pages your role allows. On the overview, click **Low-stock items** to open the stock list with just the items at or below their low-stock level.",
+          "text": "| Sidebar page | What it shows |\n| --- | --- |\n| **Overview** | How many products, suppliers and warehouses you have, and how many items are low on stock |\n| **Products** | Your product catalogue |\n| **Suppliers** | The companies you buy from |\n| **Warehouses** | The places you keep stock |\n| **Stock** | Stock per product and warehouse |\n| **Purchase orders** | Orders to your suppliers, and the goods received on them |\n| **Replenishment** | What to reorder, and when |\n| **Pick lists** | The items to collect for each order |\n| **Packing** | Completed picks waiting to be packed and shipped |\n| **Shipments** | Parcels with a carrier label, and their tracking status |\n| **Analytics** | How much stock came in and went out, how fast you pick, and what you hold now |\n\nYou only see the pages your role allows. On the overview, click **Low-stock items** to open the stock list with just the items at or below their low-stock level.",
           "title": "Where things are"
         },
         {
@@ -10506,7 +10643,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Products, suppliers and warehouses](/weldstash/products) | The catalogue, supplier terms per product, and warehouses |\n| [Stock levels and adjustments](/weldstash/stock) | On hand, allocated and available stock, low stock, adjustments and movements |\n| [Purchase orders and receiving](/weldstash/purchase-orders) | Ordering from a supplier and booking what arrives |\n| [Replenishment](/weldstash/replenishment) | Reorder suggestions, reorder rules, settings and sales history |\n| [Pick lists, packing and shipping](/weldstash/pick-lists-and-shipping) | Pick lists, packing slips, carriers, labels and shipments |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Products, suppliers and warehouses](/weldstash/products) | The catalogue, supplier terms per product, and warehouses |\n| [Stock levels and adjustments](/weldstash/stock) | On hand, allocated and available stock, low stock, adjustments and movements |\n| [Purchase orders and receiving](/weldstash/purchase-orders) | Ordering from a supplier and booking what arrives |\n| [Replenishment](/weldstash/replenishment) | Reorder suggestions, reorder rules, settings and sales history |\n| [Pick lists, packing and shipping](/weldstash/pick-lists-and-shipping) | Pick lists, packing slips, carriers, labels and shipments |\n| [Analytics](/weldstash/analytics) | How much stock came in and went out, how fast you pick, and what you hold now |",
           "title": "Guides"
         },
         {

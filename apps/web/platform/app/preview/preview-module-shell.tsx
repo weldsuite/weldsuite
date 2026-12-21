@@ -20,7 +20,9 @@ const APP_NAMES: Record<string, string> = {
   weldcommerce: 'WeldCommerce',
   weldconnect: 'WeldConnect',
   welddrive: 'WeldDrive',
+  weldforms: 'WeldForms',
   weldhr: 'WeldHR',
+  weldinsights: 'WeldInsights',
   weldknow: 'WeldKnow',
   weldmeet: 'WeldMeet',
   weldmerge: 'WeldMerge',
@@ -33,18 +35,20 @@ const APP_NAMES: Record<string, string> = {
   weldstash: 'WeldStash',
 };
 
-function appsWith(appCode: string | undefined) {
-  if (!appCode || previewInstalledApps.some((app) => app.appCode === appCode)) return previewInstalledApps;
-  return [
-    ...previewInstalledApps,
-    {
+/** The preview apps, with each of `codes` the list lacks added at the end. */
+function appsWith(codes: readonly string[]) {
+  const apps = [...previewInstalledApps];
+  for (const appCode of codes) {
+    if (apps.some((app) => app.appCode === appCode)) continue;
+    apps.push({
       ...previewInstalledApps[0]!,
       id: appCode,
       appCode,
       name: APP_NAMES[appCode] ?? appCode,
-      displayOrder: previewInstalledApps.length,
-    },
-  ];
+      displayOrder: apps.length,
+    });
+  }
+  return apps;
 }
 
 /**
@@ -75,18 +79,21 @@ function PreviewPermissions({ children }: Readonly<{ children: ReactNode }>) {
  */
 export function PreviewModuleShell({
   appCode,
+  alsoInstalled = [],
   layout: Layout,
   children,
 }: Readonly<{
   /** The module's app code, added to the left rail when the preview apps lack it. */
   appCode?: string;
+  /** Other apps the screen needs installed (WeldInsights shows a section per installed app). */
+  alsoInstalled?: readonly string[];
   /** The module's layout (`@/app/<module>/layout`), when it has one. */
   layout?: ComponentType<{ children: ReactNode }>;
   children: ReactNode;
 }>) {
   return (
     <PreviewModeProvider value={PREVIEW_MODE}>
-      <PreviewInstalledAppsProvider apps={appsWith(appCode)}>
+      <PreviewInstalledAppsProvider apps={appsWith(appCode ? [appCode, ...alsoInstalled] : alsoInstalled)}>
         <PreviewPermissions>
           <div data-video-frame data-screenshot-frame className="h-screen w-screen overflow-hidden">
             <PlatformShell embedded>{Layout ? <Layout>{children}</Layout> : children}</PlatformShell>

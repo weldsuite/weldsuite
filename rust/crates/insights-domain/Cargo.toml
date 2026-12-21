@@ -1,0 +1,30 @@
+[package]
+name = "weldsuite-insights-domain"
+description = "Every app's analytics behind one door (ADR EVT-023): which apps have a metric catalogue, and each app's numbers for a caller by the app's own access rule, for the public API, MCP and WeldAgent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+weldsuite-analytics = { workspace = true }
+weldsuite-catalogs = { workspace = true }
+weldsuite-crm-domain = { workspace = true }
+weldsuite-db = { workspace = true }
+weldsuite-forms-domain = { workspace = true }
+weldsuite-mail-domain = { workspace = true }
+weldsuite-permissions = { workspace = true }
+weldsuite-sign-domain = { workspace = true }
+weldsuite-stash-domain = { workspace = true }
+jiff = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+sqlx = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

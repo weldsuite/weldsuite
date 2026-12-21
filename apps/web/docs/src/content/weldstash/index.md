@@ -35,6 +35,7 @@ WeldStash is your warehouse in WeldSuite: the products you sell, the suppliers y
 | **Pick lists** | The items to collect for each order |
 | **Packing** | Completed picks waiting to be packed and shipped |
 | **Shipments** | Parcels with a carrier label, and their tracking status |
+| **Analytics** | How much stock came in and went out, how fast you pick, and what you hold now |
 
 You only see the pages your role allows. On the overview, click **Low-stock items** to open the stock list with just the items at or below their low-stock level.
 
@@ -72,6 +73,7 @@ A warehouse that is synced from Odoo shows **Managed in Odoo**. Its stock is man
 | [Purchase orders and receiving](/weldstash/purchase-orders) | Ordering from a supplier and booking what arrives |
 | [Replenishment](/weldstash/replenishment) | Reorder suggestions, reorder rules, settings and sales history |
 | [Pick lists, packing and shipping](/weldstash/pick-lists-and-shipping) | Pick lists, packing slips, carriers, labels and shipments |
+| [Analytics](/weldstash/analytics) | How much stock came in and went out, how fast you pick, and what you hold now |
 
 ---
 

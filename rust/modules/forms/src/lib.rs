@@ -12,6 +12,9 @@
 //!   workspace settings, usage, media; a person's responses across forms and
 //!   the GDPR erase; the AI routes, 503 `ai_unavailable` here (ADR AI-011);
 //!   and the members-only fill page at `/api/forms/fill/:publicId`).
+//! - [`analytics_router`]: the Analytics overview and metrics at
+//!   `/api/forms-analytics` (ADR EVT-023), numbers over the forms whose
+//!   responses the member may read (`weldsuite-forms-domain`).
 //! - [`public_router`]: the respondent side at `/public/forms`, called only
 //!   by the forms portal with `FORMS_PORTAL_SECRET` (ADR FORMS-002): the
 //!   published form from the public cache, views, sessions, codes, abuse
@@ -93,7 +96,8 @@ pub use process::{
     process_steps,
 };
 pub use routes::{
-    FORMS_HOST_HEADER, FORMS_PORTAL_KEY_HEADER, RESPONDENT_IP_HEADER, public_router, router,
+    FORMS_HOST_HEADER, FORMS_PORTAL_KEY_HEADER, RESPONDENT_IP_HEADER, analytics_router,
+    public_router, router,
 };
 pub use sweeps::{run_digest_sweep, run_reminders_sweep};
 

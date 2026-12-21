@@ -7,7 +7,8 @@
  * wide page, stacked on a narrow one, by the space the page gets) and the
  * breakdowns in a grid. Each part comes in as a slot, so the page decides what
  * fills them (`KpiRow`, `SectionCard` + chart, `SectionCard` + `RankedBars`).
- * `empty` replaces everything under the title row; `AnalyticsOverviewSkeleton`
+ * `empty` replaces everything under the title row; `footer` stays under it either
+ * way (a quiet link to somewhere else, such as the cross-app dashboard); `AnalyticsOverviewSkeleton`
  * is the loading state with the same shape.
  */
 
@@ -34,6 +35,8 @@ export interface AnalyticsOverviewProps {
   breakdowns?: ReactNode;
   /** In place of everything under the title row: an `EmptyState`, an `ErrorState` or the skeleton. */
   empty?: ReactNode;
+  /** Under the content, also when `empty` replaces it: a quiet link or note. */
+  footer?: ReactNode;
   className?: string;
 }
 
@@ -52,6 +55,7 @@ export function AnalyticsOverview({
   series,
   breakdowns,
   empty,
+  footer,
   className,
 }: Readonly<AnalyticsOverviewProps>) {
   const actions =
@@ -72,6 +76,7 @@ export function AnalyticsOverview({
           {breakdowns && <div className={BREAKDOWN_GRID}>{breakdowns}</div>}
         </div>
       )}
+      {footer}
     </DashboardPage>
   );
 }

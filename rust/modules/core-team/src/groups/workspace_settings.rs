@@ -698,6 +698,7 @@ const RESERVED_SLUGS: &[&str] = &[
     "weldforms",
     "weldhost",
     "weldhr",
+    "weldinsights",
     "weldknow",
     "weldmail",
     "weldmeet",

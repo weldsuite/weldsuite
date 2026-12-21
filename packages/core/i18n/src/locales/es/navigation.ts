@@ -172,7 +172,8 @@ export const navigation = {
       purchaseOrders: 'Pedidos de compra',
       replenishment: 'Reposición',
       shipments: 'Envíos',
-    },
+
+      analytics: 'Analítica',    },
     welddata: {
       findLeads: 'Buscar leads',
     },
@@ -188,7 +189,8 @@ export const navigation = {
     weldsign: {
       envelopes: 'Solicitudes de firma',
       templates: 'Plantillas',
-    },
+
+      analytics: 'Analítica',    },
     weldpanel: {
       overview: 'Resumen',
       insights: 'Análisis',
@@ -226,7 +228,8 @@ export const navigation = {
     weldforms: {
       forms: 'Formularios',
       settings: 'Configuración',
-    },
+
+      analytics: 'Analítica',    },
     weldmerge: {
       inbox: 'Bandeja de entrada',
       pullRequests: 'Pull requests',
@@ -238,6 +241,9 @@ export const navigation = {
     },
     weldslides: {
       presentations: 'Presentaciones',
+    },
+    weldinsights: {
+      dashboard: 'Panel',
     },
     weldbound: {
       overview: 'Resumen',

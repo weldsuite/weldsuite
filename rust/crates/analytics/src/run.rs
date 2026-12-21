@@ -427,8 +427,9 @@ impl<Ctx: ?Sized + Sync> Catalogue<Ctx> {
         request: &MetricsRequest,
     ) -> Result<MetricsResponse, AnalyticsError> {
         request.check()?;
-        let mut results = Vec::with_capacity(request.metrics.len());
-        for ask in &request.metrics {
+        let asks = request.asks(self.headlines().map(|spec| spec.id));
+        let mut results = Vec::with_capacity(asks.len());
+        for ask in &asks {
             results.push(
                 self.answer(run, ask)
                     .await
@@ -439,7 +440,7 @@ impl<Ctx: ?Sized + Sync> Catalogue<Ctx> {
             app: self.app().code,
             as_of: run.window.now.to_string(),
             range: RangeInfo::of(run.window),
-            metrics: self.json_of(request.metrics.iter().map(|ask| ask.id.as_str())),
+            metrics: self.json_of(asks.iter().map(|ask| ask.id.as_str())),
             results,
         })
     }
