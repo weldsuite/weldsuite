@@ -152,7 +152,7 @@ async fn overview(
 /// groupBy?, limit?, filters? }] }`.
 async fn metrics(caller: Caller, State(state): State<SignState>, body: Bytes) -> Response {
     let result = async {
-        let request: MetricsRequest = serde_json::from_slice(&body)
+        let request: MetricsRequest = weldsuite_analytics::read_body(&body)
             .map_err(|_| SignError::invalid("Invalid request body"))?;
         request.check().map_err(refused)?;
         let asked = ask(&caller, &state, request.range.as_deref(), request.compare()).await?;

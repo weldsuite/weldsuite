@@ -4,6 +4,7 @@
 
 use std::collections::BTreeMap;
 
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -165,6 +166,16 @@ impl MetricAsk {
                 .ok_or(AnalyticsError::BadLimit),
         }
     }
+}
+
+/// A route's JSON body as `T`, read the way the kit reads every route's body:
+/// into an untyped JSON tree first, so the raw bytes (which axum's body limit
+/// caps) never go through typed or polymorphic deserialization, then `T` from
+/// that tree. A body that isn't JSON is an error, whatever its content type.
+pub fn read_body<T: DeserializeOwned>(body: &[u8]) -> Result<T, serde_json::Error> {
+    let tree = weldsuite_kit::validation::json_body(Some("application/json"), body)
+        .map_err(|_| <serde_json::Error as serde::de::Error>::custom("malformed JSON"))?;
+    serde_json::from_value(tree)
 }
 
 /// The body of `POST /api/<app>-analytics/metrics`
@@ -384,5 +395,30 @@ mod tests {
                 "error": { "code": "UNKNOWN_METRIC", "message": "Unknown metric crm.nope" },
             })
         );
+    }
+
+    #[test]
+    fn a_body_is_read_as_a_tree_then_as_the_request() {
+        let request: MetricsRequest =
+            read_body(br#"{"range":"30d","metrics":[{"id":"crm.deals_won","limit":5}]}"#)
+                .expect("a request");
+        assert_eq!(request.range.as_deref(), Some("30d"));
+        assert_eq!(request.metrics.len(), 1);
+        // `{}` reads, and so does `[]` (serde reads a struct from a list
+        // too); `check` is what refuses them.
+        for nothing in [&b"{}"[..], b"[]"] {
+            let nothing: MetricsRequest = read_body(nothing).expect("a request");
+            assert!(nothing.check().is_err());
+        }
+        for bad in [
+            &b""[..],
+            b"{",
+            b"not json",
+            br#"{"metrics":"crm.deals_won"}"#,
+        ] {
+            assert!(read_body::<MetricsRequest>(bad).is_err(), "{bad:?}");
+        }
+        let malformed = read_body::<MetricsRequest>(b"{").expect_err("refused");
+        assert_eq!(malformed.to_string(), "malformed JSON");
     }
 }

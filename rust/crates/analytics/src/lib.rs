@@ -63,7 +63,7 @@ pub use plan::{AnalyticsAllowances, PlanFeature, load_analytics_plan};
 pub use range::{Days, Period, Preset, RangeKey, Window};
 pub use response::{
     MetricAsk, MetricResult, MetricsRequest, MetricsResponse, OverviewParams, OverviewResponse,
-    RangeInfo,
+    RangeInfo, read_body,
 };
 pub use run::Run;
 pub use scope::{AccessScope, RowAccess, Via};

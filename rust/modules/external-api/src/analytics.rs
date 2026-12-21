@@ -302,7 +302,7 @@ fn query_app(body: &QueryBody) -> Result<App, Fail> {
 
 /// `POST /v1/analytics/query`.
 async fn query(caller: Caller, body: Bytes) -> Answer {
-    let body: QueryBody = serde_json::from_slice(&body).map_err(|error| {
+    let body: QueryBody = weldsuite_analytics::read_body(&body).map_err(|error| {
         Fail::from(bad_request(format!("Invalid request body: {error}")).into_response())
     })?;
     answer_query(caller, body).await

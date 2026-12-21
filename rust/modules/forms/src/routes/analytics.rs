@@ -151,7 +151,7 @@ async fn overview(member: Member, Query(params): Query<OverviewParams>) -> Respo
 async fn metrics(member: Member, body: Bytes) -> Response {
     answer(
         async {
-            let request: MetricsRequest = serde_json::from_slice(&body)
+            let request: MetricsRequest = weldsuite_analytics::read_body(&body)
                 .map_err(|_| forms_error(400, "BAD_REQUEST", "Invalid request body"))?;
             // Refused before any database is read.
             request.check().map_err(refused)?;
