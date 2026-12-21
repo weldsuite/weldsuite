@@ -1893,7 +1893,8 @@ mod tests {
         ]);
         let cc = reply_cc(&stored, "customer@example.com", SUPPORT);
         assert_eq!(cc, ["anna@example.com", "bram@example.com"]);
-        assert!(reply_cc(&Value::Null, "customer@example.com", SUPPORT).is_empty());
+        let none = reply_cc(&Value::Null, "customer@example.com", SUPPORT);
+        assert_eq!(none, Vec::<String>::new());
     }
 
     #[test]
