@@ -4,16 +4,20 @@
  * skeleton's column is the page's column.
  */
 
-const FULL_WIDTH_CLASS = 'h-full';
+// `flex-1 min-h-0` rather than `h-full`: the same height, less the save bar's
+// dock when a page shows one, so a full-height page scrolls above the bar.
+const FULL_WIDTH_CLASS = 'flex-1 min-h-0';
 const PAGE_PADDING_CLASS = 'px-4 md:px-6 pt-4 md:pt-[72px] pb-8';
 
 // Pick the content wrapper classes for the current settings page.
 export function getContentWrapperClassName(pathname: string): string {
-  // Member detail, integrations listing + detail, new number page, an entity's
+  // Member detail, a role (its own App Store-style frame: apps column + the
+  // role), integrations listing + detail, new number page, an entity's
   // invoice templates + their designer, WeldDesk's settings pages (built as
   // full-height app screens, the chat widget editor among them): full width
   if (
     /^\/settings\/team\/[^/]+$/.test(pathname) ||
+    /^\/settings\/roles\/[^/]+$/.test(pathname) ||
     pathname === '/settings/integrations' ||
     /^\/settings\/integrations\/[^/]+$/.test(pathname) ||
     pathname === '/settings/apps/phone-numbers/new-number' ||

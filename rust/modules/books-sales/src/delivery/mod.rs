@@ -38,6 +38,7 @@ pub(crate) mod email;
 pub(crate) mod public;
 pub(crate) mod view;
 
+pub(crate) use email::send_generated_invoice;
 pub use public::public_router;
 
 /// An hour: how often one document's opening is recorded.

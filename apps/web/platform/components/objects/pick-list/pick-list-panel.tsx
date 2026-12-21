@@ -7,6 +7,7 @@ import { Tag } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { isFeatureAvailable } from '@/lib/edition';
 import { getTranslations } from '@/lib/i18n';
+import { StartPickingButton } from '@/app/weldstash/pick-lists/components/start-picking-button';
 import { CreateLabelsDialog } from '@/app/weldstash/shipping/components/create-labels-dialog';
 import {
   useAssignWeldstashPickList,
@@ -65,6 +66,7 @@ export function PickListPanel(props: Readonly<ObjectPanelComponentProps>) {
       extras={
         list ? (
           <div className="space-y-4 px-4 pb-4">
+            <StartPickingButton pickListId={list.id} status={list.status} size="default" />
             {list.status === 'pending' || list.status === 'assigned' ? (
               <div className="flex gap-2">
                 <Input

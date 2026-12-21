@@ -383,6 +383,34 @@
           "syncName": "odoo-sales"
         }
       ]
+    },
+    {
+      "auth": {
+        "fields": [
+          {
+            "key": "accessToken",
+            "label": "Access token",
+            "placeholder": "EAAA…",
+            "required": true,
+            "type": "secret"
+          },
+          {
+            "key": "environment",
+            "label": "Environment",
+            "placeholder": "production or sandbox",
+            "required": false,
+            "type": "text"
+          }
+        ],
+        "kind": "api_key"
+      },
+      "category": "payments",
+      "delivery": "none",
+      "description": "Let installed apps read payments and customers from a Square account, such as WeldCoach marking clients paid.",
+      "icon": "credit-card",
+      "label": "Square",
+      "provider": "square",
+      "syncs": []
     }
   ],
   "defaultFieldMappings": {

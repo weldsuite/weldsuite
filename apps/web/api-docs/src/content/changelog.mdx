@@ -20,6 +20,10 @@ A history of notable changes to the WeldSuite External API. The API is served un
 
 The current stable version. All endpoints live under `https://api.weldsuite.eu/v1`.
 
+### 2026-12-21: Square
+
+- **[Square](/square)**: when a workspace connects Square under Settings → Integrations, `GET /v1/square/connection`, `/v1/square/locations`, `/v1/square/payments` and `/v1/square/customers` read its Square account, and `POST /v1/square/customers` creates a customer. New scopes `square:read` and `square:write`.
+
 ### 2026-12-15: The MCP server finds tools as it needs them
 
 No `/v1` endpoint changed.

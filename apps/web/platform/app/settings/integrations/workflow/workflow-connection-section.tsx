@@ -80,11 +80,19 @@ export function WorkflowConnectionDetails({ state }: Readonly<{ state: WorkflowC
   );
 }
 
-/** The section's one button: disconnect when connected, connect when not, nothing without the permission. */
-function SectionAction({ state, connectLabel }: Readonly<{ state: WorkflowConnection; connectLabel: string }>) {
+/**
+ * The section's one button: disconnect when connected, connect when not,
+ * nothing without the permission or when the catalog doesn't offer the
+ * provider. A page can show it in its header instead (`headerAction`).
+ */
+export function WorkflowConnectionAction({
+  state,
+  connectLabel,
+}: Readonly<{ state: WorkflowConnection; connectLabel?: string }>) {
   const { t } = useI18n();
   const copy = t.settings.integrations.workflowConnections;
 
+  if (!state.isLoading && !state.def) return null;
   if (state.isLoading) {
     return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden="true" />;
   }
@@ -101,7 +109,7 @@ function SectionAction({ state, connectLabel }: Readonly<{ state: WorkflowConnec
   return (
     <Button type="button" onClick={state.connect} disabled={state.working}>
       <Icon className={state.working ? 'mr-1.5 h-3.5 w-3.5 animate-spin' : 'mr-1.5 h-3.5 w-3.5'} />
-      {connectLabel}
+      {connectLabel ?? copy.connect}
     </Button>
   );
 }
@@ -120,9 +128,24 @@ interface WorkflowConnectionSectionProps {
  * WeldConnect workflows use, with its own connect and disconnect.
  */
 export function WorkflowConnectionSection({ type, providerName, connectLabel }: Readonly<WorkflowConnectionSectionProps>) {
+  const state = useWorkflowConnection(type, providerName);
+  return <WorkflowConnectionSectionView state={state} type={type} providerName={providerName} connectLabel={connectLabel} />;
+}
+
+/**
+ * The same section on the page's own `useWorkflowConnection` state, for a page
+ * that shows the connect button in its header (`WorkflowConnectionAction`):
+ * `showAction={false}` leaves it out here.
+ */
+export function WorkflowConnectionSectionView({
+  state,
+  type,
+  providerName,
+  connectLabel,
+  showAction = true,
+}: Readonly<{ state: WorkflowConnection; showAction?: boolean } & WorkflowConnectionSectionProps>) {
   const { t, format } = useI18n();
   const copy = t.settings.integrations.workflowConnections;
-  const state = useWorkflowConnection(type, providerName);
   const headingId = `workflow-connection-${type}`;
 
   if (!state.isLoading && !state.def) return null;
@@ -136,7 +159,7 @@ export function WorkflowConnectionSection({ type, providerName, connectLabel }: 
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">{format(copy.sectionDescription, { provider: providerName })}</p>
         </div>
-        <SectionAction state={state} connectLabel={connectLabel ?? copy.connect} />
+        {showAction ? <WorkflowConnectionAction state={state} connectLabel={connectLabel} /> : null}
       </div>
       <WorkflowConnectionDetails state={state} />
       {state.dialogs}

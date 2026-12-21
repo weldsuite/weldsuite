@@ -164,6 +164,7 @@ const APPS: &[(&str, &str)] = &[
     ("brand_kit", WORKSPACE_APP),
     ("co_*", WORKSPACE_APP),
     ("connector_connection", WORKSPACE_APP),
+    ("connector_customer", WORKSPACE_APP),
     ("credit_auto_top_up", WORKSPACE_APP),
     ("digest_settings", WORKSPACE_APP),
     ("legal_entity*", WORKSPACE_APP),

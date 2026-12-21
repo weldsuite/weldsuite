@@ -7,7 +7,13 @@ import { Button } from '@weldsuite/ui/components/button';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { useCan } from '@weldsuite/permissions/react';
 import { getTranslations } from '@/lib/i18n';
-import { useCallSafe, type AcceptIncomingError, type IncomingCallState, type InboundCallDetails } from '@/contexts/call-context';
+import {
+  useCallSafe,
+  type AcceptIncomingError,
+  type IncomingCallState,
+  type InboundCallDetails,
+  type LiveKitIncomingCall,
+} from '@/contexts/call-context';
 import { useIsAppInstalled } from '@/hooks/use-is-app-installed';
 import { useDeskTeams } from '@/hooks/queries/use-desk-routing-queries';
 import { showOsNotification } from '@/lib/desktop-notifications';
@@ -51,6 +57,8 @@ function acceptErrorMessage(error: AcceptIncomingError | undefined, t: PhoneStri
   switch (error) {
     case 'not_ringing':
       return t.incoming.errors.notRinging;
+    case 'answered_elsewhere':
+      return t.incoming.endedAnsweredElsewhere;
     case 'microphone_denied':
       return t.incoming.errors.microphoneDenied;
     case 'microphone_unavailable':
@@ -68,6 +76,8 @@ function endedMessage(reason: DeskPhoneEndedReason, t: PhoneStrings): string {
       return t.incoming.endedAnsweredElsewhere;
     case 'caller_hung_up':
       return t.incoming.endedCallerHungUp;
+    case 'declined':
+      return t.incoming.endedDeclined;
     default:
       return t.incoming.endedTimeout;
   }
@@ -89,6 +99,8 @@ export function DeskIncomingCallCard() {
       incomingCall={call.incomingCall}
       accept={call.acceptIncomingCall}
       decline={call.declineIncomingCall}
+      acceptLiveKit={call.acceptLiveKitIncomingCall}
+      declineLiveKit={call.declineLiveKitIncomingCall}
     />
   );
 }
@@ -97,9 +109,12 @@ interface CardProps {
   incomingCall: IncomingCallState | null;
   accept: (details?: InboundCallDetails) => Promise<{ success: boolean; error?: AcceptIncomingError }>;
   decline: () => void;
+  /** Answers a call that rings through the realtime event only (carrier numbers on LiveKit). */
+  acceptLiveKit: (call: LiveKitIncomingCall) => Promise<{ success: boolean; error?: AcceptIncomingError }>;
+  declineLiveKit: (callId: string) => void;
 }
 
-function Card({ incomingCall, accept, decline }: Readonly<CardProps>) {
+function Card({ incomingCall, accept, decline, acceptLiveKit, declineLiveKit }: Readonly<CardProps>) {
   const t = getTranslations('helpdesk').phone;
   const [event, setEvent] = useAtom(deskPhoneIncomingAtom);
   const ended = useAtomValue(deskPhoneEndedAtom);
@@ -108,10 +123,20 @@ function Card({ incomingCall, accept, decline }: Readonly<CardProps>) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const lastRingAt = useRef(0);
-  const ringing = incomingCall !== null;
+  // A call on LiveKit has no SDK ring: the realtime event is the ring.
+  const liveKit = !incomingCall && event?.engine === 'livekit' ? event : null;
+  const ringing = incomingCall !== null || liveKit !== null;
 
-  const details = pairIncoming(incomingCall, event);
+  const details = liveKit ?? pairIncoming(incomingCall, event);
   if (ringing) lastRingAt.current = Date.now();
+
+  // The server stops ringing a call nobody answers; this covers a missed `phone.ended`.
+  const liveKitReceivedAt = liveKit?.receivedAt ?? null;
+  useEffect(() => {
+    if (liveKitReceivedAt === null) return;
+    const stale = setTimeout(() => setEvent(null), Math.max(0, RING_MAX_MS - (Date.now() - liveKitReceivedAt)));
+    return () => clearTimeout(stale);
+  }, [liveKitReceivedAt, setEvent]);
 
   // The ring: now, then every few seconds while the card is up.
   useEffect(() => {
@@ -126,8 +151,8 @@ function Card({ incomingCall, accept, decline }: Readonly<CardProps>) {
   }, [ringing]);
 
   // A cue for a tab nobody is looking at: the title blinks, and a notification shows.
-  const ringId = incomingCall?.id ?? null;
-  const cueName = details?.callerName ?? details?.customerName ?? incomingCall?.callerName ?? incomingCall?.fromNumber;
+  const ringId = incomingCall?.id ?? liveKit?.callId ?? null;
+  const cueName = details?.callerName ?? details?.customerName ?? incomingCall?.callerName ?? incomingCall?.fromNumber ?? details?.fromNumber;
   useEffect(() => {
     if (!ringId) return;
     const original = document.title;
@@ -161,7 +186,8 @@ function Card({ incomingCall, accept, decline }: Readonly<CardProps>) {
     if (!ended || !event || ended.callId !== event.callId) return;
     const onScreen = ringing || Date.now() - lastRingAt.current < NOTICE_MS;
     if (!onScreen) return;
-    if (ringing) decline();
+    // A call on LiveKit was ended by the server already: there is nothing to hang up.
+    if (incomingCall) decline();
     setNotice(endedMessage(ended.reason, t));
     setEvent(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -177,26 +203,40 @@ function Card({ incomingCall, accept, decline }: Readonly<CardProps>) {
     if (busy) return;
     setBusy(true);
     try {
-      const result = await accept(
-        details
-          ? {
-              callId: details.callId,
-              conversationId: details.conversationId,
-              customerName: details.customerName,
-              callerName: details.callerName,
-              departmentId: details.departmentId,
-              waitingSince: details.waitingSince,
-            }
-          : undefined,
-      );
+      const callDetails = details
+        ? {
+            callId: details.callId,
+            conversationId: details.conversationId,
+            customerName: details.customerName,
+            callerName: details.callerName,
+            departmentId: details.departmentId,
+            waitingSince: details.waitingSince,
+          }
+        : undefined;
+      const result = liveKit
+        ? await acceptLiveKit({ ...callDetails, callId: liveKit.callId, fromNumber: liveKit.fromNumber })
+        : await accept(callDetails);
       if (result.success) setEvent(null);
-      else toast.error(acceptErrorMessage(result.error, t));
+      else {
+        toast.error(acceptErrorMessage(result.error, t));
+        // The call is gone for this member: the card goes too.
+        if (liveKit && (result.error === 'answered_elsewhere' || result.error === 'not_ringing')) setEvent(null);
+      }
     } finally {
       setBusy(false);
     }
   };
 
-  if (!incomingCall) {
+  const handleDecline = () => {
+    if (liveKit) {
+      declineLiveKit(liveKit.callId);
+      setEvent(null);
+      return;
+    }
+    decline();
+  };
+
+  if (!ringing) {
     if (!notice) return null;
     return (
       <div
@@ -209,8 +249,8 @@ function Card({ incomingCall, accept, decline }: Readonly<CardProps>) {
     );
   }
 
-  const name = details?.callerName ?? details?.customerName ?? incomingCall.callerName ?? incomingCall.fromNumber;
-  const number = details?.fromNumber || incomingCall.fromNumber;
+  const name = details?.callerName ?? details?.customerName ?? incomingCall?.callerName ?? incomingCall?.fromNumber ?? liveKit?.fromNumber;
+  const number = details?.fromNumber || incomingCall?.fromNumber;
   const customer = details?.customerName && details.customerName !== name ? details.customerName : null;
   const team = details?.departmentId ? teams?.find((x) => x.id === details.departmentId)?.name : undefined;
 
@@ -265,7 +305,7 @@ function Card({ incomingCall, accept, decline }: Readonly<CardProps>) {
         </InfoBanner>
       )}
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <Button variant="destructive" size="sm" data-testid="desk-incoming-call-decline" onClick={decline} disabled={busy}>
+        <Button variant="destructive" size="sm" data-testid="desk-incoming-call-decline" onClick={handleDecline} disabled={busy}>
           <PhoneOff />
           {t.incoming.decline}
         </Button>

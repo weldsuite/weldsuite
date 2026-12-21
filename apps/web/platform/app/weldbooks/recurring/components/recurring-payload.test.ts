@@ -20,6 +20,18 @@ function form(overrides: Partial<RecurringFormShape> = {}): RecurringFormShape {
 }
 
 describe('buildRecurringPayload', () => {
+  it('never sends auto-send without auto-finalize: an invoice is mailed only once it is finalized', () => {
+    const options = { mode: 'add', salesTax: false, currency: 'USD' } as const;
+    expect(buildRecurringPayload(form({ autoFinalize: false, autoSend: true }), options)).toMatchObject({
+      autoFinalize: false,
+      autoSend: false,
+    });
+    expect(buildRecurringPayload(form({ autoFinalize: true, autoSend: true }), options)).toMatchObject({
+      autoFinalize: true,
+      autoSend: true,
+    });
+  });
+
   it('stores the sales tax settings of each line on a US template, with numbers as the template schema has them', () => {
     const payload = buildRecurringPayload(
       form({

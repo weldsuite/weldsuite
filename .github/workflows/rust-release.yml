@@ -13,7 +13,7 @@ name: Rust release
 #     linux/arm64 and carries the "Rust images" workflow's cosign signature
 #     (a build from before signing, or one whose arm64 leg failed, can't be
 #     released);
-#   - copies the fifteen images to the version's tag, digest for digest:
+#   - copies the sixteen images to the version's tag, digest for digest:
 #       ghcr.io/weldsuite/weldsuite:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-sign-portal:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-forms-portal:X.Y.Z
@@ -29,6 +29,7 @@ name: Rust release
 #       ghcr.io/weldsuite/weldsuite-haraka:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-sandbox:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-scanner:X.Y.Z
+#       ghcr.io/weldsuite/weldsuite-call-worker:X.Y.Z
 #     and signs each again with this workflow's identity, so a signature by
 #       https://github.com/weldsuite/weldsuite/.github/workflows/rust-release.yml@refs/heads/main
 #     means "released". The build's SBOM attestations and GitHub build
@@ -93,7 +94,10 @@ env:
   IMAGES: >-
     weldsuite weldsuite-sign-portal weldsuite-forms-portal weldsuite-storefront
     weldsuite-pay-portal weldsuite-present-portal weldsuite-meet-portal weldsuite-bound-portal weldsuite-docs weldsuite-api-docs weldsuite-admin
-    weldsuite-collab-rooms weldsuite-haraka weldsuite-sandbox weldsuite-scanner
+    weldsuite-collab-rooms weldsuite-haraka weldsuite-sandbox weldsuite-scanner weldsuite-call-worker
+  # The images with no linux/arm64 build (rust-images.yml builds the same):
+  # none now.
+  AMD64_ONLY_IMAGES: ''
   PLATFORMS: linux/amd64 linux/arm64
   # How long each channel's release gets fixes, in months.
   STABLE_MONTHS: '1'
@@ -184,6 +188,7 @@ jobs:
               || { echo "::error::$REGISTRY/$image:$BUILD not found"; exit 1; }
             platforms="$(jq -r '[.manifests[]? | select(.platform.os != "unknown") | "\(.platform.os)/\(.platform.architecture)"] | join(" ")' <<<"$raw")"
             for platform in $PLATFORMS; do
+              case " $AMD64_ONLY_IMAGES " in *" $image "*) [ "$platform" = linux/amd64 ] || continue ;; esac
               case " $platforms " in
                 *" $platform "*) ;;
                 *) echo "::error::$REGISTRY/$image:$BUILD has no $platform image (it has: ${platforms:-none}); release a build whose arm64 leg passed"; exit 1 ;;

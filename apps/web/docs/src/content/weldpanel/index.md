@@ -13,7 +13,7 @@ WeldPanel shows how people use your website or web app. Add one script tag, and 
 
 - **Count traffic**: visitors, visits, pageviews, bounce rate, sources, countries and devices on the **Overview**.
 - **See who is on your site now** in the **Live** view.
-- **Analyse events** with **Insights**, **Funnels**, **Retention** and **Flows**, and keep the results as reports and dashboards.
+- **Analyse events** with **Trends**, **Funnels**, **Retention** and **Flows**, and keep the results as reports and dashboards.
 - **Recognise the users** of your app with `identify()`, and see each person's profile, activity and recordings under **Users**.
 - **Watch recordings** of visits, with rage clicks and errors marked on the timeline, and let AI summarise what happened.
 - **See heatmaps** of where people click and how far they scroll.
@@ -28,10 +28,12 @@ Charts lead to the recordings behind them. A funnel step with a big drop-off lin
 
 | Sidebar group | Pages |
 | --- | --- |
-| **Analyse** | **Overview**, **Insights**, **Funnels**, **Retention**, **Flows**, **Stickiness**, **Lifecycle**, **Impact**, **Signal**, **Metric trees**, **Performance** |
+| **Analyse** | **Overview**, **Reports**, **Dashboards**, **Metric trees**, **Performance** |
 | **Behaviour** | **Live**, **Users**, **Groups**, **Recordings**, **Heatmaps**, **Frustration** |
-| **Saved** | **Reports**, **Dashboards**, **Cohorts**, **Alerts**, **Scheduled reports** |
+| **Saved** | **Cohorts**, **Alerts**, **Scheduled reports** |
 | **Setup** | **Projects**, **Lexicon**, **Data** |
+
+Trends, funnels, retention, flows, stickiness, lifecycle, impact and signal are types of report: start one from **Reports** with **New report**.
 
 A **project** is one website or app you track. Analytics pages show one project at a time: pick it in the **Project** menu at the top of the WeldPanel sidebar.
 
@@ -67,7 +69,7 @@ Watching recordings (**Watch session recordings**) and seeing profiles (**View t
 | [Consent and cookieless counting](/weldpanel/consent) | What is collected before consent, Global Privacy Control, consent mode |
 | [Track events and identify users](/weldpanel/track-events) | `track`, `identify`, `reset`, `people.*` and the lexicon |
 | [Traffic overview and live view](/weldpanel/overview-and-live) | Traffic numbers, filters, data freshness, who is online now |
-| [Insights, funnels, retention and flows](/weldpanel/analyse) | Building analyses from your events |
+| [Trends, funnels, retention and flows](/weldpanel/analyse) | Building analyses from your events |
 | [Reports, dashboards and cohorts](/weldpanel/reports-and-dashboards) | Saving, sharing and grouping |
 | [Users and profiles](/weldpanel/users) | Profiles, the WeldCRM card, erasing a person |
 | [Session recordings](/weldpanel/recordings) | Sampling, masking, the player, favourites, AI summaries |

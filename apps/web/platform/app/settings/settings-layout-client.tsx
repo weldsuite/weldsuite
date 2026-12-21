@@ -2,9 +2,21 @@ import * as React from 'react';
 import { usePathname } from '@/lib/router';
 import { BreadcrumbHeader } from '@/components/breadcrumb-header';
 import { ModuleContent } from '@/components/layout/module-content';
+import { FloatingSaveBarDock, FloatingSaveBarProvider } from '@weldsuite/ui/components/floating-save-bar';
 import { useI18n } from '@/lib/i18n/provider';
 import { buildBreadcrumbSegments } from './breadcrumbs';
 import { getContentWrapperClassName } from './content-wrapper';
+
+/**
+ * The save bar's dock: the page's column, so a page's `FloatingSaveBar` lines
+ * up with its content.
+ */
+function getSaveBarDockClassName(pathname: string): string {
+  const wrapper = getContentWrapperClassName(pathname);
+  if (wrapper.includes('max-w-5xl')) return 'w-full min-w-0 max-w-5xl mx-auto px-4 md:px-6';
+  if (wrapper.includes('max-w-[715px]')) return 'w-full min-w-0 max-w-[715px] mx-auto px-4 md:px-6';
+  return 'w-full min-w-0 px-4 md:px-6';
+}
 
 /**
  * Width of the open member drawer (`TeamMemberDetailsPanel`), which announces
@@ -49,6 +61,7 @@ export function SettingsLayoutClient({ children }: Readonly<{ children: React.Re
     '/settings/apps/welddesk/routing': t.helpdesk.routing.title,
     '/settings/apps/welddesk/assignment': ts.welddesk.assignmentTitle,
     '/settings/apps/welddesk/sla-policies': ts.welddesk.slaPoliciesTitle,
+    '/settings/apps/welddesk/business-hours': ts.welddesk.businessHoursTitle,
     '/settings/apps/welddesk/priority-matrix': ts.welddesk.priorityMatrixTitle,
     '/settings/apps/welddesk/asset-register': t.helpdesk.assets.settingsTitle,
     '/settings/apps/welddesk/bi-connector': t.deskBi.title,
@@ -57,6 +70,7 @@ export function SettingsLayoutClient({ children }: Readonly<{ children: React.Re
   const memberPanelWidth = useMemberPanelWidth();
 
   return (
+    <FloatingSaveBarProvider>
     <div className="flex-1 flex flex-col min-h-0 h-full overflow-hidden">
       <BreadcrumbHeader
         segments={segments}
@@ -74,7 +88,10 @@ export function SettingsLayoutClient({ children }: Readonly<{ children: React.Re
         }
       >
         <div className={getContentWrapperClassName(pathname)}>{children}</div>
+        {/* A page's FloatingSaveBar shows here, at the bottom of the screen. */}
+        <FloatingSaveBarDock className={getSaveBarDockClassName(pathname)} />
       </ModuleContent>
     </div>
+    </FloatingSaveBarProvider>
   );
 }

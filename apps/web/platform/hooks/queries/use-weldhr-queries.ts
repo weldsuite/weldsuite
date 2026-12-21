@@ -116,9 +116,14 @@ function useHrMutation<TInput, TResult>(fn: (input: TInput) => Promise<TResult>)
 // Dashboard
 // ---------------------------------------------------------------------------
 
-export function useHrDashboard() {
+export function useHrDashboard(opts: { enabled?: boolean } = {}) {
   const { weldhr } = useAppApi();
-  return useQuery({ queryKey: weldhrKeys.dashboard(), queryFn: () => weldhr.dashboard(), select: (r) => r.data });
+  return useQuery({
+    queryKey: weldhrKeys.dashboard(),
+    queryFn: () => weldhr.dashboard(),
+    select: (r) => r.data,
+    enabled: opts.enabled ?? true,
+  });
 }
 
 // ---------------------------------------------------------------------------

@@ -1,9 +1,9 @@
 ---
-title: Insights, funnels, retention and flows
+title: Trends, funnels, retention and flows
 description: Count events over time, see where people drop off, measure who comes back, and follow the paths people take in WeldPanel.
 screenshots_todo:
   - file: weldpanel-insights.png
-    shows: Insights with two series, a breakdown by country and the line chart
+    shows: Trends with two series, a breakdown by country and the line chart
   - file: weldpanel-funnel.png
     shows: A three-step funnel with conversion per step, drop-off and the Watch recordings menu open on a step
   - file: weldpanel-retention.png
@@ -12,15 +12,16 @@ screenshots_todo:
     shows: Flows after $pageview with the step columns and the Most common paths list
 ---
 
-The pages under **Analyse** turn your events into answers. Each one builds an analysis you can change on the spot, then save as a report. {% .lead %}
+Trends, funnels, retention, flows and the other analyses turn your events into answers. Start one from **Reports** with **New report** and pick its type; change it on the spot, then save it as a report. {% .lead %}
 
 ---
 
 ## What they have in common
 
+- **Type and the way back**: at the start of the toolbar, the arrow goes back to **Reports** and the type menu switches the analysis to another type. The events and filters you chose go along, so a funnel's steps become the series of a trend, for example.
 - **Events**: pick them from a list with **Built-in events** (such as `$pageview`) and **Your events** (from `track()`). Describe and hide names in the [lexicon](/weldpanel/track-events#describe-your-events-in-the-lexicon).
 - **Filters**: narrow down on a **Visit or page** field, an **Event property**, a **User property** or a **Cohort**, with operators such as **is**, **contains**, **is greater than** and **is set**.
-- **Break down by** (Insights and Funnels): split the result by a field or property, and choose how many values to show with **Show the top**.
+- **Break down by** (Trends and Funnels): split the result by a field or property, and choose how many values to show with **Show the top**.
 - **Date range**: the same periods as the Overview.
 - **Save as report** and **Add to dashboard**: see [Reports, dashboards and cohorts](/weldpanel/reports-and-dashboards).
 
@@ -28,7 +29,7 @@ People are counted across their devices once your site calls `identify()`: event
 
 ---
 
-## Insights
+## Trends
 
 Count events over time, compare them and break them down.
 

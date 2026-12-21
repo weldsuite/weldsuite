@@ -96,8 +96,14 @@ fn did_count(event: &str, refs: &[String]) -> QueryResult<String> {
 
 const DURATION: &str = "to_unixtime(MAX(ts)) - to_unixtime(MIN(ts))";
 
+/// The element the spec narrows to, if any (`el_selector`, read as `el`).
+fn element_of(spec: &SessionsSpec) -> Option<&str> {
+    spec.element.as_deref().filter(|e| !e.is_empty())
+}
+
 fn having_conditions(spec: &SessionsSpec, refs: &[String]) -> QueryResult<Vec<String>> {
     let mut having = Vec::new();
+    let element = element_of(spec).map(lit).transpose()?;
     if let Some(min) = spec.min_duration_seconds {
         having.push(format!("{DURATION} >= {}", num(min as f64)?));
     }
@@ -140,8 +146,21 @@ fn having_conditions(spec: &SessionsSpec, refs: &[String]) -> QueryResult<Vec<St
     for event in spec.not_did_events.iter().flatten() {
         having.push(format!("{} = 0", did_count(event, refs)?));
     }
+    let mut signals = 0;
     for kind in spec.frustration.iter().flatten() {
-        having.push(format!("{} > 0", count(&named(frustration_name(*kind))?)));
+        let mut cond = named(frustration_name(*kind))?;
+        // With an element, the signal happened on it, not just somewhere in the session.
+        if let Some(element) = &element {
+            cond.push_str(" AND el = ");
+            cond.push_str(element);
+        }
+        having.push(format!("{} > 0", count(&cond)));
+        signals += 1;
+    }
+    if let Some(element) = &element
+        && signals == 0
+    {
+        having.push(format!("{} > 0", count(&format!("el = {element}"))));
     }
     if spec.has_errors == Some(true) {
         having.push(format!("{} > 0", count(&named("$exception")?)));
@@ -274,10 +293,16 @@ pub fn sessions_query(
         })
         .collect::<QueryResult<Vec<_>>>()?
         .concat();
+    // The clicked element, read only when the spec narrows to one.
+    let element = if element_of(spec).is_some() {
+        "e.el_selector AS el, "
+    } else {
+        ""
+    };
     let inner = format!(
         "SELECT e.session_id AS session_id, e.ts AS ts, e.name AS name, e.path AS path, e.device_type AS device_type, e.browser AS browser, \
          e.os AS os, e.country AS country, e.user_id AS user_id, {} AS person, \
-         json_get_str(e.properties, '$action') AS act, \
+         {element}json_get_str(e.properties, '$action') AS act, \
          {flags}\
          ROW_NUMBER() OVER (PARTITION BY e.session_id ORDER BY e.ts ASC, e.event_id ASC) AS rn_first, \
          ROW_NUMBER() OVER (PARTITION BY e.session_id ORDER BY e.ts DESC, e.event_id DESC) AS rn_last \
@@ -426,4 +451,42 @@ pub async fn run_sessions<E: PanelSqlExecutor + ?Sized>(
         has_more,
         next_cursor: has_more.then(|| format!("o{}", offset + spec.limit)),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    fn having(spec: serde_json::Value) -> Vec<String> {
+        let spec: SessionsSpec = serde_json::from_value(spec).expect("a sessions spec");
+        having_conditions(&spec, &[]).expect("the conditions")
+    }
+
+    #[test]
+    fn a_signal_on_an_element_counts_only_that_signal_there() {
+        assert_eq!(
+            having(
+                json!({ "projectId": "pnp_1", "frustration": ["rage"], "element": "a#hero-cta" })
+            ),
+            vec!["SUM(CASE WHEN name = '$rageclick' AND el = 'a#hero-cta' THEN 1 ELSE 0 END) > 0"]
+        );
+    }
+
+    #[test]
+    fn an_element_alone_is_any_event_on_it() {
+        assert_eq!(
+            having(json!({ "projectId": "pnp_1", "element": "nav a[href=\"/pricing\"]" })),
+            vec!["SUM(CASE WHEN el = 'nav a[href=\"/pricing\"]' THEN 1 ELSE 0 END) > 0"]
+        );
+    }
+
+    #[test]
+    fn without_an_element_a_signal_counts_anywhere() {
+        assert_eq!(
+            having(json!({ "projectId": "pnp_1", "frustration": ["dead"] })),
+            vec!["SUM(CASE WHEN name = '$deadclick' THEN 1 ELSE 0 END) > 0"]
+        );
+    }
 }

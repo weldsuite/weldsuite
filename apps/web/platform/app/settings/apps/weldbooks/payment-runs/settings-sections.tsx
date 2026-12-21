@@ -116,9 +116,11 @@ interface CheckSectionProps {
   canEdit: boolean;
   printing: boolean;
   onPrintTest: () => void;
+  /** Downloads the test page; the button is left out without it. */
+  onDownloadTest?: () => void;
 }
 
-export function CheckSection({ form, settings, canEdit, printing, onPrintTest }: Readonly<CheckSectionProps>) {
+export function CheckSection({ form, settings, canEdit, printing, onPrintTest, onDownloadTest }: Readonly<CheckSectionProps>) {
   const { t } = useI18n();
   const tc = t.weldbooksUs.payments.settings.checks;
   const {
@@ -258,10 +260,17 @@ export function CheckSection({ form, settings, canEdit, printing, onPrintTest }:
               <Input id="align-micr-dy" inputMode="decimal" disabled={!canEdit} {...register('micrDy')} />
             </Field>
           </div>
-          <Button type="button" variant="outline" onClick={onPrintTest} disabled={printing}>
-            <Printer className="h-4 w-4" aria-hidden />
-            {tc.printTest}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" onClick={onPrintTest} disabled={printing}>
+              <Printer className="h-4 w-4" aria-hidden />
+              {tc.printTest}
+            </Button>
+            {onDownloadTest ? (
+              <Button type="button" variant="outline" onClick={onDownloadTest} disabled={printing}>
+                {tc.downloadTest}
+              </Button>
+            ) : null}
+          </div>
           <p className="text-xs text-muted-foreground">{tc.printTestHint}</p>
         </div>
       </CardContent>

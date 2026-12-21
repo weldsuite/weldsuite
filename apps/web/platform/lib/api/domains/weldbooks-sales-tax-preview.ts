@@ -287,6 +287,8 @@ export interface GeneratedRecurringInvoice {
   journalEntryId: string | null;
   /** autoFinalize was on but posting failed (e.g. the tax engine was down): the invoice stays a draft. */
   finalizeError: string | null;
+  /** autoSend was on but the mail did not go out: the invoice is finalized and unsent. */
+  sendError?: string | null;
 }
 
 /** A customer's exemption certificate, as far as an invoice needs it. */

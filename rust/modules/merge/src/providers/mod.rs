@@ -13,6 +13,8 @@ pub(crate) mod azure_security;
 pub(crate) mod bitbucket;
 pub(crate) mod bitbucket_git;
 pub(crate) mod bitbucket_security;
+#[cfg(test)]
+mod checks_tests;
 pub(crate) mod github;
 pub(crate) mod github_security;
 pub(crate) mod gitlab;
@@ -356,6 +358,25 @@ pub(crate) async fn checks_status(
         "bitbucket" => bitbucket::checks_status(ctx, repository, head_sha).await,
         "azure_devops" => {
             azure_devops::checks_status(ctx, repository, head_sha, pull_request_number).await
+        }
+        other => Err(MergeError::unsupported(other, "connections")),
+    }
+}
+
+/// The head commit's checks one by one, as the provider reports them
+/// (`GET /pull-requests/:id/checks`): the same checks `checks_status` combines.
+pub(crate) async fn list_checks(
+    ctx: &AdapterContext,
+    repository: &RepositoryRef,
+    head_sha: &str,
+    pull_request_number: Option<i64>,
+) -> Result<Vec<crate::checks::Check>, MergeError> {
+    match ctx.provider() {
+        "github" => github::list_checks(ctx, repository, head_sha).await,
+        "gitlab" => gitlab::list_checks(ctx, repository, head_sha).await,
+        "bitbucket" => bitbucket::list_checks(ctx, repository, head_sha).await,
+        "azure_devops" => {
+            azure_devops::list_checks(ctx, repository, head_sha, pull_request_number).await
         }
         other => Err(MergeError::unsupported(other, "connections")),
     }

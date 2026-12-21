@@ -26,6 +26,7 @@ import type {
   CreateWmsSupplierInput,
   UpdateWmsSupplierInput,
 } from '@weldsuite/app-api-client/schemas/wms-suppliers';
+import { createPickListsApi, type ConfirmPickInput, type PickListItemRow } from '@weldsuite/app-api-client/domains/pick-lists';
 import type { DataResponse, ListResponse } from '@weldsuite/core-api-client/types';
 import { buildQueryString } from '@weldsuite/core-api-client/types';
 import { randomSuffix } from '@/lib/random';
@@ -439,15 +440,7 @@ export interface WeldstashPickList {
   parcelId?: string | null;
   createdAt: string;
   updatedAt: string;
-  items?: Array<{
-    id: string;
-    name: string;
-    sku?: string | null;
-    locationCode?: string | null;
-    quantityRequired: number;
-    quantityPicked?: number | null;
-    status?: string | null;
-  }>;
+  items?: PickListItemRow[];
 }
 
 export interface ListPickListsQuery {
@@ -517,6 +510,49 @@ export function useAssignWeldstashPickList() {
   });
 }
 
+/** Starts a pick list (pending or assigned becomes in progress; an in-progress list is left as it is). */
+export function useStartWeldstashPickList() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => createPickListsApi(await getClient()).start(id),
+    onSuccess: (_, id) => {
+      void qc.invalidateQueries({ queryKey: weldstashKeys.pickLists() });
+      void qc.invalidateQueries({ queryKey: weldstashKeys.pickList(id) });
+    },
+  });
+}
+
+/**
+ * Confirms one pick line. The backend ends the line with it (`picked`, or
+ * `partial` / `short` for a short pick), so the quantity is final.
+ */
+export function useConfirmWeldstashPickItem() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, itemId, input }: { id: string; itemId: string; input: ConfirmPickInput }) =>
+      createPickListsApi(await getClient()).pickItem(id, itemId, input),
+    onSuccess: (_, vars) => {
+      void qc.invalidateQueries({ queryKey: weldstashKeys.pickList(vars.id) });
+      void qc.invalidateQueries({ queryKey: weldstashKeys.pickLists() });
+    },
+  });
+}
+
+/** Completes a pick list once every line is picked, short or skipped; it then waits in Packing. */
+export function useCompleteWeldstashPickList() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => createPickListsApi(await getClient()).complete(id),
+    onSuccess: (_, id) => {
+      void qc.invalidateQueries({ queryKey: weldstashKeys.pickLists() });
+      void qc.invalidateQueries({ queryKey: weldstashKeys.pickList(id) });
+    },
+  });
+}
+
 export function usePackWeldstashPickList() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();
@@ -534,7 +570,7 @@ export function usePackWeldstashPickList() {
 
 /**
  * Marks a packed pick list as shipped: stash-api issues the picked stock and
- * marks the order shipped. No carrier is involved, so there is no body.
+ * marks the order shipped, and ships any labelled parcels with it. There is no body.
  */
 export function useShipWeldstashPickList() {
   const { getClient } = useAppApiClient();

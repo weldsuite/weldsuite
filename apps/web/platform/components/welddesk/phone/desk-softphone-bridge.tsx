@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useCan } from '@weldsuite/permissions/react';
+import { useRealtimeConnection } from '@weldsuite/realtime/react';
 import { useCallSafe } from '@/contexts/call-context';
 import { useIsAppInstalled } from '@/hooks/use-is-app-installed';
 import { useDeskSoftphone, useFetchDeskSoftphoneToken } from '@/hooks/queries/use-desk-phone-queries';
@@ -27,7 +28,10 @@ export function signInDelay(attempts: number, hasMemberClient: boolean): number 
  * calls" is on, the shared `CallProvider` client is signed in with the
  * member's own credential, and signed in again when the socket drops or the
  * login is refused (with a growing wait, and not forever). With the switch off
- * the client is left to WeldCall's shared login. Headless.
+ * the client is left to WeldCall's shared login. When the server runs this
+ * member's calls on LiveKit (carrier numbers) there is no SIP login at all: a
+ * ring arrives as a realtime event, so the softphone counts as connected once
+ * the realtime connection is up. Headless.
  */
 export function DeskSoftphoneBridge() {
   const canRead = useCan('welddesk:conversations:read');
@@ -36,12 +40,33 @@ export function DeskSoftphoneBridge() {
   return <ActiveBridge />;
 }
 
+/** What the take-calls switch shows, from where the softphone stands. */
+function softphoneStatus(s: {
+  loaded: boolean;
+  configured: boolean;
+  available: boolean;
+  liveKit: boolean;
+  realtimeConnected: boolean;
+  micBlocked: boolean;
+  gaveUp: boolean;
+  signedIn: boolean;
+}): DeskSoftphoneStatus {
+  if (!s.loaded || (s.configured && !s.available)) return 'off';
+  if (!s.configured) return 'not_configured';
+  // On LiveKit a ring arrives over realtime: connected once that is up.
+  const ready = s.liveKit ? s.realtimeConnected : s.signedIn;
+  if (!s.liveKit && s.gaveUp) return 'failed';
+  if (!ready) return 'connecting';
+  return s.micBlocked ? 'mic_blocked' : 'connected';
+}
+
 function ActiveBridge() {
   useDeskPhoneRealtime();
   const call = useCallSafe();
   const { data: softphone } = useDeskSoftphone(true);
   const fetchToken = useFetchDeskSoftphoneToken();
   const { permission } = useMicrophonePermission();
+  const { isConnected: realtimeConnected } = useRealtimeConnection();
   const retryRequest = useAtomValue(deskSoftphoneRetryAtom);
   const setStatus = useSetAtom(deskSoftphoneStatusAtom);
 
@@ -51,6 +76,7 @@ function ActiveBridge() {
   const [tick, setTick] = useState(0);
   const [gaveUp, setGaveUp] = useState(false);
 
+  const liveKit = softphone?.engine === 'livekit';
   const configured = softphone?.configured ?? false;
   const available = configured && (softphone?.available ?? false);
   const credential = call?.voipCredential ?? null;
@@ -75,6 +101,8 @@ function ActiveBridge() {
 
   useEffect(() => {
     if (!initializeVoip || !resetVoip) return;
+    // Calls on LiveKit need no SIP sign-in.
+    if (liveKit) return;
 
     if (!available) {
       // Switched off: let go of the member's own login, but never in the middle of a call.
@@ -121,15 +149,18 @@ function ActiveBridge() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [available, credential, connection, busy, initializeVoip, resetVoip, mintToken, tick]);
+  }, [available, liveKit, credential, connection, busy, initializeVoip, resetVoip, mintToken, tick]);
 
-  let status: DeskSoftphoneStatus;
-  if (!softphone) status = 'off';
-  else if (!configured) status = 'not_configured';
-  else if (!available) status = 'off';
-  else if (gaveUp) status = 'failed';
-  else if (credential === 'member' && connection === 'ready') status = permission === 'denied' ? 'mic_blocked' : 'connected';
-  else status = 'connecting';
+  const status = softphoneStatus({
+    loaded: Boolean(softphone),
+    configured,
+    available,
+    liveKit,
+    realtimeConnected,
+    micBlocked: permission === 'denied',
+    gaveUp,
+    signedIn: credential === 'member' && connection === 'ready',
+  });
 
   useEffect(() => {
     setStatus(status);

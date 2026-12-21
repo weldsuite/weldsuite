@@ -115,6 +115,17 @@ describe('CallDetailClient transcription', () => {
 });
 
 describe('CallDetailClient recording', () => {
+  it('badges a call that ended in a voicemail, and no other', () => {
+    offerCallTranscripts(true);
+    render(<CallDetailClient call={{ ...call, outcome: 'voicemail' }} />);
+    const badge = mocks.props.at(-1)?.headerBadge;
+    const { container } = render(<>{badge}</>);
+    expect(container.textContent).toBe(en.weldmeet.weldcall.callDetail.voicemailBadge);
+
+    render(<CallDetailClient call={{ ...call, outcome: 'answered' }} />);
+    expect(mocks.props.at(-1)?.headerBadge).toBeUndefined();
+  });
+
   it('plays a Telnyx recording from the URL on the row, minting nothing', () => {
     offerCallTranscripts(true);
     render(<CallDetailClient call={{ ...call, recordingStorageUrl: 'https://telnyx.example/rec.mp3' }} />);

@@ -17,6 +17,7 @@ mod admin_platform;
 mod admin_weldpass;
 mod ai;
 mod billing;
+mod billing_api;
 mod bound;
 mod collab;
 mod config;

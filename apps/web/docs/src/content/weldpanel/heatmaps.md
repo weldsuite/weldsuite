@@ -45,9 +45,9 @@ Under these rows is the page itself, with the heat layer drawn on it.
 The column on the right has four tabs:
 
 - **Elements**: the clicked elements ranked by their clicks, with each one's share. Search finds an element by its text or selector; **Filter** keeps elements with more or fewer clicks than a number.
-- **Scroll depth**: how many visitors reached each depth of the page.
+- **Scroll**: how many visitors reached each depth of the page.
 - **Info**: the page group's name, URL pattern and dates, and the figures of the heatmap on screen: **Pageviews**, **Clicks** (or **Page leaves** for scroll depth) and **Clicks not placed**.
-- **AI summary**: click **Summarize** and AI reads up to 20 recent recorded visits to the group's pages, on the device and in the period you picked, and groups what visitors do into themes, each with a recording to watch. It uses credits from your wallet; visits summarized before are free. It needs AI switched on for the project.
+- **AI**: click **Summarize** and AI reads up to 20 recent recorded visits to the group's pages, on the device and in the period you picked, and groups what visitors do into themes, each with a recording to watch. It uses credits from your wallet; visits summarized before are free. It needs AI switched on for the project.
 
 Clicks are stored relative to the element that was clicked, so a heatmap stays right across screen sizes and small layout changes.
 

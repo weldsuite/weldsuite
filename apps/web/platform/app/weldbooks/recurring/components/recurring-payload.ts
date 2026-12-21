@@ -98,7 +98,8 @@ export function buildRecurringPayload(values: RecurringFormShape, options: Recur
     nextIssueDate: values.nextIssueDate,
     endDate: values.endDate || undefined,
     autoFinalize: values.autoFinalize,
-    autoSend: values.autoSend,
+    // An invoice is sent only once it is finalized.
+    autoSend: values.autoSend && values.autoFinalize,
     templateData,
   };
 }

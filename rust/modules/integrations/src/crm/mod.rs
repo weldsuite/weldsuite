@@ -23,6 +23,7 @@ use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use weldsuite_core_domain::js::{Js, js_date, js_string, stringify};
 use weldsuite_db::PgPool;
+use weldsuite_events::EntityEventPublisher;
 use weldsuite_ports::{DynRealtimePublisher, OutboundHttp};
 
 use crate::books::TenantResolver;
@@ -32,13 +33,15 @@ pub const CRM_SYNC_JOB: &str = "integrations.crm-sync";
 
 /// What the CRM sync needs: the workspaces' tenant databases (by Clerk org
 /// id or `workspaces.id`), the providers over HTTP, the OAuth clients
-/// (`<PROVIDER>_CLIENT_ID` / `_SECRET`) and realtime (`REALTIME`).
+/// (`<PROVIDER>_CLIENT_ID` / `_SECRET`), realtime (`REALTIME`) and the
+/// entity events of the calendar events a sync deletes.
 #[derive(Clone)]
 pub struct CrmDeps {
     pub tenants: TenantResolver,
     pub http: Option<OutboundHttp>,
     pub env: Arc<HashMap<String, String>>,
     pub realtime: Option<Arc<dyn DynRealtimePublisher>>,
+    pub events: Option<EntityEventPublisher>,
 }
 
 impl CrmDeps {

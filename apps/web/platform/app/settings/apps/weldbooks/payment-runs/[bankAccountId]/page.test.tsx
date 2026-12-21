@@ -183,11 +183,14 @@ describe('PaymentSettingsPage', () => {
     expect(api.put).not.toHaveBeenCalled();
   });
 
-  it('says nothing changed instead of calling the server', async () => {
+  it('shows Save only once something changes', async () => {
     const user = userEvent.setup();
     renderWithProviders(<PaymentSettingsPage />);
-    await user.click(await screen.findByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(toast.info).toHaveBeenCalledWith('Nothing changed.'));
+    await screen.findByRole('button', { name: 'Download test page' });
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('switch', { name: 'Require prenotes' }));
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
     expect(api.put).not.toHaveBeenCalled();
   });
 

@@ -8,6 +8,29 @@ export const uiLibrary = {
     compare: 'Comparer avec la période précédente',
   },
   asOfStamp: { asOf: 'Données de {when}', refresh: 'Actualiser', refreshing: 'Actualisation...' },
+  audioClipInput: {
+    record: 'Enregistrer',
+    stopRecording: 'Arrêter l’enregistrement',
+    upload: 'Téléverser un fichier',
+    play: 'Lire',
+    stopPlaying: 'Arrêter la lecture',
+    remove: 'Supprimer',
+    recording: 'Enregistrement en cours',
+    processing: 'Préparation de l’audio...',
+    saving: 'Enregistrement...',
+    empty: 'Pas encore d’enregistrement',
+    length: 'Durée : {seconds} s',
+    maxLength: 'Jusqu’à {seconds} s',
+    errors: {
+      microphoneDenied: 'L’accès au microphone est refusé. Autorisez le microphone dans les paramètres du navigateur et réessayez.',
+      microphoneUnavailable: 'Aucun microphone n’est disponible, ou une autre application l’utilise.',
+      unsupported: 'Ce navigateur ne peut pas enregistrer ni convertir l’audio. Téléversez plutôt un fichier.',
+      decodeFailed: 'Ce fichier n’est pas un audio que ce navigateur peut lire.',
+      empty: 'L’enregistrement est vide.',
+      tooLong: 'L’enregistrement dépasse {seconds} s.',
+      playFailed: 'Impossible de lire l’enregistrement.',
+    },
+  },
   autocomplete: {
     placeholder: 'Sélectionnez une option...',
     searchPlaceholder: 'Rechercher...',
@@ -148,6 +171,9 @@ export const uiLibrary = {
   pageTabs: {
     moreTabs: 'Plus d’onglets',
     moreCount: '+{count} de plus',
+  },
+  saveBar: {
+    unsaved: 'Vous avez des modifications non enregistrées.',
   },
   sidebar: {
     title: 'Barre latérale',

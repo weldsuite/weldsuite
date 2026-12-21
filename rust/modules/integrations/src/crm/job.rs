@@ -1,9 +1,10 @@
 //! `CrmSyncWorkflow` (`workflows/crm-sync.ts`) as the `integrations.crm-sync`
 //! job: load the connection (refreshing an expired token), open a sync log,
 //! sync each enabled entity type in its own step, then finalise the log and
-//! the connection's counters. A failed step marks the log and the
-//! connection failed and fails the run, so the connection is never left
-//! `syncing`.
+//! the connection's counters. A change notification that arrives while the
+//! run is `syncing` makes it sync once more before it finishes (up to
+//! [`MAX_PASSES`] passes). A failed step marks the log and the connection
+//! failed and fails the run, so the connection is never left `syncing`.
 
 use std::time::Duration;
 
@@ -13,12 +14,15 @@ use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use weldsuite_db::{PgPool, orm};
+use weldsuite_events::{EventContext, EventSource};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::{BoxFuture, Job, JobContext, JobError, RealtimeMessage, StepRetry, step};
 use weldsuite_schema::tenant::{integration_connections as connections, sync_logs};
 
 use super::adapters::{Adapter, millis_of};
-use super::engine::{SyncConnection, SyncEntityStats, now_at, sync_entity_type};
+use super::engine::{
+    RemovalEvents, SyncConnection, SyncEntityStats, SyncOptions, now_at, sync_entity_type,
+};
 use super::mapper::truthy;
 use super::{CRM_SYNC_JOB, CrmDeps, db_message, now_millis};
 
@@ -95,6 +99,105 @@ pub fn enabled_entity_types(sync_settings: &Value, supported: &[&str]) -> Vec<St
         .filter(|e| supported.contains(e))
         .map(str::to_owned)
         .collect()
+}
+
+/// The `sync_cursor` key a change notification that arrives during a sync
+/// sets (`trigger_connection_sync` in core-integrations, which keeps the
+/// same name): the running job makes another pass before it finishes, so
+/// the change isn't left for the next scheduled sync.
+const PENDING_PASS: &str = "resyncRequested";
+
+/// Passes one job makes at most: the first, and one for each change
+/// notification that came in while the one before ran.
+const MAX_PASSES: u32 = 5;
+
+/// A step's name in a pass: the first pass keeps the names runs always had.
+fn pass_step(name: &str, pass: u32) -> String {
+    if pass == 1 {
+        name.to_owned()
+    } else {
+        format!("{name}-pass-{pass}")
+    }
+}
+
+/// What `finalize` writes to a connection whose run is done.
+fn closing_set(all: &[(String, SyncEntityStats)]) -> Vec<(connections::Column, Expr)> {
+    let of = |key: &str| {
+        all.iter()
+            .find(|(k, _)| k == key)
+            .map(|(_, s)| i32::try_from(s.processed).unwrap_or(i32::MAX))
+    };
+    // `calendar_event` overwrites `activitiesSynced` after `activity`.
+    let activities = of("calendar_event").or_else(|| of("activity"));
+    let at = now_at();
+    let mut set = vec![
+        (connections::Column::Status, Expr::value("active")),
+        (connections::Column::LastSyncAt, Expr::value(at)),
+        (
+            connections::Column::LastSyncStatus,
+            Expr::value("completed"),
+        ),
+        (connections::Column::LastError, Expr::value(None::<String>)),
+        (
+            connections::Column::LastErrorAt,
+            Expr::value(None::<time::PrimitiveDateTime>),
+        ),
+        (connections::Column::UpdatedAt, Expr::value(at)),
+    ];
+    // `coalesce($n, <counter>)`: a counter the run synced nothing of keeps its value.
+    for (column, synced) in [
+        (connections::Column::CompaniesSynced, of("customer")),
+        (connections::Column::PeopleSynced, of("contact")),
+        (connections::Column::LeadsSynced, of("lead")),
+        (connections::Column::OpportunitiesSynced, of("opportunity")),
+        (connections::Column::ActivitiesSynced, activities),
+    ] {
+        if let Some(synced) = synced {
+            set.push((column, Expr::value(synced)));
+        }
+    }
+    set
+}
+
+/// `set` on the connection unless a change notification marked it for
+/// another pass ([`PENDING_PASS`]): whether it was written. The mark is set
+/// only while the connection is `syncing`, and both are single-row updates,
+/// so a notification either lands before this (and is seen) or after it
+/// (and finds the connection `active`, and starts a sync of its own).
+async fn close_unless_pending(
+    db: &PgPool,
+    id: &str,
+    set: Vec<(connections::Column, Expr)>,
+) -> Result<bool, DbErr> {
+    let mut update = connections::Entity::update_many();
+    for (column, value) in set {
+        update = update.col_expr(column, value);
+    }
+    let done = update
+        .filter(connections::Column::Id.eq(id))
+        .filter(Expr::cust(format!(
+            "sync_cursor -> '{PENDING_PASS}' IS NULL"
+        )))
+        .exec(&orm(db))
+        .await?;
+    Ok(done.rows_affected > 0)
+}
+
+/// Takes the mark [`close_unless_pending`] found: whether there was one.
+async fn take_pending(db: &PgPool, id: &str) -> Result<bool, DbErr> {
+    let done = connections::Entity::update_many()
+        .col_expr(
+            connections::Column::SyncCursor,
+            Expr::cust(format!("sync_cursor - '{PENDING_PASS}'")),
+        )
+        .col_expr(connections::Column::UpdatedAt, Expr::value(now_at()))
+        .filter(connections::Column::Id.eq(id))
+        .filter(Expr::cust(format!(
+            "sync_cursor -> '{PENDING_PASS}' IS NOT NULL"
+        )))
+        .exec(&orm(db))
+        .await?;
+    Ok(done.rows_affected > 0)
 }
 
 /// `select * from integration_connections where id = $1 [and deleted_at is null]`.
@@ -261,6 +364,9 @@ impl CrmSyncJob {
             conflict_strategy: Some(connection.conflict_strategy.clone()),
             entity_config: connection.entity_config.clone().filter(|v| !v.is_null()),
         };
+        // What an event imported from Google is created with. An event the
+        // connection already has keeps its calendar, organizer and type: one
+        // pushed to Google from another calendar stays there.
         let defaults: Vec<(&str, Option<Value>)> = if entity_type == "calendar_event" {
             vec![
                 (
@@ -285,6 +391,14 @@ impl CrmSyncJob {
         } else {
             Vec::new()
         };
+        // Rows the provider deleted go out as `calendar_event.deleted`, like
+        // the calendar's own delete route: search, audit and workflows see
+        // them leave.
+        let context = EventContext::new(&p.workspace_id, "system", EventSource::System);
+        let events = self.deps.events.as_ref().map(|publisher| RemovalEvents {
+            publisher,
+            context: &context,
+        });
         sync_entity_type(
             &db,
             self.deps.http.as_ref(),
@@ -292,19 +406,28 @@ impl CrmSyncJob {
             &sync,
             entity_type,
             access_token,
-            &defaults,
+            SyncOptions {
+                defaults: &defaults,
+                events,
+            },
         )
         .await
     }
 
-    /// Step 4, `finalize`.
+    /// Step 4, `finalize` (`finalize-pass-<n>` after another pass): the sync
+    /// log and the connection's counters, and the connection back to
+    /// `active`. Unless a change notification came in while this pass ran
+    /// ([`PENDING_PASS`]): then the mark is taken and the answer is `true`,
+    /// for one more pass. The last pass allowed closes the run anyway and
+    /// leaves the mark, so the next run makes that pass.
     async fn finalize(
         &self,
         p: &CrmSyncParams,
         log_id: &str,
         all: &[(String, SyncEntityStats)],
         started: i64,
-    ) -> Result<(), String> {
+        last_pass: bool,
+    ) -> Result<bool, String> {
         let db = self.deps.db(&p.workspace_id).await?;
         let duration = now_millis() - started;
         let total = |f: fn(&SyncEntityStats) -> i64| all.iter().map(|(_, s)| f(s)).sum::<i64>();
@@ -348,53 +471,42 @@ impl CrmSyncJob {
             .await
             .map_err(|e| db_message(&e))?;
 
-        let of = |key: &str| {
-            all.iter()
-                .find(|(k, _)| k == key)
-                .map(|(_, s)| i32::try_from(s.processed).unwrap_or(i32::MAX))
-        };
-        // `calendar_event` overwrites `activitiesSynced` after `activity`.
-        let activities = of("calendar_event").or_else(|| of("activity"));
-        let at = now_at();
-        let mut set = vec![
-            (connections::Column::Status, Expr::value("active")),
-            (connections::Column::LastSyncAt, Expr::value(at)),
-            (
-                connections::Column::LastSyncStatus,
-                Expr::value("completed"),
-            ),
-            (connections::Column::LastError, Expr::value(None::<String>)),
-            (
-                connections::Column::LastErrorAt,
-                Expr::value(None::<time::PrimitiveDateTime>),
-            ),
-            (connections::Column::UpdatedAt, Expr::value(at)),
-        ];
-        // `coalesce($n, <counter>)`: a counter the run synced nothing of keeps its value.
-        for (column, synced) in [
-            (connections::Column::CompaniesSynced, of("customer")),
-            (connections::Column::PeopleSynced, of("contact")),
-            (connections::Column::LeadsSynced, of("lead")),
-            (connections::Column::OpportunitiesSynced, of("opportunity")),
-            (connections::Column::ActivitiesSynced, activities),
-        ] {
-            if let Some(synced) = synced {
-                set.push((column, Expr::value(synced)));
-            }
+        let set = closing_set(all);
+        let closed = if last_pass {
+            update_connection(&db, &p.connection_id, set)
+                .await
+                .map(|()| true)
+        } else {
+            close_unless_pending(&db, &p.connection_id, set).await
         }
-        update_connection(&db, &p.connection_id, set)
-            .await
-            .map_err(|e| db_message(&e))?;
+        .map_err(|e| db_message(&e))?;
+        if !closed {
+            if take_pending(&db, &p.connection_id)
+                .await
+                .map_err(|e| db_message(&e))?
+            {
+                tracing::info!(
+                    "[CrmSync] Change notification during the sync of {}, another pass",
+                    p.connection_id
+                );
+                return Ok(true);
+            }
+            // Not marked after all (the row is gone): close as before.
+            update_connection(&db, &p.connection_id, closing_set(all))
+                .await
+                .map_err(|e| db_message(&e))?;
+        }
         tracing::info!(
-            "[CrmSync] Completed: {processed} processed, {} created, {} updated, {} failed ({duration}ms)",
+            "[CrmSync] Completed: {processed} processed, {} created, {} updated, {} deleted, {} failed ({duration}ms)",
             total(|s| s.created),
             total(|s| s.updated),
+            total(|s| s.deleted),
             total(|s| s.failed)
         );
 
         // Frontends refresh their calendar views.
         if let Some((_, calendar)) = all.iter().find(|(k, _)| k == "calendar_event")
-            && (calendar.created > 0 || calendar.updated > 0)
+            && (calendar.created > 0 || calendar.updated > 0 || calendar.deleted > 0)
             && let Some(realtime) = &self.deps.realtime
         {
             let message = RealtimeMessage::workspace(
@@ -408,7 +520,7 @@ impl CrmSyncJob {
                 tracing::error!(%error, "[CrmSync] Failed to publish realtime calendar event");
             }
         }
-        Ok(())
+        Ok(false)
     }
 
     /// Step `handle-failure`.
@@ -470,31 +582,54 @@ impl CrmSyncJob {
             Some(types) => types.clone(),
             None => enabled_entity_types(&data.sync_settings, adapter.supported_entities()),
         };
+        // The totals over every pass, for the sync log and the counters.
         let mut all: Vec<(String, SyncEntityStats)> = Vec::new();
         let started = now_millis();
         let token = data.access_token.as_str();
-        for entity_type in &entity_types {
-            let name = format!("sync-{entity_type}");
-            let stats: SyncEntityStats = step(ctx, &name, retry(3, 10), || async move {
-                self.sync_type(p, adapter, entity_type, token)
+        let log_id = log_id.as_str();
+        for pass in 1..=MAX_PASSES {
+            let mut this_pass: Vec<(String, SyncEntityStats)> = Vec::new();
+            for entity_type in &entity_types {
+                let name = pass_step(&format!("sync-{entity_type}"), pass);
+                let stats: SyncEntityStats = step(ctx, &name, retry(3, 10), || async move {
+                    self.sync_type(p, adapter, entity_type, token)
+                        .await
+                        .map_err(failed)
+                })
+                .await?;
+                match this_pass.iter_mut().find(|(k, _)| k == entity_type) {
+                    Some((_, slot)) => *slot = stats,
+                    None => this_pass.push((entity_type.clone(), stats)),
+                }
+            }
+            for (entity_type, stats) in this_pass {
+                match all.iter_mut().find(|(k, _)| *k == entity_type) {
+                    Some((_, total)) => total.add(&stats),
+                    None => all.push((entity_type, stats)),
+                }
+            }
+            let totals = &all;
+            let last_pass = pass == MAX_PASSES;
+            let name = pass_step("finalize", pass);
+            // `null` once the run is closed, as runs journaled it before a
+            // second pass existed; `true` for another pass.
+            let again: Value = step(ctx, &name, StepRetry::default(), || async move {
+                self.finalize(p, log_id, totals, started, last_pass)
                     .await
+                    .map(|again| {
+                        if again {
+                            Value::Bool(true)
+                        } else {
+                            Value::Null
+                        }
+                    })
                     .map_err(failed)
             })
             .await?;
-            match all.iter_mut().find(|(k, _)| k == entity_type) {
-                Some((_, slot)) => *slot = stats,
-                None => all.push((entity_type.clone(), stats)),
+            if again != Value::Bool(true) {
+                break;
             }
         }
-        let all = &all;
-        let log_id = log_id.as_str();
-        let _: Value = step(ctx, "finalize", StepRetry::default(), || async move {
-            self.finalize(p, log_id, all, started)
-                .await
-                .map(|()| Value::Null)
-                .map_err(failed)
-        })
-        .await?;
         Ok(())
     }
 

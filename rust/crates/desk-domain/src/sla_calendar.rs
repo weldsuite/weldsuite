@@ -130,6 +130,12 @@ fn valid_timezone(value: Option<&Value>) -> TimeZone {
         .unwrap_or(TimeZone::UTC)
 }
 
+/// Whether [`to_calendar`] would read `name` as that zone, not fall back to
+/// UTC: an IANA name or an offset.
+pub fn timezone_is_known(name: &str) -> bool {
+    !name.is_empty() && (TimeZone::get(name).is_ok() || offset_zone(name).is_some())
+}
+
 /// `/^\d{4}-\d{2}-\d{2}/.exec(text)?.[0]`.
 fn iso_date_prefix(text: &str) -> Option<&str> {
     let bytes = text.as_bytes();

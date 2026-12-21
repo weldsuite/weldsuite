@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 vi.mock('@/lib/i18n/provider', async () => {
   const { en } = await import('@weldsuite/i18n/locales/en');
@@ -104,7 +104,24 @@ describe('IntegrationsSection', () => {
     expect(shown()).toEqual(['Slack', 'MCP Servers', 'Google Calendar', ...CONNECTORS, ...WORKFLOW_PROVIDERS]);
   });
 
-  it('labels a connector outside the EU on the EU edition, and says when it is switched off', () => {
+  it('narrows the list as you search, and says when nothing matches', () => {
+    setRuntimeConfig({ backend: 'rust', edition: 'eu', modules: ['core', 'connect'], unavailableFeatures: ['integration-sync'] });
+    render(<IntegrationsSection />);
+    fireEvent.click(screen.getByRole('button', { name: 'Search integrations' }));
+    const search = screen.getByRole('textbox', { name: 'Search integrations' });
+
+    fireEvent.change(search, { target: { value: 'google' } });
+    expect(shown()).toEqual(['Google Calendar', 'Google Sheets']);
+
+    fireEvent.change(search, { target: { value: 'xyzzy' } });
+    expect(shown()).toEqual([]);
+    expect(screen.getByText('No integrations match')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(shown()).toEqual(['Slack', 'Google Calendar', ...CONNECTORS, ...WORKFLOW_PROVIDERS]);
+  });
+
+  it('labels a connector outside the EU on the EU edition', () => {
     setRuntimeConfig({ backend: 'rust', edition: 'eu', modules: ['core', 'connect'], unavailableFeatures: ['integration-sync'] });
     outsideEu.data = {
       enforced: true,
@@ -128,7 +145,20 @@ describe('IntegrationsSection', () => {
     expect(screen.getByTestId('outside-eu-badge-shopify')).toHaveTextContent('Leaves the EU');
     // Moneybird, Picqer and WooCommerce are not outside the EU.
     expect(screen.getAllByText('Leaves the EU')).toHaveLength(1);
-    expect(screen.getByText('Switched off: Shopify')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Services outside the EU' })).toHaveAttribute('href', '/settings/outside-eu');
+    // Switched off is said on the integration's own page, not over the list or on its card.
+    expect(screen.queryByTestId('outside-eu-notice')).toBeNull();
+    expect(screen.queryByTestId('outside-eu-off-shopify')).toBeNull();
+  });
+
+  it("loads the brand logos from Iconify's path form: its colon form answers 404 now", () => {
+    setRuntimeConfig({ backend: 'rust', edition: 'eu', modules: ['core', 'connect'], unavailableFeatures: ['integration-sync'] });
+    render(<IntegrationsSection />);
+    expect(screen.getByAltText('Google Calendar')).toHaveAttribute('src', 'https://api.iconify.design/logos/google-calendar.svg');
+    const iconify = screen
+      .getAllByRole('img')
+      .map((img) => img.getAttribute('src') ?? '')
+      .filter((src) => src.startsWith('https://api.iconify.design/'));
+    expect(iconify.length).toBeGreaterThan(0);
+    for (const src of iconify) expect(src).toMatch(/^https:\/\/api\.iconify\.design\/logos\/[\w-]+\.svg$/);
   });
 });

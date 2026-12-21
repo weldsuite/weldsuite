@@ -14,6 +14,7 @@ import {
   PackagePlus,
   ShieldCheck,
   UserCog,
+  UserRound,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -77,6 +78,7 @@ export function getNavAreas(): NavArea[] {
           { title: pricing.navJumpTo, href: '/domain-pricing', icon: Globe },
           { title: 'WeldForms', href: '/weldforms', icon: FileText },
           { title: t.workspaces, href: '/workspaces', icon: Building2 },
+          { title: t.users, href: '/users', icon: UserRound },
           { title: billing.plans, href: '/plans', icon: CreditCard },
           { title: billing.activity, href: '/activity', icon: History },
           { title: billing.staff, href: '/staff', icon: UserCog },
@@ -166,6 +168,18 @@ export function getNavAreas(): NavArea[] {
       {
         group: t.tenantsGroup,
         items: [{ title: t.allWorkspaces, href: '/workspaces', icon: Users }],
+      },
+    ],
+  },
+  {
+    key: 'users',
+    name: t.users,
+    icon: UserRound,
+    href: '/users',
+    groups: [
+      {
+        group: t.tenantsGroup,
+        items: [{ title: t.allUsers, href: '/users', icon: UserRound }],
       },
     ],
   },

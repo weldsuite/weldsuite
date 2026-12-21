@@ -309,6 +309,9 @@
     "sync_started",
     "auth_error"
   ],
+  "connector_customer": [
+    "created"
+  ],
   "contact": [
     "created",
     "updated",

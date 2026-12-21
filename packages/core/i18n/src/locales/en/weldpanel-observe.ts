@@ -1,7 +1,7 @@
 /**
  * WeldPanel pages that look at individual visitors (phases 3-7): Users,
  * Recordings with the player and its AI summaries, Heatmaps, Frustration, the
- * live view, server keys, usage, and the usage banner. Mounted as
+ * live view, server keys, usage, and the sidebar usage meter. Mounted as
  * `weldpanel.observe` in `weldpanel.ts`.
  */
 export const weldpanelObserve = {
@@ -135,6 +135,8 @@ export const weldpanelObserve = {
       pagesVisitedHint: 'The path contains this text. Press Enter to add another; all must match.',
       entryPage: 'Entry page',
       exitPage: 'Exit page',
+      /** The recordings filter on one element, by its CSS selector. */
+      element: 'Element',
       pagePlaceholder: '/pricing',
       countries: 'Countries',
       countriesHint: 'Two-letter codes, such as NL or DE.',
@@ -339,13 +341,14 @@ export const weldpanelObserve = {
       last90: 'In the last 90 days',
       older: 'More than 90 days ago',
     },
-    tabs: { label: 'Heatmap details', elements: 'Elements', scroll: 'Scroll depth', info: 'Info', ai: 'AI summary' },
+    // The tabs say the short names (four fit in the 400px panel in every language); the full ones are their tooltips.
+    tabs: { label: 'Heatmap details', elements: 'Elements', scroll: 'Scroll depth', scrollShort: 'Scroll', info: 'Info', ai: 'AI summary', aiShort: 'AI' },
     ai: {
       title: 'What do visitors do here?',
+      lead: 'AI sorts recent visits into themes',
       description: 'AI reads up to 20 recent recorded visits to these pages, on this device and in this period, and groups what visitors do into themes. Masked content only.',
       run: 'Summarize',
       running: 'Reading the visits…',
-      costHint: 'Uses credits from your wallet. Visits summarized before are free.',
       noSessions: 'No recorded visits to these pages in this period, so there is nothing to summarize.',
       readN: '{count} visits read',
       themeVisits: '{count} visits',
@@ -438,6 +441,7 @@ export const weldpanelObserve = {
     count: 'Count',
     watch: 'Watch recordings',
     watchPage: 'Watch recordings of {value}',
+    watchElement: 'Watch recordings with signals on {value}',
     noRecordingsPermission: 'You need permission to watch recordings.',
     emptyTitle: 'No frustration signals',
     emptyDescription: 'Nothing is annoying your visitors in this period, or the SDK is not sending these events yet.',
@@ -572,15 +576,16 @@ export const weldpanelObserve = {
     loadFailed: 'Could not load the usage.',
   },
 
-  banner: {
-    warning80: 'You have used {percent} of this month’s {what}. Beyond the allowance, blocks are charged from your wallet.',
-    reached100: 'You are past this month’s {what} allowance. Extra use is charged from your wallet in blocks.',
-    replayBlocked: 'Recording is paused: your wallet cannot cover more recordings this month. Events are still collected.',
-    eventsBlocked: 'WeldPanel is dropping events: you are past your allowance and your wallet cannot cover more. Add credits or upgrade to resume.',
-    what: { events: 'events', recordings: 'recordings', both: 'events and recordings' },
-    viewUsage: 'View usage',
+  /** The usage meter at the foot of the sidebar, shown from 80% of an allowance. */
+  usageCard: {
+    events: 'Events',
+    recordings: 'Recordings',
+    thisMonth: '{used} of {allowance} this month',
+    over: '{amount} over · {credits} credits charged',
+    overNoCharge: '{amount} over the allowance',
+    eventsBlocked: 'Dropping events',
+    replayBlocked: 'Recording paused',
     topUp: 'Add credits',
     upgrade: 'Upgrade',
-    dismiss: 'Dismiss',
   },
 };

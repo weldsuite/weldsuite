@@ -9,13 +9,15 @@ import { useSwitchOutsideEuService } from '@/hooks/queries/use-outside-eu-querie
 import { useI18n } from '@/lib/i18n/provider';
 import { countryName, fill, serviceData, labelOfUse, switchedOnText } from './outside-eu-view';
 import { OutsideEuServiceConfirm } from './service-confirm';
+import { ServiceLogo } from './service-logo';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 
 /**
- * One service outside the EU: its "Leaves the EU" label, who runs it and
- * where, what data goes there, what uses it, and the switch. Switching on
- * asks for the acknowledgement first; switching off applies at once.
+ * One service outside the EU, as its own card: its "Leaves the EU" label, who
+ * runs it and where, whose account it runs on, what data goes there, what uses
+ * it, and the switch, which also shows whether it is on. Switching on asks for
+ * the acknowledgement first; switching off applies at once.
  */
 export function OutsideEuServiceCard({
   service,
@@ -46,17 +48,18 @@ export function OutsideEuServiceCard({
   return (
     <div className="rounded-xl border p-4" data-testid={`outside-eu-${service.id}`}>
       <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-medium">{name}</h3>
-            <SoftBadge tone="warning">{to.leavesEu}</SoftBadge>
-            <SoftBadge tone={service.enabled ? 'success' : 'neutral'}>
-              {service.enabled ? to.statusOn : to.statusOff}
-            </SoftBadge>
+        <div className="flex min-w-0 items-start gap-3">
+          <ServiceLogo service={service} />
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-medium">{name}</h3>
+              <SoftBadge tone="warning" className="rounded-[6px]">{to.leavesEu}</SoftBadge>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {fill(to.where, { company: service.company, country: countryName(to, service.country) })}
+              <span> · {to.account[service.account]}</span>
+            </p>
           </div>
-          <p className="text-sm text-muted-foreground">
-            {fill(to.where, { company: service.company, country: countryName(to, service.country) })}
-          </p>
         </div>
         <Switch
           checked={service.enabled}

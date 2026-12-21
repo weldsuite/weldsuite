@@ -38,7 +38,9 @@ import {
   annualSavingPercent,
   annualSavingSummary,
   fillTemplate,
+  offeredPlans,
   planCardFeatures,
+  planGridLineLeft,
   planSeatCell,
   resolvePlanKey,
   yearlyPriceOf,
@@ -748,9 +750,9 @@ const isContactPlan = (plan: Billing.BillingPlan) =>
 const hasNoPublicPrice = (plan: Billing.BillingPlan) =>
   plan.priceOnRequest === true || (isContactPlan(plan) && plan.monthlyPrice === 0);
 
-// Free has no Stripe price and POST /billing/checkout rejects it, so it is only
-// ever shown as the current plan, never offered as a target. Downgrading goes
-// through the cancel-subscription flow.
+// Free is no longer offered (ADR BILL-020) and POST /billing/checkout rejects
+// it, so it is only ever shown as the current plan of a workspace still on it
+// (`offeredPlans`), never as a target.
 const isFreePlan = (plan: Billing.BillingPlan) => plan.slug === 'free';
 
 const isPlanCurrent = (currentApiPlan: Billing.BillingPlan | undefined, plan: Billing.BillingPlan) => {
@@ -770,9 +772,10 @@ const getPlanButtonText = (
   return t('sweep.settings.billing.getStarted');
 };
 
-// The plans-page payload marks the Scale plan as highlighted.
-const withScaleHighlight = (plans: Billing.BillingPlan[] | undefined) =>
-  (plans || []).map(p => ({
+// The plans-page payload marks the Scale plan as highlighted. Free is listed
+// only to a workspace on it.
+const plansToShow = (plans: Billing.BillingPlan[] | undefined, currentPlanId: string | null | undefined) =>
+  offeredPlans(plans || [], currentPlanId).map(p => ({
     ...p,
     highlighted: p.highlighted || p.slug === 'scale',
   }));
@@ -875,16 +878,32 @@ function PlansHeaderBar({
   );
 }
 
+/**
+ * Columns of the pricing cards on a large screen: one per plan, four at most.
+ * Three without Free (listed only to a workspace on it), four with it.
+ */
+const planGridColumns = (planCount: number) => Math.min(Math.max(planCount, 1), 4);
+
+const PLAN_GRID_CLASSES: Record<number, string> = {
+  1: 'md:grid-cols-1',
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-2 lg:grid-cols-3',
+  4: 'md:grid-cols-2 lg:grid-cols-4',
+};
+
+const PLAN_GRID_LINE_MASK = 'linear-gradient(to bottom, transparent, black 5%, black 95%, transparent)';
+
 // Decorative grid lines + corner plus icons around the pricing cards.
-function PlanGridDecorations() {
+function PlanGridDecorations({ columns }: Readonly<{ columns: number }>) {
+  const lines = Array.from({ length: columns - 1 }, (_, index) => planGridLineLeft(index + 1, columns));
   return (
     <>
-      {/* Vertical lines between packages */}
-      <div className="absolute -top-[9px] -bottom-[9px] w-px hidden lg:block -left-2 bg-border/50" style={{ maskImage: 'linear-gradient(to bottom, transparent, black 5%, black 95%, transparent)' }} />
-      <div className="absolute -top-[9px] -bottom-[9px] w-px hidden lg:block bg-border/50" style={{ left: 'calc(25% - 4.5px)', maskImage: 'linear-gradient(to bottom, transparent, black 5%, black 95%, transparent)' }} />
-      <div className="absolute -top-[9px] -bottom-[9px] w-px hidden lg:block bg-border/50" style={{ left: 'calc(50% - 0.5px)', maskImage: 'linear-gradient(to bottom, transparent, black 5%, black 95%, transparent)' }} />
-      <div className="absolute -top-[9px] -bottom-[9px] w-px hidden lg:block bg-border/50" style={{ left: 'calc(75% + 3.5px)', maskImage: 'linear-gradient(to bottom, transparent, black 5%, black 95%, transparent)' }} />
-      <div className="absolute -top-[9px] -bottom-[9px] w-px hidden lg:block -right-2 bg-border/50" style={{ maskImage: 'linear-gradient(to bottom, transparent, black 5%, black 95%, transparent)' }} />
+      {/* Vertical lines around and between packages */}
+      <div className="absolute -top-[9px] -bottom-[9px] w-px hidden lg:block -left-2 bg-border/50" style={{ maskImage: PLAN_GRID_LINE_MASK }} />
+      {lines.map((left) => (
+        <div key={left} className="absolute -top-[9px] -bottom-[9px] w-px hidden lg:block bg-border/50" style={{ left, maskImage: PLAN_GRID_LINE_MASK }} />
+      ))}
+      <div className="absolute -top-[9px] -bottom-[9px] w-px hidden lg:block -right-2 bg-border/50" style={{ maskImage: PLAN_GRID_LINE_MASK }} />
 
       {/* Horizontal lines */}
       <div className="absolute -top-[9px] -left-2 -right-2 h-px hidden lg:block bg-border/50" style={{ maskImage: 'linear-gradient(to right, transparent, black 2%, black 98%, transparent)' }} />
@@ -1279,6 +1298,7 @@ function PlansView({
   const currentApiPlan = plans.find(p => p.id === subscription?.planId);
   const minSeats = Math.max(1, planLimits?.currentUsage.memberCount || 1);
   const annualSavingText = annualSavingLabel(plans, t, i18n.settings.billingComparison.planCard.saveUpTo);
+  const gridColumns = planGridColumns(plans.length);
 
   return (
     <div className="max-w-5xl mx-auto overflow-visible space-y-8">
@@ -1330,9 +1350,9 @@ function PlansView({
 
       {/* Pricing Cards with decorative lines */}
       <div className="relative overflow-visible">
-        <PlanGridDecorations />
+        <PlanGridDecorations columns={gridColumns} />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className={cn('grid grid-cols-1 gap-4', PLAN_GRID_CLASSES[gridColumns])}>
           {plans.map((plan) => (
             <PlanPricingCard
               key={plan.id}
@@ -1988,7 +2008,7 @@ export function BillingSettingsSection() {
         };
       }>('/billing/plans-page');
       if (plansResult.data) {
-        setPlans(withScaleHighlight(plansResult.data.plans));
+        setPlans(plansToShow(plansResult.data.plans, plansResult.data.subscription?.planId));
         setSubscription(plansResult.data.subscription);
         setPartnerManaged(plansResult.data.partnerManaged ?? null);
         setError(null);
@@ -2019,7 +2039,7 @@ export function BillingSettingsSection() {
       }>('/billing/plans-page');
 
       if (plansResult.data) {
-        setPlans(withScaleHighlight(plansResult.data.plans));
+        setPlans(plansToShow(plansResult.data.plans, (plansResult.data.subscription ?? subscription)?.planId));
         if (plansResult.data.subscription) {
           setSubscription(plansResult.data.subscription);
         }

@@ -1,4 +1,4 @@
-import { FileText, Globe } from 'lucide-react';
+import { Calendar, FileText, Globe } from 'lucide-react';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { IntegrationDetailLayout } from '@/components/settings';
 import { useI18n } from '@/lib/i18n/provider';
@@ -44,8 +44,10 @@ export function WorkflowProviderPage({ provider }: Readonly<{ provider: Workflow
     <>
       <IntegrationDetailLayout
         name={provider.name}
+        outsideEuCode={provider.type}
         description={settings.list.descriptions[provider.descriptionKey]}
         category={settings.list.categories[CATEGORY_KEYS[provider.category]]}
+        categoryIcon={provider.category === 'Calendar' ? Calendar : undefined}
         icon={
           <img
             src={workflowProviderIconUrl(provider)}

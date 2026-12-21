@@ -197,7 +197,7 @@ struct FlowSettingsView: View {
     }
 }
 
-/// Privacy & account: the privacy policy, terms and support, and account deletion at the sign-in provider.
+/// Privacy & account: the privacy policy, terms and support, and deleting the account in the app.
 struct PrivacyView: View {
     let env: AppEnvironment
     @State private var deleting = false
@@ -218,15 +218,7 @@ struct PrivacyView: View {
         .accessibilityIdentifier("privacy")
         .navigationTitle(FlowStrings.settingsPrivacyAccount)
         .navigationBarTitleDisplayMode(.inline)
-        .alert(CoreStrings.settingsDeleteAccountTitle, isPresented: $deleting) {
-            if let page = env.accountURL {
-                Button(CoreStrings.settingsDeleteAccountContinue, role: .destructive) { openURL(page) }
-                    .accessibilityIdentifier("delete-account-continue")
-            }
-            Button(FlowStrings.commonCancel, role: .cancel) {}
-        } message: {
-            Text(env.accountURL != nil ? CoreStrings.settingsDeleteAccountMessage : CoreStrings.settingsDeleteAccountUnavailable)
-        }
+        .sheet(isPresented: $deleting) { DeleteAccountView(env: env) }
     }
 
     private func link(_ title: String, _ url: URL?, _ identifier: String) -> some View {

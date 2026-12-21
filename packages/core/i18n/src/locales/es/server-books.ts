@@ -1,5 +1,24 @@
 /** Spanish text the server writes for books. See `../en/server-books.ts`. */
 export const serverStrings = {
+  /** A recurring invoice set to send itself that was not sent: why, and the daily run's in-app notice. */
+  recurring: {
+    send: {
+      autoFinalizeOff: "No se puede enviar: la factura no está finalizada (activa la finalización automática).",
+      finalizeFailed: "No se puede enviar: la factura no está finalizada ({error})",
+      notFinalized: "No se puede enviar: la factura no está finalizada.",
+      noAddress: "No se puede enviar: el contacto no tiene dirección de correo electrónico.",
+      invalidAddress: "No se puede enviar: la dirección de correo electrónico del contacto no es válida.",
+      mailNotSetUp: "No se puede enviar: el correo electrónico no está configurado en este servidor.",
+      linkNotSetUp: "No se puede enviar: el enlace público del documento no está configurado (PAY_PORTAL_PUBLIC_URL y una clave de firma).",
+      mailRefused: "El servidor de correo rechazó el mensaje.",
+      notMarkedSent: "El correo se envió, pero la factura no se pudo marcar como enviada: {error}",
+      failed: "No se pudo enviar el correo: {error}"
+    },
+    notice: {
+      title: "La factura {number} no se envió",
+      body: "La factura recurrente generó la factura {number}, pero no se pudo enviar por correo electrónico al cliente. {reason}"
+    }
+  },
   statement: {
     title: 'Extracto de partidas abiertas',
     invoice: 'Factura',

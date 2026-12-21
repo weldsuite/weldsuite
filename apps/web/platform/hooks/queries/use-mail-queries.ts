@@ -456,6 +456,8 @@ export function useTrashThread() {
  * Toggling spam needs both directions. The component passes the desired end
  * state via `isSpam`: marking spam moves the thread to Spam, "not spam" moves
  * it back to the inbox (removing the label alone would leave it in no folder).
+ * The server remembers the sender of mail moved from Spam to the inbox (a
+ * `never_spam` rule), so their next mail isn't sent to Spam again.
  */
 export function useMarkThreadAsSpam() {
   const { mailLabels } = useAppApi();
@@ -1016,6 +1018,14 @@ export function useGenerateEmailDraft() {
 interface AiImproveTextResponse {
   success: boolean;
   data?: { text?: string };
+}
+
+/** Which compose variables a send to one recipient fills with a value. */
+export function useMailSendVariables() {
+  const { mailAccounts } = useAppApi();
+  return useMutation({
+    mutationFn: async (to: string[]) => (await mailAccounts.sendVariables(to)).data,
+  });
 }
 
 /** Rewrites email text (improve, shorten, expand, formalize, make friendlier). */

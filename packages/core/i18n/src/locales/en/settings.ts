@@ -156,6 +156,8 @@ export const settings = {
       },
       language: {
         title: 'Language',
+        searchPlaceholder: 'Search language...',
+        noResults: 'No language found.',
       },
       messages: {
         themeError: 'Failed to save theme preference',
@@ -1221,6 +1223,18 @@ export const settings = {
         noneOfferedTitle: 'No integrations on this edition yet',
         noneOfferedDescription: "Third-party integrations need services this edition doesn't run yet.",
         connected: 'Connected',
+        searchPlaceholder: 'Search integrations',
+        filters: {
+          status: 'Status',
+          notConnected: 'Not connected',
+          category: 'Category',
+          dataLocation: 'Data location',
+          staysInEu: 'Stays in the EU',
+          leavesEu: 'Leaves the EU',
+        },
+        noMatchTitle: 'No integrations match',
+        noMatchDescription: 'Try another search or remove a filter',
+        clearFilters: 'Clear filters',
         categories: {
           crm: 'CRM',
           ecommerce: 'E-Commerce',
@@ -1233,6 +1247,7 @@ export const settings = {
           communication: 'Communication',
           productivity: 'Productivity',
           erp: 'ERP',
+          payments: 'Payments',
         },
         descriptions: {
           attio: 'Import companies and contacts from Attio CRM. Real-time sync via webhooks.',
@@ -1255,6 +1270,7 @@ export const settings = {
           airtable: 'Create and update Airtable records from workflows.',
           asana: 'Create Asana tasks from workflows.',
           odoo: 'Sync products, suppliers, stock and purchase orders with Odoo for WeldStash replenishment.',
+          square: 'Let installed apps read payments and customers from your Square account.',
         },
       },
       categories: {
@@ -1382,6 +1398,37 @@ export const settings = {
           'Import contacts, sales invoices (with PDFs), products, purchase invoices and receipts (with attachments), bank accounts, and bank transactions from Moneybird into WeldBooks.',
         overview:
           'Connect with OAuth and choose the WeldBooks entity to sync into. After the first import, Moneybird pushes most changes over webhooks, with a periodic catch-up for bank transactions. Imported invoices and bills keep Moneybird’s numbers and do not post to the WeldSuite ledger — Moneybird stays the book of record. Invoice PDFs and document attachments are stored for viewing in WeldBooks.',
+      },
+      square: {
+        title: 'Square',
+        description: 'Let installed apps read payments and customers from your Square account.',
+        overview: 'Paste an access token from the Square Developer Dashboard and choose Production or Sandbox. WeldSuite checks the token with Square, stores it encrypted and never shows it again. Installed apps with Square access, such as WeldCoach, then read payments and customers through WeldSuite without ever seeing the token. Nothing is imported on a timer: an app asks Square when it needs to.',
+        accountTitle: 'Square account',
+        appsNote: 'Apps reach Square with the Square permissions they ask for when you install them. When more than one account is connected, they use the newest.',
+        notConnected: 'No Square account is connected yet.',
+        inUse: 'In use',
+        sellerId: 'Seller ID {id}',
+        authError: 'Square no longer accepts the access token. Paste a new one to reconnect.',
+        replaceToken: 'Replace access token',
+        noPermission: 'You need permission to manage integrations to connect Square.',
+        tokenLabel: 'Access token',
+        tokenHint: 'In the Square Developer Dashboard, open your application and copy the access token under Credentials. Use the Sandbox token to try things out first.',
+        showToken: 'Show access token',
+        hideToken: 'Hide access token',
+        environmentLabel: 'Environment',
+        production: 'Production',
+        productionHint: 'Your real Square account, with real payments',
+        sandbox: 'Sandbox',
+        sandboxHint: 'Square\'s test environment, for trying things out',
+        connect: 'Connect Square',
+        connecting: 'Connecting…',
+        cancel: 'Cancel',
+        connected: 'Square is connected',
+        connectFailed: 'Square could not be connected. Check the token and the environment.',
+        disconnectTitle: 'Disconnect Square?',
+        disconnectDescription: 'Installed apps can no longer read Square payments or customers. Payments they already recorded stay where they are.',
+        disconnected: 'Square is disconnected',
+        disconnectFailed: 'Square could not be disconnected',
       },
       picqer: {
         title: 'Picqer',
@@ -2051,6 +2098,8 @@ export const settings = {
       loadFailed: 'The legal entities could not be loaded.',
       retry: 'Try again',
       add: 'Add legal entity',
+      searchPlaceholder: 'Search legal entities',
+      clearSearch: 'Clear search',
       filters: {
         status: 'Status',
         active: 'Active',
@@ -2077,6 +2126,7 @@ export const settings = {
         description: 'Add your company. The first legal entity becomes the default one.',
         archivedTitle: 'No legal entities match',
         archivedDescription: 'There are no archived legal entities. Remove the filter to see the active ones.',
+        noMatchDescription: 'Try another search or remove the filter.',
       },
       create: {
         title: 'Add legal entity',
@@ -2507,6 +2557,8 @@ export const settings = {
       assignmentDescription: 'How new conversations are routed to agents.',
       slaPoliciesTitle: 'SLA policies',
       slaPoliciesDescription: 'Reply and resolution targets for your conversations.',
+      businessHoursTitle: 'Business hours',
+      businessHoursDescription: 'Opening hours and holidays that SLA policies count.',
       priorityMatrixTitle: 'Priority matrix',
       priorityMatrixDescription: "Set a ticket's priority from its impact and urgency.",
       serviceCatalogueTitle: 'Service catalogue',
@@ -3029,6 +3081,7 @@ export const settings = {
         displayNameDescription: 'Give this number a friendly name to easily identify it',
         recordCallsLabel: 'Record calls',
         recordCallsDescription: 'Calls from this number are recorded and kept with the call, where they can be transcribed. Let the people you call know.',
+        routingHint: 'A carrier number that has no WeldDesk route rings the person it is assigned to, then takes a voicemail.',
         cancel: 'Cancel',
         save: 'Save',
         saving: 'Saving...',
@@ -3769,6 +3822,10 @@ export const settings = {
           name: 'Webhooks',
           description: 'Webhook subscriptions',
         },
+        square: {
+          name: 'Square',
+          description: 'Payments and customers of the connected Square account',
+        },
         accountingEntities: {
           name: 'Accounting Entities',
           description: 'Legal entities and books',
@@ -3893,6 +3950,8 @@ export const settings = {
       loading: 'Loading...',
       noTemplates: 'No templates yet.',
       noTemplatesForEntity: 'No templates yet for {entity}.',
+      searchPlaceholder: 'Search templates',
+      noMatch: 'No templates match your search.',
       openMenu: 'Open menu',
       menu: {
         edit: 'Edit',
@@ -4017,6 +4076,12 @@ export const settings = {
       emptyDescription: 'Create your first webhook to start receiving events at your endpoint',
       create: 'Create Webhook',
       searchPlaceholder: 'Search webhooks...',
+      filters: {
+        event: 'Event',
+      },
+      noMatchTitle: 'No webhooks match',
+      noMatchDescription: 'Try another search or remove a filter',
+      clearFilters: 'Clear filters',
       columns: {
         name: 'Name',
         url: 'URL',
@@ -4262,6 +4327,28 @@ export const settings = {
       leavesEu: 'Leaves the EU',
       statusOn: 'On',
       statusOff: 'Off',
+      searchPlaceholder: 'Search services...',
+      filters: {
+        status: 'Status',
+        account: 'Account',
+        category: 'Category',
+      },
+      account: {
+        weldsuite: "WeldSuite's account",
+        workspace: 'Your own account',
+      },
+      categories: {
+        communication: 'Communication',
+        productivity: 'Productivity',
+        crm: 'CRM',
+        developerTools: 'Developer tools',
+        ecommerce: 'E-commerce',
+        domains: 'Domains',
+        other: 'Other',
+      },
+      noMatchTitle: 'No services match',
+      noMatchDescription: 'Try another search or filter.',
+      clearFilters: 'Clear filters',
       sections: {
         weldsuite: {
           title: "Run on WeldSuite's account",
@@ -4302,6 +4389,8 @@ export const settings = {
         off: 'These services run outside the EU and are switched off for this workspace, so the features that need them do not work. A workspace owner or admin can switch them on.',
         on: 'Uses {services}, outside the EU, as switched on for this workspace.',
         link: 'Services outside the EU',
+        switchedOff: 'Switched off in {link}. Turn it on there to connect it.',
+        switchedOffReadOnly: 'Switched off in {link}. A workspace owner or admin can turn it on there.',
       },
       countries: {
         US: 'United States',
@@ -4326,6 +4415,7 @@ export const settings = {
         notion: 'The pages and database rows a workflow writes or reads',
         airtable: 'The records a workflow writes or reads',
         asana: 'The tasks and projects a workflow writes or reads',
+        square: 'Customers\' names, email addresses and phone numbers, and the payments apps read from Square',
       },
       uses: {
         'call-telephony': 'WeldCall phone numbers, calls and recordings',
@@ -4350,6 +4440,7 @@ export const settings = {
         'connect-notion': 'The Notion steps in WeldConnect',
         'connect-airtable': 'The Airtable steps in WeldConnect',
         'connect-asana': 'The Asana steps in WeldConnect',
+        'connect-square': 'The Square connector, and the apps that read Square payments',
       },
     },
 

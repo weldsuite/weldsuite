@@ -138,6 +138,22 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: LIVEKIT_EGRESS_ENABLED
   value: "true"
 {{- end }}
+{{- /* Inbound calls: only with the call worker, which needs both ids. CALL_WORKER_SECRET comes from the Secret (generatedSecretKeys). */}}
+{{- if include "weldsuite.callWorker.enabled" . }}
+{{- with (.Values.config.telephony | default dict).sipInboundTrunkId }}
+- name: LIVEKIT_SIP_INBOUND_TRUNK_ID
+  value: {{ . | toString | quote }}
+{{- end }}
+{{- with (.Values.config.telephony | default dict).sipDispatchRuleId }}
+- name: LIVEKIT_SIP_DISPATCH_RULE_ID
+  value: {{ . | toString | quote }}
+{{- end }}
+- name: CALL_WORKER_URL
+  value: {{ printf "http://%s.%s.svc:8090" (include "weldsuite.callWorker.fullname" .) .Release.Namespace | quote }}
+{{- /* The server's own Service, as the worker reaches it: the recorded greetings it fetches are at this address. */}}
+- name: CALL_SERVER_URL
+  value: {{ printf "http://%s.%s.svc:%v" (include "weldsuite.fullname" .) .Release.Namespace .Values.service.port | quote }}
+{{- end }}
 {{- with (.Values.config.telephony | default dict).didww }}
 {{- with .callbackBaseUrl }}
 - name: DIDWW_CALLBACK_BASE_URL
@@ -1459,6 +1475,10 @@ Called with (list $ "valkey").
 {{- if .Values.storefront.enabled }}
 {{- $keys = append $keys "STOREFRONT_RENDERER_SECRET" }}
 {{- end }}
+{{- /* The bearer between the server and the call worker. */}}
+{{- if include "weldsuite.callWorker.enabled" . }}
+{{- $keys = append $keys "CALL_WORKER_SECRET" }}
+{{- end }}
 {{- /* WeldBound's link tokens, with its link domain. */}}
 {{- if .Values.boundPortal.enabled }}
 {{- $keys = append $keys "BOUND_LINK_KEY" }}
@@ -1559,6 +1579,29 @@ Postgres's, from its owner password, else the release's Secret's key.
 
 {{- define "weldsuite.postgres.fullname" -}}
 {{- printf "%s-pg" (include "weldsuite.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{- /* "true" (a non-empty string) when the call worker is on, else empty. */}}
+{{- define "weldsuite.callWorker.enabled" -}}
+{{- if ((.Values.config.telephony | default dict).callWorker | default dict).enabled }}true{{ end }}
+{{- end }}
+
+{{- define "weldsuite.callWorker.fullname" -}}
+{{- printf "%s-call-worker" (include "weldsuite.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{- define "weldsuite.callWorker.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "weldsuite.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: call-worker
+{{- end }}
+
+{{- define "weldsuite.callWorker.labels" -}}
+helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
+{{ include "weldsuite.callWorker.selectorLabels" . }}
+app.kubernetes.io/version: {{ ((.Values.config.telephony).callWorker.image.tag) | default .Chart.AppVersion | quote }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+app.kubernetes.io/part-of: weldsuite
 {{- end }}
 
 {{- define "weldsuite.collabRooms.fullname" -}}

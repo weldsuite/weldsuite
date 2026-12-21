@@ -10,7 +10,7 @@ import {
   isDeskPhoneEndedReason,
   textOrNull,
 } from './desk-phone-events';
-import { deskPhoneEndedAtom, deskPhoneIncomingAtom } from './desk-phone-state';
+import { deskPhoneEndedAtom, deskPhoneIncomingAtom, type DeskPhoneIncoming } from './desk-phone-state';
 import {
   deskCallTranslationAtom,
   parseCaption,
@@ -18,6 +18,21 @@ import {
   withCaption,
   withTranslationEvent,
 } from './call-translation/call-translation-state';
+
+/** A `phone.incoming` event as the incoming-call card reads it; no engine means Telnyx. */
+function incomingCall(callId: string, data: Record<string, unknown>): DeskPhoneIncoming {
+  return {
+    callId,
+    conversationId: textOrNull(data.conversationId),
+    fromNumber: textOrNull(data.fromNumber) ?? '',
+    callerName: textOrNull(data.callerName),
+    customerName: textOrNull(data.customerName),
+    departmentId: textOrNull(data.departmentId),
+    waitingSince: textOrNull(data.waitingSince) ?? new Date().toISOString(),
+    engine: data.engine === 'livekit' ? 'livekit' : 'telnyx',
+    receivedAt: Date.now(),
+  };
+}
 
 /**
  * The member's personal inbox topic: `phone.incoming` (the server is dialing
@@ -41,16 +56,7 @@ export function useDeskPhoneRealtime(): void {
 
       if (event.event === 'phone.incoming') {
         setEnded(null);
-        setIncoming({
-          callId,
-          conversationId: textOrNull(data.conversationId),
-          fromNumber: textOrNull(data.fromNumber) ?? '',
-          callerName: textOrNull(data.callerName),
-          customerName: textOrNull(data.customerName),
-          departmentId: textOrNull(data.departmentId),
-          waitingSince: textOrNull(data.waitingSince) ?? new Date().toISOString(),
-          receivedAt: Date.now(),
-        });
+        setIncoming(incomingCall(callId, data));
         return;
       }
 

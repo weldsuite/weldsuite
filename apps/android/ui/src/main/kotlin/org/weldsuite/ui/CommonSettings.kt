@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
@@ -81,9 +80,10 @@ class AppearancePreference(context: Context, appCode: String) {
 /**
  * The settings every app has, as items for the app's own settings
  * `LazyColumn`, below its own: the workspace (and switching it), the app
- * lock, notifications, appearance, language, and the account with sign-out
- * and the version. Test tags: `switch-workspace`, `app-lock`,
- * `notifications`, `appearance`, `language`, `sign-out`, `confirm-sign-out`.
+ * lock, notifications, appearance, language, and the account with sign-out,
+ * account deletion and the version. Test tags: `switch-workspace`,
+ * `app-lock`, `notifications`, `appearance`, `language`, `sign-out`,
+ * `confirm-sign-out`, `delete-account`.
  */
 fun LazyListScope.commonSettingsItems(
     env: AppEnvironment,
@@ -209,7 +209,6 @@ private fun LookSettings(env: AppEnvironment, appName: String, appearance: Appea
 @Composable
 private fun AccountSettings(env: AppEnvironment, appName: String, person: Person) {
     val scope = rememberCoroutineScope()
-    val uri = LocalUriHandler.current
     var confirm by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     SettingsHeader(stringResource(R.string.core_settings_account))
@@ -229,7 +228,7 @@ private fun AccountSettings(env: AppEnvironment, appName: String, person: Person
         headlineContent = { Text(stringResource(R.string.core_settings_sign_out), color = MaterialTheme.colorScheme.error) },
         modifier = Modifier.clickable { confirm = true }.tagged("sign-out"),
     )
-    // Account deletion in the app, finished on the web app's Settings → Security page.
+    // Account deletion in the app (Google Play's account deletion policy).
     ListItem(
         headlineContent = { Text(stringResource(R.string.core_settings_delete_account), color = MaterialTheme.colorScheme.error) },
         modifier = Modifier.clickable { deleting = true }.tagged("delete-account"),
@@ -259,30 +258,7 @@ private fun AccountSettings(env: AppEnvironment, appName: String, person: Person
         )
     }
     if (deleting) {
-        val page = env.accountUrl
-        AlertDialog(
-            onDismissRequest = { deleting = false },
-            title = { Text(stringResource(R.string.core_settings_delete_account_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        if (page != null) R.string.core_settings_delete_account_message else R.string.core_settings_delete_account_unavailable,
-                    ),
-                )
-            },
-            confirmButton = {
-                if (page != null) {
-                    TextButton(
-                        onClick = {
-                            deleting = false
-                            runCatching { uri.openUri(page) }
-                        },
-                        modifier = Modifier.tagged("delete-account-continue"),
-                    ) { Text(stringResource(R.string.core_settings_delete_account_continue), color = MaterialTheme.colorScheme.error) }
-                }
-            },
-            dismissButton = { TextButton(onClick = { deleting = false }) { Text(stringResource(R.string.core_common_cancel)) } },
-        )
+        DeleteAccountDialog(env, onDismiss = { deleting = false })
     }
 }
 

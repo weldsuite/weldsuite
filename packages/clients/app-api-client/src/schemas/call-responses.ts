@@ -212,9 +212,13 @@ export const deskPhoneRouteOptionsResponseSchema = z.object({
   maxWaitSeconds: z.number().int().optional(),
   whenUnanswered: z.enum(['voicemail', 'hangup']).optional(),
   voicemailGreeting: z.string().optional(),
+  /** Recorded clips (numbers on LiveKit): storage keys from `POST /api/desk/phone/audio`. */
+  greetingAudioKey: z.string().optional(),
+  voicemailAudioKey: z.string().optional(),
   menu: z
     .object({
-      prompt: z.string(),
+      prompt: z.string().optional(),
+      promptAudioKey: z.string().optional(),
       choices: z.array(deskPhoneMenuChoiceResponseSchema),
       fallbackDigit: menuDigit.nullable().optional(),
     })
@@ -243,7 +247,30 @@ export const deskSoftphoneSchema = z.object({
   /** The member has their own telephony credential. */
   registered: z.boolean(),
   sipUsername: nullableText,
+  /**
+   * Which engine takes this member's calls: `livekit` (carrier numbers; the
+   * browser joins a room and needs no SIP login) or `telnyx`. Absent on
+   * servers that predate LiveKit inbound: treat as `telnyx`.
+   */
+  engine: z.enum(['livekit', 'telnyx']).optional(),
 });
+
+/** `POST /api/desk/phone/calls/:callId/answer`: where the answered call's audio runs. */
+export const deskPhoneAnswerSchema = z.object({
+  id: z.string(),
+  media: z.object({
+    engine: z.literal('livekit'),
+    url: z.string(),
+    room: z.string(),
+    token: z.string(),
+  }),
+});
+
+/** `POST /api/desk/phone/audio?numberId=&slot=`: a stored clip. */
+export const deskPhoneAudioSchema = z.object({ key: z.string(), durationMs: z.number().int().nonnegative() });
+
+/** `POST /api/desk/phone/audio/access`: an hour-long link to play a clip. */
+export const deskPhoneAudioAccessSchema = z.object({ url: z.string() });
 
 /** `POST /api/desk/phone/softphone/token`. */
 export const deskSoftphoneTokenSchema = z.object({

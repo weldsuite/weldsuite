@@ -308,6 +308,8 @@ export interface AppSidebarLayoutProps extends React.ComponentProps<typeof Sideb
   appBeta?: boolean;
   menuItems: MenuGroupProps[];
   workspaceSwitcher?: React.ReactNode;
+  /** Pinned under the menu, above the footer's border (WeldPanel's usage meter). */
+  bottomContent?: React.ReactNode;
   footer?: React.ReactNode;
   // User menu props
   user?: UserInfo;
@@ -1326,6 +1328,7 @@ export function AppSidebarLayout({
   appBeta,
   menuItems,
   workspaceSwitcher,
+  bottomContent,
   footer,
   user,
   currentWorkspace,
@@ -1550,6 +1553,7 @@ export function AppSidebarLayout({
         })}
         </DndContext>
       </SidebarContent>
+      {bottomContent}
       {/* No padding: the user button fills the footer edge to edge, with
           square corners on its hover and open highlight. Its side padding is
           16px, the sidebar content's 8px group padding plus 8px item

@@ -146,7 +146,7 @@ describe('EditEntityPage tabs', () => {
   it('opens on the details tab, without the WeldBooks settings', () => {
     render(<EditEntityPage />);
 
-    expect(screen.getByRole('button', { name: 'Save changes' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Website' })).toBeInTheDocument();
     expect(screen.getByTestId('lock-dates')).toBeInTheDocument();
     expect(screen.queryByTestId('weldbooks-settings')).not.toBeInTheDocument();
   });
@@ -239,6 +239,9 @@ describe('EditEntityPage (US entity)', () => {
     const user = userEvent.setup();
     render(<EditEntityPage />);
 
+    // The save bar shows only once something changes.
+    expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'Website' }), 'https://acme.test');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => expect(mocks.updateEntity).toHaveBeenCalledTimes(1));
@@ -335,6 +338,7 @@ describe('EditEntityPage (US entity)', () => {
   it('does not open the remap dialog when the return stayed the same', async () => {
     const user = userEvent.setup();
     render(<EditEntityPage />);
+    await user.type(screen.getByRole('textbox', { name: 'Website' }), 'https://acme.test');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mocks.updateEntity).toHaveBeenCalled());
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

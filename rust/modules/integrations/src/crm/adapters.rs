@@ -36,6 +36,9 @@ pub struct ExternalEntity {
     pub updated_at: String,
     /// What the checksum is taken of (`JSON.stringify(raw)`).
     pub raw: Js,
+    /// The provider deleted it: Google lists a deleted event as `cancelled`,
+    /// with little more than its id.
+    pub deleted: bool,
 }
 
 /// `FetchPageResult`.
@@ -44,6 +47,33 @@ pub struct Page {
     pub entities: Vec<ExternalEntity>,
     pub next_cursor: Option<String>,
     pub has_more: bool,
+    /// Google's `nextSyncToken`, on the last page only: where the next sync
+    /// picks up ([`Adapter::keeps_sync_token`]).
+    pub sync_token: Option<String>,
+}
+
+/// Why a page could not be read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FetchError {
+    /// Google answered 410 Gone: the stored sync token is no longer valid,
+    /// and the sync starts over without it.
+    SyncTokenExpired,
+    Failed(String),
+}
+
+impl From<String> for FetchError {
+    fn from(message: String) -> Self {
+        Self::Failed(message)
+    }
+}
+
+impl std::fmt::Display for FetchError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SyncTokenExpired => f.write_str("Google Calendar sync token expired (410)"),
+            Self::Failed(message) => f.write_str(message),
+        }
+    }
 }
 
 /// `OAuthTokens` after a refresh, as stored in `oauth_tokens`.
@@ -268,19 +298,29 @@ impl Adapter {
         }
     }
 
+    /// Whether a sync continues from the provider's sync token (Google
+    /// Calendar's `nextSyncToken`) rather than from a page cursor: the
+    /// connection's `sync_cursor` then keeps the token, and a sync reads
+    /// only what changed since the last one, deletions included.
+    pub fn keeps_sync_token(self) -> bool {
+        matches!(self, Self::GoogleCalendar)
+    }
+
     /// `fetchEntities(accessToken, entityType, cursor)` (the engine never
-    /// passes `updatedSince`).
+    /// passes `updatedSince`). `sync_token` is only read by the adapters
+    /// that [keep one](Self::keeps_sync_token).
     pub async fn fetch_entities(
         self,
         http: Option<&OutboundHttp>,
         access_token: &str,
         entity_type: &str,
         cursor: Option<&str>,
-    ) -> Result<Page, String> {
+        sync_token: Option<&str>,
+    ) -> Result<Page, FetchError> {
         match self {
-            Self::Attio => attio_fetch(http, access_token, entity_type, cursor).await,
-            Self::HubSpot => hubspot_fetch(http, access_token, entity_type, cursor).await,
-            Self::GoogleCalendar => calendar_fetch(http, access_token, cursor).await,
+            Self::Attio => Ok(attio_fetch(http, access_token, entity_type, cursor).await?),
+            Self::HubSpot => Ok(hubspot_fetch(http, access_token, entity_type, cursor).await?),
+            Self::GoogleCalendar => calendar_fetch(http, access_token, cursor, sync_token).await,
         }
     }
 
@@ -604,6 +644,7 @@ async fn attio_fetch(
             data: Record::plain(data),
             updated_at: updated_at_or_now(value.get("created_at")),
             raw: record.get("values").cloned().unwrap_or(Js::Null),
+            deleted: false,
         });
     }
     let full = count == ATTIO_PAGE_SIZE;
@@ -616,6 +657,7 @@ async fn attio_fetch(
             )
         }),
         has_more: full,
+        sync_token: None,
     })
 }
 
@@ -688,6 +730,7 @@ pub(crate) fn hubspot_entity(record: Js) -> ExternalEntity {
         data: Record::plain(data),
         updated_at: updated_at_or_now(updated_at),
         raw: record,
+        deleted: false,
     }
 }
 
@@ -740,6 +783,7 @@ async fn hubspot_fetch(
             .filter(|a| !a.is_null())
             .map(|a| js_string(&Js::from_jsonb(&a))),
         has_more,
+        sync_token: None,
     })
 }
 
@@ -833,33 +877,52 @@ pub(crate) fn map_from_google(event: &Value) -> Record {
     record
 }
 
-async fn calendar_fetch(
-    http: Option<&OutboundHttp>,
-    token: &str,
-    cursor: Option<&str>,
-) -> Result<Page, String> {
+/// The query of one `events.list` page. The first sync of a connection
+/// (and one after Google expired the token) is a full sync: the events of
+/// the last thirty days onwards, without a sync token. Every later sync sends
+/// the token from the last page of the previous one, and Google answers with
+/// only what changed since, deleted events included. Google refuses
+/// `timeMin` and `orderBy` next to a sync token, and wants every other
+/// parameter the same in both, so `singleEvents` and `showDeleted` are in
+/// both.
+fn calendar_query(page_token: Option<&str>, sync_token: Option<&str>) -> String {
     let mut params: Vec<(&str, String)> = vec![
         ("maxResults", "250".to_owned()),
         ("singleEvents", "true".to_owned()),
-        ("orderBy", "updated".to_owned()),
+        ("showDeleted", "true".to_owned()),
     ];
-    if let Some(token) = cursor {
+    match sync_token {
+        Some(token) => params.push(("syncToken", token.to_owned())),
+        None => params.push((
+            "timeMin",
+            super::iso_of_millis(now_millis() - 30 * 24 * 60 * 60 * 1000),
+        )),
+    }
+    if let Some(token) = page_token {
         params.push(("pageToken", token.to_owned()));
     }
-    params.push((
-        "timeMin",
-        super::iso_of_millis(now_millis() - 30 * 24 * 60 * 60 * 1000),
-    ));
     let pairs: Vec<(&str, &str)> = params.iter().map(|(k, v)| (*k, v.as_str())).collect();
-    let query = String::from_utf8(form(&pairs)).unwrap_or_default();
+    String::from_utf8(form(&pairs)).unwrap_or_default()
+}
+
+async fn calendar_fetch(
+    http: Option<&OutboundHttp>,
+    token: &str,
+    page_token: Option<&str>,
+    sync_token: Option<&str>,
+) -> Result<Page, FetchError> {
+    let query = calendar_query(page_token, sync_token);
     let request = bearer_get(
         format!("{CALENDAR_API_BASE}/calendars/primary/events?{query}"),
         token,
         false,
     );
     let response = send(http, request).await?;
+    if response.status == 410 && sync_token.is_some() {
+        return Err(FetchError::SyncTokenExpired);
+    }
     if !response.ok() {
-        return Err(format!("Google Calendar API error: {} ", response.status));
+        return Err(format!("Google Calendar API error: {} ", response.status).into());
     }
     let page = json_of(&response)?;
     let items = match page.get("items") {
@@ -877,18 +940,23 @@ async fn calendar_fetch(
                 ),
                 data: map_from_google(&value),
                 updated_at: updated_at_or_now(value.get("updated")),
+                deleted: value.get("status").and_then(Value::as_str) == Some("cancelled"),
                 raw: event,
             }
         })
         .collect();
-    let next = page.get("nextPageToken").map(Js::to_value);
-    let has_more = truthy(next.as_ref());
+    let text_of = |key: &str| {
+        page.get(key)
+            .map(Js::to_value)
+            .filter(|v| truthy(Some(v)))
+            .map(|v| js_string(&Js::from_jsonb(&v)))
+    };
+    let next_cursor = text_of("nextPageToken");
     Ok(Page {
         entities,
-        next_cursor: next
-            .filter(|n| !n.is_null())
-            .map(|n| js_string(&Js::from_jsonb(&n))),
-        has_more,
+        has_more: next_cursor.is_some(),
+        next_cursor,
+        sync_token: text_of("nextSyncToken"),
     })
 }
 
@@ -926,6 +994,33 @@ mod tests {
         );
         assert_eq!(record.values["recurrenceRule"], json!("RRULE:FREQ=DAILY"));
         assert_eq!(record.dates, vec!["startTime", "endTime"]);
+    }
+
+    #[test]
+    fn a_calendar_sync_without_a_token_is_a_full_sync_from_thirty_days_ago() {
+        let query = calendar_query(None, None);
+        assert!(
+            query.starts_with("maxResults=250&singleEvents=true&showDeleted=true&timeMin="),
+            "{query}"
+        );
+        assert!(!query.contains("syncToken"), "{query}");
+        // Google refuses `orderBy` once the sync token is sent, so the full
+        // sync that hands it out doesn't send it either.
+        assert!(!query.contains("orderBy"), "{query}");
+        let page = calendar_query(Some("p 2"), None);
+        assert!(page.ends_with("&pageToken=p+2"), "{page}");
+    }
+
+    #[test]
+    fn a_calendar_sync_with_a_token_asks_only_for_the_changes() {
+        assert_eq!(
+            calendar_query(None, Some("sync/1")),
+            "maxResults=250&singleEvents=true&showDeleted=true&syncToken=sync%2F1"
+        );
+        assert_eq!(
+            calendar_query(Some("p2"), Some("sync/1")),
+            "maxResults=250&singleEvents=true&showDeleted=true&syncToken=sync%2F1&pageToken=p2"
+        );
     }
 
     #[test]

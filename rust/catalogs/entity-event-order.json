@@ -235,6 +235,7 @@
   "ai_provider_key",
   "credit_auto_top_up",
   "connector_connection",
+  "connector_customer",
   "social_account",
   "social_approval",
   "social_campaign",

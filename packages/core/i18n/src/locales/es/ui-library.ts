@@ -8,6 +8,29 @@ export const uiLibrary = {
     compare: 'Comparar con el periodo anterior',
   },
   asOfStamp: { asOf: 'Datos de {when}', refresh: 'Actualizar', refreshing: 'Actualizando...' },
+  audioClipInput: {
+    record: 'Grabar',
+    stopRecording: 'Detener la grabación',
+    upload: 'Subir archivo',
+    play: 'Reproducir',
+    stopPlaying: 'Detener la reproducción',
+    remove: 'Quitar',
+    recording: 'Grabando',
+    processing: 'Preparando el audio...',
+    saving: 'Guardando...',
+    empty: 'Aún no hay grabación',
+    length: 'Duración: {seconds} s',
+    maxLength: 'Hasta {seconds} s',
+    errors: {
+      microphoneDenied: 'Se denegó el acceso al micrófono. Permite el micrófono en los ajustes del navegador e inténtalo de nuevo.',
+      microphoneUnavailable: 'No hay micrófono disponible, o lo está usando otra aplicación.',
+      unsupported: 'Este navegador no puede grabar ni convertir audio. Sube un archivo en su lugar.',
+      decodeFailed: 'Este archivo no es un audio que este navegador pueda leer.',
+      empty: 'La grabación está vacía.',
+      tooLong: 'La grabación dura más de {seconds} s.',
+      playFailed: 'No se pudo reproducir la grabación.',
+    },
+  },
   autocomplete: {
     placeholder: 'Selecciona una opción...',
     searchPlaceholder: 'Buscar...',
@@ -148,6 +171,9 @@ export const uiLibrary = {
   pageTabs: {
     moreTabs: 'Más pestañas',
     moreCount: '+{count} más',
+  },
+  saveBar: {
+    unsaved: 'Tienes cambios sin guardar.',
   },
   sidebar: {
     title: 'Barra lateral',

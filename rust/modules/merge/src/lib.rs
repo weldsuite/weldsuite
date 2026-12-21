@@ -38,6 +38,7 @@ pub use chat::digest::run_digest_sweep;
 mod accounts;
 mod across;
 mod chat;
+mod checks;
 mod comments;
 mod connections;
 mod credentials;
@@ -291,6 +292,10 @@ where
         .route(
             "/pull-requests/{id}/threads",
             get(review::threads).route_layer(prs_read()),
+        )
+        .route(
+            "/pull-requests/{id}/checks",
+            get(review::checks).route_layer(prs_read()),
         )
         .route(
             "/pull-requests/{id}/reviews",

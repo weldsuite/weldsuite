@@ -599,6 +599,12 @@ pub static SKIPPED: &[(&str, Skip)] = &[
     ),
     ("ai_settings", Skip::Settings("ai_settings, one row")),
     (
+        "connector_customer",
+        Skip::NotInTheTenant(
+            "customers in a connected service (Square), which WeldSuite doesn't store",
+        ),
+    ),
+    (
         "credit_auto_top_up",
         Skip::NotInTheTenant("the auto top-up columns of the master workspace_credits"),
     ),

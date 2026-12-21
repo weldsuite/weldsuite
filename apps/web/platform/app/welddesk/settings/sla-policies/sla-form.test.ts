@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { createSlaSchema } from '@weldsuite/core-api-client/schemas/slas';
 import type { DeskSlaPolicy } from '@/hooks/queries/use-desk-sla-queries';
-import { createSlaFormSchema, newPolicyValues, policyToValues, valuesToPayload } from './sla-form';
+import {
+  createHoursFormSchema,
+  createSlaFormSchema,
+  hoursPayload,
+  hoursToValues,
+  newPolicyValues,
+  policyToValues,
+  valuesToPayload,
+} from './sla-form';
 
 const messages = {
   nameRequired: 'name',
@@ -124,5 +132,43 @@ describe('SLA policy form', () => {
     for (const day of Object.keys(values.days) as (keyof typeof values.days)[]) values.days[day].isOpen = false;
     const result = schema.safeParse(values);
     expect(result.success ? [] : result.error.issues.map((i) => i.message)).toContain('open');
+  });
+
+  describe('the helpdesk business hours form', () => {
+    const hours = createHoursFormSchema(messages);
+
+    it('round-trips stored hours, holidays included', () => {
+      const own = {
+        timezone: 'Europe/Amsterdam',
+        monday: { isOpen: true, openTime: '09:00', closeTime: '17:00' },
+        sunday: { isOpen: false },
+        holidays: [{ date: '2026-12-25', name: 'Christmas', isRecurring: true }],
+      };
+      const payload = hoursPayload(hoursToValues(own));
+      expect(payload.timezone).toBe('Europe/Amsterdam');
+      expect(payload.monday).toEqual({ isOpen: true, openTime: '09:00', closeTime: '17:00' });
+      expect(payload.tuesday).toEqual({ isOpen: false });
+      expect(payload.holidays).toEqual([{ date: '2026-12-25', name: 'Christmas', isRecurring: true }]);
+    });
+
+    it('starts from Monday to Friday, 09:00 to 17:00 when nothing is saved', () => {
+      const values = hoursToValues(null);
+      expect(values.days.friday).toEqual({ isOpen: true, openTime: '09:00', closeTime: '17:00' });
+      expect(values.days.saturday.isOpen).toBe(false);
+      expect(hours.safeParse(values).success).toBe(true);
+    });
+
+    it('refuses hours with no open day, a late opening time or a holiday without a date', () => {
+      const values = hoursToValues(null);
+      values.days.monday = { isOpen: true, openTime: '17:00', closeTime: '09:00' };
+      expect(hours.safeParse(values).success).toBe(false);
+      values.days.monday = { isOpen: true, openTime: '09:00', closeTime: '17:00' };
+      values.holidays = [{ date: '', name: 'Day off', isRecurring: false }];
+      expect(hours.safeParse(values).success).toBe(false);
+      values.holidays = [];
+      for (const day of Object.keys(values.days) as (keyof typeof values.days)[]) values.days[day].isOpen = false;
+      const result = hours.safeParse(values);
+      expect(result.success ? [] : result.error.issues.map((i) => i.message)).toContain('open');
+    });
   });
 });

@@ -32,14 +32,14 @@ use http::{HeaderMap, HeaderValue, StatusCode, header};
 use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 use serde_json::{Value, json};
-use time::OffsetDateTime;
+use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::entity_events::CALL_UPDATED;
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_events::{EventContext, EventSource, publish_entity_event};
 use weldsuite_kit::validation::query_values;
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_ports::call_rooms::{CallMedia, CallRecording};
-use weldsuite_ports::{ByteRange, DynFileStore};
+use weldsuite_ports::{ByteRange, DynCache, DynFileStore};
 use weldsuite_schema::tenant::voip_calls;
 
 use crate::calls::{iso_of, query_param};
@@ -51,10 +51,14 @@ pub(crate) const PUBLIC_PATH: &str = "/public/call-recordings";
 /// How long a link plays.
 const TOKEN_TTL_SECONDS: u64 = 60 * 60;
 
-/// The cache key of a link's grant.
-fn grant_key(token: &str) -> String {
-    format!("call-rec-token:{token}")
+/// The cache key of a link's grant. Call recordings and recorded greetings
+/// (`call_audio`) keep their grants under their own `prefix`.
+fn grant_key(prefix: &str, token: &str) -> String {
+    format!("{prefix}:{token}")
 }
+
+/// The cache prefix of a recording's links.
+const GRANT_PREFIX: &str = "call-rec-token";
 
 /// The most one ranged answer carries: a browser asks for the rest of the
 /// file (`bytes=0-`) and then for what it still needs.
@@ -63,6 +67,37 @@ const MAX_RANGE_BYTES: u64 = 4 * 1024 * 1024;
 /// The object a call's recording is written to.
 pub(crate) fn recording_key(workspace_id: &str, call_id: &str) -> String {
     format!("workspaces/{workspace_id}/call-recordings/{call_id}.mp3")
+}
+
+/// The `(workspace id, call id)` a call recording's object key names
+/// (`workspaces/<workspace id>/call-recordings/<call id>.mp3`); `None` for
+/// any other key. An inbound call's room name holds neither id, so its
+/// `egress_ended` event finds the call from the file it wrote.
+pub(crate) fn key_owner(key: &str) -> Option<(&str, &str)> {
+    let rest = key.strip_prefix("workspaces/")?;
+    let (workspace, rest) = rest.split_once('/')?;
+    let call = rest
+        .strip_prefix("call-recordings/")?
+        .strip_suffix(".mp3")?;
+    let is_id = |part: &str| {
+        !part.is_empty()
+            && part
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+    };
+    (is_id(workspace) && is_id(call)).then_some((workspace, call))
+}
+
+/// The object key an `egress_ended` event's `egressInfo` says it wrote: the
+/// first of `fileResults` (the older `file` otherwise).
+pub(crate) fn egress_key(info: &Value) -> Option<&str> {
+    field(info, "fileResults", "file_results")
+        .and_then(Value::as_array)
+        .and_then(|files| files.first())
+        .or_else(|| info.get("file"))
+        .and_then(|file| file.get("filename"))
+        .and_then(Value::as_str)
+        .filter(|key| !key.is_empty())
 }
 
 /// Whether this server records calls: the recorder runs, and the private
@@ -256,8 +291,12 @@ pub(crate) async fn ended(call: &EndedCall<'_>, ended: &Ended) -> Result<(), Str
         );
         return call.not_recorded().await;
     }
-    // Only the ringing: the call ended before anyone answered.
-    if call.call.ended_at.is_some() && call.call.answered_at.is_none() {
+    // Only the ringing: the call ended before anyone answered. A voicemail is
+    // the exception: the caller's message is the point of that recording.
+    if call.call.ended_at.is_some()
+        && call.call.answered_at.is_none()
+        && call.call.outcome.as_deref() != Some("voicemail")
+    {
         if let Some(store) = &call.state.recordings
             && let Err(error) = store.delete_boxed(&key).await
         {
@@ -313,7 +352,7 @@ fn is_recording_of(key: &str, workspace_id: &str, call_id: &str) -> bool {
 /// The request's origin as the client reached it: `X-Forwarded-Proto` and
 /// `X-Forwarded-Host` from the ingress, else the `Host` header over HTTP.
 /// The public route is on the same server.
-fn request_origin(headers: &HeaderMap) -> String {
+pub(crate) fn request_origin(headers: &HeaderMap) -> String {
     let header = |name: &str| {
         headers
             .get(name)
@@ -365,39 +404,53 @@ pub(crate) async fn access(
     let (Some(_), Some(cache)) = (&state.recordings, caller.cache(&state)) else {
         return ApiError::unavailable("Recording storage is not configured").into_response();
     };
-    let token = weldsuite_kit::random_string(
-        40,
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
-    );
     let grant = json!({
         "workspaceId": caller.workspace_id,
         "callId": id,
         "key": key,
         "userId": caller.user_id,
-    })
-    .to_string();
-    if let Err(error) = cache
+    });
+    match mint(&cache, GRANT_PREFIX, PUBLIC_PATH, &headers, &grant).await {
+        Ok((url, expires)) => {
+            Data(json!({ "url": url, "expiresAt": iso_of(expires) })).into_response()
+        }
+        Err(error) => internal(&error, "Failed to create recording access"),
+    }
+}
+
+/// A link for an hour to what `grant` names: an opaque token in the cache
+/// under `prefix`, behind the public route at `path` on the origin the
+/// client reached. `(url, expiry)`.
+pub(crate) async fn mint(
+    cache: &Arc<dyn DynCache>,
+    prefix: &str,
+    path: &str,
+    headers: &HeaderMap,
+    grant: &Value,
+) -> Result<(String, PrimitiveDateTime), String> {
+    let token = weldsuite_kit::random_string(
+        40,
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
+    );
+    cache
         .put_boxed(
-            &grant_key(&token),
-            &grant,
+            &grant_key(prefix, &token),
+            &grant.to_string(),
             Some(Duration::from_secs(TOKEN_TTL_SECONDS)),
         )
         .await
-    {
-        return internal(&error, "Failed to create recording access");
-    }
+        .map_err(|error| error.to_string())?;
     #[allow(clippy::cast_possible_wrap)]
     let expires = utc_timestamp(
         OffsetDateTime::now_utc() + time::Duration::seconds(TOKEN_TTL_SECONDS as i64),
     );
-    Data(json!({
-        "url": format!("{}{PUBLIC_PATH}/{token}", request_origin(&headers)),
-        "expiresAt": iso_of(expires),
-    }))
-    .into_response()
+    Ok((
+        format!("{}{path}/{token}", request_origin(headers)),
+        expires,
+    ))
 }
 
-fn not_found() -> Response {
+pub(crate) fn not_found() -> Response {
     let mut response = ApiError::not_found("Recording", None).into_response();
     response
         .headers_mut()
@@ -406,7 +459,7 @@ fn not_found() -> Response {
 }
 
 /// A token as `access` mints them.
-fn valid_token(token: &str) -> bool {
+pub(crate) fn valid_token(token: &str) -> bool {
     (32..=64).contains(&token.len()) && token.bytes().all(|b| b.is_ascii_alphanumeric())
 }
 
@@ -439,21 +492,25 @@ fn range_to_serve(header: Option<&str>, size: u64) -> Serve {
     }
 }
 
-/// The grant a token names: `(workspace id, call id, key)`.
-async fn grant(state: &CallState, token: &str) -> Result<Option<(String, String, String)>, String> {
+/// The grant a token names, as it was stored under `prefix`.
+pub(crate) async fn read_grant(
+    state: &CallState,
+    prefix: &str,
+    token: &str,
+) -> Result<Option<Value>, String> {
     let Some(cache) = &state.cache else {
         return Err("no cache".to_owned());
     };
     let Some(raw) = cache
-        .get_boxed(&grant_key(token))
+        .get_boxed(&grant_key(prefix, token))
         .await
         .map_err(|error| error.to_string())?
     else {
         return Ok(None);
     };
-    let grant: Value = serde_json::from_str(&raw).map_err(|error| error.to_string())?;
-    let text = |name: &str| grant[name].as_str().unwrap_or_default().to_owned();
-    Ok(Some((text("workspaceId"), text("callId"), text("key"))))
+    serde_json::from_str(&raw)
+        .map(Some)
+        .map_err(|error| error.to_string())
 }
 
 /// `GET /public/call-recordings/:token[?download=1]`: the recording a link
@@ -471,22 +528,35 @@ pub(crate) async fn stream(
     let Some(store) = state.recordings.clone() else {
         return ApiError::unavailable("Recording storage is not configured").into_response();
     };
-    let (workspace_id, call_id, key) = match grant(&state, &token).await {
+    let grant = match read_grant(&state, GRANT_PREFIX, &token).await {
         Ok(Some(grant)) => grant,
         Ok(None) => return not_found(),
         Err(error) => return internal(&error, "Failed to read recording"),
     };
+    let text = |name: &str| grant[name].as_str().unwrap_or_default().to_owned();
+    let (workspace_id, call_id, key) = (text("workspaceId"), text("callId"), text("key"));
     if !is_recording_of(&key, &workspace_id, &call_id) {
         return not_found();
     }
-    serve(&store, &key, &call_id, query.as_deref(), &request_headers).await
+    let media = Media {
+        content_type: "audio/mpeg",
+        filename: format!("call-{call_id}.mp3"),
+    };
+    serve(&store, &key, &media, query.as_deref(), &request_headers).await
+}
+
+/// What a served object is.
+pub(crate) struct Media {
+    pub(crate) content_type: &'static str,
+    /// The name a download saves it as.
+    pub(crate) filename: String,
 }
 
 /// The object, whole or the range asked for.
-async fn serve(
+pub(crate) async fn serve(
     store: &Arc<dyn DynFileStore>,
     key: &str,
-    call_id: &str,
+    media: &Media,
     query: Option<&str>,
     request_headers: &HeaderMap,
 ) -> Response {
@@ -497,15 +567,16 @@ async fn serve(
     };
     let download = query_param(&query_values(query), "download").as_deref() == Some("1");
     let mut headers = HeaderMap::new();
-    set(&mut headers, header::CONTENT_TYPE, "audio/mpeg");
+    set(&mut headers, header::CONTENT_TYPE, media.content_type);
     set(&mut headers, header::ACCEPT_RANGES, "bytes");
     set(&mut headers, header::CACHE_CONTROL, "private, no-store");
     set(
         &mut headers,
         header::CONTENT_DISPOSITION,
         &format!(
-            "{}; filename=\"call-{call_id}.mp3\"",
-            if download { "attachment" } else { "inline" }
+            "{}; filename=\"{}\"",
+            if download { "attachment" } else { "inline" },
+            media.filename
         ),
     );
     set(
@@ -617,6 +688,36 @@ mod tests {
             "vcall_1"
         ));
         assert!(!is_recording_of("", "", ""));
+    }
+
+    #[test]
+    fn a_recording_key_names_its_call() {
+        assert_eq!(
+            key_owner("workspaces/ws_1/call-recordings/vcall_1.mp3"),
+            Some(("ws_1", "vcall_1"))
+        );
+        assert_eq!(key_owner("workspaces/ws_1/call-audio/num_1/g.wav"), None);
+        assert_eq!(
+            key_owner("workspaces/ws_1/call-recordings/vcall_1.wav"),
+            None
+        );
+        assert_eq!(key_owner("workspaces//call-recordings/vcall_1.mp3"), None);
+        assert_eq!(key_owner("workspaces/ws_1/call-recordings/.mp3"), None);
+        assert_eq!(key_owner("workspaces/ws 1/call-recordings/v.mp3"), None);
+        assert_eq!(
+            key_owner(&recording_key("ws_9", "vcall_9")),
+            Some(("ws_9", "vcall_9"))
+        );
+        let info = json!({ "fileResults": [{ "filename": "workspaces/ws_1/call-recordings/vcall_1.mp3" }] });
+        assert_eq!(
+            egress_key(&info),
+            Some("workspaces/ws_1/call-recordings/vcall_1.mp3")
+        );
+        assert_eq!(
+            egress_key(&json!({ "file": { "filename": "k.mp3" } })),
+            Some("k.mp3")
+        );
+        assert_eq!(egress_key(&json!({})), None);
     }
 
     #[test]

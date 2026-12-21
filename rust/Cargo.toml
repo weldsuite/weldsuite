@@ -7,6 +7,9 @@
 [workspace]
 resolver = "3"
 members = ["bins/*", "crates/*", "modules/*"]
+# The call worker is its own workspace (own lock file and CI job): its LiveKit
+# SDK downloads and links libwebrtc, which no other crate should build.
+exclude = ["bins/call-worker"]
 
 [workspace.package]
 version = "0.0.0"
@@ -110,6 +113,7 @@ weldsuite-payroll-domain = { path = "crates/payroll-domain" }
 weldsuite-migrations = { path = "crates/migrations" }
 weldsuite-mollie = { path = "crates/mollie" }
 weldsuite-outside-eu = { path = "crates/outside-eu" }
+weldsuite-square = { path = "crates/square" }
 weldsuite-sign = { path = "modules/sign" }
 weldsuite-trust-services = { path = "crates/trust-services" }
 weldsuite-social = { path = "modules/social" }

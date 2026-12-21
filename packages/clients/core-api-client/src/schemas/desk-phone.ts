@@ -13,6 +13,21 @@ export const DESK_PHONE_UNANSWERED_ACTIONS = ['voicemail', 'hangup'] as const;
 export const DESK_PHONE_RING_SECONDS_RANGE = { min: 10, max: 60 } as const;
 export const DESK_PHONE_MAX_WAIT_SECONDS_RANGE = { min: 30, max: 1800 } as const;
 export const DESK_PHONE_TEXT_MAX_LENGTH = 1000;
+/** The slots of a recorded clip a route can have (`POST /api/desk/phone/audio?slot=`). */
+export const DESK_PHONE_AUDIO_SLOTS = ['greeting', 'menu', 'voicemail'] as const;
+export type DeskPhoneAudioSlot = (typeof DESK_PHONE_AUDIO_SLOTS)[number];
+/**
+ * Longest clip the server takes, in seconds (the keypad menu's prompt may be
+ * longer than a greeting), and the format the browser sends: WAV, PCM s16le,
+ * mono, 16 kHz.
+ */
+export const DESK_PHONE_AUDIO_MAX_SECONDS: Readonly<Record<DeskPhoneAudioSlot, number>> = {
+  greeting: 60,
+  menu: 90,
+  voicemail: 60,
+};
+export const DESK_PHONE_AUDIO_SAMPLE_RATE = 16_000;
+export const DESK_PHONE_AUDIO_KEY_MAX_LENGTH = 512;
 
 export const deskVoiceAgentSchema = z.object({
   id: z.string(),
@@ -60,29 +75,38 @@ export const deskPhoneMenuChoiceSchema = z
   })
   .superRefine((choice, ctx) => {
     if (choice.action === 'ai_agent' && !choice.voiceAgentId) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'voiceAgentId is required for ai_agent choices', path: ['voiceAgentId'] });
+      ctx.addIssue({ code: 'custom', message: 'voiceAgentId is required for ai_agent choices', path: ['voiceAgentId'] });
     }
     if (choice.action === 'forward' && !choice.forwardToE164) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'forwardToE164 is required for forward choices', path: ['forwardToE164'] });
+      ctx.addIssue({ code: 'custom', message: 'forwardToE164 is required for forward choices', path: ['forwardToE164'] });
     }
   });
 
+/** The storage key of a recorded clip (from `POST /api/desk/phone/audio`). */
+const audioKey = z.string().min(1).max(DESK_PHONE_AUDIO_KEY_MAX_LENGTH);
+
 export const deskPhoneMenuSchema = z
   .object({
-    prompt: spokenText.min(1),
+    /** Spoken text (Telnyx numbers). A number on LiveKit plays `promptAudioKey` instead. */
+    prompt: spokenText.optional(),
+    /** A recorded prompt (numbers on LiveKit, which has no text to speech). */
+    promptAudioKey: audioKey.optional(),
     choices: z.array(deskPhoneMenuChoiceSchema).min(1).max(9),
     fallbackDigit: z.enum(DESK_PHONE_MENU_DIGITS).nullable().optional(),
   })
   .superRefine((menu, ctx) => {
+    if (!menu.prompt && !menu.promptAudioKey) {
+      ctx.addIssue({ code: 'custom', message: 'A menu needs a prompt', path: ['prompt'] });
+    }
     const seen = new Set<string>();
     menu.choices.forEach((choice, index) => {
       if (seen.has(choice.digit)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Digit ${choice.digit} is used twice`, path: ['choices', index, 'digit'] });
+        ctx.addIssue({ code: 'custom', message: `Digit ${choice.digit} is used twice`, path: ['choices', index, 'digit'] });
       }
       seen.add(choice.digit);
     });
     if (menu.fallbackDigit && !seen.has(menu.fallbackDigit)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'fallbackDigit must be one of the choices', path: ['fallbackDigit'] });
+      ctx.addIssue({ code: 'custom', message: 'fallbackDigit must be one of the choices', path: ['fallbackDigit'] });
     }
   });
 
@@ -104,6 +128,10 @@ export const deskPhoneRouteOptionsSchema = z.object({
     .optional(),
   whenUnanswered: z.enum(DESK_PHONE_UNANSWERED_ACTIONS).optional(),
   voicemailGreeting: spokenText.optional(),
+  /** Recorded greeting played before the call rings (numbers on LiveKit). */
+  greetingAudioKey: audioKey.optional(),
+  /** Recorded voicemail prompt, played before the beep (numbers on LiveKit). */
+  voicemailAudioKey: audioKey.optional(),
   menu: deskPhoneMenuSchema.optional(),
 });
 
@@ -112,16 +140,27 @@ export type DeskPhoneMenuChoiceInput = z.infer<typeof deskPhoneMenuChoiceSchema>
 
 /**
  * Which options each action uses; the rest are dropped on write:
- *   agents:    greeting, language, departmentId, ringSeconds, maxWaitSeconds, whenUnanswered, voicemailGreeting
- *   voicemail: language, voicemailGreeting
- *   menu:      language, menu, and ringSeconds, maxWaitSeconds, whenUnanswered, voicemailGreeting
- *              (used by its `agents` and `voicemail` choices)
+ *   agents:    greeting, greetingAudioKey, language, departmentId, ringSeconds, maxWaitSeconds, whenUnanswered,
+ *              voicemailGreeting, voicemailAudioKey
+ *   voicemail: language, voicemailGreeting, voicemailAudioKey
+ *   menu:      language, menu, and ringSeconds, maxWaitSeconds, whenUnanswered, voicemailGreeting,
+ *              voicemailAudioKey (used by its `agents` and `voicemail` choices)
  *   ai_agent, forward, hangup: none (options is stored as null)
  */
 const OPTION_KEYS_BY_ACTION: Record<DeskPhoneRouteAction, ReadonlyArray<keyof DeskPhoneRouteOptionsInput>> = {
-  agents: ['greeting', 'language', 'departmentId', 'ringSeconds', 'maxWaitSeconds', 'whenUnanswered', 'voicemailGreeting'],
-  voicemail: ['language', 'voicemailGreeting'],
-  menu: ['language', 'menu', 'ringSeconds', 'maxWaitSeconds', 'whenUnanswered', 'voicemailGreeting'],
+  agents: [
+    'greeting',
+    'greetingAudioKey',
+    'language',
+    'departmentId',
+    'ringSeconds',
+    'maxWaitSeconds',
+    'whenUnanswered',
+    'voicemailGreeting',
+    'voicemailAudioKey',
+  ],
+  voicemail: ['language', 'voicemailGreeting', 'voicemailAudioKey'],
+  menu: ['language', 'menu', 'ringSeconds', 'maxWaitSeconds', 'whenUnanswered', 'voicemailGreeting', 'voicemailAudioKey'],
   ai_agent: [],
   forward: [],
   hangup: [],
@@ -143,7 +182,8 @@ function normalizeMenuChoice(choice: DeskPhoneMenuChoiceInput): DeskPhoneMenuCho
 /** The stored form of a menu: every choice cut down to its own fields, a null fallback left out. */
 function normalizeMenu(menu: NonNullable<DeskPhoneRouteOptionsInput['menu']>): NonNullable<DeskPhoneRouteOptionsInput['menu']> {
   return {
-    prompt: menu.prompt,
+    ...(menu.prompt ? { prompt: menu.prompt } : {}),
+    ...(menu.promptAudioKey ? { promptAudioKey: menu.promptAudioKey } : {}),
     choices: menu.choices.map(normalizeMenuChoice),
     ...(menu.fallbackDigit ? { fallbackDigit: menu.fallbackDigit } : {}),
   };
@@ -156,12 +196,14 @@ function usedOptions(action: DeskPhoneRouteAction, options: DeskPhoneRouteOption
     keep.has(key) ? options[key] : undefined;
   return {
     greeting: use('greeting'),
+    greetingAudioKey: use('greetingAudioKey'),
     language: use('language'),
     departmentId: use('departmentId'),
     ringSeconds: use('ringSeconds'),
     maxWaitSeconds: use('maxWaitSeconds'),
     whenUnanswered: use('whenUnanswered'),
     voicemailGreeting: use('voicemailGreeting'),
+    voicemailAudioKey: use('voicemailAudioKey'),
     menu: use('menu'),
   };
 }
@@ -179,12 +221,14 @@ export function normalizeDeskPhoneRouteOptions(
   const used = usedOptions(action, options);
   const out: DeskPhoneRouteOptionsInput = {};
   if (used.greeting) out.greeting = used.greeting;
+  if (used.greetingAudioKey) out.greetingAudioKey = used.greetingAudioKey;
   if (used.language) out.language = used.language;
   if (used.departmentId) out.departmentId = used.departmentId;
   if (used.ringSeconds !== undefined) out.ringSeconds = used.ringSeconds;
   if (used.maxWaitSeconds !== undefined) out.maxWaitSeconds = used.maxWaitSeconds;
   if (used.whenUnanswered) out.whenUnanswered = used.whenUnanswered;
   if (used.voicemailGreeting) out.voicemailGreeting = used.voicemailGreeting;
+  if (used.voicemailAudioKey) out.voicemailAudioKey = used.voicemailAudioKey;
   if (used.menu) out.menu = normalizeMenu(used.menu);
   return Object.keys(out).length > 0 ? out : null;
 }
@@ -198,21 +242,21 @@ export const upsertDeskPhoneRouteSchema = z.object({
 }).superRefine((data, ctx) => {
   if (data.action === 'menu' && !data.options?.menu) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       message: 'options.menu is required for menu routes',
       path: ['options', 'menu'],
     });
   }
   if (data.action === 'ai_agent' && !data.voiceAgentId) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       message: 'voiceAgentId is required for ai_agent routes',
       path: ['voiceAgentId'],
     });
   }
   if (data.action === 'forward' && !data.forwardToE164) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       message: 'forwardToE164 is required for forward routes',
       path: ['forwardToE164'],
     });
@@ -221,6 +265,9 @@ export const upsertDeskPhoneRouteSchema = z.object({
 
 /** PUT /api/desk/phone/softphone: the member's own "take calls" switch. */
 export const updateDeskSoftphoneSchema = z.object({ available: z.boolean() });
+
+/** POST /api/desk/phone/audio/access: the link to a recorded clip, for the editor's play button. */
+export const deskPhoneAudioAccessRequestSchema = z.object({ key: audioKey });
 
 export type UpdateDeskSoftphone = z.infer<typeof updateDeskSoftphoneSchema>;
 export type CreateDeskVoiceAgent = z.infer<typeof createDeskVoiceAgentSchema>;

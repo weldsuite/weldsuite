@@ -438,6 +438,7 @@ import { Route as PreviewAgentsIdIndexRouteImport } from './routes/preview/agent
 import { Route as PreviewAppstoreCodeIndexRouteImport } from './routes/preview/appstore/$code/index'
 import { Route as PreviewObjectsSlugIndexRouteImport } from './routes/preview/objects/$slug/index'
 import { Route as PreviewObjectsSlugRecordIdRouteImport } from './routes/preview/objects/$slug/$recordId'
+import { Route as PreviewSettingsAppsWelddeskRouteRouteImport } from './routes/preview/settings/apps/welddesk/route'
 import { Route as PreviewSettingsCustomObjectsObjectIdRouteImport } from './routes/preview/settings/custom-objects/$objectId'
 import { Route as PreviewSettingsTeamIndexRouteImport } from './routes/preview/settings/team/index'
 import { Route as PreviewSocialApprovalsIndexRouteImport } from './routes/preview/social/approvals/index'
@@ -649,6 +650,7 @@ import { Route as WeldpassVaultsVaultIdIndexRouteImport } from './routes/weldpas
 import { Route as WeldreachCampaignsCampaignIdIndexRouteImport } from './routes/weldreach/campaigns/$campaignId/index'
 import { Route as WeldsignTemplatesTemplateIdIndexRouteImport } from './routes/weldsign/templates/$templateId/index'
 import { Route as WeldslidesPresentationIdShowsShowIdRouteImport } from './routes/weldslides/$presentationId/shows/$showId'
+import { Route as WeldstashPickListsPickListIdIndexRouteImport } from './routes/weldstash/pick-lists/$pickListId/index'
 import { Route as WeldstashPurchaseOrdersOrderIdIndexRouteImport } from './routes/weldstash/purchase-orders/$orderId/index'
 import { Route as PreviewSettingsRolesRoleIdIndexRouteImport } from './routes/preview/settings/roles/$roleId/index'
 import { Route as PreviewWeldboundCampaignsCampaignIdIndexRouteImport } from './routes/preview/weldbound/campaigns/$campaignId/index'
@@ -668,6 +670,7 @@ import { Route as SettingsAppsPhoneNumbersPortIndexRouteImport } from './routes/
 import { Route as SettingsAppsWelddeskAssetRegisterIndexRouteImport } from './routes/settings/apps/welddesk/asset-register/index'
 import { Route as SettingsAppsWelddeskAssignmentIndexRouteImport } from './routes/settings/apps/welddesk/assignment/index'
 import { Route as SettingsAppsWelddeskBiConnectorIndexRouteImport } from './routes/settings/apps/welddesk/bi-connector/index'
+import { Route as SettingsAppsWelddeskBusinessHoursIndexRouteImport } from './routes/settings/apps/welddesk/business-hours/index'
 import { Route as SettingsAppsWelddeskChatWidgetIndexRouteImport } from './routes/settings/apps/welddesk/chat-widget/index'
 import { Route as SettingsAppsWelddeskEmailIndexRouteImport } from './routes/settings/apps/welddesk/email/index'
 import { Route as SettingsAppsWelddeskHelpCenterIndexRouteImport } from './routes/settings/apps/welddesk/help-center/index'
@@ -748,6 +751,7 @@ import { Route as WeldmailUnifiedLabelSlugComposeIndexRouteImport } from './rout
 import { Route as WeldpanelGroupsGroupTypeGroupKeyIndexRouteImport } from './routes/weldpanel/groups/$groupType/$groupKey/index'
 import { Route as WeldpassProjectsProjectIdAuditIndexRouteImport } from './routes/weldpass/projects/$projectId/audit/index'
 import { Route as WeldpassProjectsProjectIdSyncIndexRouteImport } from './routes/weldpass/projects/$projectId/sync/index'
+import { Route as PreviewSettingsAppsWelddeskPhoneIndexRouteImport } from './routes/preview/settings/apps/welddesk/phone/index'
 import { Route as PreviewWeldbooksInvoicesIdEditIndexRouteImport } from './routes/preview/weldbooks/invoices/$id/edit/index'
 import { Route as PreviewWeldcalendarSchedulingIdEditIndexRouteImport } from './routes/preview/weldcalendar/scheduling/$id/edit/index'
 import { Route as PreviewWeldcalendarSchedulingIdViewIndexRouteImport } from './routes/preview/weldcalendar/scheduling/$id/view/index'
@@ -3004,6 +3008,12 @@ const PreviewObjectsSlugRecordIdRoute =
     path: '/$slug/$recordId',
     getParentRoute: () => PreviewObjectsRouteRoute,
   } as any)
+const PreviewSettingsAppsWelddeskRouteRoute =
+  PreviewSettingsAppsWelddeskRouteRouteImport.update({
+    id: '/apps/welddesk',
+    path: '/apps/welddesk',
+    getParentRoute: () => PreviewSettingsRouteRoute,
+  } as any)
 const PreviewSettingsCustomObjectsObjectIdRoute =
   PreviewSettingsCustomObjectsObjectIdRouteImport.update({
     id: '/custom-objects/$objectId',
@@ -4243,6 +4253,12 @@ const WeldslidesPresentationIdShowsShowIdRoute =
     path: '/$presentationId/shows/$showId',
     getParentRoute: () => WeldslidesRouteRoute,
   } as any)
+const WeldstashPickListsPickListIdIndexRoute =
+  WeldstashPickListsPickListIdIndexRouteImport.update({
+    id: '/pick-lists/$pickListId/',
+    path: '/pick-lists/$pickListId/',
+    getParentRoute: () => WeldstashRouteRoute,
+  } as any)
 const WeldstashPurchaseOrdersOrderIdIndexRoute =
   WeldstashPurchaseOrdersOrderIdIndexRouteImport.update({
     id: '/purchase-orders/$orderId/',
@@ -4355,6 +4371,12 @@ const SettingsAppsWelddeskBiConnectorIndexRoute =
   SettingsAppsWelddeskBiConnectorIndexRouteImport.update({
     id: '/bi-connector/',
     path: '/bi-connector/',
+    getParentRoute: () => SettingsAppsWelddeskRouteRoute,
+  } as any)
+const SettingsAppsWelddeskBusinessHoursIndexRoute =
+  SettingsAppsWelddeskBusinessHoursIndexRouteImport.update({
+    id: '/business-hours/',
+    path: '/business-hours/',
     getParentRoute: () => SettingsAppsWelddeskRouteRoute,
   } as any)
 const SettingsAppsWelddeskChatWidgetIndexRoute =
@@ -4836,6 +4858,12 @@ const WeldpassProjectsProjectIdSyncIndexRoute =
     id: '/projects/$projectId/sync/',
     path: '/projects/$projectId/sync/',
     getParentRoute: () => WeldpassRouteRoute,
+  } as any)
+const PreviewSettingsAppsWelddeskPhoneIndexRoute =
+  PreviewSettingsAppsWelddeskPhoneIndexRouteImport.update({
+    id: '/phone/',
+    path: '/phone/',
+    getParentRoute: () => PreviewSettingsAppsWelddeskRouteRoute,
   } as any)
 const PreviewWeldbooksInvoicesIdEditIndexRoute =
   PreviewWeldbooksInvoicesIdEditIndexRouteImport.update({
@@ -5492,6 +5520,7 @@ export interface FileRoutesByFullPath {
   '/weldstash/stock/': typeof WeldstashStockIndexRoute
   '/weldstash/suppliers/': typeof WeldstashSuppliersIndexRoute
   '/weldstash/warehouses/': typeof WeldstashWarehousesIndexRoute
+  '/preview/settings/apps/welddesk': typeof PreviewSettingsAppsWelddeskRouteRouteWithChildren
   '/preview/weldflow/project/$projectId': typeof PreviewWeldflowProjectProjectIdRouteRouteWithChildren
   '/preview/weldmail/$accountId/$labelSlug': typeof PreviewWeldmailAccountIdLabelSlugRouteRouteWithChildren
   '/weldflow/project/$projectId/finance': typeof WeldflowProjectProjectIdFinanceRouteRouteWithChildren
@@ -5707,6 +5736,7 @@ export interface FileRoutesByFullPath {
   '/weldpass/vaults/$vaultId/': typeof WeldpassVaultsVaultIdIndexRoute
   '/weldreach/campaigns/$campaignId/': typeof WeldreachCampaignsCampaignIdIndexRoute
   '/weldsign/templates/$templateId/': typeof WeldsignTemplatesTemplateIdIndexRoute
+  '/weldstash/pick-lists/$pickListId/': typeof WeldstashPickListsPickListIdIndexRoute
   '/weldstash/purchase-orders/$orderId/': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId': typeof WeldflowProjectProjectIdSprintsSprintIdRouteRouteWithChildren
   '/preview/settings/roles/$roleId/': typeof PreviewSettingsRolesRoleIdIndexRoute
@@ -5727,6 +5757,7 @@ export interface FileRoutesByFullPath {
   '/settings/apps/welddesk/asset-register/': typeof SettingsAppsWelddeskAssetRegisterIndexRoute
   '/settings/apps/welddesk/assignment/': typeof SettingsAppsWelddeskAssignmentIndexRoute
   '/settings/apps/welddesk/bi-connector/': typeof SettingsAppsWelddeskBiConnectorIndexRoute
+  '/settings/apps/welddesk/business-hours/': typeof SettingsAppsWelddeskBusinessHoursIndexRoute
   '/settings/apps/welddesk/chat-widget/': typeof SettingsAppsWelddeskChatWidgetIndexRoute
   '/settings/apps/welddesk/email/': typeof SettingsAppsWelddeskEmailIndexRoute
   '/settings/apps/welddesk/help-center/': typeof SettingsAppsWelddeskHelpCenterIndexRoute
@@ -5806,6 +5837,7 @@ export interface FileRoutesByFullPath {
   '/weldpanel/groups/$groupType/$groupKey/': typeof WeldpanelGroupsGroupTypeGroupKeyIndexRoute
   '/weldpass/projects/$projectId/audit/': typeof WeldpassProjectsProjectIdAuditIndexRoute
   '/weldpass/projects/$projectId/sync/': typeof WeldpassProjectsProjectIdSyncIndexRoute
+  '/preview/settings/apps/welddesk/phone/': typeof PreviewSettingsAppsWelddeskPhoneIndexRoute
   '/preview/weldbooks/invoices/$id/edit/': typeof PreviewWeldbooksInvoicesIdEditIndexRoute
   '/preview/weldcalendar/scheduling/$id/edit/': typeof PreviewWeldcalendarSchedulingIdEditIndexRoute
   '/preview/weldcalendar/scheduling/$id/view/': typeof PreviewWeldcalendarSchedulingIdViewIndexRoute
@@ -6198,6 +6230,7 @@ export interface FileRoutesByTo {
   '/weldstash/stock': typeof WeldstashStockIndexRoute
   '/weldstash/suppliers': typeof WeldstashSuppliersIndexRoute
   '/weldstash/warehouses': typeof WeldstashWarehousesIndexRoute
+  '/preview/settings/apps/welddesk': typeof PreviewSettingsAppsWelddeskRouteRouteWithChildren
   '/preview/objects/$slug/$recordId': typeof PreviewObjectsSlugRecordIdRoute
   '/preview/settings/custom-objects/$objectId': typeof PreviewSettingsCustomObjectsObjectIdRoute
   '/preview/weldforms/$formId/design': typeof PreviewWeldformsFormIdDesignRoute
@@ -6406,6 +6439,7 @@ export interface FileRoutesByTo {
   '/weldpass/vaults/$vaultId': typeof WeldpassVaultsVaultIdIndexRoute
   '/weldreach/campaigns/$campaignId': typeof WeldreachCampaignsCampaignIdIndexRoute
   '/weldsign/templates/$templateId': typeof WeldsignTemplatesTemplateIdIndexRoute
+  '/weldstash/pick-lists/$pickListId': typeof WeldstashPickListsPickListIdIndexRoute
   '/weldstash/purchase-orders/$orderId': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
   '/preview/settings/roles/$roleId': typeof PreviewSettingsRolesRoleIdIndexRoute
   '/preview/weldbound/campaigns/$campaignId': typeof PreviewWeldboundCampaignsCampaignIdIndexRoute
@@ -6425,6 +6459,7 @@ export interface FileRoutesByTo {
   '/settings/apps/welddesk/asset-register': typeof SettingsAppsWelddeskAssetRegisterIndexRoute
   '/settings/apps/welddesk/assignment': typeof SettingsAppsWelddeskAssignmentIndexRoute
   '/settings/apps/welddesk/bi-connector': typeof SettingsAppsWelddeskBiConnectorIndexRoute
+  '/settings/apps/welddesk/business-hours': typeof SettingsAppsWelddeskBusinessHoursIndexRoute
   '/settings/apps/welddesk/chat-widget': typeof SettingsAppsWelddeskChatWidgetIndexRoute
   '/settings/apps/welddesk/email': typeof SettingsAppsWelddeskEmailIndexRoute
   '/settings/apps/welddesk/help-center': typeof SettingsAppsWelddeskHelpCenterIndexRoute
@@ -6504,6 +6539,7 @@ export interface FileRoutesByTo {
   '/weldpanel/groups/$groupType/$groupKey': typeof WeldpanelGroupsGroupTypeGroupKeyIndexRoute
   '/weldpass/projects/$projectId/audit': typeof WeldpassProjectsProjectIdAuditIndexRoute
   '/weldpass/projects/$projectId/sync': typeof WeldpassProjectsProjectIdSyncIndexRoute
+  '/preview/settings/apps/welddesk/phone': typeof PreviewSettingsAppsWelddeskPhoneIndexRoute
   '/preview/weldbooks/invoices/$id/edit': typeof PreviewWeldbooksInvoicesIdEditIndexRoute
   '/preview/weldcalendar/scheduling/$id/edit': typeof PreviewWeldcalendarSchedulingIdEditIndexRoute
   '/preview/weldcalendar/scheduling/$id/view': typeof PreviewWeldcalendarSchedulingIdViewIndexRoute
@@ -6970,6 +7006,7 @@ export interface FileRoutesById {
   '/weldstash/stock/': typeof WeldstashStockIndexRoute
   '/weldstash/suppliers/': typeof WeldstashSuppliersIndexRoute
   '/weldstash/warehouses/': typeof WeldstashWarehousesIndexRoute
+  '/preview/settings/apps/welddesk': typeof PreviewSettingsAppsWelddeskRouteRouteWithChildren
   '/preview/weldflow/project/$projectId': typeof PreviewWeldflowProjectProjectIdRouteRouteWithChildren
   '/preview/weldmail/$accountId/$labelSlug': typeof PreviewWeldmailAccountIdLabelSlugRouteRouteWithChildren
   '/weldflow/project/$projectId/finance': typeof WeldflowProjectProjectIdFinanceRouteRouteWithChildren
@@ -7185,6 +7222,7 @@ export interface FileRoutesById {
   '/weldpass/vaults/$vaultId/': typeof WeldpassVaultsVaultIdIndexRoute
   '/weldreach/campaigns/$campaignId/': typeof WeldreachCampaignsCampaignIdIndexRoute
   '/weldsign/templates/$templateId/': typeof WeldsignTemplatesTemplateIdIndexRoute
+  '/weldstash/pick-lists/$pickListId/': typeof WeldstashPickListsPickListIdIndexRoute
   '/weldstash/purchase-orders/$orderId/': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
   '/weldflow/project/$projectId/sprints/$sprintId': typeof WeldflowProjectProjectIdSprintsSprintIdRouteRouteWithChildren
   '/preview/settings/roles/$roleId/': typeof PreviewSettingsRolesRoleIdIndexRoute
@@ -7205,6 +7243,7 @@ export interface FileRoutesById {
   '/settings/apps/welddesk/asset-register/': typeof SettingsAppsWelddeskAssetRegisterIndexRoute
   '/settings/apps/welddesk/assignment/': typeof SettingsAppsWelddeskAssignmentIndexRoute
   '/settings/apps/welddesk/bi-connector/': typeof SettingsAppsWelddeskBiConnectorIndexRoute
+  '/settings/apps/welddesk/business-hours/': typeof SettingsAppsWelddeskBusinessHoursIndexRoute
   '/settings/apps/welddesk/chat-widget/': typeof SettingsAppsWelddeskChatWidgetIndexRoute
   '/settings/apps/welddesk/email/': typeof SettingsAppsWelddeskEmailIndexRoute
   '/settings/apps/welddesk/help-center/': typeof SettingsAppsWelddeskHelpCenterIndexRoute
@@ -7284,6 +7323,7 @@ export interface FileRoutesById {
   '/weldpanel/groups/$groupType/$groupKey/': typeof WeldpanelGroupsGroupTypeGroupKeyIndexRoute
   '/weldpass/projects/$projectId/audit/': typeof WeldpassProjectsProjectIdAuditIndexRoute
   '/weldpass/projects/$projectId/sync/': typeof WeldpassProjectsProjectIdSyncIndexRoute
+  '/preview/settings/apps/welddesk/phone/': typeof PreviewSettingsAppsWelddeskPhoneIndexRoute
   '/preview/weldbooks/invoices/$id/edit/': typeof PreviewWeldbooksInvoicesIdEditIndexRoute
   '/preview/weldcalendar/scheduling/$id/edit/': typeof PreviewWeldcalendarSchedulingIdEditIndexRoute
   '/preview/weldcalendar/scheduling/$id/view/': typeof PreviewWeldcalendarSchedulingIdViewIndexRoute
@@ -7751,6 +7791,7 @@ export interface FileRouteTypes {
     | '/weldstash/stock/'
     | '/weldstash/suppliers/'
     | '/weldstash/warehouses/'
+    | '/preview/settings/apps/welddesk'
     | '/preview/weldflow/project/$projectId'
     | '/preview/weldmail/$accountId/$labelSlug'
     | '/weldflow/project/$projectId/finance'
@@ -7966,6 +8007,7 @@ export interface FileRouteTypes {
     | '/weldpass/vaults/$vaultId/'
     | '/weldreach/campaigns/$campaignId/'
     | '/weldsign/templates/$templateId/'
+    | '/weldstash/pick-lists/$pickListId/'
     | '/weldstash/purchase-orders/$orderId/'
     | '/weldflow/project/$projectId/sprints/$sprintId'
     | '/preview/settings/roles/$roleId/'
@@ -7986,6 +8028,7 @@ export interface FileRouteTypes {
     | '/settings/apps/welddesk/asset-register/'
     | '/settings/apps/welddesk/assignment/'
     | '/settings/apps/welddesk/bi-connector/'
+    | '/settings/apps/welddesk/business-hours/'
     | '/settings/apps/welddesk/chat-widget/'
     | '/settings/apps/welddesk/email/'
     | '/settings/apps/welddesk/help-center/'
@@ -8065,6 +8108,7 @@ export interface FileRouteTypes {
     | '/weldpanel/groups/$groupType/$groupKey/'
     | '/weldpass/projects/$projectId/audit/'
     | '/weldpass/projects/$projectId/sync/'
+    | '/preview/settings/apps/welddesk/phone/'
     | '/preview/weldbooks/invoices/$id/edit/'
     | '/preview/weldcalendar/scheduling/$id/edit/'
     | '/preview/weldcalendar/scheduling/$id/view/'
@@ -8457,6 +8501,7 @@ export interface FileRouteTypes {
     | '/weldstash/stock'
     | '/weldstash/suppliers'
     | '/weldstash/warehouses'
+    | '/preview/settings/apps/welddesk'
     | '/preview/objects/$slug/$recordId'
     | '/preview/settings/custom-objects/$objectId'
     | '/preview/weldforms/$formId/design'
@@ -8665,6 +8710,7 @@ export interface FileRouteTypes {
     | '/weldpass/vaults/$vaultId'
     | '/weldreach/campaigns/$campaignId'
     | '/weldsign/templates/$templateId'
+    | '/weldstash/pick-lists/$pickListId'
     | '/weldstash/purchase-orders/$orderId'
     | '/preview/settings/roles/$roleId'
     | '/preview/weldbound/campaigns/$campaignId'
@@ -8684,6 +8730,7 @@ export interface FileRouteTypes {
     | '/settings/apps/welddesk/asset-register'
     | '/settings/apps/welddesk/assignment'
     | '/settings/apps/welddesk/bi-connector'
+    | '/settings/apps/welddesk/business-hours'
     | '/settings/apps/welddesk/chat-widget'
     | '/settings/apps/welddesk/email'
     | '/settings/apps/welddesk/help-center'
@@ -8763,6 +8810,7 @@ export interface FileRouteTypes {
     | '/weldpanel/groups/$groupType/$groupKey'
     | '/weldpass/projects/$projectId/audit'
     | '/weldpass/projects/$projectId/sync'
+    | '/preview/settings/apps/welddesk/phone'
     | '/preview/weldbooks/invoices/$id/edit'
     | '/preview/weldcalendar/scheduling/$id/edit'
     | '/preview/weldcalendar/scheduling/$id/view'
@@ -9228,6 +9276,7 @@ export interface FileRouteTypes {
     | '/weldstash/stock/'
     | '/weldstash/suppliers/'
     | '/weldstash/warehouses/'
+    | '/preview/settings/apps/welddesk'
     | '/preview/weldflow/project/$projectId'
     | '/preview/weldmail/$accountId/$labelSlug'
     | '/weldflow/project/$projectId/finance'
@@ -9443,6 +9492,7 @@ export interface FileRouteTypes {
     | '/weldpass/vaults/$vaultId/'
     | '/weldreach/campaigns/$campaignId/'
     | '/weldsign/templates/$templateId/'
+    | '/weldstash/pick-lists/$pickListId/'
     | '/weldstash/purchase-orders/$orderId/'
     | '/weldflow/project/$projectId/sprints/$sprintId'
     | '/preview/settings/roles/$roleId/'
@@ -9463,6 +9513,7 @@ export interface FileRouteTypes {
     | '/settings/apps/welddesk/asset-register/'
     | '/settings/apps/welddesk/assignment/'
     | '/settings/apps/welddesk/bi-connector/'
+    | '/settings/apps/welddesk/business-hours/'
     | '/settings/apps/welddesk/chat-widget/'
     | '/settings/apps/welddesk/email/'
     | '/settings/apps/welddesk/help-center/'
@@ -9542,6 +9593,7 @@ export interface FileRouteTypes {
     | '/weldpanel/groups/$groupType/$groupKey/'
     | '/weldpass/projects/$projectId/audit/'
     | '/weldpass/projects/$projectId/sync/'
+    | '/preview/settings/apps/welddesk/phone/'
     | '/preview/weldbooks/invoices/$id/edit/'
     | '/preview/weldcalendar/scheduling/$id/edit/'
     | '/preview/weldcalendar/scheduling/$id/view/'
@@ -12682,6 +12734,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewObjectsSlugRecordIdRouteImport
       parentRoute: typeof PreviewObjectsRouteRoute
     }
+    '/preview/settings/apps/welddesk': {
+      id: '/preview/settings/apps/welddesk'
+      path: '/apps/welddesk'
+      fullPath: '/preview/settings/apps/welddesk'
+      preLoaderRoute: typeof PreviewSettingsAppsWelddeskRouteRouteImport
+      parentRoute: typeof PreviewSettingsRouteRoute
+    }
     '/preview/settings/custom-objects/$objectId': {
       id: '/preview/settings/custom-objects/$objectId'
       path: '/custom-objects/$objectId'
@@ -14159,6 +14218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldslidesPresentationIdShowsShowIdRouteImport
       parentRoute: typeof WeldslidesRouteRoute
     }
+    '/weldstash/pick-lists/$pickListId/': {
+      id: '/weldstash/pick-lists/$pickListId/'
+      path: '/pick-lists/$pickListId'
+      fullPath: '/weldstash/pick-lists/$pickListId/'
+      preLoaderRoute: typeof WeldstashPickListsPickListIdIndexRouteImport
+      parentRoute: typeof WeldstashRouteRoute
+    }
     '/weldstash/purchase-orders/$orderId/': {
       id: '/weldstash/purchase-orders/$orderId/'
       path: '/purchase-orders/$orderId'
@@ -14290,6 +14356,13 @@ declare module '@tanstack/react-router' {
       path: '/bi-connector'
       fullPath: '/settings/apps/welddesk/bi-connector/'
       preLoaderRoute: typeof SettingsAppsWelddeskBiConnectorIndexRouteImport
+      parentRoute: typeof SettingsAppsWelddeskRouteRoute
+    }
+    '/settings/apps/welddesk/business-hours/': {
+      id: '/settings/apps/welddesk/business-hours/'
+      path: '/business-hours'
+      fullPath: '/settings/apps/welddesk/business-hours/'
+      preLoaderRoute: typeof SettingsAppsWelddeskBusinessHoursIndexRouteImport
       parentRoute: typeof SettingsAppsWelddeskRouteRoute
     }
     '/settings/apps/welddesk/chat-widget/': {
@@ -14852,6 +14925,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldpassProjectsProjectIdSyncIndexRouteImport
       parentRoute: typeof WeldpassRouteRoute
     }
+    '/preview/settings/apps/welddesk/phone/': {
+      id: '/preview/settings/apps/welddesk/phone/'
+      path: '/phone'
+      fullPath: '/preview/settings/apps/welddesk/phone/'
+      preLoaderRoute: typeof PreviewSettingsAppsWelddeskPhoneIndexRouteImport
+      parentRoute: typeof PreviewSettingsAppsWelddeskRouteRoute
+    }
     '/preview/weldbooks/invoices/$id/edit/': {
       id: '/preview/weldbooks/invoices/$id/edit/'
       path: '/invoices/$id/edit'
@@ -15180,6 +15260,7 @@ interface SettingsAppsWelddeskRouteRouteChildren {
   SettingsAppsWelddeskAssetRegisterIndexRoute: typeof SettingsAppsWelddeskAssetRegisterIndexRoute
   SettingsAppsWelddeskAssignmentIndexRoute: typeof SettingsAppsWelddeskAssignmentIndexRoute
   SettingsAppsWelddeskBiConnectorIndexRoute: typeof SettingsAppsWelddeskBiConnectorIndexRoute
+  SettingsAppsWelddeskBusinessHoursIndexRoute: typeof SettingsAppsWelddeskBusinessHoursIndexRoute
   SettingsAppsWelddeskChatWidgetIndexRoute: typeof SettingsAppsWelddeskChatWidgetIndexRoute
   SettingsAppsWelddeskEmailIndexRoute: typeof SettingsAppsWelddeskEmailIndexRoute
   SettingsAppsWelddeskHelpCenterIndexRoute: typeof SettingsAppsWelddeskHelpCenterIndexRoute
@@ -15203,6 +15284,8 @@ const SettingsAppsWelddeskRouteRouteChildren: SettingsAppsWelddeskRouteRouteChil
       SettingsAppsWelddeskAssignmentIndexRoute,
     SettingsAppsWelddeskBiConnectorIndexRoute:
       SettingsAppsWelddeskBiConnectorIndexRoute,
+    SettingsAppsWelddeskBusinessHoursIndexRoute:
+      SettingsAppsWelddeskBusinessHoursIndexRoute,
     SettingsAppsWelddeskChatWidgetIndexRoute:
       SettingsAppsWelddeskChatWidgetIndexRoute,
     SettingsAppsWelddeskEmailIndexRoute: SettingsAppsWelddeskEmailIndexRoute,
@@ -16896,6 +16979,7 @@ interface WeldstashRouteRouteChildren {
   WeldstashStockIndexRoute: typeof WeldstashStockIndexRoute
   WeldstashSuppliersIndexRoute: typeof WeldstashSuppliersIndexRoute
   WeldstashWarehousesIndexRoute: typeof WeldstashWarehousesIndexRoute
+  WeldstashPickListsPickListIdIndexRoute: typeof WeldstashPickListsPickListIdIndexRoute
   WeldstashPurchaseOrdersOrderIdIndexRoute: typeof WeldstashPurchaseOrdersOrderIdIndexRoute
 }
 
@@ -16910,6 +16994,8 @@ const WeldstashRouteRouteChildren: WeldstashRouteRouteChildren = {
   WeldstashStockIndexRoute: WeldstashStockIndexRoute,
   WeldstashSuppliersIndexRoute: WeldstashSuppliersIndexRoute,
   WeldstashWarehousesIndexRoute: WeldstashWarehousesIndexRoute,
+  WeldstashPickListsPickListIdIndexRoute:
+    WeldstashPickListsPickListIdIndexRoute,
   WeldstashPurchaseOrdersOrderIdIndexRoute:
     WeldstashPurchaseOrdersOrderIdIndexRoute,
 }
@@ -16970,8 +17056,24 @@ const PreviewObjectsRouteRouteChildren: PreviewObjectsRouteRouteChildren = {
 const PreviewObjectsRouteRouteWithChildren =
   PreviewObjectsRouteRoute._addFileChildren(PreviewObjectsRouteRouteChildren)
 
+interface PreviewSettingsAppsWelddeskRouteRouteChildren {
+  PreviewSettingsAppsWelddeskPhoneIndexRoute: typeof PreviewSettingsAppsWelddeskPhoneIndexRoute
+}
+
+const PreviewSettingsAppsWelddeskRouteRouteChildren: PreviewSettingsAppsWelddeskRouteRouteChildren =
+  {
+    PreviewSettingsAppsWelddeskPhoneIndexRoute:
+      PreviewSettingsAppsWelddeskPhoneIndexRoute,
+  }
+
+const PreviewSettingsAppsWelddeskRouteRouteWithChildren =
+  PreviewSettingsAppsWelddeskRouteRoute._addFileChildren(
+    PreviewSettingsAppsWelddeskRouteRouteChildren,
+  )
+
 interface PreviewSettingsRouteRouteChildren {
   PreviewSettingsIndexRoute: typeof PreviewSettingsIndexRoute
+  PreviewSettingsAppsWelddeskRouteRoute: typeof PreviewSettingsAppsWelddeskRouteRouteWithChildren
   PreviewSettingsCustomObjectsObjectIdRoute: typeof PreviewSettingsCustomObjectsObjectIdRoute
   PreviewSettingsTeamIndexRoute: typeof PreviewSettingsTeamIndexRoute
   PreviewSettingsRolesRoleIdIndexRoute: typeof PreviewSettingsRolesRoleIdIndexRoute
@@ -16979,6 +17081,8 @@ interface PreviewSettingsRouteRouteChildren {
 
 const PreviewSettingsRouteRouteChildren: PreviewSettingsRouteRouteChildren = {
   PreviewSettingsIndexRoute: PreviewSettingsIndexRoute,
+  PreviewSettingsAppsWelddeskRouteRoute:
+    PreviewSettingsAppsWelddeskRouteRouteWithChildren,
   PreviewSettingsCustomObjectsObjectIdRoute:
     PreviewSettingsCustomObjectsObjectIdRoute,
   PreviewSettingsTeamIndexRoute: PreviewSettingsTeamIndexRoute,

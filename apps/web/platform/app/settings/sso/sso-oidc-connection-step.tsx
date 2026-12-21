@@ -10,7 +10,6 @@ import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { FieldGrid } from '@weldsuite/ui/components/field-grid';
 import { Input } from '@weldsuite/ui/components/input';
-import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import {
   Form,
   FormControl,
@@ -25,7 +24,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useRemoveSsoConnection, useSaveSsoOidcConnection } from '@/hooks/queries/use-sso-queries';
 import { CopyField } from './copy-field';
 import { ssoErrorMessage } from './sso-errors';
-import { InlineError, StepCard } from './sso-parts';
+import { InlineError, StepCard, StepNotice } from './sso-parts';
 import {
   SsoProtocolChoice,
   SsoSamlConnectionForm,
@@ -91,7 +90,7 @@ export function SsoOidcConnectionStep({ config, oidc, canManage }: Readonly<SsoO
   if (!connection && !config.entitlement.entitled) {
     return (
       <StepCard {...header}>
-        <InfoBanner variant="neutral">{ts.weldid.notEntitled}</InfoBanner>
+        <StepNotice>{ts.weldid.notEntitled}</StepNotice>
       </StepCard>
     );
   }

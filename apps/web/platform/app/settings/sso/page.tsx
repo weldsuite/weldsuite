@@ -13,7 +13,7 @@ import { SsoOidcDomainsStep } from './sso-oidc-domains-step';
 import { SsoOidcSignInStep } from './sso-oidc-sign-in-step';
 import { oidcStatus, oidcView, ssoStatus, type SsoStatus } from './sso-view';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { SettingsStepsSkeleton } from '@/app/settings/skeletons';
+import { SettingsSsoSkeleton } from '@/app/settings/skeletons';
 
 const STATUS_BADGE: Record<SsoStatus, 'success' | 'secondary' | 'outline'> = {
   active: 'success',
@@ -39,7 +39,7 @@ export default function SsoSettingsPage() {
   const { data: config, isLoading, isError, refetch } = useSsoConfig(canRead);
 
   if (permissionsLoading || (canRead && isLoading)) {
-    return <SettingsStepsSkeleton />;
+    return <SettingsSsoSkeleton />;
   }
 
   if (!canRead) {
@@ -89,8 +89,9 @@ export default function SsoSettingsPage() {
 
       {!canManage && <InfoBanner variant="neutral">{ts.readOnlyNotice}</InfoBanner>}
 
+      {/* Steps stack with no gap: each StepCard spaces itself, so its line reaches the next circle. */}
       {oidc ? (
-        <div className="space-y-4">
+        <div>
           <SsoOidcConnectionStep config={config} oidc={oidc} canManage={canManage} />
           <SsoOidcDomainsStep oidc={oidc} canManage={canManage} />
           <SsoOidcSignInStep config={config} oidc={oidc} canManage={canManage} />
@@ -99,7 +100,7 @@ export default function SsoSettingsPage() {
         <>
           <SsoAddonCard />
 
-          <div className="space-y-4">
+          <div>
             <SsoDomainStep config={config} canManage={canManage} />
             <SsoConnectionStep config={config} canManage={canManage} />
             <SsoActivateStep config={config} canManage={canManage} />

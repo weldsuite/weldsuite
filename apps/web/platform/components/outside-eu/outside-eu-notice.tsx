@@ -10,6 +10,7 @@ import {
 } from '@/hooks/queries/use-outside-eu-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
+import { cn } from '@/lib/utils';
 
 /** Where the switches are. */
 export const OUTSIDE_EU_SETTINGS_PATH = '/settings/outside-eu';
@@ -32,12 +33,40 @@ function ServiceBadge({ code, className }: Readonly<{ code: string; className?: 
   return (
     <SoftBadge
       tone="warning"
-      className={className}
+      className={cn('rounded-[6px]', className)}
       title={fill(to.where, { company: service.company, country: countryName(to, service.country) })}
       data-testid={`outside-eu-badge-${service.id}`}
     >
       {to.leavesEu}
     </SoftBadge>
+  );
+}
+
+/**
+ * On an integration's page: a line saying its service is switched off in
+ * Services outside the EU (linked), so it can't be connected until someone
+ * turns it on there. Nothing while it is on, for an EU service, or where the
+ * install doesn't enforce the opt-in.
+ */
+export function OutsideEuSwitchedOff(props: Readonly<{ code: string; className?: string }>) {
+  return hasOutsideEuServices() ? <SwitchedOffLine {...props} /> : null;
+}
+
+function SwitchedOffLine({ code, className }: Readonly<{ code: string; className?: string }>) {
+  const { t } = useI18n();
+  const to = t.settings.outsideEu;
+  const { data } = useOutsideEuServices();
+  const service = useOutsideEuServiceFor(code);
+  if (!service || service.enabled) return null;
+  const [before, after = ''] = (data?.canManage ? to.notice.switchedOff : to.notice.switchedOffReadOnly).split('{link}');
+  return (
+    <p className={cn('text-sm text-amber-600 dark:text-amber-400', className)} data-testid={`outside-eu-off-${service.id}`}>
+      {before}
+      <Link href={OUTSIDE_EU_SETTINGS_PATH} className="font-medium underline underline-offset-4">
+        {to.notice.link}
+      </Link>
+      {after}
+    </p>
   );
 }
 

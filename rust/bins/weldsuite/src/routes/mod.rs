@@ -1160,6 +1160,13 @@ fn call(router: Router<AppState>, state: &AppState) -> Router<AppState> {
                 events: call.events.clone(),
             });
     }
+    // The timers of an inbound call on a carrier number: ring rounds, the
+    // join deadline, the voicemail's end.
+    if call.jobs.is_some() && call.worker.is_some() {
+        for job in weldsuite_call::InboundJob::all(&call) {
+            state.infra.job_registry.register(job);
+        }
+    }
     router.merge(weldsuite_call::router(call, &state.permissions))
 }
 
@@ -1223,6 +1230,20 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
         recordings: state.infra.files.clone(),
         ai: state.ai.clone().filter(weldsuite_ai::Ai::enabled),
         jobs: Some(Arc::clone(&state.infra.jobs)),
+        worker: shared_outbound().and_then(|http| {
+            weldsuite_video_rooms::HttpCallWorker::from_env(|name| std::env::var(name).ok(), http)
+                .map(|worker| {
+                    Arc::new(worker) as Arc<dyn weldsuite_ports::call_worker::DynCallWorker>
+                })
+        }),
+        worker_secret: std::env::var("CALL_WORKER_SECRET")
+            .ok()
+            .map(|secret| secret.trim().to_owned())
+            .filter(|secret| !secret.is_empty()),
+        server_url: std::env::var("CALL_SERVER_URL")
+            .ok()
+            .map(|url| url.trim().to_owned())
+            .filter(|url| !url.is_empty()),
     }
 }
 

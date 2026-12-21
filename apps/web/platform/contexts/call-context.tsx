@@ -3,12 +3,19 @@ import { createContext, useContext, useState, ReactNode, useCallback, useRef, us
 import { appApi } from '@/lib/api/app-api-browser-client';
 import { useBeforeSignOut } from '@/lib/auth';
 import { isCallableNumber } from '@/lib/telephony/number-status';
+import {
+  answerDeskPhoneCall,
+  declineDeskPhoneCall,
+  deskPhoneAnswerFailure,
+} from '@/lib/api/domains/desk-phone-calls';
 import { joinLiveKitCall, type LiveKitCallMedia, type LiveKitCallSession } from './livekit-call-session';
 
 // Outbound WeldCall calls run on one of two engines, chosen per call by the
 // create-call response: LiveKit (`media.engine`, ./livekit-call-session.ts) or
 // the browser's Telnyx client (a response without `media`). Inbound WeldDesk
-// calls still ring the Telnyx client.
+// calls on carrier numbers ring through the realtime `phone.incoming` event
+// (engine `livekit`): answering claims the call on the server and joins its
+// room. Other inbound calls ring the Telnyx client.
 
 // Telnyx WebRTC types (dynamically imported)
 /** The call a notification carries: the SDK's call object, of which only the parts read here are typed. */
@@ -90,7 +97,12 @@ export type VoipCredential = 'shared' | 'member';
 export type VoipConnectionState = 'idle' | 'connecting' | 'ready' | 'closed' | 'error';
 
 /** Why answering a ringing call did not work; the UI words each one (the context holds no translations). */
-export type AcceptIncomingError = 'not_ringing' | 'microphone_denied' | 'microphone_unavailable' | 'answer_failed';
+export type AcceptIncomingError =
+  | 'not_ringing'
+  | 'answered_elsewhere'
+  | 'microphone_denied'
+  | 'microphone_unavailable'
+  | 'answer_failed';
 
 /** An inbound call ringing this browser, before it is answered. */
 export interface IncomingCallState {
@@ -102,6 +114,14 @@ export interface IncomingCallState {
 }
 
 /** What the platform knows about an inbound caller, kept on the call once it is answered. */
+/** An inbound call on LiveKit that rings this browser (the realtime `phone.incoming` event). */
+export interface LiveKitIncomingCall extends InboundCallDetails {
+  /** The WeldCall call row (its answer route and its room). */
+  callId: string;
+  /** The caller's number. */
+  fromNumber: string;
+}
+
 export interface InboundCallDetails {
   /** The WeldCall call row. */
   callId?: string | null;
@@ -179,6 +199,14 @@ interface CallContextType {
   incomingCall: IncomingCallState | null;
   acceptIncomingCall: (details?: InboundCallDetails) => Promise<{ success: boolean; error?: AcceptIncomingError }>;
   declineIncomingCall: () => void;
+  /**
+   * Answers an inbound call on LiveKit: checks the microphone, claims the
+   * call on the server and joins its room. A refused claim (answered by a
+   * colleague, no longer ringing) is reported as an error, never a call.
+   */
+  acceptLiveKitIncomingCall: (call: LiveKitIncomingCall) => Promise<{ success: boolean; error?: AcceptIncomingError }>;
+  /** Declines an inbound call on LiveKit for this member only; the others keep ringing. */
+  declineLiveKitIncomingCall: (callId: string) => void;
   initialDialerNumber: string;
   setInitialDialerNumber: (number: string) => void;
 }
@@ -932,6 +960,89 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
     }
   }, [clearIncoming, trackCall]);
 
+  const declineLiveKitIncomingCall = useCallback((callId: string) => {
+    void declineDeskPhoneCall(callId).catch((error: unknown) => {
+      // The ring is dropped here either way; the server stops it at its deadline.
+      console.error('[LiveKit] Could not decline the call:', error);
+    });
+  }, []);
+
+  const acceptLiveKitIncomingCall = useCallback(async (
+    incoming: LiveKitIncomingCall,
+  ): Promise<{ success: boolean; error?: AcceptIncomingError }> => {
+    // Answering needs the microphone: check before the call is claimed.
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(track => track.stop());
+    } catch (e) {
+      const error = e as Error;
+      console.error('[LiveKit] Microphone access failed:', error.name, error.message);
+      return { success: false, error: isMicrophoneDenied(error) ? 'microphone_denied' : 'microphone_unavailable' };
+    }
+
+    let media: LiveKitCallMedia;
+    try {
+      media = (await answerDeskPhoneCall(incoming.callId)).media;
+    } catch (error) {
+      return { success: false, error: deskPhoneAnswerFailure(error) };
+    }
+
+    const attempt: LiveKitCallAttempt = { callId: incoming.callId, cancelled: false, session: null };
+    liveKitCall.current = attempt;
+    isMutedRef.current = false;
+    onHoldRef.current = false;
+    setCallStreams(NO_STREAMS);
+    setCallState({
+      id: incoming.callId,
+      status: 'connecting',
+      direction: 'inbound',
+      inbound: incoming,
+      toNumber: incoming.fromNumber,
+      fromNumber: '',
+      startedAt: new Date(),
+      duration: 0,
+      isRecording: false,
+      isMuted: false,
+      isOnHold: false,
+      contactName: incoming.callerName ?? incoming.customerName ?? undefined,
+      customerName: incoming.customerName ?? undefined,
+      providerCallId: incoming.callId,
+    });
+    setIsMinimized(false);
+
+    try {
+      attempt.session = await joinLiveKitCall(media, remoteAudioRef.current, {
+        // The caller is already in the room: nothing to wait for but the join.
+        onStatus: () => undefined,
+        onStreams: (streams) => {
+          if (liveKitCall.current !== attempt) return;
+          setCallStreams(prev => prev.local === streams.local && prev.remote === streams.remote ? prev : streams);
+        },
+        onEnded: () => finishLiveKitCall(attempt),
+      });
+    } catch (error) {
+      if (attempt.cancelled) return { success: true };
+      console.error('[LiveKit] Failed to join the answered call:', error);
+      // No hangup request: the caller stays on the line and the server puts the call back in the queue.
+      if (liveKitCall.current === attempt) liveKitCall.current = null;
+      setCallState(prev => prev ? { ...prev, status: 'failed' } : null);
+      setCallStreams(NO_STREAMS);
+      setTimeout(() => {
+        setCallState(null);
+        setIsMinimized(false);
+      }, 5000);
+      return { success: false, error: 'answer_failed' };
+    }
+    if (attempt.cancelled) {
+      await attempt.session.disconnect();
+      return { success: true };
+    }
+    if (liveKitCall.current === attempt) {
+      setCallState(prev => prev?.status === 'connecting' ? { ...prev, status: 'connected', connectedAt: new Date() } : prev);
+    }
+    return { success: true };
+  }, [finishLiveKitCall]);
+
   const value = useMemo(
     () => ({
       isDialerOpen,
@@ -961,6 +1072,8 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
       incomingCall,
       acceptIncomingCall,
       declineIncomingCall,
+      acceptLiveKitIncomingCall,
+      declineLiveKitIncomingCall,
       initialDialerNumber,
       setInitialDialerNumber,
     }),
@@ -969,7 +1082,8 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
       toggleHold, sendDigits, isMinimized, setIsMinimized, callableNumbers, setPhoneNumbers,
       voipConfigured, setVoipConfigured, voiceToken, setVoiceToken, initializeVoip, resetVoip,
       isVoipReady, voipCredential, voipConnection, waitForVoipReady, incomingCall, acceptIncomingCall,
-      declineIncomingCall, initialDialerNumber, setInitialDialerNumber,
+      declineIncomingCall, acceptLiveKitIncomingCall, declineLiveKitIncomingCall, initialDialerNumber,
+      setInitialDialerNumber,
     ]
   );
 

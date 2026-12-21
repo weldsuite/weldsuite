@@ -150,6 +150,7 @@ export const navigation: Array<NavGroup> = [
     links: [
       { title: 'Workflows', href: '/workflows' },
       { title: 'Webhooks', href: '/webhooks' },
+      { title: 'Square', href: '/square' },
     ],
   },
   {

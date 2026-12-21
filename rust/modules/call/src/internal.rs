@@ -27,7 +27,7 @@ fn is_checkout_session_id(text: &str) -> bool {
 }
 
 /// `timingSafeEqualStr(a, b)`.
-fn same(a: &str, b: &str) -> bool {
+pub(crate) fn same(a: &str, b: &str) -> bool {
     a.len() == b.len()
         && a.bytes()
             .zip(b.bytes())

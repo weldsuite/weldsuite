@@ -22,6 +22,9 @@ fn aliased_module(object: &str) -> Option<&'static str> {
         // WeldDesk's BI connector: the OData feed of helpdesk tables.
         "odata" => Some("desk"),
         "quotes" => Some("crm"),
+        // The Square connector's calls (ADR INT-015). Integrations are core
+        // platform and never licence-gated (ADR INT-014).
+        "square" => Some("core"),
         _ => None,
     }
 }
@@ -171,6 +174,7 @@ mod tests {
         assert_eq!(module_for_external_path("/v1/people?limit=5").id, "crm");
         assert_eq!(module_for_external_path("/v1").id, "core");
         assert_eq!(module_for_external_path("/v1/app-storage/x").id, "core");
+        assert_eq!(module_for_external_path("/v1/square/payments").id, "core");
     }
 
     #[test]
@@ -179,6 +183,9 @@ mod tests {
         let own = crm.apps.as_ref().expect("gated")[0].clone();
         assert_eq!(missing_licensed_app(crm, std::slice::from_ref(&own)), None);
         assert_eq!(missing_licensed_app(crm, &[]), Some(own.as_str()));
+        // Integrations are never licence-gated (ADR INT-014), Square included.
+        let square = module_for_external_path("/v1/square/connection");
+        assert_eq!(missing_licensed_app(square, &[]), None);
         assert!(is_read_only_request_allowed(&Method::GET, "/v1/people"));
         assert!(!is_read_only_request_allowed(&Method::POST, "/v1/people"));
         assert!(is_read_only_request_allowed(&Method::POST, "/v1/search/x"));

@@ -18,6 +18,7 @@ import { ReportLayout } from '../components/report-layout';
 import { SignalResultView } from '../components/results/signal-result';
 import { SavedReportNotices } from '../components/saved-report-notices';
 import { useSavedReport } from '../components/use-saved-report';
+import { withCarriedOver } from '../lib/analysis-kinds';
 import { defaultReportName, emptySignalDraft, isSignalReady, signalDraftFromSpec, type SignalDraft } from '../lib/builders';
 import { csvFilename } from '../lib/csv';
 import { parseRange, useDateRange } from '../lib/date-range';
@@ -32,7 +33,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
   const { t, format } = useI18n();
   const tx = t.weldpanel.explore.signal;
   const [range, setRange] = useDateRange();
-  const [draft, setDraft] = useState<SignalDraft>(emptySignalDraft);
+  const [draft, setDraft] = useState<SignalDraft>(() => withCarriedOver(emptySignalDraft()));
 
   const saved = useSavedReport({
     kind: 'signal',
@@ -58,6 +59,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
 
   return (
     <ReportLayout
+      draft={draft}
       title={tx.title}
       actions={<ReportTools projectId={projectId} report={saved.wrongKindPath ? null : saved.report} />}
       controls={<ReportSaveButtons projectId={projectId} spec={ready ? spec : null} report={saved.wrongKindPath ? null : saved.report} defaultName={defaultReportName(draft.goal.event)} onSaved={saved.open} />}
@@ -173,7 +175,7 @@ export default function SignalPage() {
   const { t } = useI18n();
   const tx = t.weldpanel.explore.signal;
   return (
-    <AnalyticsListPage title={tx.title} skeleton={<PanelReportSkeleton />}>
+    <AnalyticsListPage title={tx.title} skeleton={<PanelReportSkeleton />} inReports>
       {(project) => (
         <PanelDefinitionsProvider key={project.id} projectId={project.id}>
           <Builder projectId={project.id} />

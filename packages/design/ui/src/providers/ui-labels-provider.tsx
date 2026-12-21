@@ -4,6 +4,7 @@ import * as React from "react"
 import type { Locale } from "date-fns"
 import {
   ANALYTICS_RANGE_PICKER_LABELS,
+  AUDIO_CLIP_INPUT_LABELS,
   AS_OF_STAMP_LABELS,
   AUTOCOMPLETE_LABELS,
   BREADCRUMB_LABELS,
@@ -25,6 +26,7 @@ import {
   MULTI_SELECT_LABELS,
   NUMBER_INPUT_LABELS,
   PAGE_TABS_LABELS,
+  SAVE_BAR_LABELS,
   SIDEBAR_LABELS,
   SIDEBAR_USER_MENU_LABELS,
   TIME_PICKER_LABELS,
@@ -81,6 +83,7 @@ export interface UiLabels {
   }
   analyticsRangePicker: typeof ANALYTICS_RANGE_PICKER_LABELS
   asOfStamp: typeof AS_OF_STAMP_LABELS
+  audioClipInput: typeof AUDIO_CLIP_INPUT_LABELS
   autocomplete: typeof AUTOCOMPLETE_LABELS
   breadcrumb: typeof BREADCRUMB_LABELS
   colorPicker: typeof COLOR_PICKER_LABELS
@@ -101,6 +104,7 @@ export interface UiLabels {
   multiSelect: typeof MULTI_SELECT_LABELS
   numberInput: typeof NUMBER_INPUT_LABELS
   pageTabs: typeof PAGE_TABS_LABELS
+  saveBar: typeof SAVE_BAR_LABELS
   sidebar: typeof SIDEBAR_LABELS
   sidebarUserMenu: typeof SIDEBAR_USER_MENU_LABELS
   timePicker: typeof TIME_PICKER_LABELS
@@ -137,6 +141,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
   },
   analyticsRangePicker: ANALYTICS_RANGE_PICKER_LABELS,
   asOfStamp: AS_OF_STAMP_LABELS,
+  audioClipInput: AUDIO_CLIP_INPUT_LABELS,
   autocomplete: AUTOCOMPLETE_LABELS,
   breadcrumb: BREADCRUMB_LABELS,
   colorPicker: COLOR_PICKER_LABELS,
@@ -157,6 +162,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
   multiSelect: MULTI_SELECT_LABELS,
   numberInput: NUMBER_INPUT_LABELS,
   pageTabs: PAGE_TABS_LABELS,
+  saveBar: SAVE_BAR_LABELS,
   sidebar: SIDEBAR_LABELS,
   sidebarUserMenu: SIDEBAR_USER_MENU_LABELS,
   timePicker: TIME_PICKER_LABELS,
@@ -168,6 +174,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
 export const UI_LABEL_GROUPS = [
   "analyticsRangePicker",
   "asOfStamp",
+  "audioClipInput",
   "autocomplete",
   "breadcrumb",
   "colorPicker",
@@ -188,6 +195,7 @@ export const UI_LABEL_GROUPS = [
   "multiSelect",
   "numberInput",
   "pageTabs",
+  "saveBar",
   "sidebar",
   "sidebarUserMenu",
   "timePicker",

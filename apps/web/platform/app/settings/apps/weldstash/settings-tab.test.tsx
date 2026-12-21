@@ -128,17 +128,16 @@ describe('SettingsTab', () => {
     expect(screen.getByRole('switch')).toBeChecked();
   });
 
-  it('keeps Save disabled until something changed, then saves the new values', async () => {
+  it('shows Save only once something changed, then saves the new values', async () => {
     const user = userEvent.setup();
     render(<SettingsTab />);
-    const save = screen.getByRole('button', { name: 'Save settings' });
-    expect(save).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Save settings' })).not.toBeInTheDocument();
 
     const lookback = screen.getByLabelText('Look back');
     await user.clear(lookback);
     await user.type(lookback, '180');
     await user.click(screen.getByRole('switch'));
-    await user.click(save);
+    await user.click(screen.getByRole('button', { name: 'Save settings' }));
 
     expect(env.update).toHaveBeenCalledWith(
       expect.objectContaining({ lookbackDays: 180, replenishmentEnabled: false, defaultServiceLevel: 0.95, runHourUtc: 2 }),

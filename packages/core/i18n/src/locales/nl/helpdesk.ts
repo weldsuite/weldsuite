@@ -43,6 +43,7 @@ export const helpdesk = {
         endedAnsweredElsewhere: 'Aangenomen door een collega',
         endedCallerHungUp: 'De beller heeft opgehangen',
         endedTimeout: 'Het gesprek is niet op tijd aangenomen',
+        endedDeclined: 'Je hebt het gesprek geweigerd',
         notificationBody: '{caller} belt',
         titleCue: 'Inkomend gesprek',
       },
@@ -92,6 +93,8 @@ export const helpdesk = {
         voicemail: 'Voicemail',
         voicemailLength: '{seconds} s',
         voicemailUnavailable: 'De opname is niet beschikbaar.',
+        voicemailPlay: 'Voicemail afspelen',
+        voicemailLoading: 'Opname wordt geladen...',
       },
     },
     // WeldFlow-taken die vanuit een ticket zijn gemaakt (detailpaneel in de inbox).
@@ -106,6 +109,23 @@ export const helpdesk = {
       unassigned: 'Niet toegewezen',
       openTask: 'Taak openen',
       latestCustomerMessage: 'Laatste bericht van de klant',
+    },
+
+    businessHours: {
+      title: 'Openingstijden',
+      description: 'De openingstijden van je helpdesk. SLA-beleid op "Openingstijden van de helpdesk" telt alleen de tijd binnen deze uren.',
+      hoursTitle: 'Openingstijden',
+      hoursDescription: 'De dagen en tijden waarop je team bereikbaar is, in één tijdzone, en de dagen dat het gesloten is.',
+      notSet: {
+        title: 'Er zijn geen openingstijden ingesteld',
+        description: 'Zolang je ze niet opslaat, telt SLA-beleid op "Openingstijden van de helpdesk" de klok rond, ook nachten, weekenden en feestdagen.',
+      },
+      slaNote: 'Beleid kiest welke uren meetellen onder',
+      slaLink: 'SLA-beleid',
+      save: 'Opslaan',
+      saved: 'Openingstijden opgeslagen',
+      saveError: 'De openingstijden konden niet worden opgeslagen',
+      loadError: 'De openingstijden konden niet worden geladen',
     },
 
     // Impact × urgentie → prioriteit (Instellingen > Apps > WeldDesk > Prioriteitsmatrix, en het detailpaneel in de inbox).
@@ -408,6 +428,10 @@ export const helpdesk = {
             description: 'Stel openingstijden en feestdagen in voor alleen dit beleid.',
           },
         },
+        workspaceSet: 'Deze uren komen uit de openingstijden van de helpdesk.',
+        workspaceNotSet: 'Er zijn nog geen openingstijden voor de helpdesk ingesteld, dus dit beleid telt de klok rond totdat je ze instelt.',
+        workspaceLinkEdit: 'Openingstijden bewerken',
+        workspaceLinkSet: 'Openingstijden instellen',
         timezone: 'Tijdzone',
         closed: 'Gesloten',
         from: 'Opent',
@@ -4025,8 +4049,8 @@ export const helpdesk = {
         ring: 'Bij "Medewerkers laten bellen" hoort de beller een beltoon terwijl de browsers van alle beschikbare medewerkers tegelijk overgaan. Wie het eerst opneemt, krijgt het gesprek.',
         takeCalls: 'Medewerkers nemen gesprekken aan door "Gesprekken aannemen" in de inbox aan te zetten. Heeft niemand dat aan, dan start de actie bij "Als niemand opneemt" meteen; anders na de maximale wachttijd.',
         voicemail: 'Een voicemail komt met de opname op het telefoongesprek in de inbox te staan.',
-        metering: 'Wachtminuten tellen mee zoals gespreksminuten.',
-        voice: 'Begroetingen en keuzeteksten worden voorgelezen door een synthetische stem in de taal die je kiest.',
+        metering: 'Op nummers die je in WeldCall koopt, kost gesprekstijd een vast tarief zodra een medewerker opneemt. Op Telnyx-nummers tellen wachtminuten mee zoals gespreksminuten.',
+        voice: 'Op nummers die je in WeldCall koopt, neem je de begroetingen en keuzeteksten zelf op. Op Telnyx-nummers worden ze voorgelezen door een synthetische stem in de taal die je kiest.',
       },
       list: {
         edit: 'Route bewerken',
@@ -4048,6 +4072,8 @@ export const helpdesk = {
         choiceNames: { agents: 'Medewerkers', voicemail: 'Voicemail', ai_agent: 'AI-agent', forward: 'Doorverbinden' },
         minutes: '{count} min',
         seconds: '{count} sec',
+        recordedGreeting: 'opgenomen begroeting',
+        recordedPrompt: 'opgenomen keuzetekst',
       },
       editor: {
         title: 'Route van {name}',
@@ -4074,6 +4100,12 @@ export const helpdesk = {
         ai_agent: 'Een AI-spraakagent neemt het gesprek aan.',
         forward: 'Het gesprek wordt doorverbonden naar een ander nummer.',
         hangup: 'Het gesprek wordt niet beantwoord.',
+      },
+      audio: {
+        greetingHint: 'Wordt afgespeeld wanneer het gesprek binnenkomt, voordat de medewerkers overgaan. Laat leeg om niets af te spelen.',
+        voicemailHint: 'Wordt afgespeeld voor de piep. Laat leeg om direct naar de piep te gaan.',
+        menuPromptHint: 'Wordt afgespeeld voor de keuzes, bijvoorbeeld "Druk 1 voor verkoop, 2 voor support." Een toetsenmenu op een carriernummer heeft een opgenomen keuzetekst nodig.',
+        inboundUnavailable: 'Inkomende gesprekken op carriernummers zijn op deze server niet ingesteld, dus begroetingen kunnen nog niet worden opgenomen.',
       },
       fields: {
         action: 'Als iemand belt',
@@ -4148,6 +4180,7 @@ export const helpdesk = {
         fallbackInvalid: 'Kies een van de keuzes, of hang op.',
         choicesRange: 'Voeg tussen 1 en 9 keuzes toe.',
         languageInvalid: 'Gebruik een taalcode zoals en-US of nl-NL.',
+        recordingRequired: 'Neem een keuzetekst voor het menu op.',
         invalid: 'Deze waarde is niet geldig.',
       },
     },

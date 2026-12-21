@@ -927,6 +927,8 @@ export const admin = {
     moderationGroup: 'Moderation',
     tenantsGroup: 'Tenants',
     allWorkspaces: 'All Workspaces',
+    users: 'Users',
+    allUsers: 'All users',
     consoleName: 'WeldSuite Admin',
     pageTitle: 'WeldSuite Admin',
     pageDescription: 'WeldSuite internal administration',
@@ -1610,6 +1612,69 @@ export const admin = {
     },
   },
 
+  /** The Users screens: every account on the install, with the workspaces it belongs to. */
+  users: {
+    title: 'Users',
+    description: 'Every account on this install, newest first, with the workspaces it belongs to or is invited to.',
+    stats: {
+      shown: 'Users shown',
+      withWorkspace: 'With a workspace',
+      withoutWorkspace: 'Without a workspace',
+      deactivated: 'Deactivated',
+    },
+    searchLabel: 'Search users',
+    searchPlaceholder: 'Search by name, email or user id…',
+    search: 'Search',
+    /** The list's table caption, for screen readers. */
+    caption: 'Users and their workspaces',
+    columns: {
+      user: 'User',
+      status: 'Status',
+      workspaces: 'Workspaces',
+      created: 'Created',
+    },
+    empty: 'No users yet.',
+    emptySearch: 'No users match “{search}”.',
+    limitNote: {
+      one: 'Showing the newest user. Search to find others.',
+      other: 'Showing the newest {count} users. Search to find others.',
+    },
+    states: {
+      active: 'Active',
+      deactivated: 'Deactivated',
+    },
+    noWorkspaces: 'No workspaces',
+    moreWorkspaces: {
+      one: '+{count} more',
+      other: '+{count} more',
+    },
+    /** Marks a workspace chip whose invite is not accepted yet. */
+    invited: 'invited',
+    /** Marks a workspace chip of a deleted workspace. */
+    deleted: 'deleted',
+    noPlan: 'No plan',
+    /** Membership roles without their `org:` prefix; others are shown capitalised. */
+    roles: {
+      owner: 'Owner',
+      admin: 'Admin',
+      member: 'Member',
+    } as Record<string, string>,
+    allUsers: 'All users',
+    created: 'Created {date}',
+    detailStats: {
+      workspaces: 'Workspaces',
+      manages: 'Owner or admin',
+      pending: 'Pending invites',
+    },
+    workspacesHeading: 'Workspaces',
+    noMemberships: 'This user belongs to no workspace and has no open invites.',
+    joined: 'Joined {date}',
+    invitedOn: 'Invited {date}',
+    /** Marks a Mollie seat price that differs from the plan's list price. */
+    custom: 'Custom',
+    listPrice: 'List price {amount}',
+  },
+
   /** The install licence page (ADR OPS-028): what the licence allows, and applying a new one. */
   licence: {
     title: 'Install licence',
@@ -1984,9 +2049,71 @@ export const admin = {
         notFound: 'Workspace not found.',
       },
     },
+    /** Change plan (ADR BILL-021): another plan at a staff price, or a comp. */
+    planDialog: {
+      title: 'Change plan',
+      description: 'Move {workspace} to another plan, number of seats or price, or make it free.',
+      modeLabel: 'How the workspace pays',
+      modes: {
+        paid: 'Paid through Mollie',
+        comp: 'Free (comp)',
+      },
+      current: 'Now on {plan}, {seats} seats at {amount}.',
+      plan: 'Plan',
+      seats: 'Seats',
+      seatsHint: 'At least {min}, one for each member.',
+      seatsHintMax: 'From {min}, one for each member, to {max}, the most this plan allows.',
+      price: 'Price per seat per {interval} (EUR, excl. VAT)',
+      onRequest: 'This plan has no list price.',
+      listPrice: 'List price: {amount}.',
+      when: 'The plan and seats change now. Nothing is charged or refunded for the current period: the renewal on {date} charges this price, and so does every renewal after it until the plan or billing cycle changes.',
+      cycleStays: 'The workspace stays on {cycle} billing.',
+      scheduledDropped: 'The change the customer scheduled for {date} is dropped.',
+      undoesCancel: 'The workspace is set to cancel at the end of the period; this keeps it running.',
+      submit: 'Change plan',
+      success: '{workspace} is now on {plan}.',
+      paidBlocked: {
+        notPaying: 'This workspace doesn’t pay through Mollie, so it has no paid plan to change. Comp it, or let the customer check out first.',
+        pastDue: 'This workspace has an open charge. Settle it (weldsuite admin billing retry-now) before changing its plan.',
+        comped: 'This workspace is comped. End the comp before changing its paid plan.',
+      },
+      comp: {
+        explain: 'A comp makes the workspace free: nothing is charged while it runs, and the plan’s credits still come.',
+        replaces: 'This replaces the comp it has now.',
+        keepsPaidPlan: 'It keeps {plan} with {seats} seats; renewals charge nothing while the comp runs.',
+        until: 'Free until (optional)',
+        untilHint: 'YYYY-MM-DD. Leave it empty to keep the workspace free until you end the comp.',
+        submit: 'Comp workspace',
+        success: 'Workspace comped.',
+      },
+      endComp: {
+        title: 'End comp',
+        descriptionPaying: 'The comp ends now and the workspace pays through Mollie again from its next renewal.',
+        descriptionFree: 'The comp ends now. There is no paid subscription under it, so the plan ends as an unpaid plan does.',
+        submit: 'End comp',
+        success: 'Comp ended.',
+      },
+      errors: {
+        plan: 'Pick a plan.',
+        seats: 'Enter a whole number of seats.',
+        tooFewSeats: 'It needs at least {min} seats for the members and open invitations it has.',
+        tooManySeats: 'This plan allows at most {max} seats.',
+        seatRange: 'Pick between {min} and {max} seats.',
+        price: 'Enter an amount such as 20, 19.50 or 0.',
+        priceTooHigh: 'A seat can cost at most {max}.',
+        unchanged: 'That is already its plan, seats and price.',
+        until: 'Enter a date after today, as YYYY-MM-DD.',
+        notEur: 'This workspace isn’t billed in EUR, so its plan can’t be changed here.',
+        planUnavailable: 'That plan can’t be sold at a price. Pick a paid plan in EUR.',
+        notFound: 'Workspace not found.',
+      },
+    },
     /** Labels for this card's entries in the workspace's activity log. */
     activity: {
       'workspace.billing.seat_price': 'Seat price changed',
+      'workspace.billing.plan': 'Plan changed',
+      'workspace.billing.comp': 'Comped',
+      'workspace.billing.uncomp': 'Comp ended',
     } as Record<string, string>,
     methods: {
       creditcard: 'Card',
@@ -2009,16 +2136,17 @@ export const admin = {
       reminded: 'Billing owners last reminded on {date}.',
     },
     cli: {
-      intro: 'Other changes run from the CLI, not from this console. Each command runs in the server pod:',
+      intro: 'Every billing change also runs from the CLI; refunds and retries only there. Each command runs in the server pod:',
       show: 'plan, seats, the Mollie account and the latest charges',
       comp: 'a complimentary plan: nothing is charged, the plan’s credits still come',
       uncomp: 'ends the comp now',
+      plan: 'another plan or number of seats at a price you choose, charged from the next renewal',
       refund: 'refunds a paid charge through Mollie; make the credit note in WeldBooks',
       retryNow: 'charges the open charge of a past-due workspace on its mandate again',
     },
     /** The one-line hint where the Stripe actions would be. */
     readOnlyHint:
-      'On this edition the seat price is adjusted on the Mollie billing card; other billing changes run from the CLI (weldsuite admin billing comp, uncomp, refund or retry-now).',
+      'On this edition Change plan moves the workspace to another plan or price, or comps it, and the seat price is adjusted on the Mollie billing card; refunds and retries run from the CLI (weldsuite admin billing refund or retry-now).',
     history: {
       mollie: 'Mollie',
       weldbooks: 'WeldBooks',

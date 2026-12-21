@@ -1,12 +1,11 @@
 import { useEffect, useId, useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import type { BoundSettings } from '@weldsuite/app-api-client/schemas/bound';
 import { useCan } from '@weldsuite/permissions/react';
-import { Button } from '@weldsuite/ui/components/button';
+import { FloatingSaveBar } from '@weldsuite/ui/components/floating-save-bar';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FormField } from '@weldsuite/ui/components/form-field';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
@@ -132,7 +131,7 @@ export function GeneralTab() {
   });
 
   return (
-    <form onSubmit={submit} noValidate className="max-w-3xl space-y-10">
+    <form id="weldbound-settings" onSubmit={submit} noValidate className="max-w-3xl space-y-10">
       {!canUpdate && <InfoBanner variant="info">{ts.readOnly}</InfoBanner>}
 
       <fieldset disabled={!canUpdate || update.isPending} className="min-w-0 space-y-10 border-0 p-0">
@@ -329,10 +328,13 @@ export function GeneralTab() {
       </fieldset>
 
       {canUpdate && (
-        <Button type="submit" disabled={update.isPending || !form.formState.isDirty}>
-          {update.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {ts.save}
-        </Button>
+        <FloatingSaveBar
+          formId="weldbound-settings"
+          dirty={form.formState.isDirty}
+          saving={update.isPending}
+          onCancel={() => reset()}
+          saveLabel={ts.save}
+        />
       )}
     </form>
   );

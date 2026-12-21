@@ -2,6 +2,8 @@
 // (src/components/Search.tsx loads it when the dialog opens). Each page gives
 // its title, its h2 sections and their paragraphs; the anchors are slugified
 // the way src/mdx/rehype.mjs gives the headings their ids.
+// `virtual:api-docs-pages` is every page's title and description, for the
+// server's llms.txt (src/lib/site-files.ts), so it loads no page to list them.
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
@@ -53,6 +55,70 @@ export function searchSections(source: string): Array<SearchSection> {
   return sections
 }
 
+/** A page's title and description, as `virtual:api-docs-pages` gives them. */
+export type PageSummary = { title?: string; description?: string }
+
+type EstreeNode = {
+  type?: string
+  name?: string
+  value?: unknown
+  key?: EstreeNode
+  init?: EstreeNode
+  id?: EstreeNode
+  declaration?: EstreeNode
+  declarations?: Array<EstreeNode>
+  properties?: Array<EstreeNode>
+}
+
+/** The object of `export const metadata = { … }` in one ESM statement, if that is what it is. */
+function metadataObject(statement: EstreeNode): EstreeNode | undefined {
+  if (statement.type !== 'ExportNamedDeclaration') return undefined
+  const declarator = statement.declaration?.declarations?.find((one) => one.id?.name === 'metadata')
+  return declarator?.init?.type === 'ObjectExpression' ? declarator.init : undefined
+}
+
+/** A property's string literal, trimmed, or nothing (a property's value is a node). */
+function stringValue(property: EstreeNode): string | undefined {
+  const node = property.value as EstreeNode | undefined
+  const value = node?.type === 'Literal' ? node.value : undefined
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined
+}
+
+/** The string `title` and `description` of a page's `metadata` export, or none. */
+function metadataOf(tree: ReturnType<typeof processor.parse>): PageSummary {
+  const summary: PageSummary = {}
+  visit(tree, 'mdxjsEsm', (node) => {
+    const program = (node.data as { estree?: { body?: Array<EstreeNode> } } | undefined)?.estree
+    const properties = (program?.body ?? []).flatMap((statement) => metadataObject(statement)?.properties ?? [])
+    for (const property of properties) {
+      const key = property.key?.name
+      const value = stringValue(property)
+      if ((key === 'title' || key === 'description') && value) summary[key] = value
+    }
+  })
+  return summary
+}
+
+/** The first sentence of a paragraph: up to a full stop followed by a capital. */
+function firstSentence(text: string): string {
+  const flat = text.replaceAll(/\s+/g, ' ').trim()
+  return /^.+?[.!?](?=\s+[A-Z])/.exec(flat)?.[0] ?? flat
+}
+
+/**
+ * A page's title and description: its `metadata` export, else its h1 and the
+ * first sentence of the paragraph under it (the lead).
+ */
+export function pageSummary(source: string): PageSummary {
+  const metadata = metadataOf(processor.parse(source))
+  const [title, , paragraphs] = searchSections(source)[0] ?? []
+  const lead = paragraphs?.find((paragraph) => paragraph.trim() !== '')
+  return {
+    title: metadata.title ?? (title?.trim() || undefined),
+    description: metadata.description ?? (lead ? firstSentence(lead) : undefined),
+  }
+}
+
 /** Every page under the content folder, with its URL, in a stable order. */
 export function listPages(dir: string): Array<{ file: string; url: string }> {
   return readdirSync(dir, { recursive: true, encoding: 'utf8' })
@@ -63,6 +129,15 @@ export function listPages(dir: string): Array<{ file: string; url: string }> {
 
 const SEARCH_MODULE = 'virtual:api-docs-search'
 const RESOLVED_SEARCH_MODULE = `\0${SEARCH_MODULE}`
+const PAGES_MODULE = 'virtual:api-docs-pages'
+const RESOLVED_PAGES_MODULE = `\0${PAGES_MODULE}`
+
+/** Every page's title and description, by URL. */
+export function pagesSummary(dir: string): Record<string, PageSummary> {
+  return Object.fromEntries(
+    listPages(dir).map(({ file, url }) => [url, pageSummary(readFileSync(file, 'utf8'))]),
+  )
+}
 
 function searchModule(dir: string): string {
   const data = listPages(dir).map(({ file, url }) => ({
@@ -122,21 +197,28 @@ export function searchIndex({ contentDir }: { contentDir: string }): Plugin {
   return {
     name: 'api-docs-search',
     resolveId(id) {
-      return id === SEARCH_MODULE ? RESOLVED_SEARCH_MODULE : undefined
+      if (id === SEARCH_MODULE) return RESOLVED_SEARCH_MODULE
+      if (id === PAGES_MODULE) return RESOLVED_PAGES_MODULE
+      return undefined
     },
     load(id) {
-      if (id !== RESOLVED_SEARCH_MODULE) return undefined
+      if (id !== RESOLVED_SEARCH_MODULE && id !== RESOLVED_PAGES_MODULE) return undefined
       for (const { file } of listPages(dir)) {
         this.addWatchFile(file)
       }
+      if (id === RESOLVED_PAGES_MODULE) {
+        return `export const pages = ${JSON.stringify(pagesSummary(dir))}`
+      }
       return searchModule(dir)
     },
-    // A page's text is in the index too: a change rebuilds the index.
+    // A page's text is in the index and the page list too: a change rebuilds both.
     hotUpdate({ file }) {
       if (!isPage(file)) return
-      const search = this.environment.moduleGraph.getModuleById(RESOLVED_SEARCH_MODULE)
-      if (search) {
-        this.environment.moduleGraph.invalidateModule(search)
+      for (const id of [RESOLVED_SEARCH_MODULE, RESOLVED_PAGES_MODULE]) {
+        const module = this.environment.moduleGraph.getModuleById(id)
+        if (module) {
+          this.environment.moduleGraph.invalidateModule(module)
+        }
       }
     },
   }

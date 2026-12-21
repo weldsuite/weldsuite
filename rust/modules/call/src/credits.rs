@@ -194,6 +194,36 @@ pub(crate) async fn settle_call_at(
     extra: (&str, Value),
     user_id: Option<&str>,
 ) -> Result<(i64, String), String> {
+    settle_call_keyed(
+        master,
+        workspace_id,
+        call_id,
+        "",
+        duration_secs,
+        rate,
+        extra,
+        user_id,
+    )
+    .await
+}
+
+/// [`settle_call_at`] under its own ledger key, `voip:{call}{key_suffix}`: a
+/// second charge on one call (an inbound call's forward leg, `:fwd`) that the
+/// call's own settlement does not stand in for.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "the ledger entry's parts, as settle_call_at takes them"
+)]
+pub(crate) async fn settle_call_keyed(
+    master: &PgPool,
+    workspace_id: &str,
+    call_id: &str,
+    key_suffix: &str,
+    duration_secs: i64,
+    rate: Hundredths,
+    extra: (&str, Value),
+    user_id: Option<&str>,
+) -> Result<(i64, String), String> {
     let minutes = (duration_secs.max(0) + 59) / 60;
     let cost = cost_of(rate, duration_secs);
     if cost <= 0 {
@@ -205,7 +235,7 @@ pub(crate) async fn settle_call_at(
         workspace_id,
         amount: cost,
         service_type: Some("voip_call"),
-        idempotency_key: Some(format!("voip:{call_id}")),
+        idempotency_key: Some(format!("voip:{call_id}{key_suffix}")),
         reference_id: Some(call_id),
         reference_type: Some("voip_call"),
         description: Some(format!("VoIP call ({minutes} min)")),

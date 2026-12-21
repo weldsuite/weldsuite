@@ -26,7 +26,7 @@ import { ConversationList } from './conversation-list';
 import { useRememberLastConversation } from '../hooks/use-last-weldchat-page';
 import { threadAfterChannelChange, threadMessageIdFor, type OpenThread } from '../lib/thread-state';
 import { sidePanelChannelId } from '../lib/side-panel';
-import { isInlineCall as isInlineCallFor } from '../lib/inline-call';
+import { isInlineCall as isInlineCallFor, openConversationChannelId } from '../lib/inline-call';
 import { ChatContext, requestComposerFocus, type RightPanel, type ReplyTo, type EditingMessage, type ChatFilters } from './chat-context';
 import { useEntitySheet } from '@/components/entity-sheet/use-entity-sheet';
 import { useObjectPanel } from '@/components/object-panel';
@@ -36,6 +36,14 @@ export { useChatContext, type ReplyTo, type EditingMessage } from './chat-contex
 
 /** Width of the conversation list beside an open chat: WeldMail's message list's. */
 const CONVERSATION_LIST_WIDTH = 420;
+
+/**
+ * While a call is shown, the conversation list steps aside when the chat area
+ * is narrower than this container size (72rem): beside the 420px list the
+ * call keeps at least ~730px, enough for the stage and the controls. In a
+ * narrower window the call takes the whole area instead of being squeezed.
+ */
+const LIST_HIDDEN_DURING_CALL_BELOW = '6xl';
 
 export function ChatLayoutClient({ children }: Readonly<{ children: ReactNode }>) {
   const t = getTranslations('weldchat');
@@ -115,9 +123,11 @@ export function ChatLayoutClient({ children }: Readonly<{ children: ReactNode }>
   const { isOpen: isEntitySheetOpen } = useEntitySheet();
 
   const { status: callStatus, channelId: callChannelId, isFullscreen: callFullscreen, isPiP: callPiP } = useWeldChatCall();
+  // A 1:1 DM's address holds the other person's id, not the DM's channel id,
+  // so compare the call with the conversation the page reports.
   const isInlineCall = isInlineCallFor(
     { status: callStatus, channelId: callChannelId, isFullscreen: callFullscreen, isPiP: callPiP },
-    currentChannelId,
+    openConversationChannelId({ currentChannelId, activeChannelId, isDmPage }),
   );
 
   // The member detail panel always starts closed.
@@ -289,7 +299,7 @@ export function ChatLayoutClient({ children }: Readonly<{ children: ReactNode }>
           <ChatHeader />
 
           <ModuleContent>
-            <ConversationListFrame pathname={pathname} hasConversation={!!currentChannelId}>
+            <ConversationListFrame pathname={pathname} hasConversation={!!currentChannelId} isInlineCall={isInlineCall}>
             <div className="@container relative flex flex-1 min-w-0 h-full overflow-hidden">
               <div className="flex-1 min-w-0 flex flex-col">{children}</div>
 
@@ -361,19 +371,23 @@ export function ChatLayoutClient({ children }: Readonly<{ children: ReactNode }>
 /**
  * The conversation list beside the chat, as WeldMail's message list sits
  * beside a message, on the pages that are conversations (and the WeldChat
- * home). On a phone the list fills the screen until a conversation is open.
+ * home). On a phone the list fills the screen until a conversation is open,
+ * and in a narrow window it makes room for a call (see
+ * LIST_HIDDEN_DURING_CALL_BELOW).
  */
 function ConversationListFrame({
   pathname,
   hasConversation,
+  isInlineCall,
   children,
-}: Readonly<{ pathname: string | null; hasConversation: boolean; children: ReactNode }>) {
+}: Readonly<{ pathname: string | null; hasConversation: boolean; isInlineCall: boolean; children: ReactNode }>) {
   if (!showsConversationList(pathname)) return <>{children}</>;
   return (
     <ListDetailLayout
       list={<ConversationList />}
       listWidth={CONVERSATION_LIST_WIDTH}
       isDetailSelected={hasConversation}
+      listHiddenBelow={isInlineCall ? LIST_HIDDEN_DURING_CALL_BELOW : undefined}
       className="bg-background"
       listClassName="bg-background"
     >

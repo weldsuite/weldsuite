@@ -1507,6 +1507,8 @@ mod tests {
             .collect();
         assert!(models.contains(&"anthropic/claude-sonnet-5-5"));
         assert!(models.contains(&"mistral/mistral-large-4-0"));
+        assert!(models.contains(&"mistral/mistral-5-0-nano"));
+        assert!(models.contains(&"mistral/mistral-5-0-flash"));
         assert!(!models.contains(&"openai/gpt-5"), "OpenAI isn't enabled");
         assert!(
             !models.contains(&"mistral/mistral-medium-3-5"),

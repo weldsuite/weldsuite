@@ -8,6 +8,10 @@
 //! - `registerPushToken` and `unregisterPushToken`: a native app's push and
 //!   call tokens, on the real tenant schema. Runs when
 //!   `WELDSUITE_TEST_TENANT_URL` is set.
+//! - `getAccountDeletionStatus` and `deleteAccount`: deleting the account
+//!   from a native app's settings, refused while a blocker remains, on the
+//!   real master schema with an identity provider in memory. Runs when
+//!   `WELDSUITE_TEST_MASTER_URL` is set.
 //!
 //! Each returns early without its database. `/config.json`, the file's
 //! other operation, is checked in `bins/weldsuite/src/server.rs`. The
@@ -16,17 +20,20 @@
 use std::sync::Arc;
 
 use axum::Router;
-use serde_json::json;
+use sea_orm::{ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter};
+use serde_json::{Value, json};
 use weldsuite_auth::AuthContext;
 use weldsuite_core_team::CoreTeamState;
 use weldsuite_db::{
     Keyring, PgPool, Tenant, TenantPermissionQueries, WorkspaceConfig, WorkspaceRestrictions,
-    Workspaces, master_pool,
+    Workspaces, master_pool, orm,
 };
 use weldsuite_events::{EntityEventPublisher, TaskTracker};
 use weldsuite_kit::ApiError;
 use weldsuite_kit::openapi_contract::{Contract, Endpoint};
 use weldsuite_permissions::PermissionGate;
+use weldsuite_ports::{Identity, IdentityCall, MemoryIdentity, Organization};
+use weldsuite_schema::master::user_workspaces;
 
 const USER: &str = "user_openapi_contract";
 
@@ -232,4 +239,140 @@ async fn push_tokens_register_and_unregister_as_the_native_apps_call_them() {
     assert_eq!(devices, ["openapi-contract-iphone"], "{listed:?}");
 
     contract.finish_only(&["registerPushToken", "unregisterPushToken"]);
+}
+
+const DELETING: &str = "user_openapi_contract_delete";
+
+/// The person deleting their account: alone in one workspace (deleted with
+/// the account), the only admin of another that has a second member (the
+/// blocker), until that member is made an admin too.
+const DELETION_FIXTURES: &str = "
+delete from user_workspaces where user_id in ('user_openapi_contract_delete', 'user_openapi_contract_peer');
+delete from workspaces where id in ('ws_openapi_contract_solo', 'ws_openapi_contract_shared');
+delete from users where id in ('user_openapi_contract_delete', 'user_openapi_contract_peer');
+insert into users (id, email) values
+    ('user_openapi_contract_delete', 'openapi-contract-delete@example.test'),
+    ('user_openapi_contract_peer', 'openapi-contract-peer@example.test');
+insert into workspaces (id, clerk_org_id, name, slug) values
+    ('ws_openapi_contract_solo', 'org_openapi_contract_solo', 'Contract Solo', 'openapi-contract-solo'),
+    ('ws_openapi_contract_shared', null, 'Contract Shared', 'openapi-contract-shared');
+insert into user_workspaces (id, user_id, workspace_id, role, status) values
+    ('uw_openapi_contract_solo', 'user_openapi_contract_delete', 'ws_openapi_contract_solo', 'org:admin', 'ACTIVE'),
+    ('uw_openapi_contract_shared', 'user_openapi_contract_delete', 'ws_openapi_contract_shared', 'org:admin', 'ACTIVE'),
+    ('uw_openapi_contract_peer', 'user_openapi_contract_peer', 'ws_openapi_contract_shared', 'org:member', 'ACTIVE');
+";
+
+/// `/api/account` behind the session only, as the server mounts it, with
+/// the identity provider the deletion calls.
+fn account_app(master: &PgPool, identity: &Arc<MemoryIdentity>) -> Router {
+    let mut state = state(master);
+    state.identity = Some(Arc::clone(identity) as Arc<dyn Identity>);
+    Router::new()
+        .nest("/api/account", weldsuite_core_team::account(state))
+        .layer(axum::middleware::from_fn(
+            |mut request: axum::extract::Request, next: axum::middleware::Next| {
+                request.extensions_mut().insert(AuthContext {
+                    user_id: DELETING.to_owned(),
+                    org_id: None,
+                    session_id: "sess_openapi_contract_delete".to_owned(),
+                    factor_verification_age: None,
+                });
+                next.run(request)
+            },
+        ))
+}
+
+fn names(list: &Value) -> Vec<&str> {
+    list.as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|item| item["name"].as_str())
+        .collect()
+}
+
+#[tokio::test]
+async fn the_account_is_deleted_as_the_native_apps_delete_it() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_MASTER_URL") else {
+        eprintln!("WELDSUITE_TEST_MASTER_URL not set; skipping");
+        return;
+    };
+    let master = master_pool(&url, 2).expect("master pool");
+    sqlx::raw_sql(DELETION_FIXTURES)
+        .execute(&master)
+        .await
+        .expect("fixtures");
+    let identity = Arc::new(MemoryIdentity::new().with_organization(Organization {
+        id: "org_openapi_contract_solo".to_owned(),
+        name: "Contract Solo".to_owned(),
+        ..Organization::default()
+    }));
+    let app = account_app(&master, &identity);
+    let contract = Contract::load("core");
+    let confirmation = json!({ "confirmation": "DELETE" });
+
+    // The only admin of a workspace with another member: blocked.
+    let status = contract
+        .success(&app, "getAccountDeletionStatus", &[], &[], None)
+        .await;
+    assert_eq!(status["data"]["canDelete"], false, "{status}");
+    assert_eq!(
+        names(&status["data"]["blockers"]),
+        ["Contract Shared"],
+        "{status}"
+    );
+    assert_eq!(status["data"]["blockers"][0]["otherMemberCount"], 1);
+    assert_eq!(
+        names(&status["data"]["workspacesToDelete"]),
+        ["Contract Solo"],
+        "{status}"
+    );
+    let refused = contract
+        .failure(&app, "deleteAccount", &[], Some(&confirmation))
+        .await;
+    assert_eq!(refused.status, 409, "{refused:?}");
+    let wrong = contract
+        .failure(
+            &app,
+            "deleteAccount",
+            &[],
+            Some(&json!({ "confirmation": "delete" })),
+        )
+        .await;
+    assert_eq!(wrong.status, 400, "{wrong:?}");
+    assert!(identity.calls().is_empty(), "{:?}", identity.calls());
+
+    // Someone else is an admin there now: the account goes.
+    sqlx::raw_sql(
+        "update user_workspaces set role = 'org:admin' where id = 'uw_openapi_contract_peer';",
+    )
+    .execute(&master)
+    .await
+    .expect("promote");
+    let status = contract
+        .success(&app, "getAccountDeletionStatus", &[], &[], None)
+        .await;
+    assert_eq!(status["data"]["canDelete"], true, "{status}");
+    let deleted = contract
+        .success(&app, "deleteAccount", &[], &[], Some(&confirmation))
+        .await;
+    assert_eq!(deleted["data"]["deleted"], true, "{deleted}");
+    let calls = identity.calls();
+    assert!(
+        calls.contains(&IdentityCall::DeleteOrganization(
+            "org_openapi_contract_solo".to_owned()
+        )),
+        "{calls:?}"
+    );
+    assert!(
+        calls.contains(&IdentityCall::DeleteUser(DELETING.to_owned())),
+        "{calls:?}"
+    );
+    let memberships = user_workspaces::Entity::find()
+        .filter(user_workspaces::Column::UserId.eq(DELETING))
+        .count(&orm(&master))
+        .await
+        .expect("memberships");
+    assert_eq!(memberships, 0);
+
+    contract.finish_only(&["getAccountDeletionStatus", "deleteAccount"]);
 }

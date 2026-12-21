@@ -265,6 +265,34 @@
     },
     {
       "capabilities": [
+        "tools",
+        "json_schema",
+        "file_input",
+        "vision",
+        "stream"
+      ],
+      "context": 1000000,
+      "id": "mistral/mistral-5-0-nano",
+      "label": "Mistral 5 Nano",
+      "provider": "mistral",
+      "retires": null
+    },
+    {
+      "capabilities": [
+        "tools",
+        "json_schema",
+        "file_input",
+        "vision",
+        "stream"
+      ],
+      "context": 1000000,
+      "id": "mistral/mistral-5-0-flash",
+      "label": "Mistral 5 Flash",
+      "provider": "mistral",
+      "retires": null
+    },
+    {
+      "capabilities": [
         "ocr",
         "file_input",
         "vision"
@@ -434,6 +462,14 @@
     "google-ai-studio/gemini-2.5-pro": {
       "inputPerM": 1.25,
       "outputPerM": 10
+    },
+    "mistral/mistral-5-0-flash": {
+      "inputPerM": 0.21,
+      "outputPerM": 0.6
+    },
+    "mistral/mistral-5-0-nano": {
+      "inputPerM": 0.105,
+      "outputPerM": 0.3
     },
     "mistral/mistral-embed-2312": {
       "inputPerM": 0.1,

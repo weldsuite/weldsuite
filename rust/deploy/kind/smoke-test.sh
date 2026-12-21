@@ -291,9 +291,9 @@ contains '"revision":0'
 # Over SMTP to Haraka: RCPT TO asks the server (the registry knows
 # inbox@kind.test, not nobody@kind.test), the message goes to the mail bucket
 # and its key to NATS, and `weldsuite consume` stores it in the tenant
-# database. The sender's domain is a .test name, which publishes nothing: a
-# real domain's SPF and DMARC records would judge mail from this cluster
-# (example.org's reject policy makes it spoofed, so it goes to Spam).
+# database. The sender's domain is a .test name, which publishes nothing, so
+# the MX finds no SPF, DKIM or DMARC pass and the message goes to Spam: mail
+# that nothing authenticates is spam on its own.
 kubectl rollout status deployment/weldsuite-mx --timeout=120s
 kubectl rollout status deployment/weldsuite-consume --timeout=120s
 kubectl port-forward service/weldsuite-mx 12525:25 >/dev/null 2>&1 &
@@ -326,10 +326,11 @@ for _ in $(seq 1 60); do
   [ -n "$stored" ] && break
   sleep 1
 done
-if [ "$stored" = "Smoke over SMTP|INBOX" ]; then
+if [ "$stored" = "Smoke over SMTP|SPAM" ]; then
   echo "ok   inbound mail stored in the tenant database ($stored)"
 else
   echo "FAIL the message was not stored: '$stored'" >&2
+  psql -d tenant -Atc "select 'spf=' || coalesce(spf_status, '-') || ' dkim=' || coalesce(dkim_status, '-') || ' dmarc=' || coalesce(dmarc_status, '-') from mail_messages where account_id = 'mbx_smoke' and message_id = '<smoke-1@kind.test>'" >&2 || true
   kubectl logs deployment/weldsuite-mx --tail=40 >&2 || true
   kubectl logs deployment/weldsuite-consume --tail=40 >&2 || true
   failed=1

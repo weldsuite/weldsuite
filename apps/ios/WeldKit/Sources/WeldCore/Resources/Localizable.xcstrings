@@ -8127,480 +8127,1914 @@
         }
       }
     },
-    "settings.deleteAccountContinue": {
+    "settings.deleteAccountBlocked": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Go to my account"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перайсці да майго ўліковага запісу"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Към моя акаунт"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Idi na moj račun"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ves al meu compte"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Přejít na můj účet"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gå til min konto"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zu meinem Konto"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Μετάβαση στον λογαριασμό μου"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ir a mi cuenta"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mine minu kontole"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Siirry tililleni"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aller à mon compte"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Téigh go dtí mo chuntas"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Idi na moj račun"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ugrás a fiókomhoz"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fara á reikninginn minn"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vai al mio account"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ad rationem meam ire"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zu mengem Konto"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eiti į mano paskyrą"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Doties uz manu kontu"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оди на мојата сметка"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mur fil-kont tiegħi"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Naar mijn account"
+            "value": "Je bent de enige beheerder van deze werkruimtes, en ze hebben nog andere leden. Maak in elke werkruimte iemand anders beheerder of verwijder de andere leden, en probeer het dan opnieuw."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gå til kontoen min"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przejdź do mojego konta"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ir para minha conta"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ir a mes conto"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mergeți la contul meu"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перейти в мой аккаунт"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mana mu konttu lusa"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prejsť na môj účet"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pojdi na moj račun"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shko te llogaria ime"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Иди на мој налог"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gå till mitt konto"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hesabıma git"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перейти до мого облікового запису"
+            "value": "You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again."
           }
         }
       }
     },
-    "settings.deleteAccountMessage": {
+    "settings.deleteAccountBlockedTitle": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your account, profile and access to every workspace are removed for good. You finish this on your account page."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш уліковы запіс, профіль і доступ да кожнай працоўнай прасторы выдаляюцца назаўсёды. Завяршыць гэта можна на старонцы ўліковага запісу."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Акаунтът ви, профилът и достъпът до всяко работно пространство се премахват завинаги. Завършвате това на страницата на акаунта си."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš račun, profil i pristup svakom radnom prostoru trajno se uklanjaju. Ovo završavate na stranici svog računa."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "El teu compte, el perfil i l'accés a tots els espais de treball s'eliminen definitivament. Ho acabes a la pàgina del teu compte."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Váš účet, profil a přístup ke všem pracovním prostorům budou trvale odstraněny. Dokončete to na stránce účtu."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Din konto, profil og adgang til alle arbejdsområder fjernes permanent. Du afslutter dette på din kontoside."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Konto, dein Profil und der Zugriff auf alle Arbeitsbereiche werden endgültig entfernt. Den Abschluss erledigst du auf deiner Kontoseite."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ο λογαριασμός, το προφίλ και η πρόσβασή σας σε κάθε χώρο εργασίας διαγράφονται οριστικά. Ολοκληρώνετε τη διαδικασία στη σελίδα του λογαριασμού σας."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu cuenta, tu perfil y el acceso a todos los espacios de trabajo se eliminan de forma definitiva. Lo completas en la página de tu cuenta."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinu konto, profiil ja juurdepääs kõigile tööruumidele eemaldatakse jäädavalt. Selle lõpetad oma konto lehel."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tilisi, profiilisi ja pääsysi kaikkiin työtiloihin poistetaan pysyvästi. Viimeistelet tämän tilisivullasi."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre compte, votre profil et votre accès à tous les espaces de travail sont définitivement supprimés. Vous terminez l’opération sur la page de votre compte."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bainfear do chuntas, do phróifíl agus do rochtain ar gach spás oibre go buan. Críochnaíonn tú é seo ar leathanach do chuntais."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš račun, profil i pristup svim radnim prostorima trajno se uklanjaju. To dovršavate na stranici svog računa."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A fiókja, a profilja és az összes munkaterülethez való hozzáférése véglegesen törlődik. Ezt a fiókoldalon fejezheti be."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reikningnum þínum, prófílnum og aðgangi að öllum vinnusvæðum er eytt fyrir fullt og allt. Þú lýkur þessu á reikningssíðunni þinni."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il tuo account, il profilo e l'accesso a ogni spazio di lavoro verranno rimossi in modo definitivo. Completa l'operazione nella pagina del tuo account."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "la": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ratio tua, profilum et aditus ad omnia spatia operis in perpetuum removentur. Hoc in pagina rationis tuae perficis."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Äre Konto, Äre Profil an Äre Zougang zu all Aarbechtsraum ginn definitiv geläscht. Dir schléisst dat op Ärer Kontosäit of."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsų paskyra, profilis ir prieiga prie visų darbo erdvių bus pašalinti visam laikui. Tai užbaigsite savo paskyros puslapyje."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsu konts, profils un piekļuve visām darbvietām tiek neatgriezeniski noņemta. To pabeidzat sava konta lapā."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вашата сметка, профил и пристап до сите работни простори се отстрануваат засекогаш. Го завршувате ова на страницата на вашата сметка."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il-kont, il-profil u l-aċċess tiegħek għall-ispazji tax-xogħol kollha jitneħħew għal dejjem. Tlesti dan fuq il-paġna tal-kont tiegħek."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je account, je profiel en je toegang tot alle werkruimtes worden definitief verwijderd. Je rondt dit af op je accountpagina."
+            "value": "Je account kan nog niet worden verwijderd"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kontoen, profilen og tilgangen din til alle arbeidsområder fjernes for godt. Du fullfører dette på kontosiden din."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twoje konto, profil i dostęp do wszystkich przestrzeni roboczych zostaną trwale usunięte. Dokończysz to na stronie swojego konta."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sua conta, seu perfil e o acesso a todos os espaços de trabalho são removidos definitivamente. Você conclui isso na página da sua conta."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "rm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voss conto, profil ed access a mintga spazi da lavur vegnan allontanads definitivamain. Vus terminais quai sin la pagina da Voss conto."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contul, profilul și accesul dumneavoastră la toate spațiile de lucru sunt eliminate definitiv. Finalizați pe pagina contului dumneavoastră."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш аккаунт, профиль и доступ ко всем рабочим пространствам будут удалены безвозвратно. Завершите это на странице аккаунта."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "se": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du konto, profiila ja beassan juohke bargosadjái sihkkojuvvojit agálaččat. Don loahpaheaddjit dán iežat konttosiiddus."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Váš účet, profil a prístup do každého pracovného priestoru sa natrvalo odstránia. Dokončíte to na stránke svojho účtu."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš račun, profil in dostop do vseh delovnih prostorov bodo trajno odstranjeni. To dokončate na strani svojega računa."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Llogaria, profili dhe qasja juaj në çdo hapësirë pune hiqen përgjithmonë. Këtë e përfundoni në faqen e llogarisë suaj."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш налог, профил и приступ сваком радном простору биће трајно уклоњени. Ово завршавате на страници свог налога."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ditt konto, din profil och åtkomsten till alla arbetsytor tas bort för gott. Du slutför detta på din kontosida."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hesabınız, profiliniz ve tüm çalışma alanlarına erişiminiz kalıcı olarak silinir. Bunu hesap sayfanızda tamamlarsınız."
+            "value": "Your account can’t be deleted yet"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш обліковий запис, профіль і доступ до всіх робочих просторів буде видалено назавжди. Завершіть це на сторінці свого облікового запису."
+            "value": "Your account can’t be deleted yet"
+          }
+        }
+      }
+    },
+    "settings.deleteAccountChecking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controleren wat er wordt verwijderd…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what would be deleted…"
+          }
+        }
+      }
+    },
+    "settings.deleteAccountConfirmLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typ %@ om te bevestigen"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type %@ to confirm"
+          }
+        }
+      }
+    },
+    "settings.deleteAccountDeleting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je account wordt verwijderd…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account…"
+          }
+        }
+      }
+    },
+    "settings.deleteAccountFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je account kon niet worden verwijderd. Probeer het opnieuw."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account couldn’t be deleted. Try again."
+          }
+        }
+      }
+    },
+    "settings.deleteAccountKept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat je hebt toegevoegd aan werkruimtes die je met anderen deelt, zoals berichten, taken en HR-gegevens, blijft bij die werkruimtes."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces."
+          }
+        }
+      }
+    },
+    "settings.deleteAccountOtherMembers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere leden: %lld"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other members: %lld"
           }
         }
       }
@@ -9079,6 +10513,484 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваш сервер не пропонує цього в застосунку. Попросіть його адміністратора видалити ваш обліковий запис."
+          }
+        }
+      }
+    },
+    "settings.deleteAccountWarning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je WeldSuite-account wordt definitief verwijderd: je aanmelding, je profiel en je toegang tot alle werkruimtes, in elke WeldSuite-app. Dit kan niet ongedaan worden gemaakt."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone."
+          }
+        }
+      }
+    },
+    "settings.deleteAccountWorkspaces": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze werkruimtes hebben geen andere leden en worden daarom met je account verwijderd, met al hun gegevens:"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These workspaces have no other members, so they are deleted with your account, with all their data:"
           }
         }
       }

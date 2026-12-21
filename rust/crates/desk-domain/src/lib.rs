@@ -36,6 +36,8 @@
 //! - [`fulfilment`] (`@weldsuite/desk-domain/catalog`): what a service
 //!   request does after the rows change, i.e. its WeldFlow tasks and the
 //!   approver's notification.
+//! - [`business_hours`]: the helpdesk's own business hours, which an SLA
+//!   policy on "Helpdesk business hours" counts on.
 //! - [`priority_matrix`] (`@weldsuite/db/lib/desk-priority-matrix`): ITIL
 //!   impact × urgency → priority, which [`attributes`] applies.
 //! - [`inbox`] (`@weldsuite/desk-domain/inbox`): the inbox for writers
@@ -70,6 +72,7 @@ pub mod articles;
 pub mod assignment;
 pub mod assignment_router;
 pub mod attributes;
+pub mod business_hours;
 pub mod catalog;
 pub mod email;
 pub mod escalation;

@@ -71,14 +71,30 @@ public enum CoreStrings {
     public static var settingsDark: String { tr("settings.dark") }
     /// Delete account
     public static var settingsDeleteAccount: String { tr("settings.deleteAccount") }
-    /// Go to my account
-    public static var settingsDeleteAccountContinue: String { tr("settings.deleteAccountContinue") }
-    /// Your account, profile and access to every workspace are removed for good. You finish this on your account page.
-    public static var settingsDeleteAccountMessage: String { tr("settings.deleteAccountMessage") }
+    /// You’re the only admin of these workspaces, and they still have other members. In each one, make someone else an admin or remove the other members, then try again.
+    public static var settingsDeleteAccountBlocked: String { tr("settings.deleteAccountBlocked") }
+    /// Your account can’t be deleted yet
+    public static var settingsDeleteAccountBlockedTitle: String { tr("settings.deleteAccountBlockedTitle") }
+    /// Checking what would be deleted…
+    public static var settingsDeleteAccountChecking: String { tr("settings.deleteAccountChecking") }
+    /// Type {word} to confirm
+    public static func settingsDeleteAccountConfirmLabel(word: String) -> String { tr("settings.deleteAccountConfirmLabel", word) }
+    /// Deleting your account…
+    public static var settingsDeleteAccountDeleting: String { tr("settings.deleteAccountDeleting") }
+    /// Your account couldn’t be deleted. Try again.
+    public static var settingsDeleteAccountFailed: String { tr("settings.deleteAccountFailed") }
+    /// What you added to workspaces you share with others, such as messages, tasks and HR records, stays with those workspaces.
+    public static var settingsDeleteAccountKept: String { tr("settings.deleteAccountKept") }
+    /// Other members: {count}
+    public static func settingsDeleteAccountOtherMembers(count: Int) -> String { tr("settings.deleteAccountOtherMembers", count) }
     /// Delete your account?
     public static var settingsDeleteAccountTitle: String { tr("settings.deleteAccountTitle") }
     /// Your server doesn’t offer this in the app. Ask its administrator to delete your account.
     public static var settingsDeleteAccountUnavailable: String { tr("settings.deleteAccountUnavailable") }
+    /// Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone.
+    public static var settingsDeleteAccountWarning: String { tr("settings.deleteAccountWarning") }
+    /// These workspaces have no other members, so they are deleted with your account, with all their data:
+    public static var settingsDeleteAccountWorkspaces: String { tr("settings.deleteAccountWorkspaces") }
     /// Language
     public static var settingsLanguage: String { tr("settings.language") }
     /// Light

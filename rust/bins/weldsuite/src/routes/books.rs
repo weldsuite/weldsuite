@@ -206,10 +206,29 @@ pub(crate) async fn sweep_tenant(
     for rec in due {
         let id = rec.id.clone();
         let rec = serde_json::to_value(rec).map_err(|error| DbErr::Json(error.to_string()))?;
-        match weldsuite_books_sales::generate_recurring_invoice_as_system(db, &runtime, &rec).await
+        match weldsuite_books_sales::generate_and_send_recurring_invoice_as_system(
+            &system, books, &runtime, &rec,
+        )
+        .await
         {
             Ok(generated) => {
                 result.recurring_generated += 1;
+                if let Some(reason) = &generated.send_error {
+                    tracing::warn!(
+                        recurring = id,
+                        invoice = generated.invoice_number,
+                        reason = %reason.message(weldsuite_i18n::Locale::EN),
+                        "books-sweep: invoice not sent"
+                    );
+                    notify_send_failure(
+                        tenant,
+                        books,
+                        &generated.invoice_id,
+                        &generated.invoice_number,
+                        reason,
+                    )
+                    .await;
+                }
                 if let Some(error) = generated.finalize_error {
                     tracing::warn!(
                         recurring = id,
@@ -405,6 +424,62 @@ async fn mark_overdue_bills(
         );
     }
     Ok(usize::try_from(flipped.rows_affected).unwrap_or(usize::MAX))
+}
+
+/// An automatic send of a recurring invoice failed: tell the workspace's
+/// owners and admins in the app, through the notifier the tax reminders use.
+/// The invoice stays finalized and unsent; a failed delivery is only logged.
+async fn notify_send_failure(
+    tenant: &Tenant,
+    books: &BooksState,
+    invoice_id: &str,
+    invoice_number: &str,
+    reason: &weldsuite_books_sales::SendFailure,
+) {
+    use weldsuite_books_sales_tax::reminders::{
+        InAppNotifier, ReminderNotice, ReminderNotifier, reminder_recipients,
+    };
+    use weldsuite_schema::tenant::workspace_settings;
+    let recipients = match reminder_recipients(&tenant.db).await {
+        Ok(recipients) => recipients,
+        Err(error) => {
+            tracing::error!(workspace = %tenant.workspace_id, %error, "books-sweep: no recipients for a send failure");
+            return;
+        }
+    };
+    let hub = tenant
+        .clerk_org_id
+        .clone()
+        .unwrap_or_else(|| tenant.workspace_id.clone());
+    let notifier = InAppNotifier::new(tenant.db.clone(), books.realtime.clone(), hub);
+    // In the workspace's language, as WeldHost's renewal notice: nothing
+    // keeps a language per member.
+    let language: Option<String> = workspace_settings::Entity::find()
+        .select_only()
+        .column(workspace_settings::Column::Language)
+        .into_tuple::<Option<String>>()
+        .one(&orm(&tenant.db))
+        .await
+        .ok()
+        .flatten()
+        .flatten();
+    let locale = weldsuite_i18n::Locale::resolve([language.as_deref()]);
+    let reason = reason.message(locale);
+    let args = [("number", invoice_number), ("reason", reason.as_str())];
+    let notice = ReminderNotice {
+        title: weldsuite_i18n::tf(locale, "books.recurring.notice.title", &args),
+        body: weldsuite_i18n::tf(locale, "books.recurring.notice.body", &args),
+        severity: "warning",
+        action_url: "/weldbooks/invoices",
+        entity_type: "invoice",
+        entity_id: invoice_id.to_owned(),
+        data: vec![("kind", "invoice_send_failed".to_owned())],
+    };
+    for user in &recipients {
+        if let Err(error) = notifier.send(user, &notice).await {
+            tracing::warn!(workspace = %tenant.workspace_id, %error, "books-sweep: a send failure notice was not delivered");
+        }
+    }
 }
 
 /// `runTaxReminders` for one workspace of the daily sweep

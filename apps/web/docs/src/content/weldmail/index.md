@@ -17,7 +17,7 @@ WeldMail is your business mailbox inside WeldSuite. WeldSuite hosts the mailboxe
 - **Organize** with labels, stars, pins and the archive, and find mail with the filter.
 - **Share** a mailbox with colleagues, or set up a group address such as `info@` that delivers to several people.
 - **Write with AI**: draft new mail and replies, rewrite what you wrote and label incoming mail automatically. AI is charged to your workspace's AI credits.
-- **Stay safe**: attachments are scanned for viruses, links are checked when you open them, and mail that poses as a well-known company goes to **Spam** with a phishing warning.
+- **Stay safe**: attachments are scanned for viruses, links are checked when you open them, and mail from an unverified sender goes to **Spam**, with a phishing warning when it poses as a well-known company.
 - **Work with other apps**: see the sender's WeldCRM contact, turn an email into a task, and add calendar invites to WeldCalendar.
 
 WeldMail is for one-to-one business email. Newsletters and campaigns belong in [WeldBound](/weldbound), and outreach to people who do not know you yet in [WeldReach](/weldreach).

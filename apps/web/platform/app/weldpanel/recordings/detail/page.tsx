@@ -108,6 +108,9 @@ interface RecordingTabsProps {
 
 type RecordingTabId = 'summary' | 'pages';
 
+/** The standard height of the tabs under the player. */
+const TAB_PANEL_HEIGHT = 'min-h-80';
+
 function RecordingTabs({ projectId, sessionId, aiEnabled, data, session, visits, time, onJump }: Readonly<RecordingTabsProps>) {
   const { t, format } = useI18n();
   const ts = t.weldpanel.observe.session;
@@ -127,12 +130,13 @@ function RecordingTabs({ projectId, sessionId, aiEnabled, data, session, visits,
         idPrefix={idPrefix}
         separated
       />
-      <RecordingTabPanel idPrefix={idPrefix} value="summary" selected={tab === 'summary'}>
+      {/* Both tabs at least 320px tall: room for a summary, and no jump when switching. */}
+      <RecordingTabPanel idPrefix={idPrefix} value="summary" selected={tab === 'summary'} className={TAB_PANEL_HEIGHT}>
         <div className="px-4 pt-4">
           <SummaryPanel projectId={projectId} sessionId={sessionId} aiEnabled={aiEnabled} />
         </div>
       </RecordingTabPanel>
-      <RecordingTabPanel idPrefix={idPrefix} value="pages" selected={tab === 'pages'}>
+      <RecordingTabPanel idPrefix={idPrefix} value="pages" selected={tab === 'pages'} className={TAB_PANEL_HEIGHT}>
         {/* A standard list: edge to edge, its toolbar right under the tabs. */}
         <PagesPanel visits={visits} currentOffset={time} onJump={onJump} />
       </RecordingTabPanel>

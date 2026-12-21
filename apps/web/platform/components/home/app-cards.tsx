@@ -47,6 +47,9 @@ import {
   type ChartConfig,
 } from '@weldsuite/ui/components/chart';
 import { SkeletonRows, EmptyState, DemoBadge } from '@/lib/home-widgets/common';
+import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
+import type { LucideIcon } from 'lucide-react';
+import { Link as WorkspaceLink } from '@/lib/router';
 import {
   ConversationListItem,
   groupByDate,
@@ -3193,6 +3196,91 @@ export function MergeInboxCard({
           <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{row.when}</span>
         </ClickableRow>
       ))}
+    </CardShell>
+  );
+}
+
+// ---------- Record list — the apps without a card of their own ----------
+/** One row of `RecordListCard`: a title with an optional line under it, a status and a date or figure on the right. */
+export type RecordRow = {
+  id: string;
+  title: string;
+  subtitle?: string;
+  status?: { label: string; tone: SoftTone };
+  meta?: string;
+  href?: string;
+};
+
+/**
+ * A plain list of records with up to three columns (title, status, a date or
+ * figure). The widgets of most apps use it, so they read alike; a row with an
+ * `href` opens the record.
+ */
+export function RecordListCard({
+  rows,
+  isLoading = false,
+  emptyKind,
+  icon: Icon,
+  columns,
+}: Readonly<{
+  rows: RecordRow[];
+  isLoading?: boolean;
+  /** Key into `weldsuiteHome.runtime.empty` (and `emptyDescription`). */
+  emptyKind: string;
+  icon: LucideIcon;
+  columns: { title: string; status?: string; meta?: string };
+}>) {
+  if (isLoading) {
+    return <CardShell><div className="p-3"><SkeletonRows count={5} variant="table" /></div></CardShell>;
+  }
+  if (rows.length === 0) {
+    return <CardShell><EmptyState kind={emptyKind} /></CardShell>;
+  }
+  return (
+    <CardShell>
+      <FitContent>
+        <TableHeader>
+          <HeaderCell className="flex-1">{columns.title}</HeaderCell>
+          {columns.status && <HeaderCell className="w-[110px] shrink-0">{columns.status}</HeaderCell>}
+          {columns.meta && <HeaderCell className="w-[96px] shrink-0 text-right">{columns.meta}</HeaderCell>}
+        </TableHeader>
+        {rows.map((row) => {
+          const cells = (
+            <>
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="truncate text-sm text-foreground">{row.title}</div>
+                  {row.subtitle && <div className="truncate text-xs text-muted-foreground">{row.subtitle}</div>}
+                </div>
+              </div>
+              {columns.status && (
+                <div className="w-[110px] shrink-0">
+                  {row.status && (
+                    <SoftBadge tone={row.status.tone} className="max-w-full truncate">
+                      {row.status.label}
+                    </SoftBadge>
+                  )}
+                </div>
+              )}
+              {columns.meta && (
+                <div className="w-[96px] shrink-0 truncate text-right text-xs tabular-nums text-muted-foreground">
+                  {row.meta}
+                </div>
+              )}
+            </>
+          );
+          return row.href ? (
+            <WorkspaceLink key={row.id} href={row.href} className={ROW_CLASS}>
+              {cells}
+            </WorkspaceLink>
+          ) : (
+            <div key={row.id} className={ROW_CLASS}>
+              {cells}
+            </div>
+          );
+        })}
+      </FitContent>
     </CardShell>
   );
 }

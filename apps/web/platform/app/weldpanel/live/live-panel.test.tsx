@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { ApiError } from '@weldsuite/api-client';
 import { en } from '@weldsuite/i18n/locales/en';
 import { makeLive } from '../observe-fixtures';
@@ -36,6 +36,17 @@ describe('LivePanel', () => {
     expect(screen.getAllByText('Germany').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Mobile').length).toBeGreaterThan(0);
     expect(screen.getByRole('heading', { name: tl.byCountry })).toBeTruthy();
+  });
+
+  it('puts a flag before each country and an icon before each device, as the overview does', async () => {
+    render(<LivePanel projectId="wpp_1" />);
+    const countries = screen.getByRole('list', { name: tl.byCountry });
+    await waitFor(() => expect(countries.querySelectorAll('li [data-slot="flag"] img')).toHaveLength(countries.querySelectorAll('li').length));
+    const devices = screen.getByRole('list', { name: tl.byDevice });
+    expect([...devices.querySelectorAll('[data-device-icon]')].map((icon) => icon.getAttribute('data-device-icon'))).toContain('mobile');
+    // The sessions' Country column too.
+    const table = screen.getByRole('region', { name: tl.sessions });
+    await waitFor(() => expect(table.querySelector('[data-slot="flag"] img')).toBeTruthy());
   });
 
   it('shows pseudonymised ids as anonymous visitors unless profiles may be seen', () => {

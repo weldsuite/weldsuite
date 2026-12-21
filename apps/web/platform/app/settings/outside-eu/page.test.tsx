@@ -23,9 +23,9 @@ vi.mock('@/lib/router', () => ({
 
 import { installPointerPolyfills, renderWithProviders } from '@/app/weldbooks/banking/feeds/test-support';
 import { setRuntimeConfig } from '@/lib/runtime-config';
-import { OutsideEuNotice } from '@/components/outside-eu/outside-eu-notice';
+import { OutsideEuNotice, OutsideEuSwitchedOff } from '@/components/outside-eu/outside-eu-notice';
 import OutsideEuSettingsPage from './page';
-import { countryName, fill, groupServices, switchedOnText } from './outside-eu-view';
+import { countryName, fill, groupByCategory, switchedOnText } from './outside-eu-view';
 import { en } from '@weldsuite/i18n/locales/en';
 
 const TELNYX: OutsideEuService = {
@@ -100,11 +100,27 @@ describe('OutsideEuSettingsPage', () => {
     expect(within(telnyx).getByText('Telnyx LLC, United States')).toBeInTheDocument();
     expect(within(telnyx).getByText('WeldCall phone numbers, calls and recordings')).toBeInTheDocument();
     expect(within(telnyx).getByRole('switch', { name: 'Allow Telnyx' })).not.toBeChecked();
-    // Grouped: WeldSuite's account first, then what the workspace connects.
-    expect(screen.getByText("Run on WeldSuite's account")).toBeInTheDocument();
-    expect(screen.getByText('Integrations you connect')).toBeInTheDocument();
+    // Grouped by category, each card saying whose account it runs on.
+    expect(screen.getByRole('heading', { name: 'Communication' })).toBeInTheDocument();
+    expect(within(telnyx).getByText("· WeldSuite's account")).toBeInTheDocument();
     const slack = screen.getByTestId('outside-eu-slack');
     expect(within(slack).getByText(/Switched on by Ada Admin/)).toBeInTheDocument();
+  });
+
+  it('searches the services, and clears the search when nothing matches', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<OutsideEuSettingsPage />);
+    await screen.findByTestId('outside-eu-telnyx');
+    await user.click(screen.getByRole('button', { name: 'Search services...' }));
+    await user.type(screen.getByRole('textbox', { name: 'Search services...' }), 'slack');
+    expect(screen.queryByTestId('outside-eu-telnyx')).not.toBeInTheDocument();
+    expect(screen.getByTestId('outside-eu-slack')).toBeInTheDocument();
+
+    await user.type(screen.getByRole('textbox', { name: 'Search services...' }), 'xyz');
+    expect(screen.getByText('No services match')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByTestId('outside-eu-telnyx')).toBeInTheDocument();
+    expect(screen.getByTestId('outside-eu-slack')).toBeInTheDocument();
   });
 
   it('switches a service on only after the acknowledgement, and sends it', async () => {
@@ -182,6 +198,37 @@ describe('OutsideEuNotice', () => {
   });
 });
 
+describe('OutsideEuSwitchedOff', () => {
+  it('says a switched-off integration must be turned on in Services outside the EU, linked', async () => {
+    renderWithProviders(<OutsideEuSwitchedOff code="telnyx" />);
+    const line = await screen.findByTestId('outside-eu-off-telnyx');
+    expect(line).toHaveTextContent('Switched off in Services outside the EU. Turn it on there to connect it.');
+    expect(within(line).getByRole('link', { name: 'Services outside the EU' })).toHaveAttribute('href', '/settings/outside-eu');
+  });
+
+  it('tells someone who cannot switch it who can', async () => {
+    state = makeState({ canManage: false });
+    installApi();
+    renderWithProviders(<OutsideEuSwitchedOff code="telnyx" />);
+    expect(await screen.findByTestId('outside-eu-off-telnyx')).toHaveTextContent(
+      'Switched off in Services outside the EU. A workspace owner or admin can turn it on there.',
+    );
+  });
+
+  it('says nothing for a service that is on or an EU service', async () => {
+    const { container } = renderWithProviders(
+      <>
+        <OutsideEuSwitchedOff code="telnyx" />
+        <OutsideEuSwitchedOff code="slack" />
+        <OutsideEuSwitchedOff code="moneybird" />
+      </>,
+    );
+    // Once Telnyx's line shows, the list has loaded: Slack is on, Moneybird is in the EU.
+    await screen.findByTestId('outside-eu-off-telnyx');
+    expect(container.querySelectorAll('[data-testid^="outside-eu-off-"]')).toHaveLength(1);
+  });
+});
+
 describe('outside-eu view', () => {
   const strings = en.settings.outsideEu;
 
@@ -199,7 +246,13 @@ describe('outside-eu view', () => {
     expect(switchedOnText(strings, TELNYX, date)).toBeNull();
   });
 
-  it('groups by whose account the service runs on', () => {
-    expect(groupServices([SLACK, TELNYX])).toEqual({ weldsuite: [TELNYX], workspace: [SLACK] });
+  it('groups services by category in a fixed order, a service it does not know last', () => {
+    const cloudflare = { ...TELNYX, id: 'cloudflare', name: 'Cloudflare Registrar' };
+    const unknown = { ...TELNYX, id: 'newcorp', name: 'NewCorp' };
+    expect(groupByCategory([unknown, cloudflare, SLACK, TELNYX])).toEqual([
+      { category: 'communication', services: [SLACK, TELNYX] },
+      { category: 'domains', services: [cloudflare] },
+      { category: 'other', services: [unknown] },
+    ]);
   });
 });

@@ -69,21 +69,30 @@ fn stored_credential(row: Option<AgentRow>) -> Option<(String, String)> {
 }
 
 /// `getSoftphone(env, db, userId)`: `SoftphoneState`.
-async fn softphone(caller: &Caller) -> Result<Value, DbErr> {
+async fn softphone(caller: &Caller, state: &CallState) -> Result<Value, DbErr> {
     let row = agent_row(&caller.db, &caller.user_id).await?;
     let available = row.as_ref().is_some_and(|(available, _, _)| *available);
     let sip_username = row.as_ref().and_then(|(_, _, sip)| sip.clone());
-    Ok(json!({
-        "configured": configured(caller),
+    let telnyx = configured(caller);
+    // A carrier-number install answers in the browser through the media
+    // server; Telnyx, when it is set up as well, stays the engine of the
+    // calls that run on it.
+    let livekit = crate::inbound_media(state);
+    let mut softphone = json!({
+        "configured": telnyx || livekit,
         "available": available,
-        "registered": stored_credential(row).is_some(),
+        "registered": stored_credential(row).is_some() || (livekit && !telnyx),
         "sipUsername": sip_username,
-    }))
+    });
+    if livekit {
+        softphone["engine"] = json!(if telnyx { "telnyx" } else { "livekit" });
+    }
+    Ok(softphone)
 }
 
 /// `GET /api/desk/phone/softphone`.
-pub(crate) async fn state(caller: Caller) -> Response {
-    match softphone(&caller).await {
+pub(crate) async fn state(State(server): State<CallState>, caller: Caller) -> Response {
+    match softphone(&caller, &server).await {
         Ok(state) => Data(state).into_response(),
         Err(error) => internal(&error, "Internal server error"),
     }
@@ -124,7 +133,7 @@ pub(crate) async fn set_available(
         )
         .exec_without_returning(&orm(&caller.db))
         .await?;
-        let after = softphone(&caller).await?;
+        let after = softphone(&caller, &state).await?;
         Ok::<_, DbErr>((was_available, after))
     }
     .await;

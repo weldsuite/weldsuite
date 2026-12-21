@@ -60,6 +60,10 @@ export const weldapps = {
   scopes: {
     'people:read': 'Personen in uw werkruimte lezen',
     'people:write': 'Personen in uw werkruimte aanmaken en bewerken',
+    'activities:read': 'Activiteiten op records in uw werkruimte lezen',
+    'activities:write': 'Activiteiten op records in uw werkruimte vastleggen en bewerken',
+    'square:read': 'Betalingen en klanten uit uw gekoppelde Square-account lezen',
+    'square:write': 'Klanten aanmaken in uw gekoppelde Square-account',
     'contacts:read': 'Uw contacten lezen',
     'contacts:write': 'Uw contacten aanmaken en bewerken',
     'customers:read': 'Uw klanten lezen',

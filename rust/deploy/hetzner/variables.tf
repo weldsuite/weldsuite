@@ -158,7 +158,7 @@ variable "livekit_control_planes" {
 # nodes (the livekit firewall, network.tf). DIDWW publishes its SIP and media
 # addresses; take them from its documentation, not from memory.
 variable "sip_carrier_source_cidrs" {
-  description = "The carrier's SIP signalling and media networks (DIDWW publishes them), IPv4 or IPv6 CIDRs: LiveKit SIP's ports on the LiveKit nodes (UDP/TCP 5060, TCP 5061, UDP 10000-20000) open to these only. Empty: no SIP rules, so no phone calls. Customers' own phone systems come later and will need the signalling port open more widely."
+  description = "The carrier's SIP signalling and media networks (DIDWW publishes them), IPv4 or IPv6 CIDRs, for both directions: where its inbound INVITEs come from, where outbound calls go and where its media servers send audio from. LiveKit SIP's ports on the LiveKit nodes (UDP/TCP 5060, TCP 5061, UDP 10000-20000) open to these only. Empty: no SIP rules, so no phone calls. Customers' own phone systems come later and will need the signalling port open more widely."
   type        = list(string)
   default     = []
 

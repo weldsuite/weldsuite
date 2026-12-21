@@ -1,5 +1,24 @@
 /** Tekst die de Rust-backend in WeldBooks-documenten schrijft. Zie `../en/server-books.ts`. */
 export const serverStrings = {
+  /** A recurring invoice set to send itself that was not sent: why, and the daily run's in-app notice. */
+  recurring: {
+    send: {
+      autoFinalizeOff: "Kan niet versturen: de factuur is niet afgerond (zet automatisch afronden aan).",
+      finalizeFailed: "Kan niet versturen: de factuur is niet afgerond ({error})",
+      notFinalized: "Kan niet versturen: de factuur is niet afgerond.",
+      noAddress: "Kan niet versturen: het contact heeft geen e-mailadres.",
+      invalidAddress: "Kan niet versturen: het e-mailadres van het contact is niet geldig.",
+      mailNotSetUp: "Kan niet versturen: e-mail is niet ingesteld op deze server.",
+      linkNotSetUp: "Kan niet versturen: de openbare documentlink is niet ingesteld (PAY_PORTAL_PUBLIC_URL en een ondertekeningssleutel).",
+      mailRefused: "De mailserver heeft de e-mail geweigerd.",
+      notMarkedSent: "De e-mail is verstuurd, maar de factuur kon niet als verstuurd worden gemarkeerd: {error}",
+      failed: "De e-mail kon niet worden verstuurd: {error}"
+    },
+    notice: {
+      title: "Factuur {number} is niet verstuurd",
+      body: "De terugkerende factuur heeft factuur {number} gemaakt, maar die kon niet naar de klant worden gemaild. {reason}"
+    }
+  },
   statement: {
     title: "Overzicht openstaande posten",
     invoice: "Factuur",

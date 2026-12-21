@@ -30,7 +30,9 @@
 //! - [`moneybird_push`]: the WeldBooks to Moneybird push;
 //! - [`catchup`]: the connector catch-up's due times and probe;
 //! - [`odoo`]: the Odoo connector (client, syncs, mappers), for WeldStash
-//!   replenishment, on this backend only.
+//!   replenishment, on this backend only;
+//! - [`square`]: the Square connector, which syncs nothing and holds the
+//!   token the apps' `/v1/square` calls use (ADR INT-015).
 //!
 //! The Picqer push (`publish-picqer.ts`) is connect-api's own and lives in
 //! `weldsuite-core-integrations` on [`clients::Picqer::send`].
@@ -66,6 +68,7 @@ pub mod moneybird_webhooks;
 pub mod oauth_callback;
 pub mod odoo;
 pub mod provider;
+pub mod square;
 pub mod sync;
 pub mod tables;
 pub mod webhooks;

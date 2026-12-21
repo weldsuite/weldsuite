@@ -156,6 +156,8 @@ export const settings = {
       },
       language: {
         title: 'Taal',
+        searchPlaceholder: 'Taal zoeken...',
+        noResults: 'Geen taal gevonden.',
       },
       messages: {
         themeError: 'Kan themavoorkeur niet opslaan',
@@ -1215,6 +1217,18 @@ export const settings = {
         noneOfferedTitle: 'Nog geen integraties in deze editie',
         noneOfferedDescription: 'Integraties met andere diensten hebben services nodig die deze editie nog niet draait.',
         connected: 'Verbonden',
+        searchPlaceholder: 'Integraties zoeken',
+        filters: {
+          status: 'Status',
+          notConnected: 'Niet verbonden',
+          category: 'Categorie',
+          dataLocation: 'Gegevenslocatie',
+          staysInEu: 'Blijft in de EU',
+          leavesEu: 'Verlaat de EU',
+        },
+        noMatchTitle: 'Geen integraties gevonden',
+        noMatchDescription: 'Probeer een andere zoekterm of haal een filter weg',
+        clearFilters: 'Filters wissen',
         categories: {
           crm: 'CRM',
           ecommerce: 'E-commerce',
@@ -1227,6 +1241,7 @@ export const settings = {
           communication: 'Communicatie',
           productivity: 'Productiviteit',
           erp: 'ERP',
+          payments: 'Betalingen',
         },
         descriptions: {
           attio: 'Importeer bedrijven en contactpersonen uit Attio CRM. Realtime synchronisatie via webhooks.',
@@ -1249,6 +1264,7 @@ export const settings = {
           airtable: 'Maak en bewerk Airtable-records vanuit workflows.',
           asana: 'Maak Asana-taken aan vanuit workflows.',
           odoo: 'Synchroniseer producten, leveranciers, voorraad en inkooporders met Odoo voor het aanvullen in WeldStash.',
+          square: 'Laat geïnstalleerde apps betalingen en klanten uit je Square-account lezen.',
         },
       },
       categories: {
@@ -1376,6 +1392,37 @@ export const settings = {
           'Importeer contacten, verkoopfacturen (met PDF), producten, inkoopfacturen en bonnen (met bijlagen), bankrekeningen en banktransacties uit Moneybird naar WeldBooks.',
         overview:
           'Verbind via OAuth en kies de WeldBooks-entiteit. Na de eerste import pusht Moneybird de meeste wijzigingen via webhooks, met een periodieke inhaal-sync voor banktransacties. Geïmporteerde facturen en rekeningen behouden Moneybird-nummers en boeken niet in het WeldSuite-grootboek — Moneybird blijft de boekhouding. Factuur-PDF’s en bijlagen worden opgeslagen om in WeldBooks te bekijken.',
+      },
+      square: {
+        title: 'Square',
+        description: 'Laat geïnstalleerde apps betalingen en klanten uit je Square-account lezen.',
+        overview: 'Plak een toegangstoken uit het Square Developer Dashboard en kies Productie of Sandbox. WeldSuite controleert het token bij Square, slaat het versleuteld op en toont het nooit meer. Geïnstalleerde apps met toegang tot Square, zoals WeldCoach, lezen daarna betalingen en klanten via WeldSuite zonder het token ooit te zien. Er wordt niets op een timer geïmporteerd: een app vraagt het Square op het moment dat het nodig is.',
+        accountTitle: 'Square-account',
+        appsNote: 'Apps bereiken Square met de Square-rechten die ze vragen wanneer je ze installeert. Zijn er meerdere accounts gekoppeld, dan gebruiken ze de nieuwste.',
+        notConnected: 'Er is nog geen Square-account gekoppeld.',
+        inUse: 'In gebruik',
+        sellerId: 'Verkopers-ID {id}',
+        authError: 'Square accepteert het toegangstoken niet meer. Plak een nieuw token om opnieuw te koppelen.',
+        replaceToken: 'Toegangstoken vervangen',
+        noPermission: 'Je hebt het recht om integraties te beheren nodig om Square te koppelen.',
+        tokenLabel: 'Toegangstoken',
+        tokenHint: 'Open in het Square Developer Dashboard je applicatie en kopieer het toegangstoken onder Credentials. Gebruik eerst het Sandbox-token om het uit te proberen.',
+        showToken: 'Toegangstoken tonen',
+        hideToken: 'Toegangstoken verbergen',
+        environmentLabel: 'Omgeving',
+        production: 'Productie',
+        productionHint: 'Je echte Square-account, met echte betalingen',
+        sandbox: 'Sandbox',
+        sandboxHint: 'De testomgeving van Square, om dingen uit te proberen',
+        connect: 'Square koppelen',
+        connecting: 'Koppelen…',
+        cancel: 'Annuleren',
+        connected: 'Square is gekoppeld',
+        connectFailed: 'Square kon niet worden gekoppeld. Controleer het token en de omgeving.',
+        disconnectTitle: 'Square ontkoppelen?',
+        disconnectDescription: 'Geïnstalleerde apps kunnen dan geen Square-betalingen of -klanten meer lezen. Betalingen die ze al hebben vastgelegd, blijven staan.',
+        disconnected: 'Square is ontkoppeld',
+        disconnectFailed: 'Square kon niet worden ontkoppeld',
       },
       picqer: {
         title: 'Picqer',
@@ -2045,6 +2092,8 @@ export const settings = {
       loadFailed: 'De juridische entiteiten konden niet worden geladen.',
       retry: 'Opnieuw proberen',
       add: 'Juridische entiteit toevoegen',
+      searchPlaceholder: 'Juridische entiteiten zoeken',
+      clearSearch: 'Zoekopdracht wissen',
       filters: {
         status: 'Status',
         active: 'Actief',
@@ -2071,6 +2120,7 @@ export const settings = {
         description: 'Voeg je bedrijf toe. De eerste juridische entiteit wordt de standaard.',
         archivedTitle: 'Geen juridische entiteiten gevonden',
         archivedDescription: 'Er zijn geen gearchiveerde juridische entiteiten. Verwijder het filter om de actieve te zien.',
+        noMatchDescription: 'Probeer een andere zoekterm of haal het filter weg.',
       },
       create: {
         title: 'Juridische entiteit toevoegen',
@@ -2502,6 +2552,8 @@ export const settings = {
       assignmentDescription: 'Hoe nieuwe gesprekken naar agents worden gerouteerd.',
       slaPoliciesTitle: 'SLA-beleid',
       slaPoliciesDescription: 'Reactie- en oplosdoelen voor uw gesprekken.',
+      businessHoursTitle: 'Openingstijden',
+      businessHoursDescription: 'Openingstijden en feestdagen waarop SLA-beleid telt.',
       priorityMatrixTitle: 'Prioriteitsmatrix',
       priorityMatrixDescription: 'Bepaal de prioriteit van een ticket uit de impact en urgentie.',
       serviceCatalogueTitle: 'Servicecatalogus',
@@ -3024,6 +3076,7 @@ export const settings = {
         displayNameDescription: 'Geef dit nummer een herkenbare naam',
         recordCallsLabel: 'Gesprekken opnemen',
         recordCallsDescription: 'Gesprekken vanaf dit nummer worden opgenomen en bij het gesprek bewaard, waar ze uitgeschreven kunnen worden. Laat de mensen die je belt dat weten.',
+        routingHint: 'Een carriernummer zonder WeldDesk-route laat de persoon overgaan aan wie het is toegewezen en neemt daarna een voicemail op.',
         cancel: 'Annuleren',
         save: 'Opslaan',
         saving: 'Opslaan...',
@@ -3764,6 +3817,10 @@ export const settings = {
           name: 'Webhooks',
           description: 'Webhookabonnementen',
         },
+        square: {
+          name: 'Square',
+          description: 'Betalingen en klanten van het gekoppelde Square-account',
+        },
         accountingEntities: {
           name: 'Boekhoudentiteiten',
           description: 'Juridische entiteiten en boeken',
@@ -3888,6 +3945,8 @@ export const settings = {
       loading: 'Laden...',
       noTemplates: 'Nog geen sjablonen.',
       noTemplatesForEntity: 'Nog geen sjablonen voor {entity}.',
+      searchPlaceholder: 'Sjablonen zoeken',
+      noMatch: 'Geen sjablonen gevonden voor je zoekopdracht.',
       openMenu: 'Menu openen',
       menu: {
         edit: 'Bewerken',
@@ -4012,6 +4071,12 @@ export const settings = {
       emptyDescription: 'Maak uw eerste webhook aan om events op uw endpoint te ontvangen',
       create: 'Webhook aanmaken',
       searchPlaceholder: 'Webhooks zoeken...',
+      filters: {
+        event: 'Gebeurtenis',
+      },
+      noMatchTitle: 'Geen webhooks gevonden',
+      noMatchDescription: 'Probeer een andere zoekterm of haal een filter weg',
+      clearFilters: 'Filters wissen',
       columns: {
         name: 'Naam',
         url: 'URL',
@@ -4257,6 +4322,28 @@ export const settings = {
       leavesEu: 'Verlaat de EU',
       statusOn: 'Aan',
       statusOff: 'Uit',
+      searchPlaceholder: 'Diensten zoeken...',
+      filters: {
+        status: 'Status',
+        account: 'Account',
+        category: 'Categorie',
+      },
+      account: {
+        weldsuite: 'Account van WeldSuite',
+        workspace: 'Je eigen account',
+      },
+      categories: {
+        communication: 'Communicatie',
+        productivity: 'Productiviteit',
+        crm: 'CRM',
+        developerTools: 'Ontwikkeltools',
+        ecommerce: 'E-commerce',
+        domains: 'Domeinen',
+        other: 'Overig',
+      },
+      noMatchTitle: 'Geen diensten gevonden',
+      noMatchDescription: 'Probeer een andere zoekterm of filter.',
+      clearFilters: 'Filters wissen',
       sections: {
         weldsuite: {
           title: 'Op het account van WeldSuite',
@@ -4297,6 +4384,8 @@ export const settings = {
         off: 'Deze diensten draaien buiten de EU en staan uit voor deze werkruimte, dus de functies die ze nodig hebben werken niet. Een eigenaar of beheerder van de werkruimte kan ze aanzetten.',
         on: 'Gebruikt {services}, buiten de EU, zoals aangezet voor deze werkruimte.',
         link: 'Diensten buiten de EU',
+        switchedOff: 'Uitgezet bij {link}. Zet het daar aan om het te koppelen.',
+        switchedOffReadOnly: 'Uitgezet bij {link}. Een eigenaar of beheerder van de werkruimte kan het daar aanzetten.',
       },
       countries: {
         US: 'Verenigde Staten',
@@ -4321,6 +4410,7 @@ export const settings = {
         notion: "De pagina's en databaserijen die een workflow schrijft of leest",
         airtable: 'De records die een workflow schrijft of leest',
         asana: 'De taken en projecten die een workflow schrijft of leest',
+        square: 'Namen, e-mailadressen en telefoonnummers van klanten, en de betalingen die apps uit Square lezen',
       },
       uses: {
         'call-telephony': 'Telefoonnummers, gesprekken en opnames van WeldCall',
@@ -4345,6 +4435,7 @@ export const settings = {
         'connect-notion': 'De Notion-stappen in WeldConnect',
         'connect-airtable': 'De Airtable-stappen in WeldConnect',
         'connect-asana': 'De Asana-stappen in WeldConnect',
+        'connect-square': 'De Square-connector, en de apps die Square-betalingen lezen',
       },
     },
 

@@ -19,11 +19,13 @@ use weldsuite_mail_domain::messages::{
     FlagPatch, change_message_labels, existing_ids, live_messages_by_ids, set_labels,
     set_thread_id, soft_delete_message, update_message_flags,
 };
+use weldsuite_mail_domain::sender_rules::spam_senders;
 use weldsuite_schema::tenant::mail_messages;
 
 use super::reads::locate;
 use crate::routes::mail_accounts::email_event_data;
-use crate::routes::mail_labels::{NO_ACCESS_SOME, group_by_account};
+use crate::routes::mail_labels::{NO_ACCESS_SOME, group_by_account, is_inbox};
+use crate::routes::mail_rules::remember_not_spam;
 use crate::util::{MailError, answer, strings, validate};
 use crate::{Caller, MailState};
 
@@ -88,6 +90,13 @@ pub(super) async fn update(
     let result = async {
         let account = locate(&caller, &id, "Message").await?;
         let now = OffsetDateTime::now_utc();
+        // `isSpam: false` is "Not spam": whose mail it was, read before the
+        // move out of Spam.
+        let senders = if flag(&data, "isSpam") == Some(false) {
+            spam_senders(&caller.db, &account, std::slice::from_ref(&id)).await?
+        } else {
+            Vec::new()
+        };
         let patch = FlagPatch {
             is_read: flag(&data, "isRead"),
             is_starred: flag(&data, "isStarred"),
@@ -107,6 +116,7 @@ pub(super) async fn update(
         if missing {
             return Err(MailError::not_found("Message", Some(&id)));
         }
+        remember_not_spam(&state, &caller, &account, &senders).await;
         let after = live_messages_by_ids(&caller.db, &account, std::slice::from_ref(&id), false)
             .await?
             .into_iter()
@@ -343,11 +353,18 @@ async fn change_labels(
     };
     let result = async {
         let account = locate(caller, id, "Message").await?;
+        // Into the inbox from Spam is "Not spam".
+        let senders = if add && labels.iter().any(|l| is_inbox(l)) {
+            spam_senders(&caller.db, &account, &[id.to_owned()]).await?
+        } else {
+            Vec::new()
+        };
         let next =
             change_message_labels(&caller.db, id, &labels, add, OffsetDateTime::now_utc()).await?;
         let Some(next) = next else {
             return Err(MailError::not_found("Message", Some(id)));
         };
+        remember_not_spam(state, caller, &account, &senders).await;
         caller.publish(
             state,
             EMAIL_UPDATED,

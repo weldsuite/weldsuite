@@ -53,12 +53,13 @@ describe('billingCliCommands', () => {
 
   it('lists the change commands with the workspace filled in, each needing --as and --reason', () => {
     const byKey = new Map(commands.map((c) => [c.key, c.args]));
-    expect([...byKey.keys()]).toEqual(['show', 'comp', 'uncomp', 'refund', 'retryNow']);
-    for (const key of ['comp', 'uncomp', 'retryNow'] as const) {
+    expect([...byKey.keys()]).toEqual(['show', 'comp', 'uncomp', 'plan', 'refund', 'retryNow']);
+    for (const key of ['comp', 'uncomp', 'plan', 'retryNow'] as const) {
       expect(byKey.get(key)).toContain('ws_123');
       expect(byKey.get(key)).toContain('--as <email> --reason <text>');
     }
     expect(byKey.get('retryNow')).toMatch(/^retry-now ws_123 /);
+    expect(byKey.get('plan')).toMatch(/^plan ws_123 --plan <id\|slug> .*--price <cents> /);
     // A refund names the charge, not the workspace.
     expect(byKey.get('refund')).toMatch(/^refund <bpy_…\|tr_…> /);
     expect(byKey.get('show')).toBe('show ws_123');

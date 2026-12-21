@@ -24,6 +24,9 @@ use sea_orm::{
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use weldsuite_apps_domain::adopt::sweep_adopt_system_installs;
+use weldsuite_apps_domain::icon::{
+    BundleIconProblem, MAX_BUNDLE_ICON_BYTES, bundle_icon_path, bundle_icon_problem, icon_column,
+};
 use weldsuite_apps_domain::schemas;
 use weldsuite_apps_domain::scopes::{
     is_allowed_dev_session_url, is_reserved, random_hex, sha256_hex,
@@ -771,12 +774,43 @@ pub(crate) async fn parse_upload(request: Request, app_code: &str) -> Result<Upl
     if total_bytes > MAX_BUNDLE_BYTES {
         return Err(bad_request("Bundle exceeds the 50MB size limit"));
     }
+    check_bundle_icon(&manifest, &files)?;
     Ok(Upload {
         manifest,
         changelog,
         files,
         total_bytes,
     })
+}
+
+/// An icon the manifest names in the bundle must be one of the uploaded
+/// files, and a small image of the type its extension says.
+fn check_bundle_icon(manifest: &Value, files: &[(String, Vec<u8>)]) -> Result<(), ApiError> {
+    let Some(path) = manifest
+        .get("icon")
+        .and_then(Value::as_str)
+        .and_then(bundle_icon_path)
+    else {
+        return Ok(());
+    };
+    let Some((_, bytes)) = files
+        .iter()
+        .find(|(name, _)| sanitize_bundle_path(name).as_deref() == Some(path))
+    else {
+        return Err(bad_request(format!(
+            "Icon '{path}' is not in the bundle: put it in the folder you deploy (public/ in a Vite app)"
+        )));
+    };
+    match bundle_icon_problem(path, bytes) {
+        Some(BundleIconProblem::TooLarge) => Err(bad_request(format!(
+            "Icon '{path}' is larger than {} KB",
+            MAX_BUNDLE_ICON_BYTES / 1024
+        ))),
+        Some(BundleIconProblem::WrongKind) => Err(bad_request(format!(
+            "Icon '{path}' is not the image its extension says"
+        ))),
+        None => Ok(()),
+    }
 }
 
 /// `POST /:id/versions`: upload a bundle. Private, unapproved and official
@@ -1046,8 +1080,9 @@ async fn publish_live(
             Expr::value(scopes.clone()),
         )
         .col_expr(user_apps::Column::Name, Expr::value(text(manifest, "name")));
-    // `coalesce($icon, icon)`, `coalesce($category, category)`.
-    if let Some(icon) = truthy("icon") {
+    // `coalesce($icon, icon)`, `coalesce($category, category)`; an image
+    // in the bundle as the URL it is served at.
+    if let Some(icon) = icon_column(manifest, version_id) {
         update = update.col_expr(user_apps::Column::Icon, Expr::value(icon));
     }
     if let Some(category) = truthy("category") {
@@ -1465,6 +1500,23 @@ mod tests {
         assert!(is_official_publisher(Some("ws_a, ws_b"), "ws_b"));
         assert!(!is_official_publisher(Some(""), "ws_b"));
         assert!(!is_official_publisher(None, "ws_b"));
+    }
+
+    #[test]
+    fn an_icon_the_manifest_names_must_be_in_the_upload() {
+        let manifest = serde_json::json!({ "icon": "icon.svg" });
+        let svg = br#"<svg xmlns="http://www.w3.org/2000/svg"/>"#.to_vec();
+        assert!(check_bundle_icon(&manifest, &[("./icon.svg".to_owned(), svg.clone())]).is_ok());
+        assert!(check_bundle_icon(&manifest, &[("index.html".to_owned(), svg)]).is_err());
+        assert!(
+            check_bundle_icon(
+                &manifest,
+                &[("icon.svg".to_owned(), b"plain text".to_vec())]
+            )
+            .is_err()
+        );
+        let lucide = serde_json::json!({ "icon": "Dumbbell" });
+        assert!(check_bundle_icon(&lucide, &[]).is_ok());
     }
 
     #[test]

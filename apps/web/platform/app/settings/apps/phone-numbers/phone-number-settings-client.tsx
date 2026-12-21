@@ -82,7 +82,6 @@ import {
 import { isApiError } from '@weldsuite/api-client';
 import { tokensText } from './new-number/number-step';
 import { isFeatureAvailable } from '@/lib/edition';
-import { OutsideEuNotice } from '@/components/outside-eu/outside-eu-notice';
 
 interface PhoneNumberSettingsClientProps {
   phoneNumbers: VoipPhoneNumber[];
@@ -603,9 +602,6 @@ export function PhoneNumberSettingsClient({
         <p className="text-muted-foreground">{tp.description}</p>
       </div>
 
-      {/* EU edition: telephony runs on Telnyx, outside the EU (ADR OPS-026). */}
-      <OutsideEuNotice services={['telnyx']} />
-
       <PendingPortsSection />
 
       <NumberAttentionSection
@@ -744,6 +740,11 @@ export function PhoneNumberSettingsClient({
                   aria-describedby="recordCallsDescription"
                 />
               </div>
+            )}
+            {selectedNumber?.provider === 'didww' && (
+              <p className="text-sm text-muted-foreground" data-testid="phone-number-routing-hint">
+                {tp.editDialog.routingHint}
+              </p>
             )}
           </div>
           <DialogFooter>

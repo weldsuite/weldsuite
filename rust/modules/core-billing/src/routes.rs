@@ -256,8 +256,15 @@ async fn plans_page(State(state): State<BillingState>, caller: Caller) -> Respon
         async {
             let all = Plan::active(&caller.master(&state)).await?;
             let subscription = subscription_value(&state, &caller).await.ok();
+            let current = subscription
+                .as_ref()
+                .and_then(|subscription| subscription["planId"].as_str());
             Ok(data(json!({
-                "plans": all.iter().map(Plan::page_json).collect::<Vec<_>>(),
+                "plans": all
+                    .iter()
+                    .filter(|plan| plan.offered_to(current))
+                    .map(Plan::page_json)
+                    .collect::<Vec<_>>(),
                 "subscription": subscription,
                 "pricing": { "country": Value::Null, "currency": crate::plans::CURRENCY, "taxIncluded": false },
                 "partnerManaged": Value::Null,

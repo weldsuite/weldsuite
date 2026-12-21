@@ -1,6 +1,9 @@
 ---
 title: SLA policies
 description: Set how fast your team should reply to and resolve conversations, and see in the inbox when a target is close or missed.
+screenshots_todo:
+  - file: welddesk-business-hours.png
+    shows: Settings → Apps → WeldDesk → Business hours with the timezone, weekday rows from Monday to Sunday, and one holiday
 ---
 
 An SLA policy sets deadlines for your team: how soon the first reply goes out, how soon each later reply follows, and how soon the request is solved. WeldDesk counts the time and warns you before a deadline runs out. {% .lead %}
@@ -62,9 +65,30 @@ A change to a policy applies to a conversation the next time that conversation c
 Choose which hours count towards the targets:
 
 - **24/7**: every hour counts, including nights, weekends and holidays.
-- **Custom hours**: only your opening hours count. Pick the **Timezone**, set **Opens** and **Closes** per day or mark a day **Closed**, and add **Holidays** when the team is closed. Tick **Every year** for a holiday on the same date each year.
+- **Helpdesk business hours**: only the business hours you set for the whole helpdesk count. This is the default for a new policy. See [Business hours](#business-hours) below.
+- **Custom hours**: only the opening hours of this policy count. Pick the **Timezone**, set **Opens** and **Closes** per day or mark a day **Closed**, and add **Holidays** when the team is closed. Tick **Every year** for a holiday on the same date each year.
 
-With custom hours and a team that is closed at the weekend, a message that arrives on Friday evening starts counting on Monday morning.
+With business hours or custom hours and a team that is closed at the weekend, a message that arrives on Friday evening starts counting on Monday morning.
+
+---
+
+## Business hours
+
+A policy set to **Helpdesk business hours** counts the hours you set once for the helpdesk, so you don't repeat them in every policy.
+
+1. Go to **Settings** → **Apps** → **WeldDesk** → **Business hours**.
+2. Choose the **Timezone**.
+3. For each day, switch it on and set **Opens** and **Closes**, or leave it off to mark the day **Closed**. Open at least one day.
+4. Under **Holidays**, click **Add holiday** for each day the team is closed. Enter the **Date** and a **Name**, and tick **Every year** for a holiday on the same date each year.
+5. Click **Save**.
+
+The clock does not run outside these hours or on a holiday. The deadlines, the warnings before a breach, the breaches and the reports all follow them.
+
+{% callout title="Until you save business hours, the policy counts around the clock" %}
+A policy set to **Helpdesk business hours** counts every hour, nights and weekends included, until business hours are saved. The policy editor tells you when none are set, and links to the page.
+{% /callout %}
+
+A change applies to a conversation the next time it changes, like a change to a policy.
 
 ---
 

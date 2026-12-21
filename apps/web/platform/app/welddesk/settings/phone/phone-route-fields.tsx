@@ -5,19 +5,26 @@
  * agents" and the keypad menu use.
  */
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
+  DESK_PHONE_AUDIO_MAX_SECONDS,
   DESK_PHONE_MAX_WAIT_SECONDS_RANGE,
   DESK_PHONE_RING_SECONDS_RANGE,
   DESK_PHONE_TEXT_MAX_LENGTH,
+  type DeskPhoneAudioSlot,
 } from '@weldsuite/core-api-client/schemas/desk-phone';
+import { AudioClipInput } from '@weldsuite/ui/components/audio-clip-input';
 import { Label } from '@weldsuite/ui/components/label';
 import { NumberInput } from '@weldsuite/ui/components/number-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import type { getTranslations } from '@/lib/i18n';
 import type { DeskTeam } from '@/hooks/queries/use-desk-routing-queries';
-import type { DeskPhoneVoiceAgent } from '@/hooks/queries/use-desk-phone-settings-queries';
+import {
+  useMintDeskPhoneAudioLink,
+  useUploadDeskPhoneAudio,
+  type DeskPhoneVoiceAgent,
+} from '@/hooks/queries/use-desk-phone-settings-queries';
 import {
   COMMON_LANGUAGES,
   DEFAULT_MAX_WAIT_SECONDS,
@@ -171,6 +178,87 @@ export function VoiceAgentSelect({
   );
 }
 
+/**
+ * A number on a carrier plays recorded clips (it has no text to speech). The
+ * number's id says where an upload belongs; `available` is whether the server
+ * runs inbound calls on carrier numbers at all (edition feature `call-inbound`).
+ */
+export interface RecordedAudio {
+  numberId: string;
+  available: boolean;
+}
+
+/**
+ * One recorded clip of a route: record or upload it, play it, remove it. The
+ * browser converts it to the telephone format; the server stores it and answers
+ * the key the route keeps (`onChange`, with the clip's length for the label).
+ */
+export function RecordedClipField({
+  id,
+  slot,
+  label,
+  hint,
+  audio,
+  audioKey,
+  onChange,
+  error,
+}: Readonly<{
+  id: string;
+  slot: DeskPhoneAudioSlot;
+  label: string;
+  hint?: string;
+  audio: RecordedAudio;
+  audioKey: string;
+  onChange: (key: string) => void;
+  error?: string | null;
+}>) {
+  const upload = useUploadDeskPhoneAudio();
+  const mintLink = useMintDeskPhoneAudioLink();
+  const [durationMs, setDurationMs] = useState<number | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const store = async (clip: { wav: Blob; durationMs: number }) => {
+    setUploadError(null);
+    try {
+      const stored = await upload.mutateAsync({ numberId: audio.numberId, slot, wav: clip.wav });
+      setDurationMs(stored.durationMs);
+      onChange(stored.key);
+    } catch (cause) {
+      // The server words its own refusals (`AUDIO_INVALID`, `AUDIO_TOO_LONG`) in the member's language.
+      setUploadError(cause instanceof Error ? cause.message : null);
+    }
+  };
+
+  const hintId = hint ? `${id}-hint` : undefined;
+  return (
+    <div className="space-y-2" data-testid={`phone-clip-${slot}`}>
+      <Label htmlFor={id}>{label}</Label>
+      {hint && (
+        <p id={hintId} className="text-sm text-muted-foreground">
+          {hint}
+        </p>
+      )}
+      <AudioClipInput
+        id={id}
+        aria-describedby={hintId}
+        hasClip={audioKey !== ''}
+        durationMs={durationMs}
+        maxDurationMs={DESK_PHONE_AUDIO_MAX_SECONDS[slot] * 1000}
+        saving={upload.isPending}
+        disabled={!audio.available}
+        error={uploadError ?? error}
+        getPlaybackUrl={audioKey ? () => mintLink(audioKey) : undefined}
+        onClip={store}
+        onRemove={() => {
+          setDurationMs(null);
+          setUploadError(null);
+          onChange('');
+        }}
+      />
+    </div>
+  );
+}
+
 export function SpokenTextField({
   id,
   label,
@@ -211,11 +299,14 @@ export function QueueFields({
   set,
   errors,
   t,
+  recorded = null,
 }: Readonly<{
   values: PhoneRouteFormValues;
   set: <K extends keyof PhoneRouteFormValues>(key: K, value: PhoneRouteFormValues[K]) => void;
   errors: FormErrors;
   t: PhoneSettingsStrings;
+  /** Set for a number on a carrier: the voicemail prompt is a recording, not a text. */
+  recorded?: RecordedAudio | null;
 }>) {
   const ringHint = t.fields.ringSecondsHint
     .replace('{min}', String(DESK_PHONE_RING_SECONDS_RANGE.min))
@@ -268,7 +359,19 @@ export function QueueFields({
           </Field>
         </>
       )}
-      {usesVoicemail(values) && (
+      {usesVoicemail(values) && recorded && (
+        <RecordedClipField
+          id="phone-voicemail-audio"
+          slot="voicemail"
+          label={t.fields.voicemailGreeting}
+          hint={t.audio.voicemailHint}
+          audio={recorded}
+          audioKey={values.voicemailAudioKey}
+          onChange={(key) => set('voicemailAudioKey', key)}
+          error={errorText(errors.voicemailAudio, t)}
+        />
+      )}
+      {usesVoicemail(values) && !recorded && (
         <SpokenTextField
           id="phone-voicemail-greeting"
           label={t.fields.voicemailGreeting}

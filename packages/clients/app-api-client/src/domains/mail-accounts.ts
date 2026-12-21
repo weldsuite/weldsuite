@@ -59,6 +59,15 @@ export interface MailAccountLabelOption {
   color?: string | null;
 }
 
+/** `POST /api/mail-accounts/send-variables`. */
+export interface SendVariablesResponse {
+  fillable: boolean;
+  /** False when the caller may not read WeldCRM people: the send leaves the CRM variables as written. */
+  crmAccess: boolean;
+  /** Per variable, whether the recipient has a value for it (never the value). */
+  filled: Record<string, boolean>;
+}
+
 export interface SendMailResponse {
   messageId: string;
   smtpMessageId: string;
@@ -114,6 +123,15 @@ export function createMailAccountsApi(api: ClientApi) {
 
     send(id: string, data: SendMailMessageInput): Promise<DataResponse<SendMailResponse>> {
       return api.post<DataResponse<SendMailResponse>>(`/mail-accounts/${id}/send`, data);
+    },
+
+    /**
+     * Which compose variables a send to `to` would fill with a value
+     * (`POST /mail-accounts/send-variables`). `fillable` is false unless To
+     * is one address.
+     */
+    sendVariables(to: string[]): Promise<DataResponse<SendVariablesResponse>> {
+      return api.post<DataResponse<SendVariablesResponse>>('/mail-accounts/send-variables', { to });
     },
 
     delete(id: string): Promise<void> {

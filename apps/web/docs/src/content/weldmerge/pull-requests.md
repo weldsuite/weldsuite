@@ -57,6 +57,7 @@ Click a row to open the pull request in a panel. Use the arrows in the panel to 
 | **Details** | Status, branches, review decision, checks, reviewers, labels, when it was last synced, and the conversation from the provider |
 | **Description** | The author's description |
 | **Files changed** | The diff, file by file, with comments on lines |
+| **Checks** | Each check on the latest commit, such as builds and tests, with a link to its run on the provider |
 | **Issues** | The WeldMerge issues the pull request is linked to |
 | **Security** | What the pull request adds in security findings, if scanning is on |
 | **Merge** | Merging, while the pull request is open and you may merge |
@@ -70,6 +71,14 @@ The menu at the top right has **Open on GitHub** (or the name of your provider) 
 On **Files changed**, the list on the left shows every file with its status, such as **Added**, **Modified** or **Renamed**. Search the files by name, and press `j` and `k` to go to the next and previous file. Tick **Viewed** on a file you have read: it folds away, and the header counts how many you have viewed.
 
 A large diff is folded until you click **Show diff**. Binary files and diffs too large to show are not shown; open them on the provider instead.
+
+---
+
+## See the checks
+
+The **Checks** tab lists every check on the pull request's latest commit, such as GitHub Actions jobs, GitLab pipeline jobs, Bitbucket builds and Azure DevOps policies. Failed checks come first, then the ones still running. Each check shows its result, what reported it and how long it took. Click a check to open its run on the provider. You can also click the checks result on **Details** to go there.
+
+The list is read from the provider when you open the tab, and refreshes while a check is still running.
 
 ---
 

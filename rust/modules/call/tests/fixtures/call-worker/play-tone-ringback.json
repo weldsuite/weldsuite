@@ -1,0 +1,6 @@
+{
+  "commandId": "cmd_01",
+  "source": { "kind": "tone", "name": "ringback" },
+  "loop": true,
+  "interruptOnDigit": false
+}

@@ -4,7 +4,8 @@ import { useI18n } from '@/lib/i18n/provider';
 import { isFeatureAvailable, isModuleOffered } from '@/lib/edition';
 import { useAppAccess } from '@/hooks/use-app-access';
 import { HelpdeskSlackSection } from '@/app/welddesk/settings/integrations/slack/helpdesk-slack-section';
-import { WorkflowConnectionSection } from '../workflow/workflow-connection-section';
+import { useWorkflowConnection } from '../workflow/use-workflow-connection';
+import { WorkflowConnectionAction, WorkflowConnectionSectionView } from '../workflow/workflow-connection-section';
 
 /**
  * Slack on Settings → Integrations: WeldDesk's helpdesk channel (where
@@ -18,9 +19,13 @@ export default function SlackIntegrationPage() {
   const showHelpdesk =
     isFeatureAvailable('integration-sync') && isModuleOffered('desk') && !desk.isLoading && desk.isInstalled;
 
+  // The workflow connection is the page's own connect, so its button sits in the header.
+  const workflow = useWorkflowConnection('slack', 'Slack');
+
   return (
     <IntegrationDetailLayout
       name="Slack"
+      outsideEuCode="slack"
       description={settings.list.descriptions.slack}
       category={settings.list.categories.communication}
       icon={
@@ -32,6 +37,7 @@ export default function SlackIntegrationPage() {
       }
       connected={false}
       canManage={false}
+      headerAction={<WorkflowConnectionAction state={workflow} />}
       provider="Slack"
       resources={[
         { label: settings.website, href: 'https://slack.com', icon: Globe },
@@ -40,7 +46,7 @@ export default function SlackIntegrationPage() {
       overview={settings.slackPage.overview}
     >
       {showHelpdesk ? <HelpdeskSlackSection /> : null}
-      <WorkflowConnectionSection type="slack" providerName="Slack" />
+      <WorkflowConnectionSectionView state={workflow} type="slack" providerName="Slack" showAction={false} />
     </IntegrationDetailLayout>
   );
 }

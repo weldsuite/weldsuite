@@ -11,7 +11,7 @@
  */
 
 import { z } from 'zod';
-import { mergePullRequestDetailDtoSchema } from './weldmerge';
+import { MERGE_CHECKS_STATUSES, mergePullRequestDetailDtoSchema } from './weldmerge';
 
 export const MERGE_REVIEW_EVENTS = ['approve', 'request_changes', 'comment'] as const;
 export type MergeReviewEvent = (typeof MERGE_REVIEW_EVENTS)[number];
@@ -114,3 +114,39 @@ export const mergePullRequestCommentResultSchema = z.object({
   threadId: z.string().nullable(),
 });
 export type MergePullRequestCommentResult = z.infer<typeof mergePullRequestCommentResultSchema>;
+
+/** The result of one check. */
+export const MERGE_CHECK_STATUSES = ['pending', 'success', 'failure', 'cancelled', 'skipped', 'neutral'] as const;
+export type MergeCheckStatus = (typeof MERGE_CHECK_STATUSES)[number];
+
+/**
+ * One check of the head commit: a GitHub check run or commit status, a GitLab
+ * job, a Bitbucket build status, an Azure DevOps status or branch policy.
+ */
+export const mergePullRequestCheckSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  status: z.enum(MERGE_CHECK_STATUSES),
+  /** What reported it: a GitHub App, an Azure DevOps genre or policy type. */
+  source: z.string().nullable(),
+  /** The provider's one-line summary. */
+  description: z.string().nullable(),
+  /** The run on the provider. */
+  url: z.string().nullable(),
+  startedAt: z.string().nullable(),
+  completedAt: z.string().nullable(),
+});
+export type MergePullRequestCheck = z.infer<typeof mergePullRequestCheckSchema>;
+
+/**
+ * `GET /pull-requests/:id/checks`, live from the provider: failing checks
+ * first, then running ones. `status` combines them as the mirror's
+ * `checksStatus` does (null without checks); `headSha` is null when the head
+ * commit is not known.
+ */
+export const mergePullRequestChecksSchema = z.object({
+  headSha: z.string().nullable(),
+  status: z.enum(MERGE_CHECKS_STATUSES).nullable(),
+  checks: z.array(mergePullRequestCheckSchema),
+});
+export type MergePullRequestChecks = z.infer<typeof mergePullRequestChecksSchema>;

@@ -24,7 +24,8 @@ export type BillView = (typeof BILL_VIEWS)[number];
 const OPEN_INVOICE_STATUSES: ReadonlySet<string> = new Set(['finalized', 'sent', 'partial', 'overdue']);
 
 /** Statuses of a bill that still waits to be paid. */
-const OPEN_BILL_STATUSES: ReadonlySet<string> = new Set(['approved', 'partial', 'overdue']);
+export const OPEN_BILL_STATUS_LIST = ['approved', 'partial', 'overdue'] as const;
+const OPEN_BILL_STATUSES: ReadonlySet<string> = new Set(OPEN_BILL_STATUS_LIST);
 
 /** How many days ahead "due" looks: a bill due within a week counts, like the To process list. */
 export const BILL_DUE_DAYS = 7;

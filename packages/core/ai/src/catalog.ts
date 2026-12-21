@@ -193,6 +193,25 @@ export const AI_MODELS: readonly AiModelEntry[] = [
     context: 1_000_000,
     retires: null,
   },
+  // Mistral 5 Nano and Flash, public preview since 2026-12-17 (model cards
+  // read 2026-12-20): text and image input, function calling, structured
+  // outputs. Offered in the pickers; no task map below uses them yet.
+  {
+    id: thirdParty.mistral.nano,
+    provider: "mistral",
+    label: "Mistral 5 Nano",
+    capabilities: CHAT,
+    context: 1_000_000,
+    retires: null,
+  },
+  {
+    id: thirdParty.mistral.flash,
+    provider: "mistral",
+    label: "Mistral 5 Flash",
+    capabilities: CHAT,
+    context: 1_000_000,
+    retires: null,
+  },
   {
     id: thirdParty.mistral.ocr,
     provider: "mistral",

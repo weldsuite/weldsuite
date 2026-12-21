@@ -41,6 +41,7 @@ use weldsuite_kit::validation::{Issues, Number, Presence, Text};
 use weldsuite_kit::{Created, Data};
 use weldsuite_schema::tenant::{merge_connections, merge_pull_requests, merge_repositories};
 
+use crate::checks;
 use crate::credentials::{connection_token, member_token};
 use crate::db::{Row, json_row, opt_text, text};
 use crate::hooks::HookContext;
@@ -638,6 +639,59 @@ pub(crate) async fn threads(
     Path(id): Path<String>,
 ) -> Answer {
     read(&state, &caller, &id, Read::Threads).await
+}
+
+/// `GET /pull-requests/:id/checks`: the head commit's checks one by one, read
+/// live from the provider, with their combined result (`null` without any).
+/// The head is the mirror's, else the provider's pull request's. A read: the
+/// mirror's `checksStatus` stays as sync wrote it.
+pub(crate) async fn checks(
+    State(state): State<MergeState>,
+    caller: Caller,
+    Path(id): Path<String>,
+) -> Answer {
+    let review = Review {
+        state: &state,
+        caller: &caller,
+    };
+    let Some(target) = load_target(&caller.db, &id).await? else {
+        return Err(Failure::NotFound.refusal(&id));
+    };
+    let outcome: Result<Option<(String, Vec<checks::Check>)>, MergeError> = async {
+        let Some(ctx) = review.read_context(&target).await? else {
+            return Err(MergeError::provider_api(
+                target.provider(),
+                0,
+                "The connection has no stored credentials",
+            ));
+        };
+        let repository = target.repository_ref();
+        let number = target.number();
+        let head = match opt_text(&target.pr, "headSha").filter(|sha| !sha.is_empty()) {
+            Some(sha) => Some(sha),
+            None => providers::get_pull_request(&ctx, &repository, number)
+                .await?
+                .and_then(|fields| fields.head_sha.as_str().map(str::to_owned))
+                .filter(|sha| !sha.is_empty()),
+        };
+        let Some(head) = head else {
+            return Ok(None);
+        };
+        let rows = providers::list_checks(&ctx, &repository, &head, Some(number)).await?;
+        Ok(Some((head, rows)))
+    }
+    .await;
+    let (head, rows) = match outcome {
+        Ok(Some((head, rows))) => (Some(head), checks::ordered(rows)),
+        Ok(None) => (None, Vec::new()),
+        Err(error) => return Err(failure_of(error, Operation::Read)?.refusal(&id)),
+    };
+    Ok(Data(json!({
+        "headSha": head,
+        "status": checks::summary(&rows),
+        "checks": rows.iter().map(checks::Check::to_json).collect::<Vec<_>>(),
+    }))
+    .into_response())
 }
 
 /// `NO_ACCOUNT(provider)`.

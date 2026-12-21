@@ -1,0 +1,175 @@
+//! The real `LiveKit` side of [`crate::media`]: `livekit` 0.14.
+
+use std::sync::Arc;
+
+use livekit::{
+    ParticipantKind, Room, RoomEvent, RoomOptions,
+    options::TrackPublishOptions,
+    track::{LocalAudioTrack, LocalTrack, TrackSource},
+    webrtc::{
+        audio_frame::AudioFrame,
+        audio_source::{AudioSourceOptions, RtcAudioSource, native::NativeAudioSource},
+    },
+};
+use tokio::sync::mpsc;
+
+use crate::{
+    audio::{FRAME_SAMPLES, OUTPUT_RATE},
+    media::{BoxFuture, Joined, MediaEvent, RoomConnector, RoomHandle},
+};
+
+/// Identity prefix of the members' browser participants (server: `member_identity`).
+const MEMBER_PREFIX: &str = "member-";
+/// How much audio the source buffers before it blocks the pusher.
+const SOURCE_QUEUE_MS: u32 = 100;
+
+pub(crate) struct LiveKitConnector;
+
+impl RoomConnector for LiveKitConnector {
+    fn connect(&self, url: String, token: String) -> BoxFuture<'static, Result<Joined, String>> {
+        Box::pin(async move {
+            let mut options = RoomOptions::default();
+            options.auto_subscribe = true;
+            let (room, mut events) = Room::connect(&url, &token, options)
+                .await
+                .map_err(|e| e.to_string())?;
+            let room = Arc::new(room);
+
+            let source = NativeAudioSource::new(
+                AudioSourceOptions::default(),
+                OUTPUT_RATE,
+                1,
+                SOURCE_QUEUE_MS,
+            );
+            let track = LocalAudioTrack::create_audio_track(
+                "weldcall",
+                RtcAudioSource::Native(source.clone()),
+            );
+            let publish = TrackPublishOptions {
+                source: TrackSource::Microphone,
+                ..TrackPublishOptions::default()
+            };
+            if let Err(e) = room
+                .local_participant()
+                .publish_track(LocalTrack::Audio(track), publish)
+                .await
+            {
+                let _ = room.close().await;
+                return Err(format!("publishing the audio track failed: {e}"));
+            }
+
+            let (tx, rx) = mpsc::unbounded_channel();
+            // Members or the caller may be in the room already.
+            let present = room.remote_participants();
+            if !present.values().any(|p| p.kind() == ParticipantKind::Sip) {
+                let _ = tx.send(MediaEvent::CallerLeft);
+            }
+            if present
+                .keys()
+                .any(|id| id.as_str().starts_with(MEMBER_PREFIX))
+            {
+                let _ = tx.send(MediaEvent::MemberJoined);
+            }
+
+            tokio::spawn(async move {
+                while let Some(event) = events.recv().await {
+                    let translated = match event {
+                        RoomEvent::SipDTMFReceived {
+                            code,
+                            digit,
+                            participant,
+                        } => {
+                            let from_caller =
+                                participant.is_none_or(|p| p.kind() == ParticipantKind::Sip);
+                            from_caller
+                                .then(|| MediaEvent::Dtmf(digit_of(code, digit)))
+                                .filter(|e| matches!(e, MediaEvent::Dtmf(d) if !d.is_empty()))
+                        }
+                        RoomEvent::ParticipantDisconnected(p)
+                            if p.kind() == ParticipantKind::Sip =>
+                        {
+                            Some(MediaEvent::CallerLeft)
+                        }
+                        RoomEvent::ParticipantConnected(p)
+                            if p.identity().as_str().starts_with(MEMBER_PREFIX) =>
+                        {
+                            Some(MediaEvent::MemberJoined)
+                        }
+                        RoomEvent::Disconnected { .. } => Some(MediaEvent::Disconnected),
+                        _ => None,
+                    };
+                    if let Some(event) = translated {
+                        let last = event == MediaEvent::Disconnected;
+                        if tx.send(event).is_err() || last {
+                            break;
+                        }
+                    }
+                }
+            });
+
+            let handle: Box<dyn RoomHandle> = Box::new(LiveKitRoom { room, source });
+            Ok((handle, rx))
+        })
+    }
+}
+
+struct LiveKitRoom {
+    room: Arc<Room>,
+    source: NativeAudioSource,
+}
+
+impl RoomHandle for LiveKitRoom {
+    fn push_frame<'a>(&'a self, samples: &'a [i16]) -> BoxFuture<'a, Result<(), String>> {
+        Box::pin(async move {
+            let frame = AudioFrame {
+                data: samples.into(),
+                sample_rate: OUTPUT_RATE,
+                num_channels: 1,
+                samples_per_channel: u32::try_from(FRAME_SAMPLES).unwrap_or(480),
+            };
+            self.source
+                .capture_frame(&frame)
+                .await
+                .map_err(|e| e.to_string())
+        })
+    }
+
+    fn close(&self) -> BoxFuture<'_, ()> {
+        Box::pin(async move {
+            let _ = self.room.close().await;
+        })
+    }
+}
+
+/// The key of a DTMF event: the SDK's digit when it has one, else the RFC 4733
+/// event code (0-9, 10 is `*`, 11 is `#`, 12-15 are A-D).
+fn digit_of(code: u32, digit: Option<String>) -> String {
+    if let Some(d) = digit.filter(|d| !d.is_empty()) {
+        return d;
+    }
+    match code {
+        0..=9 => code.to_string(),
+        10 => "*".into(),
+        11 => "#".into(),
+        12 => "A".into(),
+        13 => "B".into(),
+        14 => "C".into(),
+        15 => "D".into(),
+        _ => String::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::digit_of;
+
+    #[test]
+    fn digit_comes_from_the_sdk_or_the_event_code() {
+        assert_eq!(digit_of(0, Some("5".into())), "5");
+        assert_eq!(digit_of(3, None), "3");
+        assert_eq!(digit_of(10, Some(String::new())), "*");
+        assert_eq!(digit_of(11, None), "#");
+        assert_eq!(digit_of(15, None), "D");
+        assert_eq!(digit_of(99, None), "");
+    }
+}
