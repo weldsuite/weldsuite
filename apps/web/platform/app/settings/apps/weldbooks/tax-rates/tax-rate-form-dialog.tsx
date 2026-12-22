@@ -56,6 +56,36 @@ const EMPTY: FormValues = {
   isActive: true,
 };
 
+const typeOf = (rate: TaxRate): FormValues['type'] => TYPES.find((type) => type === rate.type) ?? 'both';
+
+function valuesOf(taxRate: TaxRate | null): FormValues {
+  if (!taxRate) return EMPTY;
+  return {
+    name: taxRate.name,
+    rate: String(Number(taxRate.rate)),
+    treatmentId: '',
+    type: typeOf(taxRate),
+    description: taxRate.description ?? '',
+    isDefault: taxRate.isDefault === true,
+    isActive: taxRate.isActive !== false,
+  };
+}
+
+/** What a new rate takes over from the rate whose treatment it uses: its VAT return box and ledger account. */
+function treatmentFields(treatment: TaxRate | undefined): Record<string, unknown> {
+  if (!treatment) return {};
+  const { taxCategoryCode, jurisdictionMetadata, ledgerAccountId } = treatment;
+  return {
+    ...(taxCategoryCode ? { taxCategoryCode } : {}),
+    ...(jurisdictionMetadata ? { jurisdictionMetadata } : {}),
+    ...(ledgerAccountId ? { ledgerAccountId } : {}),
+  };
+}
+
+function FieldError({ id, message }: Readonly<{ id?: string; message: string | undefined }>) {
+  return message ? <p id={id} className="text-sm text-destructive">{message}</p> : null;
+}
+
 interface TaxRateFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -99,19 +129,7 @@ export function TaxRateFormDialog({
 
   useEffect(() => {
     if (!open) return;
-    form.reset(
-      taxRate
-        ? {
-            name: taxRate.name,
-            rate: String(Number(taxRate.rate)),
-            treatmentId: '',
-            type: TYPES.find((type) => type === taxRate.type) ?? 'both',
-            description: taxRate.description ?? '',
-            isDefault: taxRate.isDefault === true,
-            isActive: taxRate.isActive !== false,
-          }
-        : EMPTY,
-    );
+    form.reset(valuesOf(taxRate));
     // Reset only when the dialog opens for another rate.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, taxRate?.id]);
@@ -128,7 +146,7 @@ export function TaxRateFormDialog({
     const next = treatments.find((rate) => rate.id === id);
     if (!next) return;
     form.setValue('treatmentId', id, { shouldValidate: form.formState.isSubmitted });
-    form.setValue('type', TYPES.find((type) => type === next.type) ?? 'both');
+    form.setValue('type', typeOf(next));
     form.setValue('rate', String(Number(next.rate)), { shouldValidate: form.formState.isSubmitted });
   };
 
@@ -163,9 +181,7 @@ export function TaxRateFormDialog({
           jurisdictionCode,
           rate: String(parsePercentage(values.rate)),
           type: values.type,
-          ...(treatment?.taxCategoryCode ? { taxCategoryCode: treatment.taxCategoryCode } : {}),
-          ...(treatment?.jurisdictionMetadata ? { jurisdictionMetadata: treatment.jurisdictionMetadata } : {}),
-          ...(treatment?.ledgerAccountId ? { ledgerAccountId: treatment.ledgerAccountId } : {}),
+          ...treatmentFields(treatment),
         });
         savedId = created.data?.id;
       }
@@ -206,7 +222,7 @@ export function TaxRateFormDialog({
                 </SelectContent>
               </Select>
               <p id="tax-rate-treatment-help" className="text-xs text-muted-foreground">{tr.treatmentHelp}</p>
-              {errors.treatmentId ? <p className="text-sm text-destructive">{errors.treatmentId.message}</p> : null}
+              <FieldError message={errors.treatmentId?.message} />
             </div>
           ) : null}
 
@@ -219,7 +235,7 @@ export function TaxRateFormDialog({
               aria-describedby={errors.name ? 'tax-rate-name-error' : undefined}
               {...form.register('name')}
             />
-            {errors.name ? <p id="tax-rate-name-error" className="text-sm text-destructive">{errors.name.message}</p> : null}
+            <FieldError id="tax-rate-name-error" message={errors.name?.message} />
           </div>
 
           <div className="space-y-2">
@@ -237,7 +253,7 @@ export function TaxRateFormDialog({
               {...form.register('rate')}
             />
             {taxRate ? <p id="tax-rate-rate-help" className="text-xs text-muted-foreground">{tr.rateLocked}</p> : null}
-            {errors.rate ? <p id="tax-rate-rate-error" className="text-sm text-destructive">{errors.rate.message}</p> : null}
+            <FieldError id="tax-rate-rate-error" message={errors.rate?.message} />
           </div>
 
           <div className="space-y-2">

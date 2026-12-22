@@ -74,8 +74,10 @@ export default function TaxRatesPage() {
     }
   };
 
-  const typeLabel = (type: string) =>
-    type === 'sales' ? tr.typeSales : type === 'purchase' ? tr.typePurchase : tr.typeBoth;
+  const typeLabel = (type: string) => {
+    if (type === 'sales') return tr.typeSales;
+    return type === 'purchase' ? tr.typePurchase : tr.typeBoth;
+  };
 
   const columns: ListTableColumn<TaxRate>[] = [
     {
