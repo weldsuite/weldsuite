@@ -11798,6 +11798,7 @@ dependencies = [
  "weldsuite-doh",
  "weldsuite-events",
  "weldsuite-kit",
+ "weldsuite-mail-dmarc",
  "weldsuite-ports",
  "weldsuite-schema",
 ]
@@ -12065,6 +12066,7 @@ dependencies = [
  "weldsuite-doh",
  "weldsuite-emails",
  "weldsuite-events",
+ "weldsuite-host-domain",
  "weldsuite-kit",
  "weldsuite-mail-dmarc",
  "weldsuite-mail-domain",
@@ -12108,6 +12110,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-doh",
  "weldsuite-emails",
+ "weldsuite-host-domain",
  "weldsuite-kit",
  "weldsuite-mail-dmarc",
  "weldsuite-ports",

@@ -55,7 +55,8 @@ async function pickType(user: ReturnType<typeof userEvent.setup>, name: string) 
 }
 
 beforeEach(() => {
-  // The dates start at today: keep it before the ones picked below.
+  // The dates below are fixed, and the dialog starts from today. Only Date is
+  // faked: user-event and waitFor need the real timers.
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T12:00:00Z') });
   mocks.request.mockReset().mockResolvedValue(undefined);
   mocks.toastSuccess.mockReset();

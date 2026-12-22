@@ -94,8 +94,8 @@ impl Bindings {
             .unwrap_or_else(|| state.outbound.clone())
     }
 
-    /// Third-party HTTP (unsubscribe requests): the request's bridge in conformance
-    /// builds, else the app's.
+    /// Third-party HTTP (unsubscribe requests, WeldHost's DNS host): the
+    /// request's bridge in conformance builds, else the app's.
     pub(crate) fn http(&self, state: &MailState) -> Option<OutboundHttp> {
         if self.env.is_some() {
             return self.http.clone();
@@ -152,6 +152,7 @@ impl Bindings {
 }
 
 /// A caller of an `/api` route.
+#[derive(Clone)]
 pub(crate) struct Caller {
     pub(crate) db: PgPool,
     pub(crate) user_id: String,
