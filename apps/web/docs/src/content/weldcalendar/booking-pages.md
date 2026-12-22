@@ -40,7 +40,7 @@ On weldsuite.eu, guests can't open booking links yet. You can set up booking pag
 | Setting | What it does |
 | --- | --- |
 | **Booking page name** | The name people see, for example "30 Minute Meeting". |
-| **Booking link** | The last part of the page's address. Changing it later breaks links you already shared. |
+| **Booking link** | The last part of the page's address. No two active booking pages in a workspace can use the same one. Changing it later breaks links you already shared. |
 | **Location and conferencing** | **WeldMeet**: a video link is created for every booking, or enter your own link instead. **Phone call**: the person booking gives their number. **In person**: enter the address. Or **No location**. |
 | **Description** | A note about your service, shown on the booking page and in confirmation emails. |
 | **Booking form** | The questions people answer. **Email address** is always asked. Click **+ Add an item** to add a **Phone number** or a **Custom field** with a **Short text**, **Long text** or **Dropdown** answer, and tick **Required field** where needed. |

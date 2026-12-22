@@ -6,6 +6,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { ApiError } from '@weldsuite/api-client';
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast: toastMock }));
@@ -126,6 +127,17 @@ describe('BookingPagesSidebarSection', () => {
 
     await waitFor(() => expect(toggleBookingPage).toHaveBeenCalledWith('bpg_1'));
     expect(toastMock.success).toHaveBeenCalledWith(expect.stringContaining('"Intro call" is inactive'));
+  });
+
+  it('says why a page whose link is taken stays inactive', async () => {
+    toggleBookingPage.mockRejectedValue(new ApiError('taken', 409, { error: { code: 'SLUG_TAKEN' } }));
+    renderSection();
+    await openMenu('Old offer');
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Activate' }));
+
+    await waitFor(() =>
+      expect(toastMock.error).toHaveBeenCalledWith('Another active booking page already uses this link'),
+    );
   });
 
   it('offers Activate for an inactive page', async () => {

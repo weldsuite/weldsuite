@@ -24,6 +24,7 @@ import {
 import { useParams } from '@/lib/router';
 import { useUser, useOrganization } from '@/lib/auth';
 import { useBookingPage, useUpdateBookingPage, useCreateBookingPage, type BookingPage, type BookingQuestion } from '@/hooks/queries/use-calendar-queries';
+import { isSlugTakenError } from '../../lib/booking-slug';
 import { getBookingPortalUrl } from '@/lib/weldcalendar/booking-portal-url';
 import { useSetAtom } from 'jotai';
 import { draftBookingPageTitleAtom } from '../../lib/draft-booking-page';
@@ -231,6 +232,10 @@ export default function BookingPageDetailPage() {
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
+  // The booking link the server refused because another active page uses it.
+  const [takenSlug, setTakenSlug] = useState<string | null>(null);
+  const slugInputRef = useRef<HTMLInputElement>(null);
+  const isSlugTaken = takenSlug !== null && sanitizeSlug(slug) === takenSlug;
   const [description, setDescription] = useState('');
   const [locationType, setLocationType] = useState('');
   const [locationValue, setLocationValue] = useState('');
@@ -352,6 +357,14 @@ export default function BookingPageDetailPage() {
     return { newId };
   };
 
+  const showSlugTaken = (error: unknown) => {
+    if (!isSlugTakenError(error)) return false;
+    setTakenSlug(sanitizeSlug(slug));
+    toast.error(tc.bookingDetail.slugTaken);
+    slugInputRef.current?.focus();
+    return true;
+  };
+
   const handleSave = async () => {
     if (!id) return;
     const formError = getBookingFormError(locationType, locationValue, slug);
@@ -362,7 +375,13 @@ export default function BookingPageDetailPage() {
     const cleanSlug = sanitizeSlug(slug);
 
     if (isDraft) {
-      const { newId } = await persistDraftCreate();
+      let newId: string | null;
+      try {
+        ({ newId } = await persistDraftCreate());
+      } catch (error) {
+        if (showSlugTaken(error)) return;
+        throw error;
+      }
       draftSavedRef.current = true;
       toast.success(tc.toast.bookingPageSaved);
       if (newId) {
@@ -376,20 +395,25 @@ export default function BookingPageDetailPage() {
     // Merge any pending changes from the first page (availability, duration, etc.)
     const pending = readSessionJson<Partial<BookingPage>>(`booking-edit-${id}`, {});
 
-    await updateBookingPage.mutateAsync({
-      id,
-      data: {
-        ...pending,
-        name,
-        slug: cleanSlug,
-        // '' (not undefined) is what clears a description / message that was removed.
-        description,
-        ...resolveLocationFields(locationType, locationValue),
-        confirmationMessage,
-        timezone,
-        questions: toQuestions(customFields),
-      },
-    });
+    try {
+      await updateBookingPage.mutateAsync({
+        id,
+        data: {
+          ...pending,
+          name,
+          slug: cleanSlug,
+          // '' (not undefined) is what clears a description / message that was removed.
+          description,
+          ...resolveLocationFields(locationType, locationValue),
+          confirmationMessage,
+          timezone,
+          questions: toQuestions(customFields),
+        },
+      });
+    } catch (error) {
+      if (showSlugTaken(error)) return;
+      throw error;
+    }
     sessionStorage.removeItem(`booking-edit-${id}`);
     toast.success(tc.toast.bookingPageSaved);
     navigate({ to: '/weldcalendar/scheduling/$id/view', params: { id } });
@@ -417,8 +441,10 @@ export default function BookingPageDetailPage() {
       await persistDraftCreate();
       draftSavedRef.current = true;
       proceed?.();
-    } catch {
-      // mutation already toasts; keep dialog open so the user can retry / discard
+    } catch (error) {
+      // A refused link is fixed on this page, so close the dialog and stay.
+      // Other failures keep it open so the user can retry / discard.
+      if (showSlugTaken(error)) reset?.();
     }
   };
 
@@ -700,6 +726,10 @@ export default function BookingPageDetailPage() {
                   {bookingPortalUrl ? `${bookingPortalUrl.replace(/^https?:\/\//, '')}/` : ''}{orgSlug}/
                 </span>
                 <input
+                  ref={slugInputRef}
+                  aria-label={tc.bookingDetail.bookingLinkTitle}
+                  aria-invalid={isSlugTaken}
+                  aria-describedby={isSlugTaken ? 'booking-slug-error' : undefined}
                   value={slug}
                   onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }}
                   onBlur={() => setSlug((s) => sanitizeSlug(s))}
@@ -714,6 +744,9 @@ export default function BookingPageDetailPage() {
               )}
               {slugTouched && !slug.trim() && (
                 <p className="text-[11px] text-destructive">{tc.bookingDetail.slugRequired}</p>
+              )}
+              {isSlugTaken && (
+                <p id="booking-slug-error" className="text-[11px] text-destructive">{tc.bookingDetail.slugTaken}</p>
               )}
               {bookingPage.slug && sanitizeSlug(slug) && sanitizeSlug(slug) !== bookingPage.slug && (
                 <div className="flex gap-2 rounded-md border border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-950/30 px-3 py-2 text-[12px] text-amber-900 dark:text-amber-200">

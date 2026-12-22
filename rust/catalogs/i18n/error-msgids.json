@@ -94,6 +94,7 @@
     "An unexpected error occurred",
     "An uploaded file is no longer available. Upload it again.",
     "Analytics queries are not configured here",
+    "Another active booking page already uses this booking link. Choose a different one.",
     "Another channel already serves this store connection",
     "Another page has this address",
     "Another workspace already uses this domain for single sign-on.",

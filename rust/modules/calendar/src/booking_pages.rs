@@ -4,7 +4,7 @@
 use axum::body::Bytes;
 use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
-use http::HeaderMap;
+use http::{HeaderMap, StatusCode};
 use sea_orm::sea_query::{Expr, Query};
 use sea_orm::{
     ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, PaginatorTrait, QueryFilter,
@@ -78,6 +78,41 @@ impl PageFilters<'_> {
         }
         all
     }
+}
+
+// ── Slugs ───────────────────────────────────────────────────────────────────
+
+/// The public link is `{workspace}/{slug}` and opens one page, so no two
+/// active pages of a workspace (the tenant database) share a slug.
+async fn ensure_slug_free(db: &weldsuite_db::PgPool, slug: &str, id: Option<&str>) -> Outcome<()> {
+    let mut find = pages::Entity::find()
+        .filter(pages::Column::Slug.eq(slug))
+        .filter(pages::Column::IsActive.eq(true))
+        .filter(pages::Column::DeletedAt.is_null());
+    if let Some(id) = id {
+        find = find.filter(pages::Column::Id.ne(id));
+    }
+    if find.count(&orm(db)).await? == 0 {
+        return Ok(());
+    }
+    Err(ApiError::new(
+        StatusCode::CONFLICT,
+        "SLUG_TAKEN",
+        "Another active booking page already uses this booking link. Choose a different one.",
+    )
+    .into())
+}
+
+/// The slug an update has to find free: the new one when the page is renamed,
+/// its own when it is switched on again. An update that leaves both alone is
+/// not checked, so pages that already share a slug can still be edited.
+fn slug_to_check<'a>(existing: &'a Value, data: &'a Map<String, Value>) -> Option<&'a str> {
+    let current = existing["slug"].as_str();
+    let next = data.get("slug").and_then(Value::as_str).or(current)?;
+    let renamed = current != Some(next);
+    let reactivated = existing["isActive"] != Value::Bool(true)
+        && data.get("isActive") == Some(&Value::Bool(true));
+    (renamed || reactivated).then_some(next)
 }
 
 // ── GET / ───────────────────────────────────────────────────────────────────
@@ -795,6 +830,9 @@ async fn create_page(
     data.remove("createdAt");
     data.remove("updatedAt");
     let columns = columns_of(&data)?;
+    if let Some(slug) = data.get("slug").and_then(Value::as_str) {
+        ensure_slug_free(&caller.db, slug, None).await?;
+    }
     insert_page(&caller.db, &columns, &owner_id).await?;
     caller.publish(
         state,
@@ -834,6 +872,9 @@ async fn update_page(
     use pages::Column as P;
     let existing = scoped_page(caller, id).await?;
     let columns = columns_of(data)?;
+    if let Some(slug) = slug_to_check(&existing, data) {
+        ensure_slug_free(&caller.db, slug, Some(id)).await?;
+    }
     let updated_at =
         passthrough::column(data, "updatedAt", Kind::Timestamp).unwrap_or(Column::Absent);
     let created_at =
@@ -971,6 +1012,9 @@ pub(crate) async fn toggle(
         let record = scoped_page(&caller, &id).await?;
         let was = record["isActive"].clone();
         let is_active = !crate::js::truthy(&was);
+        if is_active && let Some(slug) = record["slug"].as_str() {
+            ensure_slug_free(&caller.db, slug, Some(&id)).await?;
+        }
         pages::Entity::update_many()
             .col_expr(pages::Column::IsActive, Expr::value(is_active))
             .col_expr(pages::Column::UpdatedAt, Expr::value(now()))
@@ -1059,5 +1103,62 @@ mod tests {
             range_problem(&[r("09:00", "12:00"), r("12:00", "14:00")]),
             None
         );
+    }
+
+    #[test]
+    fn only_a_rename_or_reactivation_checks_the_slug() {
+        let active = json!({ "slug": "intro", "isActive": true });
+        let inactive = json!({ "slug": "intro", "isActive": false });
+        let check = |existing: &Value, data: Value| {
+            let data = data.as_object().expect("object").clone();
+            slug_to_check(existing, &data).map(str::to_owned)
+        };
+        let intro = Some("intro".to_owned());
+        assert_eq!(
+            check(&active, json!({ "slug": "demo" })),
+            Some("demo".to_owned())
+        );
+        assert_eq!(check(&inactive, json!({ "isActive": true })), intro);
+        assert_eq!(check(&inactive, json!({ "slug": "intro" })), None);
+        assert_eq!(
+            check(
+                &active,
+                json!({ "slug": "intro", "isActive": true, "name": "x" })
+            ),
+            None
+        );
+        assert_eq!(check(&active, json!({ "isActive": false })), None);
+    }
+
+    /// Runs when `WELDSUITE_TEST_TENANT_URL` is set.
+    #[tokio::test]
+    #[allow(clippy::disallowed_methods, reason = "fixtures are SQL")]
+    async fn an_active_pages_slug_is_taken_on_a_real_tenant() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let db = weldsuite_db::master_pool(&url, 2).expect("tenant pool");
+        let cleanup = "delete from calendar_booking_pages where id like 'bpg_slugtest%'";
+        sqlx::raw_sql(cleanup).execute(&db).await.expect("cleanup");
+        sqlx::raw_sql(
+            r"
+insert into calendar_booking_pages (id, name, slug, owner_id, duration, is_active, deleted_at)
+values ('bpg_slugtest_on', 'On', 'slugtest-on', 'user_slug', 30, true, null),
+       ('bpg_slugtest_off', 'Off', 'slugtest-off', 'user_slug', 30, false, null),
+       ('bpg_slugtest_gone', 'Gone', 'slugtest-gone', 'user_slug', 30, true, now());
+",
+        )
+        .execute(&db)
+        .await
+        .expect("fixtures");
+        let free = |result: Outcome<()>| result.is_ok();
+        assert!(!free(ensure_slug_free(&db, "slugtest-on", None).await));
+        assert!(free(
+            ensure_slug_free(&db, "slugtest-on", Some("bpg_slugtest_on")).await
+        ));
+        assert!(free(ensure_slug_free(&db, "slugtest-off", None).await));
+        assert!(free(ensure_slug_free(&db, "slugtest-gone", None).await));
+        sqlx::raw_sql(cleanup).execute(&db).await.expect("cleanup");
     }
 }
