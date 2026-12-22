@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   createMember: vi.fn(),
   updateMember: vi.fn(),
   deleteMember: vi.fn(),
+  directory: { data: undefined as unknown, isLoading: false },
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
 }));
@@ -36,6 +37,7 @@ vi.mock('@/hooks/queries/use-social-queries', () => ({
   useUpdateSocialTeamMember: () => ({ mutateAsync: m.updateMember, isPending: false }),
   useDeleteSocialTeamMember: () => ({ mutate: m.deleteMember, isPending: false }),
 }));
+vi.mock('@/hooks/queries/use-settings-queries', () => ({ useWorkspaceMemberDirectory: () => m.directory }));
 // Radix Select needs pointer APIs jsdom lacks: use a native select with the same props.
 vi.mock('@weldsuite/ui/components/select', async () => {
   const React = await import('react');
@@ -149,13 +151,21 @@ describe('WeldSocial general settings', () => {
 
 describe('WeldSocial team settings', () => {
   const members = [
-    { id: 'm1', name: 'Ada', email: 'ada@example.com', role: 'admin' },
-    { id: 'm2', name: '', email: 'bob@example.com', role: 'viewer' },
+    { id: 'm1', userId: 'user_ada', name: 'Ada', email: 'ada@example.com', role: 'admin' },
+    { id: 'm2', userId: 'user_bob', name: '', email: 'bob@example.com', role: 'viewer' },
+  ];
+  const directory = [
+    { userId: 'user_ada', name: 'Ada', email: 'ada@example.com', memberType: 'EMPLOYEE', status: 'ACTIVE' },
+    { userId: 'user_cleo', name: 'Cleo', email: 'cleo@example.com', memberType: 'EMPLOYEE', status: 'ACTIVE' },
+    { userId: 'user_dan', name: 'Dan', email: 'dan@example.com', memberType: 'EMPLOYEE', status: 'ACTIVE' },
+    { userId: 'user_guest', name: 'Gus', email: 'gus@example.com', memberType: 'EXTERNAL_GUEST', status: 'ACTIVE' },
+    { userId: 'user_gone', name: 'Gil', email: 'gil@example.com', memberType: 'EMPLOYEE', status: 'REMOVED' },
   ];
 
   beforeEach(() => {
     vi.clearAllMocks();
     m.team = { data: { data: members }, isLoading: false };
+    m.directory = { data: { data: directory }, isLoading: false };
     m.createMember.mockResolvedValue({});
     m.updateMember.mockResolvedValue({});
   });
@@ -181,34 +191,43 @@ describe('WeldSocial team settings', () => {
     expect(screen.getByText(ts.team.roles.viewer)).toBeTruthy();
   });
 
-  it('invites a member with the chosen role', async () => {
+  it('invites a workspace member with their userId and the chosen role', async () => {
     render(<SocialTeamSettings />);
     await userEvent.click(screen.getByRole('button', { name: ts.team.inviteMember }));
     const dialog = await screen.findByRole('dialog');
     const save = within(dialog).getByRole('button', { name: ts.actions.save }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
-    const [name, email] = within(dialog).getAllByRole('textbox');
-    await userEvent.type(name!, 'Cleo');
-    await userEvent.type(email!, 'cleo@example.com');
+    await userEvent.click(within(dialog).getByText('Cleo'));
     expect(save.disabled).toBe(false);
     fireEvent.change(within(dialog).getByLabelText('select'), { target: { value: 'manager' } });
     await userEvent.click(save);
-    await waitFor(() => expect(m.createMember).toHaveBeenCalledWith({ email: 'cleo@example.com', name: 'Cleo', role: 'manager' }));
+    await waitFor(() =>
+      expect(m.createMember).toHaveBeenCalledWith({ userId: 'user_cleo', name: 'Cleo', email: 'cleo@example.com', role: 'manager' }),
+    );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  it('edits a member: the email is locked and the update carries the id', async () => {
+  it('offers only active members who are not in the team, and searches them', async () => {
+    render(<SocialTeamSettings />);
+    await userEvent.click(screen.getByRole('button', { name: ts.team.inviteMember }));
+    const dialog = await screen.findByRole('dialog');
+    const offered = () => within(dialog).getAllByRole('option').map((o) => o.textContent).filter((text) => text?.includes('@'));
+    expect(offered()).toEqual(['Cleocleo@example.com', 'Dandan@example.com']);
+    await userEvent.type(within(dialog).getByPlaceholderText('sweep.miscA.socialTeam.searchMembers'), 'dan@');
+    expect(offered()).toEqual(['Dandan@example.com']);
+  });
+
+  it('edits only the role of a member', async () => {
     render(<SocialTeamSettings />);
     const card = screen.getByText('Ada').closest('[data-slot="card"]') as HTMLElement;
     await userEvent.click(within(card).getAllByRole('button')[0]!);
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(ts.team.changeRole)).toBeTruthy();
-    const [, email] = within(dialog).getAllByRole('textbox') as HTMLInputElement[];
-    expect(email!.disabled).toBe(true);
-    expect(email!.value).toBe('ada@example.com');
+    expect(within(dialog).getByText('Ada')).toBeTruthy();
+    expect(within(dialog).queryByPlaceholderText('sweep.miscA.socialTeam.searchMembers')).toBeNull();
     fireEvent.change(within(dialog).getByLabelText('select'), { target: { value: 'editor' } });
     await userEvent.click(within(dialog).getByRole('button', { name: ts.actions.save }));
-    await waitFor(() => expect(m.updateMember).toHaveBeenCalledWith({ id: 'm1', email: 'ada@example.com', name: 'Ada', role: 'editor' }));
+    await waitFor(() => expect(m.updateMember).toHaveBeenCalledWith({ id: 'm1', role: 'editor' }));
   });
 
   it('keeps the dialog open and toasts when saving fails', async () => {
@@ -216,7 +235,7 @@ describe('WeldSocial team settings', () => {
     render(<SocialTeamSettings />);
     await userEvent.click(screen.getByRole('button', { name: ts.team.inviteMember }));
     const dialog = await screen.findByRole('dialog');
-    await userEvent.type(within(dialog).getAllByRole('textbox')[1]!, 'x@example.com');
+    await userEvent.click(within(dialog).getByText('Cleo'));
     await userEvent.click(within(dialog).getByRole('button', { name: ts.actions.save }));
     await waitFor(() => expect(m.toastError).toHaveBeenCalledWith(ts.messages.teamMemberSaveFailed, { description: 'dup' }));
     expect(screen.getByRole('dialog')).toBeTruthy();

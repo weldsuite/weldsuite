@@ -268,7 +268,8 @@ export function useSocialTeam() {
   const { social } = useAppApi();
   return useQuery({
     queryKey: socialKeys.team(),
-    queryFn: () => social.team.list(),
+    // The server's largest page: the invite picker leaves out everyone listed here.
+    queryFn: () => social.team.list({ limit: 100 }),
   });
 }
 

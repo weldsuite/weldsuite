@@ -58,9 +58,11 @@ export const sweep = {
       "selectTimezone": "Select timezone"
     },
     "socialTeam": {
-      "name": "Name",
-      "email": "Email",
-      "role": "Role"
+      "role": "Role",
+      "member": "Member",
+      "searchMembers": "Search members...",
+      "loadingMembers": "Loading members...",
+      "noMembers": "No members to add"
     }
   },
   "weldconnect": {

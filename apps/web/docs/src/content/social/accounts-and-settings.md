@@ -34,7 +34,7 @@ Click **Save** to keep your changes.
 
 The **Team** tab lists the people who work on your social media, with their role: Owner, Admin, Manager, Editor, Contributor or Viewer.
 
-- **Invite Member**: enter a name, email and role, and save.
+- **Invite Member**: search for a member of your workspace, pick them, choose a role and save. People already on the team aren't listed. To add someone who isn't in your workspace yet, [invite them to the workspace](/settings/team-and-permissions) first.
 - To change someone's role, use the edit button on their row (**Change Role**).
 - To take someone off the team, use the remove button on their row.
 
