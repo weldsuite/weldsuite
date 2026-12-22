@@ -717,7 +717,10 @@ mod tests {
         let body = &calls[0].body;
         assert!(calls[0].url.ends_with("/chat/completions"));
         assert!(
-            body["model"].as_str().unwrap().starts_with("mistral-large"),
+            body["model"]
+                .as_str()
+                .unwrap()
+                .starts_with("mistral-5-0-flash"),
             "copilot at the quality tier: {}",
             body["model"]
         );

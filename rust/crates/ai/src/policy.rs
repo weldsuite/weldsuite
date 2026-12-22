@@ -638,7 +638,7 @@ mod tests {
             &call(Feature::Mail, Task::Draft, Tier::Quality),
         );
         assert_eq!(route.primary.provider, ProviderId::Mistral);
-        assert_eq!(route.primary.model, "mistral/mistral-large-4-0");
+        assert_eq!(route.primary.model, "mistral/mistral-5-0-flash");
         assert_eq!(route.primary.region, Region::Eu);
         assert_eq!(route.primary.key_source, KeySource::Weldsuite);
         assert_eq!(route.fallbacks.len(), 0);
@@ -648,7 +648,7 @@ mod tests {
             &call(Feature::Reach, Task::Classify, Tier::Free),
         )
         .expect("route");
-        assert_eq!(classify.primary.model, "mistral/mistral-small-2603");
+        assert_eq!(classify.primary.model, "mistral/mistral-5-0-flash");
     }
 
     #[test]
@@ -686,7 +686,7 @@ mod tests {
         assert_eq!(route.primary.model, "anthropic/claude-opus-5-5");
         assert_eq!(route.primary.region, Region::OutsideEu);
         assert_eq!(route.fallbacks.len(), 1);
-        assert_eq!(route.fallbacks[0].model, "mistral/mistral-large-4-0");
+        assert_eq!(route.fallbacks[0].model, "mistral/mistral-5-0-flash");
         assert_eq!(route.fallbacks[0].key_source, KeySource::Weldsuite);
     }
 
@@ -950,7 +950,7 @@ mod tests {
         );
         // A refusal falls back to the install provider, on WeldSuite's key.
         assert_eq!(claude.fallbacks.len(), 1);
-        assert_eq!(claude.fallbacks[0].model, "mistral/mistral-large-4-0");
+        assert_eq!(claude.fallbacks[0].model, "mistral/mistral-5-0-flash");
         assert_eq!(claude.fallbacks[0].key_source, KeySource::Weldsuite);
         // A workspace's settings don't move it: Anthropic disabled, or an
         // own key, still runs on WeldSuite's account.
@@ -963,7 +963,7 @@ mod tests {
         config.anthropic.api_key = Some("  ".to_owned());
         let mistral = route(&config, &none, &draft);
         assert_eq!(mistral.primary.provider, ProviderId::Mistral);
-        assert_eq!(mistral.primary.model, "mistral/mistral-large-4-0");
+        assert_eq!(mistral.primary.model, "mistral/mistral-5-0-flash");
         assert_eq!(mistral.fallbacks, Vec::<Target>::new());
         // The other fixed features have no provider of their own.
         assert_eq!(Feature::SearchIndex.weldsuite_provider(), None);
