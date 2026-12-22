@@ -12,6 +12,7 @@
 
 use std::future::Future;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 use axum::Router;
 use axum::body::{Body, to_bytes};
@@ -126,6 +127,7 @@ struct Fixture {
 }
 
 async fn fixture() -> Option<Fixture> {
+    static NEXT: AtomicU32 = AtomicU32::new(0);
     let url = std::env::var("WELDSUITE_TEST_TENANT_URL").ok()?;
     let db = master_pool(&url, 2).expect("tenant pool");
     let state = PanelState {
@@ -145,7 +147,10 @@ async fn fixture() -> Option<Fixture> {
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(Members)));
     let api = weldsuite_panel::internal_v1_router::<(), _>(state, &gate);
-    let nanos = OffsetDateTime::now_utc().unix_timestamp_nanos();
+    // Tests run side by side and may read the clock at the same instant, so a
+    // counter goes with it.
+    let nanos = OffsetDateTime::now_utc().unix_timestamp_nanos()
+        + i128::from(NEXT.fetch_add(1, Ordering::Relaxed)) * 1_000_000_000;
     let prefix = format!("t{}", nanos % 1_000_000_000_000);
     let fixture = Fixture { api, db, prefix };
     fixture.seed().await;

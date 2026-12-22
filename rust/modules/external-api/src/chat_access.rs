@@ -15,8 +15,9 @@
 //! Fields the server keeps (the author, the owner, a row's channel, the
 //! counters) are ignored in a body, as WeldChat's routes ignore them.
 //!
-//! A workspace key or an app install token has no person behind it: these
-//! rules leave it as it is, held to its scopes.
+//! A workspace key or an app install token has no person behind it whose
+//! access could be checked: it reaches the public channels, with their members
+//! and messages, and no bookmarks or drafts.
 
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::Query;
@@ -25,7 +26,8 @@ use serde_json::{Map, Value, json};
 use weldsuite_chat_domain::agents::{agent_viewer_for, inaccessible_agent_ids};
 use weldsuite_chat_domain::send::{PostError, assert_channel_allows_send, live_message_channel};
 use weldsuite_chat_domain::{
-    can_access_channel, get_channel_role, is_channel_moderator, listed_channels,
+    can_access_channel, get_channel_role, is_channel_moderator, is_public_channel, listed_channels,
+    public_channels,
 };
 use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::id::generate_id;
@@ -105,6 +107,11 @@ fn no_channel_access() -> Fail {
     forbidden("You do not have access to this channel").into()
 }
 
+/// Bookmarks and drafts belong to a person, and this caller has none.
+fn personal_only() -> Fail {
+    forbidden("Bookmarks and drafts are personal: use a personal key").into()
+}
+
 fn missing(label: &str, row: &Value) -> Fail {
     not_found(label, text_of(row.get("id"))).into()
 }
@@ -123,19 +130,23 @@ impl ChatObject {
     /// they may not read is a 403, as in WeldChat.
     pub(crate) async fn listed(self, caller: &Caller, q: &Parsed) -> Result<Condition, Fail> {
         let all = Condition::all();
-        let Some(user) = person(caller) else {
-            return Ok(all);
-        };
+        let user = person(caller);
         let column = match self {
-            Self::Bookmarks => return Ok(all.add(chat_bookmarks::Column::UserId.eq(user))),
-            Self::Drafts => return Ok(all.add(chat_drafts::Column::UserId.eq(user))),
-            Self::Channels => return Ok(listed_channels(&caller.db, user, None).await?),
+            Self::Bookmarks | Self::Drafts => {
+                let user = user.ok_or_else(personal_only)?;
+                return Ok(all.add(if self == Self::Bookmarks {
+                    chat_bookmarks::Column::UserId.eq(user)
+                } else {
+                    chat_drafts::Column::UserId.eq(user)
+                }));
+            }
+            Self::Channels => return channels_for(caller).await,
             Self::Members => chat_channel_members::Column::ChannelId.into_expr(),
             Self::Messages => chat_messages::Column::ChannelId.into_expr(),
         };
         if let Some(channel) = q.text("channelId") {
             // The list's own filter keeps it to that channel.
-            return if can_access_channel(&caller.db, channel, user, None).await? {
+            return if reaches(caller, channel).await? {
                 Ok(all)
             } else {
                 Err(no_channel_access())
@@ -144,20 +155,19 @@ impl ChatObject {
         let channels = Query::select()
             .column((chat_channels::Entity, chat_channels::Column::Id))
             .from(chat_channels::Entity)
-            .cond_where(listed_channels(&caller.db, user, None).await?)
+            .cond_where(channels_for(caller).await?)
             .to_owned();
         Ok(all.add(sea_orm::ExprTrait::in_subquery(column, channels)))
     }
 
     /// Whether the person may see `row`, or the 404.
     pub(crate) async fn read(self, caller: &Caller, label: &str, row: &Value) -> Result<(), Fail> {
-        let Some(user) = person(caller) else {
-            return Ok(());
-        };
         let visible = match self {
-            Self::Bookmarks | Self::Drafts => text_of(row.get("userId")) == user,
+            Self::Bookmarks | Self::Drafts => {
+                text_of(row.get("userId")) == person(caller).ok_or_else(personal_only)?
+            }
             Self::Channels | Self::Members | Self::Messages => {
-                can_access_channel(&caller.db, self.channel_of(row), user, None).await?
+                reaches(caller, self.channel_of(row)).await?
             }
         };
         if visible {
@@ -175,7 +185,7 @@ impl ChatObject {
         body: &mut Map<String, Value>,
     ) -> Result<(), Fail> {
         let Some(user) = person(caller) else {
-            return Ok(());
+            return self.create_without_person(caller, body).await;
         };
         match self {
             Self::Channels => {
@@ -240,6 +250,8 @@ impl ChatObject {
         body: &mut Map<String, Value>,
     ) -> Result<bool, Fail> {
         let Some(user) = person(caller) else {
+            self.read(caller, label, row).await?;
+            self.stays_public(caller, row, body).await?;
             return Ok(true);
         };
         if self != Self::Members {
@@ -293,7 +305,7 @@ impl ChatObject {
         row: &Value,
     ) -> Result<(), Fail> {
         let Some(user) = person(caller) else {
-            return Ok(());
+            return self.read(caller, label, row).await;
         };
         let own = match self {
             // One's own membership goes even where the channel is closed.
@@ -321,6 +333,70 @@ impl ChatObject {
         })
         .into())
     }
+
+    /// Before a create by a caller without a person: in a public channel, or
+    /// a public channel itself.
+    async fn create_without_person(
+        self,
+        caller: &Caller,
+        body: &Map<String, Value>,
+    ) -> Result<(), Fail> {
+        match self {
+            Self::Bookmarks | Self::Drafts => return Err(personal_only()),
+            Self::Members | Self::Messages if text_of(body.get("channelId")).is_empty() => {
+                return Err(bad_request("channelId is required").into());
+            }
+            _ => {}
+        }
+        self.stays_public(caller, &Value::Null, body).await
+    }
+
+    /// Whether what a caller without a person writes stays in the public
+    /// channels: the channel's type, the channel a row is in, and the thread
+    /// a message answers.
+    async fn stays_public(
+        self,
+        caller: &Caller,
+        row: &Value,
+        body: &Map<String, Value>,
+    ) -> Result<(), Fail> {
+        if self == Self::Channels {
+            return match body.get("type") {
+                None | Some(Value::Null) => Ok(()),
+                Some(kind) if kind == "public" => Ok(()),
+                Some(_) => Err(forbidden("This key can only use public channels").into()),
+            };
+        }
+        let of = |key: &str| text_of(body.get(key).or_else(|| row.get(key)));
+        let channel = of("channelId");
+        if !reaches(caller, channel).await? {
+            return Err(no_channel_access());
+        }
+        let parent = text_of(body.get("parentId"));
+        if self == Self::Messages
+            && !parent.is_empty()
+            && live_message_channel(&caller.db, parent).await?.as_deref() != Some(channel)
+        {
+            return Err(bad_request("Thread parent message not found in this channel").into());
+        }
+        Ok(())
+    }
+}
+
+/// The channels a list may draw from: the person's, or the public ones.
+async fn channels_for(caller: &Caller) -> Result<Condition, Fail> {
+    Ok(match person(caller) {
+        Some(user) => listed_channels(&caller.db, user, None).await?,
+        None => public_channels(),
+    })
+}
+
+/// Whether the caller may read the channel.
+async fn reaches(caller: &Caller, channel: &str) -> Result<bool, Fail> {
+    Ok(match person(caller) {
+        Some(user) => can_access_channel(&caller.db, channel, user, None).await?,
+        None => is_public_channel(&caller.db, channel).await?,
+    })
 }
 
 /// The person's role in the channel, `""` without a membership.
