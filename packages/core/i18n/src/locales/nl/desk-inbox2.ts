@@ -141,6 +141,7 @@ export const deskInbox2 = {
     macroActionsApplied: '{count} actie(s) toegepast',
     mentionsSearchPlaceholder: 'Vermeld iemand…',
     mentionsEmpty: 'Geen teamleden gevonden.',
+    mentionsNotNotified: 'Niet op de hoogte gebracht, geen toegang tot gesprekken: {names}',
     replyError: 'Antwoord versturen mislukt',
     forwardPlaceholder: 'Voeg een bericht toe bij de e-mail (optioneel)…',
     forwardSent: 'Doorgestuurd naar {to}',

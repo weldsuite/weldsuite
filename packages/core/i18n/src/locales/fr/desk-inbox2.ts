@@ -141,6 +141,7 @@ export const deskInbox2 = {
     macroActionsApplied: '{count} action(s) appliquée(s)',
     mentionsSearchPlaceholder: 'Mentionner quelqu’un…',
     mentionsEmpty: 'Aucun collègue trouvé.',
+    mentionsNotNotified: 'Non prévenu(s), pas d’accès aux conversations : {names}',
     replyError: "Échec de l'envoi de la réponse",
     forwardPlaceholder: "Ajoutez un message avec l'e-mail (facultatif)…",
     forwardSent: 'Transféré à {to}',

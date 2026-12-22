@@ -804,6 +804,8 @@ struct ReplyBody {
     /// An email reply's Cc (reply all): the other people on the customer's
     /// email. Kept on the message, ignored on a note.
     cc: Vec<String>,
+    /// Teammates an internal note names with "@", to notify. Ignored on a reply.
+    mentions: Vec<String>,
 }
 
 /// One address of a `to` or `cc` list.
@@ -910,6 +912,17 @@ fn reply_schema(issues: &mut Issues, body: &Map<String, Value>) -> ReplyBody {
         )
         .into_option();
     let cc = read_addresses(issues, body, "cc", Presence::Optional, None);
+    let mentions = issues
+        .list(
+            body,
+            "mentions",
+            Presence::Optional,
+            None,
+            Some(20),
+            |issues, item| issues.item_text(item, Text::trimmed(Some(1), Some(64))),
+        )
+        .into_option()
+        .unwrap_or_default();
     // The refinement sees the parsed data even where an attachment failed a
     // string check, so it counts the items sent.
     let sent = body
@@ -925,6 +938,7 @@ fn reply_schema(issues: &mut Issues, body: &Map<String, Value>) -> ReplyBody {
         attachments,
         translation,
         cc,
+        mentions,
     }
 }
 
@@ -1029,7 +1043,22 @@ async fn reply(
     if data.kind == "message" {
         crate::crm::auto_add_requester(&state, caller, &conversation).await;
     }
-    Created(json!({ "conversation": conversation, "message": message })).into_response()
+    let mut answer = json!({ "conversation": conversation, "message": message });
+    if data.kind == "note" && !data.mentions.is_empty() {
+        let note = crate::notify::NoteMention {
+            author_id: caller.user_id.clone(),
+            conversation_id: id.clone(),
+            subject: answer["conversation"]["subject"]
+                .as_str()
+                .map(str::to_owned),
+            note: data.body,
+        };
+        let unnotified = crate::notify::mentioned(&state, caller, note, data.mentions).await;
+        if !unnotified.is_empty() {
+            answer["unnotifiedMentions"] = json!(unnotified);
+        }
+    }
+    Created(answer).into_response()
 }
 
 // ── the email reply ───────────────────────────────────────────────────────────

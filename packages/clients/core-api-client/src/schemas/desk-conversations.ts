@@ -78,6 +78,8 @@ export const replyToConversationSchema = z
     translation: deskReplyTranslationSchema.optional(),
     /** An email reply's Cc (reply all); the customer is always the To. */
     cc: z.array(deskEmailAddressSchema).max(20).optional(),
+    /** Teammates (user ids) an internal note names, to notify; ignored on a reply. */
+    mentions: z.array(z.string().min(1).max(64)).max(20).optional(),
   })
   .refine((data) => data.body.length > 0 || (data.attachments?.length ?? 0) > 0, {
     message: 'A reply needs a message or an attachment',

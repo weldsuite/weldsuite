@@ -148,6 +148,7 @@ export const deskInbox2 = {
     macroActionsApplied: '{count} action(s) applied',
     mentionsSearchPlaceholder: 'Mention someone…',
     mentionsEmpty: 'No teammates found.',
+    mentionsNotNotified: 'Not notified, no access to conversations: {names}',
     replyError: 'Failed to send reply',
     forwardPlaceholder: 'Add a message to go with the email (optional)…',
     forwardSent: 'Forwarded to {to}',

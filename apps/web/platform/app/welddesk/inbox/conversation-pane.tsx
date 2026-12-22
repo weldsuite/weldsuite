@@ -134,28 +134,39 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
       kind: 'message' | 'note',
       body: string,
       attachments?: DeskMessageAttachment[],
-      options: { cc?: string[]; clientId?: string } = {},
+      options: { cc?: string[]; mentions?: string[]; clientId?: string } = {},
     ) => {
       room.stopTyping();
       const cc = kind === 'message' && options.cc?.length ? options.cc : undefined;
+      const mentions = kind === 'note' && options.mentions?.length ? options.mentions : undefined;
       reply.mutate(
         {
           id: conversationId,
-          data: { kind, body, attachments, cc, ...takeTranslation(kind, body) },
+          data: { kind, body, attachments, cc, mentions, ...takeTranslation(kind, body) },
           authorId: user?.id,
           clientId: options.clientId ?? newClientId(),
         },
-        { onError: () => toast.error(t.composer.replyError) },
+        {
+          onError: () => toast.error(t.composer.replyError),
+          // A mention the server could not deliver is said out loud: the agent must not think they were told.
+          onSuccess: (result) => {
+            const skipped = result.data.unnotifiedMentions;
+            if (!skipped?.length) return;
+            const names = skipped.map((id) => membersData?.find((m) => m.userId === id)?.name ?? id).join(', ');
+            toast.warning(t.composer.mentionsNotNotified.replace('{names}', names));
+          },
+        },
       );
     },
-    [conversationId, reply, room, t.composer.replyError, user?.id, takeTranslation],
+    [conversationId, reply, room, t.composer.replyError, t.composer.mentionsNotNotified, membersData, user?.id, takeTranslation],
   );
 
   const retry = useCallback(
     (message: DeskMessage) => {
       if (message.kind === 'event' || (!message.body && !message.attachments?.length)) return;
       const cc = Array.isArray(message.metadata?.emailCc) ? (message.metadata.emailCc as string[]) : undefined;
-      send(message.kind, message.body ?? '', message.attachments ?? undefined, { cc, clientId: message.clientId });
+      const mentions = Array.isArray(message.metadata?.mentions) ? (message.metadata.mentions as string[]) : undefined;
+      send(message.kind, message.body ?? '', message.attachments ?? undefined, { cc, mentions, clientId: message.clientId });
     },
     [send],
   );

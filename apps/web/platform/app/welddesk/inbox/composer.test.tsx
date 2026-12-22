@@ -29,6 +29,18 @@ vi.mock('@/hooks/queries/use-desk-queries', () => ({
   }),
   useUploadDeskAttachment: () => ({ mutateAsync: vi.fn() }),
 }));
+vi.mock('@/lib/auth', () => ({ useUser: () => ({ user: { id: 'u_me' } }) }));
+vi.mock('@/hooks/queries/use-desk-workspace-members', () => ({
+  useDeskWorkspaceMembers: () => ({
+    isLoading: false,
+    data: [
+      { userId: 'u_me', name: 'Me Myself', email: 'me@acme.test', picture: null, status: 'ACTIVE' },
+      { userId: 'u_jane', name: 'Jane Doe', email: 'jane@acme.test', picture: null, status: 'ACTIVE' },
+      { userId: 'u_john', name: 'John Poe', email: 'john@acme.test', picture: null, status: 'ACTIVE' },
+      { userId: 'u_gone', name: 'Joan Gone', email: 'joan@acme.test', picture: null, status: 'SUSPENDED' },
+    ],
+  }),
+}));
 vi.mock('./translation/translate-draft-button', () => ({ TranslateDraftButton: () => null }));
 vi.mock('./knowledge-panel', () => ({ KnowledgeButton: () => null }));
 vi.mock('@/components/member-avatar', () => ({ MemberAvatar: () => null }));
@@ -215,5 +227,63 @@ describe('Composer on an email conversation', () => {
     fireEvent.click(screen.getByTestId('desk-inbox-composer-send'));
 
     expect(onSend).toHaveBeenCalledWith('note', 'Checked with finance', undefined, undefined);
+  });
+});
+
+describe('Composer @-mentions in an internal note', () => {
+  function openNote(initialTab: 'reply' | 'note' = 'note') {
+    const onSend = vi.fn();
+    render(<Composer conversationId="dconv_1" savedReplyVariables={{}} onSend={onSend} initialTab={initialTab} />);
+    const box = screen.getByTestId('desk-inbox-composer-textarea') as HTMLTextAreaElement;
+    const type = (value: string) => fireEvent.change(box, { target: { value, selectionStart: value.length } });
+    return { onSend, box, type };
+  }
+
+  const names = () => Array.from(document.querySelectorAll('[cmdk-item]'), (item) => item.textContent);
+
+  it('offers active teammates, not yourself, and narrows as you type', async () => {
+    const { type } = openNote();
+    type('ask @');
+    await waitFor(() => expect(names()).toHaveLength(2));
+    type('ask @jan');
+    await waitFor(() => expect(names()).toEqual([expect.stringContaining('Jane Doe')]));
+  });
+
+  it('puts the picked name in the note and sends who to notify', async () => {
+    const { onSend, box, type } = openNote();
+    type('ask @jo');
+    await waitFor(() => expect(highlighted()).toHaveTextContent('John Poe'));
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(box.value).toBe('ask @John Poe ');
+    expect(onSend).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('desk-inbox-composer-send'));
+    expect(onSend).toHaveBeenCalledWith('note', 'ask @John Poe', undefined, { mentions: ['u_john'] });
+  });
+
+  it('notifies nobody once the name is deleted again', async () => {
+    const { onSend, box, type } = openNote();
+    type('@ja');
+    await waitFor(() => expect(highlighted()).toHaveTextContent('Jane Doe'));
+    fireEvent.keyDown(box, { key: 'Tab' });
+    type('never mind');
+    fireEvent.click(screen.getByTestId('desk-inbox-composer-send'));
+    expect(onSend).toHaveBeenCalledWith('note', 'never mind', undefined, undefined);
+  });
+
+  it('closes on Escape, and Enter then sends the note as typed', async () => {
+    const { onSend, box, type } = openNote();
+    type('@ja');
+    await waitFor(() => expect(highlighted()).toHaveTextContent('Jane Doe'));
+    fireEvent.keyDown(box, { key: 'Escape' });
+    await waitFor(() => expect(highlighted()).toBeNull());
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(onSend).toHaveBeenCalledWith('note', '@ja', undefined, undefined);
+  });
+
+  it('offers nobody in a reply to the customer', () => {
+    const { type } = openNote('reply');
+    type('hello @ja');
+    expect(names()).toEqual([]);
   });
 });
