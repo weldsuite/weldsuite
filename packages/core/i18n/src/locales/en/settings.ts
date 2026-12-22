@@ -2798,6 +2798,42 @@ export const settings = {
           dkim: 'DKIM',
           dmarc: 'DMARC (recommended)',
         },
+        weldHost: {
+          publish: 'Add records in WeldHost',
+          hint:
+            'WeldHost manages the DNS of this domain, so WeldMail can add the missing records for you. Records that are already there are not changed.',
+          waiting:
+            'The records are in WeldHost. It can take up to an hour before they are found everywhere, so check again later.',
+          noPermission:
+            'WeldHost manages the DNS of this domain. Add these records on the domain in WeldHost, or ask someone who may change DNS records there to add them from this page.',
+          statusAdded: 'Added, waiting for DNS',
+          statusConflict: 'Conflict',
+          statusHeld: 'On hold',
+          statusFailed: 'Not added',
+          open: 'Open in WeldHost',
+          notesTitle: 'Some records need your attention',
+          notes: {
+            mx:
+              'Mail for this domain goes to {found} now, and WeldMail left that as it is. To receive it in WeldMail, delete the existing MX records in WeldHost and add the records again.',
+            spf:
+              'This domain already has an SPF record: {found}. A domain can have only one. Edit it in WeldHost so that it also contains {term}, then check DNS again.',
+            other:
+              'Another record is in the way at {name}: {found}. Delete it in WeldHost if you no longer need it, then add the records again.',
+            held:
+              'The SPF record waits while mail for this domain goes to {found}. On its own it would make mail sent through that provider look suspicious.',
+            locked:
+              'A locked record in WeldHost is in the way: {found}. Reason for the lock: {reason}',
+            weldReach:
+              'WeldReach manages these records of this domain, so WeldMail cannot add its own: {records}. Use another domain for mailboxes, or disconnect this one from WeldReach first.',
+            failed:
+              'These records could not be added: {records}. The DNS server answered: {message}',
+          },
+          messages: {
+            added: 'Records added in WeldHost. It can take up to an hour before they are found.',
+            needsAttention: 'Not every record could be added',
+            failed: 'Failed to add the DNS records',
+          },
+        },
         catchAll: 'Catch-all',
         catchAllHint: 'Receive mail for any address on this domain that is not a registered mailbox.',
         mailbox: 'Catch-all mailbox',
