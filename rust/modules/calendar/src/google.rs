@@ -12,13 +12,14 @@
 use std::sync::Arc;
 
 use sea_orm::sea_query::{Expr, Query};
-use sea_orm::{ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter};
+use sea_orm::{ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::BoxFuture;
 use weldsuite_schema::tenant::{
-    integration_connections as connections, integration_entity_mappings as mappings,
+    calendar_events, integration_connections as connections,
+    integration_entity_mappings as mappings,
 };
 
 use crate::access::row_json;
@@ -329,7 +330,10 @@ async fn push_to_connection(
     let external_id = mapping
         .as_ref()
         .map(|m| text(m, "externalEntityId").to_owned());
-    let body = map_to_google(data)?;
+    let mut body = map_to_google(data)?;
+    if let Some(location) = pushed_location(context, event_id, action, data).await? {
+        body["location"] = Value::String(location);
+    }
     let (method, url) = match &external_id {
         Some(id) if !id.is_empty() => (
             "PATCH",
@@ -490,6 +494,61 @@ fn field(data: &Ordered, key: &str) -> Value {
     data.get(key).map_or(Value::Null, OrderedValue::to_value)
 }
 
+/// A link Google made itself, which its event already carries.
+fn is_google_meet(url: &str) -> bool {
+    let url = url.trim().to_ascii_lowercase();
+    ["https://meet.google.com/", "https://hangouts.google.com/"]
+        .iter()
+        .any(|prefix| url.starts_with(prefix))
+}
+
+/// The location Google shows for an event: the place, else the video link.
+/// Google's API takes no conference link that isn't Google's, so without this
+/// the event in Google has no way to join. The pull (`WeldConnect`'s
+/// `crm/engine.rs`, `keep_own_link`) knows the link when it comes back.
+fn google_location(location: Option<&str>, meeting_url: Option<&str>) -> Option<String> {
+    let filled = |value: Option<&str>| {
+        value
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .map(str::to_owned)
+    };
+    filled(location).or_else(|| filled(meeting_url).filter(|url| !is_google_meet(url)))
+}
+
+/// The location to push, when the change touches it or the video link: read
+/// from the saved event, as an update carries only the fields that changed.
+/// Empty clears it in Google.
+async fn pushed_location(
+    context: &PushContext,
+    event_id: &str,
+    action: PushAction,
+    data: &Ordered,
+) -> Result<Option<String>, String> {
+    if data.get("location").is_none() && data.get("meetingUrl").is_none() {
+        return Ok(None);
+    }
+    let row: Option<(Option<String>, Option<String>)> =
+        calendar_events::Entity::find_by_id(event_id.to_owned())
+            .select_only()
+            .columns([
+                calendar_events::Column::Location,
+                calendar_events::Column::MeetingUrl,
+            ])
+            .into_tuple()
+            .one(&orm(&context.db))
+            .await
+            .map_err(|e| db_error(&e))?;
+    let Some((location, meeting_url)) = row else {
+        return Ok(None);
+    };
+    let location = google_location(location.as_deref(), meeting_url.as_deref());
+    Ok(match action {
+        PushAction::Created => location,
+        _ => Some(location.unwrap_or_default()),
+    })
+}
+
 /// The event as Google's API wants it (`mapToGoogle`).
 fn map_to_google(data: &Ordered) -> Result<Value, String> {
     let mut out = Map::new();
@@ -550,7 +609,123 @@ fn map_to_google(data: &Ordered) -> Result<Value, String> {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Mutex;
+
     use super::*;
+
+    /// Google, answering every request with one event id and keeping the
+    /// bodies it got.
+    #[derive(Default)]
+    struct Google(Mutex<Vec<Value>>);
+
+    impl GoogleHttp for Google {
+        fn send(&self, request: HttpRequest) -> BoxFuture<'_, Result<HttpResponse, String>> {
+            Box::pin(async move {
+                let body = serde_json::from_slice(&request.body.unwrap_or_default())
+                    .map_err(|error| error.to_string())?;
+                self.0.lock().expect("bodies").push(body);
+                Ok(HttpResponse {
+                    status: 200,
+                    body: br#"{"id":"gev_push_link"}"#.to_vec(),
+                })
+            })
+        }
+    }
+
+    /// Runs when `WELDSUITE_TEST_TENANT_URL` is set, on rows of its own.
+    #[tokio::test]
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "test fixtures are written in SQL"
+    )]
+    async fn a_push_carries_the_video_link() {
+        const LINK: &str = "https://meet.weldsuite.eu/ws_1/wm-abc-def-ghi";
+        const CLEAN: [&str; 2] = [
+            "delete from integration_entity_mappings where connection_id = 'intc_push_link'",
+            "delete from calendar_events where id = 'evt_push_link'",
+        ];
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let db = weldsuite_db::master_pool(&url, 1).expect("tenant database");
+        let run = async |sql: &'static str| {
+            sqlx::query(sql).execute(&db).await.expect("fixture");
+        };
+        for sql in CLEAN {
+            run(sql).await;
+        }
+        run(
+            "insert into calendar_events (id, title, type, start_time, status, calendar_id, \
+               organizer_id, meeting_url) \
+             values ('evt_push_link', 'Demo', 'event', '2030-03-01 10:00:00', 'confirmed', \
+               'cal_push_link', 'user_push_link', \
+               'https://meet.weldsuite.eu/ws_1/wm-abc-def-ghi')",
+        )
+        .await;
+
+        let google = Arc::new(Google::default());
+        let context = PushContext {
+            db: db.clone(),
+            http: Some(google.clone()),
+            client_id: None,
+            client_secret: None,
+        };
+        let connection =
+            json!({ "id": "intc_push_link", "oauthTokens": { "accessToken": "token" } });
+        let push = async |action: PushAction, key: &str, value: Value| {
+            let mut data = Ordered::default();
+            data.plain(key, value);
+            push_to_connection(&context, &connection, "evt_push_link", action, &data)
+                .await
+                .expect("pushed");
+        };
+
+        push(PushAction::Created, "meetingUrl", json!(LINK)).await;
+        // A change of something else leaves Google's location alone.
+        push(PushAction::Updated, "title", json!("Demo 2")).await;
+        run("update calendar_events set location = 'Room 1' where id = 'evt_push_link'").await;
+        push(PushAction::Updated, "location", json!("Room 1")).await;
+        // Without the place the link is back, though the change doesn't name it.
+        run("update calendar_events set location = '' where id = 'evt_push_link'").await;
+        push(PushAction::Updated, "location", json!("")).await;
+        run("update calendar_events set meeting_url = null where id = 'evt_push_link'").await;
+        push(PushAction::Updated, "meetingUrl", json!("")).await;
+        for sql in CLEAN {
+            run(sql).await;
+        }
+
+        assert_eq!(
+            *google.0.lock().expect("bodies"),
+            vec![
+                json!({ "location": LINK }),
+                json!({ "summary": "Demo 2" }),
+                json!({ "location": "Room 1" }),
+                json!({ "location": LINK }),
+                json!({ "location": "" }),
+            ]
+        );
+    }
+
+    #[test]
+    fn google_shows_the_video_link_where_there_is_no_place() {
+        let link = "https://meet.weldsuite.eu/ws_1/wm-abc-def-ghi";
+        assert_eq!(google_location(None, Some(link)).as_deref(), Some(link));
+        assert_eq!(
+            google_location(Some(" "), Some(link)).as_deref(),
+            Some(link)
+        );
+        assert_eq!(
+            google_location(Some("Room 1"), Some(link)).as_deref(),
+            Some("Room 1")
+        );
+        // Google's own link is on its event already.
+        assert_eq!(
+            google_location(None, Some("https://meet.google.com/abc-defg-hij")),
+            None
+        );
+        assert_eq!(google_location(None, None), None);
+    }
 
     #[test]
     fn events_map_to_google_like_the_adapter() {

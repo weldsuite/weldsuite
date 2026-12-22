@@ -228,3 +228,80 @@ async fn a_pushed_event_stays_in_its_own_calendar() {
         ]
     );
 }
+
+#[tokio::test]
+async fn a_pushed_event_keeps_its_weldmeet_link() {
+    const LINK: &str = "https://meet.weldsuite.eu/ws_1/wm-abc-def-ghi";
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let (admin, db, schema) = scoped_db(&url).await;
+
+    for statement in [
+        "insert into integration_connections (id, provider, name, status, direction, oauth_tokens, \
+           sync_settings, settings, connected_by) \
+         values ('intc_gcal', 'google_calendar', 'Google Calendar', 'active', 'bidirectional', \
+           '{\"accessToken\":\"token\"}'::jsonb, '{\"syncCalendarEvents\":true}'::jsonb, \
+           '{\"googleCalendarId\":\"cal_google\"}'::jsonb, 'user_ada')",
+        // A WeldMeet event, and one whose Meet link was made by Google.
+        "insert into calendar_events (id, title, type, start_time, end_time, status, calendar_id, \
+           organizer_id, is_virtual, meeting_url) \
+         values ('evt_weld', 'Demo', 'event', '2030-03-01 10:00:00', '2030-03-01 11:00:00', \
+           'confirmed', 'cal_work', 'user_bob', true, \
+           'https://meet.weldsuite.eu/ws_1/wm-abc-def-ghi'), \
+           ('evt_meet', 'Sync', 'event', '2030-03-02 10:00:00', '2030-03-02 11:00:00', \
+           'confirmed', 'cal_work', 'user_bob', true, 'https://meet.google.com/abc-defg-hij')",
+        "insert into integration_entity_mappings (id, connection_id, external_entity_type, \
+           external_entity_id, internal_entity_type, internal_entity_id, sync_checksum) \
+         values ('iem_weld', 'intc_gcal', 'calendar_event', 'gev_weld', 'calendar_event', \
+           'evt_weld', 'checksum-of-the-push'), \
+           ('iem_meet', 'intc_gcal', 'calendar_event', 'gev_meet', 'calendar_event', \
+           'evt_meet', 'checksum-of-the-push')",
+    ] {
+        sqlx::query(statement).execute(&db).await.expect("seed");
+    }
+
+    // The push coming back: no Meet link, ours as the location. The other
+    // event's Meet link was removed in Google.
+    let google = Arc::new(Google {
+        events: json!([
+            {
+                "id": "gev_weld",
+                "summary": "Demo",
+                "location": LINK,
+                "start": { "dateTime": "2030-03-01T10:00:00Z" },
+                "end": { "dateTime": "2030-03-01T11:00:00Z" },
+                "updated": "2030-02-20T08:00:00.000Z",
+            },
+            {
+                "id": "gev_meet",
+                "summary": "Sync",
+                "start": { "dateTime": "2030-03-02T10:00:00Z" },
+                "end": { "dateTime": "2030-03-02T11:00:00Z" },
+                "updated": "2030-02-20T08:00:00.000Z",
+            },
+        ]),
+        calls: Mutex::default(),
+    });
+    let result = run_sync(&db, google).await;
+    let rows: Vec<(String, Option<String>, Option<String>)> =
+        sqlx::query_as("select id, meeting_url, location from calendar_events order by id")
+            .fetch_all(&db)
+            .await
+            .expect("events");
+
+    sqlx::query(sqlx::AssertSqlSafe(format!("drop schema {schema} cascade")))
+        .execute(&admin)
+        .await
+        .expect("drop schema");
+
+    assert!(result.is_ok(), "sync failed: {result:?}");
+    assert_eq!(
+        rows,
+        vec![
+            ("evt_meet".to_owned(), None, None),
+            ("evt_weld".to_owned(), Some(LINK.to_owned()), None),
+        ]
+    );
+}
