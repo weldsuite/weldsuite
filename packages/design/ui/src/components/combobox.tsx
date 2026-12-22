@@ -96,14 +96,23 @@ function ComboboxContent({
   align = "start",
   alignOffset = 0,
   anchor,
+  container,
   ...props
 }: ComboboxPrimitive.Popup.Props &
   Pick<
     ComboboxPrimitive.Positioner.Props,
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
-  >) {
+  > &
+  /**
+   * Where the list is mounted (the page's body by default). Inside a modal
+   * dialog, pass the dialog's content: the page around a dialog takes no
+   * clicks, and a click outside it would close the dialog.
+   */
+  Pick<ComboboxPrimitive.Portal.Props, "container">) {
   return (
-    <ComboboxPrimitive.Portal>
+    // `contents`: the portal's own div adds no box where it is mounted, so a
+    // dialog with a grid or flex gap does not grow a row while the list is open.
+    <ComboboxPrimitive.Portal container={container} className="contents">
       <ComboboxPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
@@ -253,7 +262,8 @@ function ComboboxChip({
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
       className={cn(
-        "bg-muted text-foreground flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-sm px-1.5 text-xs font-medium whitespace-nowrap has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0",
+        // `bg-input`, not shadcn's `bg-muted`: in our theme muted is the field's own grey, so the chip disappears.
+        "bg-input text-foreground flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-sm px-1.5 text-xs font-medium whitespace-nowrap has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0",
         className
       )}
       {...props}

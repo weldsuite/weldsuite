@@ -137,4 +137,25 @@ describe('chart data', () => {
     // Series scattered over the sheet are not one block.
     expect(chartSourceOf(e, S, chart({ series: [{ values: 'Sales!$B$2:$B$4' }, { values: 'Sales!$D$2:$D$4' }] }))).toBeNull();
   });
+
+  it('leaves out columns of only text, and still knows the block', () => {
+    const e = engine();
+    // Month / Region / Units: the regions label nothing and plot nothing.
+    applyOp(e, {
+      type: 'setCells',
+      sheetId: 's2',
+      cells: ([['Month', 'Region', 'Units'], ['Jan', 'North', 3], ['Feb', 'South', 5]] as const).flatMap((cells, r) => cells.map((v, c): CellPatch => [r, c, { v }])),
+    });
+    const range = { r1: 0, c1: 0, r2: 2, c2: 2 };
+    const source = guessChartSource(e, 's2', range);
+    const made = seriesFromRange(e, 's2', range, source);
+    expect(made).toEqual({ categories: 'Other!$A$2:$A$3', series: [{ name: 'Other!$C$1', values: 'Other!$C$2:$C$3' }] });
+    expect(chartSourceOf(e, 's2', { ...chart(), ...made })).toEqual({ sheetId: 's2', range, ...source });
+    // The first column read as a series stays one, so the labels can be switched back on.
+    const unlabelled = seriesFromRange(e, 's2', range, { ...source, labels: false });
+    expect(unlabelled.series.map((s) => s.values)).toEqual(['Other!$A$2:$A$3', 'Other!$C$2:$C$3']);
+    expect(chartSourceOf(e, 's2', { ...chart({ categories: undefined }), ...unlabelled })).toEqual({ sheetId: 's2', range, ...source, labels: false });
+    // Nothing but text: it is kept, as there is nothing better to show.
+    expect(seriesFromRange(e, 's2', { ...range, c2: 1 }, source).series).toHaveLength(1);
+  });
 });

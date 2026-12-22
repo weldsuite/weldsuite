@@ -215,6 +215,7 @@ export interface EntityListProps<T extends { id: string }> {
    */
   listClassName?: string;
   hideTopBar?: boolean;
+  /** Classes for the empty and no-results states, which otherwise fill the page's height. */
   emptyStateClassName?: string;
   itemsClassName?: string;
   columnGap?: string;

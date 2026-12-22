@@ -15,6 +15,8 @@ import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Loader2, Search, UserPlus, X } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { cn } from '@/lib/utils';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
+import { withRangeSelected } from '@/lib/range-selection';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { QuickAddPersonDialog } from '@/app/weldcrm/people/components/quick-add-person-dialog';
 import { companyLogoDomain, useCompanyLogos } from '@/lib/crm/company-logo';
@@ -157,6 +159,12 @@ export function RecordSelectionModal({
     },
     [existingIds],
   );
+
+  // Shift-click on a row ticks, or unticks, every row in between (rows already linked are disabled and skipped).
+  const range = useShiftRangeSelect({
+    isSelected: (id) => selectedIds.has(id),
+    setSelected: (ids, on) => setSelectedIds((prev) => withRangeSelected(prev, ids, on)),
+  });
 
   const handleMultiConfirm = async () => {
     if (selectedIds.size === 0 || !onSelectMultiple) return;
@@ -368,7 +376,11 @@ export function RecordSelectionModal({
               setKeyboardActive(false);
               setSelectedIndex(index);
             }}
-            onClick={() => handleSingleSelect(record)}
+            {...(multiSelect ? range.checkboxProps(record.id) : {})}
+            onClick={(event) => {
+              if (multiSelect) range.onCheckboxClick(event, record.id);
+              if (!event.defaultPrevented) handleSingleSelect(record);
+            }}
           >
             {multiSelect && (
               <Checkbox

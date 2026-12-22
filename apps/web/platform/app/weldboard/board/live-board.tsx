@@ -22,6 +22,7 @@ import { BackLink, MissingBoard } from './board-chrome';
 import { useRecordViews } from './records';
 import { FollowBanner, PeerAvatars } from './peer-avatars';
 import { WeldBoardSkeleton } from '../skeletons';
+import { publicLink } from '@/lib/workspace-url-rewrite';
 
 /** How often, at most, this person's pointer and view go out to the others. */
 const PRESENCE_MS = 60;
@@ -232,7 +233,7 @@ export function LiveBoard({ boardId, backTo = '/weldboard', backLabel, breadcrum
 
   const fileId = record.data?.fileId;
   const path = backTo.startsWith('/weldflow') ? `${backTo}/${encodeURIComponent(boardId)}` : `/weldboard/${encodeURIComponent(boardId)}`;
-  const link = `${window.location.origin}${path}`;
+  const link = publicLink(path);
 
   return (
     <>

@@ -27,6 +27,7 @@ import { useDeckMutations } from '../store/use-slide-store';
 import { useDeckDownload } from '../use-slide-files';
 import { MissingDeck, type DeckStatus } from './deck-chrome';
 import { DeckSkeleton } from './deck-skeleton';
+import { publicLink } from '@/lib/workspace-url-rewrite';
 
 /** How often, at most, this person's selection goes out to the others. */
 const PRESENCE_MS = 120;
@@ -246,7 +247,7 @@ export function LiveDeck({ deckId }: { deckId: string }) {
             <Button
               size="sm"
               className="h-8"
-              onClick={() => setShareTarget({ kind: 'item', fileId: record.data.fileId, name: label, link: `${window.location.origin}/weldslides/${encodeURIComponent(deckId)}` })}
+              onClick={() => setShareTarget({ kind: 'item', fileId: record.data.fileId, name: label, link: publicLink(`/weldslides/${encodeURIComponent(deckId)}`) })}
             >
               {tw.editor.share}
             </Button>

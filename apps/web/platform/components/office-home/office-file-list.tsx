@@ -79,9 +79,9 @@ export function OfficeFileList<T extends OfficeFile>({
 
   const headerColumns: HeaderColumn[] = useMemo(
     () => [
-      { id: 'name', header: labels.columns.name, width: 'flex-1 min-w-0 sm:min-w-[300px]' },
+      { id: 'name', header: labels.columns.name, width: 'flex-1 min-w-0' },
       { id: 'updated', header: labels.columns.updated, width: 'w-[140px] shrink-0 max-sm:w-auto' },
-      { id: 'created', header: labels.columns.created, width: 'w-[140px] shrink-0 max-sm:hidden' },
+      { id: 'created', header: labels.columns.created, width: 'w-[140px] shrink-0 max-sm:hidden @max-[640px]:hidden' },
     ],
     [labels],
   );
@@ -97,14 +97,15 @@ export function OfficeFileList<T extends OfficeFile>({
           className="group relative flex cursor-pointer items-center gap-4 border-b border-gray-200/70 px-4 py-3 hover:bg-gray-50 dark:border-border dark:hover:bg-secondary/50"
         >
           <RowOverlayButton label={name} onClick={() => onOpen(file)} />
-          <div className="min-w-0 flex-1 sm:min-w-[300px]">
+          <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-gray-900 dark:text-foreground">{name}</p>
           </div>
           {/* On a phone only the last change shows, on one line; the menu then stays visible (no hover on touch). */}
           <div className="w-[140px] shrink-0 whitespace-nowrap max-sm:w-auto">
             <span className="text-sm tabular-nums">{formatMediumDateNow(file.updatedAt)}</span>
           </div>
-          <div className="w-[140px] shrink-0 whitespace-nowrap max-sm:hidden">
+          {/* Left out when the list itself is narrow (a small window, or a panel beside it), so the menu stays in view. */}
+          <div className="w-[140px] shrink-0 whitespace-nowrap max-sm:hidden @max-[640px]:hidden">
             <span className="text-sm tabular-nums">{formatMediumDateNow(file.createdAt)}</span>
           </div>
           {/* h-7 holds the task row's 53px height on rows without a menu too. */}
@@ -145,7 +146,8 @@ export function OfficeFileList<T extends OfficeFile>({
   );
 
   return (
-    <>
+    // The columns go by the list's own width, which panels beside it take from.
+    <div className="@container">
       <EntityList<T>
         items={files}
         isLoading={false}
@@ -189,6 +191,6 @@ export function OfficeFileList<T extends OfficeFile>({
           setDeleting(null);
         }}
       />
-    </>
+    </div>
   );
 }

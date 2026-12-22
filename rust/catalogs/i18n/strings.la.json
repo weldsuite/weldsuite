@@ -208,6 +208,7 @@
   "bound.pause.sender": "Dominium mittentis non iam paratum est ad expeditiones: inspice in optionibus missionis, deinde resume",
   "call.invalidChoice": "Haec electio valida non est.",
   "call.voicemailGreeting": "Quaesumus, nuntium post sonum relinque.",
+  "drive.share.someone": "Aliquis",
   "email-format.date.long": "{weekday} {d} {month} {y}",
   "email-format.date.weekday.0": "lunedì",
   "email-format.date.weekday.1": "martedì",

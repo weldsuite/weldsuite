@@ -411,11 +411,22 @@ export function formatText(sel: DocSelection, patch: TextStylePatch): Op {
 
 const TEXT_KEYS: (keyof TextStyle)[] = ['font', 'size', 'bold', 'italic', 'underline', 'strike', 'color', 'highlight', 'script', 'smallCaps', 'allCaps', 'spacing'];
 
+/** How a link looks: direct formatting, so clearing formatting puts it back on links. */
+const LINK_LOOK = { color: '#1155cc', underline: true } as const;
+
 /** Removes direct formatting (links and suggestions stay) and paragraph overrides (style and lists stay). */
 export function clearFormatting(doc: DocModel, sel: DocSelection): Op {
   const ops: Op[] = [];
   const { from, to } = selectionRange(sel);
-  if (to > from) ops.push(formatText(sel, Object.fromEntries(TEXT_KEYS.map((k) => [k, null])) as TextStylePatch));
+  if (to > from) {
+    const cleared = Object.fromEntries(TEXT_KEYS.map((k) => [k, null])) as TextStylePatch;
+    const runs: [number, TextStylePatch][] = [];
+    // A link stays a link and keeps its blue underline, not plain-looking text that still opens a page.
+    storyOf(doc, sel).forEachRun(from, to, (s, e, id) => {
+      runs.push([e - s, doc.textStyles.get(id).link ? { ...cleared, ...LINK_LOOK } : cleared]);
+    });
+    ops.push({ type: 'formatText', story: sel.story, at: from, runs });
+  }
   const keep = new Set(['style', 'list', 'checked', 'anchorId']);
   const paraPatch: ParaPatch = {};
   for (const p of selectedParagraphs(doc, sel)) for (const k of Object.keys(p.props)) if (!keep.has(k)) (paraPatch as Record<string, null>)[k] = null;
@@ -425,7 +436,7 @@ export function clearFormatting(doc: DocModel, sel: DocSelection): Op {
 
 /** Makes the selection a link (with the usual blue underline), or changes the link it is in. */
 export function setLink(doc: DocModel, sel: DocSelection, url: string, text?: string): Edit {
-  const style: TextStylePatch = { link: url, color: '#1155cc', underline: true };
+  const style: TextStylePatch = { link: url, ...LINK_LOOK };
   if (isCollapsed(sel) || text !== undefined) {
     const label = text ?? url;
     const del = deleteSelection(doc, sel);

@@ -210,6 +210,7 @@
   "bound.pause.sender": "Дамен адпраўшчыка больш не гатовы да кампаній: праверце яго ў наладах адпраўкі, а потым узнавіце",
   "call.invalidChoice": "Гэта недапушчальны выбар.",
   "call.voicemailGreeting": "Пакіньце паведамленне пасля сігналу.",
+  "drive.share.someone": "Хтосьці",
   "email-format.date.long": "{weekday}, {d} {month} {y} г.",
   "email-format.date.weekday.0": "панядзелак",
   "email-format.date.weekday.1": "аўторак",

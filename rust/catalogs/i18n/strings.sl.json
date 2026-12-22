@@ -210,6 +210,7 @@
   "bound.pause.sender": "Domena pošiljatelja ni več pripravljena za kampanje: preverite jo v nastavitvah pošiljanja, nato nadaljujte",
   "call.invalidChoice": "To ni veljavna izbira.",
   "call.voicemailGreeting": "Po zvočnem signalu pustite sporočilo.",
+  "drive.share.someone": "Nekdo",
   "email-format.date.long": "{weekday}, {d}. {month} {y}",
   "email-format.date.weekday.0": "ponedeljek",
   "email-format.date.weekday.1": "torek",

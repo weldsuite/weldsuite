@@ -27,8 +27,9 @@ use weldsuite_kit::ApiError;
 use weldsuite_kit::validation::{Field, Issues, Presence};
 
 use crate::drive::DRIVE_VIEW_ONLY;
-use crate::files::{check_destination, read_share_role};
+use crate::files::{check_destination, read_share};
 use crate::names::drive_name;
+use crate::notify::{Shared, notify_shared};
 use crate::{
     Caller, CoreFilesState, Fail, answer, created, forbidden, not_found, now, ok, text, validate,
 };
@@ -293,7 +294,8 @@ pub(crate) async fn share(
 ) -> Response {
     answer(
         async {
-            let role = validate(&headers, &body, read_share_role)?;
+            let input = validate(&headers, &body, read_share)?;
+            let role = input.role;
             let Some(user_id) = caller.user_id.clone() else {
                 return Err(ApiError::unauthorized().into());
             };
@@ -335,6 +337,19 @@ pub(crate) async fn share(
                     "userId": target_user, "role": role, "previousRole": previous,
                 }),
             );
+            // Told only when their access changed.
+            if input.notify && previous.as_deref() != Some(role.as_str()) {
+                let item = Shared::folder(&id, row);
+                notify_shared(
+                    &caller,
+                    &state,
+                    &target_user,
+                    &user_id,
+                    &item,
+                    input.message.as_deref(),
+                )
+                .await;
+            }
             ok(folder_sharing(&caller, &opened).await?)
         }
         .await,

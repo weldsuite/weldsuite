@@ -46,11 +46,12 @@ export function drawChart(ctx: CanvasRenderingContext2D, rect: Rect, chart: Char
   ctx.strokeRect(rect.x + 0.5, rect.y + 0.5, rect.w - 1, rect.h - 1);
 
   let box: Rect = { x: rect.x + PAD, y: rect.y + PAD, w: rect.w - 2 * PAD, h: rect.h - 2 * PAD };
-  if (chart.title) box = drawTitle(ctx, box, chart.title, paint);
+  const title = chart.title ?? (box.h >= MIN_TITLED_HEIGHT ? automaticTitle(chart, data) : undefined);
+  if (title) box = drawTitle(ctx, box, title, paint);
   const series: Series[] = data.series.map((s) => ({ ...s }));
-  const pie = chart.type === 'pie' || chart.type === 'doughnut';
+  const pie = isPie(chart);
   const labels = categoryLabels(data, series, paint);
-  const legend = pie ? labels.map((label, i) => ({ label, color: CHART_PALETTE[i % CHART_PALETTE.length]! })) : series.map((s) => ({ label: s.name, color: s.color }));
+  const legend = pie ? labels.map((label, i) => ({ label, color: sliceColor(i) })) : series.map((s) => ({ label: s.name, color: s.color }));
   box = drawLegend(ctx, box, chart.legend ?? 'bottom', legend, paint);
 
   if (box.w > 20 && box.h > 20) {
@@ -61,6 +62,38 @@ export function drawChart(ctx: CanvasRenderingContext2D, rect: Rect, chart: Char
   }
   ctx.restore();
 }
+
+const isPie = (chart: Chart) => chart.type === 'pie' || chart.type === 'doughnut';
+
+/** The least room inside a chart for a title nobody asked for. */
+const MIN_TITLED_HEIGHT = 120;
+
+/**
+ * The title of a chart without one of its own. A pie's legend names its
+ * slices, so nothing else says which column it shows: its series' name does,
+ * when that comes from the sheet.
+ */
+export function automaticTitle(chart: Chart, data: ChartData): string | undefined {
+  return isPie(chart) && chart.series[0]?.name ? data.series[0]?.name : undefined;
+}
+
+/** The colour of slice `i`: the palette, then its darker and its lighter shades, so a pie with many slices doesn't repeat one. */
+export function sliceColor(i: number): string {
+  const base = CHART_PALETTE[i % CHART_PALETTE.length]!;
+  const shade = SHADES[Math.floor(i / CHART_PALETTE.length) % SHADES.length]!;
+  if (shade === 0) return base;
+  const target = shade > 0 ? 255 : 0;
+  const mixed = [1, 3, 5].map((at) => {
+    const c = Number.parseInt(base.slice(at, at + 2), 16);
+    return Math.round(c + (target - c) * Math.abs(shade))
+      .toString(16)
+      .padStart(2, '0');
+  });
+  return `#${mixed.join('')}`;
+}
+
+/** How far each round of the palette is mixed with white (above 0) or black (below); darker first, as its last colours are light ones. */
+const SHADES = [0, -0.42, 0.62, -0.68, 0.82];
 
 function drawTitle(ctx: CanvasRenderingContext2D, box: Rect, title: string, paint: ChartPaint): Rect {
   ctx.font = TITLE_FONT;
@@ -111,41 +144,72 @@ interface LegendItem {
 }
 
 const SWATCH = 10;
+/** Rows a legend takes at most above or under the plot, and how much of the chart's height. */
+const LEGEND_ROWS = 3;
+const LEGEND_SHARE = 0.3;
+/** A narrower legend beside the plot has no room for its names. */
+const MIN_LEGEND_WIDTH = 44;
 
-/** Draws the legend on its side of `box`; returns what is left for the plot. */
+/** The rows of a legend `width` wide, at most `max`; what doesn't fit is counted at the end of the last one ("+4"). */
+function legendRows(items: LegendItem[], width: number, max: number, widthOf: (item: LegendItem) => number, moreWidth: (count: number) => number): { rows: LegendItem[][]; more: number } {
+  const rows: LegendItem[][] = [[]];
+  let used = 0;
+  let placed = 0;
+  for (const item of items) {
+    const w = widthOf(item);
+    if (used + w > width && rows.at(-1)!.length) {
+      if (rows.length === max) break;
+      rows.push([]);
+      used = 0;
+    }
+    rows.at(-1)!.push(item);
+    used += w;
+    placed++;
+  }
+  const last = rows.at(-1)!;
+  while (placed < items.length && last.length > 1 && used + moreWidth(items.length - placed) > width) {
+    used -= widthOf(last.pop()!);
+    placed--;
+  }
+  return { rows, more: items.length - placed };
+}
+
+/** Draws the legend on its side of `box`, unless the chart is too small for one; returns what is left for the plot. */
 function drawLegend(ctx: CanvasRenderingContext2D, box: Rect, where: NonNullable<Chart['legend']>, items: LegendItem[], paint: ChartPaint): Rect {
   if (where === 'none' || items.length === 0) return box;
   ctx.font = SMALL;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   const widthOf = (item: LegendItem) => SWATCH + 6 + Math.min(ctx.measureText(item.label).width, 160) + 14;
+  const drawMore = (count: number, x: number, y: number) => {
+    ctx.fillStyle = paint.muted;
+    ctx.fillText(`+${count}`, x, y + LINE / 2);
+  };
   if (where === 'right') {
     const width = Math.min(box.w * 0.4, Math.max(...items.map(widthOf)));
-    const top = box.y + Math.max(0, (box.h - items.length * LINE) / 2);
-    items.forEach((item, i) => legendItem(ctx, box.x + box.w - width, top + i * LINE, width, item, paint));
+    const lines = Math.floor(box.h / LINE);
+    if (lines === 0 || width < MIN_LEGEND_WIDTH) return box;
+    const shown = items.length <= lines ? items : items.slice(0, lines - 1);
+    const top = box.y + Math.max(0, (box.h - Math.min(items.length, lines) * LINE) / 2);
+    shown.forEach((item, i) => legendItem(ctx, box.x + box.w - width, top + i * LINE, width, item, paint));
+    if (shown.length < items.length) drawMore(items.length - shown.length, box.x + box.w - width, top + shown.length * LINE);
     return { ...box, w: box.w - width - 8 };
   }
-  // Top or bottom: as many rows as it takes, each centred.
-  const rows: LegendItem[][] = [[]];
-  let used = 0;
-  for (const item of items) {
-    const w = widthOf(item);
-    if (used + w > box.w && rows[rows.length - 1]!.length) {
-      rows.push([]);
-      used = 0;
-    }
-    rows[rows.length - 1]!.push(item);
-    used += w;
-  }
-  const height = Math.min(rows.length, 3) * LINE;
+  // Top or bottom: as many rows as it takes and the chart has room for, each centred.
+  const max = Math.min(LEGEND_ROWS, Math.floor((box.h * LEGEND_SHARE) / LINE));
+  if (max === 0) return box;
+  const { rows, more } = legendRows(items, box.w, max, widthOf, (count) => ctx.measureText(`+${count}`).width);
+  const height = rows.length * LINE;
   const y0 = where === 'top' ? box.y : box.y + box.h - height;
-  rows.slice(0, 3).forEach((row, r) => {
-    const total = row.reduce((n, item) => n + widthOf(item), 0);
+  rows.forEach((row, r) => {
+    const extra = r === rows.length - 1 && more > 0 ? ctx.measureText(`+${more}`).width : 0;
+    const total = row.reduce((n, item) => n + widthOf(item), extra);
     let x = box.x + Math.max(0, (box.w - total) / 2);
     for (const item of row) {
       legendItem(ctx, x, y0 + r * LINE, widthOf(item), item, paint);
       x += widthOf(item);
     }
+    if (extra) drawMore(more, x, y0 + r * LINE);
   });
   return where === 'top' ? { ...box, y: box.y + height + 6, h: box.h - height - 6 } : { ...box, h: box.h - height - 6 };
 }
@@ -192,6 +256,15 @@ function niceStep(raw: number): number {
   return nice * power;
 }
 
+/** How far apart value labels under each other sit at least, and the space between ones beside each other. */
+const TICK_SPACING = 26;
+const TICK_GAP = 10;
+
+/** How many ticks an axis `length` long has room for, each taking `size`: two (its ends) to five. */
+function tickCount(length: number, size: number): number {
+  return Math.max(2, Math.min(5, Math.floor(length / size) + 1));
+}
+
 const stacked = (chart: Chart) => (chart.type === 'column' || chart.type === 'bar' || chart.type === 'area') && !!chart.stacking;
 
 /** For stacked charts, each series' value on top of the ones before it (as shares for 100%). */
@@ -231,9 +304,14 @@ function drawCartesian(ctx: CanvasRenderingContext2D, box: Rect, chart: Chart, s
   const count = labels.length;
   const stack = stacked(chart) ? stackSeries(chart, series, count) : null;
   const all = stack ? [...stack.lo.flat(), ...stack.hi.flat()] : series.flatMap((s) => s.values.filter((v): v is number => v !== null));
-  const scale = niceScale(Math.min(0, ...all), Math.max(0, ...all));
   const percent = chart.stacking === 'percent';
   const tickLabel = (v: number) => (percent ? `${Math.round(v * 100)}%` : paint.format(v, series[0]?.format));
+  const lo = Math.min(0, ...all);
+  const hi = Math.max(0, ...all);
+  ctx.font = SMALL;
+  const ticks =
+    chart.type === 'bar' ? tickCount(box.w * 0.7, ctx.measureText(tickLabel(niceScale(lo, hi).max)).width + TICK_GAP) : tickCount(box.h - LINE, TICK_SPACING);
+  const scale = niceScale(lo, hi, ticks);
   const frame = drawAxes(ctx, box, chart, scale, labels, tickLabel, paint);
   if (chart.type === 'column' || chart.type === 'bar') drawBars(ctx, frame, chart, series, count, stack);
   else drawLines(ctx, frame, chart, series, count, stack);
@@ -263,7 +341,11 @@ function drawAxes(ctx: CanvasRenderingContext2D, box: Rect, chart: Chart, scale:
   ctx.strokeStyle = paint.grid;
   ctx.fillStyle = paint.muted;
   ctx.lineWidth = 1;
+  // Round steps can still give more ticks than there is room for: then every k-th one shows.
+  const spacing = (horizontal ? plot.w : plot.h) / Math.max(1, scale.ticks.length - 1);
+  const every = Math.max(1, Math.ceil((horizontal ? tickWidth + 4 : LINE - 2) / Math.max(1, spacing)));
   scale.ticks.forEach((t, i) => {
+    if (i % every !== 0) return;
     const p = Math.round(at(t)) + 0.5;
     ctx.beginPath();
     if (horizontal) {
@@ -297,14 +379,19 @@ function drawCategoryLabels(
   const size = band(0).size;
   // Each label is cut to its own band (with an ellipsis); bands too narrow for that show every k-th label.
   const every = horizontal ? Math.max(1, Math.ceil(LINE / size)) : labelStride(size);
+  const half = (size * every) / 2 - 2;
   labels.forEach((label, i) => {
     if (i % every !== 0) return;
     const { mid } = band(i);
     if (horizontal) ctx.fillText(fit(ctx, label, labelWidth), plot.x - 6, mid);
     else {
-      // Never past the plot's edges, so the first label stays off the value axis' labels.
-      const room = Math.min(size * every - 4, 2 * (mid - plot.x), 2 * (plot.x + plot.w - mid));
-      ctx.fillText(fit(ctx, label, room), mid, plot.y + plot.h + 4);
+      // Never past the plot's edges, so the first label stays off the value axis' labels:
+      // one that is too wide to be centred there moves over rather than being cut.
+      const from = Math.max(plot.x, mid - half);
+      const to = Math.min(plot.x + plot.w, mid + half);
+      const text = fit(ctx, label, to - from);
+      const reach = ctx.measureText(text).width / 2;
+      ctx.fillText(text, Math.max(from + reach, Math.min(to - reach, mid)), plot.y + plot.h + 4);
     }
   });
 }
@@ -441,6 +528,9 @@ export function readableOn(hex: string): string {
   return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.07 ? '#ffffff' : '#1f2937';
 }
 
+/** How wide a slice is at least, where its percentage goes. */
+const MIN_SHARE_WIDTH = 22;
+
 function drawPie(ctx: CanvasRenderingContext2D, box: Rect, s: Series, doughnut: boolean, paint: ChartPaint): void {
   const values = s.values.map((v) => (v !== null && v > 0 ? v : 0));
   const total = values.reduce((a, b) => a + b, 0);
@@ -457,16 +547,17 @@ function drawPie(ctx: CanvasRenderingContext2D, box: Rect, s: Series, doughnut: 
   ctx.textBaseline = 'middle';
   values.forEach((v, i) => {
     const sweep = (v / total) * Math.PI * 2;
-    ctx.fillStyle = CHART_PALETTE[i % CHART_PALETTE.length]!;
+    ctx.fillStyle = sliceColor(i);
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.arc(cx, cy, r, angle, angle + sweep);
     ctx.closePath();
     ctx.fill();
-    if (v / total >= 0.06) {
+    const at = doughnut ? r * 0.78 : r * 0.62;
+    // Only where the slice is wide enough for it: in a small pie they ran into each other.
+    if (v / total >= 0.06 && sweep * at >= MIN_SHARE_WIDTH) {
       const mid = angle + sweep / 2;
-      const at = doughnut ? r * 0.78 : r * 0.62;
-      ctx.fillStyle = readableOn(CHART_PALETTE[i % CHART_PALETTE.length]!);
+      ctx.fillStyle = readableOn(sliceColor(i));
       ctx.fillText(`${Math.round((v / total) * 100)}%`, cx + Math.cos(mid) * at, cy + Math.sin(mid) * at);
     }
     angle += sweep;
@@ -482,9 +573,12 @@ function drawPie(ctx: CanvasRenderingContext2D, box: Rect, s: Series, doughnut: 
 function drawScatter(ctx: CanvasRenderingContext2D, box: Rect, chart: Chart, series: Series[], paint: ChartPaint): void {
   const xs = series.flatMap((s) => (s.x ?? s.values.map((_, i) => i + 1)).filter((v): v is number => v !== null && v !== undefined));
   const ys = series.flatMap((s) => s.values.filter((v): v is number => v !== null));
-  const xScale = niceScale(Math.min(...xs), Math.max(...xs));
-  const yScale = niceScale(Math.min(...ys), Math.max(...ys));
-  const xLabels = xScale.ticks.map((t) => paint.format(t, undefined));
+  ctx.font = SMALL;
+  const xLabel = (v: number) => paint.format(v, undefined);
+  const xWidth = ctx.measureText(xLabel(niceScale(Math.min(...xs), Math.max(...xs)).max)).width;
+  const xScale = niceScale(Math.min(...xs), Math.max(...xs), tickCount(box.w * 0.8, xWidth + TICK_GAP));
+  const yScale = niceScale(Math.min(...ys), Math.max(...ys), tickCount(box.h - LINE, TICK_SPACING));
+  const xLabels = xScale.ticks.map(xLabel);
   // The x axis is numeric too: its ticks are the "categories", placed by value.
   const frame = drawAxes(ctx, box, { ...chart, type: 'line' }, yScale, [], (v) => paint.format(v, series[0]?.format), paint);
   const xAt = (v: number) => frame.plot.x + ((v - xScale.min) / (xScale.max - xScale.min || 1)) * frame.plot.w;

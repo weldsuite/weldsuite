@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ListLevel, ParaProps } from '@weldsuite/docs-engine';
 import { useI18n } from '@/lib/i18n/provider';
 import type { DocController } from './model/doc-controller';
-import { PX_PER_PT } from './view/page-view';
+import { PX_PER_PT, canvasLayout } from './view/page-view';
 
 const CM = 72 / 2.54;
 /** The ruler's tick spacing: a quarter centimetre. */
@@ -50,8 +50,8 @@ export function Ruler({ controller, scrollRef }: { controller: DocController; sc
   const scale = controller.zoom * PX_PER_PT;
   const width = s.pageWidth * scale;
   const maxWidth = Math.max(...controller.pages.map((p) => p.width)) * scale;
-  // Lined up with the page, which is centred in the scroll area.
-  const left = scroll.offset + Math.max(16, (Math.max(scroll.width, maxWidth + 32) - width) / 2) - scroll.left;
+  // Lined up with the page: centred in the scroll area, or moved left for the comment cards.
+  const left = scroll.offset + canvasLayout(scroll.width, maxWidth, controller.cardsShown()).pageLeft(width) - scroll.left;
   const para = controller.paragraph();
   const contentWidth = s.pageWidth - s.marginLeft - s.marginRight;
   const listLevel = para.list ? controller.doc.lists.get(para.list.id)?.levels[para.list.level] : undefined;

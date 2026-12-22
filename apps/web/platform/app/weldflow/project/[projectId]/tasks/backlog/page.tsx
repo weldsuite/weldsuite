@@ -21,6 +21,8 @@ import {
   useProjectDelivery,
 } from '@/hooks/queries/use-flow-agile-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
+import { withRangeSelected } from '@/lib/range-selection';
 import { useParams, useRouter } from '@/lib/router';
 import { apiMessage } from '../../close/_lib/api-error';
 import { BacklogEnvProvider, type BacklogActions, type BacklogEnv } from './_components/backlog-context';
@@ -104,6 +106,11 @@ export default function BacklogPage() {
     [openPanel, runUpdate],
   );
 
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => selected.has(id),
+    setSelected: (ids, on) => setSelected((previous) => withRangeSelected(previous, ids, on)),
+  });
+
   const env = useMemo<BacklogEnv>(
     () => ({
       projectId,
@@ -122,10 +129,11 @@ export default function BacklogPage() {
           if (!next.delete(id)) next.add(id);
           return next;
         }),
+      checkboxProps,
       targetsFor: (id) => (selected.has(id) && selected.size > 1 ? selectedIds : [id]),
       actions,
     }),
-    [projectId, canWrite, settings.itemTypes, delivery.usesSprints, types, openSprints, epics, epicsById, selected, selectedIds, actions],
+    [projectId, canWrite, settings.itemTypes, delivery.usesSprints, types, openSprints, epics, epicsById, selected, selectedIds, checkboxProps, actions],
   );
 
   const confirmDelete = async () => {

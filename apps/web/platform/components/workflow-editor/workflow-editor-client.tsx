@@ -90,7 +90,8 @@ import {
   type EntityEvent,
 } from '@/hooks/queries/use-automation-queries';
 import { ActionConfigForm } from './components/action-config-form';
-import { GenerateWithAiDialog } from './components/generate-with-ai-dialog';
+import { WorkflowAiIsland } from './components/workflow-ai-island';
+import { AgentIslandDock } from '@/components/weldagent/agent-island';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { isFeatureAvailable } from '@/lib/edition';
 import {
@@ -263,7 +264,7 @@ interface WorkflowEditorClientProps {
    */
   blockUnsupported?: boolean;
   /**
-   * Hide the "Generate with AI" button and the "Helpful resources" panel.
+   * Hide the AI island (generate a workflow from a prompt) and the "Helpful resources" panel.
    * Templates are not offered in the editor: WeldConnect starts a workflow from
    * one in the template gallery (/weldconnect/templates).
    */
@@ -739,7 +740,6 @@ function WorkflowStatusBadge({ status }: Readonly<{ status: string }>) {
 
 interface EditorActionButtonsProps {
   module: EditorModule;
-  hideAiAndResources?: boolean;
   hidePublish?: boolean;
   hasBlockingIssues: boolean;
   stepCount: number;
@@ -750,7 +750,6 @@ interface EditorActionButtonsProps {
   /** Workflow status when the host shows it (`showStatus`); undefined keeps the plain Save / Publish pair. */
   status?: string;
   isDirty: boolean;
-  onGenerate: () => void;
   onTest: () => void;
   onJumpToIssue: () => void;
   onSave: () => unknown;
@@ -758,10 +757,9 @@ interface EditorActionButtonsProps {
   onPause: () => void;
 }
 
-/** Generate / Test / "needs setup" chip / Save / Publish. Rendered in the header or portaled to an external nav. */
+/** Test / "needs setup" chip / Save / Publish. Rendered in the header or portaled to an external nav. */
 function EditorActionButtons({
   module,
-  hideAiAndResources,
   hidePublish,
   hasBlockingIssues,
   stepCount,
@@ -771,7 +769,6 @@ function EditorActionButtons({
   publishLabel,
   status,
   isDirty,
-  onGenerate,
   onTest,
   onJumpToIssue,
   onSave,
@@ -781,7 +778,6 @@ function EditorActionButtons({
   const { t } = useI18n();
   const st = useTranslations();
   const tec = t.weldconnect.workflowEditorClient;
-  const tg = t.weldconnect.generateWithAi;
   const isHelpdesk = module === 'helpdesk';
   // A live workflow has no draft copy: whatever is saved runs on the next
   // trigger. So there is no neutral "Save" while it is active, only an
@@ -791,17 +787,6 @@ function EditorActionButtons({
 
   return (
     <>
-      {!isHelpdesk && !hideAiAndResources && isFeatureAvailable('weldconnect-ai') && (
-        <Button
-          variant="outline"
-          size="sm"
-          className="text-xs md:text-sm px-2 md:px-3 hidden sm:flex"
-          onClick={onGenerate}
-        >
-          <Sparkles className="h-3 w-3 mr-1" />
-          {tg.button}
-        </Button>
-      )}
       {status && <WorkflowStatusBadge status={status} />}
       {!isHelpdesk && (
         <Button
@@ -3518,7 +3503,6 @@ export function WorkflowEditorClient({
   const [showTriggerPanel, setShowTriggerPanel] = useState(false);
   const [showRunsPanel, setShowRunsPanel] = useState(initialPanel === 'runs');
   const [showAddActionPanel, setShowAddActionPanel] = useState(false);
-  const [showGenerateDialog, setShowGenerateDialog] = useState(false);
   const [pendingGeneratedDraft, setPendingGeneratedDraft] = useState<{
     workflow: GeneratedWorkflowDraft;
     warnings: string[];
@@ -3805,7 +3789,7 @@ export function WorkflowEditorClient({
     }
   };
 
-  // Load an AI-generated draft (see GenerateWithAiDialog) into local editor
+  // Load an AI-generated draft (see WorkflowAiIsland) into local editor
   // state as UNSAVED changes — reuses the same `setWorkflow` setter as every
   // other in-editor mutation, so `isDirty` flips true automatically and the
   // canvas re-renders the new trigger/steps like any hand-built edit. Trigger
@@ -3815,7 +3799,7 @@ export function WorkflowEditorClient({
   // top-level fields rather than `trigger.config.*` — flattening keeps the
   // generated draft passing through the exact same "Setup required"
   // validation as a manually-configured trigger.
-  const applyGeneratedDraft = useCallback((draft: GeneratedWorkflowDraft) => {
+  const applyGeneratedDraft = useCallback((draft: GeneratedWorkflowDraft, warnings: string[]) => {
     const flattenedTriggers: Array<Record<string, unknown>> = draft.triggers.map((trigger, i) => ({
       id: trigger.id || `trigger-${Date.now()}-${i}`,
       type: trigger.type,
@@ -3850,15 +3834,31 @@ export function WorkflowEditorClient({
       setTriggerEntityType(typeof firstTrigger.entityType === 'string' ? firstTrigger.entityType : '');
       setTriggerEventType(typeof firstTrigger.eventType === 'string' ? firstTrigger.eventType : '');
     }
-    toast.success(tg.successToast);
-  }, [tg.successToast]);
+    // What the AI's review flagged goes under the toast, to check before publishing.
+    if (warnings.length > 0) {
+      toast.warning(tg.successToast, {
+        description: (
+          <div className="space-y-1">
+            <p>{tg.warningsIntro}</p>
+            <ul className="list-disc space-y-0.5 pl-4">
+              {[...new Set(warnings)].map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+          </div>
+        ),
+      });
+    } else {
+      toast.success(tg.successToast);
+    }
+  }, [tg.successToast, tg.warningsIntro]);
 
   const handleGeneratedWorkflow = useCallback((draft: GeneratedWorkflowDraft, warnings: string[]) => {
     const hasExistingContent = workflow.triggers.length > 0 || workflow.steps.length > 0;
     if (hasExistingContent) {
       setPendingGeneratedDraft({ workflow: draft, warnings });
     } else {
-      applyGeneratedDraft(draft);
+      applyGeneratedDraft(draft, warnings);
     }
   }, [workflow.triggers.length, workflow.steps.length, applyGeneratedDraft]);
 
@@ -4210,7 +4210,6 @@ export function WorkflowEditorClient({
 
   const actionButtonProps: EditorActionButtonsProps = {
     module,
-    hideAiAndResources,
     hidePublish,
     hasBlockingIssues,
     stepCount: workflow.steps.length,
@@ -4220,7 +4219,6 @@ export function WorkflowEditorClient({
     publishLabel,
     status,
     isDirty,
-    onGenerate: () => setShowGenerateDialog(true),
     onTest: () => setShowTestDialog(true),
     onJumpToIssue: jumpToFirstIssue,
     onSave: () => handleSave(),
@@ -4417,6 +4415,12 @@ export function WorkflowEditorClient({
             className="w-full h-full"
           />
           )}
+          {/* Bottom centre of the canvas: the AI island, as on the whiteboard */}
+          {module !== 'helpdesk' && !hideAiAndResources && isFeatureAvailable('weldconnect-ai') && (
+            <AgentIslandDock>
+              <WorkflowAiIsland onApply={handleGeneratedWorkflow} />
+            </AgentIslandDock>
+          )}
         </div>
 
         {/* Right Sidebar - Actions Panel or Edit Panel */}
@@ -4439,14 +4443,6 @@ export function WorkflowEditorClient({
         onRun={handleRunTest}
       />
 
-      {module !== 'helpdesk' && !hideAiAndResources && isFeatureAvailable('weldconnect-ai') && (
-        <GenerateWithAiDialog
-          open={showGenerateDialog}
-          onOpenChange={setShowGenerateDialog}
-          onApply={handleGeneratedWorkflow}
-        />
-      )}
-
       <ConfirmDialog
         open={!!pendingGeneratedDraft}
         onOpenChange={(open) => { if (!open) setPendingGeneratedDraft(null); }}
@@ -4455,7 +4451,7 @@ export function WorkflowEditorClient({
         confirmLabel={tg.replaceConfirm.confirm}
         cancelLabel={tg.replaceConfirm.cancel}
         onConfirm={() => {
-          if (pendingGeneratedDraft) applyGeneratedDraft(pendingGeneratedDraft.workflow);
+          if (pendingGeneratedDraft) applyGeneratedDraft(pendingGeneratedDraft.workflow, pendingGeneratedDraft.warnings);
           setPendingGeneratedDraft(null);
         }}
       />

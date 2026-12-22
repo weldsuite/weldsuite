@@ -9,6 +9,8 @@ import { FilterSelect } from '@weldsuite/ui/components/filter-select';
 import { Label } from '@weldsuite/ui/components/label';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { MergeRowsSkeleton } from '@/app/weldmerge/skeletons';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
+import { withRangeSelected } from '@/lib/range-selection';
 import { SearchInput } from '@weldsuite/ui/components/search-input';
 import {
   MERGE_FINDING_KINDS,
@@ -108,6 +110,14 @@ function FindingsList() {
     });
   };
 
+  // A row is a group of findings: its box ticks, or unticks, all of them.
+  const findingIdsOf = (keys: readonly string[]) =>
+    rows.filter((row) => keys.includes(row.key)).flatMap((row) => row.findings.map((finding) => finding.id));
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (key) => findingIdsOf([key]).every((id) => selected.has(id)),
+    setSelected: (keys, on) => setSelected((current) => withRangeSelected(current, findingIdsOf(keys), on)),
+  });
+
   const selectedIds = [...selected];
   const selectedKinds = useMemo(
     () => (findings.data?.findings ?? []).filter((finding) => selected.has(finding.id)).map((finding) => finding.kind),
@@ -164,6 +174,7 @@ function FindingsList() {
                   <Checkbox
                     checked={group.findings.every((finding) => selected.has(finding.id))}
                     onCheckedChange={() => toggleGroup(group)}
+                    {...checkboxProps(group.key)}
                     aria-label={fill(tf.selectOne, { title: first.title })}
                   />
                 </span>

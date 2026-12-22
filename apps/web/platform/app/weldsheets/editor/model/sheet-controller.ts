@@ -7,11 +7,11 @@ import {
   formatValue,
   isDateFormat,
   isError,
+  isPivotFormula,
   localizeFormula,
   MAX_ROWS,
   normalize,
   parseInput,
-  parseRange,
   Sheet,
   transform,
   translateFormula,
@@ -47,8 +47,12 @@ import {
   type WorkbookSnapshot,
 } from '@weldsuite/sheets-engine';
 import { autofill, lastFilled, type FillCell, type FillOptions } from './autofill';
+import { threadAt, type Thread } from './comments';
 import type { FindMatch } from './find';
-import { closeOpenParens } from './formula-edit';
+import { closeOpenParens, isFormulaText } from './formula-edit';
+import { countedIn, likeNeighbour, modelLine } from './insert-lines';
+import { resultFormat } from './result-format';
+import { shownRows, shownRuns } from './shown-rows';
 import {
   cellAfter,
   cellSelection,
@@ -65,6 +69,8 @@ import {
 } from './selection';
 
 export interface EditState {
+  /** The sheet the cell is on: another one can be showing while a formula points at its cells. */
+  sheetId: string;
   row: number;
   col: number;
   text: string;
@@ -73,6 +79,22 @@ export interface EditState {
   /** Typed over the cell (arrows commit) rather than opened for editing (arrows move the caret). */
   replace: boolean;
 }
+
+/** What the status bar says about the selected cells. */
+export interface SelectionStats {
+  /** Cells with something in them. */
+  count: number;
+  /** The numbers among them that are added up (not dates). */
+  numbers: number;
+  sum: number;
+  min: number;
+  max: number;
+  /** The format all of those share, when it says what they are: money, a percentage, a time. */
+  numFmt?: string;
+}
+
+/** Formats a sum is written in too; the rest shows as a plain number. */
+const STAT_FORMATS: ReadonlySet<string> = new Set(['currency', 'percent', 'time', 'duration']);
 
 interface UndoEntry {
   op: Op;
@@ -84,13 +106,13 @@ interface UndoEntry {
 export type BorderKind = 'all' | 'outer' | 'inner' | 'top' | 'bottom' | 'left' | 'right' | 'none';
 
 /** The side panels of the editor. */
-export type SidePanel = 'formats' | 'validation' | 'chart' | 'pivot' | 'comments' | 'versions' | 'data' | null;
+export type SidePanel = 'formats' | 'validation' | 'chart' | 'pivot' | 'versions' | 'data' | null;
 
 /** What can be asked of a connected table from its chip on the grid; the WeldSuite data panel does it. */
 export type DataTableAction = 'refresh' | 'edit' | 'disconnect';
 
 /** Something the controller refused to do, told to the person (the grid shows it as a toast). */
-export type ControllerNotice = 'freezeSplitsMerge' | 'moveSplitsMerge';
+export type ControllerNotice = 'freezeSplitsMerge' | 'moveSplitsMerge' | 'pivotResults';
 
 /** A pivot table on the active sheet, with the number format each of its values shows in. */
 type PivotOutput = PivotTableLayout & { formats: (string | undefined)[] };
@@ -120,6 +142,8 @@ export interface ControllerOptions {
 const UNDO_LIMIT = 200;
 /** Rows looked at when sizing rows to their text after one change. */
 const ROW_FIT_LIMIT = 2000;
+/** Rows of a range looked at for a first number, whose format a formula over the range takes. */
+const FORMAT_SCAN = 200;
 /** Cells Enter or Tab steps over at most, looking for one a merge does not hide. */
 const WALK_LIMIT = 10_000;
 
@@ -147,10 +171,14 @@ export class SheetController {
    * `sheets:comment`). Editors always may.
    */
   canComment = false;
-  /** The thread the comments panel shows first (picked on the grid or from a link). */
+  /** The thread a link opened (from WeldChat): picked while its cell is the active one, over others there. */
   focusedThread: string | null = null;
-  /** A new comment on the active cell was asked for (Ctrl+Alt+M, the menu); the comments panel opens its box. */
-  commentRequested = false;
+  /** A new comment being written, on its cell: its card floats beside the cell until it is posted or cancelled. */
+  commentDraft: { tabId: string; row: number; col: number } | null = null;
+  /** The picked thread's reply box was asked for (Ctrl+Alt+M, the menu, on a cell that has a thread): its card focuses it. */
+  replyRequested = false;
+  /** The selection the card was let go of in (Escape, a click away): none shows until the selection changes. */
+  private letGoAt: Selection | null = null;
   /** An action on a connected table asked for on the grid; the WeldSuite data panel takes it (`takeTableRequest`). */
   tableRequest: { id: string; action: DataTableAction } | null = null;
   /** The find bar (Ctrl+F), with replacing (Ctrl+H), when open. */
@@ -168,6 +196,8 @@ export class SheetController {
   private readonly fittedRows = new Map<string, number>();
   /** The column a run of Tab presses started in: Enter goes back to it. Cleared by any other move. */
   private tabStartCol: number | null = null;
+  /** An edit is being written: Enter or Tab still has to move on from its cell, so the selection stays there. */
+  private committing = false;
   /** The cells the find bar matches on the active sheet (`row:col`), and the current one; the grid tints them. */
   findHits: { cells: ReadonlySet<string>; current: string | null } | null = null;
   /** Bumped on every change; the React snapshot. */
@@ -306,18 +336,61 @@ export class SheetController {
     this.emit();
   }
 
-  /** Opens the comments panel with a box for a new comment on the active cell. */
+  /**
+   * A comment on the active cell (Ctrl+Alt+M, the menu), as in Google Sheets:
+   * a reply in the cell's open thread when it has one, else a new thread.
+   */
   startComment(): void {
     if (!this.mayComment) return;
-    this.commentRequested = true;
-    this.panel = 'comments';
+    const { row, col } = this.selection.active;
+    this.letGoAt = null;
+    const here = threadAt(this.sheet, row, col);
+    if (here && !here.comment.resolved) this.replyRequested = true;
+    else this.commentDraft = { tabId: this.activeSheetId, row, col };
     this.emit();
   }
 
-  /** Opens the comments panel on a thread (null: just the panel). */
-  openThread(threadId: string | null): void {
-    this.focusedThread = threadId;
-    this.panel = 'comments';
+  cancelComment(): void {
+    if (!this.commentDraft) return;
+    this.commentDraft = null;
+    this.emit();
+  }
+
+  /** Goes to a thread's cell, its card showing (a link to a comment). */
+  openThread(threadId: string): void {
+    for (const tab of this.engine.workbook.sheets) {
+      const comment = tab.comments.find((c) => c.id === threadId);
+      if (!comment?.cell) continue;
+      this.focusedThread = threadId;
+      this.letGoAt = null;
+      this.goTo(tab.id, comment.cell.row, comment.cell.col);
+      this.emit();
+      return;
+    }
+  }
+
+  /** The thread whose card shows: the active cell's (the one a link opened first), unless it was let go of or a new comment is being written. */
+  pickedThread(): Thread | null {
+    if (this.options.comments === false || this.commentDraft || this.letGoAt === this.selection) return null;
+    const { row, col } = this.selection.active;
+    const focused = this.focusedThread && this.sheet.comments.find((c) => c.id === this.focusedThread);
+    if (focused && focused.cell?.row === row && focused.cell.col === col) return { tabId: this.activeSheetId, comment: focused };
+    return threadAt(this.sheet, row, col) ?? null;
+  }
+
+  /** Lets go of the picked thread's card (Escape, a click away). False when none was showing. */
+  letGoOfThread(): boolean {
+    if (!this.pickedThread()) return false;
+    this.letGoAt = this.selection;
+    this.focusedThread = null;
+    this.emit();
+    return true;
+  }
+
+  /** A click on the grid picks the clicked cell's thread again, also one let go of before. */
+  repickThread(): void {
+    if (this.letGoAt === null) return;
+    this.letGoAt = null;
     this.emit();
   }
 
@@ -461,10 +534,10 @@ export class SheetController {
     return memo.get(key);
   }
 
-  /** Shows a rule being edited on the grid before it is saved (null: no preview). */
-  setPreviewRule(rule: ConditionalFormat | null): void {
+  /** Shows a rule being edited on its sheet (the active one) before it is saved (null: no preview). */
+  setPreviewRule(rule: ConditionalFormat | null, sheetId = this.activeSheetId): void {
     if (rule === null && this.previewRule === null) return;
-    this.previewRule = rule && { sheetId: this.activeSheetId, rule };
+    this.previewRule = rule && { sheetId, rule };
     this.emit();
   }
 
@@ -533,6 +606,14 @@ export class SheetController {
     this.select(cellSelection(Math.min(row, sheet.rowCount - 1), Math.min(col, sheet.colCount - 1)));
   }
 
+  /** The workspace's country came in after the sheet opened: how dates and decimals are typed follows it. The language itself does not change while a sheet is open. */
+  followRegion(locale: FormatLocale): void {
+    const now = this.options.locale;
+    if (locale.decimal !== now.decimal || (locale.shortDate === now.shortDate && locale.otherDecimal === now.otherDecimal)) return;
+    this.options.locale = locale;
+    this.emit();
+  }
+
   setReadOnly(readOnly: boolean): void {
     if (this.readOnly === readOnly) return;
     this.readOnly = readOnly;
@@ -540,10 +621,18 @@ export class SheetController {
     this.emit();
   }
 
-  /** Applies a local op and records it for undo. Read-only sheets ignore it. */
-  apply(op: Op): void {
-    if (this.readOnly) return;
+  /**
+   * Applies a local op and records it for undo. False when it was not: the
+   * sheet is read-only, or it writes over what a pivot table shows.
+   */
+  apply(op: Op): boolean {
+    if (this.readOnly) return false;
     const normalized = normalize(op);
+    if (this.breaksPivot(normalized)) {
+      this.notify?.('pivotResults');
+      this.emit();
+      return false;
+    }
     const before = this.selection;
     const sheetId = this.activeSheetId;
     const inverse = this.run(normalized);
@@ -553,7 +642,49 @@ export class SheetController {
     this.redoStack = [];
     this.ensureActiveSheet();
     this.options.onOp?.(normalized);
+    if (!this.committing) this.leaveFiltered();
     this.emit();
+    return true;
+  }
+
+  /**
+   * The active cell is never in a row the filter hides, where what is typed
+   * next would go unseen: it moves to the next row that shows, else the
+   * previous one.
+   */
+  private leaveFiltered(): void {
+    const { rows, rowCount } = this.sheet;
+    const { row, col } = this.selection.active;
+    if (!rows.isFiltered(row)) return;
+    const to = visibleNeighbour((i) => !rows.isCollapsed(i), rowCount, row, row);
+    if (to >= 0) this.selection = cellSelection(to, col);
+  }
+
+  /**
+   * Whether an op puts something in a cell a pivot table fills with its
+   * results: the table would have no room and show only an error. Writing over
+   * the whole table is fine (its formula is then replaced or moved too), and so
+   * is emptying cells, which hold nothing of their own there.
+   */
+  private breaksPivot(op: Op): boolean {
+    const written = new Map<string, CellPatch[]>();
+    const collect = (o: Op) => {
+      if (o.type === 'batch') o.ops.forEach(collect);
+      else if (o.type === 'setCells') written.set(o.sheetId, [...(written.get(o.sheetId) ?? []), ...o.cells]);
+    };
+    collect(op);
+    for (const [sheetId, cells] of written) {
+      if (!this.engine.workbook.getSheet(sheetId)) continue;
+      for (const spill of this.engine.spillsOn(sheetId)) {
+        const formula = this.engine.cellFormula(sheetId, spill.row, spill.col);
+        if (!formula || !isPivotFormula(formula)) continue;
+        const { r1, c1, r2, c2 } = spill.area;
+        const inside = cells.filter(([row, col]) => row >= r1 && row <= r2 && col >= c1 && col <= c2);
+        if (inside.some(([row, col]) => row === spill.row && col === spill.col)) continue;
+        if (inside.some(([, , content]) => content && (content.f !== undefined || (content.v ?? null) !== null))) return true;
+      }
+    }
+    return false;
   }
 
   /**
@@ -561,9 +692,9 @@ export class SheetController {
    * more), as one undo step: a pivot table and the column widths that fit it.
    */
   applyThen(op: Op, after: () => Op | null): void {
-    this.apply(op);
+    if (!this.apply(op)) return;
     const entry = this.undoStack.at(-1);
-    const next = this.readOnly || !entry ? null : after();
+    const next = entry ? after() : null;
     if (next && entry) this.foldInto(entry, next);
   }
 
@@ -637,7 +768,7 @@ export class SheetController {
     for (const [id, sel] of this.selections) this.selections.set(id, selectionAfter(op, id, sel));
     const edit = this.editing;
     if (!edit) return;
-    const cell = cellAfter(op, this.activeSheetId, edit);
+    const cell = cellAfter(op, edit.sheetId, edit);
     this.editing = cell ? { ...edit, row: cell.row, col: cell.col } : null;
   }
 
@@ -659,8 +790,9 @@ export class SheetController {
     if (active.row >= sheet.rowCount || active.col >= sheet.colCount) {
       // Rows or columns under the selection were deleted.
       this.selection = cellSelection(Math.min(active.row, sheet.rowCount - 1), Math.min(active.col, sheet.colCount - 1));
-      this.editing = null;
+      if (this.editing?.sheetId === sheet.id) this.editing = null;
     }
+    if (!this.editing) this.leaveFiltered();
     this.emit();
   }
 
@@ -671,16 +803,17 @@ export class SheetController {
       this.selection = entry.selection;
     }
     this.ensureActiveSheet();
+    this.leaveFiltered();
     this.emit();
   }
 
   private ensureActiveSheet(): void {
-    if (!this.engine.workbook.getSheet(this.activeSheetId)) {
-      this.activeSheetId = this.engine.workbook.sheets[0]!.id;
-      this.selection = this.selections.get(this.activeSheetId) ?? cellSelection(0, 0);
-      // An edit open on the vanished sheet would otherwise be committed into this one.
-      this.editing = null;
-    }
+    const { workbook } = this.engine;
+    // An edit open on a sheet that is gone would otherwise be committed into another one.
+    if (this.editing && !workbook.getSheet(this.editing.sheetId)) this.editing = null;
+    if (workbook.getSheet(this.activeSheetId)) return;
+    this.activeSheetId = this.editing?.sheetId ?? workbook.sheets[0]!.id;
+    this.selection = this.selections.get(this.activeSheetId) ?? cellSelection(0, 0);
   }
 
   // -------------------------------------------------------------------------
@@ -688,16 +821,57 @@ export class SheetController {
   // -------------------------------------------------------------------------
 
   setActiveSheet(sheetId: string): void {
-    if (sheetId === this.activeSheetId || !this.engine.workbook.getSheet(sheetId)) return;
+    const elsewhere = !!this.editing && this.editing.sheetId !== this.activeSheetId;
+    if ((sheetId === this.activeSheetId && !elsewhere) || !this.engine.workbook.getSheet(sheetId)) return;
     // A refused edit belongs to the sheet being left: drop it.
     if (!this.commitEdit()) this.editing = null;
+    this.showSheet(sheetId);
+    this.dropChart();
+    this.followPivot();
+    this.emit();
+  }
+
+  /**
+   * A click on a sheet's tab. While a formula is being typed the sheet only
+   * comes up, to point at its cells: the edit goes on, and Enter, Tab and
+   * Escape end it on the sheet it is on.
+   */
+  openTab(sheetId: string): void {
+    if (!this.editing || !isFormulaText(this.editing.text)) {
+      this.setActiveSheet(sheetId);
+      return;
+    }
+    if (sheetId === this.activeSheetId || !this.engine.workbook.getSheet(sheetId)) return;
+    this.showSheet(sheetId);
+    this.dropChart();
+    if (this.panel === 'pivot') this.panel = null;
+    this.emit();
+  }
+
+  private showSheet(sheetId: string): void {
+    if (sheetId === this.activeSheetId) return;
     this.selections.set(this.activeSheetId, this.selection);
     this.activeSheetId = sheetId;
     this.copied = null;
     this.selection = this.selections.get(sheetId) ?? cellSelection(0, 0);
-    this.dropChart();
-    this.followPivot();
-    this.emit();
+  }
+
+  /** The open edit when it is in a cell of the sheet that shows. */
+  get editingHere(): EditState | null {
+    return this.editing?.sheetId === this.sheet.id ? this.editing : null;
+  }
+
+  /** The name of the sheet the open edit is on; the active one's when nothing is being edited. */
+  get editSheetName(): string {
+    return (this.editing && this.engine.workbook.getSheet(this.editing.sheetId)?.name) ?? this.sheet.name;
+  }
+
+  /** Commits the edit and stays on the sheet that shows, when the edit is on another one (a click on a cell of this one). */
+  commitAndStay(): boolean {
+    const shown = this.activeSheetId;
+    if (!this.commitEdit()) return false;
+    this.setActiveSheet(shown);
+    return true;
   }
 
   /** Selecting cells puts a picked chart down, and opens the pivot editor on a pivot table. */
@@ -730,6 +904,7 @@ export class SheetController {
     const [r, c] = opts.jump ? this.dataEdge(from.row, from.col, dRow, dCol) : [from.row + dRow, from.col + dCol];
     let to = { row: clamp(r, 0, sheet.rowCount - 1), col: clamp(c, 0, sheet.colCount - 1) };
     if (!opts.extend) to = this.stepOverMerge(from, to, dRow, dCol);
+    to = this.stepOverHidden(from, to, dRow, dCol);
     this.selection = opts.extend ? extendTo(this.selection, to) : cellSelection(to.row, to.col);
     this.emit();
   }
@@ -744,6 +919,24 @@ export class SheetController {
       row: dRow > 0 ? Math.min(sheet.rowCount - 1, merge.r2 + 1) : to.row,
       col: dCol > 0 ? Math.min(sheet.colCount - 1, merge.c2 + 1) : to.col,
     };
+  }
+
+  /**
+   * A move lands on a cell that shows: past rows and columns that are hidden
+   * (by a filter or by hand), or back where it came from when nothing shows
+   * that way. A row the filter hid as its cell was changed is left for the
+   * next one, whichever way the move goes.
+   */
+  private stepOverHidden(from: CellPos, to: CellPos, dRow: number, dCol: number): CellPos {
+    const { rows, cols, rowCount, colCount } = this.sheet;
+    const next = (dims: typeof rows, count: number, at: number, start: number, step: number): number => {
+      const forward = step >= 0 ? 1 : -1;
+      for (let i = at; i >= 0 && i < count; i += forward) if (!dims.isCollapsed(i)) return i;
+      if (!dims.isCollapsed(start)) return start;
+      const near = visibleNeighbour((i) => !dims.isCollapsed(i), count, start, start);
+      return near < 0 ? at : near;
+    };
+    return { row: next(rows, rowCount, to.row, from.row, dRow), col: next(cols, colCount, to.col, from.col, dCol) };
   }
 
   /** Enter/Tab inside a multi-cell selection walks through it instead of leaving it. */
@@ -767,7 +960,7 @@ export class SheetController {
       this.emit();
       return;
     }
-    // Walking through a range steps over the cells a merge hides, onto the next cell that shows.
+    // Walking through a range steps over hidden rows and columns and the cells a merge hides, onto the next cell that shows.
     let active = walkRange(r, this.selection.active, dRow, dCol);
     const cells = (r.r2 - r.r1 + 1) * (r.c2 - r.c1 + 1);
     for (let i = 0; i < Math.min(cells, WALK_LIMIT) && this.isCovered(active); i++) active = walkRange(r, active, dRow, dCol);
@@ -775,8 +968,9 @@ export class SheetController {
     this.emit();
   }
 
-  /** A cell inside a merge other than its top-left: hidden behind the merged cell. */
+  /** A cell that does not show: in a hidden row or column, or inside a merge other than its top-left. */
   private isCovered({ row, col }: CellPos): boolean {
+    if (this.sheet.rows.isCollapsed(row) || this.sheet.cols.isCollapsed(col)) return true;
     const m = this.sheet.merges.length ? this.sheet.mergeAt(row, col) : undefined;
     return !!m && (m.r1 !== row || m.c1 !== col);
   }
@@ -795,24 +989,24 @@ export class SheetController {
   /** Ctrl+arrow: to the last filled cell of a block, or the next filled cell, or the sheet edge. */
   private dataEdge(row: number, col: number, dRow: number, dCol: number): [number, number] {
     const sheet = this.sheet;
-    const inBounds = (r: number, c: number) => r >= 0 && c >= 0 && r < sheet.rowCount && c < sheet.colCount;
-    let r = row;
-    let c = col;
-    if (!inBounds(r + dRow, c + dCol)) return [r, c];
-    if (this.hasValue(r, c) && this.hasValue(r + dRow, c + dCol)) {
-      while (inBounds(r + dRow, c + dCol) && this.hasValue(r + dRow, c + dCol)) {
+    /** The next cell that shows, or null at the edge. */
+    const step = ([r, c]: [number, number]): [number, number] | null => {
+      do {
         r += dRow;
         c += dCol;
-      }
+        if (r < 0 || c < 0 || r >= sheet.rowCount || c >= sheet.colCount) return null;
+      } while (sheet.rows.isCollapsed(r) || sheet.cols.isCollapsed(c));
       return [r, c];
+    };
+    let at: [number, number] = [row, col];
+    let next = step(at);
+    const inBlock = this.hasValue(row, col) && !!next && this.hasValue(...next);
+    while (next && (!inBlock || this.hasValue(...next))) {
+      at = next;
+      if (!inBlock && this.hasValue(...at)) break;
+      next = step(at);
     }
-    r += dRow;
-    c += dCol;
-    while (inBounds(r + dRow, c + dCol) && !this.hasValue(r, c)) {
-      r += dRow;
-      c += dCol;
-    }
-    return [r, c];
+    return at;
   }
 
   // -------------------------------------------------------------------------
@@ -826,6 +1020,12 @@ export class SheetController {
     if (!cell || !sheet) return '';
     if (cell.f !== undefined) return `=${localizeFormula(cell.f, this.options.formulaLocale)}`;
     return this.valueAsInput(cell.v, this.engine.workbook.style(sheet, row, col));
+  }
+
+  /** What the formula bar shows for a cell: what was typed, or for a cell another one fills (a pivot table's results) its value. */
+  barText(row: number, col: number): string {
+    if (this.engine.getCell(this.activeSheetId, row, col)) return this.inputText(row, col);
+    return this.valueAsInput(this.engine.getValue(this.activeSheetId, row, col), this.cellStyle(row, col));
   }
 
   /** Bumped on every change to the workbook (not the selection): what lookups over its cells key on. */
@@ -873,9 +1073,18 @@ export class SheetController {
 
   beginEdit(opts: { text?: string; origin?: 'cell' | 'bar' } = {}): void {
     if (this.readOnly) return;
+    // Nothing is typed into a row the filter hides.
+    this.leaveFiltered();
     const { row, col } = this.selection.active;
     const replace = opts.text !== undefined;
+    if (this.isPivotOutput(row, col, opts.text)) {
+      // Clicking into the formula bar only looks at the cell; typing there gets the notice.
+      if (replace || opts.origin !== 'bar') this.notify?.('pivotResults');
+      this.emit();
+      return;
+    }
     this.editing = {
+      sheetId: this.activeSheetId,
       row,
       col,
       text: opts.text ?? this.inputText(row, col),
@@ -883,6 +1092,18 @@ export class SheetController {
       replace,
     };
     this.emit();
+  }
+
+  /**
+   * A cell a pivot table shows its results in, which is changed through the
+   * pivot editor. The table's own first cell can be edited as the formula it
+   * is, but not be typed over with a value (`typed`); Delete removes the table.
+   */
+  private isPivotOutput(row: number, col: number, typed?: string): boolean {
+    const table = pivotTableAt(this.engine, this.activeSheetId, row, col);
+    if (!table?.area) return false;
+    const own = table.row === row && table.col === col;
+    return own ? typed !== undefined && !typed.startsWith('=') : true;
   }
 
   updateEdit(text: string, origin?: 'cell' | 'bar'): void {
@@ -893,6 +1114,7 @@ export class SheetController {
 
   cancelEdit(): void {
     if (!this.editing) return;
+    this.showSheet(this.editing.sheetId);
     this.editing = null;
     this.emit();
   }
@@ -904,13 +1126,19 @@ export class SheetController {
   commitEdit(): boolean {
     const edit = this.editing;
     if (!edit) return true;
+    // Back to the sheet the edit is on, when a formula was pointing at another.
+    this.showSheet(edit.sheetId);
     this.editing = null;
     // Unchanged text is a no-op, unless committing repairs it (an unclosed "(" stored earlier).
     if (edit.text === this.inputText(edit.row, edit.col) && closeOpenParens(edit.text) === edit.text) {
       this.emit();
       return true;
     }
-    if (this.setInput(edit.row, edit.col, edit.text)) return true;
+    // Enter and Tab go on from the cell that was typed in, even when the filter just hid its row.
+    this.committing = true;
+    const done = this.setInput(edit.row, edit.col, edit.text);
+    this.committing = false;
+    if (done) return true;
     this.editing = { ...edit, replace: false };
     this.emit();
     return false;
@@ -941,12 +1169,13 @@ export class SheetController {
 
   /** Writes the same input into every cell of the selection (ctrl+enter). */
   fillSelection(text: string): void {
+    if (this.editing) this.showSheet(this.editing.sheetId);
     const cells: CellPatch[] = [];
     const sheet = this.sheet;
     const anchor = this.selection.active;
     for (const r of this.selection.ranges) {
       const g = clampToGrid(r, sheet.rowCount, sheet.colCount);
-      for (let row = g.r1; row <= g.r2; row++) {
+      for (const row of shownRows(sheet.rows, g.r1, g.r2)) {
         for (let col = g.c1; col <= g.c2; col++) {
           const content = this.contentFor(text);
           if (content?.f !== undefined) content.f = translateFormula(content.f, row - anchor.row, col - anchor.col);
@@ -991,7 +1220,7 @@ export class SheetController {
       if (t.r2 === source.r2 && t.c2 === source.c2) return;
       const cells: CellPatch[] = [];
       sheet.cells.forEachInRange(source, (row, col, cell) => {
-        if (!inside(t, row, col) && (cell.v !== null || cell.f !== undefined)) cells.push([row, col, null]);
+        if (!inside(t, row, col) && !sheet.rows.isFiltered(row) && (cell.v !== null || cell.f !== undefined)) cells.push([row, col, null]);
       });
       if (cells.length) this.apply({ type: 'setCells', sheetId: this.activeSheetId, cells });
       const keep = (p: CellPos) => ({ row: Math.min(p.row, t.r2), col: Math.min(p.col, t.c2) });
@@ -1002,8 +1231,24 @@ export class SheetController {
     this.select({ ranges: [t], active, anchor });
   }
 
+  /**
+   * How a fill runs over the rows a filter shows: the hidden ones are neither
+   * read nor written, so the block is counted in rows that show (`rowAt` gives
+   * the sheet's row for each).
+   */
+  private overShown(source: Range, target: Range): { source: Range; target: Range; cellAt: (row: number, col: number) => FillCell; rowAt?: (i: number) => number } {
+    const { rows } = this.sheet;
+    const [r1, r2] = [Math.min(source.r1, target.r1), Math.max(source.r2, target.r2)];
+    if (rows.filteredIn(r1, r2).length === 0) return { source, target, cellAt: this.fillCell };
+    const shown = shownRows(rows, r1, r2);
+    const counted = (r: Range): Range => ({ ...r, r1: shown.findIndex((row) => row >= r.r1), r2: shown.findLastIndex((row) => row <= r.r2) });
+    return { source: counted(source), target: counted(target), cellAt: (i, col) => this.fillCell(shown[i]!, col), rowAt: (i) => shown[i]! };
+  }
+
   private applyFill(source: Range, target: Range, opts: FillOptions): void {
-    const result = autofill(source, target, this.fillCell, opts);
+    const over = this.overShown(source, target);
+    if (over.source.r1 < 0 || over.source.r2 < over.source.r1) return;
+    const result = autofill(over.source, over.target, over.cellAt, { ...opts, rowAt: over.rowAt });
     if (!result || result.setCells.length === 0) return;
     const sheetId = this.activeSheetId;
     this.apply({
@@ -1021,7 +1266,9 @@ export class SheetController {
     if (!source) return null;
     const vertical = target.r1 !== source.r1 || target.r2 !== source.r2;
     const line = vertical ? this.selection.active.col : this.selection.active.row;
-    const last = lastFilled(source, target, line, this.fillCell, { toggle, locale: this.options.locale });
+    const over = this.overShown(source, target);
+    const at = vertical || !over.rowAt ? line : over.source.r1;
+    const last = lastFilled(over.source, over.target, at, over.cellAt, { toggle, locale: this.options.locale, rowAt: over.rowAt });
     const v = last?.content?.v;
     if (v === undefined || v === null) return null;
     return formatValue(v, last!.numFmt, this.options.locale).text;
@@ -1048,7 +1295,15 @@ export class SheetController {
     const used = this.engine.usedRange(this.activeSheetId);
     if (axis === 'row' && isWholeColumns(primary)) r = { ...r, r2: Math.max(r.r1, Math.min(r.r2, used?.r2 ?? 0)) };
     if (axis === 'col' && isWholeRows(primary)) r = { ...r, c2: Math.max(r.c1, Math.min(r.c2, used?.c2 ?? 0)) };
-    const source = copiedAlong(r, axis);
+    // The row copied down is one that shows.
+    const { rows } = sheet;
+    if (axis === 'row') {
+      const shown = shownRows(rows, r.r1, r.r2);
+      if (shown.length === 0) return;
+      r = { ...r, r1: shown[0]!, r2: shown.at(-1)! };
+    }
+    let source = copiedAlong(r, axis);
+    while (source && axis === 'row' && rows.isFiltered(source.r1)) source = source.r1 === 0 ? null : { ...source, r1: source.r1 - 1, r2: source.r1 - 1 };
     if (!source) return;
     const target = axis === 'row' ? { ...r, r1: source.r1 } : { ...r, c1: source.c1 };
     this.applyFill(source, capFill(source, target), { toggle: false, copy: true, locale: this.options.locale });
@@ -1066,7 +1321,9 @@ export class SheetController {
     for (const col of [source.c1 - 1, source.c2 + 1]) {
       if (col < 0 || col >= sheet.colCount || !this.hasValue(source.r2 + 1, col)) continue;
       let end = source.r2;
-      while (end + 1 < sheet.rowCount && this.hasValue(end + 1, col) && !this.rowHasValue(end + 1, source.c1, source.c2)) end++;
+      // A row the filter hides is passed over, whatever it holds: the fill leaves it alone.
+      const open = (row: number) => this.hasValue(row, col) && (sheet.rows.isFiltered(row) || !this.rowHasValue(row, source.c1, source.c2));
+      while (end + 1 < sheet.rowCount && open(end + 1)) end++;
       if (end > source.r2) this.fill({ ...source, r2: end });
       return;
     }
@@ -1114,13 +1371,20 @@ export class SheetController {
     return parsed.kind === 'formula' ? this.coveredFormat(delocalizeFormula(parsed.formula, this.options.formulaLocale)) : undefined;
   }
 
-  /** `=SUM(D2:D4)` (also AVERAGE, MIN, MAX) over one range of this sheet: the number format of the range's first cell. */
-  private coveredFormat(formula: string): string | undefined {
-    const m = /^(?:SUM|AVERAGE|MIN|MAX)\(\$?([A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?)\)$/i.exec(formula.trim().replace(/^=/, ''));
-    const range = m ? parseRange(m[1].replace(/\$/g, '').toUpperCase()) : null;
-    if (!range) return undefined;
-    const fmt = this.engine.workbook.style(this.sheet, range.r1, range.c1)?.numFmt;
-    return fmt && fmt !== 'General' ? fmt : undefined;
+  /** `=SUM(D2:D4)`, `=SUMIF(C:C;"Phone";E:E)`, `=E4*21%`: the number format of the cells the result comes from, on any sheet. */
+  private coveredFormat(formula: string, hostSheetId = this.activeSheetId): string | undefined {
+    const { workbook } = this.engine;
+    return resultFormat(formula, (ref) => {
+      const sheet = ref.sheet === null ? workbook.getSheet(hostSheetId) : workbook.getSheetByName(ref.sheet);
+      if (!sheet) return undefined;
+      // The first number of the range: above it can be a title without a format.
+      const last = Math.min(ref.r2, sheet.rowCount - 1, ref.r1 + FORMAT_SCAN);
+      let row = ref.r1;
+      while (row < last && typeof this.engine.getValue(sheet.id, row, ref.c1) !== 'number') row++;
+      const at = typeof this.engine.getValue(sheet.id, row, ref.c1) === 'number' ? row : ref.r1;
+      const fmt = workbook.style(sheet, at, ref.c1)?.numFmt;
+      return fmt && fmt !== 'General' ? fmt : undefined;
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -1131,14 +1395,15 @@ export class SheetController {
     const cells: CellPatch[] = [];
     for (const r of this.selection.ranges) {
       this.sheet.cells.forEachInRange(r, (row, col, cell) => {
-        if (cell.v !== null || cell.f !== undefined) cells.push([row, col, null]);
+        if (!this.sheet.rows.isFiltered(row) && (cell.v !== null || cell.f !== undefined)) cells.push([row, col, null]);
       });
     }
     if (cells.length) this.apply({ type: 'setCells', sheetId: this.activeSheetId, cells });
   }
 
   format(patch: StylePatch): void {
-    const ranges = this.selection.ranges;
+    // Whole columns and rows keep their format on the column or row itself; a block leaves the rows a filter hides alone.
+    const ranges = this.selection.ranges.flatMap((r) => (isWholeColumns(r) || isWholeRows(r) ? [r] : shownRuns(this.sheet.rows, r)));
     // Changing wrapping or the font's size re-fits the rows, in the same undo step.
     const refit = patch.wrap !== undefined || patch.fontSize !== undefined || patch.fontFamily !== undefined;
     const rows = refit ? () => this.rowsWithContent(ranges) : null;
@@ -1190,6 +1455,21 @@ export class SheetController {
     if (entries.length > 0) this.foldInto(entry, { type: 'resizeDims', sheetId: this.activeSheetId, axis: 'row', entries });
   }
 
+  /** Applies a sort of `range`: rows that are tall for their wrapped or large text follow it to where it went, in the same undo step. */
+  applySort(op: Op, range: Range): void {
+    const { rows, rowCount, colCount } = this.sheet;
+    const { r1, r2 } = clampToGrid(range, rowCount, colCount);
+    let fitted = false;
+    for (let row = r1; row <= r2; row++) {
+      const size = rows.storedSize(row);
+      if (size === undefined) continue;
+      fitted = true;
+      // Fitted before the sheet was opened here: exactly as tall as its text.
+      if (this.autoFit?.(row) === size) this.fittedRows.set(`${this.activeSheetId}:${row}`, size);
+    }
+    this.withRowFit(fitted ? () => this.rowsWithContent([range]) : null, () => this.apply(op));
+  }
+
   /** Effective style of the active cell (toolbar state). */
   activeStyle(): CellStyle {
     const { row, col } = this.selection.active;
@@ -1219,8 +1499,9 @@ export class SheetController {
     const ops: Op[] = [];
     for (const r of this.selection.ranges) {
       const cells: [number, number, string | null][] = [];
+      const whole = isWholeColumns(r) || isWholeRows(r);
       sheet.cells.forEachInRange(r, (row, col, cell) => {
-        if (cell.s !== undefined) cells.push([row, col, null]);
+        if (cell.s !== undefined && (whole || !sheet.rows.isFiltered(row))) cells.push([row, col, null]);
       });
       // Formatting whole columns or rows is kept on the column or row itself.
       const cols = isWholeColumns(r) ? styledIn(sheet.cols.styles, r.c1, r.c2) : [];
@@ -1273,7 +1554,15 @@ export class SheetController {
     }
     const ref = `${formatA1(r.r1, r.c1)}:${formatA1(r.r2, r.c2)}`;
     const target = r.r1 === r.r2 ? { row: r.r1, col: Math.min(r.c2 + 1, sheet.colCount - 1) } : { row: Math.min(r.r2 + 1, sheet.rowCount - 1), col: r.c1 };
-    this.apply({ type: 'setCells', sheetId: this.activeSheetId, cells: [[target.row, target.col, { f: `${name}(${ref})` }]] });
+    const f = `${name}(${ref})`;
+    const ops: Op[] = [{ type: 'setCells', sheetId: this.activeSheetId, cells: [[target.row, target.col, { f }]] }];
+    // The sum of euros is in euros, unless its cell has a format of its own.
+    const own = this.engine.workbook.style(sheet, target.row, target.col)?.numFmt;
+    const numFmt = own && own !== 'General' ? undefined : this.coveredFormat(f);
+    if (numFmt) {
+      ops.push({ type: 'formatRanges', sheetId: this.activeSheetId, ranges: [{ r1: target.row, c1: target.col, r2: target.row, c2: target.col }], patch: { numFmt } });
+    }
+    this.apply({ type: 'batch', ops });
     this.select(cellSelection(target.row, target.col));
   }
 
@@ -1294,7 +1583,24 @@ export class SheetController {
     const [lo, hi] = axis === 'row' ? [r.r1, r.r2] : [r.c1, r.c2];
     const count = Math.min(hi - lo + 1, 1000);
     const at = where === 'before' ? lo : hi + 1;
-    this.apply({ type: 'insertDims', sheetId: this.activeSheetId, sheetName: this.sheet.name, axis, at, count });
+    const selection = this.selection;
+    const model = modelLine(this, axis, at, where);
+    let added = false;
+    this.applyThen({ type: 'insertDims', sheetId: this.activeSheetId, sheetName: this.sheet.name, axis, at, count }, () => {
+      added = true;
+      const ops = model === null ? [] : likeNeighbour(this, axis, at, count, model);
+      if (axis === 'row') ops.push(...countedIn(this, at, count));
+      return ops.length > 0 ? { type: 'batch', ops } : null;
+    });
+    if (!added) return;
+    // The new ones are selected, to type in: above and left they are where the selection already is.
+    const { row, col } = selection.active;
+    const active = axis === 'row' ? { row: at, col } : { row, col: at };
+    const end = at + count - 1;
+    if (axis === 'row') this.select({ ranges: [isWholeRows(r) ? wholeRows(at, end) : { ...r, r1: at, r2: end }], active, anchor: active });
+    else this.select({ ranges: [isWholeColumns(r) ? wholeColumns(at, end) : { ...r, c1: at, c2: end }], active, anchor: active });
+    this.leaveFiltered();
+    this.emit();
   }
 
   /** Grows the active sheet by `count` empty rows at the bottom, up to the sheet maximum. */
@@ -1306,10 +1612,15 @@ export class SheetController {
 
   deleteDims(axis: 'row' | 'col'): void {
     const r = clampToGrid(primaryRange(this.selection), this.sheet.rowCount, this.sheet.colCount);
-    const [lo, hi] = axis === 'row' ? [r.r1, r.r2] : [r.c1, r.c2];
-    this.apply({ type: 'deleteDims', sheetId: this.activeSheetId, sheetName: this.sheet.name, axis, at: lo, count: hi - lo + 1 });
+    const lo = axis === 'row' ? r.r1 : r.c1;
     const { row, col } = this.selection.active;
+    // Rows a filter hides stay: only the ones that show are deleted, from the bottom up.
+    const runs = axis === 'row' ? shownRuns(this.sheet.rows, r).map((run) => [run.r1, run.r2] as const) : [[r.c1, r.c2] as const];
+    const ops = runs.reverse().map(([from, to]): Op => ({ type: 'deleteDims', sheetId: this.activeSheetId, sheetName: this.sheet.name, axis, at: from, count: to - from + 1 }));
+    this.apply({ type: 'batch', ops });
     this.select(cellSelection(axis === 'row' ? Math.min(lo, this.sheet.rowCount - 1) : row, axis === 'col' ? Math.min(lo, this.sheet.colCount - 1) : col));
+    this.leaveFiltered();
+    this.emit();
   }
 
   resize(axis: 'row' | 'col', indices: number[], size: number | null): void {
@@ -1342,7 +1653,8 @@ export class SheetController {
   }
 
   setHidden(axis: 'row' | 'col', hidden: boolean): void {
-    const indices = this.selectedIndices(axis);
+    // Hiding rows leaves the ones a filter hides as they are: without the filter they show again.
+    const indices = this.selectedIndices(axis).filter((i) => axis === 'col' || !hidden || !this.sheet.rows.isFiltered(i));
     this.apply({ type: 'hideDims', sheetId: this.activeSheetId, axis, indices, hidden });
     if (hidden) this.leaveHidden(axis, indices);
   }
@@ -1363,23 +1675,40 @@ export class SheetController {
     else this.select({ ranges: [axis === 'col' ? wholeColumns(to, to) : wholeRows(to, to)], active: at, anchor: at });
   }
 
-  toggleMerge(): void {
+  /** Whether merging the selection now would throw values away: any but its top-left one. */
+  get mergeLosesValues(): boolean {
     const r = primaryRange(this.selection);
-    const merged = this.sheet.merges.some((m) => m.r1 <= r.r2 && r.r1 <= m.r2 && m.c1 <= r.c2 && r.c1 <= m.c2);
-    if (merged) {
-      this.apply({ type: 'unmerge', sheetId: this.activeSheetId, ranges: [r] });
-      return;
-    }
-    if (isWholeColumns(r) || isWholeRows(r) || (r.r1 === r.r2 && r.c1 === r.c2)) return;
-    // Merging keeps the top-left value, as in every spreadsheet.
+    return this.canMerge(r) && this.overlappingMerges(r).length === 0 && this.lostInMerge(r).length > 0;
+  }
+
+  private canMerge(r: Range): boolean {
+    return !isWholeColumns(r) && !isWholeRows(r) && (r.r1 !== r.r2 || r.c1 !== r.c2);
+  }
+
+  private overlappingMerges(r: Range): Range[] {
+    return this.sheet.merges.filter((m) => m.r1 <= r.r2 && r.r1 <= m.r2 && m.c1 <= r.c2 && r.c1 <= m.c2);
+  }
+
+  /** The cells a merge of `r` empties: it keeps the top-left value, as in every spreadsheet. */
+  private lostInMerge(r: Range): CellPatch[] {
     const clear: CellPatch[] = [];
     this.sheet.cells.forEachInRange(r, (row, col, cell) => {
       if ((row !== r.r1 || col !== r.c1) && (cell.v !== null || cell.f !== undefined)) clear.push([row, col, null]);
     });
+    return clear;
+  }
+
+  toggleMerge(): void {
+    const r = primaryRange(this.selection);
+    if (this.overlappingMerges(r).length > 0) {
+      this.apply({ type: 'unmerge', sheetId: this.activeSheetId, ranges: [r] });
+      return;
+    }
+    if (!this.canMerge(r)) return;
     this.apply({
       type: 'batch',
       ops: [
-        { type: 'setCells', sheetId: this.activeSheetId, cells: clear },
+        { type: 'setCells', sheetId: this.activeSheetId, cells: this.lostInMerge(r) },
         { type: 'merge', sheetId: this.activeSheetId, ranges: [r] },
       ],
     });
@@ -1485,8 +1814,13 @@ export class SheetController {
     return formatValue(value, this.cellStyle(row, col)?.numFmt, this.options.locale);
   }
 
-  /** Sum / average / count of the numbers in the selection (status bar). */
-  selectionStats(): { count: number; numbers: number; sum: number; min: number; max: number } | null {
+  /**
+   * Count, sum and average of what the selection shows (status bar): cells in
+   * hidden rows and columns are left out, and dates are counted but not added
+   * up. `numFmt` is the money, percentage or time format all the added-up
+   * numbers share, for the sum to be written in.
+   */
+  selectionStats(): SelectionStats | null {
     const ranges = this.selection.ranges;
     if (ranges.length === 1) {
       const r = ranges[0]!;
@@ -1497,23 +1831,38 @@ export class SheetController {
     let sum = 0;
     let min = Infinity;
     let max = -Infinity;
+    const { sheet } = this;
+    const formats = new Set<string | undefined>();
     for (const r of ranges) {
-      this.engine.forEachValue(this.activeSheetId, r, (_row, _col, v) => {
+      this.engine.forEachValue(this.activeSheetId, r, (row, col, v) => {
+        if (sheet.rows.isCollapsed(row) || sheet.cols.isCollapsed(col)) return;
         count++;
-        if (typeof v === 'number') {
-          numbers++;
-          sum += v;
-          if (v < min) min = v;
-          if (v > max) max = v;
-        }
+        if (typeof v !== 'number') return;
+        const numFmt = this.cellStyle(row, col)?.numFmt;
+        const category = formatCategory(numFmt);
+        if (category === 'date' || category === 'datetime') return;
+        formats.add(STAT_FORMATS.has(category) ? numFmt : undefined);
+        numbers++;
+        sum += v;
+        if (v < min) min = v;
+        if (v > max) max = v;
       });
     }
-    return { count, numbers, sum, min, max };
+    return { count, numbers, sum, min, max, numFmt: sharedFormat([...formats]) };
   }
 
   snapshot(): WorkbookSnapshot {
     return this.engine.toSnapshot();
   }
+}
+
+/** The one format cells have, or undefined when they have different ones. Decimals and spaces make no difference: "€ 99" and "€184.50" are both euros, shown with the most decimals. */
+function sharedFormat(formats: (string | undefined)[]): string | undefined {
+  const kind = (code: string | undefined) => code?.replace(/\.[0#?]+|[\s\u00a0"]/g, '');
+  const decimals = (code: string | undefined) => /\.([0#?]+)/.exec(code ?? '')?.[1]?.length ?? 0;
+  const [first] = formats;
+  if (formats.some((code) => kind(code) !== kind(first))) return undefined;
+  return formats.reduce((most, code) => (decimals(code) > decimals(most) ? code : most), first);
 }
 
 /** What a cell holds, as a cell write would set it. */
@@ -1649,6 +1998,7 @@ function skipPast(s: string, from: number, close: string): number {
 }
 
 function dateInputCode(locale: FormatLocale): string {
+  if (locale.shortDate) return locale.shortDate;
   switch (locale.dateOrder) {
     case 'dmy':
       return 'd-m-yyyy';

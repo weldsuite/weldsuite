@@ -209,6 +209,7 @@
   "bound.pause.sender": "Siuntėjo domenas nebepasiruošęs kampanijoms: patikrinkite jį siuntimo nustatymuose, tada tęskite",
   "call.invalidChoice": "Tai nėra tinkamas pasirinkimas.",
   "call.voicemailGreeting": "Palikite žinutę po signalo.",
+  "drive.share.someone": "Kažkas",
   "email-format.date.long": "{y} m. {month} {d} d., {weekday}",
   "email-format.date.weekday.0": "pirmadienis",
   "email-format.date.weekday.1": "antradienis",

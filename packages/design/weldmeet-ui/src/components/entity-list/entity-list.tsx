@@ -493,14 +493,17 @@ export function EntityList<T extends { id: string }>({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* `min-w-0` while the search is open: in a narrow list (an object
+            panel) the box takes the room there is, instead of pushing the
+            create button out of view. */}
+        <div data-searching={searchVisible} className="flex items-center gap-2 data-[searching=true]:min-w-0">
           {/* Desktop: Search toggle */}
           {searchFields && searchFields.length > 0 && (
-            <div className="relative hidden md:flex items-center">
+            <div data-searching={searchVisible} className="relative hidden md:flex items-center data-[searching=true]:min-w-0">
               <div
                 className={cn(
                   "flex items-center transition-all duration-200 ease-out",
-                  searchVisible ? "w-48" : "w-8"
+                  searchVisible ? "w-48 min-w-0" : "w-8"
                 )}
               >
                 <Button
@@ -517,7 +520,7 @@ export function EntityList<T extends { id: string }>({
                 </Button>
                 <div className={cn(
                   "relative transition-all duration-200 ease-out",
-                  searchVisible ? "opacity-100 w-48" : "opacity-0 w-0 pointer-events-none"
+                  searchVisible ? "opacity-100 w-48 min-w-0" : "opacity-0 w-0 pointer-events-none"
                 )}>
                   <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <input
@@ -648,7 +651,8 @@ export function EntityList<T extends { id: string }>({
 
           {/* No search results state */}
           {hasNoResults && noResultsState && (
-            <div className="flex flex-col items-center justify-center text-center min-h-[calc(100dvh-260px)]">
+            // Sized like the empty state below: a page that shrinks that one (a list under a strip) means this too.
+            <div className={cn("flex flex-col items-center justify-center text-center min-h-[calc(100dvh-260px)]", emptyStateClassName)}>
               <div className="relative mb-5">
                 <div className="relative py-3">
                   <div className="flex gap-2 mb-2">

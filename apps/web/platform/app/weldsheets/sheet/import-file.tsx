@@ -242,7 +242,7 @@ function ImportOptionsDialog({
                 {tf.sourceSheet}
               </label>
               <Select value={String(choices.source)} onValueChange={(value) => set({ source: Number(value) })} disabled={pending}>
-                <SelectTrigger id={`${ids}-source`} className="h-8 w-full text-sm">
+                <SelectTrigger id={`${ids}-source`} size="sm" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -267,7 +267,7 @@ function ImportOptionsDialog({
                   aria-labelledby={`${ids}-separator`}
                   value={choices.separator}
                   onValueChange={(value) => set({ separator: value as ImportChoices['separator'] })}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-2"
+                  className="grid-cols-[repeat(2,max-content)] gap-x-6 gap-y-2 sm:grid-cols-[repeat(3,max-content)]"
                 >
                   {SEPARATOR_CHOICES.map((choice) => (
                     <label key={choice} className="flex items-center gap-2 text-sm">
@@ -312,7 +312,7 @@ function ImportOptionsDialog({
           )}
 
           <DialogFooter>
-            <Button type="button" variant="ghost" disabled={pending} onClick={onClose}>
+            <Button type="button" variant="outline" disabled={pending} onClick={onClose}>
               {tf.cancel}
             </Button>
             <Button type="submit" disabled={pending}>

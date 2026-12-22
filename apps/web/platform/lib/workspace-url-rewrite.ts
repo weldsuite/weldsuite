@@ -76,6 +76,11 @@ export function toPublicPath(path: string, activeRef = state.activeRef): string 
   return workspacePath(activeRef, path);
 }
 
+/** The whole link to an in-app path, for sharing: it names the workspace, so a teammate in several opens the right one. */
+export function publicLink(path: string): string {
+  return `${window.location.origin}${toPublicPath(path)}`;
+}
+
 /** `toPublicPath` that re-renders when the tab's workspace is settled. */
 export function useWorkspaceHref(): (path: string) => string {
   const { activeRef } = useWorkspaceUrlState();

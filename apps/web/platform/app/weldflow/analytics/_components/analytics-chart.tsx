@@ -15,16 +15,19 @@ import {
   RadarChart,
   RadialBar,
   RadialBarChart,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
   type PieLabelRenderProps,
 } from 'recharts';
+import { ChartContainer, type ChartConfig } from '@weldsuite/ui/components/chart';
 import type { ChartDataPoint } from '@/app/weldflow/lib/api-client';
 import { formatMetricValue, metricUnit } from '../lib/metric-units';
 
 const PALETTE = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+
+// Colours come from the props, not a series config; the container is here for its theme styling.
+const CHART_CONFIG: ChartConfig = {};
 
 export interface AnalyticsChartViewProps {
   points: ChartDataPoint[];
@@ -58,7 +61,7 @@ function AreaVariant({ props, formatValue }: Readonly<ChartParts>) {
     <AreaChart data={points} margin={{ left: 12, right: 12 }}>
       <CartesianGrid vertical={false} />
       <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} />
-      <YAxis tick={{ fontSize: 12 }} tickFormatter={formatValue} />
+      <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 12 }} tickFormatter={formatValue} />
       <Tooltip formatter={formatValue} />
       <Area
         dataKey="value"
@@ -111,7 +114,8 @@ function RadialVariant({ props, formatValue }: Readonly<ChartParts>) {
   const { points, showLegend = false, showDataLabels = false } = props;
   return (
     <RadialBarChart
-      data={points.map((p, i) => ({ ...p, fill: p.fill || PALETTE[i % PALETTE.length] }))}
+      // The legend reads each ring's `name`.
+      data={points.map((p, i) => ({ ...p, name: p.label, fill: p.fill || PALETTE[i % PALETTE.length] }))}
       innerRadius="20%"
       outerRadius="90%"
     >
@@ -127,16 +131,17 @@ function BarVariant({ props, type, formatValue }: Readonly<ChartParts>) {
   const horizontalBars = type.includes('mixed');
   return (
     <BarChart data={points} layout={horizontalBars ? 'vertical' : 'horizontal'}>
-      <CartesianGrid vertical={false} />
+      {/* Grid lines run across the value axis only. */}
+      <CartesianGrid horizontal={!horizontalBars} vertical={horizontalBars} />
       {horizontalBars ? (
         <>
-          <XAxis type="number" tick={{ fontSize: 12 }} tickFormatter={formatValue} />
-          <YAxis type="category" dataKey="label" tick={{ fontSize: 12 }} width={90} />
+          <XAxis type="number" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} tickFormatter={formatValue} />
+          <YAxis type="category" dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} width={90} />
         </>
       ) : (
         <>
           <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} />
-          <YAxis tick={{ fontSize: 12 }} tickFormatter={formatValue} />
+          <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 12 }} tickFormatter={formatValue} />
         </>
       )}
       <Tooltip formatter={formatValue} />
@@ -169,11 +174,11 @@ export function AnalyticsChartView(props: Readonly<AnalyticsChartViewProps>) {
     formatValue: (value: unknown) => formatMetricValue(value, unit),
   });
 
+  // ChartContainer gives the grid, axis text, radial ring tracks and hover cursor the
+  // theme's border and muted colours instead of recharts' light-grey defaults.
   return (
-    <div className={className}>
-      <ResponsiveContainer width="100%" height="100%">
-        {chart}
-      </ResponsiveContainer>
-    </div>
+    <ChartContainer config={CHART_CONFIG} className={`aspect-auto ${className}`}>
+      {chart}
+    </ChartContainer>
   );
 }

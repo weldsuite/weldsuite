@@ -59,6 +59,26 @@ export function groupThreads(messages: readonly RecordCommentMessage[]): Map<str
   return threads;
 }
 
+/** What the comments of a file are read with, so every reader shares one request. */
+function recordCommentsQuery(entityType: CommentRecordType, entityId: string) {
+  return {
+    queryKey: recordCommentsKey(entityType, entityId),
+    queryFn: () => weldchatEntityApi.getRecordComments(entityType, entityId),
+    staleTime: 30_000,
+  };
+}
+
+/** The file's threads as last read, without keeping them live: for a list beside the cards, which do. */
+export function useRecordCommentThreads(entityType: CommentRecordType, entityId: string): Map<string, CommentThread> {
+  const data = useQuery(recordCommentsQuery(entityType, entityId)).data;
+  return useMemo(() => groupThreads(data?.messages ?? []), [data]);
+}
+
+/** The file's chat, without keeping its comments live: null until its first comment creates it. */
+export function useRecordCommentsChannel(entityType: CommentRecordType, entityId: string): string | null {
+  return useQuery(recordCommentsQuery(entityType, entityId)).data?.channel?.id ?? null;
+}
+
 /**
  * `anchorIds`: the threads the file holds now. One the chat has nothing for
  * yet (someone just started it) refetches, once per change of the set.
@@ -66,11 +86,7 @@ export function groupThreads(messages: readonly RecordCommentMessage[]): Map<str
 export function useRecordComments(entityType: CommentRecordType, entityId: string, anchorIds: readonly string[] = []) {
   const queryClient = useQueryClient();
   const key = useMemo(() => recordCommentsKey(entityType, entityId), [entityType, entityId]);
-  const query = useQuery({
-    queryKey: key,
-    queryFn: () => weldchatEntityApi.getRecordComments(entityType, entityId),
-    staleTime: 30_000,
-  });
+  const query = useQuery(recordCommentsQuery(entityType, entityId));
   const refresh = useCallback(() => queryClient.invalidateQueries({ queryKey: key }), [queryClient, key]);
 
   const channelId = query.data?.channel?.id ?? null;

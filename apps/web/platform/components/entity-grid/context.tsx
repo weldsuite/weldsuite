@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { idsInRange, withRangeSelected } from '@/lib/range-selection';
 import {
   GridContextValue,
   GridRowContextValue,
@@ -406,9 +407,9 @@ export function GridProvider<TEntity>({
   // This render's values, for the callbacks below that keep one identity (so
   // the row context does not change with them) but must act on the current
   // columns, rows and actions when they run.
-  const latestRef = useRef({ columns, entities, config, actions, editValue, t });
+  const latestRef = useRef({ columns, entities, filteredEntities, config, actions, editValue, t });
   useLayoutEffect(() => {
-    latestRef.current = { columns, entities, config, actions, editValue, t };
+    latestRef.current = { columns, entities, filteredEntities, config, actions, editValue, t };
   });
 
   // Update entity field
@@ -717,7 +718,11 @@ export function GridProvider<TEntity>({
     config.fillViewport, config.showRowNumbers, config.allowCustomColumns,
   ]);
 
+  // The row whose checkbox was clicked last: where a Shift-click range starts.
+  const selectionAnchorRef = useRef<string | null>(null);
+
   const setRowSelected = useCallback((entityId: string, selected: boolean) => {
+    selectionAnchorRef.current = entityId;
     setSelectedRows((prev) => {
       if (prev.has(entityId) === selected) return prev;
       const next = new Set(prev);
@@ -725,6 +730,19 @@ export function GridProvider<TEntity>({
       else next.delete(entityId);
       return next;
     });
+  }, []);
+
+  const selectRowRange = useCallback((entityId: string) => {
+    const { filteredEntities: rows, config: latestConfig } = latestRef.current;
+    const range = idsInRange(
+      rows.map((row) => latestConfig.getEntityId(row)),
+      selectionAnchorRef.current,
+      entityId,
+    );
+    if (!range) return false;
+    selectionAnchorRef.current = entityId;
+    setSelectedRows((prev) => withRangeSelected(prev, range, !prev.has(entityId)));
+    return true;
   }, []);
 
   const patchOptimisticUpdate = useCallback((entityId: string, patch: Partial<TEntity>) => {
@@ -745,6 +763,7 @@ export function GridProvider<TEntity>({
     config: rowConfig,
     setOpenPopover,
     setRowSelected,
+    selectRowRange,
     patchOptimisticUpdate,
     updateEntity,
     openRow,
@@ -752,7 +771,7 @@ export function GridProvider<TEntity>({
     updateCustomFieldValue,
     getEditValue,
   }), [
-    rowConfig, setOpenPopover, setRowSelected, patchOptimisticUpdate, updateEntity, openRow,
+    rowConfig, setOpenPopover, setRowSelected, selectRowRange, patchOptimisticUpdate, updateEntity, openRow,
     updateEntityField, updateCustomFieldValue, getEditValue,
   ]);
 

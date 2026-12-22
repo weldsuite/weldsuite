@@ -19,6 +19,7 @@ import { RecordLink } from '@/components/object-panel/record-link';
 import { ledgerCategoryAccounts } from '@/components/accounting/categorize-bank-transaction-panel';
 import { GapChoiceFieldset } from '@/components/accounting/gap-choice-fieldset';
 import { useDebounce } from '@/hooks/use-debounce';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { useMatchBankLineToDocuments, useOpenDocumentsForLine } from '@/hooks/queries/use-weldbooks-banking-queries';
 import type { Account } from '@/lib/api/domains/weldbooks';
 import type { MatchDocumentsResult, OpenDocument } from '@/lib/api/domains/weldbooks-banking';
@@ -88,6 +89,11 @@ function OpenDocumentList({
   const { t } = useI18n();
   const tl = t.accounting.bankLinks;
   const { formatMoney, formatDate } = useWeldbooksFormat();
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (docId) => pickedIds.has(docId),
+    setSelected: (docIds, on) =>
+      documents.filter((doc) => docIds.includes(doc.id)).forEach((doc) => onToggle(doc, on)),
+  });
   if (isLoading) return <InlineSpinner className="py-4" />;
   if (documents.length === 0) return <p className="text-sm text-muted-foreground">{tl.noDocuments}</p>;
   return (
@@ -103,6 +109,7 @@ function OpenDocumentList({
               checked={pickedIds.has(doc.id)}
               disabled={readOnly}
               onCheckedChange={(value) => onToggle(doc, value === true)}
+              {...checkboxProps(doc.id)}
             />
             <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1">
               {/* The document and its contact open as panels, so they can be checked before matching. */}

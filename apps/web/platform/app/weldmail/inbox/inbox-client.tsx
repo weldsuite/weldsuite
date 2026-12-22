@@ -67,7 +67,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
-import { ButtonGroup } from '@weldsuite/ui/components/button-group';
+import { ButtonGroup, ButtonGroupSeparator } from '@weldsuite/ui/components/button-group';
 import { MemberAvatar } from '@/components/member-avatar';
 import { getAvatarColor } from '@/components/shared/conversation-list/utils';
 import { senderColorKey } from '../lib/account-display';
@@ -3451,7 +3451,7 @@ export function InboxClient({
                       <Trash className="h-4 w-4 text-gray-500 dark:text-muted-foreground" />
                     </Button>
                     <ButtonGroup>
-                      <Button variant="outline" className="!h-[34px] !rounded-lg !bg-[#3451ff] !text-white hover:!bg-[#2945f0] !border-[#3451ff]" onClick={async () => {
+                      <Button variant="outline" className="!h-[34px] rounded-lg !bg-[#3451ff] !text-white hover:!bg-[#2945f0] !border-[#3451ff]" onClick={async () => {
                         if (!composeData.body.trim()) {
                           toast.error(t.mail.inboxPage.pleaseEnterMessage);
                           return;
@@ -3475,9 +3475,10 @@ export function InboxClient({
                           toast.error(t.mail.inboxPage.failedToSendReply);
                         }
                       }}>{t.mail.compose.send}</Button>
+                    <ButtonGroupSeparator className="bg-white" />
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button aria-label={t.mail.a11y.sendOptions} variant="outline" className="!pl-[10px] !w-[34px] !h-[34px] !rounded-lg !bg-[#3451ff] !text-white hover:!bg-[#2945f0] !border-[#3451ff]">
+                        <Button aria-label={t.mail.a11y.sendOptions} variant="outline" className="!pl-[10px] !w-[33px] !h-[34px] rounded-lg !bg-[#3451ff] !text-white hover:!bg-[#2945f0] !border-[#3451ff]">
                           <ChevronDown />
                         </Button>
                       </DropdownMenuTrigger>
@@ -3999,7 +4000,7 @@ export function InboxClient({
                   </Button>
                 </div>
                 <ButtonGroup>
-                  <Button variant="outline" className="!h-[34px] !rounded-lg !bg-[#3451ff] !text-white hover:!bg-[#2945f0] !border-[#3451ff]" onClick={async () => {
+                  <Button variant="outline" className="!h-[34px] rounded-lg !bg-[#3451ff] !text-white hover:!bg-[#2945f0] !border-[#3451ff]" onClick={async () => {
                     if (!popupComposeData.body.trim()) {
                       toast.error(t.mail.inboxPage.pleaseEnterMessage);
                       return;
@@ -4024,9 +4025,10 @@ export function InboxClient({
                       toast.error(t.mail.inboxPage.failedToSendEmail);
                     }
                   }}>{t.mail.compose.send}</Button>
+                  <ButtonGroupSeparator className="bg-white" />
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button aria-label={t.mail.a11y.sendOptions} variant="outline" className="!pl-[10px] !w-[34px] !h-[34px] !rounded-lg !bg-[#3451ff] !text-white hover:!bg-[#2945f0] !border-[#3451ff]">
+                      <Button aria-label={t.mail.a11y.sendOptions} variant="outline" className="!pl-[10px] !w-[33px] !h-[34px] rounded-lg !bg-[#3451ff] !text-white hover:!bg-[#2945f0] !border-[#3451ff]">
                         <ChevronDown />
                       </Button>
                     </DropdownMenuTrigger>

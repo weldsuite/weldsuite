@@ -159,6 +159,19 @@ describe('charts on the grid', () => {
     expect(chartAt(layout, ctl.sheet, rect.x - 5, rect.y + 50, chart.id)).toBeNull();
   });
 
+  it('grabs a handle by the half that reaches over the headers, unless its edge is scrolled away', () => {
+    const ctl = make();
+    const chart: Chart = { ...chartAtE1(ctl), anchor: { row: 5, col: 0, dx: 0, dy: 0 } };
+    saveChart(ctl, chart);
+    const layout = computeLayout(ctl.sheet, 1200, 800, 0, 0);
+    const [hx, hy] = handleCenter(chartRect(layout, ctl.sheet, chart), 'w');
+    expect(hx).toBe(layout.rowHeaderWidth);
+    expect(chartAt(layout, ctl.sheet, hx - 3, hy, chart.id)).toEqual({ chart, handle: 'w' });
+    expect(chartAt(layout, ctl.sheet, hx - 3, hy, null)).toBeNull();
+    const scrolled = computeLayout(ctl.sheet, 1200, 800, 3, 0);
+    expect(chartAt(scrolled, ctl.sheet, hx - 3, hy, chart.id)).toBeNull();
+  });
+
   it('keeps a chart anchored past frozen panes out of them', () => {
     const ctl = make();
     const chart = chartAtE1(ctl);

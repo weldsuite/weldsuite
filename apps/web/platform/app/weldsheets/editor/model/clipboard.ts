@@ -13,6 +13,7 @@ import {
   type Workbook,
 } from '@weldsuite/sheets-engine';
 import { clampToGrid, primaryRange } from './selection';
+import { shownRows, shownRowsFrom } from './shown-rows';
 import type { SheetController } from './sheet-controller';
 
 /** What a copy remembers so a paste inside WeldSheets keeps formulas and formatting. */
@@ -22,6 +23,8 @@ interface InternalClip {
   workbook: Workbook;
   sheetId: string;
   range: Range;
+  /** The sheet's row each line of `cells` was read from: not every row of `range` when a filter hides some. */
+  rows: number[];
   cells: { content: CellContent | null; style: string | null; value: Scalar }[][];
   cut: boolean;
 }
@@ -39,25 +42,25 @@ export interface ClipboardPayload {
   html: string;
 }
 
-/** Copies (or cuts) the primary selection range. */
+/** Copies (or cuts) the primary selection range: the rows a filter hides are left out. */
 export function copySelection(ctl: SheetController, cut = false): ClipboardPayload {
   const sheet = ctl.sheet;
   const used = ctl.engine.usedRange(sheet.id);
   let range = clampToGrid(primaryRange(ctl.selection), sheet.rowCount, sheet.colCount);
   if (used) range = { ...range, r2: Math.min(range.r2, Math.max(used.r2, range.r1)), c2: Math.min(range.c2, Math.max(used.c2, range.c1)) };
-  const clip = readClip(ctl, range, cut);
+  const clip = readClip(ctl, range, cut, shownRows(sheet.rows, range.r1, range.r2));
   lastCopy = clip;
   ctl.setCopied({ sheetId: sheet.id, range, cut });
   return { text: clip.text, html: clip.html };
 }
 
-/** A range of the active sheet as a copy holds it: displayed text and HTML, contents, styles and values. */
-function readClip(ctl: SheetController, range: Range, cut: boolean): InternalClip & { html: string } {
+/** `rows` of a range of the active sheet as a copy holds them: displayed text and HTML, contents, styles and values. */
+function readClip(ctl: SheetController, range: Range, cut: boolean, rows: number[]): InternalClip & { html: string } {
   const sheet = ctl.sheet;
   const lines: string[] = [];
   const htmlRows: string[] = [];
   const cells: InternalClip['cells'] = [];
-  for (let row = range.r1; row <= range.r2; row++) {
+  for (const row of rows) {
     const texts: string[] = [];
     const tds: string[] = [];
     const clipRow: InternalClip['cells'][number] = [];
@@ -73,7 +76,7 @@ function readClip(ctl: SheetController, range: Range, cut: boolean): InternalCli
     cells.push(clipRow);
   }
   const text = lines.join('\n');
-  return { text, html: `<table>${htmlRows.join('')}</table>`, workbook: ctl.engine.workbook, sheetId: sheet.id, range, cells, cut };
+  return { text, html: `<table>${htmlRows.join('')}</table>`, workbook: ctl.engine.workbook, sheetId: sheet.id, range, rows, cells, cut };
 }
 
 /**
@@ -83,9 +86,11 @@ function readClip(ctl: SheetController, range: Range, cut: boolean): InternalCli
  */
 export function moveCells(ctl: SheetController, source: Range, top: number, left: number, copy: boolean): void {
   if (top === source.r1 && left === source.c1) return;
-  const clip = readClip(ctl, source, !copy);
+  // The whole block moves, with the rows a filter hides in it.
+  const rows = Array.from({ length: source.r2 - source.r1 + 1 }, (_, i) => source.r1 + i);
+  const clip = readClip(ctl, source, !copy, rows);
   const target = { r1: top, c1: left, r2: top + source.r2 - source.r1, c2: left + source.c2 - source.c1 };
-  ctl.apply(internalPaste(ctl, clip, top, left, target, false, ctl.sheet));
+  ctl.apply(internalPaste(ctl, clip, rows.map((_, i) => top + i), left, target, false, ctl.sheet));
   const active = { row: top + ctl.selection.active.row - source.r1, col: left + ctl.selection.active.col - source.c1 };
   ctl.select({ ranges: [target], active, anchor: { row: top, col: left } });
 }
@@ -105,8 +110,10 @@ function escapeHtml(s: string): string {
 }
 
 /**
- * Pastes clipboard contents at the selection. `valuesOnly` (Ctrl+Shift+V)
- * pastes what cells show, without formulas or formatting.
+ * Pastes clipboard contents at the selection, into the rows that show: the
+ * ones a filter hides are passed over. `valuesOnly` (Ctrl+Shift+V) pastes
+ * what cells show, without formulas or formatting. What was pasted is
+ * selected afterwards.
  */
 export function pasteInto(ctl: SheetController, text: string, html: string | null, valuesOnly = false): void {
   const target = primaryRange(ctl.selection);
@@ -115,21 +122,22 @@ export function pasteInto(ctl: SheetController, text: string, html: string | nul
   const left = Math.min(target.c1, origin.col);
   const internal = matchingClip(ctl, text);
   const grid = (html ? parseHtmlTable(html) : null) ?? parseTsv(text);
-  const size = internal
-    ? grownGrid(ctl, top + internal.cells.length, left + (internal.cells[0]?.length ?? 0))
-    : grownGrid(ctl, top + grid.length, left + grid.reduce((n, line) => Math.max(n, line.length), 0));
-  const op = internal ? internalPaste(ctl, internal, top, left, target, valuesOnly, size) : externalPaste(ctl, grid, top, left, size);
-  if (!op) return;
+  const height = internal ? internal.cells.length : grid.length;
+  const width = internal ? (internal.cells[0]?.length ?? 0) : grid.reduce((n, line) => Math.max(n, line.length), 0);
+  if (height === 0 || width === 0) return;
+  const into = shownRowsFrom(ctl.sheet.rows, top, height);
+  const bottom = into.at(-1)!;
+  const right = left + width - 1;
+  const size = grownGrid(ctl, bottom + 1, right + 1);
+  const op = internal ? internalPaste(ctl, internal, into, left, target, valuesOnly, size) : externalPaste(ctl, grid, into, left, size);
   // Pasting a copy leaves its outline up (a cut is spent); any other edit clears it.
   const kept = internal?.cut && !valuesOnly ? null : ctl.copied;
   ctl.apply(withGrowth(ctl, op, size));
   ctl.copied = kept;
-  const rows = internal ? internal.cells.length : 1;
-  const cols = internal ? (internal.cells[0]?.length ?? 1) : 1;
   ctl.select({
-    ranges: [{ r1: top, c1: left, r2: Math.max(top + rows - 1, target.r2), c2: Math.max(left + cols - 1, target.c2) }],
-    active: { row: top, col: left },
-    anchor: { row: top, col: left },
+    ranges: [{ r1: top, c1: left, r2: Math.min(Math.max(bottom, target.r2), MAX_ROWS - 1), c2: Math.min(Math.max(right, target.c2), MAX_COLS - 1) }],
+    active: { row: into[0]!, col: left },
+    anchor: { row: into[0]!, col: left },
   });
   if (internal?.cut && !valuesOnly) lastCopy = null;
 }
@@ -171,36 +179,44 @@ function normalizeNewlines(s: string): string {
 }
 
 /**
- * Formulas move relatively; a single copied cell fills the whole target
- * selection. Values only: what the cells showed, no formulas or styles, and
- * a cut leaves its source.
+ * A copy put down in the rows `into`, from column `left`. Formulas move
+ * relatively; a single copied cell fills the whole target selection. Values
+ * only: what the cells showed, no formulas or styles, and a cut leaves its
+ * source.
  */
-function internalPaste(ctl: SheetController, clip: InternalClip, top: number, left: number, target: Range, valuesOnly: boolean, grid: GridSize): Op {
+function internalPaste(ctl: SheetController, clip: InternalClip, into: number[], left: number, target: Range, valuesOnly: boolean, grid: GridSize): Op {
   const sheetId = ctl.activeSheetId;
   const height = clip.cells.length;
   const width = clip.cells[0]?.length ?? 0;
   const fill = height === 1 && width === 1;
-  const r2 = fill ? target.r2 : top + height - 1;
+  const top = into[0]!;
+  const rows = fill ? shownRows(ctl.sheet.rows, top, Math.min(target.r2, grid.rowCount - 1)) : into.filter((row) => row < grid.rowCount);
   const c2 = fill ? target.c2 : left + width - 1;
   const contents: CellPatch[] = [];
   const styles: [number, number, string | null][] = [];
-  // A cut within one sheet moves cells: references to them follow.
-  const move = clip.cut && !valuesOnly && clip.sheetId === sheetId ? { range: clip.range, dRow: top - clip.range.r1, dCol: left - clip.range.c1 } : null;
-  for (let row = top; row <= Math.min(r2, grid.rowCount - 1); row++) {
+  // A cut within one sheet moves cells: references to them follow. Not when hidden rows split the block up, on either side.
+  const whole = inOneRun(clip.rows) && inOneRun(rows);
+  const move = clip.cut && !valuesOnly && clip.sheetId === sheetId && whole ? { range: { ...clip.range, r1: clip.rows[0]!, r2: clip.rows.at(-1)! }, dRow: top - clip.rows[0]!, dCol: left - clip.range.c1 } : null;
+  rows.forEach((row, i) => {
     for (let col = left; col <= Math.min(c2, grid.colCount - 1); col++) {
-      const src = clip.cells[(row - top) % height]![(col - left) % width]!;
-      const dRow = row - (clip.range.r1 + ((row - top) % height));
+      const src = clip.cells[i % height]![(col - left) % width]!;
+      const dRow = row - clip.rows[i % height]!;
       const dCol = col - (clip.range.c1 + ((col - left) % width));
       contents.push([row, col, valuesOnly ? valueOf(src) : pastedContent(src.content, clip.cut, move, ctl.sheet.name, dRow, dCol)]);
       styles.push([row, col, src.style]);
     }
-  }
+  });
   if (valuesOnly) return { type: 'setCells', sheetId, cells: contents };
   const ops: Op[] = [];
   if (clip.cut) ops.push(clearSource(ctl, clip));
   ops.push({ type: 'setCells', sheetId, cells: contents }, { type: 'setStyles', sheetId, cells: styles });
-  if (move) ops.push(...readersFollow(ctl, move, { r1: top, c1: left, r2, c2 }));
+  if (move) ops.push(...readersFollow(ctl, move, { r1: top, c1: left, r2: rows.at(-1) ?? top, c2 }));
   return { type: 'batch', ops };
+}
+
+/** Whether rows follow each other without a gap. */
+function inOneRun(rows: number[]): boolean {
+  return rows.length < 2 || rows.at(-1)! - rows[0]! === rows.length - 1;
 }
 
 /** What a copied cell showed, as a plain value (paste values only). */
@@ -263,7 +279,9 @@ function clearSource(ctl: SheetController, clip: InternalClip): Op {
   const cells: CellPatch[] = [];
   const styles: [number, number, string | null][] = [];
   const sheet = ctl.engine.workbook.getSheet(clip.sheetId);
+  const cut = new Set(clip.rows);
   sheet?.cells.forEachInRange(clip.range, (row, col) => {
+    if (!cut.has(row)) return;
     cells.push([row, col, null]);
     styles.push([row, col, null]);
   });
@@ -276,13 +294,12 @@ function clearSource(ctl: SheetController, clip: InternalClip): Op {
   };
 }
 
-function externalPaste(ctl: SheetController, grid: string[][], top: number, left: number, size: GridSize): Op | null {
-  if (grid.length === 0) return null;
+function externalPaste(ctl: SheetController, grid: string[][], into: number[], left: number, size: GridSize): Op {
   const cells: CellPatch[] = [];
   const formats: Op[] = [];
   grid.forEach((line, i) => {
     line.forEach((raw, j) => {
-      const row = top + i;
+      const row = into[i]!;
       const col = left + j;
       if (row >= size.rowCount || col >= size.colCount) return;
       const parsed = parseInput(raw, { locale: ctl.options.locale });

@@ -208,6 +208,7 @@
   "bound.pause.sender": "Το domain του αποστολέα δεν είναι πλέον έτοιμο για καμπάνιες: ελέγξτε το στις ρυθμίσεις αποστολής και μετά συνεχίστε",
   "call.invalidChoice": "Αυτή δεν είναι έγκυρη επιλογή.",
   "call.voicemailGreeting": "Αφήστε ένα μήνυμα μετά τον ήχο.",
+  "drive.share.someone": "Κάποιος",
   "email-format.date.long": "{weekday} {d} {month} {y}",
   "email-format.date.weekday.0": "Δευτέρα",
   "email-format.date.weekday.1": "Τρίτη",

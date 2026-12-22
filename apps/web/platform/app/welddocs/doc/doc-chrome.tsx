@@ -14,12 +14,15 @@ export function DocHeader({
   canRename,
   onRename,
   status,
+  menus,
   children,
 }: {
   name: string;
   canRename: boolean;
   onRename: (name: string) => void;
   status: DocStatus;
+  /** The editor's menus (File … Help), first on the right, before the other buttons; they scroll when the window is too narrow for them. */
+  menus?: ReactNode;
   children?: ReactNode;
 }) {
   const { t } = useI18n();
@@ -42,10 +45,10 @@ export function DocHeader({
     if (canRename && trimmed !== name) onRename(trimmed);
   };
 
-  // The editors' header row (WeldBoard, WeldSign): back chevron and name on the left, actions on the right.
+  // The editors' header row (WeldBoard, WeldSign): back chevron and name on the left, the menus and actions on the right.
   return (
     <div className="flex h-[53px] shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-3 md:px-4">
-      <div className="flex min-w-0 flex-1 items-center gap-1">
+      <div className="flex min-w-32 flex-1 items-center gap-1">
         <Button variant="ghost" size="icon" className="size-[30px] shrink-0 text-muted-foreground" asChild>
           <Link to={preview ? '/preview/welddocs' : '/welddocs'} aria-label={t.welddocs.home.backHome} title={t.welddocs.home.backHome}>
             <ChevronLeft className="!size-[18px]" />
@@ -59,7 +62,15 @@ export function DocHeader({
           onChange={(e) => setDraft(e.target.value)}
           onBlur={(e) => commit(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') e.currentTarget.blur();
+            // Enter keeps the name, Escape puts the old one back; either way the keyboard goes back to the page.
+            if (e.nativeEvent.isComposing || (e.key !== 'Enter' && e.key !== 'Escape')) return;
+            e.preventDefault();
+            if (e.key === 'Escape') setDraft(name);
+            const input = e.currentTarget;
+            requestAnimationFrame(() => {
+              input.blur();
+              document.querySelector<HTMLTextAreaElement>('textarea[data-doc-input]')?.focus({ preventScroll: true });
+            });
           }}
           aria-label={t.welddocs.home.rename}
           // A name too long for the row ends in "…" (while it is not being edited).
@@ -67,7 +78,11 @@ export function DocHeader({
         />
         <StatusLabel status={status} />
       </div>
-      <div className="flex shrink-0 items-center gap-2">{children}</div>
+      {/* The menus come first on the right, before the buttons. On a narrow window they scroll; the name keeps some room. */}
+      <div className="flex min-w-0 items-center gap-2">
+        {menus && <div className="flex min-w-0 items-center overflow-x-auto py-1 [scrollbar-width:none]">{menus}</div>}
+        <div className="flex shrink-0 items-center gap-2">{children}</div>
+      </div>
     </div>
   );
 }

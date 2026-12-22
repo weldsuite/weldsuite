@@ -20,14 +20,12 @@ interface RecordChatFollowButtonProps {
 }
 
 /**
- * Follow / unfollow a record chat. Following puts the chat in the user's
- * WeldChat sidebar with unread state and notifications; unfollowing takes it
- * out again but leaves it readable on the record.
- *
- * Whether the user follows comes from the chat's member list (following is
- * membership), which the open chat has loaded already.
+ * Whether the signed-in person follows a record chat, and the switch; null
+ * until the chat's member list has loaded. Following is membership: it puts
+ * the chat in the person's WeldChat sidebar with unread state and
+ * notifications.
  */
-export function RecordChatFollowButton({ entityType, entityId, channelId, className }: Readonly<RecordChatFollowButtonProps>) {
+export function useRecordChatFollow(entityType: RecordChatType, entityId: string, channelId: string) {
   const st = useTranslations();
   const { userId } = useAuth();
   const { data } = useChannel(channelId);
@@ -46,8 +44,24 @@ export function RecordChatFollowButton({ entityType, entityId, channelId, classN
       follow.mutate(variables, { onError: () => toast.error(st('sweep.weldchat.recordChats.followFailed')) });
     }
   };
+  return { isFollowing, toggle, busy: follow.isPending || unfollow.isPending };
+}
+
+/**
+ * Follow / unfollow a record chat. Following puts the chat in the user's
+ * WeldChat sidebar with unread state and notifications; unfollowing takes it
+ * out again but leaves it readable on the record.
+ *
+ * Whether the user follows comes from the chat's member list (following is
+ * membership), which the open chat has loaded already.
+ */
+export function RecordChatFollowButton({ entityType, entityId, channelId, className }: Readonly<RecordChatFollowButtonProps>) {
+  const st = useTranslations();
+  const state = useRecordChatFollow(entityType, entityId, channelId);
+  if (!state) return null;
+
+  const { isFollowing, toggle, busy } = state;
   const Icon = isFollowing ? Check : Plus;
-  const busy = follow.isPending || unfollow.isPending;
   const hint = isFollowing ? st('sweep.weldchat.recordChats.unfollow') : st('sweep.weldchat.recordChats.followHint');
 
   return (

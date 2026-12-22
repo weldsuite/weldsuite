@@ -366,6 +366,12 @@ export interface GridRowContextValue<TEntity> {
   config: GridRowConfig<TEntity>;
   setOpenPopover: (popover: OpenPopover | null) => void;
   setRowSelected: (entityId: string, selected: boolean) => void;
+  /**
+   * A Shift-click on the row's checkbox: gives every row from the last clicked
+   * one to this one this row's new state. False when there is no earlier row
+   * in the list to start from; the click is then an ordinary toggle.
+   */
+  selectRowRange: (entityId: string) => boolean;
   /** Merges `patch` into the row's optimistic updates. */
   patchOptimisticUpdate: (entityId: string, patch: Partial<TEntity>) => void;
   /** `actions.onUpdateEntity`, always the latest one. */

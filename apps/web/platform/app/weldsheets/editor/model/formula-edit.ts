@@ -35,14 +35,14 @@ export function closeOpenParens(text: string): string {
   return quote || open === 0 ? text : text + ')'.repeat(open);
 }
 
-/** References in a formula being typed that point at `sheetName` (unprefixed ones included). */
-export function refsInEdit(text: string, sheetName: string, locale: FormulaLocale): EditRef[] {
+/** References in a formula being typed on `editingSheet` that point at `sheetName` (unprefixed ones mean the sheet it is typed on). */
+export function refsInEdit(text: string, sheetName: string, locale: FormulaLocale, editingSheet = sheetName): EditRef[] {
   if (!isFormulaText(text)) return [];
   const refs = collectRefs(delocalizeFormula(text.slice(1), locale));
   const seen = new Map<string, number>();
   const out: EditRef[] = [];
   for (const ref of refs) {
-    if (ref.sheet !== null && ref.sheet.toLowerCase() !== sheetName.toLowerCase()) continue;
+    if ((ref.sheet ?? editingSheet).toLowerCase() !== sheetName.toLowerCase()) continue;
     const key = `${ref.r1}:${ref.c1}:${ref.r2}:${ref.c2}`;
     if (!seen.has(key)) seen.set(key, seen.size);
     out.push({ range: { r1: ref.r1, c1: ref.c1, r2: ref.r2, c2: ref.c2 }, colorIndex: seen.get(key)! });

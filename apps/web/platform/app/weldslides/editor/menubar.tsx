@@ -73,10 +73,9 @@ function TextMenu({ label, sections }: Readonly<{ label: string; sections: Entry
           {label}
         </Button>
       </DropdownMenuTrigger>
-      {/* The menus sit on the right of the header, as WeldDocs' sit at its
-          toolbar's end: each opens under its own button, running leftwards, and
-          keeps clear of the window's edge. */}
-      <DropdownMenuContent align="end" collisionPadding={MENU_EDGE_GAP} className="min-w-60" onCloseAutoFocus={onCloseAutoFocus}>
+      {/* The menus sit on the right of the header, as WeldDocs' do: each opens
+          under its own button, running leftwards, and keeps clear of the window's edge. */}
+      <DropdownMenuContent align="start" collisionPadding={MENU_EDGE_GAP} className="min-w-60" onCloseAutoFocus={onCloseAutoFocus}>
         {sections
           .filter((items) => items.length)
           .map((items, i) => (
@@ -94,9 +93,9 @@ function TextMenu({ label, sections }: Readonly<{ label: string; sections: Entry
 
 /**
  * File, Edit, View, Insert, Slide, Format and Arrange, as in PowerPoint and
- * Google Slides, in the header. With the formatting on the toolbar that floats
- * over the selection, everything else the editor does is here (the keyboard
- * shortcuts open with Ctrl+/).
+ * Google Slides, in the header before Present, as WeldDocs' menus are.
+ * Everything the toolbar has is here too, with what only the menus do (the
+ * keyboard shortcuts open with Ctrl+/).
  */
 export function MenuBar({ controller: ctl, actions }: { controller: SlidesController; actions: MenuActions }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);

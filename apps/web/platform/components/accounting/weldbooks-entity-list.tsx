@@ -23,6 +23,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
+import { useShiftRangeSelect, type ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
 import { RowOverlayButton, ROW_CELL_PASSTHROUGH } from '@/components/shared/row-overlay-button';
 import {
   EntityList,
@@ -148,6 +149,7 @@ function SelectionBar<T extends { id: string }>({
 /** The leading checkbox column of a selectable list. */
 function selectColumn<T extends { id: string }>(
   selection: WeldbooksListSelection<T>,
+  rangeProps: (id: string) => ShiftRangeCheckboxProps,
   rowName: (item: T) => string,
   label: string,
 ): ColumnDef<T> {
@@ -160,6 +162,7 @@ function selectColumn<T extends { id: string }>(
         <Checkbox
           checked={selection.selectedIds.has(item.id)}
           onCheckedChange={() => selection.onToggle(item.id)}
+          {...rangeProps(item.id)}
           aria-label={label.replace('{name}', rowName(item))}
         />
       ) : (
@@ -271,8 +274,16 @@ export function WeldbooksEntityList<T extends { id: string }>({
   selection,
 }: Readonly<WeldbooksEntityListProps<T>>) {
   const { t } = useI18n();
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => selection?.selectedIds.has(id) ?? false,
+    setSelected: (ids, selected) => {
+      for (const id of ids) {
+        if (selection && selection.selectedIds.has(id) !== selected) selection.onToggle(id);
+      }
+    },
+  });
   const shownColumns = selection
-    ? [selectColumn(selection, (item) => getRowLabel?.(item) ?? item.id, t.weldbooksSales.selection.selectRow), ...columns]
+    ? [selectColumn(selection, checkboxProps, (item) => getRowLabel?.(item) ?? item.id, t.weldbooksSales.selection.selectRow), ...columns]
     : columns;
   return (
     // Container for the `@…/list` column breakpoints: columns hide by the width the

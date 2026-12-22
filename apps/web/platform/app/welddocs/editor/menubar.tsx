@@ -128,6 +128,9 @@ export function Menubar({ controller, name, onRename }: { controller: DocControl
         <Item checked={controller.showComments} onSelect={() => controller.setShowComments(!controller.showComments)}>
           {tr.showComments}
         </Item>
+        <Item checked={controller.showResolved} disabled={!controller.showComments} onSelect={() => controller.setShowResolved(!controller.showResolved)}>
+          {tr.showResolved}
+        </Item>
         <Item checked={!!controller.doc.props.pageless} disabled={ro} onSelect={() => controller.setPageless(!controller.doc.props.pageless)}>
           {tm.pageless}
         </Item>
@@ -323,9 +326,9 @@ function TopMenu({ label, children }: { label: string; children: ReactNode }) {
           {label}
         </Button>
       </DropdownMenuTrigger>
-      {/* The menus sit at the toolbar's right end: each opens under its own
+      {/* The menus sit on the right of the header: each opens under its own
           button, running leftwards, and keeps clear of the window's edge. */}
-      <DropdownMenuContent align="end" collisionPadding={MENU_EDGE_GAP} className="min-w-60" onCloseAutoFocus={onCloseAutoFocus}>
+      <DropdownMenuContent align="start" collisionPadding={MENU_EDGE_GAP} className="min-w-60" onCloseAutoFocus={onCloseAutoFocus}>
         <CloseMenuContext.Provider value={() => setOpen(false)}>{children}</CloseMenuContext.Provider>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -49,6 +49,7 @@ import { EMPTY_FILTERS, activeFilterCount, toResponsesQuery, type ResponsesFilte
 import { formatDuration } from './insights-tab';
 import { cellText, defaultVisibleKeys, fieldIndex, metaCell } from './response-cells';
 import { ResponseDrawer } from './response-drawer';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 
 const SORTS = ['newest', 'oldest', 'score_desc', 'score_asc'] as const;
 
@@ -84,6 +85,11 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
   const [filters, setFilters] = useState<ResponsesFilterState>(EMPTY_FILTERS);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => selected.includes(id),
+    setSelected: (ids, on) =>
+      setSelected((current) => (on ? [...new Set([...current, ...ids])] : current.filter((id) => !ids.includes(id)))),
+  });
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirmBulk, setConfirmBulk] = useState(false);
   const [stored, setStored] = useState<string[] | null>(() => readStoredColumns(form.id));
@@ -332,6 +338,7 @@ export function ResponsesTab({ form }: Readonly<{ form: FormDetail }>) {
                         onCheckedChange={(on) =>
                           setSelected((current) => (on === true ? [...new Set([...current, response.id])] : current.filter((id) => id !== response.id)))
                         }
+                        {...checkboxProps(response.id)}
                       />
                     </TableCell>
                     {visibleColumns.map((column) => (

@@ -11,6 +11,7 @@ import { nextGrapheme, nextWord, wordAt } from './boundaries';
 import {
   allHave,
   caretAt,
+  clearFormatting,
   deleteBackward,
   deleteForward,
   indent,
@@ -133,6 +134,16 @@ describe('marks', () => {
     expect(allHave(d, { story: BODY, anchor: 6, head: 10 }, 'bold', null)).toBe(true);
     expect(allHave(d, { story: BODY, anchor: 0, head: 10 }, 'bold', null)).toBe(false);
     expect(allHave(d, caretAt(BODY, 2), 'bold', { bold: true })).toBe(true);
+  });
+
+  it('clears formatting but keeps a link and its blue underline', () => {
+    const d = doc('see ');
+    run(d, setLink(d, caretAt(BODY, 4), 'https://x.org', 'here'));
+    applyOp(d, { type: 'formatText', story: BODY, at: 0, runs: [[8, { bold: true, color: '#ff0000' }]] });
+    run(d, clearFormatting(d, { story: BODY, anchor: 0, head: 8 }));
+    const at = (p: number) => d.textStyles.get(d.body.styleAt(p));
+    expect(at(1)).toEqual({});
+    expect(at(5)).toEqual({ link: 'https://x.org', color: '#1155cc', underline: true });
   });
 });
 

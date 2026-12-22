@@ -22,7 +22,7 @@ The editor has a slide strip on the left, the slide in the middle, speaker notes
 
 ## Text and shapes
 
-Click a placeholder, such as **Click to add title**, and type. A toolbar appears above what you select: it sets font, size, bold, italic, underline, colour, alignment, lists, indents and links, and a shape's fill and line. **Insert → Text box** adds a free text box.
+Click a placeholder, such as **Click to add title**, and type. The toolbar under the deck's name sets font, size, bold, italic, underline, colour, alignment, lists, indents and links, and a shape's fill and line; the buttons that don't apply to what you selected are greyed out. The menus are above it, in the row with the deck's name, before **Present** and **Share**. **Insert → Text box** adds a free text box.
 
 **Insert → Shape** offers shapes, arrows, callouts, stars and flowchart symbols, and **Insert → Line** offers lines and arrows. Select an item to move, resize or rotate it, and use **Arrange** to bring it forward, send it back, align, distribute, group or ungroup.
 

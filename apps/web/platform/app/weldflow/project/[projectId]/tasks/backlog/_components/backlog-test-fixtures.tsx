@@ -76,6 +76,7 @@ export function makeEnv(over: Partial<BacklogEnv> = {}): BacklogEnv {
     epicsById: new Map(),
     selected,
     toggleSelected: vi.fn(),
+    checkboxProps: (id: string) => ({ 'data-range-select': 'backlog', 'data-range-id': id, onMouseDown: vi.fn(), onClick: vi.fn() }),
     targetsFor: (id: string) => [id],
     actions: {
       open: vi.fn(),

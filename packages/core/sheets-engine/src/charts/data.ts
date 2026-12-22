@@ -154,6 +154,28 @@ function isLabel(engine: Engine, sheetId: string, row: number, col: number): boo
   return typeof v === 'number' && fmt !== undefined && /[dmy]/i.test(fmt) && !/[#0]/.test(fmt);
 }
 
+/** Cells of a line read to tell whether it holds numbers. */
+const PLOT_SAMPLE = 200;
+
+/**
+ * Whether a line of cells has nothing to plot: text or dates and not one
+ * number. An empty line, or one of errors, may still get numbers.
+ */
+function isPlotless(engine: Engine, sheetId: string, line: Range): boolean {
+  let words = false;
+  let seen = 0;
+  for (let row = line.r1; row <= line.r2; row++) {
+    for (let col = line.c1; col <= line.c2; col++) {
+      if (++seen > PLOT_SAMPLE) return words;
+      const v = engine.getValue(sheetId, row, col);
+      if (v === null) continue;
+      if (typeof v === 'number' ? !isLabel(engine, sheetId, row, col) : isError(v)) return false;
+      words = true;
+    }
+  }
+  return words;
+}
+
 /** The cells at `at` as an absolute, sheet-qualified reference ('Sales'!$A$1:$C$9). */
 export function refText(engine: Engine, at: RangeAt): string {
   return absolute(engine.sheetName(at.sheetId) ?? '', at.range);
@@ -173,7 +195,11 @@ const absolute = (sheet: string, r: Range): string =>
     absC2: true,
   } satisfies RefToken);
 
-/** The categories and series a block gives, read as `source` says. */
+/**
+ * The categories and series a block gives, read as `source` says. Lines of
+ * only text or dates past the first are left out (there is nothing in them to
+ * plot), unless the block has no others.
+ */
 export function seriesFromRange(engine: Engine, sheetId: string, range: Range, source: ChartSource): Pick<Chart, 'categories' | 'series'> {
   const sheet = engine.sheetName(sheetId) ?? '';
   const r = trimmed(engine, { sheetId, range }) ?? range;
@@ -185,10 +211,12 @@ export function seriesFromRange(engine: Engine, sheetId: string, range: Range, s
   const to = byCols ? r.r2 : r.c2;
   const line = (i: number): Range => (byCols ? { r1: from, c1: i, r2: to, c2: i } : { r1: i, c1: from, r2: i, c2: to });
   const head = (i: number): Range => (byCols ? { r1: r.r1, c1: i, r2: r.r1, c2: i } : { r1: i, c1: r.c1, r2: i, c2: r.c1 });
-  const series: ChartSeries[] = [];
-  for (let i = first; i <= last && from <= to; i++) {
-    series.push(source.headers ? { name: absolute(sheet, head(i)), values: absolute(sheet, line(i)) } : { values: absolute(sheet, line(i)) });
-  }
+  const all = from <= to ? Array.from({ length: Math.max(0, last - first + 1) }, (_, k) => first + k) : [];
+  const start = byCols ? r.c1 : r.r1;
+  const plotted = all.filter((i) => i === start || !isPlotless(engine, sheetId, line(i)));
+  const series = (plotted.length ? plotted : all).map(
+    (i): ChartSeries => (source.headers ? { name: absolute(sheet, head(i)), values: absolute(sheet, line(i)) } : { values: absolute(sheet, line(i)) }),
+  );
   const out: Pick<Chart, 'categories' | 'series'> = { series };
   if (source.labels && from <= to) out.categories = absolute(sheet, line(byCols ? r.c1 : r.r1));
   return out;
@@ -199,28 +227,43 @@ export function chartSourceOf(engine: Engine, sheetId: string, chart: Chart): (C
   const block = seriesBlock(chart.series.map((s) => resolveRef(engine, s.values, sheetId)));
   if (!block) return null;
   const { host, byCols, lines } = block;
-  const first = lines[0]!;
-  const lastLine = lines[lines.length - 1]!;
-  // The cell before each series line, and the line before the first series.
-  const before = (l: Range): Range => (byCols ? { ...l, r1: l.r1 - 1, r2: l.r1 - 1 } : { ...l, c1: l.c1 - 1, c2: l.c1 - 1 });
-  const lineBefore: Range = byCols ? { ...first, c1: first.c1 - 1, c2: first.c1 - 1 } : { ...first, r1: first.r1 - 1, r2: first.r1 - 1 };
-  const isAt = (ref: string | undefined, want: Range) => {
+  // Read as if every series ran down a column; `turn` swaps rows and columns, there and back.
+  const turn = (r: Range): Range => (byCols ? r : { r1: r.c1, c1: r.r1, r2: r.c2, c2: r.r2 });
+  const cols = lines.map(turn);
+  const first = cols[0]!;
+  const last = cols[cols.length - 1]!;
+  const rangeOf = (ref: string | undefined): Range | null => {
     const got = ref ? resolveRef(engine, ref, sheetId) : null;
-    return !!got && got.sheetId === host && sameRange(got.range, want);
+    return got && got.sheetId === host ? turn(got.range) : null;
   };
-  const headers = chart.series.every((s, i) => isAt(s.name, before(lines[i]!)));
-  const labels = isAt(chart.categories, lineBefore);
+  // The cell above each series, and the column of labels left of the first one.
+  const headers = chart.series.every((s, i) => {
+    const name = rangeOf(s.name);
+    const col = cols[i]!;
+    return !!name && sameRange(name, { ...col, r1: col.r1 - 1, r2: col.r1 - 1 });
+  });
+  const labelsAt = rangeOf(chart.categories);
+  const labels = !!labelsAt && labelsAt.c1 < first.c1 && sameRange(labelsAt, { ...first, c1: labelsAt.c1, c2: labelsAt.c1 });
   if (chart.categories && !labels) return null;
-  const range: Range = byCols
-    ? { r1: first.r1 - (headers ? 1 : 0), c1: first.c1 - (labels ? 1 : 0), r2: first.r2, c2: lastLine.c2 }
-    : { r1: first.r1 - (labels ? 1 : 0), c1: first.c1 - (headers ? 1 : 0), r2: lastLine.r2, c2: first.c2 };
+  const turned: Range = { r1: first.r1 - (headers ? 1 : 0), c1: labels ? labelsAt.c1 : first.c1, r2: first.r2, c2: last.c2 };
+  const range = turn(turned);
   if (range.r1 < 0 || range.c1 < 0 || range.r2 >= MAX_ROWS || range.c2 >= MAX_COLS) return null;
-  return { sheetId: host, range, seriesIn: byCols ? 'columns' : 'rows', headers, labels };
+  const source: ChartSource = { seriesIn: byCols ? 'columns' : 'rows', headers, labels };
+  // Lines the series skip are ones the block leaves out itself, else they were picked by hand.
+  const skips = turned.c2 - turned.c1 + 1 > lines.length + (labels ? 1 : 0);
+  if (skips && !readsAs(engine, { sheetId: host, range }, source, lines)) return null;
+  return { sheetId: host, range, ...source };
+}
+
+/** Whether a chart made of `at` would have exactly these series lines. */
+function readsAs(engine: Engine, at: RangeAt, source: ChartSource, lines: Range[]): boolean {
+  const again = seriesFromRange(engine, at.sheetId, at.range, source).series.map((s) => resolveRef(engine, s.values, at.sheetId)?.range);
+  return again.length === lines.length && again.every((r, i) => !!r && sameRange(r, lines[i]!));
 }
 
 const sameRange = (a: Range, b: Range) => a.r1 === b.r1 && a.c1 === b.c1 && a.r2 === b.r2 && a.c2 === b.c2;
 
-/** Series value lines that sit side by side on one sheet, all the same length; null for anything else. */
+/** Series value lines that run beside each other on one sheet, in order and all the same length; null for anything else. */
 function seriesBlock(values: (RangeAt | null)[]): { host: string; byCols: boolean; lines: Range[] } | null {
   if (values.length === 0 || values.some((v) => !v)) return null;
   const at = values as RangeAt[];
@@ -230,8 +273,11 @@ function seriesBlock(values: (RangeAt | null)[]): { host: string; byCols: boolea
   const byCols = lines.every((l) => l.c1 === l.c2);
   if (!byCols && !lines.every((l) => l.r1 === l.r2)) return null;
   const first = lines[0]!;
-  const sideBySide = lines.every((l, i) =>
-    byCols ? l.r1 === first.r1 && l.r2 === first.r2 && l.c1 === first.c1 + i : l.c1 === first.c1 && l.c2 === first.c2 && l.r1 === first.r1 + i,
-  );
-  return sideBySide ? { host, byCols, lines } : null;
+  const inOrder = lines.every((l, i) => {
+    const previous = lines[i - 1];
+    return byCols
+      ? l.r1 === first.r1 && l.r2 === first.r2 && (!previous || l.c1 > previous.c1)
+      : l.c1 === first.c1 && l.c2 === first.c2 && (!previous || l.r1 > previous.r1);
+  });
+  return inOrder ? { host, byCols, lines } : null;
 }

@@ -29,6 +29,7 @@ import {
 } from '@/hooks/queries/use-drive-queries';
 import { useDateLocale } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils';
 
 /** The address a visitor opens: the platform's own `/s/drive/<token>` page. */
 export function publicLinkUrl(token: string, origin: string = window.location.origin): string {
@@ -260,7 +261,11 @@ function LinkSettings({ fileId, link }: Readonly<{ fileId: string; link: DrivePu
 }
 
 /** Shown in the Share dialog to whoever may change the file. */
-export function PublicLinkSection({ fileId }: Readonly<{ fileId: string }>) {
+export function PublicLinkSection({ fileId, embedded = false }: Readonly<{
+  fileId: string;
+  /** On a view of its own (the Share dialog's Public link): no rule above it. */
+  embedded?: boolean;
+}>) {
   const { t } = useI18n();
   const tl = t.welddrive.publicLink;
   const switchId = useId();
@@ -271,7 +276,8 @@ export function PublicLinkSection({ fileId }: Readonly<{ fileId: string }>) {
 
   // Folders, documents and files a module keeps get no link: say nothing about it.
   if (isLoading || (state && !state.linkable)) return null;
-  if (isError || !state) return <p className="border-t border-border/60 pt-5 text-sm text-destructive">{tl.loadFailed}</p>;
+  const frame = embedded ? '' : 'border-t border-border/60 pt-5';
+  if (isError || !state) return <p className={cn(frame, 'text-sm text-destructive')}>{tl.loadFailed}</p>;
 
   const link = state.link;
   const unavailable = !state.allowed || !state.configured;
@@ -288,7 +294,7 @@ export function PublicLinkSection({ fileId }: Readonly<{ fileId: string }>) {
     });
 
   return (
-    <div className="space-y-3 border-t border-border/60 pt-5">
+    <div className={cn(frame, 'space-y-3')}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-0.5">
           <Label htmlFor={switchId} className="text-sm font-medium">

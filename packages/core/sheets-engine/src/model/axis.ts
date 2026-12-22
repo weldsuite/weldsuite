@@ -52,6 +52,11 @@ export class AxisDims {
     return this.hidden.has(i) || this.filtered.has(i);
   }
 
+  /** The indices from `lo` to `hi` the filter hides, in order. */
+  filteredIn(lo: number, hi: number): number[] {
+    return [...this.filtered].filter((i) => i >= lo && i <= hi).sort((a, b) => a - b);
+  }
+
   /** The rows the filter hides now; true when that changed. */
   setFiltered(rows: Set<number>): boolean {
     if (rows.size === this.filtered.size && [...rows].every((r) => this.filtered.has(r))) return false;

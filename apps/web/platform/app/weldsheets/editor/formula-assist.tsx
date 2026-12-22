@@ -124,12 +124,63 @@ function definedNames(controller: SheetController): string[] {
   return [...names];
 }
 
+/** Room the open list takes at most (its rows, and the picked function's arguments and description), and the argument hint. */
+const LIST_HEIGHT = 340;
+const HINT_HEIGHT = 56;
+
+/**
+ * The popup of an in-cell edit: under the cell, or above it when there is no
+ * room below and more above. It starts at the cell's left edge and moves over
+ * when it would run off the right one (the room before it gives way).
+ */
+export function CellAssistPopup({
+  assist,
+  controller,
+  cell,
+  view,
+}: {
+  assist: FormulaAssist;
+  controller: SheetController;
+  /** The cell being edited, `bottom` under its editor. */
+  cell: { left: number; top: number; bottom: number };
+  /** The part of the grid that shows cells (without its scrollbars). */
+  view: { width: number; height: number };
+}) {
+  if (!assist.list && !assist.hint) return null;
+  const below = view.height - cell.bottom;
+  const under = below >= (assist.list ? LIST_HEIGHT : HINT_HEIGHT) || below >= cell.top;
+  return (
+    <div
+      className="pointer-events-none absolute left-1 z-30 flex items-start"
+      style={{ width: view.width - 8, ...(under ? { top: cell.bottom + 2 } : { top: cell.top - 2, transform: 'translateY(-100%)' }) }}
+    >
+      <div className="min-w-0 shrink" style={{ flexBasis: Math.max(0, cell.left - 4) }} />
+      <FormulaAssistPopup
+        assist={assist}
+        controller={controller}
+        className="max-w-full shrink-0"
+        style={{ maxHeight: Math.max(0, (under ? below : cell.top) - 6) }}
+      />
+    </div>
+  );
+}
+
 /**
  * The suggestion list, with the highlighted function's arguments and
  * description underneath, or the argument hint with the argument being typed
  * in bold. Positioned by the editor it belongs to.
  */
-export function FormulaAssistPopup({ assist, controller, style }: { assist: FormulaAssist; controller: SheetController; style: CSSProperties }) {
+export function FormulaAssistPopup({
+  assist,
+  controller,
+  style,
+  className = 'absolute z-30',
+}: {
+  assist: FormulaAssist;
+  controller: SheetController;
+  style: CSSProperties;
+  className?: string;
+}) {
   const { t } = useI18n();
   const listRef = useRef<HTMLUListElement>(null);
   const separator = controller.options.formulaLocale.decimal === ',' ? ';' : ',';
@@ -147,11 +198,14 @@ export function FormulaAssistPopup({ assist, controller, style }: { assist: Form
     const refersTo = selected.kind === 'name' ? controller.engine.definedName(selected.name, controller.activeSheetId) : undefined;
     return (
       <div
-        className="absolute z-30 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border bg-popover text-sm text-popover-foreground shadow-md"
+        className={cn(
+          'pointer-events-auto flex w-[340px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-md border bg-popover text-sm text-popover-foreground shadow-md',
+          className,
+        )}
         style={style}
         data-testid="formula-suggestions"
       >
-        <ul ref={listRef} role="listbox" aria-label={t.weldsheets.editor.suggestions} className="max-h-56 overflow-y-auto py-1">
+        <ul ref={listRef} role="listbox" aria-label={t.weldsheets.editor.suggestions} className="max-h-56 min-h-0 overflow-y-auto py-1">
           {list.items.map((item, i) => (
             <li
               key={`${item.kind}:${item.name}`}
@@ -173,13 +227,13 @@ export function FormulaAssistPopup({ assist, controller, style }: { assist: Form
           ))}
         </ul>
         {selectedHelp && (
-          <div className="border-t px-3 py-2">
+          <div className="shrink-0 border-t px-3 py-2">
             <Signature name={selected.name} tokens={signatureTokens(selectedHelp[0], -1).tokens} active={-1} separator={separator} />
             <p className="mt-1 text-xs text-muted-foreground">{selectedHelp[1]}</p>
           </div>
         )}
         {refersTo !== undefined && (
-          <div className="border-t px-3 py-2 text-xs text-muted-foreground">
+          <div className="shrink-0 border-t px-3 py-2 text-xs text-muted-foreground">
             {t.weldsheets.editor.namedRange}: <span className="font-mono text-foreground">={refersTo}</span>
           </div>
         )}
@@ -191,7 +245,7 @@ export function FormulaAssistPopup({ assist, controller, style }: { assist: Form
   return (
     <div
       role="tooltip"
-      className="pointer-events-none absolute z-30 max-w-[min(560px,calc(100vw-2rem))] rounded-md border bg-popover px-2 py-1 text-popover-foreground shadow-md"
+      className={cn('pointer-events-none max-w-[min(560px,calc(100vw-2rem))] rounded-md border bg-popover px-2 py-1 text-popover-foreground shadow-md', className)}
       style={style}
       data-testid="formula-hint"
     >

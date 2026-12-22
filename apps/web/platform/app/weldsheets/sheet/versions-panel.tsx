@@ -10,7 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useI18n } from '@/lib/i18n/provider';
-import type { Person } from '../editor/comments/comments-panel';
+import type { Person } from '../editor/comments/comment-cards';
 import { PanelAction, RulePanel } from '../editor/rules/panel';
 import { downloadXlsx } from '../files';
 import { sheetsQueryKey } from '../store/use-sheet-store';
@@ -239,7 +239,7 @@ function NameForm({
         className="h-8 rounded border bg-background px-2 text-sm"
       />
       <div className="flex justify-end gap-1">
-        <Button type="button" size="sm" variant="ghost" className="h-7" onClick={onCancel}>
+        <Button type="button" size="sm" variant="outline" className="h-7" onClick={onCancel}>
           {labels.cancel}
         </Button>
         <Button type="submit" size="sm" className="h-7" disabled={!value.trim() || saving}>

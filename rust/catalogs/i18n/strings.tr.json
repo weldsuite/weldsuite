@@ -207,6 +207,7 @@
   "bound.pause.sender": "Gönderenin alan adı artık kampanyalar için hazır değil: gönderim ayarlarından kontrol edin, ardından devam ettirin",
   "call.invalidChoice": "Bu geçerli bir seçim değil.",
   "call.voicemailGreeting": "Lütfen sinyal sesinden sonra bir mesaj bırakın.",
+  "drive.share.someone": "Biri",
   "email-format.date.long": "{d} {month} {y} {weekday}",
   "email-format.date.weekday.0": "Pazartesi",
   "email-format.date.weekday.1": "Salı",

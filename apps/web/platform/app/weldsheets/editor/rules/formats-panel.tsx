@@ -8,11 +8,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { Tabs, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import { useI18n } from '@/lib/i18n/provider';
+import { defaultTextClass } from '../grid/theme';
 import type { SheetController } from '../model/sheet-controller';
 import { moveFormat, newRuleId, nextFormatOrder, removeFormat, saveFormat } from '../model/rules';
 import { fromDraft, parseRanges, rangesText, toDraft, type ConditionDraft } from './conditions';
 import { ColorSelect, ConditionFields, Field } from './fields';
-import { conditionSummary, PanelAction, PanelIntro, RulePanel, selectionText } from './panel';
+import { conditionSummary, PanelAction, PanelIntro, RulePanel, RuleSheet, selectionText, type OpenRule } from './panel';
 
 const DEFAULT_STYLE: ConditionalStyle = { fill: '#b7e1cd' };
 const DEFAULT_SCALE: ColorPoint[] = [
@@ -24,18 +25,18 @@ const DEFAULT_SCALE: ColorPoint[] = [
 export function FormatsPanel({ controller }: { controller: SheetController }) {
   const { t } = useI18n();
   const tf = t.weldsheets.conditionalFormats;
-  const [editing, setEditing] = useState<ConditionalFormat | null>(null);
+  const [editing, setEditing] = useState<OpenRule<ConditionalFormat> | null>(null);
   const rules = controller.sheet.conditionalFormats;
   const close = () => controller.openPanel(null);
 
-  if (editing) {
-    return (
-      <FormatEditor controller={controller} rule={editing} onDone={() => setEditing(null)} onClose={close} />
-    );
+  // The rule goes with its sheet when that is deleted.
+  if (editing && controller.engine.workbook.getSheet(editing.sheetId)) {
+    return <FormatEditor controller={controller} {...editing} onDone={() => setEditing(null)} onClose={close} />;
   }
+  const open = (rule: ConditionalFormat) => setEditing({ sheetId: controller.activeSheetId, rule });
 
   const add = () =>
-    setEditing({
+    open({
       id: newRuleId(),
       order: nextFormatOrder(controller),
       ranges: parseRanges(selectionText(controller)) ?? [],
@@ -51,11 +52,11 @@ export function FormatsPanel({ controller }: { controller: SheetController }) {
         {rules.map((rule, i) => (
           <li key={rule.id} className="group flex items-center gap-2 rounded-md border p-2 hover:bg-accent/50">
             <RuleSwatch rule={rule} />
-            <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setEditing(rule)}>
+            <button type="button" className="min-w-0 flex-1 text-left" onClick={() => open(rule)}>
               <span className="block truncate text-sm">{ruleLabel(rule, t.weldsheets.conditions, tf.scale)}</span>
               <span className="block truncate text-xs text-muted-foreground">{rangesText(rule.ranges)}</span>
             </button>
-            <div className="flex opacity-0 group-hover:opacity-100">
+            <div className="flex opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
               <IconAction label={tf.moveUp} disabled={i === 0} onClick={() => moveFormat(controller, rule.id, -1)}>
                 <ArrowUp />
               </IconAction>
@@ -89,7 +90,7 @@ function RuleSwatch({ rule }: { rule: ConditionalFormat }) {
 function StyledSample({ style, className }: { style: ConditionalStyle; className: string }) {
   return (
     <span
-      className={`flex items-center justify-center rounded border ${className}`}
+      className={`flex items-center justify-center rounded border ${defaultTextClass(style.fill)} ${className}`}
       style={{
         backgroundColor: style.fill,
         color: style.color,
@@ -128,11 +129,17 @@ function scaleOf(points: PointDraft[]): ColorPoint[] {
     });
 }
 
-function FormatEditor({ controller, rule, onDone, onClose }: { controller: SheetController; rule: ConditionalFormat; onDone: () => void; onClose: () => void }) {
+function FormatEditor({
+  controller,
+  sheetId,
+  rule,
+  onDone,
+  onClose,
+}: OpenRule<ConditionalFormat> & { controller: SheetController; onDone: () => void; onClose: () => void }) {
   const { t } = useI18n();
   const tf = t.weldsheets.conditionalFormats;
   const locale = controller.options.formulaLocale;
-  const existing = controller.sheet.conditionalFormats.some((r) => r.id === rule.id);
+  const existing = !!controller.engine.workbook.getSheet(sheetId)?.conditionalFormats.some((r) => r.id === rule.id);
   const [ranges, setRanges] = useState(rangesText(rule.ranges));
   const [mode, setMode] = useState<'condition' | 'colorScale'>(rule.rule.type);
   const [draft, setDraft] = useState<ConditionDraft>(() => toDraft(rule.rule.type === 'condition' ? rule.rule.condition : undefined, locale));
@@ -155,8 +162,8 @@ function FormatEditor({ controller, rule, onDone, onClose }: { controller: Sheet
     return condition ? { ...rule, ranges: parsed, rule: { type: 'condition', condition, style } } : null;
   }, [ranges, mode, draft, style, points, rule, locale]);
   useEffect(() => {
-    controller.setPreviewRule(preview);
-  }, [controller, preview]);
+    controller.setPreviewRule(preview, sheetId);
+  }, [controller, preview, sheetId]);
   useEffect(() => () => controller.setPreviewRule(null), [controller]);
 
   const save = () => {
@@ -171,10 +178,12 @@ function FormatEditor({ controller, rule, onDone, onClose }: { controller: Sheet
         toast.error(condition === null ? t.weldsheets.filterMenu.invalid : tf.conditionRequired);
         return;
       }
-      saveFormat(controller, { ...rule, ranges: parsed, rule: { type: 'condition', condition, style } });
+      saveFormat(controller, { ...rule, ranges: parsed, rule: { type: 'condition', condition, style } }, sheetId);
     } else {
-      saveFormat(controller, { ...rule, ranges: parsed, rule: { type: 'colorScale', points: scaleOf(points) } });
+      saveFormat(controller, { ...rule, ranges: parsed, rule: { type: 'colorScale', points: scaleOf(points) } }, sheetId);
     }
+    // Back to its sheet, where the saved rule shows.
+    controller.setActiveSheet(sheetId);
     onDone();
   };
 
@@ -202,7 +211,7 @@ function FormatEditor({ controller, rule, onDone, onClose }: { controller: Sheet
           size="sm"
           className="text-destructive"
           onClick={() => {
-            removeFormat(controller, rule.id);
+            removeFormat(controller, rule.id, sheetId);
             onDone();
           }}
         >
@@ -211,7 +220,7 @@ function FormatEditor({ controller, rule, onDone, onClose }: { controller: Sheet
         </Button>
       )}
       <div className="ml-auto flex gap-2">
-        <Button variant="ghost" size="sm" onClick={onDone}>
+        <Button variant="outline" size="sm" onClick={onDone}>
           {tf.cancel}
         </Button>
         <Button size="sm" onClick={save}>
@@ -223,6 +232,7 @@ function FormatEditor({ controller, rule, onDone, onClose }: { controller: Sheet
 
   return (
     <RulePanel title={tf.title} closeLabel={tf.close} onClose={onClose} footer={footer}>
+      <RuleSheet controller={controller} sheetId={sheetId} />
       <Field label={tf.applyTo}>
         <Input className="h-8 font-mono text-sm" value={ranges} onChange={(e) => setRanges(e.target.value)} aria-label={tf.applyTo} />
       </Field>
@@ -277,7 +287,7 @@ function FormatEditor({ controller, rule, onDone, onClose }: { controller: Sheet
             <Field key={pointLabels[i]} label={pointLabels[i]!}>
               <div className="flex items-center gap-2">
                 <Select value={p.kind} onValueChange={(kind) => setPoint(i, { kind: kind as PointDraft['kind'] })}>
-                  <SelectTrigger className="h-8 w-36 text-sm">
+                  <SelectTrigger size="sm" className="w-36">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

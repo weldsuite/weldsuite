@@ -2430,6 +2430,13 @@ fn core_files_state(state: &AppState) -> weldsuite_core_files::CoreFilesState {
         // the master database's wallet.
         ai: state.ai.clone(),
         master: Some(state.workspaces.master().clone()),
+        // A share's notification, when the sharer asks for one: in-app over
+        // realtime, and push.
+        notifier: weldsuite_notifications::Notifier {
+            realtime: state.infra.realtime.clone(),
+            http: shared_outbound(),
+            ..weldsuite_notifications::Notifier::default()
+        },
     }
 }
 

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { ArrowDown, ArrowUp, Minus, Plus, Presentation } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, Presentation } from 'lucide-react';
 import { selectionBounds, type BoardElement, type Rect } from '@weldsuite/board-engine';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { Kbd } from '@weldsuite/ui/components/kbd';
+import { ToolbarZoom } from '@weldsuite/ui/components/toolbar-zoom';
 import { isMacPlatform, shortcutKeyLabels } from '@weldsuite/ui/lib/shortcut';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
@@ -10,21 +11,19 @@ import type { BoardController } from './model/board-controller';
 import { nextZoom } from './model/camera';
 import { BarButton, SIDE_PANEL, SIDE_PANEL_HEADER } from './ui';
 
+/** The board's zoom at the right end of its tools row: the shared editor control. */
 export function ZoomControls({ controller: c }: { controller: BoardController }) {
   const { t } = useI18n();
   const tz = t.weldboard.editor.zoom;
   return (
-    <div className="ml-auto flex shrink-0 items-center gap-0.5 pl-2" role="toolbar" aria-orientation="horizontal" aria-label={tz.label}>
-      <BarButton label={tz.out} keys={['mod', '-']} side="bottom" onClick={() => c.zoomTo(nextZoom(c.camera.zoom, -1))}>
-        <Minus />
-      </BarButton>
-      <BarButton label={tz.reset} keys={['mod', '0']} side="bottom" onClick={() => c.zoomTo(1)} className="h-8 min-w-12 rounded-md px-1 text-xs tabular-nums hover:bg-accent">
-        {Math.round(c.camera.zoom * 100)}%
-      </BarButton>
-      <BarButton label={tz.in} keys={['mod', '+']} side="bottom" onClick={() => c.zoomTo(nextZoom(c.camera.zoom, 1))}>
-        <Plus />
-      </BarButton>
-    </div>
+    <ToolbarZoom
+      zoom={c.camera.zoom}
+      labels={{ group: tz.label, zoomOut: tz.out, zoomIn: tz.in, reset: tz.reset }}
+      shortcuts={{ zoomOut: ['mod', '-'], zoomIn: ['mod', '+'], reset: ['mod', '0'] }}
+      onZoomOut={() => c.zoomTo(nextZoom(c.camera.zoom, -1))}
+      onZoomIn={() => c.zoomTo(nextZoom(c.camera.zoom, 1))}
+      onReset={() => c.zoomTo(1)}
+    />
   );
 }
 

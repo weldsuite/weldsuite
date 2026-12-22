@@ -1,6 +1,6 @@
 import { DEFAULT_ROW_HEIGHT, type CellStyle } from '@weldsuite/sheets-engine';
 import type { SheetController } from '../model/sheet-controller';
-import { measureText, wrapLines } from './renderer';
+import { hasFilterButton, measureText, wrapLines } from './renderer';
 
 /** Text width in a cell's font. */
 export type Measure = (text: string, style: CellStyle | undefined) => number;
@@ -28,7 +28,6 @@ export function fitToData(ctl: SheetController, axis: 'row' | 'col', indices: nu
 /** The width a column's values need, or null (the default) when it has none. */
 export function fittedWidth(ctl: SheetController, col: number, measure: Measure): number | null {
   const sheet = ctl.sheet;
-  const filter = sheet.filter;
   let widest = 0;
   let seen = 0;
   ctl.engine.forEachValue(ctl.activeSheetId, { r1: 0, c1: col, r2: sheet.rowCount - 1, c2: col }, (row) => {
@@ -40,7 +39,7 @@ export function fittedWidth(ctl: SheetController, col: number, measure: Measure)
     const text = ctl.displayText(row, col).text;
     let width = Math.max(...text.split('\n').map((line) => measure(line, style))) + PADDING * 2 + 2;
     const rule = ctl.validationAt(row, col);
-    if (rule?.dropdown || (filter && row === filter.range.r1 && col >= filter.range.c1 && col <= filter.range.c2)) width += CONTROL_WIDTH;
+    if (rule?.dropdown || hasFilterButton(sheet, row, col)) width += CONTROL_WIDTH;
     widest = Math.max(widest, width);
   });
   if (widest === 0) return null;
@@ -59,7 +58,7 @@ export function fittedHeight(ctl: SheetController, row: number, measure: Measure
     const style = ctl.cellStyle(row, col);
     const text = ctl.displayText(row, col).text;
     const px = ((style?.fontSize ?? 10) * 4) / 3;
-    const width = sheet.cols.sizeOf(col) - PADDING * 2;
+    const width = sheet.cols.sizeOf(col) - PADDING * 2 - (hasFilterButton(sheet, row, col) ? CONTROL_WIDTH : 0);
     const measurer = { measureText: (t: string) => ({ width: measure(t, style) }) };
     const lines = style?.wrap === 'wrap' ? wrapLines(measurer, text, width).length : text.split('\n').length;
     tallest = Math.max(tallest, lines * px * 1.25 + PADDING);

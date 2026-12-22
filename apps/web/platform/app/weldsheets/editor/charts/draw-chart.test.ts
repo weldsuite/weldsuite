@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Chart, ChartData } from '@weldsuite/sheets-engine';
-import { drawChart, type ChartPaint } from './draw-chart';
+import { automaticTitle, drawChart, sliceColor, type ChartPaint } from './draw-chart';
 
 interface Drawn {
   text: string;
   left: number;
   right: number;
+  y: number;
 }
 
 /** A canvas context that records each text's horizontal extent (6.5px a character). */
@@ -16,11 +17,11 @@ function recordingContext() {
     get(target, prop) {
       if (prop === 'measureText') return (text: string) => ({ width: text.length * 6.5 });
       if (prop === 'fillText') {
-        return (text: string, x: number) => {
+        return (text: string, x: number, y: number) => {
           const width = text.length * 6.5;
           const align = target.textAlign;
           const left = align === 'center' ? x - width / 2 : align === 'right' || align === 'end' ? x - width : x;
-          drawn.push({ text, left, right: left + width });
+          drawn.push({ text, left, right: left + width, y });
         };
       }
       if (prop in target) return target[prop];
@@ -82,5 +83,64 @@ describe('drawChart', () => {
       expect(text.left, text.text).toBeGreaterThanOrEqual(rect.x);
       expect(text.right, text.text).toBeLessThanOrEqual(rect.x + rect.w);
     }
+  });
+
+  it('moves the first label over instead of cutting it, clear of the next one', () => {
+    const { ctx, drawn } = recordingContext();
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const year: ChartData = { categories: months, series: [{ name: 'Sales', values: months.map((_, i) => i * 10), color: '#4285f4' }] };
+    drawChart(ctx, { x: 0, y: 0, w: 480, h: 260 }, { ...chart('column'), width: 480, height: 260 }, year, paint);
+    const labels = drawn.filter((d) => months.some((m) => m === d.text || (d.text.endsWith('…') && m.startsWith(d.text.slice(0, -1)))));
+    expect(labels[0]?.text).toBe('January');
+    for (let i = 1; i < labels.length; i++) expect(labels[i]!.left).toBeGreaterThan(labels[i - 1]!.right);
+  });
+
+  it('keeps the value labels of a small chart apart, and room for its plot', () => {
+    for (const height of [90, 120, 160]) {
+      const { ctx, drawn } = recordingContext();
+      const many = Array.from({ length: 9 }, (_, i) => ({ name: `Series number ${i + 1}`, values: [100, 40, 20], color: '#4285f4' }));
+      drawChart(ctx, { x: 0, y: 0, w: 260, h: height }, { ...chart('column'), legend: 'bottom', width: 260, height }, { ...data, series: many }, paint);
+      const ys = drawn.filter((d) => d.text.startsWith('€')).map((d) => d.y).sort((a, b) => a - b);
+      expect(ys.length, `${height}`).toBeGreaterThan(1);
+      for (let i = 1; i < ys.length; i++) expect(ys[i]! - ys[i - 1]!, `${height}`).toBeGreaterThanOrEqual(12);
+    }
+  });
+
+  it('says how many legend entries a small chart leaves out', () => {
+    const { ctx, drawn } = recordingContext();
+    const many = Array.from({ length: 9 }, (_, i) => ({ name: `Series ${i + 1}`, values: [100, 40, 20], color: '#4285f4' }));
+    drawChart(ctx, { x: 0, y: 0, w: 260, h: 120 }, { ...chart('column'), legend: 'bottom', width: 260, height: 120 }, { ...data, series: many }, paint);
+    const named = drawn.filter((d) => d.text.startsWith('Series')).length;
+    expect(named).toBeGreaterThan(0);
+    expect(drawn.map((d) => d.text)).toContain(`+${9 - named}`);
+    for (const text of drawn) expect(text.right, text.text).toBeLessThanOrEqual(260);
+  });
+
+  it('gives every slice of a big pie its own colour', () => {
+    const colours = Array.from({ length: 50 }, (_, i) => sliceColor(i));
+    expect(new Set(colours).size).toBe(50);
+    for (const colour of colours) expect(colour).toMatch(/^#[0-9a-f]{6}$/);
+  });
+
+  it('leaves out percentages a small pie has no room for', () => {
+    const shares = (height: number) => {
+      const { ctx, drawn } = recordingContext();
+      const year: ChartData = { categories: [...'ABCDEFGHIJ'], series: [{ name: 'Sales', values: Array(10).fill(1), color: '#4285f4' }] };
+      drawChart(ctx, { x: 0, y: 0, w: 400, h: height }, { ...chart('pie'), width: 400, height }, year, paint);
+      return drawn.filter((d) => d.text === '10%').length;
+    };
+    expect(shares(90)).toBe(0);
+    expect(shares(320)).toBe(10);
+  });
+
+  it('titles a pie with the column it shows, unless it has a title or the column no name', () => {
+    const pie = { ...chart('pie'), series: [{ name: 'C1', values: 'C2:C4' }] };
+    expect(automaticTitle(pie, data)).toBe('Revenue');
+    expect(automaticTitle(chart('pie'), data)).toBeUndefined();
+    expect(automaticTitle({ ...pie, type: 'column' }, data)).toBeUndefined();
+    const { ctx, drawn } = recordingContext();
+    drawChart(ctx, { x: 0, y: 0, w: 300, h: 200 }, { ...pie, title: 'Sales' }, data, paint);
+    expect(drawn.map((d) => d.text)).toContain('Sales');
+    expect(drawn.map((d) => d.text)).not.toContain('Revenue');
   });
 });

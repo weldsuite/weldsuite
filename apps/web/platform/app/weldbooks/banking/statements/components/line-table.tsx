@@ -2,6 +2,8 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
+import { preventShiftClickTextSelection } from '@/lib/range-selection';
 import type { ReconciliationLine } from '@/lib/api/domains/weldbooks-banking';
 import { allTicked } from '../reconciliation-math';
 
@@ -39,6 +41,10 @@ export function LineTable({
   const tw = t.weldbooksUs.banking.worksheet;
   const everyVisibleTicked = allTicked(ticked, lines);
   const tickedCount = lines.filter((l) => ticked.has(l.id)).length;
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => ticked.has(id),
+    setSelected: (ids, on) => onToggleAll(lines.filter((line) => ids.includes(line.id)), on),
+  });
 
   return (
     <section className="rounded-lg border bg-card" data-testid={testId}>
@@ -70,6 +76,7 @@ export function LineTable({
             return (
               <li key={line.id}>
                 <label
+                  onMouseDown={preventShiftClickTextSelection}
                   className={cn(
                     'flex cursor-pointer items-start gap-3 px-3 py-2 hover:bg-muted/40',
                     isTicked && 'bg-primary/5',
@@ -81,6 +88,7 @@ export function LineTable({
                     checked={isTicked}
                     disabled={readOnly}
                     onCheckedChange={(checked) => onToggle(line.id, !!checked)}
+                    {...checkboxProps(line.id)}
                     aria-label={tw.selectLine.replace('{description}', line.description ?? line.entryNumber ?? line.id)}
                     data-testid={`line-${line.id}`}
                   />

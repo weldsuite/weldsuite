@@ -30,7 +30,7 @@ const ROLE_LABEL_CLASS: Record<'owner' | DriveShareRole, string> = {
   viewer: 'text-gray-600 dark:text-muted-foreground bg-gray-100 dark:bg-secondary',
 };
 
-export const GENERAL_ACCESS_ICON: Record<DriveGeneralAccess, typeof Lock> = {
+const GENERAL_ACCESS_ICON: Record<DriveGeneralAccess, typeof Lock> = {
   workspace_edit: Building2,
   workspace_view: Eye,
   restricted: Lock,
@@ -40,22 +40,92 @@ export function personLabel(person: Pick<DriveSharePerson, 'name' | 'email' | 'u
   return person.name || person.email || person.userId;
 }
 
-export function PersonAvatar({ person, className }: Readonly<{ person: Pick<DriveSharePerson, 'picture' | 'name' | 'email' | 'userId'>; className?: string }>) {
+/**
+ * A person's avatar at the sizes Drive's sharing shows: `small` is 18px, in a
+ * chip of the Share dialog's people field, `large` 32px, in its list, and the
+ * default 22px.
+ */
+const PERSON_AVATAR_SIZES = {
+  // One initial on a darker tile, so it stands apart from the chip's own grey.
+  small: { box: 'size-4.5', fallback: 'bg-muted-foreground text-background text-[11px]', initials: 1 },
+  default: { box: 'size-[22px]', fallback: 'bg-muted text-muted-foreground text-[10px]', initials: 2 },
+  // 2px rounder than the usual third of its width.
+  large: { box: 'size-8 rounded-[calc(32%_+_2px)]', fallback: 'bg-muted text-muted-foreground text-xs', initials: 2 },
+} as const;
+
+export function PersonAvatar({ person, className, size = 'default' }: Readonly<{
+  person: Pick<DriveSharePerson, 'picture' | 'name' | 'email' | 'userId'>;
+  className?: string;
+  size?: keyof typeof PERSON_AVATAR_SIZES;
+}>) {
+  const variant = PERSON_AVATAR_SIZES[size];
   return (
     <MemberAvatar
       userId={person.userId}
       name={personLabel(person)}
       email={person.email}
       picture={person.picture}
-      className={cn('size-[22px] shrink-0', className)}
-      fallbackClassName="bg-muted text-muted-foreground text-[10px] font-semibold"
+      maxInitials={variant.initials}
+      className={cn('shrink-0', variant.box, className)}
+      fallbackClassName={cn('font-semibold', variant.fallback)}
     />
   );
 }
 
-function RoleLabel({ role }: Readonly<{ role: 'owner' | DriveShareRole }>) {
+function RoleLabel({ role, plain = false }: Readonly<{ role: 'owner' | DriveShareRole; plain?: boolean }>) {
   const { t } = useI18n();
+  if (plain) return <span className="shrink-0 px-2 text-sm text-muted-foreground">{t.welddrive.share.roles[role]}</span>;
   return <span className={cn(driveLabelClass, 'shrink-0', ROLE_LABEL_CLASS[role])}>{t.welddrive.share.roles[role]}</span>;
+}
+
+interface RoleSelectProps {
+  role: DriveShareRole;
+  /** Whose role it is, for screen readers. */
+  name: string;
+  isSelf: boolean;
+  editable: boolean;
+  large: boolean;
+  disabled?: boolean;
+  onRoleChange: (role: DriveShareRole) => void;
+  onRemove: () => void;
+}
+
+/** The role of a direct share, and taking the access away. */
+function RoleSelect({ role, name, isSelf, editable, large, disabled, onRoleChange, onRemove }: Readonly<RoleSelectProps>) {
+  const { t } = useI18n();
+  return (
+    <Select
+      value={role}
+      disabled={disabled}
+      onValueChange={(next) => {
+        if (next === REMOVE) onRemove();
+        else onRoleChange(next as DriveShareRole);
+      }}
+    >
+      <SelectTrigger
+        size={large ? 'sm' : undefined}
+        className={large ? 'w-auto' : 'h-7 w-auto gap-1.5 px-2 text-xs'}
+        aria-label={name}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent align="end">
+        {/* Your own role is not yours to change, only to give up. */}
+        {editable && !isSelf ? (
+          <>
+            <SelectItem value="editor">{t.welddrive.share.roles.editor}</SelectItem>
+            <SelectItem value="viewer">{t.welddrive.share.roles.viewer}</SelectItem>
+          </>
+        ) : (
+          <SelectItem value={role}>{t.welddrive.share.roles[role]}</SelectItem>
+        )}
+        <SelectSeparator />
+        <SelectItem value={REMOVE} className="text-red-600 focus:text-red-600">
+          {isSelf ? t.welddrive.share.leave : t.welddrive.share.removeAccess}
+        </SelectItem>
+      </SelectContent>
+    </Select>
+  );
 }
 
 interface AccessRow {
@@ -98,31 +168,38 @@ interface DriveAccessListProps {
   onRoleChange?: (person: DriveSharePerson, role: DriveShareRole) => void;
   onRemove?: (person: DriveSharePerson) => void;
   disabled?: boolean;
+  /** `lg`: 32px avatars 16px apart, the email under the name, and the role as muted text or a small stock menu (the Share dialog). */
+  size?: 'sm' | 'lg';
 }
 
 /** The people who can open a Drive file or folder, and their roles. */
-export function DriveAccessList({ sharing, limit, editable = false, onRoleChange, onRemove, disabled }: Readonly<DriveAccessListProps>) {
+export function DriveAccessList({ sharing, limit, editable = false, onRoleChange, onRemove, disabled, size = 'sm' }: Readonly<DriveAccessListProps>) {
   const { t } = useI18n();
   const { user } = useUser();
   const rows = accessRows(sharing);
   const shown = limit === undefined ? rows : rows.slice(0, limit);
+  const large = size === 'lg';
 
   return (
-    <div className="space-y-2.5">
+    <div className={large ? 'space-y-4' : 'space-y-2.5'}>
       {shown.map((row) => {
         const isSelf = row.person.userId === user?.id;
         const name = personLabel(row.person);
         return (
-          <div key={row.person.userId} className="flex items-center gap-2.5">
+          <div key={row.person.userId} className={cn('flex items-center', large ? 'gap-3' : 'gap-2.5')}>
             <PersonAvatar
               person={row.person}
+              size={large ? 'large' : 'default'}
               className={row.role === 'owner' ? 'bg-primary text-primary-foreground' : undefined}
             />
             <div className="flex-1 min-w-0">
               <p className="text-sm text-foreground truncate">
                 {name}
-                {isSelf && <span className="ml-1 text-xs text-muted-foreground">{t.welddrive.share.youSuffix}</span>}
+                {isSelf && <span className={cn('ml-1 text-muted-foreground', large ? 'text-sm' : 'text-xs')}>{t.welddrive.share.youSuffix}</span>}
               </p>
+              {large && row.person.name && row.person.email && (
+                <p className="text-xs text-muted-foreground truncate">{row.person.email}</p>
+              )}
               {row.viaFolder && (
                 <p className="text-xs text-muted-foreground truncate">
                   {t.welddrive.share.viaFolder.replace('{folder}', row.viaFolder)}
@@ -130,35 +207,18 @@ export function DriveAccessList({ sharing, limit, editable = false, onRoleChange
               )}
             </div>
             {row.direct && row.role !== 'owner' && (editable || isSelf) && onRoleChange && onRemove ? (
-              <Select
-                value={row.role}
+              <RoleSelect
+                role={row.role}
+                name={name}
+                isSelf={isSelf}
+                editable={editable}
+                large={large}
                 disabled={disabled}
-                onValueChange={(next) => {
-                  if (next === REMOVE) onRemove(row.person);
-                  else onRoleChange(row.person, next as DriveShareRole);
-                }}
-              >
-                <SelectTrigger className="h-7 w-auto gap-1.5 px-2 text-xs" aria-label={name}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent align="end">
-                  {/* Your own role is not yours to change, only to give up. */}
-                  {editable && !isSelf ? (
-                    <>
-                      <SelectItem value="editor">{t.welddrive.share.roles.editor}</SelectItem>
-                      <SelectItem value="viewer">{t.welddrive.share.roles.viewer}</SelectItem>
-                    </>
-                  ) : (
-                    <SelectItem value={row.role}>{t.welddrive.share.roles[row.role]}</SelectItem>
-                  )}
-                  <SelectSeparator />
-                  <SelectItem value={REMOVE} className="text-red-600 focus:text-red-600">
-                    {isSelf ? t.welddrive.share.leave : t.welddrive.share.removeAccess}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+                onRoleChange={(role) => onRoleChange(row.person, role)}
+                onRemove={() => onRemove(row.person)}
+              />
             ) : (
-              <RoleLabel role={row.role} />
+              <RoleLabel role={row.role} plain={large} />
             )}
           </div>
         );

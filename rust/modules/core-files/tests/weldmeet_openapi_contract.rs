@@ -55,6 +55,7 @@ fn app(tenant: &PgPool) -> Router {
         storage: StorageState::default(),
         ai: None,
         master: None,
+        notifier: weldsuite_notifications::Notifier::default(),
     };
     let resolved = ResolvedPermissions {
         permissions: [FILES_READ, PEOPLE_READ].map(str::to_owned).to_vec(),

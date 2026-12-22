@@ -1,6 +1,7 @@
 /** The columns of the prospects table. */
 
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
+import type { ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { ReachProspect } from '@weldsuite/app-api-client/schemas/reach';
 import type { ColumnDef } from '@/components/panel-entity-list';
@@ -17,7 +18,13 @@ const SOURCE_KEYS: Record<ReachProspect['source'], string> = {
 export function useProspectColumns({
   selected,
   onToggle,
-}: Readonly<{ selected: Set<string>; onToggle: (id: string) => void }>): ColumnDef<ReachProspect>[] {
+  checkboxProps,
+}: Readonly<{
+  selected: Set<string>;
+  onToggle: (id: string) => void;
+  /** Shift-click range selection on a row's checkbox. */
+  checkboxProps: (id: string) => ShiftRangeCheckboxProps;
+}>): ColumnDef<ReachProspect>[] {
   const t = useTranslations();
   const format = useReachFormat();
 
@@ -30,6 +37,7 @@ export function useProspectColumns({
         <Checkbox
           checked={selected.has(prospect.id)}
           onCheckedChange={() => onToggle(prospect.id)}
+          {...checkboxProps(prospect.id)}
           aria-label={t('reachEngage.prospects.selectRow', { email: prospect.email })}
         />
       ),

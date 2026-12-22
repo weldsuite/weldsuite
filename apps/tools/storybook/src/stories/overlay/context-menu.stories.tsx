@@ -62,6 +62,27 @@ export const Default: Story = {
   ),
 };
 
+/** A menu as wide as its longest item: a submenu's arrow keeps clear of its text. */
+export const ContentWidth: Story = {
+  render: () => (
+    <ContextMenu>
+      <ContextMenuTrigger className="flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm">
+        Right click here
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem>Rename</ContextMenuItem>
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>Change tab colour</ContextMenuSubTrigger>
+          <ContextMenuSubContent>
+            <ContextMenuItem>Blue</ContextMenuItem>
+            <ContextMenuItem>Green</ContextMenuItem>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+      </ContextMenuContent>
+    </ContextMenu>
+  ),
+};
+
 /** Long menus: group into submenus, and mark destructive commands. Right-click near the bottom edge. */
 export const LongMenuWithDestructive: Story = {
   render: () => (

@@ -108,6 +108,8 @@ export interface PanelEntityListProps<T extends { id: string }> {
   };
   /** Shown instead of the empty state when a search or filter matches nothing. */
   noResultsState?: { icon?: ReactNode; title: string; description: string };
+  /** Classes for both states, for a list that is not a whole page (see `TAB_EMPTY_STATE_TABLE_CLASS`). */
+  emptyStateClassName?: string;
 }
 
 export function PanelEntityList<T extends { id: string }>({
@@ -141,6 +143,7 @@ export function PanelEntityList<T extends { id: string }>({
   onLoadMore,
   emptyState,
   noResultsState,
+  emptyStateClassName,
 }: Readonly<PanelEntityListProps<T>>) {
   const t = getTranslations('common');
   const hasRowMenu = !!onEdit || !!onDelete;
@@ -277,6 +280,7 @@ export function PanelEntityList<T extends { id: string }>({
       onDisplayedItemsChange={objectPanel ? reportDisplayedItems : undefined}
       emptyState={emptyState}
       noResultsState={noResultsState}
+      emptyStateClassName={emptyStateClassName}
     />
     </div>
   );

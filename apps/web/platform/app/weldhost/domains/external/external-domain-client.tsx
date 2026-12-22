@@ -24,6 +24,8 @@ import {
 import { toast } from 'sonner';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
+import { preventShiftClickTextSelection, withRangeSelected } from '@/lib/range-selection';
 import {
   useAddExternalDomain,
   useDomain,
@@ -385,6 +387,11 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
     setSelectedKeys((prev) => toggleInSet(prev, key));
   };
 
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (key) => selectedKeys.has(key),
+    setSelected: (keys, on) => setSelectedKeys((prev) => withRangeSelected(prev, keys, on)),
+  });
+
   const toggleAll = () => {
     if (!scannedRecords) return;
     setSelectedKeys((prev) => {
@@ -567,11 +574,13 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
                     return (
                       <label
                         key={key}
+                        onMouseDown={preventShiftClickTextSelection}
                         className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/20 cursor-pointer"
                       >
                         <Checkbox
                           checked={selected}
                           onCheckedChange={() => toggleRecord(key)}
+                          {...checkboxProps(key)}
                         />
                         <div className="w-16">
                           <Badge variant="outline" className="font-mono text-xs">

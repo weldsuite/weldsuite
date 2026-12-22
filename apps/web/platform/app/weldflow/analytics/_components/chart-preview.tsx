@@ -47,7 +47,26 @@ function Message({ children }: Readonly<{ children: React.ReactNode }>) {
   return <div className="flex h-72 items-center justify-center text-sm text-muted-foreground text-center px-6">{children}</div>;
 }
 
-/** Preview of the chart being built, drawn from the workspace's real data. */
+// Made-up values for the sample chart: a week that rises with a dip, and one with
+// losses for the negative bar chart.
+const SAMPLE_VALUES = [12, 19, 15, 26, 22, 31, 28];
+const SAMPLE_WITH_NEGATIVES = [12, -8, 15, -14, 22, 9, -5];
+
+/**
+ * Sample points that show what a chart type looks like before any data is picked:
+ * a week, labelled with the weekday names of the reader's language. Pie, radial and
+ * radar charts get the five working days, so the slices and rings stay readable.
+ */
+export function sampleChartPoints(chartType: string, language: string): ChartDataPoint[] {
+  const type = chartType.toLowerCase();
+  const values = type.includes('negative') ? SAMPLE_WITH_NEGATIVES : SAMPLE_VALUES;
+  const shown = type.startsWith('pie') || type.startsWith('radial') || type.startsWith('radar') ? values.slice(0, 5) : values;
+  const weekday = new Intl.DateTimeFormat(language, { weekday: 'short', timeZone: 'UTC' });
+  // 1 January 2024 is a Monday.
+  return shown.map((value, day) => ({ label: weekday.format(new Date(Date.UTC(2024, 0, 1 + day))), value }));
+}
+
+/** Preview of the chart being built, drawn from the workspace's real data (sample data until a metric is picked). */
 export function ChartPreview({
   reportId,
   query,
@@ -58,10 +77,24 @@ export function ChartPreview({
   fillArea,
   showDataLabels,
 }: Readonly<ChartPreviewProps>) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { data, isLoading, isError } = useChartPreviewData(reportId, query);
 
-  if (!query.entity || !query.metric) return <Message>{t.projects.analyticsBuilder.previewSelectData}</Message>;
+  // Before any data is picked, the chart type is drawn with sample values, so the
+  // picker's choice can be seen right away.
+  if (!query.entity || !query.metric) {
+    return (
+      <AnalyticsChartView
+        points={sampleChartPoints(chartType, language)}
+        chartType={chartType}
+        color={color}
+        showLegend={showLegend}
+        smoothCurve={smoothCurve}
+        fillArea={fillArea}
+        showDataLabels={showDataLabels}
+      />
+    );
+  }
   if (isLoading) return <Message>{t.projects.analyticsReports.loadingData}</Message>;
   if (isError) return <Message>{t.projects.analyticsBuilder.previewFailed}</Message>;
 

@@ -2,10 +2,13 @@ import { createRef } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'sonner';
 import { EN_LOCALE, NL_LOCALE } from '@weldsuite/sheets-engine';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { FormulaBar } from './formula-bar';
 import { SheetController } from './model/sheet-controller';
+
+vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 
 beforeAll(() => {
   // jsdom has no layout: the list scrolls its highlighted item into view, the bar measures text.
@@ -77,5 +80,24 @@ describe('formula bar autocomplete', () => {
     await user.type(input, '=VLOOKUP(A1; ');
     expect((await screen.findByRole('tooltip')).textContent).toBe('VLOOKUP(zoekwaarde; tabelmatrix; kolomindex_getal; [benaderen])');
     expect(boldArgument()).toBe('tabelmatrix');
+  });
+});
+
+describe('name box', () => {
+  it('goes to an address, and keeps one it does not know to be corrected', async () => {
+    const user = userEvent.setup();
+    const { controller } = renderBar();
+    const box = screen.getByRole('textbox', { name: 'Cell reference' }) as HTMLInputElement;
+    await user.click(box);
+    await user.keyboard('B7{Enter}');
+    expect(controller.selection.active).toEqual({ row: 6, col: 1 });
+    expect(toast.error).not.toHaveBeenCalled();
+
+    await user.click(box);
+    await user.keyboard('nowhere{Enter}');
+    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('nowhere'), expect.anything());
+    expect(box.value).toBe('nowhere');
+    expect(box).toHaveFocus();
+    expect(controller.selection.active).toEqual({ row: 6, col: 1 });
   });
 });

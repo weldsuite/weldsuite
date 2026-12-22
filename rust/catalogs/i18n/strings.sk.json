@@ -209,6 +209,7 @@
   "bound.pause.sender": "Doména odosielateľa už nie je pripravená na kampane: skontrolujte ju v nastaveniach odosielania a potom pokračujte",
   "call.invalidChoice": "To nie je platná voľba.",
   "call.voicemailGreeting": "Po zaznení tónu zanechajte odkaz.",
+  "drive.share.someone": "Niekto",
   "email-format.date.long": "{weekday} {d}. {month} {y}",
   "email-format.date.weekday.0": "pondelok",
   "email-format.date.weekday.1": "utorok",

@@ -156,4 +156,40 @@ describe('pivot table commands', () => {
     expect(createPivotTable(ctl, parseDataRange(ctl, 'H1:H3'), null, 'Pivot table')).toBe('noFields');
     expect(ctl.engine.workbook.sheets).toHaveLength(1);
   });
+
+  it('refuses to write over what a pivot table shows, and keeps the table', () => {
+    const ctl = make();
+    const notify = vi.fn();
+    ctl.notify = notify;
+    createPivotTable(ctl, parseDataRange(ctl, 'A1:C6'), null, 'Pivot table');
+    const before = value(ctl, 1, 1);
+    const steps = ctl.canUndo;
+
+    ctl.select(cellSelection(1, 1));
+    ctl.beginEdit({ text: 'x' });
+    expect(ctl.editing).toBeNull();
+    ctl.setInput(1, 1, 'word');
+    expect(ctl.apply({ type: 'setCells', sheetId: ctl.activeSheetId, cells: [[1, 0, { v: 'pasted' }]] })).toBe(false);
+    expect(notify).toHaveBeenCalledTimes(3);
+    expect(notify).toHaveBeenCalledWith('pivotResults');
+    expect(value(ctl, 1, 1)).toBe(before);
+    expect(ctl.canUndo).toBe(steps);
+
+    // Looking at the cell in the formula bar is no edit, and says nothing.
+    ctl.beginEdit({ origin: 'bar' });
+    expect(ctl.editing).toBeNull();
+    expect(notify).toHaveBeenCalledTimes(3);
+    // A value typed over the first cell would take the table away as well; its formula can be edited.
+    ctl.select(cellSelection(0, 0));
+    ctl.beginEdit({ text: 'x' });
+    expect(ctl.editing).toBeNull();
+    ctl.beginEdit();
+    expect(ctl.editing?.text).toContain('PIVOT(');
+    ctl.cancelEdit();
+    // Emptying that cell removes the table, and next to it anything goes.
+    ctl.setInput(1, 6, 'note');
+    expect(value(ctl, 1, 6)).toBe('note');
+    ctl.apply({ type: 'setCells', sheetId: ctl.activeSheetId, cells: [[0, 0, null]] });
+    expect(value(ctl, 1, 1)).toBeNull();
+  });
 });

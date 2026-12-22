@@ -1,7 +1,12 @@
-import { formatValue } from '@weldsuite/sheets-engine';
+import { formatCategory, formatValue } from '@weldsuite/sheets-engine';
 
-/** Status-bar number: grouped, up to 2 decimals, no trailing decimal separator for whole numbers. */
-export function formatStat(n: number, locale?: Parameters<typeof formatValue>[2]): string {
+/**
+ * Status-bar number: grouped, up to 2 decimals, no trailing decimal separator
+ * for whole numbers; or in `numFmt`, the format the added-up cells share. A
+ * sum of times goes on past 24 hours.
+ */
+export function formatStat(n: number, locale?: Parameters<typeof formatValue>[2], numFmt?: string): string {
+  if (numFmt) return formatValue(n, formatCategory(numFmt) === 'time' ? '[h]:mm' : numFmt, locale).text;
   const r = Math.round(n * 100) / 100;
   return formatValue(r, statPattern(r), locale).text;
 }

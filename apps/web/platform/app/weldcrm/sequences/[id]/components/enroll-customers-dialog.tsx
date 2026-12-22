@@ -14,6 +14,8 @@ import {
 import { Search, Loader2, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
+import { preventShiftClickTextSelection, withRangeSelected } from '@/lib/range-selection';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useEnrollCustomers } from '@/hooks/queries/use-sequences-queries';
 import { getEnrollOutcome, getEnrollSummaryParts } from './enroll-summary';
@@ -126,6 +128,11 @@ export function EnrollCustomersDialog({
     setSelectedIds(next);
   };
 
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (customerId) => selectedIds.has(customerId),
+    setSelected: (customerIds, on) => setSelectedIds((current) => withRangeSelected(current, customerIds, on)),
+  });
+
   const enrollMutation = useEnrollCustomers();
 
   const handleEnroll = async () => {
@@ -179,6 +186,7 @@ export function EnrollCustomersDialog({
     return customers.map((customer) => (
       <label
         key={customer.id}
+        onMouseDown={preventShiftClickTextSelection}
         className={cn(
           'flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-gray-50 dark:hover:bg-secondary/50 border-b last:border-b-0 border-gray-200/70 dark:border-border',
           selectedIds.has(customer.id) && 'bg-primary/5'
@@ -187,6 +195,7 @@ export function EnrollCustomersDialog({
         <Checkbox
           checked={selectedIds.has(customer.id)}
           onCheckedChange={() => handleToggle(customer.id)}
+          {...checkboxProps(customer.id)}
         />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-gray-900 dark:text-foreground truncate">

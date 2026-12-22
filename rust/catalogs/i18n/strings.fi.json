@@ -208,6 +208,7 @@
   "bound.pause.sender": "Lähettäjän verkkotunnus ei ole enää valmis kampanjoihin: tarkista se lähetysasetuksista ja jatka sitten",
   "call.invalidChoice": "Tämä ei ole kelvollinen valinta.",
   "call.voicemailGreeting": "Jätä viesti äänimerkin jälkeen.",
+  "drive.share.someone": "Joku",
   "email-format.date.long": "{weekday} {d}. {month} {y}",
   "email-format.date.weekday.0": "maanantaina",
   "email-format.date.weekday.1": "tiistaina",

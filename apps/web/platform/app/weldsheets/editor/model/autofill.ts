@@ -29,6 +29,8 @@ export interface FillOptions {
   /** Always copy (Ctrl+D, Ctrl+R); formulas still move. */
   copy?: boolean;
   locale: FormatLocale;
+  /** The sheet's row for each row of the fill, when that counts only the rows a filter shows. */
+  rowAt?: (row: number) => number;
 }
 
 /** What the k-th cell past the source (k = 1 is the next one) gets, with the source cell it repeats. */
@@ -134,13 +136,15 @@ export function autofill(
   if (!p) return null;
   const setCells: CellPatch[] = [];
   const setStyles: [number, number, string | null][] = [];
+  const rowAt = opts.rowAt ?? ((row: number) => row);
   for (let line = p.lines[0]; line <= p.lines[1]; line++) {
     const { cells, next } = p.series(line, cellAt, opts);
     for (let k = 1; k <= p.count; k++) {
       const { content, from } = next(k);
       const at = p.cellOf(line, k, from);
-      setCells.push([at.row, at.col, moveFormula(content, at.row - at.srcRow, at.col - at.srcCol)]);
-      setStyles.push([at.row, at.col, cells[from]!.style]);
+      const row = rowAt(at.row);
+      setCells.push([row, at.col, moveFormula(content, row - rowAt(at.srcRow), at.col - at.srcCol)]);
+      setStyles.push([row, at.col, cells[from]!.style]);
     }
   }
   return { setCells, setStyles };
@@ -158,7 +162,8 @@ export function lastFilled(source: Range, target: Range, line: number, cellAt: C
   const { cells, next } = p.series(l, cellAt, opts);
   const { content, from } = next(p.count);
   const at = p.cellOf(l, p.count, from);
-  return { ...cells[from]!, content: moveFormula(content, at.row - at.srcRow, at.col - at.srcCol) };
+  const rowAt = opts.rowAt ?? ((row: number) => row);
+  return { ...cells[from]!, content: moveFormula(content, rowAt(at.row) - rowAt(at.srcRow), at.col - at.srcCol) };
 }
 
 /**

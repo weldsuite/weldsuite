@@ -202,6 +202,7 @@
   "bound.pause.sender": "El domini del remitent ja no està preparat per a campanyes: comprova'l a la configuració d'enviament i després reprèn",
   "call.invalidChoice": "Aquesta opció no és vàlida.",
   "call.voicemailGreeting": "Deixa un missatge després del senyal.",
+  "drive.share.someone": "Algú",
   "email-format.date.long": "{weekday}, {d} {month} del {y}",
   "email-format.date.weekday.0": "dilluns",
   "email-format.date.weekday.1": "dimarts",

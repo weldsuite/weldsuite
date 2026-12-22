@@ -61,7 +61,11 @@ export default function ReachProspectsPage() {
   const visibleIds = useMemo(() => prospects.map((prospect) => prospect.id), [prospects]);
   const validationOptions = useValidationOptions();
   const selection = useIdSelection(visibleIds);
-  const columns = useProspectColumns({ selected: selection.selected, onToggle: selection.toggle });
+  const columns = useProspectColumns({
+    selected: selection.selected,
+    onToggle: selection.toggle,
+    checkboxProps: selection.checkboxProps,
+  });
 
   const canCreate = can('reach_prospects:create');
   const canUpdate = can('reach_prospects:update');

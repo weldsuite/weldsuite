@@ -1,9 +1,10 @@
-import { Check, ChevronDown, Copy, Loader2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ChevronLeft, Download, Globe, Link2, Loader2, Users, X } from 'lucide-react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { useUser } from '@/lib/auth';
 import { toast } from 'sonner';
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -11,16 +12,24 @@ import {
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
 import { Button } from '@weldsuite/ui/components/button';
-import { Input } from '@weldsuite/ui/components/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@weldsuite/ui/components/command';
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
+} from '@weldsuite/ui/components/combobox';
+import { CopyButton } from '@weldsuite/ui/components/copy-button';
+import { InlineError } from '@weldsuite/ui/components/error-banner';
+import { Checkbox } from '@weldsuite/ui/components/checkbox';
+import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet, FieldTitle } from '@weldsuite/ui/components/field';
+import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
+import { Textarea } from '@weldsuite/ui/components/textarea';
 import {
   Select,
   SelectContent,
@@ -34,13 +43,14 @@ import type {
   DriveSharePerson,
   DriveShareRole,
 } from '@weldsuite/core-api-client/schemas/drive-shares';
-import { DRIVE_GENERAL_ACCESS } from '@weldsuite/core-api-client/schemas/drive-shares';
+import { DRIVE_GENERAL_ACCESS, DRIVE_SHARE_MESSAGE_MAX } from '@weldsuite/core-api-client/schemas/drive-shares';
 import type { DriveFolder, UnifiedFile } from '@/lib/api/domains/welddrive';
 import { useI18n } from '@/lib/i18n/provider';
-import { copyText } from '@/lib/clipboard';
+import { publicLink } from '@/lib/workspace-url-rewrite';
 import { useWorkspaceMembers, type WorkspaceMember } from '@/hooks/queries/use-settings-queries';
 import {
   useDriveItemSharing,
+  useDrivePublicLink,
   useSetDriveGeneralAccess,
   useShareDriveItem,
   useUnshareDriveItem,
@@ -48,8 +58,6 @@ import {
 } from '@/hooks/queries/use-drive-queries';
 import {
   DriveAccessList,
-  DriveGeneralAccessLine,
-  GENERAL_ACCESS_ICON,
   PersonAvatar,
   personLabel,
 } from './drive-access-list';
@@ -66,18 +74,24 @@ export type DriveShareTarget =
    */
   | { kind: 'item'; fileId: string; name: string; link: string; recordFile?: boolean; description?: string };
 
+/** One of a module's download choices, listed under "Download as" in the dialog's Export view. */
+export interface ShareDownload {
+  label: string;
+  /** The file type's icon, before the label. */
+  icon: ReactNode;
+  onSelect: () => void;
+}
+
 interface ShareDialogProps {
   target: DriveShareTarget | null;
   onOpenChange: (open: boolean) => void;
+  downloads?: ShareDownload[];
 }
 
-function targetName(target: DriveShareTarget | null): string {
-  if (!target) return '';
-  if (target.kind === 'item') return target.name;
-  return target.kind === 'file' ? target.file.name : target.folder.name;
-}
+/** The dialog's views: the people and access, adding people, the public link, the export choices. */
+type View = 'main' | 'invite' | 'publicLink' | 'export';
 
-/** The line under the title: the module's own wording for what it shares, else the drive's for a file or folder. */
+/** Read out under the title: the module's own wording for what it shares, else the drive's for a file or folder. */
 function targetDescription(
   target: DriveShareTarget | null,
   share: { descriptionFile: string; descriptionFolder: string },
@@ -90,7 +104,7 @@ function targetLink(target: DriveShareTarget | null): string | null {
   if (!target) return null;
   if (target.kind === 'item') return target.link;
   if (target.kind === 'file') return driveItemLink(target.file);
-  return `${window.location.origin}/welddrive?folderId=${encodeURIComponent(target.folder.id)}`;
+  return publicLink(`/welddrive?folderId=${encodeURIComponent(target.folder.id)}`);
 }
 
 /** Drive's own items have sharing; a file a module keeps for a record follows that module. */
@@ -101,124 +115,241 @@ function sharingItem(target: DriveShareTarget | null): DriveItemRef | null {
   return isDriveUpload(target.file) ? { kind: 'file', id: target.file.id } : null;
 }
 
+const memberPerson = (member: WorkspaceMember): DriveSharePerson => ({
+  userId: member.userId,
+  name: member.name ?? null,
+  email: member.email ?? null,
+  picture: member.picture ?? null,
+});
+
+const memberLabel = (member: WorkspaceMember) => personLabel(memberPerson(member));
+
 /** Workspace members who can be added: active, and not already on the list. */
-function shareCandidates(members: WorkspaceMember[], sharing: DriveItemSharing | undefined, selfId: string | undefined): WorkspaceMember[] {
-  const present = new Set<string>([
-    ...(sharing?.owner ? [sharing.owner.userId] : []),
-    ...(sharing?.shares.map((s) => s.userId) ?? []),
-    ...(selfId ? [selfId] : []),
-  ]);
-  return members.filter(
-    (m) => !present.has(m.userId) && (!m.status || m.status.toUpperCase() === 'ACTIVE'),
-  );
-}
-
-function TeammatePicker({ candidates, selected, onSelect, disabled }: Readonly<{
-  candidates: WorkspaceMember[];
-  selected: WorkspaceMember | null;
-  onSelect: (member: WorkspaceMember) => void;
-  disabled?: boolean;
-}>) {
-  const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          disabled={disabled}
-          className="h-9 flex-1 min-w-0 justify-between font-normal"
-        >
-          <span className={selected ? 'truncate' : 'truncate text-muted-foreground'}>
-            {selected ? personLabel({ ...selected, name: selected.name ?? null, email: selected.email ?? null }) : t.welddrive.share.addPeople}
-          </span>
-          {/* The same arrow as the role select beside it. */}
-          <ChevronDown className="size-4 shrink-0 opacity-50" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-        <Command>
-          <CommandInput placeholder={t.welddrive.share.searchPlaceholder} />
-          <CommandList>
-            <CommandEmpty>{t.welddrive.share.noTeammates}</CommandEmpty>
-            <CommandGroup>
-              {candidates.map((member) => {
-                const person: DriveSharePerson = {
-                  userId: member.userId,
-                  name: member.name ?? null,
-                  email: member.email ?? null,
-                  picture: member.picture ?? null,
-                };
-                return (
-                  <CommandItem
-                    key={member.userId}
-                    value={`${member.name ?? ''} ${member.email ?? ''} ${member.userId}`}
-                    onSelect={() => {
-                      onSelect(member);
-                      setOpen(false);
-                    }}
-                  >
-                    <PersonAvatar person={person} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm">{personLabel(person)}</p>
-                      {member.name && member.email && (
-                        <p className="truncate text-xs text-muted-foreground">{member.email}</p>
-                      )}
-                    </div>
-                    {selected?.userId === member.userId && <Check className="h-4 w-4" />}
-                  </CommandItem>
-                );
-              })}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-function SharingBody({ item, sharing, onLeft, fromModule }: Readonly<{
-  item: DriveItemRef;
-  sharing: DriveItemSharing;
-  onLeft: () => void;
-  /** Opened from the module that keeps it (a board, a document): no talk of WeldDrive. */
-  fromModule: boolean;
-}>) {
-  const { t } = useI18n();
+function useShareCandidates(sharing: DriveItemSharing | undefined): WorkspaceMember[] {
   const { user } = useUser();
-  const { data: membersData } = useWorkspaceMembers(undefined, 100);
+  const { data } = useWorkspaceMembers(undefined, 100);
+  return useMemo(() => {
+    const present = new Set<string>([
+      ...(sharing?.owner ? [sharing.owner.userId] : []),
+      ...(sharing?.shares.map((s) => s.userId) ?? []),
+      ...(user?.id ? [user.id] : []),
+    ]);
+    return (data?.data ?? []).filter(
+      (m) => !present.has(m.userId) && (!m.status || m.status.toUpperCase() === 'ACTIVE'),
+    );
+  }, [data, sharing, user?.id]);
+}
+
+/**
+ * The row at the top of each view: back (on a view under the first), the
+ * title, and close. Both buttons are 28px around a 16px icon.
+ */
+function ViewHeader({ title, onBack }: Readonly<{ title: string; onBack?: () => void }>) {
+  const { t } = useI18n();
+  return (
+    <DialogHeader className="flex-row items-center gap-2 text-left">
+      {onBack && (
+        <Button variant="ghost" size="icon-sm" className="size-7" aria-label={t.common.actions.back} onClick={onBack}>
+          <ChevronLeft />
+        </Button>
+      )}
+      <DialogTitle className="min-w-0 flex-1 truncate" title={title}>
+        {title}
+      </DialogTitle>
+      <DialogClose asChild>
+        <Button variant="ghost" size="icon-sm" className="size-7" aria-label={t.common.actions.close}>
+          <X />
+        </Button>
+      </DialogClose>
+    </DialogHeader>
+  );
+}
+
+function CopyLink({ link }: Readonly<{ link: string }>) {
+  const { t } = useI18n();
+  return (
+    <CopyButton
+      value={link}
+      label={t.welddrive.share.copyLink}
+      showLabel
+      size="default"
+      icon={Link2}
+      copiedLabel={t.welddrive.publicLink.copied}
+      failedLabel={t.welddrive.publicLink.copyFailed}
+    />
+  );
+}
+
+/** Teammates as chips, picked from a list that opens as you type (shadcn's chips combobox). */
+function PeopleField({
+  candidates,
+  value,
+  onValueChange,
+  disabled,
+  autoFocus,
+  container,
+  onOpenChange,
+}: Readonly<{
+  candidates: WorkspaceMember[];
+  value: WorkspaceMember[];
+  onValueChange: (people: WorkspaceMember[]) => void;
+  disabled?: boolean;
+  autoFocus?: boolean;
+  /** The dialog's content, where the list opens (see `ComboboxContent`). */
+  container: HTMLElement | null;
+  onOpenChange: (open: boolean) => void;
+}>) {
+  const { t } = useI18n();
+  const ts = t.welddrive.share;
+  const anchor = useComboboxAnchor();
+  return (
+    <Combobox
+      multiple
+      autoHighlight
+      items={candidates}
+      value={value}
+      onValueChange={onValueChange}
+      itemToStringLabel={(m: WorkspaceMember) => `${m.name ?? ''} ${m.email ?? ''}`}
+      isItemEqualToValue={(a: WorkspaceMember, b: WorkspaceMember) => a.userId === b.userId}
+      onOpenChange={onOpenChange}
+      disabled={disabled}
+    >
+      {/* 28px chips, 3px from the field's border all round; the field stays 36px, as the role select beside it. */}
+      <ComboboxChips ref={anchor} className="gap-1 py-0.75 has-data-[slot=combobox-chip]:px-0.75">
+        <ComboboxValue>
+          {(people: WorkspaceMember[]) =>
+            people.map((person) => (
+              // An 18px avatar before the name, 5px in from the chip's edge as from its top and bottom.
+              <ComboboxChip
+                key={person.userId}
+                className="h-7 max-w-full gap-1.5 pl-1.25 text-sm has-data-[slot=combobox-chip-remove]:pr-0.5"
+              >
+                <PersonAvatar person={memberPerson(person)} size="small" />
+                <span className="truncate">{memberLabel(person)}</span>
+              </ComboboxChip>
+            ))
+          }
+        </ComboboxValue>
+        <ComboboxChipsInput
+          placeholder={value.length > 0 ? undefined : ts.addPeople}
+          aria-label={ts.addPeople}
+          autoFocus={autoFocus}
+          className={value.length > 0 ? 'pl-1' : undefined}
+        />
+      </ComboboxChips>
+      <ComboboxContent anchor={anchor} container={container}>
+        <ComboboxEmpty>{ts.noTeammates}</ComboboxEmpty>
+        <ComboboxList>
+          {(member: WorkspaceMember) => (
+            <ComboboxItem key={member.userId} value={member}>
+              {/* 32px, as tall as the name and email beside it. */}
+              <PersonAvatar person={memberPerson(member)} size="large" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate">{memberLabel(member)}</p>
+                {member.name && member.email && <p className="truncate text-xs text-muted-foreground">{member.email}</p>}
+              </div>
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+
+/**
+ * Who can open it besides the people listed, as a select. Under it, only
+ * when a folder above narrows it: that the folder wins.
+ */
+function GeneralAccessField({
+  sharing,
+  canManage,
+  disabled,
+  onChange,
+}: Readonly<{
+  sharing: DriveItemSharing;
+  canManage: boolean;
+  disabled: boolean;
+  onChange: (access: DriveGeneralAccess) => void;
+}>) {
+  const { t } = useI18n();
+  const ts = t.welddrive.share;
+  // Named by the role everyone in the workspace gets.
+  const labels: Record<DriveGeneralAccess, string> = {
+    workspace_edit: ts.roles.editor,
+    workspace_view: ts.roles.viewer,
+    restricted: ts.generalAccessOptions.restricted,
+  };
+  return (
+    <FieldSet>
+      <FieldLegend>{ts.generalAccess}</FieldLegend>
+      <Select
+        value={canManage ? sharing.generalAccess : sharing.effectiveGeneralAccess}
+        onValueChange={(v) => onChange(v as DriveGeneralAccess)}
+        disabled={!canManage || disabled}
+      >
+        <SelectTrigger className="w-fit" aria-label={ts.generalAccess}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent align="start">
+          {DRIVE_GENERAL_ACCESS.map((access) => (
+            <SelectItem key={access} value={access}>
+              {labels[access]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {sharing.effectiveGeneralAccess !== sharing.generalAccess && (
+        <FieldDescription className="text-amber-700 dark:text-amber-400">{ts.restrictedByFolder}</FieldDescription>
+      )}
+    </FieldSet>
+  );
+}
+
+/** The first view: add people, who has access and how, and the rows that open the other views. */
+function MainView({
+  title,
+  link,
+  item,
+  sharing,
+  loading,
+  failed,
+  container,
+  onPickerOpenChange,
+  onInvite,
+  onPublicLink,
+  onExport,
+  onLeft,
+}: Readonly<{
+  /** "Share document", or "Share folder" for a folder. */
+  title: string;
+  link: string | null;
+  item: DriveItemRef | null;
+  sharing: DriveItemSharing | undefined;
+  loading: boolean;
+  failed: boolean;
+  container: HTMLElement | null;
+  onPickerOpenChange: (open: boolean) => void;
+  onInvite: (people: WorkspaceMember[]) => void;
+  onPublicLink: () => void;
+  /** Opens the Export view; unset when the module has nothing to export. */
+  onExport?: () => void;
+  onLeft: () => void;
+}>) {
+  const { t } = useI18n();
+  const ts = t.welddrive.share;
+  const { user } = useUser();
   const share = useShareDriveItem();
   const unshare = useUnshareDriveItem();
   const setGeneralAccess = useSetDriveGeneralAccess();
-  const [selected, setSelected] = useState<WorkspaceMember | null>(null);
-  const [newRole, setNewRole] = useState<DriveShareRole>('viewer');
-
-  const canManage = sharing.accessRole !== 'viewer';
-  const candidates = useMemo(
-    () => shareCandidates(membersData?.data ?? [], sharing, user?.id),
-    [membersData, sharing, user?.id],
-  );
+  const candidates = useShareCandidates(sharing);
+  const canManage = !!sharing && sharing.accessRole !== 'viewer';
+  // Only a file that may get a public link offers the row that opens it.
+  const publicFileId = canManage && item?.kind === 'file' ? item.id : null;
+  const publicLink = useDrivePublicLink(publicFileId);
   const busy = share.isPending || unshare.isPending || setGeneralAccess.isPending;
 
-  const handleShare = () => {
-    if (!selected) return;
-    const name = personLabel({ userId: selected.userId, name: selected.name ?? null, email: selected.email ?? null });
-    share.mutate(
-      { item, userId: selected.userId, role: newRole },
-      {
-        onSuccess: () => {
-          toast.success(t.welddrive.toasts.sharedWith.replace('{name}', name));
-          setSelected(null);
-          setNewRole('viewer');
-        },
-        onError: () => toast.error(t.welddrive.toasts.failedToShare),
-      },
-    );
-  };
-
   const handleRoleChange = (person: DriveSharePerson, role: DriveShareRole) => {
+    if (!item) return;
     share.mutate(
       { item, userId: person.userId, role },
       {
@@ -229,6 +360,7 @@ function SharingBody({ item, sharing, onLeft, fromModule }: Readonly<{
   };
 
   const handleRemove = (person: DriveSharePerson) => {
+    if (!item) return;
     const leaving = person.userId === user?.id;
     unshare.mutate(
       { item, userId: person.userId },
@@ -247,7 +379,7 @@ function SharingBody({ item, sharing, onLeft, fromModule }: Readonly<{
   };
 
   const handleGeneralAccess = (generalAccess: DriveGeneralAccess) => {
-    if (generalAccess === sharing.generalAccess) return;
+    if (!item || !sharing || generalAccess === sharing.generalAccess) return;
     setGeneralAccess.mutate(
       { item, generalAccess },
       {
@@ -258,84 +390,248 @@ function SharingBody({ item, sharing, onLeft, fromModule }: Readonly<{
   };
 
   return (
-    <div className="space-y-5">
-      {canManage && (
-        <div className="flex items-center gap-2">
-          <TeammatePicker candidates={candidates} selected={selected} onSelect={setSelected} disabled={busy} />
-          <Select value={newRole} onValueChange={(v) => setNewRole(v as DriveShareRole)} disabled={busy}>
-            <SelectTrigger className="h-9 w-[110px] shrink-0" aria-label={t.welddrive.share.addPeople}>
-              {/* Only the role's name: its description is for the open list. */}
-              <SelectValue>{t.welddrive.share.roles[newRole]}</SelectValue>
-            </SelectTrigger>
-            <SelectContent align="end">
-              {(['viewer', 'editor'] as const).map((role) => (
-                <SelectItem key={role} value={role}>
-                  <div>
-                    <p>{t.welddrive.share.roles[role]}</p>
-                    <p className="text-xs text-muted-foreground">{t.welddrive.share.roleDescriptions[role]}</p>
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button className="h-9 shrink-0" onClick={handleShare} disabled={!selected || busy}>
-            {share.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
-            {t.welddrive.share.shareButton}
-          </Button>
-        </div>
-      )}
+    <>
+      <ViewHeader title={title} />
 
-      <div>
-        <p className="text-sm font-medium text-foreground mb-3">{t.welddrive.share.peopleWithAccess}</p>
-        <DriveAccessList
-          sharing={sharing}
-          editable={canManage}
-          onRoleChange={handleRoleChange}
-          onRemove={handleRemove}
-          disabled={busy}
-        />
-      </div>
+      {/* The field, the two sections and the buttons, each 28px apart. */}
+      <div className="flex flex-col gap-7">
+        {!item && <p className="text-sm text-muted-foreground">{ts.moduleFile}</p>}
+        {item && loading && <InlineSpinner />}
+        {item && failed && <InlineError>{t.welddrive.toasts.failedToUpdateAccess}</InlineError>}
+        {sharing && canManage && (
+          <PeopleField
+            candidates={candidates}
+            value={[]}
+            onValueChange={(people) => people.length > 0 && onInvite(people)}
+            disabled={busy}
+            container={container}
+            onOpenChange={onPickerOpenChange}
+          />
+        )}
+        {sharing && (
+          <FieldSet>
+            <FieldLegend>{ts.peopleWithAccess}</FieldLegend>
+            <DriveAccessList
+              sharing={sharing}
+              size="lg"
+              editable={canManage}
+              onRoleChange={handleRoleChange}
+              onRemove={handleRemove}
+              disabled={busy}
+            />
+          </FieldSet>
+        )}
+        {sharing && (
+          <GeneralAccessField
+            sharing={sharing}
+            canManage={canManage}
+            disabled={busy}
+            onChange={handleGeneralAccess}
+          />
+        )}
 
-      <div>
-        <p className="text-sm font-medium text-foreground mb-2">{t.welddrive.share.generalAccess}</p>
-        {canManage ? (
-          <div className="space-y-1.5">
-            <Select value={sharing.generalAccess} onValueChange={(v) => handleGeneralAccess(v as DriveGeneralAccess)} disabled={busy}>
-              <SelectTrigger className="h-9 w-full" aria-label={t.welddrive.share.generalAccess}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {DRIVE_GENERAL_ACCESS.map((access) => {
-                  const Icon = GENERAL_ACCESS_ICON[access];
-                  return (
-                    <SelectItem key={access} value={access}>
-                      <span className="flex items-center gap-2">
-                        <Icon className="h-4 w-4 text-muted-foreground" />
-                        {t.welddrive.share.generalAccessOptions[access]}
-                      </span>
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              {(fromModule ? t.welddrive.share.moduleAccessHints : t.welddrive.share.generalAccessHints)[sharing.generalAccess]}
-            </p>
+        {/* Done closes the window, so on a phone it is the last of the buttons under each other too. */}
+        <DialogFooter className="flex-col sm:flex-row">
+          <div className="flex flex-wrap gap-2 sm:mr-auto">
+            {link && <CopyLink link={link} />}
+            {publicLink.data?.linkable && (
+              <Button variant="outline" onClick={onPublicLink}>
+                <Globe />
+                {t.welddrive.publicLink.title}
+              </Button>
+            )}
+            {onExport && (
+              <Button variant="outline" onClick={onExport}>
+                {ts.export}
+              </Button>
+            )}
           </div>
-        ) : (
-          <DriveGeneralAccessLine access={sharing.effectiveGeneralAccess} />
-        )}
-        {/* The notes under the access read as one block: the same small gap between each line. */}
-        {sharing.effectiveGeneralAccess !== sharing.generalAccess && (
-          <p className="mt-1.5 text-xs text-amber-700 dark:text-amber-400">{t.welddrive.share.restrictedByFolder}</p>
-        )}
-        {!canManage && <p className="mt-1.5 text-xs text-muted-foreground">{t.welddrive.share.viewOnlyNote}</p>}
-        <p className="mt-1.5 text-xs text-muted-foreground">{fromModule ? t.welddrive.share.moduleAdminNote : t.welddrive.share.adminNote}</p>
+          <DialogClose asChild>
+            <Button>{ts.done}</Button>
+          </DialogClose>
+        </DialogFooter>
       </div>
+    </>
+  );
+}
 
-      {/* Outside the workspace: one file, for whoever may change it. */}
-      {canManage && item.kind === 'file' && <PublicLinkSection fileId={item.id} />}
-    </div>
+/** Export: send a link (copy it, or invite people) and the module's download choices. */
+function ExportView({
+  link,
+  audience,
+  onInvite,
+  downloads,
+  onDownloaded,
+  onBack,
+}: Readonly<{
+  link: string | null;
+  /** Who the link opens for, under Copy link. */
+  audience: string;
+  /** Opens the invite view; unset for someone who may not add people. */
+  onInvite?: () => void;
+  downloads: ShareDownload[];
+  onDownloaded: () => void;
+  onBack: () => void;
+}>) {
+  const { t } = useI18n();
+  const ts = t.welddrive.share;
+  const sendId = useId();
+  const downloadId = useId();
+  return (
+    <>
+      <ViewHeader title={ts.export} onBack={onBack} />
+      {(link || onInvite) && (
+        <Field aria-labelledby={sendId}>
+          <FieldTitle id={sendId}>{ts.sendLink}</FieldTitle>
+          <div className="flex flex-wrap gap-2">
+            {link && <CopyLink link={link} />}
+            {onInvite && (
+              <Button variant="outline" onClick={onInvite}>
+                <Users />
+                {ts.invitePeople}
+              </Button>
+            )}
+          </div>
+          {link && <FieldDescription>{audience}</FieldDescription>}
+        </Field>
+      )}
+      <Field aria-labelledby={downloadId}>
+        <FieldTitle id={downloadId}>{ts.downloadAs}</FieldTitle>
+        <div className="flex flex-col gap-2">
+          {downloads.map((option) => (
+            <Button
+              key={option.label}
+              variant="outline"
+              className="w-full justify-start"
+              onClick={() => {
+                option.onSelect();
+                onDownloaded();
+              }}
+            >
+              {option.icon}
+              {option.label}
+              <Download className="ml-auto" />
+            </Button>
+          ))}
+        </div>
+      </Field>
+    </>
+  );
+}
+
+/**
+ * Add the picked people with one role, from the field the first view handed
+ * them over in. "Notify people" (on, as in Google Docs) sends each of them an
+ * in-app notification and a push, with the message as its note.
+ */
+function InviteView({
+  title,
+  item,
+  sharing,
+  people,
+  onPeopleChange,
+  container,
+  onPickerOpenChange,
+  onBack,
+}: Readonly<{
+  /** "Share document", or "Share folder" for a folder. */
+  title: string;
+  item: DriveItemRef;
+  sharing: DriveItemSharing | undefined;
+  people: WorkspaceMember[];
+  onPeopleChange: (people: WorkspaceMember[]) => void;
+  container: HTMLElement | null;
+  onPickerOpenChange: (open: boolean) => void;
+  onBack: () => void;
+}>) {
+  const { t } = useI18n();
+  const ts = t.welddrive.share;
+  const share = useShareDriveItem();
+  const candidates = useShareCandidates(sharing);
+  const [role, setRole] = useState<DriveShareRole>('viewer');
+  const [notify, setNotify] = useState(true);
+  const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const notifyId = useId();
+
+  const send = async () => {
+    setSending(true);
+    const note = notify ? message.trim() || undefined : undefined;
+    const results = await Promise.allSettled(
+      people.map((person) => share.mutateAsync({ item, userId: person.userId, role, notify, message: note })),
+    );
+    setSending(false);
+    const added = people.filter((_, i) => results[i].status === 'fulfilled');
+    if (added.length > 0) toast.success(t.welddrive.toasts.sharedWith.replace('{name}', added.map(memberLabel).join(', ')));
+    if (added.length < people.length) {
+      toast.error(t.welddrive.toasts.failedToShare);
+      onPeopleChange(people.filter((person) => !added.includes(person)));
+      return;
+    }
+    onBack();
+  };
+
+  return (
+    <>
+      <ViewHeader title={title} onBack={onBack} />
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <PeopleField
+            candidates={candidates}
+            value={people}
+            onValueChange={onPeopleChange}
+            disabled={sending}
+            autoFocus
+            container={container}
+            onOpenChange={onPickerOpenChange}
+          />
+        </div>
+        <Select value={role} onValueChange={(v) => setRole(v as DriveShareRole)} disabled={sending}>
+          <SelectTrigger className="w-auto" aria-label={ts.roleLabel}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="end">
+            {(['viewer', 'editor'] as const).map((option) => (
+              <SelectItem key={option} value={option} description={ts.roleDescriptions[option]}>
+                {ts.roles[option]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      {/* `w-fit`: the label fills the row otherwise, and a click beside the text would tick the box. */}
+      <Field orientation="horizontal" className="w-fit">
+        <Checkbox
+          id={notifyId}
+          checked={notify}
+          onCheckedChange={(checked) => setNotify(checked === true)}
+          disabled={sending}
+        />
+        <FieldLabel htmlFor={notifyId}>{ts.notifyPeople}</FieldLabel>
+      </Field>
+      {notify && (
+        <Textarea
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          placeholder={ts.message}
+          aria-label={ts.message}
+          maxLength={DRIVE_SHARE_MESSAGE_MAX}
+          disabled={sending}
+          // Four lines to start; it grows with the note, and a long one scrolls
+          // instead of pushing the dialog off screen.
+          className="min-h-24 max-h-40"
+        />
+      )}
+      <DialogFooter>
+        <Button variant="outline" onClick={onBack} disabled={sending}>
+          {t.common.actions.cancel}
+        </Button>
+        <Button onClick={() => void send()} disabled={people.length === 0 || sending}>
+          {sending && <Loader2 className="animate-spin" />}
+          {ts.shareButton}
+        </Button>
+      </DialogFooter>
+    </>
   );
 }
 
@@ -344,86 +640,121 @@ function SharingBody({ item, sharing, onLeft, fromModule }: Readonly<{
  * or remove them, set general access, copy the in-app link, and give a file
  * a public link that opens without signing in. A folder's
  * sharing reaches everything in it. Rules: `@weldsuite/core-domain/drive-access`.
+ *
+ * Laid out like Google Docs' share dialog, in stock shadcn parts: the title
+ * ("Share document", "Share folder") with close,
+ * a field to add people that hands them over to a view of their own, People
+ * with access, General access, and a footer with Copy link, the public link
+ * and Export (when the module passes `downloads`), which open views of their
+ * own, and Done.
  */
-export function ShareDialog({ target, onOpenChange }: Readonly<ShareDialogProps>) {
+export function ShareDialog({ target: openTarget, onOpenChange, downloads }: Readonly<ShareDialogProps>) {
   const { t } = useI18n();
-  const [copied, setCopied] = useState(false);
+  const [view, setView] = useState<View>('main');
+  // Where the invite view's back arrow and Cancel return to: the view it was opened from.
+  const [inviteFrom, setInviteFrom] = useState<View>('main');
+  const [invitees, setInvitees] = useState<WorkspaceMember[]>([]);
+  // The people list opens inside the dialog; while it is open, Escape closes the list, not the dialog.
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [content, setContent] = useState<HTMLDivElement | null>(null);
+  // The dialog fades out after `target` turns null: keep showing what it shared
+  // until then, not an empty title. A new target starts on the first view.
+  const [lastTarget, setLastTarget] = useState(openTarget);
+  if (openTarget && openTarget !== lastTarget) {
+    setLastTarget(openTarget);
+    setView('main');
+    setInvitees([]);
+  }
+  const target = openTarget ?? lastTarget;
   const item = sharingItem(target);
   const { data: sharing, isLoading, isError } = useDriveItemSharing(item);
   const link = targetLink(target);
+  const title = target?.kind === 'folder' ? t.welddrive.share.titleFolder : t.welddrive.share.title;
+  const canManage = !!sharing && sharing.accessRole !== 'viewer';
+  const hasDownloads = !!downloads && downloads.length > 0;
 
-  const handleCopy = () => {
-    if (!link) return;
-    copyText(link, () => {
-      setCopied(true);
-      toast.success(t.welddrive.toasts.linkCopied);
-      setTimeout(() => setCopied(false), 2000);
-    });
+  const show = (next: View) => {
+    setView(next);
+    setInvitees([]);
+    setPickerOpen(false);
+  };
+  const invite = (people: WorkspaceMember[], from: View) => {
+    setInvitees(people);
+    setInviteFrom(from);
+    setView('invite');
+    setPickerOpen(false);
   };
 
-  const handleOpenChange = (open: boolean) => {
-    if (!open) setCopied(false);
-    onOpenChange(open);
+  const body = () => {
+    if (view === 'invite' && item) {
+      return (
+        <InviteView
+          title={title}
+          item={item}
+          sharing={sharing}
+          people={invitees}
+          onPeopleChange={setInvitees}
+          container={content}
+          onPickerOpenChange={setPickerOpen}
+          onBack={() => show(inviteFrom)}
+        />
+      );
+    }
+    if (view === 'export' && downloads && hasDownloads) {
+      return (
+        <ExportView
+          link={link}
+          audience={t.welddrive.share.linkAudience[sharing?.effectiveGeneralAccess ?? 'restricted']}
+          onInvite={item && canManage ? () => invite([], 'export') : undefined}
+          downloads={downloads}
+          onDownloaded={() => onOpenChange(false)}
+          onBack={() => show('main')}
+        />
+      );
+    }
+    if (view === 'publicLink' && item?.kind === 'file') {
+      return (
+        <>
+          <ViewHeader title={t.welddrive.publicLink.title} onBack={() => show('main')} />
+          <PublicLinkSection fileId={item.id} embedded />
+        </>
+      );
+    }
+    return (
+      <MainView
+        title={title}
+        link={link}
+        item={item}
+        sharing={sharing}
+        loading={isLoading}
+        failed={isError}
+        container={content}
+        onPickerOpenChange={setPickerOpen}
+        onInvite={(people) => invite(people, 'main')}
+        onPublicLink={() => show('publicLink')}
+        onExport={hasDownloads ? () => show('export') : undefined}
+        onLeft={() => onOpenChange(false)}
+      />
+    );
   };
 
   return (
-    <Dialog open={!!target} onOpenChange={handleOpenChange}>
-      {/* Nothing is focused on open: the first field can be the link (while the
-          sharing loads), which then opens fully selected in blue. Tab still starts in the dialog. */}
+    <Dialog open={!!openTarget} onOpenChange={onOpenChange}>
+      {/* Nothing is focused on open, so no button shows a focus ring; Tab still starts in the dialog. */}
       <DialogContent
-        className="outline-none sm:max-w-[520px]"
+        ref={setContent}
+        showCloseButton={false}
+        className="outline-none"
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           (e.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
         }}
+        onEscapeKeyDown={(e) => {
+          if (pickerOpen) e.preventDefault();
+        }}
       >
-        <DialogHeader>
-          <DialogTitle className="truncate pr-6" title={t.welddrive.share.title.replace('{name}', targetName(target))}>
-            {t.welddrive.share.title.replace('{name}', targetName(target))}
-          </DialogTitle>
-          <DialogDescription>
-            {targetDescription(target, t.welddrive.share)}
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-5 py-1">
-          {!item && target && (
-            <p className="rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5 text-sm text-muted-foreground">
-              {t.welddrive.share.moduleFile}
-            </p>
-          )}
-          {item && isLoading && (
-            <div className="flex justify-center py-6">
-              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-            </div>
-          )}
-          {item && isError && <p className="text-sm text-destructive">{t.welddrive.toasts.failedToUpdateAccess}</p>}
-          {item && sharing && <SharingBody item={item} sharing={sharing} onLeft={() => onOpenChange(false)} fromModule={target?.kind === 'item'} />}
-
-          {link && (
-            <div>
-              <p className="text-sm font-medium text-foreground mb-1.5">{t.welddrive.share.linkLabel}</p>
-              <div className="flex items-center gap-2">
-                <Input
-                  readOnly
-                  value={link}
-                  // A link longer than the field ends in "…" instead of being cut mid-word.
-                  className="h-9 text-ellipsis font-mono text-xs"
-                  onFocus={(e) => e.currentTarget.select()}
-                  aria-label={t.welddrive.share.linkLabel}
-                />
-                <Button variant="outline" className="h-9 shrink-0" onClick={handleCopy}>
-                  {copied ? <Check className="h-4 w-4 mr-1" /> : <Copy className="h-4 w-4 mr-1" />}
-                  {t.welddrive.share.copyLink}
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <DialogFooter>
-          <Button onClick={() => onOpenChange(false)}>{t.welddrive.share.done}</Button>
-        </DialogFooter>
+        <DialogDescription className="sr-only">{targetDescription(target, t.welddrive.share)}</DialogDescription>
+        {body()}
       </DialogContent>
     </Dialog>
   );

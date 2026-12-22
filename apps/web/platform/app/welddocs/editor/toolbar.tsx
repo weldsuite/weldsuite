@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   Baseline,
   Bold,
@@ -19,7 +19,6 @@ import {
   Minus,
   Pencil,
   Plus,
-  Printer,
   Redo2,
   RemoveFormatting,
   Strikethrough,
@@ -32,6 +31,7 @@ import {
   UnfoldVertical,
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
+import { stepZoom, ToolbarZoom } from '@weldsuite/ui/components/toolbar-zoom';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { useI18n } from '@/lib/i18n/provider';
 import type { DocController, EditMode } from './model/doc-controller';
@@ -46,8 +46,8 @@ const LINE_HEIGHTS = [1, 1.15, 1.5, 2];
 const MODES: EditMode[] = ['editing', 'suggesting', 'viewing'];
 const MODE_ICONS: Record<EditMode, React.ReactNode> = { editing: <Pencil />, suggesting: <FilePen />, viewing: <Eye /> };
 
-/** The row of formatting controls under the name; `end` goes on its right (the menus). */
-export function Toolbar({ controller, end }: { controller: DocController; end?: ReactNode }) {
+/** The row of formatting controls under the name, with the zoom at its right end (the menus are in the header, before the mode menu). */
+export function Toolbar({ controller }: { controller: DocController }) {
   useSyncExternalStore(controller.subscribe, controller.getVersion);
   const { t } = useI18n();
   const tt = t.welddocs.toolbar;
@@ -66,7 +66,7 @@ export function Toolbar({ controller, end }: { controller: DocController; end?: 
       aria-label={t.welddocs.title}
       onMouseDown={keepTypingFocus}
     >
-      {/* The controls scroll; the menus at the end stay in view on a narrow window. */}
+      {/* The controls scroll on a narrow window. */}
       <div className="flex h-full min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-2">
         <IconButton label={tt.undo} onClick={() => controller.undo()} disabled={ro || !controller.canUndo}>
           <Undo2 />
@@ -74,19 +74,12 @@ export function Toolbar({ controller, end }: { controller: DocController; end?: 
         <IconButton label={tt.redo} onClick={() => controller.redo()} disabled={ro || !controller.canRedo}>
           <Redo2 />
         </IconButton>
-        <IconButton label={tt.print} onClick={() => controller.setPrinting(true)}>
-          <Printer />
-        </IconButton>
-        <Menu
-          label={tt.zoom}
-          trigger={<span className="w-9 text-center text-xs">{Math.round(controller.zoom * 100)}%</span>}
-          items={ZOOMS.map((z) => ({ key: String(z), label: `${Math.round(z * 100)}%`, checked: controller.zoom === z, onSelect: () => controller.setZoom(z) }))}
-        />
         <Divider />
         <Menu
           label={tt.styles}
           disabled={ro}
-          trigger={<span className="w-24 truncate text-left text-xs">{paragraphStyle ? (ts[paragraphStyle as keyof typeof ts] ?? controller.doc.styles.get(paragraphStyle)?.name) : ''}</span>}
+          className="gap-1 pl-2 pr-1.5"
+          trigger={<span className="max-w-40 truncate text-left text-xs">{paragraphStyle ? (ts[paragraphStyle as keyof typeof ts] ?? controller.doc.styles.get(paragraphStyle)?.name) : ''}</span>}
           items={PARAGRAPH_STYLES.map((id) => ({
             key: id,
             label: <StylePreview controller={controller} id={id} label={ts[id]} />,
@@ -98,7 +91,8 @@ export function Toolbar({ controller, end }: { controller: DocController; end?: 
         <Menu
           label={tt.font}
           disabled={ro}
-          trigger={<span className="w-24 truncate text-left text-xs" style={{ fontFamily: style.font }}>{style.font}</span>}
+          className="gap-1 pl-2 pr-1.5"
+          trigger={<span className="max-w-40 truncate text-left text-xs" style={{ fontFamily: style.font }}>{style.font}</span>}
           items={FONTS.map((font) => ({ key: font, label: <span style={{ fontFamily: font }}>{font}</span>, checked: style.font === font, onSelect: () => controller.setTextStyle({ font }) }))}
         />
         <Divider />
@@ -195,7 +189,16 @@ export function Toolbar({ controller, end }: { controller: DocController; end?: 
           <RemoveFormatting />
         </IconButton>
       </div>
-      {end && <div className="flex h-full shrink-0 items-center pr-2 pl-1">{end}</div>}
+      <ToolbarZoom
+        className="pr-2"
+        zoom={controller.zoom}
+        labels={{ group: tt.zoom, zoomOut: tt.zoomOut, zoomIn: tt.zoomIn, reset: tt.zoomReset }}
+        canZoomOut={controller.zoom > ZOOMS[0]! + 0.001}
+        canZoomIn={controller.zoom < ZOOMS.at(-1)! - 0.001}
+        onZoomOut={() => controller.setZoom(stepZoom(ZOOMS, controller.zoom, -1))}
+        onZoomIn={() => controller.setZoom(stepZoom(ZOOMS, controller.zoom, 1))}
+        onReset={() => controller.setZoom(1)}
+      />
     </div>
   );
 }
@@ -234,13 +237,17 @@ export function ModeMenu({ controller }: { controller: DocController }) {
 }
 
 /**
- * A style's name in its own size, weight and font. Not in its colour: that is
- * picked for a white page (the greys of Subtitle, Heading 3–6 and Quote), and
- * is unreadable on a dark menu.
+ * A style's name in its own weight and font, sized relative to normal text.
+ * Normal text reads at the menu's own 14px, and each point a style is larger
+ * or smaller than normal moves it 0.6px (Title 23px, Heading 1 19px), so the
+ * menu stays readable without a 26pt title. Not in its colour: that is picked
+ * for a white page (the greys of Subtitle, Heading 3–6 and Quote), and is
+ * unreadable on a dark menu.
  */
 function StylePreview({ controller, id, label }: { controller: DocController; id: string; label: string }) {
   const s = controller.doc.styles.get(id);
-  const size = Math.min(20, Math.max(10, s?.text?.size ?? 11));
+  const normal = controller.doc.styles.get('normal')?.text?.size ?? 11;
+  const size = Math.round(Math.min(24, Math.max(12, 14 + ((s?.text?.size ?? normal) - normal) * 0.6)));
   return (
     <span style={{ fontSize: `${size}px`, fontWeight: s?.text?.bold ? 700 : undefined, fontStyle: s?.text?.italic ? 'italic' : undefined, fontFamily: s?.text?.font }}>
       {label}
@@ -269,7 +276,7 @@ function SizeInput({ controller, size, label, disabled }: { controller: DocContr
           commit();
         }
       }}
-      className="h-7 w-10 rounded border bg-background text-center text-xs outline-none focus:border-primary"
+      className="h-7 w-9 rounded-md bg-transparent text-center text-xs tabular-nums outline-none hover:bg-accent focus:bg-accent"
     />
   );
 }

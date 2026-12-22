@@ -17,6 +17,8 @@ import {
 } from '@weldsuite/app-api-client/schemas/reach';
 import { useSetReachCampaignMailboxes } from '@/hooks/queries/use-reach-campaign-queries';
 import { useReachMailboxes } from '@/hooks/queries/use-reach-queries';
+import { useShiftRangeSelect, type ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
+import { preventShiftClickTextSelection, withRangeSelected } from '@/lib/range-selection';
 import { Link } from '@/lib/router';
 import { MailboxStatusBadge } from '@/app/weldreach/components/engage/badges';
 import { useReachFormat } from '@/app/weldreach/components/engage/format';
@@ -65,6 +67,7 @@ function MailboxListBody({
   selected,
   readOnly,
   onToggle,
+  checkboxProps,
 }: Readonly<{
   isLoading: boolean;
   failed: boolean;
@@ -73,6 +76,8 @@ function MailboxListBody({
   selected: Set<string>;
   readOnly: boolean;
   onToggle: (id: string) => void;
+  /** Shift-click range selection on a mailbox's checkbox. */
+  checkboxProps: (id: string) => ShiftRangeCheckboxProps;
 }>) {
   const t = useTranslations();
   const note = useMailboxNote();
@@ -96,6 +101,7 @@ function MailboxListBody({
       {rows.map((mailbox) => (
         <li key={mailbox.id}>
           <label
+            onMouseDown={preventShiftClickTextSelection}
             className={
               readOnly
                 ? 'flex items-center gap-3 px-3 py-3 opacity-80'
@@ -106,6 +112,7 @@ function MailboxListBody({
               checked={selected.has(mailbox.id)}
               disabled={readOnly}
               onCheckedChange={() => onToggle(mailbox.id)}
+              {...checkboxProps(mailbox.id)}
             />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">{mailbox.email}</span>
@@ -162,6 +169,11 @@ export function MailboxesTab({
     });
   }
 
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => selected.has(id),
+    setSelected: (ids, on) => setSelected((current) => withRangeSelected(current, ids, on)),
+  });
+
   async function submit() {
     setFailure(null);
     try {
@@ -194,6 +206,7 @@ export function MailboxesTab({
           selected={selected}
           readOnly={readOnly}
           onToggle={toggle}
+          checkboxProps={checkboxProps}
         />
 
         {rows.length > 0 && (

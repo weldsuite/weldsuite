@@ -44,6 +44,10 @@ interface AgentChatInputProps {
   startActions?: ReactNode;
   /** Stacked only: buttons just before the send button. */
   endActions?: ReactNode;
+  /** Stacked only: classes for the box, for a surface that shows it differently (the AI island floats). */
+  frameClassName?: string;
+  /** Stacked only: classes for the text field, for a surface that sizes it differently. */
+  fieldClassName?: string;
   /** `@` opens the record picker; off where the text goes somewhere that cannot read record tags. */
   recordTags?: boolean;
   /** Escape in the field (when the record picker is not open). */
@@ -69,6 +73,8 @@ export function AgentChatInput({
   variant = 'inline',
   startActions,
   endActions,
+  frameClassName,
+  fieldClassName,
   recordTags = true,
   onEscape,
 }: Readonly<AgentChatInputProps>) {
@@ -144,7 +150,7 @@ export function AgentChatInput({
       rows={1}
       className={
         stacked
-          ? composerFieldClass
+          ? cn(composerFieldClass, fieldClassName)
           : 'max-h-[200px] min-h-[36px] flex-1 resize-none overflow-y-auto bg-transparent py-1.5 text-[15px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/70'
       }
     />
@@ -159,7 +165,7 @@ export function AgentChatInput({
       className={cn('w-full', className)}
     >
       {stacked ? (
-        <ComposerFrame disabled={disabled} onClick={focusField}>
+        <ComposerFrame disabled={disabled} onClick={focusField} className={frameClassName}>
           {recordTags && tags.menu}
           {field}
           <ComposerActions>
