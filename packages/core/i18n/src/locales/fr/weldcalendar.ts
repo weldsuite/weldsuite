@@ -559,6 +559,7 @@ export const weldcalendar = {
     discard: 'Abandonner',
     errorAddressRequired: 'Veuillez indiquer une adresse pour les rendez-vous en personne',
     errorSlugEmpty: 'Le slug d’URL ne peut pas être vide',
+    slugTaken: 'Une autre page de réservation active utilise déjà ce lien',
     searchTimezonePlaceholder: 'Rechercher un fuseau horaire...',
     locationWeldMeet: 'WeldMeet',
     locationPhoneCall: 'Appel téléphonique',

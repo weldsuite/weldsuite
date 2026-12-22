@@ -118,9 +118,7 @@ export const welddata = {
     phoneFinderTitle: 'Telefoonnummer zoeken via website',
     phoneFinderHint:
       'Leest de eigen website van het bedrijf (op basis van het domein) en haalt een openbaar vermeld zakelijk telefoonnummer op. Gratis, en geeft alleen een nummer terug dat daadwerkelijk op de site staat — nooit een gok. Vereist een domein op de lead.',
-    phoneFinderWebFallback: 'Zoek op het web als het niet op de website staat',
-    phoneFinderWebFallbackHint:
-      'Wanneer de website geen nummer bevat, wordt als terugval een webzoekopdracht uitgevoerd. Gebruikt credits per zoekopdracht en de resultaten zijn een beste inschatting (gemarkeerd als niet-geverifieerd).',
+    phoneFinderNoWebSearch: 'Er wordt niet op het web gezocht: een lead zonder nummer op de website blijft leeg.',
     prompt: 'Prompt',
     promptPlaceholder: 'Schrijf een samenvatting van één regel over {{companyName}} ({{domain}})',
     promptHint: 'Voeg rijwaarden in met {{tokens}}, bijv. {{name}}, {{companyName}}, {{title}}, {{industry}}, {{domain}}. Verwijs naar een andere kolom met zijn naam.',
@@ -152,6 +150,9 @@ export const welddata = {
     statusError: 'Mislukt',
     empty: '—',
     nothingFound: 'Niets gevonden',
+    phoneNoDomain: 'Geen bedrijfsdomein',
+    phoneNoNumber: 'Geen nummer op de website',
+    phoneNoNumberNoSearch: 'Geen nummer op de website. Zoeken op het web is niet beschikbaar.',
     create: 'Kolom aanmaken',
     save: 'Opslaan',
   },

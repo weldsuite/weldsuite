@@ -47,6 +47,8 @@ import {
 import { cn } from '@/lib/utils';
 import { useCreateBookingPage } from '@/hooks/queries/use-calendar-queries';
 import type { BookingDateOverride, WeeklyAvailability, TimeRange } from '@/hooks/queries/use-calendar-queries';
+import { toast } from 'sonner';
+import { isSlugTakenError } from '../../lib/booking-slug';
 import { findAvailabilityProblem } from '@weldsuite/core-api-client/schemas/booking-pages';
 import type { AvailabilityProblem } from '@weldsuite/core-api-client/schemas/booking-pages';
 import { WEEK_STARTS_ON, useTimeFormat } from '../../lib/calendar-format';
@@ -512,8 +514,9 @@ export function BookingPageEditor({ mode = 'create', bookingPageId, initialData 
       await persistBookingPage();
       savedRef.current = true;
       proceed?.();
-    } catch {
-      // mutation already toasts; keep dialog open so the user can retry / discard
+    } catch (error) {
+      // Keep the dialog open so the user can retry / discard.
+      if (isSlugTakenError(error)) toast.error(t.bookingDetail.slugTaken);
     }
   };
 

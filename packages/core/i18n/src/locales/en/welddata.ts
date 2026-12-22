@@ -118,9 +118,7 @@ export const welddata = {
     phoneFinderTitle: 'Find phone number from website',
     phoneFinderHint:
       "Reads the company's own website (from its domain) and extracts a publicly-listed business phone number. Free, and only returns a number the site actually lists — never a guess. Needs a domain on the lead.",
-    phoneFinderWebFallback: 'Search the web if not on the website',
-    phoneFinderWebFallbackHint:
-      'When the website has no number, run a web search as a fallback. Uses credits per lookup, and results are best-effort (flagged unverified).',
+    phoneFinderNoWebSearch: "The web isn't searched: a lead whose website lists no number stays empty.",
     prompt: 'Prompt',
     promptPlaceholder: 'Write a one-line summary of {{companyName}} ({{domain}})',
     promptHint: 'Insert row values with {{tokens}}, e.g. {{name}}, {{companyName}}, {{title}}, {{industry}}, {{domain}}. Reference another column by its name.',
@@ -152,6 +150,9 @@ export const welddata = {
     statusError: 'Failed',
     empty: '—',
     nothingFound: 'Nothing found',
+    phoneNoDomain: 'No company domain',
+    phoneNoNumber: 'No number on the website',
+    phoneNoNumberNoSearch: "No number on the website. Web search isn't available.",
     create: 'Create column',
     save: 'Save',
   },

@@ -5,16 +5,21 @@
  */
 
 import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { ApiError } from '@weldsuite/api-client';
 
 const navigate = vi.hoisted(() => vi.fn());
+const blocker = vi.hoisted(() => ({ proceed: vi.fn(), reset: vi.fn(), status: 'idle' }));
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigate,
-  useBlocker: () => ({ proceed: undefined, reset: undefined, status: 'idle' }),
+  useBlocker: () => blocker,
 }));
+const createPage = vi.hoisted(() => vi.fn());
 vi.mock('@/hooks/queries/use-calendar-queries', () => ({
-  useCreateBookingPage: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCreateBookingPage: () => ({ mutateAsync: createPage, isPending: false }),
 }));
+const toastError = vi.hoisted(() => vi.fn());
+vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn() } }));
 vi.mock('@/components/entity-list', () => ({ FilterPills: () => null }));
 // The week preview reads the 12h/24h preference; undefined means 12h.
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
@@ -34,6 +39,7 @@ beforeAll(() => {
 beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
+  blocker.status = 'idle';
 });
 
 const storedPage = {
@@ -127,6 +133,16 @@ describe('BookingPageEditor settings', () => {
       dateOverrides: [{ date: '2026-12-24', slots: [] }],
       maxBookingsPerDay: null,
     });
+  });
+
+  it('says that the link is taken when saving on the way out fails', async () => {
+    blocker.status = 'blocked';
+    createPage.mockRejectedValue(new ApiError('taken', 409, { error: { code: 'SLUG_TAKEN' } }));
+    render(<BookingPageEditor mode="create" />);
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith('Another active booking page already uses this link'));
+    expect(blocker.proceed).not.toHaveBeenCalled();
   });
 
   it('blocks Continue while an adjusted date ends before it starts', () => {

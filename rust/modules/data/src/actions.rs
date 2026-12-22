@@ -503,27 +503,22 @@ async fn phone_finder(ctx: &ActionContext<'_>) -> Result<ActionResult, String> {
             }
         }
     }
-    let fallback = ctx
-        .config_value("webSearchFallback")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
-    if fallback && !company.is_empty() {
-        tracing::warn!(
-            "[ai] AI is currently unavailable — skipping phone-finder web-search fallback for \"{company}\""
-        );
-        return Ok(ActionResult::of(
-            "",
-            json!({ "source": "web", "found": false, "verified": false, "unavailable": true }),
-        ));
-    }
     if domain.is_empty() && company.is_empty() {
         return Err(
             "No company domain or name on this lead to find a phone number from".to_owned(),
         );
     }
+    // The website is the only source: there is no web search to fall back on
+    // (a column's `webSearchFallback` is kept and ignored). `reason` is what
+    // the grid says about the empty cell.
+    let reason = if domain.is_empty() {
+        "no_domain"
+    } else {
+        "not_on_website"
+    };
     Ok(ActionResult::of(
         "",
-        json!({ "source": "website", "found": false }),
+        json!({ "source": "website", "found": false, "reason": reason }),
     ))
 }
 
@@ -804,6 +799,35 @@ mod tests {
             ai,
         };
         run_action("ai", &ctx).await
+    }
+
+    #[tokio::test]
+    async fn an_empty_phone_cell_says_why() {
+        let keys = ActionKeys::default();
+        let http = weldsuite_ai::FakeProvider::new().outbound();
+        let siblings = HashMap::new();
+        // Columns saved with the web-search option ran it as ticked.
+        let config = json!({ "webSearchFallback": true });
+        for (lead, reason) in [
+            (json!({ "domain": "acme.test" }), "not_on_website"),
+            (json!({ "companyName": "Acme" }), "no_domain"),
+        ] {
+            let ctx = ActionContext {
+                keys: &keys,
+                http: &http,
+                pages: &NoPages,
+                config: &config,
+                lead: &lead,
+                siblings: &siblings,
+                ai: None,
+            };
+            let result = run_action("phone_finder", &ctx).await.expect("done");
+            assert_eq!(result.value, "");
+            assert_eq!(
+                result.data,
+                Some(json!({ "source": "website", "found": false, "reason": reason }))
+            );
+        }
     }
 
     #[tokio::test]

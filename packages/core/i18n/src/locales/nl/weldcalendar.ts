@@ -596,6 +596,7 @@ export const weldcalendar = {
       discard: 'Verwijderen',
       errorAddressRequired: 'Geef een adres op voor persoonlijke afspraken',
       errorSlugEmpty: 'URL-slug mag niet leeg zijn',
+      slugTaken: 'Een andere actieve boekingspagina gebruikt deze link al',
       searchTimezonePlaceholder: 'Tijdzone zoeken...',
       locationWeldMeet: 'WeldMeet',
       locationPhoneCall: 'Telefoongesprek',

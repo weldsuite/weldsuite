@@ -14,6 +14,7 @@
 )]
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use axum::Router;
 use axum::body::{Body, to_bytes};
@@ -138,12 +139,15 @@ fn tenant() -> Option<PgPool> {
 }
 
 /// A fresh id: ids are varchar(30), so `prefix` is at most 13 characters
-/// (an underscore and up to 16 hex digits follow).
+/// (an underscore and up to 16 hex digits follow). Tests run side by side and
+/// may read the clock at the same instant, so a counter goes with it.
 fn fresh(prefix: &str) -> String {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .expect("clock")
-        .as_nanos();
+        .as_nanos()
+        + u128::from(NEXT.fetch_add(1, Ordering::Relaxed)) * 1_000_000_000;
     format!("{prefix}_{nanos:x}")
 }
 

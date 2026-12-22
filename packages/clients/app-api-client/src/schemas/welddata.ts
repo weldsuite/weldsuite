@@ -315,8 +315,8 @@ export type EmailFinderColumnConfig = z.infer<typeof emailFinderColumnConfigSche
 
 /** Phone-finder action — resolves a publicly-listed business phone number.
  * `website` reads the company's own site (from its domain); no prompt.
- * `webSearchFallback` widens coverage: if the website yields nothing, run a
- * grounded web search (opt-in — uses credits, result flagged unverified). */
+ * `webSearchFallback` is what columns saved with a web-search option carry;
+ * there is no web search, so it only words the grid's empty cell. */
 export const phoneFinderColumnConfigSchema = z.object({
   type: z.literal('phone_finder'),
   source: z.enum(PHONE_FINDER_SOURCES).default('website'),

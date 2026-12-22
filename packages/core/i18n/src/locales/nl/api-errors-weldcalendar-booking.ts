@@ -1,4 +1,4 @@
-// The public booking portal's API error messages (rust/modules/calendar/src/public.rs),
+// The booking pages' and public booking portal's API error messages (rust/modules/calendar/src),
 // merged with the other api-errors*.ts by scripts/rust-i18n.ts.
 export const apiErrors: Record<string, string> = {
   "Please check your details and try again.":
@@ -15,4 +15,6 @@ export const apiErrors: Record<string, string> = {
     "Afspraken maken is op dit moment niet beschikbaar.",
   "This link is no longer valid.":
     "Deze link is niet meer geldig.",
+  "Another active booking page already uses this booking link. Choose a different one.":
+    "Een andere actieve boekingspagina gebruikt deze boekingslink al. Kies een andere.",
 };
