@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, Banknote, CalendarClock, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ArrowRight, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -18,6 +18,7 @@ import { useDeleteHrPaySchedule, useHrPayrollEmployers, useHrPayrollSchedules } 
 import { errorMessage, formatDate } from '@/app/weldhr/components/shared';
 import { ScheduleDialog } from '@/app/weldhr/payroll/components/schedule-dialog';
 import { periodRange } from '@/app/weldhr/payroll/lib/format';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
@@ -38,6 +39,62 @@ export function PaySchedulesTab() {
 
   const employerList = employers ?? [];
 
+  const columns: ListTableColumn<HrPaySchedule>[] = [
+    {
+      id: 'name',
+      header: t('weldhr.payroll.settings.schedules.name'),
+      width: 'min-w-[200px] flex-1',
+      cell: (schedule) => (
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
+            <span className="truncate">{schedule.name}</span>
+            {!schedule.isActive && <Badge variant="secondary">{t('weldhr.payroll.settings.employers.inactive')}</Badge>}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            {employerList.find((employer) => employer.id === schedule.employerId)?.name ?? '—'} ·{' '}
+            {t('weldhr.payroll.settings.employers.employeeCount', { count: schedule.employeeCount })}
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: 'frequency',
+      header: t('weldhr.payroll.settings.schedules.frequency'),
+      width: 'w-[130px]',
+      cell: (schedule) => <Badge variant="outline">{t(`weldhr.payroll.frequency.${schedule.frequency}`)}</Badge>,
+    },
+    {
+      id: 'payDate',
+      header: t('weldhr.payroll.settings.schedules.payDateRule'),
+      width: 'min-w-[200px] flex-1',
+      cell: (schedule) => (
+        <div className="min-w-0">
+          <p className="truncate text-sm">{payDateRuleText(schedule, t)}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {schedule.nextPeriod
+              ? t('weldhr.payroll.settings.schedules.nextPeriod', {
+                  period: periodRange(schedule.nextPeriod.start, schedule.nextPeriod.end),
+                  payDate: formatDate(schedule.nextPeriod.payDate),
+                })
+              : t('weldhr.payroll.settings.schedules.noNextPeriod')}
+          </p>
+        </div>
+      ),
+    },
+  ];
+
+  const actions: ListTableAction<HrPaySchedule>[] = [
+    { id: 'edit', label: t('weldhr.common.edit'), icon: Pencil, onClick: (schedule) => setScheduleDialog({ schedule }) },
+    {
+      id: 'delete',
+      label: t('weldhr.common.delete'),
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      onClick: (schedule) => setDeleteSchedule(schedule),
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <ErrorBanner error={error ? errorMessage(error, t('weldhr.payroll.settings.loadFailed')) : null} />
@@ -48,7 +105,7 @@ export function PaySchedulesTab() {
           <Button asChild size="sm" variant="outline">
             <Link to="/settings/entities" search={{ tab: 'employers' }}>
               {t('weldhr.payroll.settings.employers.manage')}
-              <ArrowRight className="ml-1.5 h-4 w-4" />
+              <ArrowRight />
             </Link>
           </Button>
         }
@@ -61,28 +118,32 @@ export function PaySchedulesTab() {
         action={
           employerList.length > 0 && (
             <Button size="sm" onClick={() => setScheduleDialog({})}>
-              <Plus className="mr-1.5 h-4 w-4" />
+              <Plus />
               {t('weldhr.payroll.settings.schedules.add')}
             </Button>
           )
         }
       >
         <ErrorBanner error={schedulesError ? errorMessage(schedulesError, t('weldhr.payroll.settings.loadFailed')) : null} />
-        {employerList.length === 0 && <EmptyText>{t('weldhr.payroll.settings.schedules.needEmployer')}</EmptyText>}
-        {employerList.length > 0 && (schedules ?? []).length === 0 && <EmptyText>{t('weldhr.payroll.settings.schedules.empty')}</EmptyText>}
-        {(schedules ?? []).length > 0 && (
-          <ul className="divide-y">
-            {(schedules ?? []).map((schedule) => (
-              <ScheduleRow
-                key={schedule.id}
-                schedule={schedule}
-                employerName={employerList.find((employer) => employer.id === schedule.employerId)?.name ?? '—'}
-                onEdit={() => setScheduleDialog({ schedule })}
-                onDelete={() => setDeleteSchedule(schedule)}
-              />
-            ))}
-          </ul>
-        )}
+        <ListTable
+          columns={columns}
+          data={schedules ?? []}
+          // Framed like the other settings lists, and kept as a table (frame and
+          // column headers) with one line inside when there is nothing to list.
+          className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+          rowKey={(schedule) => schedule.id}
+          rowLabel={(schedule) => schedule.name}
+          onRowClick={(schedule) => setScheduleDialog({ schedule })}
+          actions={actions}
+          emptyMessage={
+            <span className="text-sm">
+              {employerList.length === 0
+                ? t('weldhr.payroll.settings.schedules.needEmployer')
+                : t('weldhr.payroll.settings.schedules.empty')}
+            </span>
+          }
+          headerWhenEmpty
+        />
       </SectionCard>
 
       {scheduleDialog && <ScheduleDialog schedule={scheduleDialog.schedule} employers={employerList} onClose={() => setScheduleDialog(null)} />}
@@ -109,50 +170,11 @@ export function PaySchedulesTab() {
   );
 }
 
-function ScheduleRow({
-  schedule,
-  employerName,
-  onEdit,
-  onDelete,
-}: Readonly<{ schedule: HrPaySchedule; employerName: string; onEdit: () => void; onDelete: () => void }>) {
-  const t = useTranslations();
-  const rule = schedule.payDateRule;
-  let ruleText = t('weldhr.payroll.settings.schedules.ruleSummary.last_business_day');
-  if (rule.kind === 'day_of_month') ruleText = t('weldhr.payroll.settings.schedules.ruleSummary.day_of_month', { day: rule.day });
-  else if (rule.kind === 'offset_after_end') ruleText = t('weldhr.payroll.settings.schedules.ruleSummary.offset_after_end', { days: rule.days });
+type Translate = ReturnType<typeof useTranslations>;
 
-  return (
-    <li className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-      <div className="flex min-w-0 items-start gap-3">
-        <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
-        <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
-            {schedule.name}
-            <Badge variant="outline">{t(`weldhr.payroll.frequency.${schedule.frequency}`)}</Badge>
-            {!schedule.isActive && <Badge variant="secondary">{t('weldhr.payroll.settings.employers.inactive')}</Badge>}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {employerName} · {ruleText} · {t('weldhr.payroll.settings.employers.employeeCount', { count: schedule.employeeCount })}
-          </p>
-          <p className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Banknote className="h-3 w-3" />
-            {schedule.nextPeriod
-              ? t('weldhr.payroll.settings.schedules.nextPeriod', {
-                  period: periodRange(schedule.nextPeriod.start, schedule.nextPeriod.end),
-                  payDate: formatDate(schedule.nextPeriod.payDate),
-                })
-              : t('weldhr.payroll.settings.schedules.noNextPeriod')}
-          </p>
-        </div>
-      </div>
-      <div className="flex items-center gap-1">
-        <Button size="icon" variant="ghost" className="h-8 w-8" aria-label={t('weldhr.common.edit')} onClick={onEdit}>
-          <Pencil className="h-4 w-4" />
-        </Button>
-        <Button size="icon" variant="ghost" className="h-8 w-8" aria-label={t('weldhr.common.delete')} onClick={onDelete}>
-          <Trash2 className="h-4 w-4" />
-        </Button>
-      </div>
-    </li>
-  );
+function payDateRuleText(schedule: HrPaySchedule, t: Translate): string {
+  const rule = schedule.payDateRule;
+  if (rule.kind === 'day_of_month') return t('weldhr.payroll.settings.schedules.ruleSummary.day_of_month', { day: rule.day });
+  if (rule.kind === 'offset_after_end') return t('weldhr.payroll.settings.schedules.ruleSummary.offset_after_end', { days: rule.days });
+  return t('weldhr.payroll.settings.schedules.ruleSummary.last_business_day');
 }

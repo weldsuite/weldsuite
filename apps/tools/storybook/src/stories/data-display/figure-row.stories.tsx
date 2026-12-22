@@ -128,3 +128,43 @@ export const Picking: Story = {
     ),
   ],
 };
+
+/**
+ * `size="large"`: figures read from across a room, as on the WeldDesk
+ * wallboard. Tones colour a breach red and a risk amber.
+ */
+export const Large: Story = {
+  name: 'Large (wallboard)',
+  args: {
+    size: 'large',
+    items: [
+      { key: 'open', label: 'Open', value: '24' },
+      { key: 'unassigned', label: 'Unassigned', value: '7' },
+      { key: 'breached', label: 'SLA breached', value: '2', tone: 'destructive' },
+      { key: 'atRisk', label: 'SLA at risk', value: '3', tone: 'warning' },
+    ],
+  },
+};
+
+/** `columns={3}`: six figures in half of a dashboard, two rows of three. */
+export const ThreeAcross: Story = {
+  name: 'Three across',
+  args: {
+    columns: 3,
+    items: [
+      { key: 'waiting', label: 'Calls waiting', value: '1', tone: 'warning' },
+      { key: 'longest', label: 'Longest wait', value: '0:18' },
+      { key: 'agents', label: 'Agents taking calls', value: '4' },
+      { key: 'answered', label: 'Answered today', value: '7' },
+      { key: 'missed', label: 'Missed today', value: '2' },
+      { key: 'abandoned', label: 'Abandoned today', value: '2' },
+    ],
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 560 }}>
+        <Story />
+      </div>
+    ),
+  ],
+};

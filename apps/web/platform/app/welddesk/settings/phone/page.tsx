@@ -6,13 +6,12 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Loader2, Pencil, Phone } from 'lucide-react';
+import { Loader2, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { InfoBanner } from '@weldsuite/ui/components/info-banner';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Link } from '@/lib/router';
 import { getTranslations } from '@/lib/i18n';
@@ -31,6 +30,9 @@ import { PhoneRouteEditor } from './phone-route-editor';
 import { SipTrunksSection } from './sip-trunks/sip-trunks-section';
 import { summarizeRoute } from './phone-route-summary';
 import { SettingsTabListSkeleton } from '@/app/settings/apps/skeletons';
+
+// How calls ring, take calls, voicemail and metering are explained in the guide.
+const HELP_URL = 'https://help.weldsuite.eu/welddesk/phone-channel';
 
 export function PhoneSettingsClient() {
   const i18n = getTranslations('helpdesk');
@@ -71,6 +73,66 @@ export function PhoneSettingsClient() {
     }
   };
 
+  const nameOf = (number: DeskPhoneNumber) => number.displayName || number.phoneNumber;
+
+  const columns: ListTableColumn<DeskPhoneNumber>[] = [
+    {
+      id: 'number',
+      header: t.list.columns.number,
+      width: 'w-[220px]',
+      cell: (number) => (
+        <div className="min-w-0 space-y-0.5">
+          <p className="truncate text-sm font-medium">{nameOf(number)}</p>
+          {(number.displayName || number.sipTrunkId) && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {number.displayName && <span className="text-xs tabular-nums text-muted-foreground">{number.phoneNumber}</span>}
+              {number.sipTrunkId && (
+                <SoftBadge tone="neutral" data-testid="phone-number-trunk">
+                  {trunkLabels.viaTrunk.replace('{name}', trunkNames.get(number.sipTrunkId) ?? trunkLabels.ownSystem)}
+                </SoftBadge>
+              )}
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      id: 'route',
+      header: t.list.columns.route,
+      width: 'min-w-[200px] flex-1',
+      cell: (number) => (
+        <p className="text-sm text-muted-foreground" data-testid="phone-route-summary">
+          {summarizeRoute(routeByNumber.get(number.id), lookups, t.summary)}
+        </p>
+      ),
+    },
+  ];
+
+  const actions: ListTableAction<DeskPhoneNumber>[] = [
+    { id: 'edit', label: t.list.edit, icon: Pencil, onClick: (number) => setEditing(number) },
+  ];
+
+  // An empty list stays a quiet table: one muted line, with where numbers come from.
+  const emptyMessage = (
+    <span className="text-sm">
+      {tp.emptyTitle}.{' '}
+      {
+        // Where numbers can't be bought or ported, don't send people to buy one.
+        isFeatureAvailable('phone-number-purchase') ? (
+          <>
+            {tp.provisionPrefix}{' '}
+            <Link href="/settings/apps/phone-numbers" className="underline underline-offset-2">
+              {tp.phoneNumbersLink}
+            </Link>
+            {tp.provisionSuffix}
+          </>
+        ) : (
+          tp.provisionUnavailable
+        )
+      }
+    </span>
+  );
+
   let body: React.ReactNode;
   if (numbers.isLoading || routes.isLoading) {
     body = <SettingsTabListSkeleton header={false} />;
@@ -84,92 +146,56 @@ export function PhoneSettingsClient() {
         }}
       />
     );
-  } else if (!listed || listed.length === 0) {
-    body = (
-      <EmptyState
-        icon={Phone}
-        title={tp.emptyTitle}
-        description={
-          // Where numbers can't be bought or ported, don't send people to buy one.
-          isFeatureAvailable('phone-number-purchase') ? (
-            <>
-              {tp.provisionPrefix}{' '}
-              <Link href="/settings/apps/phone-numbers" className="underline underline-offset-2">
-                {tp.phoneNumbersLink}
-              </Link>
-              {tp.provisionSuffix}
-            </>
-          ) : (
-            tp.provisionUnavailable
-          )
-        }
-      />
-    );
   } else {
     body = (
-      <ul className="divide-y rounded-lg border" data-testid="phone-number-list">
-        {listed.map((number) => {
-          const name = number.displayName || number.phoneNumber;
-          return (
-            <li key={number.id} className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap" data-testid="phone-number-row">
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="truncate font-medium">{name}</span>
-                  {number.displayName && <span className="text-sm text-muted-foreground">{number.phoneNumber}</span>}
-                  {number.sipTrunkId && (
-                    <SoftBadge tone="neutral" data-testid="phone-number-trunk">
-                      {trunkLabels.viaTrunk.replace('{name}', trunkNames.get(number.sipTrunkId) ?? trunkLabels.ownSystem)}
-                    </SoftBadge>
-                  )}
-                </div>
-                <p className="text-sm text-muted-foreground" data-testid="phone-route-summary">
-                  {summarizeRoute(routeByNumber.get(number.id), lookups, t.summary)}
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setEditing(number)}
-                aria-label={t.list.editFor.replace('{name}', name)}
-              >
-                <Pencil className="mr-1.5 h-4 w-4" />
-                {t.list.edit}
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
+      <div data-testid="phone-number-list">
+        <ListTable
+          columns={columns}
+          data={listed ?? []}
+          // Framed like the other settings lists, and kept as a table (frame and
+          // column headers) with one line inside when there is nothing to list.
+          className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+          rowKey={(number) => number.id}
+          onRowClick={(number) => setEditing(number)}
+          rowLabel={(number) => t.list.editFor.replace('{name}', nameOf(number))}
+          actions={actions}
+          emptyMessage={emptyMessage}
+          headerWhenEmpty
+        />
+      </div>
     );
   }
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-6" data-testid="phone-settings">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
+      <div className="space-y-6" data-testid="phone-settings">
+        {/* The buttons share the title's row, so the description has the full
+            width and stays on one line. */}
+        <div>
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <h1 className="text-2xl font-semibold tracking-tight">{tp.title}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{tp.description}</p>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/settings/apps/welddesk/voice-agents">{tp.voiceAgents}</Link>
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => void runSync()} disabled={sync.isPending}>
+                {sync.isPending && <Loader2 className="animate-spin" />}
+                {tp.syncNumbers}
+              </Button>
+            </div>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" asChild>
-              <Link href="/settings/apps/welddesk/voice-agents">{tp.voiceAgents}</Link>
-            </Button>
-            <Button variant="outline" onClick={() => void runSync()} disabled={sync.isPending}>
-              {sync.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {tp.syncNumbers}
-            </Button>
-          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {tp.description}{' '}
+            <a
+              href={HELP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-foreground underline underline-offset-2 hover:no-underline"
+            >
+              {tp.helpLink}
+            </a>
+          </p>
         </div>
-
-        <InfoBanner variant="info" title={t.banner.title}>
-          <ul className="list-disc space-y-1 pl-5" data-testid="phone-ring-help">
-            <li>{t.banner.ring}</li>
-            <li>{t.banner.takeCalls}</li>
-            <li>{t.banner.voicemail}</li>
-            <li>{t.banner.metering}</li>
-            <li>{t.banner.voice}</li>
-          </ul>
-        </InfoBanner>
 
         {body}
 

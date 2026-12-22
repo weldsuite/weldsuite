@@ -1547,6 +1547,15 @@ fn slides_public(state: &AppState) -> Router<AppState> {
     )
 }
 
+/// `/public/booking/*`: the booking portal's routes (`book.<domain>`), ahead
+/// of the session. Empty where calendar is not mounted.
+fn calendar_public(state: &AppState) -> Router<AppState> {
+    if !mounts("calendar") {
+        return Router::new();
+    }
+    weldsuite_calendar::public_router(calendar_state(state))
+}
+
 fn meet_public(state: &AppState) -> Router<AppState> {
     if !mounts("meet") {
         return Router::new();
@@ -1809,11 +1818,29 @@ pub(crate) fn calendar_state(state: &AppState) -> weldsuite_calendar::CalendarSt
         "APP_URL",
         "GOOGLE_CALENDAR_CLIENT_ID",
         "GOOGLE_CALENDAR_CLIENT_SECRET",
+        // The public booking routes: the manage token's key, the links in the
+        // mail, and the sender's address (which `mail.rs` has always read).
+        "INTERNAL_API_SECRET",
+        "MEETING_PORTAL_URL",
+        "BOOKING_PORTAL_URL",
+        "PLATFORM_URL",
+        "SYSTEM_EMAIL_FROM",
     ] {
         if let Ok(value) = std::env::var(name) {
             env.insert(name.to_owned(), value);
         }
     }
+    let workspaces = Arc::clone(&state.workspaces);
+    let tenants: weldsuite_calendar::TenantDatabases = Arc::new(move |reference: String| {
+        let workspaces = Arc::clone(&workspaces);
+        Box::pin(async move {
+            workspaces
+                .tenant(&reference)
+                .await
+                .map(|tenant| tenant.db)
+                .map_err(|error| error.to_string())
+        })
+    });
     weldsuite_calendar::CalendarState {
         events: state.infra.events.clone(),
         google: Some(Arc::clone(GOOGLE.get_or_init(|| {
@@ -1825,6 +1852,8 @@ pub(crate) fn calendar_state(state: &AppState) -> weldsuite_calendar::CalendarSt
         // ([`deployment_outbound`]).
         outbound: deployment_outbound(state),
         cache: state.infra.cache.clone(),
+        tenants: Some(tenants),
+        trusted_proxies: state.trusted_proxies,
     }
 }
 
@@ -2228,6 +2257,7 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
         .merge(desk_public(state))
         .merge(call_public(state))
         .merge(meet_public(state))
+        .merge(calendar_public(state))
         .merge(chat_public(state))
         .merge(bound_public(state))
         .merge(books::public(state))

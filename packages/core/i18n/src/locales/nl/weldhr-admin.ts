@@ -36,7 +36,6 @@ export const weldhrAdmin = {
       color: 'Kleur',
       employeeCount: 'Medewerkers',
       emptyTitle: 'Nog geen afdelingen',
-      emptyDescription: 'Voeg je eerste afdeling toe om de organisatie in te richten.',
       deleteTitle: 'Afdeling verwijderen?',
       deleteDescription:
         '"{name}" verwijderen? Medewerkers in deze afdeling behouden hun toewijzing, maar verliezen de koppeling met de afdeling.',
@@ -67,7 +66,6 @@ export const weldhrAdmin = {
       includeInactive: 'Inclusief inactief',
       archivedInstead: '"{name}" heeft aanvragen in de geschiedenis, en is daarom gearchiveerd in plaats van verwijderd.',
       emptyTitle: 'Nog geen verloftypes',
-      emptyDescription: 'Voeg een verloftype toe, zoals vakantie of ziekteverlof, om aanvragen bij te houden.',
       deleteTitle: 'Verloftype verwijderen?',
       deleteDescription: '"{name}" verwijderen? Als er aanvragen in de geschiedenis staan, wordt het in plaats daarvan gearchiveerd.',
     },
@@ -100,7 +98,6 @@ export const weldhrAdmin = {
       inactive: 'Inactief',
       includeInactive: 'Inclusief inactief',
       emptyTitle: 'Nog geen werklocaties',
-      emptyDescription: 'Voeg de plekken toe waar je medewerkers inklokken, zoals een kantoor of een magazijn.',
       deleteTitle: 'Werklocatie verwijderen?',
       deleteDescription: '"{name}" verwijderen? Aanwezigheidsregistraties die daar zijn ingeklokt, houden de naam.',
     },

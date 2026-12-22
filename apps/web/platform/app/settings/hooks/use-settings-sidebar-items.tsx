@@ -23,19 +23,6 @@ import {
   History,
   Monitor,
   Webhook,
-  MessagesSquare,
-  Mail,
-  BookOpen,
-  Bot,
-  Tags,
-  Shuffle,
-  Clock,
-  Timer,
-  Database,
-  Grid3x3,
-  ConciergeBell,
-  Laptop,
-  Route,
   Sparkles,
   Globe,
   FileArchive,
@@ -43,7 +30,6 @@ import {
 import { isDesktop } from '@/lib/desktop';
 import { getAppLogo, getAppLucideIcon, resolveAppCode } from '@/lib/apps/app-registry';
 import type { MenuGroupProps, MenuItemProps } from '@/components/app-sidebar-layout';
-import type { TranslationsType } from '@/lib/i18n/types';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { useI18n } from '@/lib/i18n/provider';
 import { isRouteOffered } from '@/lib/edition-routes';
@@ -85,36 +71,6 @@ const APP_SETTINGS_ITEMS = [
   { appCode: 'weldslides', title: 'WeldSlides', href: '/settings/apps/weldslides' },
   { appCode: 'social', title: 'WeldSocial', href: '/settings/apps/social' },
 ].map(({ appCode, title, href }) => ({ appCode, title, href, icon: makeAppLogoIcon(appCode, title) }));
-
-/**
- * WeldDesk's settings pages, in the order and grouping of its overview page
- * (`app/settings/apps/welddesk/page.tsx`).
- */
-function welddeskSettingsSubItems(
-  td: TranslationsType['settings']['welddesk'],
-  th: TranslationsType['helpdesk'],
-  tb: TranslationsType['deskBi'],
-): MenuItemProps[] {
-  const items: MenuItemProps[] = [
-    { title: td.chatWidgetTitle, href: '/settings/apps/welddesk/chat-widget', icon: MessagesSquare },
-    { title: td.emailTitle, href: '/settings/apps/welddesk/email', icon: Mail },
-    { title: td.phoneTitle, href: '/settings/apps/welddesk/phone', icon: Phone },
-    { title: td.helpCenterTitle, href: '/settings/apps/welddesk/help-center', icon: BookOpen },
-    { title: td.voiceAgentsTitle, href: '/settings/apps/welddesk/voice-agents', icon: Bot },
-    { title: td.ticketTypesTitle, href: '/settings/apps/welddesk/ticket-types', icon: Tags },
-    { title: th.teamsSettings.title, href: '/settings/apps/welddesk/teams', icon: Users },
-    { title: th.routing.title, href: '/settings/apps/welddesk/routing', icon: Route },
-    { title: td.assignmentTitle, href: '/settings/apps/welddesk/assignment', icon: Shuffle },
-    { title: td.slaPoliciesTitle, href: '/settings/apps/welddesk/sla-policies', icon: Timer },
-    { title: td.businessHoursTitle, href: '/settings/apps/welddesk/business-hours', icon: Clock },
-    { title: td.priorityMatrixTitle, href: '/settings/apps/welddesk/priority-matrix', icon: Grid3x3 },
-    { title: td.serviceCatalogueTitle, href: '/settings/apps/welddesk/service-catalogue', icon: ConciergeBell },
-    { title: th.assets.settingsTitle, href: '/settings/apps/welddesk/asset-register', icon: Laptop },
-    { title: tb.title, href: '/settings/apps/welddesk/bi-connector', icon: Database },
-  ];
-  // Like the overview page: no links to pages this edition doesn't serve.
-  return items.filter((item) => isRouteOffered(item.href));
-}
 
 // WeldSuite itself is always shown — it's the platform, not an installable app.
 const WELDSUITE_SETTINGS_ITEM = {
@@ -166,15 +122,9 @@ export function useSettingsSidebarItems(enabled: boolean) {
             (item.appCode !== 'weldcommerce' || isFeatureAvailable('commerce')) &&
             (item.appCode !== 'weldpass' || isFeatureAvailable('weldpass-offline')),
         )
-        .map(({ appCode, title, href, icon }): MenuItemProps => ({
-          title,
-          href,
-          icon,
-          // WeldDesk opens up to its own settings pages while one of them is open.
-          ...(appCode === 'welddesk' && (pathname ?? '').startsWith('/settings/apps/welddesk')
-            ? { subItems: welddeskSettingsSubItems(ts.welddesk, t.helpdesk, t.deskBi) }
-            : {}),
-        })),
+        // WeldDesk's own settings pages are listed in a column on its page
+        // (app/settings/apps/welddesk/settings-nav.tsx), not here.
+        .map(({ title, href, icon }): MenuItemProps => ({ title, href, icon })),
     ];
 
     const groups: MenuGroupProps[] = [
@@ -227,7 +177,7 @@ export function useSettingsSidebarItems(enabled: boolean) {
     // Edition flags (4.F3): only pages this deployment serves (no billing,
     // SSO, integrations, … where the backend lacks them).
     return groups.map((group) => ({ ...group, items: group.items.filter((item) => isRouteOffered(item.href)) }));
-  }, [enabled, ts, t.helpdesk, t.deskBi, pathname, installedAppCodes, hasEntityApps, canManageAi]);
+  }, [enabled, ts, pathname, installedAppCodes, hasEntityApps, canManageAi]);
 
   const sidebarProps = React.useMemo(
     () => ({ appName: ts.title, showBackButton: true, onBack: handleBack }),

@@ -9,10 +9,9 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2, Truck } from 'lucide-react';
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SettingsSection } from '@weldsuite/ui/components/settings-layout';
@@ -169,7 +168,7 @@ export function ChannelShippingSection({
 
   const addButton = canCreate ? (
     <Button type="button" size="sm" onClick={() => setDialog({})}>
-      <Plus className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+      <Plus aria-hidden="true" />
       {ts.add}
     </Button>
   ) : undefined;
@@ -177,9 +176,7 @@ export function ChannelShippingSection({
   let body;
   if (rates.isPending) body = <PageLoader fullScreen={false} />;
   else if (rates.isError) body = <ErrorState message={ts.loadFailed} onRetry={() => void rates.refetch()} />;
-  else if (rows.length === 0) {
-    body = <EmptyState icon={Truck} title={ts.empty} description={ts.emptyDescription} action={addButton} />;
-  } else {
+  else {
     body = (
       <div ref={tableRef} className="@container rounded-md border">
         <Table>
@@ -197,6 +194,13 @@ export function ChannelShippingSection({
             </TableRow>
           </TableHeader>
           <TableBody>
+            {rows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={7} className="h-24 text-center text-sm text-muted-foreground">
+                  {ts.empty}
+                </TableCell>
+              </TableRow>
+            )}
             {rows.map((rate, index) => (
               <RateRow
                 key={rate.id}
@@ -220,7 +224,7 @@ export function ChannelShippingSection({
 
   return (
     <SettingsSection title={ts.title} description={ts.description}>
-      {rows.length > 0 && addButton && <div className="flex justify-end">{addButton}</div>}
+      {addButton && <div className="flex justify-end">{addButton}</div>}
       {body}
       {rows.length > 1 && <p className="text-xs text-muted-foreground">{ts.orderHint}</p>}
       {/* One announcement per move, in a region that is in the page before its text changes. */}

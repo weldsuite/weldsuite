@@ -1,23 +1,24 @@
 import { useState, type ReactNode } from 'react';
-import { EllipsisVertical, FilePlus2, ListTodo } from 'lucide-react';
+import { ContactRound, FilePlus2, FolderKanban } from 'lucide-react';
 import { toast } from 'sonner';
-import { useQueryClient } from '@tanstack/react-query';
 import { usePermissions } from '@weldsuite/permissions/react';
-import { HeaderIconButton } from '@weldsuite/ui/components/header-icon-button';
+import { Button } from '@weldsuite/ui/components/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
 import { getTranslations } from '@/lib/i18n';
 import { useRouter } from '@/lib/router';
 import { useCreateDraftArticle } from '@/hooks/queries/use-desk-knowledge-queries';
-import { CreateTaskDialog } from '@/components/tasks/create-task-dialog';
 import { useDeskConversation, type DeskConversation } from '@/hooks/queries/use-desk-queries';
-import { TICKET_TASK_SOURCE, ticketTaskKeys } from '@/hooks/queries/use-ticket-tasks-queries';
 import { ticketTaskDefaults } from './ticket-task-defaults';
+import { TicketTaskDialog, type TicketTaskKind } from './ticket-task-dialog';
+import { useIsAppInstalled } from '@/hooks/use-is-app-installed';
 import { TranslateMenuItem } from './translation/translate-toggle';
+import { AssignSubmenu } from './assign-submenu';
 import { useDeskTranslationAvailable } from './translation/translation-state';
 
 interface ConversationActionsMenuProps {
@@ -27,28 +28,33 @@ interface ConversationActionsMenuProps {
 }
 
 /**
- * The conversation header's "more actions" menu. Its own items: "Translate"
- * (the customer's messages in the agent's language, on or off), "Create task",
- * a WeldFlow task prefilled from the ticket and linked to it (the details
- * panel lists it, the task links back), and "Create article", a help-center
+ * The conversation header's "Actions" menu. First "Assign" (who has the
+ * conversation, as a submenu), then its own items: "Translate"
+ * (the customer's messages in the agent's language, on or off), "Create
+ * WeldFlow task" and "Create WeldCRM task" (the task dialog those apps use,
+ * prefilled from the ticket and linked to it: the details panel lists it, the
+ * task links back; each when its app is installed), and "Create article", a help-center
  * draft from the customer's question and the team's public answers, opened in
  * the editor.
  */
 export function ConversationActionsMenu({ conversation, children }: Readonly<ConversationActionsMenuProps>) {
   const t = getTranslations('helpdesk').ticketTasks;
   const k = getTranslations('helpdesk').knowledgeInbox;
-  const qc = useQueryClient();
   const router = useRouter();
   const { can } = usePermissions();
   const canCreateTask = can('tasks:create');
+  const flowInstalled = useIsAppInstalled('weldflow');
+  const crmInstalled = useIsAppInstalled('weldcrm');
+  const canCreateFlowTask = canCreateTask && flowInstalled;
+  const canCreateCrmTask = canCreateTask && crmInstalled;
   const canCreateArticle = can('articles:create');
   const canTranslate = useDeskTranslationAvailable();
   const draftArticle = useCreateDraftArticle();
   // The pane already holds the thread; this reads it from the cache.
   const { data } = useDeskConversation(conversation.id);
-  const [taskOpen, setTaskOpen] = useState(false);
-
-  if (!canTranslate && !canCreateTask && !canCreateArticle && !children) return null;
+  // Mounted on the first "Create … task" (and kept for its closing animation), so the inbox
+  // loads projects or CRM records only when needed.
+  const [taskDialog, setTaskDialog] = useState<{ kind: TicketTaskKind; open: boolean } | null>(null);
 
   const createArticle = async () => {
     try {
@@ -66,16 +72,30 @@ export function ConversationActionsMenu({ conversation, children }: Readonly<Con
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <HeaderIconButton label={t.moreActions} data-testid="desk-inbox-conversation-actions">
-            <EllipsisVertical />
-          </HeaderIconButton>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 data-[state=open]:bg-accent"
+            data-testid="desk-inbox-conversation-actions"
+          >
+            {t.actionsMenu}
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
+          <AssignSubmenu conversation={conversation} />
+          {(canTranslate || canCreateFlowTask || canCreateCrmTask || canCreateArticle || children) && <DropdownMenuSeparator />}
           <TranslateMenuItem conversationId={conversation.id} />
-          {canCreateTask && (
-            <DropdownMenuItem onSelect={() => setTaskOpen(true)} data-testid="desk-inbox-create-task">
-              <ListTodo className="h-4 w-4" />
-              {t.createTask}
+          {canCreateFlowTask && (
+            <DropdownMenuItem onSelect={() => setTaskDialog({ kind: 'flow', open: true })} data-testid="desk-inbox-create-task">
+              <FolderKanban className="h-4 w-4" />
+              {t.createFlowTask}
+            </DropdownMenuItem>
+          )}
+          {canCreateCrmTask && (
+            <DropdownMenuItem onSelect={() => setTaskDialog({ kind: 'crm', open: true })} data-testid="desk-inbox-create-crm-task">
+              <ContactRound className="h-4 w-4" />
+              {t.createCrmTask}
             </DropdownMenuItem>
           )}
           {canCreateArticle && (
@@ -92,16 +112,15 @@ export function ConversationActionsMenu({ conversation, children }: Readonly<Con
           {children}
         </DropdownMenuContent>
       </DropdownMenu>
-      {canCreateTask && (
-        <CreateTaskDialog
-          open={taskOpen}
-          onOpenChange={setTaskOpen}
+      {canCreateTask && taskDialog && (
+        <TicketTaskDialog
+          key={taskDialog.kind}
+          kind={taskDialog.kind}
+          open={taskDialog.open}
+          onOpenChange={(open) => setTaskDialog({ kind: taskDialog.kind, open })}
+          conversation={conversation}
           defaultTitle={defaults.title}
           defaultDescription={defaults.description}
-          source={{ type: TICKET_TASK_SOURCE, id: conversation.id }}
-          onTaskCreated={() => {
-            void qc.invalidateQueries({ queryKey: ticketTaskKeys.forConversation(conversation.id) });
-          }}
         />
       )}
     </>

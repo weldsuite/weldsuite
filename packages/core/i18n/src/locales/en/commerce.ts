@@ -799,7 +799,6 @@ export const commerce = {
     newButton: 'New channel',
     loadFailed: 'Could not load the channels.',
     empty: 'No channels yet',
-    emptyDescription: 'Create a channel to sell through your own storefront or to book orders by hand.',
     columns: {
       name: 'Name',
       type: 'Type',
@@ -882,7 +881,6 @@ export const commerce = {
         'Your shop uses a key to call the storefront API. Publishable keys go in browser code and only work from the origins you list; private keys are for your own server; deploy keys upload a shop you build yourself.',
       add: 'New key',
       empty: 'No keys yet',
-      emptyDescription: 'Create a key to connect a shop to this channel.',
       loadFailed: 'Could not load the keys.',
       columns: {
         name: 'Name',
@@ -945,7 +943,6 @@ export const commerce = {
       description: 'The rates shoppers choose from, by zone. A shopper sees the active rates that cover their country, in this order.',
       add: 'New rate',
       empty: 'No shipping rates yet',
-      emptyDescription: 'Add a rate for the countries you ship to.',
       loadFailed: 'Could not load the shipping rates.',
       columns: {
         zone: 'Zone',
@@ -1671,7 +1668,6 @@ export const commerce = {
         description: 'Uploads of your own shop code. Visitors see the production deployment.',
         loadFailed: 'Could not load the deployments.',
         empty: 'No deployments yet',
-        emptyDescription: 'Deploy your shop with the WeldSuite command line tool, as described below.',
         columns: { created: 'Uploaded', status: 'Status', files: 'Files', actions: 'Actions' },
         status: { uploading: 'Uploading', ready: 'Ready', failed: 'Failed' },
         production: 'Production',

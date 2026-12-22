@@ -6,12 +6,13 @@
  */
 
 import { useState, type ReactNode } from 'react';
-import { DatabaseZap } from 'lucide-react';
+import { DatabaseZap, History, Pause, Pencil, Play, Plug, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { PanelExportDto, PanelExportStatus, PanelExportRunStatus } from '@weldsuite/app-api-client/schemas/weldpanel-monitor';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@weldsuite/ui/components/dropdown-menu';
+import { Button } from '@weldsuite/ui/components/button';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
@@ -19,7 +20,7 @@ import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
-import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
+import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import {
   useDeleteWeldPanelExport,
   usePauseWeldPanelExport,
@@ -101,22 +102,22 @@ function RunsDialog({ exportItem, onClose }: Readonly<{ exportItem: PanelExportD
   );
 }
 
-interface ExportRowProps {
-  item: PanelExportDto;
-  onEdit: () => void;
-  onRuns: () => void;
-  onDelete: () => void;
-}
-
-/** The row's menu: edit, test the connection, runs, pause or resume, delete. */
-function ExportMenuItems({ item, onEdit, onRuns, onDelete }: Readonly<ExportRowProps>) {
-  const { t, format } = useI18n();
+function ProjectExports({ projectId }: Readonly<{ projectId: string }>) {
+  const { t, language, format } = useI18n();
   const te = t.weldpanel.collab.exports;
+  const tc = t.weldpanel.analytics.common;
+  const { data: exportsList, isLoading, isError, refetch } = useWeldPanelExports(projectId);
+  const remove = useDeleteWeldPanelExport();
   const pause = usePauseWeldPanelExport();
   const test = useTestWeldPanelExport();
-  const paused = item.status === 'paused';
+  const [search, setSearch] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<PanelExportDto | null>(null);
+  const [viewingRuns, setViewingRuns] = useState<PanelExportDto | null>(null);
+  const [deleting, setDeleting] = useState<PanelExportDto | null>(null);
 
-  async function togglePause() {
+  async function togglePause(item: PanelExportDto) {
+    const paused = item.status === 'paused';
     try {
       await pause.mutateAsync({ id: item.id, pause: !paused });
       toast.success(paused ? te.resumed : te.paused);
@@ -125,7 +126,7 @@ function ExportMenuItems({ item, onEdit, onRuns, onDelete }: Readonly<ExportRowP
     }
   }
 
-  async function runTest() {
+  async function runTest(item: PanelExportDto) {
     try {
       const result = await test.mutateAsync({ exportId: item.id });
       if (result.ok && result.deleted) toast.success(te.test.ok);
@@ -136,92 +137,73 @@ function ExportMenuItems({ item, onEdit, onRuns, onDelete }: Readonly<ExportRowP
     }
   }
 
-  return (
-    <>
-      <DropdownMenuItem onSelect={onEdit}>{te.actions.edit}</DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => void runTest()}>{te.actions.test}</DropdownMenuItem>
-      <DropdownMenuItem onSelect={onRuns}>{te.actions.runs}</DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => void togglePause()}>{paused ? te.actions.resume : te.actions.pause}</DropdownMenuItem>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={onDelete}>
-        {te.actions.delete}
-      </DropdownMenuItem>
-    </>
-  );
-}
-
-function ProjectExports({ projectId }: Readonly<{ projectId: string }>) {
-  const { t, language, format } = useI18n();
-  const te = t.weldpanel.collab.exports;
-  const tc = t.weldpanel.analytics.common;
-  const { data: exportsList, isLoading, isError, refetch } = useWeldPanelExports(projectId);
-  const remove = useDeleteWeldPanelExport();
-  const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<PanelExportDto | null>(null);
-  const [viewingRuns, setViewingRuns] = useState<PanelExportDto | null>(null);
-  const [deleting, setDeleting] = useState<PanelExportDto | null>(null);
-
-  const columns: ColumnDef<PanelExportDto>[] = [
+  const columns: ListTableColumn<PanelExportDto>[] = [
     {
       id: 'name',
       header: te.columns.name,
-      width: 'flex-1 min-w-[140px]',
-      render: (item) => <span className="block truncate font-medium">{item.name}</span>,
+      width: 'min-w-[140px] flex-1',
+      cell: (item) => <span className="block truncate text-sm font-medium">{item.name}</span>,
     },
     {
       id: 'destination',
       header: te.columns.destination,
       width: 'hidden shrink-0 @3xl/list:block w-[220px]',
-      render: (item) => {
+      cell: (item) => {
         const prefix = item.destination.prefix ? `/${item.destination.prefix}` : '';
-        return <span className="block truncate text-muted-foreground">{`${te.providers[item.destination.provider]} · ${item.destination.bucket}${prefix}`}</span>;
+        return <span className="block truncate text-sm text-muted-foreground">{`${te.providers[item.destination.provider]} · ${item.destination.bucket}${prefix}`}</span>;
       },
     },
     {
       id: 'tables',
       header: te.columns.tables,
       width: 'hidden shrink-0 @6xl/list:block w-[180px]',
-      render: (item) => <span className="block truncate text-muted-foreground">{item.tables.map((table) => te.tables[table]).join(', ')}</span>,
+      cell: (item) => <span className="block truncate text-sm text-muted-foreground">{item.tables.map((table) => te.tables[table]).join(', ')}</span>,
     },
     {
       id: 'frequency',
       header: te.columns.frequency,
       width: 'hidden shrink-0 @lg/list:block w-[100px]',
-      render: (item) => <span className="block truncate text-muted-foreground">{te.frequencies[item.frequency]}</span>,
+      cell: (item) => <span className="block truncate text-sm text-muted-foreground">{te.frequencies[item.frequency]}</span>,
     },
     {
       id: 'status',
       header: te.columns.status,
       width: 'w-[100px] shrink-0',
-      render: (item) => <SoftBadge tone={STATUS_TONES[item.status]}>{te.statuses[item.status]}</SoftBadge>,
+      cell: (item) => <SoftBadge tone={STATUS_TONES[item.status]}>{te.statuses[item.status]}</SoftBadge>,
     },
     {
       id: 'exportedUntil',
       header: te.columns.exportedUntil,
       width: 'hidden shrink-0 @4xl/list:block w-[150px]',
-      render: (item) => (
-        <span className="block truncate whitespace-nowrap tabular-nums text-muted-foreground">{item.exportedUntil ? formatDateTime(item.exportedUntil, language) : te.notYet}</span>
+      cell: (item) => (
+        <span className="block truncate whitespace-nowrap text-sm tabular-nums text-muted-foreground">{item.exportedUntil ? formatDateTime(item.exportedUntil, language) : te.notYet}</span>
       ),
     },
     {
       id: 'lastError',
       header: '',
       width: 'hidden shrink-0 @7xl/list:block w-[200px]',
-      render: (item) =>
+      cell: (item) =>
         item.lastError ? (
-          <span className="block truncate text-destructive" title={item.lastError}>
+          <span className="block truncate text-sm text-destructive" title={item.lastError}>
             {format(te.lastError, { error: item.lastError })}
           </span>
         ) : null,
     },
   ];
 
-  const createAction = {
-    label: te.newExport,
-    onClick: () => setCreating(true),
-  };
+  const actions: ListTableAction<PanelExportDto>[] = [
+    { id: 'edit', label: te.actions.edit, icon: Pencil, onClick: (item) => setEditing(item) },
+    { id: 'test', label: te.actions.test, icon: Plug, onClick: (item) => void runTest(item) },
+    { id: 'runs', label: te.actions.runs, icon: History, onClick: (item) => setViewingRuns(item) },
+    { id: 'pause', label: te.actions.pause, icon: Pause, hidden: (item) => item.status === 'paused', onClick: (item) => void togglePause(item) },
+    { id: 'resume', label: te.actions.resume, icon: Play, hidden: (item) => item.status !== 'paused', onClick: (item) => void togglePause(item) },
+    { id: 'delete', label: te.actions.delete, icon: Trash2, variant: 'destructive', separatorAbove: true, onClick: (item) => setDeleting(item) },
+  ];
 
-  // The shared list words its own loading state in English only.
+  const query = search.trim().toLowerCase();
+  const rows = (exportsList ?? []).filter((item) => !query || item.name.toLowerCase().includes(query));
+
   let list: ReactNode;
   if (isLoading && !exportsList) {
     list = <PageLoader fullScreen={false} label={t.common.labels.loading} />;
@@ -229,28 +211,29 @@ function ProjectExports({ projectId }: Readonly<{ projectId: string }>) {
     list = <ErrorState message={te.loadFailed} onRetry={() => void refetch()} retryLabel={t.weldpanel.retry} />;
   } else {
     list = (
-        <PanelEntityList<PanelExportDto>
-          items={exportsList ?? []}
-          isLoading={false}
+      <div className="@container/list space-y-3">
+        {/* Toolbar right above the list, as on the other settings lists. */}
+        <div className="flex items-center justify-end gap-2">
+          <ExpandingSearchInput value={search} onChange={setSearch} placeholder={t.common.actions.search} />
+          <Button size="sm" onClick={() => setCreating(true)}>
+            <Plus />
+            {te.newExport}
+          </Button>
+        </div>
+        <ListTable<PanelExportDto>
           columns={columns}
-          hideFilter
-          rowMenu={(item) => <ExportMenuItems item={item} onEdit={() => setEditing(item)} onRuns={() => setViewingRuns(item)} onDelete={() => setDeleting(item)} />}
-          searchFields={['name']}
-          searchPlaceholder={t.common.actions.search}
+          data={rows}
+          // Framed like the other settings lists, and kept as a table (frame and
+          // column headers) with one line inside when there is nothing to list.
+          className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+          rowKey={(item) => item.id}
           onRowClick={(item) => setEditing(item)}
-          createButton={createAction}
-          emptyState={{
-            icon: <DatabaseZap className="size-8 text-muted-foreground" />,
-            title: te.emptyTitle,
-            description: te.emptyDescription,
-            action: createAction,
-          }}
-          noResultsState={{
-            icon: <DatabaseZap className="size-8 text-muted-foreground" />,
-            title: te.emptyTitle,
-            description: te.emptyDescription,
-          }}
+          rowLabel={(item) => item.name}
+          actions={actions}
+          emptyMessage={<span className="text-sm">{te.emptyTitle}</span>}
+          headerWhenEmpty
         />
+      </div>
     );
   }
 

@@ -52,6 +52,7 @@ export function ConversationList({
   emptyMessage,
   isLoading,
   footer,
+  header,
   onSearchChange,
   hideUnreadCount,
   avatarInitials,
@@ -159,6 +160,7 @@ export function ConversationList({
       <div
         className="flex-1 overflow-y-auto px-1 md:px-0"
       >
+        {header}
         {listContent}
       </div>
 

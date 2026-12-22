@@ -7,11 +7,9 @@ export const deskCatalog = {
     loadError: 'Impossible de charger le catalogue de services',
     empty: {
       title: 'Aucun élément dans le catalogue pour le moment',
-      description: 'Ajoutez le premier élément, par exemple un nouvel ordinateur portable ou l’accès à un système.',
     },
     list: {
       orderTitle: 'Position dans le catalogue',
-      inactiveBadge: 'Désactivé',
       form: 'Formulaire : {name}',
       formMissing: 'Formulaire plus disponible',
       noApproval: 'Sans approbation',
@@ -22,11 +20,11 @@ export const deskCatalog = {
       tasksOne: '1 tâche de traitement',
       tasksOther: '{count} tâches de traitement',
       noTasks: 'Aucune tâche de traitement',
-      moveUp: 'Monter {name}',
-      moveDown: 'Descendre {name}',
+      moveUp: 'Monter',
+      moveDown: 'Descendre',
       activeToggle: 'Afficher {name} dans le centre d’aide',
       edit: 'Modifier {name}',
-      delete: 'Supprimer {name}',
+      columns: { item: 'Élément', active: 'Actif' },
     },
     toast: {
       created: 'Élément créé',
@@ -225,6 +223,10 @@ export const deskCatalog = {
     noApprover: 'Aucun approbateur',
     itemRemoved: 'Élément supprimé',
     open: 'Ouvrir la demande n° {number}',
+    allItems: 'Tous les éléments',
+    stepsTitle: 'Étapes d’approbation',
+    selectTitle: 'Sélectionnez une demande',
+    selectDescription: 'Choisissez une demande pour voir ses étapes et l’approuver ou la refuser.',
   },
   timeline: {
     step: 'étape {number}',

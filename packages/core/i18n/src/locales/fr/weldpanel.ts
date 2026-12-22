@@ -2038,7 +2038,6 @@ export const weldpanel = {
       newExport: 'Nouvel export',
       loadFailed: 'Impossible de charger les exports.',
       emptyTitle: 'Aucun export pour l’instant',
-      emptyDescription: 'Envoyez les données brutes de ce projet vers votre entrepôt ou lac de données, chaque heure ou chaque jour.',
       needProject: 'Choisissez un projet dans la barre ci-dessus.',
       columns: {
         name: 'Export',

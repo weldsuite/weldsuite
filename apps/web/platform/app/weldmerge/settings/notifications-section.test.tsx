@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { en } from '@weldsuite/i18n/locales/en';
 import { NotificationsSection } from './notifications-section';
 
@@ -60,9 +61,10 @@ describe('NotificationsSection', () => {
     expect(screen.getByText(en.weldmerge.across.notifications.readOnly)).toBeTruthy();
   });
 
-  it('shows an empty state and the error state', () => {
+  it('shows an empty table with one line and the error state', () => {
     const { unmount } = render(<NotificationsSection />);
     expect(screen.getByText(en.weldmerge.across.notifications.empty)).toBeTruthy();
+    expect(screen.getByText(en.weldmerge.across.notifications.channel)).toBeTruthy();
     unmount();
     state.subscriptions = { isLoading: false, isError: true, data: [], refetch: vi.fn() };
     render(<NotificationsSection />);
@@ -90,7 +92,7 @@ describe('NotificationsSection', () => {
   it('refuses a subscription with no event', async () => {
     state.subscriptions.data = [subscription];
     render(<NotificationsSection />);
-    fireEvent.click(screen.getByRole('button', { name: en.common.actions.edit }));
+    fireEvent.click(screen.getByRole('button', { name: 'engineering' }));
     fireEvent.click(screen.getByRole('checkbox', { name: en.weldmerge.across.notifications.event.review_requested }));
     fireEvent.click(screen.getByRole('checkbox', { name: en.weldmerge.across.notifications.event.daily_digest }));
     fireEvent.click(screen.getByRole('button', { name: en.weldmerge.across.notifications.save }));
@@ -101,7 +103,7 @@ describe('NotificationsSection', () => {
   it('saves changed events', async () => {
     state.subscriptions.data = [subscription];
     render(<NotificationsSection />);
-    fireEvent.click(screen.getByRole('button', { name: en.common.actions.edit }));
+    fireEvent.click(screen.getByRole('button', { name: 'engineering' }));
     fireEvent.click(screen.getByRole('checkbox', { name: en.weldmerge.across.notifications.event.checks_failed }));
     fireEvent.click(screen.getByRole('button', { name: en.weldmerge.across.notifications.save }));
     await waitFor(() => expect(state.update).toHaveBeenCalled());
@@ -119,7 +121,8 @@ describe('NotificationsSection', () => {
   it('confirms before removing', async () => {
     state.subscriptions.data = [subscription];
     render(<NotificationsSection />);
-    fireEvent.click(screen.getByRole('button', { name: en.weldmerge.across.notifications.remove }));
+    await userEvent.click(screen.getByRole('button', { name: 'Open row actions' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: en.weldmerge.across.notifications.remove }));
     expect(screen.getByText('Stop posting to engineering?')).toBeTruthy();
     expect(state.remove).not.toHaveBeenCalled();
     const buttons = screen.getAllByRole('button', { name: en.weldmerge.across.notifications.remove });

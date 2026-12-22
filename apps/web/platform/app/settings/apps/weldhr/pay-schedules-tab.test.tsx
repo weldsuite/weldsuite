@@ -64,6 +64,11 @@ const weekly = {
 };
 const lastDay = { ...monthly, id: 'ps_3', name: 'Last day', payDateRule: { kind: 'last_business_day' } };
 
+async function openDelete() {
+  await userEvent.click(screen.getByRole('button', { name: 'Open row actions' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: en.weldhr.common.delete }));
+}
+
 describe('WeldHR pay schedules tab', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -108,20 +113,28 @@ describe('WeldHR pay schedules tab', () => {
   it('lists schedules with employer, pay rule, headcount and next period', () => {
     m.schedules = { data: [monthly, weekly, lastDay], error: null };
     render(<PaySchedulesTab />);
-    const rows = screen.getAllByRole('listitem');
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('div.group'));
     expect(rows).toHaveLength(3);
 
     const first = within(rows[0]!);
     expect(first.getByText('Monthly salaries')).toBeTruthy();
-    expect(first.getByText(/Acme BV · paid on day 25 · /)).toBeTruthy();
+    expect(first.getByText(/Acme BV · .*12/)).toBeTruthy();
+    expect(first.getByText(/paid on day 25/)).toBeTruthy();
     expect(first.getByText(/Next period: .*pay date/)).toBeTruthy();
 
     const second = within(rows[1]!);
     expect(second.getByText(ts.employers.inactive)).toBeTruthy();
-    expect(second.getByText(/— · paid 5 days after the period · /)).toBeTruthy();
+    expect(second.getByText(/— · .*3/)).toBeTruthy();
+    expect(second.getByText(/paid 5 days after the period/)).toBeTruthy();
     expect(second.getByText(ts.schedules.noNextPeriod)).toBeTruthy();
 
     expect(within(rows[2]!).getByText(/paid on the last business day/)).toBeTruthy();
+  });
+
+  it('keeps the table headers when empty', () => {
+    render(<PaySchedulesTab />);
+    expect(screen.getByText(ts.schedules.name)).toBeTruthy();
+    expect(screen.getByText(ts.schedules.frequency)).toBeTruthy();
   });
 
   it('opens the dialog to add a schedule and closes it again', async () => {
@@ -136,14 +149,14 @@ describe('WeldHR pay schedules tab', () => {
   it('opens the dialog to edit a schedule', async () => {
     m.schedules = { data: [monthly], error: null };
     render(<PaySchedulesTab />);
-    await userEvent.click(screen.getByRole('button', { name: en.weldhr.common.edit }));
+    await userEvent.click(screen.getByRole('button', { name: 'Monthly salaries' }));
     expect(screen.getByText('edit Monthly salaries')).toBeTruthy();
   });
 
   it('deletes a schedule after confirming', async () => {
     m.schedules = { data: [monthly], error: null };
     render(<PaySchedulesTab />);
-    await userEvent.click(screen.getByRole('button', { name: en.weldhr.common.delete }));
+    await openDelete();
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(ts.schedules.deleteDescription.replace('{name}', 'Monthly salaries'))).toBeTruthy();
     await userEvent.click(within(dialog).getByRole('button', { name: en.weldhr.common.delete }));
@@ -155,7 +168,7 @@ describe('WeldHR pay schedules tab', () => {
     m.remove.mockRejectedValue(new Error('has pay runs'));
     m.schedules = { data: [monthly], error: null };
     render(<PaySchedulesTab />);
-    await userEvent.click(screen.getByRole('button', { name: en.weldhr.common.delete }));
+    await openDelete();
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: en.weldhr.common.delete }));
     await waitFor(() => expect(m.toastError).toHaveBeenCalledWith('has pay runs'));
@@ -164,7 +177,7 @@ describe('WeldHR pay schedules tab', () => {
   it('closes the confirm dialog on cancel without deleting', async () => {
     m.schedules = { data: [monthly], error: null };
     render(<PaySchedulesTab />);
-    await userEvent.click(screen.getByRole('button', { name: en.weldhr.common.delete }));
+    await openDelete();
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: en.weldhr.common.cancel }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

@@ -500,7 +500,6 @@ export const weldpanelCollab = {
     newExport: 'New export',
     loadFailed: 'Could not load the exports.',
     emptyTitle: 'No exports yet',
-    emptyDescription: 'Send the raw data of this project to your data warehouse or lake, every hour or every day.',
     needProject: 'Choose a project in the bar above.',
     columns: {
       name: 'Export',

@@ -498,7 +498,7 @@ impl HetznerDns {
                     "[hetzner-dns] refused a zone of another workspace"
                 );
                 Err(ZoneError {
-                    kind: ZoneErrorKind::Unknown,
+                    kind: ZoneErrorKind::InAnotherAccount,
                     message: "This DNS zone belongs to another workspace.".to_owned(),
                 })
             }
@@ -1624,7 +1624,8 @@ mod tests {
                     .await
                     .is_err()
             );
-            assert!(dns.get_zone("example.com").await.is_err());
+            let refused = dns.get_zone("example.com").await.expect_err("refused");
+            assert_eq!(refused.kind, ZoneErrorKind::InAnotherAccount);
             // Only the zone reads went out: nothing was listed or written.
             assert!(
                 sent(&stub)

@@ -6,15 +6,14 @@
  */
 
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Pencil, Plus, Route, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { getTranslations } from '@/lib/i18n';
 import { useDeskAttributeOptions } from '@/hooks/queries/use-desk-queries';
@@ -112,109 +111,127 @@ export function RoutingSettings() {
     if (await persist(list.filter((r) => r.id !== deleting.id), t.toast.deleted)) setDeleting(null);
   };
 
+  const indexOf = (rule: DeskRoutingRule) => list.findIndex((r) => r.id === rule.id);
+
+  const columns: ListTableColumn<DeskRoutingRule>[] = [
+    {
+      id: 'order',
+      header: '#',
+      width: 'w-[32px]',
+      cell: (rule) => (
+        <span className="text-xs tabular-nums text-muted-foreground" title={t.list.orderTitle}>
+          {indexOf(rule) + 1}
+        </span>
+      ),
+    },
+    {
+      id: 'rule',
+      header: t.list.columns.rule,
+      width: 'min-w-[200px] flex-1',
+      cell: (rule) => {
+        const summary = ruleSummary(rule, t, names);
+        return (
+          <div className="min-w-0" data-testid="routing-rule-row">
+            <p className="truncate text-sm font-medium">{rule.name}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {summary.when} {t.summary.then} {summary.then}
+            </p>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'enabled',
+      header: t.list.columns.active,
+      width: 'w-[72px]',
+      cell: (rule) => (
+        <Switch
+          checked={rule.enabled}
+          disabled={!canEdit || save.isPending}
+          onCheckedChange={(on) =>
+            void persist(
+              list.map((r) => (r.id === rule.id ? { ...r, enabled: on } : r)),
+              t.toast.saved,
+            )
+          }
+          aria-label={t.list.enabledToggle.replace('{name}', rule.name)}
+        />
+      ),
+    },
+  ];
+
+  const actions: ListTableAction<DeskRoutingRule>[] = [
+    {
+      id: 'up',
+      label: t.list.moveUp,
+      icon: ArrowUp,
+      hidden: () => !canEdit,
+      disabled: (rule) => indexOf(rule) === 0 || save.isPending,
+      onClick: (rule) => void persist(moveRule(list, indexOf(rule), -1), t.toast.saved),
+    },
+    {
+      id: 'down',
+      label: t.list.moveDown,
+      icon: ArrowDown,
+      hidden: () => !canEdit,
+      disabled: (rule) => indexOf(rule) === list.length - 1 || save.isPending,
+      onClick: (rule) => void persist(moveRule(list, indexOf(rule), 1), t.toast.saved),
+    },
+    {
+      id: 'edit',
+      label: getTranslations('common').actions.edit,
+      icon: Pencil,
+      separatorAbove: true,
+      hidden: () => !canEdit,
+      onClick: (rule) => openEditor(rule),
+    },
+    {
+      id: 'delete',
+      label: t.delete.confirm,
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      hidden: () => !canEdit,
+      onClick: (rule) => setDeleting(rule),
+    },
+  ];
+
   let body: React.ReactNode;
   if (isLoading) {
     body = <SettingsTabListSkeleton header={false} />;
   } else if (isError) {
     body = <ErrorState message={t.loadError} onRetry={() => void refetch()} />;
-  } else if (list.length === 0) {
-    body = (
-      <EmptyState
-        icon={Route}
-        title={t.empty.title}
-        description={t.empty.description}
-        action={
-          canEdit ? (
-            <Button onClick={() => openEditor(null)}>
-              <Plus className="mr-1.5 h-4 w-4" />
-              {t.newRule}
-            </Button>
-          ) : undefined
-        }
-      />
-    );
   } else {
     body = (
-      <ul className="divide-y rounded-lg border" data-testid="routing-rule-list">
-        {list.map((rule, index) => {
-          const summary = ruleSummary(rule, t, names);
-          return (
-            <li key={rule.id} className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap" data-testid="routing-rule-row">
-              <span className="w-6 shrink-0 text-center text-xs tabular-nums text-muted-foreground" title={t.list.orderTitle}>
-                {index + 1}
-              </span>
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate font-medium">{rule.name}</span>
-                  {!rule.enabled && <SoftBadge tone="neutral">{t.list.disabledBadge}</SoftBadge>}
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {summary.when} {t.summary.then} {summary.then}
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                {canEdit && (
-                  <>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      disabled={index === 0 || save.isPending}
-                      onClick={() => void persist(moveRule(list, index, -1), t.toast.saved)}
-                      aria-label={t.list.moveUp.replace('{name}', rule.name)}
-                    >
-                      <ArrowUp className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      disabled={index === list.length - 1 || save.isPending}
-                      onClick={() => void persist(moveRule(list, index, 1), t.toast.saved)}
-                      aria-label={t.list.moveDown.replace('{name}', rule.name)}
-                    >
-                      <ArrowDown className="h-4 w-4" />
-                    </Button>
-                  </>
-                )}
-                <Switch
-                  checked={rule.enabled}
-                  disabled={!canEdit || save.isPending}
-                  onCheckedChange={(on) =>
-                    void persist(
-                      list.map((r) => (r.id === rule.id ? { ...r, enabled: on } : r)),
-                      t.toast.saved,
-                    )
-                  }
-                  aria-label={t.list.enabledToggle.replace('{name}', rule.name)}
-                />
-                {canEdit && (
-                  <>
-                    <Button variant="ghost" size="icon" onClick={() => openEditor(rule)} aria-label={t.list.edit.replace('{name}', rule.name)}>
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => setDeleting(rule)} aria-label={t.list.delete.replace('{name}', rule.name)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      <div data-testid="routing-rule-list">
+        <ListTable
+          columns={columns}
+          data={list}
+          // Framed like the other settings lists, and kept as a table (frame and
+          // column headers) with one line inside when there is nothing to list.
+          className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+          rowKey={(rule) => rule.id}
+          onRowClick={canEdit ? (rule) => openEditor(rule) : undefined}
+          rowLabel={(rule) => t.list.edit.replace('{name}', rule.name)}
+          actions={actions}
+          emptyMessage={<span className="text-sm">{t.empty.title}</span>}
+          headerWhenEmpty
+        />
+      </div>
     );
   }
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-6" data-testid="routing-settings">
+      <div className="space-y-6" data-testid="routing-settings">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
             <p className="text-sm text-muted-foreground">{t.description}</p>
           </div>
-          {canEdit && list.length > 0 && (
-            <Button onClick={() => openEditor(null)} data-testid="routing-rule-new">
-              <Plus className="mr-1.5 h-4 w-4" />
+          {canEdit && (
+            <Button size="sm" className="shrink-0" onClick={() => openEditor(null)} data-testid="routing-rule-new">
+              <Plus />
               {t.newRule}
             </Button>
           )}

@@ -53,10 +53,10 @@ Use the search box above the list to find a conversation.
 Give each conversation an owner, so your team knows who is on it.
 
 1. Open the conversation.
-2. Click **Assign** in the header.
-3. Click **Assign to me**, or search for a teammate and click their name.
+2. Click **Actions** in the header and point to **Assign**.
+3. Click **Assign to me**, or click a teammate's name. Typing the first letters of a name jumps to it.
 
-To give it back to the team, open **Assign** again and click **Unassign**. If your workspace hands out conversations automatically, new ones are already assigned when they arrive. See [Teams, routing and assignment](/welddesk/routing-and-assignment).
+**Assign** then shows who has the conversation, with a check next to their name. To give it back to the team, click **Unassign** at the bottom. If your workspace hands out conversations automatically, new ones are already assigned when they arrive. See [Teams, routing and assignment](/welddesk/routing-and-assignment).
 
 ---
 
@@ -74,7 +74,7 @@ To add files, click **Attach file**. You can attach up to 10 files of at most 10
 Saved replies are answers your team writes once and reuses.
 
 1. Click **Saved replies** in the reply box, or type `/` in an empty box.
-2. Search for the reply and click it. It is added to the box, with the customer's name and other details filled in.
+2. Search for the reply and click it, or move to it with the arrow keys and press **Enter**. It is added to the box, with the customer's name and other details filled in.
 3. Check the text and send it.
 
 If you know a reply's shortcut, type `/` followed by the shortcut and press **Enter**. If a detail can't be filled in, WeldDesk tells you which one, so you can complete it before sending.
@@ -83,7 +83,9 @@ If you know a reply's shortcut, type `/` followed by the shortcut and press **En
 
 1. Click **Knowledge** in the reply box.
 2. Look under **Suggested for this conversation**, or search for an article.
-3. Click **Open article** to read it.
+3. Click an article to add its link to your reply. You can also move through the list with the arrow keys and press **Enter**.
+
+To read an article first, point to it and click the open icon at the right, or press **⌘ Enter** (**Ctrl Enter** on Windows). If your help center has no live domain yet, articles have no public link, so clicking one opens it instead.
 
 The list shows published articles that aren't internal, with their visibility and language. See [Knowledge base](/welddesk/knowledge-base).
 
@@ -105,24 +107,28 @@ Notes are for your team only. The customer never sees them.
 
 A conversation is either open or closed.
 
-- To close it, click **Close** (the check mark) at the start of the header.
+- To close it, click **Close** in the header.
 - To reopen it, filter the list on **Closed**, open the conversation and click **Reopen**.
 
 When the customer writes again on a closed conversation, it opens again by itself. Every assignment, close and reopen is recorded in the conversation.
 
 ---
 
-## More actions
+## The Actions menu
 
-Click **More actions** (the three dots) in the header for these actions. You see the ones your role allows.
+Click **Actions** in the header for these. You see the ones your role allows.
 
 | Action | What it does |
 | --- | --- |
+| **Assign** | Gives the conversation to you or a teammate. See above. |
 | **Translate this conversation** | Shows the customer's messages in your language. See below. |
-| **Create task** | Creates a WeldFlow task, filled in from the conversation. Tasks created from a ticket are listed on its **Ticket** tab. |
+| **Create WeldFlow task** | Opens the WeldFlow task form, filled in from the conversation and assigned to you. You can put the task in a project. |
+| **Create WeldCRM task** | Opens the same form for a WeldCRM task on the customer, as if you made it from their page in WeldCRM. If WeldDesk doesn't know the customer, you choose a company or person. |
 | **Create article** | Drafts a help article from the customer's question and your team's answers, and opens it in the editor. |
 | **Merge into another ticket** | Closes a duplicate and points it to the ticket you pick. See [Tickets and ticket types](/welddesk/tickets). |
 | **Mark as major incident** | Groups many customers' tickets under one incident. See [Tickets and ticket types](/welddesk/tickets). |
+
+The task actions show only when your workspace has that app. Tasks you create from a ticket are listed on its **Ticket** tab, and each task links back to the conversation.
 
 ---
 
@@ -130,18 +136,18 @@ Click **More actions** (the three dots) in the header for these actions. You see
 
 When a customer writes in another language, WeldDesk can translate the conversation with AI. Translation uses your workspace's AI credits.
 
-1. Open the conversation and click **More actions** → **Translate this conversation**.
+1. Open the conversation and click **Actions** → **Translate this conversation**.
 2. Each customer message gets a translation below it, marked **Translated from** and the language. The header shows which language the customer writes.
 3. Write your reply in your own language, then click **Translate to** and the customer's language in the reply box. The translation replaces your text.
 4. Check the translated text and send it.
 
-To switch it off, click **More actions** → **Stop translating**. Translation is also switched off when you reload the page. If your workspace runs out of AI credits, WeldDesk tells you to top up the balance.
+To switch it off, click **Actions** → **Stop translating**. Translation is also switched off when you reload the page. If your workspace runs out of AI credits, WeldDesk tells you to top up the balance.
 
 ---
 
 ## The customer panel
 
-On a wide screen, click **Show details** in the header to see the customer next to the conversation.
+When there is room, the customer panel is always shown next to the conversation. On a narrower screen it is hidden: click **Show details** at the end of the header to open it over the conversation, and close it again with the cross.
 
 - When the customer's email matches a person in WeldCRM, the panel shows that person's record. If there is no match and you may add people, WeldDesk adds the person for you.
 - A conversation that is a ticket gets a **Ticket** tab first. It shows the conversation's channel, number, state, assignee and waiting time, the ticket fields, linked tickets, problem, service request, tasks and the customer's **Other conversations**.

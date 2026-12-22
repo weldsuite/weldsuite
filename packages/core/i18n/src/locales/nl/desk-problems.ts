@@ -51,6 +51,11 @@ export const deskProblems = {
     retry: 'Opnieuw proberen',
     countOf: '{open} / {total}',
     openProblem: 'Open probleem #{number}',
+    selectTitle: 'Kies een probleem',
+    selectDescription: 'Kies een probleem om de oorzaak, de workaround en de tickets die het veroorzaakt te zien.',
+    allPriorities: 'Alle prioriteiten',
+    ticketsOpen: '{open} van {total} tickets open',
+    ownedBy: 'Eigenaar: {name}',
   },
   create: {
     title: 'Nieuw probleem',
@@ -84,6 +89,7 @@ export const deskProblems = {
     },
     none: 'Geen',
     notSet: 'Niet ingesteld',
+    someone: 'Iemand',
     texts: {
       title: 'Titel',
       description: 'Beschrijving',

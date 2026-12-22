@@ -3195,7 +3195,6 @@ export const accounting = {
 
     // Entities page
     entities: {
-      emptyDescription: 'Maak je eerste entiteit aan om te beginnen',
       title: 'Administraties',
       newEntity: 'Nieuwe administratie',
       entityName: 'Naam',

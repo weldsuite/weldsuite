@@ -1,15 +1,12 @@
 import { useState } from 'react';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { Button } from '@weldsuite/ui/components/button';
-import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { Switch } from '@weldsuite/ui/components/switch';
-import { Badge } from '@weldsuite/ui/components/badge';
-import { Skeleton } from '@weldsuite/ui/components/skeleton';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import {
   Plus,
   Pencil,
   Trash2,
-  GripVertical,
   ArrowLeft,
   Bug,
   HelpCircle,
@@ -25,7 +22,6 @@ import {
   RotateCcw,
   type LucideIcon,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
@@ -38,8 +34,7 @@ import {
 } from '@/hooks/queries/use-helpdesk-queries';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { TicketTypeEditor } from './ticket-type-editor';
-import { plural } from '@/lib/i18n/plural';
-import { getLocale } from '@weldsuite/i18n';
+import { SettingsTabListSkeleton } from '@/app/settings/apps/skeletons';
 
 const ICON_MAP: Record<string, LucideIcon> = {
   bug: Bug,
@@ -132,116 +127,85 @@ export function TicketTypesSettings() {
     }
   };
 
-  const renderList = () => {
-    if (isLoading) {
-      return (
-        <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
-            <Card key={i}>
-              <CardContent className="p-4">
-                <div className="flex items-center gap-4">
-                  <Skeleton className="h-10 w-10 rounded-lg" />
-                  <div className="flex-1 space-y-2">
-                    <Skeleton className="h-4 w-32" />
-                    <Skeleton className="h-3 w-48" />
-                  </div>
-                  <Skeleton className="h-6 w-12" />
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      );
-    }
-    if (!ticketTypes || ticketTypes.length === 0) {
-      return (
-        <Card>
-          <CardContent className="p-12 text-center">
-            <FileText className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-            <h3 className="text-lg font-medium mb-1">{ttp.noTicketTypesTitle}</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              {ttp.noTicketTypesDesc}
-            </p>
-            <Button onClick={handleCreate}>
-              <Plus className="h-4 w-4 mr-1.5" />
-              {ttp.createFirstType}
-            </Button>
-          </CardContent>
-        </Card>
-      );
-    }
-    return (
-      <div className="space-y-2">
-        {ticketTypes.map((type) => {
-          const Icon = getIcon(type.icon);
-          return (
-            <Card key={type.id} className={cn(!type.isActive && 'opacity-60')}>
-              <CardContent className="p-4">
-                <div className="flex items-center gap-4">
-                  <div className="text-muted-foreground cursor-grab">
-                    <GripVertical className="h-4 w-4" />
-                  </div>
-                  <div
-                    className="flex items-center justify-center h-10 w-10 rounded-lg shrink-0"
-                    style={{
-                      backgroundColor: type.color ? `${type.color}15` : undefined,
-                      color: type.color || undefined,
-                    }}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium truncate">{type.name}</span>
-                      {!type.isActive && (
-                        <Badge variant="secondary" className="text-xs">{ttp.disabled}</Badge>
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground truncate">
-                      {type.description || ttp.noDescription}
-                      {type.fields && type.fields.length > 0 && (
-                        <span className="ml-2 text-xs">
-                          ({plural(type.fields.length, ttp.fieldCountForms, getLocale())})
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      checked={type.isActive}
-                      onCheckedChange={() => handleToggleActive(type)}
-                      aria-label={ttp.toggleTypeAria.replace('{name}', type.name)}
-                    />
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleEdit(type)}
-                      aria-label={ttp.editTypeAria.replace('{name}', type.name)}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setDeleteId(type.id)}
-                      aria-label={ttp.deleteTypeAria.replace('{name}', type.name)}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
-    );
-  };
-  const listContent = renderList();
+  const columns: ListTableColumn<TicketTypeConfig>[] = [
+    {
+      id: 'type',
+      header: ttp.columns.type,
+      width: 'min-w-[200px] flex-1',
+      cell: (type) => {
+        const Icon = getIcon(type.icon);
+        return (
+          <div className="flex min-w-0 items-center gap-3">
+            <div
+              className="flex size-8 shrink-0 items-center justify-center rounded-md"
+              style={{
+                backgroundColor: type.color ? `${type.color}15` : undefined,
+                color: type.color || undefined,
+              }}
+            >
+              <Icon className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{type.name}</p>
+              <p className="truncate text-xs text-muted-foreground">{type.description || ttp.noDescription}</p>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'fields',
+      header: ttp.columns.fields,
+      width: 'w-[80px]',
+      cell: (type) => <span className="text-sm tabular-nums">{type.fields?.length ?? 0}</span>,
+    },
+    {
+      id: 'active',
+      header: ttp.columns.active,
+      width: 'w-[80px]',
+      cell: (type) => (
+        <Switch
+          checked={type.isActive}
+          onCheckedChange={() => handleToggleActive(type)}
+          aria-label={ttp.toggleTypeAria.replace('{name}', type.name)}
+        />
+      ),
+    },
+  ];
+
+  const actions: ListTableAction<TicketTypeConfig>[] = [
+    { id: 'edit', label: t.common.actions.edit, icon: Pencil, onClick: handleEdit },
+    {
+      id: 'delete',
+      label: ttp.deleteConfirm,
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      onClick: (type) => setDeleteId(type.id),
+    },
+  ];
+
+  const listContent = isLoading ? (
+    <SettingsTabListSkeleton header={false} />
+  ) : (
+    <ListTable
+      columns={columns}
+      data={ticketTypes ?? []}
+      // Framed like the other settings lists, and kept as a table (frame and
+      // column headers) with one line inside when there is nothing to list.
+      className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+      rowKey={(type) => type.id}
+      onRowClick={handleEdit}
+      rowLabel={(type) => ttp.editTypeAria.replace('{name}', type.name)}
+      actions={actions}
+      emptyMessage={<span className="text-sm">{ttp.noTicketTypesTitle}</span>}
+      headerWhenEmpty
+    />
+  );
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="container max-w-4xl mx-auto p-6 space-y-6">
+      <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" asChild className="shrink-0">
@@ -255,8 +219,8 @@ export function TicketTypesSettings() {
               {ttp.description}
             </p>
           </div>
-          <Button onClick={handleCreate}>
-            <Plus className="h-4 w-4 mr-1.5" />
+          <Button size="sm" className="shrink-0" onClick={handleCreate}>
+            <Plus />
             {ttp.createType}
           </Button>
         </div>

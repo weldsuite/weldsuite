@@ -86,3 +86,28 @@ export const Saving: Story = {
     </div>
   ),
 };
+
+/** In a layout that gives the page its column, like WeldDesk's settings beside their pages column. */
+export const InColumn: Story = {
+  render: () => (
+    <div className="flex h-[420px]">
+      <nav className="w-60 shrink-0 border-r py-6 pl-8 text-sm text-muted-foreground">Pages</nav>
+      <div className="min-w-0 flex-1 p-6 pl-8">
+        <SettingsPage
+          variant="column"
+          title="Business hours"
+          description="The opening hours of your helpdesk."
+          hasChanges={false}
+          saving={false}
+          onSave={() => undefined}
+        >
+          <SettingsSection title="Opening hours" description="The days and times your team is available.">
+            <SettingRow label="Open on weekends">
+              <Switch aria-label="Open on weekends" />
+            </SettingRow>
+          </SettingsSection>
+        </SettingsPage>
+      </div>
+    </div>
+  ),
+};

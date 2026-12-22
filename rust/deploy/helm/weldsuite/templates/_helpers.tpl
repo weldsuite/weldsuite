@@ -100,6 +100,12 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- if and .Values.meetPortal.enabled .Values.meetPortal.publicUrl (not (get $publicEnv "VITE_MEETING_PORTAL_URL")) }}
 {{- $_ := set $publicEnv "VITE_MEETING_PORTAL_URL" .Values.meetPortal.publicUrl }}
 {{- end }}
+{{- /* While the booking portal runs, the platform's booking page links point
+       at it (VITE_BOOKING_PORTAL_URL), unless config.publicEnv names another
+       address. Off, the platform says guests can't open booking links. */}}
+{{- if and .Values.bookingPortal.enabled .Values.bookingPortal.publicUrl (not (get $publicEnv "VITE_BOOKING_PORTAL_URL")) }}
+{{- $_ := set $publicEnv "VITE_BOOKING_PORTAL_URL" .Values.bookingPortal.publicUrl }}
+{{- end }}
 {{- with $publicEnv }}
 - name: PUBLIC_ENV
   value: {{ toJson . | quote }}
@@ -551,6 +557,13 @@ exists, and needs only the databases.
 {{- if .Values.meetPortal.enabled }}
 {{- with .Values.meetPortal.publicUrl }}
 - name: MEETING_PORTAL_URL
+  value: {{ . | quote }}
+{{- end }}
+{{- end }}
+{{- /* WeldCalendar's booking emails carry cancel and reschedule links into the booking portal. Only while it runs: without the address the emails leave the links out. */}}
+{{- if .Values.bookingPortal.enabled }}
+{{- with .Values.bookingPortal.publicUrl }}
+- name: BOOKING_PORTAL_URL
   value: {{ . | quote }}
 {{- end }}
 {{- end }}
@@ -1222,6 +1235,24 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/part-of: weldsuite
 {{- end }}
 
+{{- define "weldsuite.bookingPortal.fullname" -}}
+{{- printf "%s-booking-portal" (include "weldsuite.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{- define "weldsuite.bookingPortal.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "weldsuite.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: booking-portal
+{{- end }}
+
+{{- define "weldsuite.bookingPortal.labels" -}}
+helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
+{{ include "weldsuite.bookingPortal.selectorLabels" . }}
+app.kubernetes.io/version: {{ .Values.bookingPortal.image.tag | default .Chart.AppVersion | quote }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+app.kubernetes.io/part-of: weldsuite
+{{- end }}
+
 {{- define "weldsuite.boundPortal.fullname" -}}
 {{- printf "%s-bound-portal" (include "weldsuite.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
@@ -1655,6 +1686,10 @@ app.kubernetes.io/part-of: weldsuite
 {{- with ($video.livekit | default dict).url }}{{ $origins = list . }}{{ end -}}
 {{- end -}}
 {{- join " " $origins -}}
+{{- end }}
+
+{{- define "weldsuite.bookingPortal.backendUrl" -}}
+{{- default (printf "http://%s.%s.svc:%v" (include "weldsuite.fullname" .) .Release.Namespace .Values.service.port) .Values.bookingPortal.backendUrl }}
 {{- end }}
 
 {{- define "weldsuite.boundPortal.backendUrl" -}}

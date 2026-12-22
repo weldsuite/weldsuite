@@ -65,13 +65,21 @@ pub(crate) async fn accessible_calendar_ids(
 
 /// Ids of the calendars `user_id` owns, shares excluded (`getOwnedCalendarIds`).
 pub(crate) async fn owned_calendar_ids(db: &PgPool, user_id: &str) -> Result<Vec<String>, DbErr> {
+    owned_calendar_ids_on(&orm(db), user_id).await
+}
+
+/// [`owned_calendar_ids`] on any connection (a transaction included).
+pub(crate) async fn owned_calendar_ids_on<C: sea_orm::ConnectionTrait>(
+    db: &C,
+    user_id: &str,
+) -> Result<Vec<String>, DbErr> {
     calendars::Entity::find()
         .select_only()
         .column(calendars::Column::Id)
         .filter(calendars::Column::OwnerId.eq(user_id))
         .filter(calendars::Column::DeletedAt.is_null())
         .into_tuple()
-        .all(&orm(db))
+        .all(db)
         .await
 }
 

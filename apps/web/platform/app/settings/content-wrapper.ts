@@ -9,20 +9,27 @@
 const FULL_WIDTH_CLASS = 'flex-1 min-h-0';
 const PAGE_PADDING_CLASS = 'px-4 md:px-6 pt-4 md:pt-[72px] pb-8';
 
+// WeldDesk's settings (app/settings/apps/welddesk/layout.tsx): its column of
+// pages in the left margin, the page itself in the standard settings column.
+// The side tracks share what is left, so the page sits where every other
+// settings page does; the left one keeps 240px for the column when space is
+// tight. The page track is the standard column's 715px, its padding included.
+export const DESK_SETTINGS_GRID_CLASS = 'md:grid md:grid-cols-[minmax(240px,1fr)_minmax(0,715px)_minmax(0,1fr)]';
+export const DESK_SETTINGS_PAGE_CLASS = `${PAGE_PADDING_CLASS} min-w-0`;
+
 // Pick the content wrapper classes for the current settings page.
 export function getContentWrapperClassName(pathname: string): string {
   // Member detail, a role (its own App Store-style frame: apps column + the
   // role), integrations listing + detail, new number page, an entity's
-  // invoice templates + their designer, WeldDesk's settings pages (built as
-  // full-height app screens, the chat widget editor among them): full width
+  // invoice templates + their designer, WeldDesk's settings (their layout
+  // draws the standard column itself, with a column of pages beside it): full width
   if (
     /^\/settings\/team\/[^/]+$/.test(pathname) ||
     /^\/settings\/roles\/[^/]+$/.test(pathname) ||
     pathname === '/settings/integrations' ||
     /^\/settings\/integrations\/[^/]+$/.test(pathname) ||
     pathname === '/settings/apps/phone-numbers/new-number' ||
-    // …except Email, a plain settings page in the standard column.
-    (/^\/settings\/apps\/welddesk\/.+$/.test(pathname) && pathname !== '/settings/apps/welddesk/email') ||
+    /^\/settings\/apps\/welddesk(\/.*)?$/.test(pathname) ||
     /^\/settings\/entities\/[^/]+\/invoice-templates(\/[^/]+)?$/.test(pathname)
   ) {
     return FULL_WIDTH_CLASS;
@@ -32,6 +39,9 @@ export function getContentWrapperClassName(pathname: string): string {
   // WeldMerge: a wider column, its repository table has a team and an issue
   // sync picker on every row.
   if (pathname === '/settings/apps/weldmerge') return `${PAGE_PADDING_CLASS} w-full min-w-0 max-w-5xl mx-auto`;
+  // The activity log: wider still, so its six columns (the description on one
+  // line) fit without scrolling sideways.
+  if (pathname === '/settings/activity') return `${PAGE_PADDING_CLASS} w-full min-w-0 max-w-6xl mx-auto`;
   // Every other settings page: one fixed column width. `w-full` matters, the
   // wrapper is a flex item and would otherwise shrink to its content;
   // `min-w-0` keeps a wide child (table, chart, preview) from pushing it past

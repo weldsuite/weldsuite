@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { MailGroupRow } from '@weldsuite/app-api-client/domains/mail-groups';
 import { en } from '@weldsuite/i18n/locales/en';
 
@@ -30,6 +31,8 @@ vi.mock('./group-dialog', () => ({
 }));
 
 import MailGroupsSettingsPage from './page';
+
+const ROW_MENU = 'Open row actions';
 
 const tg = en.settings.weldmail.groups;
 const common = en.common;
@@ -87,12 +90,13 @@ describe('WeldMail groups settings', () => {
     expect(screen.queryByRole('button', { name: tg.newGroup })).not.toBeInTheDocument();
   });
 
-  it('opens an empty dialog from the empty state and from the header', () => {
+  it('keeps the table with its headers and one line when there are no groups', () => {
     render(<MailGroupsSettingsPage />);
     expect(screen.getByText(tg.noGroups)).toBeInTheDocument();
+    expect(screen.getByText(tg.dialog.name)).toBeInTheDocument();
     const buttons = screen.getAllByRole('button', { name: tg.newGroup });
-    expect(buttons).toHaveLength(2);
-    fireEvent.click(buttons[1]);
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0]);
     expect(screen.getByTestId('group-dialog')).toHaveTextContent('new');
   });
 
@@ -101,8 +105,7 @@ describe('WeldMail groups settings', () => {
     state.groups = { ...state.groups, data: { data: [group()] } };
     render(<MailGroupsSettingsPage />);
     expect(screen.queryByRole('button', { name: tg.newGroup })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: common.actions.edit })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: common.actions.delete })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: ROW_MENU })).not.toBeInTheDocument();
   });
 
   it('lists each group with its address, state, members and send-as', () => {
@@ -116,30 +119,32 @@ describe('WeldMail groups settings', () => {
       },
     };
     render(<MailGroupsSettingsPage />);
-    const [info, billing] = screen.getAllByTestId('group-row');
+    expect(screen.getByText('Info')).toBeInTheDocument();
+    expect(screen.getByText('info@acme.nl')).toBeInTheDocument();
+    expect(screen.getByText(tg.active)).toBeInTheDocument();
+    const infoMembers = screen.getByText(new RegExp(tg.membersCount.replace('{count}', '2')));
+    expect(infoMembers.parentElement).toHaveTextContent(tg.sendAsOn);
+    expect(infoMembers.parentElement).toHaveAttribute('title', 'sales@acme.nl, support@acme.nl');
 
-    expect(within(info).getByText('Info')).toBeInTheDocument();
-    expect(within(info).getByText('info@acme.nl')).toBeInTheDocument();
-    expect(within(info).getByText(tg.active)).toBeInTheDocument();
-    const infoMembers = within(info).getByText(new RegExp(tg.membersCount.replace('{count}', '2')));
-    expect(infoMembers).toHaveTextContent(tg.sendAsOn);
-    expect(infoMembers).toHaveAttribute('title', 'sales@acme.nl, support@acme.nl');
-
-    expect(within(billing).getByText(tg.inactive)).toBeInTheDocument();
-    expect(within(billing).getByText(new RegExp(tg.membersCountOne))).toHaveTextContent(tg.sendAsOff);
+    expect(screen.getByText(tg.inactive)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(tg.membersCountOne)).parentElement).toHaveTextContent(tg.sendAsOff);
   });
 
-  it('opens the dialog on the group to edit', () => {
+  it('opens the dialog on the group to edit', async () => {
+    const user = userEvent.setup();
     state.groups = { ...state.groups, data: { data: [group()] } };
     render(<MailGroupsSettingsPage />);
-    fireEvent.click(screen.getByRole('button', { name: common.actions.edit }));
+    await user.click(screen.getByRole('button', { name: ROW_MENU }));
+    await user.click(await screen.findByRole('menuitem', { name: common.actions.edit }));
     expect(screen.getByTestId('group-dialog')).toHaveTextContent('info@acme.nl');
   });
 
   it('deletes a group once confirmed', async () => {
+    const user = userEvent.setup();
     state.groups = { ...state.groups, data: { data: [group()] } };
     render(<MailGroupsSettingsPage />);
-    fireEvent.click(screen.getByRole('button', { name: common.actions.delete }));
+    await user.click(screen.getByRole('button', { name: ROW_MENU }));
+    await user.click(await screen.findByRole('menuitem', { name: common.actions.delete }));
 
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('info@acme.nl');
@@ -150,10 +155,12 @@ describe('WeldMail groups settings', () => {
   });
 
   it('says so when the delete fails', async () => {
+    const user = userEvent.setup();
     state.remove.mockRejectedValue(new Error('nope'));
     state.groups = { ...state.groups, data: { data: [group()] } };
     render(<MailGroupsSettingsPage />);
-    fireEvent.click(screen.getByRole('button', { name: common.actions.delete }));
+    await user.click(screen.getByRole('button', { name: ROW_MENU }));
+    await user.click(await screen.findByRole('menuitem', { name: common.actions.delete }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: common.actions.delete }));
     await waitFor(() => expect(state.toast.error).toHaveBeenCalledWith(tg.messages.deleteFailed));

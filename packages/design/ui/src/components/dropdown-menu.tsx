@@ -86,24 +86,49 @@ function DropdownMenuCheckboxItem({
   className,
   children,
   checked,
+  indicator = "check",
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> & {
+  /**
+   * How "on" is shown: a check mark (default), or a switch at the end of the
+   * row, for a setting that turns something on rather than picks an option.
+   * Either way it stays a checkbox item to assistive technology.
+   */
+  indicator?: "check" | "switch"
+}) {
+  const on = checked === true
   return (
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       className={cn(
         "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        indicator === "switch" && "pr-2",
         className
       )}
       checked={checked}
       {...props}
     >
-      <span className="pointer-events-none absolute right-2 flex size-3.5 items-center justify-center">
-        <DropdownMenuPrimitive.ItemIndicator>
-          <CheckIcon className="size-4" />
-        </DropdownMenuPrimitive.ItemIndicator>
-      </span>
+      {indicator === "check" && (
+        <span className="pointer-events-none absolute right-2 flex size-3.5 items-center justify-center">
+          <DropdownMenuPrimitive.ItemIndicator>
+            <CheckIcon className="size-4" />
+          </DropdownMenuPrimitive.ItemIndicator>
+        </span>
+      )}
       {children}
+      {indicator === "switch" && (
+        <span
+          aria-hidden
+          data-slot="dropdown-menu-switch"
+          data-state={on ? "checked" : "unchecked"}
+          className="data-[state=checked]:bg-primary data-[state=unchecked]:bg-input dark:data-[state=unchecked]:bg-input/80 pointer-events-none ml-auto inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors"
+        >
+          <span
+            data-state={on ? "checked" : "unchecked"}
+            className="bg-background dark:data-[state=unchecked]:bg-foreground dark:data-[state=checked]:bg-primary-foreground block size-3 rounded-full transition-transform data-[state=checked]:translate-x-[14px] data-[state=unchecked]:translate-x-0.5"
+          />
+        </span>
+      )}
     </DropdownMenuPrimitive.CheckboxItem>
   )
 }

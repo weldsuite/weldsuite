@@ -127,15 +127,13 @@ export default function DeskAssignmentSettingsPage() {
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="container max-w-3xl mx-auto p-4 md:p-6 space-y-6" data-testid="desk-assignment-settings">
+      <div className="space-y-6" data-testid="desk-assignment-settings">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{ta.title}</h1>
           <p className="text-sm text-muted-foreground">{ta.description}</p>
         </div>
         {canEdit && (
           <FloatingSaveBar
-            // The page's column (max-w-3xl less its padding), so the bar lines up with it.
-            className="mx-auto max-w-[720px]"
             dirty={dirty}
             saving={update.isPending}
             onSave={() => void save()}

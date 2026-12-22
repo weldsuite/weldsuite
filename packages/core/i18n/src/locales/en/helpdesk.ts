@@ -101,7 +101,10 @@ export const helpdesk = {
     ticketTasks: {
       title: 'Tasks',
       createTask: 'Create task',
+      createFlowTask: 'Create WeldFlow task',
+      createCrmTask: 'Create WeldCRM task',
       moreActions: 'More actions',
+      actionsMenu: 'Actions',
       empty: 'No tasks created from this ticket yet.',
       unassigned: 'Unassigned',
       openTask: 'Open task',
@@ -169,6 +172,8 @@ export const helpdesk = {
       searchPlaceholder: 'Search by number, subject or customer…',
       searching: 'Searching…',
       noResults: 'No tickets found.',
+      recentTickets: 'Recent tickets',
+      searchResults: 'Search results',
       stateOpen: 'Open',
       stateClosed: 'Closed',
       noCustomer: 'Unknown customer',
@@ -191,8 +196,6 @@ export const helpdesk = {
       closeChildrenToo: 'Also close its open linked tickets ({count})',
       merge: 'Merge into another ticket',
       mergeTitle: 'Merge this duplicate',
-      mergeDescription:
-        'This ticket is closed and marked as merged into the one you pick. A later message from the customer lands on that ticket.',
       mergeConfirm: 'Merge',
       mergeConfirmTitle: 'Merge this ticket into #{number}?',
       mergeConfirmDescription:
@@ -265,7 +268,6 @@ export const helpdesk = {
       loadError: 'Failed to load SLA policies',
       empty: {
         title: 'No SLA policies yet',
-        description: 'Create a policy to get reply and resolution deadlines on your conversations.',
       },
       list: {
         fallback: 'Fallback for everything else',
@@ -275,10 +277,9 @@ export const helpdesk = {
         resolution: 'Resolution {time}',
         orderTitle: 'Checked in this order',
         defaultBadge: 'Default',
-        inactiveBadge: 'Inactive',
         activeToggle: 'Active: {name}',
         edit: 'Edit {name}',
-        delete: 'Delete {name}',
+        columns: { policy: 'Policy', active: 'Active' },
       },
       toast: {
         created: 'SLA policy created',
@@ -1597,6 +1598,7 @@ export const helpdesk = {
       cancel: 'Cancel',
       searchWidgets: 'Search widgets...',
       noWidgetsYet: 'No widgets yet',
+      noWidgetsMatch: 'No widgets match',
       createFirstWidget: 'Create your first chat widget to embed on your website.',
       createWidget: 'Create Widget',
       widgetName: 'Widget Name',
@@ -2665,7 +2667,6 @@ export const helpdesk = {
       emailSearchPlaceholder: 'Search addresses…',
       emailDisconnect: 'Disconnect',
       emailNoResults: 'No addresses match your search',
-      emailEmptyDescription: 'Connect one to start receiving helpdesk emails',
     },
 
     // Settings > Apps > WeldDesk > Routing (desk_conversations routing rules)
@@ -2678,18 +2679,16 @@ export const helpdesk = {
       loadError: 'Failed to load routing rules',
       empty: {
         title: 'No routing rules yet',
-        description: 'Add a rule to route conversations by channel, type, tag, priority or team.',
       },
       list: {
         orderTitle: 'Rules are checked in this order',
-        disabledBadge: 'Off',
         matchesAll: 'Every conversation',
         noActions: 'Does nothing yet',
         enabledToggle: 'Turn {name} on or off',
-        moveUp: 'Move {name} up',
-        moveDown: 'Move {name} down',
+        moveUp: 'Move up',
+        moveDown: 'Move down',
         edit: 'Edit {name}',
-        delete: 'Delete {name}',
+        columns: { rule: 'Rule', active: 'Active' },
       },
       summary: {
         channels: 'channel {values}',
@@ -2778,11 +2777,9 @@ export const helpdesk = {
       loadError: 'Failed to load teams',
       empty: {
         title: 'No teams yet',
-        description: 'Create a team to route conversations to a group of teammates.',
       },
       list: {
         orderTitle: 'Escalating to the next team follows this order',
-        inactiveBadge: 'Inactive',
         members: '{count} members',
         oneMember: '1 member',
         noMembers: 'No members: the assignment roster takes its conversations',
@@ -2793,7 +2790,7 @@ export const helpdesk = {
         oneEscalation: '1 escalation rule',
         activeToggle: 'Turn {name} on or off',
         edit: 'Edit {name}',
-        delete: 'Delete {name}',
+        columns: { team: 'Team', active: 'Active' },
       },
       editor: {
         createTitle: 'New team',
@@ -3260,20 +3257,16 @@ export const helpdesk = {
       title: 'Ticket Types',
       description: 'Configure ticket types with custom fields for different request categories.',
       createType: 'Create Type',
-      createFirstType: 'Create First Type',
       noTicketTypesTitle: 'No ticket types yet',
-      noTicketTypesDesc: 'Create ticket types to let agents select the right form when creating tickets.',
-      disabled: 'Disabled',
       noDescription: 'No description',
       deleteTitle: 'Delete Ticket Type',
       deleteDescription: 'Are you sure you want to delete this ticket type? Existing tickets using this type will not be affected.',
       deleteConfirm: 'Delete',
       fieldCount: '{count} field',
       fieldCountPlural: '{count} fields',
-      fieldCountForms: { one: '{count} field', other: '{count} fields' },
       toggleTypeAria: 'Turn {name} on or off',
       editTypeAria: 'Edit {name}',
-      deleteTypeAria: 'Delete {name}',
+      columns: { type: 'Type', fields: 'Fields', active: 'Active' },
     },
 
     // Ticket type editor (ticket-type-editor.tsx)
@@ -4023,7 +4016,6 @@ export const helpdesk = {
       assignHint: 'Assign agents to numbers under',
       phoneSettings: 'Phone settings',
       emptyTitle: 'No voice agents yet',
-      emptyDescription: 'Create an AI agent, then route a phone number to it for inbound calls.',
       enabled: 'Enabled',
       disabled: 'Disabled',
       transferTo: 'Transfer to {number}',
@@ -4047,13 +4039,16 @@ export const helpdesk = {
       deleteDescription: 'Delete "{name}"? This cannot be undone.',
       deleteConfirm: 'Delete',
       deleteAria: 'Delete {name}',
+      editAria: 'Edit {name}',
+      columns: { name: 'Name', status: 'Status', transferTo: 'Transfers to', sync: 'Telnyx' },
     },
 
     phoneSettingsPage: {
       title: 'Phone',
-      description: 'Choose what happens to calls to each number: ring your agents, play a keypad menu, take a voicemail, let an AI voice agent answer, forward or hang up.',
+      description: 'Choose what happens when someone calls.',
       voiceAgents: 'Voice agents',
       syncNumbers: 'Sync numbers',
+      helpLink: 'Read the guide',
       emptyTitle: 'No phone numbers',
       provisionPrefix: 'Provision numbers in',
       phoneNumbersLink: 'Phone Numbers',
@@ -4075,18 +4070,11 @@ export const helpdesk = {
 
     // Phone settings: the route editor of each number (ring agents, voicemail, keypad menu).
     phoneSettings: {
-      banner: {
-        title: 'How calls ring',
-        ring: 'With "Ring agents" the caller hears a ringing tone while the browsers of all available agents ring at once. The first to accept gets the call.',
-        takeCalls: 'Agents take calls by switching "Take calls" on in the inbox. If nobody has it switched on, the "When nobody answers" action runs at once; otherwise it runs after the maximum wait.',
-        voicemail: 'A voicemail lands on the phone conversation in the inbox, with the recording.',
-        metering: 'On numbers bought in WeldCall, talk time costs a flat rate once an agent answers. On Telnyx numbers, waiting minutes are metered like talk minutes.',
-        voice: 'On numbers bought in WeldCall you record the greetings and prompts. On Telnyx numbers they are read out by a synthetic voice in the language you choose.',
-      },
       list: {
         edit: 'Edit route',
         editFor: 'Edit the route of {name}',
         loadError: 'The phone settings could not be loaded.',
+        columns: { number: 'Number', route: 'Route' },
       },
       summary: {
         notSet: 'No route set: calls are hung up',

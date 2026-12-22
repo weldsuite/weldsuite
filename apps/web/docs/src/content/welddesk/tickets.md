@@ -21,7 +21,7 @@ No ticket types yet? Click **Manage ticket types** in the same menu to create on
 
 ## Ticket fields
 
-The **Ticket** tab in the customer panel holds the ticket's fields. Click **Show details** in the header if the panel is closed.
+The **Ticket** tab in the customer panel holds the ticket's fields. On a narrower screen, click **Show details** in the header to open the panel.
 
 | Field | What it is |
 | --- | --- |
@@ -92,7 +92,7 @@ Search for a ticket by its number, subject or customer. The section lists the **
 When a customer opens the same request twice, merge the duplicate into the ticket you keep.
 
 1. Open the duplicate.
-2. Click **More actions** → **Merge into another ticket**.
+2. Click **Actions** → **Merge into another ticket**.
 3. Search for the ticket to keep and click it.
 4. Click **Merge** to confirm.
 
@@ -105,10 +105,10 @@ The duplicate is closed and marked as merged. A later message from the customer 
 When an outage hits many customers at once, collect their tickets under one major incident and keep them all informed in one go.
 
 1. Open the ticket that describes the outage.
-2. Click **More actions** → **Mark as major incident**.
+2. Click **Actions** → **Mark as major incident**.
 3. Under **Linked tickets**, click **Link a ticket** for each affected customer's ticket. They are listed as **Affected customers**.
 
-From **More actions** you can then:
+From **Actions** you can then:
 
 - **Update all customers**: write a message and click **Send update**. It goes out as a reply on the incident and on each open linked ticket, on each ticket's own channel.
 - **Close incident**: closes the incident. Tick **Also close its open linked tickets** to close those at the same time.

@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { Loader2, Plus, ShieldOff, Trash2 } from 'lucide-react';
+import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
@@ -33,7 +33,6 @@ import {
 import { reachErrorMessage } from '@/lib/reach/errors';
 import { useReachFormat } from '@/lib/reach/format';
 import { parseSuppressionInput } from '@/lib/reach/suppressions';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 
@@ -75,7 +74,7 @@ export function SuppressionsSection() {
       action={
         canUpdate ? (
           <Button size="sm" onClick={() => setAddOpen(true)}>
-            <Plus className="mr-1.5 h-4 w-4" />
+            <Plus />
             {t('reach.settings.suppressions.add')}
           </Button>
         ) : undefined
@@ -97,14 +96,8 @@ export function SuppressionsSection() {
         </div>
       )}
       {suppressions.isError && <ErrorState onRetry={() => void suppressions.refetch()} />}
-      {suppressions.data && rows.length === 0 && (
-        <EmptyState
-          icon={ShieldOff}
-          title={debounced ? t('reach.settings.suppressions.emptySearch') : t('reach.settings.suppressions.empty')}
-        />
-      )}
-      {rows.length > 0 && (
-        <div className="overflow-x-auto">
+      {suppressions.data && (
+        <div className="overflow-x-auto rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>
@@ -120,6 +113,16 @@ export function SuppressionsSection() {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {rows.length === 0 && (
+                <TableRow>
+                  <TableCell
+                    colSpan={4 + (canUpdate ? 1 : 0)}
+                    className="h-24 text-center text-sm text-muted-foreground"
+                  >
+                    {debounced ? t('reach.settings.suppressions.emptySearch') : t('reach.settings.suppressions.empty')}
+                  </TableCell>
+                </TableRow>
+              )}
               {rows.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell className="font-medium">{row.value}</TableCell>

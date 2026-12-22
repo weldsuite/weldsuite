@@ -96,6 +96,8 @@ fn app(db: PgPool) -> Router {
         env: Arc::new(HashMap::new()),
         outbound: weldsuite_mail_domain::outbound::OutboundBindings::default(),
         cache: None,
+        tenants: None,
+        trusted_proxies: 1,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

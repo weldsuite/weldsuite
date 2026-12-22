@@ -776,6 +776,7 @@ export const weldmeet = {
     scheduleInCalendar: 'Planifier dans l’agenda',
     meetingReady: 'Votre réunion est prête',
     meetingReadyDescription: 'Toute personne disposant de ce lien peut rejoindre la réunion, sans compte.',
+    meetingReadyDescriptionSignIn: 'Les personnes disposant de ce lien peuvent rejoindre la réunion après s’être connectées à WeldSuite.',
     upcomingMeetings: 'Réunions à venir',
     viewAll: 'Tout afficher',
     live: 'En direct',

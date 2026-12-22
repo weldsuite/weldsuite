@@ -403,12 +403,12 @@ export function TeamSection({
               </Button>
             )}
             <Button
+              size="sm"
               onClick={() => setInviteDialogOpen(true)}
-              className="h-8 text-sm px-3 flex items-center gap-2 shadow-none"
               disabled={isAtLimit}
               title={isAtLimit ? t('sweep.settings.team.limitReachedTooltip', { count: memberLimit }) : undefined}
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               {t('sweep.settings.team.inviteMember')}
             </Button>
           </>
@@ -541,7 +541,7 @@ export function TeamSection({
               <TableRow>
                 <TableCell
                   colSpan={5}
-                  className="text-center py-12 text-muted-foreground"
+                  className="h-24 text-center text-sm text-muted-foreground"
                 >
                   {t('sweep.settings.team.noMembersFound')}
                 </TableCell>

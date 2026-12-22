@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setRuntimeConfig } from '@/lib/runtime-config';
-import { buildMeetingShareUrl, parseMeetingJoinInput } from './share-link';
+import { buildMeetingShareUrl, meetingLinkNeedsSignIn, parseMeetingJoinInput } from './share-link';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -91,5 +91,17 @@ describe('parseMeetingJoinInput', () => {
     expect(parseMeetingJoinInput('https://meet.weldsuite.org/org_123/wm%2Dabc')).toMatchObject({
       joinCode: 'wm-abc',
     });
+  });
+});
+
+describe('meetingLinkNeedsSignIn', () => {
+  it('is true without a meeting portal, where the link is the platform join page', () => {
+    vi.stubEnv('VITE_MEETING_PORTAL_URL', '');
+    expect(meetingLinkNeedsSignIn()).toBe(true);
+  });
+
+  it('is false with a meeting portal, which guests open without signing in', () => {
+    vi.stubEnv('VITE_MEETING_PORTAL_URL', 'https://meet.example.org');
+    expect(meetingLinkNeedsSignIn()).toBe(false);
   });
 });

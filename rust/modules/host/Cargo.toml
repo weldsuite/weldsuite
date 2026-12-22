@@ -30,14 +30,14 @@ regex = { workspace = true, features = ["unicode-perl"] }
 serde_json = { workspace = true }
 sqlx = { workspace = true }
 time = { workspace = true, features = ["formatting", "parsing"] }
-tokio = { workspace = true, features = ["time"] }
+tokio = { workspace = true, features = ["rt", "time"] }
 tracing = { workspace = true }
 sea-orm = { workspace = true }
 weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
 time = { workspace = true, features = ["macros"] }
-tokio = { workspace = true, features = ["macros", "rt"] }
+tokio = { workspace = true, features = ["macros", "rt", "sync"] }
 # The WeldHost domains the native WeldMail apps read, held against their
 # OpenAPI file (tests/weldmail_openapi_contract.rs).
 weldsuite-kit = { workspace = true, features = ["openapi-contract"] }

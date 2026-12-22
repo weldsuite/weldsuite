@@ -7,6 +7,7 @@
 import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import type { DeskCatalogItem } from '@weldsuite/core-api-client/schemas/desk-catalog';
 
@@ -93,6 +94,16 @@ vi.mock('@weldsuite/ui/components/select', () => {
 
 import { CatalogSettings } from './catalog-settings';
 
+// Each row's menu button, labelled by the UI library's default label.
+const ROW_MENU = 'Open row actions';
+
+/** Opens the ⋮ menu of the row at `index` (Laptop is 0, VPN access is 1). */
+async function openRowMenu(index: number) {
+  const user = userEvent.setup();
+  await user.click(screen.getAllByRole('button', { name: ROW_MENU })[index]);
+  return user;
+}
+
 const item = (id: string, extra: Partial<DeskCatalogItem> = {}): DeskCatalogItem => ({
   id,
   createdAt: '2026-01-01T00:00:00.000Z',
@@ -155,7 +166,7 @@ describe('the item list', () => {
     expect(first.getByText(/Approval: Alice, manager of IT/)).toBeInTheDocument();
     expect(first.getByText(/2 fulfilment tasks/)).toBeInTheDocument();
     const second = within(rows[1]!);
-    expect(second.getByText('Off')).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Show VPN access in the help center' })).not.toBeChecked();
     expect(second.getByText(/No approval/)).toBeInTheDocument();
     expect(second.getByText(/No fulfilment tasks/)).toBeInTheDocument();
   });
@@ -168,7 +179,8 @@ describe('the item list', () => {
 
   it('moves an item by renumbering the ones whose position changes', async () => {
     render(<CatalogSettings />);
-    fireEvent.click(screen.getByRole('button', { name: 'Move VPN access up' }));
+    const user = await openRowMenu(1);
+    await user.click(await screen.findByRole('menuitem', { name: 'Move up' }));
     await waitFor(() => expect(state.update).toHaveBeenCalledTimes(2));
     expect(state.update.mock.calls.map(([patch]) => patch)).toEqual(
       expect.arrayContaining([
@@ -176,12 +188,14 @@ describe('the item list', () => {
         { id: 'a', sortOrder: 1 },
       ]),
     );
-    expect(screen.getByRole('button', { name: 'Move Laptop up' })).toBeDisabled();
+    await openRowMenu(0);
+    expect(await screen.findByRole('menuitem', { name: 'Move up' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('deletes an item after confirming', async () => {
     render(<CatalogSettings />);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Laptop' }));
+    const user = await openRowMenu(0);
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     expect(await screen.findByText(/"Laptop" is removed from the help center/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(state.remove).toHaveBeenCalledWith('a'));
@@ -191,7 +205,8 @@ describe('the item list', () => {
     state.refusal = { reason: 'has_pending_requests', count: 3 };
     state.remove.mockRejectedValueOnce(new Error('conflict'));
     render(<CatalogSettings />);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Laptop' }));
+    const user = await openRowMenu(0);
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('3 requests waiting for approval')));
     expect(toast.success).not.toHaveBeenCalled();
@@ -201,7 +216,8 @@ describe('the item list', () => {
     state.refusal = { reason: 'has_pending_requests', count: 1 };
     state.remove.mockRejectedValueOnce(new Error('conflict'));
     render(<CatalogSettings />);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Laptop' }));
+    const user = await openRowMenu(0);
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('1 request waiting for approval')));
   });
@@ -211,14 +227,15 @@ describe('the item list', () => {
     render(<CatalogSettings />);
     expect(screen.queryByTestId('catalog-item-new')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Edit Laptop' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Delete Laptop' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: ROW_MENU })).not.toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Show Laptop in the help center' })).toBeDisabled();
   });
 
-  it('offers the first item when the catalogue is empty', () => {
+  it('keeps the table when the catalogue is empty, with the new item button above it', () => {
     state.items = [];
     render(<CatalogSettings />);
     expect(screen.getByText('No catalogue items yet')).toBeInTheDocument();
+    expect(screen.getByText('Item')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'New item' })).toBeInTheDocument();
   });
 });

@@ -7,14 +7,14 @@
  */
 
 import { useState } from 'react';
-import { Pencil, Plus, Timer, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { getTranslations } from '@/lib/i18n';
@@ -99,96 +99,97 @@ export function SlaPoliciesSettings() {
     return parts;
   };
 
+  const order = new Map((policies ?? []).map((policy, index) => [policy.id, index + 1]));
+
+  const columns: ListTableColumn<DeskSlaPolicy>[] = [
+    {
+      id: 'order',
+      header: '#',
+      width: 'w-[32px]',
+      cell: (policy) => (
+        <span className="text-xs tabular-nums text-muted-foreground" title={t.list.orderTitle}>
+          {order.get(policy.id)}
+        </span>
+      ),
+    },
+    {
+      id: 'policy',
+      header: t.list.columns.policy,
+      width: 'min-w-[200px] flex-1',
+      cell: (policy) => (
+        <div className="min-w-0" data-testid="sla-policy-row">
+          <div className="flex min-w-0 items-center gap-2">
+            <p className="truncate text-sm font-medium">{policy.name}</p>
+            {policy.isDefault && <SoftBadge tone="success">{t.list.defaultBadge}</SoftBadge>}
+          </div>
+          <p className="truncate text-xs text-muted-foreground">{summary(policy).join(' · ')}</p>
+        </div>
+      ),
+    },
+    {
+      id: 'active',
+      header: t.list.columns.active,
+      width: 'w-[72px]',
+      cell: (policy) => (
+        <Switch
+          checked={policy.isActive}
+          disabled={!canUpdate || updateSla.isPending}
+          onCheckedChange={() => void toggleActive(policy)}
+          aria-label={t.list.activeToggle.replace('{name}', policy.name)}
+        />
+      ),
+    },
+  ];
+
+  const actions: ListTableAction<DeskSlaPolicy>[] = [
+    { id: 'edit', label: getTranslations('common').actions.edit, icon: Pencil, hidden: () => !canUpdate, onClick: (policy) => openEditor(policy) },
+    {
+      id: 'delete',
+      label: t.delete.confirm,
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      hidden: () => !canDelete,
+      onClick: (policy) => setDeleting(policy),
+    },
+  ];
+
   let body: React.ReactNode;
   if (isLoading) {
     body = <SettingsTabListSkeleton header={false} />;
   } else if (isError) {
     body = <ErrorState message={t.loadError} onRetry={() => void refetch()} />;
-  } else if (!policies || policies.length === 0) {
-    body = (
-      <EmptyState
-        icon={Timer}
-        title={t.empty.title}
-        description={t.empty.description}
-        action={
-          canCreate ? (
-            <Button onClick={() => openEditor(null)}>
-              <Plus className="mr-1.5 h-4 w-4" />
-              {t.newPolicy}
-            </Button>
-          ) : undefined
-        }
-      />
-    );
   } else {
     body = (
-      <ul className="divide-y rounded-lg border" data-testid="sla-policy-list">
-        {policies.map((policy, index) => (
-          <li
-            key={policy.id}
-            className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap"
-            data-testid="sla-policy-row"
-          >
-            <span
-              className="w-6 shrink-0 text-center text-xs tabular-nums text-muted-foreground"
-              title={t.list.orderTitle}
-            >
-              {index + 1}
-            </span>
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="truncate font-medium">{policy.name}</span>
-                {policy.isDefault && <SoftBadge tone="success">{t.list.defaultBadge}</SoftBadge>}
-                {!policy.isActive && <SoftBadge tone="neutral">{t.list.inactiveBadge}</SoftBadge>}
-              </div>
-              <p className="text-sm text-muted-foreground">{summary(policy).join(' · ')}</p>
-              {policy.description && <p className="truncate text-xs text-muted-foreground">{policy.description}</p>}
-            </div>
-            <div className="flex shrink-0 items-center gap-1">
-              <Switch
-                checked={policy.isActive}
-                disabled={!canUpdate || updateSla.isPending}
-                onCheckedChange={() => void toggleActive(policy)}
-                aria-label={t.list.activeToggle.replace('{name}', policy.name)}
-              />
-              {canUpdate && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => openEditor(policy)}
-                  aria-label={t.list.edit.replace('{name}', policy.name)}
-                >
-                  <Pencil className="h-4 w-4" />
-                </Button>
-              )}
-              {canDelete && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setDeleting(policy)}
-                  aria-label={t.list.delete.replace('{name}', policy.name)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div data-testid="sla-policy-list">
+        <ListTable
+          columns={columns}
+          data={policies ?? []}
+          // Framed like the other settings lists, and kept as a table (frame and
+          // column headers) with one line inside when there is nothing to list.
+          className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+          rowKey={(policy) => policy.id}
+          onRowClick={canUpdate ? (policy) => openEditor(policy) : undefined}
+          rowLabel={(policy) => t.list.edit.replace('{name}', policy.name)}
+          actions={actions}
+          emptyMessage={<span className="text-sm">{t.empty.title}</span>}
+          headerWhenEmpty
+        />
+      </div>
     );
   }
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-6" data-testid="sla-policies-settings">
+      <div className="space-y-6" data-testid="sla-policies-settings">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
             <p className="text-sm text-muted-foreground">{t.description}</p>
           </div>
-          {canCreate && policies && policies.length > 0 && (
-            <Button onClick={() => openEditor(null)} data-testid="sla-policy-new">
-              <Plus className="mr-1.5 h-4 w-4" />
+          {canCreate && (
+            <Button size="sm" className="shrink-0" onClick={() => openEditor(null)} data-testid="sla-policy-new">
+              <Plus />
               {t.newPolicy}
             </Button>
           )}

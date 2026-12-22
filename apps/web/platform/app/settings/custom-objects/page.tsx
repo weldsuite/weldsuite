@@ -1,15 +1,15 @@
 'use client';
 
 import * as React from 'react';
-import { Box, Plus, Settings2 } from 'lucide-react';
+import { Box, Plus } from 'lucide-react';
 import { useRouter } from '@/lib/router';
 import { Button } from '@weldsuite/ui/components/button';
-import { Card, CardContent } from '@weldsuite/ui/components/card';
+import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { useI18n } from '@/lib/i18n/provider';
-import { useCustomObjects } from '@/hooks/queries/use-custom-objects-queries';
+import { useCustomObjects, type CustomObject } from '@/hooks/queries/use-custom-objects-queries';
 import { CreateObjectDialog } from './create-object-dialog';
 
 function BoxFallback() {
@@ -31,77 +31,63 @@ export default function CustomObjectsSettingsPage() {
   const { data: objects, isLoading } = useCustomObjects();
   const [createOpen, setCreateOpen] = React.useState(false);
 
-  let content: React.ReactNode;
-  if (isLoading) {
-    content = (
-      <div className="space-y-3">
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-20 w-full" />
-      </div>
-    );
-  } else if ((objects?.length ?? 0) === 0) {
-    content = (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-          <Box className="h-10 w-10 text-muted-foreground" />
-          <div>
-            <h2 className="font-semibold">{t.settings.emptyTitle}</h2>
-            <p className="text-sm text-muted-foreground">{t.settings.emptyBody}</p>
+  const columns: ListTableColumn<CustomObject>[] = [
+    {
+      id: 'name',
+      header: t.list.nameColumn,
+      width: 'min-w-[200px] flex-1',
+      cell: (object) => (
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border">
+            <LucideDynamicIcon name={object.icon} className="h-4 w-4" fallback={<BoxFallback />} />
           </div>
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            {t.settings.newObject}
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  } else {
-    content = (
-      <div className="space-y-2">
-        {objects!.map((object) => (
-          <Card
-            key={object.id}
-            className="cursor-pointer transition-colors hover:bg-muted/40"
-            onClick={() => router.push(`/settings/custom-objects/${object.id}`)}
-          >
-            <CardContent className="flex items-center gap-4 py-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-md border">
-                <LucideDynamicIcon
-                  name={object.icon}
-                  className="h-5 w-5"
-                  fallback={<BoxFallback />}
-                />
-              </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="truncate text-sm font-medium">{object.labelPlural}</span>
+              <Badge variant={object.status === 'active' ? 'default' : 'secondary'}>
+                {t.settings.status[object.status]}
+              </Badge>
+            </div>
+            <p className="truncate text-xs text-muted-foreground">
+              {object.description || `/objects/${object.slug}`}
+            </p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'fields',
+      header: t.settings.fields,
+      width: 'w-[90px]',
+      cell: (object) => <span className="text-sm tabular-nums">{object.fieldCount ?? 0}</span>,
+    },
+    {
+      id: 'records',
+      header: t.settings.records,
+      width: 'w-[90px]',
+      cell: (object) => <span className="text-sm tabular-nums">{object.recordCount ?? 0}</span>,
+    },
+  ];
 
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium">{object.labelPlural}</span>
-                  <Badge variant={object.status === 'active' ? 'default' : 'secondary'}>
-                    {t.settings.status[object.status]}
-                  </Badge>
-                </div>
-                <p className="truncate text-sm text-muted-foreground">
-                  {object.description || `/objects/${object.slug}`}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-6 text-sm text-muted-foreground">
-                <div className="text-right">
-                  <div className="font-medium text-foreground">{object.fieldCount ?? 0}</div>
-                  <div className="text-xs">{t.settings.fields}</div>
-                </div>
-                <div className="text-right">
-                  <div className="font-medium text-foreground">{object.recordCount ?? 0}</div>
-                  <div className="text-xs">{t.settings.records}</div>
-                </div>
-                <Settings2 className="h-4 w-4" />
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    );
-  }
+  const content = isLoading ? (
+    <div className="space-y-3">
+      <Skeleton className="h-20 w-full" />
+      <Skeleton className="h-20 w-full" />
+    </div>
+  ) : (
+    <ListTable
+      columns={columns}
+      data={objects ?? []}
+      // Framed like the other settings lists, and kept as a table (frame and
+      // column headers) with one line inside when there is nothing to list.
+      className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+      rowKey={(object) => object.id}
+      rowLabel={(object) => object.labelPlural}
+      onRowClick={(object) => router.push(`/settings/custom-objects/${object.id}`)}
+      emptyMessage={<span className="text-sm">{t.settings.emptyTitle}</span>}
+      headerWhenEmpty
+    />
+  );
 
   return (
     <div className="space-y-6 p-6">
@@ -110,8 +96,8 @@ export default function CustomObjectsSettingsPage() {
           <h1 className="text-2xl font-semibold">{t.settings.title}</h1>
           <p className="text-sm text-muted-foreground">{t.settings.subtitle}</p>
         </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
+        <Button size="sm" onClick={() => setCreateOpen(true)}>
+          <Plus />
           {t.settings.newObject}
         </Button>
       </div>

@@ -1,10 +1,9 @@
 export const deskSipTrunks = {
   section: {
     title: 'Tu propio sistema telefónico',
-    description: 'Mantén Xelion, Dstny u otro sistema telefónico (troncal SIP o centralita) en lugar de portar tus números. Las llamadas a sus números llegan a WeldDesk y siguen la ruta que definas abajo.',
+    description: 'Conecta Xelion, Dstny u otra troncal SIP o centralita.',
     connect: 'Conectar un sistema telefónico',
     emptyTitle: 'Ningún sistema telefónico conectado',
-    emptyDescription: 'Conecta tu troncal SIP o centralita para recibir en WeldDesk las llamadas a tus números actuales.',
     loadError: 'No se pudieron cargar tus sistemas telefónicos',
   },
   providers: {
@@ -31,6 +30,7 @@ export const deskSipTrunks = {
     noCalls: 'Aún no se ha recibido ninguna llamada',
     manage: 'Gestionar',
     manageFor: 'Gestionar {name}',
+    columns: { name: 'Sistema telefónico', status: 'Estado', numbers: 'Números', lastCall: 'Última llamada' },
   },
   wizard: {
     title: 'Conectar un sistema telefónico',

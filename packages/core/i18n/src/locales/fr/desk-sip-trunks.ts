@@ -1,10 +1,9 @@
 export const deskSipTrunks = {
   section: {
     title: 'Votre propre système téléphonique',
-    description: 'Conservez Xelion, Dstny ou un autre système téléphonique (trunk SIP ou PBX) au lieu de porter vos numéros. Les appels vers ses numéros arrivent dans WeldDesk et suivent l’acheminement que vous définissez ci-dessous.',
+    description: 'Connectez Xelion, Dstny ou un autre trunk SIP ou PBX.',
     connect: 'Connecter un système téléphonique',
     emptyTitle: 'Aucun système téléphonique connecté',
-    emptyDescription: 'Connectez votre trunk SIP ou PBX pour recevoir dans WeldDesk les appels vers vos numéros existants.',
     loadError: 'Impossible de charger vos systèmes téléphoniques',
   },
   providers: {
@@ -31,6 +30,7 @@ export const deskSipTrunks = {
     noCalls: 'Aucun appel reçu pour le moment',
     manage: 'Gérer',
     manageFor: 'Gérer {name}',
+    columns: { name: 'Système téléphonique', status: 'Statut', numbers: 'Numéros', lastCall: 'Dernier appel' },
   },
   wizard: {
     title: 'Connecter un système téléphonique',

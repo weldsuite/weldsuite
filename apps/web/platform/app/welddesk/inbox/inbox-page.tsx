@@ -66,6 +66,9 @@ export function InboxPage({ conversationId, channel }: Readonly<InboxPageProps>)
       : undefined;
 
   const activeChannel = channel ?? channelFromSegment;
+  // Waiting calls belong where a call can land: the views across every channel
+  // (all open, mine, unassigned) and the phone inbox, not the chat or email inbox.
+  const showWaitingCalls = activeChannel === undefined || activeChannel === 'phone';
 
   const filters = useMemo(() => {
     const base: { assigneeId?: string; unassigned?: boolean; channel?: InboxChannel; q?: string } = {};
@@ -97,7 +100,6 @@ export function InboxPage({ conversationId, channel }: Readonly<InboxPageProps>)
       <DeskSplitLayout
         list={
           <div className="flex h-full min-h-0 flex-col">
-            <DeskWaitingCalls />
             <div className="min-h-0 flex-1">
               <ConversationList
                 filters={filters}
@@ -112,6 +114,7 @@ export function InboxPage({ conversationId, channel }: Readonly<InboxPageProps>)
                 onSearchChange={setSearch}
                 selectedId={selectedId}
                 onSelect={handleSelect}
+                header={showWaitingCalls ? <DeskWaitingCalls /> : undefined}
               />
             </div>
           </div>

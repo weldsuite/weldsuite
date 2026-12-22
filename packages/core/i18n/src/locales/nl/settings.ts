@@ -353,7 +353,6 @@ export const settings = {
       retry: 'Opnieuw proberen',
       empty: {
         title: 'Nog geen logstreams',
-        description: 'Voeg een Splunk HTTP Event Collector toe of een ander HTTPS-eindpunt dat JSON accepteert.',
       },
       columns: {
         name: 'Naam',
@@ -1021,7 +1020,6 @@ export const settings = {
       oldest: 'Oudste',
       loading: 'Laden...',
       noRequests: 'Nog geen verzoeken',
-      noRequestsDescription: 'Wees de eerste om een functieverzoek of bugmelding in te dienen!',
     },
 
     customFields: {
@@ -1126,15 +1124,6 @@ export const settings = {
       title: 'Gegevens exporteren',
       description: 'Download een volledige kopie van alles in deze werkruimte, in open formaten.',
       helpLink: 'Lees de handleiding',
-      about: {
-        heading: 'Wat de export bevat',
-        data: 'Elk record van elke app, als tabellen in tekst met tabs als scheidingsteken (gzip), beschreven door een JSON-manifest (manifest.json).',
-        files: 'Alle bestanden van de werkruimte (WeldDrive, bijlagen, opnames en meer), in hetzelfde ZIP-bestand.',
-        encrypted: 'Gegevens die WeldSuite met eigen sleutels versleuteld bewaart, zoals tokens van gekoppelde diensten en WeldPass-kluizen, blijven versleuteld.',
-        everyone: 'Het bevat de gegevens van iedereen in de werkruimte, ook privéberichten en mailboxen. Bewaar het veilig.',
-        retention: 'Een klare export kun je 7 dagen downloaden, daarna wordt hij verwijderd.',
-        email: 'Je krijgt een e-mail zodra hij klaar is. Grote werkruimtes kunnen even duren.',
-      },
       ownerOnly: 'Alleen de eigenaar van de werkruimte kan de gegevens van de werkruimte exporteren.',
       start: {
         button: 'Werkruimtegegevens exporteren',
@@ -1148,19 +1137,16 @@ export const settings = {
         failed: 'De export kon niet worden gestart.',
       },
       list: {
-        title: 'Exports',
         loadFailed: 'De exports konden niet worden geladen.',
         emptyTitle: 'Nog geen exports',
-        emptyDescription: 'Start een export om een kopie van de gegevens van je werkruimte te downloaden.',
-        tableLabel: 'Exports van de werkruimte',
+        searchPlaceholder: 'Exports zoeken',
+        noMatchTitle: 'Geen exports gevonden',
       },
       columns: {
         status: 'Status',
-        requestedBy: 'Aangevraagd door',
         requestedAt: 'Aangevraagd',
         size: 'Grootte',
         expires: 'Beschikbaar tot',
-        actions: 'Acties',
       },
       status: {
         pending: 'Wacht op start',
@@ -2093,7 +2079,6 @@ export const settings = {
       retry: 'Opnieuw proberen',
       add: 'Juridische entiteit toevoegen',
       searchPlaceholder: 'Juridische entiteiten zoeken',
-      clearSearch: 'Zoekopdracht wissen',
       filters: {
         status: 'Status',
         active: 'Actief',
@@ -2117,10 +2102,7 @@ export const settings = {
       },
       empty: {
         title: 'Nog geen juridische entiteiten',
-        description: 'Voeg je bedrijf toe. De eerste juridische entiteit wordt de standaard.',
         archivedTitle: 'Geen juridische entiteiten gevonden',
-        archivedDescription: 'Er zijn geen gearchiveerde juridische entiteiten. Verwijder het filter om de actieve te zien.',
-        noMatchDescription: 'Probeer een andere zoekterm of haal het filter weg.',
       },
       create: {
         title: 'Juridische entiteit toevoegen',
@@ -2634,7 +2616,7 @@ export const settings = {
           'Een groepsadres, zoals info@, bezorgt elk bericht dat het ontvangt in de mailboxen van de leden. Leden kunnen ook als de groep verzenden en antwoorden.',
         newGroup: 'Nieuwe groep',
         noGroups: 'Nog geen groepen',
-        noGroupsDescription: 'Maak een groep om één adres, zoals info@, te delen tussen meerdere mailboxen.',
+        status: 'Status',
         membersCount: '{count} leden',
         membersCountOne: '1 lid',
         sendAsOn: 'Leden kunnen als de groep verzenden',
@@ -2702,7 +2684,6 @@ export const settings = {
         newSignature: 'Nieuwe handtekening',
         editSignature: 'Handtekening bewerken',
         noSignatures: 'Nog geen handtekeningen',
-        noSignaturesDescription: 'Maak een handtekening met uw naam, functie en contactgegevens.',
         mine: 'Mijn handtekeningen',
         shared: 'Gedeelde handtekeningen',
         sharedReadOnly: 'Gedeelde handtekeningen worden beheerd door mailbeheerders.',
@@ -2774,7 +2755,6 @@ export const settings = {
         noDomains: 'Geen eigen domeinen',
         noDomainsDescription:
           'Voeg een eigen domein toe in WeldHost en maak er een mailaccount op aan om catch-all in te stellen.',
-        selfServedNoDomainsDescription: 'Voeg hierboven een domein toe om er mailboxen op aan te maken.',
         addLabel: 'Domein',
         addPlaceholder: 'voorbeeld.nl',
         add: 'Domein toevoegen',
@@ -2963,7 +2943,6 @@ export const settings = {
       },
       accounts: {
         noAccounts: 'Geen e-mailaccounts',
-        noAccountsDescription: 'Maak een e-mailaccount aan om e-mails te versturen en te ontvangen',
         searchPlaceholder: 'Accounts zoeken...',
         columns: {
           email: 'E-mail',
@@ -4031,7 +4010,6 @@ export const settings = {
       connections: 'VERBINDINGEN',
       addServer: 'Server toevoegen',
       noServers: 'Geen MCP-servers verbonden',
-      noServersDescription: 'MCP (Model Context Protocol) servers bieden tools die uw AI-agents kunnen gebruiken. Voeg een server toe om te beginnen.',
       unnamed: 'Naamloos',
       noUrl: 'Geen URL',
       toolsCount: '1 tool',

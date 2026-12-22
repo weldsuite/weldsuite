@@ -94,12 +94,12 @@ describe('PhoneSettingsPage', () => {
     expect(screen.getByTestId('sip-trunks-section')).toBeInTheDocument();
   });
 
-  it('explains how ringing works and where agents switch on take calls', () => {
+  it('links to the phone guide, which explains how calls ring', () => {
     render(<PhoneSettingsPage />);
-    const help = screen.getByTestId('phone-ring-help');
-    expect(help).toHaveTextContent('ringing tone');
-    expect(help).toHaveTextContent('Take calls');
-    expect(help).toHaveTextContent('inbox');
-    expect(help).toHaveTextContent('synthetic voice');
+    expect(screen.getByRole('link', { name: 'Read the guide' })).toHaveAttribute(
+      'href',
+      'https://help.weldsuite.eu/welddesk/phone-channel',
+    );
+    expect(screen.queryByText('How calls ring')).not.toBeInTheDocument();
   });
 });

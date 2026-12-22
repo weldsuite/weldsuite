@@ -155,7 +155,6 @@ export function ConversationLinkMenu({ conversation }: Readonly<{ conversation: 
           }
         }}
         title={t.mergeTitle}
-        description={t.mergeDescription}
         exclude={[conversation.id]}
         disabled={merge.isPending}
         notice={mergeNotice ? <InfoBanner variant="warning">{mergeNotice}</InfoBanner> : undefined}

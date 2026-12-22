@@ -978,7 +978,6 @@ export const weldbound: typeof en = {
       add: 'Onderwerp toevoegen',
       empty: {
         title: 'Geen onderwerpen',
-        description: 'Voeg een onderwerp toe zodat mensen zich kunnen aanmelden.',
       },
       columns: {
         name: 'Onderwerp',
@@ -1021,7 +1020,10 @@ export const weldbound: typeof en = {
       description: 'Marketingmail wordt verstuurd vanaf een domein dat je hebt geverifieerd, met eigen DKIM-sleutels. Domeinen voeg je toe en verifieer je in WeldMail; zet hier een geverifieerd domein aan voor marketing.',
       empty: {
         title: 'Geen verzenddomeinen',
-        description: 'Voeg eerst een domein toe in WeldMail en zet het daarna hier aan voor marketing.',
+      },
+      columns: {
+        domain: 'Domein',
+        status: 'Status',
       },
       verified: 'Domein geverifieerd',
       dkim: 'DKIM',
@@ -1055,7 +1057,6 @@ export const weldbound: typeof en = {
       add: 'Sleutel maken',
       empty: {
         title: 'Geen aanmeldsleutels',
-        description: 'Maak een sleutel om aanmeldingen van je website te verzamelen.',
       },
       columns: {
         label: 'Label',

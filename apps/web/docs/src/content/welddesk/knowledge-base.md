@@ -67,7 +67,7 @@ The **Articles** list shows each article's **Title**, **Visibility**, **Category
 
 When you have answered the same question many times, save the answer as an article:
 
-- In a conversation, click **More actions** → **Create article**. WeldDesk drafts an article from the customer's question and your team's answers and opens it in the editor.
+- In a conversation, click **Actions** → **Create article**. WeldDesk drafts an article from the customer's question and your team's answers and opens it in the editor.
 - On a problem, click **Create article** to draft one from the problem. See [Problems](/welddesk/problems).
 
 A drafted article starts as a **Draft**. Check it, edit it and publish it.
@@ -78,7 +78,9 @@ A drafted article starts as a **Draft**. Check it, edit it and publish it.
 
 1. In a conversation, click **Knowledge** in the reply box.
 2. Look under **Suggested for this conversation**: articles related to the customer's latest messages. Or search for one.
-3. Click **Open article** to read it.
+3. Click an article to add its link to your reply. You can also move through the list with the arrow keys and press **Enter**.
+
+To read an article first, point to it and click the open icon at the right, or press **⌘ Enter** (**Ctrl Enter** on Windows). If your help center has no live domain yet, articles have no public link, so clicking one opens it instead.
 
 Each result shows its visibility and language. Internal articles aren't listed.
 

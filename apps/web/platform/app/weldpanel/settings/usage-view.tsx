@@ -10,7 +10,6 @@ import { RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import type { PanelUsageMeter } from '@weldsuite/app-api-client/schemas/weldpanel-objects';
 import { Button } from '@weldsuite/ui/components/button';
-import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Progress } from '@weldsuite/ui/components/progress';
@@ -118,30 +117,33 @@ export function UsageView() {
       </SectionCard>
 
       <SectionCard title={tu.perProject}>
-        {data.projects.length === 0 ? (
-          <EmptyText>{tu.noProjects}</EmptyText>
-        ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
+        <div className="overflow-x-auto rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{tu.projectCol}</TableHead>
+                <TableHead className="text-right">{tu.events}</TableHead>
+                <TableHead className="text-right">{tu.recordings}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.projects.length === 0 && (
                 <TableRow>
-                  <TableHead>{tu.projectCol}</TableHead>
-                  <TableHead className="text-right">{tu.events}</TableHead>
-                  <TableHead className="text-right">{tu.recordings}</TableHead>
+                  <TableCell colSpan={3} className="h-24 text-center text-sm text-muted-foreground">
+                    {tu.noProjects}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.projects.map((project) => (
-                  <TableRow key={project.projectId}>
-                    <TableCell className="font-medium">{project.name}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatNumber(project.events, language)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatNumber(project.recordings, language)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+              )}
+              {data.projects.map((project) => (
+                <TableRow key={project.projectId}>
+                  <TableCell className="font-medium">{project.name}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatNumber(project.events, language)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatNumber(project.recordings, language)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </SectionCard>
     </div>
   );

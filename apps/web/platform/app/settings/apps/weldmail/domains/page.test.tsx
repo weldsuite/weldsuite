@@ -256,7 +256,7 @@ describe('MailDomainsSettingsPage', () => {
     };
     state.create.mockResolvedValue({ data: domain() });
     render(<MailDomainsSettingsPage />);
-    expect(screen.getByText(td.selfServedNoDomainsDescription)).toBeInTheDocument();
+    expect(screen.getByText(td.noDomains)).toBeInTheDocument();
     const input = screen.getByLabelText(td.addLabel);
 
     fireEvent.change(input, { target: { value: 'acme' } });

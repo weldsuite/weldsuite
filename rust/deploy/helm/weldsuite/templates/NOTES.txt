@@ -6,6 +6,13 @@ Check it:
   curl http://localhost:8080/health
 
 Pods report ready once the master database has answered (/readyz); /health checks it on every call.
+{{- if and .Values.bookingPortal.enabled (not .Values.meetPortal.enabled) }}
+
+WARNING: the booking portal runs without the meet portal (meetPortal.enabled is false). Booking
+pages with a WeldMeet location still take bookings, but the meeting link a booker gets opens the
+platform's join page, which only works after signing in to WeldSuite. Turn on meetPortal so
+bookers join without an account.
+{{- end }}
 {{- if .Values.metrics.enabled }}
 
 Prometheus metrics: GET /metrics on port {{ .Values.metrics.port }} (container port `metrics`) of the server,

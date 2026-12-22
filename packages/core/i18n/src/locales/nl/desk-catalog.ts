@@ -18,11 +18,9 @@ export const deskCatalog = {
     loadError: 'De servicecatalogus kon niet worden geladen',
     empty: {
       title: 'Nog geen items in de catalogus',
-      description: 'Voeg het eerste item toe, bijvoorbeeld een nieuwe laptop of toegang tot een systeem.',
     },
     list: {
       orderTitle: 'Positie in de catalogus',
-      inactiveBadge: 'Uit',
       form: 'Formulier: {name}',
       formMissing: 'Formulier niet meer beschikbaar',
       noApproval: 'Geen goedkeuring',
@@ -33,11 +31,11 @@ export const deskCatalog = {
       tasksOne: '1 uitvoeringstaak',
       tasksOther: '{count} uitvoeringstaken',
       noTasks: 'Geen uitvoeringstaken',
-      moveUp: '{name} omhoog',
-      moveDown: '{name} omlaag',
+      moveUp: 'Omhoog',
+      moveDown: 'Omlaag',
       activeToggle: '{name} tonen in het helpcenter',
       edit: '{name} bewerken',
-      delete: '{name} verwijderen',
+      columns: { item: 'Item', active: 'Actief' },
     },
     toast: {
       created: 'Item aangemaakt',
@@ -215,6 +213,10 @@ export const deskCatalog = {
     noApprover: 'Geen goedkeurder',
     itemRemoved: 'Verwijderd item',
     open: 'Aanvraag #{number} openen',
+    allItems: 'Alle items',
+    stepsTitle: 'Goedkeuringsstappen',
+    selectTitle: 'Selecteer een aanvraag',
+    selectDescription: 'Kies een aanvraag om de stappen te zien en hem goed te keuren of af te wijzen.',
   },
   timeline: {
     step: 'stap {number}',

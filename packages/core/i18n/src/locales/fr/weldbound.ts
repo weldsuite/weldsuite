@@ -978,7 +978,6 @@ export const weldbound: typeof en = {
       add: 'Ajouter un thème',
       empty: {
         title: 'Aucun thème',
-        description: 'Ajoutez un thème pour que les gens puissent s’y abonner.',
       },
       columns: {
         name: 'Thème',
@@ -1021,7 +1020,10 @@ export const weldbound: typeof en = {
       description: 'Les emails marketing partent d’un domaine que vous avez vérifié, avec ses propres clés DKIM. Les domaines s’ajoutent et se vérifient dans WeldMail ; activez ici un domaine vérifié pour le marketing.',
       empty: {
         title: 'Aucun domaine d’envoi',
-        description: 'Ajoutez d’abord un domaine dans WeldMail, puis activez-le ici pour le marketing.',
+      },
+      columns: {
+        domain: 'Domaine',
+        status: 'Statut',
       },
       verified: 'Domaine vérifié',
       dkim: 'DKIM',
@@ -1055,7 +1057,6 @@ export const weldbound: typeof en = {
       add: 'Créer une clé',
       empty: {
         title: 'Aucune clé d’inscription',
-        description: 'Créez une clé pour recueillir des inscriptions depuis votre site.',
       },
       columns: {
         label: 'Libellé',

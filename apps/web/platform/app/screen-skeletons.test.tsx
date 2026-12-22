@@ -141,7 +141,9 @@ describe('getContentWrapperClassName', () => {
     ['/settings/integrations', 'flex-1 min-h-0'],
     ['/settings/integrations/slack', 'flex-1 min-h-0'],
     ['/settings/apps/phone-numbers/new-number', 'flex-1 min-h-0'],
+    ['/settings/apps/welddesk', 'flex-1 min-h-0'],
     ['/settings/apps/welddesk/routing', 'flex-1 min-h-0'],
+    ['/settings/apps/welddesk/email', 'flex-1 min-h-0'],
     ['/settings/entities/ent_1/invoice-templates', 'flex-1 min-h-0'],
     ['/settings/entities/ent_1/invoice-templates/tpl_1', 'flex-1 min-h-0'],
     ['/settings/roles/role_1', 'flex-1 min-h-0'],
@@ -149,16 +151,13 @@ describe('getContentWrapperClassName', () => {
     expect(getContentWrapperClassName(pathname)).toBe(expected);
   });
 
-  it('keeps WeldDesk email in the standard column', () => {
-    expect(getContentWrapperClassName('/settings/apps/welddesk/email')).toContain('max-w-[715px]');
-  });
-
   it('lets the plans page size itself', () => {
     expect(getContentWrapperClassName('/settings/plans')).not.toContain('max-w');
   });
 
-  it('gives WeldMerge a wider column', () => {
+  it('gives WeldMerge and the activity log wider columns', () => {
     expect(getContentWrapperClassName('/settings/apps/weldmerge')).toContain('max-w-5xl');
+    expect(getContentWrapperClassName('/settings/activity')).toContain('max-w-6xl');
   });
 
   it('puts every other page in the standard column', () => {

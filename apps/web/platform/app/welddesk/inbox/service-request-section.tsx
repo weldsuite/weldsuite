@@ -45,7 +45,7 @@ function memberName(members: DeskWorkspaceMember[], userId: string | null): stri
 }
 
 /** The refusal's own sentence when the server named a reason, else its message, else the generic failure. */
-function failureMessage(err: unknown, t: Strings): string {
+export function failureMessage(err: unknown, t: Strings): string {
   const reason = deskCatalogRefusal(err);
   if (reason && reason in t.refusals) return t.refusals[reason as keyof typeof t.refusals];
   return deskCatalogErrorMessage(err) ?? t.toast.failed;

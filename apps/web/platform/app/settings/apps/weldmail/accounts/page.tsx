@@ -4,7 +4,6 @@ import { getTranslations } from '@/lib/i18n';
 import { EmailAccountsList } from './email-accounts-list';
 import { SetupAddAccount } from '@/app/weldmail/setup/setup-add-account';
 import {
-  EmptyStateIllustration,
   FilterPills,
   type ActiveFilter,
   type FilterConfig,
@@ -89,34 +88,6 @@ export default function EmailAccountsSettingsPage() {
     (a) => matchesSearch(a, q) && activeFilters.every((f) => matchesFilter(a, f)),
   );
 
-  if (accounts.length === 0) {
-    return (
-      <div className="space-y-6">
-        <div className="flex flex-col items-center justify-center py-16">
-          <EmptyStateIllustration>
-            <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-              {/* Envelope body */}
-              <rect x="24" y="38" width="72" height="48" rx="4" className="fill-white dark:fill-secondary stroke-gray-300 dark:stroke-border" strokeWidth="1.2" />
-              {/* Envelope flap */}
-              <path d="M24 42 L60 66 L96 42" className="stroke-gray-300 dark:stroke-border" strokeWidth="1.2" fill="none" />
-              {/* Bottom fold lines */}
-              <path d="M24 86 L48 66" className="stroke-gray-200 dark:stroke-border" strokeWidth="0.7" />
-              <path d="M96 86 L72 66" className="stroke-gray-200 dark:stroke-border" strokeWidth="0.7" />
-              {/* @ symbol circle */}
-              <circle cx="88" cy="78" r="14" className="fill-white dark:fill-secondary stroke-gray-300 dark:stroke-border" strokeWidth="1.2" />
-              <text x="88" y="82" textAnchor="middle" className="fill-gray-400 dark:fill-muted-foreground" fontSize="14" fontWeight="500">@</text>
-            </svg>
-          </EmptyStateIllustration>
-          <h3 className="text-lg font-medium mb-1">{ta.noAccounts}</h3>
-          <p className="text-sm text-muted-foreground mb-6">
-            {ta.noAccountsDescription}
-          </p>
-          <SetupAddAccount disabled={!canAddMore} />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-3">
       {/* Toolbar */}
@@ -136,7 +107,10 @@ export default function EmailAccountsSettingsPage() {
         </div>
       </div>
 
-      <EmailAccountsList accounts={filteredAccounts} />
+      <EmailAccountsList
+        accounts={filteredAccounts}
+        emptyMessage={accounts.length === 0 ? ta.noAccounts : undefined}
+      />
     </div>
   );
 }
