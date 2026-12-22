@@ -14,14 +14,16 @@ A pick list tells your warehouse what to collect for an order. Once it is picked
 
 1. Open **WeldStash** and choose **Pick lists** in the sidebar.
 2. Click **Generate pick list**.
-3. Enter the order's ID in **Order ID**.
+3. Under **Order**, choose the order. The list shows the [WeldCommerce](/weldcommerce) orders that still have something to pick; search it by order number or customer.
 4. Choose the **Warehouse** to pick from, or leave it on **Default warehouse**.
-5. Optionally enter the user to assign it to.
+5. Optionally choose who to assign it to under **Assign to**.
 6. Click **Generate pick list**.
+
+You can also open an order in WeldCommerce and click **Create pick list**, which fills in the order for you.
 
 WeldStash lists the order's items and sets the stock aside for them: it moves from available to allocated on the [Stock](/weldstash/stock) page until the order ships.
 
-The **Pick lists** page shows each list's number, status, progress (items picked out of the total), assignee and number of orders. Click a list to see its items. While a list is not started yet, you can assign it to someone from its panel with **Assign**.
+The **Pick lists** page shows each list's number, status, progress (items picked out of the total), assignee and number of orders. Click a list to see its items. While a list is not started yet, you can assign it to someone from its panel: choose a member and click **Assign**.
 
 ---
 

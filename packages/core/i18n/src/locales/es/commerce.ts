@@ -431,6 +431,7 @@ export const commerce = {
       process: 'Empezar a procesar',
       complete: 'Marcar como completado',
       markPaid: 'Marcar como pagado',
+      createPickList: 'Crear lista de picking',
       cancel: 'Cancelar pedido',
       notEditable: 'Los artículos y el cliente ya no pueden cambiar: el pedido está pagado, tiene artículos enviados o está terminado. Las direcciones, la referencia y las notas aún se pueden editar.',
       toastConfirmed: 'Pedido confirmado',

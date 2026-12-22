@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { ClipboardList } from 'lucide-react';
+import { usePermissions } from '@weldsuite/permissions/react';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { PanelEntityList } from '@/components/panel-entity-list';
 import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel';
@@ -32,6 +33,10 @@ export function PickListsList({
   const { open: openObjectPanel } = useObjectPanel();
   useObjectPanelUrlSync('/weldstash/pick-lists');
   const [createOpen, setCreateOpen] = useState(false);
+  const { can } = usePermissions();
+  const createAction = can('weldstash:picklists:create')
+    ? { label: t.newPickList, onClick: () => setCreateOpen(true) }
+    : undefined;
   const columns = useMemo(
     () => [
       ...buildPickListColumns(),
@@ -71,10 +76,7 @@ export function PickListsList({
         searchQuery={search}
         onSearchChange={onSearchChange}
         searchPlaceholder={t.searchPlaceholder}
-        createButton={{
-          label: t.newPickList,
-          onClick: () => setCreateOpen(true),
-        }}
+        createButton={createAction}
         hasMore={hasMore}
         isLoadingMore={isFetchingMore}
         onLoadMore={onLoadMore}
@@ -86,10 +88,7 @@ export function PickListsList({
           ),
           title: t.empty,
           description: t.searchPlaceholder,
-          action: {
-            label: t.newPickList,
-            onClick: () => setCreateOpen(true),
-          },
+          action: createAction,
         }}
       />
       {createOpen && <GeneratePickListDialog open={createOpen} onOpenChange={setCreateOpen} />}

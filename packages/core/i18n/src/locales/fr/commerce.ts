@@ -431,6 +431,7 @@ export const commerce = {
       process: 'Démarrer le traitement',
       complete: 'Marquer comme terminée',
       markPaid: 'Marquer comme payée',
+      createPickList: 'Créer une liste de prélèvement',
       cancel: 'Annuler la commande',
       notEditable: 'Les articles et le client ne peuvent plus changer : la commande est payée, a des articles expédiés ou est terminée. Les adresses, la référence et les notes restent modifiables.',
       toastConfirmed: 'Commande confirmée',

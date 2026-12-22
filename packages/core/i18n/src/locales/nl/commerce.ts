@@ -425,6 +425,7 @@ export const commerce = {
       process: 'Verwerking starten',
       complete: 'Markeren als afgerond',
       markPaid: 'Markeren als betaald',
+      createPickList: 'Picklijst maken',
       cancel: 'Order annuleren',
       notEditable:
         'De artikelen en de klant kunnen niet meer wijzigen: de order is betaald, heeft geleverde artikelen of is afgerond. Adressen, referentie en notities kun je nog wel bewerken.',

@@ -431,6 +431,7 @@ export const commerce = {
       process: 'Start processing',
       complete: 'Mark as completed',
       markPaid: 'Mark as paid',
+      createPickList: 'Create pick list',
       cancel: 'Cancel order',
       notEditable:
         'The items and the customer can no longer change: the order is paid, has fulfilled items or is finished. Addresses, reference and notes can still be edited.',
