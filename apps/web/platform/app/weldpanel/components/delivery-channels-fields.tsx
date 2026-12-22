@@ -5,6 +5,7 @@
  * webhook an alert or schedule already has is kept as it is.
  */
 
+import { MemberAvatar } from '@/components/member-avatar';
 import { useAppAccess } from '@/hooks/use-app-access';
 import { useChannels } from '@/hooks/queries/use-weldchat-queries';
 import { PANEL_MAX_EMAIL_RECIPIENTS, type PanelDeliveryReportDto } from '@weldsuite/app-api-client/schemas/weldpanel-monitor';
@@ -36,7 +37,11 @@ export function DeliveryChannelsFields({ value, onChange, disabled, showErrors }
   const { data: chatChannels } = useChannels(chatInstalled);
   const set = (patch: Partial<ChannelsDraft>) => onChange({ ...value, ...patch });
   const problem = channelsProblem(value);
-  const memberOptions = members.map((m) => ({ value: m.userId, label: m.name || m.email || m.userId }));
+  const memberOptions = members.map((m) => ({
+    value: m.userId,
+    label: m.name || m.email || m.userId,
+    icon: <MemberAvatar userId={m.userId} name={m.name} email={m.email} picture={m.picture} className="size-5" fallbackClassName="text-[9px] font-semibold" aria-hidden />,
+  }));
 
   return (
     <fieldset className="grid gap-4" disabled={disabled}>

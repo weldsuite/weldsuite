@@ -25,6 +25,7 @@ import {
 import { useI18n } from '@/lib/i18n/provider';
 import { formatDateTime } from '../lib/format';
 import { MarkdownText } from './markdown-text';
+import { PanelMemberAvatar } from './panel-member-avatar';
 import { useMembers } from './use-members';
 
 const MAX_BODY = 5000;
@@ -57,7 +58,8 @@ function CommentItem({ comment, author, canEdit, canDelete, onDelete }: Readonly
 
   return (
     <li className="py-3">
-      <div className="flex items-start gap-2">
+      <div className="flex items-center gap-2">
+        <PanelMemberAvatar userId={comment.authorUserId} />
         <div className="min-w-0 flex-1">
           <p className="text-sm">
             <span className="font-medium">{author}</span>{' '}

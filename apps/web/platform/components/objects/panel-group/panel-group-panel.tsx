@@ -32,7 +32,6 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { useCan } from '@weldsuite/permissions/react';
 import type { PanelGroupMemberDto, PanelGroupProfileDto } from '@weldsuite/app-api-client/schemas/weldpanel-groups';
 import type { PanelActivityEvent } from '@weldsuite/app-api-client/schemas/weldpanel-objects';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
@@ -58,20 +57,12 @@ import { PANEL_GROUP_TAB_ICONS, isPanelGroupTabId, parsePanelGroupId, type Panel
 
 const PANEL_GROUP_WIDTH = 400;
 
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  return ((words[0]?.[0] ?? '') + (words.length > 1 ? (words.at(-1)?.[0] ?? '') : '')).toUpperCase() || '#';
-}
-
 // ─── Header ────────────────────────────────────────────────────────────────
 
 function GroupPanelAvatar({ name }: Readonly<{ name?: string }>) {
   if (!name) return <div className="size-[22px] animate-pulse rounded-[32%] bg-muted" />;
-  return (
-    <Avatar className="size-[22px]">
-      <AvatarFallback className="bg-muted text-[10px] font-medium">{initials(name)}</AvatarFallback>
-    </Avatar>
-  );
+  // No hairline: the record panels' header avatars have none.
+  return <VisitorAvatar name={name} className="border-0" />;
 }
 
 function GroupPanelTitle({ name }: Readonly<{ name?: string }>) {

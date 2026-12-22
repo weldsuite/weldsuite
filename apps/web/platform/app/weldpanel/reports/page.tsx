@@ -9,7 +9,6 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
-import { MemberAvatar } from '@/components/member-avatar';
 import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig } from '@/components/panel-entity-list';
 import { useDeleteWeldPanelReport, useUpdateWeldPanelReport, useWeldPanelReports } from '@/hooks/queries/use-weldpanel-queries';
 import { useI18n } from '@/lib/i18n/provider';
@@ -17,6 +16,7 @@ import { Link, useRouter } from '@/lib/router';
 import { AnalysisKindMenuItems } from '../components/analysis-kind-menu';
 import { AnalyticsListPage } from '../components/analytics-page';
 import { NameDialog } from '../components/name-dialog';
+import { PanelMemberAvatar } from '../components/panel-member-avatar';
 import { useMembers } from '../components/use-members';
 import { formatDate } from '../lib/format';
 import { reportBuilderHref } from '../lib/links';
@@ -153,14 +153,7 @@ function ReportsList({ projectId }: Readonly<{ projectId: string }>) {
         const name = owner?.name || owner?.email || tc.unknown;
         return (
           <span className="flex min-w-0 items-center gap-2">
-            <MemberAvatar
-              userId={report.ownerUserId}
-              name={owner?.name}
-              email={owner?.email}
-              picture={owner?.picture}
-              className="size-6 shrink-0"
-              fallbackClassName="bg-muted text-[10px] font-semibold text-foreground/80"
-            />
+            <PanelMemberAvatar userId={report.ownerUserId} />
             <span className="truncate">{name}</span>
           </span>
         );
