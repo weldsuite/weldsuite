@@ -112,7 +112,9 @@ describe('WeldCommerce overview', () => {
     env.overview = { ...full, revenueLast30Days: [], recentOrders: [] };
     render(<WeldCommerceOverview />);
     expect(screen.getByText('No orders in the last 30 days.')).toBeTruthy();
-    expect(screen.getByText(/No orders yet/)).toBeTruthy();
+    expect(screen.getByText(/No orders yet\. Orders from your online store/)).toBeTruthy();
+    // Invoicing and the online store exist: nothing is announced as coming.
+    expect(screen.queryByText(/next updates/)).toBeNull();
   });
 
   it('offers a retry when the overview fails to load', async () => {

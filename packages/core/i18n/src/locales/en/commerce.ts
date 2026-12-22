@@ -18,7 +18,7 @@ export const commerce = {
     revenueOrders: '{count} orders',
     revenueEmpty: 'No orders in the last 30 days.',
     recentTitle: 'Recent orders',
-    recentEmpty: 'No orders yet. Orders from Shopify and WooCommerce show up here once they are imported.',
+    recentEmpty: 'No orders yet. Orders from your online store, connected shops and the ones you create by hand show up here.',
     columns: {
       order: 'Order',
       customer: 'Customer',
@@ -28,7 +28,6 @@ export const commerce = {
       total: 'Total',
       date: 'Date',
     },
-    comingSoon: 'Shipping, invoicing and the online storefront arrive in the next updates of WeldCommerce.',
   },
 
   common: {
