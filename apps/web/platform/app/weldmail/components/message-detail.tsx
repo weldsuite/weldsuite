@@ -35,6 +35,7 @@ import {
   ChevronLeft,
   FileText,
   PenLine,
+  BellOff,
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { CloseDoneButtons } from '@weldsuite/ui/components/close-done-buttons';
@@ -99,6 +100,9 @@ import {
   useUnsnoozeEmail,
 } from '@/hooks/queries/use-mail-queries';
 import { useSenderUnsubscribe } from '../hooks/use-sender-unsubscribe';
+import { MAIL_RULES_SETTINGS_HREF, writeRulePrefill } from '../lib/rule-prefill';
+import { useMuteToggle } from '../hooks/use-mute-toggle';
+import { MutedBadge } from './muted-badge';
 import { useOpenAtMessage } from '../hooks/use-open-at-message';
 import { UnsubscribeSenderButton } from './unsubscribe-sender-button';
 import { isSystemLabel } from '../lib/label-config';
@@ -1367,6 +1371,13 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const isImportant = importantOverride ?? serverImportant;
   const actionLabels = messageActionLabels(t.mail.messageDetail, { isStarred, isPinned, isImportant, inThread: Boolean(threadId) });
 
+  const { isMuted, toggleMute, menuLabel: muteMenuLabel } = useMuteToggle({
+    accountId,
+    messageId: message.id,
+    threadId,
+    serverMuted: [message, ...thread].some((m) => hasLabel(m.labels, 'muted')),
+  });
+
   // Snoozed mail carries the SNOOZED label until it wakes or is unsnoozed.
   const snoozedMessageIds = [message, ...thread]
     .filter((m) => hasLabel(m.labels, 'SNOOZED'))
@@ -1902,6 +1913,11 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     } catch {
       return false;
     }
+  };
+
+  const handleFilterLikeThis = () => {
+    writeRulePrefill({ accountId, from: senderEmail });
+    router.push(MAIL_RULES_SETTINGS_HREF);
   };
 
   const handleBlockSender = () => {
@@ -2456,6 +2472,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           {messageLabels.length > 0 && (
             <LabelBadges messageLabels={messageLabels} availableLabels={availableLabels} onRemove={handleToggleLabel} />
           )}
+          {isMuted && <MutedBadge onUnmute={toggleMute} />}
         </div>
         <div className="flex items-center gap-0.5 flex-shrink-0">
           {/* The everyday actions stay one click away; pin, snooze and labels sit in the menu after them */}
@@ -2659,7 +2676,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                     downloads are unaffected; they go through
                     `/api/mail-attachments/:id/download` (see AttachmentsSection).
                   */}
-                  <DropdownMenuItem onClick={() => toast.success(t.mail.messageDetail.creatingFilter)}>
+                  <DropdownMenuItem onClick={handleFilterLikeThis} disabled={!senderEmail}>
                     <ListFilter className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.filterMessagesLikeThis}
                   </DropdownMenuItem>
                   <DropdownMenuSub>
@@ -2687,6 +2704,9 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleArchive}>
                     <Archive className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.labelArchive}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={toggleMute}>
+                    <BellOff className="mr-0.5 h-4 w-4" /> {muteMenuLabel}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={handleMarkAsSpam}>
                     {isInSpamFolder ? (

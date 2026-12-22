@@ -1,4 +1,4 @@
-import { Users, UsersRound, Globe, Signature, Gauge, Tags } from 'lucide-react';
+import { Users, UsersRound, Globe, Signature, Gauge, Tags, ListFilter } from 'lucide-react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import EmailAccountsSettingsPage from './accounts/page';
 import MailDomainsSettingsPage from './domains/page';
@@ -6,12 +6,13 @@ import MailSignaturesSettingsPage from './signatures/page';
 import MailGroupsSettingsPage from './groups/page';
 import MailSendingLimitsSettingsPage from './limits/page';
 import MailLabelsSettingsPage from './labels/page';
+import MailRulesSettingsPage from './rules/page';
 import { useMailSendingUsage } from '@/hooks/queries/use-mail-sending-queries';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { getTranslations } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
 
-const TAB_VALUES = ['accounts', 'groups', 'signatures', 'labels', 'domains', 'limits'] as const;
+const TAB_VALUES = ['accounts', 'groups', 'signatures', 'labels', 'rules', 'domains', 'limits'] as const;
 type TabValue = (typeof TAB_VALUES)[number];
 
 export default function WeldMailSettingsPage() {
@@ -29,6 +30,7 @@ export default function WeldMailSettingsPage() {
     { id: 'groups', label: ts.weldmail.tabs.groups, icon: UsersRound },
     { id: 'signatures', label: ts.weldmail.tabs.signatures, icon: Signature },
     { id: 'labels', label: ts.weldmail.tabs.labels, icon: Tags },
+    { id: 'rules', label: ts.weldmail.tabs.rules, icon: ListFilter },
     ...(showDomains ? [{ id: 'domains', label: ts.weldmail.tabs.domains, icon: Globe }] : []),
     ...(showLimits ? [{ id: 'limits', label: ts.weldmail.tabs.limits, icon: Gauge }] : []),
   ];
@@ -63,6 +65,7 @@ export default function WeldMailSettingsPage() {
         {activeTab === 'groups' && <MailGroupsSettingsPage />}
         {activeTab === 'signatures' && <MailSignaturesSettingsPage />}
         {activeTab === 'labels' && <MailLabelsSettingsPage />}
+        {activeTab === 'rules' && <MailRulesSettingsPage />}
         {activeTab === 'domains' && <MailDomainsSettingsPage />}
         {activeTab === 'limits' && <MailSendingLimitsSettingsPage />}
       </div>

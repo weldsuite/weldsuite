@@ -2471,6 +2471,7 @@ export const settings = {
       signatures: 'Firmas',
       limits: 'Límites de envío',
       labels: 'Etiquetas',
+      rules: 'Reglas',
       groups: 'Grupos',
     },
     limits: {

@@ -35,8 +35,9 @@ Open a conversation and use the buttons at the top:
 - **Archive conversation** moves it out of the inbox into **Archive**.
 - **Delete conversation** moves it to **Trash**.
 - **More actions** holds **Pin**, **Snooze** and the labels.
+- The menu next to the sender holds **Mute**, **Filter messages like this**, **Block sender** and more.
 
-You can also right-click a conversation in the list for **Reply**, **Forward**, **Archive**, **Delete**, **Mark as read**, **Snooze**, **Move to**, **Label as**, **Find emails from sender**, **Star** and **Pin**.
+You can also right-click a conversation in the list for **Reply**, **Forward**, **Archive**, **Delete**, **Mark as read**, **Snooze**, **Move to**, **Label as**, **Mute**, **Find emails from sender**, **Star** and **Pin**.
 
 Pinned conversations stay at the top of the list.
 
@@ -55,6 +56,31 @@ To label a conversation, drag the label from the sidebar onto it, or choose **La
 To rename, recolour or delete a label, open its menu in the sidebar. **Settings → Apps → WeldMail → Labels** lists the labels of your default mailbox with **Quick rename**, **Edit label settings** and **Delete label**. Deleting a label removes it from every conversation, but not the conversations themselves.
 
 AI can also apply a label to incoming mail automatically. See [WeldMail AI](/weldmail/ai).
+
+---
+
+## Mute a conversation
+
+Choose **Mute** for a conversation you no longer want to follow. It moves to **Archive**, and new replies go there too, without a notification. A muted conversation shows a crossed-out bell in the list and **Muted** at the top when you open it.
+
+Choose **Unmute** to bring it back to the inbox.
+
+---
+
+## Rules
+
+Rules file, label or block incoming mail as it arrives. Set them per mailbox in **Settings → Apps → WeldMail → Rules**.
+
+1. Choose the mailbox and click **Create rule**.
+2. Enter a **Name**.
+3. Under **When incoming mail matches**, set what to look at (**From**, **To**, **Cc**, **Subject**, **Body** or **Attachment**). With more than one condition, choose whether all or any of them must match.
+4. Under **Then**, pick what happens: add or remove a label, move to a label, archive, mark as read, star, mark as spam, never send to spam, or move to trash.
+5. Turn on **Stop applying other rules** if the rules after this one should leave the message alone.
+6. Click **Save**.
+
+The switch on a rule turns it off without deleting it. Rules do not change mail you already have.
+
+To start from a message, choose **Filter messages like this** in its menu: the rule opens with the sender filled in.
 
 ---
 

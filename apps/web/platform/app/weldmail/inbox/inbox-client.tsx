@@ -49,7 +49,6 @@ import {
   Eye,
   Flag,
   AlertTriangle,
-  FileDown,
   Shield,
   StickyNote,
   ListTodo,
@@ -94,6 +93,9 @@ import {
 } from '@/hooks/queries/use-mail-queries';
 import type { Mail as MailTypes } from '@/lib/api/types/apps/mail.types';
 import { copyText } from '@/lib/clipboard';
+import { useRouter } from '@/lib/router';
+import { toPublicPath } from '@/lib/workspace-url-rewrite';
+import { MAIL_RULES_SETTINGS_HREF, writeRulePrefill } from '../lib/rule-prefill';
 import { asText } from '@weldsuite/text';
 import { getLocale } from '@weldsuite/i18n';
 
@@ -677,6 +679,7 @@ interface EmailCardProps {
   isLoadingEmail: boolean;
   isReplying: boolean;
   selectedEmail: EmailMessage;
+  accountId: string;
   setComposeData: SetState<ComposeData>;
   setHoveredWeldMailTeam: SetState<boolean>;
   setHoveredWeldMailTeamCollapsed: SetState<boolean>;
@@ -719,7 +722,8 @@ function EmailBodyContent({ isLoadingEmail, selectedEmail }: Readonly<EmailBodyC
   return <div className="text-gray-400 dark:text-muted-foreground italic">{t.mail.inboxPage.noContent}</div>;
 }
 
-function EmailCard({ hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailTeam, hoveredWeldMailTeamCollapsed, isEmailCollapsed, isLoadingEmail, isReplying, selectedEmail, setComposeData, setHoveredWeldMailTeam, setHoveredWeldMailTeamCollapsed, setIsEmailCollapsed, setIsReplying, setShowAllRecipients, showAllRecipients }: Readonly<EmailCardProps>) {
+function EmailCard({ hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailTeam, hoveredWeldMailTeamCollapsed, isEmailCollapsed, isLoadingEmail, isReplying, selectedEmail, accountId, setComposeData, setHoveredWeldMailTeam, setHoveredWeldMailTeamCollapsed, setIsEmailCollapsed, setIsReplying, setShowAllRecipients, showAllRecipients }: Readonly<EmailCardProps>) {
+  const router = useRouter();
   const { t } = useI18n();
   const st = useTranslations();
   return (
@@ -1167,19 +1171,14 @@ function EmailCard({ hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailT
                 <span>{t.mail.inboxPage.copyMessageId}</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => {
-                toast.success(t.mail.inboxPage.openingInNewWindow);
+                window.open(toPublicPath(`/weldmail/${accountId}/inbox/${selectedEmail.id}`), '_blank');
               }}>
                 <ExternalLink className="mr-0.5 h-4 w-4" />
                 <span>{t.mail.inboxPage.openInNewWindow}</span>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => {
-                toast.success(t.mail.inboxPage.downloadingEmail);
-              }}>
-                <FileDown className="mr-0.5 h-4 w-4" />
-                <span>{t.mail.inboxPage.download}</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => {
-                toast.success(t.mail.inboxPage.creatingFilter);
+              <DropdownMenuItem disabled={!selectedEmail.fromEmail} onClick={() => {
+                writeRulePrefill({ accountId, from: selectedEmail.fromEmail ?? '' });
+                router.push(MAIL_RULES_SETTINGS_HREF);
               }}>
                 <Filter className="mr-0.5 h-4 w-4" />
                 <span>{t.mail.inboxPage.filterMessagesLikeThis}</span>
@@ -3232,7 +3231,7 @@ export function InboxClient({
               )}
               {!isComposing && selectedEmail && (
                 /* Email Content */
-                <EmailCard hoverTimeoutRef={hoverTimeoutRef} hoverTimeoutRefCollapsed={hoverTimeoutRefCollapsed} hoveredWeldMailTeam={hoveredWeldMailTeam} hoveredWeldMailTeamCollapsed={hoveredWeldMailTeamCollapsed} isEmailCollapsed={isEmailCollapsed} isLoadingEmail={isLoadingEmail} isReplying={isReplying} selectedEmail={selectedEmail} setComposeData={setComposeData} setHoveredWeldMailTeam={setHoveredWeldMailTeam} setHoveredWeldMailTeamCollapsed={setHoveredWeldMailTeamCollapsed} setIsEmailCollapsed={setIsEmailCollapsed} setIsReplying={setIsReplying} setShowAllRecipients={setShowAllRecipients} showAllRecipients={showAllRecipients} />
+                <EmailCard hoverTimeoutRef={hoverTimeoutRef} hoverTimeoutRefCollapsed={hoverTimeoutRefCollapsed} hoveredWeldMailTeam={hoveredWeldMailTeam} hoveredWeldMailTeamCollapsed={hoveredWeldMailTeamCollapsed} isEmailCollapsed={isEmailCollapsed} isLoadingEmail={isLoadingEmail} isReplying={isReplying} selectedEmail={selectedEmail} accountId={activeAccount.id} setComposeData={setComposeData} setHoveredWeldMailTeam={setHoveredWeldMailTeam} setHoveredWeldMailTeamCollapsed={setHoveredWeldMailTeamCollapsed} setIsEmailCollapsed={setIsEmailCollapsed} setIsReplying={setIsReplying} setShowAllRecipients={setShowAllRecipients} showAllRecipients={showAllRecipients} />
               )}
             </div>
             )}

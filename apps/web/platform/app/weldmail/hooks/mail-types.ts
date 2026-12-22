@@ -20,6 +20,8 @@ export interface NewEmailEvent {
   subject: string;
   preview: string;
   receivedAt: string;
+  /** The message landed in a muted thread: refresh, but don't announce it. */
+  isMuted?: boolean;
   isRead: boolean;
   hasAttachments?: boolean;
   folder?: string;
