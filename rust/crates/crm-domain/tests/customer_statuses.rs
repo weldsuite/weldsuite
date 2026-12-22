@@ -12,11 +12,16 @@
 )]
 
 use serde_json::{Map, json};
+use tokio::sync::Mutex;
 use weldsuite_crm_domain::customer_statuses::{
     BUILT_IN_STATUSES, built_in_id, default_status, ensure_built_ins, status_or_default,
 };
 use weldsuite_crm_domain::validation::load_status_lookup;
 use weldsuite_db::PgPool;
+
+/// The tests share the workspace's statuses, and each changes which one is the
+/// default or valid, so they take turns.
+static STATUSES: Mutex<()> = Mutex::const_new(());
 
 /// Soft-delete (`true`) or bring back (`false`) a status by id.
 async fn set_deleted(db: &PgPool, id: &str, deleted: bool) {
@@ -37,6 +42,7 @@ async fn built_in_statuses_are_rows_a_workspace_can_delete() {
     let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
         return;
     };
+    let _turn = STATUSES.lock().await;
     let db = PgPool::connect(&url).await.expect("tenant database");
 
     // Two requests at once add each built-in once.
@@ -93,6 +99,7 @@ async fn a_new_company_gets_the_first_status() {
     let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
         return;
     };
+    let _turn = STATUSES.lock().await;
     let db = PgPool::connect(&url).await.expect("tenant database");
     ensure_built_ins(&db).await.expect("built-ins");
     let tag = weldsuite_kit::generate_id("t").to_lowercase();
