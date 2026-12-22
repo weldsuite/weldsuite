@@ -654,7 +654,10 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
   const noCustomers = !contactsLoading && !!contactsData && (contactsData.data ?? []).length === 0;
   const [addCustomerOpen, setAddCustomerOpen] = useState(false);
   // An invoice takes sales (and both) rates only.
-  const taxRates = useMemo(() => taxRatesFor(taxRatesData?.data ?? [], 'sales'), [taxRatesData]);
+  const taxRates = useMemo(
+    () => taxRatesFor(taxRatesData?.data ?? [], 'sales', (invoice as InvoiceWithTax | undefined)?.items?.map((item) => item.taxRateId)),
+    [taxRatesData, invoice],
+  );
   // New lines start with the workspace's default rate, except on US sales tax (the server works the tax out there).
   const defaultRateId = useMemo(
     () => (features.salesTax ? null : defaultTaxRateId(taxRatesData?.data, 'sales')),

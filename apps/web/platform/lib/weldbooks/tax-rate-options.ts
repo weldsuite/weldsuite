@@ -21,10 +21,17 @@ function areTwins(a: TaxRateOption, b: TaxRateOption): boolean {
  * `both` rates, a bill (a purchase) `purchase` and `both`. The API refuses the
  * other kind, so the picker does not offer it. A bill does not list a `both`
  * rate next to the `purchase` rate of the same category and percentage: they
- * would read as the same rate twice.
+ * would read as the same rate twice. A deactivated rate is only listed when
+ * `keep` names it: the rates the document being edited already has.
  */
-export function taxRatesFor<T extends TaxRateOption>(rates: readonly T[], direction: TaxRateDirection): T[] {
-  const usable = rates.filter((rate) => rate.type === direction || rate.type === 'both');
+export function taxRatesFor<T extends TaxRateOption>(
+  rates: readonly T[],
+  direction: TaxRateDirection,
+  keep: ReadonlyArray<string | null | undefined> = [],
+): T[] {
+  const usable = rates.filter(
+    (rate) => (rate.type === direction || rate.type === 'both') && (rate.isActive !== false || keep.includes(rate.id)),
+  );
   if (direction === 'sales') return usable;
   return usable.filter(
     (rate) => !(rate.type === 'both' && usable.some((other) => other.type === 'purchase' && areTwins(other, rate))),

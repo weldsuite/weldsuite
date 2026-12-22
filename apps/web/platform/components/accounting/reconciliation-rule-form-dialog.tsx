@@ -136,7 +136,8 @@ export function ReconciliationRuleFormDialog({
   const accountOptions = (accountsRes?.data ?? []).filter(
     (a) => a.type === 'expense' || a.type === 'revenue',
   );
-  const taxRateOptions = taxRatesRes?.data ?? [];
+  // A deactivated rate stays listed only on the rule that already uses it.
+  const taxRateOptions = (taxRatesRes?.data ?? []).filter((rate) => rate.isActive !== false || rate.id === taxRateId);
   const contactOptions = contactsRes?.data ?? [];
 
   useEffect(() => {

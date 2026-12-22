@@ -1,4 +1,4 @@
-import { CreditCard, Layers, Receipt } from 'lucide-react';
+import { CreditCard, Layers, Percent, Receipt } from 'lucide-react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { useI18n } from '@/lib/i18n/provider';
@@ -7,10 +7,11 @@ import { UsOnlyGate } from '@/app/weldbooks/payment-runs/components/payment-runs
 import DimensionsPage from './dimensions/page';
 import PaymentSettingsListPage from './payment-runs/page';
 import SalesTaxEngineSettingsPage from './sales-tax/page';
+import TaxRatesPage from './tax-rates/page';
 import { WeldbooksSettingsScope } from './entity-scope';
 import { SettingsTabsLoadingSkeleton } from '../skeletons';
 
-const TABS = ['dimensions', 'sales-tax', 'payment-runs'] as const;
+const TABS = ['dimensions', 'tax-rates', 'sales-tax', 'payment-runs'] as const;
 type WeldbooksSettingsTab = (typeof TABS)[number];
 
 function isTab(value: string | undefined): value is WeldbooksSettingsTab {
@@ -26,9 +27,12 @@ function WeldbooksSettingsTabs() {
 
   // Sales tax and payment runs are US screens, as in the WeldBooks menu: hidden until the jurisdiction says so.
   const usTabs = isResolved && !isError && features.salesTax;
+  // Every other jurisdiction keeps its rates per entity; US sales tax has its own jurisdiction rates.
+  const rateTab = isResolved && !isError && !features.salesTax;
   const requested: WeldbooksSettingsTab = isTab(search.tab) ? search.tab : 'dimensions';
   const waiting = requested !== 'dimensions' && !isResolved && !isError;
-  const activeTab: WeldbooksSettingsTab = requested === 'dimensions' || usTabs ? requested : 'dimensions';
+  const offered = requested === 'dimensions' || (requested === 'tax-rates' ? rateTab : usTabs);
+  const activeTab: WeldbooksSettingsTab = offered ? requested : 'dimensions';
 
   function setTab(tab: string) {
     void navigate({ to: '/settings/apps/weldbooks', search: tab === 'dimensions' ? {} : { tab } });
@@ -36,6 +40,7 @@ function WeldbooksSettingsTabs() {
 
   const tabs: PageTab[] = [
     { id: 'dimensions', label: tt.dimensions, icon: Layers },
+    ...(rateTab ? [{ id: 'tax-rates', label: tt.taxRates, icon: Percent }] : []),
     ...(usTabs
       ? [
           { id: 'sales-tax', label: tt.salesTax, icon: Receipt },
@@ -55,6 +60,7 @@ function WeldbooksSettingsTabs() {
             <DimensionsPage />
           </div>
         )}
+        {activeTab === 'tax-rates' && <TaxRatesPage />}
         {activeTab === 'sales-tax' && <SalesTaxEngineSettingsPage />}
         {activeTab === 'payment-runs' && (
           <UsOnlyGate>
@@ -66,7 +72,7 @@ function WeldbooksSettingsTabs() {
   );
 }
 
-/** Settings → Apps → WeldBooks: dimensions, the US sales tax engine and vendor payment settings. */
+/** Settings → Apps → WeldBooks: dimensions, tax rates, the US sales tax engine and vendor payment settings. */
 export default function WeldbooksSettingsPage() {
   const { t } = useI18n();
   const tp = t.weldbooksUs.settingsPage;

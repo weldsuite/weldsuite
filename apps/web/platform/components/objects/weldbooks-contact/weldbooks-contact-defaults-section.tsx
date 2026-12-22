@@ -64,10 +64,12 @@ export function ContactDefaultsSection({ contactId, canEdit }: Readonly<{ contac
     value: account.id,
     label: `${account.code} · ${account.name}`,
   }));
-  const taxOptions = (taxRates.data?.data ?? []).map((rate) => ({
-    value: rate.id,
-    label: `${rate.name} (${Number(rate.rate)}%)`,
-  }));
+  const taxOptions = (taxRates.data?.data ?? [])
+    .filter((rate) => rate.isActive !== false || rate.id === value.defaultTaxRateId)
+    .map((rate) => ({
+      value: rate.id,
+      label: `${rate.name} (${Number(rate.rate)}%)`,
+    }));
   const readOnlyLabel = (options: Array<{ value: string; label: string }>, id: string | null) =>
     options.find((option) => option.value === id)?.label ?? null;
 

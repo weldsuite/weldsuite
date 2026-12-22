@@ -25,6 +25,15 @@ Every Dutch entity starts with the BTW rates, each linked to a box of the VAT re
 
 Pick the right rate on each invoice line, bill line and bank line booked to a category, and the return fills itself in.
 
+### Add or retire a tax rate
+
+You manage the rates of each entity under **Settings** → **Apps** → **WeldBooks** → **Tax rates**.
+
+- **Add tax rate**: choose a **Tax treatment** (a rate you already have), so the new rate lands in the same box of the return, then give it a name and percentage.
+- **Edit** changes the name, the description, the default and whether the rate is active. The percentage of an existing rate stays as it is, so earlier bookings keep reading the way you booked them. For a new percentage, add a new rate and deactivate the old one.
+- **Deactivate** hides a rate from new documents. Past bookings keep it.
+- **Delete** removes a rate. A rate that is used by bookings can't be deleted, only deactivated.
+
 ---
 
 ## Calculate a VAT return

@@ -15,6 +15,7 @@ vi.mock('@/lib/i18n/provider', async () => {
 });
 vi.mock('./entity-scope', () => ({ WeldbooksSettingsScope: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock('./dimensions/page', () => ({ default: () => <div>dimensions-page</div> }));
+vi.mock('./tax-rates/page', () => ({ default: () => <div>tax-rates-page</div> }));
 vi.mock('./sales-tax/page', () => ({ default: () => <div>sales-tax-page</div> }));
 vi.mock('./payment-runs/page', () => ({ default: () => <div>payment-runs-page</div> }));
 vi.mock('@/app/weldbooks/payment-runs/components/payment-runs-frame', () => ({
@@ -41,6 +42,20 @@ describe('Settings → Apps → WeldBooks', () => {
     state.tab = 'sales-tax';
     render(<WeldbooksSettingsPage />);
     expect(screen.getByText('sales-tax-page')).toBeTruthy();
+  });
+
+  it('offers tax rates outside sales tax jurisdictions only', () => {
+    state.salesTax = false;
+    state.tab = 'tax-rates';
+    render(<WeldbooksSettingsPage />);
+    expect(screen.getByText('tax-rates-page')).toBeTruthy();
+  });
+
+  it('leaves US entities on their jurisdiction rates', () => {
+    state.tab = 'tax-rates';
+    render(<WeldbooksSettingsPage />);
+    expect(screen.queryByText('tax-rates-page')).toBeNull();
+    expect(screen.queryByRole('tab', { name: /tax rates/i })).toBeNull();
   });
 
   it('hides the US tabs outside sales tax jurisdictions and falls back to dimensions', () => {

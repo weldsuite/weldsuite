@@ -303,7 +303,10 @@ export function BillForm({ mode, bill, prefill, initialContactId, onSubmit, isSu
   const noSuppliers = isEmptyLoadedList(contactsLoading, contactsData, contacts);
   const [addSupplierOpen, setAddSupplierOpen] = useState(false);
   // A bill takes purchase (and both) rates only.
-  const taxRates = useMemo(() => taxRatesFor(taxRatesData?.data ?? [], 'purchase'), [taxRatesData]);
+  const taxRates = useMemo(
+    () => taxRatesFor(taxRatesData?.data ?? [], 'purchase', (bill as BillWithTax | undefined)?.items?.map((item) => item.taxRateId)),
+    [taxRatesData, bill],
+  );
   // New lines start with the workspace's default rate (a purchase twin of it), except on US sales tax.
   const defaultRateId = useMemo(
     () => (features.salesTax ? null : defaultTaxRateId(taxRatesData?.data, 'purchase')),
