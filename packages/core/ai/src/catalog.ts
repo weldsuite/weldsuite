@@ -195,7 +195,7 @@ export const AI_MODELS: readonly AiModelEntry[] = [
   },
   // Mistral 5 Nano and Flash, public preview since 2026-12-17 (model cards
   // read 2026-12-20): text and image input, function calling, structured
-  // outputs. Offered in the pickers; no task map below uses them yet.
+  // outputs. Flash is Mistral's default chat model (`PROVIDER_TASKS`).
   {
     id: thirdParty.mistral.nano,
     provider: "mistral",
@@ -301,40 +301,40 @@ export interface AiTaskModels {
  * Mistral's only (and the install's own models on `compat`), and nobody
  * serves `rerank` on the Kubernetes editions (EU search keeps its own order).
  *
- * Mistral Medium 3.5 is deprecated, so the plan's "Medium" slots use Large 4,
- * its replacement (cheaper, and newer).
+ * Mistral 5 Flash serves every Mistral chat task, on both tiers. The other
+ * Mistral chat models are there to be picked per feature, agent or step.
  */
 export const PROVIDER_TASKS: Readonly<
   Record<AiProviderId, Partial<Record<AiTask, AiTaskModels>>>
 > = {
   mistral: {
     classify: {
-      free: thirdParty.mistral.small,
-      quality: thirdParty.mistral.small,
+      free: thirdParty.mistral.flash,
+      quality: thirdParty.mistral.flash,
     },
     evaluate: {
-      free: thirdParty.mistral.small,
-      quality: thirdParty.mistral.small,
+      free: thirdParty.mistral.flash,
+      quality: thirdParty.mistral.flash,
     },
     sentiment: {
-      free: thirdParty.mistral.small,
-      quality: thirdParty.mistral.small,
+      free: thirdParty.mistral.flash,
+      quality: thirdParty.mistral.flash,
     },
     translate: {
-      free: thirdParty.mistral.small,
-      quality: thirdParty.mistral.large,
+      free: thirdParty.mistral.flash,
+      quality: thirdParty.mistral.flash,
     },
     summarize: {
-      free: thirdParty.mistral.large,
-      quality: thirdParty.mistral.large,
+      free: thirdParty.mistral.flash,
+      quality: thirdParty.mistral.flash,
     },
     draft: {
-      free: thirdParty.mistral.large,
-      quality: thirdParty.mistral.large,
+      free: thirdParty.mistral.flash,
+      quality: thirdParty.mistral.flash,
     },
     copilot: {
-      free: thirdParty.mistral.large,
-      quality: thirdParty.mistral.large,
+      free: thirdParty.mistral.flash,
+      quality: thirdParty.mistral.flash,
     },
     ocr: { free: thirdParty.mistral.ocr, quality: thirdParty.mistral.ocr },
     embed: {
