@@ -16,11 +16,9 @@ export const deskCatalog = {
     loadError: 'Could not load the service catalogue',
     empty: {
       title: 'No catalogue items yet',
-      description: 'Add the first item, for example a new laptop or access to a system.',
     },
     list: {
       orderTitle: 'Position in the catalogue',
-      inactiveBadge: 'Off',
       form: 'Form: {name}',
       formMissing: 'Form no longer available',
       noApproval: 'No approval',
@@ -31,11 +29,11 @@ export const deskCatalog = {
       tasksOne: '1 fulfilment task',
       tasksOther: '{count} fulfilment tasks',
       noTasks: 'No fulfilment tasks',
-      moveUp: 'Move {name} up',
-      moveDown: 'Move {name} down',
+      moveUp: 'Move up',
+      moveDown: 'Move down',
       activeToggle: 'Show {name} in the help center',
       edit: 'Edit {name}',
-      delete: 'Delete {name}',
+      columns: { item: 'Item', active: 'Active' },
     },
     toast: {
       created: 'Item created',

@@ -1,33 +1,7 @@
-import { ScreenSkeleton, SettingsSectionSkeleton, TableSkeleton, ToolbarSkeleton } from '@weldsuite/ui/components/screen-skeleton';
+import { ScreenSkeleton, SettingsSectionSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { AppSettingsHeaderSkeleton, SettingsTabFormSkeleton, SettingsTabListSkeleton } from '../skeletons';
-
-/** WeldDesk settings hub (`/settings/apps/welddesk`): title, then four labelled groups of link rows. */
-export function DeskSettingsHubSkeleton() {
-  const groups = [4, 1, 4, 1];
-  return (
-    <ScreenSkeleton className="space-y-6">
-      <AppSettingsHeaderSkeleton />
-      {groups.map((rows, g) => (
-        <div key={g} className="space-y-2">
-          <Skeleton className="h-4 w-24" />
-          <div className="divide-y rounded-lg border">
-            {Array.from({ length: rows }, (_, i) => (
-              <div key={i} className="flex items-center gap-3 p-4">
-                <Skeleton className="size-5 shrink-0" />
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <Skeleton className="h-4 w-36" />
-                  <Skeleton className="h-3.5 w-64 max-w-full" />
-                </div>
-                <Skeleton className="size-4 shrink-0" />
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </ScreenSkeleton>
-  );
-}
+import { SettingsListPageSkeleton } from '../../skeletons';
 
 /** A WeldDesk settings list page (teams, ticket types, SLA policies, routing, …): title, then a list with its create button. */
 export function DeskSettingsListSkeleton() {
@@ -49,14 +23,14 @@ export function DeskSettingsFormSkeleton() {
   );
 }
 
-/** The chat widget list (`/settings/apps/welddesk/chat-widget`): the list toolbar (search, create), then the widget rows. */
+/** Email (`/settings/apps/welddesk/email`): a settings list, title, toolbar, then the address table. */
+export function DeskEmailSkeleton() {
+  return <SettingsListPageSkeleton />;
+}
+
+/** Chat widget (`/settings/apps/welddesk/chat-widget`): a settings list, title, toolbar, then the widget table. */
 export function DeskWidgetListSkeleton() {
-  return (
-    <ScreenSkeleton>
-      <ToolbarSkeleton filters={0} />
-      <TableSkeleton columns={2} avatar={false} rows={4} rowActions />
-    </ScreenSkeleton>
-  );
+  return <SettingsListPageSkeleton />;
 }
 
 /** One chat widget (`/settings/apps/welddesk/chat-widget/$widgetId`): the bar with its name and buttons, then the settings column. */

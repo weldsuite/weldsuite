@@ -67,6 +67,7 @@ export function BusinessHoursSettings() {
   return (
     <Form {...form}>
       <SettingsPage
+        variant="column"
         title={t.title}
         description={t.description}
         // Nothing saved yet: the weekday defaults shown are not saved until they are.

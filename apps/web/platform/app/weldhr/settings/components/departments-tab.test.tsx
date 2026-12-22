@@ -18,7 +18,6 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => state.canManage }) }));
-vi.mock('@/components/panel-entity-list', () => import('@/components/panel-entity-list-test-mock'));
 vi.mock('./color-field', () => ({ ColorField: () => <div data-testid="color-field" /> }));
 vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
   useHrDepartments: () => ({ data: state.departments, isLoading: state.isLoading, error: state.error }),
@@ -41,6 +40,13 @@ function department(over: Partial<HrDepartment> & { id: string }): HrDepartment 
     employeeCount: 0,
     ...over,
   } as HrDepartment;
+}
+
+/** The list row of a department, found through its click target (the row opens the editor). */
+function rowOf(name: string): HTMLElement {
+  const row = screen.getByRole('button', { name }).closest<HTMLElement>('div.group');
+  if (!row) throw new Error(`No list row for ${name}`);
+  return row;
 }
 
 function renderTab() {
@@ -72,41 +78,41 @@ describe('DepartmentsTab', () => {
 
   it('shows the head by name', () => {
     renderTab();
-    expect(within(screen.getByTestId('row-d_sales')).getByText('Anna de Vries')).toBeInTheDocument();
+    expect(within(rowOf('Sales')).getByText('Anna de Vries')).toBeInTheDocument();
   });
 
   it('says Assigned for a head the employee list does not hold, and a dash for no head', () => {
     renderTab();
-    expect(within(screen.getByTestId('row-d_ops')).getByText(t.headAssigned)).toBeInTheDocument();
-    expect(within(screen.getByTestId('row-d_none')).getAllByText('—').length).toBeGreaterThan(0);
+    expect(within(rowOf('Operations')).getByText(t.headAssigned)).toBeInTheDocument();
+    expect(within(rowOf('Support')).getAllByText('—').length).toBeGreaterThan(0);
   });
 
   it('says Assigned for every head while the employee list has not loaded', () => {
     state.employees = undefined;
     renderTab();
-    expect(within(screen.getByTestId('row-d_sales')).getByText(t.headAssigned)).toBeInTheDocument();
+    expect(within(rowOf('Sales')).getByText(t.headAssigned)).toBeInTheDocument();
   });
 
   it('shows the parent department and the description', () => {
     renderTab();
-    const row = within(screen.getByTestId('row-d_ops'));
+    const row = within(rowOf('Operations'));
     expect(row.getByText('Keeps things running')).toBeInTheDocument();
     expect(row.getAllByText(/Sales/).length).toBeGreaterThan(0);
-    expect(within(screen.getByTestId('row-d_sales')).getByText('4')).toBeInTheDocument();
+    expect(within(rowOf('Sales')).getByText('4')).toBeInTheDocument();
   });
 
   it('searches by name and description', async () => {
     const user = userEvent.setup();
     renderTab();
-    await user.type(screen.getByLabelText('search'), 'running');
-    expect(screen.getByTestId('row-d_ops')).toBeInTheDocument();
-    expect(screen.queryByTestId('row-d_sales')).not.toBeInTheDocument();
+    await user.type(screen.getByPlaceholderText(t.name), 'running');
+    expect(rowOf('Operations')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sales' })).not.toBeInTheDocument();
   });
 
-  it('shows loading, error and the empty state with its add action', () => {
+  it('shows loading, error and the empty table with one line', () => {
     state.isLoading = true;
     const first = renderTab();
-    expect(screen.getByText('loading')).toBeInTheDocument();
+    expect(screen.queryByText(t.emptyTitle)).not.toBeInTheDocument();
     first.unmount();
 
     state.isLoading = false;
@@ -119,20 +125,21 @@ describe('DepartmentsTab', () => {
     state.departments = undefined;
     renderTab();
     expect(screen.getByText(t.emptyTitle)).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: t.add })).toHaveLength(2);
+    expect(screen.getByText(t.name)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: t.add })).toHaveLength(1);
   });
 
   it('opens the department dialog from Add', async () => {
     const user = userEvent.setup();
     renderTab();
-    await user.click(screen.getAllByRole('button', { name: t.add })[0]!);
+    await user.click(screen.getByRole('button', { name: t.add }));
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 
   it('opens the department dialog from Edit', async () => {
     const user = userEvent.setup();
     renderTab();
-    await user.click(screen.getByRole('button', { name: 'edit d_sales' }));
+    await user.click(screen.getByRole('button', { name: 'Sales' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByDisplayValue('Sales')).toBeInTheDocument();
   });
@@ -141,7 +148,7 @@ describe('DepartmentsTab', () => {
     state.canManage = false;
     renderTab();
     expect(screen.queryByRole('button', { name: t.add })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'edit d_sales' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'delete d_sales' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sales' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open row actions' })).not.toBeInTheDocument();
   });
 });

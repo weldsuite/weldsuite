@@ -2038,7 +2038,6 @@ export const weldpanel = {
       newExport: 'Nueva exportación',
       loadFailed: 'No se pudieron cargar las exportaciones.',
       emptyTitle: 'Aún no hay exportaciones',
-      emptyDescription: 'Envía los datos sin procesar de este proyecto a tu almacén o lago de datos, cada hora o cada día.',
       needProject: 'Elige un proyecto en la barra de arriba.',
       columns: {
         name: 'Exportación',

@@ -56,7 +56,7 @@ On a WeldCall number, **AI voice agent** isn't offered yet, as a route or as a m
 | **When nobody answers** | **Take a voicemail** or **Hang up**. |
 | **Voicemail greeting** | Played before the beep. On a WeldCall number it's a recording, and without one the caller goes straight to the beep. On other numbers it's text; leave it empty for the standard greeting. |
 
-All available agents' browsers ring at once, and the first to accept gets the call. If nobody has **Take calls** on, the **When nobody answers** choice runs at once.
+The caller hears a ringing tone while all available agents' browsers ring at once, and the first to accept gets the call. If nobody has **Take calls** on, the **When nobody answers** choice runs at once; otherwise it runs after the **Maximum wait**.
 
 ### Keypad menu
 

@@ -72,6 +72,7 @@ export function PriorityMatrixSettings() {
 
   return (
     <SettingsPage
+      variant="column"
       title={t.title}
       description={t.description}
       hasChanges={canUpdate && !sameMatrix(draft, data)}

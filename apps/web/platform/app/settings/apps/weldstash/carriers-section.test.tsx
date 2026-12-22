@@ -133,7 +133,8 @@ describe('CarriersSection', () => {
     setCarriers([]);
     renderWithProviders(<CarriersSection />);
     expect(screen.getByText(t.empty)).toBeInTheDocument();
-    expect(screen.getByText(t.emptyDescription)).toBeInTheDocument();
+    // Still the table: its column headers stay above the one empty line.
+    expect(screen.getByText(t.colCarrier)).toBeInTheDocument();
   });
 
   it('lists the account with its contract, status badges and masked credentials', () => {

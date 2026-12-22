@@ -5,11 +5,10 @@
  */
 
 import { useState } from 'react';
-import { Copy, LayoutTemplate, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Copy, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
@@ -101,7 +100,7 @@ export function TemplatesTab() {
         {canManage && (
           <div className="flex flex-wrap items-center gap-3">
             <Button size="sm" onClick={() => setEditing({ kind: 'create' })} disabled={atLimit}>
-              <Plus className="mr-1.5 h-4 w-4" />
+              <Plus />
               {tt.add}
             </Button>
             {atLimit && (
@@ -115,8 +114,7 @@ export function TemplatesTab() {
         {!isLoading && (isError || !templates) && (
           <ErrorState message={tt.loadFailed} onRetry={() => void refetch()} />
         )}
-        {templates?.length === 0 && <EmptyState icon={LayoutTemplate} title={tt.empty} />}
-        {own.length > 0 && (
+        {templates && (
           // A focusable, named region, so the table scrolls by keyboard on a narrow screen.
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           <section tabIndex={0} aria-labelledby="weldpass-templates-caption" className="rounded-md border">
@@ -137,6 +135,13 @@ export function TemplatesTab() {
                 </TableRow>
               </TableHeader>
               <TableBody>
+                {own.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={canManage ? 4 : 3} className="h-24 text-center text-sm text-muted-foreground">
+                      {tt.empty}
+                    </TableCell>
+                  </TableRow>
+                )}
                 {own.map((template) => (
                   <TableRow key={template.id}>
                     <TableHead scope="row" className="font-medium">

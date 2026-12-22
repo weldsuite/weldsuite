@@ -195,7 +195,6 @@ export const weldstash = {
       connect: 'Vervoerder koppelen',
       loadError: 'Vervoerders konden niet worden geladen.',
       empty: 'Geen vervoerders gekoppeld',
-      emptyDescription: 'Koppel een vervoerder om vanuit het inpakscherm labels met trackingnummers te maken.',
       colCarrier: 'Vervoerder',
       colName: 'Naam',
       colContract: 'Contract',

@@ -11,9 +11,9 @@ import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Switch } from '@weldsuite/ui/components/switch';
@@ -142,118 +142,140 @@ export function CatalogSettings() {
     unknownMember: t.list.unknownMember,
   };
 
+  const indexOf = (item: DeskCatalogItem) => list.findIndex((i) => i.id === item.id);
+
+  const columns: ListTableColumn<DeskCatalogItem>[] = [
+    {
+      id: 'order',
+      header: '#',
+      width: 'w-[32px]',
+      cell: (item) => (
+        <span className="text-xs tabular-nums text-muted-foreground" title={t.list.orderTitle}>
+          {indexOf(item) + 1}
+        </span>
+      ),
+    },
+    {
+      id: 'item',
+      header: t.list.columns.item,
+      width: 'min-w-[220px] flex-1',
+      cell: (item) => {
+        const typeName = names.type(item.ticketTypeId);
+        const taskCount = item.fulfilmentTasks.length;
+        let tasksLabel = t.list.noTasks;
+        if (taskCount === 1) tasksLabel = t.list.tasksOne;
+        else if (taskCount > 1) tasksLabel = t.list.tasksOther.replace('{count}', String(taskCount));
+        return (
+          <div className="flex min-w-0 items-center gap-3" data-testid="catalog-item-row">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+              {item.icon ? <LucideDynamicIcon name={item.icon} className="size-4" /> : <ConciergeBell className="size-4" />}
+            </span>
+            <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-2">
+                <p className="truncate text-sm font-medium">{item.name}</p>
+                {item.category && <SoftBadge tone="neutral">{item.category}</SoftBadge>}
+              </div>
+              <p className="truncate text-xs text-muted-foreground">
+                {typeName ? t.list.form.replace('{name}', typeName) : t.list.formMissing}
+                {' · '}
+                {item.approvalSteps.length === 0
+                  ? t.list.noApproval
+                  : t.list.approvalBy.replace('{names}', approverSummary(item.approvalSteps, names, labels))}
+                {' · '}
+                {tasksLabel}
+              </p>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'active',
+      header: t.list.columns.active,
+      width: 'w-[72px]',
+      cell: (item) => (
+        <Switch
+          checked={item.isActive}
+          disabled={!canEdit || update.isPending}
+          onCheckedChange={(on) => void toggleActive(item, on)}
+          aria-label={t.list.activeToggle.replace('{name}', item.name)}
+        />
+      ),
+    },
+  ];
+
+  const actions: ListTableAction<DeskCatalogItem>[] = [
+    {
+      id: 'up',
+      label: t.list.moveUp,
+      icon: ArrowUp,
+      hidden: () => !canEdit,
+      disabled: (item) => indexOf(item) === 0 || ordering,
+      onClick: (item) => void move(indexOf(item), -1),
+    },
+    {
+      id: 'down',
+      label: t.list.moveDown,
+      icon: ArrowDown,
+      hidden: () => !canEdit,
+      disabled: (item) => indexOf(item) === list.length - 1 || ordering,
+      onClick: (item) => void move(indexOf(item), 1),
+    },
+    {
+      id: 'edit',
+      label: getTranslations('common').actions.edit,
+      icon: Pencil,
+      separatorAbove: true,
+      hidden: () => !canEdit,
+      onClick: (item) => openEditor(item),
+    },
+    {
+      id: 'delete',
+      label: t.delete.confirm,
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      hidden: () => !canEdit,
+      onClick: (item) => setDeleting(item),
+    },
+  ];
+
   let body: React.ReactNode;
   if (isLoading) {
     body = <SettingsTabListSkeleton header={false} />;
   } else if (isError) {
     body = <ErrorState message={t.loadError} onRetry={() => void refetch()} />;
-  } else if (list.length === 0) {
-    body = (
-      <EmptyState
-        icon={ConciergeBell}
-        title={t.empty.title}
-        description={t.empty.description}
-        action={
-          canEdit ? (
-            <Button onClick={() => openEditor(null)}>
-              <Plus className="mr-1.5 h-4 w-4" />
-              {t.newItem}
-            </Button>
-          ) : undefined
-        }
-      />
-    );
   } else {
     body = (
-      <ul className="divide-y rounded-lg border" data-testid="catalog-item-list">
-        {list.map((item, index) => {
-          const typeName = names.type(item.ticketTypeId);
-          const taskCount = item.fulfilmentTasks.length;
-          let tasksLabel = t.list.noTasks;
-          if (taskCount === 1) tasksLabel = t.list.tasksOne;
-          else if (taskCount > 1) tasksLabel = t.list.tasksOther.replace('{count}', String(taskCount));
-          return (
-            <li key={item.id} className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap" data-testid="catalog-item-row">
-              <span className="w-6 shrink-0 text-center text-xs tabular-nums text-muted-foreground" title={t.list.orderTitle}>
-                {index + 1}
-              </span>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                {item.icon ? <LucideDynamicIcon name={item.icon} className="h-4 w-4" /> : <ConciergeBell className="h-4 w-4" />}
-              </span>
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate font-medium">{item.name}</span>
-                  {item.category && <SoftBadge tone="neutral">{item.category}</SoftBadge>}
-                  {!item.isActive && <SoftBadge tone="warning">{t.list.inactiveBadge}</SoftBadge>}
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {typeName ? t.list.form.replace('{name}', typeName) : t.list.formMissing}
-                  {' · '}
-                  {item.approvalSteps.length === 0
-                    ? t.list.noApproval
-                    : t.list.approvalBy.replace('{names}', approverSummary(item.approvalSteps, names, labels))}
-                  {' · '}
-                  {tasksLabel}
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                {canEdit && (
-                  <>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      disabled={index === 0 || ordering}
-                      onClick={() => void move(index, -1)}
-                      aria-label={t.list.moveUp.replace('{name}', item.name)}
-                    >
-                      <ArrowUp className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      disabled={index === list.length - 1 || ordering}
-                      onClick={() => void move(index, 1)}
-                      aria-label={t.list.moveDown.replace('{name}', item.name)}
-                    >
-                      <ArrowDown className="h-4 w-4" />
-                    </Button>
-                  </>
-                )}
-                <Switch
-                  checked={item.isActive}
-                  disabled={!canEdit || update.isPending}
-                  onCheckedChange={(on) => void toggleActive(item, on)}
-                  aria-label={t.list.activeToggle.replace('{name}', item.name)}
-                />
-                {canEdit && (
-                  <>
-                    <Button variant="ghost" size="icon" onClick={() => openEditor(item)} aria-label={t.list.edit.replace('{name}', item.name)}>
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => setDeleting(item)} aria-label={t.list.delete.replace('{name}', item.name)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      <div data-testid="catalog-item-list">
+        <ListTable
+          columns={columns}
+          data={list}
+          // Framed like the other settings lists, and kept as a table (frame and
+          // column headers) with one line inside when there is nothing to list.
+          className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+          rowKey={(item) => item.id}
+          onRowClick={canEdit ? (item) => openEditor(item) : undefined}
+          rowLabel={(item) => t.list.edit.replace('{name}', item.name)}
+          actions={actions}
+          emptyMessage={<span className="text-sm">{t.empty.title}</span>}
+          headerWhenEmpty
+        />
+      </div>
     );
   }
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-4xl space-y-6 p-4 md:p-6" data-testid="catalog-settings">
+      <div className="space-y-6" data-testid="catalog-settings">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
             <p className="text-sm text-muted-foreground">{t.description}</p>
           </div>
-          {canEdit && list.length > 0 && (
-            <Button onClick={() => openEditor(null)} data-testid="catalog-item-new">
-              <Plus className="mr-1.5 h-4 w-4" />
+          {canEdit && (
+            <Button size="sm" className="shrink-0" onClick={() => openEditor(null)} data-testid="catalog-item-new">
+              <Plus />
               {t.newItem}
             </Button>
           )}

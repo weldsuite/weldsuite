@@ -96,6 +96,11 @@ export interface ListTableProps<T> {
   emptyMessage?: React.ReactNode;
   /** Shown when `data.length > 0` but the visible set (after groups/filter) is empty. */
   noResultsState?: ListTableNoResultsState;
+  /**
+   * Keep the column header row above the empty state, so an empty list still
+   * reads as the table it will fill. Off by default: the empty state alone.
+   */
+  headerWhenEmpty?: boolean;
 
   className?: string;
   /** Gap between columns — defaults to `gap-4`. */
@@ -318,6 +323,7 @@ export function ListTable<T>({
   emptyState,
   emptyMessage,
   noResultsState,
+  headerWhenEmpty = false,
   className,
   columnGap = 'gap-4',
   stickyOffset = 0,
@@ -458,7 +464,7 @@ export function ListTable<T>({
 
   return (
     <div className={cn('bg-background', className)}>
-      {!isEmpty ? columnHeader : null}
+      {!isEmpty || headerWhenEmpty ? columnHeader : null}
 
       {body}
     </div>
@@ -520,7 +526,7 @@ function ListTableRowActions<T>({
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent"
+          className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent [@media(hover:none)]:opacity-100"
           aria-label={labels.openRowActions}
         >
           <EllipsisVertical className="h-4 w-4" />

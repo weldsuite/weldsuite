@@ -1,7 +1,7 @@
 /** WeldHR settings — departments tab. */
 
 import { useMemo, useState } from 'react';
-import { Building2, Loader2 } from 'lucide-react';
+import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
@@ -31,10 +31,12 @@ import {
   useDeleteHrDepartment,
 } from '@/hooks/queries/use-weldhr-queries';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
+import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import { EmployeePicker, errorMessage } from '../../components/shared';
 import { cn } from '@/lib/utils';
-import { HR_COL, HrListContainer, emptyIcon } from '../../components/page-kit';
+import { HR_COL, HrListContainer } from '../../components/page-kit';
 import { ColorField } from './color-field';
 import { subtreeOf } from './department-tree';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
@@ -96,12 +98,12 @@ export function DepartmentsTab() {
     });
   }
 
-  const columns: ColumnDef<HrDepartment>[] = [
+  const columns: ListTableColumn<HrDepartment>[] = [
     {
       id: 'name',
       header: t('weldhr.settings.departments.name'),
       width: HR_COL.main,
-      render: (dept) => (
+      cell: (dept) => (
         <div className="flex min-w-0 items-center gap-2">
           <span
             className="h-2.5 w-2.5 shrink-0 rounded-full border"
@@ -124,7 +126,7 @@ export function DepartmentsTab() {
       id: 'parent',
       header: t('weldhr.settings.departments.parent'),
       width: cn(HR_COL.fixed, HR_COL.hideMd, 'w-[140px]'),
-      render: (dept) => (
+      cell: (dept) => (
         <span className="block truncate text-muted-foreground">{dept.parentId ? (byId.get(dept.parentId)?.name ?? '—') : '—'}</span>
       ),
     },
@@ -133,7 +135,7 @@ export function DepartmentsTab() {
       header: t('weldhr.settings.departments.head'),
       // Shown from ~576px of list width, so it fits the narrow settings column.
       width: cn(HR_COL.fixed, 'hidden @xl:block w-[160px]'),
-      render: (dept) => {
+      cell: (dept) => {
         // The name; "Assigned" only while the employee list hasn't loaded or doesn't hold them.
         const name = dept.headEmployeeId
           ? (employeeNames.get(dept.headEmployeeId) ?? t('weldhr.settings.departments.headAssigned'))
@@ -145,31 +147,54 @@ export function DepartmentsTab() {
       id: 'employeeCount',
       header: t('weldhr.settings.departments.employeeCount'),
       width: cn(HR_COL.fixed, 'w-[90px]'),
-      render: (dept) => <span className="tabular-nums">{dept.employeeCount}</span>,
+      cell: (dept) => <span className="tabular-nums">{dept.employeeCount}</span>,
+    },
+  ];
+
+  const actions: ListTableAction<HrDepartment>[] = [
+    { id: 'edit', label: t('weldhr.common.edit'), icon: Pencil, onClick: openEdit },
+    {
+      id: 'delete',
+      label: t('weldhr.common.delete'),
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      onClick: setDeleteTarget,
     },
   ];
 
   return (
     <>
       <HrListContainer>
-        <PanelEntityList<HrDepartment>
-          items={items}
-          isLoading={isLoading}
-          error={error as Error | null}
-          columns={columns}
-          onEdit={canManage ? openEdit : undefined}
-          onDelete={canManage ? setDeleteTarget : undefined}
-          searchQuery={search}
-          onSearchChange={setSearch}
-          searchPlaceholder={t('weldhr.settings.departments.name')}
-          createButton={canManage ? { label: t('weldhr.settings.departments.add'), onClick: openCreate } : undefined}
-          emptyState={{
-            icon: emptyIcon(Building2),
-            title: t('weldhr.settings.departments.emptyTitle'),
-            description: t('weldhr.settings.departments.emptyDescription'),
-            action: canManage ? { label: t('weldhr.settings.departments.add'), onClick: openCreate } : undefined,
-          }}
-        />
+        <div className="space-y-3">
+          <div className="flex items-center justify-end gap-2">
+            <ExpandingSearchInput value={search} onChange={setSearch} placeholder={t('weldhr.settings.departments.name')} />
+            {canManage && (
+              <Button size="sm" onClick={openCreate}>
+                <Plus />
+                {t('weldhr.settings.departments.add')}
+              </Button>
+            )}
+          </div>
+          {error && <ErrorBanner error={errorMessage(error, '')} />}
+          {isLoading ? (
+            <PageLoader fullScreen={false} className="min-h-[120px] pb-0" />
+          ) : (
+            <ListTable
+              columns={columns}
+              data={items}
+              // Framed like the other settings lists, and kept as a table (frame and
+              // column headers) with one line inside when there is nothing to list.
+              className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+              rowKey={(dept) => dept.id}
+              rowLabel={(dept) => dept.name}
+              onRowClick={canManage ? openEdit : undefined}
+              actions={canManage ? actions : undefined}
+              emptyMessage={<span className="text-sm">{t('weldhr.settings.departments.emptyTitle')}</span>}
+              headerWhenEmpty
+            />
+          )}
+        </div>
       </HrListContainer>
 
       {form && (

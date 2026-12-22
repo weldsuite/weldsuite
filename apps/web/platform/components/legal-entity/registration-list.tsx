@@ -21,8 +21,8 @@ import {
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
-import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { ErrorBanner, ErrorState } from '@weldsuite/ui/components/error-banner';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { Input } from '@weldsuite/ui/components/input';
@@ -97,49 +97,69 @@ export function RegistrationList({ entityId, jurisdictionCode, canEdit }: Readon
     }
   }
 
+  const columns: ListTableColumn<LegalEntityRegistration>[] = [
+    {
+      id: 'type',
+      header: tr.type,
+      width: 'min-w-[160px] flex-1',
+      cell: (registration) => (
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="truncate text-sm font-medium">{typeLabels[registration.type] ?? registration.type}</span>
+          {registration.isPrimary && <SoftBadge tone="success">{tr.primaryBadge}</SoftBadge>}
+        </div>
+      ),
+    },
+    {
+      id: 'number',
+      header: tr.number,
+      width: 'min-w-[160px] flex-1',
+      cell: (registration) => <span className="break-all font-mono text-sm">{registration.number}</span>,
+    },
+    {
+      id: 'country',
+      header: tr.country,
+      width: 'w-[200px]',
+      cell: (registration) => (
+        <span className="truncate text-xs text-muted-foreground">
+          {[registration.country, registration.region, registration.label].filter(Boolean).join(' · ')}
+        </span>
+      ),
+    },
+  ];
+
+  const actions: ListTableAction<LegalEntityRegistration>[] = [
+    { id: 'edit', label: tr.editTitle, icon: Pencil, onClick: (registration) => setEditing(registration) },
+    {
+      id: 'delete',
+      label: t.settings.legalEntities.detail.delete,
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      onClick: (registration) => {
+        setDeleteError(null);
+        setDeleting(registration);
+      },
+    },
+  ];
+
   let body: ReactNode;
   if (isLoading) {
     body = <PageLoader fullScreen={false} className="min-h-[120px] pb-0" />;
   } else if (error) {
     body = <ErrorState message={tr.loadFailed} onRetry={() => refetch()} />;
-  } else if (!data || data.length === 0) {
-    body = <EmptyText>{tr.empty}</EmptyText>;
   } else {
     body = (
-      <ul className="divide-y rounded-md border">
-        {data.map((registration) => (
-          <li key={registration.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <div className="min-w-0 space-y-0.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-medium">{typeLabels[registration.type] ?? registration.type}</span>
-                {registration.isPrimary && <SoftBadge tone="success">{tr.primaryBadge}</SoftBadge>}
-              </div>
-              <p className="break-all font-mono text-sm">{registration.number}</p>
-              <p className="text-xs text-muted-foreground">
-                {[registration.country, registration.region, registration.label].filter(Boolean).join(' · ')}
-              </p>
-            </div>
-            {canEdit && (
-              <div className="flex items-center gap-1">
-                <Button variant="ghost" size="icon" aria-label={tr.editTitle} onClick={() => setEditing(registration)}>
-                  <Pencil className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t.settings.legalEntities.detail.delete}
-                  onClick={() => {
-                    setDeleteError(null);
-                    setDeleting(registration);
-                  }}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+      <ListTable
+        columns={columns}
+        data={data ?? []}
+        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        rowKey={(registration) => registration.id}
+        rowLabel={(registration) => typeLabels[registration.type] ?? registration.type}
+        onRowClick={canEdit ? (registration) => setEditing(registration) : undefined}
+        actions={canEdit ? actions : undefined}
+        emptyMessage={<span className="text-sm">{tr.empty}</span>}
+        headerWhenEmpty
+      />
     );
   }
 
@@ -150,7 +170,7 @@ export function RegistrationList({ entityId, jurisdictionCode, canEdit }: Readon
       action={
         canEdit ? (
           <Button size="sm" onClick={() => setEditing('new')}>
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus />
             {tr.add}
           </Button>
         ) : undefined

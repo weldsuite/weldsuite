@@ -4,19 +4,14 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Phone, Plus, Trash2, Loader2 } from 'lucide-react';
+import { Pencil, Plus, Trash2, Loader2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { Switch } from '@weldsuite/ui/components/switch';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@weldsuite/ui/components/card';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
+import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import {
   Dialog,
   DialogContent,
@@ -29,6 +24,7 @@ import { toast } from 'sonner';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
+import { SettingsTabListSkeleton } from '@/app/settings/apps/skeletons';
 
 export interface DeskVoiceAgent {
   id: string;
@@ -124,9 +120,65 @@ export default function VoiceAgentsPage() {
     setOpen(true);
   };
 
+  const columns: ListTableColumn<DeskVoiceAgent>[] = [
+    {
+      id: 'name',
+      header: tv.columns.name,
+      width: 'min-w-[160px] flex-1',
+      cell: (agent) => (
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium">{agent.name}</p>
+          <p className="truncate text-xs text-muted-foreground">{agent.systemPrompt}</p>
+        </div>
+      ),
+    },
+    {
+      id: 'status',
+      header: tv.columns.status,
+      width: 'w-[100px]',
+      cell: (agent) => (
+        <SoftBadge tone={agent.enabled ? 'success' : 'neutral'}>{agent.enabled ? tv.enabled : tv.disabled}</SoftBadge>
+      ),
+    },
+    {
+      id: 'transferTo',
+      header: tv.columns.transferTo,
+      width: 'w-[140px]',
+      cell: (agent) =>
+        agent.forwardToE164 ? (
+          <span className="text-sm tabular-nums">{agent.forwardToE164}</span>
+        ) : (
+          <span className="text-sm text-muted-foreground">—</span>
+        ),
+    },
+    {
+      id: 'sync',
+      header: tv.columns.sync,
+      width: 'w-[130px]',
+      cell: (agent) => (
+        <span className="text-sm text-muted-foreground">
+          {agent.telnyxAssistantId ? tv.syncedToTelnyx : tv.notSynced}
+        </span>
+      ),
+    },
+  ];
+
+  const actions: ListTableAction<DeskVoiceAgent>[] = [
+    { id: 'edit', label: t.common.actions.edit, icon: Pencil, onClick: openEdit },
+    {
+      id: 'delete',
+      label: tv.deleteConfirm,
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      disabled: () => deleteMutation.isPending,
+      onClick: (agent) => setDeleteTarget(agent),
+    },
+  ];
+
   return (
-    <div className="h-full overflow-auto bg-background p-6">
-      <div className="mx-auto max-w-3xl space-y-6">
+    <div className="h-full overflow-auto bg-background">
+      <div className="space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{tv.title}</h1>
@@ -134,8 +186,8 @@ export default function VoiceAgentsPage() {
               {tv.description}
             </p>
           </div>
-          <Button onClick={openCreate}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button size="sm" className="shrink-0" onClick={openCreate}>
+            <Plus />
             {tv.newAgent}
           </Button>
         </div>
@@ -148,58 +200,22 @@ export default function VoiceAgentsPage() {
           .
         </p>
 
-        {isLoading && (
-          <div className="flex justify-center py-16">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-          </div>
-        )}
-        {!isLoading && agents.length === 0 && (
-          <Card className="border-dashed">
-            <CardHeader className="text-center">
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-                <Phone className="h-6 w-6" />
-              </div>
-              <CardTitle>{tv.emptyTitle}</CardTitle>
-              <CardDescription>{tv.emptyDescription}</CardDescription>
-            </CardHeader>
-          </Card>
-        )}
-        {!isLoading && agents.length > 0 && (
-          <div className="space-y-3">
-            {agents.map((agent) => (
-              <Card key={agent.id}>
-                <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
-                  <div>
-                    <CardTitle className="text-base">{agent.name}</CardTitle>
-                    <CardDescription className="mt-1">
-                      {agent.enabled ? tv.enabled : tv.disabled}
-                      {agent.forwardToE164
-                        ? ` · ${format(tv.transferTo, { number: agent.forwardToE164 })}`
-                        : ''}
-                      {agent.telnyxAssistantId ? ` · ${tv.syncedToTelnyx}` : ` · ${tv.notSynced}`}
-                    </CardDescription>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => openEdit(agent)}>
-                      {t.common.actions.edit}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setDeleteTarget(agent)}
-                      disabled={deleteMutation.isPending}
-                      aria-label={format(tv.deleteAria, { name: agent.name })}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="line-clamp-2 text-sm text-muted-foreground">{agent.systemPrompt}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+        {isLoading ? (
+          <SettingsTabListSkeleton header={false} />
+        ) : (
+          <ListTable
+            columns={columns}
+            data={agents}
+            // Framed like the other settings lists, and kept as a table (frame and
+            // column headers) with one line inside when there is nothing to list.
+            className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+            rowKey={(agent) => agent.id}
+            onRowClick={openEdit}
+            rowLabel={(agent) => format(tv.editAria, { name: agent.name })}
+            actions={actions}
+            emptyMessage={<span className="text-sm">{tv.emptyTitle}</span>}
+            headerWhenEmpty
+          />
         )}
       </div>
 

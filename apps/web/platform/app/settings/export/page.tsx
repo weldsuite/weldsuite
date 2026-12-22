@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Download, FileArchive, Trash2 } from 'lucide-react';
+import { Download, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { isApiError } from '@weldsuite/api-client';
 import { isWorkspaceExportActive, type WorkspaceExport, type WorkspaceExportStatus } from '@weldsuite/app-api-client/schemas/workspace-exports';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
+import { FilterPills, type ActiveFilter, type FilterConfig } from '@/components/entity-list';
+import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import { useCurrentMember } from '@/hooks/use-current-member';
 import {
   useCreateWorkspaceExport,
@@ -32,6 +33,8 @@ const STATUS_TONE: Record<WorkspaceExportStatus, SoftTone> = {
   failed: 'danger',
   expired: 'neutral',
 };
+
+const STATUSES = Object.keys(STATUS_TONE) as WorkspaceExportStatus[];
 
 /** Settings > Data export: the owner's complete, open-format copy of the workspace. */
 export default function ExportSettingsPage() {
@@ -57,27 +60,11 @@ export default function ExportSettingsPage() {
     </div>
   );
 
-  const about = (
-    <section aria-labelledby="export-about" className="space-y-3 rounded-xl border p-4">
-      <h2 id="export-about" className="text-base font-semibold">
-        {ts.about.heading}
-      </h2>
-      <ul className="list-disc space-y-1.5 ps-5 text-sm text-muted-foreground">
-        <li>{ts.about.data}</li>
-        <li>{ts.about.files}</li>
-        <li>{ts.about.encrypted}</li>
-        <li>{ts.about.everyone}</li>
-        <li>{ts.about.retention}</li>
-        <li>{ts.about.email}</li>
-      </ul>
-    </section>
-  );
-
   if (memberLoading) return <SettingsExportSkeleton />;
 
   if (memberError) {
     return (
-      <div className="max-w-4xl space-y-6">
+      <div className="space-y-8">
         {header}
         <ErrorState message={ts.list.loadFailed} onRetry={() => void refetchMember()} />
       </div>
@@ -85,16 +72,20 @@ export default function ExportSettingsPage() {
   }
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-8">
       {header}
-      {about}
-      {isOwner ? (
-        <ExportList />
-      ) : (
-        <InfoBanner variant="info">{ts.ownerOnly}</InfoBanner>
-      )}
+      {/* What an export holds is in the guide the header links to; the start
+          dialog repeats what matters before you start one. */}
+      {isOwner ? <ExportList /> : <InfoBanner variant="info">{ts.ownerOnly}</InfoBanner>}
     </div>
   );
+}
+
+/** Whether an export passes one Status filter ("is" or "is not" a status). */
+function matchesFilter(item: WorkspaceExport, filter: ActiveFilter): boolean {
+  if (filter.field !== 'status' || !filter.value) return true;
+  const same = item.status === filter.value;
+  return filter.operator === 'is not' ? !same : same;
 }
 
 function ExportList() {
@@ -107,9 +98,30 @@ function ExportList() {
   const remove = useDeleteWorkspaceExport();
   const [startOpen, setStartOpen] = useState(false);
   const [deleting, setDeleting] = useState<WorkspaceExport | null>(null);
+  const [search, setSearch] = useState('');
+  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
 
   const items = exports ?? [];
   const building = items.some((item) => isWorkspaceExportActive(item.status));
+  const canStart = !building && !create.isPending;
+
+  // The search matches who asked for the export.
+  const query = search.trim().toLowerCase();
+  const rows = items.filter(
+    (item) =>
+      activeFilters.every((filter) => matchesFilter(item, filter)) &&
+      (!query || (item.requestedByName ?? ts.unknownUser).toLowerCase().includes(query)),
+  );
+  const narrowed = query !== '' || activeFilters.some((filter) => filter.value);
+
+  const filterConfigs: FilterConfig[] = [
+    {
+      field: 'status',
+      label: ts.columns.status,
+      filterType: 'select',
+      options: STATUSES.map((status) => ({ value: status, label: ts.status[status] })),
+    },
+  ];
 
   const dateTime = (value: string | null) => {
     if (!value) return '';
@@ -156,14 +168,14 @@ function ExportList() {
     return item.status === 'ready' ? dateTime(item.expiresAt) : formatMedium(item.expiresAt);
   };
 
-  // What shows instead of the table while it loads, fails or is empty.
-  const placeholder = () => {
-    if (isLoading) return <SettingsExportTableSkeleton />;
-    if (isError) return <ErrorState message={ts.list.loadFailed} onRetry={() => void refetch()} />;
-    if (items.length === 0) {
-      return <EmptyState icon={FileArchive} title={ts.list.emptyTitle} description={ts.list.emptyDescription} />;
-    }
-    return null;
+  // What a built export holds, shown when hovering its size.
+  const contents = (item: WorkspaceExport) => {
+    if (item.tables === null || item.rows === null || item.files === null) return undefined;
+    return format(ts.contents, {
+      tables: item.tables.toLocaleString(intlLocale),
+      rows: item.rows.toLocaleString(intlLocale),
+      files: item.files.toLocaleString(intlLocale),
+    });
   };
 
   const confirmDelete = async () => {
@@ -178,100 +190,106 @@ function ExportList() {
     }
   };
 
-  return (
-    <section aria-labelledby="export-list" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="export-list" className="text-lg font-semibold">
-          {ts.list.title}
-        </h2>
-        <Button onClick={() => setStartOpen(true)} disabled={building || create.isPending}>
-          <FileArchive className="mr-1 h-4 w-4" aria-hidden="true" />
-          {ts.start.button}
-        </Button>
-      </div>
+  const columns: ListTableColumn<WorkspaceExport>[] = [
+    {
+      id: 'requested',
+      header: ts.columns.requestedAt,
+      width: 'min-w-[160px] flex-1',
+      cell: (item) => (
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium tabular-nums">{dateTime(item.createdAt)}</p>
+          <p className="truncate text-xs text-muted-foreground">{item.requestedByName ?? ts.unknownUser}</p>
+          {item.status === 'failed' && <p className="text-xs text-destructive">{ts.failedHint}</p>}
+        </div>
+      ),
+    },
+    {
+      id: 'status',
+      header: ts.columns.status,
+      width: 'w-[112px]',
+      cell: (item) => <SoftBadge tone={STATUS_TONE[item.status]}>{ts.status[item.status]}</SoftBadge>,
+    },
+    {
+      id: 'size',
+      header: ts.columns.size,
+      width: 'w-[72px]',
+      cell: (item) =>
+        item.bytes === null ? null : (
+          <span className="whitespace-nowrap text-sm tabular-nums" title={contents(item)}>
+            {formatBytes(item.bytes, intlLocale)}
+          </span>
+        ),
+    },
+    {
+      id: 'expires',
+      header: ts.columns.expires,
+      width: 'w-[160px]',
+      cell: (item) => <span className="whitespace-nowrap text-sm tabular-nums">{expiry(item)}</span>,
+    },
+  ];
 
-      {placeholder() ?? (
-        // A named section is a region; focusable so a keyboard user can scroll the
-        // table sideways on a narrow screen.
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        <section aria-label={ts.list.tableLabel} tabIndex={0} className="rounded-xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{ts.columns.status}</TableHead>
-                <TableHead>{ts.columns.requestedBy}</TableHead>
-                <TableHead>{ts.columns.requestedAt}</TableHead>
-                <TableHead>{ts.columns.size}</TableHead>
-                <TableHead>{ts.columns.expires}</TableHead>
-                <TableHead className="text-end">{ts.columns.actions}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="align-top">
-                    <SoftBadge tone={STATUS_TONE[item.status]}>{ts.status[item.status]}</SoftBadge>
-                    {item.status === 'failed' && (
-                      <p className="mt-1 max-w-xs break-words text-xs text-destructive">{ts.failedHint}</p>
-                    )}
-                  </TableCell>
-                  <TableCell className="align-top">{item.requestedByName ?? ts.unknownUser}</TableCell>
-                  <TableCell className="whitespace-nowrap align-top tabular-nums">{dateTime(item.createdAt)}</TableCell>
-                  <TableCell className="whitespace-nowrap align-top tabular-nums">
-                    {item.bytes === null ? (
-                      ''
-                    ) : (
-                      <>
-                        {formatBytes(item.bytes, intlLocale)}
-                        {item.tables !== null && item.rows !== null && item.files !== null && (
-                          <p className="text-xs text-muted-foreground">
-                            {format(ts.contents, {
-                              tables: item.tables.toLocaleString(intlLocale),
-                              rows: item.rows.toLocaleString(intlLocale),
-                              files: item.files.toLocaleString(intlLocale),
-                            })}
-                          </p>
-                        )}
-                      </>
-                    )}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap align-top tabular-nums">
-                    {expiry(item)}
-                  </TableCell>
-                  <TableCell className="align-top">
-                    <div className="flex items-center justify-end gap-1">
-                      {item.status === 'ready' && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => void download(item)}
-                          disabled={downloadLink.isPending}
-                        >
-                          <Download className="mr-1 h-4 w-4" aria-hidden="true" />
-                          {ts.actions.download}
-                        </Button>
-                      )}
-                      {/* The server refuses to delete an export it is still building. */}
-                      {!isWorkspaceExportActive(item.status) && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                          aria-label={ts.actions.delete}
-                          title={ts.actions.delete}
-                          onClick={() => setDeleting(item)}
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </section>
-      )}
+  const actions: ListTableAction<WorkspaceExport>[] = [
+    {
+      id: 'download',
+      label: ts.actions.download,
+      icon: Download,
+      hidden: (item) => item.status !== 'ready',
+      disabled: () => downloadLink.isPending,
+      onClick: (item) => void download(item),
+    },
+    {
+      // The server refuses to delete an export it is still building.
+      id: 'delete',
+      label: ts.actions.delete,
+      icon: Trash2,
+      variant: 'destructive',
+      hidden: (item) => isWorkspaceExportActive(item.status),
+      onClick: (item) => setDeleting(item),
+    },
+  ];
+
+  // An empty list stays a quiet table: one muted line under the column headers.
+  const emptyMessage = (
+    <span className="text-sm">{narrowed ? ts.list.noMatchTitle : ts.list.emptyTitle}</span>
+  );
+
+  let content;
+  if (isLoading) {
+    content = <SettingsExportTableSkeleton />;
+  } else if (isError) {
+    content = <ErrorState message={ts.list.loadFailed} onRetry={() => void refetch()} />;
+  } else {
+    content = (
+      <ListTable
+        columns={columns}
+        data={rows}
+        // Framed like the other settings lists, and kept as a table (frame and
+        // column headers) with one line inside when there is nothing to list.
+        // The last row's divider would double the bottom edge, so it goes.
+        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        rowKey={(item) => item.id}
+        actions={actions}
+        emptyMessage={emptyMessage}
+        headerWhenEmpty
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {/* Toolbar right above the list, as on the other settings lists: the
+          Filter button on the left, search and the export button on the right. */}
+      <div className="flex items-center justify-between gap-2">
+        <FilterPills filters={activeFilters} filterConfigs={filterConfigs} maxFilters={1} onFiltersChange={setActiveFilters} />
+        <div className="flex items-center gap-2">
+          <ExpandingSearchInput value={search} onChange={setSearch} placeholder={ts.list.searchPlaceholder} />
+          <Button size="sm" onClick={() => setStartOpen(true)} disabled={!canStart}>
+            <Plus />
+            {ts.start.button}
+          </Button>
+        </div>
+      </div>
+      {content}
 
       <ConfirmDialog
         open={startOpen}
@@ -298,6 +316,6 @@ function ExportList() {
         variant="destructive"
         onConfirm={confirmDelete}
       />
-    </section>
+    </div>
   );
 }

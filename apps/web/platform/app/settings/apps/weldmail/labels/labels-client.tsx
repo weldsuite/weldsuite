@@ -18,13 +18,7 @@ import {
   PopoverTrigger,
 } from '@weldsuite/ui/components/popover';
 import { Badge } from '@weldsuite/ui/components/badge';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@weldsuite/ui/components/card';
+import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import {
   Dialog,
@@ -326,129 +320,126 @@ export function LabelsClient({ initialLabels, accountId }: Readonly<LabelsClient
     return colorMap[label.color || 'blue'] || '#3B82F6';
   };
 
-  return (
-    <>
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>{t.mail.settingsLabels.yourLabels}</CardTitle>
-              <CardDescription>
-                {labelsSummary}
-              </CardDescription>
-            </div>
-            <Button data-testid="labels-create-btn" onClick={() => setIsCreateDialogOpen(true)}>
-              <Plus className="h-4 w-4 mr-0.5" />
-              {t.mail.settingsLabels.createLabel}
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {labels.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground">
-                {t.mail.settingsLabels.noLabelsYet}
-              </p>
+  const columns: ListTableColumn<Mail.Label>[] = [
+    {
+      id: 'name',
+      header: t.mail.settingsLabels.name,
+      width: 'min-w-[200px] flex-1',
+      cell: (label) => (
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div
+            className="h-3 w-3 shrink-0 rounded-full"
+            style={{ backgroundColor: getLabelColor(label) }}
+          />
+
+          {editingLabel === label.name ? (
+            <div className="flex flex-1 items-center gap-2">
+              <Input aria-label={t.mail.a11y.labelName}
+                value={editValue}
+                onChange={(e) => setEditValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    handleSaveEdit(label.name);
+                  } else if (e.key === 'Escape') {
+                    handleCancelEdit();
+                  }
+                }}
+                className="max-w-xs"
+                autoFocus
+              />
+              <Button aria-label={t.common.actions.save}
+                size="sm"
+                variant="ghost"
+                onClick={() => handleSaveEdit(label.name)}
+              >
+                <Check className="h-4 w-4" />
+              </Button>
+              <Button aria-label={t.common.actions.cancel}
+                size="sm"
+                variant="ghost"
+                onClick={handleCancelEdit}
+              >
+                <X className="h-4 w-4" />
+              </Button>
             </div>
           ) : (
-            <div className="space-y-2">
-              {labels.map((label) => (
-                <div
-                  key={label.name}
-                  className="flex items-center justify-between p-3 border rounded-lg hover:bg-accent/50 transition-colors"
-                >
-                  <div className="flex items-center gap-3 flex-1">
-                    <div
-                      className="w-3 h-3 rounded-full"
-                      style={{ backgroundColor: getLabelColor(label) }}
-                    />
-
-                    {editingLabel === label.name ? (
-                      <div className="flex items-center gap-2 flex-1">
-                        <Input aria-label={t.mail.a11y.labelName}
-                          value={editValue}
-                          onChange={(e) => setEditValue(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              handleSaveEdit(label.name);
-                            } else if (e.key === 'Escape') {
-                              handleCancelEdit();
-                            }
-                          }}
-                          className="max-w-xs"
-                          autoFocus
-                        />
-                        <Button aria-label={t.common.actions.save}
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => handleSaveEdit(label.name)}
-                        >
-                          <Check className="h-4 w-4" />
-                        </Button>
-                        <Button aria-label={t.common.actions.cancel}
-                          size="sm"
-                          variant="ghost"
-                          onClick={handleCancelEdit}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    ) : (
-                      <>
-                        <span className="font-medium">{label.name}</span>
-                        {label.aiEnabled && (
-                          <Badge variant="secondary" className="text-xs flex items-center gap-1">
-                            <img src="/assets/images/weldagent/logo-light.png" alt="AI" width={12} height={12} />
-                            <span>AI</span>
-                          </Badge>
-                        )}
-                        {label.count > 0 && (
-                          <span className="text-sm text-muted-foreground">
-                            ({plural(label.count, { one: `{count} ${t.mail.settingsLabels.emailSingular}`, other: `{count} ${t.mail.settingsLabels.emailPlural}` }, getLocale())})
-                          </span>
-                        )}
-                      </>
-                    )}
-                  </div>
-
-                  {editingLabel !== label.name && (
-                    <div className="flex items-center gap-1">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        data-testid={`label-settings-btn-${label.name}`}
-                        onClick={() => handleOpenEditDialog(label)}
-                        title={t.mail.settingsLabels.editLabelSettings}
-                      >
-                        <Settings2 className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        data-testid={`label-rename-btn-${label.name}`}
-                        onClick={() => handleStartEdit(label)}
-                        title={t.mail.settingsLabels.quickRename}
-                      >
-                        <Edit2 className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        data-testid={`label-delete-btn-${label.name}`}
-                        onClick={() => setDeleteLabel(label)}
-                        className="text-destructive hover:text-destructive"
-                        title={t.mail.settingsLabels.deleteLabel}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+            <>
+              <span className="truncate text-sm font-medium">{label.name}</span>
+              {label.aiEnabled && (
+                <Badge variant="secondary" className="text-xs flex items-center gap-1">
+                  <img src="/assets/images/weldagent/logo-light.png" alt="AI" width={12} height={12} />
+                  <span>AI</span>
+                </Badge>
+              )}
+              {label.count > 0 && (
+                <span className="text-sm text-muted-foreground">
+                  ({plural(label.count, { one: `{count} ${t.mail.settingsLabels.emailSingular}`, other: `{count} ${t.mail.settingsLabels.emailPlural}` }, getLocale())})
+                </span>
+              )}
+            </>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <div className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-medium">{t.mail.settingsLabels.yourLabels}</h3>
+          <p className="text-sm text-muted-foreground">{labelsSummary}</p>
+        </div>
+        <Button size="sm" data-testid="labels-create-btn" onClick={() => setIsCreateDialogOpen(true)}>
+          <Plus />
+          {t.mail.settingsLabels.createLabel}
+        </Button>
+      </div>
+
+      <ListTable
+        columns={columns}
+        data={labels}
+        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        rowKey={(label) => label.name}
+        actionsRenderer={(label) =>
+          editingLabel === label.name ? null : (
+            <div className="flex items-center gap-1">
+              <Button
+                size="sm"
+                variant="ghost"
+                data-testid={`label-settings-btn-${label.name}`}
+                onClick={() => handleOpenEditDialog(label)}
+                title={t.mail.settingsLabels.editLabelSettings}
+              >
+                <Settings2 className="h-4 w-4" />
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                data-testid={`label-rename-btn-${label.name}`}
+                onClick={() => handleStartEdit(label)}
+                title={t.mail.settingsLabels.quickRename}
+              >
+                <Edit2 className="h-4 w-4" />
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                data-testid={`label-delete-btn-${label.name}`}
+                onClick={() => setDeleteLabel(label)}
+                className="text-destructive hover:text-destructive"
+                title={t.mail.settingsLabels.deleteLabel}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          )
+        }
+        emptyMessage={<span className="text-sm">{t.mail.settingsLabels.noLabelsYet}</span>}
+        headerWhenEmpty
+      />
+      </div>
 
       <ConfirmDialog
         open={!!deleteLabel}

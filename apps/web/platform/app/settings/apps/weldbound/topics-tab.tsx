@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowDown, ArrowUp, Archive, Loader2, Pencil, Plus, Tag } from 'lucide-react';
+import { ArrowDown, ArrowUp, Archive, Loader2, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import type { BoundTopic } from '@weldsuite/app-api-client/schemas/bound';
@@ -16,7 +16,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { FormField } from '@weldsuite/ui/components/form-field';
 import { Input } from '@weldsuite/ui/components/input';
@@ -101,7 +100,7 @@ export function TopicsTab() {
         </div>
         {canCreate && (
           <Button size="sm" onClick={() => setDialog({ topic: null })}>
-            <Plus className="mr-1.5 h-4 w-4" />
+            <Plus />
             {tt.add}
           </Button>
         )}
@@ -109,10 +108,7 @@ export function TopicsTab() {
 
       {topics.isPending && <SettingsTabListSkeleton header={false} />}
       {topics.isError && <ErrorState message={ts.loadFailed} onRetry={() => void topics.refetch()} />}
-      {topics.isSuccess && rows.length === 0 && (
-        <EmptyState icon={Tag} title={tt.empty.title} description={tt.empty.description} />
-      )}
-      {rows.length > 0 && (
+      {topics.isSuccess && (
         <div className="overflow-x-auto rounded-md border">
           <Table>
             <TableHeader>
@@ -127,6 +123,13 @@ export function TopicsTab() {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {rows.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={2 + (canUpdate ? 1 : 0)} className="h-24 text-center text-sm text-muted-foreground">
+                    {tt.empty.title}
+                  </TableCell>
+                </TableRow>
+              )}
               {rows.map((topic, index) => (
                 <TableRow key={topic.id}>
                   <TableCell>

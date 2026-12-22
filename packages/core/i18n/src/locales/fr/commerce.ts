@@ -815,7 +815,6 @@ export const commerce = {
     newButton: 'Nouveau canal',
     loadFailed: 'Impossible de charger les canaux.',
     empty: 'Aucun canal pour le moment',
-    emptyDescription: 'Créez un canal pour vendre via votre propre boutique ou saisir des commandes à la main.',
     columns: {
       name: 'Nom',
       type: 'Type',
@@ -915,7 +914,6 @@ export const commerce = {
       description: 'Votre boutique utilise une clé pour appeler l’API de la boutique. Les clés publiables se placent dans le code du navigateur et ne fonctionnent que depuis les origines indiquées ; les clés privées sont destinées à votre propre serveur.',
       add: 'Nouvelle clé',
       empty: 'Aucune clé pour le moment',
-      emptyDescription: 'Créez une clé pour connecter une boutique à ce canal.',
       loadFailed: 'Impossible de charger les clés.',
       columns: {
         name: 'Nom',
@@ -982,7 +980,6 @@ export const commerce = {
       description: 'Les tarifs parmi lesquels les clients choisissent, par zone. Un client voit les tarifs actifs qui couvrent son pays, dans cet ordre.',
       add: 'Nouveau tarif',
       empty: 'Aucun tarif de livraison pour le moment',
-      emptyDescription: 'Ajoutez un tarif pour les pays que vous livrez.',
       loadFailed: 'Impossible de charger les tarifs de livraison.',
       columns: {
         zone: 'Zone',
@@ -1769,7 +1766,6 @@ export const commerce = {
         description: 'Téléversements du code de votre propre boutique. Les visiteurs voient le déploiement de production.',
         loadFailed: 'Impossible de charger les déploiements.',
         empty: "Aucun déploiement pour l'instant",
-        emptyDescription: "Déployez votre boutique avec l'outil en ligne de commande WeldSuite, comme décrit ci-dessous.",
         columns: {
           created: 'Téléversé',
           status: 'Statut',

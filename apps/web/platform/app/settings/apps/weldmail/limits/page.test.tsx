@@ -108,7 +108,7 @@ describe('MailSendingLimitsSettingsPage', () => {
     state.query = { data: usage(), isLoading: false };
     render(<MailSendingLimitsSettingsPage />);
 
-    const anna = screen.getByText('anna@example.com').closest('li') as HTMLElement;
+    const anna = screen.getByText('anna@example.com').closest('tr') as HTMLElement;
     expect(within(anna).getByText('4 of 30')).toBeInTheDocument();
     expect(within(anna).getByText('120 of 150')).toBeInTheDocument();
     expect(screen.getByText('bob@example.com')).toBeInTheDocument();

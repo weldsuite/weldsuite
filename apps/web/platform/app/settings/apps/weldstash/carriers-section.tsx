@@ -9,7 +9,6 @@ import { toast } from 'sonner';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
@@ -147,7 +146,7 @@ export function CarriersSection() {
       action={
         canCreate ? (
           <Button size="sm" variant="outline" onClick={() => setDialog({})} disabled={!catalog.data}>
-            <Plug className="mr-1 size-4" aria-hidden="true" />
+            <Plug aria-hidden="true" />
             {t.connect}
           </Button>
         ) : undefined
@@ -155,16 +154,13 @@ export function CarriersSection() {
     >
       {carriers.isLoading && <InlineSpinner className="py-6" />}
       {carriers.isError && <ErrorState message={(carriers.error as Error)?.message || t.loadError} onRetry={() => void carriers.refetch()} />}
-      {carriers.data && rows.length === 0 && (
-        <div className="space-y-1 py-2">
-          <EmptyText className="font-medium">{t.empty}</EmptyText>
-          <EmptyText>{t.emptyDescription}</EmptyText>
-        </div>
-      )}
-      {rows.length > 0 && (
+      {carriers.data && (
         <ListTable<CarrierAccount>
           columns={columns}
           data={rows}
+          className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+          emptyMessage={<span className="text-sm">{t.empty}</span>}
+          headerWhenEmpty
           rowKey={(row) => row.id}
           rowLabel={(row) => t.actions.replace('{name}', row.name)}
           dense

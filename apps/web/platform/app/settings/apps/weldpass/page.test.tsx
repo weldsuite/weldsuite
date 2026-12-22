@@ -178,11 +178,11 @@ describe('WeldPass settings page', () => {
     expect(m.revokeMutateAsync).not.toHaveBeenCalled();
   });
 
-  it('shows the empty state when no phone keeps a copy', () => {
+  it('keeps the devices table, with one empty line, when no phone keeps a copy', () => {
     m.devices.data = [];
     render(<WeldPassSettingsPage />);
     expect(screen.getByText(ts.devices.empty)).toBeInTheDocument();
-    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.getByRole('table', { name: ts.devices.caption })).toBeInTheDocument();
   });
 
   it('shows an error for each part that fails to load', () => {

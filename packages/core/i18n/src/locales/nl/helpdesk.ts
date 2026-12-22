@@ -265,7 +265,6 @@ export const helpdesk = {
       loadError: 'SLA-beleid laden mislukt',
       empty: {
         title: 'Nog geen SLA-beleid',
-        description: 'Maak een beleid aan om reactie- en oplostermijnen op je gesprekken te krijgen.',
       },
       list: {
         fallback: 'Terugval voor al het andere',
@@ -275,10 +274,9 @@ export const helpdesk = {
         resolution: 'Oplossing {time}',
         orderTitle: 'Gecontroleerd in deze volgorde',
         defaultBadge: 'Standaard',
-        inactiveBadge: 'Inactief',
         activeToggle: 'Actief: {name}',
         edit: '{name} bewerken',
-        delete: '{name} verwijderen',
+        columns: { policy: 'Beleid', active: 'Actief' },
       },
       toast: {
         created: 'SLA-beleid aangemaakt',
@@ -1667,6 +1665,7 @@ export const helpdesk = {
       cancel: 'Annuleren',
       searchWidgets: 'Widgets zoeken...',
       noWidgetsYet: 'Nog geen widgets',
+      noWidgetsMatch: 'Geen widgets gevonden',
       createFirstWidget: 'Maak je eerste chat-widget aan om op je website te embedden.',
       createWidget: 'Widget Aanmaken',
       widgetName: 'Widgetnaam',
@@ -2641,7 +2640,6 @@ export const helpdesk = {
       emailSearchPlaceholder: 'Zoek adressen…',
       emailDisconnect: 'Ontkoppelen',
       emailNoResults: 'Geen adressen gevonden',
-      emailEmptyDescription: 'Koppel er een om helpdeskmails te ontvangen',
     },
 
     // Instellingen > Apps > WeldDesk > Routering (routeringsregels voor gesprekken)
@@ -2654,18 +2652,16 @@ export const helpdesk = {
       loadError: 'Routeringsregels laden mislukt',
       empty: {
         title: 'Nog geen routeringsregels',
-        description: 'Voeg een regel toe om gesprekken te routeren op kanaal, type, tag, prioriteit of team.',
       },
       list: {
         orderTitle: 'Regels worden in deze volgorde bekeken',
-        disabledBadge: 'Uit',
         matchesAll: 'Elk gesprek',
         noActions: 'Doet nog niets',
         enabledToggle: '{name} aan- of uitzetten',
-        moveUp: '{name} omhoog',
-        moveDown: '{name} omlaag',
+        moveUp: 'Omhoog',
+        moveDown: 'Omlaag',
         edit: '{name} bewerken',
-        delete: '{name} verwijderen',
+        columns: { rule: 'Regel', active: 'Actief' },
       },
       summary: {
         channels: 'kanaal {values}',
@@ -2754,11 +2750,9 @@ export const helpdesk = {
       loadError: 'Teams laden mislukt',
       empty: {
         title: 'Nog geen teams',
-        description: 'Maak een team om gesprekken naar een groep collega’s te routeren.',
       },
       list: {
         orderTitle: 'Escaleren naar het volgende team volgt deze volgorde',
-        inactiveBadge: 'Inactief',
         members: '{count} leden',
         oneMember: '1 lid',
         noMembers: 'Geen leden: het toewijzingsrooster neemt de gesprekken',
@@ -2769,7 +2763,7 @@ export const helpdesk = {
         oneEscalation: '1 escalatieregel',
         activeToggle: '{name} aan- of uitzetten',
         edit: '{name} bewerken',
-        delete: '{name} verwijderen',
+        columns: { team: 'Team', active: 'Actief' },
       },
       editor: {
         createTitle: 'Nieuw team',
@@ -3297,20 +3291,16 @@ export const helpdesk = {
       title: 'Tickettypen',
       description: 'Configureer tickettypen met aangepaste velden voor verschillende aanvraagcategorieën.',
       createType: 'Type aanmaken',
-      createFirstType: 'Eerste type aanmaken',
       noTicketTypesTitle: 'Nog geen tickettypen',
-      noTicketTypesDesc: 'Maak tickettypen aan zodat agenten het juiste formulier kunnen selecteren bij het aanmaken van tickets.',
-      disabled: 'Uitgeschakeld',
       noDescription: 'Geen beschrijving',
       deleteTitle: 'Tickettype verwijderen',
       deleteDescription: 'Weet u zeker dat u dit tickettype wilt verwijderen? Bestaande tickets met dit type worden niet beïnvloed.',
       deleteConfirm: 'Verwijderen',
       fieldCount: '{count} veld',
       fieldCountPlural: '{count} velden',
-      fieldCountForms: { one: '{count} veld', other: '{count} velden' },
       toggleTypeAria: '{name} in- of uitschakelen',
       editTypeAria: '{name} bewerken',
-      deleteTypeAria: '{name} verwijderen',
+      columns: { type: 'Type', fields: 'Velden', active: 'Actief' },
     },
 
     // Tickettype-editor (ticket-type-editor.tsx)
@@ -3989,7 +3979,6 @@ export const helpdesk = {
       assignHint: 'Wijs agenten toe aan nummers onder',
       phoneSettings: 'Telefooninstellingen',
       emptyTitle: 'Nog geen spraakagenten',
-      emptyDescription: 'Maak een AI-agent aan en routeer er vervolgens een telefoonnummer naartoe voor inkomende gesprekken.',
       enabled: 'Ingeschakeld',
       disabled: 'Uitgeschakeld',
       transferTo: 'Doorverbinden naar {number}',
@@ -4013,13 +4002,16 @@ export const helpdesk = {
       deleteDescription: '"{name}" verwijderen? Dit kan niet ongedaan worden gemaakt.',
       deleteConfirm: 'Verwijderen',
       deleteAria: '{name} verwijderen',
+      editAria: '{name} bewerken',
+      columns: { name: 'Naam', status: 'Status', transferTo: 'Verbindt door naar', sync: 'Telnyx' },
     },
 
     phoneSettingsPage: {
       title: 'Telefoon',
-      description: 'Kies wat er met gesprekken naar elk nummer gebeurt: je medewerkers laten bellen, een toetsmenu afspelen, een voicemail opnemen, een AI-spraakagent laten opnemen, doorverbinden of ophangen.',
+      description: 'Kies wat er gebeurt als iemand belt.',
       voiceAgents: 'Spraakagenten',
       syncNumbers: 'Nummers synchroniseren',
+      helpLink: 'Lees de handleiding',
       emptyTitle: 'Geen telefoonnummers',
       provisionPrefix: 'Richt nummers in onder',
       phoneNumbersLink: 'Telefoonnummers',
@@ -4041,18 +4033,11 @@ export const helpdesk = {
 
     // Telefooninstellingen: de route-editor per nummer (medewerkers laten bellen, voicemail, toetsmenu).
     phoneSettings: {
-      banner: {
-        title: 'Zo gaat het bellen',
-        ring: 'Bij "Medewerkers laten bellen" hoort de beller een beltoon terwijl de browsers van alle beschikbare medewerkers tegelijk overgaan. Wie het eerst opneemt, krijgt het gesprek.',
-        takeCalls: 'Medewerkers nemen gesprekken aan door "Gesprekken aannemen" in de inbox aan te zetten. Heeft niemand dat aan, dan start de actie bij "Als niemand opneemt" meteen; anders na de maximale wachttijd.',
-        voicemail: 'Een voicemail komt met de opname op het telefoongesprek in de inbox te staan.',
-        metering: 'Op nummers die je in WeldCall koopt, kost gesprekstijd een vast tarief zodra een medewerker opneemt. Op Telnyx-nummers tellen wachtminuten mee zoals gespreksminuten.',
-        voice: 'Op nummers die je in WeldCall koopt, neem je de begroetingen en keuzeteksten zelf op. Op Telnyx-nummers worden ze voorgelezen door een synthetische stem in de taal die je kiest.',
-      },
       list: {
         edit: 'Route bewerken',
         editFor: 'De route van {name} bewerken',
         loadError: 'De telefooninstellingen konden niet worden geladen.',
+        columns: { number: 'Nummer', route: 'Route' },
       },
       summary: {
         notSet: 'Geen route ingesteld: gesprekken worden opgehangen',

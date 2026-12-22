@@ -233,6 +233,20 @@ export const Empty: Story = {
   },
 };
 
+/** An empty list that keeps its frame and column headers, with the empty state inside. */
+export const EmptyWithHeader: Story = {
+  args: {
+    columns: callColumns as ListTableColumn<unknown>[],
+    data: [],
+    headerWhenEmpty: true,
+    className: 'overflow-clip rounded-lg border',
+    emptyState: {
+      title: 'No calls yet',
+      description: 'Make your first call to see activity here',
+    },
+  },
+};
+
 // ---------------------------------------------------------------------------
 // Story 4: Without actions column
 // ---------------------------------------------------------------------------

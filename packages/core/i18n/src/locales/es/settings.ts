@@ -332,7 +332,6 @@ export const settings = {
     retry: 'Reintentar',
     empty: {
       title: 'Aún no hay transmisiones de registros',
-      description: 'Añade un Splunk HTTP Event Collector o cualquier endpoint HTTPS que acepte JSON.',
     },
     columns: {
       name: 'Nombre',
@@ -996,7 +995,6 @@ export const settings = {
     oldest: 'Más Antiguo',
     loading: 'Cargando...',
     noRequests: 'Aún no hay solicitudes',
-    noRequestsDescription: '¡Sé el primero en enviar una solicitud de función o reporte de error!',
   },
   customFields: {
     title: 'Campos Personalizados',
@@ -1099,15 +1097,6 @@ export const settings = {
     title: 'Exportación de datos',
     description: 'Descarga una copia completa de todo lo que hay en este espacio de trabajo, en formatos abiertos.',
     helpLink: 'Lee la guía',
-    about: {
-      heading: 'Qué contiene la exportación',
-      data: 'Todos los registros de todas las aplicaciones, como tablas en texto separado por tabuladores (gzip), descritas por un manifiesto JSON (manifest.json).',
-      files: 'Todos los archivos del espacio de trabajo (WeldDrive, adjuntos, grabaciones y más), en el mismo ZIP.',
-      encrypted: 'Los datos que WeldSuite guarda cifrados con sus propias claves, como los tokens de servicios conectados y las cajas fuertes de WeldPass, siguen cifrados.',
-      everyone: 'Incluye los datos de todos en el espacio de trabajo, también los mensajes privados y los buzones. Guárdala en un lugar seguro.',
-      retention: 'Una exportación terminada se puede descargar durante 7 días; después se elimina.',
-      email: 'Recibirás un correo cuando esté lista. Los espacios de trabajo grandes pueden tardar un rato.',
-    },
     ownerOnly: 'Solo el propietario del espacio de trabajo puede exportar sus datos.',
     start: {
       button: 'Exportar datos del espacio de trabajo',
@@ -1121,19 +1110,16 @@ export const settings = {
       failed: 'No se pudo iniciar la exportación.',
     },
     list: {
-      title: 'Exportaciones',
       loadFailed: 'No se pudieron cargar las exportaciones.',
       emptyTitle: 'Aún no hay exportaciones',
-      emptyDescription: 'Inicia una exportación para descargar una copia de los datos de tu espacio de trabajo.',
-      tableLabel: 'Exportaciones del espacio de trabajo',
+      searchPlaceholder: 'Buscar exportaciones',
+      noMatchTitle: 'Ninguna exportación coincide',
     },
     columns: {
       status: 'Estado',
-      requestedBy: 'Solicitada por',
       requestedAt: 'Solicitada',
       size: 'Tamaño',
       expires: 'Disponible hasta',
-      actions: 'Acciones',
     },
     status: {
       pending: 'En espera',
@@ -2033,7 +2019,6 @@ export const settings = {
     retry: 'Reintentar',
     add: 'Añadir entidad jurídica',
     searchPlaceholder: 'Buscar entidades jurídicas',
-    clearSearch: 'Borrar búsqueda',
     filters: {
       status: 'Estado',
       active: 'Activas',
@@ -2057,10 +2042,7 @@ export const settings = {
     },
     empty: {
       title: 'Aún no hay entidades jurídicas',
-      description: 'Añade tu empresa. La primera entidad jurídica se convierte en la predeterminada.',
       archivedTitle: 'No hay entidades jurídicas que coincidan',
-      archivedDescription: 'No hay entidades jurídicas archivadas. Quita el filtro para ver las activas.',
-      noMatchDescription: 'Prueba otra búsqueda o quita el filtro.',
     },
     create: {
       title: 'Añadir entidad jurídica',
@@ -2555,7 +2537,7 @@ export const settings = {
       description: 'Una dirección de grupo, como info@, entrega cada mensaje que recibe en los buzones de sus miembros. Los miembros también pueden enviar y responder como el grupo.',
       newGroup: 'Nuevo grupo',
       noGroups: 'Aún no hay grupos',
-      noGroupsDescription: 'Crea un grupo para compartir una dirección, como info@, entre varios buzones.',
+      status: 'Estado',
       membersCount: '{count} miembros',
       membersCountOne: '1 miembro',
       sendAsOn: 'Los miembros pueden enviar como el grupo',
@@ -2621,7 +2603,6 @@ export const settings = {
       newSignature: 'Nueva firma',
       editSignature: 'Editar firma',
       noSignatures: 'Aún no hay firmas',
-      noSignaturesDescription: 'Crea una firma con tu nombre, cargo y datos de contacto.',
       mine: 'Mis firmas',
       shared: 'Firmas compartidas',
       sharedReadOnly: 'Las firmas compartidas las gestionan los administradores de correo.',
@@ -2689,7 +2670,6 @@ export const settings = {
       selfServedDescription: 'Usa tu propio dominio para WeldMail. Añádelo aquí, publica los registros DNS que se muestran en tu proveedor de DNS y crea buzones en él cuando esté verificado.',
       noDomains: 'Sin dominios personalizados',
       noDomainsDescription: 'Añade un dominio personalizado en WeldHost y crea una cuenta de correo en él para configurar el catch-all.',
-      selfServedNoDomainsDescription: 'Añade un dominio arriba para crear buzones en él.',
       addLabel: 'Dominio',
       addPlaceholder: 'example.com',
       add: 'Añadir dominio',
@@ -2826,7 +2806,6 @@ export const settings = {
     },
     accounts: {
       noAccounts: 'No hay cuentas de correo',
-      noAccountsDescription: 'Crea una cuenta de correo para empezar a enviar y recibir correos',
       searchPlaceholder: 'Buscar cuentas...',
       columns: {
         email: 'Correo',
@@ -3887,7 +3866,6 @@ export const settings = {
     connections: 'CONEXIONES',
     addServer: 'Añadir Servidor',
     noServers: 'No hay servidores MCP conectados',
-    noServersDescription: 'Los servidores MCP (Model Context Protocol) exponen herramientas que tus agentes de IA pueden usar. Añade un servidor para empezar.',
     unnamed: 'Sin nombre',
     noUrl: 'Sin URL',
     toolsCount: '1 herramienta',

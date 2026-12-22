@@ -1,25 +1,22 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { Pencil, Plus, Signature as SignatureIcon, Star, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import type { MailSignatureRow } from '@weldsuite/app-api-client/domains/mail-signatures';
-import { EmptyStateIllustration } from '@/components/entity-list';
 import {
   useDeleteMailSignature,
   useMailAccounts,
   useMailSignatures,
   useUpdateMailSignature,
 } from '@/hooks/queries/use-mail-queries';
-import { useI18n } from '@/lib/i18n/provider';
 import { getTranslations } from '@/lib/i18n';
 import { sanitizeSignatureHtml } from '@/app/weldmail/lib/signature';
 import { SignatureEditorDialog, type SignatureAccountOption } from './signature-editor-dialog';
 import { SettingsTabListSkeleton } from '../../skeletons';
-
-type SignatureLabels = ReturnType<typeof getTranslations<'settings'>>['weldmail']['signatures'];
 
 /**
  * WeldMail settings → Signatures. Everyone manages their own signatures here;
@@ -27,6 +24,7 @@ type SignatureLabels = ReturnType<typeof getTranslations<'settings'>>['weldmail'
  */
 export default function MailSignaturesSettingsPage() {
   const ts = getTranslations('settings').weldmail.signatures;
+  const common = getTranslations('common');
   const { can } = usePermissions();
   const canManageShared = can('weldmail:accounts:update');
   const { data, isLoading, isError } = useMailSignatures();
@@ -81,44 +79,87 @@ export default function MailSignaturesSettingsPage() {
     return ts.accountCount.replace('{count}', String(ids.length));
   };
 
-  const renderList = (rows: MailSignatureRow[], editable: boolean) => (
-    <ul className="divide-y rounded-lg border">
-      {rows.map((signature) => (
-        <SignatureRow
-          key={signature.id}
-          signature={signature}
-          accountLabel={accountLabel(signature)}
-          editable={editable}
-          labels={ts}
-          onEdit={() => openEditor(signature)}
-          onMakeDefault={() => void makeDefault(signature)}
-          onDelete={() => setDeleting(signature)}
-        />
-      ))}
-    </ul>
-  );
+  const columns: ListTableColumn<MailSignatureRow>[] = [
+    {
+      id: 'name',
+      header: ts.name,
+      width: 'min-w-[220px] w-[280px]',
+      cell: (signature) => (
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="truncate text-sm font-medium">{signature.name}</span>
+            {signature.isDefault && <Badge variant="secondary">{ts.default}</Badge>}
+            {(signature.tags ?? []).map((tag) => (
+              <Badge key={tag} variant="outline" className="font-normal">
+                {tag}
+              </Badge>
+            ))}
+          </div>
+          <p className="truncate text-xs text-muted-foreground">
+            {accountLabel(signature)}
+            {signature.type === 'department' &&
+              ` · ${ts.peopleCount.replace('{count}', String(signature.userIds?.length ?? 0))}`}
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: 'content',
+      header: ts.content,
+      width: 'min-w-[240px] flex-1',
+      cell: (signature) => <SignaturePreview html={signature.content} />,
+    },
+  ];
+
+  const renderList = (rows: MailSignatureRow[], editable: boolean) => {
+    const actions: ListTableAction<MailSignatureRow>[] = editable
+      ? [
+          { id: 'edit', label: common.actions.edit, icon: Pencil, onClick: openEditor },
+          {
+            id: 'default',
+            label: ts.makeDefault,
+            icon: Star,
+            hidden: (signature) => signature.isDefault,
+            onClick: (signature) => void makeDefault(signature),
+          },
+          {
+            id: 'delete',
+            label: common.actions.delete,
+            icon: Trash2,
+            variant: 'destructive',
+            separatorAbove: true,
+            onClick: (signature) => setDeleting(signature),
+          },
+        ]
+      : [];
+    return (
+      <ListTable
+        columns={columns}
+        data={rows}
+        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        rowKey={(signature) => signature.id}
+        onRowClick={editable ? openEditor : undefined}
+        rowLabel={(signature) => `${common.actions.edit} ${signature.name}`}
+        actions={actions}
+        emptyMessage={<span className="text-sm">{ts.noSignatures}</span>}
+        headerWhenEmpty
+      />
+    );
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <p className="text-sm text-muted-foreground max-w-xl">{ts.description}</p>
-        <Button onClick={() => openEditor(null)} className="shrink-0" data-testid="signature-new-btn">
-          <Plus className="h-4 w-4" />
+        <Button size="sm" onClick={() => openEditor(null)} className="shrink-0" data-testid="signature-new-btn">
+          <Plus />
           {ts.newSignature}
         </Button>
       </div>
 
       {isError && <p className="text-sm text-destructive">{ts.messages.loadFailed}</p>}
 
-      {!isError && signatures.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-16">
-          <EmptyStateIllustration>
-            <SignatureIcon className="h-16 w-16 text-muted-foreground/50" />
-          </EmptyStateIllustration>
-          <h3 className="text-lg font-medium mb-1">{ts.noSignatures}</h3>
-          <p className="text-sm text-muted-foreground max-w-md text-center">{ts.noSignaturesDescription}</p>
-        </div>
-      )}
+      {!isError && signatures.length === 0 && renderList([], true)}
 
       {mine.length > 0 && (
         <section className="space-y-2">
@@ -157,66 +198,13 @@ export default function MailSignaturesSettingsPage() {
   );
 }
 
-function SignatureRow({
-  signature,
-  accountLabel,
-  editable,
-  labels,
-  onEdit,
-  onMakeDefault,
-  onDelete,
-}: Readonly<{
-  signature: MailSignatureRow;
-  accountLabel: string;
-  editable: boolean;
-  labels: SignatureLabels;
-  onEdit: () => void;
-  onMakeDefault: () => void;
-  onDelete: () => void;
-}>) {
-  const { t } = useI18n();
-  const preview = useMemo(() => sanitizeSignatureHtml(signature.content), [signature.content]);
-
+function SignaturePreview({ html }: Readonly<{ html: string }>) {
+  const preview = useMemo(() => sanitizeSignatureHtml(html), [html]);
   return (
-    <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between" data-testid="signature-row">
-      <div className="min-w-0 flex-1 space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium truncate">{signature.name}</span>
-          {signature.isDefault && <Badge variant="secondary">{labels.default}</Badge>}
-          <span className="text-xs text-muted-foreground">{accountLabel}</span>
-          {signature.type === 'department' && (
-            <span className="text-xs text-muted-foreground">
-              {labels.peopleCount.replace('{count}', String(signature.userIds?.length ?? 0))}
-            </span>
-          )}
-          {(signature.tags ?? []).map((tag) => (
-            <Badge key={tag} variant="outline" className="font-normal">
-              {tag}
-            </Badge>
-          ))}
-        </div>
-        {/* Sanitized above: the same allowlist compose applies before inserting it. */}
-        <div
-          className="max-h-32 overflow-hidden rounded-md bg-muted/40 px-3 py-2 text-sm [&_img]:max-w-full [&_img]:h-auto [&_a]:text-primary [&_a]:underline"
-          dangerouslySetInnerHTML={{ __html: preview }}
-        />
-      </div>
-      {editable && (
-        <div className="flex items-center gap-1 sm:pl-4">
-          {!signature.isDefault && (
-            <Button variant="ghost" size="sm" onClick={onMakeDefault} title={labels.makeDefault}>
-              <Star className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only">{labels.makeDefault}</span>
-            </Button>
-          )}
-          <Button variant="ghost" size="icon" onClick={onEdit} title={t.common.actions.edit} aria-label={t.common.actions.edit}>
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={onDelete} title={t.common.actions.delete} aria-label={t.common.actions.delete}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
-      )}
-    </li>
+    /* Sanitized above: the same allowlist compose applies before inserting it. */
+    <div
+      className="max-h-16 overflow-hidden text-sm [&_img]:max-w-full [&_img]:h-auto [&_a]:text-primary [&_a]:underline"
+      dangerouslySetInnerHTML={{ __html: preview }}
+    />
   );
 }

@@ -17,6 +17,13 @@ export interface SettingsPageProps {
   saveLabel?: string;
   /** Defaults to the `cancel` label of `UiLabelsProvider`. */
   cancelLabel?: string;
+  /**
+   * `screen` (default): the page is the whole screen, with a bordered title
+   * bar and its own scrolling, centred column. `column`: a layout already gives
+   * the page its column and padding (a settings frame with a column of pages
+   * beside it), so the title heads the page and the sections fill the column.
+   */
+  variant?: 'screen' | 'column';
   children: ReactNode;
 }
 
@@ -35,8 +42,29 @@ export function SettingsPage({
   onCancel,
   saveLabel,
   cancelLabel,
+  variant = 'screen',
   children,
 }: Readonly<SettingsPageProps>) {
+  if (variant === 'column') {
+    return (
+      <div className="space-y-10">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          {description && <p className="text-muted-foreground">{description}</p>}
+        </div>
+        {children}
+        <FloatingSaveBar
+          dirty={hasChanges}
+          saving={saving}
+          onSave={onSave}
+          onCancel={onCancel}
+          saveLabel={saveLabel}
+          cancelLabel={cancelLabel}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="border-b px-4 py-3">

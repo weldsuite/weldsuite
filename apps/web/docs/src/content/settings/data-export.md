@@ -25,7 +25,7 @@ Only one export can run at a time. The new export shows in the list as **Waiting
 
 ## Download it
 
-A **Ready** export shows its size and the date it is available until. Click **Download** to save the ZIP.
+A **Ready** export shows its size and the date it is available until. Open the **⋮** menu at the end of its row and click **Download** to save the ZIP.
 
 - An export can be downloaded for **7 days** after it is ready. After that it is deleted and shows as **Expired**.
 - The ZIP can be many gigabytes. Your browser downloads it directly, so use a connection and a disk that can handle it.
@@ -75,7 +75,7 @@ The export holds everyone's data in the workspace, including private chat messag
 
 ## Delete an export early
 
-Click the bin icon on an export and confirm. The ZIP is removed at once and can no longer be downloaded. Deleting a failed export clears it from the list.
+Open the **⋮** menu at the end of the export's row, click **Delete** and confirm. The ZIP is removed at once and can no longer be downloaded. Deleting a failed export clears it from the list.
 
 ---
 

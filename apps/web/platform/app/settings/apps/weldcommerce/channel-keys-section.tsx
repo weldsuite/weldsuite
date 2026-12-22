@@ -6,11 +6,10 @@
  */
 
 import { useState } from 'react';
-import { KeyRound, Pencil, Plus, RefreshCw, Ban } from 'lucide-react';
+import { Pencil, Plus, RefreshCw, Ban } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SettingsSection } from '@weldsuite/ui/components/settings-layout';
@@ -134,7 +133,7 @@ export function ChannelKeysSection({
 
   const addButton = canUpdate ? (
     <Button type="button" size="sm" onClick={() => setDialog({})}>
-      <Plus className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+      <Plus aria-hidden="true" />
       {tk.add}
     </Button>
   ) : undefined;
@@ -143,7 +142,6 @@ export function ChannelKeysSection({
   let body;
   if (keys.isPending) body = <PageLoader fullScreen={false} />;
   else if (keys.isError) body = <ErrorState message={tk.loadFailed} onRetry={() => void keys.refetch()} />;
-  else if (rows.length === 0) body = <EmptyState icon={KeyRound} title={tk.empty} description={tk.emptyDescription} action={addButton} />;
   else {
     body = (
       <div className="@container rounded-md border">
@@ -162,6 +160,13 @@ export function ChannelKeysSection({
             </TableRow>
           </TableHeader>
           <TableBody>
+            {rows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={7} className="h-24 text-center text-sm text-muted-foreground">
+                  {tk.empty}
+                </TableCell>
+              </TableRow>
+            )}
             {rows.map((channelKey) => (
               <KeyRow
                 key={channelKey.id}
@@ -183,7 +188,7 @@ export function ChannelKeysSection({
 
   return (
     <SettingsSection title={tk.title} description={tk.description}>
-      {rows.length > 0 && addButton && <div className="flex justify-end">{addButton}</div>}
+      {addButton && <div className="flex justify-end">{addButton}</div>}
       {body}
 
       {dialog && (

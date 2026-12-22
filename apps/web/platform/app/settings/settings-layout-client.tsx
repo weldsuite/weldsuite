@@ -5,13 +5,19 @@ import { ModuleContent } from '@/components/layout/module-content';
 import { FloatingSaveBarDock, FloatingSaveBarProvider } from '@weldsuite/ui/components/floating-save-bar';
 import { useI18n } from '@/lib/i18n/provider';
 import { buildBreadcrumbSegments } from './breadcrumbs';
-import { getContentWrapperClassName } from './content-wrapper';
+import { DESK_SETTINGS_GRID_CLASS, getContentWrapperClassName } from './content-wrapper';
 
 /**
  * The save bar's dock: the page's column, so a page's `FloatingSaveBar` lines
  * up with its content.
  */
 function getSaveBarDockClassName(pathname: string): string {
+  // WeldDesk's settings: the bar under the page, in the same grid as the
+  // page and its column of pages (app/settings/apps/welddesk/layout.tsx). Not
+  // the widget editor.
+  if (/^\/settings\/apps\/welddesk(\/[^/]+)?$/.test(pathname)) {
+    return `w-full min-w-0 px-4 md:px-0 ${DESK_SETTINGS_GRID_CLASS} md:[&>*]:col-start-2 md:[&>*]:mx-6`;
+  }
   const wrapper = getContentWrapperClassName(pathname);
   if (wrapper.includes('max-w-5xl')) return 'w-full min-w-0 max-w-5xl mx-auto px-4 md:px-6';
   if (wrapper.includes('max-w-[715px]')) return 'w-full min-w-0 max-w-[715px] mx-auto px-4 md:px-6';

@@ -65,8 +65,6 @@ export const weldobjects = {
     subtitle: 'Definieer eigen recordtypes met aangepaste velden en relaties.',
     newObject: 'Nieuw object',
     emptyTitle: 'Nog geen aangepaste objecten',
-    emptyBody:
-      'Maak je eerste object aan om iets bij te houden waar WeldSuite nog niet in voorziet.',
     notFound: 'Object niet gevonden',
     backToObjects: 'Terug naar aangepaste objecten',
     fields: 'Velden',
@@ -81,7 +79,6 @@ export const weldobjects = {
     titleFieldAuto: 'Automatisch',
     titleFieldHelp: 'Het veld dat als naam van elk record wordt getoond in lijsten en zoekresultaten.',
     noFieldsTitle: 'Nog geen velden',
-    noFieldsBody: 'Voeg velden toe om te beschrijven wat dit object opslaat.',
     activate: 'Activeren',
     activateNeedsFields: 'Voeg eerst minstens één veld toe',
     disable: 'Uitschakelen',
@@ -121,8 +118,6 @@ export const weldobjects = {
   links: {
     add: 'Relatie toevoegen',
     emptyTitle: 'Nog geen relaties',
-    emptyBody:
-      'Koppel dit object aan klanten, personen, tickets of een ander aangepast object zodat gerelateerde records aan beide kanten verschijnen.',
     dialogTitle: 'Nieuwe relatie',
     dialogDescription: 'Verbind {object} met een ander recordtype.',
     target: 'Gerelateerd aan',

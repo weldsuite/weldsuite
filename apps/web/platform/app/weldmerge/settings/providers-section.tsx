@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, GitBranch, Plus, RefreshCw, ScanSearch, Trash2 } from 'lucide-react';
+import { Download, Plus, RefreshCw, ScanSearch, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
@@ -420,17 +419,18 @@ export function ProvidersSection({
             </Button>
           )}
         </div>
-        {(repositories.data ?? []).length === 0 ? (
-          <EmptyState icon={GitBranch} title={tr.empty} />
-        ) : (
-          <ListTable
-            columns={columns}
-            data={repositories.data ?? []}
-            rowKey={(repo) => repo.id}
-            actions={actions}
-            dense
-          />
-        )}
+        <ListTable
+          columns={columns}
+          data={repositories.data ?? []}
+          // Framed like the other settings lists, and kept as a table (frame and
+          // column headers) with one line inside when there is nothing to list.
+          className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+          rowKey={(repo) => repo.id}
+          actions={actions}
+          emptyMessage={<span className="text-sm">{tr.empty}</span>}
+          headerWhenEmpty
+          dense
+        />
       </div>
 
       <AddRepositoriesDialog

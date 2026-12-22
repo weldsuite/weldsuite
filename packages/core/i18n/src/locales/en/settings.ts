@@ -353,7 +353,6 @@ export const settings = {
       retry: 'Try again',
       empty: {
         title: 'No log streams yet',
-        description: 'Add a Splunk HTTP Event Collector or any HTTPS endpoint that accepts JSON.',
       },
       columns: {
         name: 'Name',
@@ -1027,7 +1026,6 @@ export const settings = {
       oldest: 'Oldest',
       loading: 'Loading...',
       noRequests: 'No requests yet',
-      noRequestsDescription: 'Be the first to submit a feature request or bug report!',
     },
 
     customFields: {
@@ -1132,15 +1130,6 @@ export const settings = {
       title: 'Data export',
       description: 'Download a complete copy of everything in this workspace, in open formats.',
       helpLink: 'Read the guide',
-      about: {
-        heading: 'What the export contains',
-        data: 'Every record of every app, as tables in tab-separated text (gzipped), described by a JSON manifest (manifest.json).',
-        files: 'All of the workspace’s files (WeldDrive, attachments, recordings and more), in the same ZIP.',
-        encrypted: 'Data WeldSuite keeps encrypted with its own keys, such as connected-service tokens and WeldPass vaults, stays encrypted.',
-        everyone: 'It holds everyone’s data in the workspace, private messages and mailboxes included. Store it safely.',
-        retention: 'A finished export can be downloaded for 7 days, then it is deleted.',
-        email: 'You get an email when it is ready. Large workspaces can take a while.',
-      },
       ownerOnly: 'Only the workspace owner can export the workspace’s data.',
       start: {
         button: 'Export workspace data',
@@ -1154,19 +1143,16 @@ export const settings = {
         failed: 'Could not start the export.',
       },
       list: {
-        title: 'Exports',
         loadFailed: 'Could not load the exports.',
         emptyTitle: 'No exports yet',
-        emptyDescription: 'Start an export to download a copy of your workspace’s data.',
-        tableLabel: 'Workspace exports',
+        searchPlaceholder: 'Search exports',
+        noMatchTitle: 'No exports match',
       },
       columns: {
         status: 'Status',
-        requestedBy: 'Requested by',
         requestedAt: 'Requested',
         size: 'Size',
         expires: 'Available until',
-        actions: 'Actions',
       },
       status: {
         pending: 'Waiting to start',
@@ -2099,7 +2085,6 @@ export const settings = {
       retry: 'Try again',
       add: 'Add legal entity',
       searchPlaceholder: 'Search legal entities',
-      clearSearch: 'Clear search',
       filters: {
         status: 'Status',
         active: 'Active',
@@ -2123,10 +2108,7 @@ export const settings = {
       },
       empty: {
         title: 'No legal entities yet',
-        description: 'Add your company. The first legal entity becomes the default one.',
         archivedTitle: 'No legal entities match',
-        archivedDescription: 'There are no archived legal entities. Remove the filter to see the active ones.',
-        noMatchDescription: 'Try another search or remove the filter.',
       },
       create: {
         title: 'Add legal entity',
@@ -2639,7 +2621,7 @@ export const settings = {
           'A group address, such as info@, delivers every message it receives into the mailboxes of its members. Members can also send and reply as the group.',
         newGroup: 'New group',
         noGroups: 'No groups yet',
-        noGroupsDescription: 'Create a group to share one address, like info@, between several mailboxes.',
+        status: 'Status',
         membersCount: '{count} members',
         membersCountOne: '1 member',
         sendAsOn: 'Members can send as the group',
@@ -2707,7 +2689,6 @@ export const settings = {
         newSignature: 'New signature',
         editSignature: 'Edit signature',
         noSignatures: 'No signatures yet',
-        noSignaturesDescription: 'Create a signature with your name, role and contact details.',
         mine: 'My signatures',
         shared: 'Shared signatures',
         sharedReadOnly: 'Shared signatures are managed by mail admins.',
@@ -2779,7 +2760,6 @@ export const settings = {
         noDomains: 'No custom domains',
         noDomainsDescription:
           'Add a custom domain in WeldHost and create a mail account on it to configure catch-all.',
-        selfServedNoDomainsDescription: 'Add a domain above to create mailboxes on it.',
         addLabel: 'Domain',
         addPlaceholder: 'example.com',
         add: 'Add domain',
@@ -2931,7 +2911,6 @@ export const settings = {
       },
       accounts: {
         noAccounts: 'No email accounts',
-        noAccountsDescription: 'Create an email account to start sending and receiving emails',
         searchPlaceholder: 'Search accounts...',
         columns: {
           email: 'Email',
@@ -3999,7 +3978,6 @@ export const settings = {
       connections: 'CONNECTIONS',
       addServer: 'Add Server',
       noServers: 'No MCP servers connected',
-      noServersDescription: 'MCP (Model Context Protocol) servers expose tools that your AI agents can use. Add a server to get started.',
       unnamed: 'Unnamed',
       noUrl: 'No URL',
       toolsCount: '1 tool',

@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from '@weldsuite/ui/components/al
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Progress } from '@weldsuite/ui/components/progress';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useMailSendingUsage } from '@/hooks/queries/use-mail-sending-queries';
 import { useI18n } from '@/lib/i18n/provider';
@@ -47,11 +48,14 @@ function fill(template: string, values: Record<string, string>): string {
 function Meter({
   label,
   hint,
+  hideLabel,
   window,
   format,
   labels,
 }: Readonly<{
   label: string;
+  /** The column header already names the window: keep the label for screen readers only. */
+  hideLabel?: boolean;
   hint?: string;
   /** `limit: null` means no cap: only the count is shown. */
   window: { used: number; limit: number | null };
@@ -66,7 +70,7 @@ function Meter({
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="font-medium">{label}</span>
+        <span className={cn('font-medium', hideLabel && 'sr-only')}>{label}</span>
         <span className="tabular-nums text-muted-foreground">{text}</span>
       </div>
       {limit === null ? null : (
@@ -220,21 +224,40 @@ function LimitsContent({ usage, format }: Readonly<{ usage: OutboundUsage; forma
           <CardTitle>{tl.perAddressTitle}</CardTitle>
         </CardHeader>
         <CardContent>
-          {usage.senders.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{tl.noAddresses}</p>
-          ) : (
-            <ul className="divide-y rounded-lg border">
-              {usage.senders.map((sender) => (
-                <li key={sender.email} className="grid gap-3 p-3 sm:grid-cols-[minmax(0,1.2fr)_1fr_1fr] sm:items-center">
-                  <span className="truncate text-sm font-medium" title={sender.email}>
-                    {sender.email}
-                  </span>
-                  <Meter label={tl.perHour} window={asWindow(sender.hour)} format={format} labels={labels} />
-                  <Meter label={tl.perDay} window={asWindow(sender.day)} format={format} labels={labels} />
-                </li>
-              ))}
-            </ul>
-          )}
+          <div className="overflow-clip rounded-lg border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{tl.address}</TableHead>
+                  <TableHead>{tl.perHour}</TableHead>
+                  <TableHead>{tl.perDay}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {usage.senders.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={3} className="h-24 text-center text-sm text-muted-foreground">
+                      {tl.noAddresses}
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  usage.senders.map((sender) => (
+                    <TableRow key={sender.email}>
+                      <TableCell className="max-w-0 truncate font-medium" title={sender.email}>
+                        {sender.email}
+                      </TableCell>
+                      <TableCell>
+                        <Meter label={tl.perHour} hideLabel window={asWindow(sender.hour)} format={format} labels={labels} />
+                      </TableCell>
+                      <TableCell>
+                        <Meter label={tl.perDay} hideLabel window={asWindow(sender.day)} format={format} labels={labels} />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 

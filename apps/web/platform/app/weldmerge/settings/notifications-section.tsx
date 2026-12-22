@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bell, Hash, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Hash, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Label } from '@weldsuite/ui/components/label';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
-import { SectionCard } from '@weldsuite/ui/components/section-card';
+import { ListTable, type ListTableAction, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import {
@@ -241,6 +240,60 @@ export function NotificationsSection() {
 
   const rows = subscriptions.data ?? [];
 
+  const columns: ListTableColumn<MergeChatSubscriptionDto>[] = [
+    {
+      id: 'channel',
+      header: tn.channel,
+      width: 'min-w-[160px] flex-1',
+      cell: (subscription) => (
+        <span className="flex min-w-0 items-center gap-2">
+          <Hash className="size-4 shrink-0 text-muted-foreground" />
+          <span className="truncate text-sm font-medium">{channelName.get(subscription.channelId) ?? tn.unknownChannel}</span>
+        </span>
+      ),
+    },
+    {
+      id: 'scope',
+      header: `${tn.team} · ${tn.repository}`,
+      width: 'min-w-[200px] flex-1',
+      cell: (subscription) => (
+        <span className="truncate text-sm text-muted-foreground">
+          {subscription.teamId ? (teamName.get(subscription.teamId) ?? subscription.teamId) : tn.anyTeam} ·{' '}
+          {subscription.repositoryId
+            ? (repositoryName.get(subscription.repositoryId) ?? subscription.repositoryId)
+            : tn.anyRepository}
+        </span>
+      ),
+    },
+    {
+      id: 'events',
+      header: tn.events,
+      width: 'min-w-[220px] flex-1',
+      cell: (subscription) => (
+        <div className="flex flex-wrap gap-1.5">
+          {subscription.events.map((event) => (
+            <SoftBadge key={event} tone="neutral">
+              {tn.event[event]}
+              {event === 'daily_digest' ? ` · ${fill(tn.digestHourValue, { hour: String(subscription.digestHour).padStart(2, '0') })}` : ''}
+            </SoftBadge>
+          ))}
+        </div>
+      ),
+    },
+  ];
+
+  const actions: ListTableAction<MergeChatSubscriptionDto>[] = [
+    { id: 'edit', label: t.common.actions.edit, icon: Pencil, onClick: setEditing },
+    {
+      id: 'remove',
+      label: tn.remove,
+      icon: Trash2,
+      variant: 'destructive',
+      separatorAbove: true,
+      onClick: setDeleting,
+    },
+  ];
+
   const confirmRemove = async () => {
     if (!deleting) return;
     try {
@@ -259,57 +312,25 @@ export function NotificationsSection() {
           <h2 className="text-base font-semibold">{tn.title}</h2>
           <p className="text-sm text-muted-foreground">{tn.description}</p>
         </div>
-        <Button onClick={() => setCreating(true)}>
+        <Button size="sm" onClick={() => setCreating(true)}>
           <Plus />
           {tn.add}
         </Button>
       </div>
 
-      {rows.length === 0 ? (
-        <EmptyState icon={Bell} title={tn.empty} description={tn.description} />
-      ) : (
-        <ul className="space-y-3">
-          {rows.map((subscription) => (
-            <li key={subscription.id}>
-              <SectionCard
-                title={
-                  <span className="flex items-center gap-2">
-                    <Hash className="size-4 text-muted-foreground" />
-                    {channelName.get(subscription.channelId) ?? tn.unknownChannel}
-                  </span>
-                }
-                action={
-                  <span className="flex">
-                    <Button variant="ghost" size="icon" className="size-8" aria-label={t.common.actions.edit} onClick={() => setEditing(subscription)}>
-                      <Pencil />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="size-8" aria-label={tn.remove} onClick={() => setDeleting(subscription)}>
-                      <Trash2 />
-                    </Button>
-                  </span>
-                }
-              >
-                <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">
-                    {subscription.teamId ? (teamName.get(subscription.teamId) ?? subscription.teamId) : tn.anyTeam} ·{' '}
-                    {subscription.repositoryId
-                      ? (repositoryName.get(subscription.repositoryId) ?? subscription.repositoryId)
-                      : tn.anyRepository}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {subscription.events.map((event) => (
-                      <SoftBadge key={event} tone="neutral">
-                        {tn.event[event]}
-                        {event === 'daily_digest' ? ` · ${fill(tn.digestHourValue, { hour: String(subscription.digestHour).padStart(2, '0') })}` : ''}
-                      </SoftBadge>
-                    ))}
-                  </div>
-                </div>
-              </SectionCard>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ListTable
+        columns={columns}
+        data={rows}
+        // Framed like the other settings lists, and kept as a table (frame and
+        // column headers) with one line inside when there is nothing to list.
+        className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
+        rowKey={(subscription) => subscription.id}
+        rowLabel={(subscription) => channelName.get(subscription.channelId) ?? tn.unknownChannel}
+        onRowClick={setEditing}
+        actions={actions}
+        emptyMessage={<span className="text-sm">{tn.empty}</span>}
+        headerWhenEmpty
+      />
 
       <SubscriptionDialog open={creating} onOpenChange={setCreating} subscription={null} />
       <SubscriptionDialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} subscription={editing} />

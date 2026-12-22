@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 import { toast } from 'sonner';
-import { EllipsisVertical, Pencil, Pause, Play, Plus, Radio, Send, Trash2 } from 'lucide-react';
+import { EllipsisVertical, Pencil, Pause, Play, Plus, Send, Trash2 } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import {
   MAX_AUDIT_LOG_STREAMS,
@@ -18,7 +18,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
@@ -145,8 +144,8 @@ function LogStreamingContent() {
       title={ts.title}
       description={ts.description}
       action={
-        <Button size="sm" className="h-8" onClick={openCreate} disabled={atLimit} title={atLimit ? ts.limitReached.replace('{max}', String(MAX_AUDIT_LOG_STREAMS)) : undefined}>
-          <Plus className="mr-0.5 h-4 w-4" />
+        <Button size="sm" onClick={openCreate} disabled={atLimit} title={atLimit ? ts.limitReached.replace('{max}', String(MAX_AUDIT_LOG_STREAMS)) : undefined}>
+          <Plus />
           {ts.add}
         </Button>
       }
@@ -165,20 +164,7 @@ function LogStreamingContent() {
 
       {isLoading && <InlineSpinner />}
       {isError && <ErrorState message={ts.loadFailed} retryLabel={ts.retry} onRetry={() => void refetch()} />}
-      {!isLoading && !isError && list.length === 0 && (
-        <EmptyState
-          icon={Radio}
-          title={ts.empty.title}
-          description={ts.empty.description}
-          action={
-            <Button size="sm" onClick={openCreate}>
-              <Plus className="mr-0.5 h-4 w-4" />
-              {ts.add}
-            </Button>
-          }
-        />
-      )}
-      {!isLoading && !isError && list.length > 0 && (
+      {!isLoading && !isError && (
         <div className="overflow-x-auto rounded-lg border">
           <Table>
             <TableHeader>
@@ -192,6 +178,13 @@ function LogStreamingContent() {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {list.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-24 text-center text-sm text-muted-foreground">
+                    {ts.empty.title}
+                  </TableCell>
+                </TableRow>
+              )}
               {list.map((stream) => {
                 const outcome = outcomes[stream.id];
                 const described = describeOutcome(outcome);

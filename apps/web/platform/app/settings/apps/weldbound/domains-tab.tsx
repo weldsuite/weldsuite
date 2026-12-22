@@ -1,11 +1,10 @@
 import { useId, useState } from 'react';
-import { CheckCircle2, ChevronDown, Globe, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Loader2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import type { BoundDomain } from '@weldsuite/app-api-client/schemas/bound';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { CopyButton } from '@weldsuite/ui/components/copy-button';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
@@ -44,7 +43,23 @@ export function DomainsTab() {
         <ErrorState message={t.weldbound.settings.loadFailed} onRetry={() => void domains.refetch()} />
       )}
       {domains.isSuccess && domains.data.length === 0 && (
-        <EmptyState icon={Globe} title={td.empty.title} description={td.empty.description} />
+        <div className="overflow-clip rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{td.columns.domain}</TableHead>
+                <TableHead>{td.columns.status}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow>
+                <TableCell colSpan={2} className="h-24 text-center text-sm text-muted-foreground">
+                  {td.empty.title}
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
       )}
       {domains.isSuccess && domains.data.length > 0 && (
         <ul className="space-y-3">

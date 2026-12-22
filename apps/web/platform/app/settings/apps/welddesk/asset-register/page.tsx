@@ -7,7 +7,7 @@ import { IntuneSection } from './intune-section';
  */
 export default function AssetRegisterSettingsPage() {
   return (
-    <div className="mx-auto max-w-3xl space-y-8" data-testid="asset-register-settings">
+    <div className="space-y-8" data-testid="asset-register-settings">
       <AssetRegisterCard />
       <IntuneSection />
     </div>

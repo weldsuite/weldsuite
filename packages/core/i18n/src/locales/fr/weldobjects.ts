@@ -51,7 +51,6 @@ export const weldobjects = {
     subtitle: 'Définissez vos propres types d’enregistrements avec des champs et des relations personnalisés.',
     newObject: 'Nouvel objet',
     emptyTitle: 'Aucun objet personnalisé pour le moment',
-    emptyBody: 'Créez votre premier objet pour suivre ce que WeldSuite ne couvre pas.',
     notFound: 'Objet introuvable',
     backToObjects: 'Retour aux objets personnalisés',
     fields: 'Champs',
@@ -66,7 +65,6 @@ export const weldobjects = {
     titleFieldAuto: 'Automatique',
     titleFieldHelp: 'Le champ affiché comme nom de chaque enregistrement dans les listes et la recherche.',
     noFieldsTitle: 'Aucun champ pour le moment',
-    noFieldsBody: 'Ajoutez des champs pour décrire ce que cet objet stocke.',
     activate: 'Activer',
     activateNeedsFields: 'Ajoutez d’abord au moins un champ',
     disable: 'Désactiver',
@@ -101,7 +99,6 @@ export const weldobjects = {
   links: {
     add: 'Ajouter une relation',
     emptyTitle: 'Aucune relation pour le moment',
-    emptyBody: 'Liez cet objet à des clients, des personnes, des tickets ou un autre objet personnalisé pour que les enregistrements associés apparaissent des deux côtés.',
     dialogTitle: 'Nouvelle relation',
     dialogDescription: 'Reliez {object} à un autre type d’enregistrement.',
     target: 'Lié à',

@@ -80,19 +80,19 @@ describe('LegalEntitiesSettingsPage', () => {
     expect(shown()).toEqual(['Acme Holding']);
   });
 
-  it('offers to clear a search that finds nothing', async () => {
+  it('keeps the table and says so when a search finds nothing', async () => {
     render(<LegalEntitiesSettingsPage />);
     await search('nothing like this');
-    expect(screen.getByText(tl.empty.noMatchDescription)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: tl.clearSearch }));
-    expect(shown()).toEqual(['Acme Holding', 'Acme US']);
+    expect(screen.getByText(tl.empty.archivedTitle)).toBeInTheDocument();
+    expect(screen.getByText(tl.columns.name)).toBeInTheDocument();
   });
 
-  it('offers to add the first entity, from the toolbar too', async () => {
+  it('keeps the table with one line when empty, and the add button in the toolbar', async () => {
     m.entities = [];
     render(<LegalEntitiesSettingsPage />);
     expect(screen.getByText(tl.empty.title)).toBeInTheDocument();
-    await userEvent.click(screen.getAllByRole('button', { name: tl.add })[0]);
+    expect(screen.getByText(tl.columns.name)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: tl.add }));
     expect(screen.getByText('create dialog')).toBeInTheDocument();
   });
 
@@ -115,6 +115,6 @@ describe('LegalEntitiesSettingsPage', () => {
   it('says there are no archived entities when there are none', async () => {
     render(<LegalEntitiesSettingsPage />);
     await userEvent.click(screen.getByRole('button', { name: 'archived only' }));
-    expect(screen.getByText(tl.empty.archivedDescription)).toBeInTheDocument();
+    expect(screen.getByText(tl.empty.archivedTitle)).toBeInTheDocument();
   });
 });
