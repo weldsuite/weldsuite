@@ -11,6 +11,7 @@ import {
   useCancelPortingOrder,
   type PortingOrderStatus,
 } from '@/hooks/use-porting';
+import { NUMBER_PORTING_OFFERED } from '@/lib/telephony/porting';
 import { getTranslations } from '@/lib/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
@@ -129,7 +130,7 @@ export default function PortStatusPage() {
           <Detail label={t.actualFoc} value={formatDate(order.actualFocAt)} />
           <Detail label={t.createdAt} value={formatDate(order.createdAt)} />
 
-          {RESUMABLE.has(order.status) && (
+          {NUMBER_PORTING_OFFERED && RESUMABLE.has(order.status) && (
             <div className="pt-2">
               <Button asChild>
                 <Link to="/settings/apps/phone-numbers/port">{t.resume}</Link>

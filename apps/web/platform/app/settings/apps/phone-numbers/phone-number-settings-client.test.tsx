@@ -162,19 +162,17 @@ describe('PhoneNumberSettingsClient', () => {
   });
 
   describe('buying and porting', () => {
-    it('opens the purchase and port pages', async () => {
+    it('opens the purchase page, and offers no port while one cannot be submitted', async () => {
       const user = userEvent.setup();
       renderClient([]);
       await user.click(screen.getByRole('button', { name: tp.buyButton }));
       expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers/new-number');
-      await user.click(screen.getByRole('button', { name: tp.portButton }));
-      expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers/port');
+      expect(screen.queryByRole('button', { name: tp.portButton })).not.toBeInTheDocument();
     });
 
-    it('disables both while phone service is not configured', () => {
+    it('disables buying while phone service is not configured', () => {
       renderClient([], false);
       expect(screen.getByRole('button', { name: tp.buyButton })).toBeDisabled();
-      expect(screen.getByRole('button', { name: tp.portButton })).toBeDisabled();
     });
 
     it('hides both from members who cannot manage telephony', () => {

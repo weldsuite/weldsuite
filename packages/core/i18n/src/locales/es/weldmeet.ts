@@ -1175,7 +1175,7 @@ export const weldmeet = {
       inThisCall: 'En esta llamada ({count})',
       timerHint: 'Solo tú ves esta cuenta atrás.',
       noNumberTitle: 'Conecta primero un número de teléfono',
-      noNumberDescription: 'Tu espacio de trabajo aún no tiene número de teléfono. Compra o porta uno para empezar a hacer y recibir llamadas.',
+      noNumberDescription: 'Tu espacio de trabajo aún no tiene número de teléfono. Compra uno para empezar a hacer y recibir llamadas.',
       noNumberPurchaseUnavailable: 'Tu espacio de trabajo aún no tiene número de teléfono. Todavía no se pueden comprar ni portar números en esta edición.',
       configureNumber: 'Configurar número',
     },
