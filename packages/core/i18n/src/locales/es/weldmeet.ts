@@ -1138,6 +1138,22 @@ export const weldmeet = {
         linkToCrm: 'Vincular al CRM',
         delete: 'Eliminar',
       },
+      recordingDialog: {
+        title: 'Grabación de la llamada',
+        failed: 'No se pudo cargar la grabación.',
+      },
+      linkDialog: {
+        title: 'Vincular al CRM',
+        description: 'Elige la persona o empresa de esta llamada.',
+        person: 'Persona',
+        company: 'Empresa',
+        searchPeople: 'Buscar personas...',
+        searchCompanies: 'Buscar empresas...',
+        loading: 'Cargando...',
+        noResults: 'No se encontró nada',
+        linked: 'Llamada vinculada',
+        failed: 'No se pudo vincular la llamada.',
+      },
       emptyState: {
         title: 'No se encontraron llamadas',
         descriptionConfigured: 'Realiza tu primera llamada para comenzar',
@@ -1176,6 +1192,7 @@ export const weldmeet = {
       deleteCall: 'Eliminar llamada',
       deleteCallTitle: 'Eliminar llamada',
       deleteCallDescription: '¿Seguro que quieres eliminar esta llamada? Se eliminarán de forma permanente la llamada, su grabación y su transcripción. Esta acción no se puede deshacer.',
+      callDeleted: 'Llamada eliminada',
     },
     callDetailPage: {
       callNotFound: 'Llamada no encontrada.',

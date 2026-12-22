@@ -31,7 +31,15 @@ Two buttons sit at the top: **Make Call** opens the dialer, and **Phone Settings
 
 Click a call, or choose **View Details** from its menu, to open the call's page. It shows the call's details, such as the numbers, the time and the duration.
 
-To delete a call, open it and choose **Delete call** from the menu at the top. This removes the call and can't be undone.
+The same menu on each call also has:
+
+- **Play Recording**, when the call has a recording.
+- **Link to CRM**, to connect the call to a person or a company in WeldCRM.
+- **Delete**, which asks you to confirm first.
+
+**Link to CRM** and **Delete** only show when your role allows changing or deleting activities.
+
+To delete a call from its page, open it and choose **Delete call** from the menu at the top. This removes the call and can't be undone.
 
 Call transcription isn't available on weldsuite.eu yet.
 

@@ -1138,6 +1138,22 @@ export const weldmeet = {
         linkToCrm: 'Lier au CRM',
         delete: 'Supprimer',
       },
+      recordingDialog: {
+        title: 'Enregistrement de l’appel',
+        failed: 'Impossible de charger l’enregistrement.',
+      },
+      linkDialog: {
+        title: 'Lier au CRM',
+        description: 'Choisissez la personne ou l’entreprise concernée par cet appel.',
+        person: 'Personne',
+        company: 'Entreprise',
+        searchPeople: 'Rechercher des personnes...',
+        searchCompanies: 'Rechercher des entreprises...',
+        loading: 'Chargement...',
+        noResults: 'Aucun résultat',
+        linked: 'Appel lié',
+        failed: 'Impossible de lier l’appel.',
+      },
       emptyState: {
         title: 'Aucun appel trouvé',
         descriptionConfigured: 'Passez votre premier appel pour commencer',
@@ -1176,6 +1192,7 @@ export const weldmeet = {
       deleteCall: 'Supprimer l’appel',
       deleteCallTitle: 'Supprimer l’appel',
       deleteCallDescription: 'Voulez-vous vraiment supprimer cet appel ? L’appel, son enregistrement et sa transcription seront définitivement supprimés. Cette action est irréversible.',
+      callDeleted: 'Appel supprimé',
     },
     callDetailPage: {
       callNotFound: 'Appel introuvable.',

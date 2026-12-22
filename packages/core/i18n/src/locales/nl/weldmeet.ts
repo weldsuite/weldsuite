@@ -1140,6 +1140,22 @@ export const weldmeet = {
         linkToCrm: 'Koppelen aan CRM',
         delete: 'Verwijderen',
       },
+      recordingDialog: {
+        title: 'Gespreksopname',
+        failed: 'De opname kon niet worden geladen.',
+      },
+      linkDialog: {
+        title: 'Koppelen aan CRM',
+        description: 'Kies de persoon of het bedrijf waarmee dit gesprek was.',
+        person: 'Persoon',
+        company: 'Bedrijf',
+        searchPeople: 'Personen zoeken...',
+        searchCompanies: 'Bedrijven zoeken...',
+        loading: 'Laden...',
+        noResults: 'Niets gevonden',
+        linked: 'Gesprek gekoppeld',
+        failed: 'Het gesprek kon niet worden gekoppeld.',
+      },
       emptyState: {
         title: 'Geen gesprekken gevonden',
         descriptionConfigured: 'Maak je eerste gesprek om te beginnen',
@@ -1178,6 +1194,7 @@ export const weldmeet = {
       deleteCall: 'Gesprek verwijderen',
       deleteCallTitle: 'Gesprek verwijderen',
       deleteCallDescription: 'Weet je zeker dat je dit gesprek wilt verwijderen? Het gesprek, de opname en het transcript worden permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.',
+      callDeleted: 'Gesprek verwijderd',
     },
     callDetailPage: {
       callNotFound: 'Gesprek niet gevonden.',

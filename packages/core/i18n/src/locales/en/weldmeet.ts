@@ -1138,6 +1138,22 @@ export const weldmeet = {
         linkToCrm: 'Link to CRM',
         delete: 'Delete',
       },
+      recordingDialog: {
+        title: 'Call recording',
+        failed: "The recording couldn't be loaded.",
+      },
+      linkDialog: {
+        title: 'Link to CRM',
+        description: 'Choose the person or company this call was with.',
+        person: 'Person',
+        company: 'Company',
+        searchPeople: 'Search people...',
+        searchCompanies: 'Search companies...',
+        loading: 'Loading...',
+        noResults: 'Nothing found',
+        linked: 'Call linked',
+        failed: "The call couldn't be linked.",
+      },
       emptyState: {
         title: 'No calls found',
         descriptionConfigured: 'Make your first call to get started',
@@ -1176,6 +1192,7 @@ export const weldmeet = {
       deleteCall: 'Delete call',
       deleteCallTitle: 'Delete call',
       deleteCallDescription: 'Are you sure you want to delete this call? This permanently removes the call, its recording and its transcript. This action cannot be undone.',
+      callDeleted: 'Call deleted',
     },
     callDetailPage: {
       callNotFound: 'Call not found.',

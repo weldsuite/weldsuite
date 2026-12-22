@@ -11,7 +11,10 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   mintLink: vi.fn(),
   linkFor: vi.fn(),
+  can: vi.fn((_permission: string) => true),
 }));
+
+vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: mocks.can }) }));
 
 vi.mock('@/components/weldcrm/calls/meeting-intelligence', () => ({
   MeetingIntelligence: (props: MeetingIntelligenceProps) => {
@@ -162,6 +165,13 @@ describe('CallDetailClient recording', () => {
       description: en.weldmeet.weldcall.callDetail.deleteCallDescription,
     });
     expect(props.deleteLabels?.menuItem).toBe('Delete call');
+  });
+
+  it('offers no delete to a member without activities:delete', () => {
+    offerCallTranscripts(true);
+    mocks.can.mockReturnValueOnce(false);
+    expect(renderCall(null).onDelete).toBeUndefined();
+    expect(mocks.can).toHaveBeenCalledWith('activities:delete');
   });
 
   it('shows the call summary in its own tab', () => {
