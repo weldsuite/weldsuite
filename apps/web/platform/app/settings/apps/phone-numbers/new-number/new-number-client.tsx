@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { creditBalanceSchema } from '@weldsuite/app-api-client/schemas/credits';
 import type {
@@ -9,16 +8,16 @@ import type {
   InsufficientTokensDetails,
   NumberGroup,
   NumberReservation,
-  NumberSearchResult,
   PhoneNumberType,
   RegistrationCheck,
   RegistrationProblem,
 } from '@weldsuite/app-api-client/schemas/phone-number-registration';
 import { Button } from '@weldsuite/ui/components/button';
+import { CheckoutLayout } from '@weldsuite/ui/components/checkout-layout';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
-import { StepIndicator } from '@weldsuite/ui/components/step-indicator';
+import { cn } from '@weldsuite/ui/lib/utils';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { getTranslations } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/provider';
@@ -31,9 +30,9 @@ import {
   parseInsufficientTokens,
   parseRegistrationIncomplete,
   useBuyNumber,
+  useNumberSearch,
   useRegistrationRequirement,
   useReserveNumber,
-  useSearchNumbers,
 } from '@/hooks/queries/use-phone-number-registration-queries';
 import { BuyCreditsDialog } from '@/app/settings/billing/buy-credits-dialog';
 import { useCreditCheckoutReturn } from '@/app/settings/billing/credit-checkout-return';
@@ -43,10 +42,9 @@ import {
   nextStep,
   numberTypesForCountry,
   previousStep,
-  problemsByStep,
   type PurchaseStep,
 } from '@/lib/telephony/registration';
-import { ConfirmStep, type ConfirmValues } from './confirm-step';
+import { ChargedNow, ConfirmStep, PayButton, PurchaseSummary, type ConfirmValues } from './confirm-step';
 import { defaultSearchCountry } from './countries';
 import { NumberStep } from './number-step';
 import { RegistrationStepBody, canLeaveStep, type RegistrationSelection } from './registration-flow';
@@ -115,8 +113,7 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
   const canManage = can('telephony:manage');
   const canTopUp = can('billing:manage');
 
-  const { data: workspaceSettings } = useWorkspaceSettings();
-  const searchMutation = useSearchNumbers();
+  const { data: workspaceSettings, isPending: settingsPending } = useWorkspaceSettings();
   const reserveMutation = useReserveNumber();
   const buyMutation = useBuyNumber();
   const buyCredits = useBuyCredits();
@@ -129,7 +126,6 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
   const country = chosenCountry ?? defaultSearchCountry(workspaceSettings?.data?.country);
   const [numberType, setNumberType] = useState<PhoneNumberType>(restored?.numberType ?? 'local');
   const [city, setCity] = useState<CoverageCity | null>(restored?.city ?? null);
-  const [result, setResult] = useState<NumberSearchResult | null>(null);
   const [group, setGroup] = useState<NumberGroup | null>(restored?.group ?? null);
   const [picked, setPicked] = useState<AvailableDid | null>(restored?.picked ?? null);
   const [reservation, setReservation] = useState<NumberReservation | null>(restored?.reservation ?? null);
@@ -146,7 +142,6 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
   });
   const [insufficient, setInsufficient] = useState<InsufficientTokensDetails | null>(null);
   const [topUpOpen, setTopUpOpen] = useState(false);
-  const [searchFailed, setSearchFailed] = useState(false);
   const [reserveFailed, setReserveFailed] = useState(false);
   const [step, setStep] = useState<PurchaseStep>(restored?.step ?? 'number');
   // Continue was pressed before the step had what it needs: say so instead of leaving the button dead.
@@ -168,6 +163,15 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
 
   const documents = useDocumentProgress(requirement, selection.identityType, selection.identityId, selection.addressId);
 
+  // The number step always shows what the filters find, from the workspace's
+  // own country on; a search waits until that country is known.
+  const search = useNumberSearch(
+    { country, numberType, cityId: city?.id },
+    isConfigured && canManage && step === 'number' && (chosenCountry !== null || !settingsPending),
+  );
+  const result = search.data ?? null;
+
+  const confirmFormId = useId();
   const stepFocus = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
   useEffect(() => {
@@ -178,14 +182,6 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
     // A new step starts at its heading, so a keyboard or screen reader person isn't left behind.
     stepFocus.current?.focus();
   }, [step]);
-
-  const grouped = useMemo(() => problemsByStep(problems), [problems]);
-  const stepLabels = t.steps as Record<string, string>;
-  const indicatorSteps = steps.map((id) => ({
-    id,
-    label: stepLabels[id] ?? id,
-    attention: id !== 'number' && id !== 'confirm' && Boolean(grouped[id]?.length),
-  }));
 
   const boughtTokens = useMemo(() => {
     const parsed = creditBalanceSchema.partial().safeParse((balanceData as { data?: unknown } | undefined)?.data);
@@ -204,29 +200,19 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
   const handleCountryChange = (next: string) => {
     setChosenCountry(next);
     setCity(null);
-    setResult(null);
     resetPurchase();
     if (!numberTypesForCountry(next).includes(numberType)) setNumberType('local');
   };
 
   const handleTypeChange = (next: PhoneNumberType) => {
     setNumberType(next);
-    setResult(null);
     resetPurchase();
     if (!needsCity(next)) setCity(null);
   };
 
-  const handleSearch = () => {
-    setSearchFailed(false);
-    setResult(null);
+  const handleCityChange = (next: CoverageCity | null) => {
+    setCity(next);
     resetPurchase();
-    searchMutation.mutate(
-      { country, numberType, ...(needsCity(numberType) && city ? { cityId: city.id } : {}) },
-      {
-        onSuccess: (answer) => setResult(answer),
-        onError: () => setSearchFailed(true),
-      },
-    );
   };
 
   const handleSelectGroup = (next: NumberGroup) => {
@@ -339,10 +325,11 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
       return;
     }
     if (isNumberTaken(error)) {
-      // Someone else got the number first: pick again.
+      // Someone else got the number first: pick again, from what is left.
       setPicked(null);
       setReservation(null);
       setStep('number');
+      void search.refetch();
       toast.error(t.confirm.numberTaken);
       return;
     }
@@ -378,6 +365,8 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
     }
   };
 
+  const isPaying = buyMutation.isPending || reserveMutation.isPending;
+
   const handleCheckChange = useCallback((next: RegistrationCheck | null) => {
     setCheck(next);
     setProblems(next && !next.ok ? next.problems : []);
@@ -393,10 +382,10 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
             numberType={numberType}
             onNumberTypeChange={handleTypeChange}
             city={city}
-            onCityChange={setCity}
-            onSearch={handleSearch}
-            isSearching={searchMutation.isPending}
-            searchFailed={searchFailed}
+            onCityChange={handleCityChange}
+            isSearching={search.isLoading}
+            searchFailed={search.isError}
+            onRetrySearch={() => void search.refetch()}
             result={result}
             selectedGroup={group}
             onSelectGroup={handleSelectGroup}
@@ -411,9 +400,7 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
         return group ? (
           <ConfirmStep
             group={group}
-            picked={picked}
-            country={country}
-            numberType={group.numberType}
+            formId={confirmFormId}
             serviceDescriptionRequired={requirement?.serviceDescriptionRequired ?? false}
             values={confirmValues}
             onValuesChange={setConfirmValues}
@@ -421,8 +408,7 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
             canTopUp={canTopUp}
             onTopUp={() => setTopUpOpen(true)}
             insufficient={insufficient}
-            isPaying={buyMutation.isPending || reserveMutation.isPending}
-            canPay={canManage}
+            isPaying={isPaying}
             onPay={(values) => void handlePay(values)}
           />
         ) : null;
@@ -453,71 +439,78 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
 
   const isLast = step === steps.at(-1);
 
-  return (
-    <div className="@container mx-auto w-full max-w-3xl space-y-6">
-      <div className="space-y-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="-ml-2 text-muted-foreground"
-          onClick={() => router.push('/settings/apps/phone-numbers')}
-        >
-          <ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden="true" />
-          {t.backToNumbers}
-        </Button>
-        <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
-        <p className="text-muted-foreground">{t.subtitle}</p>
-      </div>
+  // The purchase summary beside the steps, as when buying a domain in WeldHost:
+  // what is bought, what is charged now, and the buttons that go on.
+  const summary = group ? (
+    <PurchaseSummary group={group} picked={picked} country={country} boughtTokens={boughtTokens} />
+  ) : null;
 
-      {!isConfigured ? <InfoBanner variant="warning">{t.notConfigured}</InfoBanner> : null}
-
-      <StepIndicator
-        steps={indicatorSteps}
-        current={step}
-        label={t.steps.label}
-        completedLabel={t.steps.completed}
-        attentionLabel={t.steps.attention}
-        onSelect={(id) => goTo(id as PurchaseStep)}
-      />
-
-      <div
-        ref={stepFocus}
-        tabIndex={-1}
-        className="rounded-lg border border-border bg-background p-4 outline-none md:p-6"
-      >
-        {body}
-      </div>
-
+  const footer = (
+    <div className="space-y-4">
+      {group ? <ChargedNow group={group} /> : null}
       {blocked && !isLast ? (
         <p id="step-blocked" role="alert" className="text-sm text-destructive">
           {t.nav.incomplete}
         </p>
       ) : null}
-
-      {!canManage ? <InfoBanner variant="warning">{t.nav.noPermission}</InfoBanner> : null}
-
-      {!isLast ? (
-        <div className="flex justify-between gap-2">
+      <div className="space-y-3">
+        {isLast && group ? (
+          <PayButton
+            formId={confirmFormId}
+            isPaying={isPaying}
+            canPay={canManage}
+            firstChargeTokens={group.firstChargeTokens}
+          />
+        ) : (
+          <Button
+            type="button"
+            size="lg"
+            className="w-full shadow-none"
+            disabled={!canManage}
+            aria-describedby={blocked ? 'step-blocked' : undefined}
+            onClick={handleContinue}
+          >
+            {t.nav.continue}
+          </Button>
+        )}
+        {step === 'number' ? null : (
           <Button
             type="button"
             variant="outline"
-            disabled={step === 'number'}
+            className="w-full shadow-none"
             onClick={() => goTo(previousStep(steps, step))}
           >
             {t.nav.back}
           </Button>
-          <Button type="button" disabled={!canManage} aria-describedby={blocked ? 'step-blocked' : undefined} onClick={handleContinue}>
-            {t.nav.continue}
-          </Button>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <CheckoutLayout
+        title={t.title}
+        subtitle={t.subtitle}
+        summaryTitle={t.summaryTitle}
+        summary={summary}
+        footer={footer}
+      >
+        {!isConfigured ? <InfoBanner variant="warning">{t.notConfigured}</InfoBanner> : null}
+        {!canManage ? <InfoBanner variant="warning">{t.nav.noPermission}</InfoBanner> : null}
+
+        {/* The number step is the search on the page, like WeldHost's; the registration steps are forms in a card. */}
+        <div
+          ref={stepFocus}
+          tabIndex={-1}
+          className={cn(
+            'outline-none',
+            step !== 'number' && 'rounded-lg border border-border bg-background p-4 md:p-6',
+          )}
+        >
+          {body}
         </div>
-      ) : (
-        <div className="flex justify-start">
-          <Button type="button" variant="outline" onClick={() => goTo(previousStep(steps, step))}>
-            {t.nav.back}
-          </Button>
-        </div>
-      )}
+      </CheckoutLayout>
 
       <BuyCreditsDialog
         open={topUpOpen}
@@ -526,6 +519,6 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
         pending={buyCredits.isPending}
         onBuy={(amount) => void handleTopUp(amount)}
       />
-    </div>
+    </>
   );
 }

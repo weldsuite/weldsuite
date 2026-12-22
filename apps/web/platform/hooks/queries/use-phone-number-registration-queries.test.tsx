@@ -36,6 +36,7 @@ import {
   useCreateRegistrationAddress,
   useCreateRegistrationIdentity,
   useDeleteRegistrationDocument,
+  useNumberSearch,
   useRegisterEmergency,
   useRegistrationAddresses,
   useRegistrationDocuments,
@@ -44,7 +45,6 @@ import {
   useRegistrationRequirement,
   useReserveNumber,
   useResubmitVerification,
-  useSearchNumbers,
   useUpdateRegistrationIdentity,
   useUploadRegistrationDocument,
 } from './use-phone-number-registration-queries';
@@ -277,16 +277,37 @@ describe('queries', () => {
   });
 });
 
-describe('search and reserve mutations', () => {
-  it('searches numbers with the posted criteria', async () => {
-    const search = { groups: [], numbers: [], canPickNumber: false };
-    mocks.post.mockResolvedValue({ data: search });
+describe('searching and reserving', () => {
+  it('searches numbers for the filters, and again when one changes', async () => {
+    const found = { groups: [], numbers: [], canPickNumber: false };
+    mocks.post.mockResolvedValue({ data: found });
     const { wrapper } = setup();
-    const { result } = renderHook(() => useSearchNumbers(), { wrapper });
+    const { result, rerender } = renderHook(
+      ({ cityId }: { cityId?: string }) => useNumberSearch({ country: 'NL', numberType: 'local', cityId }, true),
+      { wrapper, initialProps: {} },
+    );
+    await waitFor(() => expect(result.current.data).toEqual(found));
+    // Every city: the server is not sent one.
+    expect(mocks.post).toHaveBeenLastCalledWith('/telephony/phone-numbers/search', {
+      country: 'NL',
+      numberType: 'local',
+    });
 
-    const input = { country: 'NL', numberType: 'local' as const, cityId: 'c1' };
-    await expect(result.current.mutateAsync(input)).resolves.toEqual(search);
-    expect(mocks.post).toHaveBeenCalledWith('/telephony/phone-numbers/search', input);
+    rerender({ cityId: 'c1' });
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenLastCalledWith('/telephony/phone-numbers/search', {
+        country: 'NL',
+        numberType: 'local',
+        cityId: 'c1',
+      }),
+    );
+  });
+
+  it('does not search while it is off', () => {
+    mocks.post.mockClear();
+    const { wrapper } = setup();
+    renderHook(() => useNumberSearch({ country: 'NL', numberType: 'mobile' }, false), { wrapper });
+    expect(mocks.post).not.toHaveBeenCalled();
   });
 
   it('reserves a picked number', async () => {

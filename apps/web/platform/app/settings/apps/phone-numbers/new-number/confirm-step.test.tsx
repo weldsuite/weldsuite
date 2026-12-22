@@ -10,7 +10,7 @@ vi.mock('@/lib/i18n', async (importOriginal) => ({
 }));
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
 
-import { ConfirmStep, type ConfirmStepProps } from './confirm-step';
+import { ChargedNow, ConfirmStep, PayButton, PurchaseSummary, type ConfirmStepProps } from './confirm-step';
 
 const t = en.settings.phoneNumbers.newNumber;
 
@@ -31,9 +31,7 @@ const GROUP: NumberGroup = {
 function props(overrides: Partial<ConfirmStepProps> = {}): ConfirmStepProps {
   return {
     group: GROUP,
-    picked: { id: 'n1', number: '31201234567', groupId: 'g1' },
-    country: 'NL',
-    numberType: 'local',
+    formId: 'confirm-form',
     serviceDescriptionRequired: false,
     values: { serviceDescription: '', displayName: '' },
     onValuesChange: vi.fn(),
@@ -42,40 +40,72 @@ function props(overrides: Partial<ConfirmStepProps> = {}): ConfirmStepProps {
     onTopUp: vi.fn(),
     insufficient: null,
     isPaying: false,
-    canPay: true,
     onPay: vi.fn(),
     ...overrides,
   };
 }
 
-describe('ConfirmStep', () => {
-  beforeEach(() => vi.clearAllMocks());
+const PICKED = { id: 'n1', number: '31201234567', groupId: 'g1' };
 
-  it('lists what is bought, what it costs and the balance', () => {
-    render(<ConfirmStep {...props()} />);
+/** The step with the purchase summary's pay button, which sends the step's form from outside it. */
+function renderWithPay(p: ConfirmStepProps, canPay = true) {
+  return render(
+    <>
+      <ConfirmStep {...p} />
+      <PayButton formId={p.formId} isPaying={p.isPaying} canPay={canPay} firstChargeTokens={p.group.firstChargeTokens} />
+    </>,
+  );
+}
+
+describe('PurchaseSummary', () => {
+  it('lists what is bought, what it costs each month and the balance', () => {
+    render(<PurchaseSummary group={GROUP} picked={PICKED} country="NL" boughtTokens={500} />);
     expect(screen.getByText('+31201234567')).toBeInTheDocument();
     expect(screen.getByText('Netherlands')).toBeInTheDocument();
     expect(screen.getByText('Local')).toBeInTheDocument();
     expect(screen.getByText('250 tokens')).toBeInTheDocument();
-    expect(screen.getAllByText('120 tokens').length).toBeGreaterThan(0);
     expect(screen.getByText(t.confirm.balanceRow)).toBeInTheDocument();
     expect(screen.getByText('500 tokens')).toBeInTheDocument();
-    expect(screen.queryByText(t.confirm.insufficientTitle)).not.toBeInTheDocument();
   });
 
   it('describes any number of the area when none was picked', () => {
-    render(<ConfirmStep {...props({ picked: null })} />);
+    render(<PurchaseSummary group={GROUP} picked={null} country="NL" boughtTokens={500} />);
     expect(screen.getByText('You get a number in Amsterdam.')).toBeInTheDocument();
   });
 
   it('describes any number of the group when none was picked and there is no area', () => {
-    render(<ConfirmStep {...props({ picked: null, group: { ...GROUP, areaName: null } })} />);
+    render(<PurchaseSummary group={{ ...GROUP, areaName: null }} picked={null} country="NL" boughtTokens={500} />);
     expect(screen.getByText(t.search.anyNumberNoArea)).toBeInTheDocument();
   });
 
   it('leaves the balance row out while the balance is unknown', () => {
-    render(<ConfirmStep {...props({ boughtTokens: null })} />);
+    render(<PurchaseSummary group={GROUP} picked={PICKED} country="NL" boughtTokens={null} />);
     expect(screen.queryByText(t.confirm.balanceRow)).not.toBeInTheDocument();
+  });
+});
+
+describe('ChargedNow', () => {
+  it('says what is charged when paying, and that it is the rest of this month', () => {
+    render(<ChargedNow group={GROUP} />);
+    expect(screen.getByText(t.confirm.chargeRow)).toBeInTheDocument();
+    expect(screen.getByText('120 tokens')).toBeInTheDocument();
+    expect(screen.getByText(t.search.firstChargeHint)).toBeInTheDocument();
+  });
+});
+
+describe('ConfirmStep', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('says what the carrier still asks and the terms, without a summary of its own', () => {
+    render(<ConfirmStep {...props()} />);
+    expect(screen.getByRole('heading', { name: t.confirm.title })).toBeInTheDocument();
+    expect(screen.getByLabelText(t.confirm.displayNameLabel)).toBeInTheDocument();
+    expect(screen.getByText(/then 250 tokens a month on the 1st/)).toBeInTheDocument();
+    expect(screen.queryByText(t.confirm.numberRow)).not.toBeInTheDocument();
+  });
+
+  it('does not warn while the balance is unknown', () => {
+    render(<ConfirmStep {...props({ boughtTokens: null })} />);
     expect(screen.queryByText(t.confirm.insufficientTitle)).not.toBeInTheDocument();
   });
 
@@ -119,7 +149,7 @@ describe('ConfirmStep', () => {
 
   it('pays with the entered name and sends the form values', async () => {
     const p = props();
-    render(<ConfirmStep {...p} />);
+    renderWithPay(p);
     await userEvent.type(screen.getByLabelText(t.confirm.displayNameLabel), 'Support');
     await userEvent.click(screen.getByRole('button', { name: 'Pay 120 tokens and order' }));
     await waitFor(() => expect(p.onPay).toHaveBeenCalledWith({ serviceDescription: '', displayName: 'Support' }));
@@ -133,7 +163,7 @@ describe('ConfirmStep', () => {
 
   it('requires the service description when the carrier asks for it', async () => {
     const p = props({ serviceDescriptionRequired: true });
-    render(<ConfirmStep {...p} />);
+    renderWithPay(p);
     await userEvent.click(screen.getByRole('button', { name: 'Pay 120 tokens and order' }));
     expect(await screen.findByText(t.identity.errors.required)).toBeInTheDocument();
     expect(p.onPay).not.toHaveBeenCalled();
@@ -145,14 +175,14 @@ describe('ConfirmStep', () => {
   });
 
   it('shows the ordering state and blocks the form while paying', () => {
-    render(<ConfirmStep {...props({ isPaying: true, serviceDescriptionRequired: true })} />);
+    renderWithPay(props({ isPaying: true, serviceDescriptionRequired: true }));
     expect(screen.getByRole('button', { name: t.confirm.paying })).toBeDisabled();
     expect(screen.getByLabelText(t.confirm.displayNameLabel)).toBeDisabled();
     expect(screen.getByLabelText(t.confirm.serviceDescriptionLabel)).toBeDisabled();
   });
 
   it('disables paying for a person who may not buy numbers', () => {
-    render(<ConfirmStep {...props({ canPay: false })} />);
+    renderWithPay(props(), false);
     expect(screen.getByRole('button', { name: 'Pay 120 tokens and order' })).toBeDisabled();
   });
 });

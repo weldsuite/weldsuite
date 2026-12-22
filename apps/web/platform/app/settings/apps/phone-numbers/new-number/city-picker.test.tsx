@@ -41,16 +41,13 @@ describe('CityPicker', () => {
     expect(screen.getByRole('combobox')).toHaveTextContent(t.cityPlaceholder);
   });
 
-  it('shows a given label, the picked city with its area and the hint', () => {
-    render(
-      <CityPicker country="NL" value={amsterdam} onChange={vi.fn()} label="Billing city" hint="Where you live" invalid />,
-    );
+  it('shows a given label, and the picked city with its area', () => {
+    render(<CityPicker country="NL" value={amsterdam} onChange={vi.fn()} label="Billing city" invalid />);
 
     expect(screen.getByText('Billing city')).toBeInTheDocument();
     const trigger = screen.getByRole('combobox');
     expect(trigger).toHaveTextContent('Amsterdam (Noord-Holland)');
     expect(trigger).toHaveAttribute('aria-invalid', 'true');
-    expect(trigger).toHaveAccessibleDescription('Where you live');
   });
 
   it('shows a picked city without an area by its name alone', () => {
@@ -105,5 +102,28 @@ describe('CityPicker', () => {
     expect(onChange).toHaveBeenCalledWith(amsterdam);
     expect(screen.queryByRole('option')).not.toBeInTheDocument();
     expect(screen.getByRole('combobox')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('offers any city first when the city is optional, and hands over nothing for it', async () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<CityPicker country="NL" value={null} onChange={onChange} anyLabel="All cities" />);
+    expect(screen.getByRole('combobox')).toHaveTextContent('All cities');
+
+    rerender(<CityPicker country="NL" value={amsterdam} onChange={onChange} anyLabel="All cities" />);
+    const user = await openAndType('');
+    await user.click(await screen.findByRole('option', { name: 'All cities' }));
+    expect(onChange).toHaveBeenCalledWith(null);
+  });
+
+  it('starts over when it is opened again after a choice', async () => {
+    answer([amsterdam]);
+    render(<CityPicker country="NL" value={null} onChange={vi.fn()} anyLabel="All cities" />);
+    const user = await openAndType('Am');
+    expect(screen.queryByRole('option', { name: 'All cities' })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('option', { name: /Amsterdam/ }));
+
+    await user.click(screen.getByRole('combobox'));
+    expect(screen.getByPlaceholderText(t.cityPlaceholder)).toHaveValue('');
+    expect(screen.getByRole('option', { name: 'All cities' })).toBeInTheDocument();
   });
 });

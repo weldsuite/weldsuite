@@ -18,12 +18,17 @@ const mocks = vi.hoisted(() => ({
   toastError: vi.fn(),
   toastInfo: vi.fn(),
   search: vi.fn(),
+  searchAgain: vi.fn(),
   reserve: vi.fn(),
   reserveAsync: vi.fn(),
   buyAsync: vi.fn(),
   buyCreditsAsync: vi.fn(),
   state: {
+    /** What each search finds, by its filters; nothing while it is undefined. */
+    found: (() => undefined) as (filters: { country: string; numberType: string; cityId?: string }) => unknown,
     searchPending: false,
+    searchFailed: false,
+    settingsPending: false,
     reservePending: false,
     buyPending: false,
     requirement: null as unknown,
@@ -52,7 +57,10 @@ vi.mock('@/lib/i18n/provider', async () => {
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: mocks.can }) }));
 vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
-  useWorkspaceSettings: () => ({ data: { data: { country: mocks.state.workspaceCountry } } }),
+  useWorkspaceSettings: () => ({
+    data: mocks.state.settingsPending ? undefined : { data: { country: mocks.state.workspaceCountry } },
+    isPending: mocks.state.settingsPending,
+  }),
 }));
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useCreditsBalance: () => ({ data: mocks.state.balance }),
@@ -71,7 +79,15 @@ vi.mock('@/app/settings/billing/buy-credits-dialog', () => ({
 }));
 vi.mock('@/hooks/queries/use-phone-number-registration-queries', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/queries/use-phone-number-registration-queries')>()),
-  useSearchNumbers: () => ({ mutate: mocks.search, isPending: mocks.state.searchPending }),
+  useNumberSearch: (filters: { country: string; numberType: string; cityId?: string }, enabled: boolean) => {
+    if (enabled) mocks.search(filters);
+    return {
+      data: mocks.state.found(filters),
+      isLoading: enabled && mocks.state.searchPending,
+      isError: mocks.state.searchFailed,
+      refetch: mocks.searchAgain,
+    };
+  },
   useReserveNumber: () => ({
     mutate: mocks.reserve,
     mutateAsync: mocks.reserveAsync,
@@ -247,12 +263,10 @@ function renderClient(isConfigured = true) {
   return render(<NewNumberClient isConfigured={isConfigured} />);
 }
 
-/** The search step reached with a national search that found `result`. */
-async function searchFor(result: NumberSearchResult) {
-  mocks.search.mockImplementation((_input: unknown, options: { onSuccess: (r: NumberSearchResult) => void }) =>
-    options.onSuccess(result),
-  );
-  await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
+/** Every search for a national number finds `result`; the other types find nothing yet. */
+function nationalFinds(result: NumberSearchResult) {
+  mocks.state.found = ({ country, numberType }) =>
+    country === 'NL' && numberType === 'national' ? result : undefined;
 }
 
 async function chooseNationalType() {
@@ -274,7 +288,10 @@ describe('NewNumberClient', () => {
     vi.clearAllMocks();
     mocks.can.mockReturnValue(true);
     Object.assign(mocks.state, {
+      found: () => undefined,
       searchPending: false,
+      searchFailed: false,
+      settingsPending: false,
       reservePending: false,
       buyPending: false,
       requirement: null,
@@ -294,11 +311,12 @@ describe('NewNumberClient', () => {
   });
 
   describe('the page', () => {
-    it('shows the heading and goes back to the numbers list', async () => {
+    it('shows the heading, and an empty purchase summary with Continue until a group is chosen', () => {
       renderClient();
       expect(screen.getByRole('heading', { name: t.title })).toBeInTheDocument();
-      await userEvent.click(screen.getByRole('button', { name: t.backToNumbers }));
-      expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers');
+      const summary = screen.getByRole('complementary', { name: t.summaryTitle });
+      expect(within(summary).queryByText(t.confirm.chargeRow)).not.toBeInTheDocument();
+      expect(within(summary).getByRole('button', { name: t.nav.continue })).toBeInTheDocument();
     });
 
     it('warns when the phone service is not configured', () => {
@@ -311,10 +329,10 @@ describe('NewNumberClient', () => {
       expect(screen.queryByText(t.notConfigured)).not.toBeInTheDocument();
     });
 
-    it('starts on the number step with the workspace country, and Back is disabled', () => {
+    it('starts on the number step with the workspace country, without Back', () => {
       renderClient();
       expect(screen.getByText(/Netherlands \(\+31\)/)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: t.nav.back })).toBeDisabled();
+      expect(screen.queryByRole('button', { name: t.nav.back })).not.toBeInTheDocument();
     });
 
     it('falls back to the United States when the workspace has no country', () => {
@@ -337,49 +355,57 @@ describe('NewNumberClient', () => {
   });
 
   describe('searching', () => {
-    it('asks for a city before searching a local number', async () => {
+    it('searches on opening, for local numbers in every city of the workspace country', () => {
+      mocks.state.found = () => ({ groups: [group({ numberType: 'local' })], numbers: [], canPickNumber: false });
       renderClient();
-      await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
-      expect(mocks.search).not.toHaveBeenCalled();
-      expect(screen.getByRole('alert')).toHaveTextContent(t.search.cityNeeded);
+      expect(mocks.search).toHaveBeenLastCalledWith({ country: 'NL', numberType: 'local', cityId: undefined });
+      expect(screen.getByRole('heading', { name: 'Amsterdam (+20)' })).toBeInTheDocument();
     });
 
-    it('searches a local number in the chosen city', async () => {
+    it('waits for the workspace country before it searches', () => {
+      mocks.state.settingsPending = true;
+      renderClient();
+      expect(mocks.search).not.toHaveBeenCalled();
+    });
+
+    it('does not search when the phone service is off or the person may not buy numbers', () => {
+      renderClient(false);
+      mocks.can.mockReturnValue(false);
+      renderClient();
+      expect(mocks.search).not.toHaveBeenCalled();
+    });
+
+    it('searches again in the chosen city, and drops a group chosen before', async () => {
+      mocks.state.found = () => ({ groups: [group({ numberType: 'local' })], numbers: [], canPickNumber: false });
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: t.search.selectGroup }));
+      const summary = screen.getByRole('complementary', { name: t.summaryTitle });
+      expect(within(summary).getByText(t.confirm.chargeRow)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'pick city' }));
+      expect(mocks.search).toHaveBeenLastCalledWith({ country: 'NL', numberType: 'local', cityId: 'c1' });
+      expect(within(summary).queryByText(t.confirm.chargeRow)).not.toBeInTheDocument();
+    });
+
+    it('searches again for another number type, without a city', async () => {
       renderClient();
       await userEvent.click(screen.getByRole('button', { name: 'pick city' }));
-      await searchFor({ groups: [group({ numberType: 'local' })], numbers: [], canPickNumber: false });
-      expect(mocks.search).toHaveBeenCalledWith(
-        { country: 'NL', numberType: 'local', cityId: 'c1' },
-        expect.any(Object),
-      );
-      expect(await screen.findByText(t.search.groupsTitle)).toBeInTheDocument();
-    });
-
-    it('searches a national number without a city', async () => {
-      renderClient();
       await chooseNationalType();
-      await searchFor({ groups: [group()], numbers: [], canPickNumber: false });
-      expect(mocks.search).toHaveBeenCalledWith({ country: 'NL', numberType: 'national' }, expect.any(Object));
+      expect(mocks.search).toHaveBeenLastCalledWith({ country: 'NL', numberType: 'national', cityId: undefined });
     });
 
-    it('shows an error when the search fails', async () => {
+    it('shows an error when the search fails, and searches again on retry', async () => {
+      mocks.state.searchFailed = true;
       renderClient();
-      await chooseNationalType();
-      mocks.search.mockImplementation((_input: unknown, options: { onError: () => void }) => options.onError());
-      await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
-      expect(await screen.findByText(t.search.searchFailed)).toBeInTheDocument();
-    });
-
-    it('disables the search button while searching', () => {
-      mocks.state.searchPending = true;
-      renderClient();
-      expect(screen.getByRole('button', { name: t.search.searching })).toBeDisabled();
+      expect(screen.getByRole('alert')).toHaveTextContent(t.search.searchFailed);
+      await userEvent.click(within(screen.getByRole('alert')).getByRole('button'));
+      expect(mocks.searchAgain).toHaveBeenCalledTimes(1);
     });
 
     it('drops the results when another country is chosen', async () => {
+      nationalFinds({ groups: [group()], numbers: [], canPickNumber: false });
       renderClient();
       await chooseNationalType();
-      await searchFor({ groups: [group()], numbers: [], canPickNumber: false });
       expect(await screen.findByText(t.search.groupsTitle)).toBeInTheDocument();
 
       await userEvent.click(screen.getByText(/Netherlands \(\+31\)/));
@@ -402,9 +428,9 @@ describe('NewNumberClient', () => {
     });
 
     it('drops the results when another number type is chosen', async () => {
+      nationalFinds({ groups: [group()], numbers: [], canPickNumber: false });
       renderClient();
       await chooseNationalType();
-      await searchFor({ groups: [group()], numbers: [], canPickNumber: false });
       expect(await screen.findByText(t.search.groupsTitle)).toBeInTheDocument();
 
       await userEvent.click(screen.getByRole('combobox', { name: t.search.numberTypeLabel }));
@@ -417,9 +443,9 @@ describe('NewNumberClient', () => {
 
   describe('choosing a group and a number', () => {
     async function reachGroups(result: NumberSearchResult) {
+      nationalFinds(result);
       renderClient();
       await chooseNationalType();
-      await searchFor(result);
       await screen.findByText(t.search.groupsTitle);
     }
 
@@ -472,9 +498,21 @@ describe('NewNumberClient', () => {
     it('goes straight on when the group gives any number of its area', async () => {
       await reachGroups({ groups: [group()], numbers: [], canPickNumber: false });
       await userEvent.click(screen.getByRole('button', { name: t.search.selectGroup }));
-      expect(screen.getByText('You get a number in Amsterdam.')).toBeInTheDocument();
+      // Said on the step, and in the purchase summary's number row.
+      expect(screen.getAllByText('You get a number in Amsterdam.')).toHaveLength(2);
       await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
       expect(screen.getByRole('heading', { name: t.confirm.title })).toBeInTheDocument();
+    });
+
+    it('puts the chosen group, its monthly price and what is charged now in the purchase summary', async () => {
+      await reachGroups({ groups: [group()], numbers: [], canPickNumber: false });
+      await userEvent.click(screen.getByRole('button', { name: t.search.selectGroup }));
+      const summary = screen.getByRole('complementary', { name: t.summaryTitle });
+      expect(within(summary).getByText('Netherlands')).toBeInTheDocument();
+      expect(within(summary).getByText('National')).toBeInTheDocument();
+      expect(within(summary).getByText('250 tokens')).toBeInTheDocument();
+      expect(within(summary).getByText(t.confirm.chargeRow)).toBeInTheDocument();
+      expect(within(summary).getByText('120 tokens')).toBeInTheDocument();
     });
 
     it('keeps the choice when the same group is selected again, and clears the number for another group', async () => {
@@ -508,18 +546,18 @@ describe('NewNumberClient', () => {
   describe('the registration steps', () => {
     async function reachRegistration() {
       mocks.state.requirement = requirement();
+      nationalFinds({ groups: [DETAILS_GROUP], numbers: [], canPickNumber: false });
       renderClient();
       await chooseNationalType();
-      await searchFor({ groups: [DETAILS_GROUP], numbers: [], canPickNumber: false });
       await screen.findByText(t.search.groupsTitle);
       await userEvent.click(screen.getByRole('button', { name: t.search.selectGroup }));
     }
 
     it('waits for the requirement before moving past the number step', async () => {
       mocks.state.requirement = null;
+      nationalFinds({ groups: [DETAILS_GROUP], numbers: [], canPickNumber: false });
       renderClient();
       await chooseNationalType();
-      await searchFor({ groups: [DETAILS_GROUP], numbers: [], canPickNumber: false });
       await userEvent.click(await screen.findByRole('button', { name: t.search.selectGroup }));
       await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
       expect(screen.getByRole('alert')).toHaveTextContent(t.nav.incomplete);
@@ -527,8 +565,6 @@ describe('NewNumberClient', () => {
 
     it('leads through identity, address and the check to the payment', async () => {
       await reachRegistration();
-      expect(screen.getByText(t.steps.identity)).toBeInTheDocument();
-
       await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
       expect(screen.getByText('body:identity')).toBeInTheDocument();
       expect(screen.getByText('area:Amsterdam')).toBeInTheDocument();
@@ -630,9 +666,7 @@ describe('NewNumberClient', () => {
 
     it('keeps the identity when another group has the same requirement, and starts over for another one', async () => {
       mocks.state.requirement = requirement();
-      renderClient();
-      await chooseNationalType();
-      await searchFor({
+      nationalFinds({
         groups: [
           DETAILS_GROUP,
           { ...DETAILS_GROUP, id: 'g4', areaName: 'Utrecht' },
@@ -641,6 +675,8 @@ describe('NewNumberClient', () => {
         numbers: [],
         canPickNumber: false,
       });
+      renderClient();
+      await chooseNationalType();
       await screen.findByText(t.search.groupsTitle);
       const selectButtons = () => screen.getAllByRole('button', { name: t.search.selectGroup });
       await userEvent.click(selectButtons()[0]!);
@@ -662,14 +698,6 @@ describe('NewNumberClient', () => {
       await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
       expect(screen.getByText('body:identity')).toBeInTheDocument();
       expect(screen.getByRole('alert')).toHaveTextContent(t.nav.incomplete);
-    });
-
-    it('goes to a step by its name in the progress list', async () => {
-      await reachRegistration();
-      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
-      const progress = screen.getByRole('navigation', { name: t.steps.label });
-      await userEvent.click(within(progress).getByRole('button', { name: new RegExp(t.steps.number) }));
-      expect(screen.getByText(t.search.groupsTitle)).toBeInTheDocument();
     });
   });
 
@@ -820,7 +848,9 @@ describe('NewNumberClient', () => {
       await userEvent.click(screen.getByRole('button', { name: PAY }));
 
       await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(t.confirm.numberTaken));
-      expect(screen.getByRole('button', { name: t.search.searchButton })).toBeInTheDocument();
+      expect(screen.getByRole('combobox', { name: t.search.numberTypeLabel })).toBeInTheDocument();
+      // The number is gone, so what is for sale is read again.
+      expect(mocks.searchAgain).toHaveBeenCalledTimes(1);
       expect(screen.queryByRole('heading', { name: t.confirm.title })).not.toBeInTheDocument();
     });
 
@@ -970,7 +1000,7 @@ describe('NewNumberClient', () => {
       window.history.replaceState({}, '', '/settings/apps/phone-numbers/new-number?credits=cancelled');
       renderClient();
       expect(mocks.toastInfo).not.toHaveBeenCalled();
-      expect(screen.getByRole('button', { name: t.search.searchButton })).toBeInTheDocument();
+      expect(screen.getByRole('combobox', { name: t.search.numberTypeLabel })).toBeInTheDocument();
     });
   });
 });

@@ -2999,7 +2999,7 @@ export const settings = {
     newNumber: {
       title: 'Obtenir un numéro',
       subtitle: 'Trouvez un numéro, enregistrez-le là où le pays l’exige et payez avec vos jetons',
-      backToNumbers: 'Numéros de téléphone',
+      summaryTitle: "Récapitulatif de l'achat",
       notConfigured: 'Le service téléphonique doit d’abord être activé',
       restored: 'Bon retour. Votre achat est là où vous l’avez laissé.',
       steps: {
@@ -3028,11 +3028,10 @@ export const settings = {
         numberTypeLabel: 'Type de numéro',
         cityLabel: 'Ville',
         cityPlaceholder: 'Commencez à saisir une ville, p. ex. Paris',
-        cityHint: 'Un numéro local appartient à une ville. Choisissez la ville où vous voulez un numéro.',
         cityTypeMore: 'Saisissez au moins deux lettres',
         cityNoResults: 'Aucune ville trouvée',
-        cityNeeded: 'Choisissez une ville pour un numéro local',
-        searchButton: 'Rechercher des numéros',
+        allCities: 'Toutes les villes',
+        showMore: 'Afficher plus',
         searching: 'Recherche des numéros disponibles...',
         searchFailed: 'La recherche a échoué. Réessayez.',
         noGroups: 'Aucun numéro de ce type n’est disponible ici.',
