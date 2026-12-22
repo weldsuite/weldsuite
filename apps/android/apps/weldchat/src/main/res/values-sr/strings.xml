@@ -233,7 +233,7 @@
     <string name="weldchat_conversation_menu_mark_read">Означи као прочитано</string>
     <string name="weldchat_conversation_menu_mute">Искључи обавештења</string>
     <string name="weldchat_conversation_menu_notifications">Обавештења</string>
-    <string name="weldchat_conversation_menu_notify_all">Све поруке</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Само помињања (@)</string>
     <string name="weldchat_conversation_menu_notify_none">Ништа</string>
     <string name="weldchat_conversation_menu_pin">Закачи</string>

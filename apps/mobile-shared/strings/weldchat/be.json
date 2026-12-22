@@ -525,7 +525,7 @@
     "mute": "Адключыць апавяшчэнні",
     "unmute": "Уключыць апавяшчэнні",
     "notifications": "Апавяшчэнні",
-    "notifyAll": "Усе паведамленні",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Толькі @згадкі",
     "notifyNone": "Нічога",
     "channelDetails": "Падрабязнасці канала",

@@ -238,7 +238,7 @@
     <string name="weldchat_conversation_menu_mark_read">Označiť ako prečítané</string>
     <string name="weldchat_conversation_menu_mute">Stlmiť</string>
     <string name="weldchat_conversation_menu_notifications">Upozornenia</string>
-    <string name="weldchat_conversation_menu_notify_all">Všetky správy</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Iba @spomenutia</string>
     <string name="weldchat_conversation_menu_notify_none">Nič</string>
     <string name="weldchat_conversation_menu_pin">Pripnúť</string>

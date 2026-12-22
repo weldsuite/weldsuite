@@ -228,7 +228,7 @@
     <string name="weldchat_conversation_menu_mark_read">Merkitse luetuksi</string>
     <string name="weldchat_conversation_menu_mute">Mykistä</string>
     <string name="weldchat_conversation_menu_notifications">Ilmoitukset</string>
-    <string name="weldchat_conversation_menu_notify_all">Kaikki viestit</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Vain @maininnat</string>
     <string name="weldchat_conversation_menu_notify_none">Ei mitään</string>
     <string name="weldchat_conversation_menu_pin">Kiinnitä</string>

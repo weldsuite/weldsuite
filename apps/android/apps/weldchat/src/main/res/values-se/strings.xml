@@ -233,7 +233,7 @@
     <string name="weldchat_conversation_menu_mark_read">Merke lohkkon</string>
     <string name="weldchat_conversation_menu_mute">Jaskat</string>
     <string name="weldchat_conversation_menu_notifications">Dieđáhusat</string>
-    <string name="weldchat_conversation_menu_notify_all">Buot reivvet</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Dušše @namuhemiid</string>
     <string name="weldchat_conversation_menu_notify_none">Ii mihkke</string>
     <string name="weldchat_conversation_menu_pin">Bija bajás</string>

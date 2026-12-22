@@ -24,6 +24,7 @@ use weldsuite_ports::DynRealtimePublisher;
 use weldsuite_schema::tenant::{chat_channel_members as members, chat_channels, chat_messages};
 
 use crate::json_error;
+use crate::notify_level::{ChatNotice, silenced_members};
 use crate::publish::Realtime;
 use crate::text::{js_len, js_prefix, mention_bodies};
 
@@ -200,7 +201,11 @@ pub async fn post_system_chat_message(
         http: ctx.push_http.clone(),
         ..weldsuite_notifications::Notifier::default()
     };
-    for mentioned in all_mentions.iter().filter(|m| is_notifiable_mention(m)) {
+    let silenced = silenced_members(db, ctx.channel_id, ChatNotice::Mention).await;
+    for mentioned in all_mentions
+        .iter()
+        .filter(|m| is_notifiable_mention(m) && !silenced.contains(*m))
+    {
         if let Err(error) = members::Entity::update_many()
             .col_expr(
                 members::Column::UnreadMentionCount,

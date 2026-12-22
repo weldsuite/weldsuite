@@ -238,7 +238,7 @@
     <string name="weldchat_conversation_menu_mark_read">Pažymėti kaip perskaitytą</string>
     <string name="weldchat_conversation_menu_mute">Nutildyti</string>
     <string name="weldchat_conversation_menu_notifications">Pranešimai</string>
-    <string name="weldchat_conversation_menu_notify_all">Visos žinutės</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Tik @paminėjimai</string>
     <string name="weldchat_conversation_menu_notify_none">Nieko</string>
     <string name="weldchat_conversation_menu_pin">Prisegti</string>

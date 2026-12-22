@@ -243,7 +243,7 @@
     <string name="weldchat_conversation_menu_mark_read">Immarka bħala mqari</string>
     <string name="weldchat_conversation_menu_mute">Ikkimda</string>
     <string name="weldchat_conversation_menu_notifications">Notifiki</string>
-    <string name="weldchat_conversation_menu_notify_all">Messaġġi kollha</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">\@mentions biss</string>
     <string name="weldchat_conversation_menu_notify_none">Xejn</string>
     <string name="weldchat_conversation_menu_pin">Pinnja</string>

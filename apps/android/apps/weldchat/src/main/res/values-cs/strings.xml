@@ -238,7 +238,7 @@
     <string name="weldchat_conversation_menu_mark_read">Označit jako přečtené</string>
     <string name="weldchat_conversation_menu_mute">Ztlumit</string>
     <string name="weldchat_conversation_menu_notifications">Oznámení</string>
-    <string name="weldchat_conversation_menu_notify_all">Všechny zprávy</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Pouze zmínky @</string>
     <string name="weldchat_conversation_menu_notify_none">Nic</string>
     <string name="weldchat_conversation_menu_pin">Připnout</string>

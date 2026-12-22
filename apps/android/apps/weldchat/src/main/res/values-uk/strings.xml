@@ -238,7 +238,7 @@
     <string name="weldchat_conversation_menu_mark_read">Позначити як прочитане</string>
     <string name="weldchat_conversation_menu_mute">Вимкнути сповіщення</string>
     <string name="weldchat_conversation_menu_notifications">Сповіщення</string>
-    <string name="weldchat_conversation_menu_notify_all">Усі повідомлення</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Канал не вдалося видалити.</string>
     <string name="weldchat_conversation_menu_notify_none">Нічого</string>
     <string name="weldchat_conversation_menu_pin">Закріпити</string>

@@ -243,7 +243,7 @@
     <string name="weldchat_conversation_menu_mark_read">Marcáil mar léite</string>
     <string name="weldchat_conversation_menu_mute">Balbhaigh</string>
     <string name="weldchat_conversation_menu_notifications">Fógraí</string>
-    <string name="weldchat_conversation_menu_notify_all">Gach teachtaireacht</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Luaite @ amháin</string>
     <string name="weldchat_conversation_menu_notify_none">Aon rud</string>
     <string name="weldchat_conversation_menu_pin">Pionn</string>

@@ -515,7 +515,7 @@
     "mute": "Utišaj",
     "unmute": "Poništi utišavanje",
     "notifications": "Obavijesti",
-    "notifyAll": "Sve poruke",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Samo @spominjanja",
     "notifyNone": "Ništa",
     "channelDetails": "Pojedinosti kanala",
