@@ -51,7 +51,7 @@ function PollOptions({ message, channelId, membersMap, poll }: Readonly<MessageP
   };
 
   return (
-    <div role="group" aria-label={hint} data-testid="chat-poll" className="mt-1.5 flex w-full max-w-md flex-col gap-1.5 text-start">
+    <fieldset aria-label={hint} data-testid="chat-poll" className="mt-1.5 flex w-full min-w-0 max-w-md flex-col gap-1.5 text-start">
       {poll.options.map((option) => {
         const picked = chosen.includes(option.id);
         const share = voters > 0 ? Math.round((option.votes.length / voters) * 100) : 0;
@@ -117,6 +117,6 @@ function PollOptions({ message, channelId, membersMap, poll }: Readonly<MessageP
       <span className="text-xs text-muted-foreground">
         {hint} · {plural(voters, strings.voterCountForms, getLocale())}
       </span>
-    </div>
+    </fieldset>
   );
 }

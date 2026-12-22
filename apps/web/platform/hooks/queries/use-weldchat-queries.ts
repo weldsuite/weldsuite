@@ -1046,10 +1046,10 @@ export function useVoteOnPoll() {
     },
     // Also what puts a refused vote back.
     onSettled: (_data, _error, { channelId, messageId, parentId }) => {
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         queryKey: parentId ? weldchatKeys.threadMessages(channelId, parentId) : weldchatKeys.messages(channelId),
       });
-      queryClient.invalidateQueries({ queryKey: weldchatKeys.message(messageId) });
+      void queryClient.invalidateQueries({ queryKey: weldchatKeys.message(messageId) });
     },
   });
 }
