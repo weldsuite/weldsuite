@@ -20,12 +20,12 @@
 
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::Query;
-use sea_orm::{ColumnTrait, Condition, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, Condition, ConnectionTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_chat_domain::agents::{agent_viewer_for, inaccessible_agent_ids};
-use weldsuite_chat_domain::entity::{self, can_post_in_record_chat};
+use weldsuite_chat_domain::send::{PostError, assert_channel_allows_send, live_message_channel};
 use weldsuite_chat_domain::{
-    Can, can_access_channel, get_channel_role, is_channel_moderator, listed_channels,
+    can_access_channel, get_channel_role, is_channel_moderator, listed_channels,
 };
 use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::id::generate_id;
@@ -204,9 +204,14 @@ impl ChatObject {
         }
     }
 
-    /// After a create: a channel's creator is its owner, or they could not
-    /// open or manage it.
-    pub(crate) async fn created(self, caller: &Caller, id: &str) -> Result<(), Fail> {
+    /// With a create, in its transaction: a channel's creator is its owner,
+    /// or they could not open or manage it.
+    pub(crate) async fn created<C: ConnectionTrait>(
+        self,
+        tx: &C,
+        caller: &Caller,
+        id: &str,
+    ) -> Result<(), Fail> {
         let (Self::Channels, Some(user)) = (self, person(caller)) else {
             return Ok(());
         };
@@ -220,7 +225,7 @@ impl ChatObject {
             created_at: Set(at),
             ..Default::default()
         })
-        .exec_without_returning(&orm(&caller.db))
+        .exec_without_returning(tx)
         .await?;
         Ok(())
     }
@@ -391,29 +396,17 @@ async fn create_message(
     if !can_access_channel(db, channel, user, None).await? {
         return Err(no_channel_access());
     }
-    // Some record chats are read by more people than may write in them
-    // (ADR CHAT-007).
-    let record: Option<(String, Option<String>, Option<String>)> =
-        chat_channels::Entity::find_by_id(channel)
-            .select_only()
-            .columns([
-                chat_channels::Column::Type,
-                chat_channels::Column::EntityType,
-                chat_channels::Column::EntityId,
-            ])
-            .into_tuple()
-            .one(&orm(db))
-            .await?;
-    if let Some((kind, Some(entity_type), Some(entity_id))) = record
-        && kind == "entity"
-        && let Some(provider) = entity::provider(&entity_type)
-        && !can_post_in_record_chat(provider, db, user, &entity_id, &Can::user(db, user)).await?
-    {
-        return Err(forbidden("You may read this chat but not write in it").into());
-    }
-    let parent = text_of(body.get("parentId"));
-    if !parent.is_empty() && message_channel(caller, parent).await?.as_deref() != Some(channel) {
-        return Err(bad_request("Thread parent message not found in this channel").into());
+    let attachments = body
+        .get("attachments")
+        .and_then(Value::as_array)
+        .map_or(0, Vec::len);
+    let parent = Some(text_of(body.get("parentId")));
+    match assert_channel_allows_send(db, channel, user, parent, attachments).await {
+        Ok(()) => {}
+        Err(PostError::Database(error)) => return Err(error.into()),
+        Err(PostError::Feature(404, _)) => return Err(not_found("Channel", channel).into()),
+        Err(PostError::Feature(403, message)) => return Err(forbidden(message).into()),
+        Err(PostError::Feature(_, message)) => return Err(bad_request(message).into()),
     }
     let name: Option<Option<String>> = workspace_members::Entity::find()
         .select_only()
@@ -435,17 +428,6 @@ async fn create_message(
     Ok(())
 }
 
-/// The channel of a live message.
-async fn message_channel(caller: &Caller, id: &str) -> Result<Option<String>, Fail> {
-    Ok(chat_messages::Entity::find_by_id(id)
-        .select_only()
-        .column(chat_messages::Column::ChannelId)
-        .filter(chat_messages::Column::DeletedAt.is_null())
-        .into_tuple()
-        .one(&orm(&caller.db))
-        .await?)
-}
-
 /// The person's bookmark on a message they may read, in the channel it was
 /// posted in.
 async fn create_bookmark(
@@ -458,7 +440,7 @@ async fn create_bookmark(
         return Err(bad_request("messageId is required").into());
     }
     let sent = text_of(body.get("channelId"));
-    let channel = match message_channel(caller, &message).await? {
+    let channel = match live_message_channel(&caller.db, &message).await? {
         Some(channel)
             if (sent.is_empty() || sent == channel)
                 && can_access_channel(&caller.db, &channel, user, None).await? =>

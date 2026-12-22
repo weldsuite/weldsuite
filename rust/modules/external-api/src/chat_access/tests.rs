@@ -95,6 +95,7 @@ async fn weldchats_rules_hold_over_v1() {
 
     reading(&app).await;
     posting(&app).await;
+    send_checks(&app, &db).await;
     editing_and_deleting(&app).await;
     membership(&app).await;
     channels(&app).await;
@@ -168,6 +169,37 @@ async fn posting(app: &Router) {
     }
     let reply = json!({ "channelId": "ch_ca_pub", "parentId": "msg_ca_pub", "body": "caq8" });
     expect(app, "POST", path, BOB, Some(&reply), StatusCode::CREATED).await;
+}
+
+/// The channel's own settings hold here as in WeldChat.
+async fn send_checks(app: &Router, db: &PgPool) {
+    let plain = json!({ "channelId": "ch_ca_pub", "body": "caq8" });
+    let reply = json!({ "channelId": "ch_ca_pub", "parentId": "msg_ca_pub", "body": "caq8" });
+    let file =
+        json!({ "channelId": "ch_ca_pub", "body": "caq8", "attachments": [{ "name": "a" }] });
+    for (setting, sent) in [
+        ("is_archived = true", &plain),
+        ("threads_enabled = false", &reply),
+        ("attachments_enabled = false", &file),
+        // Bob has just posted.
+        ("slow_mode_seconds = 600", &plain),
+    ] {
+        let set = format!("update chat_channels set {setting} where id = 'ch_ca_pub'");
+        sqlx::raw_sql(sqlx::AssertSqlSafe(set))
+            .execute(db)
+            .await
+            .expect("set");
+        let path = "/chat-messages";
+        expect(app, "POST", path, BOB, Some(sent), StatusCode::BAD_REQUEST).await;
+        sqlx::raw_sql(
+            "update chat_channels set is_archived = false, threads_enabled = true,
+                 attachments_enabled = true, slow_mode_seconds = 0 where id = 'ch_ca_pub'",
+        )
+        .execute(db)
+        .await
+        .expect("reset");
+        expect(app, "POST", path, BOB, Some(sent), StatusCode::CREATED).await;
+    }
 }
 
 async fn editing_and_deleting(app: &Router) {

@@ -9,6 +9,7 @@ use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect, Set};
 use serde_json::{Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_chat_domain::Realtime;
+use weldsuite_chat_domain::send::live_message_channel;
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::{
@@ -55,21 +56,6 @@ pub(crate) fn pin_result(
             "pinExpiresAt": null,
         }),
     }
-}
-
-/// The live message's channel.
-pub(crate) async fn live_message_channel(
-    db: &PgPool,
-    message_id: &str,
-) -> Result<Option<String>, DbErr> {
-    messages::Entity::find()
-        .select_only()
-        .column(messages::Column::ChannelId)
-        .filter(messages::Column::Id.eq(message_id))
-        .filter(messages::Column::DeletedAt.is_null())
-        .into_tuple()
-        .one(&orm(db))
-        .await
 }
 
 /// `new Date(expiresAt)` (a `toISOString()`) as `$n::timestamp` reads it.

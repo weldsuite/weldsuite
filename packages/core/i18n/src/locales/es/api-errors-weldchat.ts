@@ -9,4 +9,8 @@ export const apiErrors: Record<string, string> = {
   'You cannot join this channel': 'No puedes unirte a este canal',
   'messageId is required': 'messageId es obligatorio',
   'type must be public or private': 'type debe ser public o private',
+  'A message can have at most {0} attachments': 'Un mensaje puede tener como máximo {0} archivos adjuntos',
+  'Slow mode is enabled — wait {0}s between messages': 'El modo lento está activado: espera {0} s entre mensajes',
+  'This channel is archived': 'Este canal está archivado',
+  'Threads are disabled in this channel': 'Los hilos están desactivados en este canal',
 };

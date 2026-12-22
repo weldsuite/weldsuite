@@ -19,6 +19,7 @@ pub mod members;
 pub mod policy;
 pub mod publish;
 pub mod questions;
+pub mod send;
 pub mod system_message;
 pub mod text;
 

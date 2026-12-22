@@ -9,15 +9,16 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
-use weldsuite_chat_domain::entity::{self, can_post_in_record_chat};
+use weldsuite_chat_domain::Realtime;
 use weldsuite_chat_domain::policy::parse_agent_room_policy;
 use weldsuite_chat_domain::publish::object;
+use weldsuite_chat_domain::send::assert_channel_allows_send;
+pub(crate) use weldsuite_chat_domain::send::{PostError, channel_feature_flags};
 use weldsuite_chat_domain::text::{
     build_message_preview, build_reply_reference, js_len, js_prefix, js_trim, mention_bodies,
     read_reply_reference,
 };
-use weldsuite_chat_domain::{Can, Realtime};
-use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
+use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::generate_id;
 use weldsuite_notifications::{chat as notify, create_and_deliver};
 use weldsuite_ports::JobRequest;
@@ -29,9 +30,6 @@ use weldsuite_schema::tenant::{
 use crate::ChatState;
 use crate::access::Caller;
 use crate::followers::{announce_new_followers, follow_record_chat_on_post};
-
-/// Most files one message may carry.
-pub(crate) const MAX_MESSAGE_ATTACHMENTS: usize = 10;
 
 /// `SEARCH_ENTITY_TYPES`: the prefixes of entity references in `<@…>`.
 const SEARCH_ENTITY_TYPES: [&str; 14] = [
@@ -64,19 +62,6 @@ pub(crate) struct PostInput {
     pub reply_mention: Option<bool>,
 }
 
-/// `ChatFeatureError` (status and message), or a database failure.
-#[derive(Debug)]
-pub(crate) enum PostError {
-    Feature(u16, String),
-    Database(DbErr),
-}
-
-impl From<DbErr> for PostError {
-    fn from(error: DbErr) -> Self {
-        Self::Database(error)
-    }
-}
-
 /// The author's `workspace_members.name` (`select name … limit 1`).
 async fn member_name(db: &PgPool, user_id: &str) -> Result<Option<Option<String>>, DbErr> {
     workspace_members::Entity::find()
@@ -86,130 +71,6 @@ async fn member_name(db: &PgPool, user_id: &str) -> Result<Option<Option<String>
         .into_tuple()
         .one(&orm(db))
         .await
-}
-
-/// `getChannelFeatureFlags`: threads, attachments, reactions, slow mode,
-/// archived; `None` for a missing or deleted channel.
-pub(crate) async fn channel_feature_flags(
-    db: &PgPool,
-    channel_id: &str,
-) -> Result<Option<(bool, bool, bool, i32, bool)>, DbErr> {
-    channels::Entity::find()
-        .select_only()
-        .column(channels::Column::ThreadsEnabled)
-        .column(channels::Column::AttachmentsEnabled)
-        .column(channels::Column::ReactionsEnabled)
-        .column(channels::Column::SlowModeSeconds)
-        .column(channels::Column::IsArchived)
-        .filter(channels::Column::Id.eq(channel_id))
-        .filter(channels::Column::DeletedAt.is_null())
-        .into_tuple()
-        .one(&orm(db))
-        .await
-}
-
-async fn assert_channel_allows_send(
-    db: &PgPool,
-    channel_id: &str,
-    author: &str,
-    input: &PostInput,
-) -> Result<(), PostError> {
-    let Some((threads, attachments_on, _, slow_mode, archived)) =
-        channel_feature_flags(db, channel_id).await?
-    else {
-        return Err(PostError::Feature(404, "Channel not found".to_owned()));
-    };
-    if archived {
-        return Err(PostError::Feature(
-            400,
-            "This channel is archived".to_owned(),
-        ));
-    }
-    let attachment_count = input.attachments.as_ref().map_or(0, Vec::len);
-    if input.parent_id.as_deref().is_some_and(|p| !p.is_empty()) && !threads {
-        return Err(PostError::Feature(
-            400,
-            "Threads are disabled in this channel".to_owned(),
-        ));
-    }
-    if attachment_count > 0 && !attachments_on {
-        return Err(PostError::Feature(
-            400,
-            "Attachments are disabled in this channel".to_owned(),
-        ));
-    }
-    if attachment_count > MAX_MESSAGE_ATTACHMENTS {
-        return Err(PostError::Feature(
-            400,
-            format!("A message can have at most {MAX_MESSAGE_ATTACHMENTS} attachments"),
-        ));
-    }
-    if let Some(parent) = input.parent_id.as_deref().filter(|p| !p.is_empty()) {
-        let parent_channel = crate::pins::live_message_channel(db, parent).await?;
-        if parent_channel.as_deref() != Some(channel_id) {
-            return Err(PostError::Feature(
-                400,
-                "Thread parent message not found in this channel".to_owned(),
-            ));
-        }
-    }
-    assert_may_write_in_record_chat(db, channel_id, author).await?;
-    if slow_mode > 0 {
-        let cutoff = utc_timestamp(
-            time::OffsetDateTime::now_utc() - time::Duration::seconds(i64::from(slow_mode)),
-        );
-        let recent: Option<String> = messages::Entity::find()
-            .select_only()
-            .column(messages::Column::Id)
-            .filter(messages::Column::ChannelId.eq(channel_id))
-            .filter(messages::Column::AuthorId.eq(author))
-            .filter(messages::Column::DeletedAt.is_null())
-            .filter(messages::Column::CreatedAt.gt(cutoff))
-            .into_tuple()
-            .one(&orm(db))
-            .await?;
-        if recent.is_some() {
-            return Err(PostError::Feature(
-                400,
-                format!("Slow mode is enabled — wait {slow_mode}s between messages"),
-            ));
-        }
-    }
-    Ok(())
-}
-
-/// A record chat may take more than reading it to write in (ADR CHAT-007).
-async fn assert_may_write_in_record_chat(
-    db: &PgPool,
-    channel_id: &str,
-    author: &str,
-) -> Result<(), PostError> {
-    let channel: Option<(String, Option<String>, Option<String>)> = channels::Entity::find()
-        .select_only()
-        .column(channels::Column::Type)
-        .column(channels::Column::EntityType)
-        .column(channels::Column::EntityId)
-        .filter(channels::Column::Id.eq(channel_id))
-        .into_tuple()
-        .one(&orm(db))
-        .await?;
-    let Some((kind, Some(entity_type), Some(entity_id))) = channel else {
-        return Ok(());
-    };
-    if kind != "entity" || entity_type.is_empty() || entity_id.is_empty() {
-        return Ok(());
-    }
-    let Some(provider) = entity::provider(&entity_type).filter(|p| p.has_post_check()) else {
-        return Ok(());
-    };
-    let can = Can::user(db, author);
-    if !can_post_in_record_chat(provider, db, author, &entity_id, &can).await? {
-        return Err(PostError::Feature(
-            403,
-            "You may read this chat but not write in it".to_owned(),
-        ));
-    }
-    Ok(())
 }
 
 /// `classifyMentionToken`: a user id, or `entity:<type>:<id>`.
@@ -351,7 +212,14 @@ pub(crate) async fn post_chat_message(
     let db = &caller.db;
     let author_id = caller.user_id.as_str();
     let realtime = Caller::realtime(state);
-    assert_channel_allows_send(db, channel_id, author_id, &input).await?;
+    assert_channel_allows_send(
+        db,
+        channel_id,
+        author_id,
+        input.parent_id.as_deref(),
+        input.attachments.as_ref().map_or(0, Vec::len),
+    )
+    .await?;
 
     let author_name = member_name(db, author_id)
         .await?

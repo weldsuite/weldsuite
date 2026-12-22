@@ -10,8 +10,10 @@ use axum::body::Bytes;
 use axum::extract::{Path, RawQuery, State};
 use axum::routing::{MethodRouter, get, post};
 use http::HeaderMap;
+use sea_orm::TransactionTrait;
 use serde_json::{Map, Value};
 use weldsuite_catalogs::entity_events::EventName;
+use weldsuite_db::orm;
 use weldsuite_kit::id::generate_id;
 
 use crate::ExternalApiState;
@@ -261,13 +263,16 @@ async fn create(
         values.remove("updatedAt");
     }
     own.extend(["createdAt", "updatedAt"]);
-    let row = spec
-        .table
-        .insert(&caller.db, &values, &dates(&parsed, &own))
-        .await?;
-    if let Some(access) = access {
-        access.created(&caller, &id).await?;
-    }
+    let dates = dates(&parsed, &own);
+    let row = if let Some(access) = access {
+        let tx = orm(&caller.db).begin().await?;
+        let row = spec.table.insert_on(&tx, &values, &dates).await?;
+        access.created(&tx, &caller, &id).await?;
+        tx.commit().await?;
+        row
+    } else {
+        spec.table.insert(&caller.db, &values, &dates).await?
+    };
     if let Some([created_event, _, _]) = spec.events {
         caller.publish(
             &state.events,

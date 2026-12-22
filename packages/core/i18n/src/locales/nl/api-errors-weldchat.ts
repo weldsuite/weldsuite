@@ -9,4 +9,8 @@ export const apiErrors: Record<string, string> = {
   'You cannot join this channel': 'Je kunt niet deelnemen aan dit kanaal',
   'messageId is required': 'messageId is verplicht',
   'type must be public or private': 'type moet public of private zijn',
+  'A message can have at most {0} attachments': 'Een bericht kan maximaal {0} bijlagen hebben',
+  'Slow mode is enabled — wait {0}s between messages': 'De langzame modus staat aan: wacht {0} s tussen berichten',
+  'This channel is archived': 'Dit kanaal is gearchiveerd',
+  'Threads are disabled in this channel': 'Threads zijn uitgeschakeld in dit kanaal',
 };
