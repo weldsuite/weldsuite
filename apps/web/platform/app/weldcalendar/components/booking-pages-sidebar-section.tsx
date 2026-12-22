@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
 import { useToggleBookingPage } from '@/hooks/queries/use-calendar-queries';
+import { isSlugTakenError } from '../lib/booking-slug';
 import { usePathname } from '@/lib/router';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -64,8 +65,8 @@ export function BookingPagesSidebarSection({ bookingPages, onAdd }: Readonly<Boo
         ? t.bookingPagesSidebar.activated
         : t.bookingPagesSidebar.deactivated;
       toast.success(message.replace('{name}', bp.name));
-    } catch {
-      toast.error(t.bookingPagesSidebar.toggleFailed);
+    } catch (error) {
+      toast.error(isSlugTakenError(error) ? t.bookingDetail.slugTaken : t.bookingPagesSidebar.toggleFailed);
     }
   };
 

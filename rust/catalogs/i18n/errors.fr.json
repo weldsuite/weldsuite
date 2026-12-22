@@ -138,6 +138,7 @@
   "An uploaded file is no longer available. Upload it again.": "Un fichier téléversé n’est plus disponible. Téléversez-le de nouveau.",
   "Analytics queries are not configured here": "Les requêtes d’analyse ne sont pas configurées ici",
   "Annotation": "Annotation",
+  "Another active booking page already uses this booking link. Choose a different one.": "Une autre page de réservation active utilise déjà ce lien de réservation. Choisissez-en un autre.",
   "Another channel already serves this store connection": "Un autre canal dessert déjà cette connexion de boutique",
   "Another page has this address": "Une autre page a cette adresse",
   "Another workspace already uses this domain for single sign-on.": "Un autre espace de travail utilise déjà ce domaine pour l’authentification unique.",

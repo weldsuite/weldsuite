@@ -58,6 +58,7 @@ import {
   leadColumnOptionsForKind,
 } from '../config/lead-grid-config';
 import { useRowsWithCompanyLogos } from '@/lib/crm/company-logo';
+import { emptyCellLabelKey } from '../lib/empty-cell-label';
 import { AddColumnDialog } from './add-column-dialog';
 import { AddToCrmListDialog } from './add-to-crm-list-dialog';
 
@@ -308,7 +309,7 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
       ) : (
         // Ran successfully but came back empty — say so rather than a bare dash.
         <span className="text-[13px] text-muted-foreground/60 animate-in fade-in duration-300">
-          {t('welddata.enrich.nothingFound')}
+          {t(emptyCellLabelKey(column, cell))}
         </span>
       );
     } else {

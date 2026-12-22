@@ -64,6 +64,8 @@ pub mod present;
 mod record_chat_tests;
 mod rpc;
 pub mod selection;
+#[cfg(test)]
+mod task_number_tests;
 pub mod transport;
 mod user_apps;
 #[cfg(test)]

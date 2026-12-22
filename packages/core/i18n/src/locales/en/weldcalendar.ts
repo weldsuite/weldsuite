@@ -596,6 +596,7 @@ export const weldcalendar = {
       discard: 'Discard',
       errorAddressRequired: 'Please provide an address for in-person appointments',
       errorSlugEmpty: 'URL slug cannot be empty',
+      slugTaken: 'Another active booking page already uses this link',
       searchTimezonePlaceholder: 'Search timezone...',
       locationWeldMeet: 'WeldMeet',
       locationPhoneCall: 'Phone call',
