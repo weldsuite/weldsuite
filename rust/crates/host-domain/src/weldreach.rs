@@ -105,7 +105,7 @@ fn to_fqdn(name: &str, domain_name: &str) -> String {
 }
 
 /// `isSpfValue`: `/^v=spf1(\s|$)/i` after the TXT quote.
-fn is_spf(value: &str) -> bool {
+pub(crate) fn is_spf(value: &str) -> bool {
     let trimmed = crate::js::js_trim(value);
     let unquoted = trimmed.strip_prefix('"').unwrap_or(trimmed);
     let text = crate::js::js_trim(unquoted);
