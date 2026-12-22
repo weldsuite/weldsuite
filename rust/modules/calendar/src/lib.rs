@@ -16,6 +16,7 @@
 //! conformance suite (`rust/conformance/suites.json`).
 
 mod access;
+mod booking_mail;
 mod booking_pages;
 mod bookings;
 mod calendars;
@@ -26,6 +27,7 @@ mod js;
 mod mail;
 mod meetings;
 mod passthrough;
+mod public;
 mod replan;
 mod slots;
 mod working_hours;
@@ -77,6 +79,13 @@ pub struct CalendarState {
     pub outbound: weldsuite_mail_domain::outbound::OutboundBindings,
     /// The guard's ownership cache (`WORKSPACE_CACHE`).
     pub cache: Option<Arc<dyn weldsuite_ports::DynCache>>,
+    /// A workspace's tenant database by `workspaces.id`: what the public
+    /// booking routes open once a link names its workspace. Without it they
+    /// answer 500.
+    pub tenants: Option<TenantDatabases>,
+    /// Trusted proxies in front of the server, for the caller's address
+    /// (`X-Forwarded-For`) in the public routes' rate limits.
+    pub trusted_proxies: usize,
 }
 
 impl std::fmt::Debug for CalendarState {
@@ -248,6 +257,21 @@ where
         .with_state(state)
 }
 
+/// The routes served ahead of the session, at their full paths:
+/// `/public/booking/*`, the booking portal's routes (`book.<domain>`). A
+/// booking page's slug and the workspace's slug name what a guest books; the
+/// signed manage token in the confirmation mail is the credential for seeing,
+/// cancelling and rescheduling a booking. There is no member and no
+/// permission gate.
+pub fn public_router<S>(state: CalendarState) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    Router::new()
+        .nest("/public/booking", public::routes())
+        .with_state(state)
+}
+
 /// Who is asking, in which workspace, with what permissions.
 pub(crate) struct Caller {
     pub(crate) db: PgPool,
@@ -289,16 +313,7 @@ impl Caller {
     /// Several events in one go, in this order (the publisher's sends would
     /// otherwise race on the runtime's threads).
     pub(crate) fn publish_all(&self, state: &CalendarState, events: Vec<EntityEvent>) {
-        if events.is_empty() {
-            return;
-        }
-        let publisher = state.events.clone();
-        let context = self.events.clone();
-        state.events.tracker().spawn(async move {
-            for event in events {
-                publisher.publish_and_wait(&context, event).await;
-            }
-        });
+        publish_all_as(state, &self.events, events);
     }
 
     /// A value of `c.env`: the request's (conformance), else the state's.
@@ -375,6 +390,25 @@ impl<S: Send + Sync> FromRequestParts<S> for Caller {
         };
         std::future::ready(caller)
     }
+}
+
+/// [`Caller::publish_all`] for any actor (a guest of the booking portal
+/// included): several events in one go, in this order.
+pub(crate) fn publish_all_as(
+    state: &CalendarState,
+    context: &EventContext,
+    events: Vec<EntityEvent>,
+) {
+    if events.is_empty() {
+        return;
+    }
+    let publisher = state.events.clone();
+    let context = context.clone();
+    state.events.tracker().spawn(async move {
+        for event in events {
+            publisher.publish_and_wait(&context, event).await;
+        }
+    });
 }
 
 /// A route's answer off the happy path: a response it writes itself (a

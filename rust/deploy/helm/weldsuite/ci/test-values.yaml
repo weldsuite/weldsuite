@@ -120,6 +120,10 @@ networkPolicy:
     - namespaceSelector:
         matchLabels:
           kubernetes.io/metadata.name: traefik
+  bookingPortalFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: traefik
   boundPortalFrom:
     - namespaceSelector:
         matchLabels:
@@ -156,6 +160,13 @@ meetPortal:
   publicUrl: https://meet.example.org
   mediaOrigins:
     - wss://livekit.example.org
+  ingress:
+    enabled: true
+# WeldCalendar's public booking page: its address reaches the server
+# (BOOKING_PORTAL_URL) and the platform (VITE_BOOKING_PORTAL_URL in PUBLIC_ENV).
+bookingPortal:
+  enabled: true
+  publicUrl: https://book.example.org
   ingress:
     enabled: true
 # WeldBound's link domain. BOUND_LINK_KEY is left out of secret.values on

@@ -85,3 +85,11 @@ export function parseMeetingJoinInput(input: string): ParsedMeetingJoinInput | n
 
   return { joinCode, workspaceId, url: url.toString() };
 }
+
+/**
+ * Whether the guest link asks for a WeldSuite sign-in: true on an install
+ * without a meeting portal, where the link is the platform's own join page.
+ */
+export function meetingLinkNeedsSignIn(): boolean {
+  return getMeetingPortalUrl() === null;
+}

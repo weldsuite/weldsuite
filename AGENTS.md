@@ -123,8 +123,11 @@ without a carrier. The rebuild goes into `rust/modules/commerce`.
   opt-in confirmation, by the token in the campaign link; it passes
   `/public/bound/*` on to the server), `meet-portal` (3036, WeldMeet's guest
   page at `meet.<domain>`: a guest joins a meeting from its link with a name
-  and an email, through the server's `/public/meet/*`; ADR MEET-009) and
-  `docs` (3010, the help site at
+  and an email, through the server's `/public/meet/*`; ADR MEET-009),
+  `booking-portal` (3037, WeldCalendar's public booking page at
+  `book.<domain>`: a booker picks a free slot, books, and cancels or
+  reschedules from the link in the email, through the server's
+  `/public/booking/*`; ADR CAL-006) and `docs` (3010, the help site at
   `help.<domain>` (help.weldsuite.eu): Markdoc guides under
   `src/content`, compiled at build time) and `api-docs` (3009, the public
   API reference at `docs.<domain>` (docs.weldsuite.eu): MDX pages under
@@ -346,11 +349,11 @@ is stale. The catalogs only the backend reads (`api-modules.json`,
   API's error messages (`api-errors*.ts`; `pnpm rust:i18n` fails on a Rust
   message without them), the portals' strings (`sign-portal.ts`,
   `pay-portal.ts`, `forms-portal.ts`, `bound-portal.ts`,
-  `present-portal.ts`, `meet-portal.ts`) and the helpdesk widget's
-  (`apps/web/helpdesk-widget/src/locales`). What does not load the catalogs
-  (the portals, the widget, the system emails, the mobile apps, whose
-  strings are `en` and `nl` by hand, and the WeldPass extension, `en` and
-  `nl` by hand) reads the other languages from files
+  `present-portal.ts`, `meet-portal.ts`, `booking-portal.ts`) and the
+  helpdesk widget's (`apps/web/helpdesk-widget/src/locales`). What does
+  not load the catalogs (the portals, the widget, the system emails, the
+  mobile apps, whose strings are `en` and `nl` by hand, and the WeldPass
+  extension, `en` and `nl` by hand) reads the other languages from files
   `pnpm i18n:translate write` writes from the memories; Lint fails when they
   are stale. A wrong key path fails at runtime, not at compile time
   (`t.common.actions.cancel`, not `t.common.cancel`).

@@ -773,6 +773,7 @@ export const weldmeet = {
     scheduleInCalendar: 'Inplannen in agenda',
     meetingReady: 'Je vergadering is klaar',
     meetingReadyDescription: 'Iedereen met deze link kan deelnemen, geen account nodig.',
+    meetingReadyDescriptionSignIn: 'Mensen met deze link kunnen deelnemen nadat ze zijn ingelogd bij WeldSuite.',
     upcomingMeetings: 'Aankomende vergaderingen',
     viewAll: 'Alles bekijken',
     live: 'Live',

@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "title": "Book a time",
+    "pageTitle": "{name} · Book a time"
+  },
+  "home": {
+    "title": "Book a time",
+    "description": "Open the booking link you were given to pick a time. A booking link looks like {example}."
+  },
+  "loading": "Загрузка…",
+  "info": {
+    "minutes": "{minutes} хв",
+    "hours": "{hours} г",
+    "hoursMinutes": "{hours} г {minutes} хв",
+    "durationLabel": "Працягласць",
+    "locationLabel": "Месцазнаходжанне",
+    "timezoneLabel": "Гадзінны пояс"
+  },
+  "location": {
+    "weldmeet": "WeldMeet video call",
+    "video": "Відэавыклік",
+    "phone": "Тэлефонны выклік",
+    "inPerson": "Асабіста",
+    "other": "See the invitation"
+  },
+  "calendar": {
+    "label": "Выберыце дату",
+    "hint": "Use the arrow keys to move between days, and Enter to choose one.",
+    "previousMonth": "Папярэдні месяц",
+    "nextMonth": "У наступным месяцы",
+    "unavailable": "{date}, not available",
+    "today": "{date}, today",
+    "noTimesLeft": "No times left"
+  },
+  "timezone": {
+    "label": "Гадзінны пояс",
+    "yours": "Your time zone",
+    "hint": "Times are shown in this time zone."
+  },
+  "slots": {
+    "heading": "Available times on {date}",
+    "pickDate": "Select a date to see the available times.",
+    "none": "No available times on this day. Pick another date.",
+    "loading": "Loading the available times…",
+    "loadFailed": "Couldn't load the available times.",
+    "timeFormat": "Time format",
+    "format12": "12h",
+    "format24": "24h",
+    "current": "Бягучыя",
+    "pickLabel": "{time} ад {date}",
+    "announce": "{count} times available on {date}."
+  },
+  "details": {
+    "heading": "Enter your details",
+    "selectedTime": "Your meeting",
+    "change": "Change time",
+    "nameLabel": "Ваша імя",
+    "emailLabel": "Адрас электроннай пошты",
+    "emailHint": "The confirmation is sent to this address.",
+    "selectPlaceholder": "Выберыце…",
+    "notesLabel": "Дадатковыя нататкі",
+    "notesHint": "Share anything that helps the host prepare.",
+    "guestsLabel": "Госці",
+    "guestsHint": "Add up to {max} guests by email address. They get an invitation too.",
+    "guestPlaceholder": "guest@example.com",
+    "addGuest": "Дадаць госця",
+    "removeGuest": "Прыбраць {email}",
+    "guestsAdded": "Guests added",
+    "required": "абавязкова",
+    "back": "Назад",
+    "confirm": "Запланаваць сустрэчу",
+    "confirming": "Scheduling…",
+    "errorLabel": "Памылка",
+    "nameRequired": "Enter your name.",
+    "nameTooLong": "Your name can be at most 255 characters.",
+    "emailRequired": "Увядзіце свой адрас электроннай пошты.",
+    "emailInvalid": "Enter an email address like name@example.com.",
+    "emailTooLong": "Your email address can be at most 255 characters.",
+    "answerRequired": "Answer this question.",
+    "answerInvalid": "Выберыце адзін з варыянтаў.",
+    "answerTooLong": "Your answer can be at most 2000 characters.",
+    "notesTooLong": "Your notes can be at most 2000 characters.",
+    "guestInvalid": "Enter the guest's email address like name@example.com.",
+    "guestDuplicate": "That guest is already on the list.",
+    "guestsTooMany": "You can add at most {max} guests."
+  },
+  "confirmed": {
+    "badge": "Пацверджаны",
+    "title": "This meeting is scheduled",
+    "rescheduledTitle": "This meeting is rescheduled",
+    "defaultMessage": "We've sent a calendar invitation with the details to {email}.",
+    "rescheduledMessage": "We've sent an updated calendar invitation to {email}.",
+    "emailFailed": "Your booking is confirmed, but we couldn't send the confirmation email. Keep the details below, or contact {host} if you need them again.",
+    "emailPartial": "Your booking is confirmed, but some invitation emails couldn't be delivered.",
+    "what": "Што",
+    "when": "Калі",
+    "who": "Хто",
+    "where": "Дзе",
+    "hostBadge": "Вядучы",
+    "guestBadge": "Госць",
+    "joinMeeting": "Join the meeting",
+    "manageNote": "To change or cancel this booking later, use the link in your confirmation email.",
+    "changePrompt": "Need to make a change?",
+    "reschedule": "Перанесці",
+    "cancel": "Скасаваць",
+    "or": "або",
+    "addToCalendar": "Add to calendar",
+    "googleCalendar": "Google Calendar",
+    "downloadIcs": "Download .ics file",
+    "bookedWith": "Booked with {host}",
+    "joinLine": "Join: {url}"
+  },
+  "cancel": {
+    "confirmTitle": "Скасаваць гэту сустрэчу?",
+    "confirmBody": "This can't be undone. {host} will be told.",
+    "reasonLabel": "Прычына (неабавязкова)",
+    "reasonTooLong": "Your reason can be at most 2000 characters.",
+    "yes": "Yes, cancel the meeting",
+    "keep": "Пакінуць",
+    "cancelling": "Cancelling…",
+    "badge": "Скасаваны",
+    "title": "This meeting is cancelled",
+    "body": "We've let {host} know.",
+    "emailFailed": "The meeting is cancelled, but we couldn't send the cancellation email.",
+    "bookAgain": "Book another time"
+  },
+  "reschedule": {
+    "pickNew": "Pick a new time for your meeting",
+    "keepCurrent": "Keep current time",
+    "confirmTitle": "Move your meeting?",
+    "currentTime": "Current time",
+    "newTime": "New time",
+    "confirm": "Confirm new time",
+    "rescheduling": "Перамяшчэнне…",
+    "back": "Choose another time"
+  },
+  "started": {
+    "title": "This meeting has already started",
+    "body": "It can no longer be changed or cancelled online. Contact {host} if you need something."
+  },
+  "invalidLink": {
+    "title": "This link isn't valid",
+    "body": "The link to change this booking is wrong or has been replaced. Use the link in your latest confirmation email.",
+    "bookNew": "Book a new time"
+  },
+  "errors": {
+    "title": "Something didn't work",
+    "notFoundTitle": "Старонку запісу не знойдзена",
+    "notFound": "Check the link you were given. The booking page may have been removed.",
+    "validation": "Some details aren't valid. Check what you entered and try again.",
+    "slotTaken": "That time was just taken. Pick another time.",
+    "rateLimited": "Занадта шмат спроб. Пачакайце хвіліну і паспрабуйце яшчэ раз.",
+    "unavailable": "Booking is temporarily unavailable. Try again later.",
+    "invalidToken": "This link isn't valid. Use the link in your latest confirmation email.",
+    "bookingCancelled": "This booking was already cancelled.",
+    "bookingStarted": "This meeting has already started and can no longer be changed.",
+    "unreachable": "Couldn't reach the booking service. Check your connection and try again.",
+    "generic": "Нешта пайшло не так. Паспрабуйце зноў.",
+    "retry": "Паспрабаваць зноў"
+  },
+  "notices": {
+    "rescheduled": "Your meeting has been moved.",
+    "slotTakenRefreshed": "That time was just taken. The available times are updated."
+  }
+}

@@ -1,0 +1,20 @@
+@import "@weldsuite/ui/globals.css";
+@import "@fontsource-variable/inter";
+
+/* Tailwind finds class names by scanning this folder, minus what .gitignore
+   lists. The image build (rust/Dockerfile) has no .gitignore, so the server
+   build would also scan the client build's output in dist/, make different
+   CSS, and link a stylesheet under a hash the client never wrote. */
+@source not "./dist";
+
+body {
+  font-family: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* The booking page's accent colour, set on the page as --accent-color. */
+.accent-fill {
+  background-color: var(--accent-color, var(--primary));
+  color: var(--accent-contrast, var(--primary-foreground));
+}

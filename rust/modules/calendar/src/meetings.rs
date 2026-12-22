@@ -11,7 +11,7 @@ use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::MEETING_UPDATED;
 use weldsuite_db::{PgPool, orm};
-use weldsuite_events::EntityEvent;
+use weldsuite_events::{EntityEvent, EventContext};
 use weldsuite_schema::tenant::meetings;
 
 use crate::access::row_json;
@@ -33,6 +33,15 @@ pub(crate) struct MeetingChange {
 /// `publishMeetingChanges`: one `meeting:updated` per change, with the status
 /// change when there is one.
 pub(crate) fn publish_changes(state: &CalendarState, caller: &Caller, changes: &[MeetingChange]) {
+    publish_changes_as(state, &caller.events, changes);
+}
+
+/// [`publish_changes`] for any actor (a guest of the booking portal).
+pub(crate) fn publish_changes_as(
+    state: &CalendarState,
+    actor: &EventContext,
+    changes: &[MeetingChange],
+) {
     let events = changes
         .iter()
         .map(|m| {
@@ -59,7 +68,7 @@ pub(crate) fn publish_changes(state: &CalendarState, caller: &Caller, changes: &
             }
         })
         .collect();
-    caller.publish_all(state, events);
+    crate::publish_all_as(state, actor, events);
 }
 
 fn email_of(attendee: &Value) -> String {

@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "title": "Book a time",
+    "pageTitle": "{name} · Book a time"
+  },
+  "home": {
+    "title": "Book a time",
+    "description": "Open the booking link you were given to pick a time. A booking link looks like {example}."
+  },
+  "loading": "Ladataan…",
+  "info": {
+    "minutes": "{minutes} min",
+    "hours": "{hours} h",
+    "hoursMinutes": "{hours} h {minutes} min",
+    "durationLabel": "Kesto",
+    "locationLabel": "Sijainti",
+    "timezoneLabel": "Aikavyöhyke"
+  },
+  "location": {
+    "weldmeet": "WeldMeet video call",
+    "video": "Videopuhelu",
+    "phone": "Puhelu",
+    "inPerson": "Paikan päällä",
+    "other": "See the invitation"
+  },
+  "calendar": {
+    "label": "Valitse päivämäärä",
+    "hint": "Use the arrow keys to move between days, and Enter to choose one.",
+    "previousMonth": "Edellinen kuukausi",
+    "nextMonth": "Ensi kuussa",
+    "unavailable": "{date}, not available",
+    "today": "{date}, today",
+    "noTimesLeft": "No times left"
+  },
+  "timezone": {
+    "label": "Aikavyöhyke",
+    "yours": "Your time zone",
+    "hint": "Times are shown in this time zone."
+  },
+  "slots": {
+    "heading": "Available times on {date}",
+    "pickDate": "Select a date to see the available times.",
+    "none": "No available times on this day. Pick another date.",
+    "loading": "Loading the available times…",
+    "loadFailed": "Couldn't load the available times.",
+    "timeFormat": "Time format",
+    "format12": "12h",
+    "format24": "24h",
+    "current": "Nykyinen",
+    "pickLabel": "{time}, {date}",
+    "announce": "{count} times available on {date}."
+  },
+  "details": {
+    "heading": "Enter your details",
+    "selectedTime": "Your meeting",
+    "change": "Change time",
+    "nameLabel": "Nimesi",
+    "emailLabel": "Sähköpostiosoite",
+    "emailHint": "The confirmation is sent to this address.",
+    "selectPlaceholder": "Valitse…",
+    "notesLabel": "Lisämuistiinpanot",
+    "notesHint": "Share anything that helps the host prepare.",
+    "guestsLabel": "Vieraat",
+    "guestsHint": "Add up to {max} guests by email address. They get an invitation too.",
+    "guestPlaceholder": "vieras@example.com",
+    "addGuest": "Lisää vieras",
+    "removeGuest": "Poista {email}",
+    "guestsAdded": "Guests added",
+    "required": "pakollinen",
+    "back": "Takaisin",
+    "confirm": "Aikatauluta kokous",
+    "confirming": "Scheduling…",
+    "errorLabel": "Virhe",
+    "nameRequired": "Enter your name.",
+    "nameTooLong": "Your name can be at most 255 characters.",
+    "emailRequired": "Anna sähköpostiosoitteesi.",
+    "emailInvalid": "Enter an email address like name@example.com.",
+    "emailTooLong": "Your email address can be at most 255 characters.",
+    "answerRequired": "Answer this question.",
+    "answerInvalid": "Valitse jokin vaihtoehdoista.",
+    "answerTooLong": "Your answer can be at most 2000 characters.",
+    "notesTooLong": "Your notes can be at most 2000 characters.",
+    "guestInvalid": "Enter the guest's email address like name@example.com.",
+    "guestDuplicate": "That guest is already on the list.",
+    "guestsTooMany": "You can add at most {max} guests."
+  },
+  "confirmed": {
+    "badge": "Vahvistettu",
+    "title": "This meeting is scheduled",
+    "rescheduledTitle": "This meeting is rescheduled",
+    "defaultMessage": "We've sent a calendar invitation with the details to {email}.",
+    "rescheduledMessage": "We've sent an updated calendar invitation to {email}.",
+    "emailFailed": "Your booking is confirmed, but we couldn't send the confirmation email. Keep the details below, or contact {host} if you need them again.",
+    "emailPartial": "Your booking is confirmed, but some invitation emails couldn't be delivered.",
+    "what": "Mitä",
+    "when": "Milloin",
+    "who": "Kenelle",
+    "where": "Missä",
+    "hostBadge": "Isäntä",
+    "guestBadge": "Vieras",
+    "joinMeeting": "Join the meeting",
+    "manageNote": "To change or cancel this booking later, use the link in your confirmation email.",
+    "changePrompt": "Need to make a change?",
+    "reschedule": "Aikatauluta uudelleen",
+    "cancel": "Peruuta",
+    "or": "tai",
+    "addToCalendar": "Add to calendar",
+    "googleCalendar": "Google Kalenteri",
+    "downloadIcs": "Download .ics file",
+    "bookedWith": "Booked with {host}",
+    "joinLine": "Join: {url}"
+  },
+  "cancel": {
+    "confirmTitle": "Perutaanko tämä kokous?",
+    "confirmBody": "This can't be undone. {host} will be told.",
+    "reasonLabel": "Syy (valinnainen)",
+    "reasonTooLong": "Your reason can be at most 2000 characters.",
+    "yes": "Yes, cancel the meeting",
+    "keep": "Säilytä",
+    "cancelling": "Cancelling…",
+    "badge": "Peruutettu",
+    "title": "This meeting is cancelled",
+    "body": "We've let {host} know.",
+    "emailFailed": "The meeting is cancelled, but we couldn't send the cancellation email.",
+    "bookAgain": "Book another time"
+  },
+  "reschedule": {
+    "pickNew": "Pick a new time for your meeting",
+    "keepCurrent": "Keep current time",
+    "confirmTitle": "Move your meeting?",
+    "currentTime": "Current time",
+    "newTime": "New time",
+    "confirm": "Confirm new time",
+    "rescheduling": "Siirretään…",
+    "back": "Choose another time"
+  },
+  "started": {
+    "title": "This meeting has already started",
+    "body": "It can no longer be changed or cancelled online. Contact {host} if you need something."
+  },
+  "invalidLink": {
+    "title": "This link isn't valid",
+    "body": "The link to change this booking is wrong or has been replaced. Use the link in your latest confirmation email.",
+    "bookNew": "Book a new time"
+  },
+  "errors": {
+    "title": "Something didn't work",
+    "notFoundTitle": "Ajanvaraussivua ei löytynyt",
+    "notFound": "Check the link you were given. The booking page may have been removed.",
+    "validation": "Some details aren't valid. Check what you entered and try again.",
+    "slotTaken": "That time was just taken. Pick another time.",
+    "rateLimited": "Liian monta yritystä. Odota minuutti ja yritä uudelleen.",
+    "unavailable": "Booking is temporarily unavailable. Try again later.",
+    "invalidToken": "This link isn't valid. Use the link in your latest confirmation email.",
+    "bookingCancelled": "This booking was already cancelled.",
+    "bookingStarted": "This meeting has already started and can no longer be changed.",
+    "unreachable": "Couldn't reach the booking service. Check your connection and try again.",
+    "generic": "Jokin meni vikaan. Yritä uudelleen.",
+    "retry": "Yritä uudelleen"
+  },
+  "notices": {
+    "rescheduled": "Your meeting has been moved.",
+    "slotTakenRefreshed": "That time was just taken. The available times are updated."
+  }
+}

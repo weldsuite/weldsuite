@@ -155,6 +155,29 @@ impl MailContext {
             cache: state.cache.clone(),
         }
     }
+
+    /// A batch for the public booking routes, which have no member behind
+    /// them: the workspace's tenant database and its Clerk org id come from
+    /// the booking link, the env and bindings from the state.
+    pub(crate) fn public(state: &CalendarState, db: PgPool, clerk_org_id: String) -> Self {
+        let env = |name: &str| {
+            state
+                .env
+                .get(name)
+                .map(|value| value.trim().to_owned())
+                .filter(|value| !value.is_empty())
+        };
+        Self {
+            db,
+            clerk_org_id,
+            environment: env("ENVIRONMENT"),
+            app_url: env("APP_URL"),
+            from_override: env("SYSTEM_EMAIL_FROM"),
+            bindings: state.outbound.clone(),
+            master: state.master.clone(),
+            cache: state.cache.clone(),
+        }
+    }
 }
 
 /// `nextIcsSequence()`: seconds since the epoch, so every revision of an
@@ -281,10 +304,10 @@ pub(crate) async fn workspace_language(db: &PgPool) -> Option<String> {
 }
 
 /// WeldSuite's own sending address for system mail.
-const SYSTEM_SENDER: &str = "notifications@mail.weldsuite.eu";
+pub(crate) const SYSTEM_SENDER: &str = "notifications@mail.weldsuite.eu";
 
 /// `getPlatformUrl(environment)`.
-fn platform_url(environment: Option<&str>) -> &'static str {
+pub(crate) fn platform_url(environment: Option<&str>) -> &'static str {
     match environment {
         Some("development") => "http://localhost:3000",
         Some("test") => "https://app.test.weldsuite.eu",
@@ -294,7 +317,7 @@ fn platform_url(environment: Option<&str>) -> &'static str {
 }
 
 /// `encodeURIComponent`.
-fn encode_component(value: &str) -> String {
+pub(crate) fn encode_component(value: &str) -> String {
     use std::fmt::Write as _;
     let mut out = String::with_capacity(value.len());
     for byte in value.bytes() {

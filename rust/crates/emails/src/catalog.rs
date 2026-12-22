@@ -54,6 +54,22 @@ const TEMPLATE_FILES: &[(&str, &str)] = &[
         include_str!("../../../catalogs/emails/templates/billing.wallet.json"),
     ),
     (
+        "booking.cancelled",
+        include_str!("../../../catalogs/emails/templates/booking.cancelled.json"),
+    ),
+    (
+        "booking.confirmed",
+        include_str!("../../../catalogs/emails/templates/booking.confirmed.json"),
+    ),
+    (
+        "booking.guest",
+        include_str!("../../../catalogs/emails/templates/booking.guest.json"),
+    ),
+    (
+        "booking.rescheduled",
+        include_str!("../../../catalogs/emails/templates/booking.rescheduled.json"),
+    ),
+    (
         "calendar.event.cancel",
         include_str!("../../../catalogs/emails/templates/calendar.event.cancel.json"),
     ),

@@ -5,6 +5,7 @@
 
 use serde::Deserialize;
 use serde_json::Value;
+use weldsuite_emails::booking::{BookingEmail, BookingKind, BookingLocation};
 use weldsuite_emails::calendar::{CalendarEventEmail, CalendarEventKind};
 use weldsuite_emails::commerce::{
     ApprovalDecided, ApprovalRequested, BuyerInvitation, OrderConfirmation, OrderConfirmationLine,
@@ -22,8 +23,8 @@ use weldsuite_emails::reach::{AccessApproved, AccessRejected, ApprovedLimits};
 use weldsuite_emails::sign::{SignCompleted, SignRequest};
 use weldsuite_emails::workspace::{WorkspaceExport, WorkspaceInvitation};
 use weldsuite_emails::{
-    EmailBrand, EmailLocale, EndTime, RenderedEmail, ai, auth, billing, calendar, commerce, desk,
-    flow, forms, hr, meet, panel, panel_monitor, portal, reach, sign, workspace,
+    EmailBrand, EmailLocale, EndTime, RenderedEmail, ai, auth, billing, booking, calendar,
+    commerce, desk, flow, forms, hr, meet, panel, panel_monitor, portal, reach, sign, workspace,
 };
 
 #[derive(Deserialize)]
@@ -238,6 +239,7 @@ fn render(case: &Case) -> RenderedEmail {
             &s(p, "url"),
         ),
         "calendar.event" => calendar::event(locale, &brand, &calendar_props(p)),
+        "booking" => booking::booking(locale, &brand, &booking_props(p)),
         "desk.report" => desk::report(locale, &brand, &desk_report_props(p)),
         "portal.sign-in" => portal::sign_in(
             locale,
@@ -677,6 +679,39 @@ fn calendar_props(p: &Value) -> CalendarEventEmail {
         all_day: p["allDay"].as_bool().unwrap_or(false),
         meeting_url: opt("meetingUrl"),
         event_url: opt("eventUrl"),
+    }
+}
+
+/// A preview's `BookingEmailProps`.
+fn booking_props(p: &Value) -> BookingEmail {
+    let opt = |key: &str| p[key].as_str().map(str::to_owned);
+    let kind = match p["kind"].as_str() {
+        Some("rescheduled") => BookingKind::Rescheduled,
+        Some("cancelled") => BookingKind::Cancelled,
+        Some("guest") => BookingKind::Guest,
+        _ => BookingKind::Confirmed,
+    };
+    let location = match p["location"]["type"].as_str() {
+        Some("video") => Some(BookingLocation::Video {
+            join_url: p["location"]["joinUrl"].as_str().map(str::to_owned),
+        }),
+        Some("phone") => Some(BookingLocation::Phone(s(&p["location"], "value"))),
+        Some("in-person") => Some(BookingLocation::InPerson(s(&p["location"], "value"))),
+        _ => None,
+    };
+    BookingEmail {
+        kind,
+        booker_name: s(p, "bookerName"),
+        booking_page_name: s(p, "bookingPageName"),
+        workspace_name: s(p, "workspaceName"),
+        host_name: opt("hostName"),
+        start: millis(&p["startTime"]).unwrap_or_default(),
+        end: millis(&p["endTime"]).unwrap_or_default(),
+        timezone: opt("timezone"),
+        location,
+        confirmation_message: opt("confirmationMessage"),
+        reschedule_url: opt("rescheduleUrl"),
+        cancel_url: opt("cancelUrl"),
     }
 }
 

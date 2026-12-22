@@ -53,7 +53,7 @@ import { createElement } from 'react';
 import type { EmailBrand } from '../packages/core/emails/src/brand';
 import { EmailLayout } from '../packages/core/emails/src/components/layout';
 import type { EmailTemplate } from '../packages/core/emails/src/define';
-import { formatDate, formatTime, formatWhen } from '../packages/core/emails/src/format';
+import { formatDate, formatTime, formatTimeRange, formatWhen } from '../packages/core/emails/src/format';
 import { EMAIL_LOCALES, HAND_KEPT_EMAIL_LOCALES, emailStrings, fill, type EmailLocale } from '../packages/core/emails/src/i18n';
 import { renderEmail, renderHtml, renderTemplate } from '../packages/core/emails/src/render';
 import { formatReportNumber } from '../packages/core/emails/src/templates/desk/report';
@@ -763,6 +763,7 @@ const SPECS: Spec[] = [
   deskReportSpec(),
   flowDigestSpec(),
   ...calendarSpecs(),
+  ...bookingSpecs(),
   ...panelMonitorSpecs(),
 ];
 
@@ -1084,6 +1085,75 @@ function calendarSpecs(): Spec[] {
       meetingUrl: meetingUrl(f),
       eventUrl: f.has('event_url') ? S('event_url') : null,
     }),
+  }));
+}
+
+/**
+ * The booking portal's mail (`booking`), one export per kind (`booking.<kind>`):
+ * `confirmed`, `rescheduled`, `cancelled` to the person who booked, `guest` to
+ * the guests they added. The branches are where the meeting happens (`video`,
+ * `phone`, `in_person`: at most one), the video join button (`join`, with
+ * `video`), the host's note (`message`, confirmed only) and the signed
+ * reschedule / cancel links (`links`, confirmed and rescheduled; without them
+ * the mail says to reply instead). The date and the time range are written by
+ * Rust (`weldsuite_emails::booking`), as is the host line: "{contact}
+ * ({workspace})" when the host is a person, else the workspace's name.
+ */
+function bookingSpecs(): Spec[] {
+  const END = '2001-02-03T13:00:00.000Z';
+  const LOCATIONS = ['video', 'phone', 'in_person'];
+  const kinds: Array<{ kind: 'confirmed' | 'rescheduled' | 'cancelled' | 'guest'; flags: string[] }> = [
+    { kind: 'confirmed', flags: [...LOCATIONS, 'join', 'message', 'links'] },
+    { kind: 'rescheduled', flags: [...LOCATIONS, 'join', 'links'] },
+    { kind: 'cancelled', flags: [] },
+    { kind: 'guest', flags: [...LOCATIONS, 'join'] },
+  ];
+  return kinds.map(({ kind, flags }) => ({
+    id: 'booking',
+    name: `booking.${kind}`,
+    flags,
+    fields: [
+      'booker_name',
+      'page_name',
+      'workspace_name',
+      'host',
+      'contact',
+      'date',
+      'time',
+      'location_value',
+      'join_url',
+      'message',
+      'reschedule_url',
+      'cancel_url',
+    ],
+    multiline: ['message'],
+    // At most one place; a join button only for a video call.
+    exclude: (f) => LOCATIONS.filter((flag) => f.has(flag)).length > 1 || (f.has('join') && !f.has('video')),
+    texts: (locale) => ({
+      [`${S('contact')} (${S('workspace_name')})`]: S('host'),
+      [formatDate(SAMPLE_DATE, locale, 'UTC')]: S('date'),
+      [formatTimeRange(SAMPLE_DATE, END, locale, 'UTC')]: S('time'),
+    }),
+    props: (f) => {
+      let location: unknown = null;
+      if (f.has('video')) location = { type: 'video', joinUrl: f.has('join') ? S('join_url') : null };
+      else if (f.has('phone')) location = { type: 'phone', value: S('location_value') };
+      else if (f.has('in_person')) location = { type: 'in-person', value: S('location_value') };
+      return {
+        kind,
+        bookerName: S('booker_name'),
+        bookingPageName: S('page_name'),
+        workspaceName: S('workspace_name'),
+        hostName: S('contact'),
+        startTime: SAMPLE_DATE,
+        endTime: END,
+        timezone: 'UTC',
+        location,
+        confirmationMessage: f.has('message') ? S('message') : null,
+        rescheduleUrl: f.has('links') ? S('reschedule_url') : null,
+        cancelUrl: f.has('links') ? S('cancel_url') : null,
+      };
+    },
   }));
 }
 
