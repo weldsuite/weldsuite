@@ -11586,6 +11586,7 @@ dependencies = [
  "weldsuite-auth",
  "weldsuite-bound-domain",
  "weldsuite-catalogs",
+ "weldsuite-chat-domain",
  "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-desk-domain",

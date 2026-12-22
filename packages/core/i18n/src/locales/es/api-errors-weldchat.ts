@@ -4,4 +4,9 @@ export const apiErrors: Record<string, string> = {
   "This clip already has a transcript": "Este clip ya tiene una transcripción",
   "This clip is already being transcribed": "Este clip ya se está transcribiendo",
   "This clip's file is not stored in this workspace": "El archivo de este clip no está guardado en este espacio de trabajo",
+  'Only a channel admin can add members': 'Solo un administrador del canal puede añadir miembros',
+  'Thread parent message not found in this channel': 'No se encontró el mensaje principal del hilo en este canal',
+  'You cannot join this channel': 'No puedes unirte a este canal',
+  'messageId is required': 'messageId es obligatorio',
+  'type must be public or private': 'type debe ser public o private',
 };

@@ -24,7 +24,7 @@ pub mod text;
 
 pub use access::{
     Can, can_access_channel, can_access_message, get_channel_role, is_channel_moderator,
-    unreadable_record_chat_ids,
+    listed_channels, unreadable_record_chat_ids,
 };
 pub use publish::Realtime;
 

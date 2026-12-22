@@ -38,6 +38,7 @@ mod books;
 mod bound;
 mod calendar;
 mod chat;
+mod chat_access;
 mod connect;
 mod crm;
 mod crud;
