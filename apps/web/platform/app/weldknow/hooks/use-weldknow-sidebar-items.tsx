@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { FileText, Folder } from 'lucide-react';
+import { FileText, Folder, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { isApiError } from '@weldsuite/api-client';
 import { useCan } from '@weldsuite/permissions/react';
@@ -7,6 +7,7 @@ import { useCreateIntent } from '@/hooks/use-create-intent';
 import type { MenuGroupProps, MenuItemProps } from '@/components/app-sidebar-layout';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { getTranslations } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n/provider';
 import { usePathname, useRouter } from '@/lib/router';
 import {
   useAddKnowledgeFavorite,
@@ -60,11 +61,13 @@ export function useWeldknowSidebarItems(isActive: boolean): {
   menuGroups: MenuGroupProps[];
   dialogs: React.ReactNode;
 } {
+  const { t: tAll } = useI18n();
   const t = getTranslations('weldknow');
   const router = useRouter();
   const pathname = usePathname();
   const canCreate = useCan('knowledge:create');
   const canDelete = useCan('knowledge:delete');
+  const canUpdate = useCan('knowledge:update');
   const canRead = useCan('knowledge:read');
   const enabled = isActive && canRead;
 
@@ -303,9 +306,19 @@ export function useWeldknowSidebarItems(isActive: boolean): {
       customContent: <KnowledgeSpaceTree {...treeProps} spaces={spaces} />,
     });
 
+    // Only someone who may restore a page has a use for the trash.
+    if (canUpdate) {
+      groups.push({
+        group: tAll.navigation.moduleSidebar.groups.general,
+        items: [
+          { title: t.sidebar.trash, href: '/weldknow/trash', icon: Trash2, isActive: pathname === '/weldknow/trash' },
+        ],
+      });
+    }
+
     return groups;
   }, [
-    isActive, t, favorites, canCreate, canDelete, spaces, personalSpaces, treesBySpace, spacesLoading,
+    isActive, t, tAll, pathname, favorites, canCreate, canDelete, canUpdate, spaces, personalSpaces, treesBySpace, spacesLoading,
     treeLoading, activePageId, favoritePageIds, expandedSpaces, expandedPages, toggleSpace, togglePage,
     openCreateSpace, handleCreatePage, handleToggleFavorite,
   ]);

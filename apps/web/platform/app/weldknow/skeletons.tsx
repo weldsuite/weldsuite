@@ -1,4 +1,8 @@
-import { ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
+import {
+  DashboardPageSkeleton,
+  ListSkeleton,
+  ScreenSkeleton,
+} from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 
 /*
@@ -29,6 +33,17 @@ export function WeldKnowPageSkeleton() {
           </div>
         </div>
       </div>
+    </ScreenSkeleton>
+  );
+}
+
+/** The trash (`/weldknow/trash`): the title, then a row per deleted page. */
+export function WeldKnowTrashSkeleton() {
+  return (
+    <ScreenSkeleton>
+      <DashboardPageSkeleton contentClassName="max-w-3xl" actions={0}>
+        <ListSkeleton rows={4} avatar={false} meta={false} />
+      </DashboardPageSkeleton>
     </ScreenSkeleton>
   );
 }
