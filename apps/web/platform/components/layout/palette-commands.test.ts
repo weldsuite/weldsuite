@@ -464,3 +464,13 @@ describe('Create action matching', () => {
     expect(ids('e-mail')).toEqual(['create:email']);
   });
 });
+
+describe('settingsCommands custom objects', () => {
+  const hrefs = (canManageObjects: boolean) =>
+    settingsCommands(en, new Set(), { canManageObjects }).map((command) => command.href);
+
+  it('offers the custom objects page only to who may define objects', () => {
+    expect(hrefs(true)).toContain('/settings/custom-objects');
+    expect(hrefs(false)).not.toContain('/settings/custom-objects');
+  });
+});

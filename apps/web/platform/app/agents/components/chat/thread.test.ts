@@ -25,8 +25,8 @@ describe('buildThread', () => {
       questions: [{ question, answer: null }],
       approvals: [{ approvalId: 'apr_1', toolName: 'create_ticket' }],
       steps: [
-        { name: 'list_tickets', failed: false },
-        { name: 'create_task', failed: true },
+        { name: 'list_tickets', state: 'done' },
+        { name: 'create_task', state: 'failed' },
       ],
     });
   });
@@ -101,7 +101,7 @@ describe('buildThread', () => {
       ]),
     ]);
     expect(reply).toMatchObject({
-      steps: [{ name: 'list_people', failed: false }],
+      steps: [{ name: 'list_people', state: 'done' }],
       delegations: [
         { agent: 'Researcher', task: 'Find invoices', report: null },
         { agent: 'Writer', task: 'Draft a mail', report: 'Drafted.' },
@@ -147,7 +147,7 @@ describe('readInvocations', () => {
         { toolName: 'ask_user', state: 'error', args: {}, result: { error: 'Invalid question' } },
       ]),
     ]);
-    expect(reply).toMatchObject({ steps: [{ name: 'ask_user', failed: true }] });
+    expect(reply).toMatchObject({ steps: [{ name: 'ask_user', state: 'failed' }] });
   });
 });
 

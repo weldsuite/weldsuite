@@ -300,16 +300,3 @@ export function FlowProjectCanvasSkeleton() {
     </ScreenSkeleton>
   );
 }
-
-/** The calendar tab (`.../calendar`): a bordered panel. */
-export function FlowProjectCalendarSkeleton() {
-  return (
-    <ScreenSkeleton className="px-3 md:px-4">
-      <div className="flex flex-col items-center gap-3 rounded-lg border p-12">
-        <Skeleton className="size-12" />
-        <Skeleton className="h-5 w-40" />
-        <Skeleton className="h-4 w-64 max-w-full" />
-      </div>
-    </ScreenSkeleton>
-  );
-}

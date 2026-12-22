@@ -129,7 +129,7 @@ pub fn route_permission(method: &Method, route: Option<&str>) -> Option<&'static
 }
 
 /// `ROUTE_PERMISSIONS`: method, route, the permission it pins.
-const ROUTE_PERMISSIONS: [(&str, &str, &str); 30] = [
+const ROUTE_PERMISSIONS: [(&str, &str, &str); 33] = [
     ("POST", "/v1/reach/campaigns", "reach_campaigns:create"),
     (
         "POST",
@@ -178,6 +178,24 @@ const ROUTE_PERMISSIONS: [(&str, &str, &str); 30] = [
         "DELETE",
         "/v1/reach/suppressions/:id",
         "reach_settings:update",
+    ),
+    // Record chats (ADR CHAT-003): what WeldChat's own routes check. Following
+    // a chat (which may create it) and reading it take `channels:read`,
+    // writing `messages:create`.
+    (
+        "POST",
+        "/v1/record-chats/:recordType/:recordId/open",
+        "channels:read",
+    ),
+    (
+        "GET",
+        "/v1/record-chats/:recordType/:recordId/messages",
+        "channels:read",
+    ),
+    (
+        "POST",
+        "/v1/record-chats/:recordType/:recordId/messages",
+        "messages:create",
     ),
     // WeldPanel: a query only reads; projects and people have read
     // permissions of their own, as in the app.

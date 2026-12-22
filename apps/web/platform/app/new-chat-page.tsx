@@ -225,8 +225,9 @@ function ChatSession() {
                     <ChatVisualActionsProvider ask={isBusy ? undefined : askAboutVisual}>
                       {messages.map((m) => {
                         if (m.role === 'user') return <UserMessage key={m.id}>{m.content}</UserMessage>;
-                        if (m.content) return <AssistantMessage key={m.id} content={m.content} />;
-                        return isSending && m === lastMessage ? <TypingIndicator key={m.id} /> : null;
+                        const streaming = isSending && m === lastMessage;
+                        if (m.content) return <AssistantMessage key={m.id} content={m.content} streaming={streaming} />;
+                        return streaming ? <TypingIndicator key={m.id} /> : null;
                       })}
                     </ChatVisualActionsProvider>
                   )}

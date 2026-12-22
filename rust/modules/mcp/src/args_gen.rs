@@ -2651,6 +2651,54 @@ pub(crate) fn args(tool: &str) -> Option<&'static Z> {
             Keys::Strip,
         )),
         "delete_chat_draft" => Some(&Z::Obj(&[("id", Z::Str(&[]))], Keys::Strip)),
+        "search_record_chats" => Some(&Z::Obj(
+            &[
+                (
+                    "filter",
+                    Z::Opt(&Z::Enum(&["following", "unread", "mentions", "all"], None)),
+                ),
+                ("type", Z::Opt(&Z::Str(&[]))),
+                ("search", Z::Opt(&Z::Str(&[S::Max(200, None)]))),
+                ("cursor", Z::Opt(&Z::Str(&[]))),
+                (
+                    "limit",
+                    Z::Def(
+                        &Z::CoerceNum(&[N::Min(1.0, true, None), N::Max(100.0, true, None)]),
+                        "25",
+                    ),
+                ),
+            ],
+            Keys::Strip,
+        )),
+        "get_record_chat" | "open_record_chat" => Some(&Z::Obj(
+            &[("recordType", Z::Str(&[])), ("recordId", Z::Str(&[]))],
+            Keys::Strip,
+        )),
+        "search_record_chat_messages" => Some(&Z::Obj(
+            &[
+                ("recordType", Z::Str(&[])),
+                ("recordId", Z::Str(&[])),
+                ("parentId", Z::Opt(&Z::Str(&[]))),
+                ("cursor", Z::Opt(&Z::Str(&[]))),
+                (
+                    "limit",
+                    Z::Def(
+                        &Z::CoerceNum(&[N::Min(1.0, true, None), N::Max(100.0, true, None)]),
+                        "25",
+                    ),
+                ),
+            ],
+            Keys::Strip,
+        )),
+        "send_record_chat_message" => Some(&Z::Obj(
+            &[
+                ("recordType", Z::Str(&[])),
+                ("recordId", Z::Str(&[])),
+                ("body", Z::Str(&[S::Min(1, None)])),
+                ("parentId", Z::Opt(&Z::Str(&[]))),
+            ],
+            Keys::Strip,
+        )),
         "search_chat_messages" => Some(&Z::Obj(
             &[
                 ("search", Z::Opt(&Z::Str(&[]))),

@@ -1,7 +1,5 @@
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
-import { Input } from '@weldsuite/ui/components/input';
-import { toast } from 'sonner';
 import { useState } from 'react';
 import { Tag } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
@@ -9,10 +7,8 @@ import { isFeatureAvailable } from '@/lib/edition';
 import { getTranslations } from '@/lib/i18n';
 import { StartPickingButton } from '@/app/weldstash/pick-lists/components/start-picking-button';
 import { CreateLabelsDialog } from '@/app/weldstash/shipping/components/create-labels-dialog';
-import {
-  useAssignWeldstashPickList,
-  useWeldstashPickList,
-} from '@/hooks/queries/use-weldstash-queries';
+import { useWeldstashPickList } from '@/hooks/queries/use-weldstash-queries';
+import { PickListAssign } from './pick-list-assign';
 import {
   SimpleObjectPanel,
   SectionHeader,
@@ -27,8 +23,6 @@ export function PickListPanel(props: Readonly<ObjectPanelComponentProps>) {
   const { id } = props;
   const { data, isLoading, error } = useWeldstashPickList(id);
   const list = data?.data;
-  const assign = useAssignWeldstashPickList();
-  const [assignee, setAssignee] = useState('');
   const { can } = usePermissions();
   const tl = getTranslations('weldstash').shipping;
   const [labelsOpen, setLabelsOpen] = useState(false);
@@ -67,28 +61,8 @@ export function PickListPanel(props: Readonly<ObjectPanelComponentProps>) {
         list ? (
           <div className="space-y-4 px-4 pb-4">
             <StartPickingButton pickListId={list.id} status={list.status} size="default" />
-            {list.status === 'pending' || list.status === 'assigned' ? (
-              <div className="flex gap-2">
-                <Input
-                  placeholder={t.labelAssignee}
-                  value={assignee}
-                  onChange={(e) => setAssignee(e.target.value)}
-                />
-                <Button
-                  size="sm"
-                  onClick={() =>
-                    assign.mutate(
-                      { id: list.id, assignedTo: assignee || null },
-                      {
-                        onSuccess: () => toast.success(t.toastAssigned),
-                        onError: (err) => toast.error((err as Error).message),
-                      },
-                    )
-                  }
-                >
-                  {tp.assign}
-                </Button>
-              </div>
+            {(list.status === 'pending' || list.status === 'assigned') && can('weldstash:picklists:update') ? (
+              <PickListAssign key={list.id} pickListId={list.id} assignedTo={list.assignedTo ?? ''} />
             ) : null}
             {showLabels ? (
               <div className="space-y-2">

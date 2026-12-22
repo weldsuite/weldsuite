@@ -354,6 +354,62 @@ async fn the_stream_is_plain_text_and_ends_with_the_whole_reply() {
 }
 
 #[tokio::test]
+async fn the_stream_shows_each_tool_as_it_runs() {
+    let Some(tenant) = tenant() else { return };
+    let fake = FakeProvider::new()
+        .reply_tool_call("list_projects", &json!({}))
+        .reply_tool_call("search_help", &json!({ "query": "new project" }))
+        .reply_text("You have no projects.");
+    let router = app(
+        tenant,
+        Some(Ai::fake(config(), fake)),
+        &["agents:read", "weldagent:use", "projects:read"],
+    );
+    let (status, text, _) = post(&router, "/ai/chat/stream", &hello()).await;
+    assert_eq!(status, StatusCode::OK, "{text}");
+    // Marker, blank, marker, ...: the steps are the odd pieces between separators.
+    let pieces: Vec<&str> = text.split('\u{1e}').collect();
+    let steps: Vec<Value> = pieces
+        .iter()
+        .filter_map(|piece| piece.strip_prefix("tool:"))
+        .map(json_of)
+        .collect();
+    let seen: Vec<(&str, &str)> = steps
+        .iter()
+        .map(|step| {
+            (
+                step["name"].as_str().unwrap_or_default(),
+                step["state"].as_str().unwrap_or_default(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        seen,
+        [
+            ("list_projects", "running"),
+            ("list_projects", "done"),
+            ("search_help", "running"),
+            ("search_help", "done"),
+        ],
+        "{text}"
+    );
+    assert_eq!(steps[0]["id"], steps[1]["id"]);
+    assert_eq!(steps[2]["detail"], "new project");
+    assert!(text.ends_with("You have no projects."), "{text}");
+}
+
+#[tokio::test]
+async fn tools_without_an_answer_still_get_the_apology() {
+    let Some(tenant) = tenant() else { return };
+    let fake = FakeProvider::new()
+        .reply_tool_call("search_help", &json!({ "query": "x" }))
+        .reply_text("");
+    let router = app(tenant, Some(Ai::fake(config(), fake)), &USE);
+    let (_, text, _) = post(&router, "/ai/chat/stream", &hello()).await;
+    assert!(text.ends_with(super::persona::FALLBACK_TEXT), "{text}");
+}
+
+#[tokio::test]
 async fn an_empty_stream_becomes_an_apology() {
     let Some(tenant) = tenant() else { return };
     let fake = FakeProvider::new().reply_text("");

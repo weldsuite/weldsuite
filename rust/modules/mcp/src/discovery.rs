@@ -296,6 +296,7 @@ fn app_words(scope: &str) -> &'static str {
         "webhooks" | "workflows" => "connect weldconnect automation",
         "domains" | "dns" => "host weldhost",
         "presentations" => "weldslides",
+        "messages" => "weldchat chat",
         "panel" => "weldpanel product analytics",
         "analytics" => "weldinsights insights kpi dashboard numbers crm mail stash forms sign",
         "merge_security" => "merge weldmerge security code",
