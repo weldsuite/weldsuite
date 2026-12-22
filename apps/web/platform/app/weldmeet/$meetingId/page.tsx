@@ -183,6 +183,11 @@ function buildTranscriptionActions(
   };
 }
 
+/** The action, or nothing for someone who may not take it. */
+function onlyIf<T>(allowed: boolean, action: T): T | undefined {
+  return allowed ? action : undefined;
+}
+
 function buildHeaderMenuActions({
   t,
   shareUrl,
@@ -542,7 +547,7 @@ export default function MeetingDetailPage() {
       )}
       enableWeldAgent
       layout="full-width"
-      onDelete={canManage ? async (id) => {
+      onDelete={onlyIf(canManage, async (id: string) => {
         try {
           await deleteMeeting(id);
           return { success: true };
@@ -552,7 +557,7 @@ export default function MeetingDetailPage() {
             error: err instanceof Error && err.message ? err.message : t.meetingDetailPage.meetingDeleteFailed,
           };
         }
-      } : undefined}
+      })}
       deleteSuccessMessage={t.meetingDetailPage.meetingDeleted}
       deleteRedirectUrl={listUrl}
       backUrl={listUrl}
@@ -572,18 +577,16 @@ export default function MeetingDetailPage() {
             ? () => setDeleteRecordingOpen(true)
             : undefined,
         hasRecording: hasRecording && hasTranscript,
-        onRename: canManage
-          ? () => {
-              setRenameDraft(meeting.title);
-              setRenameOpen(true);
-            }
-          : undefined,
+        onRename: onlyIf(canManage, () => {
+          setRenameDraft(meeting.title);
+          setRenameOpen(true);
+        }),
         onScheduleAgain: () => {
           void navigate({ to: '/weldmeet/new', search: { from: meetingId } });
         },
       })}
       headerActions={headerActions.length > 0 ? headerActions : undefined}
-      onTitleChange={canManage ? (title) => updateMeeting({ id: meetingId, data: { title } }) : undefined}
+      onTitleChange={onlyIf(canManage, (title: string) => updateMeeting({ id: meetingId, data: { title } }))}
       titleLabel={t.meetingDetailPage.renameMeeting.placeholder}
       renderSidebar={hasChat && showChat ? () => (
         <ChatHistorySidebar t={t} meetingId={meetingId} onClose={() => setShowChat(false)} />
