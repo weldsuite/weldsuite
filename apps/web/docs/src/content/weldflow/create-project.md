@@ -24,6 +24,16 @@ A new project starts with the status **Planning**, and you are its owner and pro
 
 ---
 
+## Create a project from a template
+
+A template is a project saved to be used again: its phases, tasks, milestones, deliverables, open risks and control settings. To save one, open a project's menu in the WeldFlow sidebar and click **Save as template**.
+
+To use it, pick it under **Start from** when you create a project, then enter the **Project name** and **Start date**, choose who takes each role (or leave a role empty) and click **Create project**. **Start from** shows once there is a template, also when you turn an approved [project request](/weldflow/portfolio) into a project.
+
+Rename, share or delete templates under **Settings → Apps → WeldFlow**. See [WeldFlow settings](/weldflow/settings#project-templates).
+
+---
+
 ## Find your way in a project
 
 A project opens on its **Tasks** tab. The other tabs give you other views of the same work: **Gantt**, **Pipeline**, **Workload**, **Files**, **Documents**, **Timesheet** and more. The [WeldFlow overview](/weldflow) lists what each tab holds.

@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
   pending: false,
+  fromTemplate: vi.fn(),
 }));
 const i18n = { language: 'en', t: en, format: interpolate, plural: () => '' };
 
@@ -31,6 +32,21 @@ vi.mock('@/hooks/queries/use-flow-portfolio-queries', () => ({
   useConvertProjectRequest: () => ({ mutateAsync: mocks.mutateAsync }),
 }));
 vi.mock('sonner', () => ({ toast: { success: mocks.toastSuccess, error: mocks.toastError } }));
+
+vi.mock('@/hooks/queries/use-project-closing-queries', () => ({
+  useCreateProjectFromTemplate: () => ({ mutateAsync: mocks.fromTemplate }),
+}));
+// Each is tested on its own; here only what the dialog does with what they give back.
+vi.mock('@/app/weldflow/components/template-picker', () => ({
+  TemplatePicker: ({ onChange }: { onChange: (id: string) => void }) => (
+    <button type="button" onClick={() => onChange('tpl_1')}>pick-template</button>
+  ),
+}));
+vi.mock('@/app/weldflow/components/template-project-form', () => ({
+  TemplateProjectForm: ({ onSubmit }: { onSubmit: (input: { name: string; startDate: string }) => Promise<void> }) => (
+    <button type="button" onClick={() => void onSubmit({ name: 'Portal', startDate: '2026-03-10' })}>use-template</button>
+  ),
+}));
 
 import { CreateProjectDialog, RequestFormDialog } from './request-dialogs';
 
@@ -278,6 +294,18 @@ describe('CreateProjectDialog', () => {
     expect(mocks.mutateAsync).toHaveBeenCalledWith({ id: 'req_1', input: { projectId: 'p_1' } });
     expect(mocks.invalidate).toHaveBeenCalled();
     expect(mocks.toastSuccess).toHaveBeenCalledWith(cp.done);
+  });
+
+  it('creates from a template and converts the request with that project', async () => {
+    mocks.fromTemplate.mockResolvedValue({ data: { project: { id: 'p_2' } } });
+    mocks.mutateAsync.mockResolvedValue({});
+    const { user, onClose } = setup();
+    await user.click(screen.getByRole('button', { name: 'pick-template' }));
+    await user.click(screen.getByRole('button', { name: 'use-template' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(mocks.fromTemplate).toHaveBeenCalledWith({ id: 'tpl_1', data: { name: 'Portal', startDate: '2026-03-10' } });
+    expect(mocks.mutateAsync).toHaveBeenCalledWith({ id: 'req_1', input: { projectId: 'p_2' } });
+    expect(mocks.projectsCreate).not.toHaveBeenCalled();
   });
 
   it('leaves the dates out when they are empty', async () => {

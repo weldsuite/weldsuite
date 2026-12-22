@@ -38,6 +38,9 @@ import { MemberAvatar } from "@/components/member-avatar";
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { DeleteProjectDialog } from '../components/delete-project-dialog';
 import { BudgetFields } from '../components/budget-fields';
+import { TemplatePicker } from '../components/template-picker';
+import { TemplateProjectForm } from '../components/template-project-form';
+import { useCreateProjectFromTemplate } from '@/hooks/queries/use-project-closing-queries';
 import { budgetErrors, EMPTY_BUDGET, newProjectBudget } from '../lib/budget';
 import {
   Dialog,
@@ -216,6 +219,8 @@ export function AllProjectsClient({
   const [newProjectName, setNewProjectName] = useState("");
   const [newProjectPriority, setNewProjectPriority] = useState("medium");
   const [newBudget, setNewBudget] = useState(EMPTY_BUDGET);
+  const [templateId, setTemplateId] = useState('');
+  const createFromTemplate = useCreateProjectFromTemplate();
   const [selectedColor, setSelectedColor] = useState(coloredSquareColors[0].value);
   const [selectedIcon, setSelectedIcon] = useState<LucideIcon>(coloredSquareIcons[0].value);
   const [colorPopoverOpen, setColorPopoverOpen] = useState(false);
@@ -807,16 +812,37 @@ export function AllProjectsClient({
             setNewProjectName('');
             setNewProjectPriority('medium');
             setNewBudget(EMPTY_BUDGET);
+            setTemplateId('');
             setSelectedColor(coloredSquareColors[0].value);
             setSelectedIcon(coloredSquareIcons[0].value);
           }
           setShowAddDialog(open);
         }}
       >
-        <DialogContent className="sm:max-w-[460px]">
+        <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-[460px]">
           <DialogHeader>
             <DialogTitle>{t.allProjects.addDialogTitle}</DialogTitle>
           </DialogHeader>
+          <TemplatePicker value={templateId} onChange={setTemplateId} />
+          {templateId ? (
+            <TemplateProjectForm
+              key={templateId}
+              templateId={templateId}
+              defaultName={newProjectName}
+              onCancel={() => {
+                setShowAddDialog(false);
+                setTemplateId('');
+              }}
+              onSubmit={async (data) => {
+                await createFromTemplate.mutateAsync({ id: templateId, data });
+                setShowAddDialog(false);
+                setTemplateId('');
+                setNewProjectName('');
+                toast.success(t.allProjects.projectCreated);
+              }}
+            />
+          ) : (
+            <>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="project-name">{t.allProjects.nameLabel}</Label>
@@ -930,6 +956,8 @@ export function AllProjectsClient({
               {t.allProjects.createProject}
             </Button>
           </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
 
