@@ -259,6 +259,27 @@ describe('a row added to the table', () => {
     expect(formula(ctl, 9, 3)).toBe('SUM(D4:D9)');
   });
 
+  it('is in what reads the whole table, not in a total "so far" that stops at its own row', () => {
+    const ctl = make();
+    ctl.setInput(2, 5, 'So far');
+    ctl.setInput(2, 6, 'Share');
+    for (let row = 3; row <= 7; row++) {
+      ctl.setInput(row, 5, `=SUM($D$4:D${row + 1})`);
+      ctl.setInput(row, 6, `=D${row + 1}/SUM(D$4:D$8)`);
+    }
+    // A sum of its own next to the table, on the row of its last bill.
+    ctl.setInput(7, 8, '=SUM(D4:D8)');
+    ctl.select(cellSelection(8, 0));
+    ctl.insertDims('row', 'before');
+    ctl.setInput(8, 3, '1000');
+    expect(formula(ctl, 7, 5)).toBe('SUM($D$4:D8)');
+    expect(value(ctl, 7, 5)).toBe(240);
+    expect(formula(ctl, 3, 6)).toBe('D4/SUM(D$4:D$9)');
+    expect(formula(ctl, 7, 6)).toBe('D8/SUM(D$4:D$9)');
+    expect(formula(ctl, 7, 8)).toBe('SUM(D4:D9)');
+    expect(value(ctl, 9, 3)).toBe(1240);
+  });
+
   it('under the titles takes after the first bill, not the titles', () => {
     const ctl = make();
     ctl.select(cellSelection(2, 0));

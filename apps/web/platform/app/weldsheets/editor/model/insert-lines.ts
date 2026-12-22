@@ -1,5 +1,5 @@
-import { mapChartFormulas, rewriteRefs, type CellPatch, type Op, type Range } from '@weldsuite/sheets-engine';
-import { HEADER_SCAN, hasHeaderRow } from './rules';
+import { mapChartFormulas, rewriteRefs, type CellPatch, type Op, type Range, type RefToken } from '@weldsuite/sheets-engine';
+import { HEADER_SCAN, currentRegion, hasHeaderRow } from './rules';
 import type { SheetController } from './sheet-controller';
 import { isTotalRow, totalledFrom } from './totals';
 
@@ -97,7 +97,9 @@ export function likeNeighbour(ctl: SheetController, axis: Axis, at: number, coun
 /**
  * Rows added between the last row of a table and its total: the total, and
  * whatever else reads the table down to that last row (formulas on any
- * sheet, named ranges, charts, pivot tables), reads the new ones too.
+ * sheet, named ranges, charts, pivot tables), reads the new ones too. Not a
+ * running total in that last row: it reads down to its own row, and goes on
+ * doing so.
  */
 export function countedIn(ctl: SheetController, at: number, count: number): Op[] {
   const used = ctl.engine.usedRange(ctl.activeSheetId);
@@ -108,17 +110,23 @@ export function countedIn(ctl: SheetController, at: number, count: number): Op[]
   if (first === null) return [];
   const { workbook } = ctl.engine;
   const name = ctl.sheet.name.toLowerCase();
-  const follow = (formula: string, host: string) =>
+  const follow = (formula: string, host: string, stops?: (ref: RefToken) => boolean) =>
     rewriteRefs(formula, (ref) => {
       const reads = (ref.sheet ?? host).toLowerCase() === name && ref.kind === 'range' && ref.r2 === last && ref.r1 <= first;
-      return reads ? { ...ref, r2: last + count } : undefined;
+      return reads && !stops?.(ref) ? { ...ref, r2: last + count } : undefined;
     });
+  /** Whether a column's cell in the last row reads its own table "so far": `SUM(D$2:D5)` in row 5, but not `D5/SUM(D$2:D$5)`. */
+  const soFar = (col: number) => (ref: RefToken) => {
+    if (ref.absR2) return false;
+    const table = currentRegion(ctl, last, col);
+    return ref.c1 >= table.c1 && ref.c2 <= table.c2;
+  };
   const ops: Op[] = [];
   for (const sheet of workbook.sheets) {
     const cells: CellPatch[] = [];
     sheet.cells.forEach((row, col, cell) => {
       if (cell.f === undefined) return;
-      const f = follow(cell.f, sheet.name);
+      const f = follow(cell.f, sheet.name, sheet.id === ctl.activeSheetId && row === last ? soFar(col) : undefined);
       if (f !== cell.f) cells.push([row, col, { f }]);
     });
     if (cells.length) ops.push({ type: 'setCells', sheetId: sheet.id, cells });

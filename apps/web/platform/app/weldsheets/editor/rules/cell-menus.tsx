@@ -67,6 +67,60 @@ const keepKeys = (e: KeyboardEvent) => {
   if (LIST_KEYS.has(e.key)) e.stopPropagation();
 };
 
+/** No row of the list is highlighted. Not empty: the list would then highlight its first row, a sort, by itself. */
+const NO_ROW = 'none';
+
+/**
+ * The highlighted row of a filter menu, while the keyboard is in its search
+ * box too. There Enter picks a row only after the arrows went to it: not the
+ * one that was highlighted when the menu opened (it sorts the column), nor
+ * the one the pointer is on.
+ */
+function useSearchedList(below: string | null, above: string) {
+  const [highlighted, setHighlighted] = useState('');
+  const byArrows = useRef(false);
+  const leave = () => {
+    byArrows.current = false;
+    setHighlighted(NO_ROW);
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return;
+    switch (e.key) {
+      case 'Home':
+      case 'End':
+        e.stopPropagation();
+        break;
+      case 'Enter':
+        if (!byArrows.current) e.stopPropagation();
+        break;
+      case 'ArrowDown':
+      case 'ArrowUp': {
+        // The first arrow goes to the row next to the box; the list takes it from there.
+        if (byArrows.current) break;
+        e.preventDefault();
+        const next = e.key === 'ArrowDown' ? below : above;
+        if (next === null) break;
+        byArrows.current = true;
+        setHighlighted(next);
+        break;
+      }
+      default:
+        leave();
+    }
+  };
+  return {
+    list: {
+      value: highlighted,
+      onValueChange: setHighlighted,
+      onPointerMove: () => {
+        byArrows.current = false;
+      },
+    },
+    box: { onFocus: leave, onKeyDown },
+    leave,
+  };
+}
+
 /** The menu of a filter column: sort, filter by condition, filter by values. */
 export function FilterMenu({ controller, col, rect, onClose }: { controller: SheetController; col: number; rect: Rect; onClose: () => void }) {
   const { t, format } = useI18n();
@@ -82,6 +136,7 @@ export function FilterMenu({ controller, col, rect, onClose }: { controller: She
   const needle = search.trim().toLowerCase();
   const matching = needle ? values.filter((v) => label(v.key, v.label).toLowerCase().includes(needle)) : values;
   const shown = matching.slice(0, MAX_VALUES);
+  const { list, box, leave } = useSearchedList(matching.length > 0 ? 'all' : null, 'sort-desc');
 
   const sort = (descending: boolean) => {
     const problem = sortByColumn(controller, col, descending);
@@ -127,7 +182,7 @@ export function FilterMenu({ controller, col, rect, onClose }: { controller: She
 
   return (
     <CellPopover rect={rect} onClose={onClose} align="start" className="flex max-h-(--radix-popover-content-available-height) w-72 flex-col p-0">
-      <Command shouldFilter={false} className="min-h-0 flex-1 outline-none">
+      <Command shouldFilter={false} className="min-h-0 flex-1 outline-none" {...list}>
         <CommandList className="max-h-none outline-none">
           <CommandGroup>
             <CommandItem value="sort-asc" onSelect={() => sort(false)}>
@@ -148,7 +203,7 @@ export function FilterMenu({ controller, col, rect, onClose }: { controller: She
           <CommandSeparator />
           <CommandGroup heading={tf.byValues}>
             <div className="px-2 pb-1">
-              {/* Arrows and Enter go on to the list below; Home and End stay in the box. */}
+              {/* The arrows go on to the rows around it; Home and End stay in the box. */}
               <Input
                 type="search"
                 // The browser draws the cross that empties it: light in dark mode.
@@ -156,10 +211,11 @@ export function FilterMenu({ controller, col, rect, onClose }: { controller: She
                 placeholder={tf.search}
                 aria-label={tf.search}
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Home' || e.key === 'End') e.stopPropagation();
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  leave();
                 }}
+                {...box}
               />
             </div>
             {matching.length > 0 && (
