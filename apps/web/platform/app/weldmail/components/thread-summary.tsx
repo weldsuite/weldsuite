@@ -94,9 +94,9 @@ export function ThreadSummary({
           </div>
         </div>
         {/* Spoken only for a summary somebody asked for. */}
-        <span role="status" className="sr-only">
+        <output className="sr-only">
           {regenerate.isPending ? t.mail.ai.threadSummaryBusy : ''}
-        </span>
+        </output>
         <CollapsibleContent aria-busy={busy}>
           {text ? (
             <p

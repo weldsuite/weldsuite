@@ -52,6 +52,7 @@ describe('ThreadSummary', () => {
     renderWithProviders(<ThreadSummary messages={messages} account={{ aiSettings: null }} />);
     expect(await screen.findByText('First.')).toBeInTheDocument();
     expect(state.threadSummary).toHaveBeenCalledExactlyOnceWith({ messageId: 'msg_4' });
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
 
     await user.click(screen.getByRole('button', { name: 'Summarize again' }));
     expect(await screen.findByText('Second.')).toBeInTheDocument();
