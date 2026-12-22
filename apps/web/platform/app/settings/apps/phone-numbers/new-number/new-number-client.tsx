@@ -96,6 +96,71 @@ function orderedMessage(status: string, t: { orderedActive: string; orderedPendi
   return t.orderedOrdering;
 }
 
+interface SummaryFooterProps {
+  group: NumberGroup | null;
+  isFirst: boolean;
+  isLast: boolean;
+  /** Continue was pressed before the step had what it needs. */
+  blocked: boolean;
+  canManage: boolean;
+  isPaying: boolean;
+  /** The confirm step's form, which the pay button sends. */
+  formId: string;
+  onContinue: () => void;
+  onBack: () => void;
+}
+
+/** The bottom of the purchase summary: what is charged now, then the button that goes on or pays, and the way back. */
+function SummaryFooter({
+  group,
+  isFirst,
+  isLast,
+  blocked,
+  canManage,
+  isPaying,
+  formId,
+  onContinue,
+  onBack,
+}: Readonly<SummaryFooterProps>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber;
+  return (
+    <div className="space-y-4">
+      {group ? <ChargedNow group={group} /> : null}
+      {blocked && !isLast ? (
+        <p id="step-blocked" role="alert" className="text-sm text-destructive">
+          {t.nav.incomplete}
+        </p>
+      ) : null}
+      <div className="space-y-3">
+        {isLast && group ? (
+          <PayButton
+            formId={formId}
+            isPaying={isPaying}
+            canPay={canManage}
+            firstChargeTokens={group.firstChargeTokens}
+          />
+        ) : (
+          <Button
+            type="button"
+            size="lg"
+            className="w-full shadow-none"
+            disabled={!canManage}
+            aria-describedby={blocked ? 'step-blocked' : undefined}
+            onClick={onContinue}
+          >
+            {t.nav.continue}
+          </Button>
+        )}
+        {isFirst ? null : (
+          <Button type="button" variant="outline" className="w-full shadow-none" onClick={onBack}>
+            {t.nav.back}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 interface NewNumberClientProps {
   isConfigured: boolean;
 }
@@ -446,45 +511,17 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
   ) : null;
 
   const footer = (
-    <div className="space-y-4">
-      {group ? <ChargedNow group={group} /> : null}
-      {blocked && !isLast ? (
-        <p id="step-blocked" role="alert" className="text-sm text-destructive">
-          {t.nav.incomplete}
-        </p>
-      ) : null}
-      <div className="space-y-3">
-        {isLast && group ? (
-          <PayButton
-            formId={confirmFormId}
-            isPaying={isPaying}
-            canPay={canManage}
-            firstChargeTokens={group.firstChargeTokens}
-          />
-        ) : (
-          <Button
-            type="button"
-            size="lg"
-            className="w-full shadow-none"
-            disabled={!canManage}
-            aria-describedby={blocked ? 'step-blocked' : undefined}
-            onClick={handleContinue}
-          >
-            {t.nav.continue}
-          </Button>
-        )}
-        {step === 'number' ? null : (
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full shadow-none"
-            onClick={() => goTo(previousStep(steps, step))}
-          >
-            {t.nav.back}
-          </Button>
-        )}
-      </div>
-    </div>
+    <SummaryFooter
+      group={group}
+      isFirst={step === 'number'}
+      isLast={isLast}
+      blocked={blocked}
+      canManage={canManage}
+      isPaying={isPaying}
+      formId={confirmFormId}
+      onContinue={handleContinue}
+      onBack={() => goTo(previousStep(steps, step))}
+    />
   );
 
   return (
