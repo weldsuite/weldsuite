@@ -2791,6 +2791,43 @@ export const settings = {
           dkim: 'DKIM',
           dmarc: 'DMARC (aanbevolen)',
         },
+        weldHost: {
+          publish: 'Records toevoegen in WeldHost',
+          hint:
+            'WeldHost beheert de DNS van dit domein, dus WeldMail kan de ontbrekende records voor u toevoegen. Records die er al staan, worden niet gewijzigd.',
+          waiting:
+            'De records staan in WeldHost. Het kan tot een uur duren voordat ze overal worden gevonden, controleer het later dus opnieuw.',
+          noPermission:
+            'WeldHost beheert de DNS van dit domein. Voeg deze records toe bij het domein in WeldHost, of vraag iemand die daar DNS-records mag wijzigen om ze vanaf deze pagina toe te voegen.',
+          statusAdded: 'Toegevoegd, wacht op DNS',
+          statusConflict: 'Conflict',
+          statusHeld: 'In de wacht',
+          statusFailed: 'Niet toegevoegd',
+          open: 'Openen in WeldHost',
+          notesTitle: 'Een aantal records vraagt uw aandacht',
+          notes: {
+            mx:
+              'Mail voor dit domein gaat nu naar {found} en WeldMail heeft dat zo gelaten. Wilt u de mail in WeldMail ontvangen, verwijder dan de bestaande MX-records in WeldHost en voeg de records opnieuw toe.',
+            spf:
+              'Dit domein heeft al een SPF-record: {found}. Een domein kan er maar één hebben. Pas het in WeldHost aan zodat het ook {term} bevat en controleer de DNS daarna opnieuw.',
+            other:
+              'Er staat een ander record in de weg op {name}: {found}. Verwijder het in WeldHost als u het niet meer nodig heeft en voeg de records daarna opnieuw toe.',
+            held:
+              'Het SPF-record wacht zolang mail voor dit domein naar {found} gaat. Op zichzelf zou het mail die via die provider wordt verstuurd verdacht maken.',
+            locked:
+              'Er staat een vergrendeld record in WeldHost in de weg: {found}. Reden van de vergrendeling: {reason}',
+            weldReach:
+              'WeldReach beheert deze records van dit domein, dus WeldMail kan zijn eigen records niet toevoegen: {records}. Gebruik een ander domein voor mailboxen, of koppel dit domein eerst los van WeldReach.',
+            failed:
+              'Deze records konden niet worden toegevoegd: {records}. De DNS-server antwoordde: {message}',
+          },
+          messages: {
+            added:
+              'Records toegevoegd in WeldHost. Het kan tot een uur duren voordat ze worden gevonden.',
+            needsAttention: 'Niet elk record kon worden toegevoegd',
+            failed: 'DNS-records toevoegen mislukt',
+          },
+        },
         catchAll: 'Catch-all',
         catchAllHint: 'Ontvang mail voor elk adres op dit domein dat geen geregistreerde mailbox is.',
         mailbox: 'Catch-all mailbox',
