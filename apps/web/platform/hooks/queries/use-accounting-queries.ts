@@ -463,7 +463,7 @@ export function useCreateTaxRate() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: Record<string, unknown>) => accountingApi.createTaxRate(data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: accountingKeys.taxRates.all }); },
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: accountingKeys.taxRates.all }); },
   });
 }
 
@@ -471,7 +471,7 @@ export function useUpdateTaxRate() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) => accountingApi.updateTaxRate(id, data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: accountingKeys.taxRates.all }); },
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: accountingKeys.taxRates.all }); },
   });
 }
 
@@ -479,7 +479,7 @@ export function useDeleteTaxRate() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => accountingApi.deleteTaxRate(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: accountingKeys.taxRates.all }); },
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: accountingKeys.taxRates.all }); },
   });
 }
 

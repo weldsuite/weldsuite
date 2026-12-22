@@ -21,6 +21,51 @@ function isInUse(err: unknown): boolean {
   return typeof err === 'object' && err !== null && (err as { status?: number }).status === 400;
 }
 
+type TaxRateTexts = ReturnType<typeof useI18n>['t']['weldbooksUs']['setup']['taxRates'];
+
+function taxRateColumns(tr: TaxRateTexts): ListTableColumn<TaxRate>[] {
+  const typeLabel = (type: string) => {
+    if (type === 'sales') return tr.typeSales;
+    return type === 'purchase' ? tr.typePurchase : tr.typeBoth;
+  };
+
+  return [
+    {
+      id: 'name',
+      header: tr.colName,
+      width: 'min-w-[200px] flex-1',
+      cell: (rate) => (
+        <div className={cn('flex min-w-0 items-center gap-2', rate.isActive === false && 'opacity-60')}>
+          <RowTitle>{rate.name}</RowTitle>
+          {rate.isDefault ? <StatusChip tone="gray">{tr.defaultChip}</StatusChip> : null}
+        </div>
+      ),
+    },
+    {
+      id: 'rate',
+      header: tr.colRate,
+      width: 'w-[110px]',
+      cell: (rate) => <RowText>{`${Number(rate.rate)}%`}</RowText>,
+    },
+    {
+      id: 'type',
+      header: tr.colType,
+      width: 'w-[170px]',
+      cell: (rate) => <RowText>{typeLabel(rate.type)}</RowText>,
+    },
+    {
+      id: 'status',
+      header: tr.colStatus,
+      width: 'w-[110px]',
+      cell: (rate) => (
+        <StatusChip tone={rate.isActive === false ? 'gray' : 'green'}>
+          {rate.isActive === false ? tr.inactive : tr.active}
+        </StatusChip>
+      ),
+    },
+  ];
+}
+
 /**
  * The entity's tax rates: a tab of Settings → Apps → WeldBooks, for every jurisdiction but US sales tax (which
  * keeps its rates per jurisdiction). A rate that is on a booking can't be deleted, only deactivated.
@@ -74,46 +119,7 @@ export default function TaxRatesPage() {
     }
   };
 
-  const typeLabel = (type: string) => {
-    if (type === 'sales') return tr.typeSales;
-    return type === 'purchase' ? tr.typePurchase : tr.typeBoth;
-  };
-
-  const columns: ListTableColumn<TaxRate>[] = [
-    {
-      id: 'name',
-      header: tr.colName,
-      width: 'min-w-[200px] flex-1',
-      cell: (rate) => (
-        <div className={cn('flex min-w-0 items-center gap-2', rate.isActive === false && 'opacity-60')}>
-          <RowTitle>{rate.name}</RowTitle>
-          {rate.isDefault ? <StatusChip tone="gray">{tr.defaultChip}</StatusChip> : null}
-        </div>
-      ),
-    },
-    {
-      id: 'rate',
-      header: tr.colRate,
-      width: 'w-[110px]',
-      cell: (rate) => <RowText>{`${Number(rate.rate)}%`}</RowText>,
-    },
-    {
-      id: 'type',
-      header: tr.colType,
-      width: 'w-[170px]',
-      cell: (rate) => <RowText>{typeLabel(rate.type)}</RowText>,
-    },
-    {
-      id: 'status',
-      header: tr.colStatus,
-      width: 'w-[110px]',
-      cell: (rate) => (
-        <StatusChip tone={rate.isActive === false ? 'gray' : 'green'}>
-          {rate.isActive === false ? tr.inactive : tr.active}
-        </StatusChip>
-      ),
-    },
-  ];
+  const columns = useMemo(() => taxRateColumns(tr), [tr]);
 
   const actions: ListTableAction<TaxRate>[] = [
     {
