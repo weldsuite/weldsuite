@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 import { format, isValid, parse } from 'date-fns';
@@ -11,10 +11,14 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
+import type { InstantiateTemplateInput } from '@weldsuite/app-api-client/domains/project-closing';
 import type { ProjectRequest } from '@weldsuite/app-api-client/domains/flow-portfolio';
 import { useI18n } from '@/lib/i18n/provider';
 import { formatMediumDate, useDateLocale } from '@/lib/i18n/date-locale';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { useCreateProjectFromTemplate } from '@/hooks/queries/use-project-closing-queries';
+import { TemplatePicker } from '@/app/weldflow/components/template-picker';
+import { TemplateProjectForm } from '@/app/weldflow/components/template-project-form';
 import { useConvertProjectRequest, useCreateProjectRequest, useUpdateProjectRequest } from '@/hooks/queries/use-flow-portfolio-queries';
 import { projectKeys } from '@/hooks/queries/use-projects-queries';
 import { AMOUNT, amount, needsText, parseNeededSkills } from '../_lib/intake';
@@ -169,37 +173,61 @@ export function CreateProjectDialog({ request, onClose }: Readonly<{ request: Pr
   const queryClient = useQueryClient();
   // The project made for this request: a retry after a failed convert must reuse it.
   const createdRef = useRef<{ requestId: string; projectId: string } | null>(null);
+  const createFromTemplate = useCreateProjectFromTemplate();
+  const [templateId, setTemplateId] = useState('');
   const form = useForm<ProjectValues>({ resolver: zodResolver(projectSchema), defaultValues: { name: '', startDate: '', endDate: '' } });
   useEffect(() => {
     if (request) form.reset({ name: request.title, startDate: request.desiredStart ?? '', endDate: request.desiredEnd ?? '' });
+    setTemplateId('');
   }, [request, form]);
+  /** Links the project made for this request; a retry after a failed link reuses it. */
+  const link = async (requestId: string, create: () => Promise<string>) => {
+    if (createdRef.current?.requestId !== requestId) {
+      createdRef.current = { requestId, projectId: await create() };
+      void queryClient.invalidateQueries({ queryKey: projectKeys.all });
+    }
+    await convert.mutateAsync({ id: requestId, input: { projectId: createdRef.current.projectId } });
+    createdRef.current = null;
+    toast.success(copy.done);
+    onClose();
+  };
+  const submitFromTemplate = async (data: InstantiateTemplateInput) => {
+    if (!request) return;
+    await link(request.id, async () => (await createFromTemplate.mutateAsync({ id: templateId, data })).data.project.id);
+  };
   const submit = form.handleSubmit(async (values) => {
     if (!request) return;
     try {
-      if (createdRef.current?.requestId !== request.id) {
+      await link(request.id, async () => {
         const created = await projects.create({
           name: values.name,
           ...(values.startDate ? { startDate: values.startDate } : {}),
           ...(values.endDate ? { endDate: values.endDate } : {}),
         });
-        createdRef.current = { requestId: request.id, projectId: created.data.id };
-        void queryClient.invalidateQueries({ queryKey: projectKeys.all });
-      }
-      await convert.mutateAsync({ id: request.id, input: { projectId: createdRef.current.projectId } });
-      createdRef.current = null;
-      toast.success(copy.done);
-      onClose();
+        return created.data.id;
+      });
     } catch {
       toast.error(t.flowPortfolio.common.saveFailed);
     }
   });
   return (
     <Dialog open={request !== null} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{format(copy.title, { code: request?.code ?? '' })}</DialogTitle>
           <DialogDescription>{copy.description}</DialogDescription>
         </DialogHeader>
+        {request ? <TemplatePicker value={templateId} onChange={setTemplateId} /> : null}
+        {request && templateId ? (
+          <TemplateProjectForm
+            key={templateId}
+            templateId={templateId}
+            defaultName={form.getValues('name')}
+            defaultStartDate={form.getValues('startDate')}
+            onSubmit={submitFromTemplate}
+            onCancel={onClose}
+          />
+        ) : (
         <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
           <div>
             <Label htmlFor="cp-name">{copy.name}</Label>
@@ -224,6 +252,7 @@ export function CreateProjectDialog({ request, onClose }: Readonly<{ request: Pr
             </Button>
           </DialogFooter>
         </form>
+        )}
       </DialogContent>
     </Dialog>
   );

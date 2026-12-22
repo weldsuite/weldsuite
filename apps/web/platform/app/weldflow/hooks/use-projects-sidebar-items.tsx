@@ -19,6 +19,9 @@ import { coloredSquareColorLabel, coloredSquareColors, coloredSquareIconLabel, c
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { DeleteProjectDialog } from '../components/delete-project-dialog';
 import { SaveTemplateDialog } from '../components/save-template-dialog';
+import { TemplatePicker } from '../components/template-picker';
+import { TemplateProjectForm } from '../components/template-project-form';
+import { useCreateProjectFromTemplate } from '@/hooks/queries/use-project-closing-queries';
 import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import {
   Popover,
@@ -104,6 +107,8 @@ export function useProjectsSidebarItems(isActive: boolean): {
   const [showAddProjectDialog, setShowAddProjectDialog] = React.useState(false);
   const [newProjectName, setNewProjectName] = React.useState('');
   const [isCreatingProject, setIsCreatingProject] = React.useState(false);
+  const [templateId, setTemplateId] = React.useState('');
+  const createFromTemplate = useCreateProjectFromTemplate();
   // Set synchronously so a second click (or Enter) that lands before React
   // re-renders with the disabled button cannot start a second create.
   const isCreatingProjectRef = React.useRef(false);
@@ -515,16 +520,39 @@ export function useProjectsSidebarItems(isActive: boolean): {
         onOpenChange={(open) => {
           if (!open) {
             setNewProjectName('');
+            setTemplateId('');
             setSelectedColor(coloredSquareColors[0].value);
             setSelectedIcon(coloredSquareIcons[0].value);
           }
           setShowAddProjectDialog(open);
         }}
       >
-        <DialogContent className="sm:max-w-[400px]">
+        <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-[400px]">
           <DialogHeader>
             <DialogTitle>{t.projects.sidebar.addProjectTitle}</DialogTitle>
           </DialogHeader>
+          <TemplatePicker value={templateId} onChange={setTemplateId} />
+          {templateId ? (
+            <TemplateProjectForm
+              key={templateId}
+              templateId={templateId}
+              defaultName={newProjectName}
+              onCancel={() => {
+                setShowAddProjectDialog(false);
+                setTemplateId('');
+              }}
+              onSubmit={async (data) => {
+                await createFromTemplate.mutateAsync({ id: templateId, data });
+                setShowAddProjectDialog(false);
+                setTemplateId('');
+                setNewProjectName('');
+                toast.success(t.projects.sidebar.projectCreated, {
+                  description: t.projects.sidebar.projectCreatedDescription.replace('{name}', data.name),
+                });
+              }}
+            />
+          ) : (
+            <>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="project-name">{t.projects.sidebar.nameLabel}</Label>
@@ -638,6 +666,8 @@ export function useProjectsSidebarItems(isActive: boolean): {
               {t.projects.sidebar.createProject}
             </Button>
           </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
 

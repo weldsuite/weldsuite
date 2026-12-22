@@ -341,6 +341,37 @@ export const flowClosing = {
 
   // ── Save as template ─────────────────────────────────────────────────────
   templates: {
+    use: {
+      startFrom: 'Start from',
+      blank: 'Blank project',
+      name: 'Project name',
+      start: 'Start date',
+      roles: 'Who takes each role',
+      nobody: 'Nobody yet',
+      create: 'Create project',
+      creating: 'Creating…',
+      failed: 'The project could not be created',
+      loadFailed: 'The template could not be loaded.',
+    },
+    manage: {
+      title: 'Project templates',
+      description: 'Saved from a project with Save as template. Pick one when you create a project.',
+      empty: 'No templates yet. Save one from a project’s menu in the WeldFlow sidebar.',
+      loadFailed: 'The templates could not be loaded.',
+      shared: 'Shared',
+      edit: 'Edit template',
+      editDescription: 'The name, description and who can use it. The contents stay as saved.',
+      save: 'Save',
+      updated: 'Template saved',
+      updateFailed: 'The template could not be saved',
+      delete: 'Delete template',
+      deleteTitle: 'Delete this template?',
+      deleteDescription: 'Projects already created from it stay as they are.',
+      deleted: 'Template deleted',
+      deleteFailed: 'The template could not be deleted',
+      tasks: { one: '{count} task', other: '{count} tasks' },
+      used: { one: 'Used for {count} project', other: 'Used for {count} projects' },
+    },
     saveDialog: {
       title: 'Save as template',
       description:

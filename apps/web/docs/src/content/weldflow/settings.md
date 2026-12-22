@@ -34,6 +34,7 @@ The **GitHub** section links a GitHub project to sync its issues; this sync isn'
 - **Due date**: when the project should be done.
 - **Appearance**: the color and icon in the sidebar.
 - **Custom fields**: the project fields your workspace added under **Settings → Custom Fields**.
+- **Budget**: the budget amount, currency and budgeted hours, saved with **Save budget**. See [Project finance](/weldflow/finance#set-the-budget).
 
 Changes are saved automatically. At the bottom, **Delete this project** removes the project. See [Create a project](/weldflow/create-project#delete-a-project).
 
@@ -85,6 +86,12 @@ Go to **Settings → Apps → WeldFlow**.
 **Schedule tasks in my calendar automatically** places new WeldFlow tasks in a free slot within your working hours in WeldCalendar. Turn it off to keep them out of your calendar unless you give them a start date. Tasks that were already placed automatically are then removed from your calendar.
 
 This setting is yours alone: it doesn't change anything for your colleagues.
+
+---
+
+## Project templates
+
+**Settings → Apps → WeldFlow** also lists the project templates you can use, if your role can manage them. Edit a template's name, description and whether it is shared with the workspace, or delete it. Projects already created from a template don't change. See [Create a project](/weldflow/create-project#create-a-project-from-a-template).
 
 ---
 

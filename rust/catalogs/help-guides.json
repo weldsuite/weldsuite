@@ -5868,6 +5868,11 @@
           "title": "Create the project"
         },
         {
+          "id": "create-a-project-from-a-template",
+          "text": "A template is a project saved to be used again: its phases, tasks, milestones, deliverables, open risks and control settings. To save one, open a project's menu in the WeldFlow sidebar and click **Save as template**.\n\nTo use it, pick it under **Start from** when you create a project, then enter the **Project name** and **Start date**, choose who takes each role (or leave a role empty) and click **Create project**. **Start from** shows once there is a template, also when you turn an approved [project request](/weldflow/portfolio) into a project.\n\nRename, share or delete templates under **Settings → Apps → WeldFlow**. See [WeldFlow settings](/weldflow/settings#project-templates).",
+          "title": "Create a project from a template"
+        },
+        {
           "id": "find-your-way-in-a-project",
           "text": "A project opens on its **Tasks** tab. The other tabs give you other views of the same work: **Gantt**, **Pipeline**, **Workload**, **Files**, **Documents**, **Timesheet** and more. The [WeldFlow overview](/weldflow) lists what each tab holds.\n\nMake the tab bar your own:\n\n- Drag a tab to move it, or right-click it and choose **Move Left** or **Move Right**.\n- Right-click a tab and choose **Hide page** to take it out of your tab bar. No data is lost.\n- To bring a hidden tab back, hover the tab bar, click **+** and pick it under **Add Page**.\n\nThese changes only affect your own view. A project admin can hide tabs for everyone, or per role, under **Settings → Tabs**. See [WeldFlow settings](/weldflow/settings).",
           "title": "Find your way in a project"
@@ -5952,6 +5957,11 @@
           "id": null,
           "text": "The **Finance** tab brings a project's costs together, from logged hours and from bills, purchases and expenses in other apps, and sets them against the budget and the work done.\n\nThe tab has four parts, switched with the buttons at the top: **Overview**, **Costs**, **Forecast** and **Invoicing**.\n\n**Who sees the amounts**\nAmounts are only shown to project managers and to people whose role has **See project finance figures**. Everyone else sees percentages only.",
           "title": null
+        },
+        {
+          "id": "set-the-budget",
+          "text": "Open the project's **Settings** and fill in the **Budget amount**, **Currency** and **Budgeted hours** under **Budget** on **General**, then click **Save budget**. Project managers and admins can do this. You can also fill them in under **All Projects** when you create a project.\n\nValues agreed in a [signed-off baseline](/weldflow/gantt#sign-off-the-baseline) are read-only there: they change only through an approved [change request](/weldflow/governance).",
+          "title": "Set the budget"
         },
         {
           "id": "where-the-costs-come-from",
@@ -6327,7 +6337,7 @@
         },
         {
           "id": "general",
-          "text": "- **Name** and **Description**: what the project is about.\n- **Status**: **Planning**, **Active**, **On Hold**, **Completed** or **Cancelled**.\n- **Priority**: **Low**, **Medium**, **High** or **Critical**.\n- **Due date**: when the project should be done.\n- **Appearance**: the color and icon in the sidebar.\n- **Custom fields**: the project fields your workspace added under **Settings → Custom Fields**.\n\nChanges are saved automatically. At the bottom, **Delete this project** removes the project. See [Create a project](/weldflow/create-project#delete-a-project).",
+          "text": "- **Name** and **Description**: what the project is about.\n- **Status**: **Planning**, **Active**, **On Hold**, **Completed** or **Cancelled**.\n- **Priority**: **Low**, **Medium**, **High** or **Critical**.\n- **Due date**: when the project should be done.\n- **Appearance**: the color and icon in the sidebar.\n- **Custom fields**: the project fields your workspace added under **Settings → Custom Fields**.\n- **Budget**: the budget amount, currency and budgeted hours, saved with **Save budget**. See [Project finance](/weldflow/finance#set-the-budget).\n\nChanges are saved automatically. At the bottom, **Delete this project** removes the project. See [Create a project](/weldflow/create-project#delete-a-project).",
           "title": "General"
         },
         {
@@ -6349,6 +6359,11 @@
           "id": "your-weld-flow-settings",
           "text": "Go to **Settings → Apps → WeldFlow**.\n\n**Schedule tasks in my calendar automatically** places new WeldFlow tasks in a free slot within your working hours in WeldCalendar. Turn it off to keep them out of your calendar unless you give them a start date. Tasks that were already placed automatically are then removed from your calendar.\n\nThis setting is yours alone: it doesn't change anything for your colleagues.",
           "title": "Your WeldFlow settings"
+        },
+        {
+          "id": "project-templates",
+          "text": "**Settings → Apps → WeldFlow** also lists the project templates you can use, if your role can manage them. Edit a template's name, description and whether it is shared with the workspace, or delete it. Projects already created from a template don't change. See [Create a project](/weldflow/create-project#create-a-project-from-a-template).",
+          "title": "Project templates"
         },
         {
           "id": "daily-task-digest",

@@ -64,6 +64,9 @@ export interface ApiProject {
   clientName?: string | null;
   /** Project custom field values (`{ [slug]: value }`); absent when none are set. */
   customFields?: Record<string, unknown> | null;
+  budgetedAmount?: string | null;
+  budgetedHours?: string | null;
+  budgetCurrency?: string | null;
   /** `projects.settings` (jsonb): per-feature keys such as `tabs`, `schedule`, `finance`. */
   settings?: Record<string, unknown> | null;
 }
@@ -621,6 +624,9 @@ export const projectsApi = {
     icon?: string;
     startDate?: string;
     endDate?: string;
+    budgetedAmount?: string;
+    budgetedHours?: string;
+    budgetCurrency?: string;
   }) => appApiPost<ApiProject>('/projects', data),
 
   update: (
@@ -634,6 +640,9 @@ export const projectsApi = {
       icon?: string;
       startDate?: string | null;
       endDate?: string | null;
+      budgetedAmount?: string | null;
+      budgetedHours?: string | null;
+      budgetCurrency?: string | null;
       /** The full set: a field left out is cleared. */
       customFields?: Record<string, unknown> | null;
     },

@@ -340,6 +340,37 @@ export const flowClosing = {
 
   // ── Opslaan als sjabloon ─────────────────────────────────────────────────
   templates: {
+    use: {
+      startFrom: 'Beginnen met',
+      blank: 'Leeg project',
+      name: 'Projectnaam',
+      start: 'Startdatum',
+      roles: 'Wie vervult elke rol',
+      nobody: 'Nog niemand',
+      create: 'Project aanmaken',
+      creating: 'Aanmaken…',
+      failed: 'Het project kon niet worden aangemaakt',
+      loadFailed: 'Het sjabloon kon niet worden geladen.',
+    },
+    manage: {
+      title: 'Projectsjablonen',
+      description: 'Opgeslagen vanuit een project met Opslaan als sjabloon. Kies er een bij het aanmaken van een project.',
+      empty: 'Nog geen sjablonen. Sla er een op via het menu van een project in de zijbalk van WeldFlow.',
+      loadFailed: 'De sjablonen konden niet worden geladen.',
+      shared: 'Gedeeld',
+      edit: 'Sjabloon bewerken',
+      editDescription: 'De naam, de beschrijving en wie het kan gebruiken. De inhoud blijft zoals opgeslagen.',
+      save: 'Opslaan',
+      updated: 'Sjabloon opgeslagen',
+      updateFailed: 'Het sjabloon kon niet worden opgeslagen',
+      delete: 'Sjabloon verwijderen',
+      deleteTitle: 'Dit sjabloon verwijderen?',
+      deleteDescription: 'Projecten die ermee zijn aangemaakt, blijven zoals ze zijn.',
+      deleted: 'Sjabloon verwijderd',
+      deleteFailed: 'Het sjabloon kon niet worden verwijderd',
+      tasks: { one: '{count} taak', other: '{count} taken' },
+      used: { one: 'Gebruikt voor {count} project', other: 'Gebruikt voor {count} projecten' },
+    },
     saveDialog: {
       title: 'Opslaan als sjabloon',
       description:

@@ -18,6 +18,23 @@ export const flowFinance = {
     percentOnly: 'Vous ne voyez que des pourcentages. Demandez les montants à un chef de projet ou à une personne ayant accès aux finances.',
     excluded: '{count} lignes de coût dans une autre devise que celle du projet sont exclues.',
   },
+  budget: {
+    title: 'Budget',
+    description: 'La base à laquelle l’onglet Finances compare les coûts et l’avancement.',
+    amount: 'Montant du budget',
+    currency: 'Devise',
+    hours: 'Heures budgétées',
+    invalid: 'Saisissez un nombre supérieur ou égal à zéro, avec deux décimales au plus.',
+    save: 'Enregistrer le budget',
+    saving: 'Enregistrement…',
+    saved: 'Budget enregistré',
+    saveFailed: 'Impossible d’enregistrer le budget',
+    loadFailed: 'Impossible de charger le budget.',
+    locked: 'Les valeurs convenues dans une référence ne changent que par une demande de modification approuvée.',
+    changeRequests: 'Voir les demandes de modification',
+    set: 'Définir un budget',
+  },
+
   sources: {
     time: 'Temps',
     bill: 'Facture fournisseur',

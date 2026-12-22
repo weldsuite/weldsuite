@@ -1,6 +1,6 @@
 /**
- * WeldFlow closing hooks: lessons learned, the close checklist and saving a
- * project as a template (project-management slice F).
+ * WeldFlow closing hooks: lessons learned, the close checklist and project
+ * templates (project-management slice F).
  *
  * Every query lives under `closingKeys.all`. `platformSyncMap` invalidates that
  * root for `project_lesson` and `project_template` events (the checklist counts
@@ -12,17 +12,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@weldsuite/api-client';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { dataEvents } from '@/lib/events/data-events';
 import { projectKeys } from '@/hooks/queries/use-projects-queries';
 import { raidKeys } from '@/hooks/queries/use-project-control-queries';
 import type {
   CloseChecklist,
   CreateLessonInput,
   HandoverInput,
+  InstantiateTemplateInput,
   Lesson,
+  ProjectTemplate,
   PublishLessonsInput,
   RequestCloseInput,
   TemplateFromProjectInput,
   UpdateLessonInput,
+  UpdateTemplateInput,
 } from '@weldsuite/app-api-client/domains/project-closing';
 
 export const closingKeys = {
@@ -31,7 +35,14 @@ export const closingKeys = {
   checklist: (projectId: string) => [...closingKeys.checklists(), projectId] as const,
   lessons: () => [...closingKeys.all, 'lessons'] as const,
   lessonList: (projectId: string) => [...closingKeys.lessons(), projectId] as const,
+  templates: () => [...closingKeys.all, 'templates'] as const,
+  templateList: () => [...closingKeys.templates(), 'list'] as const,
+  template: (id: string) => [...closingKeys.templates(), id] as const,
 };
+
+/** Rows per request: the most `GET /api/project-templates` returns. */
+const TEMPLATE_PAGE_SIZE = 100;
+const TEMPLATE_MAX_PAGES = 20;
 
 /** Rows per request: the most `GET /api/project-lessons` returns. */
 const LESSON_PAGE_SIZE = 100;
@@ -187,12 +198,91 @@ export function usePublishLessons() {
 // Templates
 // ---------------------------------------------------------------------------
 
+/** Every template this person may use: the shared ones and their own. */
+export function useProjectTemplates(enabled = true) {
+  const { projectClosing } = useAppApi();
+
+  return useQuery({
+    queryKey: closingKeys.templateList(),
+    queryFn: async () => {
+      const templates: ProjectTemplate[] = [];
+      let cursor: string | undefined;
+      for (let page = 0; page < TEMPLATE_MAX_PAGES; page += 1) {
+        const res = await projectClosing.listTemplates({ limit: TEMPLATE_PAGE_SIZE, cursor });
+        templates.push(...res.data);
+        cursor = res.pagination.cursor ?? undefined;
+        if (!res.pagination.hasMore || !cursor) break;
+      }
+      return templates;
+    },
+    enabled,
+    retry: retryUnlessClientError,
+  });
+}
+
+/** One template with its blueprint (the roles to fill). */
+export function useProjectTemplate(id: string) {
+  const { projectClosing } = useAppApi();
+
+  return useQuery({
+    queryKey: closingKeys.template(id),
+    queryFn: () => projectClosing.getTemplate(id),
+    select: (res) => res.data,
+    enabled: !!id,
+    retry: retryUnlessClientError,
+  });
+}
+
 /** "Save as template": a blueprint built from a project. */
 export function useSaveProjectAsTemplate() {
   const { projectClosing } = useAppApi();
+  const qc = useQueryClient();
 
   return useMutation({
     mutationFn: (input: { projectId: string; data: TemplateFromProjectInput }) =>
       projectClosing.saveProjectAsTemplate(input.projectId, input.data),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: closingKeys.templates() });
+    },
+  });
+}
+
+export function useUpdateProjectTemplate() {
+  const { projectClosing } = useAppApi();
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: { id: string; data: UpdateTemplateInput }) => projectClosing.updateTemplate(input.id, input.data),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: closingKeys.templates() });
+    },
+  });
+}
+
+export function useDeleteProjectTemplate() {
+  const { projectClosing } = useAppApi();
+  const qc = useQueryClient();
+
+  return useMutation<void, Error, string>({
+    mutationFn: (id) => projectClosing.deleteTemplate(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: closingKeys.templates() });
+    },
+  });
+}
+
+/** The whole project from a template, in one step. */
+export function useCreateProjectFromTemplate() {
+  const { projectClosing } = useAppApi();
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: { id: string; data: InstantiateTemplateInput }) =>
+      projectClosing.createProjectFromTemplate(input.id, input.data),
+    onSuccess: () => {
+      dataEvents.emitProjectsChanged();
+      void qc.invalidateQueries({ queryKey: projectKeys.all });
+      void qc.invalidateQueries({ queryKey: closingKeys.templates() });
+    },
   });
 }

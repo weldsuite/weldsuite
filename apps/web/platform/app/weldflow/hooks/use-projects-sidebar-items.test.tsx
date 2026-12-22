@@ -56,6 +56,24 @@ vi.mock('@/lib/events/data-events', () => ({ useDataEvent: () => {} }));
 vi.mock('@weldsuite/realtime/react', () => ({ useTopic: () => {} }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
+const templates = vi.hoisted(() => ({ create: vi.fn() }));
+vi.mock('@/hooks/queries/use-project-closing-queries', () => ({
+  useCreateProjectFromTemplate: () => ({ mutateAsync: templates.create }),
+}));
+vi.mock('../components/template-picker', () => ({
+  TemplatePicker: ({ onChange }: { onChange: (id: string) => void }) => (
+    <button type="button" onClick={() => onChange('tpl_1')}>pick-template</button>
+  ),
+}));
+vi.mock('../components/template-project-form', () => ({
+  TemplateProjectForm: ({ onSubmit, onCancel }: { onSubmit: (input: { name: string }) => Promise<void>; onCancel: () => void }) => (
+    <>
+      <button type="button" onClick={() => void onSubmit({ name: 'Portal' })}>use-template</button>
+      <button type="button" onClick={onCancel}>leave-template</button>
+    </>
+  ),
+}));
+
 import { useProjectsSidebarItems } from './use-projects-sidebar-items';
 
 function Harness() {
@@ -152,6 +170,26 @@ describe('useProjectsSidebarItems: create project dialog', () => {
     });
 
     expect(api.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('creates from a picked template instead, and closes from its form too', async () => {
+    templates.create.mockResolvedValue({});
+    render(<Harness />);
+    await act(async () => {});
+
+    fireEvent.click(screen.getByText('open-add-project'));
+    fireEvent.click(screen.getByText('pick-template'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('use-template'));
+    });
+    expect(templates.create).toHaveBeenCalledWith({ id: 'tpl_1', data: { name: 'Portal' } });
+    expect(api.create).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    fireEvent.click(screen.getByText('open-add-project'));
+    fireEvent.click(screen.getByText('pick-template'));
+    fireEvent.click(screen.getByText('leave-template'));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 
