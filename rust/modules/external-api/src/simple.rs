@@ -10,16 +10,19 @@ use axum::body::Bytes;
 use axum::extract::{Path, RawQuery, State};
 use axum::routing::{MethodRouter, get, post};
 use http::HeaderMap;
+use sea_orm::TransactionTrait;
 use serde_json::{Map, Value};
 use weldsuite_catalogs::entity_events::EventName;
+use weldsuite_db::orm;
 use weldsuite_kit::id::generate_id;
 
 use crate::ExternalApiState;
+use crate::chat_access::ChatObject;
 use crate::crud::{
-    Answer, Caller, Fail, created, dates, flag, get_live, no_content, now, ok, page, pick,
-    soft_delete, text, to_date, with_id, with_updated,
+    Answer, Caller, Fail, created, dates, flag, get_live, list_query, live_or_404, no_content, now,
+    ok, page, pick, soft_delete, text, to_date, with_id, with_updated,
 };
-use crate::list::Filter;
+use crate::list::{Filter, list_page_mapped};
 use crate::session::{not_found, require_scope};
 use crate::table::Table;
 use crate::zod::{self, Parsed, Z};
@@ -106,10 +109,19 @@ pub(crate) fn mount(
     router: Router<ExternalApiState>,
     spec: &'static Simple,
 ) -> Router<ExternalApiState> {
+    mount_with(router, spec, None)
+}
+
+/// [`mount`], with WeldChat's access rules on the rows (`access`).
+pub(crate) fn mount_with(
+    router: Router<ExternalApiState>,
+    spec: &'static Simple,
+    access: Option<ChatObject>,
+) -> Router<ExternalApiState> {
     let read = scope_name(spec.scope, "read");
     let write = scope_name(spec.scope, "write");
     let collection = scoped(
-        get(move |caller: Caller, RawQuery(raw): RawQuery| list(spec, caller, raw)),
+        get(move |caller: Caller, RawQuery(raw): RawQuery| list(spec, access, caller, raw)),
         read,
     )
     .merge(scoped(
@@ -117,12 +129,12 @@ pub(crate) fn mount(
             move |State(state): State<ExternalApiState>,
                   caller: Caller,
                   headers: HeaderMap,
-                  body: Bytes| { create(spec, state, caller, headers, body) },
+                  body: Bytes| { create(spec, access, state, caller, headers, body) },
         ),
         write,
     ));
     let item = scoped(
-        get(move |caller: Caller, Path(id): Path<String>| detail(spec, caller, id)),
+        get(move |caller: Caller, Path(id): Path<String>| detail(spec, access, caller, id)),
         read,
     )
     .merge(scoped(
@@ -131,11 +143,13 @@ pub(crate) fn mount(
                   caller: Caller,
                   Path(id): Path<String>,
                   headers: HeaderMap,
-                  body: Bytes| { update(spec, state, caller, id, headers, body) },
+                  body: Bytes| {
+                update(spec, access, state, caller, id, headers, body)
+            },
         )
         .delete(
             move |State(state): State<ExternalApiState>, caller: Caller, Path(id): Path<String>| {
-                remove(spec, state, caller, id)
+                remove(spec, access, state, caller, id)
             },
         ),
         write,
@@ -159,20 +173,41 @@ pub(crate) fn filters(spec_filters: &[F], parsed: &Parsed) -> Value {
     Value::Object(out)
 }
 
-async fn list(spec: &'static Simple, caller: Caller, raw: Option<String>) -> Answer {
+async fn list(
+    spec: &'static Simple,
+    access: Option<ChatObject>,
+    caller: Caller,
+    raw: Option<String>,
+) -> Answer {
     let q = zod::query(spec.list, raw.as_deref())?;
     let filters = filters(spec.filters, &q);
+    if let Some(access) = access {
+        let condition = (spec.filter)(&filters).add(access.listed(&caller, &q).await?);
+        let page = list_query(&q);
+        let map = |row| spec.table.js(row);
+        return Ok(list_page_mapped(&caller.db, &spec.table.entity, condition, &page, map).await?);
+    }
     if spec.stats == Stats::None {
         return page(&caller.db, spec.filter, spec.table, &q, filters).await;
     }
     crate::flow::decorated_page(&caller, spec, &q, filters).await
 }
 
-async fn detail(spec: &'static Simple, caller: Caller, id: String) -> Answer {
+async fn detail(
+    spec: &'static Simple,
+    access: Option<ChatObject>,
+    caller: Caller,
+    id: String,
+) -> Answer {
+    if let Some(access) = access {
+        let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
+        access.read(&caller, spec.label, &row).await?;
+        return ok(row);
+    }
     if spec.stats == Stats::None {
         return get_live(&caller.db, spec.table, spec.label, &id).await;
     }
-    let row = crate::crud::live_or_404(&caller.db, spec.table, spec.label, &id).await?;
+    let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
     let mut rows = crate::flow::decorate(&caller.db, spec.stats, vec![row]).await?;
     ok(rows.pop().unwrap_or(Value::Null))
 }
@@ -199,6 +234,7 @@ fn event_data(spec: &Simple, id: &str, row: &Value) -> Value {
 
 async fn create(
     spec: &'static Simple,
+    access: Option<ChatObject>,
     state: ExternalApiState,
     caller: Caller,
     headers: HeaderMap,
@@ -206,6 +242,9 @@ async fn create(
 ) -> Answer {
     let parsed = zod::json(spec.create, &headers, &body)?;
     let mut body = parsed.body.clone();
+    if let Some(access) = access {
+        access.create(&caller, &mut body).await?;
+    }
     let set = match spec.prepare {
         Some(prepare) => prepare(&caller, &mut body, true)?,
         None => &[],
@@ -224,10 +263,16 @@ async fn create(
         values.remove("updatedAt");
     }
     own.extend(["createdAt", "updatedAt"]);
-    let row = spec
-        .table
-        .insert(&caller.db, &values, &dates(&parsed, &own))
-        .await?;
+    let dates = dates(&parsed, &own);
+    let row = if let Some(access) = access {
+        let tx = orm(&caller.db).begin().await?;
+        let row = spec.table.insert_on(&tx, &values, &dates).await?;
+        access.created(&tx, &caller, &id).await?;
+        tx.commit().await?;
+        row
+    } else {
+        spec.table.insert(&caller.db, &values, &dates).await?
+    };
     if let Some([created_event, _, _]) = spec.events {
         caller.publish(
             &state.events,
@@ -241,6 +286,7 @@ async fn create(
 
 async fn update(
     spec: &'static Simple,
+    access: Option<ChatObject>,
     state: ExternalApiState,
     caller: Caller,
     id: String,
@@ -249,6 +295,13 @@ async fn update(
 ) -> Answer {
     let parsed = zod::json(spec.update, &headers, &body)?;
     let mut body = parsed.body.clone();
+    if let Some(access) = access {
+        let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
+        let writes = access.update(&caller, spec.label, &row, &mut body).await?;
+        if !writes {
+            return ok(row);
+        }
+    }
     let set = match spec.prepare {
         Some(prepare) => prepare(&caller, &mut body, false)?,
         None => &[],
@@ -279,10 +332,15 @@ async fn update(
 
 async fn remove(
     spec: &'static Simple,
+    access: Option<ChatObject>,
     state: ExternalApiState,
     caller: Caller,
     id: String,
 ) -> Answer {
+    if let Some(access) = access {
+        let row = live_or_404(&caller.db, spec.table, spec.label, &id).await?;
+        access.remove(&caller, spec.label, &row).await?;
+    }
     let removed = if spec.table.soft_delete {
         soft_delete(&caller.db, spec.table, &id).await?
     } else {

@@ -21,6 +21,7 @@ use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::{
     CHAT_MESSAGE_CREATED, CHAT_MESSAGE_DELETED, CHAT_MESSAGE_UPDATED,
 };
+use weldsuite_chat_domain::send::live_message_channel;
 use weldsuite_chat_domain::{can_access_channel, can_access_message, is_channel_moderator};
 use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Presence, js_date_iso};
@@ -556,7 +557,7 @@ async fn add_reaction(
             .into_response();
     }
     let result = async {
-        let Some(channel) = crate::pins::live_message_channel(&caller.db, &id).await? else {
+        let Some(channel) = live_message_channel(&caller.db, &id).await? else {
             return Err(ChatError::not_found("Chat message", Some(&id)));
         };
         if let Some((_, _, reactions_on, _, _)) =

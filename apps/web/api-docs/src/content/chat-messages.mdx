@@ -10,6 +10,10 @@ Messages are the individual posts within a WeldChat channel. Messages can be fil
 
 <ResourceVersionBanner />
 
+<Note>
+  A personal key works as its owner does in WeldChat: it reads and posts in channels the owner can see, edits the owner's own messages, and deletes those or, as a channel or workspace admin, someone else's. A `channelId` the owner cannot see answers `403`, a message in such a channel `404`. A workspace key or an app install token reaches public channels only, with the same answers for any other.
+</Note>
+
 ---
 
 ## The message model
@@ -92,8 +96,8 @@ Messages are the individual posts within a WeldChat channel. Messages can be fil
     ### Optional attributes
 
     <Properties>
-      <Property name="channelId" type="string">ID of the channel.</Property>
-      <Property name="authorId" type="string">Author user ID (defaults to key owner).</Property>
+      <Property name="channelId" type="string">ID of the channel. Required.</Property>
+      <Property name="authorId" type="string">Author user ID, for a workspace key. With a personal key the author is always the owner of the key, and this is ignored.</Property>
       <Property name="body" type="string">Message body.</Property>
       <Property name="parentId" type="string">Parent message ID for threaded replies.</Property>
       <Property name="attachments" type="object">Attachments payload.</Property>
@@ -180,7 +184,7 @@ Messages are the individual posts within a WeldChat channel. Messages can be fil
 <Row>
   <Col>
 
-    Partially update a message. `threadReplyCount` and `threadLastReplyAt` cannot be set via this endpoint.
+    Partially update a message. With a personal key, only the text (`body`) changes. `threadReplyCount` and `threadLastReplyAt` cannot be set via this endpoint.
 
   </Col>
   <Col sticky>

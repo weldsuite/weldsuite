@@ -5,7 +5,8 @@
 
 use std::collections::{BTreeMap, HashSet};
 
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::sea_query::Query;
+use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use weldsuite_db::{PgPool, orm};
 /// The permission check and the id helpers live with the record rules
 /// (`weldsuite_record_access`), which Drive shares.
@@ -152,6 +153,73 @@ pub async fn unreadable_record_chat_ids(
         }
     }
     Ok(unreadable)
+}
+
+/// The live public channels, as a condition on `chat_channels`: what a caller
+/// without a person behind it may reach.
+#[must_use]
+pub fn public_channels() -> Condition {
+    Condition::all()
+        .add(chat_channels::Column::DeletedAt.is_null())
+        .add(chat_channels::Column::Type.eq("public"))
+}
+
+/// Whether the channel is a live public one.
+pub async fn is_public_channel(db: &PgPool, channel_id: &str) -> Result<bool, DbErr> {
+    let found: Option<String> = chat_channels::Entity::find()
+        .select_only()
+        .column(chat_channels::Column::Id)
+        .filter(chat_channels::Column::Id.eq(channel_id))
+        .filter(public_channels())
+        .into_tuple()
+        .one(&orm(db))
+        .await?;
+    Ok(found.is_some())
+}
+
+/// The live channels WeldChat lists for a user, as a condition on
+/// `chat_channels`: every public one, the private channels and direct
+/// messages they are a member of, and the record chats they follow whose
+/// record they may see.
+pub async fn listed_channels(
+    db: &PgPool,
+    user_id: &str,
+    can: Option<&Can<'_>>,
+) -> Result<Condition, DbErr> {
+    let member = || {
+        Query::select()
+            .column(chat_channel_members::Column::ChannelId)
+            .from(chat_channel_members::Entity)
+            .and_where(chat_channel_members::Column::UserId.eq(user_id))
+            .to_owned()
+    };
+    let followed: Vec<String> = chat_channels::Entity::find()
+        .select_only()
+        .column(chat_channels::Column::Id)
+        .filter(chat_channels::Column::Type.eq("entity"))
+        .filter(chat_channels::Column::DeletedAt.is_null())
+        .filter(chat_channels::Column::Id.in_subquery(member()))
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
+    let unreadable = unreadable_record_chat_ids(db, user_id, &followed, can).await?;
+    let record_chats: Vec<String> = followed
+        .into_iter()
+        .filter(|id| !unreadable.contains(id))
+        .collect();
+    let mut readable = Condition::any()
+        .add(chat_channels::Column::Type.eq("public"))
+        .add(
+            Condition::all()
+                .add(chat_channels::Column::Type.is_in(["private", "dm"]))
+                .add(chat_channels::Column::Id.in_subquery(member())),
+        );
+    if !record_chats.is_empty() {
+        readable = readable.add(chat_channels::Column::Id.is_in(record_chats));
+    }
+    Ok(Condition::all()
+        .add(chat_channels::Column::DeletedAt.is_null())
+        .add(readable))
 }
 
 /// The records of one type, of `entity_ids`, the user may see. None for a
