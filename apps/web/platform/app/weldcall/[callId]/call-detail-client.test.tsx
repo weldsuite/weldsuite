@@ -153,6 +153,17 @@ describe('CallDetailClient recording', () => {
     expect(mocks.mintLink).toHaveBeenCalledWith('call_1');
   });
 
+  it('words the delete action for a call, not a meeting', () => {
+    offerCallTranscripts(true);
+    const props = renderCall(null);
+    expect(props.deleteLabels).toEqual({
+      menuItem: en.weldmeet.weldcall.callDetail.deleteCall,
+      title: en.weldmeet.weldcall.callDetail.deleteCallTitle,
+      description: en.weldmeet.weldcall.callDetail.deleteCallDescription,
+    });
+    expect(props.deleteLabels?.menuItem).toBe('Delete call');
+  });
+
   it('shows the call summary in its own tab', () => {
     offerCallTranscripts(true);
     render(<CallDetailClient call={{ ...call, aiSummary: '**Agreed** on a demo.' }} />);

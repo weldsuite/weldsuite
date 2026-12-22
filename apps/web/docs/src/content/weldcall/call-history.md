@@ -31,7 +31,7 @@ Two buttons sit at the top: **Make Call** opens the dialer, and **Phone Settings
 
 Click a call, or choose **View Details** from its menu, to open the call's page. It shows the call's details, such as the numbers, the time and the duration.
 
-To delete a call, open it and choose **Delete meeting** from the menu at the top. This removes the call and can't be undone.
+To delete a call, open it and choose **Delete call** from the menu at the top. This removes the call and can't be undone.
 
 Call transcription isn't available on weldsuite.eu yet.
 

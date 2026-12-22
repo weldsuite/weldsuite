@@ -1173,6 +1173,9 @@ export const weldmeet = {
       summaryTab: 'Résumé',
       summaryEmpty: 'Le résumé apparaît ici une fois l’appel transcrit.',
       voicemailBadge: 'Messagerie vocale',
+      deleteCall: 'Supprimer l’appel',
+      deleteCallTitle: 'Supprimer l’appel',
+      deleteCallDescription: 'Voulez-vous vraiment supprimer cet appel ? L’appel, son enregistrement et sa transcription seront définitivement supprimés. Cette action est irréversible.',
     },
     callDetailPage: {
       callNotFound: 'Appel introuvable.',

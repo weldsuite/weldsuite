@@ -1175,6 +1175,9 @@ export const weldmeet = {
       summaryTab: 'Samenvatting',
       summaryEmpty: 'De samenvatting verschijnt hier zodra het gesprek is uitgeschreven.',
       voicemailBadge: 'Voicemail',
+      deleteCall: 'Gesprek verwijderen',
+      deleteCallTitle: 'Gesprek verwijderen',
+      deleteCallDescription: 'Weet je zeker dat je dit gesprek wilt verwijderen? Het gesprek, de opname en het transcript worden permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.',
     },
     callDetailPage: {
       callNotFound: 'Gesprek niet gevonden.',

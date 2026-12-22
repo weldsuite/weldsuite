@@ -182,6 +182,7 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
       enableWeldAgent
       headerBadge={call.outcome === 'voicemail' ? <SoftBadge tone="neutral">{td.voicemailBadge}</SoftBadge> : undefined}
       onDelete={handleDelete}
+      deleteLabels={{ menuItem: td.deleteCall, title: td.deleteCallTitle, description: td.deleteCallDescription }}
       deleteRedirectUrl="/weldcall/history"
       backUrl="/weldcall/history"
       breadcrumbs={[

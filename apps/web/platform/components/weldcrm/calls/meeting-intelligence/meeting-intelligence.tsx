@@ -47,6 +47,7 @@ export function MeetingIntelligence({
   enableFloatingVideo = false,
   enableWeldAgent = false,
   onDelete,
+  deleteLabels,
   deleteSuccessMessage,
   deleteRedirectUrl,
   backUrl,
@@ -792,6 +793,7 @@ ${transcriptionText}
         isLoadingTranscription={isLoadingTranscription}
         onBack={() => backUrl ? router.push(backUrl) : router.push('/weldcrm/calls')}
         onDelete={onDelete ? () => setShowDeleteDialog(true) : undefined}
+        deleteLabel={deleteLabels?.menuItem}
         onMinimize={headerMinimizeHandler}
         onCopyJoinCode={headerMenuActions?.onCopyJoinCode}
         onCopyLink={headerMenuActions?.onCopyLink}
@@ -812,8 +814,8 @@ ${transcriptionText}
       <ConfirmDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
-        title={t('sweep.weldcrm.meetingIntelligence.deleteMeetingTitle')}
-        description={t('sweep.weldcrm.meetingIntelligence.deleteMeetingDescription')}
+        title={deleteLabels?.title ?? t('sweep.weldcrm.meetingIntelligence.deleteMeetingTitle')}
+        description={deleteLabels?.description ?? t('sweep.weldcrm.meetingIntelligence.deleteMeetingDescription')}
         confirmLabel={t('sweep.weldcrm.meetingIntelligence.deleteMeetingConfirm')}
         variant="destructive"
         onConfirm={handleDelete}
