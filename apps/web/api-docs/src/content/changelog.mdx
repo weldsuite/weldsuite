@@ -24,6 +24,7 @@ The current stable version. All endpoints live under `https://api.weldsuite.eu/v
 
 - **[Channels](/channels)**, **[Channel members](/channel-members)**, **[Messages](/chat-messages)**, **[Bookmarks](/chat-bookmarks)** and **[Drafts](/chat-drafts)**: a personal key, an app session token and the MCP server now work as the person does in WeldChat. They read the channels that person can see, post as that person, edit that person's own messages, and manage a channel only as its owner or admin. `authorId` and `userId` in a body are ignored for them, and creating a channel makes its creator the owner.
 - **Breaking**: workspace keys and app install tokens reach public channels only, with their members and messages. Private channels, direct messages and record chats answer `404` (`403` when named as a `channelId`), and bookmarks and drafts answer `403`. Use a personal key for those.
+- **Breaking**: a channel's own settings now hold for every key, workspace keys and app install tokens included. Posting in an archived channel, replying or attaching files where that is turned off, or posting again within slow mode answers `400`.
 
 ### 2026-12-22: Record chats
 

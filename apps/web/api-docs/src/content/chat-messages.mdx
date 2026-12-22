@@ -11,7 +11,7 @@ Messages are the individual posts within a WeldChat channel. Messages can be fil
 <ResourceVersionBanner />
 
 <Note>
-  A personal key works as its owner does in WeldChat: it reads and posts in channels the owner can see, edits the owner's own messages, and deletes those or, as a channel or workspace admin, someone else's. A `channelId` the owner cannot see answers `403`, a message in such a channel `404`. A workspace key or an app install token reaches public channels only, with the same answers for any other.
+  A personal key works as its owner does in WeldChat: it reads and posts in channels the owner can see, edits the owner's own messages, and deletes those or, as a channel or workspace admin, someone else's. A `channelId` the owner cannot see answers `403`, a message in such a channel `404`. A workspace key or an app install token reaches public channels only, with the same answers for any other. The channel's own settings hold for every key: posting in an archived channel, replying or attaching files where that is turned off, or posting again within slow mode answers `400`. Slow mode counts per author.
 </Note>
 
 ---
