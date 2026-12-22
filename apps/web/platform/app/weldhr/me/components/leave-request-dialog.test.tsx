@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nProvider } from '@weldsuite/i18n/provider';
@@ -55,9 +55,16 @@ async function pickType(user: ReturnType<typeof userEvent.setup>, name: string) 
 }
 
 beforeEach(() => {
+  // The dates below are fixed, and the dialog starts from today. Only Date is
+  // faked: user-event and waitFor need the real timers.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T12:00:00Z') });
   mocks.request.mockReset().mockResolvedValue(undefined);
   mocks.toastSuccess.mockReset();
   mocks.onClose.mockReset();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('LeaveRequestDialog', () => {
