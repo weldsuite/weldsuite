@@ -9,7 +9,8 @@
  *
  * - `exact`: a string literal given to `ApiError::bad_request(..)`,
  *   `conflict`, `unavailable`, `payment_required(code, ..)`,
- *   `ApiError::new(status, code, ..)` or `.with_message(..)`, and the default
+ *   `ApiError::new(status, code, ..)`, `.with_message(..)` or WeldChat's
+ *   `PostError::bad_request(..)` / `forbidden(..)`, and the default
  *   texts of the other constructors (`crates/kit/src/response.rs`).
  * - `patterns`: a `format!("..{}..", x)` message. Its placeholders become
  *   `{0}`, `{1}`, ... in the msgid. At run time the message is matched against
@@ -220,6 +221,8 @@ type Kind = 'message' | 'entity';
 
 const CALLS: Array<{ re: RegExp; arg: number; kind: Kind }> = [
   { re: /ApiError::(?:bad_request|conflict|unavailable)\(/g, arg: 0, kind: 'message' },
+  // WeldChat's send checks, which the chat module and the public API answer with.
+  { re: /PostError::(?:bad_request|forbidden)\(/g, arg: 0, kind: 'message' },
   { re: /ApiError::payment_required\(/g, arg: 1, kind: 'message' },
   { re: /ApiError::new\(/g, arg: 2, kind: 'message' },
   { re: /\.with_message\(/g, arg: 0, kind: 'message' },

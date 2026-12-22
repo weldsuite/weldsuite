@@ -20,6 +20,11 @@ A history of notable changes to the WeldSuite External API. The API is served un
 
 The current stable version. All endpoints live under `https://api.weldsuite.eu/v1`.
 
+### 2026-12-22: WeldChat follows the key's owner
+
+- **[Channels](/channels)**, **[Channel members](/channel-members)**, **[Messages](/chat-messages)**, **[Bookmarks](/chat-bookmarks)** and **[Drafts](/chat-drafts)**: a personal key, an app session token and the MCP server now work as the person does in WeldChat. They read the channels that person can see, post as that person, edit that person's own messages, and manage a channel only as its owner or admin. `authorId` and `userId` in a body are ignored for them, and creating a channel makes its creator the owner.
+- Workspace keys and app install tokens are unchanged.
+
 ### 2026-12-22: Record chats
 
 - **[Record chats](/record-chats)**: `/v1/record-chats` lists, opens, reads and posts in the chat on a task, company, person, project, domain or other record, including thread replies. Personal keys and app session tokens only.

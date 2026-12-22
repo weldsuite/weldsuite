@@ -10,6 +10,10 @@ Channel members represent workspace users who are participants in a WeldChat cha
 
 <ResourceVersionBanner />
 
+<Note>
+  A personal key works as its owner does in WeldChat: it reads the members of channels the owner can see. The owner can join a channel they can see, and leave one; adding, changing or removing someone else takes an owner or admin of the channel, or a workspace admin.
+</Note>
+
 ---
 
 ## The channel member model
@@ -91,7 +95,7 @@ Channel members represent workspace users who are participants in a WeldChat cha
     ### Optional attributes
 
     <Properties>
-      <Property name="role" type="string">Role within the channel (max 30 characters).</Property>
+      <Property name="role" type="string">`member` (the default), `admin` or `owner`. With a personal key, joining a channel yourself always gives `member`, and only a channel owner can make another owner.</Property>
     </Properties>
 
   </Col>
@@ -170,7 +174,7 @@ Channel members represent workspace users who are participants in a WeldChat cha
 <Row>
   <Col>
 
-    Update a channel member's role.
+    Update a channel member's role. With a personal key, only a channel owner or admin changes roles, and a membership keeps its channel and user.
 
   </Col>
   <Col sticky>

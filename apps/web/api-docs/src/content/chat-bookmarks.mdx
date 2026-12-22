@@ -10,6 +10,10 @@ Bookmarks let users save WeldChat messages for quick retrieval later. Each bookm
 
 <ResourceVersionBanner />
 
+<Note>
+  With a personal key, bookmarks are the key owner's own: other people's are not listed and answer `404`, and only a message the owner can read can be bookmarked.
+</Note>
+
 ---
 
 ## The bookmark model
@@ -40,7 +44,7 @@ Bookmarks let users save WeldChat messages for quick retrieval later. Each bookm
       <Property name="limit" type="integer">Items per page (max 100).</Property>
       <Property name="cursor" type="string">Pagination cursor.</Property>
       <Property name="channelId" type="string">Filter by channel.</Property>
-      <Property name="userId" type="string">Filter by user.</Property>
+      <Property name="userId" type="string">Filter by user. A personal key only ever lists its owner's bookmarks.</Property>
     </Properties>
 
   </Col>
@@ -87,7 +91,7 @@ Bookmarks let users save WeldChat messages for quick retrieval later. Each bookm
     <Properties>
       <Property name="messageId" type="string">ID of the message to bookmark.</Property>
       <Property name="channelId" type="string">ID of the channel.</Property>
-      <Property name="userId" type="string">User ID (defaults to key owner).</Property>
+      <Property name="userId" type="string">User ID, for a workspace key. With a personal key it is always the owner of the key.</Property>
     </Properties>
 
   </Col>

@@ -2,6 +2,8 @@
 //! `/v1/chat-messages`, `/v1/chat-bookmarks`, `/v1/chat-drafts` and
 //! `/v1/chat-sections` (`routes/v1/<object>/index.ts`). The member,
 //! bookmark, draft and section routes publish no events and delete the row.
+//! What a person may read and change here follows WeldChat's own rules
+//! ([`crate::chat_access`]).
 
 use axum::Router;
 use sea_orm::{ColumnTrait, Condition};
@@ -15,6 +17,7 @@ use weldsuite_schema::tenant::{
 };
 
 use crate::ExternalApiState;
+use crate::chat_access::ChatObject;
 use crate::crud::{Caller, Fail};
 use crate::desk::slugify;
 use crate::list::{search_any, when};
@@ -35,15 +38,18 @@ use crate::tables_gen::{
 /// Chat's routes.
 pub(crate) fn routes(router: Router<ExternalApiState>) -> Router<ExternalApiState> {
     [
-        &CHANNELS,
-        &CHANNEL_MEMBERS,
-        &MESSAGES,
-        &BOOKMARKS,
-        &DRAFTS,
-        &SECTIONS,
+        (&CHANNELS, Some(ChatObject::Channels)),
+        (&CHANNEL_MEMBERS, Some(ChatObject::Members)),
+        (&MESSAGES, Some(ChatObject::Messages)),
+        (&BOOKMARKS, Some(ChatObject::Bookmarks)),
+        (&DRAFTS, Some(ChatObject::Drafts)),
+        // The sidebar's sections are the workspace's, in the app too.
+        (&SECTIONS, None),
     ]
     .into_iter()
-    .fold(router, simple::mount)
+    .fold(router, |router, (spec, access)| {
+        simple::mount_with(router, spec, access)
+    })
 }
 
 /// `value ?? fallback` on the values.

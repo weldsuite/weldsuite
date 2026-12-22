@@ -10,6 +10,10 @@ Channels are the primary conversation spaces in WeldChat, analogous to rooms or 
 
 <ResourceVersionBanner />
 
+<Note>
+  A personal key works as its owner does in WeldChat: it lists public channels and the private channels, direct messages and record chats the owner is in, and answers `404` for a channel the owner cannot see. Only a channel's owners and admins, and workspace admins, can update or delete it.
+</Note>
+
 ---
 
 ## The channel model
@@ -92,7 +96,7 @@ Channels are the primary conversation spaces in WeldChat, analogous to rooms or 
 
     <Properties>
       <Property name="description" type="string">Channel description.</Property>
-      <Property name="type" type="string">Channel type.</Property>
+      <Property name="type" type="string">Channel type: `public` (the default) or `private`. With a personal key, the owner of the key becomes the owner of the channel.</Property>
       <Property name="isPrivate" type="boolean">Whether the channel is private.</Property>
     </Properties>
 
@@ -174,7 +178,7 @@ Channels are the primary conversation spaces in WeldChat, analogous to rooms or 
 <Row>
   <Col>
 
-    Partially update a channel.
+    Partially update a channel. With a personal key, a channel keeps its `type`.
 
   </Col>
   <Col sticky>
