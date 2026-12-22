@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
 const navigate = vi.fn();
 const joinMeeting = vi.fn();
 const cancelPreview = vi.fn();
 let call: { status: string; meetingId: string | null };
+const standup = { id: 'mtg_1', organizerId: 'user_1', meetingType: 'video', title: 'Standup' };
+let meetingQuery: { data?: typeof standup; isError: boolean };
 
 vi.mock('@tanstack/react-router', () => ({
   useParams: () => ({ meetingId: 'mtg_1' }),
@@ -15,12 +17,15 @@ vi.mock('@/contexts/weldmeet-call-context', () => ({
 }));
 // The meeting is already cached, as when the user clicks Start on the detail page.
 vi.mock('@/hooks/queries/use-weldmeet-queries', () => ({
-  useMeeting: () => ({ data: { id: 'mtg_1', organizerId: 'user_1', meetingType: 'video', title: 'Standup' } }),
+  useMeeting: () => meetingQuery,
 }));
 vi.mock('@/lib/auth', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => ({ userId: 'user_1' }) }));
 vi.mock('@/lib/i18n', () => ({
-  getTranslations: () => ({ meetingRoomPage: { preparingRoom: 'Preparing room' } }),
+  getTranslations: () => ({
+    meetingRoomPage: { preparingRoom: 'Preparing room' },
+    meetingDetailPage: { notFound: 'Meeting not found' },
+  }),
 }));
 vi.mock('@/lib/weldmeet/start-handoff', () => ({ peekStartHandoff: () => false }));
 const breadcrumbs = vi.fn();
@@ -34,6 +39,7 @@ beforeEach(() => {
   joinMeeting.mockReset();
   cancelPreview.mockReset();
   call = { status: 'idle', meetingId: null };
+  meetingQuery = { data: standup, isError: false };
 });
 
 describe('MeetingRoomPage', () => {
@@ -57,6 +63,15 @@ describe('MeetingRoomPage', () => {
     rerender(<MeetingRoomPage />);
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith({ to: '/weldmeet/$meetingId', params: { meetingId: 'mtg_1' } });
+  });
+
+  it('says so when the meeting cannot be read, instead of preparing forever', () => {
+    meetingQuery = { data: undefined, isError: true };
+    render(<MeetingRoomPage />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Meeting not found');
+    expect(screen.queryByText('Preparing room')).toBeNull();
+    expect(joinMeeting).not.toHaveBeenCalled();
   });
 
   it('ignores a call that belongs to another meeting', () => {

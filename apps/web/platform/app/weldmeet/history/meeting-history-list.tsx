@@ -84,6 +84,7 @@ import {
   RecordingAiEstimateDialog,
   type RecordingAiKind,
 } from '../components/recording-dialogs';
+import { useCanManageMeeting } from '../components/use-can-manage-meeting';
 import { useDownloadRecording } from '../components/use-recording-download';
 import { copyText } from '@/lib/clipboard';
 
@@ -251,6 +252,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
   const [renameId, setRenameId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const { orgId } = useAuth();
+  const canManage = useCanManageMeeting();
   const workspaceId = useWorkspaceId() || orgId;
   const [deleteRecordingTarget, setDeleteRecordingTarget] = useState<MeetingRecordingEntry | null>(null);
   const [aiTarget, setAiTarget] = useState<{ kind: RecordingAiKind; rec: MeetingRecordingEntry } | null>(null);
@@ -529,10 +531,12 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
                   {t.historyPage.actions.copyMeetingLink}
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onClick={() => { setRenameId(meeting.id); setRenameDraft(meeting.title); }}>
-                <Pencil className="h-3.5 w-3.5 mr-0.5" />
-                {t.historyPage.actions.rename}
-              </DropdownMenuItem>
+              {canManage(meeting) && (
+                <DropdownMenuItem onClick={() => { setRenameId(meeting.id); setRenameDraft(meeting.title); }}>
+                  <Pencil className="h-3.5 w-3.5 mr-0.5" />
+                  {t.historyPage.actions.rename}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onClick={() => {
                 void navigate({ to: '/weldmeet/new', search: { from: meeting.id } });
               }}>
@@ -567,19 +571,23 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
                   {t.recording.actions.delete}
                 </DropdownMenuItem>
               )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => {
-                  deleteMeeting(meeting.id).then(
-                    () => toast.success(t.historyPage.actions.meetingDeleted),
-                    () => toast.error(t.historyPage.actions.meetingDeleteFailed),
-                  );
-                }}
-                className="text-red-500 focus:text-red-500 focus:bg-red-500/10"
-              >
-                <Trash2 className="h-3.5 w-3.5 mr-0.5 text-red-500" />
-                {t.historyPage.actions.deleteMeeting}
-              </DropdownMenuItem>
+              {canManage(meeting) && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => {
+                      deleteMeeting(meeting.id).then(
+                        () => toast.success(t.historyPage.actions.meetingDeleted),
+                        () => toast.error(t.historyPage.actions.meetingDeleteFailed),
+                      );
+                    }}
+                    className="text-red-500 focus:text-red-500 focus:bg-red-500/10"
+                  >
+                    <Trash2 className="h-3.5 w-3.5 mr-0.5 text-red-500" />
+                    {t.historyPage.actions.deleteMeeting}
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -592,7 +600,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
         />
       </div>
     );
-  }, [navigate, t, intlLocale, deleteMeeting, workspaceId, canPlayRecordings, canDeleteRecordings, canUseRecordingAi, downloadRecording]);
+  }, [navigate, t, intlLocale, deleteMeeting, workspaceId, canPlayRecordings, canDeleteRecordings, canUseRecordingAi, downloadRecording, canManage]);
 
   return (
     <div className={cn('flex-1 flex flex-col w-full min-h-0 h-full overflow-hidden', className)}>

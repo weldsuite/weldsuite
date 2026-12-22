@@ -23,7 +23,7 @@ export default function MeetingRoomPage() {
   const { meetingId } = useParams({ from: '/weldmeet/$meetingId/room' });
   const navigate = useNavigate();
   const { status, joinMeeting, cancelPreview, meetingId: callMeetingId } = useWeldMeetCall();
-  const { data: meeting } = useMeeting(meetingId);
+  const { data: meeting, isError } = useMeeting(meetingId);
   const { userId } = useAuth();
   // A user is in at most one call or meeting: joining this room while another
   // call (a different meeting, or a WeldChat call) is live asks first.
@@ -118,6 +118,15 @@ export default function MeetingRoomPage() {
         <Suspense fallback={null}>
           <InlineMeetingView />
         </Suspense>
+      </div>
+    );
+  }
+
+  // No such meeting, or not one this user may join: say so instead of waiting.
+  if (isError && !meeting) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <p role="alert" className="text-sm text-muted-foreground">{t.meetingDetailPage.notFound}</p>
       </div>
     );
   }

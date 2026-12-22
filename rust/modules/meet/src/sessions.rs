@@ -757,6 +757,11 @@ pub(crate) async fn may_join(db: &PgPool, meeting: &Value, user_id: &str) -> Res
     if admits(meeting, user_id, "") {
         return Ok(true);
     }
+    Ok(admits(meeting, user_id, &member_email(db, user_id).await?))
+}
+
+/// The member's email, normalized; empty when not known.
+pub(crate) async fn member_email(db: &PgPool, user_id: &str) -> Result<String, DbErr> {
     let email: Option<Option<String>> = workspace_members::Entity::find()
         .select_only()
         .column(workspace_members::Column::Email)
@@ -764,15 +769,20 @@ pub(crate) async fn may_join(db: &PgPool, meeting: &Value, user_id: &str) -> Res
         .into_tuple()
         .one(&orm(db))
         .await?;
-    let email = attendees::normalize_email(email.flatten().as_deref());
-    Ok(admits(meeting, user_id, &email))
+    Ok(attendees::normalize_email(email.flatten().as_deref()))
 }
 
 /// [`may_join`]'s rule for a member with this (lowercase) email, empty when
-/// not known. An attendee a calendar event added has an email and no user id.
-fn admits(meeting: &Value, user_id: &str, email: &str) -> bool {
-    text(meeting, "accessType") != Some("invited_only")
-        || text(meeting, "organizerId") == Some(user_id)
+/// not known.
+pub(crate) fn admits(meeting: &Value, user_id: &str, email: &str) -> bool {
+    text(meeting, "accessType") != Some("invited_only") || takes_part(meeting, user_id, email)
+}
+
+/// Whether the member organizes the meeting or was invited to it. `email` is
+/// lowercase, empty when not known: an attendee a calendar event added has an
+/// email and no user id.
+pub(crate) fn takes_part(meeting: &Value, user_id: &str, email: &str) -> bool {
+    text(meeting, "organizerId") == Some(user_id)
         || attendees::is_invited_member(&attendees::stored(meeting), user_id)
         || (!email.is_empty() && is_invited(meeting, email))
 }
