@@ -24,5 +24,10 @@ tracing = { workspace = true }
 sea-orm = { workspace = true }
 weldsuite-schema = { workspace = true }
 
+[dev-dependencies]
+sqlx = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt"] }
+weldsuite-ports = { workspace = true }
+
 [lints]
 workspace = true

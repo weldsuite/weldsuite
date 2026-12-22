@@ -12852,7 +12852,9 @@ dependencies = [
  "http",
  "sea-orm",
  "serde_json",
+ "sqlx",
  "time",
+ "tokio",
  "tracing",
  "weldsuite-auth",
  "weldsuite-catalogs",
@@ -12861,6 +12863,7 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-permissions",
+ "weldsuite-ports",
  "weldsuite-schema",
 ]
 

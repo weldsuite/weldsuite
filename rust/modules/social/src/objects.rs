@@ -6,11 +6,18 @@
 use std::sync::Arc;
 
 use axum::Router;
-use sea_orm::{ColumnTrait, Condition};
+use axum::body::Bytes;
+use axum::extract::State;
+use axum::response::{IntoResponse, Response};
+use axum::routing::post;
+use http::HeaderMap;
+use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter};
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events as ev;
 use weldsuite_catalogs::permission_keys as perm;
+use weldsuite_db::orm;
 use weldsuite_kit::validation::{Issues, Number, Presence, Text};
+use weldsuite_kit::{Created, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{social_campaigns, social_team_members};
 
@@ -19,7 +26,8 @@ use crate::crud::{
     update_or_existing, update_or_existing_or,
 };
 use crate::js::js_date_iso;
-use crate::{Caller, SocialState, tables};
+use crate::table::WriteError;
+use crate::{Caller, SocialState, now, tables};
 
 pub(crate) const OPT: Presence = Presence::Optional;
 
@@ -250,10 +258,106 @@ pub(crate) fn team_members<Q: PermissionQueries + 'static>(
         &TEAM_MEMBERS,
         gate,
         Standard {
-            create: true,
+            create: false,
             remove: true,
         },
     )
+    .route(
+        "/",
+        post(add_member).route_layer(gate.require([TEAM_MEMBERS.gates.create.to_owned()])),
+    )
+}
+
+/// `POST /api/social-team-members`. Removing a member only marks the row, and
+/// `user_id` is unique over marked rows too, so adding that person again
+/// brings their row back instead of inserting a second one.
+async fn add_member(
+    State(state): State<SocialState>,
+    caller: Caller,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let crud = &TEAM_MEMBERS;
+    let data = match crud::read_body(crud, &headers, &body, false) {
+        Ok(data) => data,
+        Err(response) => return *response,
+    };
+    let id = match removed_member(&caller, &data).await {
+        Ok(Some(id)) => match revive_member(&caller, &id, &data).await {
+            Ok(()) => id,
+            Err(error) => return crud::write_failed(&error, crud.messages.create),
+        },
+        Ok(None) => {
+            let id = generate_id(crud.id_prefix);
+            if let Err(error) = crud::insert_row(&caller, crud.table, &id, &data, &[]).await {
+                return crud::write_failed(&error, crud.messages.create);
+            }
+            id
+        }
+        Err(error) => return crate::internal(&error, crud.messages.create),
+    };
+    caller.publish(&state, crud.created, &id, &(crud.created_event)(&id, &data));
+    Created(json!({ "id": id })).into_response()
+}
+
+/// The id of the removed row of the body's `userId`.
+async fn removed_member(
+    caller: &Caller,
+    data: &Map<String, Value>,
+) -> Result<Option<String>, DbErr> {
+    let Some(user_id) = data.get("userId").and_then(Value::as_str) else {
+        return Ok(None);
+    };
+    Ok(social_team_members::Entity::find()
+        .filter(social_team_members::Column::UserId.eq(user_id))
+        .filter(social_team_members::Column::DeletedAt.is_not_null())
+        .one(&orm(&caller.db))
+        .await?
+        .map(|row| row.id))
+}
+
+/// Writes the removed row `id` as the new membership the body describes:
+/// nothing of the old one carries over.
+async fn revive_member(
+    caller: &Caller,
+    id: &str,
+    data: &Map<String, Value>,
+) -> Result<(), WriteError> {
+    let table = TEAM_MEMBERS.table;
+    let mut values = Map::new();
+    for prop in [
+        "email",
+        "name",
+        "avatarUrl",
+        "permissions",
+        "accountAccess",
+        "invitedByUserId",
+        "invitedAt",
+        "acceptedAt",
+        "lastActiveAt",
+        "notificationPreferences",
+        "metadata",
+    ] {
+        table.set(&mut values, prop, Value::Null);
+    }
+    table.set(&mut values, "role", json!("contributor"));
+    table.set(&mut values, "canAccessAllAccounts", json!(false));
+    table.set(&mut values, "isActive", json!(true));
+    values.extend(table.values(data));
+    let now = now();
+    table.set(&mut values, "createdAt", json!(now));
+    table.set(&mut values, "updatedAt", json!(now));
+    table.set(&mut values, "deletedAt", Value::Null);
+    table
+        .patch(
+            &caller.db,
+            id,
+            values,
+            false,
+            &["createdAt", "updatedAt", "deletedAt"],
+        )
+        .await
+        .map(|_| ())
 }
 
 // ── media ───────────────────────────────────────────────────────────────────
@@ -534,5 +638,97 @@ mod tests {
         );
         assert!(!data.contains_key("createdByUserId"));
         assert!(schedule_dates(&mut body(&json!({ "endDate": "soon" }))).is_err());
+    }
+}
+
+#[cfg(test)]
+mod team_member_tests {
+    //! Against a migrated tenant database (`WELDSUITE_TEST_TENANT_URL`, which
+    //! CI provides); without one the test returns early.
+
+    use std::sync::Arc;
+
+    use sqlx::PgPool;
+    use weldsuite_events::{EntityEventPublisher, EventContext, EventSource, TaskTracker};
+    use weldsuite_ports::events::RecordingEventBus;
+
+    use super::*;
+
+    fn admin(db: &PgPool) -> Caller {
+        Caller {
+            db: db.clone(),
+            user_id: "user_admin".to_owned(),
+            clerk_org_id: None,
+            events: EventContext::new("ws_test", "user_admin", EventSource::System),
+        }
+    }
+
+    async fn add(state: &SocialState, db: &PgPool, body: Value) -> (u16, String) {
+        let mut headers = HeaderMap::new();
+        headers.insert("content-type", "application/json".parse().expect("header"));
+        let response = add_member(
+            State(state.clone()),
+            admin(db),
+            headers,
+            Bytes::from(body.to_string()),
+        )
+        .await;
+        let status = response.status().as_u16();
+        let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("body");
+        let value: Value = serde_json::from_slice(&bytes).expect("json");
+        let id = value["data"]["id"].as_str().unwrap_or_default().to_owned();
+        (status, id)
+    }
+
+    #[tokio::test]
+    async fn adding_a_removed_member_again_brings_their_row_back() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            return;
+        };
+        let db = PgPool::connect(&url).await.expect("tenant database");
+        let bus = Arc::new(RecordingEventBus::new());
+        let tracker = TaskTracker::new();
+        let state = SocialState {
+            events: EntityEventPublisher::new(Some(bus.clone()), tracker.clone()),
+        };
+        let user_id = generate_id("user");
+
+        let (status, first) = add(
+            &state,
+            &db,
+            json!({ "userId": user_id, "name": "Old", "email": "old@example.com", "role": "admin" }),
+        )
+        .await;
+        assert_eq!(status, 201);
+        crud::soft_delete(&db, TEAM_MEMBERS.table, &first)
+            .await
+            .expect("remove");
+
+        let (status, again) = add(
+            &state,
+            &db,
+            json!({ "userId": user_id, "name": "New", "role": "editor" }),
+        )
+        .await;
+        assert_eq!(status, 201);
+        assert_eq!(again, first);
+
+        let row = TEAM_MEMBERS
+            .table
+            .find_live(&db, &first)
+            .await
+            .expect("read")
+            .expect("the row is live again");
+        assert_eq!(row["name"], json!("New"));
+        assert_eq!(row["role"], json!("editor"));
+        // Left out this time, so the old address does not come back with them.
+        assert_eq!(row["email"], Value::Null);
+
+        tracker.close();
+        tracker.wait().await;
+        // One event for each of the two adds.
+        assert_eq!(bus.payloads().len(), 2);
     }
 }
