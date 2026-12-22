@@ -3934,6 +3934,9 @@ export const sweep = {
       add: 'Ajouter',
     },
     dealCard: {
+      timeInStageUnderDay: 'Moins d’un jour à cette étape',
+      timeInStageOneDay: '1 jour à cette étape',
+      timeInStageDays: '{count} jours à cette étape',
       untitledDeal: 'Affaire sans titre',
       noValue: 'Aucune valeur',
       noDate: 'Aucune date',

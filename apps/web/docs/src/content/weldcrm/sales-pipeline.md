@@ -38,6 +38,7 @@ Open the pipeline from the sidebar. The stages are the columns of the board.
 - **Reorder stages**: drag a stage header to another place.
 - **Change a stage**: open the menu in the stage header:
   - **Rename stage**
+  - **Track time in stage**: show on each card in the stage how long the deal has been there.
   - **Confetti**: celebrate when a deal is dropped in this stage. Good for Won.
   - **Hide stage**: take the column off the board. Hidden stages show as "hidden" at the end of the board; click **Unhide** to bring one back.
   - **Delete stage**: only possible once the stage has no deals left.

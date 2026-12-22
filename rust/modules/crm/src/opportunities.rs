@@ -2,6 +2,8 @@
 //! `crm_opportunities`. Without `opportunities:scope:all` a caller sees
 //! only the deals they own.
 
+use std::collections::HashMap;
+
 use axum::body::Bytes;
 use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
@@ -28,7 +30,7 @@ use weldsuite_db::record::JsonTable;
 use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::Issues;
 use weldsuite_kit::{ApiError, Created, Data, NoContent};
-use weldsuite_schema::tenant::{companies, crm_opportunities};
+use weldsuite_schema::tenant::{audit_logs, companies, crm_opportunities};
 
 use crate::orm_rows::{before, cursor_row, json, probe_limit, set_values};
 use crate::schema::{self, Kind, NULLISH, OPT, REQ, STRINGS, Spec, int, partial, refine, s, st};
@@ -323,6 +325,129 @@ async fn run_list(caller: &Caller, query: Option<&str>) -> Answer {
     ))
 }
 
+// ── GET /time-in-stage ──────────────────────────────────────────────────────
+
+/// How many stages one request may ask about, and how many deals it answers
+/// for (the newest first).
+const TIME_IN_STAGE_STAGES: usize = 50;
+const TIME_IN_STAGE_DEALS: u64 = 1000;
+
+/// A deal's newest `stage_changed` audit row: the stage it moved to, and when.
+type LatestMove = (Option<String>, PrimitiveDateTime);
+
+/// When a deal entered the stage it is on. A deal that never moved has been
+/// there since it was created. A newest move to another stage means the last
+/// move isn't in the log (yet), so the answer is unknown.
+fn entered_at(
+    stage_id: &str,
+    created_at: PrimitiveDateTime,
+    latest_move: Option<&LatestMove>,
+) -> Option<PrimitiveDateTime> {
+    match latest_move {
+        None => Some(created_at),
+        Some((moved_to, at)) => (moved_to.as_deref() == Some(stage_id)).then_some(*at),
+    }
+}
+
+/// One deal of the answer.
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TimeInStage {
+    id: String,
+    stage_id: String,
+    #[serde(serialize_with = "weldsuite_schema::js::timestamp::option::serialize")]
+    entered_at: Option<PrimitiveDateTime>,
+}
+
+/// The deals on the stages in `stageIds`, each with when it entered its stage,
+/// read from the audit log the `stage_changed` events write.
+pub(crate) async fn time_in_stage(caller: Caller, RawQuery(query): RawQuery) -> Response {
+    answer(
+        run_time_in_stage(&caller, query.as_deref()).await,
+        LOG,
+        "Failed to list opportunities",
+    )
+}
+
+async fn run_time_in_stage(caller: &Caller, query: Option<&str>) -> Answer {
+    use crm_opportunities::{Column, Entity};
+    let q = query_map(query);
+    let stage_ids: Vec<&str> = q
+        .get("stageIds")
+        .map(|raw| {
+            raw.split(',')
+                .map(str::trim)
+                .filter(|id| !id.is_empty())
+                .take(TIME_IN_STAGE_STAGES)
+                .collect()
+        })
+        .unwrap_or_default();
+    if stage_ids.is_empty() {
+        return Ok(Data(Vec::<TimeInStage>::new()).into_response());
+    }
+    let scope = caller.scope(OPPORTUNITIES_SCOPE_ALL);
+    let db = orm(&caller.db);
+    // The rule the list and the Analytics overview see deals by.
+    let deals: Vec<(String, Option<String>, String, PrimitiveDateTime)> = Entity::find()
+        .select_only()
+        .columns([
+            Column::Id,
+            Column::StageId,
+            Column::Stage,
+            Column::CreatedAt,
+        ])
+        .filter(weldsuite_crm_domain::analytics::access::deals(
+            scope.as_deref(),
+        ))
+        .filter(
+            Condition::any()
+                .add(Column::StageId.is_in(stage_ids.iter().copied()))
+                .add(Column::Stage.is_in(stage_ids.iter().copied())),
+        )
+        .order_by_desc(Column::CreatedAt)
+        .limit(TIME_IN_STAGE_DEALS)
+        .into_tuple()
+        .all(&db)
+        .await?;
+    let moves: Vec<(String, Option<Value>, PrimitiveDateTime)> = audit_logs::Entity::find()
+        .select_only()
+        .columns([
+            audit_logs::Column::EntityId,
+            audit_logs::Column::Data,
+            audit_logs::Column::CreatedAt,
+        ])
+        .filter(audit_logs::Column::EntityType.eq("opportunity"))
+        .filter(audit_logs::Column::Action.eq("stage_changed"))
+        .filter(audit_logs::Column::EntityId.is_in(deals.iter().map(|deal| deal.0.as_str())))
+        .order_by_desc(audit_logs::Column::CreatedAt)
+        .into_tuple()
+        .all(&db)
+        .await?;
+    let mut latest: HashMap<String, LatestMove> = HashMap::new();
+    for (deal_id, data, at) in moves {
+        latest.entry(deal_id).or_insert_with(|| {
+            let moved_to = data
+                .as_ref()
+                .and_then(|data| data["stageId"].as_str().or_else(|| data["stage"].as_str()));
+            (moved_to.map(str::to_owned), at)
+        });
+    }
+    let rows: Vec<TimeInStage> = deals
+        .into_iter()
+        .map(|(id, stage_id, stage, created_at)| {
+            // A deal sits on its `stageId`, or on the older `stage` text.
+            let stage_id = stage_id.filter(|s| !s.is_empty()).unwrap_or(stage);
+            let entered_at = entered_at(&stage_id, created_at, latest.get(&id));
+            TimeInStage {
+                id,
+                stage_id,
+                entered_at,
+            }
+        })
+        .collect();
+    Ok(Data(rows).into_response())
+}
+
 // ── GET /:id ────────────────────────────────────────────────────────────────
 
 pub(crate) async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
@@ -502,4 +627,21 @@ pub(crate) async fn remove(
     }
     .await;
     answer(result, LOG, "Failed to delete opportunity")
+}
+
+#[cfg(test)]
+mod time_in_stage_tests {
+    use super::*;
+    use time::macros::datetime;
+
+    #[test]
+    fn a_deal_is_on_its_stage_since_its_last_move_there_or_since_it_was_made() {
+        let created = datetime!(2026-01-01 09:00);
+        let moved = datetime!(2026-02-01 09:00);
+        assert_eq!(entered_at("s2", created, None), Some(created));
+        let to_s2 = (Some("s2".to_owned()), moved);
+        assert_eq!(entered_at("s2", created, Some(&to_s2)), Some(moved));
+        // The last move isn't logged: better no answer than a wrong one.
+        assert_eq!(entered_at("s3", created, Some(&to_s2)), None);
+    }
 }

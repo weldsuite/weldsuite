@@ -3936,6 +3936,9 @@ export const sweep = {
       "add": "Toevoegen"
     },
     "dealCard": {
+      "timeInStageUnderDay": "Minder dan een dag in deze fase",
+      "timeInStageOneDay": "1 dag in deze fase",
+      "timeInStageDays": "{count} dagen in deze fase",
       "untitledDeal": "Naamloze deal",
       "noValue": "Geen waarde",
       "noDate": "Geen datum"

@@ -18,6 +18,7 @@ import {
   horizontalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { DealCard } from './deal-card';
+import { useTimeInStage } from './use-time-in-stage';
 import { DealDetailsModal } from './deal-details-modal';
 import { EditDealModal } from './edit-deal-modal';
 import { useObjectPanel, useObjectPanelNavigationSource } from '@/components/object-panel';
@@ -371,6 +372,7 @@ export function PipelineKanban({
   const [trackTimeInStageIds, setTrackTimeInStageIds] = useState<Set<string>>(
     () => new Set(initialSettings.trackTimeInStageIds ?? []),
   );
+  const inStageSince = useTimeInStage(stages, trackTimeInStageIds);
   const handleTrackTimeChange = (stageId: string, enabled: boolean) => {
     const next = new Set(trackTimeInStageIds);
     if (enabled) next.add(stageId); else next.delete(stageId);
@@ -1039,6 +1041,7 @@ export function PipelineKanban({
                                 expectedCloseDate={deal.expectedCloseDate ? new Date(deal.expectedCloseDate) : undefined}
                                 lastActivity={deal.lastActivity ? new Date(deal.lastActivity) : undefined}
                                 tags={deal.tags}
+                                inStageSince={inStageSince.get(deal.id)}
                                 onClick={() => handleOpenDealPanel(deal)}
                                 onCompanyClick={(companyId) => {
                                   const customer = customers.find((c) => c.id === companyId);

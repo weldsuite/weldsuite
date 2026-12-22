@@ -44,11 +44,18 @@ const FUNCTIONS: Record<string, (values: readonly number[]) => number> = {
   count: (values) => values.length,
 };
 
-const TOKEN = /\s*(?:(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_]\w*)|([-+*/(),]))/y;
+/** A number, a name or a sign, after any spaces. */
+const TOKEN = /\s*(\d+(?:\.\d+)?|\.\d+|[A-Za-z_]\w*|[-+*/(),])/y;
 
 type Token = { type: 'number'; value: number } | { type: 'name'; value: string } | { type: 'symbol'; value: string };
 
 class Invalid extends Error {}
+
+function toToken(text: string): Token {
+  if (/^[\d.]/.test(text)) return { type: 'number', value: Number(text) };
+  if (/^[A-Za-z_]/.test(text)) return { type: 'name', value: text.toLowerCase() };
+  return { type: 'symbol', value: text };
+}
 
 function tokenize(source: string): Token[] {
   const tokens: Token[] = [];
@@ -57,10 +64,7 @@ function tokenize(source: string): Token[] {
   while (TOKEN.lastIndex < text.length) {
     const match = TOKEN.exec(text);
     if (!match) throw new Invalid();
-    const [, number, name, symbol] = match;
-    if (number !== undefined) tokens.push({ type: 'number', value: Number(number) });
-    else if (name !== undefined) tokens.push({ type: 'name', value: name.toLowerCase() });
-    else tokens.push({ type: 'symbol', value: symbol });
+    tokens.push(toToken(match[1]));
   }
   return tokens;
 }

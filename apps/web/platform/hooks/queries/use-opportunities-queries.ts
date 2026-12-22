@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useTopic } from '@weldsuite/realtime/react';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { Opportunity, OpportunityFilters } from '@/lib/api/domains/weldcrm';
@@ -117,7 +117,36 @@ export function useOpportunitiesByPipeline(pipelineId: string, enabled = true) {
     },
     enabled: !!pipelineId && enabled,
   });
-}export function useCreateOpportunity() {
+}/** `GET /opportunities/time-in-stage`: since when a deal has been on its stage. */
+export interface DealStageEntry {
+  id: string;
+  stageId: string;
+  /** Null when the last move isn't logged (yet). */
+  enteredAt: string | null;
+}
+
+/**
+ * The stage entry times of the deals on `stageIds`. `placements` (each deal
+ * with its stage) is only part of the key, so a new or moved deal asks again.
+ */
+export function useDealStageEntries(stageIds: string[], placements: string[]) {
+  const { getClient } = useAppApiClient();
+  return useQuery({
+    queryKey: ['crm', 'opportunity-stage-entries', stageIds, placements] as const,
+    queryFn: async () => {
+      const client = await getClient();
+      const res = await client.get<{ data: DealStageEntry[] }>(
+        `/opportunities/time-in-stage?stageIds=${stageIds.map(encodeURIComponent).join(',')}`,
+      );
+      return res.data;
+    },
+    enabled: stageIds.length > 0 && placements.length > 0,
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+  });
+}
+
+export function useCreateOpportunity() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();
   return useMutation({
