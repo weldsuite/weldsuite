@@ -22,6 +22,7 @@ fn aliased_module(object: &str) -> Option<&'static str> {
         // WeldDesk's BI connector: the OData feed of helpdesk tables.
         "odata" => Some("desk"),
         "quotes" => Some("crm"),
+        "record-chats" => Some("chat"),
         // The Square connector's calls (ADR INT-015). Integrations are core
         // platform and never licence-gated (ADR INT-014).
         "square" => Some("core"),
@@ -163,6 +164,10 @@ mod tests {
     fn external_paths_map_onto_their_module() {
         assert_eq!(module_for_external_path("/v1/knowledge-pages/x").id, "know");
         assert_eq!(module_for_external_path("/v1/quotes").id, "crm");
+        assert_eq!(
+            module_for_external_path("/v1/record-chats/task/task_1/messages").id,
+            "chat"
+        );
         assert_eq!(module_for_external_path("/v1/tickets/t_1").id, "desk");
         // WeldDesk's BI connector (the OData feed).
         assert_eq!(

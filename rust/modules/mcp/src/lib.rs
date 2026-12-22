@@ -60,6 +60,8 @@ mod js;
 pub mod permissions;
 mod picker;
 pub mod present;
+#[cfg(test)]
+mod record_chat_tests;
 mod rpc;
 pub mod selection;
 pub mod transport;

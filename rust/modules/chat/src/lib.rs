@@ -200,6 +200,20 @@ group_router!(
     record_chats
 );
 
+/// The record-chat routes the public API's `/v1/record-chats` and the MCP
+/// server run in process, relative to their own root: the list,
+/// `/{type}/{id}/channel`, `follow` and `messages`. The server hands it to
+/// `weldsuite-external-api` (module crates don't depend on each other); it is
+/// never on the listener. The caller must put the acting member's
+/// `AuthContext` and `Tenant` on each request.
+pub fn record_chats_v1_router<S, Q>(state: ChatState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+    Q: PermissionQueries + 'static,
+{
+    groups::record_chats::v1_router(gate).with_state(state)
+}
+
 /// `/api/chat-calls`: voice and video calls.
 pub fn calls<S, Q>(state: ChatState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
 where

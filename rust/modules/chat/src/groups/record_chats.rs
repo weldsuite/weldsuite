@@ -43,7 +43,7 @@ use crate::followers::{
     set_followed_channels_muted,
 };
 use crate::post::{PostError, PostInput, post_chat_message};
-use crate::util::{list_response, now};
+use crate::util::{list_response, now, query_map};
 
 pub(crate) fn router<Q>(gate: &Arc<PermissionGate<Q>>) -> Router<ChatState>
 where
@@ -76,6 +76,35 @@ where
         .route(
             "/{entity_type}/{entity_id}/detail",
             get(detail).route_layer(read()),
+        )
+}
+
+/// The part of the router the public API's `/v1/record-chats` runs
+/// ([`crate::record_chats_v1_router`]): the record chats list, one record's
+/// chat, follow, and its messages. Nothing else is reachable through it, and
+/// every route keeps the record's own access check.
+pub(crate) fn v1_router<Q>(gate: &Arc<PermissionGate<Q>>) -> Router<ChatState>
+where
+    Q: PermissionQueries + 'static,
+{
+    let read = || gate.require(["channels:read"]);
+    Router::new()
+        .route("/", get(list).route_layer(read()))
+        .route(
+            "/{entity_type}/{entity_id}/channel",
+            get(channel).route_layer(read()),
+        )
+        .route(
+            "/{entity_type}/{entity_id}/follow",
+            post(follow).route_layer(read()),
+        )
+        .route(
+            "/{entity_type}/{entity_id}/messages",
+            get(record_messages).route_layer(read()),
+        )
+        .route(
+            "/{entity_type}/{entity_id}/messages",
+            post(send).route_layer(gate.require(["messages:create"])),
         )
 }
 
@@ -874,6 +903,45 @@ async fn channel(
     }
     .await;
     answer(result, "Failed to fetch entity channel")
+}
+
+/// `GET /:entityType/:entityId/messages?parentId=&cursor=&limit=`
+/// ([`v1_router`] only): the record chat's messages, newest first, as
+/// `GET /api/chat-messages` lists a channel's (top-level ones, or a thread's
+/// replies with `parentId`). Empty while nobody has written yet.
+async fn record_messages(
+    caller: Caller,
+    Path((entity_type, entity_id)): Path<(String, String)>,
+    RawQuery(raw): RawQuery,
+) -> Response {
+    let result = async {
+        let provider = resolve_access(&caller, &entity_type, &entity_id).await?;
+        let channel = find_entity_channel(&caller, provider.type_name(), &entity_id).await?;
+        Ok(channel.and_then(|channel| channel["id"].as_str().map(str::to_owned)))
+    }
+    .await;
+    let channel_id = match result {
+        Ok(Some(id)) => id,
+        Ok(None) => return list_response(Vec::new(), 0, false, None),
+        Err(error) => return ChatError::respond(error, "Failed to list chat messages"),
+    };
+    let query = thread_query(&channel_id, raw.as_deref());
+    super::messages::list(caller, RawQuery(Some(query))).await
+}
+
+/// The channel's message list query: only `parentId`, `cursor` and `limit`
+/// travel on, the channel is the record's, whatever was sent. (A function of
+/// its own: the serializer must not live across the handler's await.)
+fn thread_query(channel_id: &str, raw: Option<&str>) -> String {
+    let sent = query_map(raw);
+    let mut query = form_urlencoded::Serializer::new(String::new());
+    query.append_pair("channelId", channel_id);
+    for key in ["parentId", "cursor", "limit"] {
+        if let Some(value) = sent.get(key) {
+            query.append_pair(key, value);
+        }
+    }
+    query.finish()
 }
 
 /// `GET /:entityType/:entityId/comments`: the comment threads (messages with

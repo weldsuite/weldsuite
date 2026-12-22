@@ -605,4 +605,9 @@ export const apiErrors: Record<string, string> = {
   "Failed to dial call": "Gesprek bellen mislukt",
   "Only email conversations can be forwarded": "Alleen e-mailconversaties kunnen worden doorgestuurd",
   "This conversation has no address to send from": "Deze conversatie heeft geen adres om vanaf te versturen",
+  "Record chats need a person: use a personal API key, not a workspace key or an app install token": "Recordchats vragen om een persoon: gebruik een persoonlijke API-sleutel, geen werkruimtesleutel of installatietoken van een app",
+  "parentId must be a message id": "parentId moet een bericht-id zijn",
+  "Several tasks have this number: use the task's id": "Meerdere taken hebben dit nummer: gebruik de id van de taak",
+  "WeldChat is not available on this server": "WeldChat is niet beschikbaar op deze server",
+  "The message is too large": "Het bericht is te groot",
 };

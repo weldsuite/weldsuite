@@ -11260,6 +11260,293 @@
    }
   },
   {
+   "name": "search_record_chats",
+   "scope": "channels:read",
+   "method": "GET",
+   "path": "/v1/record-chats",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "search_record_chats",
+    "title": "Search record chats",
+    "description": "List the WeldChat chats that belong to records: the chat on a task, company, person, project, domain and other records. By default the ones you follow, most recent activity first; filter 'all' gives every record chat you may see. Each has entityType and entityId (the record), the chat's name and your unread count.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "filter": {
+       "type": "string",
+       "enum": [
+        "following",
+        "unread",
+        "mentions",
+        "all"
+       ],
+       "description": "following (default), unread, mentions or all"
+      },
+      "type": {
+       "type": "string",
+       "description": "Only chats on this kind of record: task, company, person, project, domain, sheet, doc, board, presentation, invoice, bill, bank_transaction, accounting_document, vat_return or accounting_contact"
+      },
+      "search": {
+       "type": "string",
+       "maxLength": 200,
+       "description": "Match against the record's name"
+      },
+      "cursor": {
+       "type": "string",
+       "description": "Pagination cursor from a previous response"
+      },
+      "limit": {
+       "type": "number",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Page size (1-100, default 25)"
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Search record chats",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "get_record_chat",
+   "scope": "channels:read",
+   "method": "GET",
+   "path": "/v1/record-chats/:recordType/:recordId",
+   "pathParams": [
+    [
+     "recordType",
+     "recordType"
+    ],
+    [
+     "recordId",
+     "recordId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "get_record_chat",
+    "title": "Get record chat",
+    "description": "Get the chat on a task, company, person, project, domain or other record. Returns null when nobody has written or followed yet.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "recordType": {
+       "type": "string",
+       "description": "The kind of record: task, company, person, project, domain, sheet, doc, board, presentation, invoice, bill, bank_transaction, accounting_document, vat_return or accounting_contact"
+      },
+      "recordId": {
+       "type": "string",
+       "description": "The record's id, from a search or get tool. For a task also its number (36 or TASK-36)"
+      }
+     },
+     "required": [
+      "recordType",
+      "recordId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Get record chat",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "open_record_chat",
+   "scope": "channels:read",
+   "method": "POST",
+   "path": "/v1/record-chats/:recordType/:recordId/open",
+   "pathParams": [
+    [
+     "recordType",
+     "recordType"
+    ],
+    [
+     "recordId",
+     "recordId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "open_record_chat",
+    "title": "Open record chat",
+    "description": "Open the chat on a task, company, person, project, domain or other record: creates it when there is none and makes you follow it, so it shows in your WeldChat sidebar. Posting with send_record_chat_message does this too.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "recordType": {
+       "type": "string",
+       "description": "The kind of record: task, company, person, project, domain, sheet, doc, board, presentation, invoice, bill, bank_transaction, accounting_document, vat_return or accounting_contact"
+      },
+      "recordId": {
+       "type": "string",
+       "description": "The record's id, from a search or get tool. For a task also its number (36 or TASK-36)"
+      }
+     },
+     "required": [
+      "recordType",
+      "recordId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Open record chat",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "search_record_chat_messages",
+   "scope": "channels:read",
+   "method": "GET",
+   "path": "/v1/record-chats/:recordType/:recordId/messages",
+   "pathParams": [
+    [
+     "recordType",
+     "recordType"
+    ],
+    [
+     "recordId",
+     "recordId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "search_record_chat_messages",
+    "title": "Search record chat messages",
+    "description": "Read the chat on a task, company, person, project, domain or other record, newest first. Without parentId the top-level messages (threadReplyCount says which have a thread); with parentId the replies in that message's thread.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "recordType": {
+       "type": "string",
+       "description": "The kind of record: task, company, person, project, domain, sheet, doc, board, presentation, invoice, bill, bank_transaction, accounting_document, vat_return or accounting_contact"
+      },
+      "recordId": {
+       "type": "string",
+       "description": "The record's id, from a search or get tool. For a task also its number (36 or TASK-36)"
+      },
+      "parentId": {
+       "type": "string",
+       "description": "A message's id: list the replies in its thread"
+      },
+      "cursor": {
+       "type": "string",
+       "description": "Pagination cursor from a previous response"
+      },
+      "limit": {
+       "type": "number",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Page size (1-100, default 25)"
+      }
+     },
+     "required": [
+      "recordType",
+      "recordId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Search record chat messages",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "send_record_chat_message",
+   "scope": "messages:create",
+   "method": "POST",
+   "path": "/v1/record-chats/:recordType/:recordId/messages",
+   "pathParams": [
+    [
+     "recordType",
+     "recordType"
+    ],
+    [
+     "recordId",
+     "recordId"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "send_record_chat_message",
+    "title": "Send record chat message",
+    "description": "Post a message, as you, in the chat on a task, company, person, project, domain or other record (creating the chat when needed). Set parentId to a message's id to reply in its thread. Followers see it and are notified.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "recordType": {
+       "type": "string",
+       "description": "The kind of record: task, company, person, project, domain, sheet, doc, board, presentation, invoice, bill, bank_transaction, accounting_document, vat_return or accounting_contact"
+      },
+      "recordId": {
+       "type": "string",
+       "description": "The record's id, from a search or get tool. For a task also its number (36 or TASK-36)"
+      },
+      "body": {
+       "type": "string",
+       "minLength": 1,
+       "description": "The message text (Markdown)"
+      },
+      "parentId": {
+       "type": "string",
+       "description": "To reply in a thread: the id of the top-level message"
+      }
+     },
+     "required": [
+      "recordType",
+      "recordId",
+      "body"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Send record chat message",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
    "name": "update_chat_message",
    "scope": "chat_messages:write",
    "method": "PATCH",
@@ -23637,6 +23924,26 @@
   [
    "GET",
    "/v1/merge/repositories/:id/vex"
+  ],
+  [
+   "GET",
+   "/v1/record-chats"
+  ],
+  [
+   "GET",
+   "/v1/record-chats/:recordType/:recordId"
+  ],
+  [
+   "POST",
+   "/v1/record-chats/:recordType/:recordId/open"
+  ],
+  [
+   "GET",
+   "/v1/record-chats/:recordType/:recordId/messages"
+  ],
+  [
+   "POST",
+   "/v1/record-chats/:recordType/:recordId/messages"
   ]
  ]
 }
