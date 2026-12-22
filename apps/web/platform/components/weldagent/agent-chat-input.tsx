@@ -127,7 +127,7 @@ export function AgentChatInput({
       disabled={disabled}
       aria-label={placeholder ?? t.placeholder}
       aria-autocomplete={recordTags ? 'list' : undefined}
-      aria-expanded={recordTags ? tags.open : undefined}
+      aria-haspopup={recordTags ? 'listbox' : undefined}
       onChange={(e) => {
         onChange(e.target.value);
         if (recordTags) tags.sync(e.target);

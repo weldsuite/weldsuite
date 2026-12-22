@@ -15,7 +15,7 @@ import { Search, Loader2, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
-import { preventShiftClickTextSelection, withRangeSelected } from '@/lib/range-selection';
+import { shiftClickLabel, withRangeSelected } from '@/lib/range-selection';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useEnrollCustomers } from '@/hooks/queries/use-sequences-queries';
 import { getEnrollOutcome, getEnrollSummaryParts } from './enroll-summary';
@@ -186,7 +186,7 @@ export function EnrollCustomersDialog({
     return customers.map((customer) => (
       <label
         key={customer.id}
-        onMouseDown={preventShiftClickTextSelection}
+        ref={shiftClickLabel}
         className={cn(
           'flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-gray-50 dark:hover:bg-secondary/50 border-b last:border-b-0 border-gray-200/70 dark:border-border',
           selectedIds.has(customer.id) && 'bg-primary/5'

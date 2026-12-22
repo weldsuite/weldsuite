@@ -21,7 +21,7 @@ import type { MergeTeamDto } from '@weldsuite/app-api-client/schemas/weldmerge';
 import { useAddMergeRepository, useMergeAvailableRepositories } from '@/hooks/queries/use-weldmerge-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
-import { preventShiftClickTextSelection } from '@/lib/range-selection';
+import { shiftClickLabel } from '@/lib/range-selection';
 import { fill } from '../lib/format';
 
 const NO_TEAM = '__none__';
@@ -126,7 +126,7 @@ export function AddRepositoriesDialog({
           {rows.map((repo) => (
             <li key={repo.externalId}>
               <label
-                onMouseDown={preventShiftClickTextSelection}
+                ref={shiftClickLabel}
                 className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-muted/50"
               >
                 <Checkbox

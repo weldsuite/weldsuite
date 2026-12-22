@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type KeyboardEventHandler, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { Input } from '@weldsuite/ui/components/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
@@ -11,21 +11,24 @@ export function ConditionFields({
   draft,
   onChange,
   allowNone = true,
-}: {
+  onKeyDown,
+}: Readonly<{
   draft: ConditionDraft;
   onChange: (draft: ConditionDraft) => void;
   allowNone?: boolean;
-}) {
+  /** For every field, and the open list of condition types. */
+  onKeyDown?: KeyboardEventHandler;
+}>) {
   const { t } = useI18n();
   const tc = t.weldsheets.conditions;
   const fields = fieldCount(draft.type);
   return (
     <div className="flex flex-col gap-2">
       <Select value={draft.type} onValueChange={(type) => onChange({ ...draft, type: type as ConditionDraft['type'] })}>
-        <SelectTrigger size="sm" className="w-full">
+        <SelectTrigger size="sm" className="w-full" onKeyDown={onKeyDown}>
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent onKeyDown={onKeyDown}>
           {allowNone && <SelectItem value="none">{tc.none}</SelectItem>}
           {CONDITION_TYPES.map((type) => (
             <SelectItem key={type} value={type}>
@@ -40,13 +43,14 @@ export function ConditionFields({
           value={draft.value}
           placeholder={draft.type === 'formula' ? '=B2>100' : tc.value}
           onChange={(e) => onChange({ ...draft, value: e.target.value })}
+          onKeyDown={onKeyDown}
           aria-label={tc.value}
         />
       )}
       {fields === 2 && (
         <div className="flex gap-2">
-          <Input className="h-8 text-sm" value={draft.value} placeholder={tc.min} aria-label={tc.min} onChange={(e) => onChange({ ...draft, value: e.target.value })} />
-          <Input className="h-8 text-sm" value={draft.value2} placeholder={tc.max} aria-label={tc.max} onChange={(e) => onChange({ ...draft, value2: e.target.value })} />
+          <Input className="h-8 text-sm" value={draft.value} placeholder={tc.min} aria-label={tc.min} onKeyDown={onKeyDown} onChange={(e) => onChange({ ...draft, value: e.target.value })} />
+          <Input className="h-8 text-sm" value={draft.value2} placeholder={tc.max} aria-label={tc.max} onKeyDown={onKeyDown} onChange={(e) => onChange({ ...draft, value2: e.target.value })} />
         </div>
       )}
     </div>

@@ -19,7 +19,7 @@ import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
-import { preventShiftClickTextSelection, withRangeSelected } from '@/lib/range-selection';
+import { shiftClickLabel, withRangeSelected } from '@/lib/range-selection';
 import { useWeldstashProducts } from '@/hooks/queries/use-weldstash-queries';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { plural } from '@/lib/i18n/plural';
@@ -118,7 +118,7 @@ export function ProductPickerDialog({
                 <label
                   key={p.id}
                   htmlFor={checkboxId}
-                  onMouseDown={preventShiftClickTextSelection}
+                  ref={shiftClickLabel}
                   className={cn(
                     'flex w-full items-center gap-3 border-b px-3 py-2 text-left last:border-b-0',
                     alreadyIn ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-muted/50',

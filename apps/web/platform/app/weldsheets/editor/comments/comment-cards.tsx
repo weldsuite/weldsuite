@@ -319,10 +319,7 @@ function ThreadCard({
         ))}
       </div>
       {canComment && !comment.resolved && (
-        <div
-          className="mt-3 border-t pt-3"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="mt-3 border-t pt-3">
           <FocusOn signal={replySignal}>
             <CommentComposer
               people={people}

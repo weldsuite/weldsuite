@@ -79,7 +79,7 @@ export function trendSeries(
   // A bucket the server dated differently (it counts in UTC) still shows.
   const byDate = new Map(trends.map((point) => [point.date, point]));
   for (const date of byDate.keys()) keys.add(date);
-  return [...keys].sort().map((date) => byDate.get(date) ?? { date, total: 0, success: 0, failure: 0 });
+  return [...keys].sort((a, b) => a.localeCompare(b)).map((date) => byDate.get(date) ?? { date, total: 0, success: 0, failure: 0 });
 }
 
 /**

@@ -18,7 +18,7 @@ import {
 import { useSetReachCampaignMailboxes } from '@/hooks/queries/use-reach-campaign-queries';
 import { useReachMailboxes } from '@/hooks/queries/use-reach-queries';
 import { useShiftRangeSelect, type ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
-import { preventShiftClickTextSelection, withRangeSelected } from '@/lib/range-selection';
+import { shiftClickLabel, withRangeSelected } from '@/lib/range-selection';
 import { Link } from '@/lib/router';
 import { MailboxStatusBadge } from '@/app/weldreach/components/engage/badges';
 import { useReachFormat } from '@/app/weldreach/components/engage/format';
@@ -101,7 +101,7 @@ function MailboxListBody({
       {rows.map((mailbox) => (
         <li key={mailbox.id}>
           <label
-            onMouseDown={preventShiftClickTextSelection}
+            ref={shiftClickLabel}
             className={
               readOnly
                 ? 'flex items-center gap-3 px-3 py-3 opacity-80'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { idsInRange, withRangeSelected } from './range-selection';
+import { idsInRange, shiftClickLabel, withRangeSelected } from './range-selection';
 
 const rows = ['a', 'b', 'c', 'd', 'e'];
 
@@ -35,5 +35,22 @@ describe('withRangeSelected', () => {
   it('returns the same set when nothing changes', () => {
     const selected = new Set(['b', 'c']);
     expect(withRangeSelected(selected, ['b', 'c'], true)).toBe(selected);
+  });
+});
+
+describe('shiftClickLabel', () => {
+  const press = (label: HTMLLabelElement, shiftKey: boolean) => {
+    const event = new MouseEvent('mousedown', { shiftKey, bubbles: true, cancelable: true });
+    label.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+
+  it('keeps a Shift-click on the label from selecting text, until the row goes', () => {
+    const label = document.createElement('label');
+    const letGo = shiftClickLabel(label);
+    expect(press(label, true)).toBe(true);
+    expect(press(label, false)).toBe(false);
+    letGo?.();
+    expect(press(label, true)).toBe(false);
   });
 });

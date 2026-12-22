@@ -3,7 +3,7 @@ import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
-import { preventShiftClickTextSelection } from '@/lib/range-selection';
+import { shiftClickLabel } from '@/lib/range-selection';
 import type { ReconciliationLine } from '@/lib/api/domains/weldbooks-banking';
 import { allTicked } from '../reconciliation-math';
 
@@ -76,7 +76,7 @@ export function LineTable({
             return (
               <li key={line.id}>
                 <label
-                  onMouseDown={preventShiftClickTextSelection}
+                  ref={shiftClickLabel}
                   className={cn(
                     'flex cursor-pointer items-start gap-3 px-3 py-2 hover:bg-muted/40',
                     isTicked && 'bg-primary/5',

@@ -45,3 +45,12 @@ export function releaseMouseFocus(event: { detail: number; currentTarget: EventT
 export function preventShiftClickTextSelection(event: { shiftKey: boolean; preventDefault: () => void }): void {
   if (event.shiftKey) event.preventDefault();
 }
+
+/**
+ * The same for the label around a row checkbox, as its `ref`: a label is no
+ * control, so it takes no mouse handler of its own.
+ */
+export function shiftClickLabel(label: HTMLLabelElement | null): (() => void) | undefined {
+  label?.addEventListener('mousedown', preventShiftClickTextSelection);
+  return () => label?.removeEventListener('mousedown', preventShiftClickTextSelection);
+}

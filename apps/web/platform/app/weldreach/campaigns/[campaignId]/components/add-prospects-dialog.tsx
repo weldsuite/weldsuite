@@ -33,7 +33,7 @@ import {
 } from '@weldsuite/app-api-client/schemas/reach';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useShiftRangeSelect, type ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
-import { preventShiftClickTextSelection, withRangeSelected } from '@/lib/range-selection';
+import { shiftClickLabel, withRangeSelected } from '@/lib/range-selection';
 import { useAddReachCampaignProspects } from '@/hooks/queries/use-reach-campaign-queries';
 import {
   useReachProspectLists,
@@ -163,7 +163,7 @@ function ProspectRows({
       {rows.map((prospect) => (
         <li key={prospect.id}>
           <label
-            onMouseDown={preventShiftClickTextSelection}
+            ref={shiftClickLabel}
             className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-muted/40"
           >
             <Checkbox

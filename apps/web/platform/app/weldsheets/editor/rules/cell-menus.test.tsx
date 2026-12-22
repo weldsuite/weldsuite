@@ -30,6 +30,19 @@ const row = (name: RegExp) => screen.getByRole('option', { name });
 const highlighted = () => screen.queryAllByRole('option', { selected: true }).map((o) => o.textContent);
 const ticked = (name: RegExp) => row(name).querySelector('[role="checkbox"]')?.getAttribute('aria-checked');
 
+describe('the condition of a filter menu', () => {
+  it('is picked and typed with the keyboard without sorting the column', async () => {
+    const { suppliers, onClose, user } = openMenu();
+    screen.getByRole('combobox').focus();
+    await user.keyboard('{Enter}');
+    await user.click(await screen.findByRole('option', { name: 'Text contains' }));
+    await user.type(screen.getByRole('textbox', { name: 'Value or formula' }), 'k{Enter}{ArrowDown}{Enter}');
+    expect(suppliers()).toEqual(['KPN', 'Bol', 'NS']);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(ticked(/KPN/)).toBe('true');
+  });
+});
+
 describe('the search box of a filter menu', () => {
   it('keeps Enter from sorting the column', async () => {
     const { suppliers, onClose, search, user } = openMenu();

@@ -196,8 +196,8 @@ export function FilterMenu({ controller, col, rect, onClose }: { controller: She
           </CommandGroup>
           <CommandSeparator />
           <CommandGroup heading={tf.byCondition}>
-            <div className="px-2 pb-1" onKeyDown={keepKeys}>
-              <ConditionFields draft={draft} onChange={setDraft} />
+            <div className="px-2 pb-1">
+              <ConditionFields draft={draft} onChange={setDraft} onKeyDown={keepKeys} />
             </div>
           </CommandGroup>
           <CommandSeparator />
