@@ -228,7 +228,7 @@
     <string name="weldchat_conversation_menu_mark_read">Отбелязване като прочетено</string>
     <string name="weldchat_conversation_menu_mute">Заглушаване</string>
     <string name="weldchat_conversation_menu_notifications">Известия</string>
-    <string name="weldchat_conversation_menu_notify_all">Всички съобщения</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Само @споменавания</string>
     <string name="weldchat_conversation_menu_notify_none">Нищо</string>
     <string name="weldchat_conversation_menu_pin">Закачане</string>

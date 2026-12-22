@@ -228,7 +228,7 @@
     <string name="weldchat_conversation_menu_mark_read">Markeren als gelezen</string>
     <string name="weldchat_conversation_menu_mute">Dempen</string>
     <string name="weldchat_conversation_menu_notifications">Meldingen</string>
-    <string name="weldchat_conversation_menu_notify_all">Alle berichten</string>
+    <string name="weldchat_conversation_menu_notify_all">Privéberichten, vermeldingen en reacties</string>
     <string name="weldchat_conversation_menu_notify_mentions">Alleen @vermeldingen</string>
     <string name="weldchat_conversation_menu_notify_none">Niets</string>
     <string name="weldchat_conversation_menu_pin">Vastzetten</string>

@@ -525,7 +525,7 @@
     "mute": "Stlmiť",
     "unmute": "Zrušiť stlmenie",
     "notifications": "Upozornenia",
-    "notifyAll": "Všetky správy",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Iba @spomenutia",
     "notifyNone": "Nič",
     "channelDetails": "Podrobnosti kanála",

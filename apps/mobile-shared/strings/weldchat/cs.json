@@ -525,7 +525,7 @@
     "mute": "Ztlumit",
     "unmute": "Zrušit ztlumení",
     "notifications": "Oznámení",
-    "notifyAll": "Všechny zprávy",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Pouze zmínky @",
     "notifyNone": "Nic",
     "channelDetails": "Podrobnosti o kanálu",

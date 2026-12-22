@@ -505,7 +505,7 @@
     "mute": "Némítás",
     "unmute": "Némítás feloldása",
     "notifications": "Értesítések",
-    "notifyAll": "Minden üzenet",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Csak a @megemlítések",
     "notifyNone": "Semmi",
     "channelDetails": "Csatorna adatai",

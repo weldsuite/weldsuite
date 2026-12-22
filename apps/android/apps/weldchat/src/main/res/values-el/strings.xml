@@ -228,7 +228,7 @@
     <string name="weldchat_conversation_menu_mark_read">Επισήμανση ως αναγνωσμένου</string>
     <string name="weldchat_conversation_menu_mute">Σίγαση</string>
     <string name="weldchat_conversation_menu_notifications">Ειδοποιήσεις</string>
-    <string name="weldchat_conversation_menu_notify_all">Όλα τα μηνύματα</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Μόνο @αναφορές</string>
     <string name="weldchat_conversation_menu_notify_none">Τίποτα</string>
     <string name="weldchat_conversation_menu_pin">Καρφίτσωμα</string>

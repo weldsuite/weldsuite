@@ -505,7 +505,7 @@
     "mute": "Mute",
     "unmute": "Unmute",
     "notifications": "Notifications",
-    "notifyAll": "All messages",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Only @mentions",
     "notifyNone": "Nothing",
     "channelDetails": "Channel details",

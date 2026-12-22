@@ -505,7 +505,7 @@
     "mute": "Demp",
     "unmute": "Opphev demping",
     "notifications": "Varsler",
-    "notifyAll": "Alle meldinger",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Bare @-omtaler",
     "notifyNone": "Ingenting",
     "channelDetails": "Kanaldetaljer",

@@ -238,7 +238,7 @@
     <string name="weldchat_conversation_menu_mark_read">Označi kot prebrano</string>
     <string name="weldchat_conversation_menu_mute">Utišaj</string>
     <string name="weldchat_conversation_menu_notifications">Obvestila</string>
-    <string name="weldchat_conversation_menu_notify_all">Vsa sporočila</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Samo @omembe</string>
     <string name="weldchat_conversation_menu_notify_none">Nič</string>
     <string name="weldchat_conversation_menu_pin">Pripni</string>

@@ -505,7 +505,7 @@
     "mute": "Stummschalten",
     "unmute": "Stummschaltung aufheben",
     "notifications": "Benachrichtigungen",
-    "notifyAll": "Alle Nachrichten",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Nur @Erwähnungen",
     "notifyNone": "Nichts",
     "channelDetails": "Kanaldetails",

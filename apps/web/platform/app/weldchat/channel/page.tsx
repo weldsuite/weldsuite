@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useMessageDeepLink } from '../lib/message-search';
 import { dmRedirectTarget } from '../lib/dm-redirect';
+import { alertsOnEveryMessage, type ChannelNoticeMember } from '../lib/notice-level';
 import { useQueryClient } from '@tanstack/react-query';
 import { useChannel, isChannelGoneError, useMarkChannelAsRead, weldchatKeys, mergeMessageIntoCache, updateMessageInCache, removeMessageFromCache } from '@/hooks/queries/use-weldchat-queries';
 import type { ChatChannel, ChatMessage } from '@/hooks/queries/use-weldchat-queries';
@@ -96,7 +97,10 @@ export default function ChannelPage() {
     }
 
     // OS / browser toast when the app is in the background
-    if (message.authorName) {
+    const roster = queryClient.getQueryData<{ data?: { members?: ChannelNoticeMember[] } }>(
+      weldchatKeys.channelDetail(channelId),
+    );
+    if (message.authorName && alertsOnEveryMessage(roster?.data?.members, currentUserId)) {
       const prefs = queryClient.getQueryData<NotificationPreferences>(
         notificationKeys.preferences(),
       );
@@ -111,7 +115,7 @@ export default function ChannelPage() {
         });
       }
     }
-  }, [channelId, queryClient, markAsRead, st]);
+  }, [channelId, currentUserId, queryClient, markAsRead, st]);
 
   const onMessageUpdated = useCallback((message: WeldChatRealtimeMessageUpdate) => {
     updateMessageInCache(queryClient, channelId, message.id, message as unknown as Record<string, unknown>);
