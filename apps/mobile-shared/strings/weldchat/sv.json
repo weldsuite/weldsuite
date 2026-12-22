@@ -505,7 +505,7 @@
     "mute": "Tysta",
     "unmute": "Ljud på",
     "notifications": "Aviseringar",
-    "notifyAll": "Alla meddelanden",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Endast @omnämnanden",
     "notifyNone": "Inget",
     "channelDetails": "Kanalinformation",

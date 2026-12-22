@@ -233,7 +233,7 @@
     <string name="weldchat_conversation_menu_mark_read">Atzīmēt kā izlasītu</string>
     <string name="weldchat_conversation_menu_mute">Izslēgt skaņu</string>
     <string name="weldchat_conversation_menu_notifications">Paziņojumi</string>
-    <string name="weldchat_conversation_menu_notify_all">Visas ziņas</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Tikai @pieminējumi</string>
     <string name="weldchat_conversation_menu_notify_none">Nekas</string>
     <string name="weldchat_conversation_menu_pin">Piespraust</string>

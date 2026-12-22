@@ -505,7 +505,7 @@
     "mute": "Hesht",
     "unmute": "Çhesht",
     "notifications": "Njoftimet",
-    "notifyAll": "Të gjitha mesazhet",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Vetëm @përmendjet",
     "notifyNone": "Asgjë",
     "channelDetails": "Detajet e kanalit",

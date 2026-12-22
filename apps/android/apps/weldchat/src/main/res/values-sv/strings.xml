@@ -228,7 +228,7 @@
     <string name="weldchat_conversation_menu_mark_read">Markera som läst</string>
     <string name="weldchat_conversation_menu_mute">Tysta</string>
     <string name="weldchat_conversation_menu_notifications">Aviseringar</string>
-    <string name="weldchat_conversation_menu_notify_all">Alla meddelanden</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Endast @omnämnanden</string>
     <string name="weldchat_conversation_menu_notify_none">Inget</string>
     <string name="weldchat_conversation_menu_pin">Fäst</string>

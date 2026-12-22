@@ -515,7 +515,7 @@
     "mute": "Mettre en sourdine",
     "unmute": "Réactiver le son",
     "notifications": "Notifications",
-    "notifyAll": "Tous les messages",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Uniquement les @mentions",
     "notifyNone": "Rien",
     "channelDetails": "Détails du canal",

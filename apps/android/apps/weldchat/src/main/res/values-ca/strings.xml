@@ -233,7 +233,7 @@
     <string name="weldchat_conversation_menu_mark_read">Marca com a llegit</string>
     <string name="weldchat_conversation_menu_mute">Silencia</string>
     <string name="weldchat_conversation_menu_notifications">Notificacions</string>
-    <string name="weldchat_conversation_menu_notify_all">Tots els missatges</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Només @mencions</string>
     <string name="weldchat_conversation_menu_notify_none">Res</string>
     <string name="weldchat_conversation_menu_pin">Fixa</string>

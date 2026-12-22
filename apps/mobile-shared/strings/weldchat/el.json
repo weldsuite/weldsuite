@@ -505,7 +505,7 @@
     "mute": "Σίγαση",
     "unmute": "Κατάργηση σίγασης",
     "notifications": "Ειδοποιήσεις",
-    "notifyAll": "Όλα τα μηνύματα",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Μόνο @αναφορές",
     "notifyNone": "Τίποτα",
     "channelDetails": "Λεπτομέρειες καναλιού",

@@ -228,7 +228,7 @@
     <string name="weldchat_conversation_menu_mark_read">Ut lectum nota</string>
     <string name="weldchat_conversation_menu_mute">Silentium imponere</string>
     <string name="weldchat_conversation_menu_notifications">Notificationes</string>
-    <string name="weldchat_conversation_menu_notify_all">Omnes nuntii</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Solum @commemorationes</string>
     <string name="weldchat_conversation_menu_notify_none">Nihil</string>
     <string name="weldchat_conversation_menu_pin">Figere</string>

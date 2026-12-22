@@ -228,7 +228,7 @@
     <string name="weldchat_conversation_menu_mark_read">Megjelölés olvasottként</string>
     <string name="weldchat_conversation_menu_mute">Némítás</string>
     <string name="weldchat_conversation_menu_notifications">Értesítések</string>
-    <string name="weldchat_conversation_menu_notify_all">Minden üzenet</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Csak a @megemlítések</string>
     <string name="weldchat_conversation_menu_notify_none">Semmi</string>
     <string name="weldchat_conversation_menu_pin">Kitűzés</string>

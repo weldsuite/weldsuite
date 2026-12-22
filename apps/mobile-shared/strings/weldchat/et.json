@@ -505,7 +505,7 @@
     "mute": "Vaigista",
     "unmute": "Lõpeta vaigistus",
     "notifications": "Teavitused",
-    "notifyAll": "Kõik sõnumid",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Ainult @mainimised",
     "notifyNone": "Mitte midagi",
     "channelDetails": "Kanali üksikasjad",

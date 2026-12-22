@@ -505,7 +505,7 @@
     "mute": "Þagga",
     "unmute": "Afþagga",
     "notifications": "Tilkynningar",
-    "notifyAll": "Öll skilaboð",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Aðeins @nefningar",
     "notifyNone": "Ekkert",
     "channelDetails": "Upplýsingar um rás",

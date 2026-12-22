@@ -505,7 +505,7 @@
     "mute": "Заглушаване",
     "unmute": "Включване на звука",
     "notifications": "Известия",
-    "notifyAll": "Всички съобщения",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Само @споменавания",
     "notifyNone": "Нищо",
     "channelDetails": "Подробности за канала",

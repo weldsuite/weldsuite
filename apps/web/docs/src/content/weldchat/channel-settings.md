@@ -12,7 +12,7 @@ Each channel has its own settings: what it's called, what members can do in it, 
 1. Right-click the channel in the WeldChat conversation list.
 2. Choose **Settings**.
 
-The settings have three pages: **General**, **Notifications** and **Advanced**. Click **Save changes** when you're done.
+The settings have two pages: **General** and **Notifications**. Click **Save changes** when you're done.
 
 ---
 
@@ -32,15 +32,9 @@ Only the channel's owners and admins can change the general settings. They apply
 
 ## Notifications
 
-Turn on **Mute this conversation** to stop notifications from the channel. Muting is personal: it only affects you, and it takes effect straight away. You can also mute and unmute a channel by right-clicking it in the conversation list.
+Turn on **Mute this conversation** to stop notifications from the channel, mentions included. A call in a muted direct message still rings, but you don't get a missed call notification. Muting is personal: it only affects you, and it takes effect straight away. You can also mute and unmute a channel by right-clicking it in the conversation list.
 
 To pause all notifications, or to switch WeldChat notifications off as a whole, open **Settings** → **Notifications**. There you can turn on **Do Not Disturb**, choose the default channels (**In-App**, **Email**, **Push**, **Desktop**), and switch WeldChat off under **Module Notifications**.
-
----
-
-## Advanced
-
-**Reset all settings** puts your settings for this channel back to the defaults.
 
 ---
 

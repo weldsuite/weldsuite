@@ -515,7 +515,7 @@
     "mute": "Izslēgt skaņu",
     "unmute": "Ieslēgt skaņu",
     "notifications": "Paziņojumi",
-    "notifyAll": "Visas ziņas",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Tikai @pieminējumi",
     "notifyNone": "Nekas",
     "channelDetails": "Kanāla informācija",

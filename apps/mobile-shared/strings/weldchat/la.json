@@ -505,7 +505,7 @@
     "mute": "Silentium imponere",
     "unmute": "Silentium removere",
     "notifications": "Notificationes",
-    "notifyAll": "Omnes nuntii",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Solum @commemorationes",
     "notifyNone": "Nihil",
     "channelDetails": "Singula canalis",

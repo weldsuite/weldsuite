@@ -22,6 +22,7 @@ use sea_orm::{
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use weldsuite_ai::Ai;
+use weldsuite_chat_domain::notify_level::{ChatNotice, silenced_members};
 use weldsuite_chat_domain::policy::parse_agent_room_policy;
 use weldsuite_chat_domain::publish::Realtime;
 use weldsuite_chat_domain::system_message::extract_chat_mentions;
@@ -577,6 +578,7 @@ fn is_person_mention(id: &str) -> bool {
 /// only: an agent cannot ping someone about a room they are not in. People
 /// the reply is only for (`reply_to`: they asked, nobody wrote their name)
 /// hear "<agent> replied to you"; people it names hear "mentioned you".
+/// Members who muted the room, or set it to notify on nothing, are left out.
 /// Failures are logged, never returned.
 async fn notify_mentioned_people(
     db: &PgPool,
@@ -592,10 +594,11 @@ async fn notify_mentioned_people(
         .filter(|(_, t)| t.as_deref() != Some("agent"))
         .map(|(u, _)| u.as_str())
         .collect();
+    let silenced = silenced_members(db, post.channel_id, ChatNotice::Mention).await;
     let recipients: Vec<&str> = mentions
         .iter()
         .map(String::as_str)
-        .filter(|m| is_person_mention(m) && people.contains(m))
+        .filter(|m| is_person_mention(m) && people.contains(m) && !silenced.contains(*m))
         .collect();
     let conn = orm(db);
     for user_id in &recipients {

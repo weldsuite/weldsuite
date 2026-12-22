@@ -515,7 +515,7 @@
     "mute": "Dezactivați notificările",
     "unmute": "Reactivați notificările",
     "notifications": "Notificări",
-    "notifyAll": "Toate mesajele",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Doar @mențiunile",
     "notifyNone": "Nimic",
     "channelDetails": "Detalii canal",

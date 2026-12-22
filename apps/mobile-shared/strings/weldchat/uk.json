@@ -525,7 +525,7 @@
     "mute": "Вимкнути сповіщення",
     "unmute": "Увімкнути сповіщення",
     "notifications": "Сповіщення",
-    "notifyAll": "Усі повідомлення",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Канал не вдалося видалити.",
     "notifyNone": "Нічого",
     "channelDetails": "Відомості про канал",
