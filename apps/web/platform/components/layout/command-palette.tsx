@@ -244,7 +244,10 @@ export function CommandPalette() {
     ...extraNavigationCommands(t),
     ...navigationCommandsForApps(installed, pagesFor, getAppLucideIcon, canSee),
     ...agentNavigationCommands(t),
-    ...settingsCommands(t, installedCodes, { includeDesktop: isDesktop() }),
+    ...settingsCommands(t, installedCodes, {
+      includeDesktop: isDesktop(),
+      canManageObjects: canSee('weldobjects:manage'),
+    }),
   ];
   const commands = visibleCommands(allCommands, query);
 

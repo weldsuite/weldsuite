@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { Check, ChevronDown, Plus, Trash2, X } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { useAppApiClient } from '@/lib/api/use-app-api';
+import { useTeamDirectory } from '@/hooks/queries/use-team-directory-queries';
 import {
   Popover,
   PopoverContent,
@@ -113,16 +112,7 @@ export function MemberSelect({
 }: Readonly<MemberSelectProps>) {
   const { t } = useI18n();
   const tm = t.common.memberSelect;
-  const { getClient } = useAppApiClient();
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ['team-members', 'list'],
-    queryFn: async () => {
-      const client = await getClient();
-      return client.get<{ data: Array<{ userId: string; name: string | null; email?: string | null; picture?: string | null; status?: string | null }> }>(
-        '/team-members',
-      );
-    },
-  });
+  const { data, isLoading, isError } = useTeamDirectory();
   const allMembers = data?.data ?? [];
   // A pending invitation is listed by /team-members too (status PENDING, an
   // `invited_…` id), but it is nobody yet: it showed as a second member with

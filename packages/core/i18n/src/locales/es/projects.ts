@@ -376,11 +376,6 @@ export const projects = {
     failedToPinDocument: 'No se pudo fijar el documento',
     failedToUnpinDocument: 'No se pudo desfijar el documento',
   },
-  calendar: {
-    title: 'Calendario',
-    calendarView: 'Vista de Calendario',
-    calendarDescription: 'Ver tareas y plazos en formato de calendario',
-  },
   goals: {
     title: 'Objetivos',
     goal: 'Objetivo',

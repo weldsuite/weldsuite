@@ -729,7 +729,6 @@ import { Route as WelddeskInboxChatConversationIdIndexRouteImport } from './rout
 import { Route as WelddeskInboxEmailConversationIdIndexRouteImport } from './routes/welddesk/inbox/email/$conversationId/index'
 import { Route as WelddeskInboxPhoneConversationIdIndexRouteImport } from './routes/welddesk/inbox/phone/$conversationId/index'
 import { Route as WeldflowProjectProjectIdAnalyticsIndexRouteImport } from './routes/weldflow/project/$projectId/analytics/index'
-import { Route as WeldflowProjectProjectIdCalendarIndexRouteImport } from './routes/weldflow/project/$projectId/calendar/index'
 import { Route as WeldflowProjectProjectIdCloseIndexRouteImport } from './routes/weldflow/project/$projectId/close/index'
 import { Route as WeldflowProjectProjectIdDocumentsIndexRouteImport } from './routes/weldflow/project/$projectId/documents/index'
 import { Route as WeldflowProjectProjectIdFilesIndexRouteImport } from './routes/weldflow/project/$projectId/files/index'
@@ -4732,12 +4731,6 @@ const WeldflowProjectProjectIdAnalyticsIndexRoute =
     path: '/analytics/',
     getParentRoute: () => WeldflowProjectProjectIdRouteRoute,
   } as any)
-const WeldflowProjectProjectIdCalendarIndexRoute =
-  WeldflowProjectProjectIdCalendarIndexRouteImport.update({
-    id: '/calendar/',
-    path: '/calendar/',
-    getParentRoute: () => WeldflowProjectProjectIdRouteRoute,
-  } as any)
 const WeldflowProjectProjectIdCloseIndexRoute =
   WeldflowProjectProjectIdCloseIndexRouteImport.update({
     id: '/close/',
@@ -5881,7 +5874,6 @@ export interface FileRoutesByFullPath {
   '/welddesk/inbox/email/$conversationId/': typeof WelddeskInboxEmailConversationIdIndexRoute
   '/welddesk/inbox/phone/$conversationId/': typeof WelddeskInboxPhoneConversationIdIndexRoute
   '/weldflow/project/$projectId/analytics/': typeof WeldflowProjectProjectIdAnalyticsIndexRoute
-  '/weldflow/project/$projectId/calendar/': typeof WeldflowProjectProjectIdCalendarIndexRoute
   '/weldflow/project/$projectId/close/': typeof WeldflowProjectProjectIdCloseIndexRoute
   '/weldflow/project/$projectId/documents/': typeof WeldflowProjectProjectIdDocumentsIndexRoute
   '/weldflow/project/$projectId/files/': typeof WeldflowProjectProjectIdFilesIndexRoute
@@ -6591,7 +6583,6 @@ export interface FileRoutesByTo {
   '/welddesk/inbox/email/$conversationId': typeof WelddeskInboxEmailConversationIdIndexRoute
   '/welddesk/inbox/phone/$conversationId': typeof WelddeskInboxPhoneConversationIdIndexRoute
   '/weldflow/project/$projectId/analytics': typeof WeldflowProjectProjectIdAnalyticsIndexRoute
-  '/weldflow/project/$projectId/calendar': typeof WeldflowProjectProjectIdCalendarIndexRoute
   '/weldflow/project/$projectId/close': typeof WeldflowProjectProjectIdCloseIndexRoute
   '/weldflow/project/$projectId/documents': typeof WeldflowProjectProjectIdDocumentsIndexRoute
   '/weldflow/project/$projectId/files': typeof WeldflowProjectProjectIdFilesIndexRoute
@@ -7385,7 +7376,6 @@ export interface FileRoutesById {
   '/welddesk/inbox/email/$conversationId/': typeof WelddeskInboxEmailConversationIdIndexRoute
   '/welddesk/inbox/phone/$conversationId/': typeof WelddeskInboxPhoneConversationIdIndexRoute
   '/weldflow/project/$projectId/analytics/': typeof WeldflowProjectProjectIdAnalyticsIndexRoute
-  '/weldflow/project/$projectId/calendar/': typeof WeldflowProjectProjectIdCalendarIndexRoute
   '/weldflow/project/$projectId/close/': typeof WeldflowProjectProjectIdCloseIndexRoute
   '/weldflow/project/$projectId/documents/': typeof WeldflowProjectProjectIdDocumentsIndexRoute
   '/weldflow/project/$projectId/files/': typeof WeldflowProjectProjectIdFilesIndexRoute
@@ -8180,7 +8170,6 @@ export interface FileRouteTypes {
     | '/welddesk/inbox/email/$conversationId/'
     | '/welddesk/inbox/phone/$conversationId/'
     | '/weldflow/project/$projectId/analytics/'
-    | '/weldflow/project/$projectId/calendar/'
     | '/weldflow/project/$projectId/close/'
     | '/weldflow/project/$projectId/documents/'
     | '/weldflow/project/$projectId/files/'
@@ -8890,7 +8879,6 @@ export interface FileRouteTypes {
     | '/welddesk/inbox/email/$conversationId'
     | '/welddesk/inbox/phone/$conversationId'
     | '/weldflow/project/$projectId/analytics'
-    | '/weldflow/project/$projectId/calendar'
     | '/weldflow/project/$projectId/close'
     | '/weldflow/project/$projectId/documents'
     | '/weldflow/project/$projectId/files'
@@ -9683,7 +9671,6 @@ export interface FileRouteTypes {
     | '/welddesk/inbox/email/$conversationId/'
     | '/welddesk/inbox/phone/$conversationId/'
     | '/weldflow/project/$projectId/analytics/'
-    | '/weldflow/project/$projectId/calendar/'
     | '/weldflow/project/$projectId/close/'
     | '/weldflow/project/$projectId/documents/'
     | '/weldflow/project/$projectId/files/'
@@ -14894,13 +14881,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldflowProjectProjectIdAnalyticsIndexRouteImport
       parentRoute: typeof WeldflowProjectProjectIdRouteRoute
     }
-    '/weldflow/project/$projectId/calendar/': {
-      id: '/weldflow/project/$projectId/calendar/'
-      path: '/calendar'
-      fullPath: '/weldflow/project/$projectId/calendar/'
-      preLoaderRoute: typeof WeldflowProjectProjectIdCalendarIndexRouteImport
-      parentRoute: typeof WeldflowProjectProjectIdRouteRoute
-    }
     '/weldflow/project/$projectId/close/': {
       id: '/weldflow/project/$projectId/close/'
       path: '/close'
@@ -16506,7 +16486,6 @@ interface WeldflowProjectProjectIdRouteRouteChildren {
   WeldflowProjectProjectIdIndexRoute: typeof WeldflowProjectProjectIdIndexRoute
   WeldflowProjectProjectIdSprintsSprintIdRouteRoute: typeof WeldflowProjectProjectIdSprintsSprintIdRouteRouteWithChildren
   WeldflowProjectProjectIdAnalyticsIndexRoute: typeof WeldflowProjectProjectIdAnalyticsIndexRoute
-  WeldflowProjectProjectIdCalendarIndexRoute: typeof WeldflowProjectProjectIdCalendarIndexRoute
   WeldflowProjectProjectIdCloseIndexRoute: typeof WeldflowProjectProjectIdCloseIndexRoute
   WeldflowProjectProjectIdDocumentsIndexRoute: typeof WeldflowProjectProjectIdDocumentsIndexRoute
   WeldflowProjectProjectIdFilesIndexRoute: typeof WeldflowProjectProjectIdFilesIndexRoute
@@ -16550,8 +16529,6 @@ const WeldflowProjectProjectIdRouteRouteChildren: WeldflowProjectProjectIdRouteR
       WeldflowProjectProjectIdSprintsSprintIdRouteRouteWithChildren,
     WeldflowProjectProjectIdAnalyticsIndexRoute:
       WeldflowProjectProjectIdAnalyticsIndexRoute,
-    WeldflowProjectProjectIdCalendarIndexRoute:
-      WeldflowProjectProjectIdCalendarIndexRoute,
     WeldflowProjectProjectIdCloseIndexRoute:
       WeldflowProjectProjectIdCloseIndexRoute,
     WeldflowProjectProjectIdDocumentsIndexRoute:

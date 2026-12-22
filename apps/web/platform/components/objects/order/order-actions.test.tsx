@@ -7,12 +7,19 @@ const env = vi.hoisted(() => ({
   allowed: new Set<string>(['orders:update']),
   update: vi.fn(),
   retryInvoice: vi.fn(),
+  apps: [] as Array<{ appCode: string }>,
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissionsMaybe: () => ({ can: (permission: string) => env.allowed.has(permission) }),
+}));
+vi.mock('@/hooks/use-installed-apps', () => ({ useInstalledApps: () => ({ data: env.apps }) }));
+vi.mock('@/app/weldstash/pick-lists/components/generate-pick-list-dialog', () => ({
+  GeneratePickListDialog: ({ order }: { order: { orderNumber: string } }) => (
+    <div role="dialog">{`pick list for ${order.orderNumber}`}</div>
+  ),
 }));
 vi.mock('@/hooks/queries/use-commerce-orders-queries', () => ({
   useUpdateCommerceOrder: () => ({ mutateAsync: env.update, isPending: false }),
@@ -48,6 +55,7 @@ function order(overrides: Partial<Order> = {}): Order {
 
 beforeEach(() => {
   env.allowed = new Set(['orders:update']);
+  env.apps = [];
   env.update.mockReset();
   env.retryInvoice.mockReset();
   env.retryInvoice.mockResolvedValue({ data: { id: 'inv_1', number: 'INV-7', status: 'finalised' } });
@@ -166,5 +174,41 @@ describe('OrderActions', () => {
   it('has no step, payment or edit on a cancelled order', () => {
     render(<OrderActions order={order({ status: 'cancelled', cancellable: false, editable: false })} />);
     expect(screen.queryByRole('button')).toBeNull();
+  });
+});
+
+describe('OrderActions "Create pick list"', () => {
+  const open = () => order({ fulfillmentStatus: 'unfulfilled', approvalStatus: 'not_required' });
+
+  beforeEach(() => {
+    env.allowed = new Set(['orders:read', 'weldstash:picklists:create']);
+    env.apps = [{ appCode: 'weldstash' }];
+  });
+
+  it('opens the pick list dialog for the order, without orders:update', async () => {
+    const user = userEvent.setup();
+    render(<OrderActions order={open()} />);
+    await user.click(screen.getByRole('button', { name: 'Create pick list' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('pick list for WC-1001');
+    expect(screen.queryByRole('button', { name: 'Confirm order' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['WeldStash is not installed', () => (env.apps = [])],
+    ['the member may not create pick lists', () => env.allowed.delete('weldstash:picklists:create')],
+  ])('is hidden when %s', (_, arrange) => {
+    arrange();
+    render(<OrderActions order={open()} />);
+    expect(screen.queryByRole('button', { name: 'Create pick list' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { fulfillmentStatus: 'fulfilled' },
+    { fulfillmentStatus: 'picking' },
+    { status: 'cancelled' },
+    { approvalStatus: 'pending' },
+  ] as Array<Partial<Order>>)('is hidden on an order with %o', (overrides) => {
+    render(<OrderActions order={{ ...open(), ...overrides }} />);
+    expect(screen.queryByRole('button', { name: 'Create pick list' })).not.toBeInTheDocument();
   });
 });

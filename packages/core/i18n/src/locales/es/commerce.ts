@@ -13,7 +13,7 @@ export const commerce = {
     revenueOrders: '{count} pedidos',
     revenueEmpty: 'No hay pedidos en los últimos 30 días.',
     recentTitle: 'Pedidos recientes',
-    recentEmpty: 'Aún no hay pedidos. Los pedidos de Shopify y WooCommerce aparecen aquí cuando se importan.',
+    recentEmpty: 'Aún no hay pedidos. Aquí aparecen los pedidos de tu tienda online, de las tiendas conectadas y los que creas a mano.',
     columns: {
       order: 'Pedido',
       customer: 'Cliente',
@@ -23,7 +23,6 @@ export const commerce = {
       total: 'Total',
       date: 'Fecha',
     },
-    comingSoon: 'Los envíos, la facturación y la tienda online llegan en las próximas actualizaciones de WeldCommerce.',
   },
   common: {
     saveFailed: 'No se pudieron guardar los cambios.',
@@ -431,6 +430,7 @@ export const commerce = {
       process: 'Empezar a procesar',
       complete: 'Marcar como completado',
       markPaid: 'Marcar como pagado',
+      createPickList: 'Crear lista de picking',
       cancel: 'Cancelar pedido',
       notEditable: 'Los artículos y el cliente ya no pueden cambiar: el pedido está pagado, tiene artículos enviados o está terminado. Las direcciones, la referencia y las notas aún se pueden editar.',
       toastConfirmed: 'Pedido confirmado',

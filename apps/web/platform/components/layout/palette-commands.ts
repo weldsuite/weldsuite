@@ -22,6 +22,7 @@ import {
   BookCheck,
   Bookmark,
   Bot,
+  Box,
   Building,
   Building2,
   CalendarDays,
@@ -605,7 +606,7 @@ export function extraNavigationCommands(t: TranslationsType): PaletteCommand[] {
 export function settingsCommands(
   t: TranslationsType,
   installed: ReadonlySet<string>,
-  opts?: { includeDesktop?: boolean },
+  opts?: { includeDesktop?: boolean; canManageObjects?: boolean },
 ): PaletteCommand[] {
   const menu = t.settings.menu;
   const search = t.settings.search;
@@ -783,6 +784,17 @@ export function settingsCommands(
       icon: AppWindow,
     },
   ];
+
+  if (opts?.canManageObjects) {
+    links.push({
+      id: 'settings-custom-objects',
+      title: menu.customObjects,
+      subtitle: settingsTitle,
+      keywords: `${menu.customObjects} ${search.customObjects} weldobjects`,
+      href: '/settings/custom-objects',
+      icon: Box,
+    });
+  }
 
   if (opts?.includeDesktop) {
     links.push({
