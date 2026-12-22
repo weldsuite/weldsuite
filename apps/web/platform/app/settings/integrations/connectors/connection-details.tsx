@@ -614,6 +614,51 @@ function settingsDraftError(
   return null;
 }
 
+/** The settings as they are being edited: what was changed, over what the connection has. */
+function useSettingsDraft(connection: ConnectorConnection | undefined) {
+  const [enabledSyncs, setEnabledSyncs] = useState<string[] | null>(null);
+  const [direction, setDirection] = useState<SyncDirection | null>(null);
+  const [objectDirections, setObjectDirections] = useState<Record<string, SyncDirection> | null>(null);
+  const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null);
+  const [bolDraft, setBolDraft] = useState<BolConnectionSettings | null>(null);
+  const needsEntity = ENTITY_PROVIDERS.has(connection?.provider ?? '');
+  const savedEntityId = connection?.entityId ?? '';
+
+  /** Only what changed goes to the server. */
+  const changes = {
+    ...(enabledSyncs !== null ? { enabledSyncs } : {}),
+    ...(direction !== null ? { direction } : {}),
+    ...(objectDirections !== null ? { objectSyncDirections: objectDirections } : {}),
+    ...(needsEntity && selectedEntityId !== null && selectedEntityId !== savedEntityId
+      ? { entityId: selectedEntityId }
+      : {}),
+    ...(bolDraft !== null ? { settings: { bol: bolDraft } } : {}),
+  };
+
+  return {
+    needsEntity,
+    bolSettings: bolDraft ?? connection?.settings?.bol ?? BOL_DEFAULT_SETTINGS,
+    currentSyncs: enabledSyncs ?? connection?.enabledSyncs ?? [],
+    currentDirection: direction ?? connection?.direction ?? 'inbound',
+    currentObjectDirections: objectDirections ?? connection?.objectSyncDirections ?? {},
+    currentEntityId: selectedEntityId ?? savedEntityId,
+    changes,
+    settingsDirty: Object.keys(changes).length > 0,
+    setEnabledSyncs,
+    setDirection,
+    setObjectDirections,
+    setSelectedEntityId,
+    setBolDraft,
+    resetDraft: () => {
+      setEnabledSyncs(null);
+      setDirection(null);
+      setObjectDirections(null);
+      setSelectedEntityId(null);
+      setBolDraft(null);
+    },
+  };
+}
+
 interface ConnectionDetailsProps {
   connectionId: string | null;
   onOpenChange: (open: boolean) => void;
@@ -635,17 +680,23 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
   const connection = data?.data;
   const runs = runsData?.data ?? [];
   const records = recordsData?.data ?? [];
-  const [enabledSyncs, setEnabledSyncs] = useState<string[] | null>(null);
-  const [direction, setDirection] = useState<SyncDirection | null>(null);
-  const [objectDirections, setObjectDirections] = useState<Record<string, SyncDirection> | null>(null);
-  const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null);
-  const [bolDraft, setBolDraft] = useState<BolConnectionSettings | null>(null);
+  const {
+    needsEntity,
+    bolSettings,
+    currentSyncs,
+    currentDirection,
+    currentObjectDirections,
+    currentEntityId,
+    changes,
+    settingsDirty,
+    setEnabledSyncs,
+    setDirection,
+    setObjectDirections,
+    setSelectedEntityId,
+    setBolDraft,
+    resetDraft,
+  } = useSettingsDraft(connection);
   const isBol = connection?.provider === 'bol';
-  const bolSettings = bolDraft ?? connection?.settings?.bol ?? BOL_DEFAULT_SETTINGS;
-  const currentSyncs = enabledSyncs ?? connection?.enabledSyncs ?? [];
-  const currentDirection = direction ?? connection?.direction ?? 'inbound';
-  const currentObjectDirections = objectDirections ?? connection?.objectSyncDirections ?? {};
-  const needsEntity = ENTITY_PROVIDERS.has(connection?.provider ?? '');
   const moneybirdTwoWay = isMoneybirdTwoWay(connection);
   const sendsToMoneybird = draftSendsToMoneybird(
     moneybirdTwoWay,
@@ -667,21 +718,6 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
     },
   });
   const activeEntities = entities.filter((entity) => entity.isActive !== false);
-  const currentEntityId = selectedEntityId ?? connection?.entityId ?? '';
-  const settingsDirty =
-    enabledSyncs !== null
-    || direction !== null
-    || objectDirections !== null
-    || bolDraft !== null
-    || (needsEntity && selectedEntityId !== null && selectedEntityId !== (connection?.entityId ?? ''));
-
-  const resetDraft = () => {
-    setEnabledSyncs(null);
-    setDirection(null);
-    setObjectDirections(null);
-    setSelectedEntityId(null);
-    setBolDraft(null);
-  };
 
   const handleSync = (full: boolean) => {
     if (!connectionId) return;
@@ -708,7 +744,7 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
   const handleSaveSettings = () => {
     if (!connectionId) return;
     const invalid = settingsDraftError(tc, {
-      entityMissing: needsEntity && !(selectedEntityId ?? connection?.entityId),
+      entityMissing: needsEntity && !currentEntityId,
       noEntities: activeEntities.length === 0,
     });
     if (invalid) {
@@ -718,11 +754,7 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
     update.mutate(
       {
         connectionId,
-        ...(enabledSyncs !== null ? { enabledSyncs: currentSyncs } : {}),
-        ...(direction !== null ? { direction: currentDirection } : {}),
-        ...(objectDirections !== null ? { objectSyncDirections: currentObjectDirections } : {}),
-        ...(needsEntity && selectedEntityId !== null ? { entityId: selectedEntityId } : {}),
-        ...(bolDraft !== null ? { settings: { bol: bolDraft } } : {}),
+        ...changes,
       },
       {
         onSuccess: () => {

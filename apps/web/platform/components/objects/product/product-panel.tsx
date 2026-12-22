@@ -53,9 +53,67 @@ function usePanelAccess() {
   };
 }
 
+/** The tabs this member sees, in order. */
+function panelTabs({ showSuppliers, inCommerce, showCategories }: Readonly<Omit<ReturnType<typeof usePanelAccess>, 'canEditVariants'>>) {
+  const t = getTranslations('weldstash');
+  const tc = getTranslations('commerce');
+  return getProductTabs({
+    suppliers: showSuppliers ? getTranslations('weldstashPurchasing').productSuppliers.titleForProduct : undefined,
+    variants: inCommerce ? tc.variants.tab : undefined,
+    prices: inCommerce ? tc.prices.tab : undefined,
+    marketplaces: inCommerce ? tc.marketplaces.tab : undefined,
+    categories: showCategories ? tc.productCategories.tab : undefined,
+    details: t.panel.tabDetails,
+    stock: t.panel.tabStock,
+    movements: t.panel.tabMovements,
+  });
+}
+
+/** The tabs WeldCommerce adds, next to the categories. */
+const COMMERCE_TABS = new Set(['variants', 'prices', 'marketplaces']);
+
+type PanelProduct = NonNullable<ReturnType<typeof useWeldstashProduct>['data']>['data'];
+
+function CommerceTab({
+  tabId,
+  productId,
+  product,
+  canEdit,
+}: Readonly<{ tabId: string; productId: string; product: PanelProduct | undefined; canEdit: boolean }>) {
+  if (tabId === 'variants') {
+    return (
+      <ProductVariantsSection
+        productId={productId}
+        productPrice={product?.price}
+        currency={product?.currency}
+        productOptions={product?.options}
+        productVatCategory={product?.vatCategory ?? 'standard'}
+        canEdit={canEdit}
+      />
+    );
+  }
+  if (tabId === 'prices') {
+    return (
+      <ProductPricesSection
+        productId={productId}
+        basePrice={product?.price}
+        baseCurrency={product?.currency}
+        canEdit={canEdit}
+      />
+    );
+  }
+  return (
+    <ProductMarketplacesSection
+      productId={productId}
+      productPrice={product?.price}
+      currency={product?.currency}
+      canEdit={canEdit}
+    />
+  );
+}
+
 export function ProductPanel(props: Readonly<ObjectPanelComponentProps>) {
   const t = getTranslations('weldstash');
-  const tw = getTranslations('weldstashPurchasing').productSuppliers;
   const { id } = props;
   const { data, isLoading, error } = useWeldstashProduct(id);
   const product = data?.data;
@@ -74,51 +132,11 @@ export function ProductPanel(props: Readonly<ObjectPanelComponentProps>) {
   // "Open" leads to the product list of the app the panel was opened in.
   const listApp = inCommerce ? 'weldcommerce' : 'weldstash';
 
-  const tabs = getProductTabs({
-    suppliers: showSuppliers ? tw.titleForProduct : undefined,
-    variants: inCommerce ? tc.variants.tab : undefined,
-    prices: inCommerce ? tc.prices.tab : undefined,
-    marketplaces: inCommerce ? tc.marketplaces.tab : undefined,
-    categories: showCategories ? tc.productCategories.tab : undefined,
-    details: t.panel.tabDetails,
-    stock: t.panel.tabStock,
-    movements: t.panel.tabMovements,
-  });
+  const tabs = panelTabs({ showSuppliers, inCommerce, showCategories });
 
   const renderTab = (tabId: string) => {
-    if (tabId === 'variants' && inCommerce) {
-      return (
-        <ProductVariantsSection
-          productId={id}
-          productPrice={product?.price}
-          currency={product?.currency}
-          productOptions={product?.options}
-          productVatCategory={product?.vatCategory ?? 'standard'}
-          canEdit={canEditVariants}
-        />
-      );
-    }
-
-    if (tabId === 'prices' && inCommerce) {
-      return (
-        <ProductPricesSection
-          productId={id}
-          basePrice={product?.price}
-          baseCurrency={product?.currency}
-          canEdit={canEditVariants}
-        />
-      );
-    }
-
-    if (tabId === 'marketplaces' && inCommerce) {
-      return (
-        <ProductMarketplacesSection
-          productId={id}
-          productPrice={product?.price}
-          currency={product?.currency}
-          canEdit={canEditVariants}
-        />
-      );
+    if (inCommerce && COMMERCE_TABS.has(tabId)) {
+      return <CommerceTab tabId={tabId} productId={id} product={product} canEdit={canEditVariants} />;
     }
 
     if (tabId === 'categories' && showCategories) {
