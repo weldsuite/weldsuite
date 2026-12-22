@@ -25,6 +25,23 @@ export const flowFinance = {
     excluded: '{count} cost lines in another currency than the project\'s are left out.',
   },
 
+  budget: {
+    title: 'Budget',
+    description: 'What the Finance tab measures costs and progress against.',
+    amount: 'Budget amount',
+    currency: 'Currency',
+    hours: 'Budgeted hours',
+    invalid: 'Enter a number of zero or more, with at most two decimals.',
+    save: 'Save budget',
+    saving: 'Saving…',
+    saved: 'Budget saved',
+    saveFailed: 'The budget could not be saved',
+    loadFailed: 'The budget could not be loaded.',
+    locked: 'Values agreed in a baseline only change through an approved change request.',
+    changeRequests: 'Go to change requests',
+    set: 'Set a budget',
+  },
+
   sources: {
     time: 'Time',
     bill: 'Bill',

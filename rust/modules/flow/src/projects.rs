@@ -1259,6 +1259,7 @@ fn read_project(issues: &mut Issues, fields: &Map<String, Value>, partial: bool)
     let custom = issues.nested(fields, "customFields", Presence::Nullish, |_, map| {
         Value::Object(map.clone())
     });
+    check_budget(issues, fields);
     let mut body = fields.clone();
     if let Some(status) = status.as_set() {
         body.insert("status".to_owned(), json!(normalize_project_status(status)));
@@ -1271,6 +1272,33 @@ fn read_project(issues: &mut Issues, fields: &Map<String, Value>, partial: bool)
     ProjectBody {
         body,
         custom_fields,
+    }
+}
+
+/// The budget fields, which go into `numeric(18,2)` and `varchar(10)` columns:
+/// an amount and hours of zero or more (a number or numeric text) and a
+/// three-letter currency code. Left out leaves the column, `null` clears it.
+fn check_budget(issues: &mut Issues, fields: &Map<String, Value>) {
+    for key in ["budgetedAmount", "budgetedHours"] {
+        let number = match fields.get(key) {
+            None | Some(Value::Null) => continue,
+            Some(Value::Number(n)) => n.as_f64(),
+            Some(Value::String(text)) => text.trim().parse::<f64>().ok(),
+            Some(_) => None,
+        };
+        if !number.is_some_and(|n| (0.0..1e15).contains(&n)) {
+            issues.custom(key, "Budgets must be a number of zero or more");
+        }
+    }
+    let currency_fits = match fields.get("budgetCurrency") {
+        None | Some(Value::Null) => true,
+        Some(Value::String(code)) => {
+            code.len() == 3 && code.bytes().all(|b| b.is_ascii_alphabetic())
+        }
+        Some(_) => false,
+    };
+    if !currency_fits {
+        issues.custom("budgetCurrency", "Currency must be a three-letter code");
     }
 }
 
@@ -1827,4 +1855,45 @@ fn soft_delete(id: &str, now: PrimitiveDateTime) -> sea_orm::UpdateMany<projects
         .col_expr(projects::Column::DeletedAt, Expr::value(Some(now)))
         .col_expr(projects::Column::UpdatedAt, Expr::value(now))
         .filter(projects::Column::Id.eq(id))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn read(body: &Value) -> Result<(), Refusal> {
+        let body = Bytes::from(body.to_string());
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            http::header::CONTENT_TYPE,
+            http::HeaderValue::from_static("application/json"),
+        );
+        project_body(&headers, &body, true).map(|_| ())
+    }
+
+    #[test]
+    fn a_budget_takes_numbers_numeric_text_and_null() {
+        for body in [
+            json!({ "budgetedAmount": "25000.50", "budgetedHours": 120, "budgetCurrency": "EUR" }),
+            json!({ "budgetedAmount": null, "budgetedHours": null, "budgetCurrency": null }),
+            json!({ "name": "Website" }),
+        ] {
+            assert!(read(&body).is_ok(), "{body}");
+        }
+    }
+
+    #[test]
+    fn a_budget_refuses_what_the_columns_would_not_take() {
+        for body in [
+            json!({ "budgetedAmount": "a lot" }),
+            json!({ "budgetedAmount": -1 }),
+            json!({ "budgetedAmount": "NaN" }),
+            json!({ "budgetedHours": true }),
+            json!({ "budgetedHours": "1e20" }),
+            json!({ "budgetCurrency": "euros" }),
+            json!({ "budgetCurrency": "" }),
+        ] {
+            assert!(read(&body).is_err(), "{body}");
+        }
+    }
 }

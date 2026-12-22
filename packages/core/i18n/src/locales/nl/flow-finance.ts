@@ -25,6 +25,23 @@ export const flowFinance = {
     excluded: '{count} kostenregels in een andere valuta dan die van het project zijn buiten beschouwing gelaten.',
   },
 
+  budget: {
+    title: 'Budget',
+    description: 'Waartegen het tabblad Financiën kosten en voortgang afzet.',
+    amount: 'Budgetbedrag',
+    currency: 'Valuta',
+    hours: 'Begrote uren',
+    invalid: 'Voer een getal van nul of hoger in, met hooguit twee decimalen.',
+    save: 'Budget opslaan',
+    saving: 'Opslaan…',
+    saved: 'Budget opgeslagen',
+    saveFailed: 'Het budget kon niet worden opgeslagen',
+    loadFailed: 'Het budget kon niet worden geladen.',
+    locked: 'Waarden die in een baseline zijn vastgelegd, wijzigen alleen via een goedgekeurd wijzigingsverzoek.',
+    changeRequests: 'Naar wijzigingsverzoeken',
+    set: 'Budget instellen',
+  },
+
   sources: {
     time: 'Tijd',
     bill: 'Factuur',

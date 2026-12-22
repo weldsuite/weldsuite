@@ -18,6 +18,23 @@ export const flowFinance = {
     percentOnly: 'Solo ves porcentajes. Pide los importes a un director de proyecto o a alguien con acceso a finanzas.',
     excluded: 'Se omiten {count} líneas de coste en una moneda distinta de la del proyecto.',
   },
+  budget: {
+    title: 'Presupuesto',
+    description: 'Con lo que la pestaña Finanzas compara los costes y el avance.',
+    amount: 'Importe del presupuesto',
+    currency: 'Moneda',
+    hours: 'Horas presupuestadas',
+    invalid: 'Introduce un número igual o mayor que cero, con dos decimales como máximo.',
+    save: 'Guardar presupuesto',
+    saving: 'Guardando…',
+    saved: 'Presupuesto guardado',
+    saveFailed: 'No se pudo guardar el presupuesto',
+    loadFailed: 'No se pudo cargar el presupuesto.',
+    locked: 'Los valores acordados en una línea base solo cambian mediante una solicitud de cambio aprobada.',
+    changeRequests: 'Ir a las solicitudes de cambio',
+    set: 'Definir un presupuesto',
+  },
+
   sources: {
     time: 'Tiempo',
     bill: 'Factura de compra',

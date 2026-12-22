@@ -16,6 +16,7 @@ import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useRouter } from '@/lib/router';
 import { DeleteProjectDialog } from '@/app/weldflow/components/delete-project-dialog';
 import { useI18n } from '@/lib/i18n/provider';
+import { BudgetSection } from './budget-section';
 import { useCustomFields } from '@/hooks/use-custom-fields';
 import { CustomFieldsSidebarSection } from '@/components/custom-fields/custom-fields-sidebar-section';
 
@@ -333,6 +334,9 @@ export function GeneralSection({ projectId, isAdmin }: Readonly<GeneralSectionPr
             />
           </div>
         )}
+
+        {/* Amounts are for the people who manage the project, who are also who may change them. */}
+        {isAdmin && <BudgetSection projectId={projectId} />}
 
         {isAdmin && (
           <p className="text-xs text-muted-foreground" role="status" aria-live="polite">

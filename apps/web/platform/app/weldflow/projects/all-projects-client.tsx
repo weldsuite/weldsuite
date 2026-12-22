@@ -37,6 +37,8 @@ import { Calendar } from "@weldsuite/ui/components/calendar";
 import { MemberAvatar } from "@/components/member-avatar";
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { DeleteProjectDialog } from '../components/delete-project-dialog';
+import { BudgetFields } from '../components/budget-fields';
+import { budgetErrors, EMPTY_BUDGET, newProjectBudget } from '../lib/budget';
 import {
   Dialog,
   DialogContent,
@@ -213,6 +215,7 @@ export function AllProjectsClient({
   useCreateIntent(() => setShowAddDialog(true));
   const [newProjectName, setNewProjectName] = useState("");
   const [newProjectPriority, setNewProjectPriority] = useState("medium");
+  const [newBudget, setNewBudget] = useState(EMPTY_BUDGET);
   const [selectedColor, setSelectedColor] = useState(coloredSquareColors[0].value);
   const [selectedIcon, setSelectedIcon] = useState<LucideIcon>(coloredSquareIcons[0].value);
   const [colorPopoverOpen, setColorPopoverOpen] = useState(false);
@@ -306,11 +309,13 @@ export function AllProjectsClient({
   // Add project
   const handleAddProject = async () => {
     if (!newProjectName.trim() || isCreatingProjectRef.current) return;
+    const invalidBudget = budgetErrors(newBudget);
+    if (invalidBudget.amount || invalidBudget.hours) return;
     isCreatingProjectRef.current = true;
     try {
       setLoading(true);
       const iconLabel = coloredSquareIcons.find((i) => i.value === selectedIcon)?.label || '';
-      const result = await projectsApi.create({ name: newProjectName, status: "Planning", priority: newProjectPriority, color: selectedColor, icon: iconLabel });
+      const result = await projectsApi.create({ name: newProjectName, status: "Planning", priority: newProjectPriority, color: selectedColor, icon: iconLabel, ...newProjectBudget(newBudget) });
       if (!result.success || !result.data) throw new Error(result.error || 'Failed to create project');
       const newProject = result.data;
       const transformedProject: Project = {
@@ -327,6 +332,7 @@ export function AllProjectsClient({
       setShowAddDialog(false);
       setNewProjectName("");
       setNewProjectPriority("medium");
+      setNewBudget(EMPTY_BUDGET);
       setSelectedColor(coloredSquareColors[0].value);
       setSelectedIcon(coloredSquareIcons[0].value);
       toast.success(t.allProjects.projectCreated);
@@ -800,13 +806,14 @@ export function AllProjectsClient({
           if (!open) {
             setNewProjectName('');
             setNewProjectPriority('medium');
+            setNewBudget(EMPTY_BUDGET);
             setSelectedColor(coloredSquareColors[0].value);
             setSelectedIcon(coloredSquareIcons[0].value);
           }
           setShowAddDialog(open);
         }}
       >
-        <DialogContent className="sm:max-w-[400px]">
+        <DialogContent className="sm:max-w-[460px]">
           <DialogHeader>
             <DialogTitle>{t.allProjects.addDialogTitle}</DialogTitle>
           </DialogHeader>
@@ -903,6 +910,7 @@ export function AllProjectsClient({
                 />
               </div>
             </div>
+            <BudgetFields value={newBudget} onChange={setNewBudget} />
           </div>
           <DialogFooter>
             <Button
@@ -911,6 +919,7 @@ export function AllProjectsClient({
                 setShowAddDialog(false);
                 setNewProjectName('');
                 setNewProjectPriority('medium');
+            setNewBudget(EMPTY_BUDGET);
                 setSelectedColor(coloredSquareColors[0].value);
                 setSelectedIcon(coloredSquareIcons[0].value);
               }}
