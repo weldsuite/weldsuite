@@ -81,7 +81,7 @@ fn forbidden_channel() -> ChatError {
 
 /// `GET /?channelId=`: one channel's top-level messages (or a thread's
 /// replies with `parentId`), newest first.
-async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
+pub(super) async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
     let q = query_map(raw.as_deref());
     let limit = list_limit(q.get("limit"));
     let Some(channel) = q.get("channelId").filter(|c| !c.is_empty()).cloned() else {

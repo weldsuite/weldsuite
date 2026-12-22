@@ -3496,11 +3496,23 @@ fn external_api_state(state: &AppState) -> weldsuite_external_api::ExternalApiSt
         // `/v1/panel` (ADR PANEL-013): WeldPanel's read API, run in process
         // where WeldPanel is served ([`panel_read_api`]).
         panel: panel_read_api(state),
+        // `/v1/record-chats`: WeldChat's record-chat routes, run in process
+        // where WeldChat is served ([`record_chats_api`]).
+        record_chats: record_chats_api(state),
         // WeldKnow's live rooms, reset when `/v1` replaces a page's content.
         collab: crate::collab::rooms(state),
         // WeldHost's DNS host, which `/v1`'s DNS record writes go to.
         http: host::host_http(),
     }
+}
+
+/// WeldChat's record-chat routes for the public API's `/v1/record-chats` and
+/// the MCP server's record chat tools (`weldsuite_chat::record_chats_v1_router`),
+/// handed over as [`panel_read_api`] is. Never on the listener. `None` where
+/// WeldChat is not served.
+fn record_chats_api(state: &AppState) -> Option<Router> {
+    mounts("chat")
+        .then(|| weldsuite_chat::record_chats_v1_router(chat_state(state), &state.permissions))
 }
 
 /// WeldPanel's read API (`/internal/panel/v1/:workspaceId/*`) for the
