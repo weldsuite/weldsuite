@@ -240,7 +240,8 @@ async fn posting(app: &Router) {
     expect(app, "POST", path, BOB, Some(&reply), StatusCode::CREATED).await;
 }
 
-/// The channel's own settings hold here as in WeldChat.
+/// The channel's own settings hold here as in WeldChat, for a person and for
+/// a workspace key.
 async fn send_checks(app: &Router, db: &PgPool) {
     let plain = json!({ "channelId": "ch_ca_pub", "body": "caq8" });
     let reply = json!({ "channelId": "ch_ca_pub", "parentId": "msg_ca_pub", "body": "caq8" });
@@ -250,7 +251,7 @@ async fn send_checks(app: &Router, db: &PgPool) {
         ("is_archived = true", &plain),
         ("threads_enabled = false", &reply),
         ("attachments_enabled = false", &file),
-        // Bob has just posted.
+        // Both have just posted.
         ("slow_mode_seconds = 600", &plain),
     ] {
         let set = format!("update chat_channels set {setting} where id = 'ch_ca_pub'");
@@ -259,7 +260,17 @@ async fn send_checks(app: &Router, db: &PgPool) {
             .await
             .expect("set");
         let path = "/chat-messages";
-        expect(app, "POST", path, BOB, Some(sent), StatusCode::BAD_REQUEST).await;
+        for caller in [BOB, KEY] {
+            expect(
+                app,
+                "POST",
+                path,
+                caller,
+                Some(sent),
+                StatusCode::BAD_REQUEST,
+            )
+            .await;
+        }
         sqlx::raw_sql(
             "update chat_channels set is_archived = false, threads_enabled = true,
                  attachments_enabled = true, slow_mode_seconds = 0 where id = 'ch_ca_pub'",
@@ -267,7 +278,9 @@ async fn send_checks(app: &Router, db: &PgPool) {
         .execute(db)
         .await
         .expect("reset");
-        expect(app, "POST", path, BOB, Some(sent), StatusCode::CREATED).await;
+        for caller in [BOB, KEY] {
+            expect(app, "POST", path, caller, Some(sent), StatusCode::CREATED).await;
+        }
     }
 }
 

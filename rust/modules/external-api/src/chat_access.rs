@@ -17,7 +17,8 @@
 //!
 //! A workspace key or an app install token has no person behind it whose
 //! access could be checked: it reaches the public channels, with their members
-//! and messages, and no bookmarks or drafts.
+//! and messages, and no bookmarks or drafts. A channel's own settings (archived,
+//! threads, attachments, slow mode) hold for its messages as for a person's.
 
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::Query;
@@ -29,7 +30,7 @@ use weldsuite_chat_domain::{
     can_access_channel, get_channel_role, is_channel_moderator, is_public_channel, listed_channels,
     public_channels,
 };
-use weldsuite_db::{orm, utc_now};
+use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::id::generate_id;
 use weldsuite_schema::tenant::{
     chat_bookmarks, chat_channel_members, chat_channels, chat_drafts, chat_messages,
@@ -348,7 +349,16 @@ impl ChatObject {
             }
             _ => {}
         }
-        self.stays_public(caller, &Value::Null, body).await
+        self.stays_public(caller, &Value::Null, body).await?;
+        if self == Self::Messages {
+            // Slow mode counts per author, whom a key names or else is itself.
+            let author = match text_of(body.get("authorId")) {
+                "" => caller.session.actor(),
+                author => author,
+            };
+            channel_takes(&caller.db, author, body).await?;
+        }
+        Ok(())
     }
 
     /// Whether what a caller without a person writes stays in the public
@@ -458,6 +468,24 @@ async fn create_member(
     Ok(())
 }
 
+/// Whether the message's channel takes it from `author` now, by the channel's
+/// own settings.
+async fn channel_takes(db: &PgPool, author: &str, body: &Map<String, Value>) -> Result<(), Fail> {
+    let channel = text_of(body.get("channelId"));
+    let attachments = body
+        .get("attachments")
+        .and_then(Value::as_array)
+        .map_or(0, Vec::len);
+    let parent = Some(text_of(body.get("parentId")));
+    match assert_channel_allows_send(db, channel, author, parent, attachments).await {
+        Ok(()) => Ok(()),
+        Err(PostError::Database(error)) => Err(error.into()),
+        Err(PostError::Feature(404, _)) => Err(not_found("Channel", channel).into()),
+        Err(PostError::Feature(403, message)) => Err(forbidden(message).into()),
+        Err(PostError::Feature(_, message)) => Err(bad_request(message).into()),
+    }
+}
+
 /// A message in a channel the person may write in, by the person.
 async fn create_message(
     caller: &Caller,
@@ -472,18 +500,7 @@ async fn create_message(
     if !can_access_channel(db, channel, user, None).await? {
         return Err(no_channel_access());
     }
-    let attachments = body
-        .get("attachments")
-        .and_then(Value::as_array)
-        .map_or(0, Vec::len);
-    let parent = Some(text_of(body.get("parentId")));
-    match assert_channel_allows_send(db, channel, user, parent, attachments).await {
-        Ok(()) => {}
-        Err(PostError::Database(error)) => return Err(error.into()),
-        Err(PostError::Feature(404, _)) => return Err(not_found("Channel", channel).into()),
-        Err(PostError::Feature(403, message)) => return Err(forbidden(message).into()),
-        Err(PostError::Feature(_, message)) => return Err(bad_request(message).into()),
-    }
+    channel_takes(db, user, body).await?;
     let name: Option<Option<String>> = workspace_members::Entity::find()
         .select_only()
         .column(workspace_members::Column::Name)
