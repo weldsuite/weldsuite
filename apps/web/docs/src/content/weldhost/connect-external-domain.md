@@ -55,7 +55,7 @@ Once the nameservers point at WeldHost, open the domain from **My Domains** and 
 Auto-renewal and the transfer lock of an external domain stay with your registrar: WeldHost shows them as **Not applicable**. Renew the domain at your registrar.
 
 {% callout title="Keep email working" %}
-If the domain already receives email, check that its **MX** and **TXT** (SPF, DKIM and DMARC) records are among the imported records before you switch nameservers, or add them in WeldHost. To send and receive with the domain in WeldMail, add it to WeldMail and create the records it shows; see [WeldMail](/weldmail).
+If the domain already receives email, check that its **MX** and **TXT** (SPF, DKIM and DMARC) records are among the imported records before you switch nameservers, or add them in WeldHost. To send and receive with the domain in WeldMail, create a mailbox on it once the domain is active: WeldMail adds the records that are missing. See [Use your own domain](/weldmail/custom-domain).
 {% /callout %}
 
 ---

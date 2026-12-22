@@ -7,6 +7,8 @@
 //! Before a write, [`refusal`]: the records WeldReach keeps for its
 //! mailboxes, and locked records, are changed by nobody.
 
+use std::time::{Duration, Instant};
+
 use sea_orm::{ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::Value;
 use weldsuite_db::{PgPool, orm};
@@ -112,6 +114,43 @@ pub async fn create(
         duplicate: written.is_some_and(|written| written.outcome == Created::Duplicate),
         sync,
     })
+}
+
+/// How long [`create_all`] goes on after a failure: a DNS host that takes this
+/// long to fail once isn't asked for the rest.
+const CREATE_ALL_LIMIT: Duration = Duration::from_secs(20);
+
+/// Creates several records in a zone at the DNS host, then re-syncs the zone
+/// once. One record's refusal doesn't keep the others from being written; the
+/// outcomes come in the order of `inputs`, a refusal in the host's words.
+pub async fn create_all(
+    db: &PgPool,
+    dns: &Dns,
+    zone_id: &str,
+    external_zone_id: &str,
+    inputs: &[RecordInput],
+) -> Result<(Vec<Result<Created, String>>, SyncResult), DbErr> {
+    let started = Instant::now();
+    let mut outcomes: Vec<Result<Created, String>> = Vec::with_capacity(inputs.len());
+    let mut failed: Option<String> = None;
+    for input in inputs {
+        if let Some(message) = &failed
+            && started.elapsed() > CREATE_ALL_LIMIT
+        {
+            outcomes.push(Err(message.clone()));
+            continue;
+        }
+        match dns.create_record(external_zone_id, input).await {
+            Ok(written) => outcomes.push(Ok(written.outcome)),
+            Err(error) => {
+                tracing::error!(%error, "[dns-records.service] createDnsRecordInZone failed");
+                failed = Some(error.message.clone());
+                outcomes.push(Err(error.message));
+            }
+        }
+    }
+    let sync = sync_zone(db, dns, zone_id, Some(external_zone_id)).await?;
+    Ok((outcomes, sync))
 }
 
 /// Updates a record (its row, which has a DNS host id) at the DNS host, then
