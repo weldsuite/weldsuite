@@ -1,8 +1,9 @@
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { CheckCircle2, ChevronRight, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Clock, Loader2, XCircle } from 'lucide-react';
 import { hasReplyMarkers, splitReplyParts, type ReplyPart } from '@weldsuite/app-api-client/schemas/chat-visuals';
+import type { ReplyToolStep } from '@weldsuite/app-api-client/schemas/weldagent-tool-steps';
 import { cn } from '@/lib/utils';
 import { getLocale } from '@weldsuite/i18n';
 import { plural } from '@weldsuite/i18n/plural';
@@ -50,6 +51,7 @@ const ChatVisualPlaceholder = lazy(() =>
 );
 
 function ReplyPartView({ part }: Readonly<{ part: ReplyPart }>) {
+  if (part.kind === 'tools') return <ToolSteps steps={part.steps} className="not-prose my-2" />;
   if (part.kind === 'text') {
     return (
       <Markdown remarkPlugins={REMARK_PLUGINS} components={MARKDOWN_COMPONENTS}>
@@ -64,17 +66,35 @@ function ReplyPartView({ part }: Readonly<{ part: ReplyPart }>) {
   );
 }
 
+/** A finished reply's parts, without the tools that never got to finish (the reply broke off). */
+function settledParts(parts: ReplyPart[]): ReplyPart[] {
+  return parts.flatMap((part): ReplyPart[] => {
+    if (part.kind !== 'tools') return [part];
+    const steps = part.steps.filter((step) => step.state !== 'running');
+    return steps.length > 0 ? [{ ...part, steps }] : [];
+  });
+}
+
 /**
  * Agent replies read as a document: no bubble, markdown rendered. Visuals the
- * agent showed (charts, stat tiles, tables, record cards) appear where it
- * showed them; one still streaming in is a placeholder.
+ * agent showed (charts, stat tiles, tables, record cards) and the tools it used
+ * appear where they came in the reply; a visual still streaming in is a
+ * placeholder. `streaming` is set while more of the reply is on its way.
  */
-export function AssistantMessage({ content, className }: Readonly<{ content: string; className?: string }>) {
-  const parts = useMemo<ReplyPart[] | null>(
-    () => (hasReplyMarkers(content) ? splitReplyParts(content).parts : null),
-    [content],
-  );
-  if (!content.trim() || parts?.length === 0) return null;
+export function AssistantMessage({
+  content,
+  className,
+  streaming = false,
+}: Readonly<{ content: string; className?: string; streaming?: boolean }>) {
+  const parts = useMemo<ReplyPart[] | null>(() => {
+    if (!hasReplyMarkers(content)) return null;
+    const all = splitReplyParts(content).parts;
+    return streaming ? all : settledParts(all);
+  }, [content, streaming]);
+  if (!content.trim() || parts?.length === 0) return streaming ? <TypingIndicator /> : null;
+  // The last tool answered and the model is reading it: nothing else on screen moves.
+  const last = parts?.at(-1);
+  const thinking = streaming && last?.kind === 'tools' && last.steps.every((step) => step.state !== 'running');
   return (
     <div
       className={cn(
@@ -93,13 +113,18 @@ export function AssistantMessage({ content, className }: Readonly<{ content: str
           {content}
         </Markdown>
       )}
+      {thinking && <TypingIndicator />}
     </div>
   );
 }
 
 export function TypingIndicator({ label }: Readonly<{ label?: string | null }>) {
   return (
-    <div className="flex items-center gap-2.5 py-1 text-[13px] text-muted-foreground" aria-live="polite">
+    <div
+      className="flex items-center gap-2.5 py-1 text-[13px] text-muted-foreground"
+      aria-live="polite"
+      data-testid="typing-indicator"
+    >
       <span className="inline-flex items-center gap-1" aria-hidden>
         <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-foreground/40 [animation-delay:-0.3s]" />
         <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-foreground/40 [animation-delay:-0.15s]" />
@@ -110,10 +135,8 @@ export function TypingIndicator({ label }: Readonly<{ label?: string | null }>) 
   );
 }
 
-export interface ToolStep {
-  name: string;
-  failed: boolean;
-}
+/** A tool a reply used: streamed in the reply, or read from a stored turn's `toolInvocations`. */
+export type ToolStep = Pick<ReplyToolStep, 'name' | 'state' | 'detail'>;
 
 /** "create_ticket" → "Create ticket". */
 export function humanizeToolName(name: string): string {
@@ -121,38 +144,69 @@ export function humanizeToolName(name: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** The tools a reply used, folded into one line until opened. */
-export function ToolSteps({ steps }: Readonly<{ steps: ToolStep[] }>) {
-  const t = getTranslations('common').agents.detail.chat;
+/** The step's name, and what it was asked: "Search the help center · invite a teammate". */
+function stepLabel(step: ToolStep): string {
+  const names = getTranslations('weldagent').toolNames;
+  const own = new Map([
+    ['search_help', names.searchHelp],
+    ['read_help_page', names.readHelp],
+    ['find_workspace_tools', names.findTools],
+  ]);
+  const name = own.get(step.name) ?? humanizeToolName(step.name);
+  return step.detail ? `${name} · ${step.detail}` : name;
+}
+
+const STEP_ICONS = {
+  running: { Icon: Loader2, tone: 'animate-spin motion-reduce:animate-none' },
+  done: { Icon: CheckCircle2, tone: 'text-emerald-600' },
+  failed: { Icon: XCircle, tone: 'text-destructive' },
+  waiting: { Icon: Clock, tone: '' },
+} as const;
+
+function StepIcon({ state }: Readonly<{ state: ToolStep['state'] }>) {
+  const { Icon, tone } = STEP_ICONS[state];
+  return <Icon className={cn('h-3.5 w-3.5 shrink-0', tone)} aria-hidden />;
+}
+
+/**
+ * The tools a reply used, folded into one line until opened. While one runs,
+ * the line names it.
+ */
+export function ToolSteps({ steps, className }: Readonly<{ steps: ToolStep[]; className?: string }>) {
+  const t = getTranslations('weldagent');
   const [open, setOpen] = useState(false);
   if (steps.length === 0) return null;
-  const failures = steps.filter((s) => s.failed).length;
-  const label = plural(steps.length, getTranslations('weldagent').toolsUsed, getLocale());
+  const running = steps.find((s) => s.state === 'running');
+  const failures = steps.filter((s) => s.state === 'failed').length;
+  const outcome: Partial<Record<ToolStep['state'], string>> = { failed: t.toolFailed, waiting: t.toolWaiting };
 
   return (
-    <div className="text-[13px] text-muted-foreground">
+    <div className={cn('text-[13px] text-muted-foreground', className)}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-1 rounded-md py-0.5 hover:text-foreground"
+        className="inline-flex max-w-full items-center gap-1 rounded-md py-0.5 text-left hover:text-foreground"
         aria-expanded={open}
       >
-        <ChevronRight className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-90')} />
-        {label}
+        <ChevronRight className={cn('h-3.5 w-3.5 shrink-0 transition-transform', open && 'rotate-90')} aria-hidden />
+        {running && <StepIcon state="running" />}
+        <span className="min-w-0 truncate">
+          {running ? `${stepLabel(running)}…` : plural(steps.length, t.toolsUsed, getLocale())}
+        </span>
         {failures > 0 && (
-          <span className="text-destructive">· {t.toolsFailed.replace('{count}', String(failures))}</span>
+          <span className="shrink-0 text-destructive">
+            · {getTranslations('common').agents.detail.chat.toolsFailed.replace('{count}', String(failures))}
+          </span>
         )}
       </button>
       {open && (
-        <ul className="mt-1 space-y-1 border-l pl-3 ml-1.5">
+        <ul className="ml-1.5 mt-1 space-y-1 border-l pl-3">
           {steps.map((step, i) => (
             <li key={`${step.name}-${i}`} className="flex items-center gap-1.5">
-              {step.failed ? (
-                <XCircle className="h-3.5 w-3.5 shrink-0 text-destructive" />
-              ) : (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-              )}
-              {humanizeToolName(step.name)}
+              <StepIcon state={step.state} />
+              <span className="min-w-0 break-words">
+                {[stepLabel(step), outcome[step.state]].filter(Boolean).join(' · ')}
+              </span>
             </li>
           ))}
         </ul>

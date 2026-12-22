@@ -34,6 +34,7 @@ use crate::approvals::{
     allows_auto_review, approval_label, approval_recipients, create_approval, find_prior_approval,
     held_for_approval_message, tool_risk_level,
 };
+use crate::tool_steps::{StepSink, StepState, ToolStep, question_marker};
 use crate::tools::{
     SandboxAccess, ToolContext, ToolError, ToolSpec, execute_tool_with, is_sandbox_tool,
     offered_tools, reply_to_plain_text, shown_visual_marker, tool_defs, tools_for_agent_turn,
@@ -605,17 +606,21 @@ pub fn actor_may_edit(
 /// could not fall back from.
 /// Run the tool calls of one model answer; the answers go back to the model.
 /// `asked` is set when `ask_user` ended the turn; `shown` gets the marker
-/// of each visual a display tool showed, in order.
+/// of each visual a display tool showed, in order. A streamed turn passes its
+/// text as `out`: each call shows there as it runs, and a question it asked
+/// joins `shown`.
 async fn run_tool_calls(
     input: &TurnInput<'_>,
     tool_calls: &[ToolCall],
     invocations: &mut Vec<Value>,
     shown: &mut Vec<String>,
+    out: StepSink<'_>,
 ) -> (Vec<Message>, bool) {
     let mut answers: Vec<Part> = Vec::new();
     let mut screenshots: Vec<Message> = Vec::new();
     let mut asked = false;
     for tool_call in tool_calls {
+        let step = ToolStep::start(tool_call, out).await;
         // A tool the turn was not offered (setup mode, narrowed grants)
         // never runs, whatever the model asks for.
         let offered = input.tools.iter().any(|t| t.name == tool_call.name);
@@ -630,7 +635,15 @@ async fn run_tool_calls(
                 Vec::new(),
             )
         };
-        asked |= tool_call.name == "ask_user" && !is_error;
+        if let Some(step) = step {
+            step.finish(StepState::of(&answer, is_error), out).await;
+        }
+        if tool_call.name == "ask_user" && !is_error {
+            asked = true;
+            if out.is_some() {
+                shown.push(question_marker(&tool_call.arguments));
+            }
+        }
         if !is_error {
             shown.extend(shown_visual_marker(
                 &tool_call.name,
@@ -671,9 +684,10 @@ async fn run_tool_calls(
 
 /// The same loop as [`run_turn`], streamed: the text of each model request goes
 /// to `out` as it arrives (requests are set apart by a blank line), tools run
-/// in between. A failed turn ends the stream with its message
-/// (`streamAgentChat`). When the client leaves (`out` is closed) the request
-/// being read is read to its end, so it is still metered, and no tool runs.
+/// in between and show there as steps ([`crate::tool_steps`]). A failed turn
+/// ends the stream with its message (`streamAgentChat`). When the client leaves
+/// (`out` is closed) the request being read is read to its end, so it is still
+/// metered, and no tool runs.
 pub async fn stream_turn(input: TurnInput<'_>, out: mpsc::Sender<String>) {
     use futures_util::StreamExt;
     let max_iterations = input.agent["maxIterations"].as_i64().unwrap_or(10).max(1);
@@ -758,10 +772,16 @@ pub async fn stream_turn(input: TurnInput<'_>, out: mpsc::Sender<String>) {
             content: assistant,
         });
         let mut shown = Vec::new();
-        let (answers, asked) =
-            run_tool_calls(&input, &answer.tool_calls, &mut invocations, &mut shown).await;
+        let (answers, asked) = run_tool_calls(
+            &input,
+            &answer.tool_calls,
+            &mut invocations,
+            &mut shown,
+            Some(&out),
+        )
+        .await;
         messages.extend(answers);
-        // The visuals the tools showed go out where they were shown.
+        // The visuals the tools showed and the question they asked go out here.
         for marker in shown {
             if separate && !gone {
                 gone = out.send("\n\n".to_owned()).await.is_err();
@@ -837,6 +857,7 @@ pub async fn run_turn(input: TurnInput<'_>) -> Result<TurnResult, AiError> {
             &reply.tool_calls,
             &mut result.invocations,
             &mut shown,
+            None,
         )
         .await;
         messages.extend(answers);

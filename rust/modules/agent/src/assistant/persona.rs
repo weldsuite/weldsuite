@@ -32,6 +32,7 @@ use weldsuite_flow_domain::day_bounds::workspace_timezone;
 
 use super::lookups;
 use crate::Caller;
+use crate::tool_steps::{StepSink, StepState, ToolStep};
 use crate::tools::{
     EventSink, SHEET_SCOPED_TOOL_IDS, ToolContext, ToolRowScope, ToolSpec, VISUAL_TOOL_IDS,
     WorkspaceMember, display_tool_is_fed, execute_tool, platform_tools, sheet_call_allowed,
@@ -652,7 +653,14 @@ impl Persona {
 
     /// The model's tool calls and what the tools answered, as the next two
     /// messages of the conversation, and the markers of the visuals shown.
-    async fn after_tools(&self, text: &str, calls: &[ToolCall]) -> ([Message; 2], Vec<String>) {
+    /// A streamed reply passes its text as `out`: each call shows there as it
+    /// runs ([`crate::tool_steps`]).
+    async fn after_tools(
+        &self,
+        text: &str,
+        calls: &[ToolCall],
+        out: StepSink<'_>,
+    ) -> ([Message; 2], Vec<String>) {
         let mut asked = Vec::new();
         if !text.is_empty() {
             asked.push(Part::Text(text.to_owned()));
@@ -661,7 +669,19 @@ impl Persona {
         let mut answers = Vec::with_capacity(calls.len());
         let mut shown = Vec::new();
         for call in calls {
+            let step = ToolStep::start(call, out).await;
             let (answer, visual) = self.run_tool(call).await;
+            if let (
+                Some(step),
+                Part::ToolResult {
+                    content, is_error, ..
+                },
+            ) = (step, &answer)
+            {
+                // A lookup may answer in plain text: that is no error.
+                let told = serde_json::from_str(content).unwrap_or(serde_json::Value::Null);
+                step.finish(StepState::of(&told, *is_error), out).await;
+            }
             answers.push(answer);
             shown.extend(visual);
         }
@@ -727,7 +747,9 @@ pub(super) async fn run(
                 served: answer.served,
             });
         }
-        let (next, visuals) = persona.after_tools(&answer.text, &answer.tool_calls).await;
+        let (next, visuals) = persona
+            .after_tools(&answer.text, &answer.tool_calls, None)
+            .await;
         messages.extend(next);
         shown.extend(visuals);
     }
@@ -757,8 +779,9 @@ pub(super) fn reply_text(text: String) -> String {
 
 /// `streamText` with the persona's tools, as the plain text the chat client
 /// reads (`createPersonaTextTransform`): the text of one model request is set
-/// apart from the next by a blank line, and an empty reply becomes
-/// [`FALLBACK_TEXT`]. Chunks go to `out` as they arrive.
+/// apart from the next by a blank line, the tools run in between show as
+/// steps, and a reply without text or visuals gets [`FALLBACK_TEXT`]. Chunks go
+/// to `out` as they arrive.
 ///
 /// When the client leaves (`out` is closed) the request being streamed is
 /// read to its end, so it is still metered, and no further request is made.
@@ -818,7 +841,9 @@ pub(super) async fn stream(
         if gone || answer.tool_calls.is_empty() || step == persona.max_steps {
             break;
         }
-        let (next, visuals) = persona.after_tools(&answer.text, &answer.tool_calls).await;
+        let (next, visuals) = persona
+            .after_tools(&answer.text, &answer.tool_calls, Some(&out))
+            .await;
         messages.extend(next);
         for marker in visuals {
             if separate && !gone {

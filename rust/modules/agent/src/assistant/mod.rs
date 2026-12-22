@@ -13,8 +13,9 @@
 //!
 //! Request and answer shapes are the worker's. `/chat/stream` is not SSE: it
 //! is the plain text stream (`text/plain`) the worker answers with, the text
-//! of each lookup step set apart by a blank line. A `meta.ai` object (the
-//! provider that answered) is added to the JSON answers.
+//! of each lookup step set apart by a blank line, with the visuals, questions
+//! and tool steps ([`crate::tool_steps`]) of the reply as markers in it. A
+//! `meta.ai` object (the provider that answered) is added to the JSON answers.
 
 mod agent;
 mod help;

@@ -20,6 +20,7 @@
 import { z } from 'zod';
 import { searchEntityTypeSchema } from './search';
 import { parseAgentQuestion, type AgentQuestion } from './weldagent-questions';
+import { parseToolStep, TOOL_STEP_PREFIX, type ReplyToolStep } from './weldagent-tool-steps';
 
 // ============================================================================
 // Specs
@@ -498,6 +499,8 @@ export function encodeVisualMarker(visual: ChatVisual): string {
 export type ReplyPart =
   | { kind: 'text'; text: string }
   | { kind: 'visual'; visual: ChatVisual }
+  /** Tools the reply used one after another at this place (see weldagent-tool-steps.ts). */
+  | { kind: 'tools'; steps: ReplyToolStep[] }
   /** A visual still streaming in: drawn as a placeholder until it is complete. */
   | { kind: 'pending-visual' };
 
@@ -511,12 +514,6 @@ function tidy(text: string): string {
   return text.replace(/\n{3,}/g, '\n\n').trim();
 }
 
-/**
- * Split a reply into its text and the visuals and questions it carries, in
- * reply order. A malformed marker is dropped; a visual whose marker has not
- * finished streaming becomes a `pending-visual` part (a question still
- * streaming is just left out).
- */
 /** The JSON after a marker's prefix, or undefined when it does not parse. */
 function markerJson(body: string, prefix: string): unknown {
   try {
@@ -526,8 +523,10 @@ function markerJson(body: string, prefix: string): unknown {
   }
 }
 
-/** What one complete marker carries: a visual, a question, or nothing (malformed or unknown). */
-function readMarker(body: string): { visual: ChatVisual } | { question: AgentQuestion } | null {
+type MarkerContent = { visual: ChatVisual } | { question: AgentQuestion } | { step: ReplyToolStep };
+
+/** What one complete marker carries: a visual, a question, a tool step, or nothing (malformed or unknown). */
+function readMarker(body: string): MarkerContent | null {
   if (body.startsWith(VISUAL_PREFIX)) {
     const visual = parseChatVisual(markerJson(body, VISUAL_PREFIX));
     return visual ? { visual } : null;
@@ -536,7 +535,28 @@ function readMarker(body: string): { visual: ChatVisual } | { question: AgentQue
     const question = parseAgentQuestion(markerJson(body, ASK_PREFIX));
     return question ? { question } : null;
   }
+  if (body.startsWith(TOOL_STEP_PREFIX)) {
+    const step = parseToolStep(markerJson(body, TOOL_STEP_PREFIX));
+    return step ? { step } : null;
+  }
   return null;
+}
+
+/** A tool's outcome replaces its `running` step; any other step joins the tools just before it. */
+function addToolStep(parts: ReplyPart[], step: ReplyToolStep): void {
+  if (step.state !== 'running') {
+    for (const part of parts) {
+      if (part.kind !== 'tools') continue;
+      const started = part.steps.findIndex((s) => s.id === step.id && s.state === 'running');
+      if (started >= 0) {
+        part.steps[started] = step;
+        return;
+      }
+    }
+  }
+  const last = parts[parts.length - 1];
+  if (last?.kind === 'tools') last.steps.push(step);
+  else parts.push({ kind: 'tools', steps: [step] });
 }
 
 /** Whether a marker cut off mid-stream is (or may still become) a visual. */
@@ -544,6 +564,12 @@ function isPendingVisual(body: string): boolean {
   return body.length > 0 && (body.startsWith(VISUAL_PREFIX) || VISUAL_PREFIX.startsWith(body));
 }
 
+/**
+ * Split a reply into its text and the visuals, questions and tool steps it
+ * carries, in reply order. A malformed marker is dropped; a visual whose
+ * marker has not finished streaming becomes a `pending-visual` part (a
+ * question or step still streaming is just left out).
+ */
 export function splitReplyParts(raw: string): ReplyParts {
   const parts: ReplyPart[] = [];
   const questions: AgentQuestion[] = [];
@@ -561,8 +587,11 @@ export function splitReplyParts(raw: string): ReplyParts {
       return { parts, questions };
     }
     const carried = readMarker(rest.slice(start + 1, end));
-    if (carried && 'visual' in carried) parts.push({ kind: 'visual', visual: carried.visual });
-    else if (carried) questions.push(carried.question);
+    if (carried) {
+      if ('visual' in carried) parts.push({ kind: 'visual', visual: carried.visual });
+      else if ('step' in carried) addToolStep(parts, carried.step);
+      else questions.push(carried.question);
+    }
     rest = rest.slice(end + 1);
     start = rest.indexOf(MARKER);
   }
@@ -804,7 +833,8 @@ export function visualToPlainText(visual: ChatVisual, options: { detail?: 'title
  * previews, run summaries (`detail: 'title'`, the default: one line per
  * visual), and the history sent back to the model (`detail: 'data'`: the
  * line plus the visual's numbers, so a follow-up about it can be answered).
- * Questions become the line `questionMarkersToText` writes.
+ * Questions become the line `questionMarkersToText` writes; tool steps are
+ * left out.
  */
 export function replyToPlainText(raw: string, options: { detail?: 'title' | 'data' } = {}): string {
   if (!hasReplyMarkers(raw)) return raw;

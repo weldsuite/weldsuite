@@ -77,7 +77,7 @@ function PanelMessage({
   if (!text && questions.length === 0) return isSending && isLast ? <TypingIndicator /> : null;
   return (
     <div className="space-y-2.5">
-      <AssistantMessage content={text} className="text-sm" />
+      <AssistantMessage content={text} className="text-sm" streaming={isSending && isLast} />
       {questions.map((question) => (
         <QuestionCard
           key={question.question}

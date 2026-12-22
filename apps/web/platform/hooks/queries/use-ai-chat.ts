@@ -97,6 +97,11 @@ interface UseWeldAgentChatOptions {
   store?: ChatStore;
 }
 
+/** Whether a reply says or shows something, beyond the tools it used on the way. */
+function hasAnswer(content: string): boolean {
+  return replyToPlainText(content).trim().length > 0;
+}
+
 function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
   return `msg_${Date.now()}_${randomSuffix(11)}`;
@@ -193,7 +198,7 @@ export function useWeldAgentChat({
         setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, content: acc } : m)));
 
         // Empty completion with no error → surface it rather than a blank bubble.
-        if (!acc.trim()) {
+        if (!hasAnswer(acc)) {
           setError('generic'); // i18n-ignore: error code
           setMessages((prev) => prev.filter((m) => m.id !== assistantId));
         } else {
@@ -201,8 +206,8 @@ export function useWeldAgentChat({
           void Promise.resolve(onAssistantMessageRef.current?.(acc)).catch(() => {});
         }
       } catch (err) {
-        // Keep what arrived, but not a bubble that never got any text.
-        setMessages((prev) => prev.filter((m) => m.id !== assistantId || m.content.length > 0));
+        // Keep what arrived, but not a bubble that never got to an answer.
+        setMessages((prev) => prev.filter((m) => m.id !== assistantId || hasAnswer(m.content)));
         if ((err as { name?: string })?.name !== 'AbortError') setError('generic'); // i18n-ignore: error code
       } finally {
         // After a reset a newer turn may own the store already.

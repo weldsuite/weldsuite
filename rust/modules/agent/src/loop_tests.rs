@@ -20,7 +20,7 @@ use weldsuite_ai::config::Endpoint;
 use weldsuite_ai::{Ai, AiConfig, FakeProvider, ProviderId};
 
 use crate::agents::{CreateAgent, POLICY_DEFAULT_MODEL, create_agent};
-use crate::assistant::{AgentChat, chat_once};
+use crate::assistant::{AgentChat, chat_once, chat_stream};
 use crate::conversations::get_or_create_main;
 use crate::run::{RunEnv, TurnParams, agent_turn};
 use crate::tools::module_tools_tests::{calls_of, install_fake};
@@ -236,4 +236,72 @@ async fn a_high_risk_tool_is_held_for_approval_and_the_model_is_told() {
     let second = fake.calls()[1].body["messages"].to_string();
     assert!(second.contains("Held for approval"), "{second}");
     assert_eq!(fake.calls().len(), 2);
+}
+
+/// An agent's streamed reply, whole.
+async fn streamed(db: &PgPool, agent: Value, fake: &FakeProvider, permissions: &[&str]) -> String {
+    use futures_util::StreamExt;
+    let ai = Ai::fake(config(), fake.clone());
+    let mut chunks = chat_stream(
+        Some(&ai),
+        AgentChat {
+            db: db.clone(),
+            workspace_id: "ws_loop".to_owned(),
+            actor_user_id: "user_streamer".to_owned(),
+            agent,
+            messages: vec![("user".to_owned(), "Go ahead".to_owned())],
+            model: None,
+            temperature: None,
+            max_tokens: None,
+            extra_system: None,
+            actor_permissions: strings(permissions),
+            env: RunEnv::default(),
+            events: None,
+        },
+    )
+    .await
+    .expect("stream");
+    let mut text = Vec::new();
+    while let Some(chunk) = chunks.next().await {
+        text.extend_from_slice(&chunk.expect("chunk"));
+    }
+    String::from_utf8(text).expect("utf-8")
+}
+
+#[tokio::test]
+async fn a_streamed_turn_shows_an_action_that_waits_for_approval() {
+    let Some(db) = tenant() else { return };
+    let agent = agent(&db, &["tickets:create"]).await;
+    let fake = FakeProvider::new()
+        .reply_tool_call("create_ticket", &json!({ "subject": "Stream test" }))
+        .reply_text("I asked for approval.");
+    let text = streamed(&db, agent, &fake, &["tickets:create", "weldagent:use"]).await;
+    let states: Vec<Value> = text
+        .split('\u{1e}')
+        .filter_map(|piece| piece.strip_prefix("tool:"))
+        .map(|step| serde_json::from_str::<Value>(step).expect("json")["state"].clone())
+        .collect();
+    assert_eq!(states, ["running", "waiting"], "{text}");
+    assert!(!text.contains("Stream test"), "{text}");
+    assert!(text.ends_with("I asked for approval."), "{text}");
+}
+
+#[tokio::test]
+async fn a_streamed_question_reaches_the_chat() {
+    let Some(db) = tenant() else { return };
+    let agent = agent(&db, &[]).await;
+    let question = json!({
+        "question": "How often?",
+        "options": [{ "label": "Daily" }, { "label": "Weekly" }],
+    });
+    let fake = FakeProvider::new().reply_tool_call("ask_user", &question);
+    let text = streamed(&db, agent, &fake, &["weldagent:use"]).await;
+    let asked = text
+        .strip_prefix("\u{1e}ask:")
+        .and_then(|rest| rest.strip_suffix('\u{1e}'))
+        .unwrap_or_else(|| panic!("no question in {text:?}"));
+    assert_eq!(
+        serde_json::from_str::<Value>(asked).expect("json"),
+        question
+    );
 }

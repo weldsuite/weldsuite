@@ -195,7 +195,9 @@ pub async fn change(
     .await
 }
 
-/// What the model is told when a change waits for the person's yes.
+/// What the model is told when a change waits for the person's yes. It starts
+/// with `Not done:` (the agent module's `NOT_DONE`), so the chat shows the step
+/// as waiting instead of failed.
 fn not_confirmed(name: &str, definition: &Value) -> String {
     let outside = definition
         .pointer("/annotations/openWorldHint")

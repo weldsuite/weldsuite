@@ -208,7 +208,7 @@ export function buildThread(messages: WeldAgentMessage[]): ThreadItem[] {
         approvals.push({ approvalId, toolName: inv.toolName });
         continue;
       }
-      steps.push({ name: inv.toolName, failed: failed(inv) });
+      steps.push({ name: inv.toolName, state: failed(inv) ? 'failed' : 'done' });
     }
 
     return {
