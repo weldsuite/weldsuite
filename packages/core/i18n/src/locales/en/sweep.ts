@@ -3936,6 +3936,9 @@ export const sweep = {
       "add": "Add"
     },
     "dealCard": {
+      "timeInStageUnderDay": "Less than a day in stage",
+      "timeInStageOneDay": "1 day in stage",
+      "timeInStageDays": "{count} days in stage",
       "untitledDeal": "Untitled Deal",
       "noValue": "No value",
       "noDate": "No date"
@@ -4002,13 +4005,15 @@ export const sweep = {
       "title": "Custom Formula",
       "formula": "Formula",
       "formulaPlaceholder": "Enter your formula (e.g., SUM(deals) * 0.85)",
-      "availableVariables": "Available variables: deals, total_value, average_value, count",
+      "availableVariables": "Variables: total_value, average_value, count, and deals inside SUM, AVG, MIN, MAX or COUNT. Use + - * / and brackets.",
       "exampleFormulas": "Example Formulas",
       "example90Percent": "90% of total value",
       "exampleTotalFromAverage": "Total from average",
       "exampleHalfCount": "Half of deal count",
       "cancel": "Cancel",
-      "applyFormula": "Apply Formula"
+      "applyFormula": "Apply Formula",
+      "invalidFormula": "Invalid formula",
+      "mixedCurrencies": "Mixed currencies"
     },
     "pipelineSettingsModal": {
       "fieldTypeText": "Text",

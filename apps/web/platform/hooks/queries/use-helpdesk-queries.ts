@@ -2218,7 +2218,6 @@ export interface TicketTypeConfig {
   category?: string;
   fields: TicketTypeField[];
   states?: TicketTypeStateGroup[];
-  disableAiAutofill?: boolean;
   defaultPriority?: string;
   defaultAssigneeId?: string;
   defaultDepartmentId?: string;

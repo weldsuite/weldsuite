@@ -3936,6 +3936,9 @@ export const sweep = {
       "add": "Toevoegen"
     },
     "dealCard": {
+      "timeInStageUnderDay": "Minder dan een dag in deze fase",
+      "timeInStageOneDay": "1 dag in deze fase",
+      "timeInStageDays": "{count} dagen in deze fase",
       "untitledDeal": "Naamloze deal",
       "noValue": "Geen waarde",
       "noDate": "Geen datum"
@@ -4002,13 +4005,15 @@ export const sweep = {
       "title": "Aangepaste formule",
       "formula": "Formule",
       "formulaPlaceholder": "Voer uw formule in (bijv. SUM(deals) * 0.85)",
-      "availableVariables": "Beschikbare variabelen: deals, total_value, average_value, count",
+      "availableVariables": "Variabelen: total_value, average_value, count, en deals binnen SUM, AVG, MIN, MAX of COUNT. Gebruik + - * / en haakjes.",
       "exampleFormulas": "Voorbeeldformules",
       "example90Percent": "90% van de totale waarde",
       "exampleTotalFromAverage": "Totaal op basis van gemiddelde",
       "exampleHalfCount": "Helft van het aantal deals",
       "cancel": "Annuleren",
-      "applyFormula": "Formule toepassen"
+      "applyFormula": "Formule toepassen",
+      "invalidFormula": "Ongeldige formule",
+      "mixedCurrencies": "Verschillende valuta"
     },
     "pipelineSettingsModal": {
       "fieldTypeText": "Tekst",

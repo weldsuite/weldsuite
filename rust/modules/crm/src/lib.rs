@@ -359,6 +359,10 @@ where
             post(opportunities::create).route_layer(need(keys::OPPORTUNITIES_CREATE)),
         )
         .route(
+            "/opportunities/time-in-stage",
+            get(opportunities::time_in_stage).route_layer(need(keys::OPPORTUNITIES_READ)),
+        )
+        .route(
             "/opportunities/{id}",
             get(opportunities::detail).route_layer(need(keys::OPPORTUNITIES_READ)),
         )

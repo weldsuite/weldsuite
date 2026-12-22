@@ -2,8 +2,13 @@
 //! (`executionCtx.waitUntil`), so a notification never slows down or fails
 //! the response that caused it.
 
-use weldsuite_desk_domain::notify::{EntityKind, HelpdeskNotification, ticket_assigned};
+use weldsuite_catalogs::permission_keys as perm;
+use weldsuite_db::{PgPool, TenantPermissionQueries};
+use weldsuite_desk_domain::notify::{
+    EntityKind, HelpdeskNotification, note_mention, ticket_assigned,
+};
 use weldsuite_notifications::{NewNotification, Notifier, create_and_deliver};
+use weldsuite_permissions::{has_app_permission, resolve_effective_permissions};
 
 use crate::{Caller, DeskState};
 
@@ -51,6 +56,80 @@ pub(crate) fn assigned(state: &DeskState, caller: &Caller, params: Assigned) {
             }
         }
     });
+}
+
+/// An internal note that names teammates.
+pub(crate) struct NoteMention {
+    pub(crate) author_id: String,
+    pub(crate) conversation_id: String,
+    pub(crate) subject: Option<String>,
+    pub(crate) note: String,
+}
+
+/// Whether a member may read the conversations, as the routes' gate would say
+/// for them in WeldDesk. Only an active member resolves to any permission.
+async fn may_read_conversations(db: &PgPool, user_id: &str) -> bool {
+    let queries = TenantPermissionQueries::new(db.clone());
+    match resolve_effective_permissions(&queries, user_id).await {
+        Ok(permissions) => {
+            has_app_permission(&permissions, perm::CONVERSATIONS_READ, Some("welddesk"))
+        }
+        Err(error) => {
+            tracing::error!(%error, "[desk-api/notify] resolving a mentioned member failed");
+            false
+        }
+    }
+}
+
+/// The ids to check for a mention: each once, without the author.
+fn mention_candidates(author: &str, mentions: Vec<String>) -> Vec<String> {
+    let mut ids: Vec<String> = Vec::new();
+    for id in mentions {
+        if id != author && !ids.contains(&id) {
+            ids.push(id);
+        }
+    }
+    ids
+}
+
+/// Tell the teammates a note names, in the background. Returns those who get
+/// nothing (not an active member, or no access to conversations), so the
+/// author can be told.
+pub(crate) async fn mentioned(
+    state: &DeskState,
+    caller: &Caller,
+    note: NoteMention,
+    mentions: Vec<String>,
+) -> Vec<String> {
+    let mut readers = Vec::new();
+    let mut unnotified = Vec::new();
+    for id in mention_candidates(&note.author_id, mentions) {
+        if may_read_conversations(&caller.db, &id).await {
+            readers.push(id);
+        } else {
+            unnotified.push(id);
+        }
+    }
+    if !readers.is_empty() {
+        let db = caller.db.clone();
+        let workspace = caller.clerk_org_id.clone();
+        let state = state.clone();
+        state.events.tracker().clone().spawn(async move {
+            for reader in &readers {
+                let notification = note_mention(
+                    &db,
+                    reader,
+                    &note.author_id,
+                    &note.conversation_id,
+                    note.subject.as_deref(),
+                    &note.note,
+                )
+                .await;
+                deliver(&db, &state, &workspace, &notification).await;
+            }
+        });
+    }
+    unnotified
 }
 
 /// `createAndDeliverNotification` (`@weldsuite/notifications`): the in-app
@@ -113,5 +192,16 @@ pub(crate) async fn deliver_with(
     };
     if let Err(error) = create_and_deliver(db, notifier, &params).await {
         tracing::error!(%error, kind = notification.notification_type, "[desk-api/notify] notification failed");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_mention_is_checked_once_and_never_for_its_author() {
+        let mentions = vec!["a".into(), "me".into(), "b".into(), "a".into()];
+        assert_eq!(mention_candidates("me", mentions), vec!["a", "b"]);
     }
 }

@@ -190,6 +190,52 @@ pub async fn ticket_assigned(
 /// `PREVIEW_MAX`: the default length of `helpdeskPreview`.
 pub const PREVIEW_MAX: usize = 180;
 
+/// A teammate named with "@" in a conversation's internal note.
+pub async fn note_mention(
+    db: &PgPool,
+    user_id: &str,
+    author_id: &str,
+    conversation_id: &str,
+    subject: Option<&str>,
+    note: &str,
+) -> HelpdeskNotification {
+    let author = member_name(db, author_id)
+        .await
+        .unwrap_or_else(|| "Someone".to_owned());
+    mention_notification(user_id, &author, author_id, conversation_id, subject, note)
+}
+
+fn mention_notification(
+    user_id: &str,
+    author: &str,
+    author_id: &str,
+    conversation_id: &str,
+    subject: Option<&str>,
+    note: &str,
+) -> HelpdeskNotification {
+    let kind = EntityKind::Conversation;
+    let label = preview(subject, 120);
+    let title = if label.is_empty() {
+        format!("{author} mentioned you in a conversation")
+    } else {
+        format!("{author} mentioned you on \"{label}\"")
+    };
+    HelpdeskNotification {
+        user_id: user_id.to_owned(),
+        title: preview(Some(&title), 255),
+        body: preview(Some(note), PREVIEW_MAX),
+        category: "helpdesk",
+        notification_type: "mention",
+        entity_type: kind.entity_type(),
+        entity_id: conversation_id.to_owned(),
+        action_url: kind.action_url(conversation_id),
+        severity: "info",
+        actor_type: "user",
+        actor_id: Some(author_id.to_owned()),
+        data: kind.data(conversation_id),
+    }
+}
+
 /// `sendTicketReplyNotification`, up to the delivery: the notification for
 /// the assignee when a customer replied, or `None` (no assignee, the
 /// workspace turned `notifyOnCustomerReply` off).
@@ -365,5 +411,17 @@ mod tests {
         assert_eq!(preview(None, 10), "");
         assert_eq!(preview(Some("abcdefghijkl"), 5), "abcd…");
         assert_eq!(preview(Some("abc defghijkl"), 5), "abc…");
+    }
+
+    #[test]
+    fn a_mention_names_the_author_and_opens_the_conversation() {
+        let sent = mention_notification("u2", "Ann", "u1", "conv_1", Some("Broken"), "@Bo  look");
+        assert_eq!(sent.title, "Ann mentioned you on \"Broken\"");
+        assert_eq!(sent.body, "@Bo look");
+        assert_eq!(sent.notification_type, "mention");
+        assert_eq!(sent.action_url, "/welddesk/inbox/conv_1");
+
+        let untitled = mention_notification("u2", "Ann", "u1", "conv_1", None, "hi");
+        assert_eq!(untitled.title, "Ann mentioned you in a conversation");
     }
 }

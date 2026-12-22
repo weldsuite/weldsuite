@@ -408,6 +408,8 @@ export interface DeskReplyInput {
   translation?: { original: string; sourceLocale: string; targetLocale: string };
   /** An email reply's Cc (reply all). */
   cc?: string[];
+  /** The teammates an internal note names; the server notifies those who may read the conversation. */
+  mentions?: string[];
 }
 
 export interface DeskForwardInput {
@@ -433,6 +435,15 @@ function patchDetailMessages(
 }
 
 /**
+ * A sending message's metadata. `mentions` is only kept here, so retrying a
+ * failed note notifies the same people.
+ */
+function optimisticMetadata({ cc, mentions }: DeskReplyInput): Record<string, unknown> | null {
+  if (cc?.length) return { emailCc: cc };
+  return mentions?.length ? { mentions } : null;
+}
+
+/**
  * Send a reply or note. The message shows up in the thread immediately with a
  * `sending` state and is swapped for the server copy on success (or marked
  * `failed` so the agent can retry) — no refetch round-trip.
@@ -443,7 +454,9 @@ export function useReplyToDeskConversation() {
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: DeskReplyInput; authorId?: string; clientId?: string }) => {
       const client = await getClient();
-      return client.post<{ data: { conversation: DeskConversation; message: DeskMessage } }>(
+      return client.post<{
+        data: { conversation: DeskConversation; message: DeskMessage; unnotifiedMentions?: string[] };
+      }>(
         `/desk/conversations/${id}/reply`,
         data,
       );
@@ -460,7 +473,7 @@ export function useReplyToDeskConversation() {
         authorType: 'agent',
         authorId: authorId ?? null,
         attachments: data.attachments ?? null,
-        metadata: data.cc?.length ? { emailCc: data.cc } : null,
+        metadata: optimisticMetadata(data),
         pending: 'sending',
       };
       patchDetailMessages(qc, id, (messages) => [

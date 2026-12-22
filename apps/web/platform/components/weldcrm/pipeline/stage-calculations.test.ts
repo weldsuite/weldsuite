@@ -5,7 +5,7 @@ import {
   type CalculationStage,
 } from './stage-calculations';
 
-const context = { defaultCurrency: 'EUR' };
+const context = { defaultCurrency: 'EUR', invalidFormulaText: 'Invalid formula', mixedCurrenciesText: 'Mixed currencies' };
 
 const usd = (value: number) => ({ value, currency: 'USD' });
 const eur = (value: number) => ({ value, currency: 'EUR' });
@@ -43,7 +43,7 @@ describe('computeStageCalculation', () => {
 
   it('falls back to the pipeline default currency when there are no deals at all', () => {
     const empty = stage('s1', []);
-    expect(computeStageCalculation({ type: 'total' }, empty, [empty], { defaultCurrency: 'GBP' })).toContain('£');
+    expect(computeStageCalculation({ type: 'total' }, empty, [empty], { ...context, defaultCurrency: 'GBP' })).toContain('£');
   });
 
   it('does not add different currencies into one wrong number', () => {
@@ -92,14 +92,6 @@ describe('computeStageCalculation', () => {
     expect(computeStageCalculation({ type: 'distribution' }, empty, [empty], context)).toBe('0.0%');
   });
 
-  it('shows the formula text of a custom calculation', () => {
-    const s = stage('s1', [usd(1)]);
-    expect(computeStageCalculation({ type: 'custom', value: 'total_value * 0.9' }, s, [s], context)).toBe(
-      'total_value * 0.9',
-    );
-    expect(computeStageCalculation({ type: 'custom' }, s, [s], context)).toBe('-');
-    expect(computeStageCalculation({ type: 'nonsense' }, s, [s], context)).toBe('-');
-  });
 });
 
 describe('normalizeStageCalculations', () => {
@@ -119,5 +111,39 @@ describe('normalizeStageCalculations', () => {
 
   it('tolerates settings that were never saved', () => {
     expect(normalizeStageCalculations(undefined)).toEqual({});
+  });
+});
+
+describe('computeStageCalculation with a custom formula', () => {
+  const custom = (value: string, s: CalculationStage) =>
+    computeStageCalculation({ type: 'custom', value }, s, [s], context);
+
+  it('shows the result, not the formula', () => {
+    const s = stage('s1', [eur(1000), eur(3000)]);
+    expect(custom('total_value * 0.9', s)).toMatch(/€.?3.?600/);
+    expect(custom('count / 4', s)).toMatch(/^0[.,]5$/);
+  });
+
+  it('works out an amount per currency and counts deals over all of them', () => {
+    const s = stage('s1', [usd(100), eur(200), eur(400)]);
+    const total = custom('total_value * 2', s);
+    expect(total).toContain(' + ');
+    expect(total).toContain('200');
+    expect(total).toMatch(/1[.,]200/);
+    expect(custom('count * 2', s)).toBe('6');
+    expect(custom('total_value / average_value', s)).toBe('Mixed currencies');
+  });
+
+  it('says a formula it cannot read is invalid', () => {
+    const s = stage('s1', [eur(1)]);
+    expect(custom('Custom Formula', s)).toBe('Invalid formula');
+    expect(custom('SUM(', s)).toBe('Invalid formula');
+  });
+
+  it('shows a dash for an empty formula or a division by nothing', () => {
+    const empty = stage('s1', []);
+    expect(custom('', empty)).toBe('-');
+    expect(custom('total_value / count', empty)).toBe('-');
+    expect(custom('total_value', empty)).toMatch(/€.?0/);
   });
 });

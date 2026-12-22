@@ -7,6 +7,7 @@ import {
   Banknote,
   Building2,
   Calendar,
+  Clock,
   Percent,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -39,6 +40,8 @@ interface DealCardProps {
   expectedCloseDate?: Date;
   lastActivity?: Date;
   tags?: string[];
+  /** When the deal entered its stage; given only for stages that track it. */
+  inStageSince?: string;
   isDragging?: boolean;
   onClick?: () => void;
   onCompanyClick?: (companyId: string) => void;
@@ -130,6 +133,22 @@ function DealOwnerRow({
   );
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function TimeInStageRow({ since }: Readonly<{ since: string }>) {
+  const t = useTranslations();
+  const days = Math.max(0, Math.floor((Date.now() - new Date(since).getTime()) / DAY_MS));
+  let label = t('sweep.weldcrm.dealCard.timeInStageDays', { count: days });
+  if (days === 0) label = t('sweep.weldcrm.dealCard.timeInStageUnderDay');
+  else if (days === 1) label = t('sweep.weldcrm.dealCard.timeInStageOneDay');
+  return (
+    <div className="flex items-center gap-2 mt-2">
+      <Clock className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" aria-hidden />
+      <span className="text-sm text-gray-600 dark:text-muted-foreground">{label}</span>
+    </div>
+  );
+}
+
 export function DealCard({
   id,
   title,
@@ -140,6 +159,7 @@ export function DealCard({
   owner,
   probability,
   expectedCloseDate,
+  inStageSince,
   isDragging = false,
   onClick,
   onCompanyClick,
@@ -235,6 +255,8 @@ export function DealCard({
           <span className="text-sm text-gray-400 dark:text-muted-foreground">{t('sweep.weldcrm.dealCard.noDate')}</span>
         )}
       </div>
+
+      {inStageSince && <TimeInStageRow since={inStageSince} />}
     </>
   );
 

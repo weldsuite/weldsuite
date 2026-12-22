@@ -28,6 +28,8 @@ import {
   type DeskMessageAttachment,
   type DeskSavedReply,
 } from '@/hooks/queries/use-desk-queries';
+import { NoteMentionList, useNoteMentions } from './note-mention-menu';
+import { highlightAfterArrow } from './note-mentions';
 import {
   DESK_ATTACHMENT_ACCEPT,
   DESK_ATTACHMENT_MAX_BYTES,
@@ -81,8 +83,13 @@ interface ComposerProps {
   conversationId: string;
   /** `{{customer.name}}`-style values for saved replies. */
   savedReplyVariables: Record<string, unknown>;
-  /** `cc`: an email reply's Cc (reply all, or added by hand). */
-  onSend: (kind: 'message' | 'note', body: string, attachments?: DeskMessageAttachment[], options?: { cc?: string[] }) => void;
+  /** `cc`: an email reply's Cc (reply all, or added by hand). `mentions`: the teammates an internal note names. */
+  onSend: (
+    kind: 'message' | 'note',
+    body: string,
+    attachments?: DeskMessageAttachment[],
+    options?: { cc?: string[]; mentions?: string[] },
+  ) => void;
   onTyping?: () => void;
   onStopTyping?: () => void;
   /** The mode the box opens in: a reply (default) or an internal note. */
@@ -102,10 +109,10 @@ function slashQuery(body: string): string | null {
   return match ? match[1] : null;
 }
 
-/** The "/" menu's highlight after an arrow key: round the ends; from none, the first or the last. */
-function highlightAfterArrow(at: number, down: boolean, count: number): number {
-  if (at < 0) return down ? 0 : count - 1;
-  return (at + (down ? 1 : -1) + count) % count;
+/** What goes along with a sent message: a reply's Cc, or a note's mentions (a note has no Cc). */
+function sendOptions(cc: string[], mentions: string[]): { cc?: string[]; mentions?: string[] } | undefined {
+  if (cc.length > 0) return { cc };
+  return mentions.length > 0 ? { mentions } : undefined;
 }
 
 export function Composer({
@@ -144,6 +151,7 @@ export function Composer({
   const upload = useUploadDeskAttachment();
   const applySavedReply = useApplyDeskSavedReply();
   const savedReplies = useDeskSavedReplies(pickerSearch, pickerOpen);
+  const mentions = useNoteMentions({ enabled: tab === 'note', body, setBody, boxRef: textareaRef });
 
   // Grow with the text; the field's max-height (composerFieldClass) caps it.
   useEffect(() => {
@@ -158,6 +166,7 @@ export function Composer({
     setTab(initialTab);
     setFiles([]);
     setPickerOpen(false);
+    mentions.reset();
     // A forward starts in its To row (RecipientsRow focuses it), everything else in the text.
     if (!(email && initialMode === 'forward' && initialTab !== 'note')) textareaRef.current?.focus();
     // `email` is a new object each render: the conversation and the mode it opened in are what matter.
@@ -247,8 +256,9 @@ export function Composer({
     }
     // The message appears in the thread right away (optimistic), so the box
     // clears immediately and the agent can keep typing.
-    onSend(tab === 'note' ? 'note' : 'message', body.trim(), ready.length > 0 ? ready : undefined, cc.length > 0 ? { cc } : undefined);
+    onSend(tab === 'note' ? 'note' : 'message', body.trim(), ready.length > 0 ? ready : undefined, sendOptions(cc, mentions.mentioned()));
     setBody('');
+    mentions.reset();
     setFiles([]);
     if (onClose) onClose();
     else textareaRef.current?.focus();
@@ -256,6 +266,9 @@ export function Composer({
 
   const replies = savedReplies.data ?? [];
   const slashMenuOpen = pickerOpen && slashQuery(body) !== null;
+
+  // Either list keeps the caret in the box, which then steers it.
+  const menuOpen = slashMenuOpen || mentions.open;
 
   // Each new list, and each opening, starts on its first reply.
   useEffect(() => {
@@ -266,7 +279,7 @@ export function Composer({
   // box: its id, from the rendered list, goes to aria-activedescendant. The
   // list scrolls to keep it in sight, as it does for the search field.
   useEffect(() => {
-    if (!slashMenuOpen) {
+    if (!menuOpen) {
       setActiveOption(null);
       return;
     }
@@ -277,9 +290,10 @@ export function Composer({
       setActiveOption(list && option ? { listId: list.id, optionId: option.id } : null);
     });
     return () => cancelAnimationFrame(frame);
-  }, [slashMenuOpen, activeReplyId, savedReplies.data]);
+  }, [menuOpen, activeReplyId, savedReplies.data, mentions.activeId]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (mentions.handleKey(e)) return;
     if (pickerOpen && e.key === 'Escape') {
       setPickerOpen(false);
       return;
@@ -307,8 +321,9 @@ export function Composer({
     handleSend();
   };
 
-  const handleChange = (value: string) => {
+  const handleChange = (value: string, caret: number) => {
     setBody(value);
+    if (mentions.track(value, caret)) setPickerOpen(false);
     const slash = slashQuery(value);
     if (slash === null) {
       if (pickerOpen && value !== '') setPickerOpen(false);
@@ -374,7 +389,13 @@ export function Composer({
 
   return (
     <div className="flex-shrink-0 px-3 md:px-4 pb-3 pt-2 bg-white dark:bg-background" data-testid="desk-inbox-composer">
-      <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+      <Popover
+        open={pickerOpen || mentions.open}
+        onOpenChange={(open) => {
+          if (!open && mentions.open) mentions.close();
+          setPickerOpen(open);
+        }}
+      >
         <PopoverAnchor asChild>
           <ComposerFrame
             // An internal note keeps its amber tint, so it never reads as a reply.
@@ -407,8 +428,10 @@ export function Composer({
               ref={textareaRef}
               value={body}
               rows={1}
-              onChange={(e) => handleChange(e.target.value)}
+              onChange={(e) => handleChange(e.target.value, e.target.selectionStart)}
               onKeyDown={handleKeyDown}
+              // A caret moved elsewhere leaves the "@…" it was in.
+              onSelect={(e) => mentions.track(e.currentTarget.value, e.currentTarget.selectionStart)}
               aria-controls={activeOption?.listId}
               aria-activedescendant={activeOption?.optionId}
               onBlur={() => onStopTyping?.()}
@@ -541,10 +564,13 @@ export function Composer({
           align="start"
           className="w-[min(420px,calc(100vw-32px))] p-0"
           onOpenAutoFocus={(e) => {
-            // Opened by typing "/": keep the caret in the composer.
-            if (slashQuery(body) !== null) e.preventDefault();
+            // Opened by typing "/" or "@": keep the caret in the composer.
+            if (slashQuery(body) !== null || mentions.open) e.preventDefault();
           }}
         >
+          {mentions.open ? (
+            <NoteMentionList mentions={mentions} listRef={pickerListRef} />
+          ) : (
           <Command shouldFilter={false} value={activeReplyId} onValueChange={setActiveReplyId}>
             {slashQuery(body) === null && (
               <CommandInput
@@ -589,6 +615,7 @@ export function Composer({
               )}
             </CommandList>
           </Command>
+          )}
         </PopoverContent>
       </Popover>
     </div>

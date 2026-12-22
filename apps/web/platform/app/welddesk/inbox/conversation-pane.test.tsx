@@ -20,13 +20,13 @@ const state = vi.hoisted(() => ({
         email?: ComposerEmail;
         initialTab?: ComposerTab;
         onClose?: () => void;
-        onSend: (kind: 'message' | 'note', body: string, attachments?: unknown[], options?: { cc?: string[] }) => void;
+        onSend: (kind: 'message' | 'note', body: string, attachments?: unknown[], options?: { cc?: string[]; mentions?: string[] }) => void;
       }
     | undefined,
   retry: undefined as ((message: Record<string, unknown>) => void) | undefined,
 }));
 
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
 vi.mock('@/lib/auth', () => ({ useUser: () => ({ user: { id: 'u1', fullName: 'Agent Smith', firstName: 'Agent' } }) }));
 vi.mock('@/lib/i18n', async () => {
@@ -299,5 +299,20 @@ describe('ConversationPane live calls', () => {
     };
     rerender(<ConversationPane conversationId="dconv_1" />);
     expect(screen.getByTestId('header-live').textContent).toBe('false');
+  });
+});
+
+describe('ConversationPane note mentions', () => {
+  it('sends who a note names, says who was not told, and keeps them for a retry', () => {
+    render(<ConversationPane conversationId="dconv_1" />);
+    act(() => state.composer?.onSend('note', '@Bo look', undefined, { mentions: ['u_bo'] }));
+    const [input, callbacks] = state.replyMutate.mock.calls[0]!;
+    expect(input.data.mentions).toEqual(['u_bo']);
+
+    act(() => callbacks.onSuccess({ data: { unnotifiedMentions: ['u_bo'] } }));
+    expect(toast.warning).toHaveBeenCalledWith(expect.stringContaining('u_bo'));
+
+    act(() => state.retry?.({ kind: 'note', body: '@Bo look', metadata: { mentions: ['u_bo'] }, clientId: 'c1' }));
+    expect(state.replyMutate.mock.calls[1]![0].data.mentions).toEqual(['u_bo']);
   });
 });
