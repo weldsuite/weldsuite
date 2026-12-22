@@ -62,6 +62,8 @@ mod picker;
 pub mod present;
 mod rpc;
 pub mod selection;
+#[cfg(test)]
+mod task_number_tests;
 pub mod transport;
 mod user_apps;
 #[cfg(test)]

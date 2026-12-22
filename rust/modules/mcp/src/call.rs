@@ -12,11 +12,13 @@ use axum::extract::{MatchedPath, Request};
 use axum::response::IntoResponse;
 use http::request::Parts;
 use http::{Method, StatusCode, header};
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use tower::ServiceExt;
-use weldsuite_db::Tenant;
+use weldsuite_db::{Tenant, orm};
 use weldsuite_external_api::zod::{Z, parse_issues};
 use weldsuite_external_api::{ApiSession, KeyType, MemberScopes, insert_session};
+use weldsuite_schema::tenant::tasks;
 
 use crate::catalog::{Tool, catalog};
 use crate::js::{Order, as_text, encode_uri_component, string_of, stringify};
@@ -372,7 +374,16 @@ async fn execute(
     if answer.status == StatusCode::NOT_FOUND && tool.path_params.len() == 1 && !tool.exact_id {
         let (placeholder, field) = &tool.path_params[0];
         let supplied = args.get(field).map(string_of).unwrap_or_default();
-        match resolve_id_by_name(state, session, parts, tool, &supplied).await {
+        let numbered = if tool.path.starts_with("/v1/tasks/:") {
+            task_id_by_number(parts, &supplied).await
+        } else {
+            None
+        };
+        let resolved = match numbered {
+            Some(id) => Some(Resolved::Id(id)),
+            None => resolve_id_by_name(state, session, parts, tool, &supplied).await,
+        };
+        match resolved {
             Some(Resolved::Id(id)) => {
                 let retry =
                     tool.path
@@ -436,6 +447,39 @@ fn matches_reference(row: &Map<String, Value>, wanted: &str) -> bool {
             reference == wanted || reference_core(&reference) == reference_core(wanted)
         }
         _ => false,
+    })
+}
+
+/// The task number a reference is: `36`, `#36` or `TASK-36`.
+fn task_number(reference: &str) -> Option<i32> {
+    let text = reference.trim();
+    let digits = match text.get(..5) {
+        Some(prefix) if prefix.eq_ignore_ascii_case("task-") => &text[5..],
+        _ => text.strip_prefix('#').unwrap_or(text),
+    };
+    if !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    digits.parse().ok()
+}
+
+/// The live task with that number. A search can't find it reliably: it also
+/// matches the digits in other tasks' text, and reads only the first few
+/// matches. Only the id is taken; the retried call checks the caller's access.
+async fn task_id_by_number(parts: &Parts, reference: &str) -> Option<String> {
+    let number = task_number(reference)?;
+    let tenant = parts.extensions.get::<Tenant>()?;
+    let found = tasks::Entity::find()
+        .select_only()
+        .column(tasks::Column::Id)
+        .filter(tasks::Column::Number.eq(number))
+        .filter(tasks::Column::DeletedAt.is_null())
+        .into_tuple()
+        .one(&orm(&tenant.db))
+        .await;
+    found.unwrap_or_else(|error| {
+        tracing::warn!(%error, "mcp: the task number lookup failed");
+        None
     })
 }
 
@@ -574,5 +618,24 @@ mod tests {
         assert_eq!(reference_core("#12"), "12");
         assert_eq!(reference_core("abc"), "abc");
         assert_eq!(dot_path(&[json!("a"), json!(0), json!("b")]), "a[0].b");
+    }
+
+    #[test]
+    fn a_task_reference_is_a_number() {
+        for reference in ["36", "#36", "TASK-36", " task-36 "] {
+            assert_eq!(task_number(reference), Some(36), "{reference}");
+        }
+        for reference in [
+            "",
+            "#",
+            "TASK-",
+            "+36",
+            "36a",
+            "BUG-36",
+            "Task 36",
+            "99999999999",
+        ] {
+            assert_eq!(task_number(reference), None, "{reference}");
+        }
     }
 }
