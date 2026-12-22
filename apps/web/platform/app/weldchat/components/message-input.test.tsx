@@ -92,6 +92,17 @@ vi.mock('./weldmerge-composer', () => ({
   MergeAlsoPostToggle: () => null,
   MergeSharePicker: () => null,
 }));
+vi.mock('./poll-create-dialog', () => ({
+  PollCreateDialog: ({ open, onCreate }: { open: boolean; onCreate: (poll: unknown) => void }) =>
+    open ? (
+      <button
+        type="button"
+        onClick={() => onCreate({ question: 'Ship it?', options: [{ text: 'Yes' }, { text: 'No' }], multiple: false })}
+      >
+        Post poll
+      </button>
+    ) : null,
+}));
 vi.mock('./typing-indicator', () => ({ TypingIndicator: () => null }));
 vi.mock('./emoji-picker', () => ({ EmojiPicker: () => null }));
 vi.mock('@/lib/search/result-types', () => ({ RESULT_TYPE_ICON: {}, RESULT_TYPE_LABEL: {} }));
@@ -130,6 +141,7 @@ vi.mock('@/lib/i18n/provider', () => ({
           taskCreateFailed: 'Failed',
         },
         mentionAutocomplete: { agent: 'Agent' },
+        poll: { create: 'Create poll', postFailed: 'Poll failed' },
       },
     },
   }),
@@ -669,5 +681,24 @@ describe('MessageInput: compose requests (asking an agent about its visual)', ()
       window.dispatchEvent(new CustomEvent(COMPOSE_INPUT_EVENT, { detail: { parentId: null, content: 'Hello' } }));
     });
     expect(editorOf(container).textContent).toBe('Hello');
+  });
+});
+
+describe('MessageInput: polls', () => {
+  it('posts a new poll as a message with its question, in the thread it was made in', () => {
+    render(<MessageInput channelId="ch_1" parentId="msg_1" />);
+    fireEvent.click(screen.getByTitle('Create poll'));
+    fireEvent.click(screen.getByRole('button', { name: 'Post poll' }));
+    expect(mocks.send.mock.calls[0]?.[0]).toMatchObject({
+      channelId: 'ch_1',
+      parentId: 'msg_1',
+      content: 'Ship it?',
+      poll: { options: [{ text: 'Yes' }, { text: 'No' }], multiple: false },
+    });
+  });
+
+  it('has no polls where the text is sent elsewhere', () => {
+    render(<MessageInput channelId="" onSubmitOverride={vi.fn()} />);
+    expect(screen.queryByTitle('Create poll')).toBeNull();
   });
 });

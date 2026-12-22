@@ -29,6 +29,7 @@ import { useWeldChatCallOptional } from '@/contexts/weldchat-call-context';
 import { messagePreviewText, type InlineFileRenderer } from '../lib/render-message-content';
 import { renderMessageBlocks } from '../lib/render-message-blocks';
 import { MessageApprovals } from './message-approvals';
+import { MessagePoll } from './message-poll';
 import { MessageVisuals } from './message-visuals';
 import { MessageWeldMergeCard } from './message-weldmerge-card';
 import { fileTokenIds } from '../lib/render-tokens';
@@ -1202,6 +1203,9 @@ function MessageExtras({
     <>
       {/* Charts, figures, tables and record cards the agent showed */}
       <MessageVisuals message={message} />
+
+      {/* A poll's options, under its question */}
+      <MessagePoll message={message} channelId={channelId} membersMap={membersMap} />
 
       {/* Actions the agent is waiting on a person to approve */}
       <MessageApprovals message={message} />

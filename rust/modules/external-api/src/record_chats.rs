@@ -6,7 +6,7 @@
 //! GET  /v1/record-chats/:recordType/:recordId               the record's chat, or null
 //! POST /v1/record-chats/:recordType/:recordId/open          create it when there is none, and follow it
 //! GET  /v1/record-chats/:recordType/:recordId/messages      newest first; parentId: a thread's replies
-//! POST /v1/record-chats/:recordType/:recordId/messages      { body, parentId? }
+//! POST /v1/record-chats/:recordType/:recordId/messages      { body, parentId?, poll? }
 //! ```
 //!
 //! Each route runs WeldChat's own handlers (`weldsuite_chat::record_chats_v1_router`),
@@ -156,8 +156,8 @@ async fn send(
     .await
 }
 
-/// `{ body, parentId? }` as WeldChat's send takes it. Only these two travel
-/// on: the author is always the person acting.
+/// `{ body, parentId?, poll? }` as WeldChat's send takes it. Only these travel
+/// on: the author is always the person acting. WeldChat checks the poll.
 fn message_of(bytes: &[u8]) -> Result<Value, ApiError> {
     let sent: Value =
         serde_json::from_slice(bytes).map_err(|_| bad_request("The body is not JSON"))?;
@@ -172,6 +172,9 @@ fn message_of(bytes: &[u8]) -> Result<Value, ApiError> {
             message.insert("parentId".to_owned(), json!(parent));
         }
         _ => return Err(bad_request("parentId must be a message id")),
+    }
+    if !sent["poll"].is_null() {
+        message.insert("poll".to_owned(), sent["poll"].clone());
     }
     Ok(Value::Object(message))
 }

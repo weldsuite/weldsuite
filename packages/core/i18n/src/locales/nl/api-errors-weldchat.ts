@@ -15,4 +15,10 @@ export const apiErrors: Record<string, string> = {
   'Threads are disabled in this channel': 'Threads zijn uitgeschakeld in dit kanaal',
   'Bookmarks and drafts are personal: use a personal key': 'Bladwijzers en concepten zijn persoonlijk: gebruik een persoonlijke sleutel',
   'This key can only use public channels': 'Deze sleutel kan alleen openbare kanalen gebruiken',
+  'A poll needs a question': 'Een poll heeft een vraag nodig',
+  'Choose one option in this poll': 'Kies één optie in deze poll',
+  'Failed to save your vote': 'Je stem opslaan is mislukt',
+  'This message has no poll': 'Dit bericht heeft geen poll',
+  'This option is not in the poll': 'Deze optie staat niet in de poll',
+  'Too many votes — slow down and try again': 'Te veel stemmen — doe het rustiger aan en probeer het opnieuw',
 };

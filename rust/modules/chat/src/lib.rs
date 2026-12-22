@@ -29,6 +29,7 @@ mod followers;
 mod forward;
 mod groups;
 mod pins;
+mod polls;
 mod post;
 mod reads;
 mod util;

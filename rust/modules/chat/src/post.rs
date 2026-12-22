@@ -59,6 +59,8 @@ pub(crate) struct PostInput {
     pub attachments: Option<Vec<Value>>,
     pub mentions: Option<Vec<String>>,
     pub metadata: Option<Value>,
+    /// A new poll as [`crate::polls::read_poll`] built it.
+    pub poll: Option<Value>,
     pub reply_to_id: Option<String>,
     pub reply_mention: Option<bool>,
 }
@@ -233,6 +235,18 @@ pub(crate) async fn post_chat_message(
     let mut metadata = input.metadata.clone();
     if let Some(Value::Object(fields)) = metadata.as_mut() {
         fields.remove("replyTo");
+        fields.remove("poll");
+    }
+    if let Some(poll) = input.poll.clone() {
+        if js_trim(&input.content).is_empty() {
+            return Err(PostError::bad_request("A poll needs a question"));
+        }
+        let mut fields = match metadata.take() {
+            Some(Value::Object(fields)) => fields,
+            _ => Map::new(),
+        };
+        fields.insert("poll".to_owned(), poll);
+        metadata = Some(Value::Object(fields));
     }
     let mut reply_mentions: Vec<String> = Vec::new();
     if let Some(reply_to) = input.reply_to_id.as_deref().filter(|r| !r.is_empty()) {
@@ -446,6 +460,10 @@ pub(crate) async fn post_chat_message(
                         realtime_attachments(input.attachments.as_ref()),
                     ),
                     ("replyTo", reply),
+                    (
+                        "metadata",
+                        input.poll.clone().map(|poll| json!({ "poll": poll })),
+                    ),
                 ]),
             )
             .await;

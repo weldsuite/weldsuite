@@ -1,5 +1,5 @@
 import { Fragment, useState, useRef, useCallback, useEffect, useMemo, type ReactNode } from 'react';
-import { Plus, Smile, AtSign, X, CornerDownRight, MessageSquare, FileText, Baseline, Bold, Italic, Underline, Strikethrough, Code, List, ListOrdered, Mic, Square, Loader2, Pencil } from 'lucide-react';
+import { Plus, Smile, AtSign, X, CornerDownRight, MessageSquare, FileText, Baseline, Bold, Italic, Underline, Strikethrough, Code, List, ListOrdered, Mic, Square, Loader2, Pencil, ListChecks } from 'lucide-react';
 import {
   Popover,
   PopoverContent,
@@ -23,6 +23,7 @@ import { useCreateTask } from '@/hooks/queries/use-task-queries';
 import { useTypingPublisher } from '@/hooks/weldchat/use-weldchat-typing';
 import type { RoomClient } from '@weldsuite/realtime/client';
 import { MentionAutocomplete, type MentionSelection } from './mention-autocomplete';
+import { PollCreateDialog, type NewPoll } from './poll-create-dialog';
 import { SlashCommandPalette } from './slash-command-palette';
 import { MergeAlsoPostToggle, MergeSharePicker, useWeldMergeComposer } from './weldmerge-composer';
 import type { MergeShareResult } from '@/hooks/queries/use-weldmerge-across-queries';
@@ -212,6 +213,7 @@ export function MessageInput({
   const [inlineUploadingCount, setInlineUploadingCount] = useState(0);
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
   const [showToolbar, setShowToolbar] = useState(false);
+  const [pollDialogOpen, setPollDialogOpen] = useState(false);
   const [isVoiceRecording, setIsVoiceRecording] = useState(false);
   const [voiceUploading, setVoiceUploading] = useState(false);
   // True only AFTER this session has actually produced a recording — prevents
@@ -519,6 +521,22 @@ export function MessageInput({
       clearInput();
     },
     [channelId, parentId, sendMessage, clearInput, t],
+  );
+
+  const handlePollCreate = useCallback(
+    ({ question, options, multiple }: NewPoll) => {
+      sendMessage(
+        {
+          channelId,
+          content: question,
+          parentId,
+          poll: { options, multiple },
+          _optimisticId: `opt_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`,
+        },
+        { onError: () => toast.error(t.weldchat.poll.postFailed) },
+      );
+    },
+    [channelId, parentId, sendMessage, t],
   );
 
   const handleClipReady = useCallback((clipAttachment: ChatClipAttachment) => {
@@ -1390,6 +1408,22 @@ export function MessageInput({
                 >
                   <Baseline className="h-[18px] w-[18px]" />
                 </Button>
+                {/* A poll is a chat message of its own: not where the text goes elsewhere, or before there is a chat. */}
+                {!onSubmitOverride && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      onClick={() => setPollDialogOpen(true)}
+                      disabled={isPending}
+                      size="icon"
+                      className={composerIconButtonClass}
+                      title={t.weldchat.poll.create}
+                    >
+                      <ListChecks className="h-[18px] w-[18px]" />
+                    </Button>
+                    <PollCreateDialog open={pollDialogOpen} onOpenChange={setPollDialogOpen} onCreate={handlePollCreate} />
+                  </>
+                )}
                 {attachmentsEnabled && (
                 <>
                 <div className="relative">

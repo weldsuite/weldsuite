@@ -24,6 +24,7 @@ import { isApiError } from '@weldsuite/api-client';
 import { isModuleOffered } from '@/lib/edition';
 import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 import { isInvitationPendingError } from '@/app/weldchat/lib/dm-availability';
+import { newPoll, readMessagePoll, withVote } from '@/app/weldchat/lib/message-poll';
 import type { CreateChannelRequest, UpdateChannelRequest, SendMessageRequest, CreateDmRequest } from '@/lib/api/domains/weldchat';
 import type {
   RecordChatCallerState,
@@ -198,7 +199,8 @@ export const weldchatKeys = {
   channels: () => [...weldchatKeys.all, 'channels'] as const,
   channelDetail: (id: string) => [...weldchatKeys.channels(), id] as const,
   messages: (channelId: string) => [...weldchatKeys.all, 'messages', channelId] as const,
-  threadMessages: (channelId: string, parentId: string) => [...weldchatKeys.all, 'thread', channelId, parentId] as const,
+  threads: (channelId: string) => [...weldchatKeys.all, 'thread', channelId] as const,
+  threadMessages: (channelId: string, parentId: string) => [...weldchatKeys.threads(channelId), parentId] as const,
   message: (messageId: string) => [...weldchatKeys.all, 'message', messageId] as const,
   pinnedMessages: (channelId: string) => [...weldchatKeys.all, 'pinned', channelId] as const,
   members: (channelId: string) => [...weldchatKeys.all, 'members', channelId] as const,
@@ -401,6 +403,12 @@ export function updateMessageInCache(
       })),
     };
   });
+  // The message may be a reply in an open thread.
+  queryClient.setQueriesData<ThreadCache>({ queryKey: weldchatKeys.threads(channelId) }, (old) =>
+    old?.data?.some((m) => m.id === messageId)
+      ? { ...old, data: old.data.map((m) => (m.id === messageId ? { ...m, ...updates } : m)) }
+      : old,
+  );
 }
 
 /**
@@ -759,7 +767,13 @@ export function useSendMessage() {
         parentId: variables.parentId,
         attachments: variables.attachments,
         mentions: variables.mentions,
-        metadata: variables._replyPreview ? { replyTo: variables._replyPreview } : undefined,
+        metadata:
+          variables._replyPreview || variables.poll
+            ? {
+                ...(variables._replyPreview ? { replyTo: variables._replyPreview } : {}),
+                ...(variables.poll ? { poll: newPoll(variables.poll) } : {}),
+              }
+            : undefined,
         reactions: {},
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -979,6 +993,63 @@ export function useToggleReaction() {
     },
     onSettled: (_data, _err, variables) => {
       queryClient.invalidateQueries({ queryKey: weldchatKeys.messages(variables.channelId) });
+    },
+  });
+}
+
+// ============================================================================
+// Poll Mutations
+// ============================================================================
+
+/** Sets your vote on a poll message: the options you choose, none to take it back. */
+export function useVoteOnPoll() {
+  const queryClient = useQueryClient();
+  const { getClient } = useAppApiClient();
+  const { userId } = useAuth();
+  return useMutation({
+    mutationFn: async ({ messageId, optionIds }: {
+      channelId: string;
+      messageId: string;
+      /** The thread the poll is in, if any. */
+      parentId?: string;
+      optionIds: string[];
+    }) => {
+      const client = await getClient();
+      return client.put<unknown>(`/chat-messages/${messageId}/poll-vote`, { optionIds });
+    },
+    onMutate: async ({ channelId, messageId, parentId, optionIds }) => {
+      const voted = (msg: ChatMessage): ChatMessage => {
+        const poll = msg.id === messageId ? readMessagePoll(msg.metadata) : null;
+        if (!poll || !userId) return msg;
+        return { ...msg, metadata: { ...(msg.metadata as object), poll: withVote(poll, userId, optionIds) } };
+      };
+      if (parentId) {
+        const threadKey = weldchatKeys.threadMessages(channelId, parentId);
+        await queryClient.cancelQueries({ queryKey: threadKey });
+        queryClient.setQueryData<ThreadCache>(threadKey, (old) =>
+          old?.data ? { ...old, data: old.data.map(voted) } : old,
+        );
+        return;
+      }
+      const queryKey = weldchatKeys.messages(channelId);
+      await queryClient.cancelQueries({ queryKey });
+      queryClient.setQueryData<MessagesCache>(queryKey, (old) => {
+        if (!old?.pages) return old;
+        return {
+          ...old,
+          pages: old.pages.map((page) => ({
+            ...page,
+            data: { ...page.data, messages: page.data?.messages?.map(voted) },
+          })),
+        };
+      });
+    },
+    // Also what puts a refused vote back.
+    onSettled: (_data, _error, { channelId, messageId, parentId }) => {
+      void queryClient.invalidateQueries({
+        queryKey: parentId ? weldchatKeys.threadMessages(channelId, parentId) : weldchatKeys.messages(channelId),
+      });
+      void queryClient.invalidateQueries({ queryKey: weldchatKeys.message(messageId) });
     },
   });
 }
