@@ -1179,6 +1179,12 @@ pub async fn change_message_labels(
     let update = labels::with_flags(update, flags)
         .col_expr(Column::UpdatedAt, Expr::value(utc_timestamp(now)));
     update_message(db, id, update).await?;
+    // Muting one message mutes its whole thread, and moves it.
+    if labels.iter().any(|l| l == labels::MUTED) {
+        labels::set_thread_muted(db, &[id.to_owned()], add, now).await?;
+        let after: Option<Option<Value>> = live_message_column(db, id, Column::Labels).await?;
+        return Ok(after.map(|l| labels_of(l.as_ref())));
+    }
     Ok(Some(next))
 }
 

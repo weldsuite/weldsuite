@@ -820,6 +820,7 @@ export const mail = {
       unpin: 'Unpin',
       mute: 'Mute',
       unmute: 'Unmute',
+      muted: 'Muted',
       cancelSchedule: 'Cancel schedule',
       noLabels: 'No labels',
       labelRemovedToast: 'Removed "{name}" label',

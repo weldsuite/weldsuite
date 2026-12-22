@@ -115,6 +115,7 @@ interface RowText {
   noRecipient: string;
   snoozedUntil: (date: string) => string;
   important: string;
+  muted: string;
 }
 
 /**
@@ -129,6 +130,13 @@ export function draftIdOf(thread: ThreadSummary): string | undefined {
 
 function toRowRecipients(list: EmailMessage['to']): RowRecipient[] {
   return (list ?? []).map((entry) => (typeof entry === 'string' ? { email: entry } : entry));
+}
+
+/** The mark on a muted conversation's row. */
+function mutedIndicator(labels: string[] | undefined, label: string) {
+  return hasLabel(labels, 'muted') ? (
+    <BellOff className="h-3 w-3 text-muted-foreground" role="img" aria-label={label} />
+  ) : undefined;
 }
 
 function threadToConversationItem(thread: ThreadSummary, folder: string, isUnified: boolean | undefined, text: RowText): ConversationItem {
@@ -154,6 +162,7 @@ function threadToConversationItem(thread: ThreadSummary, folder: string, isUnifi
     isStarred: thread.isStarred,
     isImportant: hasLabel(thread.labels, 'IMPORTANT') || (thread.messages ?? []).some((m) => m.isImportant),
     importantLabel: text.important,
+    indicators: mutedIndicator(thread.labels, text.muted),
     statusLabel: snoozedUntil ? text.snoozedUntil(formatLocalized(snoozedUntil, 'PPp')) : undefined,
     hasAttachments: thread.hasAttachments,
     labels: isScheduled
@@ -196,6 +205,7 @@ function emailToConversationItem(email: EmailMessage, folder: string, text: RowT
     isStarred: email.isStarred,
     isImportant: email.isImportant || hasLabel(email.labels, 'IMPORTANT'),
     importantLabel: text.important,
+    indicators: mutedIndicator(email.labels, text.muted),
     hasAttachments: email.hasAttachments,
     labels: isScheduled
       ? [...(email.labels || []), 'scheduled']
@@ -581,6 +591,7 @@ export function MessageList({
       noRecipient: t.mail.messageList.noRecipient,
       snoozedUntil: (date) => t.mail.inboxPage.snoozedUntilDate.replace('{date}', date),
       important: t.mail.messageList.importantMarker,
+      muted: t.mail.messageList.muted,
     }),
     [t.mail.messageList, t.mail.inboxPage.snoozedUntilDate],
   );

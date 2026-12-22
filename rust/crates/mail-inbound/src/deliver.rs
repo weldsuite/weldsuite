@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_events::{EntityEvent, EventContext, EventSource, EventType};
 use weldsuite_mail_domain::contacts::{ContactAddress, upsert_mail_contacts};
-use weldsuite_mail_domain::labels::labels_of;
+use weldsuite_mail_domain::labels::{labels_of, mute_new_message};
 use weldsuite_notifications::{NewNotification, Notifier, channel_preferences, create_and_deliver};
 use weldsuite_ports::RealtimeMessage;
 use weldsuite_schema::tenant::mail_labels;
@@ -271,8 +271,9 @@ async fn publish_email_created(ctx: &InboundContext, account: &RecipientAccount,
     }
 }
 
-/// `notifyWorkspaceMember`: realtime `mail:new` always; for ham also the
-/// bell row and the push, as the member's `mail` preferences allow. True
+/// `notifyWorkspaceMember`: realtime `mail:new` always; for ham outside a
+/// muted thread also the bell row and the push, as the member's `mail`
+/// preferences allow. True
 /// when the realtime publish went out.
 #[allow(clippy::too_many_arguments)]
 async fn notify_member(
@@ -311,7 +312,7 @@ async fn notify_member(
             "[Mail] Failed to notify user: REALTIME service binding is not configured"
         );
     }
-    if stored.is_spam || stored.is_promotion {
+    if stored.is_spam || stored.is_promotion || payload["isMuted"] == true {
         return published;
     }
     let mut push_allowed = true;
@@ -378,6 +379,24 @@ async fn notify_member(
     published
 }
 
+/// [`mute_new_message`] on the mailbox's database.
+async fn mute_if_thread_muted(
+    ctx: &InboundContext,
+    account: &RecipientAccount,
+    stored: &Stored,
+) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
+    let db = ctx.tenants.tenant_db(&account.workspace_id).await?;
+    let muted = mute_new_message(
+        &db,
+        &account.account_id,
+        &stored.message_id,
+        &stored.thread_id,
+        time::OffsetDateTime::now_utc(),
+    )
+    .await?;
+    Ok(muted)
+}
+
 /// `finishWorkspaceDelivery`: how many members were told in-app.
 pub async fn finish_workspace_delivery(
     ctx: &InboundContext,
@@ -404,6 +423,16 @@ pub async fn finish_workspace_delivery(
         }
     }
 
+    // A reply in a muted thread goes past the inbox, and tells nobody. After
+    // the rules, which may move the message themselves.
+    let muted = match mute_if_thread_muted(ctx, account, &stored).await {
+        Ok(muted) => muted,
+        Err(error) => {
+            tracing::error!(%error, message_id = %stored.message_id, "[Store] Could not check whether the thread is muted");
+            false
+        }
+    };
+
     upsert_contacts(
         ctx,
         &account.workspace_id,
@@ -414,7 +443,11 @@ pub async fn finish_workspace_delivery(
     crate::crm::auto_add_sender(ctx, account, email, &stored).await;
 
     let preview = preview(email);
-    let payload = inbound_payload(account, email, &stored, &preview);
+    let mut payload = inbound_payload(account, email, &stored, &preview);
+    if muted {
+        // The clients refresh their lists on `mail:new` without a toast.
+        payload["isMuted"] = json!(true);
+    }
     publish_email_created(ctx, account, &payload).await;
 
     let db = match ctx.tenants.tenant_db(&account.workspace_id).await {

@@ -7853,13 +7853,18 @@
         },
         {
           "id": "act-on-a-conversation",
-          "text": "Open a conversation and use the buttons at the top:\n\n- **Mark as done** (the tick) archives the conversation and opens the next one.\n- The star adds or removes a star.\n- **Archive conversation** moves it out of the inbox into **Archive**.\n- **Delete conversation** moves it to **Trash**.\n- **More actions** holds **Pin**, **Snooze** and the labels.\n\nYou can also right-click a conversation in the list for **Reply**, **Forward**, **Archive**, **Delete**, **Mark as read**, **Snooze**, **Move to**, **Label as**, **Find emails from sender**, **Star** and **Pin**.\n\nPinned conversations stay at the top of the list.",
+          "text": "Open a conversation and use the buttons at the top:\n\n- **Mark as done** (the tick) archives the conversation and opens the next one.\n- The star adds or removes a star.\n- **Archive conversation** moves it out of the inbox into **Archive**.\n- **Delete conversation** moves it to **Trash**.\n- **More actions** holds **Pin**, **Snooze** and the labels.\n- The menu next to the sender holds **Mute**, **Block sender** and more.\n\nYou can also right-click a conversation in the list for **Reply**, **Forward**, **Archive**, **Delete**, **Mark as read**, **Snooze**, **Move to**, **Label as**, **Mute**, **Find emails from sender**, **Star** and **Pin**.\n\nPinned conversations stay at the top of the list.",
           "title": "Act on a conversation"
         },
         {
           "id": "labels",
           "text": "Labels group conversations by client, project or anything else. A conversation can have several labels, and each mailbox has its own.\n\n1. In the sidebar, under **Labels**, click **Add label**.\n2. Enter a **Name** and pick a colour.\n3. Click **Create**.\n\nTo label a conversation, drag the label from the sidebar onto it, or choose **Label as** in its menu. Click a label in the sidebar to see its conversations. Remove a label with the cross on its badge at the top of the conversation.\n\nTo rename, recolour or delete a label, open its menu in the sidebar. **Settings → Apps → WeldMail → Labels** lists the labels of your default mailbox with **Quick rename**, **Edit label settings** and **Delete label**. Deleting a label removes it from every conversation, but not the conversations themselves.\n\nAI can also apply a label to incoming mail automatically. See [WeldMail AI](/weldmail/ai).",
           "title": "Labels"
+        },
+        {
+          "id": "mute-a-conversation",
+          "text": "Choose **Mute** for a conversation you no longer want to follow. It moves to **Archive**, and new replies go there too, without a notification. A muted conversation shows a crossed-out bell in the list and **Muted** at the top when you open it.\n\nChoose **Unmute** to bring it back to the inbox.",
+          "title": "Mute a conversation"
         },
         {
           "id": "snooze",

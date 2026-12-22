@@ -785,6 +785,7 @@ export const mail = {
     unpin: 'Desanclar',
     mute: 'Silenciar',
     unmute: 'Activar sonido',
+    muted: 'Silenciada',
     cancelSchedule: 'Cancelar programación',
     noLabels: 'Sin etiquetas',
     labelRemovedToast: 'Etiqueta "{name}" eliminada',

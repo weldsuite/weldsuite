@@ -819,6 +819,7 @@ export const mail = {
       unpin: 'Losmaken',
       mute: 'Dempen',
       unmute: 'Dempen opheffen',
+      muted: 'Gedempt',
       cancelSchedule: 'Planning annuleren',
       noLabels: 'Geen labels',
       labelRemovedToast: '"{name}" label verwijderd',

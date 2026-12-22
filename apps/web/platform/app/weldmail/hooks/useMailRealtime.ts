@@ -197,7 +197,7 @@ export function useMailRealtime(options: UseMailRealtimeOptions = {}): UseMailRe
         case 'mail:new': {
           const email = data as unknown as NewEmailEvent;
           setNewEmailCount((prev) => prev + 1);
-          if (showToasts) showNewEmailToast(email, tRef.current);
+          if (showToasts && !email.isMuted) showNewEmailToast(email, tRef.current);
           callbacks.onNewEmail?.(email);
           break;
         }

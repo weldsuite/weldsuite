@@ -35,8 +35,9 @@ Open a conversation and use the buttons at the top:
 - **Archive conversation** moves it out of the inbox into **Archive**.
 - **Delete conversation** moves it to **Trash**.
 - **More actions** holds **Pin**, **Snooze** and the labels.
+- The menu next to the sender holds **Mute**, **Block sender** and more.
 
-You can also right-click a conversation in the list for **Reply**, **Forward**, **Archive**, **Delete**, **Mark as read**, **Snooze**, **Move to**, **Label as**, **Find emails from sender**, **Star** and **Pin**.
+You can also right-click a conversation in the list for **Reply**, **Forward**, **Archive**, **Delete**, **Mark as read**, **Snooze**, **Move to**, **Label as**, **Mute**, **Find emails from sender**, **Star** and **Pin**.
 
 Pinned conversations stay at the top of the list.
 
@@ -55,6 +56,14 @@ To label a conversation, drag the label from the sidebar onto it, or choose **La
 To rename, recolour or delete a label, open its menu in the sidebar. **Settings → Apps → WeldMail → Labels** lists the labels of your default mailbox with **Quick rename**, **Edit label settings** and **Delete label**. Deleting a label removes it from every conversation, but not the conversations themselves.
 
 AI can also apply a label to incoming mail automatically. See [WeldMail AI](/weldmail/ai).
+
+---
+
+## Mute a conversation
+
+Choose **Mute** for a conversation you no longer want to follow. It moves to **Archive**, and new replies go there too, without a notification. A muted conversation shows a crossed-out bell in the list and **Muted** at the top when you open it.
+
+Choose **Unmute** to bring it back to the inbox.
 
 ---
 

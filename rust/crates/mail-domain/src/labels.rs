@@ -58,6 +58,9 @@ pub const ARCHIVE: &str = "ARCHIVE";
 pub const SNOOZED: &str = "SNOOZED";
 pub const SCHEDULED: &str = "SCHEDULED";
 pub const PROMOTIONS: &str = "PROMOTIONS";
+/// The state label of a muted thread: its new mail skips the inbox and tells
+/// nobody. Not a system label: it is stored as written here.
+pub const MUTED: &str = "muted";
 
 /// `SYSTEM_LABELS`, in declaration order (`Object.values(SYSTEM_LABELS)`).
 pub const SYSTEM_LABELS: [&str; 13] = [
@@ -976,6 +979,9 @@ pub async fn bulk_add_label(
         return Ok(Touched::default());
     }
     let label = normalize_label(label_name);
+    if label == MUTED {
+        return set_thread_muted(db, ids, true, now).await;
+    }
     if is_location_label(&label) {
         return move_messages_to_location(db, ids, &label, now).await;
     }
@@ -1011,6 +1017,9 @@ pub async fn bulk_remove_label(
         return Ok(Touched::default());
     }
     let label = normalize_label(label_name);
+    if label == MUTED {
+        return set_thread_muted(db, ids, false, now).await;
+    }
     let flags = flags_for_label_change(std::slice::from_ref(&label), false);
     // Starred / important may live on the column alone.
     let mut carrying = Condition::any().add(carries(&label));
@@ -1030,6 +1039,143 @@ pub async fn bulk_remove_label(
     let delta = -i64::try_from(touched.ids.len()).unwrap_or(i64::MAX);
     update_label_message_count(db, &label, &touched.account_ids, delta, now).await?;
     Ok(touched)
+}
+
+/// A live message of a thread: its id and labels.
+async fn thread_messages(
+    db: &PgPool,
+    account_id: &str,
+    thread_key: &str,
+) -> Result<Vec<(String, Vec<String>)>, DbErr> {
+    use mail_messages::Column;
+    let rows: Vec<(String, Option<Value>)> = mail_messages::Entity::find()
+        .select_only()
+        .columns([Column::Id, Column::Labels])
+        .filter(Column::AccountId.eq(account_id))
+        .filter(sea_orm::ExprTrait::eq(thread_key_of(), thread_key))
+        .filter(Column::DeletedAt.is_null())
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
+    Ok(rows
+        .into_iter()
+        .map(|(id, labels)| (id, labels_of(labels.as_ref())))
+        .collect())
+}
+
+/// Appends [`MUTED`] to `ids`, or takes it off.
+async fn write_muted(
+    db: &PgPool,
+    ids: &[String],
+    muted: bool,
+    now: OffsetDateTime,
+) -> Result<(), DbErr> {
+    use mail_messages::Column;
+    use sea_orm::ExprTrait as _;
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let labels: Expr = if muted {
+        sea_orm::sea_query::extension::postgres::PgExpr::concat(
+            labels_or_empty(),
+            Expr::val(json!([MUTED])),
+        )
+    } else {
+        labels_or_empty().sub(MUTED)
+    };
+    mail_messages::Entity::update_many()
+        .col_expr(Column::Labels, labels)
+        .col_expr(Column::UpdatedAt, Expr::value(utc_timestamp(now)))
+        .filter(Column::Id.is_in(ids))
+        .exec(&orm(db))
+        .await?;
+    Ok(())
+}
+
+fn has(labels: &[String], label: &str) -> bool {
+    labels.iter().any(|l| l == label)
+}
+
+/// Mutes or unmutes the whole thread of each of `ids`. Muting archives what
+/// of the thread is in the inbox (or a tab of it, or snoozed); unmuting brings
+/// the muted mail in the archive back.
+pub async fn set_thread_muted(
+    db: &PgPool,
+    ids: &[String],
+    muted: bool,
+    now: OffsetDateTime,
+) -> Result<Touched, DbErr> {
+    use mail_messages::Column;
+    let anchors: Vec<(String, Option<String>, String)> = mail_messages::Entity::find()
+        .select_only()
+        .columns([Column::AccountId, Column::ThreadId, Column::Id])
+        .filter(Column::Id.is_in(ids))
+        .filter(Column::DeletedAt.is_null())
+        .into_tuple()
+        .all(&orm(db))
+        .await?;
+    let mut threads: Vec<(String, String)> = Vec::new();
+    for (account, thread, id) in anchors {
+        let key = (account, thread.unwrap_or(id));
+        if !threads.contains(&key) {
+            threads.push(key);
+        }
+    }
+    let mut out = Touched::default();
+    for (account, thread) in threads {
+        let messages = thread_messages(db, &account, &thread).await?;
+        let change: Vec<String> = messages
+            .iter()
+            .filter(|(_, labels)| has(labels, MUTED) != muted)
+            .map(|(id, _)| id.clone())
+            .collect();
+        let moved: Vec<String> = messages
+            .iter()
+            .filter(|(_, labels)| {
+                if muted {
+                    [INBOX, PROMOTIONS, SNOOZED].iter().any(|l| has(labels, l))
+                } else {
+                    has(labels, MUTED) && has(labels, ARCHIVE)
+                }
+            })
+            .map(|(id, _)| id.clone())
+            .collect();
+        write_muted(db, &change, muted, now).await?;
+        move_messages_to_location(db, &moved, if muted { ARCHIVE } else { INBOX }, now).await?;
+        if !change.is_empty() {
+            out.ids.extend(change);
+            if !out.account_ids.contains(&account) {
+                out.account_ids.push(account);
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// A message just delivered to a muted thread: it takes the [`MUTED`] label
+/// and, if it was headed for the inbox or the promotions tab, goes to the
+/// archive. Whether the thread is muted.
+pub async fn mute_new_message(
+    db: &PgPool,
+    account_id: &str,
+    message_id: &str,
+    thread_key: &str,
+    now: OffsetDateTime,
+) -> Result<bool, DbErr> {
+    let messages = thread_messages(db, account_id, thread_key).await?;
+    if !messages.iter().any(|(_, labels)| has(labels, MUTED)) {
+        return Ok(false);
+    }
+    if let Some((id, labels)) = messages.iter().find(|(id, _)| id == message_id) {
+        let ids = std::slice::from_ref(id);
+        if !has(labels, MUTED) {
+            write_muted(db, ids, true, now).await?;
+        }
+        if [INBOX, PROMOTIONS].iter().any(|l| has(labels, l)) {
+            move_messages_to_location(db, ids, ARCHIVE, now).await?;
+        }
+    }
+    Ok(true)
 }
 
 /// `applyLabelToThread(db, accountId, threadKey, label, action)`: the ids
