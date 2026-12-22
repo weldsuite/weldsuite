@@ -659,6 +659,183 @@ function useSettingsDraft(connection: ConnectorConnection | undefined) {
   };
 }
 
+/** The Settings tab: what syncs, in which direction, and the provider's own settings. */
+function ConnectionSettings({
+  connection,
+  draft,
+  canManage,
+}: Readonly<{
+  connection: ConnectorConnection;
+  draft: ReturnType<typeof useSettingsDraft>;
+  canManage: boolean;
+}>) {
+  const { t } = useI18n();
+  const tc = t.settings.integrations.connectors;
+  const update = useUpdateConnector();
+  const {
+    needsEntity,
+    bolSettings,
+    currentSyncs,
+    currentDirection,
+    currentObjectDirections,
+    currentEntityId,
+    changes,
+    settingsDirty,
+    setEnabledSyncs,
+    setDirection,
+    setObjectDirections,
+    setSelectedEntityId,
+    setBolDraft,
+    resetDraft,
+  } = draft;
+  const isBol = connection.provider === 'bol';
+  const moneybirdTwoWay = isMoneybirdTwoWay(connection);
+  const sendsToMoneybird = draftSendsToMoneybird(
+    moneybirdTwoWay,
+    connection.syncs,
+    currentSyncs,
+    currentObjectDirections,
+    currentDirection,
+  );
+  const workspaceId = useWorkspaceId();
+  const { data: entities = [] } = useQuery<Array<{ id: string; name: string; isActive?: boolean | null }>>({
+    queryKey: accountingEntitiesQueryKey(workspaceId),
+    enabled: needsEntity,
+    queryFn: async () => {
+      const res = await weldbooksApi.get<
+        { data: Array<{ id: string; name: string; isActive?: boolean | null }> }
+        | Array<{ id: string; name: string; isActive?: boolean | null }>
+      >('/accounting-entities');
+      return Array.isArray(res) ? res : res.data ?? [];
+    },
+  });
+  const activeEntities = entities.filter((entity) => entity.isActive !== false);
+
+  const handleSaveSettings = () => {
+    const invalid = settingsDraftError(tc, {
+      entityMissing: needsEntity && !currentEntityId,
+      noEntities: activeEntities.length === 0,
+    });
+    if (invalid) {
+      toast.error(invalid);
+      return;
+    }
+    update.mutate(
+      { connectionId: connection.id, ...changes },
+      {
+        onSuccess: () => {
+          toast.success(tc.settings.saved);
+          resetDraft();
+        },
+        onError: () => toast.error(tc.settings.saveFailed),
+      },
+    );
+  };
+
+  return (
+    <>
+      {needsEntity ? (
+        <EntityField
+          tc={tc}
+          activeEntities={activeEntities}
+          currentEntityId={currentEntityId}
+          canManage={canManage}
+          onChange={setSelectedEntityId}
+        />
+      ) : null}
+
+      <MoneybirdPushSettings connection={connection} canManage={canManage} twoWay={moneybirdTwoWay} />
+
+      {isBol ? (
+        <BolDeliverySettings value={bolSettings} canManage={canManage} onChange={setBolDraft} />
+      ) : (
+        <div className="mb-4 space-y-1.5">
+          <Label htmlFor="connection-direction">{tc.settings.directionLabel}</Label>
+          <p className="text-muted-foreground text-xs">{tc.settings.directionDescription}</p>
+          <Select
+            value={currentDirection}
+            disabled={!canManage}
+            onValueChange={(value) => setDirection(value as SyncDirection)}
+          >
+            <SelectTrigger id="connection-direction">
+              <SelectValue />
+            </SelectTrigger>
+            <DirectionSelectContent tc={tc} />
+          </Select>
+        </div>
+      )}
+
+      <MoneybirdLiveUpdates
+        shown={moneybirdTwoWay}
+        connectionId={connection.id}
+        webhookCount={connection.webhookCount}
+        canManage={canManage}
+        tc={tc}
+      />
+
+      <div className="mb-2">
+        <p className="text-sm font-medium">{tc.settings.objectsLabel}</p>
+        <p className="text-muted-foreground text-xs">
+          {isBol ? t.settings.integrations.bol.syncDescription : tc.settings.objectsDescription}
+        </p>
+      </div>
+      <div className="divide-y rounded-lg border">
+        {[...new Map(connection.syncs.map((sync) => [sync.settingKey, sync])).values()].map((sync) => (
+          <SyncObjectRow
+            key={sync.settingKey}
+            sync={sync}
+            on={settingEnabled(currentSyncs, sync)}
+            objectDirection={currentObjectDirections[sync.settingKey] ?? currentDirection}
+            canManage={canManage}
+            tc={tc}
+            inboundOnly={moneybirdInboundOnly(moneybirdTwoWay, sync.settingKey)}
+            noDirection={isBol}
+            onToggle={(checked) => {
+              const without = currentSyncs.filter(
+                (value) => value !== sync.settingKey && value !== sync.syncName,
+              );
+              setEnabledSyncs(checked ? [...without, sync.settingKey] : without);
+            }}
+            onDirectionChange={(value) => {
+              setObjectDirections({
+                ...currentObjectDirections,
+                [sync.settingKey]: value,
+              });
+            }}
+          />
+        ))}
+      </div>
+      <MoneybirdTwoWayExplainer shown={sendsToMoneybird} tc={tc} />
+      {canManage ? (
+        <Button
+          size="sm"
+          className="mt-4"
+          onClick={handleSaveSettings}
+          disabled={update.isPending || !settingsDirty}
+        >
+          {update.isPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
+          {tc.settings.save}
+        </Button>
+      ) : null}
+
+      {isBol ? null : (
+        <div className="mt-6 space-y-2 border-t pt-4">
+          <p className="text-sm font-medium">{tc.settings.mappingsLabel}</p>
+          <p className="text-muted-foreground text-xs">{tc.settings.mappingsDescription}</p>
+          <ConnectorFieldMappingEditor
+            connectionId={connection.id}
+            syncs={connection.syncs}
+            canManage={canManage}
+          />
+        </div>
+      )}
+      <p className="text-muted-foreground mt-4 text-[11px] leading-relaxed">
+        {isBol ? t.settings.integrations.bol.pollHint : tc.webhookHint}
+      </p>
+    </>
+  );
+}
+
 interface ConnectionDetailsProps {
   connectionId: string | null;
   onOpenChange: (open: boolean) => void;
@@ -675,49 +852,12 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
   const { data: recordsData } = useConnectorRecords(connectionId, { pollWhileRunning: running });
   const triggerSync = useTriggerConnectorSync();
   const setPaused = useSetConnectorPaused();
-  const update = useUpdateConnector();
 
   const connection = data?.data;
   const runs = runsData?.data ?? [];
   const records = recordsData?.data ?? [];
-  const {
-    needsEntity,
-    bolSettings,
-    currentSyncs,
-    currentDirection,
-    currentObjectDirections,
-    currentEntityId,
-    changes,
-    settingsDirty,
-    setEnabledSyncs,
-    setDirection,
-    setObjectDirections,
-    setSelectedEntityId,
-    setBolDraft,
-    resetDraft,
-  } = useSettingsDraft(connection);
-  const isBol = connection?.provider === 'bol';
-  const moneybirdTwoWay = isMoneybirdTwoWay(connection);
-  const sendsToMoneybird = draftSendsToMoneybird(
-    moneybirdTwoWay,
-    connection?.syncs ?? [],
-    currentSyncs,
-    currentObjectDirections,
-    currentDirection,
-  );
-  const workspaceId = useWorkspaceId();
-  const { data: entities = [] } = useQuery<Array<{ id: string; name: string; isActive?: boolean | null }>>({
-    queryKey: accountingEntitiesQueryKey(workspaceId),
-    enabled: Boolean(connectionId) && needsEntity,
-    queryFn: async () => {
-      const res = await weldbooksApi.get<
-        { data: Array<{ id: string; name: string; isActive?: boolean | null }> }
-        | Array<{ id: string; name: string; isActive?: boolean | null }>
-      >('/accounting-entities');
-      return Array.isArray(res) ? res : res.data ?? [];
-    },
-  });
-  const activeEntities = entities.filter((entity) => entity.isActive !== false);
+  // Kept here, so switching tabs doesn't lose what was changed.
+  const draft = useSettingsDraft(connection);
 
   const handleSync = (full: boolean) => {
     if (!connectionId) return;
@@ -741,38 +881,13 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
     );
   };
 
-  const handleSaveSettings = () => {
-    if (!connectionId) return;
-    const invalid = settingsDraftError(tc, {
-      entityMissing: needsEntity && !currentEntityId,
-      noEntities: activeEntities.length === 0,
-    });
-    if (invalid) {
-      toast.error(invalid);
-      return;
-    }
-    update.mutate(
-      {
-        connectionId,
-        ...changes,
-      },
-      {
-        onSuccess: () => {
-          toast.success(tc.settings.saved);
-          resetDraft();
-        },
-        onError: () => toast.error(tc.settings.saveFailed),
-      },
-    );
-  };
-
   const lastSync = relativeTime(connection?.lastSyncAt, language);
 
   return (
     <Sheet
       open={Boolean(connectionId)}
       onOpenChange={(open) => {
-        if (!open) resetDraft();
+        if (!open) draft.resetDraft();
         onOpenChange(open);
       }}
     >
@@ -840,104 +955,7 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
               </TabsContent>
 
               <TabsContent value="settings" className="mt-0 min-h-0 flex-1 overflow-y-auto px-6 py-4">
-                {needsEntity ? (
-                  <EntityField
-                    tc={tc}
-                    activeEntities={activeEntities}
-                    currentEntityId={currentEntityId}
-                    canManage={canManage}
-                    onChange={setSelectedEntityId}
-                  />
-                ) : null}
-
-                <MoneybirdPushSettings connection={connection} canManage={canManage} twoWay={moneybirdTwoWay} />
-
-                {isBol ? (
-                  <BolDeliverySettings value={bolSettings} canManage={canManage} onChange={setBolDraft} />
-                ) : (
-                  <div className="mb-4 space-y-1.5">
-                    <Label htmlFor="connection-direction">{tc.settings.directionLabel}</Label>
-                    <p className="text-muted-foreground text-xs">{tc.settings.directionDescription}</p>
-                    <Select
-                      value={currentDirection}
-                      disabled={!canManage}
-                      onValueChange={(value) => setDirection(value as SyncDirection)}
-                    >
-                      <SelectTrigger id="connection-direction">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <DirectionSelectContent tc={tc} />
-                    </Select>
-                  </div>
-                )}
-
-                <MoneybirdLiveUpdates
-                  shown={moneybirdTwoWay}
-                  connectionId={connection.id}
-                  webhookCount={connection.webhookCount}
-                  canManage={canManage}
-                  tc={tc}
-                />
-
-                <div className="mb-2">
-                  <p className="text-sm font-medium">{tc.settings.objectsLabel}</p>
-                  <p className="text-muted-foreground text-xs">
-                    {isBol ? t.settings.integrations.bol.syncDescription : tc.settings.objectsDescription}
-                  </p>
-                </div>
-                <div className="divide-y rounded-lg border">
-                  {[...new Map(connection.syncs.map((sync) => [sync.settingKey, sync])).values()].map((sync) => (
-                    <SyncObjectRow
-                      key={sync.settingKey}
-                      sync={sync}
-                      on={settingEnabled(currentSyncs, sync)}
-                      objectDirection={currentObjectDirections[sync.settingKey] ?? currentDirection}
-                      canManage={canManage}
-                      tc={tc}
-                      inboundOnly={moneybirdInboundOnly(moneybirdTwoWay, sync.settingKey)}
-                      noDirection={isBol}
-                      onToggle={(checked) => {
-                        const without = currentSyncs.filter(
-                          (value) => value !== sync.settingKey && value !== sync.syncName,
-                        );
-                        setEnabledSyncs(checked ? [...without, sync.settingKey] : without);
-                      }}
-                      onDirectionChange={(value) => {
-                        setObjectDirections({
-                          ...currentObjectDirections,
-                          [sync.settingKey]: value,
-                        });
-                      }}
-                    />
-                  ))}
-                </div>
-                <MoneybirdTwoWayExplainer shown={sendsToMoneybird} tc={tc} />
-                {canManage ? (
-                  <Button
-                    size="sm"
-                    className="mt-4"
-                    onClick={handleSaveSettings}
-                    disabled={update.isPending || !settingsDirty}
-                  >
-                    {update.isPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-                    {tc.settings.save}
-                  </Button>
-                ) : null}
-
-                {isBol ? null : (
-                  <div className="mt-6 space-y-2 border-t pt-4">
-                    <p className="text-sm font-medium">{tc.settings.mappingsLabel}</p>
-                    <p className="text-muted-foreground text-xs">{tc.settings.mappingsDescription}</p>
-                    <ConnectorFieldMappingEditor
-                      connectionId={connection.id}
-                      syncs={connection.syncs}
-                      canManage={canManage}
-                    />
-                  </div>
-                )}
-                <p className="text-muted-foreground mt-4 text-[11px] leading-relaxed">
-                  {isBol ? t.settings.integrations.bol.pollHint : tc.webhookHint}
-                </p>
+                <ConnectionSettings connection={connection} draft={draft} canManage={canManage} />
               </TabsContent>
             </Tabs>
           </>
