@@ -1143,10 +1143,10 @@ mod tests {
         sqlx::raw_sql(cleanup).execute(&db).await.expect("cleanup");
         sqlx::raw_sql(
             r"
-insert into calendar_booking_pages (id, name, slug, owner_id, duration, is_active, deleted_at)
-values ('bpg_slugtest_on', 'On', 'slugtest-on', 'user_slug', 30, true, null),
-       ('bpg_slugtest_off', 'Off', 'slugtest-off', 'user_slug', 30, false, null),
-       ('bpg_slugtest_gone', 'Gone', 'slugtest-gone', 'user_slug', 30, true, now());
+insert into calendar_booking_pages (id, name, slug, owner_id, duration, availability, is_active, deleted_at)
+values ('bpg_slugtest_on', 'On', 'slugtest-on', 'user_slug', 30, '{}', true, null),
+       ('bpg_slugtest_off', 'Off', 'slugtest-off', 'user_slug', 30, '{}', false, null),
+       ('bpg_slugtest_gone', 'Gone', 'slugtest-gone', 'user_slug', 30, '{}', true, now());
 ",
         )
         .execute(&db)

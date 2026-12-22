@@ -187,17 +187,15 @@ export function AddColumnDialog({ open, onOpenChange, listId, column }: Readonly
           )}
 
           {actionType === 'phone_finder' && (
-            <>
-              <div className="rounded-md border p-3">
-                <p className="text-sm font-medium">{t('welddata.enrich.phoneFinderTitle')}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {t('welddata.enrich.phoneFinderHint')}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t('welddata.enrich.phoneFinderNoWebSearch')}
-                </p>
-              </div>
-            </>
+            <div className="rounded-md border p-3">
+              <p className="text-sm font-medium">{t('welddata.enrich.phoneFinderTitle')}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {t('welddata.enrich.phoneFinderHint')}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t('welddata.enrich.phoneFinderNoWebSearch')}
+              </p>
+            </div>
           )}
         </div>
 
