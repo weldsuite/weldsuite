@@ -66,6 +66,23 @@ vi.mock('@/components/block-editor/block-editor', () => ({
   },
 }));
 
+// The history sheet: only whether it is open, and a restore it reports.
+let restoreVersion: ((page: { contentJson: unknown[] }) => void) | undefined;
+vi.mock('../components/version-history-sheet', () => ({
+  VersionHistorySheet: ({
+    open,
+    canEdit,
+    onRestored,
+  }: {
+    open: boolean;
+    canEdit: boolean;
+    onRestored: (page: { contentJson: unknown[] }) => void;
+  }) => {
+    restoreVersion = onRestored;
+    return open ? <div data-testid="version-history" data-can-edit={String(canEdit)} /> : null;
+  },
+}));
+
 // The page's live room: off (edited over REST) unless a test opens it.
 let live: LivePageState | null = null;
 let liveEvents: LivePageEvents | undefined;
@@ -502,5 +519,54 @@ describe('WeldKnow page, edited live', () => {
 
     expect(notice()).toBe('');
     expect(editorProps.editable).toBe(false);
+  });
+});
+
+describe('PageView version history', () => {
+  beforeEach(() => {
+    live = null;
+    page = {
+      id: 'kpag_1',
+      spaceId: 'kspc_1',
+      parentId: null,
+      title: 'Handbook',
+      icon: null,
+      coverImage: null,
+      isLocked: false,
+      contentJson: [],
+    };
+    replaceContent.mockClear();
+  });
+
+  function openHistory() {
+    fireEvent.keyDown(screen.getByRole('button', { name: en.weldknow.sidebar.pageActions }), { key: 'Enter' });
+    fireEvent.click(screen.getByRole('menuitem', { name: en.weldknow.page.versionHistory }));
+  }
+
+  it('opens the version history from the page menu', () => {
+    render(<PageView pageId="kpag_1" />);
+    expect(screen.queryByTestId('version-history')).toBeNull();
+
+    openHistory();
+
+    expect(screen.getByTestId('version-history')).toBeTruthy();
+  });
+
+  it('shows the restored content when the page is edited without live editing', () => {
+    render(<PageView pageId="kpag_1" />);
+    const restored = [{ id: 'b1', type: 'paragraph', content: [] }];
+
+    act(() => restoreVersion?.({ contentJson: restored }));
+
+    expect(replaceContent).toHaveBeenCalledWith(restored);
+  });
+
+  it('leaves a live page to its room, which reloads it after a restore', () => {
+    live = { synced: false, failed: false, peers: [], status: 'connecting', canEdit: false } as unknown as LivePageState;
+    render(<PageView pageId="kpag_1" />);
+
+    act(() => restoreVersion?.({ contentJson: [] }));
+
+    expect(replaceContent).not.toHaveBeenCalled();
   });
 });

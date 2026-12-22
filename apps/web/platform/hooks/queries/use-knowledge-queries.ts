@@ -115,6 +115,15 @@ export interface KnowledgePageSession {
   color: string;
 }
 
+export interface KnowledgeTrashedPage {
+  id: string;
+  spaceId: string;
+  parentId: string | null;
+  title: string;
+  icon: string | null;
+  deletedAt: string;
+}
+
 export interface KnowledgePageVersionSummary {
   id: string;
   pageId: string;
@@ -140,18 +149,19 @@ export interface KnowledgeFavorite {
 // Query Keys
 // =============================================================================
 
-const knowledgeKeys = {
+export const knowledgeKeys = {
   all: ['knowledge'] as const,
 
   spaces: () => [...knowledgeKeys.all, 'spaces'] as const,
   members: (spaceId: string) => [...knowledgeKeys.spaces(), 'members', spaceId] as const,
   teammates: () => [...knowledgeKeys.all, 'teammates'] as const,
 
-  tree: (spaceId?: string) => [...knowledgeKeys.all, 'tree', spaceId ?? 'all'] as const,
+  trees: () => [...knowledgeKeys.all, 'tree'] as const,
+  tree: (spaceId?: string) => [...knowledgeKeys.trees(), spaceId ?? 'all'] as const,
 
   pages: () => [...knowledgeKeys.all, 'pages'] as const,
   pageDetail: (id: string) => [...knowledgeKeys.pages(), 'detail', id] as const,
-
+  trash: () => [...knowledgeKeys.all, 'trash'] as const,
 
   favorites: () => [...knowledgeKeys.all, 'favorites'] as const,
 
@@ -227,6 +237,18 @@ export function useKnowledgePage(id: string, enabled = true) {
     },
     enabled: !!id && enabled,
     retry: retryUnlessClientError,
+  });
+}
+
+/** Deleted pages in the teamspaces the caller can write to, newest first. */
+export function useKnowledgeTrash() {
+  const { getClient } = useAppApiClient();
+  return useQuery({
+    queryKey: knowledgeKeys.trash(),
+    queryFn: async () => {
+      const client = await getClient();
+      return client.get<{ data: KnowledgeTrashedPage[] }>('/knowledge/trash');
+    },
   });
 }
 
@@ -503,8 +525,28 @@ export function useDeleteKnowledgePage() {
       return client.delete<void>(`/knowledge/pages/${id}`);
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: knowledgeKeys.tree() });
-      qc.invalidateQueries({ queryKey: knowledgeKeys.favorites() });
+      void qc.invalidateQueries({ queryKey: knowledgeKeys.tree() });
+      void qc.invalidateQueries({ queryKey: knowledgeKeys.trash() });
+      void qc.invalidateQueries({ queryKey: knowledgeKeys.favorites() });
+    },
+  });
+}
+
+/** Takes a page out of the trash, with the sub-pages deleted along with it. */
+export function useRestoreKnowledgePage() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const client = await getClient();
+      return client.post<{ data: KnowledgePage }>(`/knowledge/pages/${id}/restore`, {});
+    },
+    onSuccess: (_result, id) => {
+      void qc.invalidateQueries({ queryKey: knowledgeKeys.trees() });
+      void qc.invalidateQueries({ queryKey: knowledgeKeys.trash() });
+      void qc.invalidateQueries({ queryKey: knowledgeKeys.favorites() });
+      // Opening it while it was deleted cached "Page not found".
+      void qc.invalidateQueries({ queryKey: knowledgeKeys.pageDetail(id) });
     },
   });
 }

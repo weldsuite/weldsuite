@@ -4747,7 +4747,7 @@
    "definition": {
     "name": "delete_knowledge_space",
     "title": "Delete knowledge space",
-    "description": "Delete a knowledge-base space and all pages inside it (recoverable from trash).",
+    "description": "Delete a knowledge-base space and all pages inside it. This can't be undone: neither the space nor its pages can be restored.",
     "inputSchema": {
      "type": "object",
      "properties": {
@@ -5133,7 +5133,7 @@
    "definition": {
     "name": "delete_knowledge_page",
     "title": "Delete knowledge page",
-    "description": "Delete a knowledge-base page and all its sub-pages (recoverable from trash in the platform).",
+    "description": "Delete a knowledge-base page and all its sub-pages. They go to the trash in the platform, where someone who can write in the space can restore them.",
     "inputSchema": {
      "type": "object",
      "properties": {

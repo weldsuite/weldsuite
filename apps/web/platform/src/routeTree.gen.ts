@@ -368,6 +368,7 @@ import { Route as WeldhrEmployeesIndexRouteImport } from './routes/weldhr/employ
 import { Route as WeldhrLeaveIndexRouteImport } from './routes/weldhr/leave/index'
 import { Route as WeldhrMeIndexRouteImport } from './routes/weldhr/me/index'
 import { Route as WeldhrPayrollIndexRouteImport } from './routes/weldhr/payroll/index'
+import { Route as WeldknowTrashIndexRouteImport } from './routes/weldknow/trash/index'
 import { Route as WeldmailAccountIdLabelSlugRouteRouteImport } from './routes/weldmail/$accountId/$labelSlug/route'
 import { Route as WeldmailDomainsIndexRouteImport } from './routes/weldmail/domains/index'
 import { Route as WeldmailInboxIndexRouteImport } from './routes/weldmail/inbox/index'
@@ -2649,6 +2650,11 @@ const WeldhrPayrollIndexRoute = WeldhrPayrollIndexRouteImport.update({
   id: '/payroll/',
   path: '/payroll/',
   getParentRoute: () => WeldhrRouteRoute,
+} as any)
+const WeldknowTrashIndexRoute = WeldknowTrashIndexRouteImport.update({
+  id: '/trash/',
+  path: '/trash/',
+  getParentRoute: () => WeldknowRouteRoute,
 } as any)
 const WeldmailAccountIdLabelSlugRouteRoute =
   WeldmailAccountIdLabelSlugRouteRouteImport.update({
@@ -5524,6 +5530,7 @@ export interface FileRoutesByFullPath {
   '/weldhr/leave/': typeof WeldhrLeaveIndexRoute
   '/weldhr/me/': typeof WeldhrMeIndexRoute
   '/weldhr/payroll/': typeof WeldhrPayrollIndexRoute
+  '/weldknow/trash/': typeof WeldknowTrashIndexRoute
   '/weldmail/domains/': typeof WeldmailDomainsIndexRoute
   '/weldmail/inbox/': typeof WeldmailInboxIndexRoute
   '/weldmail/scheduled/': typeof WeldmailScheduledIndexRoute
@@ -6241,6 +6248,7 @@ export interface FileRoutesByTo {
   '/weldhr/leave': typeof WeldhrLeaveIndexRoute
   '/weldhr/me': typeof WeldhrMeIndexRoute
   '/weldhr/payroll': typeof WeldhrPayrollIndexRoute
+  '/weldknow/trash': typeof WeldknowTrashIndexRoute
   '/weldmail/domains': typeof WeldmailDomainsIndexRoute
   '/weldmail/inbox': typeof WeldmailInboxIndexRoute
   '/weldmail/scheduled': typeof WeldmailScheduledIndexRoute
@@ -7026,6 +7034,7 @@ export interface FileRoutesById {
   '/weldhr/leave/': typeof WeldhrLeaveIndexRoute
   '/weldhr/me/': typeof WeldhrMeIndexRoute
   '/weldhr/payroll/': typeof WeldhrPayrollIndexRoute
+  '/weldknow/trash/': typeof WeldknowTrashIndexRoute
   '/weldmail/domains/': typeof WeldmailDomainsIndexRoute
   '/weldmail/inbox/': typeof WeldmailInboxIndexRoute
   '/weldmail/scheduled/': typeof WeldmailScheduledIndexRoute
@@ -7820,6 +7829,7 @@ export interface FileRouteTypes {
     | '/weldhr/leave/'
     | '/weldhr/me/'
     | '/weldhr/payroll/'
+    | '/weldknow/trash/'
     | '/weldmail/domains/'
     | '/weldmail/inbox/'
     | '/weldmail/scheduled/'
@@ -8537,6 +8547,7 @@ export interface FileRouteTypes {
     | '/weldhr/leave'
     | '/weldhr/me'
     | '/weldhr/payroll'
+    | '/weldknow/trash'
     | '/weldmail/domains'
     | '/weldmail/inbox'
     | '/weldmail/scheduled'
@@ -9321,6 +9332,7 @@ export interface FileRouteTypes {
     | '/weldhr/leave/'
     | '/weldhr/me/'
     | '/weldhr/payroll/'
+    | '/weldknow/trash/'
     | '/weldmail/domains/'
     | '/weldmail/inbox/'
     | '/weldmail/scheduled/'
@@ -12353,6 +12365,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/weldhr/payroll/'
       preLoaderRoute: typeof WeldhrPayrollIndexRouteImport
       parentRoute: typeof WeldhrRouteRoute
+    }
+    '/weldknow/trash/': {
+      id: '/weldknow/trash/'
+      path: '/trash'
+      fullPath: '/weldknow/trash/'
+      preLoaderRoute: typeof WeldknowTrashIndexRouteImport
+      parentRoute: typeof WeldknowRouteRoute
     }
     '/weldmail/$accountId/$labelSlug': {
       id: '/weldmail/$accountId/$labelSlug'
@@ -16773,11 +16792,13 @@ const WeldinsightsRouteRouteWithChildren =
 
 interface WeldknowRouteRouteChildren {
   WeldknowIndexRoute: typeof WeldknowIndexRoute
+  WeldknowTrashIndexRoute: typeof WeldknowTrashIndexRoute
   WeldknowPagePageIdIndexRoute: typeof WeldknowPagePageIdIndexRoute
 }
 
 const WeldknowRouteRouteChildren: WeldknowRouteRouteChildren = {
   WeldknowIndexRoute: WeldknowIndexRoute,
+  WeldknowTrashIndexRoute: WeldknowTrashIndexRoute,
   WeldknowPagePageIdIndexRoute: WeldknowPagePageIdIndexRoute,
 }
 

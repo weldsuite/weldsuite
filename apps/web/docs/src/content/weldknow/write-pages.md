@@ -1,6 +1,6 @@
 ---
 title: Write and organize pages
-description: Create pages and sub-pages, use the block editor, edit together, and rename, move, favorite or delete pages.
+description: Create pages and sub-pages, use the block editor, edit together, and rename, move, favorite or delete and restore pages.
 ---
 
 A page has a title and a body you build from blocks. WeldKnow saves your changes as you type, so there is no save button. {% .lead %}
@@ -70,6 +70,17 @@ A page says **You can read this page but not edit it.** when your role doesn't l
 
 ---
 
+## Version history
+
+WeldKnow keeps earlier versions of a page: it takes one automatically while you write, at most every 10 minutes. To see them, open the three-dot menu at the top right of the page and pick **Version history**.
+
+- To name a version yourself, type a **Version name** and click **Save version**.
+- To go back, click **Restore** next to a version and confirm. The content you replace is kept as a version called **Before restore**. A restore changes the body of the page, not its title.
+
+You can save and restore versions where you can write. On a page you can only read, and on a locked page, the list is there to look at.
+
+---
+
 ## Rename, move and delete
 
 Point at a page in the sidebar and open its three-dot menu (**Page actions**):
@@ -84,8 +95,18 @@ Point at a page in the sidebar and open its three-dot menu (**Page actions**):
 **Rename**, **Move to…** and **Delete** only show where you can write. You can move a page to your **Private** section or to any teamspace where you are an owner or editor, but not under itself or one of its own sub-pages. Moving a page takes its sub-pages along.
 
 {% callout title="Check before you delete" type="warning" %}
-WeldKnow has no trash you can restore a page from. Deleting a page also deletes every page under it, so move the sub-pages you want to keep first.
+Deleting a page also deletes every page under it. You can restore them from the trash.
 {% /callout %}
+
+---
+
+## Restore a deleted page
+
+Click **Trash** at the bottom of the WeldKnow sidebar. It lists the deleted pages in the teamspaces you can write in, including your **Private** section, newest first. Click **Restore** to bring a page back; it opens right away.
+
+Restoring a page also brings back its sub-pages. If its parent page is still deleted, the page returns to the top level of its teamspace.
+
+Pages from a deleted teamspace are not in the trash and can't be restored.
 
 ---
 
