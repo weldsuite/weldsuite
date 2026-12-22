@@ -105,7 +105,7 @@ Many records have their own WeldChat chat: a task, company, person, project, dom
 <Row>
   <Col>
 
-    Messages, newest first. Without `parentId` the top-level messages; with it, the replies in that message's thread. Requires `chat_messages:read`.
+    Messages, newest first. Without `parentId` the top-level messages; with it, the replies in that message's thread. A poll carries its options in `metadata.poll`, each with the user IDs in `votes`. Requires `chat_messages:read`.
 
     ### Optional query parameters
 
@@ -144,6 +144,7 @@ Many records have their own WeldChat chat: a task, company, person, project, dom
     <Properties>
       <Property name="body" type="string">The message text. Required.</Property>
       <Property name="parentId" type="string">A top-level message's ID, to reply in its thread.</Property>
+      <Property name="poll" type="object">Makes the message a poll, with `body` as the question. `options` holds 2 to 10 options, each with a `text` (up to 200 characters) and an optional `description` (up to 500). `multiple` lets people choose more than one option. People vote in WeldChat.</Property>
     </Properties>
 
   </Col>
@@ -156,6 +157,16 @@ Many records have their own WeldChat chat: a task, company, person, project, dom
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "body": "Shipped in the latest release." }'
+    ```
+
+    ```bash {{ title: 'Poll' }}
+    curl https://api.weldsuite.eu/v1/record-chats/task/36/messages \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "body": "When do we ship this?",
+        "poll": { "options": [{ "text": "This week" }, { "text": "Next week" }] }
+      }'
     ```
 
     </CodeGroup>

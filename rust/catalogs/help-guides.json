@@ -3723,7 +3723,7 @@
     },
     {
       "app": "WeldChat",
-      "description": "Format messages, attach files, mention people and records, reply in threads, react, pin, forward and save messages in WeldChat.",
+      "description": "Format messages, attach files, create polls, mention people and records, reply in threads, react, pin, forward and save messages in WeldChat.",
       "path": "/weldchat/messages-and-threads",
       "sections": [
         {
@@ -3733,8 +3733,13 @@
         },
         {
           "id": "write-a-message",
-          "text": "The message box sits at the bottom of every channel and direct message. Press **Enter** to send, **Shift+Enter** for a new line.\n\n| Button | What it does |\n| --- | --- |\n| **Add attachment** (**+**) | Attach files from your computer. You can also drag files onto the conversation. |\n| **Emoji** | Insert an emoji. |\n| **Mention someone** (**@**) | Mention a person, everyone in the channel, or a record. |\n| **Formatting** | **Bold**, **Italic**, **Underline**, **Strikethrough**, **Code**, **Bullet list** and **Numbered list**. |\n| **Record voice clip** | Record a short voice message. See [Calls and voice clips](/weldchat/calls-and-clips). |\n| **Send message** | Send what you wrote. |\n\nYou can attach up to 10 files to one message, each up to 50 MB. If a channel's owner turned off attachments, the **+** button isn't there.\n\nWhat you type and don't send is kept as a draft. Find all your unsent messages under **Drafts** in the sidebar.",
+          "text": "The message box sits at the bottom of every channel and direct message. Press **Enter** to send, **Shift+Enter** for a new line.\n\n| Button | What it does |\n| --- | --- |\n| **Add attachment** (**+**) | Attach files from your computer. You can also drag files onto the conversation. |\n| **Emoji** | Insert an emoji. |\n| **Mention someone** (**@**) | Mention a person, everyone in the channel, or a record. |\n| **Formatting** | **Bold**, **Italic**, **Underline**, **Strikethrough**, **Code**, **Bullet list** and **Numbered list**. |\n| **Create poll** | Ask a question people answer by picking an option. See [Create a poll](#create-a-poll). |\n| **Record voice clip** | Record a short voice message. See [Calls and voice clips](/weldchat/calls-and-clips). |\n| **Send message** | Send what you wrote. |\n\nYou can attach up to 10 files to one message, each up to 50 MB. If a channel's owner turned off attachments, the **+** button isn't there.\n\nWhat you type and don't send is kept as a draft. Find all your unsent messages under **Drafts** in the sidebar.",
           "title": "Write a message"
+        },
+        {
+          "id": "create-a-poll",
+          "text": "1. Click **Create poll** under the message box.\n2. Write your **Question** and at least two **Options**. Click **Add option** for more, up to ten.\n3. Turn on **People can choose several options** if one answer isn't enough.\n4. Click **Post poll**.\n\nClick an option to vote, or click it again to take your vote back. You can change your vote at any time. Everyone in the conversation sees who chose what.",
+          "title": "Create a poll"
         },
         {
           "id": "mention-people-and-records",

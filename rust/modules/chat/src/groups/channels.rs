@@ -44,6 +44,7 @@ use weldsuite_schema::tenant::{
 
 use crate::ChatState;
 use crate::access::{Caller, ChatError, ChatResult, answer, unhandled, validate, validate_query};
+use crate::polls::read_poll;
 use crate::post::{PostError, PostInput, post_chat_message};
 use crate::util::{consume_rate_limit, list_limit, list_response, now, page, query_map};
 
@@ -1077,6 +1078,7 @@ fn read_send(issues: &mut Issues, body: &Map<String, Value>) -> PostInput {
     let reply_mention = issues
         .boolean(body, "replyMention", Presence::Optional)
         .into_option();
+    let poll = read_poll(issues, body);
     if issues.is_empty()
         && content.as_deref().is_some_and(str::is_empty)
         && attachments.as_ref().is_none_or(Vec::is_empty)
@@ -1090,6 +1092,7 @@ fn read_send(issues: &mut Issues, body: &Map<String, Value>) -> PostInput {
         attachments,
         mentions,
         metadata: None,
+        poll,
         reply_to_id,
         reply_mention,
         from_api: false,

@@ -2696,6 +2696,29 @@ pub(crate) fn args(tool: &str) -> Option<&'static Z> {
                 ("recordId", Z::Str(&[])),
                 ("body", Z::Str(&[S::Min(1, None)])),
                 ("parentId", Z::Opt(&Z::Str(&[]))),
+                (
+                    "poll",
+                    Z::Opt(&Z::Obj(
+                        &[
+                            (
+                                "options",
+                                Z::Arr(
+                                    &Z::Obj(
+                                        &[
+                                            ("text", Z::Str(&[S::Min(1, None), S::Max(200, None)])),
+                                            ("description", Z::Opt(&Z::Str(&[S::Max(500, None)]))),
+                                        ],
+                                        Keys::Strip,
+                                    ),
+                                    Some((2, None)),
+                                    Some((10, None)),
+                                ),
+                            ),
+                            ("multiple", Z::Opt(&Z::Bool)),
+                        ],
+                        Keys::Strip,
+                    )),
+                ),
             ],
             Keys::Strip,
         )),

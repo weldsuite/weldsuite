@@ -11,6 +11,8 @@ import {
   useDmByUser,
   useSendMessage,
   useTranscribeClip,
+  useVoteOnPoll,
+  updateMessageInCache,
   weldchatKeys,
   type ChatMessage,
 } from './use-weldchat-queries';
@@ -19,12 +21,14 @@ import { en } from '@weldsuite/i18n/locales/en';
 
 const postMock = vi.fn();
 const getMock = vi.fn();
+const putMock = vi.fn();
 
 vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({
     getClient: async () => ({
       post: (...args: unknown[]) => postMock(...args),
       get: (...args: unknown[]) => getMock(...args),
+      put: (...args: unknown[]) => putMock(...args),
     }),
   }),
 }));
@@ -275,6 +279,94 @@ describe('useSendMessage', () => {
     await waitFor(() => {
       expect(channelMessages(client).map((m) => m.id)).toEqual(['opt_top', 'msg_parent']);
     });
+  });
+});
+
+describe('polls', () => {
+  const wrapperFor = (client: QueryClient) =>
+    function Wrapper({ children }: { children: ReactNode }) {
+      return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    };
+  const pollMessage = (extra: Partial<ChatMessage> = {}): ChatMessage => ({
+    ...parent,
+    id: 'msg_poll',
+    metadata: {
+      ref: 1,
+      poll: {
+        multiple: false,
+        options: [
+          { id: '1', text: 'Yes', votes: ['user_me', 'user_zed'] },
+          { id: '2', text: 'No', votes: [] },
+        ],
+      },
+    },
+    ...extra,
+  });
+  const votesOf = (message: ChatMessage | undefined) =>
+    (message?.metadata as { poll: { options: { votes: string[] }[] } }).poll.options.map((option) => option.votes);
+
+  beforeEach(() => {
+    postMock.mockReset();
+    putMock.mockReset();
+  });
+
+  it('moves your vote at once, leaving the other votes and messages alone', async () => {
+    const client = newClient();
+    seedChannel(client, [parent, pollMessage()]);
+    putMock.mockReturnValue(new Promise(() => {}));
+    const { result } = renderHook(() => useVoteOnPoll(), { wrapper: wrapperFor(client) });
+
+    act(() => result.current.mutate({ channelId: CHANNEL, messageId: 'msg_poll', optionIds: ['2'] }));
+
+    await waitFor(() => expect(votesOf(parentOf(client, 'msg_poll'))).toEqual([['user_zed'], ['user_me']]));
+    expect(parentOf(client, 'msg_poll')?.metadata).toMatchObject({ ref: 1 });
+    expect(parentOf(client, 'msg_parent')).toEqual(parent);
+    expect(putMock).toHaveBeenCalledWith('/chat-messages/msg_poll/poll-vote', { optionIds: ['2'] });
+  });
+
+  it('votes on a poll in a thread, and asks the server again when the vote is refused', async () => {
+    const client = newClient();
+    const threadKey = weldchatKeys.threadMessages(CHANNEL, 'msg_parent');
+    client.setQueryData(threadKey, { data: [pollMessage({ parentId: 'msg_parent' })] });
+    let refuse: (error: Error) => void = () => {};
+    putMock.mockReturnValue(new Promise((_, reject) => { refuse = reject; }));
+    const { result } = renderHook(() => useVoteOnPoll(), { wrapper: wrapperFor(client) });
+
+    act(() =>
+      result.current.mutate({ channelId: CHANNEL, messageId: 'msg_poll', parentId: 'msg_parent', optionIds: [] }),
+    );
+
+    await waitFor(() =>
+      expect(votesOf(client.getQueryData<{ data: ChatMessage[] }>(threadKey)?.data[0])).toEqual([['user_zed'], []]),
+    );
+    await act(async () => refuse(new Error('refused')));
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(client.getQueryState(threadKey)?.isInvalidated).toBe(true);
+  });
+
+  it("shows someone else's vote in an open thread", () => {
+    const client = newClient();
+    const threadKey = weldchatKeys.threadMessages(CHANNEL, 'msg_parent');
+    client.setQueryData(threadKey, { data: [reply, pollMessage({ parentId: 'msg_parent' })] });
+    updateMessageInCache(client, CHANNEL, 'msg_poll', { metadata: { ref: 2 } });
+    const thread = client.getQueryData<{ data: ChatMessage[] }>(threadKey);
+    expect(thread?.data.map((message) => message.metadata)).toEqual([undefined, { ref: 2 }]);
+  });
+
+  it('shows a poll you post at once, without votes', async () => {
+    const client = newClient();
+    seedChannel(client, []);
+    postMock.mockReturnValue(new Promise(() => {}));
+    const { result } = renderHook(() => useSendMessage(), { wrapper: wrapperFor(client) });
+    act(() =>
+      result.current.mutate({
+        channelId: CHANNEL,
+        content: 'Ship it?',
+        poll: { options: [{ text: 'Yes' }, { text: 'No' }] },
+        _optimisticId: 'opt_poll',
+      }),
+    );
+    await waitFor(() => expect(votesOf(parentOf(client, 'opt_poll'))).toEqual([[], []]));
   });
 });
 

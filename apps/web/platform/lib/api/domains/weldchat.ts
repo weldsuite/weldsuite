@@ -70,6 +70,8 @@ export interface SendMessageRequest {
   replyToId?: string;
   /** Ping the author of `replyToId` (server default: true). */
   replyMention?: boolean;
+  /** Makes the message a poll: `content` is the question. */
+  poll?: { options: Array<{ text: string; description?: string }>; multiple?: boolean };
 }
 
 export interface CreateDmRequest {

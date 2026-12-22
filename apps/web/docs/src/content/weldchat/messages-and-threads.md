@@ -1,6 +1,6 @@
 ---
 title: Write and manage messages
-description: Format messages, attach files, mention people and records, reply in threads, react, pin, forward and save messages in WeldChat.
+description: Format messages, attach files, create polls, mention people and records, reply in threads, react, pin, forward and save messages in WeldChat.
 ---
 
 Everything you can do with a message in WeldChat, from writing it to pinning, forwarding and saving it. {% .lead %}
@@ -17,12 +17,26 @@ The message box sits at the bottom of every channel and direct message. Press **
 | **Emoji** | Insert an emoji. |
 | **Mention someone** (**@**) | Mention a person, everyone in the channel, or a record. |
 | **Formatting** | **Bold**, **Italic**, **Underline**, **Strikethrough**, **Code**, **Bullet list** and **Numbered list**. |
+| **Create poll** | Ask a question people answer by picking an option. See [Create a poll](#create-a-poll). |
 | **Record voice clip** | Record a short voice message. See [Calls and voice clips](/weldchat/calls-and-clips). |
 | **Send message** | Send what you wrote. |
 
 You can attach up to 10 files to one message, each up to 50 MB. If a channel's owner turned off attachments, the **+** button isn't there.
 
 What you type and don't send is kept as a draft. Find all your unsent messages under **Drafts** in the sidebar.
+
+---
+
+## Create a poll
+
+1. Click **Create poll** under the message box.
+2. Write your **Question** and at least two **Options**. Click **Add option** for more, up to ten.
+3. Turn on **People can choose several options** if one answer isn't enough.
+4. Click **Post poll**.
+
+Click an option to vote, or click it again to take your vote back. You can change your vote at any time. Everyone in the conversation sees who chose what.
+
+{% figure src="/images/help/weldchat-poll.png" alt="A poll in the #general channel asking where to have the kickoff dinner, with three options to choose from; each option shows how many people chose it and their names" caption="A poll shows its options with the votes so far." /%}
 
 ---
 
