@@ -70,6 +70,14 @@ describe("AI catalog", () => {
     }
   });
 
+  it("uses Mistral 5 Flash for every Mistral chat task", () => {
+    for (const task of ["classify", "evaluate", "sentiment", "translate", "summarize", "draft", "copilot"] as const) {
+      for (const tier of ["free", "quality"] as const) {
+        expect(taskModel("mistral", task, tier), `${task} ${tier}`).toBe("mistral/mistral-5-0-flash");
+      }
+    }
+  });
+
   it("uses Claude 5.5 and GPT-5 for the opt-in providers", () => {
     expect(taskModel("anthropic", "draft", "quality")).toBe(
       "anthropic/claude-opus-5-5",

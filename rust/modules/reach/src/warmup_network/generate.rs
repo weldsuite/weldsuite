@@ -653,7 +653,7 @@ mod tests {
         assert_eq!(drafts.len(), 1);
         let calls = fake.calls();
         assert_eq!(calls[0].url, "https://api.mistral.ai/v1/chat/completions");
-        assert_eq!(calls[0].model().as_deref(), Some("mistral-large-4-0"));
+        assert_eq!(calls[0].model().as_deref(), Some("mistral-5-0-flash"));
         assert_eq!(calls[0].body["response_format"]["type"], "json_schema");
         assert!(
             calls[0].body["messages"][1]["content"]
