@@ -103,7 +103,7 @@ use weldsuite_subscribers::{
 };
 
 use config::{
-    ANALYTICS, BOOKS_OCR, BOUND_SEND, MAIL_INBOUND, MAIL_SENDING_EVENTS, MONEYBIRD_SYNC,
+    ANALYTICS, BOL_SYNC, BOOKS_OCR, BOUND_SEND, MAIL_INBOUND, MAIL_SENDING_EVENTS, MONEYBIRD_SYNC,
     MailSendingEventsConfig, PANEL_STATE, PANEL_WRITER, REACH_SEND, REACH_WARMUP_ENGAGE,
     REACH_WARMUP_SEND,
 };
@@ -214,13 +214,30 @@ pub(crate) fn moneybird_sync_spec(config: &ConsumeConfig) -> ConsumerSpec {
     }
 }
 
-/// The `moneybird-sync` subscriber, narrowed to its topics.
-fn moneybird_sync_handler(
+/// How the `bol-sync` subscriber consumes the hub: new events only, one
+/// worker so a workspace's passes don't race, and a long acknowledgement
+/// window (a pass talks to bol).
+pub(crate) fn bol_sync_spec(config: &ConsumeConfig) -> ConsumerSpec {
+    ConsumerSpec {
+        durable: BOL_SYNC.to_owned(),
+        description: "WeldSuite stock and shipments to bol (Rust only)".to_owned(),
+        filter_subject: filter_subject(
+            weldsuite_core_integrations::BOL_SYNC_TOPICS,
+            &config.subject_prefix,
+        ),
+        dead_letter_subject: format!("{}-dlq.{BOL_SYNC}", config.subject_prefix),
+        ..moneybird_sync_spec(config)
+    }
+}
+
+/// The publisher and HTTP client of a subscriber that talks to a connector.
+fn connector_ports(
     config: &ConsumeConfig,
-    tenants: &Arc<dyn Tenants>,
-    master: &PgPool,
     services: &Services,
-) -> Arc<dyn BatchHandler> {
+) -> (
+    weldsuite_events::EntityEventPublisher,
+    Option<weldsuite_ports::OutboundHttp>,
+) {
     let bus: Arc<dyn weldsuite_ports::DynEventBus> = Arc::new(services.bus.clone());
     let events = weldsuite_events::EntityEventPublisher::new(
         Some(bus),
@@ -230,6 +247,35 @@ fn moneybird_sync_handler(
     let http = weldsuite_adapters_oss::ReqwestOutbound::new(Duration::from_secs(30))
         .ok()
         .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client)));
+    (events, http)
+}
+
+/// The `bol-sync` subscriber, narrowed to its topics.
+fn bol_sync_handler(
+    config: &ConsumeConfig,
+    tenants: &Arc<dyn Tenants>,
+    services: &Services,
+) -> Arc<dyn BatchHandler> {
+    let (events, http) = connector_ports(config, services);
+    Arc::new(Routed::new(
+        weldsuite_core_integrations::BOL_SYNC_TOPICS,
+        Arc::new(weldsuite_core_integrations::BolSyncSubscriber::new(
+            Arc::clone(tenants),
+            config.keyring.clone(),
+            http,
+            events,
+        )),
+    ))
+}
+
+/// The `moneybird-sync` subscriber, narrowed to its topics.
+fn moneybird_sync_handler(
+    config: &ConsumeConfig,
+    tenants: &Arc<dyn Tenants>,
+    master: &PgPool,
+    services: &Services,
+) -> Arc<dyn BatchHandler> {
+    let (events, http) = connector_ports(config, services);
     let subscriber = weldsuite_core_integrations::MoneybirdSyncSubscriber::new(
         Arc::clone(tenants),
         config.keyring.clone(),
@@ -1118,6 +1164,12 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
         )),
         _ => None,
     };
+    let bol_sync = config.subscribers.iter().any(|s| s == BOL_SYNC).then(|| {
+        (
+            bol_sync_spec(&config),
+            bol_sync_handler(&config, &tenants, &services),
+        )
+    });
     let moneybird_sync = config
         .subscribers
         .iter()
@@ -1280,7 +1332,7 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
             stopping.clone(),
         )));
     }
-    if let Some((spec, handler)) = moneybird_sync {
+    for (spec, handler) in [moneybird_sync, bol_sync].into_iter().flatten() {
         let consumer = ensure_consumer(bus.context(), &spec).await?;
         tracing::info!(
             consumer = spec.durable,
@@ -1289,7 +1341,7 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
             workers = spec.workers,
             "consume: consuming"
         );
-        names.push(MONEYBIRD_SYNC.to_owned());
+        names.push(spec.durable.clone());
         tasks.push(tokio::spawn(run_consumer(
             bus.context().clone(),
             consumer,

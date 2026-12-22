@@ -18,6 +18,7 @@ import { ProductSuppliersSection } from '@/app/weldstash/product-suppliers/compo
 import { ProductVariantsSection } from '@/app/weldcommerce/products/components/product-variants-section';
 import { ProductCategoriesSection } from '@/app/weldcommerce/products/components/product-categories-section';
 import { ProductPricesSection } from '@/app/weldcommerce/products/components/product-prices-section';
+import { ProductMarketplacesSection } from '@/app/weldcommerce/products/components/product-marketplaces-section';
 import {
   useWeldstashProduct,
   useWeldstashStock,
@@ -77,6 +78,7 @@ export function ProductPanel(props: Readonly<ObjectPanelComponentProps>) {
     suppliers: showSuppliers ? tw.titleForProduct : undefined,
     variants: inCommerce ? tc.variants.tab : undefined,
     prices: inCommerce ? tc.prices.tab : undefined,
+    marketplaces: inCommerce ? tc.marketplaces.tab : undefined,
     categories: showCategories ? tc.productCategories.tab : undefined,
     details: t.panel.tabDetails,
     stock: t.panel.tabStock,
@@ -103,6 +105,17 @@ export function ProductPanel(props: Readonly<ObjectPanelComponentProps>) {
           productId={id}
           basePrice={product?.price}
           baseCurrency={product?.currency}
+          canEdit={canEditVariants}
+        />
+      );
+    }
+
+    if (tabId === 'marketplaces' && inCommerce) {
+      return (
+        <ProductMarketplacesSection
+          productId={id}
+          productPrice={product?.price}
+          currency={product?.currency}
           canEdit={canEditVariants}
         />
       );

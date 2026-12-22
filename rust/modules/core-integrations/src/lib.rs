@@ -5,7 +5,7 @@
 //! | Prefix | What | TypeScript |
 //! |---|---|---|
 //! | `/api/integrations` | CRM sync (Attio, `HubSpot`), Google Calendar, MCP servers | `routes/integrations` |
-//! | `/api/connectors` | Store and accounting connectors (WooCommerce, Shopify, Picqer, Moneybird, Odoo) | `routes/connectors` |
+//! | `/api/connectors` | Store and accounting connectors (WooCommerce, Shopify, Picqer, Moneybird, Odoo, bol) | `routes/connectors` |
 //! | `/api/external-webhooks` | Outbound webhooks | `routes/external-webhooks` |
 //! | `/api/github-connections` | The workspace's GitHub App installation | `routes/github-connections` |
 //! | `/api/workflow-integrations` | The workflow steps' provider connections (Slack, Google, GitHub, …) | `routes/workflow-integrations` |
@@ -13,7 +13,8 @@
 //! Beside them: the internal integration routes (`X-Internal-Secret`,
 //! [`internal_router`]), WooCommerce's app-auth callback
 //! (`/webhooks/woocommerce/auth`, [`woocommerce_auth_router`]) and the
-//! Moneybird two-way sync's event subscriber ([`MoneybirdSyncSubscriber`]).
+//! Moneybird two-way sync's event subscriber ([`MoneybirdSyncSubscriber`])
+//! and bol's ([`BolSyncSubscriber`]).
 //!
 //! What WeldConnect's own crate (`weldsuite-connect`) needs too lives in
 //! `weldsuite-connect-domain`: field encryption, the GitHub App client and
@@ -32,6 +33,7 @@
 )]
 
 mod access;
+mod bol_sync;
 mod connector_auth;
 mod connector_push;
 mod connector_sync;
@@ -58,6 +60,7 @@ use weldsuite_ports::{DynCache, OutboundHttp};
 pub(crate) use access::{
     Caller, Overrides, Refusal, Unreachable, internal, now, validate, validate_query,
 };
+pub use bol_sync::{BOL_SYNC_CONSUMER, BOL_SYNC_TOPICS, BolSyncSubscriber};
 pub use integrations::internal::is_internal_call as is_internal_integrations_call;
 pub use moneybird_sync::{MONEYBIRD_SYNC_CONSUMER, MONEYBIRD_SYNC_TOPICS, MoneybirdSyncSubscriber};
 pub use runs::{CrmSyncRuns, RequestCrmSyncRuns};

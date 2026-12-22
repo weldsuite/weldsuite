@@ -292,7 +292,7 @@ scheduled jobs. It serves every module:
   integration routes are core functionality in `modules/core-integrations`:
   workflow integrations, outbound webhooks, the GitHub connection, the CRM
   and ad integrations, and the store and accounting connectors (WooCommerce,
-  Shopify, Picqer, Moneybird, Odoo): connecting (API keys, WooCommerce's
+  Shopify, Picqer, Moneybird, Odoo, bol): connecting (API keys, WooCommerce's
   app authorisation with its public callback
   `POST /webhooks/woocommerce/auth`, the Moneybird OAuth flow),
   the sync engine with its mappers and ingest (`crates/connect-domain`),
@@ -732,7 +732,7 @@ rust/
                         served whether or not WeldConnect is: /api/integrations (CRM sync, Google Calendar,
                         MCP servers), /api/connectors, /api/external-webhooks, /api/github-connections,
                         /api/workflow-integrations, the internal integration routes, WooCommerce's
-                        app-auth callback and the Moneybird two-way sync's subscriber)
+                        app-auth callback and the Moneybird two-way sync's and bol's subscribers)
   deploy/helm/weldsuite the Helm chart (collabRooms: WeldDocs', WeldSheets' and WeldBoard's rooms, apps/tools/collab-rooms)
   docs/collab-rooms.md  how the collaborative rooms run on Kubernetes
   deploy/haraka/        the MX image (MAIL-010): Haraka with three plugins, the RCPT TO check, DMARC + Authentication-Results,

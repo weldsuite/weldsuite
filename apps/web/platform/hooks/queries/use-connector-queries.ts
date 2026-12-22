@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { BolConnectionSettings } from '@weldsuite/app-api-client/schemas/product-marketplaces';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 
 type SyncDirection = 'inbound' | 'outbound' | 'bidirectional';
@@ -56,6 +57,7 @@ export interface MoneybirdPushSettings {
 
 export interface ConnectorConnectionSettings {
   moneybirdPush?: MoneybirdPushSettings | null;
+  bol?: BolConnectionSettings | null;
 }
 
 export interface ConnectorConnection {

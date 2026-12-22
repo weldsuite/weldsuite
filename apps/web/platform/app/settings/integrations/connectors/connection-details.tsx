@@ -26,6 +26,13 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@weldsuite/ui/components/sheet';
+import {
+  BOL_CUTOFF_HOURS,
+  BOL_DELIVERY_CODES,
+  type BolConnectionSettings,
+  type BolCutoffHour,
+  type BolDeliveryCode,
+} from '@weldsuite/app-api-client/schemas/product-marketplaces';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import {
   DropdownMenu,
@@ -136,7 +143,7 @@ function runLabel(run: ConnectorSyncRun, connection: ConnectorConnection, t: Ret
   if (sync) {
     return (tc.settings as Record<string, string>)[sync.settingKey] ?? sync.settingKey;
   }
-  return run.model.replace(/^(Moneybird|Shopify|WooCommerce|Picqer)/, '').replace(/([A-Z])/g, ' $1').trim();
+  return run.model.replace(/^(Moneybird|Shopify|WooCommerce|Bol|Picqer)/, '').replace(/([A-Z])/g, ' $1').trim();
 }
 
 function triggerLabel(trigger: string, t: ReturnType<typeof useI18n>['t']): string {
@@ -272,6 +279,8 @@ interface SyncObjectRowProps {
   tc: ConnectorsTranslations;
   /** The object only syncs into WeldSuite (Moneybird bank data). */
   inboundOnly?: boolean;
+  /** The provider has no sync direction to choose (bol). */
+  noDirection?: boolean;
   onToggle: (checked: boolean) => void;
   onDirectionChange: (value: SyncDirection) => void;
 }
@@ -283,6 +292,7 @@ function SyncObjectRow({
   canManage,
   tc,
   inboundOnly = false,
+  noDirection = false,
   onToggle,
   onDirectionChange,
 }: Readonly<SyncObjectRowProps>) {
@@ -310,7 +320,7 @@ function SyncObjectRow({
           </p>
         </div>
       ) : null}
-      {on && !inboundOnly ? (
+      {on && !inboundOnly && !noDirection ? (
         <Select
           value={objectDirection}
           disabled={!canManage}
@@ -529,6 +539,69 @@ function MoneybirdPushSettings({ connection, canManage, twoWay }: Readonly<Money
   return twoWay ? <MoneybirdPushSettingsPanel connection={connection} canManage={canManage} /> : null;
 }
 
+const BOL_DEFAULT_SETTINGS: BolConnectionSettings = { delivery: '1-2' };
+const BOL_DEFAULT_CUTOFF: BolCutoffHour = '17:00';
+
+/** The delivery time bol shows on every offer of the account. */
+function BolDeliverySettings({
+  value,
+  canManage,
+  onChange,
+}: Readonly<{ value: BolConnectionSettings; canManage: boolean; onChange: (next: BolConnectionSettings) => void }>) {
+  const { t, format } = useI18n();
+  const copy = t.settings.integrations.bol.delivery;
+  const nextDay = value.delivery === '0-1';
+  return (
+    <div className="mb-4 space-y-3">
+      <div className="space-y-1.5">
+        <Label htmlFor="bol-delivery">{copy.label}</Label>
+        <p id="bol-delivery-hint" className="text-muted-foreground text-xs">{copy.description}</p>
+        <Select
+          value={value.delivery}
+          disabled={!canManage}
+          onValueChange={(next) => {
+            const delivery = next as BolDeliveryCode;
+            onChange(delivery === '0-1' ? { delivery, cutoff: value.cutoff ?? BOL_DEFAULT_CUTOFF } : { delivery });
+          }}
+        >
+          <SelectTrigger id="bol-delivery" aria-describedby="bol-delivery-hint">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {BOL_DELIVERY_CODES.map((code) => (
+              <SelectItem key={code} value={code}>
+                {copy.options[code]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      {nextDay ? (
+        <div className="space-y-1.5">
+          <Label htmlFor="bol-cutoff">{copy.cutoffLabel}</Label>
+          <p id="bol-cutoff-hint" className="text-muted-foreground text-xs">{copy.cutoffDescription}</p>
+          <Select
+            value={value.cutoff ?? BOL_DEFAULT_CUTOFF}
+            disabled={!canManage}
+            onValueChange={(next) => onChange({ delivery: value.delivery, cutoff: next as BolCutoffHour })}
+          >
+            <SelectTrigger id="bol-cutoff" aria-describedby="bol-cutoff-hint">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {BOL_CUTOFF_HOURS.map((hour) => (
+                <SelectItem key={hour} value={hour}>
+                  {format(copy.cutoffOption, { time: hour })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /** Accounting connectors import into a WeldBooks entity. */
 const ENTITY_PROVIDERS = new Set(['moneybird']);
 
@@ -566,6 +639,9 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
   const [direction, setDirection] = useState<SyncDirection | null>(null);
   const [objectDirections, setObjectDirections] = useState<Record<string, SyncDirection> | null>(null);
   const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null);
+  const [bolDraft, setBolDraft] = useState<BolConnectionSettings | null>(null);
+  const isBol = connection?.provider === 'bol';
+  const bolSettings = bolDraft ?? connection?.settings?.bol ?? BOL_DEFAULT_SETTINGS;
   const currentSyncs = enabledSyncs ?? connection?.enabledSyncs ?? [];
   const currentDirection = direction ?? connection?.direction ?? 'inbound';
   const currentObjectDirections = objectDirections ?? connection?.objectSyncDirections ?? {};
@@ -596,6 +672,7 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
     enabledSyncs !== null
     || direction !== null
     || objectDirections !== null
+    || bolDraft !== null
     || (needsEntity && selectedEntityId !== null && selectedEntityId !== (connection?.entityId ?? ''));
 
   const resetDraft = () => {
@@ -603,6 +680,7 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
     setDirection(null);
     setObjectDirections(null);
     setSelectedEntityId(null);
+    setBolDraft(null);
   };
 
   const handleSync = (full: boolean) => {
@@ -644,6 +722,7 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
         ...(direction !== null ? { direction: currentDirection } : {}),
         ...(objectDirections !== null ? { objectSyncDirections: currentObjectDirections } : {}),
         ...(needsEntity && selectedEntityId !== null ? { entityId: selectedEntityId } : {}),
+        ...(bolDraft !== null ? { settings: { bol: bolDraft } } : {}),
       },
       {
         onSuccess: () => {
@@ -741,20 +820,24 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
 
                 <MoneybirdPushSettings connection={connection} canManage={canManage} twoWay={moneybirdTwoWay} />
 
-                <div className="mb-4 space-y-1.5">
-                  <Label htmlFor="connection-direction">{tc.settings.directionLabel}</Label>
-                  <p className="text-muted-foreground text-xs">{tc.settings.directionDescription}</p>
-                  <Select
-                    value={currentDirection}
-                    disabled={!canManage}
-                    onValueChange={(value) => setDirection(value as SyncDirection)}
-                  >
-                    <SelectTrigger id="connection-direction">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <DirectionSelectContent tc={tc} />
-                  </Select>
-                </div>
+                {isBol ? (
+                  <BolDeliverySettings value={bolSettings} canManage={canManage} onChange={setBolDraft} />
+                ) : (
+                  <div className="mb-4 space-y-1.5">
+                    <Label htmlFor="connection-direction">{tc.settings.directionLabel}</Label>
+                    <p className="text-muted-foreground text-xs">{tc.settings.directionDescription}</p>
+                    <Select
+                      value={currentDirection}
+                      disabled={!canManage}
+                      onValueChange={(value) => setDirection(value as SyncDirection)}
+                    >
+                      <SelectTrigger id="connection-direction">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <DirectionSelectContent tc={tc} />
+                    </Select>
+                  </div>
+                )}
 
                 <MoneybirdLiveUpdates
                   shown={moneybirdTwoWay}
@@ -766,7 +849,9 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
 
                 <div className="mb-2">
                   <p className="text-sm font-medium">{tc.settings.objectsLabel}</p>
-                  <p className="text-muted-foreground text-xs">{tc.settings.objectsDescription}</p>
+                  <p className="text-muted-foreground text-xs">
+                    {isBol ? t.settings.integrations.bol.syncDescription : tc.settings.objectsDescription}
+                  </p>
                 </div>
                 <div className="divide-y rounded-lg border">
                   {[...new Map(connection.syncs.map((sync) => [sync.settingKey, sync])).values()].map((sync) => (
@@ -778,6 +863,7 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
                       canManage={canManage}
                       tc={tc}
                       inboundOnly={moneybirdInboundOnly(moneybirdTwoWay, sync.settingKey)}
+                      noDirection={isBol}
                       onToggle={(checked) => {
                         const without = currentSyncs.filter(
                           (value) => value !== sync.settingKey && value !== sync.syncName,
@@ -806,16 +892,20 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
                   </Button>
                 ) : null}
 
-                <div className="mt-6 space-y-2 border-t pt-4">
-                  <p className="text-sm font-medium">{tc.settings.mappingsLabel}</p>
-                  <p className="text-muted-foreground text-xs">{tc.settings.mappingsDescription}</p>
-                  <ConnectorFieldMappingEditor
-                    connectionId={connection.id}
-                    syncs={connection.syncs}
-                    canManage={canManage}
-                  />
-                </div>
-                <p className="text-muted-foreground mt-4 text-[11px] leading-relaxed">{tc.webhookHint}</p>
+                {isBol ? null : (
+                  <div className="mt-6 space-y-2 border-t pt-4">
+                    <p className="text-sm font-medium">{tc.settings.mappingsLabel}</p>
+                    <p className="text-muted-foreground text-xs">{tc.settings.mappingsDescription}</p>
+                    <ConnectorFieldMappingEditor
+                      connectionId={connection.id}
+                      syncs={connection.syncs}
+                      canManage={canManage}
+                    />
+                  </div>
+                )}
+                <p className="text-muted-foreground mt-4 text-[11px] leading-relaxed">
+                  {isBol ? t.settings.integrations.bol.pollHint : tc.webhookHint}
+                </p>
               </TabsContent>
             </Tabs>
           </>

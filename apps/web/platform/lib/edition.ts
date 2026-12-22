@@ -202,7 +202,7 @@ export const EDITION_FEATURES = [
    * The third-party integrations the Kubernetes editions don't offer yet: the
    * CRM sync (Attio, HubSpot, Salesforce), Slack, Discord and GitHub. Their
    * entries under Settings › Integrations are hidden. Not WeldConnect's store
-   * and accounting connectors (WooCommerce, Shopify, Moneybird, Picqer): the
+   * and accounting connectors (WooCommerce, Shopify, bol, Moneybird, Picqer): the
    * Rust backend runs their syncs, webhooks, catch-up and Moneybird push, so
    * their pages stay (`lib/edition-routes.ts`). Not Google Calendar's sync
    * either: that is `google-calendar-sync`.

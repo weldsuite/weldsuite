@@ -208,6 +208,8 @@ export function ConnectDialog({ connector, onOpenChange }: Readonly<ConnectDialo
   let connectDescription = tc.settings.connectDescription;
   if (isOAuth2) connectDescription = tc.settings.connectDescriptionOAuth;
   else if (isAppAuth) connectDescription = tc.settings.connectDescriptionAppAuth;
+  const bol = connector?.provider === 'bol' ? t.settings.integrations.bol : null;
+  if (bol) connectDescription = bol.connectDescription;
 
   useEffect(() => {
     if (connector) setEnabledSyncs(defaultSyncKeys(connector));
@@ -336,7 +338,7 @@ export function ConnectDialog({ connector, onOpenChange }: Readonly<ConnectDialo
 
           <div>
             <h3 className="mb-2 text-sm font-medium">{tc.settings.title}</h3>
-            <p className="text-muted-foreground mb-3 text-xs">{tc.settings.description}</p>
+            <p className="text-muted-foreground mb-3 text-xs">{bol?.syncDescription ?? tc.settings.description}</p>
             <SyncToggles syncs={connector?.syncs ?? []} enabled={enabledSyncs} onChange={setEnabledSyncs} />
           </div>
         </div>

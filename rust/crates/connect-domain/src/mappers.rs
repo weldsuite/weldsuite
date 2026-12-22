@@ -236,6 +236,9 @@ pub struct OrderLine {
     pub unit_price: String,
     pub total: String,
     pub image_url: Option<String>,
+    /// The product's EAN, for a marketplace that knows products by it (bol):
+    /// how ingest finds the product when `external_product_id` maps to none.
+    pub barcode: Option<String>,
 }
 
 /// `MappedDocumentLine`.
@@ -875,6 +878,7 @@ fn map_order(record: &Value, external_id: &str, provider: &str) -> Option<Mapped
             unit_price: ps(item, &["price", "subtotal"]).unwrap_or_else(|| "0".to_owned()),
             total: ps(item, &["total", "price"]).unwrap_or_else(|| "0".to_owned()),
             image_url: psm(item, &["image.src"], 500),
+            barcode: None,
         })
         .collect();
     Some(Mapped::Order {
@@ -2264,6 +2268,9 @@ pub fn map_connector_record(entity: &str, record: &Value, provider: &str) -> Opt
     let external_id = external_id_of(record)?;
     match entity {
         "product" => map_product(record, &external_id),
+        "order" if provider == crate::bol::PROVIDER => {
+            crate::bol::orders::map(record, &external_id)
+        }
         "order" => map_order(record, &external_id, provider),
         "person" => map_person(record, &external_id, provider),
         "party" => map_party(record, &external_id, provider),

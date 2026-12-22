@@ -3,7 +3,7 @@ import * as React from "react"
 import { useRouter } from '@/lib/router'
 import { useI18n } from '@/lib/i18n/provider'
 import type { TranslationNamespaces } from '@/lib/i18n'
-import { ChevronRight } from "lucide-react"
+import { ChevronRight, Store } from "lucide-react"
 import { IntegrationsListSkeleton } from '@/app/settings/integrations/skeletons'
 import { Button } from "@weldsuite/ui/components/button"
 import { Badge } from "@weldsuite/ui/components/badge"
@@ -184,6 +184,16 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     href: '/settings/integrations/shopify',
   },
   {
+    id: 'bol',
+    // i18n-ignore: brand name
+    name: 'bol',
+    descriptionKey: 'bol',
+    category: 'E-Commerce',
+    icon: <Store className="h-6 w-6 text-muted-foreground" aria-hidden="true" />,
+    configurable: true,
+    href: '/settings/integrations/bol',
+  },
+  {
     id: 'moneybird',
     name: 'Moneybird',
     descriptionKey: 'moneybird',
@@ -273,7 +283,7 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
 
 /** Connectors the backend may leave out of its catalog on this edition (Odoo runs only on the Kubernetes editions). */
 const EDITION_CONNECTORS = new Set(['odoo'])
-const CONNECTOR_IDS = new Set(['woocommerce', 'shopify', 'moneybird', 'picqer', 'odoo', 'square'])
+const CONNECTOR_IDS = new Set(['woocommerce', 'shopify', 'bol', 'moneybird', 'picqer', 'odoo', 'square'])
 
 const CATEGORY_ORDER = ['CRM', 'E-Commerce', 'Payments', 'Warehouse', 'Accounting', 'ERP', 'Communication', 'Productivity', 'Support', 'Calendar', 'AI', 'Developer Tools']
 

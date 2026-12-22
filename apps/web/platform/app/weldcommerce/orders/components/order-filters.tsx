@@ -16,7 +16,7 @@ import {
 } from '../../lib/orders';
 
 /** The channels an order can come from, in the order the filter offers them. */
-export const ORDER_SOURCES = ['manual', 'storefront', 'shopify', 'woocommerce', 'picqer'] as const;
+export const ORDER_SOURCES = ['manual', 'storefront', 'shopify', 'woocommerce', 'bol', 'picqer'] as const;
 
 export type OrderFilterKey = 'status' | 'paymentStatus' | 'fulfillmentStatus' | 'approvalStatus' | 'source' | 'channelId' | 'from' | 'to';
 export type OrderFilterValues = Partial<Record<OrderFilterKey, string>>;

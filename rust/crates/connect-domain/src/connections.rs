@@ -371,10 +371,12 @@ pub async fn list_connection_records(
         // Moneybird's two-way bookkeeping rows (baselines, payments, pushed
         // bills) are not records the connection imported.
         .filter(mappings::Column::ExternalEntityType.not_like("moneybird\\_baseline\\_%"))
-        .filter(
-            mappings::Column::ExternalEntityType
-                .is_not_in(["moneybird_payment", "moneybird_pushed_bill"]),
-        )
+        .filter(mappings::Column::ExternalEntityType.is_not_in([
+            "moneybird_payment",
+            "moneybird_pushed_bill",
+            // Which shipments bol was told about.
+            crate::bol::mapping_types::SHIPMENT,
+        ]))
         .order_by_desc(mappings::Column::UpdatedAt)
         .limit(u64::try_from(limit.min(100)).unwrap_or(0))
         .all(&orm(db))

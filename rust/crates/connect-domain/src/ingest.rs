@@ -25,7 +25,8 @@ use weldsuite_books_domain::entity_context::resolve_entity_base_currency;
 use weldsuite_books_domain::roles::{PromoteTo, promote_accounting_role};
 use weldsuite_books_domain::table::{Table, TableDb};
 use weldsuite_commerce_domain::channels::{Connector, ensure_connector};
-use weldsuite_commerce_domain::orders::write::{Import, ImportLine, import};
+use weldsuite_commerce_domain::orders::write::{Import, ImportLine, import, tax_imported};
+use weldsuite_commerce_domain::vat::Taxation;
 use weldsuite_db::{OrmConn, PgPool, orm, utc_now};
 use weldsuite_events::{EntityEvent, EntityEventPublisher, EventContext, EventSource, EventType};
 use weldsuite_kit::generate_id;
@@ -34,7 +35,7 @@ use weldsuite_schema::tenant::{
     accounting_bank_account_settings, accounting_entity_settings, bank_accounts, bill_items, bills,
     companies, entities, integration_entity_mappings as mappings, integration_field_mappings,
     invoice_items, invoices, orders, parties, people, product_sales_channels, product_variants,
-    settings, warehouses,
+    products, settings, warehouses,
 };
 
 use crate::catalog::{get_connector, syncs};
@@ -751,7 +752,13 @@ async fn ingest_order(
     record: &Value,
     external_id: &str,
 ) -> Outcome<Upserted> {
-    let checksum = record_checksum(record);
+    let bol = args.provider == crate::bol::PROVIDER;
+    // bol's records carry the checksum of the order as bol lists it.
+    let checksum = record
+        .get(crate::bol::orders::CHECKSUM_KEY)
+        .and_then(Value::as_str)
+        .filter(|_| bol)
+        .map_or_else(|| record_checksum(record), str::to_owned);
     let mapping = find_mapping(
         args.db,
         args.connection_id,
@@ -810,9 +817,14 @@ async fn ingest_order(
                 .map(|m| m.internal_id),
             None => None,
         };
+        let (product_id, variant_id) = match (product_id, &line.barcode) {
+            (None, Some(barcode)) => product_by_barcode(args.db, barcode).await?,
+            (product_id, _) => (product_id, None),
+        };
         lines.push(ImportLine {
             external_line_id: line.external_line_id.clone(),
             product_id,
+            variant_id,
             sku: line.sku.clone(),
             name: line.name.clone(),
             quantity: line.quantity,
@@ -843,6 +855,20 @@ async fn ingest_order(
     )
     .await?;
     let mut header = values.clone();
+    if bol && existing {
+        let stored: Option<(Option<Value>, Option<Value>)> = orders::Entity::find_by_id(&order_id)
+            .select_only()
+            .columns([orders::Column::Tags, orders::Column::Metadata])
+            .into_tuple()
+            .one(&OrmConn::new(&mut tx))
+            .await?;
+        let (tags, metadata) = stored.unwrap_or_default();
+        header = crate::bol::orders::merge(
+            header,
+            &tags.unwrap_or_default(),
+            &metadata.unwrap_or_default(),
+        );
+    }
     header.insert("channelId".to_owned(), json!(channel.id));
     import(
         &mut tx,
@@ -874,6 +900,9 @@ async fn ingest_order(
         }
     }
     tx.commit().await?;
+    if bol {
+        tax_bol_order(args, &order_id).await;
+    }
     // A store's channel, made here with its first order, publishes no
     // `commerce_channel` event: a sync answers with the same events as the
     // TypeScript ingest, which has no channels (the "connect: integrations"
@@ -886,6 +915,59 @@ async fn ingest_order(
         },
         internal_id: order_id,
     })
+}
+
+/// The live product (and its variant) with this EAN as its barcode: a
+/// variant's before a product's own, the oldest first.
+async fn product_by_barcode(
+    db: &PgPool,
+    ean: &str,
+) -> Result<(Option<String>, Option<String>), DbErr> {
+    let barcodes = crate::bol::barcodes_of(ean);
+    let db = &orm(db);
+    let variant: Option<(String, String)> = product_variants::Entity::find()
+        .select_only()
+        .columns([
+            product_variants::Column::ProductId,
+            product_variants::Column::Id,
+        ])
+        .filter(product_variants::Column::Barcode.is_in(barcodes.iter().map(String::as_str)))
+        .filter(product_variants::Column::DeletedAt.is_null())
+        .order_by_asc(product_variants::Column::CreatedAt)
+        .order_by_asc(product_variants::Column::Id)
+        .into_tuple()
+        .one(db)
+        .await?;
+    if let Some((product, variant)) = variant {
+        return Ok((Some(product), Some(variant)));
+    }
+    let product: Option<String> = products::Entity::find()
+        .select_only()
+        .column(products::Column::Id)
+        .filter(products::Column::Barcode.is_in(barcodes))
+        .filter(products::Column::DeletedAt.is_null())
+        .order_by_asc(products::Column::CreatedAt)
+        .order_by_asc(products::Column::Id)
+        .into_tuple()
+        .one(db)
+        .await?;
+    Ok((product, None))
+}
+
+/// The VAT inside a bol order, which bol does not send. Best effort: an
+/// order whose VAT cannot be worked out (no EU company set up yet) is
+/// imported without it.
+async fn tax_bol_order(args: &IngestArgs<'_>, order_id: &str) {
+    let taxed = async {
+        let mut tx = args.db.begin().await?;
+        tax_imported(&mut tx, &Taxation { http: args.http }, order_id).await?;
+        tx.commit().await?;
+        Ok::<_, weldsuite_commerce_domain::error::Error>(())
+    }
+    .await;
+    if let Err(error) = taxed {
+        tracing::warn!(%error, order_id, "[connectors/ingest] a bol order has no VAT");
+    }
 }
 
 fn variant_fields(variant: &ProductVariant) -> Map<String, Value> {

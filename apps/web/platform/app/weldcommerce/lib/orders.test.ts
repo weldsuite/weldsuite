@@ -31,6 +31,7 @@ describe('status helpers', () => {
   it('shows a status or source this version does not know as stored', () => {
     expect(paymentStatusLabel('chargeback' as never)).toBe('chargeback');
     expect(sourceLabel('woocommerce')).toBe('WooCommerce');
+    expect(sourceLabel('bol')).toBe('bol');
     expect(sourceLabel('my_channel')).toBe('my channel');
   });
 

@@ -18,6 +18,7 @@ use weldsuite_connect_domain::auth::{
     AuthEnv, AuthError, TenantRef, complete_moneybird_oauth, select_moneybird_administration,
     start_moneybird_oauth, start_woo_app_auth,
 };
+use weldsuite_connect_domain::bol::{DELIVERY_DAYS, is_cutoff};
 use weldsuite_connect_domain::catalog::{get_connector, normalize_enabled_syncs};
 use weldsuite_connect_domain::clients::decrypt_credentials;
 use weldsuite_connect_domain::connections::{
@@ -235,7 +236,7 @@ fn strict_keys(issues: &mut Issues, body: &Map<String, Value>, known: &[&str]) {
 
 /// `connectorSettingsSchema` at `settings`: the settings with their
 /// defaults. `moneybirdPush` is how the two-way sync books what it sends
-/// to Moneybird (ADR INT-013).
+/// to Moneybird (ADR INT-013); `bol` the delivery promise of every offer.
 pub(crate) fn read_settings(
     issues: &mut Issues,
     body: &Map<String, Value>,
@@ -300,7 +301,39 @@ pub(crate) fn read_settings(
                 }
                 weldsuite_kit::validation::Field::Absent => {}
             }
-            strict_keys(issues, settings, &["importStartDate", "moneybirdPush"]);
+            let bol = issues.nested(settings, "bol", Presence::Optional, |issues, bol| {
+                let mut out = Map::new();
+                if let Some(delivery) = issues
+                    .choice(bol, "delivery", Presence::Required, &DELIVERY_DAYS)
+                    .into_option()
+                {
+                    out.insert("delivery".to_owned(), json!(delivery));
+                }
+                if let Some(cutoff) = issues
+                    .pattern(
+                        bol,
+                        "cutoff",
+                        Presence::Nullish,
+                        None,
+                        None,
+                        is_cutoff,
+                        "Use a whole hour from 12:00 to 23:00",
+                    )
+                    .into_option()
+                {
+                    out.insert("cutoff".to_owned(), json!(cutoff));
+                }
+                strict_keys(issues, bol, &["delivery", "cutoff"]);
+                out
+            });
+            if let Some(bol) = bol.into_option() {
+                out.insert("bol".to_owned(), Value::Object(bol));
+            }
+            strict_keys(
+                issues,
+                settings,
+                &["importStartDate", "moneybirdPush", "bol"],
+            );
             out
         })
         .into_option()
@@ -317,6 +350,9 @@ fn settings_error(provider: &str, settings: Option<&Map<String, Value>>) -> Opti
     if settings.contains_key("moneybirdPush") && provider != "moneybird" {
         return Some("moneybirdPush only applies to Moneybird connections");
     }
+    if settings.contains_key("bol") && provider != weldsuite_connect_domain::bol::PROVIDER {
+        return Some("The delivery promise only applies to bol connections");
+    }
     None
 }
 
@@ -328,7 +364,7 @@ fn settings_error(provider: &str, settings: Option<&Map<String, Value>>) -> Opti
 /// `null` `moneybirdPush` drops it.
 fn merge_settings(current: &Value, patch: &Map<String, Value>) -> Value {
     let mut next = current.as_object().cloned().unwrap_or_default();
-    for key in ["importStartDate", "moneybirdPush"] {
+    for key in ["importStartDate", "moneybirdPush", "bol"] {
         if let Some(value) = patch.get(key) {
             next.insert(key.to_owned(), value.clone());
         }
@@ -1132,7 +1168,41 @@ pub(crate) async fn delete_connection(
 mod tests {
     use serde_json::{Value, json};
 
-    use super::merge_settings;
+    use weldsuite_kit::validation::Issues;
+
+    use super::{merge_settings, read_settings, settings_error};
+
+    fn settings(body: &Value) -> Option<Value> {
+        let mut issues = Issues::default();
+        let read = read_settings(&mut issues, body.as_object()?);
+        issues.finish().ok()?;
+        read.map(Value::Object)
+    }
+
+    #[test]
+    fn a_bol_delivery_promise_is_one_bol_accepts() {
+        let of = |bol: Value| settings(&json!({ "settings": { "bol": bol } }));
+        let next_day = json!({ "delivery": "0-1", "cutoff": "21:00" });
+        assert_eq!(of(next_day.clone()), Some(json!({ "bol": next_day })));
+        assert_eq!(
+            of(json!({ "delivery": "3-5" })),
+            Some(json!({ "bol": { "delivery": "3-5" } }))
+        );
+        assert_eq!(of(json!({ "delivery": "2-9" })), None);
+        assert_eq!(of(json!({ "delivery": "0-1", "cutoff": "09:00" })), None);
+        assert_eq!(of(json!({ "delivery": "1-2", "other": 1 })), None);
+        let bol = json!({ "bol": { "delivery": "1-2" } });
+        assert!(settings_error("shopify", bol.as_object()).is_some());
+        assert!(settings_error("bol", bol.as_object()).is_none());
+        // Each save replaces the promise: no cutoff stays behind.
+        assert_eq!(
+            merge_settings(
+                &json!({ "bol": { "delivery": "0-1", "cutoff": "21:00" } }),
+                bol.as_object().expect("object")
+            ),
+            bol
+        );
+    }
 
     fn patch(value: Value) -> serde_json::Map<String, Value> {
         match value {

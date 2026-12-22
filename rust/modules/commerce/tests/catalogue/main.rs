@@ -1,7 +1,7 @@
 //! The catalogue through the commerce router: `/api/products` (moved from
 //! WeldStash; the "stash: products" conformance suite is its parity check,
-//! these tests the smoke), its variants, `/api/categories` and a product's
-//! categories.
+//! these tests the smoke), its variants and marketplaces, `/api/categories`
+//! and a product's categories.
 //!
 //! The permission refusals run without a database. The rest runs on the real
 //! tenant schema when `WELDSUITE_TEST_TENANT_URL` is set (built by
@@ -15,6 +15,7 @@
 
 mod categories;
 mod harness;
+mod marketplaces;
 mod permissions;
 mod products;
 mod variants;

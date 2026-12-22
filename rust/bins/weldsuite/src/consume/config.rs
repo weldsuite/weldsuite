@@ -58,6 +58,10 @@ pub(crate) const PORTED: [&str; 6] = [
 /// served.
 pub(crate) const MONEYBIRD_SYNC: &str = "moneybird-sync";
 
+/// Stock and shipments on to bol: a consumer of its own on the entity-event
+/// hub.
+pub(crate) const BOL_SYNC: &str = "bol-sync";
+
 /// OCR on arrival (WeldBooks, Rust only): a consumer of its own on the hub
 /// for `accounting_document:created`, when the Rust backend serves WeldBooks.
 pub(crate) const BOOKS_OCR: &str = "books-ocr";
@@ -331,7 +335,8 @@ fn mail_served() -> bool {
 }
 
 /// Whether the Rust backend serves the core platform (`api-modules.json`),
-/// whose integrations run the Moneybird two-way sync's consumer here.
+/// whose integrations run the Moneybird two-way sync's and bol's consumers
+/// here.
 fn core_served() -> bool {
     weldsuite_catalogs::api_modules()
         .iter()
@@ -588,6 +593,7 @@ impl ConsumeConfig {
                 .chain(mail_inbound.is_some().then_some(MAIL_INBOUND))
                 .chain(mail_served().then_some(MAIL_SENDING_EVENTS))
                 .chain(core_served().then_some(MONEYBIRD_SYNC))
+                .chain(core_served().then_some(BOL_SYNC))
                 .chain(books_served().then_some(BOOKS_OCR))
                 .chain(reach_send.then_some(REACH_SEND))
                 .chain(bound_send.then_some(BOUND_SEND))
@@ -626,6 +632,7 @@ impl ConsumeConfig {
             }
             if id == MAIL_SENDING_EVENTS
                 || id == MONEYBIRD_SYNC
+                || id == BOL_SYNC
                 || id == BOOKS_OCR
                 || id == REACH_SEND
                 || id == BOUND_SEND
@@ -821,6 +828,7 @@ mod tests {
         }
         if core_served() {
             expected.push(MONEYBIRD_SYNC);
+            expected.push(BOL_SYNC);
         }
         if books_served() {
             expected.push(BOOKS_OCR);

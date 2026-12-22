@@ -68,6 +68,15 @@ pub(crate) struct TestApp {
 
 /// The router over `db`, for a member holding `permissions`.
 pub(crate) fn app(db: PgPool, permissions: &[&str]) -> TestApp {
+    app_with(db, permissions, None)
+}
+
+/// [`app`] with an HTTP client, for the routes that call a marketplace.
+pub(crate) fn app_with(
+    db: PgPool,
+    permissions: &[&str],
+    http: Option<weldsuite_ports::OutboundHttp>,
+) -> TestApp {
     let bus = Arc::new(RecordingEventBus::new());
     let tracker = TaskTracker::new();
     let state = CommerceState {
@@ -76,9 +85,10 @@ pub(crate) fn app(db: PgPool, permissions: &[&str]) -> TestApp {
             Some(Arc::clone(&bus) as Arc<dyn DynEventBus>),
             tracker.clone(),
         ),
-        http: None,
+        http,
         payments: weldsuite_commerce::PaymentsConfig::default(),
         online_store: weldsuite_commerce::online_store::OnlineStoreConfig::default(),
+        keyring: weldsuite_db::Keyring::default(),
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

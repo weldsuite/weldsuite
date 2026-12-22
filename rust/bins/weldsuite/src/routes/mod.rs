@@ -284,6 +284,7 @@ fn commerce(router: Router<AppState>, state: &AppState) -> Router<AppState> {
         http: shared_outbound(),
         payments: commerce_payments(state),
         online_store: crate::storefront::online_store(state),
+        keyring: field_keyring(),
     };
     // The master database holds the storefront key registry.
     let api = weldsuite_commerce::router(commerce, &state.permissions);

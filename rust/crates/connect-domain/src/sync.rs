@@ -11,7 +11,8 @@ use std::sync::atomic::AtomicI64;
 
 use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect, RuntimeErr,
+    ActiveValue::Set, ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QuerySelect,
+    RuntimeErr,
 };
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
@@ -215,6 +216,19 @@ pub async fn finish_sync_run(
         .filter(runs::Column::Id.eq(run_id))
         .exec(db)
         .await?;
+    settle_connection(db, connection_id, end, error, now).await
+}
+
+/// The connection after a run: when it last synced and how that went, and
+/// its watermarks. Also for a run that found nothing and left no row of its
+/// own (`crate::bol`).
+pub(crate) async fn settle_connection<C: ConnectionTrait>(
+    db: &C,
+    connection_id: &str,
+    end: &RunEnd<'_>,
+    error: Option<String>,
+    now: PrimitiveDateTime,
+) -> Result<(), DbErr> {
     let applied = i64::try_from(end.applied.created + end.applied.modified).unwrap_or(i64::MAX);
     let set: Map<String, Value> = end
         .watermarks
@@ -661,6 +675,14 @@ async fn run_syncs(args: &SyncArgs<'_>) -> Result<Vec<String>, SyncError> {
     // Odoo pages, ingests and keeps its watermarks its own way (`crate::odoo`).
     if let ProviderClient::Odoo(odoo) = &client {
         crate::odoo::sync::run(args, &to_run, odoo).await?;
+        return Ok(to_run
+            .iter()
+            .filter_map(|s| s["syncName"].as_str().map(str::to_owned))
+            .collect());
+    }
+    // So does bol, which also gets the shop's stock and shipments.
+    if let ProviderClient::Bol(bol) = &client {
+        crate::bol::sync::run(args, &to_run, bol).await?;
         return Ok(to_run
             .iter()
             .filter_map(|s| s["syncName"].as_str().map(str::to_owned))

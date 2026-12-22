@@ -293,6 +293,45 @@
       "auth": {
         "fields": [
           {
+            "key": "clientId",
+            "label": "Client ID",
+            "placeholder": "00000000-0000-0000-0000-000000000000",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "key": "clientSecret",
+            "label": "Client secret",
+            "placeholder": "…",
+            "required": true,
+            "type": "secret"
+          }
+        ],
+        "kind": "api_key"
+      },
+      "category": "ecommerce",
+      "delivery": "poll",
+      "description": "Sell your products on bol: publish them by EAN, keep the stock in sync, and get the orders in WeldCommerce.",
+      "editions": [
+        "kubernetes"
+      ],
+      "icon": "store",
+      "label": "bol",
+      "provider": "bol",
+      "syncs": [
+        {
+          "externalEntityType": "bol_order",
+          "internalEntity": "order",
+          "model": "BolOrder",
+          "settingKey": "orders",
+          "syncName": "bol-orders"
+        }
+      ]
+    },
+    {
+      "auth": {
+        "fields": [
+          {
             "key": "url",
             "label": "Odoo URL",
             "placeholder": "https://yourcompany.odoo.com",
