@@ -40,6 +40,7 @@ use weldsuite_schema::master::mail_account_registry as registry;
 use weldsuite_schema::tenant::{mail_accounts, mail_groups};
 
 use crate::routes::mail_accounts::{assert_weldmail_domain_allowed, ensure_managed_domain};
+use crate::routes::mail_domains::PendingDns;
 use crate::routes::mail_weldmail::is_reserved;
 use crate::util::{MailError, MailResult, answer, validate, validate_query};
 use crate::{Caller, MailState};
@@ -256,7 +257,7 @@ async fn assert_address_usable(
     master: &PgPool,
     email: &str,
     own_id: Option<&str>,
-) -> MailResult<()> {
+) -> MailResult<Option<PendingDns>> {
     let Some(domain) = domain_of(email) else {
         return Err(MailError::bad_request("Invalid email address"));
     };
@@ -418,7 +419,7 @@ async fn create(
         let members = data.member_account_ids.clone().unwrap_or_default();
         assert_members_exist(&caller, &members).await?;
         let master = master_db(&state, &caller)?;
-        assert_address_usable(&state, &caller, &master, &email, None).await?;
+        let dns = assert_address_usable(&state, &caller, &master, &email, None).await?;
 
         let id = generate_id(GROUP_ID_PREFIX);
         let active = data.is_active.unwrap_or(true);
@@ -458,6 +459,9 @@ async fn create(
             .ok_or_else(|| DbErr::RecordNotFound(format!("mail group {id}")))?;
         let row = js(row)?;
         caller.publish(&state, MAIL_GROUP_CREATED, &id, &event_data(&row));
+        if let Some(dns) = dns {
+            dns.publish(&state, &caller).await;
+        }
         Ok(Created(row).into_response())
     }
     .await;
@@ -487,9 +491,12 @@ async fn update(
         }
         let master = master_db(&state, &caller)?;
         let new_email = data.email.clone().filter(|email| *email != existing.email);
-        if let Some(email) = &new_email {
-            assert_address_usable(&state, &caller, &master, email, Some(&id)).await?;
-        }
+        let dns = match &new_email {
+            Some(email) => {
+                assert_address_usable(&state, &caller, &master, email, Some(&id)).await?
+            }
+            None => None,
+        };
         let email = new_email.clone().unwrap_or_else(|| existing.email.clone());
         let active = data.is_active.unwrap_or(existing.is_active);
 
@@ -544,6 +551,9 @@ async fn update(
             .ok_or_else(|| DbErr::RecordNotFound(format!("mail group {id}")))?;
         let row = js(row)?;
         caller.publish(&state, MAIL_GROUP_UPDATED, &id, &event_data(&row));
+        if let Some(dns) = dns {
+            dns.publish(&state, &caller).await;
+        }
         Ok(Data(row).into_response())
     }
     .await;
