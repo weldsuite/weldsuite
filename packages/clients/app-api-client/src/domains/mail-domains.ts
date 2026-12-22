@@ -11,6 +11,7 @@ import type {
   DmarcPolicy,
   DmarcRecordCheck,
   DmarcPeriodDays,
+  MailDnsZoneState,
   MarkDmarcSourceInput,
 } from '../schemas/mail-domains';
 
@@ -24,6 +25,8 @@ export interface MailDnsRecord {
   purpose?: 'spf' | 'dkim' | 'dmarc' | 'mx' | 'verification' | 'other';
   /** On the DMARC entry: the state of the record the domain publishes now. */
   dmarc?: DmarcRecordCheck;
+  /** Where the record stands in the domain's WeldHost zone, when WeldHost keeps it. */
+  zone?: MailDnsZoneState;
 }
 
 export type DmarcBlocker =
@@ -133,6 +136,8 @@ export interface MailDomainRow {
   /** Opt-in app-level catch-all for unmatched addresses on this domain. */
   catchAllEnabled: boolean;
   catchAllAccountId: string | null;
+  /** The workspace's WeldHost domain whose zone WeldHost keeps, `null` for any other domain. */
+  weldHostDomainId?: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -177,6 +182,11 @@ export function createMailDomainsApi(api: ClientApi) {
 
     verify(id: string): Promise<DataResponse<MailDomainRow>> {
       return api.post<DataResponse<MailDomainRow>>(`/mail-domains/${id}/verify`, {});
+    },
+
+    /** Adds the records the domain misses to its WeldHost zone; needs `weldhost:dns:create` too. */
+    publishDns(id: string): Promise<DataResponse<MailDomainRow>> {
+      return api.post<DataResponse<MailDomainRow>>(`/mail-domains/${id}/publish-dns`, {});
     },
 
     sync(id: string): Promise<DataResponse<MailDomainRow>> {

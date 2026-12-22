@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { CheckCircle2, Circle, Copy, Loader2, RefreshCw, Trash2 } from 'lucide-react';
+import { Copy, Loader2, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { Label } from '@weldsuite/ui/components/label';
 import { Button } from '@weldsuite/ui/components/button';
@@ -29,6 +29,7 @@ import { useMailAppSettings } from '@/hooks/queries/use-app-settings-queries';
 import {
   useCreateMailDomain,
   useDeleteMailDomain,
+  usePublishMailDomainDns,
   useUpdateMailDomain,
   useVerifyMailDomain,
 } from '@/hooks/queries/use-mail-queries';
@@ -36,6 +37,7 @@ import { getTranslations, type TranslationNamespaces } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { DmarcPanel } from './dmarc-panel';
+import { RecordStatus, ZoneNotes, hasZoneProblem, missesFromZone } from './weldhost-records';
 import type { MailDnsRecord, MailDomainRow } from '@weldsuite/app-api-client/domains/mail-domains';
 import { createMailDomainSchema } from '@weldsuite/app-api-client/schemas/mail-domains';
 import { isSharedWeldMailDomain } from '@weldsuite/app-api-client/schemas/outbound-mail';
@@ -88,7 +90,8 @@ export default function MailDomainsSettingsPage() {
 
   // A mail domain is added and checked here: it need not be a WeldHost zone,
   // and the customer publishes its records at their own DNS provider (ADR
-  // MAIL-010, MAIL-011).
+  // MAIL-010, MAIL-011). When WeldHost keeps the zone, WeldMail adds them
+  // there (ADR MAIL-019).
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">{td.selfServedDescription}</p>
@@ -195,12 +198,15 @@ function SelfServedDomainRow({
 }>) {
   const canUpdate = useCan('accounts:update');
   const canDelete = useCan('accounts:delete');
+  const canEditDns = useCan('weldhost:dns:create');
   const verifyDomain = useVerifyMailDomain();
+  const publishDns = usePublishMailDomainDns();
   const deleteDomain = useDeleteMailDomain();
   const verified = domain.dnsStatus === 'verified';
   // A pending domain shows what to publish; a verified one on request.
   const [showRecords, setShowRecords] = useState(!verified);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const checkButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!verified) setShowRecords(true);
@@ -213,6 +219,21 @@ function SelfServedDomainRow({
       else toast.info(labels.messages.stillPending);
     } catch (err) {
       toast.error(errorMessage(err, labels.messages.checkFailed));
+    }
+  }
+
+  async function publish() {
+    const messages = labels.weldHost.messages;
+    try {
+      const result = await publishDns.mutateAsync(domain.id);
+      const published = result.data.dnsRecords ?? [];
+      if (result.data.dnsStatus === 'verified') toast.success(labels.messages.verified);
+      else if (published.some(hasZoneProblem)) toast.warning(messages.needsAttention);
+      else toast.info(messages.added);
+      // The button goes once every record is there; keep the focus in the row.
+      if (!published.some(missesFromZone)) checkButton.current?.focus();
+    } catch (err) {
+      toast.error(errorMessage(err, messages.failed));
     }
   }
 
@@ -230,6 +251,18 @@ function SelfServedDomainRow({
   // Until the ownership record resolves the server lists it alone: the mail
   // records (the MTA's DKIM key among them) come once the domain is proven.
   const ownershipOnly = records.length > 0 && records.every((r) => r.purpose === 'verification');
+  // WeldHost keeps the zone for this workspace: WeldMail can add the records there.
+  const inWeldHost = !!domain.weldHostDomainId;
+  const misses = records.some(missesFromZone);
+  const canPublish = inWeldHost && !verified && misses && canUpdate && canEditDns;
+
+  function recordsHint(): string {
+    if (inWeldHost) {
+      if (!misses) return labels.weldHost.waiting;
+      return canPublish ? labels.weldHost.hint : labels.weldHost.noPermission;
+    }
+    return ownershipOnly ? labels.ownershipHint : labels.recordsHint;
+  }
 
   return (
     <li className="space-y-4 p-4" data-testid={`mail-domain-${domain.domainName}`}>
@@ -251,8 +284,19 @@ function SelfServedDomainRow({
               {showRecords ? labels.hideRecords : labels.showRecords}
             </Button>
           )}
+          {canPublish && (
+            <Button type="button" size="sm" disabled={publishDns.isPending} onClick={publish}>
+              {publishDns.isPending ? (
+                <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
+              )}
+              {labels.weldHost.publish}
+            </Button>
+          )}
           {canUpdate && (
             <Button
+              ref={checkButton}
               type="button"
               variant="outline"
               size="sm"
@@ -284,11 +328,8 @@ function SelfServedDomainRow({
 
       {showRecords && records.length > 0 && (
         <div className="space-y-2">
-          {!verified && (
-            <p className="text-sm text-muted-foreground">
-              {ownershipOnly ? labels.ownershipHint : labels.recordsHint}
-            </p>
-          )}
+          {!verified && <p className="text-sm text-muted-foreground">{recordsHint()}</p>}
+          <ZoneNotes domain={domain} labels={labels} />
           <DnsRecordsTable records={records} labels={labels} />
         </div>
       )}
@@ -380,17 +421,7 @@ function DnsRecordsTable({
               </TableCell>
               <TableCell className="font-mono text-xs">{record.priority ?? ''}</TableCell>
               <TableCell className="whitespace-nowrap">
-                {record.verified ? (
-                  <span className="flex items-center gap-1 text-xs text-green-600">
-                    <CheckCircle2 className="size-3.5" />
-                    {labels.recordFound}
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Circle className="size-3.5" />
-                    {labels.recordMissing}
-                  </span>
-                )}
+                <RecordStatus record={record} labels={labels} />
               </TableCell>
             </TableRow>
           ))}
