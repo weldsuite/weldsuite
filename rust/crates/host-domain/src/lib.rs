@@ -1,7 +1,8 @@
 //! WeldHost's DNS hosting, shared by WeldHost's own routes
-//! (`weldsuite-host`, `/api/dns-*`) and the public API
+//! (`weldsuite-host`, `/api/dns-*`), the public API
 //! (`weldsuite-external-api`, `/v1/domains/:domainId/zones/...`, which the
-//! MCP server's DNS tools call):
+//! MCP server's DNS tools call) and WeldMail (`weldsuite-mail`, the records of
+//! a mail domain):
 //!
 //! - the DNS host port ([`dns_host::DnsHost`]) and Hetzner's Cloud DNS behind
 //!   it ([`hetzner`], ADR HOST-008), configured by [`DnsSettings`];
@@ -11,6 +12,8 @@
 //!   row by itself;
 //! - the record locks and the records WeldReach keeps ([`weldreach`]), which
 //!   no surface may change;
+//! - WeldMail's records in a zone ([`mail_records`]): which are there, which
+//!   stand in the way, and writing the missing ones (ADR MAIL-019);
 //! - DNS over HTTPS ([`doh`]): the ownership TXT record, the record scan and
 //!   the delegation check.
 
@@ -19,6 +22,7 @@ pub mod doh;
 pub mod errors;
 pub mod hetzner;
 pub mod js;
+pub mod mail_records;
 pub mod records;
 pub mod rows;
 pub mod sync;
