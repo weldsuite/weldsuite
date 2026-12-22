@@ -155,6 +155,28 @@ pub async fn unreadable_record_chat_ids(
     Ok(unreadable)
 }
 
+/// The live public channels, as a condition on `chat_channels`: what a caller
+/// without a person behind it may reach.
+#[must_use]
+pub fn public_channels() -> Condition {
+    Condition::all()
+        .add(chat_channels::Column::DeletedAt.is_null())
+        .add(chat_channels::Column::Type.eq("public"))
+}
+
+/// Whether the channel is a live public one.
+pub async fn is_public_channel(db: &PgPool, channel_id: &str) -> Result<bool, DbErr> {
+    let found: Option<String> = chat_channels::Entity::find()
+        .select_only()
+        .column(chat_channels::Column::Id)
+        .filter(chat_channels::Column::Id.eq(channel_id))
+        .filter(public_channels())
+        .into_tuple()
+        .one(&orm(db))
+        .await?;
+    Ok(found.is_some())
+}
+
 /// The live channels WeldChat lists for a user, as a condition on
 /// `chat_channels`: every public one, the private channels and direct
 /// messages they are a member of, and the record chats they follow whose

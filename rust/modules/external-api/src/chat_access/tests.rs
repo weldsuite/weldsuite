@@ -1,6 +1,7 @@
 //! WeldChat's objects over `/v1` against the real tenant schema (built from
 //! the journaled migrations by `scripts/rust-test-db.ts`): a person reads and
-//! changes what WeldChat lets them, and a workspace key keeps its scopes.
+//! changes what WeldChat lets them, and a workspace key reaches the public
+//! channels.
 //!
 //! Runs when `WELDSUITE_TEST_TENANT_URL` is set; otherwise it returns early.
 //! The tenant database is shared with other crates' tests, so every row here
@@ -94,6 +95,7 @@ async fn weldchats_rules_hold_over_v1() {
     let app = app(&db);
 
     reading(&app).await;
+    workspace_key(&app).await;
     posting(&app).await;
     send_checks(&app, &db).await;
     editing_and_deleting(&app).await;
@@ -108,17 +110,15 @@ async fn reading(app: &Router) {
     let all = ["ch_ca_dm", "ch_ca_priv", "ch_ca_pub", "ch_ca_rec"];
     let messages = "/chat-messages?search=caq7&limit=200";
     let channels = "/channels?limit=200";
-    // A workspace key is held to its scopes, as before.
-    for caller in [ANN, KEY] {
-        assert_eq!(ids(app, channels, caller, "id").await, all, "{caller:?}");
-        assert_eq!(ids(app, messages, caller, "channelId").await, all);
+    assert_eq!(ids(app, channels, ANN, "id").await, all);
+    assert_eq!(ids(app, messages, ANN, "channelId").await, all);
+    let members = "/channel-members?limit=200";
+    for caller in [BOB, KEY] {
+        assert_eq!(ids(app, channels, caller, "id").await, ["ch_ca_pub"]);
+        for list in [messages, members] {
+            assert_eq!(ids(app, list, caller, "channelId").await, ["ch_ca_pub"]);
+        }
     }
-    assert_eq!(ids(app, channels, BOB, "id").await, ["ch_ca_pub"]);
-    assert_eq!(ids(app, messages, BOB, "channelId").await, ["ch_ca_pub"]);
-    assert_eq!(
-        ids(app, "/channel-members?limit=200", BOB, "channelId").await,
-        ["ch_ca_pub"]
-    );
 
     for channel in ["priv", "dm", "rec"] {
         for path in [
@@ -126,14 +126,83 @@ async fn reading(app: &Router) {
             format!("/chat-messages/msg_ca_{channel}"),
             format!("/channel-members/chm_ca_{channel}_ann"),
         ] {
-            expect(app, "GET", &path, BOB, None, StatusCode::NOT_FOUND).await;
+            for caller in [BOB, KEY] {
+                expect(app, "GET", &path, caller, None, StatusCode::NOT_FOUND).await;
+            }
             expect(app, "GET", &path, ANN, None, StatusCode::OK).await;
-            expect(app, "GET", &path, KEY, None, StatusCode::OK).await;
         }
         for list in ["chat-messages", "channel-members"] {
             let path = format!("/{list}?channelId=ch_ca_{channel}");
-            expect(app, "GET", &path, BOB, None, StatusCode::FORBIDDEN).await;
+            for caller in [BOB, KEY] {
+                expect(app, "GET", &path, caller, None, StatusCode::FORBIDDEN).await;
+            }
             expect(app, "GET", &path, ANN, None, StatusCode::OK).await;
+        }
+    }
+}
+
+/// A workspace key writes in the public channels, and nowhere else.
+async fn workspace_key(app: &Router) {
+    let refused = StatusCode::FORBIDDEN;
+    let edit = json!({ "body": "x", "topic": "x", "isMuted": true, "note": "x", "content": "x" });
+    for channel in ["priv", "dm", "rec"] {
+        for path in [
+            format!("/channels/ch_ca_{channel}"),
+            format!("/chat-messages/msg_ca_{channel}"),
+            format!("/channel-members/chm_ca_{channel}_ann"),
+        ] {
+            for method in ["PATCH", "DELETE"] {
+                expect(app, method, &path, KEY, Some(&edit), StatusCode::NOT_FOUND).await;
+            }
+        }
+        let sent = json!({
+            "channelId": format!("ch_ca_{channel}"), "body": "caq8", "authorId": ANN,
+            "userId": "u_ca_cat",
+        });
+        for list in ["/chat-messages", "/channel-members"] {
+            expect(app, "POST", list, KEY, Some(&sent), refused).await;
+        }
+        // Nor does a row move there.
+        let path = "/chat-messages/msg_ca_pub";
+        let moved = json!({ "channelId": format!("ch_ca_{channel}") });
+        let (_, _) = call(app, "PATCH", path, KEY, Some(&moved)).await;
+        let row = expect(app, "GET", path, KEY, None, StatusCode::OK).await;
+        assert_eq!(row["channelId"], "ch_ca_pub");
+    }
+    let reply = json!({
+        "channelId": "ch_ca_pub", "parentId": "msg_ca_priv", "body": "caq8", "authorId": ANN,
+    });
+    let bad = StatusCode::BAD_REQUEST;
+    expect(app, "POST", "/chat-messages", KEY, Some(&reply), bad).await;
+
+    let private = json!({ "name": "ca key", "type": "private", "createdBy": ANN });
+    expect(app, "POST", "/channels", KEY, Some(&private), refused).await;
+    let public = json!({ "name": "ca key", "createdBy": ANN });
+    let row = expect(
+        app,
+        "POST",
+        "/channels",
+        KEY,
+        Some(&public),
+        StatusCode::CREATED,
+    )
+    .await;
+    let path = format!("/channels/{}", row["id"].as_str().expect("an id"));
+    let topic = json!({ "topic": "ca" });
+    expect(app, "PATCH", &path, KEY, Some(&topic), StatusCode::OK).await;
+    expect(app, "DELETE", &path, KEY, None, StatusCode::NO_CONTENT).await;
+
+    // Bookmarks and drafts are a person's.
+    let sent = json!({ "messageId": "msg_ca_pub", "channelId": "ch_ca_pub", "userId": ANN });
+    for (list, id) in [
+        ("/chat-bookmarks", "cbk_ca_ann"),
+        ("/chat-drafts", "cdft_ca_ann"),
+    ] {
+        expect(app, "GET", list, KEY, None, refused).await;
+        expect(app, "POST", list, KEY, Some(&sent), refused).await;
+        for method in ["GET", "PATCH", "DELETE"] {
+            let path = format!("{list}/{id}");
+            expect(app, method, &path, KEY, Some(&edit), refused).await;
         }
     }
 }

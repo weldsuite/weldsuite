@@ -13,4 +13,6 @@ export const apiErrors: Record<string, string> = {
   'Slow mode is enabled — wait {0}s between messages': 'De langzame modus staat aan: wacht {0} s tussen berichten',
   'This channel is archived': 'Dit kanaal is gearchiveerd',
   'Threads are disabled in this channel': 'Threads zijn uitgeschakeld in dit kanaal',
+  'Bookmarks and drafts are personal: use a personal key': 'Bladwijzers en concepten zijn persoonlijk: gebruik een persoonlijke sleutel',
+  'This key can only use public channels': 'Deze sleutel kan alleen openbare kanalen gebruiken',
 };
