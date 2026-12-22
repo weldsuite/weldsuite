@@ -40,12 +40,12 @@ Enrichment columns fill in missing details for every lead in a list.
 3. Enter a **Column name**, such as Work email.
 4. Choose the **Action**:
    - **Email finder**: looks up a verified work email from the lead's name and company domain.
-   - **Phone finder**: reads the company's own website and picks up a business phone number listed there. It never guesses a number. The lead needs a company domain.
+   - **Phone finder**: reads the company's own website and picks up a business phone number listed there. It never guesses a number and doesn't search the web. The lead needs a company domain.
 5. Click **Create column**.
 
 To fill the column, open the column header menu and choose **Run column…**. Pick **Skip already enriched** to fill only empty cells, or **Run all cells** to look everything up again.
 
-Each cell shows its progress: **Queued**, **Running**, the result, **Nothing found** or **Failed**. Click a result to see it in full and copy it. Use **Edit** or **Delete** in the column header menu to change or remove the column.
+Each cell shows its progress: **Queued**, **Running**, the result, **Nothing found** or **Failed**. An empty phone finder cell says why: **No company domain** or **No number on the website**. Click a result to see it in full and copy it. Use **Edit** or **Delete** in the column header menu to change or remove the column.
 
 These columns don't use your workspace's AI credits.
 

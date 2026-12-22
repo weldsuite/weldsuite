@@ -16,7 +16,6 @@ import {
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
-import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import {
   Select,
@@ -49,11 +48,7 @@ function buildColumnConfig({ actionType, prompt, model, webSearch }: ColumnConfi
     return { type: 'email_finder' as const, provider: 'findymail' as const };
   }
   if (actionType === 'phone_finder') {
-    return {
-      type: 'phone_finder' as const,
-      source: 'website' as const,
-      webSearchFallback: webSearch || undefined,
-    };
+    return { type: 'phone_finder' as const, source: 'website' as const };
   }
   return {
     type: 'ai' as const,
@@ -94,8 +89,6 @@ export function AddColumnDialog({ open, onOpenChange, listId, column }: Readonly
         setPrompt(column.config.prompt ?? '');
         setModel(column.config.model ?? '__default');
         setWebSearch(!!column.config.webSearch);
-      } else if (column.config.type === 'phone_finder') {
-        setWebSearch(!!column.config.webSearchFallback);
       }
     } else {
       setName('');
@@ -200,23 +193,10 @@ export function AddColumnDialog({ open, onOpenChange, listId, column }: Readonly
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {t('welddata.enrich.phoneFinderHint')}
                 </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t('welddata.enrich.phoneFinderNoWebSearch')}
+                </p>
               </div>
-
-              <label className="flex items-start gap-2 rounded-md border p-3 cursor-pointer">
-                <Checkbox
-                  checked={webSearch}
-                  onCheckedChange={(c) => setWebSearch(!!c)}
-                  className="mt-0.5"
-                />
-                <span className="space-y-0.5">
-                  <span className="block text-sm font-medium">
-                    {t('welddata.enrich.phoneFinderWebFallback')}
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
-                    {t('welddata.enrich.phoneFinderWebFallbackHint')}
-                  </span>
-                </span>
-              </label>
             </>
           )}
         </div>
