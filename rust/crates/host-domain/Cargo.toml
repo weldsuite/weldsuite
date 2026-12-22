@@ -1,6 +1,6 @@
 [package]
 name = "weldsuite-host-domain"
-description = "WeldHost's DNS hosting, shared by WeldHost's routes and the public API: the DNS host port and Hetzner's Cloud DNS, writing a zone's records through it and re-syncing the zone, record locks, WeldReach's records, and DNS over HTTPS"
+description = "WeldHost's DNS hosting, shared by WeldHost's routes and the public API: the DNS host port and Hetzner's Cloud DNS, writing a zone's records through it and re-syncing the zone, record locks, WeldMail's and WeldReach's records, and DNS over HTTPS"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,6 +12,7 @@ publish.workspace = true
 weldsuite-db = { workspace = true }
 weldsuite-events = { workspace = true }
 weldsuite-kit = { workspace = true }
+weldsuite-mail-dmarc = { workspace = true }
 weldsuite-doh = { workspace = true }
 weldsuite-ports = { workspace = true }
 futures-util = { workspace = true }

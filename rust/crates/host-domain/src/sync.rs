@@ -16,6 +16,7 @@ use weldsuite_schema::tenant::{dns_records, dns_zones, mail_domains};
 
 use crate::dns_host::{Dns, DnsRecord};
 use crate::js::{as_text, slice_utf16, text};
+use crate::mail_records::serves;
 use crate::now;
 use crate::rows::zone_records;
 
@@ -377,9 +378,6 @@ fn weldmail_reason(purpose: &str, domain: &str) -> String {
         "dkim" => format!(
             "Required by WeldMail (DKIM) on {domain}. Removing it will cause outbound mail to fail authentication."
         ),
-        "dmarc" => format!(
-            "Required by WeldMail (DMARC) on {domain}. Removing it weakens email authentication."
-        ),
         "verification" => format!("Required by WeldMail to verify ownership of {domain}."),
         other => format!("Required by WeldMail ({other}) on {domain}."),
     }
@@ -391,7 +389,21 @@ fn same_lock(a: &Value, b: &Value) -> bool {
         && a.get("purpose") == b.get("purpose")
 }
 
-/// `detectSystemLocksForZone`.
+/// A record WeldMail needs in the zone: its purpose, its value and the lock it
+/// gives the record that serves it.
+struct Needed {
+    purpose: String,
+    value: String,
+    lock: Value,
+}
+
+/// `detectSystemLocksForZone`: locks the records that WeldMail's domains need.
+///
+/// Only the record that does what WeldMail needs is locked, not every record
+/// of its name and type: another provider's MX or SPF record stands in
+/// WeldMail's way, and the user has to be able to change it. DMARC is never
+/// locked: mail flows without it, and tightening its policy (which WeldMail
+/// itself advises, ADR MAIL-015) is an edit.
 pub async fn detect_system_locks(db: &PgPool, zone_id: &str, zone_name: &str) -> Result<(), DbErr> {
     let records = zone_records(db, zone_id).await?;
     let mail_domains: Vec<(String, String, Option<Value>)> = mail_domains::Entity::find()
@@ -402,10 +414,11 @@ pub async fn detect_system_locks(db: &PgPool, zone_id: &str, zone_name: &str) ->
             mail_domains::Column::DnsRecords,
         ])
         .filter(mail_domains::Column::DomainName.eq(zone_name))
+        .filter(mail_domains::Column::DeletedAt.is_null())
         .into_tuple()
         .all(&orm(db))
         .await?;
-    let mut expected: HashMap<String, Vec<Value>> = HashMap::new();
+    let mut expected: HashMap<String, Vec<Needed>> = HashMap::new();
     for (id, domain_name, dns_records) in &mail_domains {
         let list = dns_records
             .as_ref()
@@ -417,21 +430,32 @@ pub async fn detect_system_locks(db: &PgPool, zone_id: &str, zone_name: &str) ->
                 continue;
             };
             let purpose = as_text(purpose);
+            if purpose == "dmarc" {
+                continue;
+            }
             let key = lock_key(&r["type"], &r["name"]);
-            expected.entry(key).or_default().push(json!({
+            let lock = json!({
                 "source": "weldmail",
                 "sourceId": id,
                 "purpose": purpose,
                 "reason": weldmail_reason(&purpose, domain_name),
                 "lockedAt": now(),
-            }));
+            });
+            expected.entry(key).or_default().push(Needed {
+                purpose,
+                value: as_text(&r["value"]),
+                lock,
+            });
         }
     }
     for record in &records {
-        let wanted = expected
+        let wanted: Vec<Value> = expected
             .get(&lock_key(&record["type"], &record["name"]))
-            .cloned()
-            .unwrap_or_default();
+            .into_iter()
+            .flatten()
+            .filter(|needed| serves(&needed.purpose, &needed.value, &as_text(&record["value"])))
+            .map(|needed| needed.lock.clone())
+            .collect();
         let current = record_locks(record.get("metadata"));
         let user: Vec<Value> = current
             .iter()

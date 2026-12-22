@@ -59,7 +59,7 @@ pub struct MailState {
     pub jobs: Option<Arc<dyn DynJobs>>,
     /// System mail (`@weldsuite/emails`): the staff alerts.
     pub system_mail: Option<Arc<dyn DynSystemMail>>,
-    /// Third-party HTTP (one-click unsubscribe requests).
+    /// Third-party HTTP (one-click unsubscribe requests, WeldHost's DNS host).
     pub http: Option<OutboundHttp>,
     /// DNS-over-HTTPS for the recipients' MX lookup.
     pub doh: Option<Arc<dyn DnsOverHttps>>,
@@ -113,6 +113,9 @@ pub fn env_from_process() -> HashMap<String, String> {
         "ENVIRONMENT",
         "R2_PUBLIC_URL",
         "WELDMAIL_DOMAIN",
+        // WeldHost's DNS host: a mail domain's records are written there.
+        "HETZNER_DNS_API_TOKEN",
+        "WELDHOST_NAMESERVERS",
     ]
     .into_iter()
     .filter_map(|name| {
