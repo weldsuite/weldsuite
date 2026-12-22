@@ -240,7 +240,8 @@ async fn dispatch_assigned_issue(ctx: &EventContext<'_>) {
     let Ok(Some(agent)) = get_agent(ctx.db, agent_id).await else {
         return;
     };
-    if agent["status"] != "active" {
+    // Only its owner gives a connected agent work, in chat.
+    if agent["status"] != "active" || crate::connected::is_connected(&agent) {
         return;
     }
     if !member_can_use_agent(ctx.db, &agent, &ctx.message.user_id).await {

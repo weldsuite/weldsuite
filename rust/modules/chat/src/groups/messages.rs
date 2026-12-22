@@ -238,6 +238,7 @@ fn message_input(data: &Map<String, Value>) -> PostInput {
         metadata: data.get("metadata").cloned().filter(|m| !m.is_null()),
         reply_to_id: text("replyToId"),
         reply_mention: data.get("replyMention").and_then(Value::as_bool),
+        from_api: false,
     }
 }
 

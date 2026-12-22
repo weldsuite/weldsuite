@@ -48,6 +48,10 @@ export interface RequestOptions {
   body?: unknown;
   /** Multipart body — sent as-is (fetch sets the boundary header). */
   form?: FormData;
+  /** Give up after this long. */
+  timeoutMs?: number;
+  /** Give up when aborted. */
+  signal?: AbortSignal;
 }
 
 /**
@@ -72,9 +76,18 @@ export async function apiRequest<T>(
     body = JSON.stringify(options.body);
   }
 
+  const signals: AbortSignal[] = [];
+  if (options.signal) signals.push(options.signal);
+  if (options.timeoutMs !== undefined) signals.push(AbortSignal.timeout(options.timeoutMs));
+
   let response: Response;
   try {
-    response = await fetch(`${config.apiUrl}${path}`, { method, headers, body });
+    response = await fetch(`${config.apiUrl}${path}`, {
+      method,
+      headers,
+      body,
+      ...(signals.length > 0 ? { signal: AbortSignal.any(signals) } : {}),
+    });
   } catch (cause) {
     const detail = cause instanceof Error ? cause.message : String(cause);
     throw new CliError(`Could not reach ${config.apiUrl} — ${detail}\nCheck WELD_API_URL and your network.`);

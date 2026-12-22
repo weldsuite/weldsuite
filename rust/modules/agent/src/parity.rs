@@ -541,6 +541,9 @@ pub(crate) async fn routines_create(
     if let Err(r) = agent_guard(&caller, &agent_id, Mode::Edit).await {
         return r;
     }
+    if let Err(r) = crate::agent_routes::runs_here(&caller, &agent_id).await {
+        return r;
+    }
     let routine = create_routine(
         &caller.db,
         NewRoutine {
@@ -1137,7 +1140,8 @@ pub(crate) async fn templates_install(
         // Templates exported before agents ran on Claude carry other model ids.
         let model = payload["modelId"]
             .as_str()
-            .filter(|m| !m.is_empty())
+            // A connected agent's template is an ordinary agent.
+            .filter(|m| !m.is_empty() && *m != crate::connected::CONNECTED_MODEL)
             .map(str::to_owned);
         let model = template_model(state.global, model);
         let name = data.2.clone().unwrap_or_else(|| {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, Terminal } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import type { WorkspaceAgent } from '@weldsuite/app-api-client/schemas/workspace-agents';
@@ -10,6 +10,7 @@ import { getTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useRouter } from '@/lib/router';
 import { AgentAvatar } from './agent-avatar';
+import { ConnectClaudeCodeDialog } from './connect-claude-code';
 import { agentBadge, agentNeedsSetup, type AgentBadge } from './agent-state';
 
 /** More agents than this and the overview gets a search box. */
@@ -31,10 +32,15 @@ function StatusBadge({ agent }: Readonly<{ agent: WorkspaceAgent }>) {
   );
 }
 
+function previewOf(agent: WorkspaceAgent): string {
+  const t = getTranslations('common').agents;
+  if (agent.connected) return t.connected.ready;
+  return agentNeedsSetup(agent) ? '' : t.list.readyPreview;
+}
+
 function AgentCard({ agent }: Readonly<{ agent: WorkspaceAgent }>) {
-  const t = getTranslations('common').agents.list;
   const router = useRouter();
-  const description = agent.description?.trim() || (agentNeedsSetup(agent) ? '' : t.readyPreview);
+  const description = agent.description?.trim() || previewOf(agent);
   return (
     <button
       type="button"
@@ -84,6 +90,7 @@ interface AgentOverviewProps {
 export function AgentOverview({ agents, loading, creating, canCreate, onCreate }: Readonly<AgentOverviewProps>) {
   const t = getTranslations('common').agents;
   const [search, setSearch] = useState('');
+  const [connecting, setConnecting] = useState(false);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -105,6 +112,13 @@ export function AgentOverview({ agents, loading, creating, canCreate, onCreate }
             {t.list.emptyAction}
           </Button>
         )}
+        {canCreate && (
+          <Button variant="outline" className="gap-1.5" onClick={() => setConnecting(true)}>
+            <Terminal className="h-4 w-4" />
+            {t.connected.button}
+          </Button>
+        )}
+        <ConnectClaudeCodeDialog open={connecting} onOpenChange={setConnecting} />
       </div>
     );
   }
@@ -118,10 +132,16 @@ export function AgentOverview({ agents, loading, creating, canCreate, onCreate }
             <p className="mt-0.5 text-sm text-muted-foreground">{t.list.overviewHint}</p>
           </div>
           {canCreate && (
-            <Button size="sm" className="gap-1.5" disabled={creating} onClick={onCreate}>
-              <Plus className="h-4 w-4" />
-              {t.list.createAgent}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setConnecting(true)}>
+                <Terminal className="h-4 w-4" />
+                {t.connected.button}
+              </Button>
+              <Button size="sm" className="gap-1.5" disabled={creating} onClick={onCreate}>
+                <Plus className="h-4 w-4" />
+                {t.list.createAgent}
+              </Button>
+            </div>
           )}
         </div>
 
@@ -149,6 +169,7 @@ export function AgentOverview({ agents, loading, creating, canCreate, onCreate }
           </div>
         )}
       </div>
+      <ConnectClaudeCodeDialog open={connecting} onOpenChange={setConnecting} />
     </div>
   );
 }

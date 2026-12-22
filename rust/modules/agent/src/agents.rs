@@ -94,6 +94,7 @@ fn serialize_row(row: &Value) -> Value {
         "status": pick("status"),
         "systemPrompt": pick("systemPrompt"),
         "modelId": pick("modelId"),
+        "connected": row["modelId"] == crate::connected::CONNECTED_MODEL,
         "temperature": pick("temperature"),
         "maxTokens": pick("maxTokens"),
         "permissions": list("permissions"),
@@ -177,6 +178,8 @@ pub struct CreateAgent {
     pub default_model: String,
     /// `draft` when not given: an agent still to be set up.
     pub status: Option<String>,
+    /// `workspace` when not given.
+    pub visibility: Option<String>,
 }
 
 /// `createAgent(db, input)`: an agent (a draft unless a status is given),
@@ -205,7 +208,7 @@ pub async fn create_agent(db: &PgPool, input: CreateAgent) -> Result<Value, DbEr
         max_total_tokens: Set(int4(input.max_total_tokens.unwrap_or(20000))?),
         created_by: Set(input.created_by.clone()),
         owner_id: Set(input.created_by),
-        visibility: Set("workspace".to_owned()),
+        visibility: Set(input.visibility.unwrap_or_else(|| "workspace".to_owned())),
         created_at: Set(now),
         updated_at: Set(now),
         ..Default::default()
@@ -412,7 +415,7 @@ pub async fn check_subagents(
 }
 
 /// `getSubagents(db, subagentIds)`: the sub-agents an agent may delegate to
-/// (deleted ones dropped).
+/// (deleted ones dropped, and connected ones, which run no model here).
 ///
 /// # Errors
 ///
@@ -424,6 +427,7 @@ pub async fn get_subagents(db: &PgPool, subagent_ids: &[String]) -> Result<Vec<V
     Ok(agents::Entity::find()
         .filter(Column::Id.is_in(subagent_ids.iter().map(String::as_str)))
         .filter(Column::DeletedAt.is_null())
+        .filter(Column::ModelId.ne(crate::connected::CONNECTED_MODEL))
         .all(&orm(db))
         .await?
         .into_iter()

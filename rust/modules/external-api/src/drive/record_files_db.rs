@@ -164,6 +164,7 @@ fn app(db: &PgPool) -> Router {
         mail: MailBindings::default(),
         panel: None,
         record_chats: None,
+        agent_bridge: None,
         collab: None,
         http: None,
     };

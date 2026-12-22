@@ -101,12 +101,14 @@ weld app oauth [--create|--rotate|--show] [--code <code>]
 weld app delete [--code <code>] [--yes]
 weld skill install [--force]
 weld storefront deploy [--dir <dist>] [--prod] [--skip-build] [--config <file>]
+weld agent connect [dir] [--name <name>] [--permission-mode <mode>] [--no-worktree]
+                   [--worktrees <dir>] [--parallel <n>] [--model <model>] [--claude <path>]
 weld --help | --version
 ```
 
 | Command | Purpose |
 | --- | --- |
-| `login` | Browser device-code flow on the platform's `/cli-auth` page; mints a personal key with `user-apps:manage`. |
+| `login` | Browser device-code flow on the platform's `/cli-auth` page; mints a personal key with `user-apps:manage` and `agents:connect`. |
 | `logout` | Delete the local credentials file. |
 | `whoami` | Print the active identity; `--check` pings the API. |
 | `app init` | Scaffold a Vite + React app wired to `@weldsuite/app-sdk`. |
@@ -122,6 +124,39 @@ weld --help | --version
 | `app delete` | Soft-delete the app (refused while other workspaces still install it). |
 | `skill install` | Drop the `weldsuite-app` skill + CLAUDE.md snippet into `.claude/`. |
 | `storefront deploy` | Build a shop you made yourself and upload its static output to WeldCommerce's hosting; `--prod` makes it live. See below. |
+| `agent connect` | Use Claude Code on this computer from WeldChat, as your own agent. See below. |
+
+## Your own Claude Code in WeldChat
+
+`weld agent connect` connects a folder on your computer to an agent of your own
+in WeldSuite. Mention it in a chat, or in the chat of a task, and Claude Code
+does the work here; the replies are posted as the agent, not as you.
+
+```bash
+weld login                  # again, when you last did it with a version before 0.5.0
+cd my-repository
+weld agent connect
+```
+
+Keep the command running; Ctrl+C disconnects. It only makes outgoing requests,
+so no port is opened.
+
+- **One session per chat.** Every chat has its own Claude Code session, which
+  later messages continue. In a Git repository each chat also gets its own
+  worktree and branch (`weld/<chat>`), next to the repository;
+  `--no-worktree` works in the folder itself.
+- **Only you give it work**, by writing in WeldChat. Messages of colleagues, and
+  messages sent through the API or an MCP client with your account, are refused.
+- **Permission is asked in the chat.** Approve or reject with the buttons, or
+  answer `approve` or `reject`. `stop` interrupts it. What your own Claude Code
+  settings allow without asking is not asked in the chat either.
+- `--permission-mode` is `acceptEdits` in a chat's own worktree and `manual`
+  otherwise. `bypassPermissions` is refused.
+- What it reads and writes in the chat, the commands it asks about included, is
+  visible to everyone in that chat.
+
+It needs Claude Code installed and signed in on this computer, and the
+permissions to use and create WeldAgent agents.
 
 ## Hosting a shop you build (WeldCommerce)
 

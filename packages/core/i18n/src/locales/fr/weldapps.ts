@@ -202,7 +202,7 @@ export const weldapps = {
     pageTitle: 'Connexion à Weld CLI',
     title: 'Connectez-vous à Weld CLI',
     description:
-      "Vérifiez que ce code correspond à celui de votre terminal, puis autorisez. La CLI reçoit une clé d'API personnelle pour cet espace de travail, qui ne peut gérer que vos apps.",
+      'Vérifiez que ce code correspond à celui de votre terminal, puis autorisez. La CLI reçoit une clé d’API personnelle pour cet espace de travail, qui peut gérer vos apps et connecter Claude Code sur votre ordinateur en tant qu’agent personnel.',
     codeLabel: 'Code de votre terminal',
     codeHint: 'Il ressemble à ABCD-EF12 et expire au bout de dix minutes.',
     workspaceLabel: 'Espace de travail',

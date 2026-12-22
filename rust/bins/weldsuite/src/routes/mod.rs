@@ -887,6 +887,7 @@ pub(crate) fn agent_state(state: &AppState) -> weldsuite_agent::AgentState {
         // Push for room replies ("replied to you", mentions) and the
         // ticket tools' notices.
         push_http: shared_outbound(),
+        cache: state.infra.cache.clone(),
     }
 }
 
@@ -3499,6 +3500,9 @@ fn external_api_state(state: &AppState) -> weldsuite_external_api::ExternalApiSt
         // `/v1/record-chats`: WeldChat's record-chat routes, run in process
         // where WeldChat is served ([`record_chats_api`]).
         record_chats: record_chats_api(state),
+        // `/v1/agent-bridge`: what `weld agent connect` calls, run in
+        // process where WeldAgent is served ([`agent_bridge_api`]).
+        agent_bridge: agent_bridge_api(state),
         // WeldKnow's live rooms, reset when `/v1` replaces a page's content.
         collab: crate::collab::rooms(state),
         // WeldHost's DNS host, which `/v1`'s DNS record writes go to.
@@ -3513,6 +3517,13 @@ fn external_api_state(state: &AppState) -> weldsuite_external_api::ExternalApiSt
 fn record_chats_api(state: &AppState) -> Option<Router> {
     mounts("chat")
         .then(|| weldsuite_chat::record_chats_v1_router(chat_state(state), &state.permissions))
+}
+
+/// The bridge of connected agents for the public API's `/v1/agent-bridge`
+/// (`weldsuite_agent::bridge_router`), handed over as [`panel_read_api`] is.
+/// Never on the listener. `None` where WeldAgent is not served.
+fn agent_bridge_api(state: &AppState) -> Option<Router> {
+    mounts("agent").then(|| weldsuite_agent::bridge_router(agent_state(state), &state.permissions))
 }
 
 /// WeldPanel's read API (`/internal/panel/v1/:workspaceId/*`) for the

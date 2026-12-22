@@ -1,6 +1,7 @@
 import { Bot } from 'lucide-react';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import type { UpdateMergeIssueInput } from '@weldsuite/app-api-client/schemas/weldmerge';
+import { runsHere } from '@/app/agents/components/agent-state';
 import { useAgents } from '@/hooks/queries/use-agent-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useMergeMembers } from '../lib/use-members';
@@ -23,7 +24,7 @@ export function IssueAssigneeSelect({
   const ta = t.weldmerge.across.issue.agent;
   const { members } = useMergeMembers();
   const agents = useAgents({ status: 'active' });
-  const agentRows = agents.data ?? [];
+  const agentRows = (agents.data ?? []).filter(runsHere);
 
   const current = assigneeValue(issue);
   // An assigned agent that is no longer active (paused, deleted) still has to show.

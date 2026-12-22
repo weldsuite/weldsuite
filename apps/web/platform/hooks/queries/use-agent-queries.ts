@@ -6,6 +6,7 @@ import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { useIdleAwareRefetchInterval } from '@/hooks/use-user-idle';
 import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 import { runsPollInterval, runsWatchAtom } from './agent-runs-watch';
 import type {
@@ -24,6 +25,7 @@ export const agentKeys = {
   all: AGENT_ROOT,
   list: (filters?: { status?: string }) => [...AGENT_ROOT, 'list', filters] as const,
   detail: (id: string) => [...AGENT_ROOT, 'detail', id] as const,
+  connection: (id: string) => [...AGENT_ROOT, 'connection', id] as const,
   runs: (agentId: string) => [...AGENT_ROOT, 'runs', agentId] as const,
   tools: [...AGENT_ROOT, 'tools'] as const,
   grantable: [...AGENT_ROOT, 'grantable'] as const,
@@ -67,6 +69,21 @@ export function useAgent(id: string) {
       };
     },
     enabled: !!id,
+  });
+}
+
+/** How often an open page checks whether a connected agent's computer is there. */
+const CONNECTION_POLL_MS = 15_000;
+
+/** Whether a connected agent's computer is there, kept fresh while its page is open. */
+export function useAgentConnection(id: string) {
+  const api = useAppApi();
+  const queryKey = agentKeys.connection(id);
+  const refetchInterval = useIdleAwareRefetchInterval(queryKey, CONNECTION_POLL_MS);
+  return useQuery({
+    queryKey,
+    queryFn: async () => (await api.workspaceAgents.get(id)).data?.connection ?? null,
+    refetchInterval,
   });
 }
 

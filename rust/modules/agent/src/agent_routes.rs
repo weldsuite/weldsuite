@@ -24,6 +24,7 @@ use crate::agents::{
     CreateAgent, GLOBAL_MODELS, UpdateAgent, check_subagents, create_agent, delete_agent,
     get_agent, get_subagents, goes_live_on_setup, list_agent_runs, list_agents, update_agent,
 };
+use crate::connected::{CONNECTED_MODEL, is_connected, mark_offline, online, wake};
 use crate::grants::{grantable_agent_permissions, granter_holds};
 use crate::run::{RunParams, TriggerType, run_agent};
 use crate::subscriptions::live_subscriptions;
@@ -120,6 +121,17 @@ pub(crate) async fn agent_guard(
     mode: Mode,
 ) -> Result<(), Response> {
     resolve_agent(caller, agent_id, mode).await.map(|_| ())
+}
+
+/// Refuses a connected agent what would run its model here (a routine).
+pub(crate) async fn runs_here(caller: &Caller, agent_id: &str) -> Result<(), Response> {
+    match get_agent(&caller.db, agent_id).await {
+        Ok(Some(agent)) if is_connected(&agent) => {
+            Err(crate::connected::runs_elsewhere().into_response())
+        }
+        Ok(_) => Ok(()),
+        Err(error) => Err(failed(&error, CONTEXT, "Failed to load the agent")),
+    }
 }
 
 /// Permissions in `requested` that the caller does not hold
@@ -313,6 +325,9 @@ pub(crate) async fn create(
         Ok(data) => data,
         Err(response) => return response,
     };
+    if data.model_id.as_deref() == Some(CONNECTED_MODEL) {
+        return only_the_cli_connects();
+    }
     let denied = ungrantable(&caller, data.permissions.as_deref(), &[]);
     if !denied.is_empty() {
         return cannot_grant(&denied);
@@ -357,6 +372,7 @@ pub(crate) async fn create(
         created_by: Some(caller.user_id.clone()),
         default_model: state.default_model.clone(),
         status: goes_live.then(|| "active".to_owned()),
+        visibility: None,
     };
     match create_agent(&caller.db, input).await {
         Ok(agent) => {
@@ -369,10 +385,46 @@ pub(crate) async fn create(
     }
 }
 
+fn only_the_cli_connects() -> Response {
+    ApiError::bad_request("Connect Claude Code with weld agent connect").into_response()
+}
+
+/// `PATCH /agents/:id` of a connected agent: what it is called and whether it
+/// takes work. It has no model, instructions or grants here to change, so
+/// those are left as they are.
+async fn update_connected(
+    state: &AgentState,
+    caller: &Caller,
+    agent: &Value,
+    viewer: &AgentViewer,
+    data: AgentInput,
+) -> Response {
+    let id = agent["id"].as_str().unwrap_or_default();
+    let patch = UpdateAgent {
+        name: data.name,
+        description: data.description,
+        icon: data.icon,
+        status: data.status,
+        ..UpdateAgent::default()
+    };
+    match update_agent(&caller.db, id, patch).await {
+        Ok(Some(updated)) => {
+            wake(state.cache.as_ref(), id).await;
+            Data(with_capabilities(&updated, viewer)).into_response()
+        }
+        Ok(None) => not_found(),
+        Err(error) => failed(&error, CONTEXT, "Failed to update agent"),
+    }
+}
+
 // ── GET /:id ────────────────────────────────────────────────────────────────
 
 /// `GET /agents/:id`: the agent plus what the Access tab needs.
-pub(crate) async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
+pub(crate) async fn detail(
+    State(state): State<AgentState>,
+    caller: Caller,
+    Path(id): Path<String>,
+) -> Response {
     let (agent, viewer) = match resolve_agent(&caller, &id, Mode::Access).await {
         Ok(found) => found,
         Err(response) => return response,
@@ -394,6 +446,15 @@ pub(crate) async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
         // Permission keys some platform tool needs: a grant outside this list
         // gives the agent no data tool.
         map.insert("toolPermissions".into(), json!(list_tool_permissions()));
+        if is_connected(&agent) {
+            let computer = online(state.cache.as_ref(), &id).await;
+            let own = agent["ownerId"].as_str() == Some(caller.user_id.as_str());
+            map.insert(
+                "connection".into(),
+                // Which computer it is, is the owner's business.
+                json!({ "online": computer.is_some(), "computer": computer.filter(|_| own) }),
+            );
+        }
     }
     Data(out).into_response()
 }
@@ -416,6 +477,12 @@ pub(crate) async fn update(
         Ok(found) => found,
         Err(response) => return response,
     };
+    if is_connected(&existing) {
+        return update_connected(&state, &caller, &existing, &viewer, data).await;
+    }
+    if data.model_id.as_deref() == Some(CONNECTED_MODEL) {
+        return only_the_cli_connects();
+    }
     let denied = ungrantable(
         &caller,
         data.permissions.as_deref(),
@@ -483,6 +550,7 @@ pub(crate) async fn update(
 
 /// `PUT /agents/:id/access`: owner, visibility and members.
 pub(crate) async fn set_access(
+    State(state): State<AgentState>,
     caller: Caller,
     Path(id): Path<String>,
     headers: HeaderMap,
@@ -519,7 +587,7 @@ pub(crate) async fn set_access(
         Ok(data) => data,
         Err(response) => return response,
     };
-    let (_, viewer) = match resolve_agent(&caller, &id, Mode::Edit).await {
+    let (existing, viewer) = match resolve_agent(&caller, &id, Mode::Edit).await {
         Ok(found) => found,
         Err(response) => return response,
     };
@@ -546,6 +614,10 @@ pub(crate) async fn set_access(
     .await;
     match result {
         Ok(Some((agent, member_ids))) => {
+            if is_connected(&existing) {
+                // A bridge that no longer runs for the owner is cut off now.
+                wake(state.cache.as_ref(), &id).await;
+            }
             let mut out = with_capabilities(&agent, &viewer);
             if let Some(map) = out.as_object_mut() {
                 map.insert("memberIds".into(), json!(member_ids));
@@ -686,6 +758,13 @@ pub(crate) async fn remove(
     match delete_agent(&caller.db, agent_id).await {
         Ok(true) => {
             reindex_routines(&state, &caller).await;
+            if is_connected(&agent) {
+                if let Some(cache) = &state.cache {
+                    mark_offline(cache.as_ref(), agent_id).await;
+                }
+                // The bridge's waiting call learns the agent is gone.
+                wake(state.cache.as_ref(), agent_id).await;
+            }
             NoContent.into_response()
         }
         Ok(false) => not_found(),
@@ -708,11 +787,16 @@ pub(crate) async fn activate(
         Err(response) => return response,
     };
     let agent_id = agent["id"].as_str().unwrap_or_default();
-    let subscriptions = live_subscriptions(
-        &strings(&agent, "enabledTools"),
-        &strings(&agent, "eventSubscriptions"),
-        agent["systemPrompt"].as_str().unwrap_or_default(),
-    );
+    // No event reaches a connected agent: its owner gives it work in chat.
+    let subscriptions = if is_connected(&agent) {
+        Vec::new()
+    } else {
+        live_subscriptions(
+            &strings(&agent, "enabledTools"),
+            &strings(&agent, "eventSubscriptions"),
+            agent["systemPrompt"].as_str().unwrap_or_default(),
+        )
+    };
     let patch = UpdateAgent {
         status: Some("active".to_owned()),
         event_subscriptions: Some(subscriptions),
@@ -721,6 +805,9 @@ pub(crate) async fn activate(
     match update_agent(&caller.db, agent_id, patch).await {
         Ok(Some(updated)) => {
             reindex_routines(&state, &caller).await;
+            if is_connected(&updated) {
+                wake(state.cache.as_ref(), agent_id).await;
+            }
             Data(with_capabilities(&updated, &viewer)).into_response()
         }
         // `success(c, agent ? … : agent)`: a vanished agent answers `{ data: null }`.
@@ -747,6 +834,9 @@ pub(crate) async fn pause(
     match update_agent(&caller.db, agent_id, patch).await {
         Ok(Some(updated)) => {
             reindex_routines(&state, &caller).await;
+            if is_connected(&updated) {
+                wake(state.cache.as_ref(), agent_id).await;
+            }
             Data(with_capabilities(&updated, &viewer)).into_response()
         }
         Ok(None) => not_found(),
@@ -878,6 +968,7 @@ mod edition_tests {
             master: None,
             realtime: None,
             push_http: None,
+            cache: None,
         }
     }
 

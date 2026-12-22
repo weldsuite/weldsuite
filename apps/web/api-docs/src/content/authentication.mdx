@@ -216,6 +216,10 @@ WeldBooks is read-only through the API, apart from accounting contacts.
 
 - `user-apps:manage`, the developer API the `weld` CLI uses to create apps, upload versions and run dev sessions, and app storage reached with an API key. See [Apps](/user-apps) and [App tokens](/app-tokens)
 
+### WeldAgent
+
+- `agents:connect`, what `weld agent connect` uses to connect Claude Code on your computer as your own agent. Only a personal key works, and only when it names this scope: `*` does not include it. `weld login` creates such a key
+
 ### Workspace
 
 - `settings:read`, read-only; the workspace's settings
