@@ -226,7 +226,9 @@ export function useVoipCallTranscription(callId: string, enabled = true) {
     },
     enabled: !!callId && enabled,
   });
-}/** `PUT /api/calls/:id`: links a call to a WeldCRM person or company. */
+}
+
+/** `PUT /api/calls/:id`: links a call to a WeldCRM person or company. */
 export function useLinkVoipCall() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();
@@ -236,7 +238,7 @@ export function useLinkVoipCall() {
       return client.put<unknown>(`/calls/${callId}`, links);
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: voipCallKeys.all });
+      void qc.invalidateQueries({ queryKey: voipCallKeys.all });
     },
   });
 }

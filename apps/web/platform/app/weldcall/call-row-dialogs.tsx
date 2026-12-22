@@ -22,6 +22,15 @@ export function hasCallRecording(call: VoipCall): boolean {
   return !!(call.recordingStorageUrl || call.recordingStorageKey);
 }
 
+function RecordingPlayer({ url, failed }: Readonly<{ url?: string; failed: boolean }>) {
+  const t = getTranslations('weldmeet').weldcall.callHistory.recordingDialog;
+  if (url) {
+    // A phone recording has no caption track; the call page holds the transcript.
+    return <audio src={url} controls autoPlay className="w-full" aria-label={t.title} />;
+  }
+  return failed ? <InlineError>{t.failed}</InlineError> : <InlineSpinner />;
+}
+
 export function CallRecordingDialog({ call, onClose }: Readonly<{ call: VoipCall; onClose: () => void }>) {
   const t = getTranslations('weldmeet').weldcall.callHistory.recordingDialog;
   // A Telnyx recording is a URL on the row; one in WeldSuite's own storage
@@ -36,14 +45,7 @@ export function CallRecordingDialog({ call, onClose }: Readonly<{ call: VoipCall
           <DialogTitle>{t.title}</DialogTitle>
           <DialogDescription>{call.direction === 'inbound' ? call.fromNumber : call.toNumber}</DialogDescription>
         </DialogHeader>
-        {url ? (
-          // A phone recording has no caption track; the call page holds the transcript.
-          <audio src={url} controls autoPlay className="w-full" aria-label={t.title} />
-        ) : link.isError ? (
-          <InlineError>{t.failed}</InlineError>
-        ) : (
-          <InlineSpinner />
-        )}
+        <RecordingPlayer url={url} failed={link.isError} />
       </DialogContent>
     </Dialog>
   );
