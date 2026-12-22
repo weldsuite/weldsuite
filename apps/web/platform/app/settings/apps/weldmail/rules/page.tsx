@@ -26,6 +26,39 @@ import { SettingsTabListSkeleton } from '../../skeletons';
 import { RuleDialog } from './rule-dialog';
 import { newRuleDraft, ruleDraftOf, type RuleDraft } from './rule-form';
 
+/** A rule's name, and what it does in words. */
+function RuleCell({ rule }: Readonly<{ rule: MailRuleRow }>) {
+  const { t } = useI18n();
+  const strings = t.mail.settingsRules;
+  const fieldNames: Record<string, string> = strings.fields;
+  const operatorNames: Record<string, string> = strings.operators;
+  const actionNames: Record<string, string> = strings.actions;
+
+  const conditions = rule.conditions
+    .map((c) =>
+      [fieldNames[c.field] ?? c.field, operatorNames[c.operator] ?? c.operator, [c.value].flat().join(',')]
+        .filter(Boolean)
+        .join(' '),
+    )
+    .join(rule.matchType === 'any' ? ` ${strings.or} ` : ` ${strings.and} `);
+  const actions = ruleDraftOf(rule)
+    .actions.map((a) => [actionNames[a.choice] ?? a.choice, a.label].filter(Boolean).join(' '))
+    .join(', ');
+
+  return (
+    <div className="min-w-0 flex-1">
+      <div className="truncate text-sm font-medium">{rule.name}</div>
+      <div className="truncate text-sm text-muted-foreground">{`${conditions} → ${actions}`}</div>
+    </div>
+  );
+}
+
+function ruleColumns(header: string): ListTableColumn<MailRuleRow>[] {
+  return [
+    { id: 'name', header, width: 'min-w-0 flex-1', cell: (rule) => <RuleCell rule={rule} /> },
+  ];
+}
+
 /**
  * WeldMail settings → Rules: the filters applied to a mailbox's incoming mail.
  */
@@ -73,42 +106,6 @@ export default function MailRulesSettingsPage() {
     );
   }
 
-  const fieldNames: Record<string, string> = strings.fields;
-  const operatorNames: Record<string, string> = strings.operators;
-  const actionNames: Record<string, string> = strings.actions;
-
-  const summary = (rule: MailRuleRow): string => {
-    const conditions = rule.conditions
-      .map((c) =>
-        [
-          fieldNames[c.field] ?? c.field,
-          operatorNames[c.operator] ?? c.operator,
-          [c.value].flat().join(','),
-        ]
-          .filter(Boolean)
-          .join(' '),
-      )
-      .join(rule.matchType === 'any' ? ` ${strings.or} ` : ` ${strings.and} `);
-    const actions = ruleDraftOf(rule)
-      .actions.map((a) => [actionNames[a.choice] ?? a.choice, a.label].filter(Boolean).join(' '))
-      .join(', ');
-    return `${conditions} → ${actions}`;
-  };
-
-  const columns: ListTableColumn<MailRuleRow>[] = [
-    {
-      id: 'name',
-      header: strings.name,
-      width: 'min-w-0 flex-1',
-      cell: (rule) => (
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-medium">{rule.name}</div>
-          <div className="truncate text-sm text-muted-foreground">{summary(rule)}</div>
-        </div>
-      ),
-    },
-  ];
-
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">{strings.description}</p>
@@ -132,7 +129,7 @@ export default function MailRulesSettingsPage() {
       </div>
 
       <ListTable
-        columns={columns}
+        columns={ruleColumns(strings.name)}
         data={rulesData?.data ?? []}
         rowKey={(rule) => rule.id}
         className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"

@@ -135,7 +135,7 @@ function actionOf({ choice, label, original }: ActionDraft): MailRuleAction {
   if (choice === 'trash') return { type: 'move_to_folder', labelId: 'TRASH' };
   if (needsLabel(choice)) return { type: choice, labelId: label };
   // An untouched action keeps what else it holds (an address, a template).
-  if (original && original.type === choice) {
+  if (original?.type === choice) {
     const { labelId, folderId, templateId, ...rest } = original;
     return {
       ...rest,

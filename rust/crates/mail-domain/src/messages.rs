@@ -1155,19 +1155,25 @@ pub async fn change_message_labels(
     add: bool,
     now: OffsetDateTime,
 ) -> Result<Option<Vec<String>>, DbErr> {
-    let existing: Option<(Option<Value>, String)> = mail_messages::Entity::find()
-        .select_only()
-        .columns([Column::Labels, Column::AccountId])
-        .filter(Column::Id.eq(id))
-        .filter(Column::DeletedAt.is_null())
-        .into_tuple()
-        .one(&orm(db))
-        .await?;
-    let Some((current, account)) = existing else {
+    let account: Option<String> = live_message_column(db, id, Column::AccountId).await?;
+    let Some(account) = account else {
         return Ok(None);
     };
-    let labels = canonical_label_names(db, &account, raw).await?;
+    let mut labels = canonical_label_names(db, &account, raw).await?;
+    // Muting one message mutes its whole thread, and moves it. Before the
+    // labels are read: unmuting finds the mail to bring back by its label.
+    if labels.iter().any(|l| l == labels::MUTED) {
+        labels::set_thread_muted(db, &[id.to_owned()], add, now).await?;
+        labels.retain(|l| l != labels::MUTED);
+    }
+    let current: Option<Option<Value>> = live_message_column(db, id, Column::Labels).await?;
+    let Some(current) = current else {
+        return Ok(None);
+    };
     let current = labels_of(current.as_ref());
+    if labels.is_empty() {
+        return Ok(Some(current));
+    }
     let next = if add {
         add_labels(&current, &labels)
     } else {
@@ -1179,12 +1185,6 @@ pub async fn change_message_labels(
     let update = labels::with_flags(update, flags)
         .col_expr(Column::UpdatedAt, Expr::value(utc_timestamp(now)));
     update_message(db, id, update).await?;
-    // Muting one message mutes its whole thread, and moves it.
-    if labels.iter().any(|l| l == labels::MUTED) {
-        labels::set_thread_muted(db, &[id.to_owned()], add, now).await?;
-        let after: Option<Option<Value>> = live_message_column(db, id, Column::Labels).await?;
-        return Ok(after.map(|l| labels_of(l.as_ref())));
-    }
     Ok(Some(next))
 }
 

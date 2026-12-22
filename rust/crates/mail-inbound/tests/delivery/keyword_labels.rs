@@ -4,15 +4,8 @@
 //! Needs `WELDSUITE_TEST_MASTER_URL` and `WELDSUITE_TEST_TENANT_URL`
 //! (`scripts/rust-test-db.ts`); skipped without them.
 
-#![allow(
-    clippy::disallowed_methods,
-    reason = "test fixtures are written in SQL"
-)]
-
-mod support;
-
+use crate::support::{Mailbox, message};
 use serde_json::json;
-use support::{Mailbox, message};
 
 #[tokio::test]
 async fn keywords_label_incoming_mail_without_ai() {

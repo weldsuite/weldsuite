@@ -32,7 +32,7 @@ async fn exec(db: &PgPool, statement: &str) {
 
 /// A message from `billing@supplier-<name>.test` to the mailbox, with
 /// `headers` added.
-pub fn message(name: &str, id: &str, subject: &str, headers: &[&str]) -> String {
+pub(crate) fn message(name: &str, id: &str, subject: &str, headers: &[&str]) -> String {
     let mut lines = vec![
         format!("From: Billing <billing@supplier-{}.test>", short(name)),
         format!("To: inbox@mailin-{name}.test"),
@@ -55,10 +55,10 @@ fn short(name: &str) -> &str {
     if name == "keywords" { "kw" } else { name }
 }
 
-pub struct Mailbox {
+pub(crate) struct Mailbox {
     name: String,
-    pub tenant: PgPool,
-    pub realtime: Arc<RecordingRealtime>,
+    pub(crate) tenant: PgPool,
+    pub(crate) realtime: Arc<RecordingRealtime>,
     spool: Arc<MemoryFileStore>,
     subscriber: MailInboundSubscriber,
 }
@@ -66,7 +66,7 @@ pub struct Mailbox {
 impl Mailbox {
     /// The mailbox of the test `name`, emptied. `None` (printed) without a
     /// database.
-    pub async fn new(name: &str) -> Option<Self> {
+    pub(crate) async fn new(name: &str) -> Option<Self> {
         let (Some(master), Some(tenant)) = (
             pool("WELDSUITE_TEST_MASTER_URL").await,
             pool("WELDSUITE_TEST_TENANT_URL").await,
@@ -136,11 +136,11 @@ impl Mailbox {
         })
     }
 
-    pub async fn exec(&self, statement: &str) {
+    pub(crate) async fn exec(&self, statement: &str) {
         exec(&self.tenant, statement).await;
     }
 
-    pub async fn deliver(&self, raw: &str) {
+    pub(crate) async fn deliver(&self, raw: &str) {
         let key = format!("inbound/{}-{}.eml", self.name, self.spool.keys().len());
         self.spool
             .put_boxed(
@@ -167,7 +167,7 @@ impl Mailbox {
     }
 
     /// The stored message's labels.
-    pub async fn labels(&self, id: &str) -> Value {
+    pub(crate) async fn labels(&self, id: &str) -> Value {
         sqlx::query_scalar(
             "select labels from mail_messages where account_id = $1 and message_id = $2",
         )
