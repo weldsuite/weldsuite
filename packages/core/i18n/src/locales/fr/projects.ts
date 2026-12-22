@@ -376,11 +376,6 @@ export const projects = {
     failedToPinDocument: 'Échec de l’épinglage du document',
     failedToUnpinDocument: 'Échec du désépinglage du document',
   },
-  calendar: {
-    title: 'Calendrier',
-    calendarView: 'Vue calendrier',
-    calendarDescription: 'Consultez les tâches et les échéances sous forme de calendrier',
-  },
   goals: {
     title: 'Objectifs',
     goal: 'Objectif',
