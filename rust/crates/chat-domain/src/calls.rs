@@ -41,6 +41,7 @@ use weldsuite_ports::DynCache;
 use weldsuite_ports::video_rooms::DynVideoRooms;
 use weldsuite_schema::tenant::{chat_calls, chat_channel_members, chat_channels, chat_messages};
 
+use crate::notify_level::{ChatNotice, silenced_members};
 use crate::publish::{Realtime, object};
 use crate::{json_error, timestamp_of};
 
@@ -788,7 +789,8 @@ async fn stop_unanswered_ring(
     if !send_missed {
         return;
     }
-    for recipient in &recipients {
+    let silenced = silenced_members(db, channel_id, ChatNotice::MissedCall).await;
+    for recipient in recipients.iter().filter(|r| !silenced.contains(*r)) {
         let params = notify::missed_call(
             org_id,
             recipient,

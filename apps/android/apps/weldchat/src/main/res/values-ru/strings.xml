@@ -238,7 +238,7 @@
     <string name="weldchat_conversation_menu_mark_read">Отметить как прочитанное</string>
     <string name="weldchat_conversation_menu_mute">Заглушить</string>
     <string name="weldchat_conversation_menu_notifications">Уведомления</string>
-    <string name="weldchat_conversation_menu_notify_all">Все сообщения</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Только упоминания @</string>
     <string name="weldchat_conversation_menu_notify_none">Ничего</string>
     <string name="weldchat_conversation_menu_pin">Закрепить</string>

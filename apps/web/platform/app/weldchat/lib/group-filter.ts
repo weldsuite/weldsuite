@@ -13,13 +13,6 @@ export type SortBy =
   | 'least-opened'
   | 'mentions-count'
   | 'unread-count';
-export type NotificationLevel = 'all' | 'mentions' | 'none';
-export type DayOfWeek = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
-export interface DaySchedule {
-  enabled: boolean;
-  start: string;
-  end: string;
-}
 
 export interface GroupFilterSettings {
   showOnlyUnread?: boolean;
@@ -70,24 +63,6 @@ export interface GroupFilterSettings {
   /** Max number of channels to surface under a collapsed group (null = no limit) */
   peekMaxItems?: number | null;
   topN?: number | null;
-
-  notificationLevel?: NotificationLevel;
-  /** Notification sound */
-  notificationSound?: 'default' | 'subtle' | 'chime' | 'silent';
-  /** Show desktop notifications when the app is in the background */
-  desktopNotifications?: boolean;
-  /** Play notification sound */
-  playSound?: boolean;
-  /** Vibrate on notification (mobile) */
-  vibrate?: boolean;
-  /** Suppress notifications during quiet hours */
-  quietHoursEnabled?: boolean;
-  /** Per-day quiet hours schedule. If a day is missing, no quiet hours apply that day. */
-  quietHoursSchedule?: Partial<Record<DayOfWeek, DaySchedule>>;
-  /** Mark all messages as read automatically when entering the group */
-  autoMarkRead?: boolean;
-  /** Show preview of incoming messages */
-  showPreview?: boolean;
 }
 
 export const DEFAULT_GROUP_FILTER: GroupFilterSettings = {
@@ -130,23 +105,6 @@ export const DEFAULT_GROUP_FILTER: GroupFilterSettings = {
   peekRecentMinutes: 60,
   peekMaxItems: null,
   topN: null,
-  notificationLevel: 'all',
-  notificationSound: 'default',
-  desktopNotifications: true,
-  playSound: true,
-  vibrate: false,
-  quietHoursEnabled: false,
-  quietHoursSchedule: {
-    mon: { enabled: true, start: '22:00', end: '08:00' },
-    tue: { enabled: true, start: '22:00', end: '08:00' },
-    wed: { enabled: true, start: '22:00', end: '08:00' },
-    thu: { enabled: true, start: '22:00', end: '08:00' },
-    fri: { enabled: true, start: '22:00', end: '08:00' },
-    sat: { enabled: true, start: '22:00', end: '09:00' },
-    sun: { enabled: true, start: '22:00', end: '09:00' },
-  },
-  autoMarkRead: false,
-  showPreview: true,
 };
 
 /** Sidebar groups of record chats (company, person, …) have keys `record:<type>`. */

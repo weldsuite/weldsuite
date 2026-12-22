@@ -233,7 +233,7 @@
     <string name="weldchat_conversation_menu_mark_read">Marcați ca citit</string>
     <string name="weldchat_conversation_menu_mute">Dezactivați notificările</string>
     <string name="weldchat_conversation_menu_notifications">Notificări</string>
-    <string name="weldchat_conversation_menu_notify_all">Toate mesajele</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Doar @mențiunile</string>
     <string name="weldchat_conversation_menu_notify_none">Nimic</string>
     <string name="weldchat_conversation_menu_pin">Fixați</string>

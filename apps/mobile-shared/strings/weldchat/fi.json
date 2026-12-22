@@ -505,7 +505,7 @@
     "mute": "Mykistä",
     "unmute": "Poista mykistys",
     "notifications": "Ilmoitukset",
-    "notifyAll": "Kaikki viestit",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Vain @maininnat",
     "notifyNone": "Ei mitään",
     "channelDetails": "Kanavan tiedot",

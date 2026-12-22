@@ -525,7 +525,7 @@
     "mute": "Wycisz",
     "unmute": "Wyłącz wyciszenie",
     "notifications": "Powiadomienia",
-    "notifyAll": "Wszystkie wiadomości",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Tylko @wzmianki",
     "notifyNone": "Nic",
     "channelDetails": "Szczegóły kanału",

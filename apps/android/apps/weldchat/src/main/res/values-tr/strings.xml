@@ -228,7 +228,7 @@
     <string name="weldchat_conversation_menu_mark_read">Okundu olarak işaretle</string>
     <string name="weldchat_conversation_menu_mute">Sessize al</string>
     <string name="weldchat_conversation_menu_notifications">Bildirimler</string>
-    <string name="weldchat_conversation_menu_notify_all">Tüm mesajlar</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Yalnızca @bahsetmeler</string>
     <string name="weldchat_conversation_menu_notify_none">Yok</string>
     <string name="weldchat_conversation_menu_pin">Sabitle</string>

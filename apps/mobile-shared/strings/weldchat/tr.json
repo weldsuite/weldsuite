@@ -505,7 +505,7 @@
     "mute": "Sessize al",
     "unmute": "Sessizden çıkar",
     "notifications": "Bildirimler",
-    "notifyAll": "Tüm mesajlar",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Yalnızca @bahsetmeler",
     "notifyNone": "Yok",
     "channelDetails": "Kanal ayrıntıları",

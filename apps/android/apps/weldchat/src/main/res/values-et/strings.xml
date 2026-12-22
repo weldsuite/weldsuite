@@ -228,7 +228,7 @@
     <string name="weldchat_conversation_menu_mark_read">Märgi loetuks</string>
     <string name="weldchat_conversation_menu_mute">Vaigista</string>
     <string name="weldchat_conversation_menu_notifications">Teavitused</string>
-    <string name="weldchat_conversation_menu_notify_all">Kõik sõnumid</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Ainult @mainimised</string>
     <string name="weldchat_conversation_menu_notify_none">Mitte midagi</string>
     <string name="weldchat_conversation_menu_pin">Kinnita</string>

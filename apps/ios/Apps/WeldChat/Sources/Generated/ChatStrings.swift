@@ -427,7 +427,7 @@ enum ChatStrings {
     static var conversationMenuMute: String { tr("conversationMenu.mute") }
     /// Notifications
     static var conversationMenuNotifications: String { tr("conversationMenu.notifications") }
-    /// All messages
+    /// DMs, mentions and replies
     static var conversationMenuNotifyAll: String { tr("conversationMenu.notifyAll") }
     /// Only @mentions
     static var conversationMenuNotifyMentions: String { tr("conversationMenu.notifyMentions") }

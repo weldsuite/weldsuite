@@ -228,7 +228,7 @@
     <string name="weldchat_conversation_menu_mark_read">Merkja sem lesið</string>
     <string name="weldchat_conversation_menu_mute">Þagga</string>
     <string name="weldchat_conversation_menu_notifications">Tilkynningar</string>
-    <string name="weldchat_conversation_menu_notify_all">Öll skilaboð</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Aðeins @nefningar</string>
     <string name="weldchat_conversation_menu_notify_none">Ekkert</string>
     <string name="weldchat_conversation_menu_pin">Festa</string>

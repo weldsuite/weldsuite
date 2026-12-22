@@ -505,7 +505,7 @@
     "mute": "Slå lyd fra",
     "unmute": "Slå lyd til",
     "notifications": "Notifikationer",
-    "notifyAll": "Alle beskeder",
+    "notifyAll": "DMs, mentions and replies",
     "notifyMentions": "Kun @omtaler",
     "notifyNone": "Intet",
     "channelDetails": "Kanaldetaljer",

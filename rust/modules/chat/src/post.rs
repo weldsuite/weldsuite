@@ -10,6 +10,7 @@ use sea_orm::{
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_chat_domain::entity::{self, can_post_in_record_chat};
+use weldsuite_chat_domain::notify_level::{ChatNotice, silenced_members};
 use weldsuite_chat_domain::policy::parse_agent_room_policy;
 use weldsuite_chat_domain::publish::object;
 use weldsuite_chat_domain::text::{
@@ -740,7 +741,8 @@ pub(crate) async fn refresh_channel_preview(
     Ok(())
 }
 
-/// The parent's thread counters, then every other participant is told.
+/// The parent's thread counters, then every other participant is told: all of
+/// them over realtime, and a notification for those whose settings allow it.
 #[allow(clippy::too_many_arguments)]
 async fn notify_thread_reply(
     db: &PgPool,
@@ -809,7 +811,8 @@ async fn notify_thread_reply(
             )
             .await;
     }
-    for participant in others {
+    let silenced = silenced_members(db, channel_id, ChatNotice::ThreadReply).await;
+    for participant in others.into_iter().filter(|p| !silenced.contains(*p)) {
         let params = notify::thread_reply(
             org_id,
             participant,
@@ -827,7 +830,8 @@ async fn notify_thread_reply(
     Ok(())
 }
 
-/// A DM always notifies its other members (top-level messages only).
+/// A DM notifies its other members (top-level messages only), except who
+/// muted it or set it to mentions or nothing.
 #[allow(clippy::too_many_arguments)]
 async fn notify_dm_recipients(
     db: &PgPool,
@@ -858,10 +862,13 @@ async fn notify_dm_recipients(
             .into_tuple()
             .all(&orm)
             .await?;
-        for member in members
-            .iter()
-            .filter(|m| *m != author_id && !all_mentions.contains(m) && !m.starts_with("agt_"))
-        {
+        let silenced = silenced_members(db, channel_id, ChatNotice::DirectMessage).await;
+        for member in members.iter().filter(|m| {
+            *m != author_id
+                && !all_mentions.contains(m)
+                && !m.starts_with("agt_")
+                && !silenced.contains(*m)
+        }) {
             let params = notify::dm(org_id, member, author_id, author_name, channel_id, preview);
             if let Err(error) = create_and_deliver(db, notifier, &params).await {
                 tracing::error!(%error, "[app-api/chat] DM notification failed");
@@ -874,7 +881,8 @@ async fn notify_dm_recipients(
     }
 }
 
-/// Unread-mention counter, realtime ping and notification per mentioned user.
+/// Unread-mention counter, realtime ping and notification per mentioned user,
+/// except who muted the conversation or set it to notify on nothing.
 #[allow(clippy::too_many_arguments)]
 async fn notify_mentioned_users(
     db: &PgPool,
@@ -888,9 +896,10 @@ async fn notify_mentioned_users(
     preview: &str,
     all_mentions: &[String],
 ) {
+    let silenced = silenced_members(db, channel_id, ChatNotice::Mention).await;
     let notifiable: Vec<&String> = all_mentions
         .iter()
-        .filter(|m| is_notifiable_mention(m, author_id))
+        .filter(|m| is_notifiable_mention(m, author_id) && !silenced.contains(*m))
         .collect();
     for mentioned in &notifiable {
         if let Err(error) = members::Entity::update_many()

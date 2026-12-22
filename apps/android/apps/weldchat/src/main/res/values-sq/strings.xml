@@ -228,7 +228,7 @@
     <string name="weldchat_conversation_menu_mark_read">Shëno si të lexuar</string>
     <string name="weldchat_conversation_menu_mute">Hesht</string>
     <string name="weldchat_conversation_menu_notifications">Njoftimet</string>
-    <string name="weldchat_conversation_menu_notify_all">Të gjitha mesazhet</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Vetëm @përmendjet</string>
     <string name="weldchat_conversation_menu_notify_none">Asgjë</string>
     <string name="weldchat_conversation_menu_pin">Gozhdo</string>

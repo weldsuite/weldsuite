@@ -49,12 +49,6 @@ import {
   SidebarProvider,
 } from '@weldsuite/ui/components/sidebar';
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@weldsuite/ui/components/tooltip';
-import {
   Eye,
   Hash,
   ArrowDownUp,
@@ -84,7 +78,6 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   Zap,
-  Copy,
  Pencil } from 'lucide-react';
 import {
   useUserPreferences,
@@ -97,10 +90,7 @@ import {
   getGroupDefaults,
   type ActivityThreshold,
   type ChannelMode,
-  type DayOfWeek,
-  type DaySchedule,
   type GroupFilterSettings,
-  type NotificationLevel,
   type SortBy,
   type WeldchatGroupFilters,
 } from '../lib/group-filter';
@@ -200,14 +190,15 @@ export function GroupSettingsDialog({ open, onOpenChange, target }: Readonly<Gro
 
   // Per-channel settings reuse this same dialog (target.groupKey starts with
   // `channel:`). Group-level concerns (Visibility filters, Channels picker,
-  // Sort & display) don't apply to a single channel, so we narrow the nav.
+  // Sort & display, Advanced' reset of those) don't apply to a single channel,
+  // so we narrow the nav.
   // The "General" section (rename, threads, attachments, slow mode, …) is
   // *only* shown for single-channel mode.
   const isSingleChannel = !!target?.groupKey?.startsWith('channel:');
   const visibleNav = useMemo(
     () =>
       isSingleChannel
-        ? NAV.filter((n) => n.key === 'general' || n.key === 'notifications' || n.key === 'advanced')
+        ? NAV.filter((n) => n.key === 'general' || n.key === 'notifications')
         : NAV.filter((n) => n.key !== 'general'),
     [isSingleChannel, NAV],
   );
@@ -1054,97 +1045,6 @@ export function GroupSettingsDialog({ open, onOpenChange, target }: Readonly<Gro
 
               {section === 'notifications' && (
                 <div className="space-y-6">
-                  <div className="space-y-2">
-                    <div>
-                      <Label className="text-sm font-medium">{t.weldchat.groupSettings.notifications.level}</Label>
-                      <p className="text-xs text-muted-foreground mt-0.5 pb-[3px]">
-                        {t.weldchat.groupSettings.notifications.levelHint}
-                      </p>
-                    </div>
-                    <Select
-                      value={draft.notificationLevel ?? 'all'}
-                      onValueChange={(v) => update('notificationLevel', v as NotificationLevel)}
-                    >
-                      <SelectTrigger className="w-full" aria-label={t.weldchat.groupSettings.notifications.level}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">{t.weldchat.groupSettings.notifications.allMessages}</SelectItem>
-                        <SelectItem value="mentions">{t.weldchat.groupSettings.notifications.mentionsOnly}</SelectItem>
-                        <SelectItem value="none">{t.weldchat.groupSettings.notifications.noNotifications}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <Divider />
-
-                  <div className="space-y-2">
-                    <div>
-                      <Label className="text-sm font-medium">{t.weldchat.groupSettings.notifications.sound}</Label>
-                      <p className="text-xs text-muted-foreground mt-0.5 pb-[3px]">
-                        {t.weldchat.groupSettings.notifications.soundHint}
-                      </p>
-                    </div>
-                    <Select
-                      value={draft.notificationSound ?? 'default'}
-                      onValueChange={(v) => update('notificationSound', v as 'default' | 'subtle' | 'chime' | 'silent')}
-                    >
-                      <SelectTrigger className="w-full max-w-[260px]" aria-label={t.weldchat.groupSettings.notifications.sound}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="default">{t.weldchat.groupSettings.notifications.soundDefault}</SelectItem>
-                        <SelectItem value="subtle">{t.weldchat.groupSettings.notifications.soundSubtle}</SelectItem>
-                        <SelectItem value="chime">{t.weldchat.groupSettings.notifications.soundChime}</SelectItem>
-                        <SelectItem value="silent">{t.weldchat.groupSettings.notifications.soundSilent}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <Divider />
-
-                  <div className="space-y-3">
-                    <Label className="text-sm font-medium">{t.weldchat.groupSettings.notifications.delivery}</Label>
-                    <div className="space-y-3">
-                      <ToggleRow
-                        id="desktop-notifs"
-                        label={t.weldchat.groupSettings.notifications.desktopNotifications}
-                        checked={!!draft.desktopNotifications}
-                        onChange={(v) => update('desktopNotifications', v)}
-                      />
-                      <ToggleRow
-                        id="play-sound"
-                        label={t.weldchat.groupSettings.notifications.playSound}
-                        checked={!!draft.playSound}
-                        onChange={(v) => update('playSound', v)}
-                      />
-                      <ToggleRow
-                        id="vibrate"
-                        label={t.weldchat.groupSettings.notifications.vibrate}
-                        checked={!!draft.vibrate}
-                        onChange={(v) => update('vibrate', v)}
-                      />
-                      <ToggleRow
-                        id="show-preview"
-                        label={t.weldchat.groupSettings.notifications.showPreview}
-                        checked={!!draft.showPreview}
-                        onChange={(v) => update('showPreview', v)}
-                      />
-                      <ToggleRow
-                        id="auto-mark-read"
-                        label={t.weldchat.groupSettings.notifications.autoMarkRead}
-                        checked={!!draft.autoMarkRead}
-                        onChange={(v) => update('autoMarkRead', v)}
-                      />
-                    </div>
-                  </div>
-
-                  <Divider />
-
-                  <QuietHoursSection draft={draft} update={update} setDraft={setDraft} />
-
-                  <Divider />
-
                   {isSingleChannel ? (
                     sourceChannel && (
                       <SingleChannelMute
@@ -1377,158 +1277,6 @@ const COLLAPSE_MODES: {
     icon: Zap,
   },
 ];
-
-const DEFAULT_DAY_SCHEDULE: DaySchedule = { enabled: true, start: '22:00', end: '08:00' };
-
-function QuietHoursSection({
-  draft,
-  update,
-  setDraft,
-}: Readonly<{
-  draft: GroupFilterSettings;
-  update: <K extends keyof GroupFilterSettings>(key: K, value: GroupFilterSettings[K]) => void;
-  setDraft: React.Dispatch<React.SetStateAction<GroupFilterSettings>>;
-}>) {
-  const { t } = useI18n();
-  const d = t.weldchat.groupSettings.notifications.days;
-  const translatedDays: { key: DayOfWeek; short: string; long: string }[] = [
-    { key: 'mon', short: d.monShort, long: d.monLong },
-    { key: 'tue', short: d.tueShort, long: d.tueLong },
-    { key: 'wed', short: d.wedShort, long: d.wedLong },
-    { key: 'thu', short: d.thuShort, long: d.thuLong },
-    { key: 'fri', short: d.friShort, long: d.friLong },
-    { key: 'sat', short: d.satShort, long: d.satLong },
-    { key: 'sun', short: d.sunShort, long: d.sunLong },
-  ];
-  const schedule = draft.quietHoursSchedule ?? {};
-  const getDay = (day: DayOfWeek): DaySchedule => schedule[day] ?? DEFAULT_DAY_SCHEDULE;
-
-  const setDay = (day: DayOfWeek, patch: Partial<DaySchedule>) => {
-    setDraft((d) => ({
-      ...d,
-      quietHoursSchedule: {
-        ...d.quietHoursSchedule,
-        [day]: { ...DEFAULT_DAY_SCHEDULE, ...d.quietHoursSchedule?.[day], ...patch },
-      },
-    }));
-  };
-
-  const applyToAll = (source: DayOfWeek) => {
-    const src = getDay(source);
-    setDraft((d) => ({
-      ...d,
-      quietHoursSchedule: translatedDays.reduce<Partial<Record<DayOfWeek, DaySchedule>>>((acc, dDay) => {
-        acc[dDay.key] = { ...src };
-        return acc;
-      }, {}),
-    }));
-  };
-
-  const setAllEnabled = (enabled: boolean) => {
-    setDraft((prev) => {
-      const current = prev.quietHoursSchedule ?? {};
-      const next: Partial<Record<DayOfWeek, DaySchedule>> = {};
-      for (const day of translatedDays) {
-        const existing = current[day.key] ?? DEFAULT_DAY_SCHEDULE;
-        next[day.key] = { ...existing, enabled };
-      }
-      return { ...prev, quietHoursSchedule: next };
-    });
-  };
-
-  return (
-    <div className="space-y-2">
-      <div>
-        <Label className="text-sm font-medium">{t.weldchat.groupSettings.notifications.quietHours}</Label>
-        <p className="text-xs text-muted-foreground mt-0.5 pb-[3px]">
-          {t.weldchat.groupSettings.notifications.quietHoursHint}
-        </p>
-      </div>
-      <ToggleRow
-        id="quiet-hours"
-        label={t.weldchat.groupSettings.notifications.enableQuietHours}
-        checked={!!draft.quietHoursEnabled}
-        onChange={(v) => update('quietHoursEnabled', v)}
-      />
-      {draft.quietHoursEnabled && (
-        <div className="space-y-2 pt-2">
-          <div className="flex items-center justify-end gap-3 text-xs text-muted-foreground">
-            <Button
-              type="button"
-              variant="ghost"
-              className="hover:text-foreground h-auto p-0 text-xs font-normal text-muted-foreground"
-              onClick={() => setAllEnabled(true)}
-            >
-              {t.weldchat.groupSettings.notifications.enableAllDays}
-            </Button>
-            <span>·</span>
-            <Button
-              type="button"
-              variant="ghost"
-              className="hover:text-foreground h-auto p-0 text-xs font-normal text-muted-foreground"
-              onClick={() => setAllEnabled(false)}
-            >
-              {t.weldchat.groupSettings.notifications.disableAllDays}
-            </Button>
-          </div>
-          <div className="rounded-lg border divide-y divide-border/50">
-            {translatedDays.map((day) => {
-              const cfg = getDay(day.key);
-              return (
-                <div key={day.key} className="flex items-center gap-3 pl-4 pr-3 py-2.5">
-                  <div className="w-10 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                    {day.short}
-                  </div>
-                  <div className="flex flex-1 items-center gap-2">
-                    <Input
-                      type="time"
-                      value={cfg.start}
-                      onChange={(e) => setDay(day.key, { start: e.target.value })}
-                      disabled={!cfg.enabled}
-                      className="w-[95px] [&::-webkit-calendar-picker-indicator]:scale-[1.05] [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:ml-2 [&::-webkit-calendar-picker-indicator]:mr-[-2px]"
-                    />
-                    <span className="text-xs text-muted-foreground">{t.weldchat.groupSettings.notifications.to}</span>
-                    <Input
-                      type="time"
-                      value={cfg.end}
-                      onChange={(e) => setDay(day.key, { end: e.target.value })}
-                      disabled={!cfg.enabled}
-                      className="w-[95px] [&::-webkit-calendar-picker-indicator]:scale-[1.05] [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:ml-2 [&::-webkit-calendar-picker-indicator]:mr-[-2px]"
-                    />
-                  </div>
-                  <TooltipProvider delayDuration={200}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => applyToAll(day.key)}
-                          className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
-                          aria-label={t.weldchat.groupSettings.notifications.copyScheduleToAllDays.replace('{day}', day.long)}
-                        >
-                          <Copy className="h-3.5 w-3.5" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        {t.weldchat.groupSettings.notifications.copyScheduleToAllDays.replace('{day}', day.long)}
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                  <Switch
-                    checked={cfg.enabled}
-                    onCheckedChange={(v) => setDay(day.key, { enabled: v })}
-                    aria-label={t.weldchat.groupSettings.notifications.quietHoursEnabledFor.replace('{day}', day.long)}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
 
 function deriveCollapseMode(draft: GroupFilterSettings): CollapseMode {
   if (!draft.collapsedByDefault) return 'expanded';

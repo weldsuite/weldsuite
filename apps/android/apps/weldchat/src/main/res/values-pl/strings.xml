@@ -238,7 +238,7 @@
     <string name="weldchat_conversation_menu_mark_read">Oznacz jako przeczytane</string>
     <string name="weldchat_conversation_menu_mute">Wycisz</string>
     <string name="weldchat_conversation_menu_notifications">Powiadomienia</string>
-    <string name="weldchat_conversation_menu_notify_all">Wszystkie wiadomości</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Tylko @wzmianki</string>
     <string name="weldchat_conversation_menu_notify_none">Nic</string>
     <string name="weldchat_conversation_menu_pin">Przypnij</string>

@@ -228,7 +228,7 @@
     <string name="weldchat_conversation_menu_mark_read">Merk som lest</string>
     <string name="weldchat_conversation_menu_mute">Demp</string>
     <string name="weldchat_conversation_menu_notifications">Varsler</string>
-    <string name="weldchat_conversation_menu_notify_all">Alle meldinger</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Bare @-omtaler</string>
     <string name="weldchat_conversation_menu_notify_none">Ingenting</string>
     <string name="weldchat_conversation_menu_pin">Fest</string>

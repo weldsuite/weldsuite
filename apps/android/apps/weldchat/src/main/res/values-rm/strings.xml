@@ -228,7 +228,7 @@
     <string name="weldchat_conversation_menu_mark_read">Marcar sco legì</string>
     <string name="weldchat_conversation_menu_mute">Fastizar</string>
     <string name="weldchat_conversation_menu_notifications">Notificaziuns</string>
-    <string name="weldchat_conversation_menu_notify_all">Tut ils messadis</string>
+    <string name="weldchat_conversation_menu_notify_all">DMs, mentions and replies</string>
     <string name="weldchat_conversation_menu_notify_mentions">Mo @menziuns</string>
     <string name="weldchat_conversation_menu_notify_none">Nagut</string>
     <string name="weldchat_conversation_menu_pin">Fixar</string>
