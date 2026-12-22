@@ -20,6 +20,11 @@
 //! ([`ensure_provisioned`]). Removing a domain deregisters it at the MTA only
 //! when the workspace proved it and no other workspace has addresses on it.
 //!
+//! When WeldHost keeps the domain's zone for the same workspace, WeldMail
+//! writes the records there itself ([`weldhost`], ADR MAIL-019) and says of
+//! each where it stands in the zone (`dnsRecords[].zone`). Every answered row
+//! says whether there is such a zone (`weldHostDomainId`).
+//!
 //! WeldMail's own domains (`weldmail.com`, `weldmail.org`, this edition's
 //! free-address domain `WELDMAIL_DOMAIN`, and their subdomains) are refused
 //! here, as a custom domain and for a mailbox, so the MTA never registers one
@@ -36,6 +41,9 @@
 //! `DOMAIN_PROVISION_FAILED` / `DOMAIN_VERIFY_FAILED` where the worker answers
 //! `CLOUDFLARE_*`.
 
+mod weldhost;
+
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::Router;
@@ -59,6 +67,7 @@ use weldsuite_catalogs::permission_keys::{
 };
 use weldsuite_db::{PgPool, orm, utc_timestamp};
 use weldsuite_events::iso_timestamp;
+use weldsuite_host_domain::mail_records::ZoneState;
 use weldsuite_kit::validation::{Field, Issues, Number, Presence};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_mail_domain::domains::{DnsRecord, DomainError, DomainSetup, MailDomains};
@@ -70,6 +79,8 @@ use weldsuite_schema::tenant::{domains, mail_accounts, mail_domains};
 
 use crate::util::{MailError, MailResult, answer, query_map, validate};
 use crate::{Caller, MailState};
+
+pub(crate) use weldhost::PendingDns;
 
 pub(crate) fn routes<S, Q>(state: MailState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
 where
@@ -105,6 +116,12 @@ where
         )
         .route("/mail-domains/{id}/sync", post(sync).route_layer(update()))
         .route(
+            "/mail-domains/{id}/publish-dns",
+            post(weldhost::publish_dns)
+                .route_layer(gate.require([weldhost::DNS_CREATE]))
+                .route_layer(update()),
+        )
+        .route(
             "/mail-domains/{id}/generate-dkim",
             post(generate_dkim).route_layer(update()),
         )
@@ -136,20 +153,36 @@ fn ownership_record(domain: &str, token: &str) -> DnsRecord {
 struct Provisioned {
     setup: DomainSetup,
     ownership: Option<DnsRecord>,
+    /// Where each record stands in the domain's WeldHost zone, by purpose;
+    /// empty without one.
+    zone: HashMap<String, ZoneState>,
 }
 
 impl Provisioned {
+    fn new(setup: DomainSetup, ownership: Option<DnsRecord>) -> Self {
+        Self {
+            setup,
+            ownership,
+            zone: HashMap::new(),
+        }
+    }
+
     /// A domain whose ownership is not proven: the adapter was not asked, and
     /// the ownership record is all there is to publish.
     fn unproven(ownership: Option<DnsRecord>) -> Self {
-        Self {
-            setup: DomainSetup {
+        Self::new(
+            DomainSetup {
                 records: Vec::new(),
                 verified: false,
                 dkim_selector: None,
             },
             ownership,
-        }
+        )
+    }
+
+    /// The ownership record first, then the adapter's.
+    fn records(&self) -> impl Iterator<Item = &DnsRecord> {
+        self.ownership.iter().chain(&self.setup.records)
     }
 
     /// The ownership record resolved on this lookup.
@@ -162,11 +195,17 @@ impl Provisioned {
         self.setup.verified && self.ownership.as_ref().is_none_or(|r| r.verified)
     }
 
-    /// `dns_records`: the ownership record first, then the adapter's.
+    /// `dns_records`: [`Self::records`], each with its `zone`.
     fn records_json(&self) -> Value {
-        let mut records: Vec<Value> = self.ownership.iter().map(DnsRecord::to_json).collect();
-        records.extend(self.setup.records.iter().map(DnsRecord::to_json));
-        Value::Array(records)
+        self.records()
+            .map(|record| {
+                let mut json = record.to_json();
+                if let Some(state) = self.zone.get(record.purpose) {
+                    json["zone"] = json!(state);
+                }
+                json
+            })
+            .collect()
     }
 
     fn dns_status(&self) -> MailDomainDnsStatus {
@@ -214,7 +253,7 @@ async fn check(
         return Ok(Provisioned::unproven(ownership));
     }
     let setup = adapter.verify(domain).await?;
-    Ok(Provisioned { setup, ownership })
+    Ok(Provisioned::new(setup, ownership))
 }
 
 /// Register `domain` with the adapter (idempotent) once [`may_reach_adapter`],
@@ -232,13 +271,10 @@ async fn provision(
     }
     let registered = adapter.register(domain).await?;
     match adapter.verify(domain).await {
-        Ok(setup) => Ok(Provisioned { setup, ownership }),
+        Ok(setup) => Ok(Provisioned::new(setup, ownership)),
         Err(error) => {
             tracing::warn!(%error, "[mail-domains] looking up {domain} after registering it failed");
-            Ok(Provisioned {
-                setup: registered,
-                ownership,
-            })
+            Ok(Provisioned::new(registered, ownership))
         }
     }
 }
@@ -421,13 +457,18 @@ fn ownership_proven(row: &Value) -> bool {
 /// domain, or on an active WeldHost domain of the workspace (WeldHost proved
 /// ownership), which is then registered with the adapter and its row turned
 /// on ([`activate`]).
+///
+/// When WeldHost keeps the domain's zone and the caller may write there, the
+/// records are left to the [`PendingDns`] this returns, for the caller to
+/// publish once the mailbox is there; otherwise they are looked up as they
+/// are.
 pub(crate) async fn ensure_provisioned(
     state: &MailState,
     caller: &Caller,
     adapter: &dyn MailDomains,
     domain: &str,
     at: OffsetDateTime,
-) -> MailResult<()> {
+) -> MailResult<Option<PendingDns>> {
     refuse_weldmail_domain(state, caller, domain)?;
     let row: Option<(String, Option<MailDomainDnsStatus>)> = mail_domains::Entity::find()
         .select_only()
@@ -441,7 +482,7 @@ pub(crate) async fn ensure_provisioned(
         .as_ref()
         .is_some_and(|(_, status)| *status == Some(MailDomainDnsStatus::Verified))
     {
-        return Ok(());
+        return Ok(None);
     }
     let weldhost = domains::Entity::find()
         .select_only()
@@ -464,15 +505,23 @@ pub(crate) async fn ensure_provisioned(
             )
         }));
     }
-    let outcome = provision(adapter, domain, None, true)
-        .await
-        .map_err(|error| {
-            provider_error(
-                "DOMAIN_PROVISION_FAILED",
-                format!("Couldn't set up mail for {domain}"),
-                &error,
-            )
-        })?;
+    let zone = weldhost::writable_zone(state, caller, domain).await?;
+    let mut outcome = match &zone {
+        // Not looked up yet: the records are still to be written.
+        Some(_) => adapter
+            .register(domain)
+            .await
+            .map(|setup| Provisioned::new(setup, None)),
+        None => provision(adapter, domain, None, true).await,
+    }
+    .map_err(|error| {
+        provider_error(
+            "DOMAIN_PROVISION_FAILED",
+            format!("Couldn't set up mail for {domain}"),
+            &error,
+        )
+    })?;
+    weldhost::mark_zone(state, caller, domain, &mut outcome).await?;
     let id = if let Some((id, _)) = row {
         id
     } else {
@@ -503,7 +552,7 @@ pub(crate) async fn ensure_provisioned(
     if outcome.verified() {
         register_for_reports(state, caller, &id, domain).await;
     }
-    Ok(())
+    Ok(zone.map(|zone| PendingDns { id, zone }))
 }
 
 // ---------------------------------------------------------------------------
@@ -893,7 +942,7 @@ async fn used_elsewhere(master: &PgPool, workspace_id: &str, domain: &str) -> Re
 
 /// `GET /` (`listDomains`): `isActive` and `isPrimary` are
 /// `z.coerce.boolean()`, so any non-empty value reads as true.
-async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
+async fn list(State(state): State<MailState>, caller: Caller, RawQuery(raw): RawQuery) -> Response {
     let query = query_map(raw.as_deref());
     let flag = |key: &str| query.get(key).map(|value| !value.is_empty());
     let (is_active, is_primary) = (flag("isActive"), flag("isPrimary"));
@@ -912,6 +961,7 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
             .all(&orm(&caller.db))
             .await?;
         let rows = rows.into_iter().map(js).collect::<Result<Vec<_>, _>>()?;
+        let rows = weldhost::with_zones(&state, &caller, rows).await?;
         Ok(Data(Value::Array(rows)).into_response())
     }
     .await;
@@ -919,7 +969,11 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
 }
 
 /// `GET /by-name/:domainName` (`getDomainByName`).
-async fn by_name(caller: Caller, Path(domain_name): Path<String>) -> Response {
+async fn by_name(
+    State(state): State<MailState>,
+    caller: Caller,
+    Path(domain_name): Path<String>,
+) -> Response {
     let result = async {
         let row = mail_domains::Entity::find()
             .filter(mail_domains::Column::DomainName.eq(domain_name.to_lowercase()))
@@ -927,7 +981,10 @@ async fn by_name(caller: Caller, Path(domain_name): Path<String>) -> Response {
             .one(&orm(&caller.db))
             .await?;
         match row {
-            Some(row) => Ok(Data(js(row)?).into_response()),
+            Some(row) => {
+                let row = weldhost::with_zone(&state, &caller, js(row)?).await?;
+                Ok(Data(row).into_response())
+            }
             None => Err(MailError::not_found("Domain", Some(&domain_name))),
         }
     }
@@ -936,10 +993,17 @@ async fn by_name(caller: Caller, Path(domain_name): Path<String>) -> Response {
 }
 
 /// `GET /:id`.
-async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
+async fn detail(
+    State(state): State<MailState>,
+    caller: Caller,
+    Path(id): Path<String>,
+) -> Response {
     let result = async {
         match find(&caller.db, &id).await? {
-            Some(row) => Ok(Data(row).into_response()),
+            Some(row) => {
+                let row = weldhost::with_zone(&state, &caller, row).await?;
+                Ok(Data(row).into_response())
+            }
             None => Err(MailError::not_found("Domain", Some(&id))),
         }
     }
@@ -1005,6 +1069,7 @@ async fn create(
         }
         let row = reread(&caller.db, &id).await?;
         caller.publish(&state, MAIL_DOMAIN_CREATED, &id, &event_data(&row));
+        let row = weldhost::with_zone(&state, &caller, row).await?;
         Ok(Created(row).into_response())
     }
     .await;
@@ -1075,6 +1140,7 @@ async fn update_domain(
         data["catchAllEnabled"] = after["catchAllEnabled"].clone();
         data["catchAllAccountId"] = after["catchAllAccountId"].clone();
         caller.publish(&state, MAIL_DOMAIN_UPDATED, &id, &data);
+        let after = weldhost::with_zone(&state, &caller, after).await?;
         Ok(Data(after).into_response())
     }
     .await;
@@ -1217,7 +1283,7 @@ async fn verify(
         let adapter = domains_adapter(&state)?;
         let proven = ownership_proven(&existing);
         // Registered already: proven, or a WeldHost domain (no token).
-        let outcome = if proven || token(&existing).is_none() {
+        let mut outcome = if proven || token(&existing).is_none() {
             check(adapter.as_ref(), &domain, token(&existing), proven).await
         } else {
             // Registering is idempotent; the first proof needs it.
@@ -1230,6 +1296,7 @@ async fn verify(
                 &error,
             )
         })?;
+        weldhost::mark_zone(&state, &caller, &domain, &mut outcome).await?;
         let proven = proven || outcome.ownership_resolved();
         store(
             &caller.db,
@@ -1245,6 +1312,7 @@ async fn verify(
             register_for_reports(&state, &caller, &id, &domain).await;
             caller.publish(&state, MAIL_DOMAIN_VERIFIED, &id, &event_data(&after));
         }
+        let after = weldhost::with_zone(&state, &caller, after).await?;
         Ok(Data(after).into_response())
     }
     .await;
@@ -1263,7 +1331,7 @@ async fn sync(State(state): State<MailState>, caller: Caller, Path(id): Path<Str
         refuse_weldmail_domain(&state, &caller, &domain)?;
         let adapter = domains_adapter(&state)?;
         let proven = ownership_proven(&existing);
-        let outcome = provision(adapter.as_ref(), &domain, token(&existing), proven)
+        let mut outcome = provision(adapter.as_ref(), &domain, token(&existing), proven)
             .await
             .map_err(|error| {
                 provider_error(
@@ -1272,6 +1340,7 @@ async fn sync(State(state): State<MailState>, caller: Caller, Path(id): Path<Str
                     &error,
                 )
             })?;
+        weldhost::mark_zone(&state, &caller, &domain, &mut outcome).await?;
         let proven = proven || outcome.ownership_resolved();
         store(
             &caller.db,
@@ -1287,6 +1356,7 @@ async fn sync(State(state): State<MailState>, caller: Caller, Path(id): Path<Str
             register_for_reports(&state, &caller, &id, &domain).await;
         }
         caller.publish(&state, MAIL_DOMAIN_UPDATED, &id, &event_data(&after));
+        let after = weldhost::with_zone(&state, &caller, after).await?;
         Ok(Data(after).into_response())
     }
     .await;
@@ -1358,6 +1428,9 @@ async fn generate_dkim(
 }
 
 #[cfg(test)]
+mod weldhost_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -1403,17 +1476,11 @@ mod tests {
     #[test]
     fn a_domain_with_an_ownership_record_needs_it_resolved() {
         let mut ownership = ownership_record("acme.test", "tok");
-        let pending = Provisioned {
-            setup: setup(true),
-            ownership: Some(ownership.clone()),
-        };
+        let pending = Provisioned::new(setup(true), Some(ownership.clone()));
         assert!(!pending.verified());
         assert_eq!(pending.dns_status(), MailDomainDnsStatus::Pending);
         ownership.verified = true;
-        let done = Provisioned {
-            setup: setup(true),
-            ownership: Some(ownership),
-        };
+        let done = Provisioned::new(setup(true), Some(ownership));
         assert!(done.verified());
         let records = done.records_json();
         assert_eq!(records[0]["name"], "_weldmail-verify.acme.test");
@@ -1424,10 +1491,7 @@ mod tests {
 
     #[test]
     fn a_weldhost_domain_needs_no_ownership_record() {
-        let outcome = Provisioned {
-            setup: setup(true),
-            ownership: None,
-        };
+        let outcome = Provisioned::new(setup(true), None);
         assert!(outcome.verified());
         assert_eq!(outcome.records_json().as_array().map(Vec::len), Some(1));
     }
@@ -1809,14 +1873,22 @@ mod db_tests {
         .expect("verified domain");
 
         // Listed, filtered, made primary; catch-all needs a mailbox.
-        let (_, body) = read(list(caller(&tenant), RawQuery(None)).await).await;
+        let (_, body) =
+            read(list(State(state.clone()), caller(&tenant), RawQuery(None)).await).await;
         assert!(
             body["data"]
                 .as_array()
                 .is_some_and(|rows| rows.iter().any(|r| r["id"] == json!(id)))
         );
-        let (_, body) =
-            read(list(caller(&tenant), RawQuery(Some("isPrimary=true".to_owned()))).await).await;
+        let (_, body) = read(
+            list(
+                State(state.clone()),
+                caller(&tenant),
+                RawQuery(Some("isPrimary=true".to_owned())),
+            )
+            .await,
+        )
+        .await;
         assert!(
             body["data"]
                 .as_array()
@@ -1849,8 +1921,15 @@ mod db_tests {
         )
         .await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
-        let (_, body) =
-            read(by_name(caller(&tenant), Path("ACME.mdt.test".to_owned())).await).await;
+        let (_, body) = read(
+            by_name(
+                State(state.clone()),
+                caller(&tenant),
+                Path("ACME.mdt.test".to_owned()),
+            )
+            .await,
+        )
+        .await;
         assert_eq!(body["data"]["id"], json!(id));
 
         // An active WeldHost domain takes a mailbox at once: registered, no
@@ -1918,8 +1997,15 @@ mod db_tests {
         .expect("legacy row");
         assert!(active);
         assert_eq!(provider.as_deref(), Some("fake"));
-        let (_, body) =
-            read(list(caller(&tenant), RawQuery(Some("isActive=true".to_owned()))).await).await;
+        let (_, body) = read(
+            list(
+                State(state.clone()),
+                caller(&tenant),
+                RawQuery(Some("isActive=true".to_owned())),
+            )
+            .await,
+        )
+        .await;
         assert!(
             body["data"]
                 .as_array()
@@ -1935,7 +2021,7 @@ mod db_tests {
             fake.removed.lock().expect("lock").as_slice(),
             ["acme.mdt.test"]
         );
-        let (status, _) = read(detail(caller(&tenant), Path(id)).await).await;
+        let (status, _) = read(detail(State(state.clone()), caller(&tenant), Path(id)).await).await;
         assert_eq!(status, StatusCode::NOT_FOUND);
 
         // …but not one another workspace has addresses on.
