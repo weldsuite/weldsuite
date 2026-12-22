@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Users, Plus, Trash2, Edit } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
-import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import {
   Dialog,
@@ -27,6 +26,8 @@ import {
   useUpdateSocialTeamMember,
   useDeleteSocialTeamMember,
 } from '@/hooks/queries/use-social-queries';
+import { useWorkspaceMemberDirectory, type WorkspaceMember } from '@/hooks/queries/use-settings-queries';
+import { RecordPickerMenu, type RecordPickerOption } from '@/components/objects/_shared/record-picker-menu';
 import type { SocialTeamMember } from '@weldsuite/app-api-client/domains/social';
 import { toastError } from '@/app/social/lib/feedback';
 import { SettingsTabListSkeleton } from '../skeletons';
@@ -34,12 +35,61 @@ import { SettingsTabListSkeleton } from '../skeletons';
 const roles = ['owner', 'admin', 'manager', 'editor', 'contributor', 'viewer'];
 
 interface MemberForm {
-  email: string;
-  name: string;
+  userId: string;
   role: string;
 }
 
-const emptyForm: MemberForm = { email: '', name: '', role: 'editor' };
+const emptyForm: MemberForm = { userId: '', role: 'editor' };
+
+/** Who can be added: active members of the workspace itself (no guests) who aren't in the team yet. */
+function invitableMembers(directory: readonly WorkspaceMember[], team: readonly SocialTeamMember[]) {
+  const taken = new Set(team.map((member) => member.userId));
+  return directory.filter(
+    (member) =>
+      !!member.userId &&
+      !taken.has(member.userId) &&
+      member.memberType !== 'EXTERNAL_GUEST' &&
+      (!member.status || member.status.toUpperCase() === 'ACTIVE'),
+  );
+}
+
+/** The searchable list of members the invite dialog picks one from. */
+function MemberPicker({
+  team,
+  value,
+  onChange,
+}: Readonly<{ team: readonly SocialTeamMember[]; value: string; onChange: (member: WorkspaceMember) => void }>) {
+  const st = useTranslations();
+  const [search, setSearch] = useState('');
+  const query = useWorkspaceMemberDirectory();
+  const members = useMemo(() => invitableMembers(query.data?.data ?? [], team), [query.data, team]);
+  const term = search.trim().toLowerCase();
+  const options: RecordPickerOption[] = members
+    .filter((member) => `${member.name ?? ''} ${member.email ?? ''}`.toLowerCase().includes(term))
+    .map((member) => ({
+      id: member.userId,
+      name: member.name || member.email || member.userId,
+      detail: member.name ? member.email : null,
+      avatarUrl: member.picture,
+    }));
+
+  return (
+    <div className="rounded-md border">
+      <RecordPickerMenu
+        options={options}
+        isLoading={query.isLoading}
+        loadingLabel={st('sweep.miscA.socialTeam.loadingMembers')}
+        emptyLabel={st('sweep.miscA.socialTeam.noMembers')}
+        onSelect={(option) => {
+          const member = members.find((m) => m.userId === option.id);
+          if (member) onChange(member);
+        }}
+        isChecked={(option) => option.id === value}
+        search={{ value: search, onChange: setSearch, placeholder: st('sweep.miscA.socialTeam.searchMembers') }}
+      />
+    </div>
+  );
+}
 
 /** Who on the team can work in WeldSocial, and in which role (Settings → Apps → WeldSocial → Team). */
 export function SocialTeamSettings() {
@@ -48,32 +98,40 @@ export function SocialTeamSettings() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editMember, setEditMember] = useState<SocialTeamMember | null>(null);
   const [form, setForm] = useState<MemberForm>(emptyForm);
+  // The workspace member picked in the invite dialog: their name and email are stored with the row.
+  const [picked, setPicked] = useState<WorkspaceMember | null>(null);
 
   const { data, isLoading } = useSocialTeam();
   const createMember = useCreateSocialTeamMember();
   const updateMember = useUpdateSocialTeamMember();
   const deleteMember = useDeleteSocialTeamMember();
 
-  const members = data?.data || [];
+  const members = useMemo(() => data?.data ?? [], [data]);
 
   const openInvite = () => {
     setEditMember(null);
     setForm(emptyForm);
+    setPicked(null);
     setDialogOpen(true);
   };
 
   const openEdit = (member: SocialTeamMember) => {
     setEditMember(member);
-    setForm({ email: member.email || '', name: member.name || '', role: member.role || 'editor' });
+    setForm({ userId: member.userId, role: member.role || 'editor' });
     setDialogOpen(true);
   };
 
   const handleSave = async () => {
     try {
       if (editMember) {
-        await updateMember.mutateAsync({ id: editMember.id, ...form });
+        await updateMember.mutateAsync({ id: editMember.id, role: form.role });
       } else {
-        await createMember.mutateAsync(form as unknown as Record<string, unknown>);
+        await createMember.mutateAsync({
+          userId: form.userId,
+          name: picked?.name ?? undefined,
+          email: picked?.email ?? undefined,
+          role: form.role,
+        });
       }
       setDialogOpen(false);
     } catch (err) {
@@ -143,17 +201,19 @@ export function SocialTeamSettings() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label>{st('sweep.miscA.socialTeam.name')}</Label>
-              <Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
-            </div>
-            <div className="space-y-1.5">
-              <Label>{st('sweep.miscA.socialTeam.email')}</Label>
-              <Input
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                disabled={!!editMember}
-              />
+              <Label>{st('sweep.miscA.socialTeam.member')}</Label>
+              {editMember ? (
+                <p className="text-sm">{editMember.name || editMember.email}</p>
+              ) : (
+                <MemberPicker
+                  team={members}
+                  value={form.userId}
+                  onChange={(member) => {
+                    setPicked(member);
+                    setForm((f) => ({ ...f, userId: member.userId }));
+                  }}
+                />
+              )}
             </div>
             <div className="space-y-1.5">
               <Label>{st('sweep.miscA.socialTeam.role')}</Label>
@@ -177,7 +237,7 @@ export function SocialTeamSettings() {
             </Button>
             <Button
               onClick={handleSave}
-              disabled={!form.email || createMember.isPending || updateMember.isPending}
+              disabled={!form.userId || createMember.isPending || updateMember.isPending}
             >
               {t.social.actions.save}
             </Button>

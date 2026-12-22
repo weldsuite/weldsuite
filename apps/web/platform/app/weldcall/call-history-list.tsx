@@ -13,7 +13,13 @@
  * defined here.
  */
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { toast } from 'sonner';
+import { usePermissions } from '@weldsuite/permissions/react';
+import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { useDeleteVoipCall } from '@/hooks/queries/use-voip-calls-queries';
+import { isModuleOffered } from '@/lib/edition';
+import { CallRecordingDialog, LinkCallDialog, hasCallRecording } from './call-row-dialogs';
 import { useRouter, Link } from '@/lib/router';
 import { getTranslations } from '@/lib/i18n';
 import { Button } from '@weldsuite/ui/components/button';
@@ -201,6 +207,23 @@ export function CallHistoryList({
   const t = getTranslations('weldmeet');
   const tc = t.weldcall.callHistory;
   const tw = getTranslations('weldcall');
+  const { can } = usePermissions();
+  const canLink = can('activities:update') && isModuleOffered('crm');
+  const canDelete = can('activities:delete');
+  const deleteCall = useDeleteVoipCall();
+  // The call a row-menu action is open for.
+  const [dialog, setDialog] = useState<{ action: 'play' | 'link' | 'delete'; call: VoipCall } | null>(null);
+  const closeDialog = () => setDialog(null);
+
+  const handleDelete = async (call: VoipCall) => {
+    try {
+      await deleteCall.mutateAsync(call.id);
+      toast.success(t.weldcall.callDetail.callDeleted);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : tw.errors.deleteFailed);
+    }
+    closeDialog();
+  };
 
   const handleCallClick = useCallback((call: VoipCall) => {
     router.push(`/weldcall/${call.id}`);
@@ -420,28 +443,38 @@ export function CallHistoryList({
               <FileText className="mr-0.5 h-4 w-4" />
               {tc.actions.viewDetails}
             </DropdownMenuItem>
-            {call.isRecorded && (
-              <DropdownMenuItem>
+            {hasCallRecording(call) && (
+              <DropdownMenuItem onClick={() => setDialog({ action: 'play', call })}>
                 <Play className="mr-0.5 h-4 w-4" />
                 {tc.actions.playRecording}
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem>
-              <Link2 className="mr-0.5 h-4 w-4" />
-              {tc.actions.linkToCrm}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-red-600 hover:!bg-red-50 hover:!text-red-600 dark:text-red-400 dark:hover:!bg-red-950 dark:hover:!text-red-400">
-              <Trash2 className="mr-0.5 h-4 w-4 text-red-600 dark:text-red-400" />
-              {tc.actions.delete}
-            </DropdownMenuItem>
+            {canLink && (
+              <DropdownMenuItem onClick={() => setDialog({ action: 'link', call })}>
+                <Link2 className="mr-0.5 h-4 w-4" />
+                {tc.actions.linkToCrm}
+              </DropdownMenuItem>
+            )}
+            {canDelete && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => setDialog({ action: 'delete', call })}
+                  className="text-red-600 hover:!bg-red-50 hover:!text-red-600 dark:text-red-400 dark:hover:!bg-red-950 dark:hover:!text-red-400"
+                >
+                  <Trash2 className="mr-0.5 h-4 w-4 text-red-600 dark:text-red-400" />
+                  {tc.actions.delete}
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
     </div>
-  ), [handleCallClick, tc, tw]);
+  ), [handleCallClick, tc, tw, canLink, canDelete]);
 
   return (
+    <>
     <EntityList<VoipCall>
       items={calls}
       isLoading={isLoading}
@@ -505,5 +538,19 @@ export function CallHistoryList({
         description: tc.noResults.description,
       }}
     />
+    {dialog?.action === 'play' && <CallRecordingDialog call={dialog.call} onClose={closeDialog} />}
+    {dialog?.action === 'link' && <LinkCallDialog call={dialog.call} onClose={closeDialog} />}
+    <ConfirmDialog
+      open={dialog?.action === 'delete'}
+      onOpenChange={(open) => !open && closeDialog()}
+      title={t.weldcall.callDetail.deleteCallTitle}
+      description={t.weldcall.callDetail.deleteCallDescription}
+      confirmLabel={tc.actions.delete}
+      variant="destructive"
+      onConfirm={async () => {
+        if (dialog) await handleDelete(dialog.call);
+      }}
+    />
+    </>
   );
 }

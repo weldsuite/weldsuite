@@ -82,6 +82,7 @@ import {
 import { isApiError } from '@weldsuite/api-client';
 import { tokensText } from './new-number/number-step';
 import { isFeatureAvailable } from '@/lib/edition';
+import { NUMBER_PORTING_OFFERED } from '@/lib/telephony/porting';
 
 interface PhoneNumberSettingsClientProps {
   phoneNumbers: VoipPhoneNumber[];
@@ -440,7 +441,7 @@ export function PhoneNumberSettingsClient({
   const tp = ts.phoneNumbers;
   const { can } = usePermissions();
   const canManage = can('telephony:manage');
-  // Where numbers can't be bought or ported, say so rather than "activate first".
+  // Where numbers can't be bought, say so rather than "activate first".
   let noNumbersHint = isConfigured ? tp.noNumbersConfigured : tp.noNumbersUnconfigured;
   if (!isFeatureAvailable('phone-number-purchase')) noNumbersHint = tp.noNumbersPurchaseUnavailable;
   const [selectedNumber, setSelectedNumber] = useState<VoipPhoneNumber | null>(null);
@@ -625,18 +626,19 @@ export function PhoneNumberSettingsClient({
 
           <div className="flex items-center gap-2">
             <ExpandingSearchInput value={searchQuery} onChange={setSearchQuery} placeholder={tp.searchPlaceholder} />
-            {/* Buying and porting numbers are Stripe checkouts (Global only). */}
             {isFeatureAvailable('phone-number-purchase') && canManage && (
               <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-8"
-                  disabled={!isConfigured}
-                  onClick={() => router.push('/settings/apps/phone-numbers/port')}
-                >
-                  {tp.portButton}
-                </Button>
+                {NUMBER_PORTING_OFFERED && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8"
+                    disabled={!isConfigured}
+                    onClick={() => router.push('/settings/apps/phone-numbers/port')}
+                  >
+                    {tp.portButton}
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   className="h-8"

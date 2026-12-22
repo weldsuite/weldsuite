@@ -133,7 +133,10 @@ export const EDITION_FEATURES = [
    * charges the workspace's credits. Unavailable without an AI provider.
    */
   'chat-clip-transcription',
-  /** WeldCall: buying a phone number and porting one in (Stripe checkouts through billing-worker). */
+  /**
+   * WeldCall: buying a phone number (offered where DIDWW is configured).
+   * Porting one in is hidden apart from this (`lib/telephony/porting.ts`).
+   */
   'phone-number-purchase',
   /**
    * Filing the BTW-aangifte and the Opgaaf ICP through Digipoort (a PKIoverheid

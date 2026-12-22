@@ -226,7 +226,24 @@ export function useVoipCallTranscription(callId: string, enabled = true) {
     },
     enabled: !!callId && enabled,
   });
-}export function useDeleteVoipCall() {
+}
+
+/** `PUT /api/calls/:id`: links a call to a WeldCRM person or company. */
+export function useLinkVoipCall() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ callId, ...links }: { callId: string; contactId?: string; customerId?: string }) => {
+      const client = await getClient();
+      return client.put<unknown>(`/calls/${callId}`, links);
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: voipCallKeys.all });
+    },
+  });
+}
+
+export function useDeleteVoipCall() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();
   return useMutation({

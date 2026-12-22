@@ -73,7 +73,8 @@ const ROUTE_REQUIREMENTS: ReadonlyArray<readonly [prefix: string, requirement: E
   // Billing, or on the Kubernetes editions just the credit balance and its
   // top-up (Mollie).
   ['/settings/billing', { anyFeature: ['billing', 'credit-top-up'] }],
-  // Buying and porting a number are Stripe checkouts through billing-worker.
+  // Buying a number needs DIDWW; the port pages share the gate (and the
+  // wizard is hidden besides, `lib/telephony/porting.ts`).
   ['/settings/apps/phone-numbers/new-number', { modules: ['call'], feature: 'phone-number-purchase' }],
   ['/settings/apps/phone-numbers/port', { modules: ['call'], feature: 'phone-number-purchase' }],
   ['/settings/apps/phone-numbers', { modules: ['call'] }],

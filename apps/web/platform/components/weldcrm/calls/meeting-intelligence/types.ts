@@ -148,6 +148,8 @@ export interface MeetingIntelligenceProps {
   enableFloatingVideo?: boolean;
   enableWeldAgent?: boolean;
   onDelete?: (id: string) => Promise<{ success: boolean; error?: string }>;
+  /** Wording of the delete menu item and its confirm dialog (default: a meeting's). */
+  deleteLabels?: { menuItem: string; title: string; description: string };
   /** Toast title after a successful delete (default: "Call deleted"). */
   deleteSuccessMessage?: string;
   deleteRedirectUrl?: string;

@@ -27,8 +27,6 @@ import { SettingsTabFormSkeleton } from '../skeletons';
 const settingsSchema = z.object({
   defaultTimezone: z.string().optional(),
   defaultApprovalRequired: z.boolean().optional(),
-  hashtagSuggestions: z.boolean().optional(),
-  linkShortening: z.boolean().optional(),
 });
 
 type SettingsForm = z.infer<typeof settingsSchema>;
@@ -49,8 +47,6 @@ export function SocialGeneralSettings() {
     defaultValues: {
       defaultTimezone: '',
       defaultApprovalRequired: false,
-      hashtagSuggestions: false,
-      linkShortening: false,
     },
   });
 
@@ -59,8 +55,6 @@ export function SocialGeneralSettings() {
       reset({
         defaultTimezone: settings.defaultTimezone || '',
         defaultApprovalRequired: settings.defaultApprovalRequired ?? false,
-        hashtagSuggestions: settings.hashtagSuggestions ?? false,
-        linkShortening: settings.linkShortening ?? false,
       });
     }
   }, [settings, reset]);
@@ -105,21 +99,14 @@ export function SocialGeneralSettings() {
               </Select>
             </div>
 
-            {/* Checkboxes */}
-            {[
-              { field: 'defaultApprovalRequired' as const, label: t.social.settings.requireApproval },
-              { field: 'hashtagSuggestions' as const, label: st('sweep.miscA.socialSettings.hashtagSuggestions') },
-              { field: 'linkShortening' as const, label: st('sweep.miscA.socialSettings.linkShortening') },
-            ].map(({ field, label }) => (
-              <div key={field} className="flex items-center gap-2">
-                <Checkbox
-                  id={field}
-                  checked={watch(field) ?? false}
-                  onCheckedChange={(v) => setValue(field, Boolean(v), { shouldDirty: true })}
-                />
-                <Label htmlFor={field}>{label}</Label>
-              </div>
-            ))}
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="defaultApprovalRequired"
+                checked={watch('defaultApprovalRequired') ?? false}
+                onCheckedChange={(v) => setValue('defaultApprovalRequired', Boolean(v), { shouldDirty: true })}
+              />
+              <Label htmlFor="defaultApprovalRequired">{t.social.settings.requireApproval}</Label>
+            </div>
           </CardContent>
         </Card>
 

@@ -35,6 +35,8 @@ interface MeetingIntelligenceHeaderProps {
   onBack: () => void;
   onTranscribe?: () => void;
   onDelete?: () => void;
+  /** Menu label for `onDelete` (default: "Delete meeting"). */
+  deleteLabel?: string;
   onMinimize?: () => void;
   onRename?: () => void;
   onTitleChange?: (title: string) => void;
@@ -59,6 +61,7 @@ export function MeetingIntelligenceHeader({
   onBack,
   onTranscribe,
   onDelete,
+  deleteLabel,
   onRename,
   onTitleChange,
   titleLabel,
@@ -189,7 +192,7 @@ export function MeetingIntelligenceHeader({
                     onClick={onDelete}
                   >
                     <Trash2 className="h-3.5 w-3.5 mr-0.5 text-red-500" />
-                    {t('sweep.weldcrm.meetingIntelligenceHeader.deleteMeeting')}
+                    {deleteLabel ?? t('sweep.weldcrm.meetingIntelligenceHeader.deleteMeeting')}
                   </DropdownMenuItem>
                 </>
               )}

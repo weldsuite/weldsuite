@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import Markdown from 'react-markdown';
+import { usePermissions } from '@weldsuite/permissions/react';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { MeetingIntelligence } from '@/components/weldcrm/calls/meeting-intelligence';
 import type { MeetingIntelligenceCall, TranscriptionActions, TranscriptionData } from '@/components/weldcrm/calls/meeting-intelligence';
@@ -77,6 +78,7 @@ function normalizeTranscription(transcription?: Transcription | null, speakerFal
 
 export function CallDetailClient({ call, transcription }: Readonly<CallDetailClientProps>) {
   const { getClient } = useAppApiClient();
+  const { can } = usePermissions();
   const deleteCallMut = useDeleteVoipCall();
   const transcribeMut = useTranscribeVoipCall();
   const t = getTranslations('weldmeet');
@@ -181,7 +183,8 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
       transcriptEmptyHint={canTranscribe ? undefined : td.transcriptUnavailable}
       enableWeldAgent
       headerBadge={call.outcome === 'voicemail' ? <SoftBadge tone="neutral">{td.voicemailBadge}</SoftBadge> : undefined}
-      onDelete={handleDelete}
+      onDelete={can('activities:delete') ? handleDelete : undefined}
+      deleteLabels={{ menuItem: td.deleteCall, title: td.deleteCallTitle, description: td.deleteCallDescription }}
       deleteRedirectUrl="/weldcall/history"
       backUrl="/weldcall/history"
       breadcrumbs={[

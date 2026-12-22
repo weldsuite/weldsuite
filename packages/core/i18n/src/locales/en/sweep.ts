@@ -55,14 +55,14 @@ export const sweep = {
       "save": "Save"
     },
     "socialSettings": {
-      "selectTimezone": "Select timezone",
-      "hashtagSuggestions": "Hashtag suggestions",
-      "linkShortening": "Link shortening"
+      "selectTimezone": "Select timezone"
     },
     "socialTeam": {
-      "name": "Name",
-      "email": "Email",
-      "role": "Role"
+      "role": "Role",
+      "member": "Member",
+      "searchMembers": "Search members...",
+      "loadingMembers": "Loading members...",
+      "noMembers": "No members to add"
     }
   },
   "weldconnect": {

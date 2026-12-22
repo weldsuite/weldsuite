@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   createMember: vi.fn(),
   updateMember: vi.fn(),
   deleteMember: vi.fn(),
+  directory: { data: undefined as unknown, isLoading: false },
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
 }));
@@ -36,6 +37,7 @@ vi.mock('@/hooks/queries/use-social-queries', () => ({
   useUpdateSocialTeamMember: () => ({ mutateAsync: m.updateMember, isPending: false }),
   useDeleteSocialTeamMember: () => ({ mutate: m.deleteMember, isPending: false }),
 }));
+vi.mock('@/hooks/queries/use-settings-queries', () => ({ useWorkspaceMemberDirectory: () => m.directory }));
 // Radix Select needs pointer APIs jsdom lacks: use a native select with the same props.
 vi.mock('@weldsuite/ui/components/select', async () => {
   const React = await import('react');
@@ -116,7 +118,8 @@ describe('WeldSocial general settings', () => {
   it('loads the saved defaults into the form', async () => {
     render(<SocialGeneralSettings />);
     await waitFor(() => expect(screen.getByLabelText(ts.settings.requireApproval).getAttribute('aria-checked')).toBe('true'));
-    expect(screen.getByLabelText('sweep.miscA.socialSettings.hashtagSuggestions').getAttribute('aria-checked')).toBe('true');
+    // No toggle for the settings nothing reads.
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
     expect((screen.getByLabelText('select') as HTMLSelectElement).value).toBe('Europe/Amsterdam');
   });
 
@@ -124,14 +127,13 @@ describe('WeldSocial general settings', () => {
     render(<SocialGeneralSettings />);
     await waitFor(() => expect(screen.getByLabelText(ts.settings.requireApproval).getAttribute('aria-checked')).toBe('true'));
     fireEvent.change(screen.getByLabelText('select'), { target: { value: 'America/New_York' } });
-    await userEvent.click(screen.getByLabelText('sweep.miscA.socialSettings.linkShortening'));
+    await userEvent.click(screen.getByLabelText(ts.settings.requireApproval));
     await userEvent.click(screen.getByRole('button', { name: ts.actions.save }));
+    // The stored settings the screen no longer shows are left out, so the server keeps them.
     await waitFor(() =>
       expect(m.updateSettings).toHaveBeenCalledWith({
         defaultTimezone: 'America/New_York',
-        defaultApprovalRequired: true,
-        hashtagSuggestions: true,
-        linkShortening: true,
+        defaultApprovalRequired: false,
       }),
     );
     expect(m.toastSuccess).toHaveBeenCalledWith(ts.messages.settingsSaved);
@@ -141,7 +143,7 @@ describe('WeldSocial general settings', () => {
     m.updateSettings.mockRejectedValue(new Error('server said no'));
     render(<SocialGeneralSettings />);
     await waitFor(() => expect(screen.getByLabelText(ts.settings.requireApproval).getAttribute('aria-checked')).toBe('true'));
-    await userEvent.click(screen.getByLabelText('sweep.miscA.socialSettings.linkShortening'));
+    await userEvent.click(screen.getByLabelText(ts.settings.requireApproval));
     await userEvent.click(screen.getByRole('button', { name: ts.actions.save }));
     await waitFor(() => expect(m.toastError).toHaveBeenCalledWith(ts.messages.settingsSaveFailed, { description: 'server said no' }));
   });
@@ -149,13 +151,21 @@ describe('WeldSocial general settings', () => {
 
 describe('WeldSocial team settings', () => {
   const members = [
-    { id: 'm1', name: 'Ada', email: 'ada@example.com', role: 'admin' },
-    { id: 'm2', name: '', email: 'bob@example.com', role: 'viewer' },
+    { id: 'm1', userId: 'user_ada', name: 'Ada', email: 'ada@example.com', role: 'admin' },
+    { id: 'm2', userId: 'user_bob', name: '', email: 'bob@example.com', role: 'viewer' },
+  ];
+  const directory = [
+    { userId: 'user_ada', name: 'Ada', email: 'ada@example.com', memberType: 'EMPLOYEE', status: 'ACTIVE' },
+    { userId: 'user_cleo', name: 'Cleo', email: 'cleo@example.com', memberType: 'EMPLOYEE', status: 'ACTIVE' },
+    { userId: 'user_dan', name: 'Dan', email: 'dan@example.com', memberType: 'EMPLOYEE', status: 'ACTIVE' },
+    { userId: 'user_guest', name: 'Gus', email: 'gus@example.com', memberType: 'EXTERNAL_GUEST', status: 'ACTIVE' },
+    { userId: 'user_gone', name: 'Gil', email: 'gil@example.com', memberType: 'EMPLOYEE', status: 'REMOVED' },
   ];
 
   beforeEach(() => {
     vi.clearAllMocks();
     m.team = { data: { data: members }, isLoading: false };
+    m.directory = { data: { data: directory }, isLoading: false };
     m.createMember.mockResolvedValue({});
     m.updateMember.mockResolvedValue({});
   });
@@ -181,34 +191,43 @@ describe('WeldSocial team settings', () => {
     expect(screen.getByText(ts.team.roles.viewer)).toBeTruthy();
   });
 
-  it('invites a member with the chosen role', async () => {
+  it('invites a workspace member with their userId and the chosen role', async () => {
     render(<SocialTeamSettings />);
     await userEvent.click(screen.getByRole('button', { name: ts.team.inviteMember }));
     const dialog = await screen.findByRole('dialog');
     const save = within(dialog).getByRole('button', { name: ts.actions.save }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
-    const [name, email] = within(dialog).getAllByRole('textbox');
-    await userEvent.type(name!, 'Cleo');
-    await userEvent.type(email!, 'cleo@example.com');
+    await userEvent.click(within(dialog).getByText('Cleo'));
     expect(save.disabled).toBe(false);
     fireEvent.change(within(dialog).getByLabelText('select'), { target: { value: 'manager' } });
     await userEvent.click(save);
-    await waitFor(() => expect(m.createMember).toHaveBeenCalledWith({ email: 'cleo@example.com', name: 'Cleo', role: 'manager' }));
+    await waitFor(() =>
+      expect(m.createMember).toHaveBeenCalledWith({ userId: 'user_cleo', name: 'Cleo', email: 'cleo@example.com', role: 'manager' }),
+    );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  it('edits a member: the email is locked and the update carries the id', async () => {
+  it('offers only active members who are not in the team, and searches them', async () => {
+    render(<SocialTeamSettings />);
+    await userEvent.click(screen.getByRole('button', { name: ts.team.inviteMember }));
+    const dialog = await screen.findByRole('dialog');
+    const offered = () => within(dialog).getAllByRole('option').map((o) => o.textContent).filter((text) => text?.includes('@'));
+    expect(offered()).toEqual(['Cleocleo@example.com', 'Dandan@example.com']);
+    await userEvent.type(within(dialog).getByPlaceholderText('sweep.miscA.socialTeam.searchMembers'), 'dan@');
+    expect(offered()).toEqual(['Dandan@example.com']);
+  });
+
+  it('edits only the role of a member', async () => {
     render(<SocialTeamSettings />);
     const card = screen.getByText('Ada').closest('[data-slot="card"]') as HTMLElement;
     await userEvent.click(within(card).getAllByRole('button')[0]!);
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(ts.team.changeRole)).toBeTruthy();
-    const [, email] = within(dialog).getAllByRole('textbox') as HTMLInputElement[];
-    expect(email!.disabled).toBe(true);
-    expect(email!.value).toBe('ada@example.com');
+    expect(within(dialog).getByText('Ada')).toBeTruthy();
+    expect(within(dialog).queryByPlaceholderText('sweep.miscA.socialTeam.searchMembers')).toBeNull();
     fireEvent.change(within(dialog).getByLabelText('select'), { target: { value: 'editor' } });
     await userEvent.click(within(dialog).getByRole('button', { name: ts.actions.save }));
-    await waitFor(() => expect(m.updateMember).toHaveBeenCalledWith({ id: 'm1', email: 'ada@example.com', name: 'Ada', role: 'editor' }));
+    await waitFor(() => expect(m.updateMember).toHaveBeenCalledWith({ id: 'm1', role: 'editor' }));
   });
 
   it('keeps the dialog open and toasts when saving fails', async () => {
@@ -216,7 +235,7 @@ describe('WeldSocial team settings', () => {
     render(<SocialTeamSettings />);
     await userEvent.click(screen.getByRole('button', { name: ts.team.inviteMember }));
     const dialog = await screen.findByRole('dialog');
-    await userEvent.type(within(dialog).getAllByRole('textbox')[1]!, 'x@example.com');
+    await userEvent.click(within(dialog).getByText('Cleo'));
     await userEvent.click(within(dialog).getByRole('button', { name: ts.actions.save }));
     await waitFor(() => expect(m.toastError).toHaveBeenCalledWith(ts.messages.teamMemberSaveFailed, { description: 'dup' }));
     expect(screen.getByRole('dialog')).toBeTruthy();
@@ -229,5 +248,46 @@ describe('WeldSocial team settings', () => {
     const card = screen.getByText('Ada').closest('[data-slot="card"]') as HTMLElement;
     await userEvent.click(within(card).getAllByRole('button')[1]!);
     expect(m.deleteMember).toHaveBeenCalledWith('m1');
+  });
+});
+
+describe('WeldSocial invite picker', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    m.createMember.mockResolvedValue({});
+  });
+
+  async function openInvite() {
+    render(<SocialTeamSettings />);
+    await userEvent.click(screen.getByRole('button', { name: ts.team.inviteMember }));
+    return screen.findByRole('dialog');
+  }
+
+  it('shows that members are loading', async () => {
+    m.team = { data: undefined, isLoading: false };
+    m.directory = { data: undefined, isLoading: true };
+    const dialog = await openInvite();
+    expect(within(dialog).getByText('sweep.miscA.socialTeam.loadingMembers')).toBeTruthy();
+  });
+
+  it('says when there is nobody to add', async () => {
+    m.team = { data: { data: [] }, isLoading: false };
+    m.directory = { data: { data: [] }, isLoading: false };
+    const dialog = await openInvite();
+    expect(within(dialog).getByText('sweep.miscA.socialTeam.noMembers')).toBeTruthy();
+  });
+
+  it('adds a member who has no name, or no email', async () => {
+    m.team = { data: { data: [] }, isLoading: false };
+    m.directory = {
+      data: { data: [{ userId: 'user_mail', email: 'mail@example.com' }, { userId: 'user_bare' }] },
+      isLoading: false,
+    };
+    const dialog = await openInvite();
+    await userEvent.click(within(dialog).getByText('user_bare'));
+    await userEvent.click(within(dialog).getByRole('button', { name: ts.actions.save }));
+    await waitFor(() =>
+      expect(m.createMember).toHaveBeenCalledWith({ userId: 'user_bare', name: undefined, email: undefined, role: 'editor' }),
+    );
   });
 });

@@ -1087,7 +1087,7 @@
         },
         {
           "id": "team",
-          "text": "The **Team** tab lists the people who work on your social media, with their role: Owner, Admin, Manager, Editor, Contributor or Viewer.\n\n- **Invite Member**: enter a name, email and role, and save.\n- To change someone's role, use the edit button on their row (**Change Role**).\n- To take someone off the team, use the remove button on their row.",
+          "text": "The **Team** tab lists the people who work on your social media, with their role: Owner, Admin, Manager, Editor, Contributor or Viewer.\n\n- **Invite Member**: search for a member of your workspace, pick them, choose a role and save. People already on the team aren't listed. To add someone who isn't in your workspace yet, [invite them to the workspace](/settings/team-and-permissions) first.\n- To change someone's role, use the edit button on their row (**Change Role**).\n- To take someone off the team, use the remove button on their row.",
           "title": "Team"
         },
         {
@@ -3376,7 +3376,7 @@
         },
         {
           "id": "open-a-call",
-          "text": "Click a call, or choose **View Details** from its menu, to open the call's page. It shows the call's details, such as the numbers, the time and the duration.\n\nTo delete a call, open it and choose **Delete meeting** from the menu at the top. This removes the call and can't be undone.\n\nCall transcription isn't available on weldsuite.eu yet.",
+          "text": "Click a call, or choose **View Details** from its menu, to open the call's page. It shows the call's details, such as the numbers, the time and the duration.\n\nThe same menu on each call also has:\n\n- **Play Recording**, when the call has a recording.\n- **Link to CRM**, to connect the call to a person or a company in WeldCRM.\n- **Delete**, which asks you to confirm first.\n\n**Link to CRM** and **Delete** only show when your role allows changing or deleting activities.\n\nTo delete a call from its page, open it and choose **Delete call** from the menu at the top. This removes the call and can't be undone.\n\nCall transcription isn't available on weldsuite.eu yet.",
           "title": "Open a call"
         },
         {

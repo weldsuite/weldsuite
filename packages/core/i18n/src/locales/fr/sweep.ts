@@ -54,13 +54,13 @@ export const sweep = {
     },
     socialSettings: {
       selectTimezone: 'Sélectionner un fuseau horaire',
-      hashtagSuggestions: 'Suggestions de hashtags',
-      linkShortening: 'Raccourcissement des liens',
     },
     socialTeam: {
-      name: 'Nom',
-      email: 'E-mail',
       role: 'Rôle',
+      member: 'Membre',
+      searchMembers: 'Rechercher des membres...',
+      loadingMembers: 'Chargement des membres...',
+      noMembers: 'Aucun membre à ajouter',
     },
   },
   weldconnect: {
