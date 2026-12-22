@@ -100,6 +100,7 @@ import {
   useUnsnoozeEmail,
 } from '@/hooks/queries/use-mail-queries';
 import { useSenderUnsubscribe } from '../hooks/use-sender-unsubscribe';
+import { MAIL_RULES_SETTINGS_HREF, writeRulePrefill } from '../lib/rule-prefill';
 import { useMuteToggle } from '../hooks/use-mute-toggle';
 import { MutedBadge } from './muted-badge';
 import { useOpenAtMessage } from '../hooks/use-open-at-message';
@@ -1914,6 +1915,11 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     }
   };
 
+  const handleFilterLikeThis = () => {
+    writeRulePrefill({ accountId, from: senderEmail });
+    router.push(MAIL_RULES_SETTINGS_HREF);
+  };
+
   const handleBlockSender = () => {
     if (!senderEmail) return;
     blockSenderMutation.mutate({ accountId, email: senderEmail, threadId: threadId ?? undefined }, {
@@ -2670,7 +2676,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
                     downloads are unaffected; they go through
                     `/api/mail-attachments/:id/download` (see AttachmentsSection).
                   */}
-                  <DropdownMenuItem onClick={() => toast.success(t.mail.messageDetail.creatingFilter)}>
+                  <DropdownMenuItem onClick={handleFilterLikeThis} disabled={!senderEmail}>
                     <ListFilter className="mr-0.5 h-4 w-4" /> {t.mail.messageDetail.filterMessagesLikeThis}
                   </DropdownMenuItem>
                   <DropdownMenuSub>

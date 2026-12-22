@@ -2543,6 +2543,7 @@ export const settings = {
         domains: 'Domeinen',
         signatures: 'Handtekeningen',
         labels: 'Labels',
+        rules: 'Regels',
         groups: 'Groepen',
         limits: 'Verzendlimieten',
       },

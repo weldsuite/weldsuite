@@ -7853,7 +7853,7 @@
         },
         {
           "id": "act-on-a-conversation",
-          "text": "Open a conversation and use the buttons at the top:\n\n- **Mark as done** (the tick) archives the conversation and opens the next one.\n- The star adds or removes a star.\n- **Archive conversation** moves it out of the inbox into **Archive**.\n- **Delete conversation** moves it to **Trash**.\n- **More actions** holds **Pin**, **Snooze** and the labels.\n- The menu next to the sender holds **Mute**, **Block sender** and more.\n\nYou can also right-click a conversation in the list for **Reply**, **Forward**, **Archive**, **Delete**, **Mark as read**, **Snooze**, **Move to**, **Label as**, **Mute**, **Find emails from sender**, **Star** and **Pin**.\n\nPinned conversations stay at the top of the list.",
+          "text": "Open a conversation and use the buttons at the top:\n\n- **Mark as done** (the tick) archives the conversation and opens the next one.\n- The star adds or removes a star.\n- **Archive conversation** moves it out of the inbox into **Archive**.\n- **Delete conversation** moves it to **Trash**.\n- **More actions** holds **Pin**, **Snooze** and the labels.\n- The menu next to the sender holds **Mute**, **Filter messages like this**, **Block sender** and more.\n\nYou can also right-click a conversation in the list for **Reply**, **Forward**, **Archive**, **Delete**, **Mark as read**, **Snooze**, **Move to**, **Label as**, **Mute**, **Find emails from sender**, **Star** and **Pin**.\n\nPinned conversations stay at the top of the list.",
           "title": "Act on a conversation"
         },
         {
@@ -7865,6 +7865,11 @@
           "id": "mute-a-conversation",
           "text": "Choose **Mute** for a conversation you no longer want to follow. It moves to **Archive**, and new replies go there too, without a notification. A muted conversation shows a crossed-out bell in the list and **Muted** at the top when you open it.\n\nChoose **Unmute** to bring it back to the inbox.",
           "title": "Mute a conversation"
+        },
+        {
+          "id": "rules",
+          "text": "Rules file, label or block incoming mail as it arrives. Set them per mailbox in **Settings → Apps → WeldMail → Rules**.\n\n1. Choose the mailbox and click **Create rule**.\n2. Enter a **Name**.\n3. Under **When incoming mail matches**, set what to look at (**From**, **To**, **Cc**, **Subject**, **Body** or **Attachment**). With more than one condition, choose whether all or any of them must match.\n4. Under **Then**, pick what happens: add or remove a label, move to a label, archive, mark as read, star, mark as spam, never send to spam, or move to trash.\n5. Turn on **Stop applying other rules** if the rules after this one should leave the message alone.\n6. Click **Save**.\n\nThe switch on a rule turns it off without deleting it. Rules do not change mail you already have.\n\nTo start from a message, choose **Filter messages like this** in its menu: the rule opens with the sender filled in.",
+          "title": "Rules"
         },
         {
           "id": "snooze",

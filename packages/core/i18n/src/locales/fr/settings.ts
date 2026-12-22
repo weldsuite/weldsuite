@@ -2469,6 +2469,7 @@ export const settings = {
       signatures: 'Signatures',
       limits: 'Limites d’envoi',
       labels: 'Libellés',
+      rules: 'Règles',
       groups: 'Groupes',
     },
     limits: {

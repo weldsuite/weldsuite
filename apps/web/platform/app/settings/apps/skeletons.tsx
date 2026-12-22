@@ -189,9 +189,9 @@ export function SettingsCrmSkeleton() {
   return <AppSettingsTabsSkeleton tabs={3} body="list" />;
 }
 
-/** WeldMail settings (`/settings/apps/weldmail`): title, six tabs, the accounts table. */
+/** WeldMail settings (`/settings/apps/weldmail`): title, seven tabs, the accounts table. */
 export function SettingsMailSkeleton() {
-  return <AppSettingsTabsSkeleton tabs={6} body="table" />;
+  return <AppSettingsTabsSkeleton tabs={7} body="table" />;
 }
 
 /** WeldMerge and WeldPanel settings: title, a few tabs, a list tab. */
