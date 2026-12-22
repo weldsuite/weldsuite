@@ -32,7 +32,6 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { useCan } from '@weldsuite/permissions/react';
 import type { PanelActivityEvent, PanelPersonProfile } from '@weldsuite/app-api-client/schemas/weldpanel-objects';
 import type { PanelSessionRow } from '@weldsuite/app-api-client/schemas/weldpanel-query';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   DropdownMenu,
@@ -56,6 +55,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { CrmLinkSection, crmRecordHref, usePanelCrmLink } from '@/app/weldpanel/components/crm-link-section';
 import { TypedConfirmDialog } from '@/app/weldpanel/components/typed-confirm-dialog';
+import { VisitorAvatar } from '@/app/weldpanel/components/visitor-avatar';
 import { SignalBadges } from '@/app/weldpanel/recordings/signal-badges';
 import { isNotFoundError } from '@/app/weldpanel/lib/api-errors';
 import { formatDateTime, formatDuration, formatNumber } from '@/app/weldpanel/lib/format';
@@ -66,20 +66,12 @@ import { PANEL_PERSON_TAB_ICONS, isPanelPersonTabId, parsePanelPersonId, type Pa
 
 const PANEL_PERSON_WIDTH = 400;
 
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  return ((words[0]?.[0] ?? '') + (words.length > 1 ? (words.at(-1)?.[0] ?? '') : '')).toUpperCase() || '#';
-}
-
 // ─── Header ────────────────────────────────────────────────────────────────
 
 function PersonPanelAvatar({ name }: Readonly<{ name?: string }>) {
   if (!name) return <div className="size-[22px] animate-pulse rounded-[32%] bg-muted" />;
-  return (
-    <Avatar className="size-[22px]">
-      <AvatarFallback className="bg-muted text-[10px] font-medium">{initials(name)}</AvatarFallback>
-    </Avatar>
-  );
+  // No hairline: the record panels' header avatars have none.
+  return <VisitorAvatar name={name} className="border-0" />;
 }
 
 function PersonPanelTitle({ name }: Readonly<{ name?: string }>) {

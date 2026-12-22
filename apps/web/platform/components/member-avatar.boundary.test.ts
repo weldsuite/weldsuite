@@ -78,9 +78,7 @@ const NOT_A_MEMBER: Record<string, string> = {
   'components/welddesk/phone/desk-incoming-call-card.tsx': "caller's phone icon",
 
   // Analytics visitors
-  'app/weldpanel/components/visitor-avatar.tsx': "visitors and groups in WeldPanel's lists",
-  'components/objects/panel-group/panel-group-panel.tsx': 'WeldPanel group and visitors',
-  'components/objects/panel-person/panel-person-panel.tsx': 'WeldPanel visitor',
+  'app/weldpanel/components/visitor-avatar.tsx': "visitors and groups in WeldPanel's lists and record panels",
 
   // Git provider accounts
   'app/weldmerge/components/issue-comments.tsx': 'external Git author',

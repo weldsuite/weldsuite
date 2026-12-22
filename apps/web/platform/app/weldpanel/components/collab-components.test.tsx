@@ -30,8 +30,9 @@ vi.mock('@/lib/i18n/provider', async () => {
 });
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: (key: string) => state.perms.has(key) }));
 vi.mock('sonner', () => ({ toast: state.toast }));
+vi.mock('@/components/member-avatar', () => ({ MemberAvatar: () => null }));
 vi.mock('./use-members', () => ({
-  useMembers: () => ({ members: [], isLoading: false, me: state.me, nameOf: (id: string, labels: { you: string }) => (id === state.me ? labels.you : 'Sam') }),
+  useMembers: () => ({ members: [], isLoading: false, me: state.me, nameOf: (id: string, labels: { you: string }) => (id === state.me ? labels.you : 'Sam'), memberOf: () => undefined }),
 }));
 vi.mock('../lib/csv', async (importOriginal) => ({ ...(await importOriginal<typeof import('../lib/csv')>()), downloadCsv: state.download }));
 vi.mock('@/hooks/queries/use-weldpanel-collab-queries', () => ({

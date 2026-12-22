@@ -35,6 +35,7 @@ import {
 import { useI18n } from '@/lib/i18n/provider';
 import { fromLocalInput, toLocalDateTimeInput } from '../lib/date-input';
 import { formatDateTime } from '../lib/format';
+import { PanelMemberAvatar } from './panel-member-avatar';
 import { useMembers } from './use-members';
 
 interface AnnotationEditDialogProps {
@@ -226,12 +227,15 @@ function AnnotationRow({ annotation, canChange, onEdit, onDelete }: Readonly<{ a
           <SoftBadge tone="neutral">{annotation.reportId ? ta.thisReport : ta.projectWide}</SoftBadge>
         </div>
         {annotation.description && <p className="mt-0.5 whitespace-pre-wrap text-sm text-muted-foreground">{annotation.description}</p>}
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {format(ta.byLine, {
-            date: formatDateTime(annotation.occurredAt, language),
-            name: nameOf(annotation.createdByUserId, { you: tc.ownedByYou, fallback: t.weldpanel.observe.common.unknown }),
-          })}
-        </p>
+        <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <PanelMemberAvatar userId={annotation.createdByUserId} className="size-5" />
+          <p>
+            {format(ta.byLine, {
+              date: formatDateTime(annotation.occurredAt, language),
+              name: nameOf(annotation.createdByUserId, { you: tc.ownedByYou, fallback: t.weldpanel.observe.common.unknown }),
+            })}
+          </p>
+        </div>
       </div>
       {canChange && (
         <DropdownMenu>

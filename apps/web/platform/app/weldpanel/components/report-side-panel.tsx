@@ -37,6 +37,7 @@ import { specSummary } from '../lib/spec-summary';
 import { SubscriptionFormDialog } from '../subscriptions/subscription-form-dialog';
 import { CommentsPanel } from './comments-panel';
 import { SharePanel } from './share-dialog';
+import { PanelMemberAvatar } from './panel-member-avatar';
 import { useMembers } from './use-members';
 import { panelAlertHref } from '@/components/objects/panel-alert/panel-alert-tabs';
 
@@ -96,6 +97,7 @@ function VersionsPanel({ report }: Readonly<{ report: PanelReportDto }>) {
         {versions.map((version) => (
           <li key={version.id} className="py-2.5">
             <div className="flex flex-wrap items-center gap-2">
+              <PanelMemberAvatar userId={version.createdByUserId} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium">
                   {format(tv.version, { version: String(version.version) })} · <span className="font-normal">{version.name}</span>

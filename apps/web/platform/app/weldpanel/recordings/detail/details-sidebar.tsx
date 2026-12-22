@@ -47,6 +47,7 @@ import { TabListRow, TabListScope } from '@/components/objects/_shared/tab-list-
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { countryName, formatDateTime, formatDuration } from '../../lib/format';
+import { VisitorAvatar } from '../../components/visitor-avatar';
 import { personDisplayName, visitorLabel } from '../../lib/people';
 import { formatClock, pageAt, type MarkerKind, type PageVisit, type TimelineMarker, type TimeRange } from '../../lib/replay';
 import { MARKER_STYLES } from '../player/timeline';
@@ -170,7 +171,17 @@ function InfoTab({ projectId, session, person, otherSessions, markers, visits, t
 
       <PanelSection title={td.person}>
         <div>
-          <PanelRow icon={UserRound} label={td.name} value={name} />
+          <PanelRow
+            icon={UserRound}
+            label={td.name}
+            value={name}
+            renderValue={(value) => (
+              <span className="flex min-w-0 items-center gap-2">
+                <VisitorAvatar name={name} />
+                <span className="truncate">{value}</span>
+              </span>
+            )}
+          />
           {person?.email && <PanelRow icon={AtSign} label={td.email} value={person.email} />}
         </div>
         {!person && <p className="text-sm text-muted-foreground">{ts.person.noProfile}</p>}

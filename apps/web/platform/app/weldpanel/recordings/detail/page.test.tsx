@@ -7,7 +7,7 @@ import { ApiError } from '@weldsuite/api-client';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { en } from '@weldsuite/i18n/locales/en';
 import { resetCurrentProjectChoice } from '../../lib/use-current-project';
-import { makeSessionDetail } from '../../observe-fixtures';
+import { makePerson, makeSessionDetail } from '../../observe-fixtures';
 import { makeProject } from '../../test-fixtures';
 import RecordingDetailPage from './page';
 
@@ -167,6 +167,20 @@ describe('Recording detail', () => {
       const row = info.getByText(label).closest('div.grid')!;
       expect(within(row as HTMLElement).getByText(count)).toBeTruthy();
     }
+  });
+
+  it('shows the person with their avatar in the Info tab', async () => {
+    const person = makePerson({ name: 'Lotte van Dijk' });
+    state.detail = { data: makeSessionDetail({ chunks: [], person }), isLoading: false, error: null, refetch: vi.fn() };
+    render(
+      <I18nProvider initialLanguage="en">
+        <RecordingDetailPage />
+      </I18nProvider>,
+    );
+    await screen.findByText(ts.noPlayback);
+    await userEvent.click(screen.getByRole('tab', { name: ts.details.tabs.info }));
+    const info = within(screen.getByRole('tabpanel', { name: ts.details.tabs.info }));
+    expect(info.getByText('LD')).toHaveAttribute('data-slot', 'avatar-fallback');
   });
 
   it('filters the pages list by page', async () => {
