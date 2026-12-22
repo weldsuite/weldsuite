@@ -70,9 +70,10 @@ A label can apply itself to new mail as it arrives.
 
 1. Create or edit a label: in the sidebar from the label's menu, or in **Settings → Apps → WeldMail → Labels**.
 2. Switch on **AI Auto-Labeling** (called **Agent Auto-Labeling** in the sidebar).
-3. Under **AI Description (optional)**, describe in plain words which mail belongs under the label, for example *invoices, payment confirmations and receipts*. AI judges each new message against it. A label without a description is never applied automatically.
-4. Set the **Minimum Confidence**: AI applies the label only when it is at least this sure. Without a setting, it is 70%.
-5. Save the label.
+3. Under **Keywords**, enter words separated by commas if some words always mean the label. A message with one of them in the subject, body or sender gets the label without AI and without credits. Keywords match whole words, in any casing: *invoice* does not match *invoiced*.
+4. Under **AI Description (optional)**, describe in plain words which mail belongs under the label, for example *invoices, payment confirmations and receipts*. AI judges each new message against it. Without a description, only the keywords apply the label.
+5. Set the **Minimum Confidence**: AI applies the label only when it is at least this sure. Without a setting, it is 70%.
+6. Save the label.
 
 On the **Labels** tab, labels with automatic labeling on carry an AI mark. Automatic labels only apply to mail that arrives after you switch them on.
 

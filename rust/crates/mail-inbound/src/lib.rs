@@ -43,6 +43,7 @@ pub mod crm;
 pub mod deliver;
 pub mod dmarc;
 pub mod fanout;
+pub mod keyword_label;
 pub mod mime;
 pub mod parsed;
 pub mod promotion;

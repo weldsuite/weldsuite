@@ -8,12 +8,14 @@ use serde_json::{Value, json};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_events::{EntityEvent, EventContext, EventSource, EventType};
 use weldsuite_mail_domain::contacts::{ContactAddress, upsert_mail_contacts};
+use weldsuite_mail_domain::labels::labels_of;
 use weldsuite_notifications::{NewNotification, Notifier, channel_preferences, create_and_deliver};
 use weldsuite_ports::RealtimeMessage;
 use weldsuite_schema::tenant::mail_labels;
 
 use crate::auto_label::{AiLabelCandidate, AutoLabel, run_auto_label};
 use crate::context::InboundContext;
+use crate::keyword_label;
 use crate::parsed::{ParsedAttachment, ParsedEmail};
 use crate::push::send_new_email_push;
 use crate::recipients::{
@@ -75,7 +77,12 @@ pub async fn process_inbound_email(
     Ok(out)
 }
 
-/// `classifyAndRunRules`: the AI auto-labels ([`crate::auto_label`]: one
+/// A label with auto-labelling on: id, name, AI description, confidence and
+/// keywords.
+type AutoLabelRow = (String, String, Option<String>, Option<i32>, Option<Value>);
+
+/// `classifyAndRunRules`: the keyword auto-labels
+/// ([`crate::keyword_label`], no model), then the AI auto-labels ([`crate::auto_label`]: one
 /// structured `classify` call where Global asks Jev; none without AI, as the
 /// worker does without the binding), then the account's rules, folded into
 /// one `inbound.finalize`. True when a rule marked the message as spam.
@@ -107,8 +114,8 @@ async fn classify_and_run_rules(
     .await
 }
 
-/// [`classify_and_run_rules`] on the mailbox's database, without AI (the
-/// auto-labels are skipped).
+/// [`classify_and_run_rules`] on the mailbox's database, without AI (only the
+/// keyword auto-labels apply).
 pub async fn run_rules(
     db: &PgPool,
     account_id: &str,
@@ -131,13 +138,14 @@ pub async fn run_rules_with(
 ) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
     let db = db.clone();
     let conn = orm(&db);
-    let ai_labels: Vec<(String, String, Option<String>, Option<i32>)> = mail_labels::Entity::find()
+    let auto_labels: Vec<AutoLabelRow> = mail_labels::Entity::find()
         .select_only()
         .columns([
             mail_labels::Column::Id,
             mail_labels::Column::Name,
             mail_labels::Column::AiDescription,
             mail_labels::Column::AiConfidence,
+            mail_labels::Column::AiKeywords,
         ])
         .filter(mail_labels::Column::AccountId.eq(account_id))
         .filter(mail_labels::Column::AiEnabled.eq(true))
@@ -145,19 +153,25 @@ pub async fn run_rules_with(
         .into_tuple()
         .all(&conn)
         .await?;
-    let candidates: Vec<AiLabelCandidate> = ai_labels
-        .into_iter()
-        .filter_map(|(id, name, description, confidence)| {
-            let description = description.filter(|d| !d.is_empty())?;
-            (!initial.labels.contains(&name)).then_some(AiLabelCandidate {
+    let mut state = initial.clone();
+    let haystack = keyword_label::haystack(email);
+    let mut candidates: Vec<AiLabelCandidate> = Vec::new();
+    for (id, name, description, confidence, keywords) in auto_labels {
+        if state.labels.contains(&name) {
+            continue;
+        }
+        if keyword_label::matches_any(&haystack, &labels_of(keywords.as_ref())) {
+            tracing::info!(message_id, label_id = %id, "[Store] Applied a keyword label");
+            state.labels.push(name);
+        } else if let Some(description) = description.filter(|d| !d.is_empty()) {
+            candidates.push(AiLabelCandidate {
                 id,
                 name,
                 ai_description: description,
                 ai_confidence: confidence,
-            })
-        })
-        .collect();
-    let mut state = initial.clone();
+            });
+        }
+    }
     if !candidates.is_empty() {
         let matched = if let Some(labeller) = labeller {
             run_auto_label(labeller, &db, message_id, email, &candidates).await
