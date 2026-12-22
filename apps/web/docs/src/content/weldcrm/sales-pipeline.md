@@ -53,6 +53,11 @@ Click **Add calculation** at the bottom of a stage to show a number for it:
 | **Win Rate** | The stage's probability |
 | **Weighted Value** | Each deal's value times its probability, added up |
 | **Distribution** | The stage's share of the value in the whole pipeline |
+| **Custom Formula** | The result of your own formula over the stage's deals |
+
+A custom formula uses `total_value`, `average_value` and `count`, the signs `+ - * /` and brackets. `SUM`, `AVG`, `MIN`, `MAX` and `COUNT` work on `deals`, for example `MAX(deals) * 0.5`. A formula that can't be read is not applied.
+
+With deals in more than one currency, an amount is shown per currency. A plain number based on the amounts, such as `total_value / average_value`, shows **Mixed currencies**.
 
 ---
 

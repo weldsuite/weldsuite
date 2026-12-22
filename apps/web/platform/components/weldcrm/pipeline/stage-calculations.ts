@@ -11,10 +11,13 @@
 import {
   dominantCurrency,
   formatCurrencyTotals,
+  formatDealMoney,
   sumByCurrency,
   type DealAmount,
 } from '@/lib/crm/deal-format';
+import { getWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import type { StageCalculationSetting } from '@/app/weldcrm/pipeline/pipeline-settings-types';
+import { compileFormula } from './stage-formula';
 
 export interface CalculationDeal {
   value: number;
@@ -33,6 +36,10 @@ export interface CalculationStage {
 export interface CalculationContext {
   /** The pipeline's default currency: for deals without one, and for an empty total. */
   defaultCurrency: string;
+  /** Shown for a saved custom formula that can't be read. */
+  invalidFormulaText: string;
+  /** Shown for a plain number that would have to mix currencies. */
+  mixedCurrenciesText: string;
 }
 
 const MONEY_OPTIONS = { compactMillions: true } as const;
@@ -67,6 +74,39 @@ function formatPerCurrency(
   const result = new Map<string, number>();
   for (const [code, sum] of sums) result.set(code, perCurrency(sum, counts.get(code) ?? 0));
   return formatCurrencyTotals(result, emptyCurrencyFor(stages, context), MONEY_OPTIONS);
+}
+
+/**
+ * A custom formula over the stage's deals. An amount is worked out per
+ * currency, like the other calculations; `-` stands for a result that isn't a
+ * number (dividing by the count of an empty stage).
+ */
+function formatCustom(
+  source: string,
+  stage: CalculationStage,
+  stages: readonly CalculationStage[],
+  context: CalculationContext,
+): string {
+  const formula = compileFormula(source);
+  if (!formula) return context.invalidFormulaText;
+
+  const byCurrency = new Map<string, number[]>();
+  for (const deal of stage.deals) {
+    const [code] = sumByCurrency(asAmounts([deal]), context.defaultCurrency).keys();
+    byCurrency.set(code, [...(byCurrency.get(code) ?? []), deal.value]);
+  }
+  const whole = formula.run(stage.deals.map((deal) => deal.value));
+
+  if (!whole.money) {
+    if (formula.usesAmounts && byCurrency.size > 1) return context.mixedCurrenciesText;
+    if (!Number.isFinite(whole.value)) return '-';
+    return new Intl.NumberFormat(getWorkspaceFormat().moneyLocale, { maximumFractionDigits: 2 }).format(whole.value);
+  }
+
+  if (byCurrency.size === 0) byCurrency.set(emptyCurrencyFor(stages, context), []);
+  const results = [...byCurrency].map(([code, values]) => ({ code, value: formula.run(values).value }));
+  if (results.some((result) => !Number.isFinite(result.value))) return '-';
+  return results.map(({ code, value }) => formatDealMoney(value, code, MONEY_OPTIONS)).join(' + ');
 }
 
 /** The text shown for `setting` on `stage`, computed from the stage's current deals. */
@@ -105,8 +145,9 @@ export function computeStageCalculation(
       return `${share.toFixed(1)}%`;
     }
     case 'custom':
-      // No formula evaluation yet: the formula text itself is what's shown.
-      return setting.value === undefined || setting.value === '' ? '-' : String(setting.value);
+      return setting.value === undefined || setting.value === ''
+        ? '-'
+        : formatCustom(String(setting.value), stage, stages, context);
     default:
       return '-';
   }

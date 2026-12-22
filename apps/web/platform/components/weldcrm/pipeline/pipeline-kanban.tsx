@@ -39,6 +39,7 @@ import { useCreatePipelineStage, useUpdatePipelineStage, useDeletePipelineStage 
 import { useUpdateOpportunity, useDeleteOpportunity, type Opportunity } from '@/hooks/queries/use-opportunities-queries';
 import { type PipelineViewSettings, type StageCalculationSetting, DEFAULT_PIPELINE_SETTINGS } from '@/app/weldcrm/pipeline/pipeline-settings-types';
 import { computeStageCalculation, normalizeStageCalculations } from './stage-calculations';
+import { MAX_FORMULA_LENGTH, compileFormula } from './stage-formula';
 // import { ScrollArea } from '@weldsuite/ui/components/scroll-area';
 import {
   Check,
@@ -684,11 +685,9 @@ export function PipelineKanban({
   const handleCustomFormulaSubmit = (formula: string) => {
     if (!selectedStageForFormula) return;
 
-    // For now, just display the formula as the value
-    // In a real implementation, you would parse and evaluate the formula
     const nextCalculations = {
       ...stageCalculations,
-      [selectedStageForFormula]: { type: 'custom', value: formula || t('sweep.weldcrm.pipelineKanban.customFormula') },
+      [selectedStageForFormula]: { type: 'custom', value: formula },
     };
     setStageCalculations(nextCalculations);
     void updateViewSettings({ stageCalculations: nextCalculations });
@@ -1193,9 +1192,17 @@ export function PipelineKanban({
                           {stageCalculations[stage.id].type === 'distribution' && t('sweep.weldcrm.pipelineKanban.calcDist')}
                           {stageCalculations[stage.id].type === 'custom' && t('sweep.weldcrm.pipelineKanban.calcCustom')}
                         </span>
-                        <span className="text-sm font-medium text-gray-900 dark:text-foreground">
+                        <span
+                          className={cn(
+                            'text-sm font-medium text-gray-900 dark:text-foreground',
+                            isInvalidFormula(stageCalculations[stage.id]) && 'text-destructive dark:text-destructive',
+                          )}
+                          title={stageCalculations[stage.id].type === 'custom' ? String(stageCalculations[stage.id].value ?? '') : undefined}
+                        >
                           {computeStageCalculation(stageCalculations[stage.id], stage, filteredStages, {
                             defaultCurrency: viewSettings.defaultCurrency,
+                            invalidFormulaText: t('sweep.weldcrm.customFormulaModal.invalidFormula'),
+                            mixedCurrenciesText: t('sweep.weldcrm.customFormulaModal.mixedCurrencies'),
                           })}
                         </span>
                       </Button>
@@ -1364,6 +1371,11 @@ export function PipelineKanban({
 }
 
 
+/** A saved custom formula that can't be read, to show it as an error. */
+function isInvalidFormula(setting: StageCalculationSetting): boolean {
+  return setting.type === 'custom' && Boolean(setting.value) && !compileFormula(String(setting.value));
+}
+
 function CustomFormulaModal({
   open,
   onOpenChange,
@@ -1375,15 +1387,28 @@ function CustomFormulaModal({
 }>) {
   const t = useTranslations();
   const [formula, setFormula] = useState('');
+  // The error waits until the field is left or the formula is applied, not on the first keystroke.
+  const [checked, setChecked] = useState(false);
+  const invalid = !compileFormula(formula);
+  const showError = checked && invalid && formula.trim() !== '';
+
+  const reset = () => {
+    setFormula('');
+    setChecked(false);
+  };
 
   const handleSubmit = () => {
-    onSubmit(formula);
-    setFormula(''); // Reset after submit
+    if (invalid) {
+      setChecked(true);
+      return;
+    }
+    onSubmit(formula.trim());
+    reset();
   };
 
   const handleCancel = () => {
     onOpenChange(false);
-    setFormula(''); // Reset on cancel
+    reset();
   };
 
   return (
@@ -1401,9 +1426,17 @@ function CustomFormulaModal({
               placeholder={t('sweep.weldcrm.customFormulaModal.formulaPlaceholder')}
               value={formula}
               onChange={(e) => setFormula(e.target.value)}
+              onBlur={() => setChecked(true)}
+              maxLength={MAX_FORMULA_LENGTH}
+              aria-invalid={showError}
+              aria-describedby={showError ? 'formula-error formula-variables' : 'formula-variables'}
               className="min-h-[120px]"
             />
-            <p className="text-xs text-muted-foreground">
+            {/* Always there, one line high: an error appearing on blur must not move the buttons under the pointer. */}
+            <p id="formula-error" role="alert" className="min-h-4 text-xs text-destructive">
+              {showError ? t('sweep.weldcrm.customFormulaModal.invalidFormula') : null}
+            </p>
+            <p id="formula-variables" className="text-xs text-muted-foreground">
               {t('sweep.weldcrm.customFormulaModal.availableVariables')}
             </p>
           </div>
@@ -1425,7 +1458,7 @@ function CustomFormulaModal({
           <Button variant="outline" onClick={handleCancel}>
             {t('sweep.weldcrm.customFormulaModal.cancel')}
           </Button>
-          <Button onClick={handleSubmit}>
+          <Button onClick={handleSubmit} disabled={!formula.trim()}>
             {t('sweep.weldcrm.customFormulaModal.applyFormula')}
           </Button>
         </DialogFooter>
