@@ -1,11 +1,14 @@
 // WeldHost's domain checkout and renewal through Mollie (ADR HOST-009;
-// rust/modules/host/src/domains/purchase.rs, rust/modules/core-billing/src/domains.rs),
+// rust/modules/host/src/domains/purchase.rs, rust/modules/core-billing/src/domains.rs)
+// and WeldMail's records in a WeldHost zone (ADR MAIL-019;
+// rust/modules/mail/src/routes/mail_domains/weldhost.rs),
 // merged with the other api-errors*.ts by scripts/rust-i18n.ts.
 export const apiErrors: Record<string, string> = {
   "All domains in the cart must use the same currency": "Tous les domaines du panier doivent utiliser la même devise",
   "Buying domains is not available on this install": "L’achat de domaines n’est pas disponible sur cette installation",
   "Domain {0} is not available for registration": "Le domaine {0} n’est pas disponible à l’enregistrement",
   "Failed to initiate checkout": "Impossible de lancer le paiement",
+  "Failed to publish the domain's DNS records": "Impossible de publier les enregistrements DNS du domaine",
   "Failed to renew domain": "Impossible de renouveler le domaine",
   "No price available for .{0}": "Aucun prix disponible pour .{0}",
   "No renewal price available for this TLD": "Aucun prix de renouvellement disponible pour cette extension",
@@ -14,5 +17,6 @@ export const apiErrors: Record<string, string> = {
   "Renewal is only supported for Realtime Register domains": "Le renouvellement n’est possible que pour les domaines chez Realtime Register",
   "The renewal was paid, but the registrar didn't accept it. Contact support.": "Le renouvellement a été payé, mais le registraire ne l’a pas accepté. Contactez le support.",
   "This order was already sent to checkout": "Cette commande a déjà été envoyée au paiement",
+  "WeldHost doesn't manage the DNS of {0}. Add the records where its DNS is managed.": "WeldHost ne gère pas le DNS de {0}. Ajoutez les enregistrements là où son DNS est géré.",
   "You can register up to {0} domains at a time": "Vous pouvez enregistrer jusqu’à {0} domaines à la fois",
 };
