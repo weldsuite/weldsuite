@@ -523,6 +523,8 @@ pub(crate) async fn on_room_message(
             "messageId": input.message_id,
             "parentId": input.parent_id,
             "askedBy": input.author_id,
+            // As it was sent: an edit, which the API can make too, is no order.
+            "text": text,
         })),
     )
     .await?;

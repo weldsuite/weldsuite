@@ -41,7 +41,7 @@ use crate::agents::{CreateAgent, create_agent, get_agent, js, list_agents};
 use crate::approvals::{create_approval, get_approval};
 use crate::connected::{
     self, CONNECTED_MODEL, FINISHING, STOPPING, advance, channel_of, close_approvals, fail_run,
-    fenced, is_connected, pending_in, run_of, runs_in, voice, wake_count, without_mention,
+    fenced, is_connected, pending_in, run_of, runs_in, voice, wake_count,
 };
 use crate::rooms::{
     RoomAgent, describe_room, load_reply_reference, load_room_context, post_agent_message, typing,
@@ -532,7 +532,7 @@ async fn job_of(caller: &Caller, agent: &Value, run: &Value) -> Result<Option<Va
     Ok(Some(json!({
         "id": run["id"],
         "channelId": channel_id,
-        "text": without_mention(message["content"].as_str().unwrap_or_default(), agent_id),
+        "text": trigger["text"],
         "author": message["authorName"],
         "attachments": attachments,
         "room": describe_room(&caller.db, channel_id).await?,

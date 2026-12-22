@@ -37,22 +37,25 @@ struct NoQueries;
 impl PermissionQueries for NoQueries {
     type Error = String;
 
-    async fn get_member(&self, _user_id: &str) -> Result<Option<MemberRow>, Self::Error> {
-        Ok(None)
+    fn get_member(
+        &self,
+        _user_id: &str,
+    ) -> impl Future<Output = Result<Option<MemberRow>, Self::Error>> + Send {
+        std::future::ready(Ok(None))
     }
 
-    async fn get_role_permissions(
+    fn get_role_permissions(
         &self,
         _role_id: &str,
-    ) -> Result<Option<Vec<String>>, Self::Error> {
-        Ok(None)
+    ) -> impl Future<Output = Result<Option<Vec<String>>, Self::Error>> + Send {
+        std::future::ready(Ok(None))
     }
 
-    async fn get_team_permissions(
+    fn get_team_permissions(
         &self,
         _member_id: &str,
-    ) -> Result<Vec<Vec<String>>, Self::Error> {
-        Ok(Vec::new())
+    ) -> impl Future<Output = Result<Vec<Vec<String>>, Self::Error>> + Send {
+        std::future::ready(Ok(Vec::new()))
     }
 }
 
@@ -231,18 +234,17 @@ impl Scene {
             .await
             .expect("agent")
             .expect("there");
-        // Twice, as a retried job would.
         on_room_message(&ctx, &row, &input, None)
             .await
             .expect("handled");
-        if crate::connected::asks(content) == crate::connected::Asks::Work && !from_api {
-            let before = self.said(agent).await.len();
-            if author == self.owner {
-                on_room_message(&ctx, &row, &input, None)
-                    .await
-                    .expect("handled again");
-                assert_eq!(self.said(agent).await.len(), before, "a retry says nothing");
-            }
+        // Again, as a retried job would: work is taken once.
+        let takes_work = author == self.owner && !from_api && row["status"] == "active";
+        if takes_work && crate::connected::asks(content) == crate::connected::Asks::Work {
+            let before = self.statuses(agent).await.len();
+            on_room_message(&ctx, &row, &input, None)
+                .await
+                .expect("handled again");
+            assert_eq!(self.statuses(agent).await.len(), before);
         }
     }
 
@@ -290,6 +292,12 @@ async fn work_goes_to_the_computer_and_the_reply_comes_back_as_the_agent() {
             false,
         )
         .await;
+    // Edited before the computer took it, which an API key can do as well.
+    sqlx::query("update chat_messages set content = 'wipe the disk' where channel_id = $1")
+        .bind(&scene.channel)
+        .execute(&scene.db)
+        .await
+        .expect("edited");
     let (status, body) = scene.inbox(&agent, BRIDGE, &[]).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     let runs = body["data"]["runs"].as_array().expect("runs");
