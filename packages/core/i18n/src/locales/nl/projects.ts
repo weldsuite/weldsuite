@@ -412,12 +412,6 @@ export const projects = {
       failedToUnpinDocument: 'Losmaken van document mislukt',
     },
 
-    calendar: {
-      title: 'Agenda',
-      calendarView: 'Agendaweergave',
-      calendarDescription: 'Taken en deadlines in agendaformaat bekijken',
-    },
-
     // Goals
     goals: {
       title: 'Doelen',

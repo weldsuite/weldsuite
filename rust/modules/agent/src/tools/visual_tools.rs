@@ -565,6 +565,11 @@ pub(super) fn execute(id: &str, args: &Value) -> Result<Value, ToolError> {
     })
 }
 
+/// Whether a tool, by the name the model calls, shows a visual (`show_*`).
+pub(crate) fn is_display_tool(name: &str) -> bool {
+    visual_type(name).is_some()
+}
+
 /// The marker for a display tool call that succeeded (its answer has
 /// `ok: true`), or `None` for any other call.
 pub fn shown_visual_marker(name: &str, args: &Value, answer: &Value) -> Option<String> {

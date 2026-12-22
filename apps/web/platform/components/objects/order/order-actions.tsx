@@ -3,11 +3,12 @@
  * status, record the payment, send a Mollie payment link, refund it, create its
  * WeldBooks invoice again, edit it, cancel it. Each shows only while it applies
  * (the order's own `editable` and `cancellable`, what has been paid) and the
- * member holds `orders:update`.
+ * member holds `orders:update`. "Create pick list" hands it to WeldStash: it
+ * needs the app and `weldstash:picklists:create`, not `orders:update`.
  */
 
 import { useState } from 'react';
-import { Banknote, CheckCircle2, FileText, Link2, Loader2, Pencil, Play, Truck, Undo2, XCircle } from 'lucide-react';
+import { Banknote, CheckCircle2, ClipboardList, FileText, Link2, Loader2, Pencil, Play, Truck, Undo2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { usePermissionsMaybe } from '@weldsuite/permissions/react';
@@ -17,6 +18,9 @@ import { getTranslations } from '@/lib/i18n';
 import { nextOrderStatus, orderErrorMessage } from '@/app/weldcommerce/lib/orders';
 import { canCreatePaymentLink, canRefund, orderInvoiceError, paymentErrorMessage } from '@/app/weldcommerce/lib/payments';
 import { fill } from '@/app/weldcommerce/lib/text';
+import { GeneratePickListDialog } from '@/app/weldstash/pick-lists/components/generate-pick-list-dialog';
+import { hasApp, isOrderPickable } from '@/app/weldstash/pick-lists/lib/order-pick';
+import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { OrderEditDialog } from '@/app/weldcommerce/orders/components/order-edit-dialog';
 import { CancelOrderDialog, MarkPaidDialog } from './order-dialogs';
 import { PaymentLinkDialog, RefundDialog } from './order-payment-dialogs';
@@ -68,10 +72,13 @@ export function OrderActions({ order }: Readonly<{ order: Order }>) {
   const permissions = usePermissionsMaybe();
   const canUpdate = permissions?.can('orders:update') ?? false;
   const update = useUpdateCommerceOrder();
-  const [dialog, setDialog] = useState<'edit' | 'paid' | 'cancel' | 'link' | 'refund' | null>(null);
+  const [dialog, setDialog] = useState<'edit' | 'paid' | 'cancel' | 'link' | 'refund' | 'pick' | null>(null);
   const retryInvoice = useRetryOrderInvoice();
+  const { data: apps } = useInstalledApps();
+  const canPick =
+    (permissions?.can('weldstash:picklists:create') ?? false) && hasApp(apps, 'weldstash') && isOrderPickable(order);
 
-  if (!canUpdate) return null;
+  if (!canUpdate && !canPick) return null;
 
   const step = nextOrderStatus(order.status);
   const stepLabels: Record<NextStatus, string> = { confirmed: t.confirm, processing: t.process, completed: t.complete };
@@ -105,40 +112,51 @@ export function OrderActions({ order }: Readonly<{ order: Order }>) {
   return (
     <div className="space-y-2 px-4 pt-3">
       <div className="flex flex-wrap gap-2">
-        {step && StepIcon && (
-          <Button type="button" size="sm" disabled={update.isPending} onClick={() => void advance(step)}>
-            <StepIcon className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-            {stepLabels[step]}
+        {canPick && (
+          <Button type="button" size="sm" variant="outline" onClick={() => setDialog('pick')}>
+            <ClipboardList className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+            {t.createPickList}
           </Button>
         )}
-        {canMarkPaid(order) && (
-          <Button type="button" size="sm" variant="outline" onClick={() => setDialog('paid')}>
-            <Banknote className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-            {t.markPaid}
-          </Button>
-        )}
-        <PaymentActions
-          order={order}
-          invoicing={retryInvoice.isPending}
-          onLink={() => setDialog('link')}
-          onRefund={() => setDialog('refund')}
-          onInvoice={() => void createInvoice()}
-        />
-        {order.status !== 'cancelled' && (
-          <Button type="button" size="sm" variant="outline" onClick={() => setDialog('edit')}>
-            <Pencil className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-            {t.edit}
-          </Button>
-        )}
-        {order.cancellable && (
-          <Button type="button" size="sm" variant="outline" onClick={() => setDialog('cancel')}>
-            <XCircle className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-            {t.cancel}
-          </Button>
+        {canUpdate && (
+          <>
+            {step && StepIcon && (
+              <Button type="button" size="sm" disabled={update.isPending} onClick={() => void advance(step)}>
+                <StepIcon className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+                {stepLabels[step]}
+              </Button>
+            )}
+            {canMarkPaid(order) && (
+              <Button type="button" size="sm" variant="outline" onClick={() => setDialog('paid')}>
+                <Banknote className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+                {t.markPaid}
+              </Button>
+            )}
+            <PaymentActions
+              order={order}
+              invoicing={retryInvoice.isPending}
+              onLink={() => setDialog('link')}
+              onRefund={() => setDialog('refund')}
+              onInvoice={() => void createInvoice()}
+            />
+            {order.status !== 'cancelled' && (
+              <Button type="button" size="sm" variant="outline" onClick={() => setDialog('edit')}>
+                <Pencil className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+                {t.edit}
+              </Button>
+            )}
+            {order.cancellable && (
+              <Button type="button" size="sm" variant="outline" onClick={() => setDialog('cancel')}>
+                <XCircle className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+                {t.cancel}
+              </Button>
+            )}
+          </>
         )}
       </div>
-      {!order.editable && !isFinished && <p className="text-xs text-muted-foreground">{t.notEditable}</p>}
+      {canUpdate && !order.editable && !isFinished && <p className="text-xs text-muted-foreground">{t.notEditable}</p>}
 
+      {dialog === 'pick' && <GeneratePickListDialog order={order} open onOpenChange={(open) => !open && setDialog(null)} />}
       {dialog === 'edit' && <OrderEditDialog order={order} open onOpenChange={(open) => !open && setDialog(null)} />}
       {dialog === 'paid' && <MarkPaidDialog order={order} open onOpenChange={(open) => !open && setDialog(null)} />}
       {dialog === 'link' && <PaymentLinkDialog order={order} open onOpenChange={(open) => !open && setDialog(null)} />}

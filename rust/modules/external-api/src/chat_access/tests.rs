@@ -498,6 +498,7 @@ fn app(db: &PgPool) -> Router {
         panel: None,
         collab: None,
         http: None,
+        record_chats: None,
     };
     let db = db.clone();
     crate::chat::routes(Router::new())

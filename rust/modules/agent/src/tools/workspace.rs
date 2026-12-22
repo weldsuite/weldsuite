@@ -28,6 +28,10 @@ pub struct WorkspaceMember {
     pub role: String,
 }
 
+/// How a change that waits for the person's yes starts its refusal: nothing
+/// ran, and the chat shows it as waiting, not as failed.
+pub const NOT_DONE: &str = "Not done:";
+
 /// The workspace's tools, for one member.
 pub trait WorkspaceTools: Send + Sync {
     /// The tools that fit `query`, best first, at most `limit`, with their
@@ -52,8 +56,9 @@ pub trait WorkspaceTools: Send + Sync {
 
     /// One tool that changes data, its answer as text. A tool that deletes
     /// or replaces data, or reaches outside the workspace, runs only when
-    /// `confirmed` (the person said yes); otherwise `Err` tells the model to
-    /// ask. `Err` is also the refusal or failure, as for [`Self::read`].
+    /// `confirmed` (the person said yes); otherwise `Err` starts with
+    /// [`NOT_DONE`] and tells the model to ask. `Err` is also the refusal or
+    /// failure, as for [`Self::read`].
     fn change<'a>(
         &'a self,
         member: &'a WorkspaceMember,

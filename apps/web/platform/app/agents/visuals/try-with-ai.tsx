@@ -98,7 +98,11 @@ export function TryWithAi({ onOpen }: Readonly<{ onOpen: (visual: ChatVisual) =>
         <ChatVisualActionsProvider ask={(prompt) => toast(fill(g.wouldAsk, { prompt }))}>
           <div className="space-y-4">
             {lastPrompt && <UserMessage>{lastPrompt.content}</UserMessage>}
-            {lastReply?.content ? <AssistantMessage content={lastReply.content} /> : isSending && <TypingIndicator label={g.working} />}
+            {lastReply?.content ? (
+              <AssistantMessage content={lastReply.content} streaming={isSending} />
+            ) : (
+              isSending && <TypingIndicator label={g.working} />
+            )}
           </div>
         </ChatVisualActionsProvider>
       </div>

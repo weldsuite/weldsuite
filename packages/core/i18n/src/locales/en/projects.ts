@@ -412,12 +412,6 @@ export const projects = {
       failedToUnpinDocument: 'Failed to unpin document',
     },
 
-    calendar: {
-      title: 'Calendar',
-      calendarView: 'Calendar View',
-      calendarDescription: 'See tasks and deadlines in calendar format',
-    },
-
     // Goals
     goals: {
       title: 'Goals',

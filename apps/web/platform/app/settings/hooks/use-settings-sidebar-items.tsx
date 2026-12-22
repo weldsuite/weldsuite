@@ -16,6 +16,7 @@ import {
   Keyboard,
   Receipt,
   Bell,
+  Box,
   SlidersHorizontal,
   LayoutTemplate,
   Phone,
@@ -93,6 +94,7 @@ export function useSettingsSidebarItems(enabled: boolean) {
   const { data: apps } = useInstalledApps();
   const { can } = usePermissions();
   const canManageAi = can('ai:manage');
+  const canManageObjects = can('weldobjects:manage');
 
   const installedAppCodes = React.useMemo(
     // Canonical codes, so a workspace still on a legacy code (`accounting`, `commerce`) gets its entry.
@@ -163,6 +165,10 @@ export function useSettingsSidebarItems(enabled: boolean) {
           { title: ts.menu.webhooks, href: '/settings/webhooks', icon: Webhook },
           { title: ts.menu.customFields, href: '/settings/custom-fields', icon: SlidersHorizontal },
           { title: ts.menu.objectTemplates, href: '/settings/object-templates', icon: LayoutTemplate },
+          // WeldObjects' builder; its pages are only of use to who may define objects.
+          ...(canManageObjects
+            ? [{ title: ts.menu.customObjects, href: '/settings/custom-objects', icon: Box, isActive: (pathname ?? '').startsWith('/settings/custom-objects') }]
+            : []),
           { title: ts.menu.integrations, href: '/settings/integrations', icon: Plug },
           { title: ts.menu.phoneNumbers, href: '/settings/apps/phone-numbers', icon: Phone },
           { title: ts.menu.activityLog, href: '/settings/activity', icon: History },
@@ -177,7 +183,7 @@ export function useSettingsSidebarItems(enabled: boolean) {
     // Edition flags (4.F3): only pages this deployment serves (no billing,
     // SSO, integrations, … where the backend lacks them).
     return groups.map((group) => ({ ...group, items: group.items.filter((item) => isRouteOffered(item.href)) }));
-  }, [enabled, ts, pathname, installedAppCodes, hasEntityApps, canManageAi]);
+  }, [enabled, ts, pathname, installedAppCodes, hasEntityApps, canManageAi, canManageObjects]);
 
   const sidebarProps = React.useMemo(
     () => ({ appName: ts.title, showBackButton: true, onBack: handleBack }),

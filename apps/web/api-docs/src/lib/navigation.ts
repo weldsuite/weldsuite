@@ -82,6 +82,7 @@ export const navigation: Array<NavGroup> = [
       { title: 'Channels', href: '/channels' },
       { title: 'Channel Members', href: '/channel-members' },
       { title: 'Messages', href: '/chat-messages' },
+      { title: 'Record chats', href: '/record-chats' },
       { title: 'Drafts', href: '/chat-drafts' },
       { title: 'Bookmarks', href: '/chat-bookmarks' },
       { title: 'Sections', href: '/chat-sections' },

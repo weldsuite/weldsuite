@@ -5,7 +5,6 @@ import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-t
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { formatPanelDate, formatPanelMoney } from '@/components/objects/_shared/simple-object-panel';
 import { useCommerceOverview, type CommerceRecentOrder } from '@/hooks/queries/use-commerce-queries';
 import { Link } from '@/lib/router';
@@ -149,8 +148,6 @@ export default function WeldCommerceOverview() {
           />
         </SectionCard>
       )}
-
-      <InfoBanner variant="info">{t.comingSoon}</InfoBanner>
     </div>
   );
 }

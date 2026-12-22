@@ -21,12 +21,10 @@ use axum::extract::State;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use http::{HeaderMap, StatusCode};
-use sea_orm::sea_query::{Expr, Func};
-use sea_orm::{
-    ColumnTrait, DatabaseConnection, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect,
-    RelationDef,
-};
+use sea_orm::sea_query::Expr;
+use sea_orm::{ColumnTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect, RelationDef};
 use serde_json::{Value, json};
+use weldsuite_core_domain::workspace_deletion::mark_workspace_deleted;
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::Data;
 use weldsuite_kit::validation::json_body;
@@ -223,7 +221,7 @@ async fn run_delete(
         if let Some(org) = row.flatten().filter(|org| !org.is_empty()) {
             delete_organization(identity.as_ref(), workspace_id, &org).await;
         }
-        mark_deleted(&db, workspace_id)
+        mark_workspace_deleted(&db, workspace_id)
             .await
             .map_err(|e| failed(&e))?;
     }
@@ -276,29 +274,6 @@ async fn delete_organization(identity: Option<&Arc<dyn Identity>>, workspace_id:
             "account: deleting the organization failed; it is left at the identity provider"
         ),
     }
-}
-
-/// `deleted_at` (an earlier stamp kept), inactive, and no memberships left,
-/// pending ones included: what deleting the workspace in its settings or at
-/// the provider does. The database teardown and the object purge
-/// (`workspace-teardown`) take deleted workspaces from here.
-async fn mark_deleted(db: &DatabaseConnection, workspace_id: &str) -> Result<(), DbErr> {
-    let stamp = utc_now();
-    workspaces::Entity::update_many()
-        .col_expr(workspaces::Column::IsActive, Expr::value(false))
-        .col_expr(
-            workspaces::Column::DeletedAt,
-            Func::coalesce([Expr::col(workspaces::Column::DeletedAt), Expr::value(stamp)]).into(),
-        )
-        .col_expr(workspaces::Column::UpdatedAt, Expr::value(stamp))
-        .filter(workspaces::Column::Id.eq(workspace_id))
-        .exec(db)
-        .await?;
-    user_workspaces::Entity::delete_many()
-        .filter(user_workspaces::Column::WorkspaceId.eq(workspace_id))
-        .exec(db)
-        .await?;
-    Ok(())
 }
 
 #[cfg(test)]

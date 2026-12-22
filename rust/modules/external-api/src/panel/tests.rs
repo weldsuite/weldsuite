@@ -104,6 +104,7 @@ fn state(panel: Option<Router>) -> ExternalApiState {
         assignment: None,
         mail: MailBindings::default(),
         panel,
+        record_chats: None,
         collab: None,
         http: None,
     }

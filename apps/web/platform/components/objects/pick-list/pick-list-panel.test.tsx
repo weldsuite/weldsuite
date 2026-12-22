@@ -12,8 +12,10 @@ const env = vi.hoisted(() => ({
   allowed: new Set<string>(),
   stashShipping: true,
   list: undefined as unknown,
+  assign: vi.fn(),
 }));
 
+vi.mock('@/app/weldstash/pick-lists/components/start-picking-button', () => ({ StartPickingButton: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissions: () => ({ can: (permission: string) => env.allowed.has(permission) }),
@@ -23,7 +25,18 @@ vi.mock('@/lib/edition', () => ({
 }));
 vi.mock('@/hooks/queries/use-weldstash-queries', () => ({
   useWeldstashPickList: () => ({ data: env.list ? { data: env.list } : undefined, isLoading: false, error: null }),
-  useAssignWeldstashPickList: () => ({ mutate: vi.fn() }),
+  useAssignWeldstashPickList: () => ({ mutate: env.assign, isPending: false }),
+}));
+vi.mock('@/hooks/queries/use-team-directory-queries', () => ({
+  useTeamDirectory: () => ({ data: { data: [] } }),
+  memberDisplayName: (_: unknown, userId: string) => (userId === 'user_2' ? 'Sam Picker' : undefined),
+}));
+vi.mock('@/components/team/member-select', () => ({
+  MemberSelect: ({ onChange }: { onChange: (value: string) => void }) => (
+    <button type="button" onClick={() => onChange('user_2')}>
+      choose Sam
+    </button>
+  ),
 }));
 vi.mock('@/app/weldstash/shipping/components/create-labels-dialog', () => ({
   CreateLabelsDialog: ({ pickListId, onOpenChange }: { pickListId: string; onOpenChange: (open: boolean) => void }) => (
@@ -53,6 +66,7 @@ function setList(status: string) {
 beforeEach(() => {
   env.allowed = new Set(['weldstash:parcels:read']);
   env.stashShipping = true;
+  env.assign.mockReset();
   setList('packed');
 });
 
@@ -90,5 +104,28 @@ describe('PickListPanel carrier labels', () => {
     env.stashShipping = false;
     render(<PickListPanel {...props} />);
     expect(screen.queryByRole('heading', { name: tl.pickListPanel.title })).not.toBeInTheDocument();
+  });
+});
+
+describe('PickListPanel assignment', () => {
+  it('assigns the chosen member by id and name', async () => {
+    env.allowed = new Set(['weldstash:picklists:update']);
+    setList('pending');
+    const user = userEvent.setup();
+    render(<PickListPanel {...props} />);
+    expect(screen.getByRole('button', { name: 'Assign' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'choose Sam' }));
+    await user.click(screen.getByRole('button', { name: 'Assign' }));
+    expect(env.assign).toHaveBeenCalledWith(
+      { id: 'pl_1', assignedTo: 'user_2', assignedToName: 'Sam Picker' },
+      expect.anything(),
+    );
+  });
+
+  it('is hidden from someone who may not update pick lists', () => {
+    env.allowed = new Set();
+    setList('pending');
+    render(<PickListPanel {...props} />);
+    expect(screen.queryByRole('button', { name: 'choose Sam' })).not.toBeInTheDocument();
   });
 });

@@ -47,7 +47,7 @@ WeldCommerce calculates the VAT from the country of the shipping address, or els
 | **Completed** | Done |
 | **Cancelled** | Cancelled; it cannot be reopened |
 
-Move an order on with the button in its panel: **Confirm order**, **Start processing** and **Mark as completed**. The payment status (**Unpaid**, **Paid**, **On invoice**, **Partially refunded**, **Refunded**, **Failed**) and the fulfilment status (**Unfulfilled**, **Partially fulfilled**, **Fulfilled**) are kept apart. Fulfilment is recorded in [WeldStash](/weldstash) when the order is picked and shipped.
+Move an order on with the button in its panel: **Confirm order**, **Start processing** and **Mark as completed**. The payment status (**Unpaid**, **Paid**, **On invoice**, **Partially refunded**, **Refunded**, **Failed**) and the fulfilment status (**Unfulfilled**, **Partially fulfilled**, **Fulfilled**) are kept apart. Fulfilment is recorded in [WeldStash](/weldstash) when the order is picked and shipped. With WeldStash installed, **Create pick list** in the order panel starts that: see [Pick lists, packing and shipping](/weldstash/pick-lists-and-shipping).
 
 ### Change or cancel an order
 

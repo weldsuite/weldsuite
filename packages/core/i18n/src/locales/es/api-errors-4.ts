@@ -605,4 +605,9 @@ export const apiErrors: Record<string, string> = {
   "Failed to dial call": "No se pudo marcar la llamada",
   "Only email conversations can be forwarded": "Solo se pueden reenviar las conversaciones por correo electrónico",
   "This conversation has no address to send from": "Esta conversación no tiene una dirección desde la que enviar",
+  "Record chats need a person: use a personal API key, not a workspace key or an app install token": "Los chats de registros requieren una persona: usa una clave de API personal, no una clave del espacio de trabajo ni un token de instalación de una aplicación",
+  "parentId must be a message id": "parentId debe ser un id de mensaje",
+  "Several tasks have this number: use the task's id": "Varias tareas tienen este número: usa el id de la tarea",
+  "WeldChat is not available on this server": "WeldChat no está disponible en este servidor",
+  "The message is too large": "El mensaje es demasiado grande",
 };
