@@ -166,7 +166,11 @@ export function RecurringInvoiceForm({ mode, recurring, onSaved, onCancel }: Rea
   const noCustomers = !contactsLoading && !!contactsData && (contactsData.data ?? []).length === 0;
   const [addCustomerOpen, setAddCustomerOpen] = useState(false);
   // A recurring invoice takes sales (and both) rates only.
-  const taxRates = taxRatesFor(taxRatesData?.data ?? [], 'sales');
+  const taxRates = taxRatesFor(
+    taxRatesData?.data ?? [],
+    'sales',
+    ((recurring?.templateData?.items ?? []) as RecurringTemplateTaxItem[]).map((item) => item.taxRateId),
+  );
   // New lines start with the workspace's default rate, except on US sales tax (the server works the tax out there).
   const defaultRateId = salesTax ? null : defaultTaxRateId(taxRatesData?.data, 'sales');
 

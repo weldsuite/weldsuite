@@ -13,6 +13,12 @@ const rate = (id: string, type: string, extra: Record<string, unknown> = {}) => 
 });
 
 describe('taxRatesFor', () => {
+  it('leaves a deactivated rate out, unless the document already has it', () => {
+    const rates = [rate('s', 'sales'), rate('old', 'sales', { isActive: false })];
+    expect(taxRatesFor(rates, 'sales').map((r) => r.id)).toEqual(['s']);
+    expect(taxRatesFor(rates, 'sales', ['old']).map((r) => r.id)).toEqual(['s', 'old']);
+  });
+
   it('gives a sale the sales and both rates', () => {
     const rates = [rate('s', 'sales'), rate('p', 'purchase'), rate('b', 'both', { taxCategoryCode: 'reduced' })];
     expect(taxRatesFor(rates, 'sales').map((r) => r.id)).toEqual(['s', 'b']);

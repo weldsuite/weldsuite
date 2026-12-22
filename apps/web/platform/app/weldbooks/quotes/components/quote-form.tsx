@@ -139,7 +139,10 @@ export function QuoteForm({
   const router = useRouter();
   const { formatMoney, formatDate, today } = useWeldbooksFormat();
   const { data: taxRatesData } = useAccountingTaxRates();
-  const taxRates = useMemo(() => taxRatesFor(taxRatesData?.data ?? [], 'sales'), [taxRatesData]);
+  const taxRates = useMemo(
+    () => taxRatesFor(taxRatesData?.data ?? [], 'sales', quote?.lines.map((line) => line.taxRateId)),
+    [taxRatesData, quote],
+  );
   const defaultRateId = defaultTaxRateId(taxRatesData?.data, 'sales') ?? NO_TAX_RATE;
   const create = useCreateQuote();
   const update = useUpdateQuote();
