@@ -116,7 +116,8 @@ describe('WeldSocial general settings', () => {
   it('loads the saved defaults into the form', async () => {
     render(<SocialGeneralSettings />);
     await waitFor(() => expect(screen.getByLabelText(ts.settings.requireApproval).getAttribute('aria-checked')).toBe('true'));
-    expect(screen.getByLabelText('sweep.miscA.socialSettings.hashtagSuggestions').getAttribute('aria-checked')).toBe('true');
+    // No toggle for the settings nothing reads.
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
     expect((screen.getByLabelText('select') as HTMLSelectElement).value).toBe('Europe/Amsterdam');
   });
 
@@ -124,14 +125,13 @@ describe('WeldSocial general settings', () => {
     render(<SocialGeneralSettings />);
     await waitFor(() => expect(screen.getByLabelText(ts.settings.requireApproval).getAttribute('aria-checked')).toBe('true'));
     fireEvent.change(screen.getByLabelText('select'), { target: { value: 'America/New_York' } });
-    await userEvent.click(screen.getByLabelText('sweep.miscA.socialSettings.linkShortening'));
+    await userEvent.click(screen.getByLabelText(ts.settings.requireApproval));
     await userEvent.click(screen.getByRole('button', { name: ts.actions.save }));
+    // The stored settings the screen no longer shows are left out, so the server keeps them.
     await waitFor(() =>
       expect(m.updateSettings).toHaveBeenCalledWith({
         defaultTimezone: 'America/New_York',
-        defaultApprovalRequired: true,
-        hashtagSuggestions: true,
-        linkShortening: true,
+        defaultApprovalRequired: false,
       }),
     );
     expect(m.toastSuccess).toHaveBeenCalledWith(ts.messages.settingsSaved);
@@ -141,7 +141,7 @@ describe('WeldSocial general settings', () => {
     m.updateSettings.mockRejectedValue(new Error('server said no'));
     render(<SocialGeneralSettings />);
     await waitFor(() => expect(screen.getByLabelText(ts.settings.requireApproval).getAttribute('aria-checked')).toBe('true'));
-    await userEvent.click(screen.getByLabelText('sweep.miscA.socialSettings.linkShortening'));
+    await userEvent.click(screen.getByLabelText(ts.settings.requireApproval));
     await userEvent.click(screen.getByRole('button', { name: ts.actions.save }));
     await waitFor(() => expect(m.toastError).toHaveBeenCalledWith(ts.messages.settingsSaveFailed, { description: 'server said no' }));
   });

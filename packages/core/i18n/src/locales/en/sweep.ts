@@ -55,9 +55,7 @@ export const sweep = {
       "save": "Save"
     },
     "socialSettings": {
-      "selectTimezone": "Select timezone",
-      "hashtagSuggestions": "Hashtag suggestions",
-      "linkShortening": "Link shortening"
+      "selectTimezone": "Select timezone"
     },
     "socialTeam": {
       "name": "Name",

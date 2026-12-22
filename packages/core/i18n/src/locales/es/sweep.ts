@@ -54,8 +54,6 @@ export const sweep = {
     },
     socialSettings: {
       selectTimezone: 'Seleccionar zona horaria',
-      hashtagSuggestions: 'Sugerencias de hashtags',
-      linkShortening: 'Acortamiento de enlaces',
     },
     socialTeam: {
       name: 'Nombre',
