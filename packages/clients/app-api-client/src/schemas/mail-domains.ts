@@ -62,7 +62,21 @@ export const dmarcRecordCheckSchema = z.object({
   reportsToWeldSuite: z.boolean(),
 });
 
-/** One entry of `mail_domains.dns_records`; `dmarc` is optional so older rows still parse. */
+/**
+ * Where a mail record stands in the domain's WeldHost zone (ADR MAIL-019). `conflict`,
+ * `locked` and `weldreach` name the records in the way in `found`; `held` is the SPF record
+ * while another provider, in `found`, receives the domain's mail.
+ */
+export const mailDnsZoneStateSchema = z.object({
+  state: z.enum(['present', 'missing', 'conflict', 'held', 'locked', 'weldreach', 'failed']),
+  found: z.array(z.string()).optional(),
+  /** Why the record is locked. */
+  reason: z.string().optional(),
+  /** What the DNS host answered. */
+  message: z.string().optional(),
+});
+
+/** One entry of `mail_domains.dns_records`; `dmarc` and `zone` are optional so older rows still parse. */
 export const mailDnsRecordSchema = z.object({
   type: z.string(),
   name: z.string(),
@@ -72,6 +86,7 @@ export const mailDnsRecordSchema = z.object({
   verified: z.boolean().optional(),
   purpose: z.enum(['spf', 'dkim', 'dmarc', 'mx', 'verification', 'other']).optional(),
   dmarc: dmarcRecordCheckSchema.optional(),
+  zone: mailDnsZoneStateSchema.optional(),
 });
 
 export const dmarcPeriodDaysSchema = z.union([z.literal(7), z.literal(30), z.literal(90)]);
@@ -83,5 +98,6 @@ export const markDmarcSourceSchema = z.object({
 
 export type DmarcPolicy = z.infer<typeof dmarcPolicySchema>;
 export type DmarcRecordCheck = z.infer<typeof dmarcRecordCheckSchema>;
+export type MailDnsZoneState = z.infer<typeof mailDnsZoneStateSchema>;
 export type DmarcPeriodDays = z.infer<typeof dmarcPeriodDaysSchema>;
 export type MarkDmarcSourceInput = z.infer<typeof markDmarcSourceSchema>;

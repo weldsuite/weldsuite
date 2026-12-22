@@ -46,6 +46,7 @@ use weldsuite_schema::tenant::{
     domains, mail_accounts, mail_domains, mail_labels, workspace_members,
 };
 
+use crate::routes::mail_domains::PendingDns;
 use crate::routes::mail_drafts::to_millis;
 use crate::send::{
     EMAIL, RequestDoh, SendContext, attachments, emails, optional_text, send_error_response,
@@ -739,14 +740,15 @@ async fn workspace_of(
 /// no Cloudflare Email Routing to re-assert (MAIL-010). With a `MailDomains`
 /// adapter (the deployment offers custom domains) the domain must be a
 /// verified mail domain or an active WeldHost domain, which is registered
-/// with the adapter (`mail_domains::ensure_provisioned`); without one, as in
+/// with the adapter (`mail_domains::ensure_provisioned`, whose [`PendingDns`]
+/// is published once the address is there); without one, as in
 /// the conformance builds, the worker's checks apply as they are.
 pub(crate) async fn ensure_managed_domain(
     state: &MailState,
     caller: &Caller,
     domain: &str,
     at: OffsetDateTime,
-) -> MailResult<()> {
+) -> MailResult<Option<PendingDns>> {
     if let Some(adapter) = &state.domains {
         return super::mail_domains::ensure_provisioned(
             state,
@@ -766,7 +768,7 @@ pub(crate) async fn ensure_managed_domain(
         .one(&orm(&caller.db))
         .await?;
     if managed.is_some() {
-        return Ok(());
+        return Ok(None);
     }
     let host: Option<String> = domains::Entity::find()
         .select_only()
@@ -801,7 +803,7 @@ pub(crate) async fn ensure_managed_domain(
     })
     .exec_without_returning(&orm(&caller.db))
     .await?;
-    Ok(())
+    Ok(None)
 }
 
 /// `registerInMasterRegistry`: the address in the master
@@ -911,7 +913,7 @@ async fn create(
             }
         };
 
-        ensure_managed_domain(&state, &caller, &domain, at).await?;
+        let dns = ensure_managed_domain(&state, &caller, &domain, at).await?;
 
         if data.flag("isDefault") == Some(true) {
             clear_default(&caller).await?;
@@ -930,6 +932,9 @@ async fn create(
             &id,
             &json!({ "id": id, "email": email, "provider": provider, "status": "active" }),
         );
+        if let Some(dns) = dns {
+            dns.publish(&state, &caller).await;
+        }
         Ok(Created(json!({ "id": id, "name": name, "email": email })).into_response())
     }
     .await;

@@ -3,11 +3,36 @@ title: Use your own domain
 description: Add your domain to WeldMail, publish its DNS records, catch mail to unknown addresses and read DMARC reports.
 ---
 
-Send and receive WeldMail on your own domain, such as `you@yourcompany.com`. You add the domain, publish a few DNS records at your DNS provider, and create mailboxes on it once WeldMail has found them. {% .lead %}
+Send and receive WeldMail on your own domain, such as `you@yourcompany.com`. You add the domain, publish a few DNS records at your DNS provider, and create mailboxes on it once WeldMail has found them. If WeldHost manages the domain's DNS, WeldMail adds the records for you. {% .lead %}
 
 {% callout title="WeldMail becomes the domain's mail provider" type="warning" %}
 Receiving a domain's mail in WeldMail means pointing its MX record at WeldMail. From then on, all mail for that domain arrives in WeldMail, and mailboxes at your previous provider stop receiving. Create the WeldMail mailboxes you need before you switch.
 {% /callout %}
+
+---
+
+## If your domain is in WeldHost
+
+When the domain is active in WeldHost and WeldHost manages its DNS, there is nothing to copy:
+
+- **A new mailbox sets the domain up.** [Create a mailbox](/weldmail/connect-account) on the domain, and WeldMail adds the missing mail records in WeldHost and checks them.
+- **For a domain that is still waiting for DNS**, open **Settings → Apps → WeldMail**, choose the **Domains** tab and click **Add records in WeldHost**.
+
+Both need permission to add DNS records in WeldHost. Without it, the page shows the records so that you can add them by hand, or ask someone who has the permission to click the button.
+
+WeldMail only adds what is missing. It never changes or deletes a record that is already there. When one is in the way, the page says which one and what to do:
+
+| Status | What it means | What to do |
+| --- | --- | --- |
+| **Added, waiting for DNS** | The record is in WeldHost but not found on the internet yet | Wait up to an hour, then click **Check DNS** |
+| **Conflict** on **Receiving** | Another mail provider receives the domain's mail | Delete its MX record in WeldHost if you want the mail in WeldMail, then add the records again |
+| **Conflict** on **SPF** | The domain already has an SPF record | Edit it in WeldHost so that it also contains the part WeldMail shows |
+| **On hold** | WeldMail adds its SPF record only once it receives the domain's mail | Solve the conflict on **Receiving** first |
+| **Not added** | The DNS server refused the record | Read the message on the page and try again |
+
+An existing DMARC record stays as it is. A record that is locked, or that WeldReach manages, stays too: see [Locked records](/weldhost/manage-dns-records).
+
+The rest of this page is for domains whose DNS is managed somewhere else.
 
 ---
 
@@ -48,8 +73,6 @@ When WeldMail finds it, the mail records appear. Leave the ownership record in p
 2. Click **Check DNS**. Each record shows **Found** or **Not found yet**.
 
 New records can take up to an hour to show up. When every required record is found, the domain is **Verified** and you can [create mailboxes on it](/weldmail/connect-account).
-
-If your domain's DNS is managed in WeldHost, add the records in its **DNS Records** tab. See [Add DNS records](/weldhost/manage-dns-records).
 
 {% callout title="One SPF and one DMARC record" %}
 A domain may have only one SPF record and only one DMARC record. If yours already has one, change the existing record instead of adding a second one. WeldMail warns you when it finds more than one DMARC record, or one it cannot use, and shows the record to replace it with.

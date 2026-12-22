@@ -38,7 +38,7 @@ Addresses on `weldmail.eu` share their reputation with other workspaces, so they
 
 ## Create an address on your own domain
 
-The domain must be verified for WeldMail first. See [Use your own domain](/weldmail/custom-domain).
+The domain must be verified for WeldMail, or active in WeldHost. For a domain whose DNS WeldHost manages, WeldMail adds the mail records when you create the first mailbox. See [Use your own domain](/weldmail/custom-domain).
 
 1. Open **Settings → Apps → WeldMail** and click **Add Email**.
 2. Choose **Custom Domain Email**.
