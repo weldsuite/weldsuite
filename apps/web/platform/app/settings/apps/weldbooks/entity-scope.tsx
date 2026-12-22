@@ -50,7 +50,6 @@ export function WeldbooksSettingsScope({ children }: Readonly<{ children: React.
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">{ts.hint}</p>
       </div>
       {ready ? children : <SettingsTabsLoadingSkeleton tabs={3} />}
     </div>

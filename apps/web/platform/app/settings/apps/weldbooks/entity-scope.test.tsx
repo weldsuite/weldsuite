@@ -83,7 +83,6 @@ describe('WeldbooksSettingsScope', () => {
   it('shows the picker with active entities only, and the children once the client points at the entity', () => {
     render(<WeldbooksSettingsScope>child content</WeldbooksSettingsScope>);
     expect(screen.getByText(ts.label)).toBeTruthy();
-    expect(screen.getByText(ts.hint)).toBeTruthy();
     const options = screen.getAllByRole('option').map((o) => o.textContent);
     expect(options).toEqual(['Acme Inc', 'Acme LLC']);
     expect((screen.getByLabelText('entity') as HTMLSelectElement).value).toBe('le_1');
