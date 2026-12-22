@@ -152,7 +152,7 @@ async fn a_task_chat_is_opened_posted_in_and_threaded() {
     assert_eq!((status, &body["data"]), (StatusCode::OK, &Value::Null));
     let (status, body) = call(&app, ann, "GET", &messages, None).await;
     assert_eq!((status, &body["data"]), (StatusCode::OK, &json!([])));
-    assert!(chats(&db).await.is_empty());
+    assert_eq!(chats(&db).await, [] as [(i32, i32, bool); 0]);
 
     // Opening creates it and makes the caller follow it.
     let (status, body) = call(&app, ann, "POST", &format!("{CHAT}/follow"), None).await;
