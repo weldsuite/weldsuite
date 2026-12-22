@@ -695,7 +695,13 @@ jobs:
           version="${base}-main.${GITHUB_RUN_NUMBER}"
           helm package "$chart" --version "$version" --app-version "$TAG" --destination "$RUNNER_TEMP/chart"
           echo "$REGISTRY_TOKEN" | helm registry login ghcr.io --username "$ACTOR" --password-stdin
-          helm push "$RUNNER_TEMP/chart/weldsuite-$version.tgz" oci://ghcr.io/weldsuite/charts 2>&1 | tee "$RUNNER_TEMP/chart-push.log"
+          # The registry sometimes answers "not found" when helm tags the chart it
+          # has just uploaded; pushing the same chart again is safe.
+          for attempt in 1 2 3 4 5; do
+            if helm push "$RUNNER_TEMP/chart/weldsuite-$version.tgz" oci://ghcr.io/weldsuite/charts 2>&1 | tee "$RUNNER_TEMP/chart-push.log"; then break; fi
+            [ "$attempt" -lt 5 ] || { echo "::error::helm push failed $attempt times"; exit 1; }
+            sleep $((attempt * 10))
+          done
           digest="$(grep -oE 'sha256:[0-9a-f]{64}' "$RUNNER_TEMP/chart-push.log" | head -n 1)"
           [ -n "$digest" ] || { echo "::error::no digest in helm push's output"; exit 1; }
           cosign sign --yes "ghcr.io/weldsuite/charts/weldsuite@$digest"
