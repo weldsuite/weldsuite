@@ -92,12 +92,19 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export async function run(args: ParsedArgs): Promise<void> {
+function addressesOf(args: ParsedArgs): { apiUrl: string; loginUrl: string; appApiUrl: string } {
   const apiUrl = trim(flagString(args.flags, 'api-url')) ?? defaultExternalApiUrl();
   const platform = trim(flagString(args.flags, 'login-url'));
-  const loginUrl = platform ?? resolveLoginUrl(apiUrl);
-  // A server named by its platform address serves the login there too.
-  const appApiUrl = platform && !process.env.WELD_APP_API_URL ? platform : resolveAppApiUrl(apiUrl);
+  return {
+    apiUrl,
+    loginUrl: platform ?? resolveLoginUrl(apiUrl),
+    // A server named by its platform address serves the login there too.
+    appApiUrl: platform && !process.env.WELD_APP_API_URL ? platform : resolveAppApiUrl(apiUrl),
+  };
+}
+
+export async function run(args: ParsedArgs): Promise<void> {
+  const { apiUrl, loginUrl, appApiUrl } = addressesOf(args);
   const noBrowser = args.flags['no-browser'] !== undefined && args.flags['no-browser'] !== false;
 
   heading('WeldSuite CLI login');

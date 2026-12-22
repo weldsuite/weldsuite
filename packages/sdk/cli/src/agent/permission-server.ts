@@ -36,6 +36,29 @@ function deny(message: string): Verdict {
   return { behavior: 'deny', message };
 }
 
+/** Waits for the owner's answer, however long it takes; throws when it can't come any more. */
+async function decided(
+  approver: Approver,
+  asked: Approval,
+  wait: (ms: number) => Promise<void>,
+): Promise<Approval> {
+  let approval = asked;
+  let failures = 0;
+  while (approval.status === 'pending') {
+    const since = Date.now();
+    try {
+      approval = await approver.read(approval.id);
+      failures = 0;
+      if (approval.status === 'pending') await wait(spacing(since));
+    } catch (cause) {
+      if (!isTemporary(cause)) throw cause;
+      await wait(backoff(failures));
+      failures += 1;
+    }
+  }
+  return approval;
+}
+
 export async function decide(
   approver: Approver,
   tool: string,
@@ -52,20 +75,10 @@ export async function decide(
   } catch (cause) {
     return deny(`Could not ask for approval: ${cause instanceof Error ? cause.message : String(cause)}`);
   }
-  let failures = 0;
-  while (approval.status === 'pending') {
-    const asked = Date.now();
-    try {
-      approval = await approver.read(approval.id);
-      failures = 0;
-      if (approval.status === 'pending') await wait(spacing(asked));
-    } catch (cause) {
-      if (!isTemporary(cause)) {
-        return deny(`The approval is gone: ${cause instanceof ApiError ? cause.message : String(cause)}`);
-      }
-      await wait(backoff(failures));
-      failures += 1;
-    }
+  try {
+    approval = await decided(approver, approval, wait);
+  } catch (cause) {
+    return deny(`The approval is gone: ${cause instanceof ApiError ? cause.message : String(cause)}`);
   }
   if (approval.status === 'approved') return { behavior: 'allow', updatedInput: input };
   return deny(approval.reason?.trim() || 'Your owner rejected this in the chat.');

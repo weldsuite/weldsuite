@@ -109,7 +109,8 @@ export async function run(args: ParsedArgs): Promise<void> {
   info(`Permissions: ${mode}`);
   if (agent.status !== 'active') warn('The agent is paused. Activate it under Agents in WeldSuite.');
   info('');
-  info(`Mention ${bold(`@${agent.name}`)} in a WeldChat chat to give it work. ${dim('Ctrl+C disconnects.')}`);
+  const mention = bold(`@${agent.name}`);
+  info(`Mention ${mention} in a WeldChat chat to give it work. ${dim('Ctrl+C disconnects.')}`);
   info('');
 
   const work = async (job: Job, signal: AbortSignal): Promise<TurnResult> => {

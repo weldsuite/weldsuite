@@ -54,6 +54,13 @@ export interface RequestOptions {
   signal?: AbortSignal;
 }
 
+/** When a request gives up: aborted by the caller, or taking too long. */
+function giveUpOn({ signal, timeoutMs }: RequestOptions): AbortSignal | undefined {
+  if (timeoutMs === undefined) return signal;
+  const timeout = AbortSignal.timeout(timeoutMs);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
 /**
  * Perform a request against the WeldSuite external API and unwrap the
  * `{ data }` envelope. Errors surface as {@link ApiError} rendered from
@@ -76,17 +83,13 @@ export async function apiRequest<T>(
     body = JSON.stringify(options.body);
   }
 
-  const signals: AbortSignal[] = [];
-  if (options.signal) signals.push(options.signal);
-  if (options.timeoutMs !== undefined) signals.push(AbortSignal.timeout(options.timeoutMs));
-
   let response: Response;
   try {
     response = await fetch(`${config.apiUrl}${path}`, {
       method,
       headers,
       body,
-      ...(signals.length > 0 ? { signal: AbortSignal.any(signals) } : {}),
+      signal: giveUpOn(options),
     });
   } catch (cause) {
     const detail = cause instanceof Error ? cause.message : String(cause);
