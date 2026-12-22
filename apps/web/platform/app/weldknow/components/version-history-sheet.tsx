@@ -11,12 +11,15 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@weldsuite/ui/components/sheet';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { getTranslations } from '@/lib/i18n';
+import { useDateLocale } from '@/lib/i18n/date-locale';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import {
   useCreateKnowledgePageVersion,
   useKnowledgePageVersions,
   useRestoreKnowledgePageVersion,
+  type KnowledgePage,
   type KnowledgePageVersionSummary,
 } from '@/hooks/queries/use-knowledge-queries';
 
@@ -24,8 +27,8 @@ interface VersionHistorySheetProps {
   pageId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Called once a version has been restored on the server. */
-  onRestored?: () => void;
+  /** Called once a version has been restored on the server, with the page as it is now. */
+  onRestored?: (page: KnowledgePage) => void;
   /** Whether the caller may save and restore versions (editor role in the teamspace). */
   canEdit?: boolean;
 }
@@ -38,7 +41,8 @@ export function VersionHistorySheet({
   canEdit = true,
 }: Readonly<VersionHistorySheetProps>) {
   const t = getTranslations('weldknow');
-  const { data, isLoading } = useKnowledgePageVersions(pageId, open);
+  const { dateFnsLocale } = useDateLocale();
+  const { data, isLoading, isError, refetch } = useKnowledgePageVersions(pageId, open);
   const createVersion = useCreateKnowledgePageVersion();
   const restoreVersion = useRestoreKnowledgePageVersion();
 
@@ -60,8 +64,8 @@ export function VersionHistorySheet({
   const handleRestore = async () => {
     if (!restoreTarget) return;
     try {
-      await restoreVersion.mutateAsync({ pageId, versionId: restoreTarget.id });
-      onRestored?.();
+      const restored = await restoreVersion.mutateAsync({ pageId, versionId: restoreTarget.id });
+      onRestored?.(restored.data);
       toast.success(t.versions.restoreSuccess);
     } catch {
       toast.error(t.versions.restoreError);
@@ -78,6 +82,9 @@ export function VersionHistorySheet({
           <Skeleton className="h-12 w-full" />
         </>
       );
+    }
+    if (isError) {
+      return <ErrorState onRetry={() => void refetch()} />;
     }
     if (versions.length === 0) {
       return (
@@ -97,7 +104,7 @@ export function VersionHistorySheet({
             {version.label || t.versions.autoSnapshot}
           </p>
           <p className="text-xs tabular-nums">
-            {formatDistanceToNow(new Date(version.createdAt), { addSuffix: true })}
+            {formatDistanceToNow(new Date(version.createdAt), { addSuffix: true, locale: dateFnsLocale })}
           </p>
         </div>
         {canEdit && (
@@ -128,8 +135,10 @@ export function VersionHistorySheet({
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder={t.versions.createPlaceholder}
+              aria-label={t.versions.createLabel}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') {
+                // Enter while an input method is composing only confirms the word.
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                   e.preventDefault();
                   void handleCreate();
                 }

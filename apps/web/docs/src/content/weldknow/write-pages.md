@@ -70,6 +70,17 @@ A page says **You can read this page but not edit it.** when your role doesn't l
 
 ---
 
+## Version history
+
+WeldKnow keeps earlier versions of a page: it takes one automatically while you write, at most every 10 minutes. To see them, open the three-dot menu at the top right of the page and pick **Version history**.
+
+- To name a version yourself, type a **Version name** and click **Save version**.
+- To go back, click **Restore** next to a version and confirm. The content you replace is kept as a version called **Before restore**. A restore changes the body of the page, not its title.
+
+You can save and restore versions where you can write. On a page you can only read, and on a locked page, the list is there to look at.
+
+---
+
 ## Rename, move and delete
 
 Point at a page in the sidebar and open its three-dot menu (**Page actions**):

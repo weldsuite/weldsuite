@@ -1,8 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { toast } from 'sonner';
-import { FileX, Lock } from 'lucide-react';
+import { FileX, History, Lock, MoreHorizontal } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@weldsuite/ui/components/dropdown-menu';
 import { useCan } from '@weldsuite/permissions/react';
 import { getTranslations } from '@/lib/i18n';
 import { interpolate } from '@/lib/i18n/provider';
@@ -26,9 +32,11 @@ import {
   useKnowledgeSpaces,
   useSaveKnowledgePageContent,
   useUpdateKnowledgePageMeta,
+  type KnowledgePage,
 } from '@/hooks/queries/use-knowledge-queries';
 import { DEFAULT_PAGE_TITLE } from './default-title';
 import { useLivePage, type LivePageState } from './use-live-page';
+import { VersionHistorySheet } from '../components/version-history-sheet';
 import { WeldKnowPageSkeleton } from '../skeletons';
 
 const AUTOSAVE_DELAY_MS = 1500;
@@ -130,6 +138,7 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
 
   const [title, setTitle] = useState('');
   const [icon, setIcon] = useState('');
+  const [showVersions, setShowVersions] = useState(false);
 
   const titleSaveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const contentSaveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -378,6 +387,22 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
     [pageId, saveContent, t],
   );
 
+  // A restored version must win over anything this editor still holds or
+  // sent. With live editing the room resets and reloads the page by itself.
+  const handleVersionRestored = useCallback(
+    (restored: KnowledgePage) => {
+      cancelLiveSave();
+      if (contentSaveTimeout.current) clearTimeout(contentSaveTimeout.current);
+      contentSaveTimeout.current = null;
+      sentContentRef.current = [];
+      if (live && !live.failed) return;
+      blockEditorRef.current?.replaceContent(
+        (restored.contentJson ?? []) as unknown as Parameters<BlockEditorHandle['replaceContent']>[0],
+      );
+    },
+    [cancelLiveSave, live],
+  );
+
   // The editor owns the content once it is mounted, so snapshot it per page.
   // Passing page.contentJson straight through would hand BlockEditor a new
   // array after every refetch and make it rebuild the whole editor — closing
@@ -498,6 +523,19 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
             {t.page.locked}
           </Badge>
         )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={t.sidebar.pageActions}>
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => setShowVersions(true)}>
+              <History className="mr-2 h-4 w-4" />
+              {t.page.versionHistory}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {/* Body — the heading outline stays put over the left edge (centred on the window) while the page scrolls */}
@@ -582,6 +620,14 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
         </div>
       </div>
       </div>
+
+      <VersionHistorySheet
+        pageId={pageId}
+        open={showVersions}
+        onOpenChange={setShowVersions}
+        onRestored={handleVersionRestored}
+        canEdit={!readOnly}
+      />
     </div>
   );
 }
