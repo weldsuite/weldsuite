@@ -346,13 +346,16 @@ pub(crate) async fn vies(db: &PgPool, number: &str, valid: bool) {
     .expect("vies");
 }
 
-/// A German VAT number no other test uses.
+/// A German VAT number no other test uses. Tests run side by side and may read
+/// the clock at the same instant, so the last two of the nine digits count.
 pub(crate) fn german_vat() -> String {
-    let n = std::time::SystemTime::now()
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .expect("clock")
         .as_nanos();
-    format!("DE{:09}", n % 1_000_000_000)
+    let n = NEXT.fetch_add(1, Ordering::Relaxed) % 100;
+    format!("DE{:07}{n:02}", nanos / 100 % 10_000_000)
 }
 
 /// A value no other test (or run) uses.
