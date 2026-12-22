@@ -16,6 +16,7 @@ import { Popover, PopoverAnchor, PopoverContent } from '@weldsuite/ui/components
 import {
   Command,
   CommandEmpty,
+  CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
@@ -36,8 +37,39 @@ import {
 import { TranslateDraftButton } from './translation/translate-draft-button';
 import { KnowledgeButton } from './knowledge-panel';
 import { remainingPlaceholders } from '../lib/saved-reply-variables';
+import { EmailRecipients, type EmailComposeMode, type EmailRecipientsState } from './email-recipients';
+import {
+  isValidRecipient,
+  withPendingInput,
+  type RecipientsRowHandle,
+} from '@/app/weldmail/components/compose-recipients';
 
-type ComposerTab = 'reply' | 'note';
+export type ComposerTab = 'reply' | 'note';
+
+/** What a forward sends: the email goes on to `to` and `cc`, with the agent's text above it. */
+export interface ComposerForward {
+  to: string[];
+  cc: string[];
+  body: string;
+  attachments?: DeskMessageAttachment[];
+}
+
+/** An email conversation's reply box: who a reply goes to, and Reply all and Forward. */
+export interface ComposerEmail {
+  /** The customer, who every reply goes to. */
+  customer: { name: string | null; email: string } | null;
+  /** Reply all's Cc: everyone else on the customer's latest email. */
+  replyAllCc: string[];
+  /** The mode the box opens in. */
+  initialMode: EmailComposeMode;
+  /** Sends the newest email on; the box closes once it has gone. */
+  onForward: (forward: ComposerForward) => Promise<void>;
+}
+
+function emailState(mode: EmailComposeMode, replyAllCc: string[]): EmailRecipientsState {
+  const cc = mode === 'replyAll' ? replyAllCc : [];
+  return { to: [], toInput: '', cc, ccInput: '', showCc: cc.length > 0 };
+}
 
 interface PendingFile {
   key: string;
@@ -49,18 +81,31 @@ interface ComposerProps {
   conversationId: string;
   /** `{{customer.name}}`-style values for saved replies. */
   savedReplyVariables: Record<string, unknown>;
-  onSend: (kind: 'message' | 'note', body: string, attachments?: DeskMessageAttachment[]) => void;
+  /** `cc`: an email reply's Cc (reply all, or added by hand). */
+  onSend: (kind: 'message' | 'note', body: string, attachments?: DeskMessageAttachment[], options?: { cc?: string[] }) => void;
   onTyping?: () => void;
   onStopTyping?: () => void;
+  /** The mode the box opens in: a reply (default) or an internal note. */
+  initialTab?: ComposerTab;
+  /**
+   * Given for a box opened from a button (email's reply bar): a close button
+   * and Escape in an empty box close it, and so does sending.
+   */
+  onClose?: () => void;
+  /** An email conversation: the To and Cc rows, Reply all and Forward. */
+  email?: ComposerEmail;
 }
-
-/** The shared composer field's cap (`composerFieldClass`); it scrolls past it. */
-const MAX_HEIGHT_PX = 200;
 
 /** "/" at the start of an otherwise empty box opens the saved-reply picker. */
 function slashQuery(body: string): string | null {
   const match = /^\/(\S*)$/.exec(body);
   return match ? match[1] : null;
+}
+
+/** The "/" menu's highlight after an arrow key: round the ends; from none, the first or the last. */
+function highlightAfterArrow(at: number, down: boolean, count: number): number {
+  if (at < 0) return down ? 0 : count - 1;
+  return (at + (down ? 1 : -1) + count) % count;
 }
 
 export function Composer({
@@ -69,59 +114,192 @@ export function Composer({
   onSend,
   onTyping,
   onStopTyping,
+  initialTab = 'reply',
+  onClose,
+  email,
 }: Readonly<ComposerProps>) {
   const t = getTranslations('deskInbox2');
-  const [tab, setTab] = useState<ComposerTab>('reply');
+  const tc = getTranslations('common');
+  const tm = getTranslations('mail');
+  const initialMode = email?.initialMode ?? 'reply';
+  const replyAllCc = email?.replyAllCc;
+  const [mode, setMode] = useState<EmailComposeMode>(initialMode);
+  const [recipients, setRecipients] = useState<EmailRecipientsState>(() => emailState(initialMode, replyAllCc ?? []));
+  const [toMissing, setToMissing] = useState(false);
+  const [forwarding, setForwarding] = useState(false);
+  const toFieldRef = useRef<RecipientsRowHandle>(null);
+  const ccFieldRef = useRef<RecipientsRowHandle>(null);
+  const [tab, setTab] = useState<ComposerTab>(initialTab);
   const [body, setBody] = useState('');
   const [files, setFiles] = useState<PendingFile[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerSearch, setPickerSearch] = useState('');
+  // The picker's highlighted reply. Opened by typing "/", the caret stays in
+  // the box, so the box's arrow keys and Enter steer the list (handleKeyDown).
+  const [activeReplyId, setActiveReplyId] = useState('');
+  const [activeOption, setActiveOption] = useState<{ listId: string; optionId: string } | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const pickerListRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const upload = useUploadDeskAttachment();
   const applySavedReply = useApplyDeskSavedReply();
   const savedReplies = useDeskSavedReplies(pickerSearch, pickerOpen);
 
-  // Grow with the text, up to a cap.
+  // Grow with the text; the field's max-height (composerFieldClass) caps it.
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT_PX)}px`;
+    el.style.height = `${el.scrollHeight}px`;
   }, [body]);
 
   useEffect(() => {
     setBody('');
-    setTab('reply');
+    setTab(initialTab);
     setFiles([]);
     setPickerOpen(false);
-    textareaRef.current?.focus();
-  }, [conversationId]);
+    // A forward starts in its To row (RecipientsRow focuses it), everything else in the text.
+    if (!(email && initialMode === 'forward' && initialTab !== 'note')) textareaRef.current?.focus();
+    // `email` is a new object each render: the conversation and the mode it opened in are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId, initialTab, initialMode]);
+
+  // A new conversation, or the box opened in another mode, starts its recipients afresh.
+  useEffect(() => {
+    setMode(initialMode);
+    setRecipients(emailState(initialMode, replyAllCc ?? []));
+    setToMissing(false);
+    // replyAllCc is derived from the thread each render; it is read when the box opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId, initialMode]);
+
+  const changeMode = (next: EmailComposeMode) => {
+    setMode(next);
+    setToMissing(false);
+    setRecipients((prev) => {
+      if (next === 'forward') return emailState('forward', []);
+      if (next === 'replyAll') return emailState('replyAll', replyAllCc ?? []);
+      // Reply keeps a Cc typed by hand, but drops reply all's.
+      return { ...prev, to: [], toInput: '', cc: mode === 'replyAll' ? [] : prev.cc, showCc: mode === 'replyAll' ? false : prev.showCc };
+    });
+    if (next !== 'forward') textareaRef.current?.focus();
+  };
+
+  const isForward = Boolean(email) && tab === 'reply' && mode === 'forward';
+  const showRecipients = Boolean(email) && tab === 'reply';
+  let placeholder = t.composer.replyPlaceholder;
+  let sendLabel = t.composer.sendReply;
+  if (tab === 'note') {
+    placeholder = t.composer.notePlaceholder;
+    sendLabel = t.composer.addNote;
+  } else if (isForward) {
+    placeholder = t.composer.forwardPlaceholder;
+    sendLabel = tm.compose.forward;
+  }
 
   const uploading = files.some((f) => !f.attachment);
   const ready = files.flatMap((f) => (f.attachment ? [f.attachment] : []));
-  const canSend = !uploading && (body.trim().length > 0 || ready.length > 0);
+  // A forward may go without a note of its own: the email is the message.
+  const canSend = !uploading && !forwarding && (isForward || body.trim().length > 0 || ready.length > 0);
+  const ccList = withPendingInput(recipients.cc, recipients.ccInput);
+
+  const sendForward = async () => {
+    if (!email) return;
+    const to = withPendingInput(recipients.to, recipients.toInput);
+    // Nothing goes out while To is empty or an address is not one (it shows in red, with
+    // its own line): the caret goes to the row to fix, so its message is read out.
+    if (to.length === 0) {
+      setToMissing(true);
+      toFieldRef.current?.focus();
+      return;
+    }
+    if (!to.every(isValidRecipient)) {
+      toFieldRef.current?.focus();
+      return;
+    }
+    if (!ccList.every(isValidRecipient)) {
+      ccFieldRef.current?.focus();
+      return;
+    }
+    setForwarding(true);
+    try {
+      await email.onForward({ to, cc: ccList, body: body.trim(), attachments: ready.length > 0 ? ready : undefined });
+      setBody('');
+      setFiles([]);
+      onClose?.();
+    } catch {
+      // The pane says what went wrong; the box keeps what was written.
+    } finally {
+      setForwarding(false);
+    }
+  };
 
   const handleSend = () => {
     if (!canSend) return;
+    if (isForward) {
+      void sendForward();
+      return;
+    }
+    const cc = showRecipients ? ccList : [];
+    if (!cc.every(isValidRecipient)) {
+      ccFieldRef.current?.focus();
+      return;
+    }
     // The message appears in the thread right away (optimistic), so the box
     // clears immediately and the agent can keep typing.
-    onSend(tab === 'note' ? 'note' : 'message', body.trim(), ready.length > 0 ? ready : undefined);
+    onSend(tab === 'note' ? 'note' : 'message', body.trim(), ready.length > 0 ? ready : undefined, cc.length > 0 ? { cc } : undefined);
     setBody('');
     setFiles([]);
-    textareaRef.current?.focus();
+    if (onClose) onClose();
+    else textareaRef.current?.focus();
   };
+
+  const replies = savedReplies.data ?? [];
+  const slashMenuOpen = pickerOpen && slashQuery(body) !== null;
+
+  // Each new list, and each opening, starts on its first reply.
+  useEffect(() => {
+    setActiveReplyId(savedReplies.data?.[0]?.id ?? '');
+  }, [savedReplies.data, pickerOpen]);
+
+  // Screen readers follow the highlighted reply while the caret stays in the
+  // box: its id, from the rendered list, goes to aria-activedescendant. The
+  // list scrolls to keep it in sight, as it does for the search field.
+  useEffect(() => {
+    if (!slashMenuOpen) {
+      setActiveOption(null);
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      const list = pickerListRef.current;
+      const option = list?.querySelector<HTMLElement>('[cmdk-item][aria-selected="true"]');
+      option?.scrollIntoView({ block: 'nearest' });
+      setActiveOption(list && option ? { listId: list.id, optionId: option.id } : null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [slashMenuOpen, activeReplyId, savedReplies.data]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (pickerOpen && e.key === 'Escape') {
       setPickerOpen(false);
       return;
     }
-    // Typed "/name" + Enter takes the best match.
-    const first = savedReplies.data?.[0];
-    if (pickerOpen && e.key === 'Enter' && slashQuery(body) !== null && first) {
+    if (onClose && e.key === 'Escape' && !body.trim() && files.length === 0) {
       e.preventDefault();
-      void insertSavedReply(first);
+      onClose();
+      return;
+    }
+    // "/" menu: up and down move the highlight (round the ends), Enter takes it.
+    if (slashMenuOpen && replies.length > 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      const at = replies.findIndex((r) => r.id === activeReplyId);
+      setActiveReplyId(replies[highlightAfterArrow(at, e.key === 'ArrowDown', replies.length)].id);
+      return;
+    }
+    const active = replies.find((r) => r.id === activeReplyId) ?? replies[0];
+    if (slashMenuOpen && e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && active) {
+      e.preventDefault();
+      void insertSavedReply(active);
       return;
     }
     if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || pickerOpen) return;
@@ -138,8 +316,8 @@ export function Composer({
       setPickerSearch(slash);
       setPickerOpen(true);
     }
-    // Visitors only see typing for replies — never for internal notes.
-    if (tab !== 'reply') return;
+    // Visitors only see typing for replies — never for internal notes or a forward.
+    if (tab !== 'reply' || isForward) return;
     if (value.trim() && slash === null) onTyping?.();
     else onStopTyping?.();
   };
@@ -202,16 +380,37 @@ export function Composer({
             // An internal note keeps its amber tint, so it never reads as a reply.
             className={cn(tab === 'note' && 'border-amber-200 bg-amber-50/60 dark:border-amber-900 dark:bg-amber-950/20')}
             onClick={(e) => {
-              // Clicking the empty parts of the box focuses the field, as in every composer.
-              if (!(e.target as HTMLElement).closest('button, input, textarea, a')) textareaRef.current?.focus();
+              // Clicking the empty parts of the box focuses the field, as in every composer. A click in a menu
+              // opened from the box (rendered elsewhere, its events still come here) or in the recipients is not one.
+              const target = e.target as HTMLElement;
+              if (!e.currentTarget.contains(target) || target.closest('[data-testid="desk-email-recipients"]')) return;
+              if (!target.closest('button, input, textarea, a')) textareaRef.current?.focus();
             }}
           >
+            {showRecipients && email && (
+              <EmailRecipients
+                mode={mode}
+                onModeChange={changeMode}
+                canReplyAll={(replyAllCc?.length ?? 0) > 0}
+                customer={email.customer}
+                state={recipients}
+                onChange={(update) => {
+                  setRecipients(update);
+                  setToMissing(false);
+                }}
+                toError={toMissing ? tm.compose.recipientRequired : undefined}
+                toRef={toFieldRef}
+                ccRef={ccFieldRef}
+              />
+            )}
             <textarea
               ref={textareaRef}
               value={body}
               rows={1}
               onChange={(e) => handleChange(e.target.value)}
               onKeyDown={handleKeyDown}
+              aria-controls={activeOption?.listId}
+              aria-activedescendant={activeOption?.optionId}
               onBlur={() => onStopTyping?.()}
               onPaste={(e) => {
                 if (e.clipboardData.files.length > 0) {
@@ -219,7 +418,7 @@ export function Composer({
                   addFiles(e.clipboardData.files);
                 }
               }}
-              placeholder={tab === 'note' ? t.composer.notePlaceholder : t.composer.replyPlaceholder}
+              placeholder={placeholder}
               className={composerFieldClass}
               data-testid="desk-inbox-composer-textarea"
             />
@@ -311,13 +510,29 @@ export function Composer({
                   <StickyNote className="h-[18px] w-[18px]" />
                 </Button>
               </div>
-              <ComposerSendButton
-                type="button"
-                onClick={handleSend}
-                canSend={canSend}
-                label={tab === 'note' ? t.composer.addNote : t.composer.sendReply}
-                data-testid="desk-inbox-composer-send"
-              />
+              <div className="flex items-center gap-1">
+                {onClose && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className={composerIconButtonClass}
+                    onClick={onClose}
+                    title={tc.actions.close}
+                    aria-label={tc.actions.close}
+                    data-testid="desk-inbox-composer-close"
+                  >
+                    <X className="h-[18px] w-[18px]" />
+                  </Button>
+                )}
+                <ComposerSendButton
+                  type="button"
+                  onClick={handleSend}
+                  canSend={canSend}
+                  label={sendLabel}
+                  data-testid="desk-inbox-composer-send"
+                />
+              </div>
             </ComposerActions>
           </ComposerFrame>
         </PopoverAnchor>
@@ -330,7 +545,7 @@ export function Composer({
             if (slashQuery(body) !== null) e.preventDefault();
           }}
         >
-          <Command shouldFilter={false}>
+          <Command shouldFilter={false} value={activeReplyId} onValueChange={setActiveReplyId}>
             {slashQuery(body) === null && (
               <CommandInput
                 placeholder={t.composer.savedRepliesSearch}
@@ -338,7 +553,7 @@ export function Composer({
                 onValueChange={setPickerSearch}
               />
             )}
-            <CommandList className="max-h-72">
+            <CommandList ref={pickerListRef} className="max-h-72">
               {savedReplies.isLoading ? (
                 <div className="flex items-center justify-center py-6">
                   <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
@@ -351,22 +566,27 @@ export function Composer({
                   </Link>
                 </CommandEmpty>
               )}
-              {(savedReplies.data ?? []).map((reply) => (
-                <CommandItem
-                  key={reply.id}
-                  value={reply.id}
-                  onSelect={() => void insertSavedReply(reply)}
-                  className="flex flex-col items-start gap-0.5"
-                >
-                  <span className="flex w-full items-center gap-2">
-                    <span className="font-medium truncate">{reply.name}</span>
-                    {reply.shortcut && (
-                      <span className="ml-auto font-mono text-[11px] text-muted-foreground">/{reply.shortcut}</span>
-                    )}
-                  </span>
-                  <span className="w-full truncate text-xs text-muted-foreground">{reply.content}</span>
-                </CommandItem>
-              ))}
+              {/* The group insets the rows, so a highlighted one floats inside the border. */}
+              {(savedReplies.data?.length ?? 0) > 0 && (
+                <CommandGroup>
+                  {(savedReplies.data ?? []).map((reply) => (
+                    <CommandItem
+                      key={reply.id}
+                      value={reply.id}
+                      onSelect={() => void insertSavedReply(reply)}
+                      className="flex flex-col items-start gap-0.5"
+                    >
+                      <span className="flex w-full items-center gap-2">
+                        <span className="font-medium truncate">{reply.name}</span>
+                        {reply.shortcut && (
+                          <span className="ml-auto font-mono text-[11px] text-muted-foreground">/{reply.shortcut}</span>
+                        )}
+                      </span>
+                      <span className="w-full truncate text-xs text-muted-foreground">{reply.content}</span>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              )}
             </CommandList>
           </Command>
         </PopoverContent>

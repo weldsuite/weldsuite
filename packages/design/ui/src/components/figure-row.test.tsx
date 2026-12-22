@@ -27,6 +27,14 @@ describe('FigureRow', () => {
     expect(onSelect).toHaveBeenCalledWith('dead');
   });
 
+  it('draws large figures and colours a risk amber', () => {
+    render(<FigureRow size="large" columns={3} items={[{ key: 'risk', label: 'SLA at risk', value: '3', tone: 'warning' }]} />);
+    const value = screen.getByText('3');
+    expect(value.className).toContain('text-4xl');
+    expect(value.className).toContain('text-amber-600');
+    expect(value.parentElement?.parentElement?.className).toContain('sm:grid-cols-3');
+  });
+
   it('shows placeholders while loading', () => {
     const { container } = render(<FigureRow items={ITEMS} loading />);
     expect(screen.queryByText('120')).toBeNull();

@@ -201,6 +201,7 @@ export function ConversationListItem({
   hideUnreadCount = false,
   avatarInitials,
   subjectLines = 1,
+  action,
 }: Readonly<ConversationListItemProps>) {
   const t = useTranslations();
   const hasUnread = item.unreadCount > 0;
@@ -225,37 +226,40 @@ export function ConversationListItem({
           {/* Content */}
           <div className="flex-1 min-w-0">
             <ItemHeader item={item} hasUnread={hasUnread} isPinned={isPinned} />
-            <div
-              className={cn(
-                'text-sm mt-px',
-                // Two lines kept for it, so every row is as tall, a short subject included.
-                subjectLines === 2 ? 'line-clamp-2 min-h-[2lh] break-words' : 'truncate',
-                hasUnread ? 'font-medium text-gray-800 dark:text-foreground' : 'text-gray-500 dark:text-muted-foreground'
+            {/* The lines under the name keep clear of the action at the row's bottom right, and leave it room under the time. */}
+            <div className={action ? 'min-h-12 pr-24' : undefined}>
+              <div
+                className={cn(
+                  'text-sm mt-px',
+                  // Two lines kept for it, so every row is as tall, a short subject included.
+                  subjectLines === 2 ? 'line-clamp-2 min-h-[2lh] break-words' : 'truncate',
+                  hasUnread ? 'font-medium text-gray-800 dark:text-foreground' : 'text-gray-500 dark:text-muted-foreground'
+                )}
+              >
+                {item.subject || t('sweep.shared.noSubject')}
+              </div>
+              {item.preview && (
+                <div className={cn('text-[13px] truncate mt-0.5', hasUnread ? 'text-gray-500 dark:text-muted-foreground' : 'text-gray-400 dark:text-muted-foreground')}>
+                  {item.preview}
+                </div>
               )}
-            >
-              {item.subject || t('sweep.shared.noSubject')}
+              {item.statusLabel && (
+                <div className="mt-1 flex items-center gap-1 text-[12px] text-purple-600 dark:text-purple-400">
+                  <Clock className="h-3 w-3 flex-shrink-0" aria-hidden="true" />
+                  <span className="truncate">{item.statusLabel}</span>
+                </div>
+              )}
+              {/* Label Badges */}
+              <LabelBadges item={item} labels={displayLabels} />
+              {/* Unread count indicator */}
+              {!hideUnreadCount && item.unreadCount > 0 && item.messageCount > 1 && (
+                <div className="mt-1.5">
+                  <span className="text-[10px] text-blue-600 font-medium bg-blue-50 px-1.5 py-px rounded-full">
+                    {t('sweep.shared.unreadCount', { count: item.unreadCount })}
+                  </span>
+                </div>
+              )}
             </div>
-            {item.preview && (
-              <div className={cn('text-[13px] truncate mt-0.5', hasUnread ? 'text-gray-500 dark:text-muted-foreground' : 'text-gray-400 dark:text-muted-foreground')}>
-                {item.preview}
-              </div>
-            )}
-            {item.statusLabel && (
-              <div className="mt-1 flex items-center gap-1 text-[12px] text-purple-600 dark:text-purple-400">
-                <Clock className="h-3 w-3 flex-shrink-0" aria-hidden="true" />
-                <span className="truncate">{item.statusLabel}</span>
-              </div>
-            )}
-            {/* Label Badges */}
-            <LabelBadges item={item} labels={displayLabels} />
-            {/* Unread count indicator */}
-            {!hideUnreadCount && item.unreadCount > 0 && item.messageCount > 1 && (
-              <div className="mt-1.5">
-                <span className="text-[10px] text-blue-600 font-medium bg-blue-50 px-1.5 py-px rounded-full">
-                  {t('sweep.shared.unreadCount', { count: item.unreadCount })}
-                </span>
-              </div>
-            )}
           </div>
         </div>
       </div>
@@ -286,7 +290,7 @@ export function ConversationListItem({
   }
 
   if (contextMenuContent) {
-    return (
+    content = (
       <ContextMenu>
         <ContextMenuTrigger asChild>
           {content}
@@ -298,5 +302,11 @@ export function ConversationListItem({
     );
   }
 
-  return content;
+  if (!action) return content;
+  return (
+    <div className="relative">
+      {content}
+      <div className="absolute bottom-3 right-3 md:right-4">{action}</div>
+    </div>
+  );
 }

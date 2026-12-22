@@ -1,6 +1,6 @@
 /**
  * The pieces WeldFlow's inbox pages (My reviews, Intake) take from WeldMail's
- * reading pane: its action buttons, label chips, the sent date, section titles
+ * reading pane: its action buttons and links, label chips, the sent date, section titles
  * and the empty pane.
  */
 
@@ -10,6 +10,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { formatLocalized } from '@/lib/i18n/date-locale';
+import { Link } from '@/lib/router';
 import { cn } from '@/lib/utils';
 
 /** The reading pane's text column: lined up with the name after the sender's avatar. */
@@ -29,6 +30,24 @@ export function InboxActionButton({
     <Button type="button" variant="ghost" className={cn(ACTION_BUTTON_CLASS, className)} {...props}>
       {Icon ? <Icon className="size-4" aria-hidden /> : null}
       <span className="text-sm">{label}</span>
+    </Button>
+  );
+}
+
+/** An action that goes somewhere (another page), drawn as WeldMail's Reply / Forward buttons. */
+export function InboxActionLink({
+  icon: Icon,
+  label,
+  href,
+  className,
+  ...props
+}: Readonly<Omit<ComponentProps<typeof Link>, 'children' | 'href'> & { href: string; icon?: LucideIcon; label: string }>) {
+  return (
+    <Button asChild variant="ghost" className={cn(ACTION_BUTTON_CLASS, className)}>
+      <Link href={href} {...props}>
+        {Icon ? <Icon className="size-4" aria-hidden /> : null}
+        <span className="text-sm">{label}</span>
+      </Link>
     </Button>
   );
 }

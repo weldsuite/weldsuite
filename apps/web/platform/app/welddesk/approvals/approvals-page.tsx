@@ -1,107 +1,80 @@
 /**
  * WeldDesk approvals: the service request steps waiting for a decision, the
- * caller's own, or everyone's for someone who manages the catalogue. Each row
- * opens the conversation, where the details panel has Approve / Reject.
+ * caller's own, or everyone's for someone who manages the catalogue. Laid out
+ * as WeldFlow's My reviews: the list on the left, the selected step in the
+ * reading pane with Approve / Reject.
  */
 
-import { useState } from 'react';
-import { formatDistanceToNowStrict } from 'date-fns';
-import { ChevronRight, ClipboardCheck } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { useCan } from '@weldsuite/permissions/react';
-import { Button } from '@weldsuite/ui/components/button';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
-import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { ApprovalRowsSkeleton } from '@/app/welddesk/skeletons';
+import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
+import { useUser } from '@/lib/auth';
 import { getTranslations } from '@/lib/i18n';
-import { Link } from '@/lib/router';
+import { useI18n } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils';
 import { useDeskWorkspaceMembers } from '@/hooks/queries/use-desk-workspace-members';
 import { useDeskPendingApprovals, type DeskApprovalScope } from '@/hooks/queries/use-desk-catalog-queries';
+import { DeskEmptyPane } from '../components/desk-empty-pane';
+import { ApprovalDetail } from './approval-detail';
+import { ApprovalList, approvalGroups } from './approval-list';
 
 export function ApprovalsPage() {
   const t = getTranslations('deskCatalog').approvals;
+  const { t: i18n } = useI18n();
   const canSeeAll = useCan('welddesk:settings:update');
+  const { user } = useUser();
+  const me = user?.id ?? null;
   const [scope, setScope] = useState<DeskApprovalScope>('mine');
+  const [item, setItem] = useState<string | undefined>(undefined);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const effective: DeskApprovalScope = canSeeAll ? scope : 'mine';
-  const { data: rows, isLoading, isError, refetch } = useDeskPendingApprovals(effective);
+  const approvals = useDeskPendingApprovals(effective);
   const { data: members = [] } = useDeskWorkspaceMembers();
+  // The header names the page, as WeldFlow's "WeldFlow › My reviews": the page's own title is for screen readers only.
+  useBreadcrumbs([{ label: i18n.helpdesk.dashboard.helpdeskBreadcrumb, href: '/welddesk/inbox' }, { label: t.title }]);
   const nameOf = (userId: string | null) => (userId ? (members.find((m) => m.userId === userId)?.name ?? userId) : null);
 
-  let body: React.ReactNode;
-  if (isLoading) {
-    body = <ApprovalRowsSkeleton />;
-  } else if (isError) {
-    body = <ErrorState message={t.loadError} onRetry={() => void refetch()} />;
-  } else if (!rows || rows.length === 0) {
-    const empty = effective === 'mine' ? t.emptyMine : t.emptyAll;
-    body = <EmptyState icon={ClipboardCheck} title={empty.title} description={empty.description} />;
-  } else {
-    body = (
-      <ul className="divide-y rounded-lg border" data-testid="approvals-list">
-        {rows.map((row) => {
-          const approver = nameOf(row.approverId);
-          const approverText = approver ? t.approverLabel.replace('{name}', approver) : t.noApprover;
-          return (
-            <li key={row.approvalId}>
-              <Link
-                href={`/welddesk/inbox/${row.conversationId}`}
-                className="flex items-center gap-3 p-4 transition-colors hover:bg-muted/50"
-                aria-label={t.open.replace('{number}', String(row.conversationNumber))}
-                data-testid="approval-row"
-              >
-                <span className="min-w-0 flex-1 space-y-0.5">
-                  <span className="block truncate font-medium">{row.catalogItemName ?? t.itemRemoved}</span>
-                  <span className="block truncate text-sm text-muted-foreground">
-                    #{row.conversationNumber}
-                    {row.title ? ` · ${row.title}` : ''}
-                  </span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {t.requestedBy.replace('{name}', row.requesterName ?? t.unknownRequester)}
-                    {row.stepName ? ` · ${t.step.replace('{name}', row.stepName)}` : ''}
-                    {effective === 'all' ? ` · ${approverText}` : ''}
-                    {` · ${t.waitingSince.replace('{time}', formatDistanceToNowStrict(new Date(row.requestedAt)))}`}
-                  </span>
-                </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    );
-  }
+  const rows = useMemo(() => approvals.data ?? [], [approvals.data]);
+  const filtered = item ? rows.filter((row) => row.catalogItemId === item) : rows;
+  const groups = approvalGroups(filtered, { t, me, scope: effective, nameOf });
+  // Gone from the list once it is decided (by anyone) or filtered out: the pane closes with it.
+  const selected = selectedId ? (filtered.find((row) => row.approvalId === selectedId) ?? null) : null;
+  const empty = effective === 'mine' ? t.emptyMine : t.emptyAll;
 
   return (
-    <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-4xl space-y-6 p-4 md:p-6" data-testid="approvals-page">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
-            <p className="text-sm text-muted-foreground">{t.description}</p>
-          </div>
-          {canSeeAll && (
-            <div className="flex gap-1" role="group" aria-label={t.scopeLabel}>
-              <Button
-                size="sm"
-                variant={scope === 'mine' ? 'default' : 'outline'}
-                aria-pressed={scope === 'mine'}
-                onClick={() => setScope('mine')}
-                data-testid="approvals-scope-mine"
-              >
-                {t.scopeMine}
-              </Button>
-              <Button
-                size="sm"
-                variant={scope === 'all' ? 'default' : 'outline'}
-                aria-pressed={scope === 'all'}
-                onClick={() => setScope('all')}
-                data-testid="approvals-scope-all"
-              >
-                {t.scopeAll}
-              </Button>
-            </div>
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-background" data-testid="approvals-page">
+      <h1 className="sr-only">{t.title}</h1>
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <div
+          className={cn(
+            'w-full flex-shrink-0 overflow-hidden border-gray-200 dark:border-border md:block md:w-[420px] md:border-r',
+            selected ? 'hidden' : 'block',
+          )}
+        >
+          <ApprovalList
+            scope={canSeeAll ? scope : null}
+            onScopeChange={(next) => {
+              setScope(next);
+              setItem(undefined);
+              setSelectedId(null);
+            }}
+            item={item}
+            onItemChange={setItem}
+            rows={rows}
+            groups={groups}
+            state={approvals}
+            emptyMessage={empty.title}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
+        </div>
+        <div className={cn('flex-1 overflow-hidden bg-white dark:bg-background md:block', selected ? 'block' : 'hidden')}>
+          {selected ? (
+            <ApprovalDetail row={selected} nameOf={nameOf} me={me} canManage={canSeeAll} onClose={() => setSelectedId(null)} />
+          ) : (
+            <DeskEmptyPane title={t.selectTitle} description={t.selectDescription} />
           )}
         </div>
-        {body}
       </div>
     </div>
   );

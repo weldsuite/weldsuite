@@ -88,7 +88,8 @@ export function AgentChatInput({
     const ta = textareaRef.current;
     if (!ta) return;
     ta.style.height = 'auto';
-    ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+    // Its max-height caps it; past that it scrolls.
+    ta.style.height = `${ta.scrollHeight}px`;
   }, [value]);
 
   const stacked = variant === 'stacked';

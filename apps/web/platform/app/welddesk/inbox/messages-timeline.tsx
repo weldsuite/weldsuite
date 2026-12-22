@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { format, isSameDay } from 'date-fns';
 import { ArrowDown, Lock, Paperclip } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
@@ -21,6 +21,7 @@ import { isServiceRequestEvent, serviceRequestEventSentence } from './service-re
 import { isProblemEvent, problemEventSentence } from './problem-timeline';
 import { escalationSentence } from './escalation-label';
 import { isPhoneTimelineMessage, PhoneTimelineRow } from './phone-timeline';
+import { EmailMessageCard } from './email-message-card';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 
 interface MessagesTimelineProps {
@@ -29,7 +30,11 @@ interface MessagesTimelineProps {
   members: DeskWorkspaceMember[];
   /** Names of visitors currently typing. */
   typing: string[];
+  /** The customer has the widget open: a green dot on their avatar beside their latest message. */
+  visitorOnline?: boolean;
   onRetry: (message: DeskMessage) => void;
+  /** Shown after the last message, inside the scrolling thread (email's reply bar). */
+  footer?: ReactNode;
 }
 
 /** How close to the bottom still counts as "following the conversation". */
@@ -154,6 +159,11 @@ function eventSentence(message: DeskMessage, members: DeskWorkspaceMember[], vis
     const label = (metric && t.sla.metrics[metric]) || 'SLA';
     return (eventType === 'sla_warning' ? t.timeline.slaWarning : t.timeline.slaBreached).replace('{metric}', label);
   }
+  if (eventType === 'forwarded') {
+    const list = (value: unknown) => (Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []);
+    const to = [...list(message.metadata?.to), ...list(message.metadata?.cc)].join(', ');
+    return t.timeline.forwarded.replace('{actor}', actor).replace('{to}', to);
+  }
   if (eventType === 'assigned') {
     const target = memberLabel(members, message.metadata?.assigneeId ?? null) ?? message.metadata?.assigneeId ?? '';
     if (message.metadata?.auto) return t.timeline.autoAssigned.replace('{target}', target);
@@ -204,6 +214,22 @@ function EventRow({
         <Lock className="h-3 w-3 flex-shrink-0" />
         {eventSentence(message, members, visitorLabel)} · {format(new Date(message.createdAt), 'HH:mm')}
       </p>
+    );
+  }
+  if (message.metadata?.eventType === 'forwarded') {
+    // Internal: who an email went on to, and the note the agent sent with it.
+    return (
+      <div className="py-2 px-4" data-testid="desk-inbox-forward-event">
+        <p className="text-xs text-muted-foreground text-center flex items-center justify-center gap-1">
+          <Lock className="h-3 w-3 flex-shrink-0" />
+          {eventSentence(message, members, visitorLabel)} · {format(new Date(message.createdAt), 'HH:mm')}
+        </p>
+        {message.body && (
+          <p className="mx-auto mt-1 max-w-md text-center text-xs italic text-foreground/80 whitespace-pre-wrap break-words">
+            “{message.body}”
+          </p>
+        )}
+      </div>
     );
   }
   const slaEvent = message.metadata?.eventType;
@@ -268,26 +294,140 @@ function TypingBubble({ names }: Readonly<{ names: string[] }>) {
   return (
     <div className="flex items-end gap-2 px-4 pt-1 pb-2" data-testid="desk-inbox-typing">
       <div className="w-6 flex-shrink-0" />
-      <div className="flex flex-col items-start gap-1">
-        <div className="inline-flex items-center gap-1 rounded-xl bg-muted px-3.5 py-3">
-          {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              className="h-1.5 w-1.5 rounded-full bg-muted-foreground/60 animate-bounce"
-              style={{ animationDelay: `${i * 150}ms` }}
-            />
-          ))}
-        </div>
-        <span className="text-[11px] text-muted-foreground">
-          {t.pane.visitorTyping.replace('{name}', names[0])}
-        </span>
+      {/* The dots alone; "… is typing" is there for screen readers only. */}
+      <div className="inline-flex items-center gap-1 rounded-xl rounded-bl-[4px] bg-muted px-3.5 py-3">
+        <span className="sr-only">{t.pane.visitorTyping.replace('{name}', names[0])}</span>
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            aria-hidden
+            className="h-1.5 w-1.5 rounded-full bg-muted-foreground/60 motion-safe:animate-bounce"
+            style={{ animationDelay: `${i * 150}ms` }}
+          />
+        ))}
       </div>
     </div>
   );
 }
 
-export function MessagesTimeline({ conversation, messages, members, typing, onRetry }: Readonly<MessagesTimelineProps>) {
+/**
+ * Which messages of an email conversation start open: the latest email and
+ * anything after it (a note, a reply still sending), and every message that
+ * failed to send. The rest start as one-line rows, as WeldMail's thread does.
+ */
+function emailOpenByDefault(messages: DeskMessage[]): (message: DeskMessage, index: number) => boolean {
+  const latestEmail = messages.findLastIndex((m) => m.kind === 'message' && !isPhoneTimelineMessage(m));
+  return (message, index) => index >= latestEmail || message.pending === 'failed';
+}
+
+/** One chat message: a bubble, its avatar beside it and the time inside it (Intercom's inbox). */
+function ChatMessageRow({
+  conversation,
+  messages,
+  message,
+  label,
+  memberPicture,
+  online,
+  showDay,
+  now,
+  onRetry,
+}: Readonly<{
+  conversation: DeskConversation;
+  messages: DeskMessage[];
+  message: DeskMessage;
+  label: string;
+  memberPicture?: string | null;
+  /** The customer's latest message while they are online. */
+  online: boolean;
+  showDay: boolean;
+  now: number;
+  onRetry: (message: DeskMessage) => void;
+}>) {
   const t = getTranslations('deskInbox2');
+  const created = new Date(message.createdAt);
+  const isVisitor = message.authorType === 'visitor';
+  const isNote = message.kind === 'note';
+  const isBot = message.authorType === 'bot';
+  return (
+    <div>
+      {showDay && <DaySeparator date={created} />}
+      <div className={cn('flex items-end gap-2 px-4 pt-3', isVisitor ? 'flex-row' : 'flex-row-reverse')}>
+        <MessageAvatar
+          label={label}
+          authorId={message.authorId}
+          memberPicture={memberPicture}
+          isVisitor={isVisitor}
+          isBot={isBot}
+          onlineLabel={online ? t.pane.online : undefined}
+        />
+        <div className={cn('flex flex-col max-w-[70%] min-w-0', isVisitor ? 'items-start' : 'items-end')}>
+          <div
+            className={cn(
+              // The corner beside the avatar (bottom left for the customer, bottom right for the team) is sharp.
+              'rounded-xl px-3.5 pt-2.5 pb-2 text-[14px] leading-relaxed',
+              isVisitor ? 'rounded-bl-[4px]' : 'rounded-br-[4px]',
+              isVisitor && 'bg-muted text-foreground',
+              !isVisitor && !isNote && 'bg-indigo-100 text-gray-900 dark:bg-indigo-500/20 dark:text-foreground',
+              isNote &&
+                'bg-amber-50 text-amber-950 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-100 dark:border-amber-900',
+              message.pending === 'sending' && 'opacity-70',
+              message.pending === 'failed' && 'opacity-60 ring-1 ring-destructive/60',
+            )}
+          >
+            <span className="sr-only">{label}: </span>
+            {message.body && (
+              <div className="whitespace-pre-wrap break-words">
+                <LinkifiedText text={message.body} />
+              </div>
+            )}
+            <AttachmentList attachments={message.attachments} spaced={Boolean(message.body)} />
+            <div
+              className={cn(
+                'mt-1 flex items-center gap-1 text-[11px] leading-4',
+                isVisitor && 'text-muted-foreground',
+                !isVisitor && !isNote && 'justify-end text-gray-500 dark:text-muted-foreground',
+                isNote && 'justify-end text-amber-700 dark:text-amber-400',
+              )}
+            >
+              {isNote && (
+                <>
+                  <Lock className="h-3 w-3" aria-hidden="true" />
+                  <span>{t.pane.internalNote}</span>
+                  <span aria-hidden="true">·</span>
+                </>
+              )}
+              {message.pending === 'sending' ? (
+                <span>{t.pane.sending}</span>
+              ) : (
+                <time dateTime={message.createdAt} title={formatLocalized(created, 'PPpp')}>
+                  {shortAgo(created, now, t)}
+                </time>
+              )}
+            </div>
+          </div>
+          <MessageTranslation conversation={conversation} messages={messages} message={message} />
+          {message.pending === 'failed' && (
+            <span className="mt-1 text-[11px] text-destructive">
+              {t.pane.notSent} ·{' '}
+              <button type="button" className="underline underline-offset-2" onClick={() => onRetry(message)}>
+                {t.pane.retry}
+              </button>
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function MessagesTimeline({ conversation, messages, members, typing, visitorOnline = false, onRetry, footer }: Readonly<MessagesTimelineProps>) {
+  const t = getTranslations('deskInbox2');
+  // Email conversations read as WeldMail's thread: messages as rows that open and close, no bubbles or day lines.
+  const isEmail = conversation.channel === 'email';
+  const [emailToggled, setEmailToggled] = useState<Record<string, boolean>>({});
+  const openByDefault = emailOpenByDefault(messages);
+  // The last row drops its line, as WeldMail's newest message does; an event after it keeps the lines on.
+  const newestEmailId = isEmail ? messages.at(-1)?.id : undefined;
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
   const [showJump, setShowJump] = useState(false);
@@ -298,6 +438,10 @@ export function MessagesTimeline({ conversation, messages, members, typing, onRe
     return () => clearInterval(id);
   }, []);
   const visitorLabel = conversation.name || conversation.email || t.pane.visitor;
+  // The customer's latest bubble carries the online dot.
+  const latestVisitorId = visitorOnline
+    ? messages.findLast((m) => m.authorType === 'visitor' && m.kind !== 'event' && !isPhoneTimelineMessage(m))?.id
+    : undefined;
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior) => {
     const el = scrollRef.current;
@@ -334,18 +478,26 @@ export function MessagesTimeline({ conversation, messages, members, typing, onRe
 
   return (
     <div className="relative flex-1 min-h-0">
-      <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto py-2" data-testid="desk-inbox-timeline">
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        className={cn('h-full overflow-y-auto', isEmail ? 'pb-2' : 'py-2')}
+        data-testid="desk-inbox-timeline"
+        data-variant={isEmail ? 'email' : 'chat'}
+      >
         {messages.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-16">{t.pane.partsEmpty}</p>
         )}
         {messages.map((message, index) => {
           const prev = messages[index - 1];
           const created = new Date(message.createdAt);
-          const showDay = !prev || !isSameDay(new Date(prev.createdAt), created);
+          // Email rows carry their own date, as in WeldMail: no day lines between them.
+          const showDay = !isEmail && (!prev || !isSameDay(new Date(prev.createdAt), created));
 
           if (message.kind === 'event') {
             return (
-              <div key={message.clientId ?? message.id}>
+              // In an email thread an event is a row of its own, with a line under it like the messages.
+              <div key={message.clientId ?? message.id} className={cn(isEmail && 'border-b border-border')}>
                 {showDay && <DaySeparator date={created} />}
                 <EventRow message={message} members={members} visitorLabel={visitorLabel} />
               </div>
@@ -362,83 +514,45 @@ export function MessagesTimeline({ conversation, messages, members, typing, onRe
             );
           }
 
-          const isVisitor = message.authorType === 'visitor';
-          const isNote = message.kind === 'note';
-          const isBot = message.authorType === 'bot';
           const member = members.find((m) => m.userId === message.authorId);
           const label = authorLabel(message, members, visitorLabel);
 
+          if (isEmail) {
+            const key = message.clientId ?? message.id;
+            const expanded = emailToggled[key] ?? openByDefault(message, index);
+            return (
+              <EmailMessageCard
+                key={key}
+                conversation={conversation}
+                messages={messages}
+                message={message}
+                authorName={label}
+                memberPicture={member?.picture}
+                expanded={expanded}
+                newest={message.id === newestEmailId}
+                onToggle={() => setEmailToggled((current) => ({ ...current, [key]: !expanded }))}
+                onRetry={onRetry}
+              />
+            );
+          }
+
           return (
-            <div key={message.clientId ?? message.id}>
-              {showDay && <DaySeparator date={created} />}
-              {/* One bubble per message, its avatar beside it and the time inside it (Intercom's inbox). */}
-              <div className={cn('flex items-end gap-2 px-4 pt-3', isVisitor ? 'flex-row' : 'flex-row-reverse')}>
-                <MessageAvatar
-                  label={label}
-                  authorId={message.authorId}
-                  memberPicture={member?.picture}
-                  isVisitor={isVisitor}
-                  isBot={isBot}
-                />
-                <div className={cn('flex flex-col max-w-[70%] min-w-0', isVisitor ? 'items-start' : 'items-end')}>
-                  <div
-                    className={cn(
-                      'rounded-xl px-3.5 pt-2.5 pb-2 text-[14px] leading-relaxed',
-                      isVisitor && 'bg-muted text-foreground',
-                      !isVisitor && !isNote && 'bg-indigo-100 text-gray-900 dark:bg-indigo-500/20 dark:text-foreground',
-                      isNote &&
-                        'bg-amber-50 text-amber-950 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-100 dark:border-amber-900',
-                      message.pending === 'sending' && 'opacity-70',
-                      message.pending === 'failed' && 'opacity-60 ring-1 ring-destructive/60',
-                    )}
-                  >
-                    <span className="sr-only">{label}: </span>
-                    {message.body && (
-                      <div className="whitespace-pre-wrap break-words">
-                        <LinkifiedText text={message.body} />
-                      </div>
-                    )}
-                    <AttachmentList attachments={message.attachments} spaced={Boolean(message.body)} />
-                    <div
-                      className={cn(
-                        'mt-1 flex items-center gap-1 text-[11px] leading-4',
-                        isVisitor && 'text-muted-foreground',
-                        !isVisitor && !isNote && 'justify-end text-gray-500 dark:text-muted-foreground',
-                        isNote && 'justify-end text-amber-700 dark:text-amber-400',
-                      )}
-                    >
-                      {isNote && (
-                        <>
-                          <Lock className="h-3 w-3" aria-hidden="true" />
-                          <span>{t.pane.internalNote}</span>
-                          <span aria-hidden="true">·</span>
-                        </>
-                      )}
-                      {message.pending === 'sending' ? (
-                        <span>{t.pane.sending}</span>
-                      ) : (
-                        <time dateTime={message.createdAt} title={formatLocalized(created, 'PPpp')}>
-                          {shortAgo(created, now, t)}
-                        </time>
-                      )}
-                    </div>
-                  </div>
-                  <MessageTranslation conversation={conversation} messages={messages} message={message} />
-                  {message.pending === 'failed' && (
-                    <span className="mt-1 text-[11px] text-destructive">
-                      {t.pane.notSent} ·{' '}
-                      <button type="button" className="underline underline-offset-2" onClick={() => onRetry(message)}>
-                        {t.pane.retry}
-                      </button>
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
+            <ChatMessageRow
+              key={message.clientId ?? message.id}
+              conversation={conversation}
+              messages={messages}
+              message={message}
+              label={label}
+              memberPicture={member?.picture}
+              online={message.id === latestVisitorId}
+              showDay={showDay}
+              now={now}
+              onRetry={onRetry}
+            />
           );
         })}
-        {typing.length > 0 && <TypingBubble names={typing} />}
-        <div className="h-2" />
+        {!isEmail && typing.length > 0 && <TypingBubble names={typing} />}
+        {footer ?? <div className="h-2" />}
       </div>
       {showJump && (
         <button

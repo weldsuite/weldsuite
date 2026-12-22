@@ -1,7 +1,7 @@
 /**
- * The waiting-calls strip: only when someone waits, a live-ticking wait, the
- * ringing marker, pickup (with the refusals worded), and a row that opens its
- * conversation.
+ * The waiting calls, as the first rows of the inbox list: only when someone
+ * waits, a live-ticking wait, the ringing label, pickup (with the refusals
+ * worded), and a row that opens its conversation.
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,11 +14,20 @@ vi.mock('@/lib/i18n', async () => {
   return { getTranslations: (ns: keyof typeof english) => english[ns] };
 });
 const perms = vi.hoisted(() => ({ canUpdate: true }));
+vi.mock('@weldsuite/i18n/client', async (importOriginal) => {
+  const { en: english } = await import('@weldsuite/i18n/locales/en');
+  return {
+    ...(await importOriginal<typeof import('@weldsuite/i18n/client')>()),
+    useTranslations: () => (path: string) =>
+      String(path.split('.').reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], english) ?? path),
+  };
+});
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => perms.canUpdate }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 const nav = vi.hoisted(() => ({ push: vi.fn() }));
-vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: nav.push }) }));
+vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: nav.push }), Link: () => null }));
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
 vi.mock('@/hooks/queries/use-desk-routing-queries', () => ({
   useDeskTeams: () => ({ data: [{ id: 'team_1', name: 'Billing' }] }),
 }));
@@ -76,21 +85,23 @@ describe('DeskWaitingCalls', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('lists the caller, number, team and wait so far', () => {
+  it('lists the caller, team, number and wait so far under a "Waiting calls" bar', () => {
     render(<DeskWaitingCalls />);
+    expect(screen.getByRole('group', { name: 'Waiting calls' })).toHaveTextContent('Waiting calls');
     const row = screen.getByTestId('desk-waiting-call');
-    expect(row).toHaveTextContent('Ann Caller');
-    expect(row).toHaveTextContent('+31612345678');
-    expect(row).toHaveTextContent('Billing');
+    expect(within(row).getByText('Ann Caller')).toBeInTheDocument();
+    expect(within(row).getByText('Billing · +31612345678')).toBeInTheDocument();
     expect(screen.getByTestId('desk-waiting-call-time')).toHaveTextContent('Waiting 1:05');
-    expect(screen.queryByTestId('desk-waiting-call-ringing')).toBeNull();
+    expect(within(row).queryByText('Ringing')).toBeNull();
   });
 
-  it('marks a call that is ringing, and uses the number when the caller has no name', () => {
+  it('labels a call that is ringing, and uses the number when the caller has no name', () => {
     queue.data = [waiting({ callerName: null, ringing: true })];
     render(<DeskWaitingCalls />);
-    expect(screen.getByTestId('desk-waiting-call-ringing')).toHaveTextContent('Ringing');
-    expect(within(screen.getByTestId('desk-waiting-call')).getAllByText('+31612345678').length).toBeGreaterThan(0);
+    const row = screen.getByTestId('desk-waiting-call');
+    expect(within(row).getByText('Ringing')).toBeInTheDocument();
+    expect(within(row).getByText('+31612345678')).toBeInTheDocument();
+    expect(within(row).getByText('Billing')).toBeInTheDocument();
   });
 
   it('ticks the wait as time passes', () => {
@@ -100,10 +111,15 @@ describe('DeskWaitingCalls', () => {
     expect(screen.getByTestId('desk-waiting-call-time')).toHaveTextContent('Waiting 1:15');
   });
 
-  it('opens the conversation of a row', () => {
-    render(<DeskWaitingCalls />);
-    fireEvent.click(screen.getByTestId('desk-waiting-call-open'));
+  it('opens the conversation of a row, and a row without one is not a button', () => {
+    const { unmount } = render(<DeskWaitingCalls />);
+    fireEvent.click(within(screen.getByTestId('desk-waiting-call')).getByRole('button', { name: /Ann Caller/ }));
     expect(nav.push).toHaveBeenCalledWith('/welddesk/inbox/phone/dconv_1');
+    unmount();
+
+    queue.data = [waiting({ conversationId: null })];
+    render(<DeskWaitingCalls />);
+    expect(within(screen.getByTestId('desk-waiting-call')).queryByRole('button', { name: /Ann Caller/ })).toBeNull();
   });
 
   it('picks up: rings this browser', async () => {

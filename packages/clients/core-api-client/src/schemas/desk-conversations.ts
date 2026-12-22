@@ -65,6 +65,9 @@ export const deskMessageAttachmentSchema = z.object({
   height: z.number().optional(),
 });
 
+/** One address of an email's To or Cc. */
+export const deskEmailAddressSchema = z.string().trim().max(320).pipe(z.email());
+
 /** A reply needs text, files, or both. */
 export const replyToConversationSchema = z
   .object({
@@ -73,11 +76,26 @@ export const replyToConversationSchema = z
     attachments: z.array(deskMessageAttachmentSchema).max(10).optional(),
     /** The agent's own words before "Translate to …" (internal metadata). */
     translation: deskReplyTranslationSchema.optional(),
+    /** An email reply's Cc (reply all); the customer is always the To. */
+    cc: z.array(deskEmailAddressSchema).max(20).optional(),
   })
   .refine((data) => data.body.length > 0 || (data.attachments?.length ?? 0) > 0, {
     message: 'A reply needs a message or an attachment',
     path: ['body'],
   });
+
+/**
+ * `POST /:id/forward`: one email of an email conversation, sent from the
+ * conversation's support address to other people, with the agent's text above
+ * it. The timeline gets a `forwarded` event the customer doesn't see.
+ */
+export const forwardConversationSchema = z.object({
+  messageId: z.string().min(1).max(255),
+  to: z.array(deskEmailAddressSchema).min(1).max(20),
+  cc: z.array(deskEmailAddressSchema).max(20).optional(),
+  body: z.string().trim().max(20_000).optional(),
+  attachments: z.array(deskMessageAttachmentSchema).max(10).optional(),
+});
 
 export const manageConversationSchema = z.discriminatedUnion('action', [
   /** `closeChildren`: on a major incident, also close its open linked tickets. */

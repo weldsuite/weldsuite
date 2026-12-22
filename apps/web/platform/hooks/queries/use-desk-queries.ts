@@ -34,7 +34,9 @@ export type DeskEventType =
   | 'approval_requested'
   | 'approval_approved'
   | 'approval_rejected'
-  | 'fulfilment_started';
+  | 'fulfilment_started'
+  // Email (internal): an email of the conversation was forwarded (metadata.to, .cc).
+  | 'forwarded';
 export type DeskSlaMetric = 'first_response' | 'next_response' | 'resolution';
 /** What the inbox shows for a conversation's SLA clocks; null when no policy applies. */
 export type DeskSlaStatus = 'active' | 'warning' | 'breached' | 'paused' | 'achieved';
@@ -404,6 +406,18 @@ export interface DeskReplyInput {
   attachments?: DeskMessageAttachment[];
   /** What the agent wrote before translating the reply (internal metadata). */
   translation?: { original: string; sourceLocale: string; targetLocale: string };
+  /** An email reply's Cc (reply all). */
+  cc?: string[];
+}
+
+export interface DeskForwardInput {
+  /** The email being forwarded. */
+  messageId: string;
+  to: string[];
+  cc?: string[];
+  /** The agent's own text above the forwarded email. */
+  body?: string;
+  attachments?: DeskMessageAttachment[];
 }
 
 type DeskDetailData = { data: DeskConversation & { messages: DeskMessage[] } };
@@ -446,7 +460,7 @@ export function useReplyToDeskConversation() {
         authorType: 'agent',
         authorId: authorId ?? null,
         attachments: data.attachments ?? null,
-        metadata: null,
+        metadata: data.cc?.length ? { emailCc: data.cc } : null,
         pending: 'sending',
       };
       patchDetailMessages(qc, id, (messages) => [
@@ -475,6 +489,33 @@ export function useReplyToDeskConversation() {
       patchDetailMessages(qc, id, (messages) =>
         messages.map((m) => (m.clientId === clientId ? { ...m, pending: 'failed' as const } : m)),
       );
+    },
+  });
+}
+
+/**
+ * Forward an email of the conversation to other people. The `forwarded` event
+ * the server adds lands on the timeline from the answer.
+ */
+export function useForwardDeskConversation() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: DeskForwardInput }) => {
+      const client = await getClient();
+      return client.post<{ data: { conversation: DeskConversation; message: DeskMessage } }>(
+        `/desk/conversations/${id}/forward`,
+        data,
+      );
+    },
+    onSuccess: (result, { id }) => {
+      const { conversation, message } = result.data;
+      qc.setQueryData<DeskDetailData>(deskKeys.conversationDetail(id), (old) => {
+        if (!old?.data) return old;
+        const messages = (old.data.messages ?? []).filter((m) => m.id !== message.id);
+        return { ...old, data: { ...old.data, ...conversation, messages: [...messages, message] } };
+      });
+      void qc.invalidateQueries({ queryKey: [...deskKeys.conversations(), 'list'] });
     },
   });
 }

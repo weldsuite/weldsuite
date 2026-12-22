@@ -101,7 +101,10 @@ export const helpdesk = {
     ticketTasks: {
       title: 'Taken',
       createTask: 'Taak maken',
+      createFlowTask: 'WeldFlow-taak maken',
+      createCrmTask: 'WeldCRM-taak maken',
       moreActions: 'Meer acties',
+      actionsMenu: 'Acties',
       empty: 'Er zijn nog geen taken vanuit dit ticket gemaakt.',
       unassigned: 'Niet toegewezen',
       openTask: 'Taak openen',
@@ -169,6 +172,8 @@ export const helpdesk = {
       searchPlaceholder: 'Zoek op nummer, onderwerp of klant…',
       searching: 'Zoeken…',
       noResults: 'Geen tickets gevonden.',
+      recentTickets: 'Recente tickets',
+      searchResults: 'Zoekresultaten',
       stateOpen: 'Open',
       stateClosed: 'Gesloten',
       noCustomer: 'Onbekende klant',
@@ -191,8 +196,6 @@ export const helpdesk = {
       closeChildrenToo: 'Ook de open gekoppelde tickets sluiten ({count})',
       merge: 'Samenvoegen met een ander ticket',
       mergeTitle: 'Dit dubbele ticket samenvoegen',
-      mergeDescription:
-        'Dit ticket wordt gesloten en gemarkeerd als samengevoegd met het ticket dat je kiest. Een later bericht van de klant komt op dat ticket terecht.',
       mergeConfirm: 'Samenvoegen',
       mergeConfirmTitle: 'Dit ticket samenvoegen met #{number}?',
       mergeConfirmDescription:

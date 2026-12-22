@@ -603,4 +603,6 @@ export const apiErrors: Record<string, string> = {
   "This call cannot be dialled": "Dit gesprek kan niet worden gebeld",
   "This call cannot be ended from here": "Dit gesprek kan hier niet worden beëindigd",
   "Failed to dial call": "Gesprek bellen mislukt",
+  "Only email conversations can be forwarded": "Alleen e-mailconversaties kunnen worden doorgestuurd",
+  "This conversation has no address to send from": "Deze conversatie heeft geen adres om vanaf te versturen",
 };

@@ -51,6 +51,8 @@ interface CustomerPanelProps {
   onClose: () => void;
   /** The pane is too narrow for thread and panel side by side: lay the panel over the thread. */
   overlay?: boolean;
+  /** The panel stays open beside the thread while there is room: no close button. */
+  pinned?: boolean;
 }
 
 /** The visitor's CSAT answer as five stars, filled up to the rating. */
@@ -246,6 +248,7 @@ function VisitorPanel({
   conversation,
   members,
   onClose,
+  pinned = false,
   loading,
 }: Readonly<CustomerPanelProps & { loading: boolean }>) {
   const t = getTranslations('deskInbox2');
@@ -256,6 +259,7 @@ function VisitorPanel({
       mode="panel"
       width={PANEL_WIDTH}
       showExpandButton={false}
+      showCloseButton={!pinned}
       onClose={onClose}
       loading={loading}
       contentClassName={tabBodyClassName('panel')}
@@ -298,11 +302,12 @@ function VisitorPanel({
  *
  * The conversation pane decides by its own width whether the panel is open
  * (`ConversationPane`); the panel never hides itself by the window's width.
- * Opened on a pane too narrow to share (`overlay`), it lies over the thread's
- * right side instead of squeezing the thread; on a phone the record panel
- * covers the screen by itself.
+ * While thread and panel fit side by side it is `pinned`: always there, with
+ * no close button. Opened on a pane too narrow to share (`overlay`), it lies
+ * over the thread's right side instead of squeezing the thread; on a phone the
+ * record panel covers the screen by itself.
  */
-export function CustomerPanel({ conversation, members, onClose, overlay = false }: Readonly<CustomerPanelProps>) {
+export function CustomerPanel({ conversation, members, onClose, overlay = false, pinned = false }: Readonly<CustomerPanelProps>) {
   const t = getTranslations('deskInbox2');
   const { personId, resolving } = useConversationPerson(conversation);
   const isTicket = isDeskTicket(conversation);
@@ -335,10 +340,11 @@ export function CustomerPanel({ conversation, members, onClose, overlay = false 
           id={personId}
           isOpen
           onClose={onClose}
+          showCloseButton={!pinned}
           extraTabs={extraTabs}
         />
       ) : (
-        <VisitorPanel conversation={conversation} members={members} onClose={onClose} loading={resolving} />
+        <VisitorPanel conversation={conversation} members={members} onClose={onClose} pinned={pinned} loading={resolving} />
       )}
     </div>
   );

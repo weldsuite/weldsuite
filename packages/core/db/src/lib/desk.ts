@@ -1715,6 +1715,7 @@ const INTERNAL_DESK_EVENTS = new Set<string>([
   'approval_approved',
   'approval_rejected',
   'fulfilment_started',
+  'forwarded',
 ]);
 
 /** Notes, ticket-field changes and SLA events stay with the team. */

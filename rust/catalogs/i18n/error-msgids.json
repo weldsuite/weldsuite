@@ -1472,6 +1472,7 @@
     "Only an admin of the company can manage its buyers",
     "Only channel owners and admins can delete this channel",
     "Only channel owners and admins can update this channel",
+    "Only email conversations can be forwarded",
     "Only failed executions can be retried",
     "Only mail admins can change shared signatures",
     "Only open text questions that are not marked sensitive can be summarised.",
@@ -1882,6 +1883,7 @@
     "This clip is already being transcribed",
     "This clip's file is not stored in this workspace",
     "This contact has no email address",
+    "This conversation has no address to send from",
     "This country is not available",
     "This destination is not available",
     "This discount code is already in use",
@@ -2719,5 +2721,5 @@
     "Workspace selection",
     "vault"
   ],
-  "dynamic": 302
+  "dynamic": 303
 }

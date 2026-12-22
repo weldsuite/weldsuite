@@ -1,8 +1,10 @@
 /**
- * The "take calls" switch: bound to the softphone, hidden without telephony,
- * with the softphone's state beside it and the microphone asked for on enable.
+ * "Take calls" in the inbox status menu: bound to the softphone, hidden
+ * without telephony, with the softphone's state beside it and the microphone
+ * asked for on enable.
  */
 
+import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { getDefaultStore } from 'jotai';
@@ -31,8 +33,54 @@ vi.mock('./use-microphone-permission', () => ({
   useMicrophonePermission: () => ({ permission: 'granted', request: requestMic }),
 }));
 
-import { DeskTakeCallsSwitch } from './desk-take-calls-switch';
+// The menu primitives are not under test: plain elements that act like them.
+vi.mock('@weldsuite/ui/components/dropdown-menu', () => ({
+  DropdownMenuCheckboxItem: ({
+    children,
+    checked,
+    disabled,
+    onCheckedChange,
+    'data-testid': testId,
+  }: {
+    children: ReactNode;
+    checked: boolean;
+    disabled?: boolean;
+    onCheckedChange: (next: boolean) => void;
+    'data-testid'?: string;
+  }) => (
+    <button
+      type="button"
+      role="menuitemcheckbox"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={() => onCheckedChange(!checked)}
+      data-testid={testId}
+    >
+      {children}
+    </button>
+  ),
+  DropdownMenuItem: ({
+    children,
+    onSelect,
+    'data-testid': testId,
+  }: {
+    children: ReactNode;
+    onSelect: (event: Event) => void;
+    'data-testid'?: string;
+  }) => (
+    <button type="button" role="menuitem" onClick={() => onSelect(new Event('select'))} data-testid={testId}>
+      {children}
+    </button>
+  ),
+}));
+
+import { DeskTakeCallsMenuItems, useDeskTakeCalls } from './desk-take-calls';
 import { deskSoftphoneRetryAtom, deskSoftphoneStatusAtom } from './desk-phone-state';
+
+function TakeCallsRows() {
+  const takeCalls = useDeskTakeCalls();
+  return <DeskTakeCallsMenuItems takeCalls={takeCalls} />;
+}
 
 const store = getDefaultStore();
 
@@ -49,28 +97,28 @@ beforeEach(() => {
   store.set(deskSoftphoneRetryAtom, 0);
 });
 
-describe('DeskTakeCallsSwitch', () => {
+describe('DeskTakeCallsMenuItems', () => {
   it('is hidden while the softphone is unknown or telephony is not set up', () => {
     softphone.data = undefined;
-    const first = render(<DeskTakeCallsSwitch />);
+    const first = render(<TakeCallsRows />);
     expect(first.container).toBeEmptyDOMElement();
     first.unmount();
 
     softphone.data = { configured: false, available: false, registered: false, sipUsername: null };
-    const second = render(<DeskTakeCallsSwitch />);
+    const second = render(<TakeCallsRows />);
     expect(second.container).toBeEmptyDOMElement();
   });
 
-  it('shows the state of the member switch', () => {
+  it('shows whether the member takes calls', () => {
     softphone.data = { configured: true, available: true, registered: true, sipUsername: 'sip_me' };
-    render(<DeskTakeCallsSwitch />);
-    expect(screen.getByTestId('desk-take-calls-switch')).toBeChecked();
+    render(<TakeCallsRows />);
+    expect(screen.getByTestId('desk-take-calls')).toHaveAttribute('aria-checked', 'true');
   });
 
   it('switches on: asks for the microphone, then saves', async () => {
-    render(<DeskTakeCallsSwitch />);
+    render(<TakeCallsRows />);
     await act(async () => {
-      fireEvent.click(screen.getByTestId('desk-take-calls-switch'));
+      fireEvent.click(screen.getByTestId('desk-take-calls'));
     });
     expect(requestMic).toHaveBeenCalledTimes(1);
     expect(setAvailable.mutateAsync).toHaveBeenCalledWith(true);
@@ -79,9 +127,9 @@ describe('DeskTakeCallsSwitch', () => {
 
   it('still switches on when the microphone is blocked, and says so', async () => {
     requestMic.mockResolvedValue(false);
-    render(<DeskTakeCallsSwitch />);
+    render(<TakeCallsRows />);
     await act(async () => {
-      fireEvent.click(screen.getByTestId('desk-take-calls-switch'));
+      fireEvent.click(screen.getByTestId('desk-take-calls'));
     });
     expect(toast.warning).toHaveBeenCalledWith(expect.stringMatching(/microphone/i));
     expect(setAvailable.mutateAsync).toHaveBeenCalledWith(true);
@@ -89,9 +137,9 @@ describe('DeskTakeCallsSwitch', () => {
 
   it('switches off without asking for the microphone', async () => {
     softphone.data = { configured: true, available: true, registered: true, sipUsername: 'sip_me' };
-    render(<DeskTakeCallsSwitch />);
+    render(<TakeCallsRows />);
     await act(async () => {
-      fireEvent.click(screen.getByTestId('desk-take-calls-switch'));
+      fireEvent.click(screen.getByTestId('desk-take-calls'));
     });
     expect(requestMic).not.toHaveBeenCalled();
     expect(setAvailable.mutateAsync).toHaveBeenCalledWith(false);
@@ -99,40 +147,46 @@ describe('DeskTakeCallsSwitch', () => {
 
   it('reports a failed save', async () => {
     setAvailable.mutateAsync.mockRejectedValue(new Error('nope'));
-    render(<DeskTakeCallsSwitch />);
+    render(<TakeCallsRows />);
     await act(async () => {
-      fireEvent.click(screen.getByTestId('desk-take-calls-switch'));
+      fireEvent.click(screen.getByTestId('desk-take-calls'));
     });
     expect(toast.error).toHaveBeenCalled();
   });
 
   it('cannot be switched without the permission', () => {
     perms.canUpdate = false;
-    render(<DeskTakeCallsSwitch />);
-    expect(screen.getByTestId('desk-take-calls-switch')).toBeDisabled();
+    render(<TakeCallsRows />);
+    expect(screen.getByTestId('desk-take-calls')).toBeDisabled();
   });
 
   it.each([
     ['connecting', 'Connecting'],
-    ['connected', 'Connected'],
     ['mic_blocked', 'Microphone blocked'],
     ['failed', 'Not connected'],
   ] as const)('shows the %s state', (status, text) => {
     softphone.data = { configured: true, available: true, registered: true, sipUsername: 'sip_me' };
     store.set(deskSoftphoneStatusAtom, status);
-    render(<DeskTakeCallsSwitch />);
+    render(<TakeCallsRows />);
     expect(screen.getByTestId('desk-take-calls-status')).toHaveTextContent(text);
+  });
+
+  it('shows no state once connected (the status button shows a green phone)', () => {
+    softphone.data = { configured: true, available: true, registered: true, sipUsername: 'sip_me' };
+    store.set(deskSoftphoneStatusAtom, 'connected');
+    render(<TakeCallsRows />);
+    expect(screen.queryByTestId('desk-take-calls-status')).toBeNull();
   });
 
   it('shows no state while the switch is off, and offers "try again" after a failure', () => {
     store.set(deskSoftphoneStatusAtom, 'connected');
-    const off = render(<DeskTakeCallsSwitch />);
+    const off = render(<TakeCallsRows />);
     expect(screen.queryByTestId('desk-take-calls-status')).toBeNull();
     off.unmount();
 
     softphone.data = { configured: true, available: true, registered: true, sipUsername: 'sip_me' };
     store.set(deskSoftphoneStatusAtom, 'failed');
-    render(<DeskTakeCallsSwitch />);
+    render(<TakeCallsRows />);
     act(() => {
       fireEvent.click(screen.getByTestId('desk-take-calls-retry'));
     });

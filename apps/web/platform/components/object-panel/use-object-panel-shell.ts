@@ -38,7 +38,7 @@ type EntityDetailViewProps = ComponentProps<typeof EntityDetailView>;
 export interface UseObjectPanelShellOptions
   extends Pick<
     ObjectPanelComponentProps,
-    'isOpen' | 'onClose' | 'onBack' | 'mode' | 'onModeChange' | 'navigation'
+    'isOpen' | 'onClose' | 'onBack' | 'mode' | 'onModeChange' | 'navigation' | 'showCloseButton'
   > {
   /** Panel-mode width in pixels. Defaults to 479 (matches `ObjectPanelHost`). */
   width?: number;
@@ -70,6 +70,7 @@ export interface ObjectPanelShellResult {
     | 'onToggleExpand'
     | 'isOpen'
     | 'onClose'
+    | 'showCloseButton'
     | 'onBack'
     | 'topOffset'
     | 'leftOffset'
@@ -89,6 +90,7 @@ export function useObjectPanelShell({
   mode: controlledMode,
   onModeChange,
   navigation,
+  showCloseButton = true,
   width = DEFAULT_PANEL_WIDTH,
   loading,
   zIndex = DEFAULT_Z_INDEX,
@@ -147,6 +149,7 @@ export function useObjectPanelShell({
       onToggleExpand,
       isOpen,
       onClose,
+      showCloseButton,
       onBack,
       topOffset: contentBounds.top,
       leftOffset: contentBounds.left,
@@ -161,6 +164,7 @@ export function useObjectPanelShell({
       onToggleExpand,
       isOpen,
       onClose,
+      showCloseButton,
       onBack,
       contentBounds.top,
       contentBounds.left,

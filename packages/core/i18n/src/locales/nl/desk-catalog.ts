@@ -213,6 +213,10 @@ export const deskCatalog = {
     noApprover: 'Geen goedkeurder',
     itemRemoved: 'Verwijderd item',
     open: 'Aanvraag #{number} openen',
+    allItems: 'Alle items',
+    stepsTitle: 'Goedkeuringsstappen',
+    selectTitle: 'Selecteer een aanvraag',
+    selectDescription: 'Kies een aanvraag om de stappen te zien en hem goed te keuren of af te wijzen.',
   },
   timeline: {
     step: 'stap {number}',

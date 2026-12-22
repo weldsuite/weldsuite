@@ -101,7 +101,10 @@ export const helpdesk = {
     ticketTasks: {
       title: 'Tasks',
       createTask: 'Create task',
+      createFlowTask: 'Create WeldFlow task',
+      createCrmTask: 'Create WeldCRM task',
       moreActions: 'More actions',
+      actionsMenu: 'Actions',
       empty: 'No tasks created from this ticket yet.',
       unassigned: 'Unassigned',
       openTask: 'Open task',
@@ -169,6 +172,8 @@ export const helpdesk = {
       searchPlaceholder: 'Search by number, subject or customer…',
       searching: 'Searching…',
       noResults: 'No tickets found.',
+      recentTickets: 'Recent tickets',
+      searchResults: 'Search results',
       stateOpen: 'Open',
       stateClosed: 'Closed',
       noCustomer: 'Unknown customer',
@@ -191,8 +196,6 @@ export const helpdesk = {
       closeChildrenToo: 'Also close its open linked tickets ({count})',
       merge: 'Merge into another ticket',
       mergeTitle: 'Merge this duplicate',
-      mergeDescription:
-        'This ticket is closed and marked as merged into the one you pick. A later message from the customer lands on that ticket.',
       mergeConfirm: 'Merge',
       mergeConfirmTitle: 'Merge this ticket into #{number}?',
       mergeConfirmDescription:
