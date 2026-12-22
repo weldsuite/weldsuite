@@ -23,7 +23,8 @@ function openMenu() {
     </I18nProvider>,
   );
   const suppliers = () => [1, 2, 3].map((row) => ctl.engine.getValue(ctl.activeSheetId, row, 0));
-  return { suppliers, onClose, search: screen.getByRole('searchbox'), user: userEvent.setup() };
+  const shown = () => [1, 2, 3].filter((row) => !ctl.sheet.rows.isCollapsed(row));
+  return { suppliers, shown, onClose, search: screen.getByRole('searchbox'), user: userEvent.setup() };
 }
 
 const row = (name: RegExp) => screen.getByRole('option', { name });
@@ -82,5 +83,35 @@ describe('the search box of a filter menu', () => {
     await user.keyboard('{Enter}');
     expect(suppliers()).toEqual(['NS', 'KPN', 'Bol']);
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe('the values of a filter menu', () => {
+  it('are ticked and unticked together, only those the search finds', async () => {
+    const { shown, search, user } = openMenu();
+    await user.type(search, 'zzz');
+    expect(screen.getByRole('status')).not.toBeEmptyDOMElement();
+    expect(screen.queryByRole('option', { name: 'Select all' })).not.toBeInTheDocument();
+    await user.clear(search);
+    await user.type(search, 'kpn');
+    await user.click(row(/Select all/));
+    expect(ticked(/KPN/)).toBe('false');
+    await user.clear(search);
+    expect([ticked(/Bol/), ticked(/NS/), ticked(/Select all/)]).toEqual(['true', 'true', 'mixed']);
+    await user.click(row(/Select all/));
+    expect([ticked(/KPN/), ticked(/Select all/)]).toEqual(['true', 'true']);
+    await user.click(row(/Select all/));
+    expect([ticked(/KPN/), ticked(/Bol/), ticked(/Select all/)]).toEqual(['false', 'false', 'false']);
+    await user.click(row(/NS/));
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    expect(shown()).toEqual([3]);
+  });
+
+  it('leave the sheet as it is when cancelled', async () => {
+    const { shown, onClose, user } = openMenu();
+    await user.click(row(/KPN/));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onClose).toHaveBeenCalled();
+    expect(shown()).toEqual([1, 2, 3]);
   });
 });

@@ -116,6 +116,36 @@ describe('drawChart', () => {
     for (const text of drawn) expect(text.right, text.text).toBeLessThanOrEqual(260);
   });
 
+  it('puts a legend on the right beside the plot, as many entries as fit', () => {
+    const legend = (height: number, width = 400) => {
+      const { ctx, drawn } = recordingContext();
+      const many = Array.from({ length: 9 }, (_, i) => ({ name: `Series ${i + 1}`, values: [100, 40, 20], color: '#4285f4' }));
+      drawChart(ctx, { x: 0, y: 0, w: width, h: height }, { ...chart('column'), legend: 'right', width, height }, { ...data, series: many }, paint);
+      return { names: drawn.filter((d) => d.text.startsWith('Series')), rest: drawn.filter((d) => /^(\+|€)/.test(d.text)) };
+    };
+    const all = legend(320);
+    expect(all.names).toHaveLength(9);
+    // In a column of its own, right of the axis labels, each on its own line.
+    expect(new Set(all.names.map((d) => d.left)).size).toBe(1);
+    expect(new Set(all.names.map((d) => d.y)).size).toBe(9);
+    for (const label of all.rest) expect(label.right).toBeLessThan(all.names[0]!.left);
+    const few = legend(130);
+    expect(few.names.length).toBeLessThan(9);
+    expect(few.rest.map((d) => d.text)).toContain(`+${9 - few.names.length}`);
+    // Too narrow for a legend: the plot keeps the room.
+    expect(legend(320, 60).names).toHaveLength(0);
+  });
+
+  it('draws a scatter chart on its own x values, or by number without them', () => {
+    const texts = (x?: (number | null)[]) => {
+      const { ctx, drawn } = recordingContext();
+      drawChart(ctx, { x: 0, y: 0, w: 400, h: 240 }, { ...chart('scatter'), width: 400, height: 240 }, { categories: [], series: [{ ...data.series[0]!, ...(x ? { x } : {}) }] } as ChartData, paint);
+      return drawn.map((d) => d.text);
+    };
+    expect(texts([10, 20, null])).toContain('€20');
+    expect(texts()).toContain('€3');
+  });
+
   it('gives every slice of a big pie its own colour', () => {
     const colours = Array.from({ length: 50 }, (_, i) => sliceColor(i));
     expect(new Set(colours).size).toBe(50);
