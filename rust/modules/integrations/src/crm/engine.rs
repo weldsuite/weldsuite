@@ -4,6 +4,7 @@
 //! "mapping → checksum → email dedup → create" write path that the webhook
 //! ingress uses too.
 
+use std::borrow::Cow;
 use std::time::Duration;
 
 use sea_orm::ActiveValue::Set;
@@ -467,6 +468,39 @@ pub(crate) async fn upsert_by_mapping(
     .await
 }
 
+/// A link Google made itself (`hangoutLink`).
+fn is_google_meet(url: &str) -> bool {
+    let url = url.trim().to_ascii_lowercase();
+    ["https://meet.google.com/", "https://hangouts.google.com/"]
+        .iter()
+        .any(|prefix| url.starts_with(prefix))
+}
+
+/// A Google event about to be written over the event it is mapped to,
+/// without what would lose the event's own video link. Google only knows its
+/// own Meet links, so an event with a `WeldMeet` (or Zoom, ...) link comes back
+/// without one: that clears the stored link only when it was Google's. The
+/// push shows such a link as the Google event's location (`WeldCalendar`'s
+/// `google.rs`); coming back, it is not a place either.
+fn keep_own_link(row: Option<&Value>, mut record: Record) -> Record {
+    let Some(link) = row
+        .and_then(|row| row.get("meetingUrl"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|link| !link.is_empty() && !is_google_meet(link))
+    else {
+        return record;
+    };
+    if record.values.get("meetingUrl").is_some_and(Value::is_null) {
+        record.values.remove("meetingUrl");
+    }
+    let location = record.values.get("location").and_then(Value::as_str);
+    if location.map(str::trim) == Some(link) {
+        record.values.remove("location");
+    }
+    record
+}
+
 /// [`upsert_by_mapping`] whose create also writes `create_defaults`: the
 /// columns a new row needs that the provider doesn't own, such as the
 /// calendar and organizer of a Google event. An update leaves them as they
@@ -488,9 +522,20 @@ async fn upsert_with_create_defaults(
         if mapping.sync_checksum.as_deref() == Some(checksum) {
             return Ok((UpsertAction::Skipped, mapping.internal_entity_id));
         }
-        update_row(db, entity, &mapping.internal_entity_id, record).await?;
+        let id = mapping.internal_entity_id;
+        let record = if entity.store == Store::CalendarEvents {
+            let row = entity
+                .store
+                .select_any(&orm(db), &id)
+                .await
+                .map_err(|e| db_message(&e))?;
+            Cow::Owned(keep_own_link(row.as_ref(), record.clone()))
+        } else {
+            Cow::Borrowed(record)
+        };
+        update_row(db, entity, &id, &record).await?;
         touch_mapping(db, &mapping.id, checksum).await?;
-        return Ok((UpsertAction::Updated, mapping.internal_entity_id));
+        return Ok((UpsertAction::Updated, id));
     }
 
     // 2. Dedup by email.
@@ -925,6 +970,40 @@ async fn tokio_sleep(duration: Duration) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_google_event_keeps_the_events_own_link() {
+        let link = "https://meet.weldsuite.eu/ws_1/wm-abc-def-ghi";
+        let from_google = |location: Value, meeting_url: Value| {
+            let mut record = Record::default();
+            record.values.insert("title".to_owned(), json!("Planning"));
+            record.values.insert("location".to_owned(), location);
+            record.values.insert("meetingUrl".to_owned(), meeting_url);
+            record
+        };
+        let row = json!({ "meetingUrl": link });
+
+        // Google has no link of its own, and shows ours as the location.
+        let kept = keep_own_link(Some(&row), from_google(json!(link), Value::Null));
+        assert_eq!(Value::Object(kept.values), json!({ "title": "Planning" }));
+
+        // A real place set in Google comes in.
+        let moved = keep_own_link(Some(&row), from_google(json!("Room 1"), Value::Null));
+        assert_eq!(
+            Value::Object(moved.values),
+            json!({ "title": "Planning", "location": "Room 1" })
+        );
+
+        // A Meet link added in Google replaces ours.
+        let meet = "https://meet.google.com/abc-defg-hij";
+        let replaced = keep_own_link(Some(&row), from_google(Value::Null, json!(meet)));
+        assert_eq!(replaced.values["meetingUrl"], json!(meet));
+
+        // Google's own link still goes when it is removed in Google.
+        let row = json!({ "meetingUrl": meet });
+        let cleared = keep_own_link(Some(&row), from_google(Value::Null, Value::Null));
+        assert_eq!(cleared.values["meetingUrl"], Value::Null);
+    }
 
     #[test]
     fn internal_times_keep_whole_seconds() {
