@@ -165,6 +165,10 @@ function failed(inv: Invocation): boolean {
   return !!r && typeof r === 'object' && typeof r.error === 'string';
 }
 
+function toolStep(inv: Invocation): ToolStep {
+  return { name: inv.toolName, state: failed(inv) ? 'failed' : 'done' };
+}
+
 /** A visual the agent showed is in the reply itself, not a step worth listing; a failed one still is. */
 function isNotShownVisual(inv: Invocation): boolean {
   return !isShowVisualTool(inv.toolName) || failed(inv);
@@ -208,7 +212,7 @@ export function buildThread(messages: WeldAgentMessage[]): ThreadItem[] {
         approvals.push({ approvalId, toolName: inv.toolName });
         continue;
       }
-      steps.push({ name: inv.toolName, state: failed(inv) ? 'failed' : 'done' });
+      steps.push(toolStep(inv));
     }
 
     return {

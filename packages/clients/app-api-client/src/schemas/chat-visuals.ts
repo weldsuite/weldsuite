@@ -554,7 +554,7 @@ function addToolStep(parts: ReplyPart[], step: ReplyToolStep): void {
       }
     }
   }
-  const last = parts[parts.length - 1];
+  const last = parts.at(-1);
   if (last?.kind === 'tools') last.steps.push(step);
   else parts.push({ kind: 'tools', steps: [step] });
 }
