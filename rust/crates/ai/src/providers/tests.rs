@@ -83,11 +83,11 @@ async fn a_chat_goes_to_mistral_with_its_key_and_model() {
     assert_eq!(answer.usage.input_tokens, FAKE_INPUT_TOKENS);
     assert_eq!(answer.usage.output_tokens, FAKE_OUTPUT_TOKENS);
     assert_eq!(answer.served.provider, ProviderId::Mistral);
-    assert_eq!(answer.served.model, "mistral/mistral-large-4-0");
+    assert_eq!(answer.served.model, "mistral/mistral-5-0-flash");
     assert_eq!(answer.served.fallback_from, None);
     assert_eq!(
         answer.served.meta(),
-        json!({ "provider": "mistral", "model": "mistral/mistral-large-4-0", "region": "eu" })
+        json!({ "provider": "mistral", "model": "mistral/mistral-5-0-flash", "region": "eu" })
     );
     // No master database: unmetered.
     assert_eq!(answer.credits, 0);
@@ -95,7 +95,7 @@ async fn a_chat_goes_to_mistral_with_its_key_and_model() {
     assert_eq!(calls.len(), 1);
     assert_eq!(calls[0].url, "https://api.mistral.ai/v1/chat/completions");
     assert_eq!(calls[0].header("authorization"), Some("Bearer mistral-key"));
-    assert_eq!(calls[0].model().as_deref(), Some("mistral-large-4-0"));
+    assert_eq!(calls[0].model().as_deref(), Some("mistral-5-0-flash"));
     assert_eq!(calls[0].body["messages"][0]["content"], "Be kind.");
 }
 

@@ -562,44 +562,44 @@
     "compat": {},
     "mistral": {
       "classify": {
-        "free": "mistral/mistral-small-2603",
-        "quality": "mistral/mistral-small-2603"
+        "free": "mistral/mistral-5-0-flash",
+        "quality": "mistral/mistral-5-0-flash"
       },
       "copilot": {
-        "free": "mistral/mistral-large-4-0",
-        "quality": "mistral/mistral-large-4-0"
+        "free": "mistral/mistral-5-0-flash",
+        "quality": "mistral/mistral-5-0-flash"
       },
       "draft": {
-        "free": "mistral/mistral-large-4-0",
-        "quality": "mistral/mistral-large-4-0"
+        "free": "mistral/mistral-5-0-flash",
+        "quality": "mistral/mistral-5-0-flash"
       },
       "embed": {
         "free": "mistral/mistral-embed-2312",
         "quality": "mistral/mistral-embed-2312"
       },
       "evaluate": {
-        "free": "mistral/mistral-small-2603",
-        "quality": "mistral/mistral-small-2603"
+        "free": "mistral/mistral-5-0-flash",
+        "quality": "mistral/mistral-5-0-flash"
       },
       "ocr": {
         "free": "mistral/mistral-ocr-4-1",
         "quality": "mistral/mistral-ocr-4-1"
       },
       "sentiment": {
-        "free": "mistral/mistral-small-2603",
-        "quality": "mistral/mistral-small-2603"
+        "free": "mistral/mistral-5-0-flash",
+        "quality": "mistral/mistral-5-0-flash"
       },
       "summarize": {
-        "free": "mistral/mistral-large-4-0",
-        "quality": "mistral/mistral-large-4-0"
+        "free": "mistral/mistral-5-0-flash",
+        "quality": "mistral/mistral-5-0-flash"
       },
       "transcribe": {
         "free": "mistral/voxtral-mini-transcribe-3-0",
         "quality": "mistral/voxtral-mini-transcribe-3-0"
       },
       "translate": {
-        "free": "mistral/mistral-small-2603",
-        "quality": "mistral/mistral-large-4-0"
+        "free": "mistral/mistral-5-0-flash",
+        "quality": "mistral/mistral-5-0-flash"
       }
     },
     "openai": {

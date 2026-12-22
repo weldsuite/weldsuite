@@ -1290,7 +1290,7 @@ mod tests {
         assert!(request.url.ends_with("/chat/completions"));
         assert_eq!(
             request.body["model"],
-            json!("mistral-large-4-0"),
+            json!("mistral-5-0-flash"),
             "the summarize task's model"
         );
         let messages = request.body["messages"].as_array().expect("messages");

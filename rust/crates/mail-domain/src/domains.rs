@@ -21,6 +21,7 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+use weldsuite_host_domain::mail_records::serves;
 use weldsuite_ports::BoxFuture;
 
 use crate::recipients::DnsOverHttps;
@@ -354,36 +355,15 @@ impl MailDomains for ManualDomains {
     }
 }
 
-/// Whether a resolved `data` value is the record asked for. MX answers are
+/// Whether a resolved `data` value is the record asked for, by the rule a
+/// WeldHost zone's records are held to ([`serves`]). MX answers are
 /// `<priority> <host>.`; TXT answers are compared after the quotes are gone.
 fn record_matches(record: &DnsRecord, data: &str) -> bool {
-    match record.purpose {
-        "mx" => {
-            let host = data.split_whitespace().last().unwrap_or_default();
-            host.trim_end_matches('.')
-                .eq_ignore_ascii_case(record.value.trim_end_matches('.'))
-        }
-        "spf" => {
-            let wanted = record
-                .value
-                .split_whitespace()
-                .find(|term| term.starts_with("include:") || *term == "mx")
-                .unwrap_or_default();
-            data.starts_with("v=spf1") && data.split_whitespace().any(|term| term == wanted)
-        }
-        "dkim" => {
-            let key = |text: &str| {
-                text.split(';')
-                    .map(str::trim)
-                    .find_map(|part| part.strip_prefix("p="))
-                    .map(str::to_owned)
-            };
-            key(data).is_some() && key(data) == key(&record.value)
-        }
-        "dmarc" => weldsuite_mail_dmarc::record::is_dmarc(data),
-        "verification" => data == record.value,
-        _ => false,
-    }
+    let found = match record.purpose {
+        "mx" => data.split_whitespace().last().unwrap_or_default(),
+        _ => data,
+    };
+    serves(record.purpose, &record.value, found)
 }
 
 /// A TXT answer's text: DNS-over-HTTPS answers quote it and split long ones into

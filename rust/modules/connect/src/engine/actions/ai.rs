@@ -740,7 +740,7 @@ mod tests {
             result["model"]
                 .as_str()
                 .unwrap()
-                .starts_with("mistral/mistral-small")
+                .starts_with("mistral/mistral-5-0-flash")
         );
 
         let body = &fake.calls()[0].body;
