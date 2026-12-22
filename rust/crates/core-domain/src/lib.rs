@@ -24,3 +24,4 @@ pub mod plan_catalogue;
 pub mod plan_limits;
 pub mod storefront_fee;
 pub mod wallet;
+pub mod workspace_deletion;

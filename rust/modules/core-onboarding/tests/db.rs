@@ -721,19 +721,32 @@ async fn provisioning_the_sync_and_the_sweeps() {
     .execute(&master)
     .await
     .expect("due");
+    // A workspace with no organization is marked deleted all the same.
+    let orgless = format!("ws_onbnoorg_{suffix}");
+    sqlx::query(
+        "insert into workspaces (id, clerk_org_id, name, slug, scheduled_deletion_at)
+         values ($1, null, 'No Org Co', $2, now() - interval '1 day')",
+    )
+    .bind(&orgless)
+    .bind(format!("no-org-co-{suffix}"))
+    .execute(&master)
+    .await
+    .expect("orgless");
     let deletions =
         sweep_scheduled_deletions(&master, &(Arc::clone(&identity) as Arc<dyn Identity>))
             .await
             .expect("sweep");
-    assert!(deletions.succeeded >= 1, "{deletions:?}");
+    assert!(deletions.succeeded >= 2, "{deletions:?}");
     assert!(
         identity
             .calls()
             .contains(&IdentityCall::DeleteOrganization(due_org.clone()))
     );
-    let row = workspace_row(&master, &due).await;
-    assert_eq!(row["is_active"], json!(false));
-    assert!(row["deleted_at"].is_string());
+    for id in [&due, &orgless] {
+        let row = workspace_row(&master, id).await;
+        assert_eq!(row["is_active"], json!(false), "{id}");
+        assert!(row["deleted_at"].is_string(), "{id}");
+    }
 }
 
 /// The provider after the workspace exists: the owner (renamed) and a
