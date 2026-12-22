@@ -2886,6 +2886,9 @@ export const settings = {
       },
       modelPreference: 'Preferencia de Modelo',
       useWorkspaceDefault: 'Usar predeterminado del espacio de trabajo',
+      threadSummaries: 'Resumir conversaciones largas',
+      threadSummariesDescription:
+        'WeldMail escribe un resumen con IA cuando alguien abre una conversación de cuatro mensajes o más, y otro después de cada mensaje nuevo. Todos los usuarios del buzón ven el mismo resumen. Consume créditos de IA.',
       cancel: 'Cancelar',
       save: 'Guardar',
       messages: {

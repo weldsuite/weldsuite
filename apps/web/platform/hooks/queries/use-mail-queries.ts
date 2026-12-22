@@ -16,6 +16,7 @@ import { useAppApi } from '@/lib/api/use-app-api';
 import { lastMailAiAtom } from '@/components/ai/mail-ai-badge';
 import { readAiMeta } from '@/components/ai/ai-meta-badge';
 import type { AiMeta } from '@weldsuite/app-api-client/schemas/ai-settings';
+import type { MailAiThreadSummary } from '@weldsuite/app-api-client/schemas/mail-ai';
 import { isFeatureAvailable, type EditionFeature } from '@/lib/edition';
 import { appSettingsKeys } from '@/hooks/queries/use-app-settings-queries';
 import { mailKeys } from '@/hooks/queries/mail-keys';
@@ -1124,6 +1125,46 @@ export function useSmartReplies() {
     },
   });
 }
+
+interface AiThreadSummaryResponse {
+  success: boolean;
+  meta?: { ai?: AiMeta };
+  data?: MailAiThreadSummary;
+  error?: { code: string; message: string };
+}
+
+/**
+ * The AI summary of a conversation (`POST /api/mail-ai/thread-summary`). The
+ * server keeps it for everyone in the mailbox, so it is asked for once per
+ * newest message and message count. The key is outside `mailKeys.all`: marking
+ * the conversation read must not ask again.
+ */
+export function useThreadSummary(newestMessageId: string, messageCount: number, enabled: boolean) {
+  const { mailAi } = useAppApi();
+  const qc = useQueryClient();
+  const queryKey = ['mail-thread-summary', newestMessageId, messageCount] as const;
+  const ask = async (regenerate: boolean) => {
+    const res = await mailAi.threadSummary({ messageId: newestMessageId, ...(regenerate && { regenerate }) });
+    const answer = (await res.json()) as AiThreadSummaryResponse;
+    if (!answer.success || !answer.data) throw new Error(answer.error?.message ?? 'No summary');
+    return { ...answer.data, ai: readAiMeta(answer) };
+  };
+  const summary = useQuery({
+    queryKey,
+    queryFn: () => ask(false),
+    enabled,
+    staleTime: Infinity,
+    retry: false,
+    // Mail content: not written to disk.
+    meta: { persist: false },
+  });
+  const regenerate = useMutation({
+    mutationFn: () => ask(true),
+    onSuccess: (answer) => qc.setQueryData(queryKey, answer),
+  });
+  return { summary, regenerate };
+}
+
 // =============================================================================
 // Subscriptions (mailing lists + unsubscribe)
 // =============================================================================

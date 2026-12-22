@@ -1,6 +1,6 @@
 // WeldMail: a conversation in the inbox (weldmail/index.md), a new message
-// in the compose window (weldmail/send-email.md) and the Analytics overview
-// (weldmail/analytics.md). The fixtures come from the
+// in the compose window (weldmail/send-email.md), a conversation's AI summary
+// (weldmail/ai.md) and the Analytics overview (weldmail/analytics.md). The fixtures come from the
 // support videos (`../videos/weldmail-*.mjs`); `extend` adds a fuller inbox.
 import replyVideo from '../videos/weldmail-reply-to-email.mjs'
 import sendVideo from '../videos/weldmail-send-email.mjs'
@@ -73,7 +73,8 @@ const stats = (inboxUnread) => ({
 })
 
 const labelThreads = (first) => ({ url }) => {
-  const threads = url.searchParams.get('labelSlug') === 'inbox' ? [first, ...moreInbox] : []
+  const rest = moreInbox.filter((other) => other.subject !== first.subject)
+  const threads = url.searchParams.get('labelSlug') === 'inbox' ? [first, ...rest] : []
   return { data: { threads, totalCount: threads.length } }
 }
 
@@ -200,6 +201,53 @@ const analytics = extend(replyVideo.mockRoutes, [
 
 const BODY = ['Hi Jamie,', '', 'Thanks for signing off on the proposal! Could we schedule the kickoff for Tuesday at 10:00?', '', 'Best,', 'Alex']
 
+// A long conversation with its AI summary (weldmail/ai.md).
+const DELIVERY = 'Updated delivery schedule'
+const deliveryMail = (n, from, minutes, paragraphs) => {
+  const me = { name: 'Alex Morgan', email: 'alex@acme.example' }
+  const elena = { name: 'Elena Petrova', email: 'elena.petrova@example.org' }
+  const sender = from === 'me' ? me : elena
+  return {
+    id: `msg_d${n}`, accountId: ACCOUNT_ID, messageId: `<delivery-${n}@example.org>`, threadId: 'thr_d4',
+    from: sender, to: [from === 'me' ? elena : me], cc: [], bcc: [], replyTo: null,
+    subject: n === 1 ? DELIVERY : `Re: ${DELIVERY}`, preview: paragraphs[1],
+    textBody: paragraphs.join('\n\n'), htmlBody: paragraphs.map((p) => `<p>${p}</p>`).join(''),
+    sentDate: minutesAgo(minutes), receivedDate: minutesAgo(minutes), isRead: true, isStarred: false,
+    isFlagged: false, isImportant: false, isDraft: false, isReply: n > 1, hasAttachments: false,
+    attachmentCount: 0, priority: null, labels: [from === 'me' ? 'SENT' : 'INBOX'], sizeBytes: 2048,
+    scheduledFor: null, sendStatus: null, source: from === 'me' ? 'outbound' : 'inbound', inReplyTo: null,
+    references: null, externalMessageId: null, createdAt: minutesAgo(minutes), updatedAt: minutesAgo(minutes),
+    deletedAt: null, attachments: [],
+  }
+}
+const deliveryThread = [
+  deliveryMail(1, 'elena', 60 * 30, ['Hi Alex,', 'From next month we would like to move your deliveries to Tuesdays. Does that work?', 'Elena']),
+  deliveryMail(2, 'me', 60 * 28, ['Hi Elena,', 'Tuesdays are fine, as long as the truck is here before 10:00.', 'Alex']),
+  deliveryMail(3, 'elena', 60 * 5, ['Hi Alex,', 'Before 10:00 is possible. Can you confirm the address of the loading dock?', 'Elena']),
+  deliveryMail(4, 'elena', 25, ['Hi Alex,', 'A short reminder: I need the dock address by Friday to plan the first route.', 'Elena']),
+]
+
+const summary = extend(replyVideo.mockRoutes, [
+  [
+    'GET /api/mail-labels/threads',
+    labelThreads(thread('d4', 'Elena Petrova', 'elena.petrova@example.org', DELIVERY, 'A short reminder: I need the dock address by Friday.', 25, { messages: 4 })),
+  ],
+  ['GET /api/mail-messages/stats', () => stats(1)],
+  [/^GET \/api\/mail-messages\/msg_d\d\/thread$/, () => ({ data: { threadId: 'thr_d4', messages: deliveryThread } })],
+  [/^GET \/api\/mail-messages\/msg_d\d$/, ({ url }) => ({ data: deliveryThread.find((m) => url.pathname.endsWith(m.id)) })],
+  [
+    'POST /api/mail-ai/thread-summary',
+    () => ({
+      success: true,
+      data: {
+        summary: 'Elena moves the deliveries to Tuesdays from next month, and Alex agreed as long as the truck arrives before 10:00. Elena confirmed that time. Alex still has to send the address of the loading dock by Friday, so the first route can be planned.',
+        messageCount: 4,
+        createdAt: minutesAgo(20),
+      },
+    }),
+  ],
+])
+
 export default [
   moduleShot('weldmail-inbox.png', `/weldmail/${ACCOUNT_ID}/inbox`, 'text=Can we meet on Thursday?', {
     selector: '[data-video-frame]',
@@ -208,6 +256,15 @@ export default [
       await page.getByText('Can we meet on Thursday?').first().click()
       await page.getByRole('button', { name: 'Reply', exact: true }).first().waitFor({ state: 'visible' })
       // Park the mouse away from the list so no row shows its hover actions.
+      await page.mouse.move(1200, 900)
+    },
+  }),
+  moduleShot('weldmail-summary.png', `/weldmail/${ACCOUNT_ID}/inbox`, `text=${DELIVERY}`, {
+    selector: '[data-video-frame]',
+    mockRoutes: summary,
+    steps: async (page) => {
+      await page.getByText(DELIVERY).first().click()
+      await page.getByRole('region', { name: 'Summary' }).getByText('Elena moves the deliveries').waitFor({ state: 'visible' })
       await page.mouse.move(1200, 900)
     },
   }),

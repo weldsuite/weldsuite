@@ -2997,6 +2997,9 @@ export const settings = {
         },
         modelPreference: 'Modelvoorkeur',
         useWorkspaceDefault: 'Werkruimte standaard gebruiken',
+        threadSummaries: 'Lange gesprekken samenvatten',
+        threadSummariesDescription:
+          'WeldMail maakt een AI-samenvatting als iemand een gesprek van vier of meer berichten opent, en een nieuwe na elk nieuw bericht. Iedereen in de mailbox ziet dezelfde samenvatting. Dit kost AI-tegoed.',
         cancel: 'Annuleren',
         save: 'Opslaan',
         messages: {

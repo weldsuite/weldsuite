@@ -16,6 +16,7 @@ import type {
   ClassifyBatchMailAiInput,
   InboxSummaryMailAiInput,
   SmartRepliesMailAiInput,
+  ThreadSummaryMailAiInput,
 } from '../schemas/mail-ai';
 
 /**
@@ -76,6 +77,10 @@ export function createMailAiApi(api: ClientApi & Partial<MailAiRawClient>) {
 
     smartReplies(data: SmartRepliesMailAiInput): Promise<Response> {
       return postRaw('/mail-ai/smart-replies', data);
+    },
+
+    threadSummary(data: ThreadSummaryMailAiInput): Promise<Response> {
+      return postRaw('/mail-ai/thread-summary', data);
     },
   };
 }
