@@ -211,6 +211,14 @@ async fn each_route_reaches_weldchat_as_the_keys_owner() {
     assert_eq!(sent, json!({ "content": "hi", "parentId": "msg_1" }));
 }
 
+#[test]
+fn a_poll_travels_on_for_weldchat_to_check() {
+    let poll = json!({ "options": [{ "text": "Yes" }, { "text": "No" }] });
+    let body = json!({ "body": "Ship it?", "poll": poll, "metadata": { "poll": {} } });
+    let message = super::message_of(body.to_string().as_bytes()).expect("a message");
+    assert_eq!(message, json!({ "content": "Ship it?", "poll": poll }));
+}
+
 #[tokio::test]
 async fn a_message_needs_a_body_and_a_real_parent_id() {
     let chat = FakeChat::default();

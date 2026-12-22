@@ -279,6 +279,27 @@ export const chatReactionsSchema = z.object({
   reactions: z.record(z.string(), z.array(z.string())),
 });
 
+/** A poll on a message (`metadata.poll`); the message's text is the question. */
+export const chatPollSchema = z.object({
+  multiple: z.boolean(),
+  options: z.array(
+    z.object({
+      id: z.string(),
+      text: z.string(),
+      description: z.string().optional(),
+      /** User ids. */
+      votes: z.array(z.string()),
+    }),
+  ),
+});
+
+/** Your vote on a poll (`PUT /api/chat-messages/:id/poll-vote`). */
+export const chatPollVoteSchema = z.object({
+  messageId: z.string(),
+  channelId: z.string(),
+  poll: chatPollSchema,
+});
+
 /** A pin or unpin (`PinResult`). */
 export const chatPinResultSchema = z.object({
   messageId: z.string(),

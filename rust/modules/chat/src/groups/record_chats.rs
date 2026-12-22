@@ -42,6 +42,7 @@ use crate::followers::{
     add_followers, announce_new_followers, default_followers_who_may_open, remove_follower,
     set_followed_channels_muted,
 };
+use crate::polls::read_poll;
 use crate::post::{PostError, PostInput, post_chat_message};
 use crate::util::{list_response, now, query_map};
 
@@ -1025,6 +1026,7 @@ fn read_send(issues: &mut Issues, body: &Map<String, Value>) -> PostInput {
         Field::Set(fields) => Some(Value::Object(fields)),
         _ => None,
     };
+    let poll = read_poll(issues, body);
     PostInput {
         content,
         html_content,
@@ -1032,6 +1034,7 @@ fn read_send(issues: &mut Issues, body: &Map<String, Value>) -> PostInput {
         attachments,
         mentions,
         metadata,
+        poll,
         reply_to_id: None,
         reply_mention: None,
     }

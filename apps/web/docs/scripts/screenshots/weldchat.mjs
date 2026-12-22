@@ -1,5 +1,6 @@
 // WeldChat: a busy #general channel (weldchat/index.md) and the Create a
-// channel dialog (weldchat/channels-and-messages.md). The fixtures come from the
+// channel dialog (weldchat/channels-and-messages.md), plus a poll
+// (weldchat/messages-and-threads.md). The fixtures come from the
 // support video (`../videos/weldchat-channels-and-messages.mjs`); `extend` adds
 // a longer conversation and the workspace's members.
 import chatVideo, { CHANNELS } from '../videos/weldchat-channels-and-messages.mjs'
@@ -107,6 +108,23 @@ const fuller = extend(chatVideo.mockRoutes, [
   ['GET /api/team-members', () => ({ data: members, pagination: { totalCount: members.length, hasMore: false, cursor: null } })],
 ])
 
+const poll = message(8, 'priya', 'Where do we have the kickoff dinner?', 4, {
+  metadata: {
+    poll: {
+      multiple: false,
+      options: [
+        { id: '1', text: 'Harbour Kitchen', description: 'Ten minutes on foot', votes: ['user_daniel', 'user_mia', 'user_tom'] },
+        { id: '2', text: 'Trattoria Roma', votes: ['user_noor'] },
+        { id: '3', text: 'Something at the office', votes: [] },
+      ],
+    },
+  },
+})
+
+const withPoll = extend(fuller, [
+  ['GET /api/channels/ch_general/messages', () => ({ data: { messages: [poll, ...[...general].reverse()], hasMore: false } })],
+])
+
 export default [
   moduleShot('weldchat-channel.png', '/weldchat/ch_general', 'text=First draft of the project plan is ready', {
     selector: '[data-video-frame]',
@@ -131,6 +149,14 @@ export default [
       }
       // Close the member list so the chosen members show as chips.
       await dialog.getByText('Create a channel').click()
+    },
+  }),
+  moduleShot('weldchat-poll.png', '/weldchat/ch_general', 'text=Where do we have the kickoff dinner?', {
+    selector: '[data-video-frame]',
+    mockRoutes: withPoll,
+    steps: async (page) => {
+      await page.getByTestId('chat-poll').scrollIntoViewIfNeeded()
+      await page.mouse.move(160, 700)
     },
   }),
 ]

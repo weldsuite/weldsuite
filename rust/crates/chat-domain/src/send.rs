@@ -16,7 +16,7 @@ pub enum PostError {
 }
 
 impl PostError {
-    fn bad_request(message: impl Into<String>) -> Self {
+    pub fn bad_request(message: impl Into<String>) -> Self {
         Self::Feature(400, message.into())
     }
 
