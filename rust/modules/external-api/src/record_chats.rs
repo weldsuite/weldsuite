@@ -46,7 +46,10 @@ const MAX_MESSAGE_BYTES: usize = 256 * 1024;
 /// permission WeldChat's own route checks (`owner::ROUTE_PERMISSIONS`).
 pub(crate) fn routes(router: Router<ExternalApiState>) -> Router<ExternalApiState> {
     router
-        .route("/record-chats", get(list).route_layer(scope!("channels:read")))
+        .route(
+            "/record-chats",
+            get(list).route_layer(scope!("channels:read")),
+        )
         .route(
             "/record-chats/{recordType}/{recordId}",
             get(chat).route_layer(scope!("channels:read")),
@@ -71,7 +74,9 @@ async fn list(State(state): State<ExternalApiState>, request: Request) -> Respon
         Err(response) => return *response,
     };
     let search = query_string(&request);
-    person.forward(chat, Method::GET, format!("/{search}"), None).await
+    person
+        .forward(chat, Method::GET, format!("/{search}"), None)
+        .await
 }
 
 async fn chat(
@@ -79,7 +84,16 @@ async fn chat(
     Path((record_type, record_id)): Path<(String, String)>,
     request: Request,
 ) -> Response {
-    record(&state, request, &record_type, &record_id, Method::GET, "channel", None).await
+    record(
+        &state,
+        request,
+        &record_type,
+        &record_id,
+        Method::GET,
+        "channel",
+        None,
+    )
+    .await
 }
 
 async fn open(
@@ -87,7 +101,16 @@ async fn open(
     Path((record_type, record_id)): Path<(String, String)>,
     request: Request,
 ) -> Response {
-    record(&state, request, &record_type, &record_id, Method::POST, "follow", None).await
+    record(
+        &state,
+        request,
+        &record_type,
+        &record_id,
+        Method::POST,
+        "follow",
+        None,
+    )
+    .await
 }
 
 async fn messages(
@@ -95,7 +118,16 @@ async fn messages(
     Path((record_type, record_id)): Path<(String, String)>,
     request: Request,
 ) -> Response {
-    record(&state, request, &record_type, &record_id, Method::GET, "messages", None).await
+    record(
+        &state,
+        request,
+        &record_type,
+        &record_id,
+        Method::GET,
+        "messages",
+        None,
+    )
+    .await
 }
 
 async fn send(
@@ -218,7 +250,9 @@ async fn task_id(tenant: &Tenant, reference: &str) -> Result<String, ApiError> {
     match found.len() {
         0 => Ok(reference.to_owned()),
         1 => Ok(found.remove(0)),
-        _ => Err(conflict("Several tasks have this number: use the task's id")),
+        _ => Err(conflict(
+            "Several tasks have this number: use the task's id",
+        )),
     }
 }
 

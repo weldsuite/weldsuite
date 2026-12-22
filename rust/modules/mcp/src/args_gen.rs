@@ -2671,10 +2671,7 @@ pub(crate) fn args(tool: &str) -> Option<&'static Z> {
             Keys::Strip,
         )),
         "get_record_chat" | "open_record_chat" => Some(&Z::Obj(
-            &[
-                ("recordType", Z::Str(&[])),
-                ("recordId", Z::Str(&[])),
-            ],
+            &[("recordType", Z::Str(&[])), ("recordId", Z::Str(&[]))],
             Keys::Strip,
         )),
         "search_record_chat_messages" => Some(&Z::Obj(

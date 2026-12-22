@@ -925,16 +925,23 @@ async fn record_messages(
         Ok(None) => return list_response(Vec::new(), 0, false, None),
         Err(error) => return ChatError::respond(error, "Failed to list chat messages"),
     };
-    // Only these travel on: the channel is the record's, whatever was sent.
-    let sent = query_map(raw.as_deref());
+    let query = thread_query(&channel_id, raw.as_deref());
+    super::messages::list(caller, RawQuery(Some(query))).await
+}
+
+/// The channel's message list query: only `parentId`, `cursor` and `limit`
+/// travel on, the channel is the record's, whatever was sent. (A function of
+/// its own: the serializer must not live across the handler's await.)
+fn thread_query(channel_id: &str, raw: Option<&str>) -> String {
+    let sent = query_map(raw);
     let mut query = form_urlencoded::Serializer::new(String::new());
-    query.append_pair("channelId", &channel_id);
+    query.append_pair("channelId", channel_id);
     for key in ["parentId", "cursor", "limit"] {
         if let Some(value) = sent.get(key) {
             query.append_pair(key, value);
         }
     }
-    super::messages::list(caller, RawQuery(Some(query.finish()))).await
+    query.finish()
 }
 
 /// `GET /:entityType/:entityId/comments`: the comment threads (messages with

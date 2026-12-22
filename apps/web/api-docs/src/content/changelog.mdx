@@ -20,6 +20,11 @@ A history of notable changes to the WeldSuite External API. The API is served un
 
 The current stable version. All endpoints live under `https://api.weldsuite.eu/v1`.
 
+### 2026-12-22: Record chats
+
+- **[Record chats](/record-chats)**: `/v1/record-chats` lists, opens, reads and posts in the chat on a task, company, person, project, domain or other record, including thread replies. Personal keys and app session tokens only.
+- **MCP**: five new tools, `search_record_chats`, `get_record_chat`, `open_record_chat`, `search_record_chat_messages` and `send_record_chat_message`.
+
 ### 2026-12-21: App analytics
 
 - **[App analytics](/analytics)**: `GET /v1/analytics/metrics` lists the metric catalogue of WeldCRM, WeldMail, WeldStash, WeldForms and WeldSign; `GET /v1/analytics/metrics/:id` reads one metric for a range, as a total, a series or a breakdown; `POST /v1/analytics/query` reads up to 25 metrics of one app at once. Scope `analytics:read`. A personal key counts what its owner can see in each app; a workspace key counts the whole workspace.
