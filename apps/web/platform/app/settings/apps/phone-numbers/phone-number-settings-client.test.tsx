@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
   purchaseAvailable: { value: true },
   recordingAvailable: { value: true },
   portingOrders: vi.fn(),
+  portingOffered: { value: false },
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
 }));
@@ -30,6 +31,11 @@ vi.mock('@/hooks/use-phone-numbers', () => ({
   useUpdatePhoneNumber: () => ({ mutate: mocks.update, isPending: false }),
   useDeletePhoneNumber: () => ({ mutate: mocks.remove, isPending: false }),
   useSetDefaultPhoneNumber: () => ({ mutate: mocks.setDefault, isPending: false }),
+}));
+vi.mock('@/lib/telephony/porting', () => ({
+  get NUMBER_PORTING_OFFERED() {
+    return mocks.portingOffered.value;
+  },
 }));
 vi.mock('@/hooks/use-porting', () => ({ usePortingOrders: () => mocks.portingOrders() }));
 vi.mock('@/hooks/queries/use-phone-number-registration-queries', () => ({
@@ -138,6 +144,7 @@ describe('PhoneNumberSettingsClient', () => {
       mock.mockReset();
     }
     mocks.purchaseAvailable.value = true;
+    mocks.portingOffered.value = false;
     mocks.can.mockReturnValue(true);
     mocks.portingOrders.mockReturnValue({ data: [] });
   });
@@ -168,6 +175,14 @@ describe('PhoneNumberSettingsClient', () => {
       await user.click(screen.getByRole('button', { name: tp.buyButton }));
       expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers/new-number');
       expect(screen.queryByRole('button', { name: tp.portButton })).not.toBeInTheDocument();
+    });
+
+    it('opens the port page once porting is offered', async () => {
+      mocks.portingOffered.value = true;
+      const user = userEvent.setup();
+      renderClient([]);
+      await user.click(screen.getByRole('button', { name: tp.portButton }));
+      expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers/port');
     });
 
     it('disables buying while phone service is not configured', () => {

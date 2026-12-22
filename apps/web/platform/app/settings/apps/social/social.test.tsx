@@ -250,3 +250,44 @@ describe('WeldSocial team settings', () => {
     expect(m.deleteMember).toHaveBeenCalledWith('m1');
   });
 });
+
+describe('WeldSocial invite picker', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    m.createMember.mockResolvedValue({});
+  });
+
+  async function openInvite() {
+    render(<SocialTeamSettings />);
+    await userEvent.click(screen.getByRole('button', { name: ts.team.inviteMember }));
+    return screen.findByRole('dialog');
+  }
+
+  it('shows that members are loading', async () => {
+    m.team = { data: undefined, isLoading: false };
+    m.directory = { data: undefined, isLoading: true };
+    const dialog = await openInvite();
+    expect(within(dialog).getByText('sweep.miscA.socialTeam.loadingMembers')).toBeTruthy();
+  });
+
+  it('says when there is nobody to add', async () => {
+    m.team = { data: { data: [] }, isLoading: false };
+    m.directory = { data: { data: [] }, isLoading: false };
+    const dialog = await openInvite();
+    expect(within(dialog).getByText('sweep.miscA.socialTeam.noMembers')).toBeTruthy();
+  });
+
+  it('adds a member who has no name, or no email', async () => {
+    m.team = { data: { data: [] }, isLoading: false };
+    m.directory = {
+      data: { data: [{ userId: 'user_mail', email: 'mail@example.com' }, { userId: 'user_bare' }] },
+      isLoading: false,
+    };
+    const dialog = await openInvite();
+    await userEvent.click(within(dialog).getByText('user_bare'));
+    await userEvent.click(within(dialog).getByRole('button', { name: ts.actions.save }));
+    await waitFor(() =>
+      expect(m.createMember).toHaveBeenCalledWith({ userId: 'user_bare', name: undefined, email: undefined, role: 'editor' }),
+    );
+  });
+});
