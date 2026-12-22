@@ -223,7 +223,6 @@ export function TicketTypeEditor({ open, onOpenChange, editingType, onSave }: Re
 
   // Intercom-style fields
   const [category, setCategory] = useState('customer');
-  const [disableAiAutofill, setDisableAiAutofill] = useState(false);
   const [states, setStates] = useState<TicketTypeStateGroup[]>(() => getDefaultStates(to));
   const [fields, setFields] = useState<TicketTypeField[]>(() => getDefaultFields(to));
 
@@ -240,14 +239,12 @@ export function TicketTypeEditor({ open, onOpenChange, editingType, onSave }: Re
       setName(editingType.name);
       setDescription(editingType.description || '');
       setCategory(editingType.category || 'customer');
-      setDisableAiAutofill(editingType.disableAiAutofill || false);
       setStates(editingType.states && editingType.states.length > 0 ? editingType.states : getDefaultStates(to));
       setFields(editingType.fields && editingType.fields.length > 0 ? editingType.fields : getDefaultFields(to));
     } else {
       setName('');
       setDescription('');
       setCategory('customer');
-      setDisableAiAutofill(false);
       setStates(getDefaultStates(to));
       setFields(getDefaultFields(to));
     }
@@ -375,7 +372,6 @@ export function TicketTypeEditor({ open, onOpenChange, editingType, onSave }: Re
       name,
       description: description || undefined,
       category,
-      disableAiAutofill,
       fields: fields.map((f, i) => ({ ...f, order: i, key: f.key || generateFieldKey(f.label) })),
       states,
       sortOrder: editingType?.sortOrder ?? 0,
@@ -475,23 +471,6 @@ export function TicketTypeEditor({ open, onOpenChange, editingType, onSave }: Re
                   <p className="text-sm text-muted-foreground">
                     {categoryHint}
                   </p>
-                </div>
-
-                {/* AI Autofill */}
-                <div className="flex items-start gap-3">
-                  <Checkbox
-                    id="disable-ai-autofill"
-                    checked={disableAiAutofill}
-                    onCheckedChange={(checked) => setDisableAiAutofill(checked === true)}
-                  />
-                  <div style={{ marginTop: 1 }}>
-                    <Label htmlFor="disable-ai-autofill" className="cursor-pointer">
-                      {tte.disableAiAutofill}
-                    </Label>
-                    <p className="text-xs text-muted-foreground mt-1.5">
-                      {tte.disableAiAutofillDesc}
-                    </p>
-                  </div>
                 </div>
               </div>
             </CollapsibleContent>

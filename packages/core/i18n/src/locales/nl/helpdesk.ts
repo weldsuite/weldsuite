@@ -3324,8 +3324,6 @@ export const helpdesk = {
       categoryBack: 'Back-office tickets zijn alleen intern. Ze zijn niet zichtbaar voor klanten.',
       categoryTracker: 'Tracker-tickets zijn intern. Gebruik ze om oplossingen te coördineren voor meerdere klantmeldingen.',
       categoryCustomer: 'Tickets kunnen worden gedeeld tussen teamleden en klanten. Klanten zien hun eigen weergave van de ticketstatus.',
-      disableAiAutofill: 'AI-automatisch invullen uitschakelen',
-      disableAiAutofillDesc: 'Schakel automatisch invullen van tickettitel en beschrijving uit voor dit tickettype.',
       untitledState: 'Zonder titel',
       addState: 'Status toevoegen',
       stateName: 'Statusnaam',

@@ -3287,8 +3287,6 @@ export const helpdesk = {
       categoryBack: 'Back-office tickets are internal only. They are not visible to customers.',
       categoryTracker: 'Tracker tickets are internal. Use them to coordinate fixes across multiple customer reports.',
       categoryCustomer: 'Tickets can be shared between teammates and customers. Customers will see their own view of the ticket status.',
-      disableAiAutofill: 'Disable AI Autofill',
-      disableAiAutofillDesc: 'Disable autofilling ticket title and description for this ticket type.',
       untitledState: 'Untitled',
       addState: 'Add state',
       stateName: 'State name',

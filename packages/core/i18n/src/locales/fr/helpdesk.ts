@@ -3082,8 +3082,6 @@ export const helpdesk = {
     categoryBack: 'Les tickets de back-office sont strictement internes. Ils ne sont pas visibles par les clients.',
     categoryTracker: 'Les tickets de suivi sont internes. Utilisez-les pour coordonner des correctifs sur plusieurs signalements de clients.',
     categoryCustomer: 'Les tickets peuvent être partagés entre collègues et clients. Les clients verront leur propre vue de l’état du ticket.',
-    disableAiAutofill: 'Désactiver le remplissage automatique par l’IA',
-    disableAiAutofillDesc: 'Désactive le remplissage automatique du titre et de la description du ticket pour ce type de ticket.',
     untitledState: 'Sans titre',
     addState: 'Ajouter un état',
     stateName: 'Nom de l’état',

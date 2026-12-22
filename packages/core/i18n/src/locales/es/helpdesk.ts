@@ -3082,8 +3082,6 @@ export const helpdesk = {
     categoryBack: 'Los tickets de back-office son solo internos. No son visibles para los clientes.',
     categoryTracker: 'Los tickets de rastreador son internos. Úsalos para coordinar correcciones en múltiples reportes de clientes.',
     categoryCustomer: 'Los tickets se pueden compartir entre compañeros y clientes. Los clientes verán su propia vista del estado del ticket.',
-    disableAiAutofill: 'Deshabilitar autocompletado de IA',
-    disableAiAutofillDesc: 'Deshabilitar el autocompletado del título y descripción del ticket para este tipo.',
     untitledState: 'Sin título',
     addState: 'Añadir estado',
     stateName: 'Nombre del estado',
