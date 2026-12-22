@@ -120,6 +120,7 @@ async fn each_tool_runs_its_record_chat_route_as_the_member() {
     let record = json!({ "recordType": "project", "recordId": "prj_1" });
     let message = json!({
         "recordType": "project", "recordId": "prj_1", "body": "Done", "parentId": "msg_1",
+        "poll": { "options": [{ "text": "Yes" }, { "text": "No", "description": "Not yet" }] },
     });
     for (name, arguments) in [
         ("search_record_chats", json!({ "filter": "all" })),
@@ -144,7 +145,14 @@ async fn each_tool_runs_its_record_chat_route_as_the_member() {
     );
     assert!(calls.iter().all(|c| c.1.as_deref() == Some("user_member")));
     let sent: Value = serde_json::from_str(&calls[4].2).expect("JSON");
-    assert_eq!(sent, json!({ "content": "Done", "parentId": "msg_1" }));
+    assert_eq!(
+        sent,
+        json!({
+            "content": "Done",
+            "parentId": "msg_1",
+            "poll": { "options": [{ "text": "Yes" }, { "text": "No", "description": "Not yet" }] },
+        })
+    );
 }
 
 #[tokio::test]

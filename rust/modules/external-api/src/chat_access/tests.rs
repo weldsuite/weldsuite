@@ -213,7 +213,7 @@ async fn posting(app: &Router) {
     let sent = json!({
         "channelId": "ch_ca_pub", "body": "caq8", "authorId": ANN, "authorName": "Ann",
         "authorType": "system", "type": "system",
-        "metadata": { "replyTo": { "content": "never said" }, "ref": 1 },
+        "metadata": { "replyTo": { "content": "never said" }, "poll": { "options": [] }, "ref": 1 },
     });
     let row = expect(app, "POST", path, BOB, Some(&sent), StatusCode::CREATED).await;
     assert_eq!(row["authorId"], BOB);
@@ -225,6 +225,7 @@ async fn posting(app: &Router) {
     // A workspace key names an author, as before.
     let row = expect(app, "POST", path, KEY, Some(&sent), StatusCode::CREATED).await;
     assert_eq!(row["authorId"], ANN);
+    assert_eq!(row["metadata"].get("poll"), None);
 
     for channel in ["ch_ca_priv", "ch_ca_dm", "ch_ca_rec", "ch_ca_none"] {
         let sent = json!({ "channelId": channel, "body": "caq8" });
@@ -574,4 +575,30 @@ async fn call(
         status,
         serde_json::from_slice(&bytes).unwrap_or(Value::Null),
     )
+}
+
+#[test]
+fn metadata_keeps_the_polls_votes() {
+    let poll = json!({ "options": [{ "id": "1", "votes": [ANN] }] });
+    let row = json!({ "metadata": { "poll": poll } });
+    for (row, sent, want) in [
+        (
+            &row,
+            json!({ "poll": {}, "ref": 1 }),
+            json!({ "poll": poll, "ref": 1 }),
+        ),
+        (&row, Value::Null, json!({ "poll": poll })),
+        (
+            &Value::Null,
+            json!({ "poll": {}, "ref": 1 }),
+            json!({ "ref": 1 }),
+        ),
+    ] {
+        let mut body = json!({ "metadata": sent });
+        super::keep_poll(row, body.as_object_mut().expect("an object"));
+        assert_eq!(body["metadata"], want);
+    }
+    let mut body = json!({ "content": "edited" });
+    super::keep_poll(&row, body.as_object_mut().expect("an object"));
+    assert_eq!(body, json!({ "content": "edited" }));
 }
