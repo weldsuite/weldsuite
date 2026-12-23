@@ -94,6 +94,7 @@ fn app_as(tenant: PgPool, ai: Option<Ai>, permissions: &[&str], user: &str) -> R
         realtime: None,
         sandboxes: None,
         push_http: None,
+        cache: None,
     };
     let gate = std::sync::Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

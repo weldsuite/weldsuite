@@ -124,6 +124,11 @@ export interface WorkspaceAgent {
   status: 'draft' | 'active' | 'paused';
   systemPrompt: string;
   modelId: string;
+  /**
+   * Runs in Claude Code on its owner's computer (`weld agent connect`), not on
+   * a model here: it has no model, chat page, grants or routines to set.
+   */
+  connected?: boolean;
   temperature: string;
   maxTokens: number;
   permissions: string[];
@@ -189,6 +194,8 @@ export interface WorkspaceAgentDetail extends WorkspaceAgent {
    * A grant that is not in this list gives the agent no platform tool.
    */
   toolPermissions?: string[];
+  /** Whether a connected agent's computer is there, and which (its owner only). */
+  connection?: { online: boolean; computer: string | null };
 }
 
 /**

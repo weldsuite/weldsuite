@@ -88,6 +88,7 @@ fn server(panel: &FakePanel) -> McpState {
         mail: MailBindings::default(),
         panel: Some(Router::new().fallback(answer).with_state(panel.clone())),
         record_chats: None,
+        agent_bridge: None,
         collab: None,
         http: None,
     };

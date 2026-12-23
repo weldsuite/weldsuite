@@ -203,6 +203,7 @@ async fn create_group(ctx: &ToolContext, args: &Value) -> Result<Value, ToolErro
                     sandbox: ctx.sandbox,
                     sandboxes: None,
                     push_http: ctx.push_http.clone(),
+                    cache: None,
                 },
                 org_id: ctx.workspace_id.clone(),
                 invoker_user_id: ctx.actor_user_id.clone(),
@@ -223,6 +224,7 @@ async fn create_group(ctx: &ToolContext, args: &Value) -> Result<Value, ToolErro
                     max_hops: 2,
                     reply_policy: policy.to_owned(),
                     parent_id: None,
+                    from_api: false,
                 },
             )
             .await?;

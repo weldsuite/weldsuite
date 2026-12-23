@@ -138,6 +138,10 @@ pub struct RoomInput {
     pub max_hops: u32,
     pub reply_policy: String,
     pub parent_id: Option<String>,
+    /// Posted through the public API or the MCP server in the person's name,
+    /// not from WeldChat. A connected agent takes no work from it
+    /// ([`crate::connected`]).
+    pub from_api: bool,
 }
 
 /// `resolveActorPermissions(db, userId)`: empty for unknown or system actors.
@@ -160,6 +164,7 @@ pub async fn dispatch_agent_mentions(
     channel_id: &str,
     message_id: &str,
     message_content: &str,
+    from_api: bool,
 ) -> Result<(), DbErr> {
     let conn = orm(&ctx.db);
     let metadata: Option<Option<Value>> = chat_channels::Entity::find()
@@ -202,6 +207,7 @@ pub async fn dispatch_agent_mentions(
             max_hops: u32::try_from(policy.agent_max_hops).unwrap_or(2),
             reply_policy: policy.agent_reply_policy,
             parent_id,
+            from_api,
         },
     )
     .await
@@ -250,6 +256,23 @@ pub fn dispatch_agent_room_replies(
                     agents.push(agent);
                 }
             }
+        }
+        // An agent on its owner's computer: its bridge gets the message, no
+        // model runs here.
+        let (connected, agents): (Vec<Value>, Vec<Value>) =
+            agents.into_iter().partition(crate::connected::is_connected);
+        if !connected.is_empty() {
+            let reply_to = load_reply_reference(&ctx.db, &input.message_id).await?;
+            for agent in &connected {
+                if let Err(error) =
+                    crate::connected::on_room_message(ctx, agent, &input, reply_to.as_ref()).await
+                {
+                    tracing::error!(%error, agent = %agent["id"], "[weldagent/room] handing the message to the connected agent failed");
+                }
+            }
+        }
+        if agents.is_empty() {
+            return Ok(());
         }
         let recent = load_room_context(
             &ctx.db,
@@ -315,7 +338,10 @@ pub async fn describe_room(db: &PgPool, channel_id: &str) -> Result<String, DbEr
 }
 
 /// The quote shown above an agent's reply: the message it answers.
-async fn load_reply_reference(db: &PgPool, message_id: &str) -> Result<Option<Value>, DbErr> {
+pub(crate) async fn load_reply_reference(
+    db: &PgPool,
+    message_id: &str,
+) -> Result<Option<Value>, DbErr> {
     let target: Option<(
         String,
         String,
@@ -357,7 +383,7 @@ async fn load_reply_reference(db: &PgPool, message_id: &str) -> Result<Option<Va
 
 /// What the agent reads before the message it answers: the thread it was asked
 /// in (its opening message included), or else the room's main conversation.
-async fn load_room_context(
+pub(crate) async fn load_room_context(
     db: &PgPool,
     channel_id: &str,
     exclude_message_id: &str,
@@ -412,10 +438,20 @@ async fn load_room_context(
 }
 
 /// An agent's identity in a room.
-struct RoomAgent<'a> {
+pub(crate) struct RoomAgent<'a> {
     id: &'a str,
     name: &'a str,
     icon: Option<&'a str>,
+}
+
+impl<'a> RoomAgent<'a> {
+    pub(crate) fn of(agent: &'a Value) -> Self {
+        Self {
+            id: agent["id"].as_str().unwrap_or_default(),
+            name: agent["name"].as_str().unwrap_or("Agent"),
+            icon: agent["icon"].as_str(),
+        }
+    }
 }
 
 /// `postAgentChatMessage`: insert a WeldChat message authored by an agent, move
@@ -423,7 +459,7 @@ struct RoomAgent<'a> {
 /// unread counters; people it mentions (and whoever asked) are pinged and
 /// notified ([`notify_mentioned_people`]). Returns the message id.
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)] // the steps of one post, in TypeScript's order
-async fn post_agent_message(
+pub(crate) async fn post_agent_message(
     db: &PgPool,
     notifier: &Notifier,
     org_id: &str,
@@ -670,7 +706,7 @@ fn agent_post_notification(
 
 /// Show "<agent> is working…" in the room while a background turn runs. It
 /// rides the room's typing event (`agt_*` ids tell clients it is an agent).
-async fn typing(
+pub(crate) async fn typing(
     realtime: Option<&Arc<dyn DynRealtimePublisher>>,
     channel_id: &str,
     agent: &RoomAgent<'_>,
@@ -732,11 +768,7 @@ async fn reply_as_agent(
 ) -> Result<(), DbErr> {
     let db = &ctx.db;
     let agent_id = agent["id"].as_str().unwrap_or_default();
-    let who = RoomAgent {
-        id: agent_id,
-        name: agent["name"].as_str().unwrap_or("Agent"),
-        icon: agent["icon"].as_str(),
-    };
+    let who = RoomAgent::of(agent);
     let run_id = create_agent_run(
         db,
         agent_id,
@@ -983,6 +1015,7 @@ async fn dispatch_next_hop(
             max_hops: input.max_hops,
             reply_policy: input.reply_policy.clone(),
             parent_id: input.parent_id.clone(),
+            from_api: false,
         },
     )
     .await;
@@ -1008,11 +1041,7 @@ pub async fn post_agent_text(
     content: &str,
     hop: u32,
 ) -> Result<String, DbErr> {
-    let who = RoomAgent {
-        id: agent["id"].as_str().unwrap_or_default(),
-        name: agent["name"].as_str().unwrap_or("Agent"),
-        icon: agent["icon"].as_str(),
-    };
+    let who = RoomAgent::of(agent);
     post_agent_message(
         db,
         notifier,
@@ -1091,6 +1120,7 @@ impl Job for WeldAgentJob {
                         payload["channelId"].as_str().unwrap_or_default(),
                         payload["messageId"].as_str().unwrap_or_default(),
                         payload["messageContent"].as_str().unwrap_or_default(),
+                        payload["fromApi"].as_bool().unwrap_or_default(),
                     )
                     .await
                     .map_err(|e| JobError::Failed(e.to_string()))

@@ -20,6 +20,11 @@ import { useAgentForm } from './use-agent-form';
 export const SETTINGS_TABS = ['general', 'access', 'team', 'routines', 'knowledge', 'activity'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
+/** A connected agent has no grants, team, routines or knowledge here: it works on its owner's computer. */
+export function settingsTabsOf(agent: { connected?: boolean }): readonly SettingsTab[] {
+  return agent.connected ? ['general', 'activity'] : SETTINGS_TABS;
+}
+
 interface AgentSettingsSheetProps {
   agent: AgentWithRuns;
   open: boolean;
@@ -32,7 +37,7 @@ interface AgentSettingsSheetProps {
  * The tab row of the sheet. On a narrow screen it scrolls sideways: a fade on
  * the edge says there are more tabs, and the open tab is kept in view.
  */
-function SettingsTabList({ tab }: Readonly<{ tab: SettingsTab }>) {
+function SettingsTabList({ tab, tabs }: Readonly<{ tab: SettingsTab; tabs: readonly SettingsTab[] }>) {
   const t = getTranslations('common').agents.detail.settings;
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState({ left: false, right: false });
@@ -69,7 +74,7 @@ function SettingsTabList({ tab }: Readonly<{ tab: SettingsTab }>) {
         className="overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <TabsList className="h-11 w-full min-w-max justify-start gap-4 rounded-none bg-transparent p-0">
-          {SETTINGS_TABS.map((key) => (
+          {tabs.map((key) => (
             <TabsTrigger
               key={key}
               value={key}
@@ -127,7 +132,7 @@ export function AgentSettingsSheet({ agent, open, onOpenChange, tab, onTabChange
           onValueChange={(value) => onTabChange(value as SettingsTab)}
           className="flex min-h-0 flex-1 flex-col gap-0"
         >
-          <SettingsTabList tab={tab} />
+          <SettingsTabList tab={tab} tabs={settingsTabsOf(agent)} />
 
           <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6">
             <TabsContent value="general" className="mt-0">

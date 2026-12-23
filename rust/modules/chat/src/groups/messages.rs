@@ -244,6 +244,7 @@ fn message_input(data: &Map<String, Value>, poll: Option<Value>) -> PostInput {
         poll,
         reply_to_id: text("replyToId"),
         reply_mention: data.get("replyMention").and_then(Value::as_bool),
+        from_api: false,
     }
 }
 

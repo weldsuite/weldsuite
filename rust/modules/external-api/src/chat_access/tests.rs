@@ -513,6 +513,7 @@ fn app(db: &PgPool) -> Router {
         collab: None,
         http: None,
         record_chats: None,
+        agent_bridge: None,
     };
     let db = db.clone();
     crate::chat::routes(Router::new())

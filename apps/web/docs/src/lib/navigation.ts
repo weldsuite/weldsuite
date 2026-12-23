@@ -451,6 +451,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Overview', href: '/weldagent' },
           { title: 'Chat with WeldAgent', href: '/weldagent/chat-with-weldagent' },
           { title: 'Create an agent', href: '/weldagent/create-an-agent' },
+          { title: 'Connect Claude Code', href: '/weldagent/connect-claude-code' },
           { title: 'Access and team', href: '/weldagent/access-and-team' },
           { title: 'Routines and events', href: '/weldagent/routines' },
         ],

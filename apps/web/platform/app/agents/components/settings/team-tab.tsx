@@ -17,6 +17,7 @@ import {
 } from '@/hooks/queries/use-agent-queries';
 import { useAllTeamMembers } from '@/hooks/queries/use-team-queries';
 import { errorMessage } from '../chat/labels';
+import { runsHere } from '../agent-state';
 import { SettingsSection } from './general-tab';
 
 const VISIBILITY_ICONS: Record<WorkspaceAgentVisibility, LucideIcon> = {
@@ -85,7 +86,7 @@ export function TeamTab({ agent }: Readonly<{ agent: AgentWithRuns }>) {
   const nameOf = (userId: string | null) => people.find((p) => p.value === userId)?.label ?? t.unknownPerson;
 
   const otherAgents = useMemo(
-    () => agents.filter((a) => a.id !== agent.id).map((a) => ({ value: a.id, label: a.name })),
+    () => agents.filter((a) => a.id !== agent.id && runsHere(a)).map((a) => ({ value: a.id, label: a.name })),
     [agents, agent.id],
   );
 

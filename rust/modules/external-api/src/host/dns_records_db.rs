@@ -354,6 +354,7 @@ fn app(db: &PgPool, hetzner: &FakeHetzner) -> Router {
         mail: MailBindings::default(),
         panel: None,
         record_chats: None,
+        agent_bridge: None,
         collab: None,
         http: Some(OutboundHttp(Arc::new(hetzner.clone()))),
     };

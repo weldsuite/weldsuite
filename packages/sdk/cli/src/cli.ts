@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { CliError } from './api.js';
 import { parseArgs, type ParsedArgs } from './args.js';
 import { bold, cyan, error as logError, info } from './log.js';
+import * as agentApprovals from './commands/agent-approvals.js';
+import * as agentConnect from './commands/agent-connect.js';
 import * as appCreate from './commands/create.js';
 import * as appDelete from './commands/delete.js';
 import * as appDeploy from './commands/deploy.js';
@@ -29,6 +31,8 @@ const COMMANDS: Record<string, Command> = {
   login,
   logout,
   whoami,
+  'agent connect': agentConnect,
+  'agent approvals': agentApprovals,
   'app init': appInit,
   'app create': appCreate,
   'app info': appInfo,
@@ -53,6 +57,9 @@ Auth:
   login                 Sign in via browser (device code) and store credentials
   logout                Remove the local login session
   whoami                Show the active identity [--check]
+
+Agent commands:
+  agent connect [dir]   Use Claude Code on this computer from WeldChat, as your own agent
 
 App commands:
   app init [dir]        Scaffold a new WeldSuite app (Vite + React + app-sdk)

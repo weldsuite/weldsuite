@@ -10208,6 +10208,7 @@ dependencies = [
  "weldsuite-desk-domain",
  "weldsuite-events",
  "weldsuite-flow-domain",
+ "weldsuite-i18n",
  "weldsuite-insights-domain",
  "weldsuite-kit",
  "weldsuite-notifications",

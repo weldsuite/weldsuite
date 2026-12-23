@@ -5,9 +5,14 @@ import {
 } from '@weldsuite/app-api-client/schemas/workspace-agents';
 import { hasAiSettings } from '@/lib/edition';
 
+/** Whether the agent answers here; a connected one works on its owner's computer, in WeldChat only. */
+export function runsHere(agent: { connected?: boolean }): boolean {
+  return !agent.connected;
+}
+
 /** An agent without lasting instructions still runs its setup interview. */
-export function agentNeedsSetup(agent: { systemPrompt?: string | null }): boolean {
-  return !agent.systemPrompt?.trim();
+export function agentNeedsSetup(agent: { systemPrompt?: string | null; connected?: boolean }): boolean {
+  return runsHere(agent) && !agent.systemPrompt?.trim();
 }
 
 /**
@@ -28,6 +33,10 @@ export const BUILTIN_GRANTS = { sandbox: 'computer:use', web: 'browser:use' } as
 export type AgentBadge = 'setup' | 'active' | 'paused' | 'draft';
 
 /** The status an agent shows on its card: an agent without instructions is still being set up. */
-export function agentBadge(agent: { status: 'draft' | 'active' | 'paused'; systemPrompt?: string | null }): AgentBadge {
+export function agentBadge(agent: {
+  status: 'draft' | 'active' | 'paused';
+  systemPrompt?: string | null;
+  connected?: boolean;
+}): AgentBadge {
   return agentNeedsSetup(agent) ? 'setup' : agent.status;
 }

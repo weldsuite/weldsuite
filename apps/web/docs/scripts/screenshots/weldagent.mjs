@@ -1,4 +1,6 @@
-// WeldAgent: workspace agents (weldagent/index.md, weldagent/create-an-agent.md).
+// WeldAgent: workspace agents (weldagent/index.md,
+// weldagent/create-an-agent.md, weldagent/connect-claude-code.md).
+import { euRuntimeConfig } from '../eu-config.mjs'
 import { daysAgo, fixtures, hoursAgo, minutesAgo, moduleShot } from './shot.mjs'
 
 const agent = (n, name, icon, description, status, prompt, extra = {}) => ({
@@ -121,7 +123,23 @@ export const mockRoutes = fixtures([
   ['GET /api/weldagent/routines', () => ({ data: [] })],
 ])
 
+// On weldsuite.eu the sign-in command is plain `weld login`; a server at another
+// address, as this preview is, is named in it.
+const onWeldsuiteEu = async (page, env) => {
+  await mockRoutes(page, env)
+  await page.route('**/config.json', (route) =>
+    route.fulfill({ json: { ...euRuntimeConfig, env: { VITE_EXTERNAL_API_URL: 'https://api.weldsuite.eu' } } }),
+  )
+}
+
 export default [
   moduleShot('weldagent-agents.png', '/agents', 'text=Ticket triage', { mockRoutes }),
   moduleShot('weldagent-setup-chat.png', '/agents/agt_8', 'text=Which tickets are urgent?', { mockRoutes }),
+  moduleShot('weldagent-connect-claude-code.png', '/agents', 'text=Ticket triage', {
+    mockRoutes: onWeldsuiteEu,
+    steps: async (page) => {
+      await page.getByRole('button', { name: 'Connect Claude Code' }).click()
+      await page.getByRole('dialog').waitFor()
+    },
+  }),
 ]

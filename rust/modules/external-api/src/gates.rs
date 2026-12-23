@@ -18,6 +18,7 @@ use crate::session::{ApiSession, unauthorized};
 /// `/v1` objects whose first-party name differs (`EXTERNAL_OBJECT_MODULES`).
 fn aliased_module(object: &str) -> Option<&'static str> {
     match object {
+        "agent-bridge" => Some("agent"),
         "knowledge-pages" | "knowledge-spaces" => Some("know"),
         // WeldDesk's BI connector: the OData feed of helpdesk tables.
         "odata" => Some("desk"),

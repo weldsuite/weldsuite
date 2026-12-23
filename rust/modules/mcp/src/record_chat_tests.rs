@@ -61,6 +61,7 @@ fn server(chat: &FakeChat) -> McpState {
         mail: MailBindings::default(),
         panel: None,
         record_chats: Some(Router::new().fallback(answer).with_state(chat.clone())),
+        agent_bridge: None,
         collab: None,
         http: None,
     };

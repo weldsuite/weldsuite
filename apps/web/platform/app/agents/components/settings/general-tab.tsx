@@ -29,6 +29,7 @@ import { cn } from '@/lib/utils';
 import { getTranslations } from '@/lib/i18n';
 import { useRouter } from '@/lib/router';
 import { useAgents, useDeleteAgent, type AgentWithRuns } from '@/hooks/queries/use-agent-queries';
+import { runsHere } from '../agent-state';
 import { errorMessage } from '../chat/labels';
 import type { AgentForm } from './use-agent-form';
 
@@ -151,43 +152,47 @@ export function GeneralTab({ agent, form }: Readonly<{ agent: AgentWithRuns; for
         </div>
       </SettingsSection>
 
-      <SettingsSection title={t.model} description={t.modelHint}>
-        {/* Laid out by its own width, not the window's: in the agent panel,
-            three cards are too narrow for "Mistral · processed in the EU". */}
-        <div className="@container">
-          <div className="grid gap-2 @2xl:grid-cols-3" role="radiogroup" aria-label={t.model}>
-            {pickerModels.map(({ model, label, description, ai }) => {
-              const selected = values.modelId === model;
-              return (
-                <button
-                  key={model}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => set('modelId', model)}
-                  className={cn(
-                    'rounded-xl border p-3 text-left transition-colors',
-                    selected ? 'border-foreground bg-accent/60' : 'hover:border-foreground/25',
-                  )}
-                >
-                  <span className="block text-sm font-medium">{label}</span>
-                  {description && <span className="mt-0.5 block text-xs text-muted-foreground">{description}</span>}
-                  {ai && <AiMetaBadge ai={ai} className="mt-2" />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </SettingsSection>
+      {runsHere(agent) && (
+        <>
+          <SettingsSection title={t.model} description={t.modelHint}>
+            {/* Laid out by its own width, not the window's: in the agent panel,
+                three cards are too narrow for "Mistral · processed in the EU". */}
+            <div className="@container">
+              <div className="grid gap-2 @2xl:grid-cols-3" role="radiogroup" aria-label={t.model}>
+                {pickerModels.map(({ model, label, description, ai }) => {
+                  const selected = values.modelId === model;
+                  return (
+                    <button
+                      key={model}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => set('modelId', model)}
+                      className={cn(
+                        'rounded-xl border p-3 text-left transition-colors',
+                        selected ? 'border-foreground bg-accent/60' : 'hover:border-foreground/25',
+                      )}
+                    >
+                      <span className="block text-sm font-medium">{label}</span>
+                      {description && <span className="mt-0.5 block text-xs text-muted-foreground">{description}</span>}
+                      {ai && <AiMetaBadge ai={ai} className="mt-2" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </SettingsSection>
 
-      <SettingsSection title={t.instructions} description={t.instructionsHint}>
-        <Textarea
-          className="min-h-[220px] font-mono text-[13px] leading-relaxed"
-          value={values.systemPrompt}
-          placeholder={t.instructionsPlaceholder}
-          onChange={(e) => set('systemPrompt', e.target.value)}
-        />
-      </SettingsSection>
+          <SettingsSection title={t.instructions} description={t.instructionsHint}>
+            <Textarea
+              className="min-h-[220px] font-mono text-[13px] leading-relaxed"
+              value={values.systemPrompt}
+              placeholder={t.instructionsPlaceholder}
+              onChange={(e) => set('systemPrompt', e.target.value)}
+            />
+          </SettingsSection>
+        </>
+      )}
 
       <DeleteAgent agent={agent} />
     </div>

@@ -105,7 +105,7 @@ where
         )
         .route(
             "/{entity_type}/{entity_id}/messages",
-            post(send).route_layer(gate.require(["messages:create"])),
+            post(send_from_api).route_layer(gate.require(["messages:create"])),
         )
 }
 
@@ -1037,6 +1037,7 @@ fn read_send(issues: &mut Issues, body: &Map<String, Value>) -> PostInput {
         poll,
         reply_to_id: None,
         reply_mention: None,
+        from_api: false,
     }
 }
 
@@ -1142,12 +1143,35 @@ async fn add_mentioned_agents(
 async fn send(
     State(state): State<ChatState>,
     caller: Caller,
-    Path((entity_type, entity_id)): Path<(String, String)>,
+    path: Path<(String, String)>,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let input = match validate(&headers, &body, read_send) {
-        Ok(input) => input,
+    send_message(&state, &caller, path, &headers, &body, false).await
+}
+
+/// [`send`] for the public API and the MCP server ([`v1_router`]): the
+/// message says it did not come from WeldChat ([`PostInput::from_api`]).
+async fn send_from_api(
+    State(state): State<ChatState>,
+    caller: Caller,
+    path: Path<(String, String)>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    send_message(&state, &caller, path, &headers, &body, true).await
+}
+
+async fn send_message(
+    state: &ChatState,
+    caller: &Caller,
+    Path((entity_type, entity_id)): Path<(String, String)>,
+    headers: &HeaderMap,
+    body: &Bytes,
+    from_api: bool,
+) -> Response {
+    let input = match validate(headers, body, read_send) {
+        Ok(input) => PostInput { from_api, ..input },
         Err(error) => return error.respond(""),
     };
     let org = match caller.org() {
@@ -1156,7 +1180,7 @@ async fn send(
     };
     let mut channel_id: Option<String> = None;
     let result: ChatResult<Response> = async {
-        let provider = resolve_access(&caller, &entity_type, &entity_id).await?;
+        let provider = resolve_access(caller, &entity_type, &entity_id).await?;
         let can = caller.context_can();
         if !can_post_in_record_chat(provider, &caller.db, &caller.user_id, &entity_id, &can).await?
         {
@@ -1164,11 +1188,11 @@ async fn send(
                 "You may read this chat but not write in it",
             ));
         }
-        let got = get_or_create(&caller, provider, &entity_id).await?;
+        let got = get_or_create(caller, provider, &entity_id).await?;
         let id = got.channel["id"].as_str().unwrap_or_default().to_owned();
         channel_id = Some(id.clone());
-        add_mentioned_agents(&caller, &state, &id, &input).await?;
-        let message = match post_chat_message(&caller, &state, &org, &id, input).await {
+        add_mentioned_agents(caller, state, &id, &input).await?;
+        let message = match post_chat_message(caller, state, &org, &id, input).await {
             Ok(message) => message,
             Err(PostError::Feature(404, _)) => {
                 return Err(ChatError::not_found("Channel", channel_id.as_deref()));
@@ -1179,7 +1203,7 @@ async fn send(
         };
         let name = got.channel["name"].as_str().unwrap_or_default().to_owned();
         announce_new_followers(
-            &Caller::realtime(&state),
+            &Caller::realtime(state),
             &org,
             &id,
             &name,
@@ -1187,7 +1211,7 @@ async fn send(
         )
         .await;
         if got.created {
-            publish_channel_event(&state, &caller, CHAT_CHANNEL_CREATED, &got.channel);
+            publish_channel_event(state, caller, CHAT_CHANNEL_CREATED, &got.channel);
         }
         Ok(Created(
             json!({ "channel": got.channel, "message": message, "createdChannel": got.created }),

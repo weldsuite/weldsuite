@@ -80,6 +80,7 @@ The **Sandbox** (a private computer that runs scripts) and **Web** (search and b
 | --- | --- |
 | [Chat with WeldAgent](/weldagent/chat-with-weldagent) | The WeldAgent chat, your chat with an agent, approvals |
 | [Create an agent](/weldagent/create-an-agent) | The setup chat, instructions, model, skills and memory |
+| [Connect Claude Code](/weldagent/connect-claude-code) | Use Claude Code on your own computer from WeldChat |
 | [Access and team](/weldagent/access-and-team) | What an agent may touch, its owner, who can use it, sub-agents |
 | [Routines and events](/weldagent/routines) | Schedules, event triggers, activate and pause, run history |
 

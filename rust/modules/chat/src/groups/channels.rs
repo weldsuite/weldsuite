@@ -1095,6 +1095,7 @@ fn read_send(issues: &mut Issues, body: &Map<String, Value>) -> PostInput {
         poll,
         reply_to_id,
         reply_mention,
+        from_api: false,
     }
 }
 

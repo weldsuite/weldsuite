@@ -30,6 +30,7 @@ macro_rules! scope {
     };
 }
 
+mod agent_bridge;
 mod analytics;
 mod app_storage;
 mod audit_logs;
@@ -129,6 +130,10 @@ pub struct ExternalApiState {
     /// (`weldsuite_chat::record_chats_v1_router`), which the server hands
     /// over where WeldChat is served. `None` answers 503.
     pub record_chats: Option<Router>,
+    /// What a connected agent's bridge calls, for `/v1/agent-bridge`
+    /// (`weldsuite_agent::bridge_router`), which the server hands over where
+    /// WeldAgent is served. `None` answers 503.
+    pub agent_bridge: Option<Router>,
     /// The collab-rooms service: a WeldKnow page's live room is reset when
     /// `/v1` replaces the page's content (ADR KNOW-005). `None` without it.
     pub collab: Option<Arc<dyn weldsuite_ports::CollabRooms>>,
@@ -153,6 +158,7 @@ impl std::fmt::Debug for ExternalApiState {
             .field("cache", &self.cache.is_some())
             .field("panel", &self.panel.is_some())
             .field("record_chats", &self.record_chats.is_some())
+            .field("agent_bridge", &self.agent_bridge.is_some())
             .field("collab", &self.collab.is_some())
             .field("http", &self.http.is_some())
             .finish_non_exhaustive()
@@ -249,6 +255,11 @@ where
     };
     let router = if mounts("chat") {
         record_chats::routes(chat::routes(router))
+    } else {
+        router
+    };
+    let router = if mounts("agent") {
+        agent_bridge::routes(router)
     } else {
         router
     };

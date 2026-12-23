@@ -846,6 +846,7 @@ fn handlers(
                             sandboxes: services.sandboxes.clone(),
                             // Push for what the tools notify.
                             push_http: crate::routes::shared_outbound(),
+                            ..weldsuite_agent::run::RunEnv::default()
                         },
                     ),
                 };
