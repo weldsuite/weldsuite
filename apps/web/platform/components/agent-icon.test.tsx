@@ -23,6 +23,13 @@ describe('AgentIcon', () => {
     expect(container.querySelector('img')).toHaveAttribute('src', 'https://cdn.test/agent.png');
   });
 
+  it("draws the Claude logo of a connected agent, not its name", () => {
+    const { container } = render(<AgentIcon icon="Claude" className="size-3" />);
+    expect(container.querySelector('svg path[d^="m4.7144 15.9555"]')).toBeInTheDocument();
+    expect(container.querySelector('svg')).toHaveClass('size-3');
+    expect(container).toHaveTextContent('');
+  });
+
   it('is a robot without an icon, or with one nobody knows', () => {
     const { container, rerender } = render(<AgentIcon icon={null} />);
     expect(container.querySelector('svg.lucide-bot')).toBeInTheDocument();

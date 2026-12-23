@@ -18,6 +18,11 @@ describe('classifyAgentIcon', () => {
     expect(classifyAgentIcon('https://example.com/icon.png')).toBe('image');
   });
 
+  it("knows a connected agent's Claude logo", () => {
+    expect(classifyAgentIcon('Claude')).toBe('claude');
+    expect(classifyAgentIcon('Claude Code')).toBe('fallback');
+  });
+
   it('treats an empty icon as the default', () => {
     expect(classifyAgentIcon(null)).toBe('empty');
     expect(classifyAgentIcon('   ')).toBe('empty');

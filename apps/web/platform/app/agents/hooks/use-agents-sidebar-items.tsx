@@ -4,6 +4,7 @@ import type { MenuGroupProps, MenuItemProps } from '@/components/app-sidebar-lay
 import { useAgents } from '@/hooks/queries/use-agent-queries';
 import { WeldAgentIcon } from '@weldsuite/ui/components/weldagent-icon';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
+import { ClaudeLogo } from '@/components/claude-logo';
 import { classifyAgentIcon } from '@/lib/agent-icon';
 import { getTranslations } from '@/lib/i18n';
 import { useCan } from '@weldsuite/permissions/react';
@@ -53,6 +54,7 @@ export function makeAgentIcon(agent: { id: string; name: string; icon?: string |
         </span>
       );
     }
+    if (kind === 'claude') return <ClaudeLogo className={slot} />;
     const fallbackIcon = <WeldAgentIcon className={`${slot} ${colorClass}`} />;
     if (kind === 'lucide' && agent.icon && !agent.isSystem) {
       return (
