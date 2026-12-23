@@ -330,8 +330,8 @@ struct AgentAvatar: View {
 
     var body: some View {
         Group {
-            if let icon, !icon.isEmpty {
-                Text(icon).font(.system(size: size * 0.45))
+            if let emoji = ChannelRules.agentEmoji(icon) {
+                Text(emoji).font(.system(size: size * 0.45))
             } else {
                 Image(systemName: "cpu").font(.system(size: size * 0.45)).foregroundStyle(Tokens.Palette.mutedForeground)
             }

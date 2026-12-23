@@ -26,7 +26,7 @@ import {
   SelectTrigger,
 } from '@weldsuite/ui/components/select';
 import { ScrollArea } from '@weldsuite/ui/components/scroll-area';
-import { MemberAvatar } from '@/components/member-avatar';
+import { AuthorAvatar } from '@/components/author-avatar';
 import { FilterMemberAvatar } from './filter-member-avatar';
 import { filterMembers } from '../lib/filter-members';
 import { Badge } from '@weldsuite/ui/components/badge';
@@ -456,10 +456,8 @@ export function ChatFiltersPanel({ embedded = false }: { embedded?: boolean } = 
             >
               <div className="flex-1 min-w-0 flex items-start gap-3">
                 <div className="relative flex-shrink-0 mt-0.5">
-                  <MemberAvatar
-                    userId={msg.authorId}
-                    name={msg.authorName}
-                    picture={msg.authorAvatar}
+                  <AuthorAvatar
+                    author={msg}
                     className="h-6 w-6"
                     fallbackClassName="text-[10px]"
                   />

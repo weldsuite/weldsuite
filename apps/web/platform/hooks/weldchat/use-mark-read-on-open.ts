@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMarkChannelAsRead } from '@/hooks/queries/use-weldchat-queries';
 import { mergeUnreadMarker, type UnreadMarker } from '@/app/weldchat/lib/unread-divider';
+import { useReadWhileOpen } from './use-read-while-open';
 
 /**
  * Marks a channel (or DM) read when it opens, and returns where this visit's
@@ -9,7 +10,7 @@ import { mergeUnreadMarker, type UnreadMarker } from '@/app/weldchat/lib/unread-
  * does not move the line.
  */
 export function useMarkReadOnOpen(channelId: string | null | undefined): UnreadMarker | null {
-  const { mutateAsync: markAsRead } = useMarkChannelAsRead();
+  const { mutateAsync: markAsRead, mutate: markAsReadAgain } = useMarkChannelAsRead();
   const [marker, setMarker] = useState<UnreadMarker | null | undefined>(undefined);
   // The channel on screen now, so an answer for one the user already left is dropped.
   const shownRef = useRef(channelId);
@@ -35,6 +36,10 @@ export function useMarkReadOnOpen(channelId: string | null | undefined): UnreadM
         // Marking read is best effort; without an answer there is simply no line.
       });
   }, [channelId, markAsRead]);
+
+  useReadWhileOpen(channelId, () => {
+    if (channelId) markAsReadAgain(channelId);
+  });
 
   return marker && marker.channelId === channelId ? marker : null;
 }

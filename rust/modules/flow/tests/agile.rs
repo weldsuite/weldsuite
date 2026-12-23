@@ -1,7 +1,7 @@
 //! Agile delivery in WeldFlow (ADRs FLOW-023 and FLOW-024) through the flow
 //! routers: the delivery settings, the sprint lifecycle (start, complete with
-//! carry-over, the report), epics and features, and sprint retro cards. The
-//! routers run with the permission gate, the session and tenant layers a
+//! carry-over, the report), epics and features, and sprint retro cards; and
+//! what may write a project's budget (FLOW-012). The routers run with the permission gate, the session and tenant layers a
 //! request carries in the server, and a recording event bus.
 //!
 //! The permission checks run without a database. The rest runs on the real
@@ -1098,4 +1098,173 @@ async fn retro_cards_belong_to_their_sprint() {
         )
         .await;
     assert_eq!(ids(&body), [card]);
+}
+
+// ── The project budget ──────────────────────────────────────────────────────
+
+impl Fx {
+    /// The stored budget: amount, hours and currency.
+    async fn budget(&self, project: &str) -> (Option<String>, Option<String>, Option<String>) {
+        sqlx::query_as(
+            "select budgeted_amount::text, budgeted_hours::text, budget_currency \
+             from projects where id = $1",
+        )
+        .bind(project)
+        .fetch_one(&self.db)
+        .await
+        .expect("budget")
+    }
+
+    async fn request(&self, key: &str, cost: Option<&str>) -> String {
+        let id = self.id(key);
+        sqlx::query(
+            "insert into project_requests (id, number, title, status, estimated_cost, requested_by, created_by) \
+             values ($1, (select coalesce(max(number), 0) + 1 from project_requests), 'Portal', \
+             'approved', $2::numeric, $3, $3)",
+        )
+        .bind(&id)
+        .bind(cost)
+        .bind(USER)
+        .execute(&self.db)
+        .await
+        .expect("request");
+        id
+    }
+}
+
+fn budget(amount: &str, hours: &str) -> (Option<String>, Option<String>, Option<String>) {
+    (
+        Some(amount.to_owned()),
+        Some(hours.to_owned()),
+        Some("EUR".to_owned()),
+    )
+}
+
+#[tokio::test]
+async fn an_agreed_budget_moves_only_through_an_approved_change() {
+    let Some(db) = tenant() else { return };
+    let fx = Fx::new(&db);
+    let h = harness(db.clone(), ALL);
+    let project = fx.project("prj_bud").await;
+    let path = format!("/api/projects/{project}");
+
+    // Without a baseline the budget is free.
+    let set = json!({ "budgetedAmount": 12_000, "budgetedHours": 300, "budgetCurrency": "EUR" });
+    let (status, body) = h.call("PATCH", &path, Some(set)).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    sqlx::query(
+        "insert into project_baselines (id, project_id, version, snapshot, created_by) \
+         values ($1, $2, 1, $3, $4)",
+    )
+    .bind(fx.id("bsl_bud"))
+    .bind(&project)
+    .bind(
+        json!({ "milestones": [], "deliverables": [], "budgetedAmount": "12000.00",
+        "budgetedHours": "300.00", "budgetCurrency": "EUR" }),
+    )
+    .bind(USER)
+    .execute(&db)
+    .await
+    .expect("baseline");
+
+    for data in [
+        json!({ "budgetedAmount": 15_000 }),
+        json!({ "budgetedHours": null }),
+        json!({ "budgetCurrency": "USD" }),
+    ] {
+        let (status, body) = h.call("PATCH", &path, Some(data.clone())).await;
+        assert_eq!(status, StatusCode::CONFLICT, "{data}: {body}");
+    }
+    let (status, body) = h
+        .call(
+            "PATCH",
+            &path,
+            Some(json!({ "name": "Renamed", "budgetedAmount": "12000" })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(fx.budget(&project).await, budget("12000.00", "300.00"));
+
+    // An approved change moves the hours, and the next baseline holds them.
+    let (status, body) = h
+        .call(
+            "POST",
+            "/api/project-changes",
+            Some(
+                json!({ "projectId": project, "title": "More testing", "costDelta": 500,
+                "planChanges": { "budgetedHoursDelta": 40 } }),
+            ),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    let change = body["data"]["id"].as_str().expect("change id").to_owned();
+    sqlx::query("update project_change_requests set status = 'awaiting_approval' where id = $1")
+        .bind(&change)
+        .execute(&db)
+        .await
+        .expect("submitted");
+    let applied = weldsuite_flow_domain::changes::apply_approved_change(
+        &db,
+        &change,
+        Some(USER),
+        1_800_000_000_000,
+    )
+    .await
+    .expect("applied");
+    assert!(applied.applied);
+    assert_eq!(fx.budget(&project).await, budget("12500.00", "340.00"));
+    let baseline = applied.baseline.expect("the next baseline");
+    assert_eq!(baseline["version"], 2);
+    assert_eq!(baseline["snapshot"]["budgetedHours"], "340.00");
+}
+
+#[tokio::test]
+async fn a_converted_request_fills_in_the_budget() {
+    let Some(db) = tenant() else { return };
+    let fx = Fx::new(&db);
+    let mut permissions = ALL.to_vec();
+    permissions.extend(["portfolio:read", "portfolio:manage"]);
+    let h = harness(db.clone(), &permissions);
+    let convert = async |request: &str, project: &str| {
+        let (status, body) = h
+            .call(
+                "POST",
+                &format!("/api/project-requests/{request}/convert"),
+                Some(json!({ "projectId": project })),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        h.events().await
+    };
+
+    let empty = fx.project("prj_new").await;
+    let events = convert(&fx.request("prq_new", Some("140000")).await, &empty).await;
+    assert_eq!(
+        fx.budget(&empty).await,
+        (Some("140000.00".to_owned()), None, Some("EUR".to_owned()))
+    );
+    assert!(
+        events.contains(&format!("project:updated:{empty}")),
+        "{events:?}"
+    );
+
+    // A project with a budget keeps it, and no estimate fills in nothing.
+    let own = fx.project("prj_own").await;
+    sqlx::query("update projects set budgeted_amount = 5, budget_currency = 'USD' where id = $1")
+        .bind(&own)
+        .execute(&db)
+        .await
+        .expect("own budget");
+    let events = convert(&fx.request("prq_own", Some("140000")).await, &own).await;
+    assert_eq!(
+        fx.budget(&own).await,
+        (Some("5.00".to_owned()), None, Some("USD".to_owned()))
+    );
+    assert!(
+        !events.contains(&format!("project:updated:{own}")),
+        "{events:?}"
+    );
+    let none = fx.project("prj_none").await;
+    convert(&fx.request("prq_none", None).await, &none).await;
+    assert_eq!(fx.budget(&none).await, (None, None, None));
 }

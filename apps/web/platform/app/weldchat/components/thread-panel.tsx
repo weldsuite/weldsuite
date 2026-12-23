@@ -6,6 +6,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { useChatContext } from './chat-context';
 import { useChannel, useDmChannels } from '@/hooks/queries/use-weldchat-queries';
 import type { ChatChannel } from '@/hooks/queries/use-weldchat-queries';
+import { useMarkThreadRead } from '@/hooks/weldchat/use-mark-thread-read';
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
 import { getRecordChatTypeInfo } from '../lib/record-chat-types';
@@ -21,6 +22,7 @@ const THREAD_NAME_KEY = (id: string) => `weldchat:thread-name:${id}`;
 export function ThreadPanel({ channelId, messageId }: Readonly<ThreadPanelProps>) {
   const { t } = useI18n();
   const { closeThread } = useChatContext();
+  useMarkThreadRead(channelId, messageId);
   const { data: channelData } = useChannel(channelId);
   const channel = (channelData?.data ?? channelData) as ChatChannel | undefined;
   const isPrivate = channel?.type === 'private' || channel?.isPrivate;

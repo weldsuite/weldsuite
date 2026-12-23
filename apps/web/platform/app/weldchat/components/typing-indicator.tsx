@@ -74,13 +74,10 @@ export function TypingIndicator({ client }: Readonly<TypingIndicatorProps>) {
       // Lined up with the messages above: the dots under their avatars (the
       // row's padding, its 2px mention border and the 28px avatar column),
       // the text under their text (the same gap).
-      className="bg-background flex h-6 items-center gap-2 pb-1.5 pl-[10px] pr-4 text-xs text-muted-foreground md:gap-3 md:pl-[18px]"
-      style={{
-        // Discord-style soft shadow above the strip — fades messages
-        // sitting behind into the bg color organically. Uses oklch
-        // --background directly (project theme is oklch, not hsl).
-        boxShadow: '0 -6px 12px 8px var(--background), 0 -10px 18px 4px var(--background)',
-      }}
+      // Messages scrolled behind the strip fade out over the 8px above it. The
+      // strip and its fade are as high as the room under the last message
+      // (MessageList's pb-8), so they never cover the end of the chat.
+      className="bg-background relative flex h-6 items-center gap-2 pb-1.5 pl-[10px] pr-4 text-xs text-muted-foreground before:absolute before:inset-x-0 before:bottom-full before:h-2 before:bg-linear-to-t before:from-background before:to-transparent md:gap-3 md:pl-[18px]"
     >
       <div className="flex w-7 flex-shrink-0 justify-center" aria-hidden="true">
         <span className="flex translate-y-px gap-[3px]">

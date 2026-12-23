@@ -595,4 +595,5 @@ export const apiErrors: Record<string, string> = {
   "Send the image in the \"file\" field.": "Envoyez l'image dans le champ \"file\".",
   "Send the secret access key": "Envoyez la clé d'accès secrète",
   "Sequence": "Séquence",
+  'This budget is agreed in a baseline. Change it with a change request': 'Ce budget est convenu dans une référence. Modifiez-le avec une demande de modification',
 };

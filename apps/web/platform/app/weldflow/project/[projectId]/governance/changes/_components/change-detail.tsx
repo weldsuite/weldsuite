@@ -39,7 +39,7 @@ type Copy = ReturnType<typeof useI18n>['t']['flowApprovals']['changes'];
 type Language = ReturnType<typeof useI18n>['language'];
 type Format = ReturnType<typeof useI18n>['format'];
 
-/** What the change moves once approved, one line each: the go-live, milestones, deliverables and the budget. */
+/** What the change moves once approved, one line each: the go-live, milestones, deliverables, the budget and the budgeted hours. */
 function effectLines(effects: ChangeEffects, copy: Copy['detail'], language: Language, format: Format): string[] {
   const lines: string[] = [];
   if (effects.goLive) lines.push(format(copy.goLive, { date: formatDate(effects.goLive.to, language) }));
@@ -54,6 +54,10 @@ function effectLines(effects: ChangeEffects, copy: Copy['detail'], language: Lan
         to: formatMoney(effects.budget.to ?? '0', effects.budget.currency, language),
       }),
     );
+  }
+  if (effects.hours) {
+    const hours = (value: string | null) => new Intl.NumberFormat(language).format(Number(value ?? 0));
+    lines.push(format(copy.hours, { from: hours(effects.hours.from), to: hours(effects.hours.to) }));
   }
   return lines;
 }
