@@ -11,6 +11,7 @@
 
 import { emailBodyToText, isStepConfigured, type EmailStepPreview } from '@weldsuite/ui/components/workflow-canvas';
 import { formatDuration, getDelaySeconds, type DurationLabels } from './duration';
+import { parseFeedUrl, readFeedSettings } from './feed-settings';
 
 export { formatDuration, getDelaySeconds };
 export type { DurationLabels, DurationUnitLabel } from './duration';
@@ -44,6 +45,10 @@ export interface NodeSummaryLabels {
     afterFails: string;
     /** `After {name} finishes` */
     afterFinishes: string;
+    /** `New in {host}` */
+    feedNew: string;
+    /** `New or changed in {host}` */
+    feedAll: string;
   };
 }
 
@@ -143,6 +148,16 @@ function summarizeIntegrationEvent(trigger: Bag, ctx: TriggerSummaryContext): st
   return provider ? `${provider}: ${event}` : event;
 }
 
+/** `New in status.kvk.nl`. */
+function summarizeFeed(trigger: Bag, ctx: TriggerSummaryContext): string | undefined {
+  const { feedUrl, feedItems } = readFeedSettings(trigger);
+  const url = parseFeedUrl(feedUrl);
+  if (!url) return undefined;
+  const { feedNew, feedAll } = ctx.labels.trigger;
+  const template = feedItems === 'new_and_updated' ? feedAll : feedNew;
+  return template.replace('{host}', url.host);
+}
+
 /**
  * What the trigger node should say under its title, or `undefined` when the
  * trigger is not configured far enough to summarise (the canvas then keeps its
@@ -160,6 +175,8 @@ export function summarizeTrigger(trigger: Bag | undefined, ctx: TriggerSummaryCo
       return summarizeWorkflowComplete(trigger, ctx);
     case 'integration_event':
       return summarizeIntegrationEvent(trigger, ctx);
+    case 'feed':
+      return summarizeFeed(trigger, ctx);
     case 'webhook':
       return ctx.labels.trigger.webhook;
     case 'manual':

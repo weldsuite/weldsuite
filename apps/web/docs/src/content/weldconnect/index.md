@@ -3,7 +3,7 @@ title: WeldConnect
 description: Automate work across WeldSuite and connected apps with workflows, triggers, steps and run history.
 ---
 
-WeldConnect automates work across WeldSuite and the apps you connect. A workflow starts from a **trigger** (a record changes, a schedule fires, a webhook is called, another workflow finishes) and then runs its **steps** one after the other. {% .lead %}
+WeldConnect automates work across WeldSuite and the apps you connect. A workflow starts from a **trigger** (a record changes, a schedule fires, a feed has news, a webhook is called, another workflow finishes) and then runs its **steps** one after the other. {% .lead %}
 
 {% figure src="/images/help/weldconnect-editor-overview.png" alt="WeldConnect workflow editor: a Lead created trigger, a task step, a Hot lead? condition with If true and If false branches, and the Test, Pause and Publish changes buttons" caption="A workflow in the editor: the trigger at the top, then its steps, with a condition that splits into If true and If false." /%}
 
@@ -11,7 +11,7 @@ WeldConnect automates work across WeldSuite and the apps you connect. A workflow
 
 {% quick-link title="Create a workflow" icon="installation" href="/weldconnect/create-workflow" description="Build, test and publish your first workflow." /%}
 
-{% quick-link title="Triggers" icon="presets" href="/weldconnect/triggers" description="Record events, schedules, webhooks and chained workflows." /%}
+{% quick-link title="Triggers" icon="presets" href="/weldconnect/triggers" description="Record events, schedules, feeds, webhooks and chained workflows." /%}
 
 {% quick-link title="Logic steps" icon="plugins" href="/weldconnect/logic-steps" description="Conditions, loops, delays and approvals." /%}
 
@@ -24,7 +24,7 @@ WeldConnect automates work across WeldSuite and the apps you connect. A workflow
 ## What you can do
 
 - **Workflows**: build automations in a visual editor, test them, then publish.
-- **Triggers**: start a run when a record is created or changed, on a schedule, from a webhook call, or after another workflow finishes. See [Triggers](/weldconnect/triggers).
+- **Triggers**: start a run when a record is created or changed, on a schedule, from an RSS or Atom feed, from a webhook call, or after another workflow finishes. See [Triggers](/weldconnect/triggers).
 - **WeldSuite steps**: create companies, contacts, leads, deals and tasks, move deals, log activities, post to WeldChat, notify teammates, send email and call any API. See [WeldSuite steps](/weldconnect/weldsuite-steps).
 - **Logic**: branch with conditions, repeat steps for each item in a list, wait, and pause for an approval. See [Logic steps](/weldconnect/logic-steps).
 - **AI**: generate text or classify it inside a run, with a credit limit per run. See [AI steps](/weldconnect/ai-steps).
@@ -55,7 +55,7 @@ Build workflows that the whole team relies on from an account that stays in the 
 
 Open **Templates** in the WeldConnect sidebar to start from a ready-made workflow instead of a blank one. The gallery has two groups:
 
-- **Starter templates**: ready-made workflows for common jobs, such as following up on new leads, celebrating won deals in WeldChat, a weekly AI kickoff email or alerting you when a workflow fails.
+- **Starter templates**: ready-made workflows for common jobs, such as following up on new leads, celebrating won deals in WeldChat, a weekly AI kickoff email, turning a supplier's required changes into tasks or alerting you when a workflow fails.
 - **Your templates**: workflows your team saved with **Save as template** on a workflow's **Settings** page.
 
 Each template shows whether it is ready to use or how many fields you still need to fill in, and which app connections it needs (for example Slack or Google Sheets). **Use template** creates a draft workflow and opens it in the editor; fill in the steps marked as needing setup, then publish it as described in [Create a workflow](/weldconnect/create-workflow).

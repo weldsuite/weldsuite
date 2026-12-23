@@ -223,6 +223,8 @@ export const apiErrors: Record<string, string> = {
   "Failed to generate Voice token": "Impossible de générer le token Voice",
   "Failed to generate upload URL": "Impossible de générer l'URL de téléversement",
   "Failed to generate workflow": "Impossible de générer le workflow",
+  "Failed to preview the feed": "Impossible de vérifier le flux",
+  "Failed to list workflow feeds": "Impossible de charger les flux du workflow",
   "Failed to get GitHub connection": "Impossible de récupérer la connexion GitHub",
   "Failed to get active call": "Impossible de récupérer l'appel en cours",
   "Failed to get active session": "Impossible de récupérer la session active",

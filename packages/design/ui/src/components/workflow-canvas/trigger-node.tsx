@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { memo, useState } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
-import { Zap, Calendar, Webhook, MousePointerClick, GitMerge, Plus, Plug, Code } from 'lucide-react';
+import { Zap, Calendar, Webhook, MousePointerClick, GitMerge, Plus, Plug, Code, Rss } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { fillTemplate } from '../../lib/ui-text';
 import { useUiLabels } from '../../providers/ui-labels-provider';
@@ -19,6 +19,7 @@ const triggerIcons: Record<string, React.ElementType> = {
   webhook: Webhook,
   manual: MousePointerClick,
   api: Code,
+  feed: Rss,
 };
 
 // Labels injected via node data; `UiLabels.workflowCanvas.triggerNode` fills the rest.
@@ -35,6 +36,7 @@ interface TriggerNodeLabels {
     sequenceAdded?: string;
     integrationEvent?: string;
     apiTriggered?: string;
+    feed?: string;
   };
 }
 
@@ -107,6 +109,8 @@ function TriggerNodeComponent({ data, selected }: NodeProps) {
         return desc?.manuallyTriggered ?? text.manuallyTriggered;
       case 'api':
         return desc?.apiTriggered ?? text.apiTriggered;
+      case 'feed':
+        return desc?.feed ?? text.feed;
       default:
         return clickToConfigure;
     }

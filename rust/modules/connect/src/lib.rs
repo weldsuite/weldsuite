@@ -37,6 +37,7 @@ mod dashboard;
 pub mod engine;
 mod entity_workflows;
 mod executions;
+mod feeds;
 mod generate;
 mod github;
 mod js;
@@ -124,6 +125,10 @@ pub struct ConnectState {
     pub master: Option<PgPool>,
     /// Third-party HTTP. A request's `OutboundHttp` (conformance) wins.
     pub http: Option<OutboundHttp>,
+    /// What a feed trigger's address is read with: the workspace chose it, so
+    /// a client that reaches public addresses only. A request's
+    /// `OutboundHttp` (conformance) wins.
+    pub feed_http: Option<OutboundHttp>,
     /// Where runs start (`EXECUTE_WORKFLOW`). A request's
     /// `RequestWorkflowRuns` (conformance) wins.
     pub jobs: Option<Arc<dyn DynJobs>>,
@@ -193,6 +198,7 @@ where
         .nest("/workflow-github", github::workflow_github_routes(gate))
         .nest("/workflow-schedules", schedules::routes(gate))
         .nest("/workflow-templates", templates::routes(gate))
+        .nest("/workflow-triggers/feeds", feeds::routes(gate))
         .nest("/workflow-triggers", triggers::routes(gate))
         .nest("/workflow-variables", variables::routes(gate))
         .nest("/workflow-versions", versions::routes(gate))
@@ -275,6 +281,11 @@ impl Overrides {
     /// Third-party HTTP: the request's (conformance), else the state's.
     pub(crate) fn http(&self, state: &ConnectState) -> Option<OutboundHttp> {
         self.http.clone().or_else(|| state.http.clone())
+    }
+
+    /// What a feed is read with: the request's (conformance), else the state's.
+    pub(crate) fn feed_http(&self, state: &ConnectState) -> Option<OutboundHttp> {
+        self.http.clone().or_else(|| state.feed_http.clone())
     }
 
     /// The master database: the request's (conformance), else the state's.

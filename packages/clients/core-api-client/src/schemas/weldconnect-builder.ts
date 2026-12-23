@@ -10,6 +10,7 @@ export const BUILDER_TRIGGER_TYPES = [
   'entity_event',
   'webhook',
   'workflow_complete',
+  'feed',
 ] as const;
 export type BuilderTriggerType = (typeof BUILDER_TRIGGER_TYPES)[number];
 

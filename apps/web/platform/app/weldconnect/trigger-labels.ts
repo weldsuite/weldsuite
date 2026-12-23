@@ -13,6 +13,7 @@ export function getTriggerLabel(t: Translations, type: string | null | undefined
     case 'webhook': return labels.webhook;
     case 'integration_event': return labels.integrationEvent;
     case 'workflow_complete': return labels.workflowComplete;
+    case 'feed': return labels.feed;
     case 'api': return labels.api;
     case 'manual':
     case null:

@@ -2508,9 +2508,9 @@ async fn bank_feed_due(config: Config) -> Result<(), Box<dyn std::error::Error>>
 }
 
 /// `workflow-polls`: WeldConnect's Google Sheets, Gmail, Google Calendar and
-/// Airtable poll triggers of the workspaces that are due (the master
-/// `workspace_due_index`, kind `workflow_poll`), each new item dispatched
-/// to the matching workflows (integration-webhook-worker's
+/// Airtable poll triggers and its RSS and Atom feeds, of the workspaces that
+/// are due (the master `workspace_due_index`, kind `workflow_poll`), each new
+/// item dispatched to the matching workflows (integration-webhook-worker's
 /// `runIntegrationPolls`). The runs go to Restate; without
 /// `RESTATE_INGRESS_URL`, or while connect is not served, the run only logs
 /// a skip.
@@ -2556,9 +2556,12 @@ async fn workflow_polls(config: Config) -> Result<(), Box<dyn std::error::Error>
     let read = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
     let google_client = read("GOOGLE_CLIENT_ID").zip(read("GOOGLE_CLIENT_SECRET"));
     let http = crate::routes::shared_outbound();
+    // A feed's address is the workspace's choice.
+    let feed_http = crate::routes::connect_http();
     let sweep = weldsuite_integrations::workflow_polls::PollSweep {
         open: &open,
         http: http.as_ref(),
+        feed_http: feed_http.as_ref(),
         runs: Some(runs.as_ref()),
         keyring: &config.keyring,
         google_client,

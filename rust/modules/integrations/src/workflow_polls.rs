@@ -5,7 +5,8 @@
 //! watched sheet, inbox, calendar or table is read and every new row,
 //! message, event or record dispatched to the matching workflows
 //! (`matchAndDispatchIntegrationTriggers`). The cursors live in the
-//! connection's `settings`.
+//! connection's `settings`. The same tick checks the RSS and Atom feeds of
+//! `feed` triggers ([`crate::workflow_feeds`]), which need no connection.
 //!
 //! Global keeps the D1 `tenant_work_index` (kind `workflow_poll`); here the
 //! master `workspace_due_index` (kind [`WORKFLOW_POLL_DUE_KIND`]) says which
@@ -30,6 +31,7 @@ use crate::crm::{db_message, iso_of_millis, millis_of_iso, now_millis};
 use crate::workflow_events::{
     ExecuteWorkflowRuns, IntegrationEvent, connection_credential, match_and_dispatch,
 };
+use crate::workflow_feeds::poll_feeds;
 
 /// The `workspace_due_index` kind of the integration polls.
 pub const WORKFLOW_POLL_DUE_KIND: &str = "workflow_poll";
@@ -60,7 +62,7 @@ pub fn encode_uri_component(text: &str) -> String {
 }
 
 /// `t.x ?? t.config?.x`.
-fn either<'a>(trigger: &'a Value, key: &str) -> Option<&'a Value> {
+pub(crate) fn either<'a>(trigger: &'a Value, key: &str) -> Option<&'a Value> {
     trigger
         .get(key)
         .filter(|v| !v.is_null())
@@ -75,7 +77,8 @@ fn is_poll_trigger(trigger: &Value, provider: &str, event: &str) -> bool {
         && either(trigger, "event").and_then(Value::as_str) == Some(event)
 }
 
-/// `triggersIncludeWorkflowPoll(triggers)`.
+/// `triggersIncludeWorkflowPoll(triggers)`: an enabled trigger of a provider
+/// that is polled. Feeds are found by [`crate::workflow_feeds`].
 pub fn includes_workflow_poll(triggers: &[Value]) -> bool {
     triggers.iter().any(|t| {
         if !t.is_object() || t.get("isEnabled") == Some(&Value::Bool(false)) {
@@ -141,6 +144,9 @@ fn parse_date(text: &str) -> Option<i64> {
 pub struct PollDeps<'a> {
     pub db: &'a PgPool,
     pub http: Option<&'a OutboundHttp>,
+    /// What feeds are read with: their address is the workspace's choice, so
+    /// a client that reaches public addresses only.
+    pub feed_http: Option<&'a OutboundHttp>,
     pub runs: Option<&'a dyn ExecuteWorkflowRuns>,
     pub keyring: &'a Keyring,
     pub google_client: Option<(String, String)>,
@@ -676,24 +682,29 @@ async fn poll_airtable(
 /// `pollWorkspaceIntegrations`: the events dispatched, and whether the
 /// workspace still has poll triggers.
 pub async fn poll_workspace(deps: &PollDeps<'_>) -> Result<(usize, bool), String> {
-    let active: Vec<Option<Value>> = workflows::Entity::find()
+    let active: Vec<(String, Option<Value>)> = workflows::Entity::find()
         .select_only()
-        .column(workflows::Column::Triggers)
+        .columns([workflows::Column::Id, workflows::Column::Triggers])
         .filter(workflows::Column::Status.eq("active"))
         .filter(workflows::Column::DeletedAt.is_null())
         .into_tuple()
         .all(&orm(deps.db))
         .await
         .map_err(|e| db_message(&e))?;
+    let active: Vec<(String, Vec<Value>)> = active
+        .into_iter()
+        .filter_map(|(id, triggers)| match triggers {
+            Some(Value::Array(triggers)) => Some((id, triggers)),
+            _ => None,
+        })
+        .collect();
+    let (from_feeds, has_feeds) = poll_feeds(deps, &active)
+        .await
+        .map_err(|e| db_message(&e))?;
     let triggers: Vec<Value> = active
         .into_iter()
-        .flatten()
-        .filter_map(|t| t.as_array().cloned())
-        .flatten()
+        .flat_map(|(_, triggers)| triggers)
         .collect();
-    if triggers.is_empty() {
-        return Ok((0, false));
-    }
     let buckets: Vec<Vec<&Value>> = POLL_EVENTS
         .iter()
         .map(|(provider, event)| {
@@ -704,7 +715,7 @@ pub async fn poll_workspace(deps: &PollDeps<'_>) -> Result<(usize, bool), String
         })
         .collect();
     if !includes_workflow_poll(&triggers) && buckets.iter().all(Vec::is_empty) {
-        return Ok((0, false));
+        return Ok((from_feeds, has_feeds));
     }
     let connected: Vec<IntegrationRow> = integrations::Entity::find()
         .select_only()
@@ -736,7 +747,7 @@ pub async fn poll_workspace(deps: &PollDeps<'_>) -> Result<(usize, bool), String
             })
             .collect(),
     );
-    let mut dispatched = 0;
+    let mut dispatched = from_feeds;
     for t in &buckets[0] {
         dispatched += poll_sheets(deps, &mut rows, t).await?;
     }
@@ -759,6 +770,8 @@ pub type PollOpener = crate::crm::due::WorkspaceOpener;
 pub struct PollSweep<'a> {
     pub open: &'a PollOpener,
     pub http: Option<&'a OutboundHttp>,
+    /// [`PollDeps::feed_http`].
+    pub feed_http: Option<&'a OutboundHttp>,
     pub runs: Option<&'a dyn ExecuteWorkflowRuns>,
     pub keyring: &'a Keyring,
     pub google_client: Option<(String, String)>,
@@ -787,6 +800,7 @@ pub async fn run_workflow_polls(
                 let deps = PollDeps {
                     db: &db,
                     http: sweep.http,
+                    feed_http: sweep.feed_http,
                     runs: sweep.runs,
                     keyring: sweep.keyring,
                     google_client: sweep.google_client.clone(),

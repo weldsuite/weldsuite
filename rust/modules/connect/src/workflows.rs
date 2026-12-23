@@ -27,7 +27,7 @@ use weldsuite_kit::validation::{Field, Presence};
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{
-    workflow_executions, workflow_integrations, workflow_trigger_index, workflows,
+    workflow_executions, workflow_feeds, workflow_integrations, workflow_trigger_index, workflows,
 };
 
 use crate::executions::{not_sequence, not_sequence_run, not_test_run};
@@ -1006,6 +1006,10 @@ pub(crate) async fn delete_workflow(
                     .filter(workflow_trigger_index::Column::WorkflowId.eq(&id))
                     .exec(&tx)
                     .await?;
+                workflow_feeds::Entity::delete_many()
+                    .filter(workflow_feeds::Column::WorkflowId.eq(&id))
+                    .exec(&tx)
+                    .await?;
                 Ok::<_, Rollback>(())
             })
         })
@@ -1070,6 +1074,7 @@ fn trigger_body(
                 "integration_event",
                 "api",
                 "workflow_complete",
+                "feed",
             ],
         )
         .into_option();

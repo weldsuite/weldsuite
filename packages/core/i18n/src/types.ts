@@ -31,38 +31,19 @@ export type CommonTranslations = typeof en;
 // Utility types for type-safe translations
 export type TranslationKey<T extends keyof TranslationNamespaces> = keyof TranslationNamespaces[T];
 
-// Helper to get deeply nested keys as dot-notation paths with depth limit
-type PathsToStringProps<T, Depth extends number = 7> = [Depth] extends [never]
-  ? []
-  : T extends string
-  ? []
-  : {
-      [K in Extract<keyof T, string>]: [K, ...PathsToStringProps<T[K], Prev[Depth]>];
-    }[Extract<keyof T, string>];
-
-// Depth counter for recursion limit
-type Prev = [never, 0, 1, 2, 3, 4, 5, 6, 7, ...0[]];
-
-type Join<T extends string[], D extends string = '.'> = T extends []
-  ? never
-  : T extends [infer F]
-  ? F
-  : T extends [infer F, ...infer R]
-  ? F extends string
-    ? R extends string[]
-      ? `${F}${D}${Join<R, D>}`
-      : never
-    : never
-  : string;
+// The dot-notation paths of the strings in T. Built as text in one step: first
+// listing the keys as tuples and joining those costs so much that TypeScript
+// gave up on it (TS2589) whenever a new file changed the order of its checks.
+type StringPaths<T> = {
+  [K in keyof T & string]: T[K] extends string ? K : `${K}.${StringPaths<T[K]>}`;
+}[keyof T & string];
 
 // The translation paths of the given namespaces (e.g., "wms.orders.title"),
 // every namespace's by default. Generic so the union is only built where it is
-// used: built at its declaration, the paths of every namespace together are
-// more than TypeScript instantiates in one go (TS2589).
+// used: the paths of every namespace together are more than TypeScript
+// instantiates in one go.
 export type TranslationPath<NSs extends keyof TranslationNamespaces = keyof TranslationNamespaces> = {
-  [NS in NSs]: Join<PathsToStringProps<TranslationNamespaces[NS]>> extends never
-    ? never
-    : `${NS & string}.${Join<PathsToStringProps<TranslationNamespaces[NS]>>}`;
+  [NS in NSs]: `${NS}.${StringPaths<TranslationNamespaces[NS]>}`;
 }[NSs];
 
 // Get the value type for a specific namespace and key

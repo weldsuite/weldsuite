@@ -23,7 +23,8 @@
 //!   over [`connect_internal`].
 //! - WeldConnect's integration triggers: the Slack, Twilio and GitHub
 //!   receivers ([`workflow_events`]) and the Google and Airtable polls
-//!   ([`workflow_polls`]), dispatching to `EXECUTE_WORKFLOW`.
+//!   ([`workflow_polls`]), dispatching to `EXECUTE_WORKFLOW`, and the RSS and
+//!   Atom feed triggers of the same tick ([`workflow_feeds`]).
 //! - The GitHub App webhook's forward to WeldMerge ([`merge_internal`]),
 //!   answered in process by WeldMerge's intake, and WeldMerge's GitLab,
 //!   Bitbucket and Azure DevOps webhooks ([`merge_webhook`]): the key
@@ -45,6 +46,7 @@ pub mod github;
 pub mod merge_internal;
 pub mod merge_webhook;
 pub mod workflow_events;
+pub mod workflow_feeds;
 pub mod workflow_polls;
 
 use std::collections::HashMap;

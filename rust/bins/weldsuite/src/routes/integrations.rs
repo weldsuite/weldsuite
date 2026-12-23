@@ -402,6 +402,10 @@ impl weldsuite_integrations::workflow_events::ExecuteWorkflowRuns for ConnectExe
     fn create<'a>(&'a self, params: &'a Value) -> BoxFuture<'a, Result<(), String>> {
         Box::pin(async move { self.0.create(params).await.map(|_| ()) })
     }
+
+    fn start<'a>(&'a self, id: &'a str, params: &'a Value) -> BoxFuture<'a, Result<(), String>> {
+        Box::pin(async move { self.0.start(Some(id), params).await.map(|_| ()) })
+    }
 }
 
 /// `EXECUTE_WORKFLOW` over `jobs`.

@@ -4,6 +4,7 @@
 
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::is_known_action;
+use weldsuite_connect_domain::feeds::feed_url;
 
 use crate::cron::{is_valid_timezone, zoned_time_to_utc};
 use crate::js::{as_text, bag, is_blank, js_number, js_string};
@@ -11,7 +12,15 @@ use crate::js::{as_text, bag, is_blank, js_number, js_string};
 /// Tag carried by CRM sequence workflows.
 pub(crate) const SEQUENCE_WORKFLOW_TAG: &str = "__type:sequence";
 
-const TRIGGER_TYPES: &[&str] = &["entity_event", "schedule", "webhook", "workflow_complete"];
+const TRIGGER_TYPES: &[&str] = &[
+    "entity_event",
+    "schedule",
+    "webhook",
+    "workflow_complete",
+    "feed",
+];
+/// `feedItems`: new items only, or changed ones too.
+const FEED_ITEMS: &[&str] = &["new", "new_and_updated"];
 const SCHEDULE_TYPES: &[&str] = &["recurring", "one_time"];
 const WORKFLOW_COMPLETE_OUTCOMES: &[&str] = &["success", "failure", "both"];
 
@@ -480,6 +489,26 @@ pub(crate) fn workflow_complete_sources(triggers: Option<&Value>) -> Vec<(Option
         .collect()
 }
 
+/// An RSS or Atom feed: an address that can be read, and which items count.
+fn validate_feed(trigger: &Map<String, Value>, id: Option<&str>) -> Vec<Issue> {
+    let mut issues = Vec::new();
+    let url = trigger_field(trigger, "feedUrl");
+    if is_blank(url) {
+        issues.push(Issue::trigger("missing_feed_url", id));
+    } else if url.and_then(Value::as_str).and_then(feed_url).is_none() {
+        issues.push(Issue::trigger("invalid_feed_url", id));
+    }
+    let items = trigger_field(trigger, "feedItems");
+    if !is_blank(items)
+        && !items
+            .and_then(Value::as_str)
+            .is_some_and(|items| FEED_ITEMS.contains(&items))
+    {
+        issues.push(Issue::trigger("invalid_feed_items", id));
+    }
+    issues
+}
+
 fn validate_trigger(trigger: &Map<String, Value>, workflow_id: Option<&str>) -> Vec<Issue> {
     let id = string_id(trigger);
     let kind = type_text(trigger);
@@ -494,6 +523,7 @@ fn validate_trigger(trigger: &Map<String, Value>, workflow_id: Option<&str>) -> 
     match kind.as_str() {
         "entity_event" => validate_entity_event(trigger, id),
         "webhook" => vec![],
+        "feed" => validate_feed(trigger, id),
         "workflow_complete" => validate_workflow_complete(trigger, id, workflow_id),
         _ => validate_schedule(trigger, id),
     }
@@ -758,5 +788,37 @@ mod tests {
         let ok = json!([{ "id": "t1", "type": "entity_event", "entityType": "person", "eventType": "created" }]);
         let send = json!([{ "id": "s", "type": "send_email", "config": { "to": "a", "subject": "b", "body": "c" } }]);
         assert!(validate_workflow(Some(&ok), Some(&send), None).is_empty());
+    }
+
+    #[test]
+    fn a_feed_trigger_needs_an_address_that_can_be_read() {
+        let send = json!([{ "id": "s", "type": "send_email", "config": { "to": "a", "subject": "b", "body": "c" } }]);
+        let codes = |trigger: Value| -> Vec<&'static str> {
+            validate_workflow(Some(&json!([trigger])), Some(&send), None)
+                .iter()
+                .map(|issue| issue.code)
+                .collect()
+        };
+        let url = "https://status.kvk.nl/history.rss";
+        assert_eq!(
+            codes(json!({ "id": "t", "type": "feed", "feedUrl": url })),
+            [] as [&str; 0]
+        );
+        assert_eq!(
+            codes(
+                json!({ "id": "t", "type": "feed", "config": { "feedUrl": url, "feedItems": "new_and_updated" } })
+            ),
+            [] as [&str; 0]
+        );
+        assert_eq!(
+            codes(json!({ "id": "t", "type": "feed" })),
+            ["missing_feed_url"]
+        );
+        assert_eq!(
+            codes(
+                json!({ "id": "t", "type": "feed", "feedUrl": "status.kvk.nl", "feedItems": "all" })
+            ),
+            ["invalid_feed_url", "invalid_feed_items"]
+        );
     }
 }

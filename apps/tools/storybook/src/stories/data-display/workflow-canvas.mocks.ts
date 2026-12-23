@@ -34,6 +34,18 @@ export const entityEventTrigger: TriggerConfig = {
   } as any,
 };
 
+export const feedTrigger: TriggerConfig = {
+  id: "trig_feed",
+  type: "feed",
+  name: "Supplier status page",
+  isEnabled: true,
+  config: {
+    type: "feed",
+    feedUrl: "https://status.example.com/history.rss",
+    feedItems: "new_and_updated",
+  },
+};
+
 // ---- Steps: linear 3-step workflow ------------------------------------------
 
 export const linearSteps: WorkflowStep[] = [
