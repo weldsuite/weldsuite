@@ -319,8 +319,6 @@ async function applyMessageMove(
 
 export const mailApi = {
   accounts: {
-    list: () => appApi<Mail.EmailAccount[]>('/mail-accounts', { unwrap: true }),
-
     get: (accountId: string) =>
       appApi<Mail.EmailAccount>(`/mail-accounts/${accountId}`),
 

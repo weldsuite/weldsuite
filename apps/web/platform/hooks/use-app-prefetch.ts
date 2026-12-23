@@ -9,6 +9,7 @@ import { useRouter } from '@/lib/router';
 import { crmTasksKeys, type RawTask } from '@/hooks/use-crm-tasks';
 import { mailKeys } from '@/hooks/queries/use-mail-queries';
 import { preferencesKey, type UserPreferences } from '@/hooks/queries/use-settings-queries';
+import { fetchAllMailAccounts } from '@/app/weldmail/lib/all-mail-accounts';
 import { pickWarmMailAccountId } from '@/app/weldmail/lib/landing-redirect';
 import {
   mailLabelThreadsInfiniteQueryOptions,
@@ -96,7 +97,9 @@ const PREFETCHERS: Record<string, Prefetcher> = {
       queryKey: mailKeys.accounts(),
       queryFn: async () => {
         const client = await appClient();
-        return client.get<ListResponse<MailAccountRow>>('/mail-accounts');
+        return fetchAllMailAccounts((query) =>
+          client.get<ListResponse<MailAccountRow>>(`/mail-accounts${buildQueryString(query)}`),
+        );
       },
       staleTime: PREFETCH_STALE_TIME_MS,
     });

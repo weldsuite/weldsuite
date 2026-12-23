@@ -22,6 +22,7 @@ import { appSettingsKeys } from '@/hooks/queries/use-app-settings-queries';
 import { mailKeys } from '@/hooks/queries/mail-keys';
 import { patchCachedImportant } from '@/app/weldmail/lib/important-cache';
 import { refreshSidebarBadges } from '@/hooks/use-sidebar-badges';
+import { fetchAllMailAccounts } from '@/app/weldmail/lib/all-mail-accounts';
 import { mailLabelThreadsInfiniteQueryOptions } from '@/app/weldmail/lib/mail-label-threads-query';
 import {
   isSampleMailMode,
@@ -66,11 +67,12 @@ export { mailKeys };
 // Accounts
 // =============================================================================
 
+/** Every mailbox the user may open, not just the API's first page. */
 export function useMailAccounts(enabled = true) {
   const { mailAccounts } = useAppApi();
   return useQuery({
     queryKey: mailKeys.accounts(),
-    queryFn: () => mailAccounts.list(),
+    queryFn: () => fetchAllMailAccounts((query) => mailAccounts.list(query)),
     enabled,
   });
 }export function useCreateMailAccount() {

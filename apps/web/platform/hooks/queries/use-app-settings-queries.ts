@@ -15,6 +15,7 @@ import type {
 } from '@/hooks/queries/use-helpdesk-queries';
 import type { MailAccountRow } from '@weldsuite/app-api-client/domains/mail-accounts';
 import type { MailDomainRow } from '@weldsuite/app-api-client/domains/mail-domains';
+import { fetchAllMailAccounts } from '@/app/weldmail/lib/all-mail-accounts';
 import type { EmailAccount } from '@/app/settings/apps/weldmail/accounts/email-accounts-list';
 
 const MAIL_ACCOUNT_STATUSES: Set<EmailAccount['status']> = new Set([
@@ -90,8 +91,7 @@ export function useMailAppSettings() {
         // Email accounts + domains load from app-api (api-worker is obsolete).
         // `manage` so admins also see the private mailboxes they administer
         // but cannot open.
-        mailAccounts
-          .list({ limit: 100, scope: 'manage' })
+        fetchAllMailAccounts((query) => mailAccounts.list(query), { scope: 'manage' })
           .catch(() => ({ data: [] as MailAccountRow[] })),
         // Custom mail domains: a Kubernetes edition without an MX lacks them (`mail-domains`).
         isFeatureAvailable('mail-domains')
