@@ -880,19 +880,7 @@ async fn create(
         };
         assert_weldmail_domain_allowed(&state, &caller, &org, &domain).await?;
 
-        let existing: Option<String> = mail_accounts::Entity::find()
-            .select_only()
-            .column(mail_accounts::Column::Id)
-            .filter(mail_accounts::Column::Email.eq(&email))
-            .filter(mail_accounts::Column::DeletedAt.is_null())
-            .into_tuple()
-            .one(&orm(&caller.db))
-            .await?;
-        if let Some(existing) = existing {
-            return Err(MailError::conflict(format!(
-                "An account for {email} already exists ({existing}). Delete it first or edit the existing account."
-            )));
-        }
+        assert_address_free(&caller, &email).await?;
 
         if super::mail_groups::group_holds(&caller, &email).await? {
             return Err(MailError::conflict(format!(
@@ -1095,7 +1083,7 @@ async fn write_update(caller: &Caller, id: &str, data: &AccountInput) -> Result<
 /// that field as it is.
 async fn confirm_wider_access(
     caller: &Caller,
-    step_up: StepUpGuard,
+    step_up: &StepUpGuard,
     id: &str,
     is_shared: Option<bool>,
     assigned_user_ids: Option<Vec<String>>,
@@ -1116,6 +1104,55 @@ async fn confirm_wider_access(
             .map_err(MailError::api)?;
     }
     Ok(())
+}
+
+/// Refuses an address another live mailbox has (409).
+async fn assert_address_free(caller: &Caller, email: &str) -> MailResult<()> {
+    let existing: Option<String> = mail_accounts::Entity::find()
+        .select_only()
+        .column(mail_accounts::Column::Id)
+        .filter(mail_accounts::Column::Email.eq(email))
+        .filter(mail_accounts::Column::DeletedAt.is_null())
+        .into_tuple()
+        .one(&orm(&caller.db))
+        .await?;
+    match existing {
+        Some(existing) => Err(MailError::conflict(format!(
+            "An account for {email} already exists ({existing}). Delete it first or edit the existing account."
+        ))),
+        None => Ok(()),
+    }
+}
+
+/// Checks changing the mailbox's address to `email`. On a mailbox the caller
+/// can't open it takes a second factor, as deleting it does (ADR SEC-022):
+/// the old address is free afterwards, and a new mailbox on it gets the mail.
+/// An address another mailbox has is refused: a mailbox connected to the
+/// helpdesk would take in the other one's mail.
+async fn confirm_new_address(
+    caller: &Caller,
+    step_up: &StepUpGuard,
+    id: &str,
+    email: &str,
+) -> MailResult<()> {
+    let Some((is_shared, assigned, current, _, _)) = account_identity(caller, id, true).await?
+    else {
+        return Ok(()); // the route answers its own 404
+    };
+    if current == email {
+        return Ok(());
+    }
+    let account = AccountAccess {
+        is_shared: is_shared.unwrap_or(false),
+        assigned_user_ids: assigned.as_ref().map(strings).unwrap_or_default(),
+    };
+    let admin = is_admin_or_owner(&caller.db, &caller.user_id).await?;
+    if !has_access_to_account(&account, &caller.user_id, admin) {
+        step_up
+            .require(StepUp::SecondFactor)
+            .map_err(MailError::api)?;
+    }
+    assert_address_free(caller, email).await
 }
 
 /// `PUT|PATCH /:id` (`updateMailAccount`): the given fields; the answer is
@@ -1150,9 +1187,12 @@ async fn update_account(
                 "The address {email} belongs to an email group. Delete or change the group first."
             )));
         }
+        if let Some(email) = data.text("email") {
+            confirm_new_address(&caller, &step_up, &id, email).await?;
+        }
         confirm_wider_access(
             &caller,
-            step_up,
+            &step_up,
             &id,
             data.flag("isShared"),
             data.json("assignedUserIds").map(|ids| strings(&ids)),
@@ -1280,7 +1320,7 @@ async fn assign_users(
                 )));
             }
         }
-        confirm_wider_access(&caller, step_up, &id, Some(is_shared), Some(ids.clone())).await?;
+        confirm_wider_access(&caller, &step_up, &id, Some(is_shared), Some(ids.clone())).await?;
         let assigned = if is_shared { None } else { Some(json!(ids)) };
         mail_accounts::Entity::update_many()
             .col_expr(mail_accounts::Column::IsShared, Expr::value(is_shared))

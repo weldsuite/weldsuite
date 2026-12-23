@@ -26,7 +26,7 @@ To verify a domain, open the **Domains** page in WeldMail and publish its DNS re
    - **Existing Account**: pick a WeldMail account that isn't connected yet and click **Connect**.
    - **New Address**: type the part before the @, pick a verified domain and click **Connect Address**. The dialog shows the full address under **Will connect:**.
 
-The address is listed with its **Mail account** and when it was **Connected**. Connect as many addresses as you need, for example one for support and one for billing.
+Emails to a connected account become conversations your team reads, so for an account that is not shared WeldSuite may ask you to confirm with your second factor. The address is listed with its **Mail account** and when it was **Connected**. Connect as many addresses as you need, for example one for support and one for billing.
 
 If the dialog says **No verified domains available**, verify a domain in WeldMail first.
 

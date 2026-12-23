@@ -29,8 +29,9 @@ use crate::MailState;
 const ADMIN: &str = "user_mbxstep_admin";
 const COLLEAGUE: &str = "user_mbxstep_col";
 const MAILBOX: &str = "/mail-accounts/mail_mbxstep";
+const COLLEAGUES_ADDRESS: &str = "colleague@mbxstep.test";
 
-const CLEAN: &str = "delete from mail_accounts where id = 'mail_mbxstep';
+const CLEAN: &str = "delete from mail_accounts where id in ('mail_mbxstep', 'mail_mbxstep_own');
      delete from workspace_members where id like 'mbr_mbxstep%';";
 
 /// Minutes since the first and the second factor (-1: none).
@@ -146,7 +147,17 @@ async fn assigned(db: &PgPool) -> Option<Value> {
     .map(|(ids,)| ids)
 }
 
+async fn email_of(db: &PgPool, id: &str) -> String {
+    sqlx::query_as::<_, (String,)>("select email from mail_accounts where id = $1")
+        .bind(id)
+        .fetch_one(db)
+        .await
+        .expect("the mailbox")
+        .0
+}
+
 #[tokio::test]
+#[allow(clippy::too_many_lines)] // one flow, way in by way in
 async fn an_admin_opens_a_colleagues_mailbox_only_with_a_fresh_second_factor() {
     let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
         eprintln!("test database not set; skipping");
@@ -162,7 +173,9 @@ async fn an_admin_opens_a_colleagues_mailbox_only_with_a_fresh_second_factor() {
                       ('mbr_mbxstep_col', '{COLLEAGUE}', 'MEMBER');
              insert into mail_accounts (id, name, email, provider, is_shared, assigned_user_ids)
                values ('mail_mbxstep', 'Colleague', 'colleague@mbxstep.test', 'imap', false,
-                       '[\"{COLLEAGUE}\"]');"
+                       '[\"{COLLEAGUE}\"]'),
+                      ('mail_mbxstep_own', 'Admin', 'admin@mbxstep.test', 'imap', false,
+                       '[\"{ADMIN}\"]');"
         ),
     )
     .await;
@@ -177,6 +190,13 @@ async fn an_admin_opens_a_colleagues_mailbox_only_with_a_fresh_second_factor() {
         ("PATCH", MAILBOX, &both),
         ("PATCH", MAILBOX, &json!({ "isShared": true })),
         ("PUT", MAILBOX, &json!({ "assignedUserIds": [] })),
+        // Either frees the address for a new mailbox, which gets the mail.
+        ("PATCH", MAILBOX, &json!({ "email": "parked@mbxstep.test" })),
+        (
+            "PUT",
+            MAILBOX,
+            &json!({ "email": "Colleague@mbxstep.test" }),
+        ),
         ("DELETE", MAILBOX, &none),
     ] {
         for (ages, code) in [
@@ -189,13 +209,28 @@ async fn an_admin_opens_a_colleagues_mailbox_only_with_a_fresh_second_factor() {
                 "{method} {path} {body}"
             );
             assert_eq!(assigned(&db).await, Some(json!([COLLEAGUE])));
+            assert_eq!(email_of(&db, "mail_mbxstep").await, COLLEAGUES_ADDRESS);
         }
     }
+
+    // Nor does a mailbox of the admin's own take the colleague's address.
+    let own = "/mail-accounts/mail_mbxstep_own";
+    let taken = json!({ "email": COLLEAGUES_ADDRESS });
+    let (status, _) = call(&db, FRESH, "PATCH", own, &taken).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(
+        email_of(&db, "mail_mbxstep_own").await,
+        "admin@mbxstep.test"
+    );
 
     // Other settings, and the same people, need no confirmation.
     let same = json!({ "isShared": false, "assignedUserIds": [COLLEAGUE] });
     for (path, body) in [
-        (MAILBOX, &json!({ "displayName": "Colleague" })),
+        (
+            MAILBOX,
+            &json!({ "displayName": "Colleague", "email": COLLEAGUES_ADDRESS }),
+        ),
+        (own, &json!({ "email": "admin.new@mbxstep.test" })),
         (assign.as_str(), &same),
     ] {
         let (status, code) = call(&db, NO_SECOND_FACTOR, "PATCH", path, body).await;
