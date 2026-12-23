@@ -41,9 +41,10 @@ use crate::digipoort::{
     Filing, deliver, is_delivery, record_refusal, refresh, status_body, watch_statuses,
 };
 use crate::filing::{
-    Submission, file_period, filing_status, is_unfiled, iso_day, load_period_lines,
+    FILED_STATUSES, Submission, file_period, filing_status, is_unfiled, iso_day, load_period_lines,
     overlapping_period, parse_period, submit_filing,
 };
+use crate::message::{Message, check_filing_day, downloadable};
 use crate::nl::{self, Rubrieken, VatXmlInput, compute_rubrieken, recompute_totals};
 use crate::orm_bridge::{day_of, now_and_stamp, timestamp_of_iso, to_json, to_json_rows};
 use weldsuite_schema::tenant::{entities, vat_returns};
@@ -100,9 +101,8 @@ where
         .with_state(state)
 }
 
-/// A suppletie needs the Belastingdienst's suppletie message, which this
-/// backend doesn't build yet; the aangifte message would be the wrong one.
-const SUPPLETIE_NOT_DELIVERED: &str = "A suppletie can't be sent through Digipoort yet. File the correction in Mijn Belastingdienst Zakelijk, then mark this suppletie as filed.";
+/// The suppletie states what was filed before, so something must have been.
+const NOTHING_TO_CORRECT: &str = "No filed VAT return of this period was found, so there is nothing to correct. File the regular VAT return instead.";
 
 /// The phone number is a mandatory part of the aangifte message.
 const PHONE_REQUIRED: &str = "A telephone number is required in the BTW-aangifte message. Add it to the entity contact details first.";
@@ -165,19 +165,72 @@ pub(crate) fn has_feature(code: Option<&str>, feature: &str) -> bool {
     features(code)[feature].as_bool().unwrap_or(false)
 }
 
-/// The XBRL of a stored return.
-fn vat_xml(ret: &Value, entity: &Value, btw: &str, rubrieken: &Rubrieken) -> String {
-    let id = text(ret, "id").unwrap_or_default();
+/// What the Belastingdienst holds for the period: the boxes of the newest
+/// filed return, the regular one or a suppletie of it (each suppletie states
+/// the whole period anew). `except` leaves out the suppletie being filed.
+async fn filed_rubrieken(
+    db: &PgPool,
+    entity_id: &str,
+    start: &str,
+    end: &str,
+    except: Option<&str>,
+) -> Result<Option<Rubrieken>, DbErr> {
+    let mut find = vat_returns::Entity::find()
+        .filter(vat_returns::Column::EntityId.eq(entity_id))
+        .filter(vat_returns::Column::PeriodStart.eq(timestamp_of_iso(start)?))
+        .filter(vat_returns::Column::PeriodEnd.eq(timestamp_of_iso(end)?))
+        .filter(vat_returns::Column::Status.is_in(FILED_STATUSES))
+        .filter(vat_returns::Column::DeletedAt.is_null());
+    if let Some(id) = except {
+        find = find.filter(vat_returns::Column::Id.ne(id));
+    }
+    let row = find
+        .order_by_desc(vat_returns::Column::CreatedAt)
+        .one(&orm(db))
+        .await?;
+    Ok(row.and_then(|row| nl::normalize(row.rubrieken.as_ref())))
+}
+
+/// For a suppletie: the total already filed for its period, `None` when no
+/// filed return is left.
+async fn total_filed_before(db: &PgPool, ret: &Value) -> Result<Option<f64>, DbErr> {
+    let filed = filed_rubrieken(
+        db,
+        text(ret, "entityId").unwrap_or_default(),
+        text(ret, "periodStart").unwrap_or_default(),
+        text(ret, "periodEnd").unwrap_or_default(),
+        text(ret, "id"),
+    )
+    .await?;
+    Ok(filed.as_ref().map(nl::declared_total))
+}
+
+/// The start of a message's reference.
+fn reference_kind(filing: Filing) -> &'static str {
+    if filing == Filing::Suppletie {
+        "SUP"
+    } else {
+        "OB"
+    }
+}
+
+/// The XBRL of a stored return; `corrects_total` makes it a suppletie.
+fn vat_xml(
+    ret: &Value,
+    entity: &Value,
+    message: &Message,
+    rubrieken: &Rubrieken,
+    corrects_total: Option<f64>,
+) -> String {
     let name = company_name(entity);
     nl::generate_vat_xml(&VatXmlInput {
-        btw_number: btw,
+        header: message.header(),
         contact_name: &name,
         contact_phone: &phone(entity),
         period_start: text(ret, "periodStart").unwrap_or_default(),
         period_end: text(ret, "periodEnd").unwrap_or_default(),
         rubrieken,
-        message_reference: &format!("OB-{id}"),
-        now: &now(),
+        corrects_total,
     })
 }
 
@@ -585,29 +638,39 @@ async fn file_return(caller: &Caller, state: &BooksState, id: &str) -> Reply {
     let Some(entity) = entity_row(db, &entity_id, true).await? else {
         return Err(Refusal::not_found("Entity", &entity_id));
     };
-    let Some(btw) = btw_number(&entity) else {
-        return Err(Refusal::bad_request(
-            "VAT/BTW number is not configured on this entity",
-        ));
-    };
+    let filing = Filing::of_return(&ret);
+    let message = Message::of(caller, state, &entity, reference_kind(filing))?;
     if phone(&entity).is_empty() {
         return Err(Refusal::bad_request(PHONE_REQUIRED));
     }
-    let xml = vat_xml(&ret, &entity, &btw, &rubrieken);
+    let corrects_total = if filing == Filing::Suppletie {
+        let Some(total) = total_filed_before(db, &ret).await? else {
+            return Err(Refusal::bad_request(NOTHING_TO_CORRECT));
+        };
+        Some(total)
+    } else {
+        None
+    };
+    let xml = vat_xml(&ret, &entity, &message, &rubrieken, corrects_total);
+    let kept_xml = message.kept(&xml);
     // With the install's Digipoort connection the message is delivered and
     // the return waits for the Belastingdienst (`submitted`); without one it
     // is the worker's simulated submission, recorded as filed.
     let (filed_status, submission) = match &state.digipoort {
         Some(digipoort) => {
-            if text(&ret, "correctionOfId").is_some() {
-                return Err(Refusal::bad_request(SUPPLETIE_NOT_DELIVERED));
-            }
+            message.check_delivery(text(&ret, "periodStart").unwrap_or_default())?;
+            check_filing_day(
+                filing == Filing::Suppletie,
+                &iso_day(text(&ret, "periodEnd").unwrap_or_default()),
+                message.today(),
+            )
+            .map_err(Refusal::bad_request)?;
             let at = time::OffsetDateTime::now_utc();
             match deliver(
                 digipoort,
-                Filing::VatReturn,
-                &btw,
-                &format!("OB-{id}"),
+                filing,
+                &message.number,
+                &message.reference,
                 &xml,
                 at,
             )
@@ -621,12 +684,15 @@ async fn file_return(caller: &Caller, state: &BooksState, id: &str) -> Reply {
                     },
                 ),
                 Err(refused) => {
-                    record_refusal(db, Filing::VatReturn, id, &refused.stored, &xml).await?;
-                    return Err(refused.refusal(Filing::VatReturn));
+                    record_refusal(db, filing, id, &refused.stored, &kept_xml).await?;
+                    return Err(refused.refusal(filing));
                 }
             }
         }
-        None => ("filed", submit_filing(&btw, &xml, "Omzetbelasting")),
+        None => (
+            "filed",
+            submit_filing(&message.shown_number(), &kept_xml, filing.berichtsoort()),
+        ),
     };
 
     let stamp = utc_now();
@@ -637,7 +703,7 @@ async fn file_return(caller: &Caller, state: &BooksState, id: &str) -> Reply {
             vat_returns::Column::Rubrieken,
             Expr::value(rubrieken.to_value()),
         )
-        .col_expr(vat_returns::Column::XmlContent, Expr::value(xml.clone()))
+        .col_expr(vat_returns::Column::XmlContent, Expr::value(kept_xml))
         .col_expr(
             vat_returns::Column::FilingReference,
             Expr::value(Some(submission.kenmerk.clone()).filter(|k| !k.is_empty())),
@@ -707,10 +773,12 @@ async fn file_return(caller: &Caller, state: &BooksState, id: &str) -> Reply {
     let message = if !success {
         "Filing failed".to_owned()
     } else if simulated {
-        "BTW-aangifte recorded as filed; the Digipoort submission was simulated and nothing was sent"
-            .to_owned()
+        format!(
+            "The {} was recorded as filed; the Digipoort submission was simulated and nothing was sent",
+            filing.label()
+        )
     } else {
-        "BTW-aangifte submitted to Digipoort".to_owned()
+        format!("The {} was submitted to Digipoort", filing.label())
     };
     Ok(ok(json!({
         "id": id,
@@ -929,7 +997,11 @@ async fn create_suppletie(caller: &Caller, state: &BooksState, id: &str) -> Repl
     let end = text(&original, "periodEnd").unwrap_or_default().to_owned();
     let lines = load_period_lines(db, &entity_id, &iso_day(&start), &iso_day(&end)).await?;
     let recalculated = compute_rubrieken(&lines.into_iter().map(|l| l.line).collect::<Vec<_>>());
-    let filed = nl::normalize(original.get("rubrieken")).unwrap_or_default();
+    // An earlier suppletie of the period already corrected the original.
+    let filed = match filed_rubrieken(db, &entity_id, &start, &end, None).await? {
+        Some(filed) => filed,
+        None => nl::normalize(original.get("rubrieken")).unwrap_or_default(),
+    };
     let net_diff = js::math_round((recalculated.get("r5g") - filed.get("r5g")) * 100.0) / 100.0;
 
     if net_diff == 0.0 {
@@ -1039,7 +1111,7 @@ async fn status(
                 let read = refresh(
                     &caller.db,
                     digipoort,
-                    Filing::VatReturn,
+                    Filing::of_return(&ret),
                     &id,
                     reference,
                     &record,
@@ -1075,15 +1147,17 @@ async fn status(
 
 // ── GET /:id/xml ────────────────────────────────────────────────────────────
 
-async fn xml(caller: Caller, Path(id): Path<String>) -> Response {
-    reply(download(&caller, &id).await, "Failed to get XML")
+async fn xml(caller: Caller, State(state): State<BooksState>, Path(id): Path<String>) -> Response {
+    reply(download(&caller, &state, &id).await, "Failed to get XML")
 }
 
-async fn download(caller: &Caller, id: &str) -> Reply {
+async fn download(caller: &Caller, state: &BooksState, id: &str) -> Reply {
     let db = &caller.db;
     let Some(ret) = find(db, id).await? else {
         return Err(Refusal::not_found("VAT return", id));
     };
+    let entity = entity_row(db, text(&ret, "entityId").unwrap_or_default(), true).await?;
+    let filing = Filing::of_return(&ret);
     let xml = match text(&ret, "xmlContent").filter(|x| !x.is_empty()) {
         Some(xml) => xml.to_owned(),
         None => {
@@ -1092,17 +1166,21 @@ async fn download(caller: &Caller, id: &str) -> Reply {
                     "VAT return has no calculated rubrieken",
                 ));
             };
-            let entity_id = text(&ret, "entityId").unwrap_or_default();
-            let entity = entity_row(db, entity_id, true).await?;
-            let btw = entity.as_ref().and_then(btw_number);
-            let (Some(entity), Some(btw)) = (entity, btw) else {
+            let Some(entity) = &entity else {
                 return Err(Refusal::bad_request(
                     "VAT/BTW number is not configured on this entity",
                 ));
             };
-            vat_xml(&ret, &entity, &btw, &rubrieken)
+            let message = Message::of(caller, state, entity, reference_kind(filing))?;
+            let corrects_total = if filing == Filing::Suppletie {
+                Some(total_filed_before(db, &ret).await?.unwrap_or_default())
+            } else {
+                None
+            };
+            vat_xml(&ret, entity, &message, &rubrieken, corrects_total)
         }
     };
+    let xml = downloadable(caller, state, entity.as_ref(), xml).await?;
     let label = text(&ret, "periodLabel")
         .filter(|l| !l.is_empty())
         .unwrap_or(id);
@@ -1195,5 +1273,145 @@ mod tests {
         assert!(read(&json!({ "filedAt": "31-05-2026" })).is_err());
         assert!(read(&json!({ "filedAt": "2026-13-45" })).is_err());
         assert!(read(&json!({ "filingReference": "x".repeat(256) })).is_err());
+    }
+}
+
+#[cfg(test)]
+#[allow(
+    clippy::disallowed_methods,
+    clippy::unwrap_used,
+    reason = "test fixtures are written in SQL"
+)]
+mod filing_tests {
+    use weldsuite_events::{EntityEventPublisher, TaskTracker};
+    use weldsuite_permissions::{Permissions, ResolvedPermissions};
+    use weldsuite_ports::{DynEventBus, RecordingEventBus};
+
+    use super::*;
+
+    const NUMBER: &str = "123456782B01";
+
+    async fn body(response: Response) -> String {
+        let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        String::from_utf8(bytes.to_vec()).unwrap()
+    }
+
+    /// A return of the first quarter of 2026 with this much VAT due.
+    async fn insert_return(
+        db: &PgPool,
+        entity: &str,
+        status: &str,
+        corrects: Option<&str>,
+        vat: f64,
+        day: u32,
+    ) -> String {
+        let id = generate_id("vat");
+        let mut boxes = Rubrieken::default();
+        boxes.set("r1aBtw", vat);
+        boxes.set("r5a", vat);
+        boxes.set("r5g", vat);
+        sqlx::query(
+            "insert into vat_returns (id, entity_id, period_type, period_start, period_end, \
+               status, rubrieken, correction_of_id, created_at) \
+             values ($1, $2, 'quarterly', '2026-01-01', '2026-03-31', $3, $4, $5, \
+               '2026-05-01'::timestamp + make_interval(days => $6))",
+        )
+        .bind(&id)
+        .bind(entity)
+        .bind(status)
+        .bind(boxes.to_value())
+        .bind(corrects)
+        .bind(i32::try_from(day).unwrap())
+        .execute(db)
+        .await
+        .unwrap();
+        id
+    }
+
+    #[tokio::test]
+    async fn a_second_suppletie_corrects_the_first_and_hides_the_owners_number() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL is not set; skipping");
+            return;
+        };
+        let db = weldsuite_db::master_pool(&url, 2).unwrap();
+        let mut state = BooksState::new(EntityEventPublisher::new(
+            Some(Arc::new(RecordingEventBus::new()) as Arc<dyn DynEventBus>),
+            TaskTracker::new(),
+        ));
+        state.keyring = weldsuite_db::Keyring {
+            v1: Some("11".repeat(32)),
+            v2: None,
+        };
+        let entity = generate_id("ent");
+        sqlx::query(
+            "insert into entities (id, name, jurisdiction_code, base_currency, is_active, \
+               contact, ssn_encrypted, ssn_last4) \
+             values ($1, 'Sole trader', 'NL', 'EUR', true, '{\"phone\": \"0201234567\"}'::jsonb, \
+               $2, 'B01')",
+        )
+        .bind(&entity)
+        .bind(weldsuite_db::encrypt_field(NUMBER, &state.keyring).unwrap())
+        .execute(&db)
+        .await
+        .unwrap();
+        sqlx::query("insert into accounting_entity_settings (entity_id) values ($1)")
+            .bind(&entity)
+            .execute(&db)
+            .await
+            .unwrap();
+        let mut caller =
+            Caller::in_process(db.clone(), "ws_vat", "ws_vat", "user_vat", &entity, None);
+
+        let original = insert_return(&db, &entity, "accepted", None, 1000.0, 0).await;
+        insert_return(&db, &entity, "accepted", Some(&original), 3000.0, 1).await;
+        // Refused by the Belastingdienst, so never declared.
+        insert_return(&db, &entity, "rejected", Some(&original), 9000.0, 2).await;
+        let second = insert_return(&db, &entity, "calculated", Some(&original), 2500.0, 3).await;
+
+        assert!(file_return(&caller, &state, &second).await.is_ok());
+        let kept: String = sqlx::query_scalar("select xml_content from vat_returns where id = $1")
+            .bind(&second)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+        assert!(kept.contains("bd-rpt-ob-suppletie-2026.xsd"));
+        for (element, value) in [
+            ("ValueAddedTaxAmountTotalOld", "3000"),
+            ("ValueAddedTaxAmountTotalNew", "2500"),
+            ("ValueAddedTaxToBePaidAdditionalToBePaidBack", "-500"),
+        ] {
+            assert!(
+                kept.contains(&format!(">{value}</bd-i:{element}>")),
+                "{element}"
+            );
+        }
+        assert!(!kept.contains(NUMBER), "the stored copy masks the number");
+        let detail = to_json(find(&db, &second).await.unwrap()).unwrap();
+        assert!(!detail.to_string().contains(NUMBER));
+
+        // A download shows the number only with the permission, and logs it.
+        let xml = body(download(&caller, &state, &second).await.unwrap()).await;
+        assert!(xml.contains("*********B01") && !xml.contains(NUMBER));
+        caller.permissions = Permissions::new(
+            ResolvedPermissions {
+                permissions: vec!["tax_ids:reveal".to_owned()],
+                ..ResolvedPermissions::default()
+            },
+            None,
+            false,
+            "user_vat".to_owned(),
+        );
+        let xml = body(download(&caller, &state, &second).await.unwrap()).await;
+        assert!(xml.contains(NUMBER) && !xml.contains("*********"));
+        let reveals: i64 =
+            sqlx::query_scalar("select count(*) from tax_id_reveals where entity_id = $1")
+                .bind(&entity)
+                .fetch_one(&db)
+                .await
+                .unwrap();
+        assert_eq!(reveals, 1);
     }
 }

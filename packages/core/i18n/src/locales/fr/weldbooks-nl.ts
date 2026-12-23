@@ -25,6 +25,13 @@ export const weldbooksNl = {
       unknown: 'Inconnu',
     },
   },
+  soleTrader: {
+    number: 'Omzetbelastingnummer (entreprises individuelles)',
+    numberHelp: 'Uniquement pour une entreprise individuelle : le numéro de la lettre de la Belastingdienst sous lequel vous déclarez la TVA. Ce n’est pas votre numéro de TVA (btw-id) et il contient votre BSN, il est donc stocké chiffré. Laissez-le vide pour une BV, NV ou VOF.',
+    numberInvalid: 'Saisissez le numéro de la lettre de la Belastingdienst : 9 chiffres, B et 2 chiffres, comme 123456782B01',
+    numberWillBeRemoved: 'L’omzetbelastingnummer est supprimé à l’enregistrement.',
+    numberRevealFailed: 'Impossible d’afficher l’omzetbelastingnummer',
+  },
   annualReports: {
     title: 'Comptes annuels',
     description: 'Votre jaarrekening pour la KvK : préparée à partir du grand livre, téléchargée en XBRL ou déposée via Digipoort.',

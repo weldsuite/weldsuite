@@ -39,6 +39,40 @@ pub fn validate_btw_number(value: &str) -> TaxIdValidation {
     TaxIdValidation::ok(normalized)
 }
 
+/// The omzetbelastingnummer a return is filed under: nine digits that pass
+/// the elfproef (a BSN or RSIN), `B` and a suffix from 01, without "NL"
+/// (`001234567B01`). A company's is its btw-id without "NL". A sole trader's
+/// btw-id has other digits than their omzetbelastingnummer (which contains
+/// their BSN), and those fail the elfproef.
+pub fn validate_omzetbelastingnummer(value: &str) -> TaxIdValidation {
+    let compact = strip(value, &['.', '-']).to_uppercase();
+    let number = compact.strip_prefix("NL").unwrap_or(&compact);
+    let bytes = number.as_bytes();
+    let shaped = bytes.len() == 12
+        && bytes[..9].iter().all(u8::is_ascii_digit)
+        && !number.starts_with("000")
+        && bytes[9] == b'B'
+        && bytes[10..].iter().all(u8::is_ascii_digit)
+        && !number.ends_with("00");
+    if !shaped || !passes_elfproef(&bytes[..9]) {
+        return TaxIdValidation::fail(
+            "The omzetbelastingnummer must be the 9 digits, B and 2 digits from the letter of the Belastingdienst, like 123456782B01",
+        );
+    }
+    TaxIdValidation::ok(number)
+}
+
+/// The Belastingdienst's elfproef over nine ASCII digits: the first eight
+/// weighted 9 to 2, modulo 11, is the ninth.
+fn passes_elfproef(digits: &[u8]) -> bool {
+    let sum: u32 = digits[..8]
+        .iter()
+        .zip((2..=9).rev())
+        .map(|(digit, weight)| u32::from(digit - b'0') * weight)
+        .sum();
+    sum % 11 == u32::from(digits[8] - b'0')
+}
+
 /// `validateKvk`: 8 digits.
 pub fn validate_kvk(value: &str) -> TaxIdValidation {
     let normalized = strip(value, &[]);
@@ -65,4 +99,28 @@ pub fn icl_goods_rate_name() -> &'static str {
 /// `NL_LEGACY_EU_RATE_NAME`.
 pub fn legacy_eu_rate_name() -> &'static str {
     name("legacyEuRateName")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn omzetbelastingnummer() {
+        let read = |value: &str| validate_omzetbelastingnummer(value).formatted;
+        assert_eq!(read("123456782B01").as_deref(), Some("123456782B01"));
+        assert_eq!(read("NL 0010.00044.b37").as_deref(), Some("001000044B37"));
+        for wrong in [
+            "",
+            // Fails the elfproef, as a sole trader's btw-id does.
+            "NL123456789B01",
+            "123456782B00",
+            "000000000B01",
+            "123456782C01",
+            "12345678B01",
+            "123456782",
+        ] {
+            assert!(read(wrong).is_none(), "{wrong}");
+        }
+    }
 }

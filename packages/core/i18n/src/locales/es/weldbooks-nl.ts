@@ -25,6 +25,13 @@ export const weldbooksNl = {
       unknown: 'Desconocido',
     },
   },
+  soleTrader: {
+    number: 'Omzetbelastingnummer (autónomos)',
+    numberHelp: 'Solo para autónomos: el número de la carta de la Belastingdienst con el que presentas el IVA. No es tu NIF-IVA (btw-id) y contiene tu BSN, por lo que se guarda cifrado. Déjalo vacío para una BV, NV o VOF.',
+    numberInvalid: 'Introduce el número de la carta de la Belastingdienst: 9 cifras, B y 2 cifras, como 123456782B01',
+    numberWillBeRemoved: 'El omzetbelastingnummer se elimina al guardar.',
+    numberRevealFailed: 'No se pudo mostrar el omzetbelastingnummer',
+  },
   annualReports: {
     title: 'Cuentas anuales',
     description: 'Tu jaarrekening para la KvK: preparada a partir del libro mayor, descargada como XBRL o depositada a través de Digipoort.',

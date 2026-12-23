@@ -32,6 +32,7 @@ mod filing;
 mod fiscal;
 mod gst;
 mod icp_declarations;
+mod message;
 mod nl;
 mod orm_bridge;
 mod vat_checks;

@@ -269,6 +269,12 @@ function VatReturnActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {canFile && digipoort ? (
+            <DropdownMenuItem onClick={onMarkFiled}>
+              <CheckCircle2 />
+              {st('sweep.weldbooks.records.markFiled')}
+            </DropdownMenuItem>
+          ) : null}
           {canCheckFilingStatus(vr.status) && digipoort ? (
             <DropdownMenuItem onClick={onCheckStatus} disabled={checkingStatus}>
               <ShieldCheck />

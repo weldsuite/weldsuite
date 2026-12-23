@@ -58,7 +58,7 @@ export interface AccountingEntity extends Partial<EntityLockDates> {
   fiscalYearStart?: number | null;
   /** US: a 52-53-week fiscal year; null for a month-based one. */
   fiscalYearConfig?: WeekFiscalYearConfig | null;
-  /** US: an SSN is stored (encrypted); only its last four digits are ever returned. */
+  /** US: an SSN is stored (encrypted); only its last four digits are ever returned. NL: a sole trader's omzetbelastingnummer, of which only the suffix (`B01`) is. */
   hasSsn?: boolean;
   ssnLast4?: string | null;
   hasSalesTaxCredentials?: boolean;
@@ -119,7 +119,7 @@ export interface UpdateAccountingEntityInput {
   taxIdentifiers?: { vatNumber?: string; registrationNumber?: string; einOrSsn?: string };
   /** Logo, colours and document texts of invoices; replaced as a whole. */
   branding?: AccountingEntity['branding'];
-  /** US: Social Security number of a sole proprietor without an EIN. Write-only; `null` clears it. */
+  /** US: Social Security number of a sole proprietor without an EIN. NL: a sole trader's omzetbelastingnummer. Write-only; `null` clears it. */
   ssn?: string | null;
   fiscalYearStart?: number;
   /** US: a 52-53-week year; `null` returns to the month-based year of `fiscalYearStart`. */

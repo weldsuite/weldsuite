@@ -8,11 +8,11 @@
 //!   Digipoort WUS voor bedrijven" v2.1 (28 February 2023).
 //! - [KVK]: SBR-NL, "Projectachtergrond uitbreiding elektronische deponering
 //!   handelsregister" v1.0 (26 October 2022).
+//! - [TABEL]: Logius, "Berichtsoortentabel" of the Aansluit Suite, version
+//!   20261218.
 //!
-//! Not verified against Logius' Aansluit Suite (it was out of reach while
-//! this was written): run its dialogues and a pre-production submission per
-//! message type before going live. The values marked UNVERIFIED are the ones
-//! to check first.
+//! Not tried against Digipoort yet: run the Aansluit Suite's dialogues and a
+//! pre-production submission per message type before going live.
 
 /// SOAP 1.1 [WUS].
 pub const SOAP_NS: &str = "http://schemas.xmlsoap.org/soap/envelope/";
@@ -33,21 +33,23 @@ pub const NO_AUTHORISATION_ADDRESS: &str = "http://geenausp.nl";
 /// How long a message's `wsu:Timestamp` is valid.
 pub const TIMESTAMP_TTL_SECONDS: i64 = 300;
 
-/// The Belastingdienst's BTW-aangifte [WUS sample request].
+/// The Belastingdienst's BTW-aangifte [WUS sample request, TABEL].
 pub const BERICHTSOORT_OB: &str = "Omzetbelasting";
-/// The Opgaaf ICP. UNVERIFIED: Logius lists the flow as "Opgaaf Intra
-/// communautaire Prestaties"; the code comes from the Berichtsoortentabel in
-/// the Aansluit Suite.
+/// The suppletie: the correction of a filed BTW-aangifte, a message of its
+/// own [TABEL].
+pub const BERICHTSOORT_OB_SUPPLETIE: &str = "OBSUP";
+/// The Opgaaf ICP [TABEL].
 pub const BERICHTSOORT_ICP: &str = "ICP";
 /// The KvK deposit of a jaarrekening in the NT taxonomy (an `.xbrl`
 /// instance over aanleverservice 1.2) [KVK].
 pub const BERICHTSOORT_KVK: &str = "Jaarrekening";
 
-/// Fiscal number: the Belastingdienst identifies the belanghebbende of an
-/// OB message by its omzetbelastingnummer without "NL" (`001000044B37`)
-/// [WUS sample request].
-pub const IDENTITY_FISCAL: &str = "Fi";
-/// The KvK number (eight digits). UNVERIFIED for the deposit flow.
+/// The omzetbelastingnummer without "NL" (`001000044B37`), the
+/// belanghebbende of the OB, suppletie and ICP messages. The type must match
+/// the identifier in the XBRL's first context [TABEL]; the WUS sample request
+/// still says `Fi`.
+pub const IDENTITY_VAT: &str = "BTW";
+/// The KvK number (eight digits) [TABEL].
 pub const IDENTITY_KVK: &str = "KvK";
 /// The belanghebbende delivers itself (through its software); no
 /// machtiging is registered for submitting [WUS sample request,

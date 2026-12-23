@@ -11,6 +11,21 @@ import { formatSsnInput, maskedSsn } from '@/lib/weldbooks/us-entity';
 /** How long a revealed SSN stays on screen. */
 export const SSN_REVEAL_SECONDS = 30;
 
+/** The texts and the format of the number; a US SSN unless given. */
+export interface SealedNumberKind {
+  label: string;
+  placeholder: string;
+  help: string;
+  willBeRemoved: string;
+  revealFailed: string;
+  /** Formats what the user has typed so far. */
+  format: (value: string) => string;
+  /** The stored number with only its known end readable. */
+  mask: (last: string | null) => string;
+  /** The number holds letters too, so no digits-only keyboard. */
+  letters?: boolean;
+}
+
 interface SsnFieldProps {
   id: string;
   /** The entity whose stored SSN can be revealed; absent while creating one. */
@@ -26,6 +41,8 @@ interface SsnFieldProps {
   disabled?: boolean;
   /** The member holds `tax_ids:reveal`. */
   canReveal: boolean;
+  /** Another personal tax number stored the same way (the Dutch sole trader's omzetbelastingnummer). */
+  kind?: SealedNumberKind;
 }
 
 /**
@@ -44,9 +61,19 @@ export function SsnField({
   error,
   disabled,
   canReveal,
+  kind,
 }: Readonly<SsnFieldProps>) {
   const { t } = useI18n();
   const te = t.weldbooksUs.setup.entity;
+  const number: SealedNumberKind = kind ?? {
+    label: te.ssn,
+    placeholder: te.ssnPlaceholder,
+    help: te.ssnHelp,
+    willBeRemoved: te.ssnWillBeRemoved,
+    revealFailed: te.ssnRevealFailed,
+    format: formatSsnInput,
+    mask: maskedSsn,
+  };
   const [replacing, setReplacing] = useState(false);
   const [revealed, setRevealed] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -88,7 +115,7 @@ export function SsnField({
       setSecondsLeft(SSN_REVEAL_SECONDS);
     } catch (err) {
       if (mine === requestId.current) {
-        toast.error(te.ssnRevealFailed, { description: err instanceof Error ? err.message : undefined });
+        toast.error(number.revealFailed, { description: err instanceof Error ? err.message : undefined });
       }
     } finally {
       if (mine === requestId.current) setRevealing(false);
@@ -96,25 +123,26 @@ export function SsnField({
   };
 
   const showInput = !hasSsn || replacing;
-  const describedBy = `${id}-help`;
+  const helpId = `${id}-help`;
+  const errorId = `${id}-error`;
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{te.ssn}</Label>
+      <Label htmlFor={id}>{number.label}</Label>
 
       {showInput ? (
         <div className="flex gap-2">
           <Input
             id={id}
             type="password"
-            inputMode="numeric"
+            inputMode={number.letters ? 'text' : 'numeric'}
             autoComplete="new-password"
-            placeholder={te.ssnPlaceholder}
+            placeholder={number.placeholder}
             value={value}
             disabled={disabled}
             aria-invalid={error ? true : undefined}
-            aria-describedby={describedBy}
-            onChange={(e) => onChange({ ssn: formatSsnInput(e.target.value) })}
+            aria-describedby={error ? `${helpId} ${errorId}` : helpId}
+            onChange={(e) => onChange({ ssn: number.format(e.target.value) })}
           />
           {hasSsn ? (
             <Button
@@ -132,7 +160,7 @@ export function SsnField({
         </div>
       ) : clearSsn ? (
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-muted-foreground">{te.ssnWillBeRemoved}</span>
+          <span className="text-muted-foreground">{number.willBeRemoved}</span>
           <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={() => onChange({ clearSsn: false })}>
             {te.ssnKeep}
           </Button>
@@ -145,7 +173,7 @@ export function SsnField({
             data-testid="ssn-display"
           >
             <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-            {revealed ?? maskedSsn(last4)}
+            {revealed ?? number.mask(last4)}
           </span>
           {canReveal && entityId ? (
             revealed === null ? (
@@ -174,10 +202,10 @@ export function SsnField({
           {te.ssnRevealedHint.replace('{seconds}', String(secondsLeft))}
         </p>
       ) : null}
-      <p id={describedBy} className="text-xs text-muted-foreground">
-        {hasSsn && !showInput ? te.ssnStored : te.ssnHelp}
+      <p id={helpId} className="text-xs text-muted-foreground">
+        {hasSsn && !showInput ? te.ssnStored : number.help}
       </p>
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? <p id={errorId} className="text-sm text-destructive">{error}</p> : null}
     </div>
   );
 }

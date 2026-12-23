@@ -3,11 +3,10 @@
 //! calculation covers, which returns are still open, the period's tax-ledger
 //! lines, stamping a filed period, and the Digipoort submission.
 //!
-//! Digipoort: the worker sends through its `DIGIPOORT_CERT` mTLS binding
-//! (the PKIoverheid certificate); without the binding it builds the SOAP
-//! envelope and answers a simulated submission, whatever `DIGIPOORT_MODE`
-//! says. The Rust backend has no such binding, so it always answers what the
-//! worker answers without it (`UNAVAILABLE_FEATURES`: `vat-digipoort`).
+//! Digipoort: an install with a connection delivers for real
+//! (`digipoort.rs`). The submission here is the simulated one of an install
+//! without: the SOAP envelope is built and nothing is sent
+//! (`unavailableFeatures`: `vat-digipoort`).
 
 use base64::Engine;
 use sea_orm::sea_query::Expr;
@@ -24,7 +23,7 @@ use crate::nl::{ReturnLine, escape_xml};
 use crate::orm_bridge::{column_text, date_of};
 
 /// `FILED_RETURN_STATUSES`.
-const FILED_STATUSES: [&str; 3] = ["filed", "submitted", "accepted"];
+pub(crate) const FILED_STATUSES: [&str; 3] = ["filed", "submitted", "accepted"];
 
 /// `isUnfiledReturn(status)`.
 pub(crate) fn is_unfiled(status: &str) -> bool {

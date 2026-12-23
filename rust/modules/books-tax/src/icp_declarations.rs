@@ -1,7 +1,7 @@
 //! `/api/icp-declarations` (`routes/icp-declarations/index.ts`): the Opgaaf
 //! ICP, the per-customer listing of intracommunautaire supplies (rubriek
 //! 3b) by buyer VAT number and by goods vs services, from the tax ledger;
-//! filed through the same (simulated) Digipoort channel as the VAT return.
+//! filed through the same Digipoort channel as the VAT return.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -22,7 +22,7 @@ use weldsuite_books_domain::compliance::get_contact_vat_number;
 use weldsuite_books_domain::entity_context::resolve_entity_id;
 use weldsuite_books_domain::guards::{AuditInput, change, write_accounting_audit};
 use weldsuite_books_domain::http::{
-    BooksState, Caller, Refusal, Reply, created, no_content, now, ok, reply, validate,
+    BooksState, Caller, Refusal, Reply, created, no_content, ok, reply, validate,
 };
 use weldsuite_books_domain::js;
 use weldsuite_books_domain::vies::{NormalizedVat, normalize_vat_number};
@@ -42,10 +42,11 @@ use crate::filing::{
     Submission, filing_status, is_unfiled, iso_day, load_period_lines, overlapping_period,
     parse_period, submit_filing,
 };
+use crate::message::{Message, downloadable};
 use crate::nl::{self, IcpXmlInput, IcpXmlLine};
 use crate::orm_bridge::{day_of, decimal_of, timestamp_of_iso, to_json, to_json_rows};
 use crate::vat_returns::{
-    PeriodBody, btw_number, company_name, entity_row, has_feature, phone, read_period, xml_response,
+    PeriodBody, company_name, entity_row, has_feature, phone, read_period, xml_response,
 };
 
 pub(crate) fn router<S, Q>(state: BooksState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
@@ -489,27 +490,25 @@ async fn file_declaration(caller: &Caller, state: &BooksState, id: &str) -> Repl
     let Some(entity) = entity_row(db, &entity_id, true).await? else {
         return Err(Refusal::not_found("Entity", &entity_id));
     };
-    let Some(btw) = btw_number(&entity) else {
-        return Err(Refusal::bad_request(
-            "VAT/BTW number is not configured on this entity",
-        ));
-    };
+    let message = Message::of(caller, state, &entity, "ICP")?;
     if phone(&entity).is_empty() {
         return Err(Refusal::bad_request(
             "A telephone number is required in the ICP message. Add it to the entity contact details first.",
         ));
     }
-    let xml = icp_xml(&declaration, &entity, &btw, &lines);
+    let xml = icp_xml(&declaration, &entity, &message, &lines);
+    let kept_xml = message.kept(&xml);
     // Delivered over the install's Digipoort connection (`submitted`), or
     // the worker's simulated submission without one (`filed`).
     let (filed_status, submission) = match &state.digipoort {
         Some(digipoort) => {
+            message.check_delivery(text(&declaration, "periodStart").unwrap_or_default())?;
             let at = time::OffsetDateTime::now_utc();
             match deliver(
                 digipoort,
                 Filing::IcpDeclaration,
-                &btw,
-                &format!("ICP-{id}"),
+                &message.number,
+                &message.reference,
                 &xml,
                 at,
             )
@@ -523,18 +522,22 @@ async fn file_declaration(caller: &Caller, state: &BooksState, id: &str) -> Repl
                     },
                 ),
                 Err(refused) => {
-                    record_refusal(db, Filing::IcpDeclaration, id, &refused.stored, &xml).await?;
+                    record_refusal(db, Filing::IcpDeclaration, id, &refused.stored, &kept_xml)
+                        .await?;
                     return Err(refused.refusal(Filing::IcpDeclaration));
                 }
             }
         }
-        None => ("filed", submit_filing(&btw, &xml, "Opgaaf ICP")),
+        None => (
+            "filed",
+            submit_filing(&message.shown_number(), &kept_xml, "Opgaaf ICP"),
+        ),
     };
     let simulated = filed_status == "filed";
     let stamp = utc_now();
     icp_declarations::Entity::update_many()
         .col_expr(icp_declarations::Column::Status, Expr::value(filed_status))
-        .col_expr(icp_declarations::Column::XmlContent, Expr::value(xml))
+        .col_expr(icp_declarations::Column::XmlContent, Expr::value(kept_xml))
         .col_expr(
             icp_declarations::Column::FilingReference,
             Expr::value(Some(submission.kenmerk.clone()).filter(|k| !k.is_empty())),
@@ -657,45 +660,43 @@ async fn status(
     )
 }
 
-fn icp_xml(declaration: &Value, entity: &Value, btw: &str, lines: &[Value]) -> String {
-    let id = text(declaration, "id").unwrap_or_default();
+fn icp_xml(declaration: &Value, entity: &Value, message: &Message, lines: &[Value]) -> String {
     let name = company_name(entity);
     nl::generate_icp_xml(&IcpXmlInput {
-        btw_number: btw,
+        header: message.header(),
         contact_name: &name,
         contact_phone: &phone(entity),
-        message_reference: &format!("ICP-{id}"),
         period_start: text(declaration, "periodStart").unwrap_or_default(),
         period_end: text(declaration, "periodEnd").unwrap_or_default(),
         lines: &xml_lines(lines),
-        now: &now(),
     })
 }
 
 // ── GET /:id/xml ────────────────────────────────────────────────────────────
 
-async fn xml(caller: Caller, Path(id): Path<String>) -> Response {
+async fn xml(caller: Caller, State(state): State<BooksState>, Path(id): Path<String>) -> Response {
     reply(
         async {
             let db = &caller.db;
             let Some(declaration) = find(db, &id).await? else {
                 return Err(Refusal::not_found("ICP declaration", &id));
             };
+            let entity_id = text(&declaration, "entityId").unwrap_or_default();
+            let entity = entity_row(db, entity_id, false).await?;
             let xml = if let Some(xml) = text(&declaration, "xmlContent").filter(|x| !x.is_empty())
             {
                 xml.to_owned()
             } else {
                 let lines = lines_of(db, &id).await?;
-                let entity_id = text(&declaration, "entityId").unwrap_or_default();
-                let entity = entity_row(db, entity_id, false).await?;
-                let btw = entity.as_ref().and_then(btw_number);
-                let (Some(entity), Some(btw)) = (entity, btw) else {
+                let Some(entity) = &entity else {
                     return Err(Refusal::bad_request(
                         "VAT/BTW number is not configured on this entity",
                     ));
                 };
-                icp_xml(&declaration, &entity, &btw, &lines)
+                let message = Message::of(&caller, &state, entity, "ICP")?;
+                icp_xml(&declaration, entity, &message, &lines)
             };
+            let xml = downloadable(&caller, &state, entity.as_ref(), xml).await?;
             let label = text(&declaration, "periodLabel")
                 .filter(|l| !l.is_empty())
                 .unwrap_or(&id);
