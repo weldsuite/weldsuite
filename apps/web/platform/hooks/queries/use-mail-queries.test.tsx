@@ -17,6 +17,7 @@ import type { DataResponse, MailSubscription } from '@weldsuite/app-api-client';
 import {
   mailKeys,
   useInfiniteMailLabelThreads,
+  useMailAccounts,
   useMailMessagesByCounterparty,
   useSenderMailSubscription,
   useUnsubscribeMailSubscription,
@@ -24,11 +25,13 @@ import {
 
 const threadsMock = vi.fn();
 const listMock = vi.fn();
+const accountsListMock = vi.fn();
 const subscriptionsListMock = vi.fn();
 const unsubscribeMock = vi.fn();
 
 vi.mock('@/lib/api/use-app-api', () => ({
   useAppApi: () => ({
+    mailAccounts: { list: (...args: unknown[]) => accountsListMock(...args) },
     mailLabels: { threads: (...args: unknown[]) => threadsMock(...args) },
     mailMessages: { list: (...args: unknown[]) => listMock(...args) },
     mailSubscriptions: {
@@ -47,6 +50,20 @@ function createWrapper(client: QueryClient) {
 function newClient() {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 }
+
+describe('useMailAccounts', () => {
+  it('returns the mailboxes past the first page too', async () => {
+    accountsListMock.mockReset();
+    accountsListMock.mockImplementation(async (query?: { cursor?: string }) =>
+      query?.cursor === 'macc_1'
+        ? { data: [{ id: 'macc_2' }], pagination: { totalCount: 2, hasMore: false, cursor: null } }
+        : { data: [{ id: 'macc_1' }], pagination: { totalCount: 2, hasMore: true, cursor: 'macc_1' } },
+    );
+    const { result } = renderHook(() => useMailAccounts(), { wrapper: createWrapper(newClient()) });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.data.map((account) => account.id)).toEqual(['macc_1', 'macc_2']);
+  });
+});
 
 describe('useInfiniteMailLabelThreads', () => {
   beforeEach(() => {
