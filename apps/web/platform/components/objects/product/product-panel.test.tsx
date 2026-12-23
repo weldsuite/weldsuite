@@ -39,6 +39,11 @@ vi.mock('@/app/weldcommerce/products/components/product-prices-section', () => (
     <div data-testid="prices-section">{`${productId}:${canEdit ? 'edit' : 'read'}`}</div>
   ),
 }));
+vi.mock('@/app/weldcommerce/products/components/product-marketplaces-section', () => ({
+  ProductMarketplacesSection: ({ productId, canEdit }: { productId: string; canEdit: boolean }) => (
+    <div data-testid="marketplaces-section">{`${productId}:${canEdit ? 'edit' : 'read'}`}</div>
+  ),
+}));
 vi.mock('@/app/weldcommerce/products/components/product-categories-section', () => ({
   ProductCategoriesSection: ({ productId }: { productId: string }) => <div data-testid="categories-section">{productId}</div>,
 }));
@@ -113,9 +118,10 @@ describe('ProductPanel in WeldCommerce', () => {
     offerCommerce();
     env.permissions = { app: 'weldcommerce', can: (permission) => permission !== 'weldstash:suppliers:read' };
     render(<ProductPanel {...props} />);
-    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Details', 'Variants', 'Prices', 'Stock', 'Categories', 'Movements']);
+    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Details', 'Variants', 'Prices', 'Marketplaces', 'Stock', 'Categories', 'Movements']);
     expect(screen.getByTestId('variants-section')).toHaveTextContent('prod_1:edit');
     expect(screen.getByTestId('prices-section')).toHaveTextContent('prod_1:edit');
+    expect(screen.getByTestId('marketplaces-section')).toHaveTextContent('prod_1:edit');
     expect(screen.getByTestId('categories-section')).toHaveTextContent('prod_1');
     expect(screen.getByTestId('open-href')).toHaveAttribute('href', '/weldcommerce/products?stack=product:prod_1');
   });
@@ -135,6 +141,7 @@ describe('ProductPanel in WeldCommerce', () => {
     render(<ProductPanel {...props} />);
     expect(screen.queryByTestId('tab-variants')).not.toBeInTheDocument();
     expect(screen.queryByTestId('tab-prices')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('tab-marketplaces')).not.toBeInTheDocument();
     expect(screen.queryByTestId('tab-categories')).not.toBeInTheDocument();
     expect(screen.getByTestId('open-href')).toHaveAttribute('href', '/weldstash/products?stack=product:prod_1');
   });

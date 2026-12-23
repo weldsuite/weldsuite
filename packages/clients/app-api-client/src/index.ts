@@ -103,6 +103,8 @@ export * from './domains/dashboard';
 
 // WeldStash — products, inventory ledger, warehouses.
 export * from './domains/products';
+export * from './domains/product-marketplaces';
+export * from './schemas/product-marketplaces';
 export * from './domains/inventory';
 export * from './domains/warehouses';
 export * from './domains/pick-lists';

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Globe, FileText, Plus, Settings } from 'lucide-react';
+import { Globe, FileText, Plus, Settings, Store } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
@@ -30,7 +30,7 @@ function BrandLogo({ slug, alt }: Readonly<{ slug: string; alt: string }>) {
 }
 
 /** The connectors in the connector catalog (`/api/connectors/catalog`), each with its Settings page. */
-export const CONNECTOR_PROVIDERS = ['woocommerce', 'shopify', 'moneybird', 'picqer', 'odoo'] as const;
+export const CONNECTOR_PROVIDERS = ['woocommerce', 'shopify', 'bol', 'moneybird', 'picqer', 'odoo'] as const;
 export type ConnectorProvider = (typeof CONNECTOR_PROVIDERS)[number];
 
 export function isConnectorProvider(value: string): value is ConnectorProvider {
@@ -40,6 +40,7 @@ export function isConnectorProvider(value: string): value is ConnectorProvider {
 const PROVIDER_CATEGORY = {
   woocommerce: 'ecommerce',
   shopify: 'ecommerce',
+  bol: 'ecommerce',
   moneybird: 'accounting',
   picqer: 'warehouse',
   odoo: 'erp',
@@ -50,6 +51,7 @@ const PROVIDER_DOCS_HREF: Record<ConnectorProvider, string> = {
     'https://developer.woocommerce.com/docs/apis/rest-api/authentication/#auto-generating-api-keys-using-our-application-authentication-endpoint',
   shopify:
     'https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/generate-app-access-tokens-admin',
+  bol: 'https://api.bol.com/retailer/public/Retailer-API/authentication.html',
   picqer: 'https://picqer.com/en/api',
   moneybird: 'https://developer.moneybird.com/authentication/',
   odoo: 'https://www.odoo.com/documentation/latest/developer/reference/external_api.html',
@@ -58,6 +60,7 @@ const PROVIDER_DOCS_HREF: Record<ConnectorProvider, string> = {
 const PROVIDER_WEBSITE_HREF: Record<ConnectorProvider, string> = {
   woocommerce: 'https://woocommerce.com',
   shopify: 'https://www.shopify.com',
+  bol: 'https://www.bol.com',
   picqer: 'https://picqer.com',
   moneybird: 'https://www.moneybird.com',
   odoo: 'https://www.odoo.com',
@@ -73,6 +76,10 @@ function ProviderIcon({ provider, alt }: Readonly<{ provider: ConnectorProvider;
       />
     );
   }
+  // No bol asset to use: a neutral store icon.
+  if (provider === 'bol') {
+    return <Store className="h-7 w-7 text-muted-foreground" role="img" aria-label={alt} />;
+  }
   return <BrandLogo slug={provider === 'woocommerce' ? 'woocommerce-icon' : 'shopify'} alt={alt} />;
 }
 
@@ -84,6 +91,11 @@ export function EcommerceConnectorSettingsPage({
   const { t, format } = useI18n();
   const copy = t.settings.integrations[provider];
   const tc = t.settings.integrations.connectors;
+  // bol is polled and has accounts, not stores with webhooks.
+  const bol = provider === 'bol' ? t.settings.integrations.bol : null;
+  const hint = bol?.pollHint ?? tc.webhookHint;
+  const addLabel = bol?.addAccount ?? tc.addStore;
+  const emptyText = bol?.noAccounts ?? tc.noStores;
   const { canAny, isLoading: permissionsLoading } = usePermissions();
   const canConnect = canAny('integrations:create', 'weldconnect:integrations:create');
   const canManage = canAny('integrations:update', 'weldconnect:integrations:update');
@@ -172,14 +184,14 @@ export function EcommerceConnectorSettingsPage({
             {canConnect ? (
               <Button size="sm" onClick={() => setPendingConnect(connector)}>
                 <Plus className="mr-1.5 h-3.5 w-3.5" />
-                {connections.length > 0 ? tc.addStore : tc.connect}
+                {connections.length > 0 ? addLabel : tc.connect}
               </Button>
             ) : null}
           </div>
-          <p className="text-muted-foreground text-sm">{tc.webhookHint}</p>
+          <p className="text-muted-foreground text-sm">{hint}</p>
 
           {connections.length === 0 ? (
-            <p className="text-muted-foreground text-sm">{tc.noStores}</p>
+            <p className="text-muted-foreground text-sm">{emptyText}</p>
           ) : (
             <ul className="space-y-2">
               {connections.map((connection) => (
@@ -219,7 +231,7 @@ export function EcommerceConnectorSettingsPage({
         open={Boolean(pendingDisconnect)}
         onOpenChange={(open) => !open && setPendingDisconnect(null)}
         title={format(tc.disconnectTitle, { name: pendingDisconnect?.displayName || pendingDisconnect?.label || '' })}
-        description={tc.disconnectDescription}
+        description={bol?.disconnectDescription ?? tc.disconnectDescription}
         confirmLabel={tc.disconnect}
         variant="destructive"
         loading={disconnect.isPending}

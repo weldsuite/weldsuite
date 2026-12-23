@@ -1797,7 +1797,7 @@ consume:
   replicaCount: 2
   # The subscribers to run; empty runs every ported one (audit, search-index,
   # webhooks, realtime, moneybird-sync: WeldBooks changes on to Moneybird,
-  # ADR INT-013, and reach-send: WeldReach's sends, which the
+  # ADR INT-013, bol-sync: stock and shipments on to bol, and reach-send: WeldReach's sends, which the
   # reach-send-sweep cron then queues on NATS; and reach-warmup-send and
   # reach-warmup-engage, which reach-warmup-dispatch queues; and bound-send:
   # WeldBound's campaign sends, which the bound-send-sweep cron queues).
@@ -2470,7 +2470,7 @@ cron:
       schedule: "*/15 * * * *"
       activeDeadlineSeconds: 840
     # WeldConnect's store and accounting connectors (WooCommerce, Shopify,
-    # Picqer, Moneybird, Odoo) whose catch-up is due (the master
+    # Picqer, Moneybird, Odoo, bol) whose catch-up is due (the master
     # workspace_due_index, kind connector_catchup): each probed for changes
     # and caught up through WeldConnect's internal route when there are any
     # (integration-sync-worker's connector catch-up). Needs INTERNAL_API_SECRET.

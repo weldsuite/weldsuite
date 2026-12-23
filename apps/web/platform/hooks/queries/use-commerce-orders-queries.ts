@@ -79,7 +79,7 @@ export interface OrderSummary {
   paymentStatus: PaymentStatus;
   fulfillmentStatus: FulfillmentStatus;
   approvalStatus: ApprovalStatus;
-  /** `manual`, `storefront`, `shopify`, `woocommerce`, `picqer`, … as stored. */
+  /** `manual`, `storefront`, `shopify`, `woocommerce`, `bol`, `picqer`, … as stored. */
   source: string;
   channelId: string | null;
   customerName: string | null;

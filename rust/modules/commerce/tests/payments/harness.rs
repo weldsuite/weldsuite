@@ -708,6 +708,7 @@ impl Ctx {
             http: Some(self.http()),
             payments: self.config(connect),
             online_store: weldsuite_commerce::online_store::OnlineStoreConfig::default(),
+            keyring: weldsuite_db::Keyring::default(),
         };
         let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
         let resolved = ResolvedPermissions {

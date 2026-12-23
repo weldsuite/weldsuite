@@ -31,6 +31,8 @@
 //! - [`catchup`]: the connector catch-up's due times and probe;
 //! - [`odoo`]: the Odoo connector (client, syncs, mappers), for WeldStash
 //!   replenishment, on this backend only;
+//! - [`bol`]: the bol marketplace connector: orders in, offers, stock and
+//!   shipments out;
 //! - [`square`]: the Square connector, which syncs nothing and holds the
 //!   token the apps' `/v1/square` calls use (ADR INT-015).
 //!
@@ -49,6 +51,7 @@
 )]
 
 pub mod auth;
+pub mod bol;
 pub mod catalog;
 pub mod catchup;
 pub mod clients;

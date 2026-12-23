@@ -16,6 +16,7 @@ fn router(permissions: &[&str]) -> axum::Router {
         http: None,
         payments: weldsuite_commerce::PaymentsConfig::default(),
         online_store: OnlineStoreConfig::default(),
+        keyring: weldsuite_db::Keyring::default(),
     };
     staff_router(state, None, None, permissions)
 }

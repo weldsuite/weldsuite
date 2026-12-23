@@ -155,6 +155,54 @@ pub fn stored_line(item: &Value) -> Line {
     line
 }
 
+/// Give each line the VAT category its product (or variant) has now; a line
+/// without a product keeps its own. For orders a store sync brought in, whose
+/// items were stored without one.
+///
+/// # Errors
+/// A failed statement.
+pub async fn categorise(conn: &mut PgConnection, lines: &mut [Line]) -> Result<(), DbErr> {
+    let ids = |pick: fn(&Line) -> Option<&String>| -> Vec<String> {
+        lines.iter().filter_map(pick).cloned().collect()
+    };
+    let (product_ids, variant_ids) = (
+        ids(|line| line.product_id.as_ref()),
+        ids(|line| line.variant_id.as_ref()),
+    );
+    if product_ids.is_empty() {
+        return Ok(());
+    }
+    let products: Vec<Catalogue> = products::Entity::find()
+        .filter(products::Column::Id.is_in(product_ids))
+        .all(&db::on(conn))
+        .await?
+        .into_iter()
+        .filter_map(Catalogue::of_product)
+        .collect();
+    let variants: Vec<Catalogue> = if variant_ids.is_empty() {
+        Vec::new()
+    } else {
+        product_variants::Entity::find()
+            .filter(product_variants::Column::Id.is_in(variant_ids))
+            .all(&db::on(conn))
+            .await?
+            .into_iter()
+            .filter_map(Catalogue::of_variant)
+            .collect()
+    };
+    for line in lines {
+        let find = |list: &'_ [Catalogue], id: Option<&String>| {
+            id.and_then(|id| list.iter().position(|row| row.id == *id))
+        };
+        let Some(product) = find(&products, line.product_id.as_ref()) else {
+            continue;
+        };
+        let variant = find(&variants, line.variant_id.as_ref());
+        line.vat_category = category_of(Some(&products[product]), variant.map(|at| &variants[at]));
+    }
+    Ok(())
+}
+
 /// Whether `input` still sells what `stored` is.
 fn same_target(input: &LineInput, stored: &Value) -> bool {
     let matches = |given: Option<&String>, key: &str| {
