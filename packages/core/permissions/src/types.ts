@@ -1,7 +1,7 @@
 /**
  * @weldsuite/permissions — Type definitions
  *
- * Shared between server (Hono middleware) and client (React hooks).
+ * Shared between server and client (React hooks).
  *
  * Permission key format is `object:action` (2 segments). The previous
  * `app:module:action` format has been collapsed: same-named modules across

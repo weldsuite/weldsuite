@@ -45,7 +45,6 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20250110.0",
     "@react-email/ui": "^6.11.19",
     "@types/html-to-text": "^9.0.4",
     "@types/node": "^20",

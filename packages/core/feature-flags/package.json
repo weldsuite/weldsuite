@@ -8,18 +8,8 @@
     "./flags": "./src/flags.ts"
   },
   "dependencies": {},
-  "peerDependencies": {
-    "hono": "^4.12.34"
-  },
-  "peerDependenciesMeta": {
-    "hono": {
-      "optional": true
-    }
-  },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20250110.0",
     "@weldsuite/typescript-config": "workspace:*",
-    "hono": "^4.13.16",
     "typescript": "^5.9.2"
   }
 }

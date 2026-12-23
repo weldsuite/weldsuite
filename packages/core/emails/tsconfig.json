@@ -8,7 +8,7 @@
     "jsx": "react-jsx",
     "noEmit": true,
     "noUncheckedIndexedAccess": true,
-    "types": ["@cloudflare/workers-types", "node"]
+    "types": ["node"]
   },
   "include": ["src", "scripts"],
   "exclude": ["node_modules", "dist"]

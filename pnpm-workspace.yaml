@@ -17,7 +17,6 @@ overrides:
   # which Dependabot can't update (security_update_not_possible). Each selector
   # only matches ranges inside one major line, so none of these crosses a major.
   # Drop an entry once its parent (in the comment) ships the fix.
-  "@grpc/grpc-js@^1.0.0": ^1.13.6 # @firebase/firestore
   "builder-util-runtime@^9.0.0": ^9.7.0 # electron-updater 6
   "cross-spawn@^7.0.0": ^7.1.2 # eslint, execa 5, cross-env, builder-util, @modelcontextprotocol/sdk
   "engine.io@^6.0.0": ^6.6.13 # socket.io 4.8
@@ -25,9 +24,9 @@ overrides:
   "http-cache-semantics@^4.0.0": ^4.3.0 # make-fetch-happen 9/10 (node-gyp 8/9)
   "postcss@^8.0.0": ^8.5.23 # next 15
   "undici@^6.0.0": ^6.28.1 # discord.js
-  "undici@^7.0.0": ^7.29.1 # miniflare
-  "ws@^7.0.0": ^7.5.14 # react-native 0.86 (panel-react-native), metro, @react-native/dev-middleware, react-devtools-core, @microsoft/signalr
-  "ws@^8.0.0": ^8.23.1 # miniflare, viem, openai 4, jsdom, socket.io, storybook 8
+  "undici@^7.0.0": ^7.29.1 # @electron/get 5
+  "ws@^7.0.0": ^7.5.14 # react-native 0.86 (panel-react-native), metro, @react-native/dev-middleware, react-devtools-core
+  "ws@^8.0.0": ^8.23.1 # jsdom, socket.io, storybook 8
   # tar 8 (Nov 2026) is a rewrite without Node streams, callbacks or `sync`,
   # and no parent supports it yet: node-gyp pipes downloads into tar.extract(),
   # sqlite3 extracts with `sync: true`, app-builder-lib streams tar.create().
@@ -39,38 +38,24 @@ overrides:
   # yet). Checked safe:
   # - every tar 6 parent only calls tar.x / tar.extract / tar.create, which
   #   tar 7 keeps.
-  # - miniflare's newest release already ships sharp 0.35 (0.35.2, still short
-  #   of the libvips/libheif/librsvg fixes in 0.35.5).
-  # - @cloudflare/puppeteer only imports @puppeteer/browsers from its Node
-  #   launchers (ChromeLauncher / FirefoxLauncher), which a Worker never loads.
-  #   Browsers 3 drops extract-zip and proxy-agent (-> basic-ftp), neither of
-  #   which has a fixed release in the 2.x line.
   # - esbuild 0.25's breaking changes since 0.18-0.21 are dev-server and
   #   tsconfig edge cases; drizzle-kit (via @esbuild-kit) and electron-vite 2
   #   only call build / transform. esbuild 0.28.0's only breaking change is
   #   an integrity check on the fallback binary download.
   # - uuid 11 keeps the v1-v7 named exports every parent imports (no deep
   #   `uuid/v4` imports anywhere), CJS included.
-  # - jayson 5 drops stream-json and uuid; @solana/web3.js only loads its
-  #   browser client, whose constructor and request API are unchanged.
   # - postcss-selector-parser 7.0's only breaking change makes insertions
   #   during iteration safe (tailwindcss 3, @tailwindcss/typography).
   # - @tootallnate/once 2 resolves with the event's args instead of the first
   #   one; http-proxy-agent 4 only awaits it.
-  # - websocket-driver 0.8's only breaking change turns the draft-75/76 server
-  #   protocols off by default. faye-websocket 0.11.4 asks for >=0.5.1 and
-  #   firebase only uses its client (hybi), so nothing else changes.
   "tar@^6.0.0": ^7.5.24 # @electron/rebuild 3, node-gyp 8/9, cacache 15/16, sqlite3 5 (drizzle-orm peer)
-  "sharp@<0.35.5": ^0.35.5 # miniflare
-  "@cloudflare/puppeteer>@puppeteer/browsers": ^3.2.5 # @cloudflare/puppeteer 1.4 (agent-runtime)
+  "sharp@<0.35.5": ^0.35.5 # next 15
   "esbuild@<0.25.0": ^0.25.12 # drizzle-kit 0.30 (+ @esbuild-kit), electron-vite 2
-  "esbuild@>=0.27.3 <0.28.1": ^0.28.2 # wrangler 4.95, tsx 4.21, tsup 8.5
+  "esbuild@>=0.27.3 <0.28.1": ^0.28.2 # tsx 4.21, tsup 8.5
   "uuid@<11.1.1": ^11.1.1 # @telnyx/webrtc, svix, @blocknote/core, realtimekit, storybook 8
-  "jayson@^4.0.0": ^5.0.0 # @solana/web3.js 1.98 (-> stream-json 1)
   "postcss-selector-parser@<7.1.6": ^7.1.7 # tailwindcss 3, @tailwindcss/typography
   "@tootallnate/once@<2.0.1": ^2.0.1 # http-proxy-agent 4 (node-gyp 8 via sqlite3)
   "@xmldom/xmldom@<0.8.15": ^0.8.15 # a floor for mammoth and plist
-  "faye-websocket>websocket-driver": ^0.8.3 # @firebase/database 1.1 pins faye-websocket 0.11.4
 
   # Exactly one prosemirror-model for every editor (BlockNote, tiptap).
   # prosemirror-view 1.42 needs ^1.25.12 while the rest of the tree was locked

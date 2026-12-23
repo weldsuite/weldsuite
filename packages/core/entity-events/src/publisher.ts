@@ -9,7 +9,6 @@
  * Wrapped in `executionCtx.waitUntil(...)` so the HTTP response is never blocked.
  */
 
-import type { Context } from 'hono';
 import type {
   EntityEventMessage,
   EntityAction,
@@ -63,15 +62,25 @@ function generateEventId(): string {
 // Public API
 // ---------------------------------------------------------------------------
 
+/**
+ * The slice of a request context `publishEntityEvent` reads: the bindings, the
+ * request's variables and somewhere to park the send.
+ */
+export interface EntityEventRequestContext<
+  B extends EntityEventPublisherEnv = EntityEventPublisherEnv,
+  V extends EntityEventPublisherVariables = EntityEventPublisherVariables,
+> {
+  env: B;
+  get<K extends keyof V>(key: K): V[K];
+  executionCtx: { waitUntil(promise: Promise<unknown>): void };
+}
+
 export interface PublishEntityEventParams<
   E extends EntityType = EntityType,
   B extends EntityEventPublisherEnv = EntityEventPublisherEnv,
   V extends EntityEventPublisherVariables = EntityEventPublisherVariables,
 > {
-  c: Context<{
-    Bindings: B;
-    Variables: V;
-  }>;
+  c: EntityEventRequestContext<B, V>;
   /** Catalog-typed entity name — typos fail at compile time. */
   entityType: E;
   /** Catalog-typed action for the entity — typos fail at compile time. */
@@ -94,7 +103,7 @@ export interface PublishEntityEventParams<
 }
 
 // ---------------------------------------------------------------------------
-// Shared hub enqueue — used by both the Hono-context and context-free publishers
+// Shared hub enqueue — used by both the request-context and context-free publishers
 // so the two can never drift.
 // ---------------------------------------------------------------------------
 
@@ -196,7 +205,7 @@ export function publishEntityEvent<
 }
 
 // ---------------------------------------------------------------------------
-// Context-free publisher — for workers without a Hono Context (Workflows,
+// Context-free publisher — for workers without a request context (Workflows,
 // queue consumers, the integration webhook worker). Awaits the hub send.
 // ---------------------------------------------------------------------------
 
@@ -223,7 +232,7 @@ export interface PublishEntityEventRawParams {
 
 /**
  * Context-free entity event publisher. Same hub enqueue as `publishEntityEvent`
- * but takes plain `{ env, … }` instead of a Hono `Context`, and awaits the send
+ * but takes plain `{ env, … }` instead of a request context, and awaits the send
  * (safe to call inside a Workflow `step.do` or a webhook handler).
  */
 export async function publishEntityEventRaw(params: PublishEntityEventRawParams): Promise<void> {
