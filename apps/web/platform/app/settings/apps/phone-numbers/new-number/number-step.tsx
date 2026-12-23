@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { Check, ChevronsUpDown, Loader2, Search, ShieldCheck } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
+import { Check, ChevronsUpDown, Loader2, ShieldCheck, ShoppingCart } from 'lucide-react';
 import type {
   AvailableDid,
   CoverageCity,
@@ -13,14 +13,16 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@weldsuite/ui/components/command';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
-import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
+import { ErrorBanner, ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Label } from '@weldsuite/ui/components/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { RadioGroup, RadioGroupItem } from '@weldsuite/ui/components/radio-group';
+import { ListSkeleton, ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
 import { cn } from '@weldsuite/ui/lib/utils';
+import { CountryFlag } from '@/components/country-flag';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { CREDITS_PAY, billingProblem, priceText } from '@/lib/telephony/number-billing';
@@ -42,18 +44,6 @@ export function numberTypeText(type: PhoneNumberType, t: Strings): string {
   return t.search.types[TYPE_LABEL_KEY[type]];
 }
 
-/** What the charge now covers: the rest of the month of whoever pays it. */
-function firstChargeHint(billing: NumberBilling, t: Strings): string {
-  switch (billing.payer) {
-    case 'plan':
-      return t.search.firstChargeHintPlan;
-    case 'plan_required':
-      return t.search.firstChargeHintFirstMonth;
-    default:
-      return t.search.firstChargeHint;
-  }
-}
-
 function needsText(group: NumberGroup, t: Strings): string {
   switch (group.registration) {
     case 'none':
@@ -70,7 +60,7 @@ function groupTitle(group: NumberGroup, t: Strings): string {
   return group.prefix ? `${area} (+${group.prefix.replace(/^\+/, '')})` : area;
 }
 
-interface GroupCardProps {
+interface GroupRowProps {
   group: NumberGroup;
   billing: NumberBilling;
   selected: boolean;
@@ -78,40 +68,52 @@ interface GroupCardProps {
   t: Strings;
 }
 
-function GroupCard({ group, billing, selected, onSelect, t }: Readonly<GroupCardProps>) {
-  const needsRegistration = group.registration !== 'none';
+/** One group of the results, the same row as a domain in WeldHost's search: the name, its price, and the cart button. */
+function GroupRow({ group, billing, selected, onSelect, t }: Readonly<GroupRowProps>) {
+  const titleId = useId();
   return (
-    <div
-      className={cn(
-        'space-y-3 rounded-lg border bg-background p-4',
-        selected ? 'border-primary ring-1 ring-primary' : 'border-border',
-      )}
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold">{groupTitle(group, t)}</h3>
-          <p className="text-xs text-muted-foreground">{numberTypeText(group.numberType, t)}</p>
-        </div>
-        <Button type="button" size="sm" variant={selected ? 'default' : 'outline'} aria-pressed={selected} onClick={onSelect}>
-          {selected ? <Check className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> : null}
-          {selected ? t.search.selectedGroup : t.search.selectGroup}
+    <div className="flex items-center justify-between gap-2 px-3 py-3 transition-colors hover:bg-muted/50">
+      <h3 id={titleId} className="min-w-0 flex-1 truncate text-sm font-medium text-foreground md:text-base">
+        {groupTitle(group, t)}
+      </h3>
+
+      <div className="flex shrink-0 items-center gap-2 md:gap-3">
+        <p className="min-w-[70px] text-right text-sm font-medium text-foreground md:min-w-[100px] md:text-base">
+          {fillTemplate(t.perMonth, { price: priceText(group.monthlyPriceTokens, billing, t) })}
+        </p>
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          className={cn(
+            'border',
+            selected
+              ? 'border-primary bg-primary hover:bg-primary/90 dark:hover:bg-primary/90'
+              : 'border-input hover:bg-muted/50',
+          )}
+          aria-label={selected ? t.search.selectedGroup : t.search.selectGroup}
+          // The rows' buttons share a name; the title says which number this one is for.
+          aria-describedby={titleId}
+          aria-pressed={selected}
+          onClick={onSelect}
+        >
+          {selected ? (
+            <Check className="text-primary-foreground" aria-hidden="true" />
+          ) : (
+            <ShoppingCart className="text-muted-foreground" aria-hidden="true" />
+          )}
         </Button>
       </div>
+    </div>
+  );
+}
 
-      <dl className="grid grid-cols-2 gap-3 text-sm">
-        <div>
-          <dt className="text-xs text-muted-foreground">{t.search.monthly}</dt>
-          <dd className="font-medium">{priceText(group.monthlyPriceTokens, billing, t)}</dd>
-        </div>
-        <div>
-          <dt className="text-xs text-muted-foreground">{t.search.firstCharge}</dt>
-          <dd className="font-medium">{priceText(group.firstChargeTokens, billing, t)}</dd>
-          <dd className="text-xs text-muted-foreground">{firstChargeHint(billing, t)}</dd>
-        </div>
-      </dl>
-
+/** What the selected group needs and offers, under its row: the rows themselves stay one line. */
+function GroupFacts({ group, t }: Readonly<{ group: NumberGroup; t: Strings }>) {
+  return (
+    <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={needsRegistration ? 'warning' : 'success'} className="whitespace-normal text-left">
+        <Badge variant={group.registration === 'none' ? 'success' : 'warning'} className="whitespace-normal text-left">
           {needsText(group, t)}
         </Badge>
         {group.features.includes('emergency') ? (
@@ -121,7 +123,6 @@ function GroupCard({ group, billing, selected, onSelect, t }: Readonly<GroupCard
           </Badge>
         ) : null}
       </div>
-
       {group.restrictionMessage ? (
         <p className="text-xs text-muted-foreground">
           <span className="font-medium">{t.search.restrictionLabel}: </span>
@@ -137,20 +138,28 @@ function CountryPicker({ country, onCountryChange }: Readonly<{ country: string;
   const t = getTranslations('settings').phoneNumbers.newNumber;
   const st = useTranslations();
   const [open, setOpen] = useState(false);
+  const labelId = useId();
+  const valueId = useId();
   const selected = COUNTRIES.find((c) => c.code === country);
   return (
     <div className="space-y-2">
-      <Label>{t.search.countryLabel}</Label>
+      <Label id={labelId}>{t.search.countryLabel}</Label>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             type="button"
             variant="outline"
             role="combobox"
+            aria-labelledby={`${labelId} ${valueId}`}
             aria-expanded={open}
             className="w-full justify-between font-normal"
           >
-            {selected ? `${selected.name} (${selected.prefix})` : t.search.selectCountry}
+            <span className="flex min-w-0 items-center gap-2">
+              {selected ? <CountryFlag code={selected.code} /> : null}
+              <span id={valueId} className="truncate">
+                {selected ? `${selected.name} (${selected.prefix})` : t.search.selectCountry}
+              </span>
+            </span>
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
           </Button>
         </PopoverTrigger>
@@ -169,6 +178,7 @@ function CountryPicker({ country, onCountryChange }: Readonly<{ country: string;
                       setOpen(false);
                     }}
                   >
+                    <CountryFlag code={c.code} />
                     {c.name} ({c.prefix})
                     <Check className={cn('ml-auto h-4 w-4', country === c.code ? 'opacity-100' : 'opacity-0')} aria-hidden="true" />
                   </CommandItem>
@@ -182,36 +192,62 @@ function CountryPicker({ country, onCountryChange }: Readonly<{ country: string;
   );
 }
 
-/** The groups the search found, each with its price and what it needs. */
+/** The rows shown at first, and added by each "Show more": a whole country can have hundreds of groups. */
+const GROUPS_PER_PAGE = 50;
+
+/** The groups the search found, each with its price; what the selected one needs, and `detail`, open under it. */
 function GroupList({
   groups,
   billing,
   selectedGroup,
   onSelectGroup,
+  detail,
 }: Readonly<{
   groups: readonly NumberGroup[];
   billing: NumberBilling;
   selectedGroup: NumberGroup | null;
   onSelectGroup: (group: NumberGroup) => void;
+  detail: ReactNode;
 }>) {
   const t = getTranslations('settings').phoneNumbers.newNumber;
+  // Coming back to the step, the selected group is shown however far down it is.
+  const [shown, setShown] = useState(() =>
+    Math.max(GROUPS_PER_PAGE, groups.findIndex((group) => group.id === selectedGroup?.id) + 1),
+  );
   if (groups.length === 0) return <EmptyText>{t.search.noGroups}</EmptyText>;
   return (
     <section className="space-y-3" aria-label={t.search.groupsTitle}>
-      <h2 className="text-sm font-semibold">{t.search.groupsTitle}</h2>
-      <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2">
-        {groups.map((group) => (
-          <GroupCard
-            key={group.id}
-            group={group}
-            billing={billing}
-            selected={selectedGroup?.id === group.id}
-            onSelect={() => onSelectGroup(group)}
-            t={t}
-          />
-        ))}
+      <div className="space-y-1">
+        <h2 className="text-sm font-semibold">{t.search.groupsTitle}</h2>
+        {billing.payer === 'credits' ? null : <p className="text-xs text-muted-foreground">{t.search.pricesPlan}</p>}
       </div>
-      {billing.payer === 'credits' ? null : <p className="text-xs text-muted-foreground">{t.search.pricesPlan}</p>}
+      <div className="divide-y divide-border rounded-lg border border-border bg-card">
+        {groups.slice(0, shown).map((group) => {
+          const selected = selectedGroup?.id === group.id;
+          return (
+            <div key={group.id}>
+              <GroupRow
+                group={group}
+                billing={billing}
+                selected={selected}
+                onSelect={() => onSelectGroup(group)}
+                t={t}
+              />
+              {selected ? (
+                <div className="space-y-3 px-3 pt-1 pb-3">
+                  <GroupFacts group={group} t={t} />
+                  {detail}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+      {groups.length > shown ? (
+        <Button type="button" variant="outline" size="sm" onClick={() => setShown(shown + GROUPS_PER_PAGE)}>
+          {t.search.showMore}
+        </Button>
+      ) : null}
     </section>
   );
 }
@@ -273,26 +309,6 @@ function NumberPicker({
   );
 }
 
-/** The city a local number is searched in, with the error when the search was tried without one. */
-function CityField({
-  country,
-  city,
-  missing,
-  onCityChange,
-}: Readonly<{ country: string; city: CoverageCity | null; missing: boolean; onCityChange: (city: CoverageCity | null) => void }>) {
-  const t = getTranslations('settings').phoneNumbers.newNumber;
-  return (
-    <div className="space-y-1">
-      <CityPicker country={country} value={city} onChange={onCityChange} hint={t.search.cityHint} invalid={missing} />
-      {missing ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t.search.cityNeeded}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
 export interface NumberStepProps {
   country: string;
   onCountryChange: (country: string) => void;
@@ -300,9 +316,9 @@ export interface NumberStepProps {
   onNumberTypeChange: (type: PhoneNumberType) => void;
   city: CoverageCity | null;
   onCityChange: (city: CoverageCity | null) => void;
-  onSearch: () => void;
   isSearching: boolean;
   searchFailed: boolean;
+  onRetrySearch: () => void;
   result: NumberSearchResult | null;
   selectedGroup: NumberGroup | null;
   onSelectGroup: (group: NumberGroup) => void;
@@ -315,7 +331,7 @@ export interface NumberStepProps {
   canManageBilling: boolean;
 }
 
-/** Step: country, number type and city, the groups found with their price and what they need, and the number to pick. */
+/** Step: country, number type and city, the groups they find with their price and what they need, and the number to pick. */
 export function NumberStep({
   country,
   onCountryChange,
@@ -323,9 +339,9 @@ export function NumberStep({
   onNumberTypeChange,
   city,
   onCityChange,
-  onSearch,
   isSearching,
   searchFailed,
+  onRetrySearch,
   result,
   selectedGroup,
   onSelectGroup,
@@ -337,29 +353,19 @@ export function NumberStep({
   canManageBilling,
 }: Readonly<NumberStepProps>) {
   const t = getTranslations('settings').phoneNumbers.newNumber;
-  const [cityMissing, setCityMissing] = useState(false);
   const types = numberTypesForCountry(country);
-  const askCity = needsCity(numberType);
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (askCity && !city) {
-      setCityMissing(true);
-      return;
-    }
-    setCityMissing(false);
-    onSearch();
-  };
 
   const groupNumbers = selectedGroup ? (result?.numbers ?? []).filter((n) => n.groupId === selectedGroup.id) : [];
-  const canPick = Boolean(result?.canPickNumber) && groupNumbers.length > 0;
-  const SearchIcon = isSearching ? Loader2 : Search;
+  // A held number is no longer for sale, so a newer search leaves it out: it stays in the list for the person holding it.
+  const numbers =
+    picked && !groupNumbers.some((n) => n.id === picked.id) ? [picked, ...groupNumbers] : groupNumbers;
+  const canPick = Boolean(result?.canPickNumber) && numbers.length > 0;
   const billing = result?.billing ?? CREDITS_PAY;
   const problem = billingProblem(billing);
 
   return (
     <div className="space-y-5">
-      <form onSubmit={submit} noValidate className="@container space-y-4" aria-label={t.search.searchButton}>
+      <div className="@container space-y-4">
         <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2">
           <CountryPicker country={country} onCountryChange={onCountryChange} />
 
@@ -380,25 +386,18 @@ export function NumberStep({
           </div>
         </div>
 
-        {askCity ? (
-          <CityField
-            country={country}
-            city={city}
-            missing={cityMissing}
-            onCityChange={(next) => {
-              onCityChange(next);
-              setCityMissing(false);
-            }}
-          />
+        {needsCity(numberType) ? (
+          <CityPicker country={country} value={city} onChange={onCityChange} anyLabel={t.search.allCities} />
         ) : null}
+      </div>
 
-        <Button type="submit" disabled={isSearching}>
-          <SearchIcon className={cn('mr-1.5 h-4 w-4', isSearching && 'animate-spin')} aria-hidden="true" />
-          {isSearching ? t.search.searching : t.search.searchButton}
-        </Button>
-      </form>
+      {isSearching ? (
+        <ScreenSkeleton inline label={t.search.searching}>
+          <ListSkeleton rows={6} avatar={false} lines={1} className="rounded-lg border border-border bg-card" />
+        </ScreenSkeleton>
+      ) : null}
 
-      {searchFailed ? <ErrorBanner error={t.search.searchFailed} /> : null}
+      {searchFailed ? <ErrorState message={t.search.searchFailed} onRetry={onRetrySearch} /> : null}
 
       {/* Before the steps, so nobody registers for a number they can't buy yet. */}
       {problem && result && result.groups.length > 0 ? (
@@ -407,30 +406,31 @@ export function NumberStep({
 
       {result ? (
         <GroupList
+          // Other filters are another list: it starts at the top again.
+          key={`${country}-${numberType}-${city?.id ?? ''}`}
           groups={result.groups}
           billing={billing}
           selectedGroup={selectedGroup}
           onSelectGroup={onSelectGroup}
+          detail={
+            canPick ? (
+              <NumberPicker
+                numbers={numbers}
+                picked={picked}
+                onPick={onPick}
+                isReserving={isReserving}
+                reserveFailed={reserveFailed}
+                reservation={reservation}
+              />
+            ) : (
+              <InfoBanner variant="info">
+                {selectedGroup?.areaName
+                  ? fillTemplate(t.search.anyNumber, { area: selectedGroup.areaName })
+                  : t.search.anyNumberNoArea}
+              </InfoBanner>
+            )
+          }
         />
-      ) : null}
-
-      {selectedGroup && canPick ? (
-        <NumberPicker
-          numbers={groupNumbers}
-          picked={picked}
-          onPick={onPick}
-          isReserving={isReserving}
-          reserveFailed={reserveFailed}
-          reservation={reservation}
-        />
-      ) : null}
-
-      {selectedGroup && !canPick ? (
-        <InfoBanner variant="info">
-          {selectedGroup.areaName
-            ? fillTemplate(t.search.anyNumber, { area: selectedGroup.areaName })
-            : t.search.anyNumberNoArea}
-        </InfoBanner>
       ) : null}
     </div>
   );

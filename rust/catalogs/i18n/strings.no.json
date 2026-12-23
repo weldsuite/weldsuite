@@ -208,6 +208,7 @@
   "bound.pause.sender": "Avsenderens domene er ikke lenger klart for kampanjer: kontroller det i utsendelsesinnstillingene, og gjenoppta deretter",
   "call.invalidChoice": "Det er ikke et gyldig valg.",
   "call.voicemailGreeting": "Legg igjen en melding etter pipetonen.",
+  "drive.share.someone": "Noen",
   "email-format.date.long": "{weekday} {d}. {month} {y}",
   "email-format.date.weekday.0": "mandag",
   "email-format.date.weekday.1": "tirsdag",

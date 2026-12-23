@@ -206,6 +206,7 @@
   "bound.pause.sender": "Die Domain des Absenders ist für Kampagnen nicht mehr bereit: Prüfen Sie sie in den Versandeinstellungen und setzen Sie dann fort",
   "call.invalidChoice": "Das ist keine gültige Auswahl.",
   "call.voicemailGreeting": "Bitte hinterlassen Sie nach dem Signalton eine Nachricht.",
+  "drive.share.someone": "Jemand",
   "email-format.date.long": "{weekday}, {d}. {month} {y}",
   "email-format.date.weekday.0": "Montag",
   "email-format.date.weekday.1": "Dienstag",

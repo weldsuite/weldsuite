@@ -30,6 +30,7 @@ const SCOPE_OBJECTS: &[(&str, &str, Option<&str>)] = &[
     ("accounting_entities", "entities", Some("weldbooks")),
     ("accounting_settings", "settings", Some("weldbooks")),
     ("activities", "activities", None),
+    ("agents", "weldagent", None),
     // Every app's analytics (`/v1/analytics`, ADR EVT-023); the route checks
     // `<app>:analytics:read` for the app asked.
     ("analytics", "analytics", None),
@@ -274,6 +275,8 @@ fn actions(verb: &str, method: Option<&Method>) -> &'static [&'static str] {
         "send" => &["create"],
         "manage" => &["manage"],
         "reply" => &["reply"],
+        // Connecting one's own agent is using WeldAgent.
+        "connect" => &["use"],
         _ => &[],
     }
 }

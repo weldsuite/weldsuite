@@ -29,6 +29,7 @@ mod files;
 mod folders;
 mod links;
 mod names;
+mod notify;
 mod search;
 mod search_scope;
 mod storage;
@@ -91,6 +92,9 @@ pub struct CoreFilesState {
     /// The master database: the credit wallet the AI calls are metered on.
     /// A request's `MasterDb` (conformance) wins.
     pub master: Option<PgPool>,
+    /// Where a share's notification goes when the sharer asks for one: the
+    /// realtime port (in-app) and push.
+    pub notifier: weldsuite_notifications::Notifier,
 }
 
 /// `/api/files`, to nest under `/api` behind the session, tenant database,

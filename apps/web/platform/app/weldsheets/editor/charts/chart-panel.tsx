@@ -8,6 +8,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { CHART_VARIANTS, parseDataRange, rangeLabel, removeChart, saveChart, variantOf, withRange, withVariant, type ChartVariant } from '../model/charts';
 import type { SheetController } from '../model/sheet-controller';
 import { ColorSelect, CommitInput, Field } from '../rules/fields';
+import { automaticTitle } from './draw-chart';
 import { RulePanel } from '../rules/panel';
 
 type Legend = NonNullable<Chart['legend']>;
@@ -73,7 +74,7 @@ function ChartForm({ controller, chart }: { controller: SheetController; chart: 
     <div className="flex flex-col gap-4">
       <Field label={tc.type}>
         <Select value={variantOf(chart)} onValueChange={(v) => save(withVariant(chart, v as ChartVariant))}>
-          <SelectTrigger className="h-8 w-full text-sm" aria-label={tc.type}>
+          <SelectTrigger size="sm" className="w-full" aria-label={tc.type}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -103,7 +104,7 @@ function ChartForm({ controller, chart }: { controller: SheetController; chart: 
             {data.series.map((s, i) => (
               <li key={`${i}:${s.name}`} className="flex items-center justify-between gap-2">
                 <span className="min-w-0 truncate text-sm">{s.name}</span>
-                <ColorSelect label={tc.color} value={s.color} onChange={(color) => setColor(i, color)} none={tc.automatic} />
+                <ColorSelect label={`${tc.color}: ${s.name}`} showLabel={false} value={s.color} automatic={!chart.series[i]?.color} onChange={(color) => setColor(i, color)} none={tc.automatic} />
               </li>
             ))}
           </ul>
@@ -111,7 +112,7 @@ function ChartForm({ controller, chart }: { controller: SheetController; chart: 
       )}
 
       <Field label={tc.title}>
-        <CommitInput label={tc.title} value={chart.title ?? ''} onCommit={(text) => setText('title', text)} />
+        <CommitInput label={tc.title} value={chart.title ?? ''} placeholder={automaticTitle(chart, data)} onCommit={(text) => setText('title', text)} />
       </Field>
       {!pie && (
         <>
@@ -125,7 +126,7 @@ function ChartForm({ controller, chart }: { controller: SheetController; chart: 
       )}
       <Field label={tc.legend}>
         <Select value={chart.legend ?? 'bottom'} onValueChange={(legend) => save({ ...chart, legend: legend as Legend })}>
-          <SelectTrigger className="h-8 w-full text-sm" aria-label={tc.legend}>
+          <SelectTrigger size="sm" className="w-full" aria-label={tc.legend}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

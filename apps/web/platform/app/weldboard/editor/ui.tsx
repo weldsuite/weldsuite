@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
@@ -40,6 +40,9 @@ export const BAR_BUTTON =
 
 /** The side a tooltip or panel opens on. */
 type TooltipSide = 'top' | 'right' | 'bottom' | 'left';
+
+/** Where the tooltips of the buttons inside open when they don't say (above, else): below in the board's top row. */
+export const TooltipSideContext = createContext<TooltipSide | undefined>(undefined);
 
 /**
  * A shortcut, written once with platform-neutral tokens (`mod`, `shift`, `alt`
@@ -100,8 +103,9 @@ export function BarButton({
   /** Can be dragged onto the board to place this tool there. */
   dragTool?: ToolKind;
 }) {
+  const sideHere = useContext(TooltipSideContext);
   return (
-    <WithTooltip label={label} keys={keys} side={side}>
+    <WithTooltip label={label} keys={keys} side={side ?? sideHere}>
       <button
         type="button"
         className={cn(className ?? BAR_BUTTON, active && 'bg-primary/10 text-primary hover:bg-primary/15')}
@@ -133,7 +137,7 @@ export function BarPopover({
   trigger,
   children,
   side = 'bottom',
-  tooltipSide = side === 'right' ? 'right' : 'top',
+  tooltipSide,
   active,
   className,
   open,
@@ -145,7 +149,7 @@ export function BarPopover({
   trigger: ReactNode;
   children: ReactNode | ((close: () => void) => ReactNode);
   side?: TooltipSide;
-  /** Where its tooltip opens: above by default, below in the board's top toolbar (clear of the header). */
+  /** Where its tooltip opens: above by default (or as `TooltipSideContext` says), below in the board's top toolbar (clear of the header). */
   tooltipSide?: TooltipSide;
   active?: boolean;
   className?: string;
@@ -154,6 +158,8 @@ export function BarPopover({
   /** Can be dragged onto the board to place this tool there. */
   dragTool?: ToolKind;
 }) {
+  const sideHere = useContext(TooltipSideContext);
+  const tipSide = tooltipSide ?? (side === 'right' ? 'right' : (sideHere ?? 'top'));
   const [ownOpen, setOwnOpen] = useState(false);
   const isOpen = open ?? ownOpen;
   const setOpen = (next: boolean) => {
@@ -162,7 +168,7 @@ export function BarPopover({
   };
   return (
     <Popover open={isOpen} onOpenChange={setOpen}>
-      <WithTooltip label={label} keys={keys} side={tooltipSide}>
+      <WithTooltip label={label} keys={keys} side={tipSide}>
         <PopoverTrigger asChild>
           <button
             type="button"

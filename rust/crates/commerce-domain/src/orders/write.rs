@@ -1507,6 +1507,8 @@ pub struct ImportLine {
     pub external_line_id: Option<String>,
     /// The product the store's product maps to, when it is known here.
     pub product_id: Option<String>,
+    /// The variant of it, when the store's line names one (bol's EAN).
+    pub variant_id: Option<String>,
     pub sku: Option<String>,
     pub name: String,
     pub quantity: f64,
@@ -1688,6 +1690,9 @@ async fn import_items(
                 "productId",
                 json!(line.product_id.clone().or_else(|| found.product_id.clone())),
             );
+            if let Some(variant_id) = &line.variant_id {
+                put(&mut values, t, "variantId", json!(variant_id));
+            }
             if let Some(line_id) = &line.external_line_id {
                 put(&mut values, t, "externalLineId", json!(line_id));
                 // The TypeScript import keeps the id in `properties` too:
@@ -1709,6 +1714,7 @@ async fn import_items(
         put(&mut values, t, "id", json!(generate_id("oitm")));
         put(&mut values, t, "orderId", json!(import.id));
         put(&mut values, t, "productId", json!(line.product_id));
+        put(&mut values, t, "variantId", json!(line.variant_id));
         put(
             &mut values,
             t,
@@ -1774,6 +1780,105 @@ async fn import_items(
             .await?;
     }
     Ok(())
+}
+
+/// Work out the VAT inside an imported order whose store only sends prices
+/// including VAT (bol): each item's VAT from its product's category and the
+/// destination country, the order's `tax_total`, `tax_lines` and treatment.
+///
+/// What the buyer paid stays as the store has it, so the buyer is always
+/// taxed as a consumer (a reverse charge would lower the total). When the VAT
+/// comes to another total anyway, nothing is written. `Ok(false)` then, and
+/// when the order is gone.
+///
+/// # Errors
+/// The VAT refusals of [`vat::compute`]: no seller entity, a seller outside
+/// the EU, a missing rate. A failed statement.
+pub async fn tax_imported(
+    conn: &mut PgConnection,
+    tax: &Taxation<'_>,
+    id: &str,
+) -> Result<bool, Error> {
+    let Some(stored) = orders::load(conn, id, true).await? else {
+        return Ok(false);
+    };
+    let cents = |row: &Value, key: &str| {
+        row.get(key)
+            .and_then(Value::as_str)
+            .and_then(money::parse)
+            .unwrap_or(0)
+    };
+    let mut resolved: Vec<Line> = stored.items.iter().map(lines::stored_line).collect();
+    lines::categorise(conn, &mut resolved).await?;
+    let discounts: Vec<Cents> = stored
+        .items
+        .iter()
+        .zip(&resolved)
+        .map(|(item, line)| {
+            (Cents::from(line.quantity) * line.unit_price - cents(item, "total")).max(0)
+        })
+        .collect();
+    let shipping = cents(&stored.order, "shippingTotal");
+    let total = cents(&stored.order, "total");
+    let vat = vat::compute(
+        conn,
+        tax,
+        &Buyer {
+            prices_include_tax: true,
+            shipping_country: vat::country_of(stored.order.get("shippingAddress")).as_deref(),
+            billing_country: vat::country_of(stored.order.get("billingAddress")).as_deref(),
+            vat_number: None,
+        },
+        &vat::Basis {
+            lines: &resolved,
+            discounts: &discounts,
+            shipping,
+            pre_tax_total: total,
+        },
+    )
+    .await?;
+    if vat.total != total || vat.lines.len() != resolved.len() {
+        tracing::warn!(
+            order_id = id,
+            "[commerce] the VAT of an imported order does not add up to its total; left out"
+        );
+        return Ok(false);
+    }
+    let now = crate::now();
+    for ((line, discount), amounts) in resolved.iter().zip(&discounts).zip(&vat.lines) {
+        let Some(item_id) = &line.id else {
+            continue;
+        };
+        let t = &ORDER_ITEMS;
+        let mut change = Map::new();
+        put(&mut change, t, "discountAmount", amount(*discount));
+        put(&mut change, t, "taxAmount", amount(amounts.tax));
+        put(
+            &mut change,
+            t,
+            "taxRate",
+            json!(vat::rate_percent(amounts.rate_bps)),
+        );
+        put(&mut change, t, "vatCategory", json!(amounts.category));
+        ORDER_ITEMS
+            .patch_raw(&mut *conn, item_id, change, false)
+            .await?;
+    }
+    let t = &ORDERS;
+    let mut change = Map::new();
+    put(&mut change, t, "pricesIncludeTax", json!(true));
+    put(&mut change, t, "vatTreatment", json!(vat.treatment));
+    put(
+        &mut change,
+        t,
+        "destinationCountry",
+        json!(vat.destination_country),
+    );
+    put(&mut change, t, "taxTotal", amount(vat.tax_total));
+    put(&mut change, t, "taxLines", vat.tax_lines_json());
+    put(&mut change, t, "updatedAt", json!(now));
+    ORDERS.patch_raw(&mut *conn, id, change, false).await?;
+    Ok(true)
 }
 
 /// An imported order whose buyer is known gets that person's party as its

@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type RefObject } from 'react';
 import { formatRange, parseRange, type Range } from '@weldsuite/sheets-engine';
+import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils';
 import { FormulaAssistPopup, useFormulaAssist } from './formula-assist';
 import { clampToGrid, primaryRange } from './model/selection';
 import type { SheetController } from './model/sheet-controller';
@@ -22,14 +24,21 @@ export function FormulaBar({ controller, inputRef }: Props) {
   const { t } = useI18n();
   const { active } = controller.selection;
   const editing = controller.editing;
-  const value = editing ? editing.text : controller.inputText(active.row, active.col);
+  const value = editing ? editing.text : controller.barText(active.row, active.col);
   const [caret, setCaret] = useState(0);
+
+  /** The bar has the focus: only then does it grow, over the grid, so picking a cell never moves the sheet. */
+  const [open, setOpen] = useState(false);
 
   // A long formula wraps and the bar grows a line at a time (up to MAX_BAR_HEIGHT), so it can be read whole.
   // `field-sizing: content` does that in CSS; where it is missing, the height is measured.
   useLayoutEffect(() => {
     const el = inputRef.current;
-    if (FIELD_SIZING || !el) return;
+    if (el && !open) {
+      el.style.height = '';
+      el.scrollTop = 0;
+    }
+    if (FIELD_SIZING || !el || !open) return;
     const fit = () => {
       el.style.height = 'auto';
       el.style.height = `${Math.min(el.scrollHeight, MAX_BAR_HEIGHT)}px`;
@@ -45,7 +54,7 @@ export function FormulaBar({ controller, inputRef }: Props) {
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [inputRef, value]);
+  }, [inputRef, value, open]);
 
   const placeCaret = (pos: number) => {
     requestAnimationFrame(() => {
@@ -63,6 +72,7 @@ export function FormulaBar({ controller, inputRef }: Props) {
   const anchor = assist.list?.start ?? assist.hint?.start;
 
   const onFocus = () => {
+    setOpen(true);
     if (!controller.editing) controller.beginEdit({ origin: 'bar' });
     else controller.updateEdit(controller.editing.text, 'bar');
   };
@@ -101,35 +111,42 @@ export function FormulaBar({ controller, inputRef }: Props) {
   };
 
   return (
-    // The name box and fx columns run the bar's full height, their text on its first line.
-    <div className="relative flex min-h-8 shrink-0 border-b text-sm">
+    <div className="flex h-[33px] shrink-0 border-b text-sm">
       <NameBox controller={controller} label={t.weldsheets.editor.nameBox} />
       <div className="flex w-9 shrink-0 justify-center border-r font-serif italic text-muted-foreground" aria-hidden>
         {/* i18n-ignore: function symbol */}
         <span className="flex h-8 items-center">fx</span>
       </div>
-      <textarea
-        ref={inputRef}
-        value={value}
-        rows={1}
-        onFocus={onFocus}
-        onChange={onChange}
-        onKeyDown={onKeyDown}
-        onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? 0)}
-        spellCheck={false}
-        autoComplete="off"
-        aria-label={t.weldsheets.editor.formulaBar}
-        aria-autocomplete="list"
-        readOnly={controller.readOnly}
-        className="max-h-28 min-h-8 min-w-0 flex-1 self-start resize-none overflow-y-auto bg-transparent px-2 py-1.5 font-mono text-[13px] leading-5 outline-none [field-sizing:content]"
-      />
-      {anchor !== undefined && editing && (
-        <FormulaAssistPopup
-          assist={assist}
-          controller={controller}
-          style={{ top: 'calc(100% + 2px)', left: popupLeft(inputRef.current, editing.text, anchor) }}
-        />
-      )}
+      <div className="relative min-w-0 flex-1">
+        <div className={cn('absolute inset-x-0 top-0 z-20 flex', open && 'border-b bg-background')}>
+          <textarea
+            ref={inputRef}
+            value={value}
+            rows={1}
+            onFocus={onFocus}
+            onBlur={() => setOpen(false)}
+            onChange={onChange}
+            onKeyDown={onKeyDown}
+            onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? 0)}
+            spellCheck={false}
+            autoComplete="off"
+            aria-label={t.weldsheets.editor.formulaBar}
+            aria-autocomplete="list"
+            readOnly={controller.readOnly}
+            className={cn(
+              'min-w-0 flex-1 resize-none bg-transparent px-2 py-1.5 font-mono text-[13px] leading-5 outline-none',
+              open ? 'max-h-28 min-h-8 overflow-y-auto [field-sizing:content]' : 'h-8 overflow-hidden whitespace-pre',
+            )}
+          />
+          {anchor !== undefined && editing && (
+            <FormulaAssistPopup
+              assist={assist}
+              controller={controller}
+              style={{ top: 'calc(100% + 2px)', left: popupLeft(inputRef.current, editing.text, anchor) }}
+            />
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -157,20 +174,27 @@ function popupLeft(input: HTMLTextAreaElement | null, text: string, index: numbe
 }
 
 function NameBox({ controller, label }: { controller: SheetController; label: string }) {
+  const { t, format } = useI18n();
   const sheet = controller.sheet;
   const current = formatRange(primaryRange(controller.selection));
   const [draft, setDraft] = useState<string | null>(null);
 
   useEffect(() => setDraft(null), [current]);
 
-  const go = () => {
+  /** Goes to what was typed; false when that is nowhere, so it stays in the box to be corrected. */
+  const go = (): boolean => {
     const text = (draft ?? '').trim();
-    setDraft(null);
     const target = resolveAddress(controller, text);
-    if (!target) return;
+    if (!target && text) {
+      toast.error(format(t.weldsheets.editor.unknownAddress, { address: text }), { id: 'sheet-unknown-address' });
+      return false;
+    }
+    setDraft(null);
+    if (!target) return true;
     controller.setActiveSheet(target.sheetId);
     const r = clampToGrid(target.range, sheet.rowCount, sheet.colCount);
     controller.select({ ranges: [target.range], active: { row: r.r1, col: r.c1 }, anchor: { row: r.r1, col: r.c1 } });
+    return true;
   };
 
   return (
@@ -186,8 +210,8 @@ function NameBox({ controller, label }: { controller: SheetController; label: st
           if (e.key === 'Enter') {
             e.preventDefault();
             e.stopPropagation();
-            go();
-            e.currentTarget.blur();
+            if (go()) e.currentTarget.blur();
+            else e.currentTarget.select();
           } else if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();

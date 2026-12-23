@@ -29,7 +29,6 @@ import { cellAtPoint, cellBoxes, cellTextLayout, normalizeRange } from './model/
 import { usePageDisplay } from './use-page-display';
 import { handleKey, type KeyHooks } from './model/keyboard';
 import type { SlidesController } from './model/slides-controller';
-import { SELECTION_TOOLBAR, SelectionToolbar } from './toolbar';
 
 /** Room kept around the slide when it fits the window, in CSS pixels. */
 const PAD = 32;
@@ -55,34 +54,22 @@ type Gesture =
 interface Transient {
   guides: Guide[];
   marquee: Box | null;
-  /** Something is being dragged (moved, resized, turned, a marquee): the selection toolbar steps aside. */
-  busy: boolean;
 }
 
-const NONE: Transient = { guides: [], marquee: null, busy: false };
-
-/** A drag under way: past the slop, so not just a click. */
-const dragging = (g: Gesture | null) => !!g && 'moved' in g && g.moved;
+const NONE: Transient = { guides: [], marquee: null };
 
 /**
- * Whether a pointer event is the slide's to handle. The toolbar over the
- * selection works on its own, and so do its menus and colour pickers: those
- * are portals outside the frame, but React still bubbles their events through it.
+ * Whether a pointer event is the slide's to handle: menus and pickers opened
+ * from the slide are portals outside the frame, but React still bubbles their
+ * events through it.
  */
-const fromSlide = (e: React.PointerEvent<HTMLElement>) =>
-  e.currentTarget.contains(e.target as Node) && !(e.target as Element).closest(`[data-slot="${SELECTION_TOOLBAR}"]`);
-
-/** What the selection toolbar floats over: the text being typed in, else the selection. */
-function toolbarTarget(ctl: SlidesController, editingEl: ElementNode | undefined, selected: ElementNode[]): Box | null {
-  if (editingEl) return outerBox(editingEl);
-  return selected.length ? ctl.selectionBox() : null;
-}
+const fromSlide = (e: React.PointerEvent<HTMLElement>) => e.currentTarget.contains(e.target as Node);
 
 /**
  * The open slide, big: the slide's own rendering with the editing layer on
  * top (selection frames and handles, smart guides, the grid, the caret and
- * selected text, other people's selections), the toolbar floating over the
- * selection, and the text input that takes what is typed. Everything the
+ * selected text, other people's selections), and the text input that takes
+ * what is typed. Everything the
  * person does goes through the controller.
  */
 export function SlideCanvas({ controller: ctl, keyHooks, onFiles, menuActions }: { controller: SlidesController; keyHooks: KeyHooks; onFiles: (files: File[]) => void; menuActions: CanvasMenuActions }) {
@@ -120,6 +107,10 @@ export function SlideCanvas({ controller: ctl, keyHooks, onFiles, menuActions }:
   const H = ctl.p.props.height;
   const fit = Math.max(0.05, Math.min((size.w - PAD * 2) / W, (size.h - PAD * 2) / H));
   const scale = ctl.zoom === 'fit' ? fit : ctl.zoom;
+  // Zooming in or out from "fit" (the toolbar's − and +) starts here; nothing renders from it.
+  useLayoutEffect(() => {
+    ctl.fitScale = fit;
+  }, [ctl, fit]);
 
   return (
     <div ref={scroller} className="relative min-h-0 min-w-0 flex-1 overflow-auto bg-muted/60" data-slot="slide-scroller">
@@ -355,7 +346,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
           ctl.apply(ctl.moveBy(g.ids, stepX, stepY), { join: g.applied.dx !== 0 || g.applied.dy !== 0 });
           g.applied = { dx, dy };
         }
-        setTransient({ guides: ctl.showGuides ? guides : [], marquee: null, busy: true });
+        setTransient({ guides: ctl.showGuides ? guides : [], marquee: null });
         return;
       }
       case 'resize': {
@@ -387,7 +378,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
         const box = normalizeBox(g.x, g.y, p.x, p.y);
         const ids = topLevel().filter((el) => touchesMarquee(el, box)).map((el) => el.id);
         ctl.select(g.add ? [...new Set([...g.base, ...ids])] : ids);
-        setTransient({ guides: [], marquee: box, busy: true });
+        setTransient({ guides: [], marquee: box });
         return;
       }
       case 'text': {
@@ -431,13 +422,6 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
         g.moved = true;
       }
     }
-  };
-
-  // The toolbar over the selection steps aside once a drag gets going. A move
-  // and a marquee say so as they draw; this covers resizing, turning and columns.
-  const onDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    onPointerMove(e);
-    if (dragging(gesture.current)) setTransient((t) => (t.busy ? t : { ...t, busy: true }));
   };
 
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -539,8 +523,6 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
 
   const geometry = editing ? ctl.caretGeometry() : null;
   const editingEl = editing ? ctl.element(editing.owner) : undefined;
-  // The tools float over what is selected (or being typed in), out of the way while it is dragged.
-  const toolbarBox = ctl.readOnly || cropEl || transient.busy ? null : toolbarTarget(ctl, editingEl, selectedEls);
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   return (
@@ -555,7 +537,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
       onPointerDown={(e) => {
         if (fromSlide(e)) onPointerDown(e);
       }}
-      onPointerMove={onDrag}
+      onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onDragOver={(e) => e.preventDefault()}
@@ -637,7 +619,6 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
           )}
         </g>
       </SlideView>
-      {toolbarBox && <SelectionToolbar controller={ctl} box={toolbarBox} scale={scale} handles={showHandles} />}
       {/* Takes the keys and what is typed; a screen reader finds the slide's controls here. */}
       <textarea
         ref={input}

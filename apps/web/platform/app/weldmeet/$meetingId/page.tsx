@@ -32,6 +32,7 @@ import { MeetingInvitePicker } from '../components/meeting-invite-picker';
 import { MeetingSummaryPanel } from '../components/meeting-summary-panel';
 import { RecordingStatePanel } from '../components/recording-state-panel';
 import { DeleteRecordingDialog, RecordingAiEstimateDialog, type RecordingAiKind } from '../components/recording-dialogs';
+import { useCanManageMeeting } from '../components/use-can-manage-meeting';
 import { useDownloadRecording } from '../components/use-recording-download';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
@@ -182,6 +183,11 @@ function buildTranscriptionActions(
   };
 }
 
+/** The action, or nothing for someone who may not take it. */
+function onlyIf<T>(allowed: boolean, action: T): T | undefined {
+  return allowed ? action : undefined;
+}
+
 function buildHeaderMenuActions({
   t,
   shareUrl,
@@ -197,7 +203,8 @@ function buildHeaderMenuActions({
   onDownloadRecording: (() => void) | undefined;
   onDeleteRecording: (() => void) | undefined;
   hasRecording: boolean;
-  onRename: () => void;
+  /** Left out for people who were only invited. */
+  onRename: (() => void) | undefined;
   onScheduleAgain: () => void;
 }): MeetingIntelligenceProps['headerMenuActions'] {
   return {
@@ -356,6 +363,7 @@ export default function MeetingDetailPage() {
   const [addPeopleOpen, setAddPeopleOpen] = useState(false);
   const { mutate: updateMeeting } = useUpdateMeeting();
   const { mutateAsync: deleteMeeting } = useDeleteMeeting();
+  const canManageMeeting = useCanManageMeeting();
   const { mutate: updateMeetingPolicy } = useUpdateMeetingPolicy();
   const [hostControlsOpen, setHostControlsOpen] = useState(false);
 
@@ -426,6 +434,7 @@ export default function MeetingDetailPage() {
   const canInvite = !!meeting.joinCode && (meetingStatus === 'scheduled' || meetingStatus === 'in_progress');
   const shareUrl = buildMeetingShareUrl(workspaceId, meeting.joinCode);
   const isOrganizer = !!userId && meeting.organizerId === userId;
+  const canManage = canManageMeeting(meeting);
   const canJoin = isUpcoming && can('weldmeet:sessions:create');
   const canEditHostControls = isUpcoming && isOrganizer && can('weldmeet:meetings:update');
   const hostControlsValue: HostControlsValue = {
@@ -538,7 +547,7 @@ export default function MeetingDetailPage() {
       )}
       enableWeldAgent
       layout="full-width"
-      onDelete={async (id) => {
+      onDelete={onlyIf(canManage, async (id: string) => {
         try {
           await deleteMeeting(id);
           return { success: true };
@@ -548,7 +557,7 @@ export default function MeetingDetailPage() {
             error: err instanceof Error && err.message ? err.message : t.meetingDetailPage.meetingDeleteFailed,
           };
         }
-      }}
+      })}
       deleteSuccessMessage={t.meetingDetailPage.meetingDeleted}
       deleteRedirectUrl={listUrl}
       backUrl={listUrl}
@@ -568,16 +577,16 @@ export default function MeetingDetailPage() {
             ? () => setDeleteRecordingOpen(true)
             : undefined,
         hasRecording: hasRecording && hasTranscript,
-        onRename: () => {
+        onRename: onlyIf(canManage, () => {
           setRenameDraft(meeting.title);
           setRenameOpen(true);
-        },
+        }),
         onScheduleAgain: () => {
           void navigate({ to: '/weldmeet/new', search: { from: meetingId } });
         },
       })}
       headerActions={headerActions.length > 0 ? headerActions : undefined}
-      onTitleChange={(title) => updateMeeting({ id: meetingId, data: { title } })}
+      onTitleChange={onlyIf(canManage, (title: string) => updateMeeting({ id: meetingId, data: { title } }))}
       titleLabel={t.meetingDetailPage.renameMeeting.placeholder}
       renderSidebar={hasChat && showChat ? () => (
         <ChatHistorySidebar t={t} meetingId={meetingId} onClose={() => setShowChat(false)} />

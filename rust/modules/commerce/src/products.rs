@@ -78,6 +78,7 @@ where
         )
         .merge(crate::variants::routes(gate))
         .merge(crate::prices::routes(gate))
+        .merge(crate::marketplaces::routes(gate))
         .merge(crate::categories::product_routes(gate))
 }
 

@@ -14,7 +14,7 @@ import type { SheetController } from '../model/sheet-controller';
 import { newRuleId, removeValidation, saveValidation } from '../model/rules';
 import { fromDraft, parseRanges, rangesText, toDraft, type ConditionDraft } from './conditions';
 import { ConditionFields, Field } from './fields';
-import { conditionSummary, PanelAction, PanelIntro, RulePanel, selectionText } from './panel';
+import { conditionSummary, PanelAction, PanelIntro, RulePanel, RuleSheet, selectionText, type OpenRule } from './panel';
 
 type CriteriaType = ValidationCriteria['type'];
 const CRITERIA: CriteriaType[] = ['list', 'listRange', 'checkbox', 'condition'];
@@ -23,18 +23,18 @@ const CRITERIA: CriteriaType[] = ['list', 'listRange', 'checkbox', 'condition'];
 export function ValidationPanel({ controller }: { controller: SheetController }) {
   const { t } = useI18n();
   const tv = t.weldsheets.validation;
-  const [editing, setEditing] = useState<DataValidation | null>(null);
+  const [editing, setEditing] = useState<OpenRule<DataValidation> | null>(null);
   const rules = controller.sheet.validations;
   const close = () => controller.openPanel(null);
 
-  if (editing) {
-    return (
-      <ValidationEditor controller={controller} rule={editing} onDone={() => setEditing(null)} onClose={close} />
-    );
+  // The rule goes with its sheet when that is deleted.
+  if (editing && controller.engine.workbook.getSheet(editing.sheetId)) {
+    return <ValidationEditor controller={controller} {...editing} onDone={() => setEditing(null)} onClose={close} />;
   }
+  const open = (rule: DataValidation) => setEditing({ sheetId: controller.activeSheetId, rule });
 
   const add = () =>
-    setEditing({
+    open({
       id: newRuleId(),
       ranges: parseRanges(selectionText(controller)) ?? [],
       criteria: { type: 'list', values: [] },
@@ -58,13 +58,13 @@ export function ValidationPanel({ controller }: { controller: SheetController })
       <ul className="flex flex-col gap-2">
         {rules.map((rule) => (
           <li key={rule.id} className="group flex items-center gap-2 rounded-md border p-2 hover:bg-accent/50">
-            <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setEditing(rule)}>
+            <button type="button" className="min-w-0 flex-1 text-left" onClick={() => open(rule)}>
               <span className="block truncate text-sm">{summary(rule)}</span>
               <span className="block truncate text-xs text-muted-foreground">{rangesText(rule.ranges)}</span>
             </button>
             <button
               type="button"
-              className="rounded p-1 opacity-0 hover:bg-accent group-hover:opacity-100 [&_svg]:size-3.5"
+              className="rounded p-1 opacity-0 hover:bg-accent group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 [&_svg]:size-3.5"
               aria-label={tv.remove}
               title={tv.remove}
               onClick={() => removeValidation(controller, rule.id)}
@@ -78,11 +78,17 @@ export function ValidationPanel({ controller }: { controller: SheetController })
   );
 }
 
-function ValidationEditor({ controller, rule, onDone, onClose }: { controller: SheetController; rule: DataValidation; onDone: () => void; onClose: () => void }) {
+function ValidationEditor({
+  controller,
+  sheetId,
+  rule,
+  onDone,
+  onClose,
+}: OpenRule<DataValidation> & { controller: SheetController; onDone: () => void; onClose: () => void }) {
   const { t } = useI18n();
   const tv = t.weldsheets.validation;
   const locale = controller.options.formulaLocale;
-  const existing = controller.sheet.validations.some((r) => r.id === rule.id);
+  const existing = !!controller.engine.workbook.getSheet(sheetId)?.validations.some((r) => r.id === rule.id);
   const c = rule.criteria;
   const [ranges, setRanges] = useState(rangesText(rule.ranges));
   const [type, setType] = useState<CriteriaType>(c.type);
@@ -128,14 +134,20 @@ function ValidationEditor({ controller, rule, onDone, onClose }: { controller: S
       return;
     }
     const isList = result.type === 'list' || result.type === 'listRange';
-    saveValidation(controller, {
-      id: rule.id,
-      ranges: parsed,
-      criteria: result,
-      strict,
-      ...(isList && { dropdown }),
-      ...(help.trim() && { help: help.trim() }),
-    });
+    saveValidation(
+      controller,
+      {
+        id: rule.id,
+        ranges: parsed,
+        criteria: result,
+        strict,
+        ...(isList && { dropdown }),
+        ...(help.trim() && { help: help.trim() }),
+      },
+      sheetId,
+    );
+    // Back to its sheet, where the saved rule shows.
+    controller.setActiveSheet(sheetId);
     onDone();
   };
 
@@ -147,7 +159,7 @@ function ValidationEditor({ controller, rule, onDone, onClose }: { controller: S
           size="sm"
           className="text-destructive"
           onClick={() => {
-            removeValidation(controller, rule.id);
+            removeValidation(controller, rule.id, sheetId);
             onDone();
           }}
         >
@@ -156,7 +168,7 @@ function ValidationEditor({ controller, rule, onDone, onClose }: { controller: S
         </Button>
       )}
       <div className="ml-auto flex gap-2">
-        <Button variant="ghost" size="sm" onClick={onDone}>
+        <Button variant="outline" size="sm" onClick={onDone}>
           {tv.cancel}
         </Button>
         <Button size="sm" onClick={save}>
@@ -168,12 +180,13 @@ function ValidationEditor({ controller, rule, onDone, onClose }: { controller: S
 
   return (
     <RulePanel title={tv.title} closeLabel={tv.close} onClose={onClose} footer={footer}>
+      <RuleSheet controller={controller} sheetId={sheetId} />
       <Field label={tv.applyTo}>
         <Input className="h-8 font-mono text-sm" value={ranges} onChange={(e) => setRanges(e.target.value)} aria-label={tv.applyTo} />
       </Field>
       <Field label={tv.criteria}>
         <Select value={type} onValueChange={(v) => setType(v as CriteriaType)}>
-          <SelectTrigger className="h-8 w-full text-sm">
+          <SelectTrigger size="sm" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

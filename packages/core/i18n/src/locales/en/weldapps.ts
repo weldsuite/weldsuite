@@ -202,7 +202,7 @@ export const weldapps = {
     pageTitle: 'Weld CLI sign-in',
     title: 'Sign in to the Weld CLI',
     description:
-      'Check that this code matches the one in your terminal, then authorize. The CLI gets a personal API key for this workspace that can only manage your apps.',
+      'Check that this code matches the one in your terminal, then authorize. The CLI gets a personal API key for this workspace that can manage your apps and connect Claude Code on your computer as your own agent.',
     codeLabel: 'Code from your terminal',
     codeHint: 'It looks like ABCD-EF12 and expires after ten minutes.',
     workspaceLabel: 'Workspace',

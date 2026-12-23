@@ -185,6 +185,8 @@ export class SlidesController {
   showGuides = true;
   snap = true;
   zoom: number | 'fit' = 'fit';
+  /** The scale at which the slide fits the slide area, as the canvas last measured it: where zooming in or out from "fit" starts. */
+  fitScale = 1;
   find: { query: string; replace: string; matchCase: boolean; matches: FindMatch[]; index: number } | null = null;
   peers: SlidesPeer[] = [];
   following: string | null = null;

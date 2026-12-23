@@ -1,13 +1,14 @@
 /**
- * The AI island: at rest a small pill with the WeldAgent mark at the bottom
+ * The AI island: at rest a small pill with a twinkling star at the bottom
  * centre of what it works on; hovered or clicked, it opens into
  * the WeldAgent composer (`AgentChatInput`, stacked, as in the agent panel)
  * with the surface's own actions in its button row. One component for every
- * surface that has one (the mail composer, the whiteboard), so they look and
- * behave the same.
+ * surface that has one (the mail composer, the whiteboard, the workflow
+ * editor), so they look and behave the same: change it here and every one
+ * follows. Over a canvas it sits in `AgentIslandDock`.
  */
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Plus } from 'lucide-react';
+import { ChevronDown, Plus, Sparkle } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   DropdownMenu,
@@ -16,12 +17,26 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
-import { getAppIcon } from '@/lib/apps/app-registry';
 import { cn } from '@/lib/utils';
 import { AGENT_INPUT_ICON_BUTTON, AgentChatInput } from './agent-chat-input';
 
 /** The look of a text button (a picked option) in the island's action row. */
-export const AGENT_ISLAND_TEXT_BUTTON = cn(AGENT_INPUT_ICON_BUTTON, 'w-auto px-2 text-sm font-normal');
+export const AGENT_ISLAND_TEXT_BUTTON = cn(AGENT_INPUT_ICON_BUTTON, 'w-auto gap-1 px-2 has-[>svg]:px-2 text-sm font-normal');
+
+/** The chevron after a text button's label, so it reads as a menu. */
+export function AgentIslandMenuChevron() {
+  return <ChevronDown className="size-3.5 opacity-60" aria-hidden="true" />;
+}
+
+/**
+ * The open island floats over the surface's content: a raised surface with a
+ * light version of the floating note window's shadow (a lift under it and a
+ * soft halo on every side), and a smaller field and send button than the
+ * agent panel's (14px text, like the text it writes; a 30px send button).
+ */
+const ISLAND_FRAME =
+  'rounded-2xl p-2 [&_[data-slot=composer-send]]:size-[30px] dark:bg-popover shadow-[0_6px_16px_rgba(0,0,0,0.06),0_0_40px_4px_rgba(0,0,0,0.06)] dark:shadow-[0_6px_16px_rgba(0,0,0,0.25),0_0_40px_4px_rgba(0,0,0,0.3)]';
+const ISLAND_FIELD = 'min-h-9 pt-1.5 pb-2 pl-2 text-sm';
 
 /** What the island hands to the actions it shows. */
 export interface AgentIslandControls {
@@ -221,7 +236,12 @@ export function AgentIsland({
       // Seen on any background (a light canvas as much as a page): a border and a shadow, and a 24px target.
       className="pointer-events-auto h-6 w-[92px] rounded-full border border-border p-0 shadow-sm"
     >
-      <img src={getAppIcon('weldagent')} alt="" className="size-[14px]" draggable={false} />
+      {/* A four-pointed star that twinkles every few seconds (`ai-island-twinkle` in globals.css); still with reduced motion. */}
+      <Sparkle
+        aria-hidden="true"
+        strokeWidth={1.5}
+        className="size-3.5 fill-current text-muted-foreground motion-safe:animate-[ai-island-twinkle_4s_ease-in-out_infinite]"
+      />
     </Button>
   );
 
@@ -262,7 +282,7 @@ export function AgentIsland({
         onMouseEnter={clearTimer}
         onMouseLeave={handleMouseLeave}
         className={cn(
-          'pointer-events-auto absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-[672px] origin-bottom',
+          'pointer-events-auto absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-[560px] origin-bottom',
           closing
             ? 'pointer-events-none animate-out fade-out-0 zoom-out-95 slide-out-to-bottom-2 fill-mode-forwards duration-150 ease-in'
             : 'animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-150 ease-out',
@@ -280,10 +300,21 @@ export function AgentIsland({
           recordTags={false}
           startActions={startActions?.(controls)}
           endActions={endActions?.(controls)}
+          frameClassName={ISLAND_FRAME}
+          fieldClassName={ISLAND_FIELD}
         />
       </div>
     </div>
   );
+}
+
+/**
+ * Where an island floats over a canvas (the whiteboard, the workflow editor):
+ * bottom centre, 16px up, over the canvas but letting clicks through around
+ * the pill. Its parent is the canvas's `relative` box.
+ */
+export function AgentIslandDock({ children }: Readonly<{ children: ReactNode }>) {
+  return <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-4">{children}</div>;
 }
 
 /** The `+` button of an island: prompt ideas that fill in the prompt. */

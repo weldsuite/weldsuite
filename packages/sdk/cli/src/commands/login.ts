@@ -92,10 +92,19 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export async function run(args: ParsedArgs): Promise<void> {
+function addressesOf(args: ParsedArgs): { apiUrl: string; loginUrl: string; appApiUrl: string } {
   const apiUrl = trim(flagString(args.flags, 'api-url')) ?? defaultExternalApiUrl();
-  const loginUrl = trim(flagString(args.flags, 'login-url')) ?? resolveLoginUrl(apiUrl);
-  const appApiUrl = resolveAppApiUrl(apiUrl);
+  const platform = trim(flagString(args.flags, 'login-url'));
+  return {
+    apiUrl,
+    loginUrl: platform ?? resolveLoginUrl(apiUrl),
+    // A server named by its platform address serves the login there too.
+    appApiUrl: platform && !process.env.WELD_APP_API_URL ? platform : resolveAppApiUrl(apiUrl),
+  };
+}
+
+export async function run(args: ParsedArgs): Promise<void> {
+  const { apiUrl, loginUrl, appApiUrl } = addressesOf(args);
   const noBrowser = args.flags['no-browser'] !== undefined && args.flags['no-browser'] !== false;
 
   heading('WeldSuite CLI login');
@@ -149,9 +158,9 @@ export async function run(args: ParsedArgs): Promise<void> {
     success(token.email ? `Logged in as ${token.email}` : 'Logged in');
     if (token.orgName) info(`Workspace: ${token.orgName}`);
     info(`Credentials saved to ${cyan(credentialsPath())} (mode 0600)`);
-    info(`Key ${token.keyPrefix}… with scope user-apps:manage`);
+    info(`Key ${token.keyPrefix}… for your apps and your own agent`);
     info('');
-    info(`Try ${cyan('weld whoami')} or ${cyan('weld app list')}.`);
+    info(`Try ${cyan('weld whoami')}, ${cyan('weld app list')} or ${cyan('weld agent connect')}.`);
     return;
   }
 

@@ -40,3 +40,63 @@ export function formatTrendLabel(value: string, period: TrendApiPeriod, locale: 
     ? date.toLocaleDateString(locale, { month: 'long', year: 'numeric' })
     : date.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
 }
+
+/** One bucket of the trends endpoint: runs started that day (or month), and how many succeeded or failed. */
+export interface ExecutionTrendDataPoint {
+  date: string;
+  total: number;
+  success: number;
+  failure: number;
+}
+
+/** How far back each trends period reaches, in days, as the server counts it. */
+const PERIOD_DAYS: Record<Exclude<TrendApiPeriod, 'year'>, number> = { day: 1, week: 7, month: 30 };
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const dayKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
+/**
+ * The trends as a continuous series over the whole period: the endpoint only
+ * returns buckets that had a run, so every day (or, for the yearly view, every
+ * month) without one is filled in as zero. The line then spans the period and
+ * a quiet week reads as a flat line rather than a single dot.
+ */
+export function trendSeries(
+  trends: readonly ExecutionTrendDataPoint[],
+  period: TrendApiPeriod,
+  today: Date = new Date(),
+): ExecutionTrendDataPoint[] {
+  const keys = new Set<string>();
+  if (period === 'year') {
+    for (let back = 12; back >= 0; back--) {
+      keys.add(dayKey(new Date(today.getFullYear(), today.getMonth() - back, 1)));
+    }
+  } else {
+    for (let back = PERIOD_DAYS[period]; back >= 0; back--) {
+      keys.add(dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - back)));
+    }
+  }
+  // A bucket the server dated differently (it counts in UTC) still shows.
+  const byDate = new Map(trends.map((point) => [point.date, point]));
+  for (const date of byDate.keys()) keys.add(date);
+  return [...keys].sort((a, b) => a.localeCompare(b)).map((date) => byDate.get(date) ?? { date, total: 0, success: 0, failure: 0 });
+}
+
+/**
+ * The label under each end of the overview's chart: `Dec 13` for a day, and
+ * `Dec 2025` for a month, since the yearly view starts and ends in the same
+ * month a year apart.
+ */
+export function formatTrendEdge(value: string, period: TrendApiPeriod, locale: string): string {
+  if (period !== 'year') return formatTrendTick(value, period, locale);
+  const date = parseTrendDate(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString(locale, { month: 'short', year: 'numeric' });
+}
+
+/** The span a series covers, under the headline figure: `Dec 13 – Dec 20, 2026`, or `Dec 2025 – Dec 2026` for the yearly view. */
+export function formatTrendSpan(first: string, last: string, period: TrendApiPeriod, locale: string): string {
+  if (Number.isNaN(parseTrendDate(first).getTime()) || Number.isNaN(parseTrendDate(last).getTime())) return '';
+  const end = period === 'year' ? formatTrendEdge(last, period, locale) : formatTrendLabel(last, period, locale);
+  return `${formatTrendEdge(first, period, locale)} – ${end}`;
+}

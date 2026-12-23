@@ -5629,7 +5629,6 @@ export const weldbooksUs = {
     },
     entity: {
       label: 'Entidad jurídica',
-      hint: 'Esta configuración se aplica a la entidad jurídica seleccionada.',
       none: 'WeldBooks aún no está activado para ninguna entidad jurídica.',
     },
   },

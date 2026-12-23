@@ -1,7 +1,7 @@
 /** What started a run, as the Activity tab names it. */
-export type RunTrigger = 'routineTest' | 'routine' | 'manual' | 'event' | 'chat';
+export type RunTrigger = 'routineTest' | 'routine' | 'manual' | 'event' | 'chat' | 'bridge';
 
-const PLAIN_TRIGGERS = new Set<string>(['manual', 'event', 'chat']);
+const PLAIN_TRIGGERS = new Set<string>(['manual', 'event', 'chat', 'bridge']);
 
 /**
  * A routine's run carries the routine in its trigger data, so a test of a

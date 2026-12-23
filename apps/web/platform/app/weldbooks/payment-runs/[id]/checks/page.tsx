@@ -19,6 +19,7 @@ import {
 import { ListSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { useI18n } from '@/lib/i18n/provider';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { renderChecksPdf } from '@/lib/weldbooks/check-pdf';
 import { downloadBlob } from '@/lib/weldbooks/download';
 import { pdfBlob, printPdfBytes } from '@/lib/weldbooks/print-pdf';
@@ -108,6 +109,10 @@ export default function PrintChecksPage() {
   };
 
   const allSelected = checks.length > 0 && checks.every((c) => selected.has(c.paymentId));
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (paymentId) => selected.has(paymentId),
+    setSelected: (paymentIds, checked) => paymentIds.forEach((paymentId) => toggle(paymentId, checked)),
+  });
 
   const frameProps = {
     title: tc.title,
@@ -226,6 +231,7 @@ export default function PrintChecksPage() {
                           aria-label={tc.selectCheck.replace('{number}', check.checkNumber)}
                           checked={selected.has(check.paymentId)}
                           onCheckedChange={(checked) => toggle(check.paymentId, checked === true)}
+                          {...checkboxProps(check.paymentId)}
                         />
                       </TableCell>
                       <TableCell className="font-medium tabular-nums">{check.checkNumber}</TableCell>

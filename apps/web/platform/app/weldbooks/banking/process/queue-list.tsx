@@ -13,6 +13,7 @@ import { SearchInput } from '@weldsuite/ui/components/search-input';
 import type { BankLine } from '@/lib/api/domains/weldbooks-banking';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { directionOf, type LineDirection } from './process-model';
 
 export interface QueueListProps {
@@ -61,6 +62,22 @@ export function QueueList({
   const tp = t.weldbooksConnected.processing;
   const tl = t.accounting.bankReconcileList;
   const unknown = t.accounting.statusLabels.counterpartyUnknown;
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => bulkIds.has(id),
+    setSelected: (ids, on) => {
+      // Lines of one direction only, as when they are ticked one by one.
+      let direction = bulkDirection;
+      for (const id of ids) {
+        const line = lines.find((candidate) => candidate.id === id);
+        if (!line || bulkIds.has(id) === on) continue;
+        if (on) {
+          direction ??= directionOf(line);
+          if (directionOf(line) !== direction) continue;
+        }
+        onToggleBulk(line);
+      }
+    },
+  });
 
   let body;
   if (isLoading) {
@@ -88,6 +105,7 @@ export function QueueList({
                     checked={bulkIds.has(line.id)}
                     disabled={blocked}
                     onCheckedChange={() => onToggleBulk(line)}
+                    {...checkboxProps(line.id)}
                     aria-label={tp.selectLine.replace('{name}', name)}
                   />
                 </span>

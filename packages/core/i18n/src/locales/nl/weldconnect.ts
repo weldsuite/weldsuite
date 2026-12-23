@@ -10,7 +10,6 @@ export const weldconnect = {
 
   // Dashboard pagina
   dashboard: {
-    title: 'Overzicht',
     periodLabel: 'Periode',
     loading: 'Dashboard laden...',
     loadError: 'Laden van dashboardgegevens mislukt. Probeer het opnieuw.',
@@ -21,11 +20,15 @@ export const weldconnect = {
       monthly: 'Deze maand',
       yearly: 'Dit jaar',
     },
-    stats: {
-      activeWorkflows: { one: '{count} actieve workflow', other: '{count} actieve workflows' },
-      failedExecutions: { one: '{count} mislukte uitvoering', other: '{count} mislukte uitvoeringen' },
-      runningExecutions: { one: '{count} lopende uitvoering', other: '{count} lopende uitvoeringen' },
-      successfulExecutions: { one: '{count} geslaagde uitvoering', other: '{count} geslaagde uitvoeringen' },
+    figures: {
+      activeWorkflows: 'Actieve workflows',
+      failedExecutions: 'Mislukte uitvoeringen',
+      runningExecutions: 'Lopende uitvoeringen',
+      successfulExecutions: 'Geslaagde uitvoeringen',
+      ofWorkflows: { one: 'van {count} workflow', other: 'van {count} workflows' },
+      shareOfExecutions: '{percent} van alle uitvoeringen',
+      noExecutionsYet: 'Nog geen uitvoeringen',
+      queuedOrRunning: 'Nu in de wachtrij of bezig',
     },
   },
 
@@ -956,10 +959,6 @@ export const weldconnect = {
       viewAll: 'Alles bekijken',
     },
     chart: {
-      seriesGroupLabel: 'In de grafiek getoonde reeks',
-      noDataAvailable: 'Geen gegevens beschikbaar',
-      showingActivity: 'Uitvoeringsactiviteit voor de geselecteerde periode',
-      noDataToDisplay: 'Geen gegevens om weer te geven',
       seriesTotal: 'Totaal',
       seriesSuccessful: 'Geslaagd',
       seriesFailed: 'Mislukt',
@@ -1267,22 +1266,14 @@ export const weldconnect = {
   // prompt-naar-concept-generatie, los van de uitgeschakelde chat-builder hierboven.
   generateWithAi: {
     button: 'Genereren met AI',
-    dialogTitle: 'Workflow genereren met AI',
-    dialogDescription: 'Beschrijf de automatisering die u wilt. AI stelt een trigger en stappen voor die u kunt controleren voordat u opslaat.',
-    charCount: '{count} / {max}',
     examplesLabel: 'Probeer een voorbeeld',
     examples: {
       newLead: 'Verstuur een welkomstmail en informeer het salesteam wanneer een nieuwe lead wordt aangemaakt.',
       urgentTicket: 'Wanneer een supportticket wordt getagd met "urgent", wijs het toe aan de dienstdoende agent en stuur een melding.',
       weeklyDigest: 'Vat elke maandag om 9:00 uur met AI de nieuwe klanten van afgelopen week samen en mail de samenvatting naar het team.',
     },
-    submit: 'Genereren',
-    generating: 'Bezig met genereren…',
-    cancel: 'Annuleren',
     warningsIntro: 'Controleer dit voor publicatie:',
     successToast: 'AI-concept geladen — controleer de trigger en stappen en sla daarna op',
-    loadIntoEditor: 'In editor laden',
-    tryAgain: 'Opnieuw proberen',
     replaceConfirm: {
       title: 'Huidige workflow vervangen?',
       description: 'Deze workflow heeft al een trigger of stappen. Een nieuw concept genereren vervangt deze. Er wordt niets opgeslagen totdat u op Opslaan klikt.',
@@ -1291,11 +1282,8 @@ export const weldconnect = {
     },
     errors: {
       permission: {
-        title: 'Geen toestemming',
         body: 'U heeft geen toestemming om workflows te genereren met AI.',
       },
-      retry: 'Opnieuw proberen',
-      topUpCta: 'Credits opwaarderen',
     },
   },
 

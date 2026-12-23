@@ -446,6 +446,9 @@ async fn with_agent(
         Ok(agent) => agent,
         Err(response) => return response,
     };
+    if crate::connected::is_connected(&agent) {
+        return crate::run::RunError::RunsElsewhere.into_response_for("AI request failed");
+    }
     // The agent works on the open sheet with its own spreadsheet tools, if it has them.
     let extra_system = match &input.sheet {
         Some(sheet) => {

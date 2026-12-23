@@ -6,7 +6,7 @@ import {
   Table2,
   ListChecks,
   ListFilter,
-  PaintRoller,
+  Highlighter,
   AlignVerticalJustifyEnd,
   AlignVerticalJustifyStart,
   Baseline,
@@ -33,7 +33,7 @@ import {
   Underline,
   Undo2,
 } from 'lucide-react';
-import { colToLetters, type CellStyle } from '@weldsuite/sheets-engine';
+import { colToLetters, formatCategory, type CellStyle, type FormatCategory } from '@weldsuite/sheets-engine';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,9 +44,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@weldsuite/ui/components/alert-dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { useI18n } from '@/lib/i18n/provider';
+import { focusSheet, returnToSheet } from './focus-sheet';
+import { horizontalAlign } from './grid/renderer';
 import type { BorderKind, SheetController } from './model/sheet-controller';
 import { numberFormats, type NumberFormatKey } from './number-formats';
 import { formatShortcut } from './shortcuts';
@@ -65,14 +77,27 @@ const PALETTE = [
   '#a61c00', '#cc0000', '#e69138', '#f1c232', '#6aa84f', '#45818e', '#3c78d8', '#3d85c6', '#674ea7', '#a64d79',
 ];
 
-/** Every number format code the menu can write, in either language, by key. */
-function formatKeyOf(numFmt: string | undefined): NumberFormatKey | '' {
+/** The choice in the menu a kind of format belongs to, for codes the menu does not write itself: a date as it was typed, two decimals fewer. */
+const CATEGORY_KEYS: Partial<Record<FormatCategory, NumberFormatKey>> = {
+  text: 'plainText',
+  number: 'number',
+  percent: 'percent',
+  scientific: 'scientific',
+  currency: 'currency',
+  date: 'date',
+  time: 'time',
+  datetime: 'dateTime',
+  duration: 'duration',
+};
+
+/** The format menu's choice a number format code is: the one that writes it, in any language, else the one of its kind. */
+export function formatKeyOf(numFmt: string | undefined): NumberFormatKey | '' {
   if (!numFmt || numFmt === 'General') return 'automatic';
   for (const language of ['en', 'nl', 'es', 'fr']) {
     const formats = numberFormats(language);
     for (const key of Object.keys(formats) as NumberFormatKey[]) if (formats[key].code === numFmt) return key;
   }
-  return '';
+  return CATEGORY_KEYS[formatCategory(numFmt)] ?? '';
 }
 
 const MORE_WIDTH = 28;
@@ -82,8 +107,15 @@ export function Toolbar({ controller, onSortRange, onCreatePivot }: { controller
   const { t, format, language } = useI18n();
   const tt = t.weldsheets.toolbar;
   const style: CellStyle = controller.activeStyle();
-  const formats = numberFormats(language);
+  const formats = numberFormats(language, controller.options.locale.shortDate);
   const { row, col } = controller.selection.active;
+  // Without a setting of its own a cell's text goes by its value: numbers on the right.
+  const align = horizontalAlign(style, controller.engine.getValue(controller.sheet.id, row, col));
+  const [confirmMerge, setConfirmMerge] = useState(false);
+  const merge = () => {
+    if (controller.mergeLosesValues) setConfirmMerge(true);
+    else controller.toggleMerge();
+  };
   const td = t.weldsheets.data;
   const sortBy = (descending: boolean) => {
     const problem = sortByColumn(controller, col, descending);
@@ -98,6 +130,26 @@ export function Toolbar({ controller, onSortRange, onCreatePivot }: { controller
     if (upTo && n === at) return 'up';
     return n <= 2 ? String(n) : '';
   };
+
+  const mergeDialog = (
+    <AlertDialog open={confirmMerge} onOpenChange={setConfirmMerge}>
+      <AlertDialogContent
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          focusSheet();
+        }}
+      >
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t.weldsheets.mergeDialog.title}</AlertDialogTitle>
+          <AlertDialogDescription>{t.weldsheets.mergeDialog.description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t.weldsheets.mergeDialog.cancel}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => controller.toggleMerge()}>{t.weldsheets.mergeDialog.merge}</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
 
   const groups: { key: string; node: ReactNode }[] = [
     {
@@ -174,7 +226,7 @@ export function Toolbar({ controller, onSortRange, onCreatePivot }: { controller
             <PaintBucket />
           </ColorButton>
           <BordersMenu controller={controller} />
-          <Toggle label={tt.merge} active={!!controller.sheet.mergeAt(row, col)} onClick={() => controller.toggleMerge()}>
+          <Toggle label={tt.merge} active={!!controller.sheet.mergeAt(row, col)} onClick={merge}>
             <TableCellsMerge />
           </Toggle>
         </>
@@ -186,12 +238,12 @@ export function Toolbar({ controller, onSortRange, onCreatePivot }: { controller
         <>
           <Menu
             label={tt.horizontalAlign}
-            trigger={alignIcon(style.hAlign)}
-            value={style.hAlign ?? ''}
+            trigger={alignIcon(align)}
+            value={align}
             items={[
-              { key: 'left', label: t.weldsheets.align.left, onSelect: () => controller.format({ hAlign: 'left' }) },
-              { key: 'center', label: t.weldsheets.align.center, onSelect: () => controller.format({ hAlign: 'center' }) },
-              { key: 'right', label: t.weldsheets.align.right, onSelect: () => controller.format({ hAlign: 'right' }) },
+              { key: 'left', label: t.weldsheets.align.left, hint: formatShortcut('Mod+Shift+L'), onSelect: () => controller.format({ hAlign: 'left' }) },
+              { key: 'center', label: t.weldsheets.align.center, hint: formatShortcut('Mod+Shift+E'), onSelect: () => controller.format({ hAlign: 'center' }) },
+              { key: 'right', label: t.weldsheets.align.right, hint: formatShortcut('Mod+Shift+R'), onSelect: () => controller.format({ hAlign: 'right' }) },
             ]}
           />
           <Menu
@@ -279,7 +331,7 @@ export function Toolbar({ controller, onSortRange, onCreatePivot }: { controller
             ]}
           />
           <Toggle label={td.conditionalFormatting} active={controller.panel === 'formats'} onClick={() => togglePanel('formats')}>
-            <PaintRoller />
+            <Highlighter />
           </Toggle>
           <Toggle label={td.dataValidation} active={controller.panel === 'validation'} onClick={() => togglePanel('validation')}>
             <ListChecks />
@@ -335,7 +387,7 @@ export function Toolbar({ controller, onSortRange, onCreatePivot }: { controller
   const overflow = groups.slice(visible);
 
   return (
-    <div ref={rootRef} className="relative flex h-12 shrink-0 items-center gap-0.5 overflow-hidden border-b px-2" role="toolbar" aria-label={t.weldsheets.title}>
+    <div ref={rootRef} className="relative flex h-12 shrink-0 items-center gap-0.5 overflow-hidden border-b bg-muted/30 px-2" role="toolbar" aria-label={t.weldsheets.title}>
       <div ref={measureRef} className="pointer-events-none invisible absolute top-0 left-2 flex w-max gap-0.5" aria-hidden inert>
         {groups.map((group, i) => (
           <Group key={group.key} divider={i > 0}>
@@ -377,6 +429,7 @@ export function Toolbar({ controller, onSortRange, onCreatePivot }: { controller
           </FocusablePopoverContent>
         </Popover>
       )}
+      {mergeDialog}
     </div>
   );
 }
@@ -402,7 +455,7 @@ function FocusablePopoverContent({ children, ...props }: ComponentProps<typeof P
         e.preventDefault();
         (e.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
       }}
-      onCloseAutoFocus={(e) => e.preventDefault()}
+      onCloseAutoFocus={returnToSheet}
       {...props}
     >
       {children}
@@ -424,7 +477,7 @@ function valignIcon(align: CellStyle['vAlign']) {
 
 function FormatMenu({ controller, formatKey }: { controller: SheetController; formatKey: NumberFormatKey | '' }) {
   const { t, language } = useI18n();
-  const formats = numberFormats(language);
+  const formats = numberFormats(language, controller.options.locale.shortDate);
   const keys: NumberFormatKey[] = ['automatic', 'plainText', 'number', 'percent', 'scientific', 'accounting', 'currency', 'date', 'time', 'dateTime', 'duration'];
   return (
     <Menu
@@ -495,7 +548,7 @@ function BorderIcon({ kind }: { kind: BorderKind }) {
 // ---------------------------------------------------------------------------
 
 const BUTTON =
-  'inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-0.5 rounded px-1 text-foreground hover:bg-accent disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4';
+  'inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-0.5 rounded-md px-1 text-foreground hover:bg-accent disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4';
 
 /** A tooltip with the label and, when the control has one, its keyboard shortcut (`Mod+B`, written for the platform). */
 function WithTooltip({ label, shortcut, children }: { label: string; shortcut?: string; children: ReactNode }) {
@@ -537,7 +590,7 @@ function Toggle({ label, shortcut, active, onClick, children }: { label: string;
     <WithTooltip label={label} shortcut={shortcut}>
       <button
         type="button"
-        className={`${BUTTON} ${active ? 'bg-accent' : ''}`}
+        className={`${BUTTON} ${active ? 'bg-primary/10 text-primary hover:bg-primary/15' : ''}`}
         onClick={onClick}
         aria-label={label}
         aria-pressed={active}
@@ -586,7 +639,7 @@ function Menu({
           </button>
         </DropdownMenuTrigger>
       </WithTooltip>
-      <DropdownMenuContent align="start" className="min-w-44" onCloseAutoFocus={(e) => e.preventDefault()}>
+      <DropdownMenuContent align="start" className="min-w-44" onCloseAutoFocus={returnToSheet}>
         {items && <MenuItems items={items} value={value} />}
         {sections?.map((section, i) => (
           <div key={section.title}>

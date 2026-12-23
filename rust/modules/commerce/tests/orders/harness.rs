@@ -83,6 +83,7 @@ pub(crate) fn app(db: PgPool, permissions: &[&str]) -> TestApp {
         http: None,
         payments: weldsuite_commerce::PaymentsConfig::default(),
         online_store: weldsuite_commerce::online_store::OnlineStoreConfig::default(),
+        keyring: weldsuite_db::Keyring::default(),
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

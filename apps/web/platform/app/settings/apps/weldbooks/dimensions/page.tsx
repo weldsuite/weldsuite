@@ -184,10 +184,10 @@ export default function DimensionsPage() {
   return (
     <>
       {!canCreate && !canUpdate ? (
-        <p className="m-4 rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">{td.noPermission}</p>
+        <p className="mb-3 rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">{td.noPermission}</p>
       ) : null}
 
-      <div className="space-y-3 p-4">
+      <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-4">
             <Tabs

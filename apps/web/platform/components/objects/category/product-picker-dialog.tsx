@@ -18,6 +18,8 @@ import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { useDebounce } from '@/hooks/use-debounce';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
+import { shiftClickLabel, withRangeSelected } from '@/lib/range-selection';
 import { useWeldstashProducts } from '@/hooks/queries/use-weldstash-queries';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { plural } from '@/lib/i18n/plural';
@@ -60,6 +62,11 @@ export function ProductPickerDialog({
       return next;
     });
   };
+
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => selected.has(id),
+    setSelected: (ids, on) => setSelected((prev) => withRangeSelected(prev, ids, on)),
+  });
 
   const close = (next: boolean) => {
     if (!next) setSelected(new Set());
@@ -111,6 +118,7 @@ export function ProductPickerDialog({
                 <label
                   key={p.id}
                   htmlFor={checkboxId}
+                  ref={shiftClickLabel}
                   className={cn(
                     'flex w-full items-center gap-3 border-b px-3 py-2 text-left last:border-b-0',
                     alreadyIn ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-muted/50',
@@ -121,6 +129,7 @@ export function ProductPickerDialog({
                     checked={alreadyIn || selected.has(p.id)}
                     disabled={alreadyIn}
                     onCheckedChange={() => toggle(p.id)}
+                    {...checkboxProps(p.id)}
                   />
                   {p.featuredImageUrl ? (
                     // Up to 50 rows in a scroll box: load the thumbnails as they scroll into view.

@@ -101,7 +101,8 @@ pub fn tool_risk_level(tool_name: &str, args: Option<&Value>) -> &'static str {
             "low"
         };
     }
-    if HIGH_RISK_TOOLS.contains(&tool_name) {
+    // What a connected agent asks for runs on its owner's computer.
+    if HIGH_RISK_TOOLS.contains(&tool_name) || tool_name.starts_with("claude_code:") {
         "high"
     } else {
         "low"
@@ -562,7 +563,7 @@ pub async fn persist_assistant_message(
     clippy::disallowed_methods,
     reason = "rewrites one element of a jsonb array in place (jsonb_agg over jsonb_array_elements), which the ORM can't express"
 )]
-async fn mark_channel_approval_decided(
+pub(crate) async fn mark_channel_approval_decided(
     db: &PgPool,
     channel_id: &str,
     approval_id: &str,
@@ -880,6 +881,34 @@ pub(crate) async fn decide(
         } else {
             granter_holds(caller.permissions.resolved(), "weldagent:update")
         };
+        // A connected agent acts on its owner's computer, so nobody else
+        // decides for them, a manager included.
+        if let Some(agent) = agent.as_ref().filter(|a| crate::connected::is_connected(a)) {
+            if agent["ownerId"].as_str() != Some(caller.user_id.as_str()) {
+                return Ok(Err(ApiError::forbidden()
+                    .with_message("Only the agent's owner can decide this")
+                    .into_response()));
+            }
+            let decided = crate::connected::decide(
+                &caller.db,
+                state.cache.as_ref(),
+                &pending,
+                &data.decision,
+                &caller.user_id,
+                data.reason.as_deref(),
+            )
+            .await?;
+            return Ok(Err(match decided {
+                // The bridge acts on it; nothing runs here.
+                Some(mut approval) => {
+                    if let Some(map) = approval.as_object_mut() {
+                        map.insert("execution".into(), json!({ "ran": false, "ok": true }));
+                    }
+                    Data(approval).into_response()
+                }
+                None => not_found(),
+            }));
+        }
         let may_decide = viewer.can_manage_all
             || pending["createdBy"].as_str() == Some(viewer.user_id.as_str())
             || owner_side;

@@ -87,7 +87,7 @@ fn build_navigate_url(row: &Value) -> Option<String> {
 
 /// A `WeldSheets` spreadsheet, `WeldDocs` document, `WeldBoard` board or
 /// WeldSlides presentation opens in its editor.
-fn weld_module_url(metadata: &Value) -> Option<String> {
+pub(crate) fn weld_module_url(metadata: &Value) -> Option<String> {
     if let Some(sheet) = metadata["weldsheetId"].as_str() {
         return Some(format!("/weldsheets/{sheet}"));
     }

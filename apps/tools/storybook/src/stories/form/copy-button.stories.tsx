@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { Link2 } from 'lucide-react';
 
 import { CopyButton } from '@weldsuite/ui/components/copy-button';
 
@@ -33,5 +34,15 @@ export const WithVisibleLabel: Story = {
     value: 'https://pay.example.test/d/abc123',
     label: 'Copy link',
     showLabel: true,
+  },
+};
+
+/** With its own icon: "Copy link" in the Share dialog. */
+export const WithIcon: Story = {
+  args: {
+    value: 'https://weldsuite.eu/w/acme/weldsheets/sht_123',
+    label: 'Copy link',
+    showLabel: true,
+    icon: Link2,
   },
 };

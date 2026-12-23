@@ -70,6 +70,9 @@ pub struct RunEnv {
     /// to you" and mentions, the ticket tools' team notices. Without it they
     /// go out in-app only. Conformance builds have none.
     pub push_http: Option<weldsuite_ports::OutboundHttp>,
+    /// Where a connected agent's bridge is reached ([`crate::connected`]):
+    /// only `serve`, which answers the bridge and runs the room jobs, has it.
+    pub cache: Option<Arc<dyn weldsuite_ports::DynCache>>,
 }
 
 impl RunEnv {
@@ -189,6 +192,9 @@ pub enum RunError {
     NotFound(String),
     /// The caller lost access to the agent.
     Forbidden(String),
+    /// The agent runs on its owner's computer, never here
+    /// ([`crate::connected`]).
+    RunsElsewhere,
     Failed(String),
 }
 
@@ -201,6 +207,7 @@ impl RunError {
             Self::Ai(error) => error.into_api_error().into_response(),
             Self::NotFound(what) => ApiError::not_found(&what, None).into_response(),
             Self::Forbidden(message) => ApiError::forbidden().with_message(message).into_response(),
+            Self::RunsElsewhere => crate::connected::runs_elsewhere().into_response(),
             Self::Failed(message) => {
                 tracing::error!(%message, "[agent-api] {fallback}");
                 ApiError::internal().with_message(message).into_response()
@@ -349,6 +356,9 @@ pub async fn run_agent(ai: Option<&Ai>, params: RunParams) -> Result<RunOutcome,
     let Some(agent) = get_agent(db, &params.agent_id).await? else {
         return Err(RunError::NotFound("Agent".to_owned()));
     };
+    if crate::connected::is_connected(&agent) {
+        return Err(RunError::RunsElsewhere);
+    }
     // Unattended runs only fire for live agents; manual runs work in any state.
     if params.trigger_type == TriggerType::Event && agent["status"] != "active" {
         return Ok(RunOutcome {
@@ -680,6 +690,9 @@ pub async fn agent_turn(ai: Option<&Ai>, params: TurnParams) -> Result<Value, Ru
             "You no longer have access to this agent".to_owned(),
         ));
     };
+    if crate::connected::is_connected(&agent) {
+        return Err(RunError::RunsElsewhere);
+    }
     // An agent's chat stays usable only while its owner keeps you on it.
     let subject = weldsuite_permissions::Grants {
         permissions: params.actor_permissions.clone(),

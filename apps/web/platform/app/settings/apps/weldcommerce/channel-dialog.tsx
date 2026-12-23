@@ -362,7 +362,7 @@ export function ChannelDialog({
               )}
             />
 
-            {connector ? <InfoBanner variant="info">{tc.form.connectorHint}</InfoBanner> : <CommerceFields isEdit={isEdit} />}
+            {connector ? <InfoBanner variant="info">{channel?.type === 'bol' ? tc.form.bolHint : tc.form.connectorHint}</InfoBanner> : <CommerceFields isEdit={isEdit} />}
 
             <SelectField name="status" label={tc.form.status} values={statuses} labelOf={channelStatusLabel} />
 

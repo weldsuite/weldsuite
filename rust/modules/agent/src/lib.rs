@@ -36,6 +36,10 @@ mod agent_routes;
 pub mod agents;
 pub mod approvals;
 pub mod assistant;
+mod bridge;
+pub mod connected;
+#[cfg(test)]
+mod connected_tests;
 mod conversations;
 pub mod dispatch;
 pub mod grants;
@@ -104,6 +108,9 @@ pub struct AgentState {
     /// to you" and mentions, the ticket tools' notices. Without it they go
     /// out in-app only. Conformance builds have none.
     pub push_http: Option<weldsuite_ports::OutboundHttp>,
+    /// Where a connected agent's bridge waits for work ([`connected`]).
+    /// Without it there are no connected agents.
+    pub cache: Option<Arc<dyn weldsuite_ports::DynCache>>,
 }
 
 impl std::fmt::Debug for AgentState {
@@ -124,6 +131,7 @@ impl AgentState {
             sandbox: self.sandbox,
             sandboxes: self.sandboxes.clone(),
             push_http: self.push_http.clone(),
+            cache: self.cache.clone(),
         }
     }
 }
@@ -270,6 +278,39 @@ where
         )
         .with_state(state.clone())
         .merge(assistant::router(state, gate))
+}
+
+/// What a connected agent's bridge calls ([`bridge`]), relative to its own
+/// root. The server hands it to `weldsuite-external-api` for
+/// `/v1/agent-bridge` (module crates don't depend on each other); it is never
+/// on the listener. The caller must put the acting member's `AuthContext` and
+/// `Tenant` on each request.
+pub fn bridge_router<S, Q>(state: AgentState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+    Q: PermissionQueries + 'static,
+{
+    let may_use = || gate.require([weldsuite_catalogs::permission_keys::WELDAGENT_USE]);
+    Router::new()
+        .route("/connect", post(bridge::connect).route_layer(may_use()))
+        .route("/inbox", post(bridge::inbox).route_layer(may_use()))
+        .route(
+            "/runs/{id}/approvals",
+            post(bridge::ask).route_layer(may_use()),
+        )
+        .route(
+            "/runs/{id}/finish",
+            post(bridge::finish).route_layer(may_use()),
+        )
+        .route(
+            "/approvals/{id}",
+            get(bridge::decision).route_layer(may_use()),
+        )
+        .route(
+            "/disconnect",
+            post(bridge::disconnect).route_layer(may_use()),
+        )
+        .with_state(state)
 }
 
 /// Skills, routines, memories, templates, teach sessions and connector events

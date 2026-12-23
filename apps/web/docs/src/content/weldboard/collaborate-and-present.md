@@ -12,10 +12,12 @@ Everyone who has a board open works on it at the same time, and sees the others'
 A board is a WeldDrive file, so you share it the way you share any file.
 
 1. Click **Share** at the top right of the board.
-2. Under **Add people**, search for a teammate and choose **Viewer** (can open and download) or **Editor** (can change, move, delete and share).
-3. Click **Share**.
+2. In the field at the top, type a teammate's name or email and pick them from the list. Pick more people the same way.
+3. Choose **Viewer** (can open and download) or **Editor** (can change, move, delete and share) at the right of the field.
+4. With **Notify people** ticked, each person gets a notification in WeldSuite and on their phone that opens the board. Type a note in **Message** to send with it, or untick **Notify people** to share without telling them.
+5. Click **Share**. **Cancel** or the back arrow goes back without sharing.
 
-**People with access** lists everyone who has the board. **General access** sets what the rest of the workspace can do: **Restricted**, **Everyone in the workspace can view** or **Everyone in the workspace can edit**. **Copy link** copies the board's address. Workspace owners and admins can open every board.
+**People with access**, under the field, shows everyone who has the board. The menu under **General access** sets what the rest of the workspace can do: **Editor** (everyone can edit), **Viewer** (everyone can view) or **Restricted** (only the owner and the people you added). **Copy link** at the bottom of the dialog copies the board's address. Workspace owners and admins can open every board.
 
 What you can do also depends on your workspace role: viewing, creating, editing, commenting on, deleting and sharing boards are separate permissions. See [Team and permissions](/settings/team-and-permissions).
 
@@ -41,8 +43,8 @@ In the **More** menu, **Show who wrote each sticky note** puts the writer's name
 ## Comments
 
 1. Pick the **Comment** tool (C) and click anywhere on the board. To comment on an item, select it and choose **Comment** in the **More** menu.
-2. Type your comment. Type **@** to mention someone.
-3. Click **Send**.
+2. Type your comment. Type **@**, or click **@** under the box, to mention someone.
+3. Press Enter, or click the send arrow. Shift+Enter starts a new line.
 
 Open **Comments** from the **More** menu at the top right to see them all. Filter by **Status** (**Open**, **Resolved**, **All**) and **People** (**Everyone**, **Mentions me**, **Started by me**), or use **Search comments**.
 

@@ -11,6 +11,7 @@ import { MissingSheet, SheetHeader, type SheetStatus } from './sheet-chrome';
 import { DownloadMenu } from './download-menu';
 import { ImportButton } from './import-file';
 import { WeldSheetSkeleton } from '../skeletons';
+import { useSheetRegion } from './use-sheet-region';
 
 const SAVE_DELAY_MS = 800;
 
@@ -61,6 +62,7 @@ export function LocalSheet({ sheetId }: { sheetId: string }) {
   }, [store, sheetId]);
 
   const loaded = controller && controller !== 'missing' ? controller : null;
+  useSheetRegion(loaded, language);
 
   useEffect(() => {
     loaded?.setReadOnly(!canUpdate);

@@ -24,6 +24,7 @@ import {
 } from '@weldsuite/ui/components/table';
 import { WeldbooksDepositFormSkeleton } from '@/app/weldbooks/skeletons';
 import { useI18n } from '@/lib/i18n/provider';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { DepositsUsOnlyGate } from '../us-only-gate';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { useAccountingAccounts } from '@/hooks/queries/use-accounting-queries';
@@ -109,6 +110,10 @@ function MakeDepositPage() {
       return next;
     });
   const toggleAll = (on: boolean) => setSelected(on ? new Set(payments.map((p) => p.paymentId)) : new Set());
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => selected.has(id),
+    setSelected: (ids, on) => ids.forEach((id) => toggle(id, on)),
+  });
   const updateLine = (key: string, patch: Partial<OtherLineDraft>) =>
     setOtherLines((lines) => lines.map((l) => (l.key === key ? { ...l, ...patch } : l)));
 
@@ -159,6 +164,7 @@ function MakeDepositPage() {
                   <Checkbox
                     checked={selected.has(p.paymentId)}
                     onCheckedChange={(checked) => toggle(p.paymentId, !!checked)}
+                    {...checkboxProps(p.paymentId)}
                     aria-label={tn.selectPayment.replace('{from}', p.contactName ?? p.paymentId)}
                     data-testid={`select-payment-${p.paymentId}`}
                   />

@@ -1,5 +1,6 @@
 import type { DriveFile, DriveFilesParams, UnifiedFile } from '@/lib/api/domains/welddrive';
 import type { useI18n } from '@/lib/i18n/provider';
+import { toPublicPath } from '@/lib/workspace-url-rewrite';
 
 type DriveTranslations = ReturnType<typeof useI18n>['t'];
 
@@ -55,11 +56,12 @@ export function isUploadedFile(
 export function driveItemLink(
   file: Pick<UnifiedFile, 'id' | 'source' | 'isWeldDoc' | 'navigateTo' | 'url'>,
 ): string | null {
-  const origin = window.location.origin;
-  if (file.isWeldDoc) return `${origin}/documents/${encodeURIComponent(file.id)}`;
+  // In-app links name the workspace (`/w/acme/…`), so a teammate in several opens the right one.
+  const inApp = (path: string) => `${window.location.origin}${toPublicPath(path)}`;
+  if (file.isWeldDoc) return inApp(`/documents/${encodeURIComponent(file.id)}`);
   // A drive file with a module route (a WeldFlow sheet) opens there, not in the preview.
-  if (file.navigateTo) return `${origin}${file.navigateTo}`;
-  if (file.source === 'drive') return `${origin}/welddrive?file=${encodeURIComponent(file.id)}`;
+  if (file.navigateTo) return inApp(file.navigateTo);
+  if (file.source === 'drive') return inApp(`/welddrive?file=${encodeURIComponent(file.id)}`);
   return file.url;
 }
 

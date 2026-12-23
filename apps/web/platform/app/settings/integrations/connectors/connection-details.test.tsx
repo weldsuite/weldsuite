@@ -10,10 +10,11 @@ vi.mock('@/lib/i18n/provider', async () => {
   const { interpolate } = await import('@weldsuite/i18n/provider');
   return { useI18n: () => ({ t: locale.en, language: 'en', format: interpolate }) };
 });
-const { toast, repair, mutation, state } = vi.hoisted(() => ({
+const { toast, repair, mutation, update, state } = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn() },
   repair: { mutate: vi.fn(), isPending: false },
   mutation: () => ({ mutate: vi.fn(), isPending: false }),
+  update: { mutate: vi.fn(), isPending: false },
   state: { connection: null as unknown },
 }));
 vi.mock('sonner', () => ({ toast }));
@@ -27,7 +28,7 @@ vi.mock('@/hooks/queries/use-connector-queries', () => ({
   useConnectorRecords: () => ({ data: { data: [] } }),
   useTriggerConnectorSync: mutation,
   useSetConnectorPaused: mutation,
-  useUpdateConnector: mutation,
+  useUpdateConnector: () => update,
   useRepairLiveUpdates: () => repair,
 }));
 
@@ -151,5 +152,37 @@ describe('ConnectionDetails for Moneybird', () => {
     });
     renderSettings(moneybird());
     expect(screen.queryByTestId('moneybird-push')).toBeNull();
+  });
+});
+
+describe('ConnectionDetails for bol', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  function bol(overrides: Partial<ConnectorConnection> = {}): ConnectorConnection {
+    return moneybird({
+      id: 'cc_bol',
+      provider: 'bol',
+      label: 'bol',
+      enabledSyncs: ['orders'],
+      syncs: [{ settingKey: 'orders', syncName: 'bol-orders', model: 'BolOrder', internalEntity: 'order' }],
+      ...overrides,
+    });
+  }
+
+  it('offers the delivery time, and nothing about webhooks, directions or field mappings', () => {
+    renderSettings(bol());
+    expect(screen.getByRole('combobox', { name: en.settings.integrations.bol.delivery.label })).toHaveTextContent(
+      en.settings.integrations.bol.delivery.options['1-2'],
+    );
+    expect(screen.getByText(en.settings.integrations.bol.pollHint)).toBeTruthy();
+    expect(screen.queryByText(tc.webhookHint)).toBeNull();
+    expect(screen.queryByText(tc.settings.directionLabel)).toBeNull();
+    expect(screen.queryByText(tc.settings.mappingsLabel)).toBeNull();
+    expect(screen.queryByRole('combobox', { name: en.settings.integrations.bol.delivery.cutoffLabel })).toBeNull();
+  });
+
+  it('shows the cut-off hour for next-day delivery', () => {
+    renderSettings(bol({ settings: { bol: { delivery: '0-1', cutoff: '20:00' } } }));
+    expect(screen.getByRole('combobox', { name: en.settings.integrations.bol.delivery.cutoffLabel })).toHaveTextContent('20:00');
   });
 });

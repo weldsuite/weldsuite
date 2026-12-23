@@ -208,6 +208,7 @@
   "bound.pause.sender": "Domena nadawcy nie jest już gotowa do kampanii: sprawdź ją w ustawieniach wysyłki, a następnie wznów",
   "call.invalidChoice": "To nie jest prawidłowy wybór.",
   "call.voicemailGreeting": "Proszę zostawić wiadomość po sygnale dźwiękowym.",
+  "drive.share.someone": "Ktoś",
   "email-format.date.long": "{weekday}, {d} {month} {y}",
   "email-format.date.weekday.0": "poniedziałek",
   "email-format.date.weekday.1": "wtorek",

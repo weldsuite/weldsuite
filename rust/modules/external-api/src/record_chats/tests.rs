@@ -64,9 +64,9 @@ fn lazy_pool() -> weldsuite_db::PgPool {
         .expect("a lazy pool")
 }
 
-/// `/v1` for a key of `user` (`None`: a workspace key).
-fn app(chat: Option<&FakeChat>, user: Option<&str>) -> Router {
-    let state = ExternalApiState {
+/// The public API's state, with `chat` as WeldChat.
+pub(crate) fn state_with(chat: Option<Router>) -> ExternalApiState {
+    ExternalApiState {
         events: EntityEventPublisher::new(None, TaskTracker::new()),
         master: lazy_pool(),
         workspaces: Arc::new(Workspaces::new(
@@ -82,11 +82,16 @@ fn app(chat: Option<&FakeChat>, user: Option<&str>) -> Router {
         assignment: None,
         mail: MailBindings::default(),
         panel: None,
-        record_chats: chat.map(FakeChat::router),
+        record_chats: chat,
+        agent_bridge: None,
         collab: None,
         http: None,
-    };
-    let session = ApiSession {
+    }
+}
+
+/// A key of `user` (`None`: a workspace key) with every scope.
+pub(crate) fn personal_session(user: Option<&str>) -> ApiSession {
+    ApiSession {
         key_id: "key_test".to_owned(),
         key_type: if user.is_some() {
             KeyType::Personal
@@ -106,7 +111,19 @@ fn app(chat: Option<&FakeChat>, user: Option<&str>) -> Router {
         app_code: None,
         install_id: None,
         member: None,
-    };
+    }
+}
+
+/// `/v1` for a key of `user` (`None`: a workspace key).
+fn app(chat: Option<&FakeChat>, user: Option<&str>) -> Router {
+    with_session(
+        state_with(chat.map(FakeChat::router)),
+        personal_session(user),
+    )
+}
+
+/// `/v1` for `session`.
+pub(crate) fn with_session(state: ExternalApiState, session: ApiSession) -> Router {
     Router::new()
         .nest("/v1", crate::router::<()>(state, &|_| true))
         .layer(axum::middleware::from_fn(
@@ -209,6 +226,14 @@ async fn each_route_reaches_weldchat_as_the_keys_owner() {
     }
     let sent: Value = serde_json::from_str(&calls[4].body).expect("JSON");
     assert_eq!(sent, json!({ "content": "hi", "parentId": "msg_1" }));
+}
+
+#[test]
+fn a_poll_travels_on_for_weldchat_to_check() {
+    let poll = json!({ "options": [{ "text": "Yes" }, { "text": "No" }] });
+    let body = json!({ "body": "Ship it?", "poll": poll, "metadata": { "poll": {} } });
+    let message = super::message_of(body.to_string().as_bytes()).expect("a message");
+    assert_eq!(message, json!({ "content": "Ship it?", "poll": poll }));
 }
 
 #[tokio::test]

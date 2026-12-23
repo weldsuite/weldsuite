@@ -63,6 +63,7 @@ export interface EmailAccount {
     defaultTone?: 'professional' | 'friendly' | 'casual';
     defaultLength?: 'short' | 'medium' | 'long';
     modelPreference?: string;
+    threadSummaries?: boolean;
   };
 }
 

@@ -121,6 +121,7 @@ fn app(tenant: &PgPool) -> Router {
         master: None,
         realtime: None,
         push_http: None,
+        cache: None,
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

@@ -10,25 +10,26 @@ A document is a WeldDrive file, so you share it the way you share any file. Ever
 ## Share a document
 
 1. Click **Share** at the top right of the editor.
-2. Under **Add people**, search for a teammate.
-3. Choose what they can do:
+2. In the field at the top, type a teammate's name or email and pick them from the list. Pick more people the same way.
+3. Choose what they can do, at the right of the field:
    - **Viewer**: can open and download the document.
    - **Editor**: can change, move, delete and share it.
-4. Click **Share**.
+4. With **Notify people** ticked, each person gets a notification in WeldSuite and on their phone that opens the document. Type a note in **Message** to send with it, or untick **Notify people** to share without telling them.
+5. Click **Share**. **Cancel** or the back arrow goes back without sharing.
 
-**People with access** lists everyone who has the document. Change a person's role there, or choose **Remove access**.
+The list under the field shows everyone who has the document. Change a person's role with the menu beside their name, or choose **Remove access**.
 
-**General access** sets what the rest of the workspace can do:
+The menu under **General access** sets what the rest of the workspace can do:
 
 | Option | Who can open it |
 | --- | --- |
 | **Restricted** | Only the owner and the people added here |
-| **Everyone in the workspace can view** | Everyone in the workspace can open it. Only the owner and editors can change it |
-| **Everyone in the workspace can edit** | Everyone in the workspace can open and change it |
+| **Viewer** | Everyone in the workspace can open it. Only the owner and editors can change it |
+| **Editor** | Everyone in the workspace can open and change it |
 
-Copy the document's address with **Copy link** to send it to someone who has access. Workspace owners and admins can open every document.
+Copy the document's address with **Copy link** at the bottom of the dialog to send it to someone who has access. Workspace owners and admins can open every document.
 
-If you may not change who has access, the dialog says so and only shows the list.
+If you may not change who has access, the dialog only shows the list.
 
 {% callout title="What your role allows" %}
 What you can do in WeldDocs also depends on your workspace role: opening, creating, editing, commenting on, deleting and sharing documents are separate permissions. See [Team and permissions](/settings/team-and-permissions).
@@ -71,14 +72,14 @@ Each suggestion appears beside the page as **Add "…"**, **Delete "…"** or **
 
 1. Select some text.
 2. Click **Add comment** on the toolbar, or choose **Insert → Comment** (Ctrl+Alt+M).
-3. Type your comment. Type **@** to mention someone.
-4. Click **Comment**.
+3. Type your comment. Type **@**, or click **@** under the box, to mention someone.
+4. Press Enter, or click the send arrow. Shift+Enter starts a new line.
 
-Comments appear beside the page, next to the text they are about. Turn them on or off with **View → Show comments**.
+Comments appear as cards beside the page, next to the text they are about. Click a card to reply. **View → Show comments** turns them on or off.
 
 - **Reply** answers a comment.
-- The menu on a comment of your own has **Edit** and **Delete**. On the first comment of a discussion, **Delete discussion** removes it with all its replies.
-- **Resolve** closes a discussion. **Show resolved** lists the closed ones, and **Re-open** brings one back.
+- Point at a comment to see its buttons. The menu on a comment of your own has **Edit** and **Delete**. On the first comment of a discussion, **Delete discussion** removes it with all its replies.
+- **Resolve** (the tick) closes a discussion. **View → Show resolved comments** shows the closed ones again, and **Re-open** brings one back.
 
 If the text a comment was about is deleted, the comment stays and says so.
 

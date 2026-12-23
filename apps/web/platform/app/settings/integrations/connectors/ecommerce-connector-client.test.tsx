@@ -161,7 +161,7 @@ describe('EcommerceConnectorSettingsPage', () => {
     expect(screen.queryByRole('dialog', { name: 'connect' })).not.toBeInTheDocument();
   });
 
-  it.each(['woocommerce', 'shopify', 'moneybird', 'picqer', 'odoo'] as const)(
+  it.each(['woocommerce', 'shopify', 'bol', 'moneybird', 'picqer', 'odoo'] as const)(
     'renders the %s page with its category',
     (provider) => {
       mocks.catalog.data = { data: [entry(provider)] };
@@ -169,6 +169,14 @@ describe('EcommerceConnectorSettingsPage', () => {
       expect(screen.getByRole('region', { name: en.settings.integrations[provider].title })).toBeInTheDocument();
     },
   );
+
+  it('speaks of accounts and polling for bol, not stores and webhooks', () => {
+    mocks.catalog.data = { data: [entry('bol')] };
+    renderPage('bol');
+    expect(screen.getByText(en.settings.integrations.bol.pollHint)).toBeInTheDocument();
+    expect(screen.getByText(en.settings.integrations.bol.noAccounts)).toBeInTheDocument();
+    expect(screen.queryByText(tc.webhookHint)).not.toBeInTheDocument();
+  });
 
   it('hides the connect button from someone who may not connect', () => {
     mocks.permissions.canAny.mockReturnValue(false);

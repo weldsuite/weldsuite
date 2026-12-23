@@ -26,6 +26,11 @@ The current stable version. All endpoints live under `https://api.weldsuite.eu/v
 - **Breaking**: workspace keys and app install tokens reach public channels only, with their members and messages. Private channels, direct messages and record chats answer `404` (`403` when named as a `channelId`), and bookmarks and drafts answer `403`. Use a personal key for those.
 - **Breaking**: a channel's own settings now hold for every key, workspace keys and app install tokens included. Posting in an archived channel, replying or attaching files where that is turned off, or posting again within slow mode answers `400`.
 
+### 2026-12-22: Polls in record chats
+
+- **[Record chats](/record-chats)**: posting a message takes a `poll` with 2 to 10 options, and a poll's votes are in the message's `metadata.poll`.
+- **MCP**: `send_record_chat_message` takes the same `poll`.
+
 ### 2026-12-22: Record chats
 
 - **[Record chats](/record-chats)**: `/v1/record-chats` lists, opens, reads and posts in the chat on a task, company, person, project, domain or other record, including thread replies. Personal keys and app session tokens only.

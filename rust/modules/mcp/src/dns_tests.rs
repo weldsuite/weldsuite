@@ -56,6 +56,7 @@ pub(crate) fn server() -> McpState {
         mail: MailBindings::default(),
         panel: None,
         record_chats: None,
+        agent_bridge: None,
         collab: None,
         http: None,
     };

@@ -39,7 +39,9 @@ use crate::scopes::{random_hex, sha256_hex};
 const CLI_AUTH_TTL_SECONDS: i64 = 600;
 const CLI_AUTH_POLL_INTERVAL_SECONDS: i64 = 2;
 const CLI_KEY_NAME: &str = "Weld CLI";
-const CLI_KEY_SCOPES: [&str; 1] = ["user-apps:manage"];
+/// WeldApps, and the person's own Claude Code (`weld agent connect`, ADR
+/// AGENT-020). Both are capped by what the person may do themselves.
+const CLI_KEY_SCOPES: [&str; 2] = ["user-apps:manage", "agents:connect"];
 /// No ambiguous I/O/0/1: easy to read aloud and type.
 const USER_CODE_ALPHABET: &[u8; 32] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 

@@ -49,6 +49,7 @@ export function DataSourceForm({
   objects,
   onObjectChange,
   at,
+  intro,
   saving,
   onSave,
   onCancel,
@@ -61,6 +62,8 @@ export function DataSourceForm({
   onObjectChange: (objectType: SheetDataObjectKey) => void;
   /** The new tab a new table goes on ("Companies"); unset for an existing one. */
   at?: string;
+  /** Above the fields: what a connected table is, or the details of an existing one. */
+  intro?: ReactNode;
   saving: boolean;
   onSave: () => void;
   onCancel: () => void;
@@ -74,117 +77,123 @@ export function DataSourceForm({
   const fields = SHEET_DATA_OBJECTS[draft.objectType].fields;
   return (
     <form
-      className="flex flex-col gap-4 rounded-lg border bg-card p-3 text-sm"
+      className="flex min-h-0 flex-1 flex-col text-sm"
       onSubmit={(e) => {
         e.preventDefault();
         if (draftIsValid(draft)) onSave();
       }}
     >
-      <Labelled text={td.object}>
-        <Select value={draft.objectType} disabled={objects.length === 0} onValueChange={(v) => onObjectChange(v as SheetDataObjectKey)}>
-          <SelectTrigger className="h-8 w-full text-sm" aria-label={td.object}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {(objects.length ? objects : [draft.objectType]).map((key) => (
-              <SelectItem key={key} value={key}>
-                {t.sheetData.objects[key]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </Labelled>
-
-      {draft.objectType === 'form_responses' && formPicker && (
-        <Labelled text={td.form}>
-          <Select value={draft.formId ?? ''} disabled={formPicker.locked} onValueChange={formPicker.onPick}>
-            <SelectTrigger className="h-8 w-full text-sm" aria-label={td.form}>
-              <SelectValue placeholder={formPicker.loading ? td.formsLoading : td.pickForm} />
-            </SelectTrigger>
-            <SelectContent>
-              {formPicker.forms.map((form) => (
-                <SelectItem key={form.id} value={form.id}>
-                  {form.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {!formPicker.loading && formPicker.forms.length === 0 && <p className="text-xs text-muted-foreground">{td.noForms}</p>}
-        </Labelled>
-      )}
-
-      {(draft.objectType !== 'form_responses' || draft.formId) && (
-        <ColumnsEditor draft={draft} onChange={onChange} label={label} extra={formPicker?.columns} />
-      )}
-      <FiltersEditor draft={draft} onChange={onChange} label={label} />
-
-      <Labelled text={td.sort}>
-        <div className="flex gap-2">
-          <Select
-            value={draft.sort?.field ?? NEWEST}
-            onValueChange={(v) => onChange({ ...draft, sort: v === NEWEST ? null : { field: v, descending: draft.sort?.descending ?? false } })}
-          >
-            <SelectTrigger className="h-8 min-w-0 flex-1 text-sm" aria-label={td.sort}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NEWEST}>{td.newestFirst}</SelectItem>
-              {fields.map((f) => (
-                <SelectItem key={f.key} value={f.key}>
-                  {label(draft.objectType, f.key)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {draft.sort && (
-            <Select value={draft.sort.descending ? 'desc' : 'asc'} onValueChange={(v) => draft.sort && onChange({ ...draft, sort: { ...draft.sort, descending: v === 'desc' } })}>
-              <SelectTrigger className="h-8 w-32 text-sm" aria-label={td.direction}>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+        {intro}
+        {/* An existing table keeps what it lists, and the panel's title says it. */}
+        {objects.length > 0 && (
+          <Labelled text={td.object}>
+            <Select value={draft.objectType} onValueChange={(v) => onObjectChange(v as SheetDataObjectKey)}>
+              <SelectTrigger size="sm" className="w-full text-sm" aria-label={td.object}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="asc">{td.ascending}</SelectItem>
-                <SelectItem value="desc">{td.descending}</SelectItem>
+                {objects.map((key) => (
+                  <SelectItem key={key} value={key}>
+                    {t.sheetData.objects[key]}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
-          )}
+          </Labelled>
+        )}
+
+        {draft.objectType === 'form_responses' && formPicker && (
+          <Labelled text={td.form}>
+            <Select value={draft.formId ?? ''} disabled={formPicker.locked} onValueChange={formPicker.onPick}>
+              <SelectTrigger size="sm" className="w-full text-sm" aria-label={td.form}>
+                <SelectValue placeholder={formPicker.loading ? td.formsLoading : td.pickForm} />
+              </SelectTrigger>
+              <SelectContent>
+                {formPicker.forms.map((form) => (
+                  <SelectItem key={form.id} value={form.id}>
+                    {form.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {!formPicker.loading && formPicker.forms.length === 0 && <p className="text-xs text-muted-foreground">{td.noForms}</p>}
+          </Labelled>
+        )}
+
+        {(draft.objectType !== 'form_responses' || draft.formId) && (
+          <ColumnsEditor draft={draft} onChange={onChange} label={label} extra={formPicker?.columns} />
+        )}
+        <FiltersEditor draft={draft} onChange={onChange} label={label} />
+
+        <Labelled text={td.sort}>
+          <div className="flex gap-2">
+            <Select
+              value={draft.sort?.field ?? NEWEST}
+              onValueChange={(v) => onChange({ ...draft, sort: v === NEWEST ? null : { field: v, descending: draft.sort?.descending ?? false } })}
+            >
+              <SelectTrigger size="sm" className="min-w-0 flex-1 text-sm" aria-label={td.sort}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NEWEST}>{td.newestFirst}</SelectItem>
+                {fields.map((f) => (
+                  <SelectItem key={f.key} value={f.key}>
+                    {label(draft.objectType, f.key)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {draft.sort && (
+              <Select value={draft.sort.descending ? 'desc' : 'asc'} onValueChange={(v) => draft.sort && onChange({ ...draft, sort: { ...draft.sort, descending: v === 'desc' } })}>
+                <SelectTrigger size="sm" className="w-32 text-sm" aria-label={td.direction}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="asc">{td.ascending}</SelectItem>
+                  <SelectItem value="desc">{td.descending}</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          </div>
+        </Labelled>
+
+        <div className="flex gap-2">
+          <Labelled text={td.limit} className="flex-1">
+            <Input
+              className="h-8 text-sm"
+              type="number"
+              min={1}
+              max={MAX_SHEET_DATA_ROWS}
+              value={draft.limit}
+              onChange={(e) => onChange({ ...draft, limit: e.target.value })}
+              aria-label={td.limit}
+            />
+          </Labelled>
+          <Labelled text={td.refresh} className="flex-1">
+            <Select value={draft.refresh} onValueChange={(v) => onChange({ ...draft, refresh: v as SheetDataRefresh })}>
+              <SelectTrigger size="sm" className="w-full text-sm" aria-label={td.refresh}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {SHEET_DATA_REFRESH.map((mode) => (
+                  <SelectItem key={mode} value={mode}>
+                    {td.refreshModes[mode]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Labelled>
         </div>
-      </Labelled>
 
-      <div className="flex gap-2">
-        <Labelled text={td.limit} className="flex-1">
-          <Input
-            className="h-8 text-sm"
-            type="number"
-            min={1}
-            max={MAX_SHEET_DATA_ROWS}
-            value={draft.limit}
-            onChange={(e) => onChange({ ...draft, limit: e.target.value })}
-            aria-label={td.limit}
-          />
-        </Labelled>
-        <Labelled text={td.refresh} className="flex-1">
-          <Select value={draft.refresh} onValueChange={(v) => onChange({ ...draft, refresh: v as SheetDataRefresh })}>
-            <SelectTrigger className="h-8 w-full text-sm" aria-label={td.refresh}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SHEET_DATA_REFRESH.map((mode) => (
-                <SelectItem key={mode} value={mode}>
-                  {td.refreshModes[mode]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Labelled>
+        {at && <p className="text-xs text-muted-foreground">{td.at.replace('{name}', at)}</p>}
       </div>
-
-      {at && <p className="text-xs text-muted-foreground">{td.at.replace('{name}', at)}</p>}
-      <div className="flex justify-end gap-1">
-        <Button type="button" size="sm" variant="ghost" className="h-7" onClick={onCancel}>
+      <div className="flex shrink-0 justify-end gap-2 border-t px-4 py-3">
+        <Button type="button" size="sm" variant="outline" onClick={onCancel}>
           {td.cancel}
         </Button>
-        <Button type="submit" size="sm" className="h-7" disabled={saving || !draftIsValid(draft)}>
-          {at ? td.connect : td.save}
+        <Button type="submit" size="sm" disabled={saving || !draftIsValid(draft)}>
+          {at ? td.addTable : td.save}
         </Button>
       </div>
     </form>
@@ -242,7 +251,7 @@ function ColumnsEditor({
       ))}
       {rest.length > 0 && draft.columns.length < MAX_SHEET_DATA_COLUMNS && (
         <Select value="" onValueChange={(field) => set([...draft.columns, { field, header: label(draft.objectType, field) }])}>
-          <SelectTrigger className="h-8 w-full text-sm text-muted-foreground" aria-label={td.addColumn}>
+          <SelectTrigger size="sm" className="w-full text-sm text-muted-foreground" aria-label={td.addColumn}>
             <SelectValue placeholder={td.addColumn} />
           </SelectTrigger>
           <SelectContent>
@@ -279,7 +288,7 @@ function FiltersEditor({ draft, onChange, label }: { draft: SourceDraft; onChang
       ))}
       {draft.filters.length < MAX_SHEET_DATA_FILTERS && (
         <Select value="" onValueChange={(field) => set([...draft.filters, newFilter(draft.objectType, field)])}>
-          <SelectTrigger className="h-8 w-full text-sm text-muted-foreground" aria-label={td.addFilter}>
+          <SelectTrigger size="sm" className="w-full text-sm text-muted-foreground" aria-label={td.addFilter}>
             <SelectValue placeholder={td.addFilter} />
           </SelectTrigger>
           <SelectContent>
@@ -315,7 +324,7 @@ function FilterRow({
     <div className="flex flex-col gap-1 rounded-md border p-2">
       <div className="flex items-center gap-1">
         <Select value={filter.field} onValueChange={(field) => onChange(refield(objectType, filter, field))}>
-          <SelectTrigger className="h-8 min-w-0 flex-1 text-sm" aria-label={td.field}>
+          <SelectTrigger size="sm" className="min-w-0 flex-1 text-sm" aria-label={td.field}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -331,7 +340,7 @@ function FilterRow({
         </IconButton>
       </div>
       <Select value={filter.op} onValueChange={(op) => onChange({ ...filter, op: op as FilterDraft['op'] })}>
-        <SelectTrigger className="h-8 w-full text-sm" aria-label={td.operator}>
+        <SelectTrigger size="sm" className="w-full text-sm" aria-label={td.operator}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -353,7 +362,7 @@ function FilterValue({ type, value, onChange }: { type: string; value: string; o
   if (type === 'boolean') {
     return (
       <Select value={value || 'true'} onValueChange={onChange}>
-        <SelectTrigger className="h-8 w-full text-sm" aria-label={td.value}>
+        <SelectTrigger size="sm" className="w-full text-sm" aria-label={td.value}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

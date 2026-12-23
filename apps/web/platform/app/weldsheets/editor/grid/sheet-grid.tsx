@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import { toast } from 'sonner';
 import { fillTarget } from '../model/autofill';
 import { cellHint, selectedHintCell, type CellHintStrings } from '../model/cell-hint';
 import { copySelection, moveCells, pasteInto } from '../model/clipboard';
-import { FormulaAssistPopup, useFormulaAssist } from '../formula-assist';
+import { CellAssistPopup, useFormulaAssist } from '../formula-assist';
 import { acceptsReference, referenceText, refsInEdit } from '../model/formula-edit';
 import { handleEditKey, handleGridKey } from '../model/keyboard';
-import { MAX_COLS, MAX_ROWS, type Chart, type Range } from '@weldsuite/sheets-engine';
+import { MAX_COLS, MAX_ROWS, type CellStyle, type Chart, type Range } from '@weldsuite/sheets-engine';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { useI18n } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils';
 import { chartAt, chartRect, draggedChart, HANDLE_CURSOR, samePlace, type ChartHandle } from '../charts/chart-geometry';
 import { removeChart, saveChart } from '../model/charts';
 import {
@@ -29,6 +30,7 @@ import type { SheetController } from '../model/sheet-controller';
 import { fitToData, fittedHeight } from './autofit';
 import { GridContextMenu } from './grid-context-menu';
 import { TableChip } from './table-chip';
+import { FloatingCommentCard } from '../comments/floating-card';
 import {
   colLeft,
   computeLayout,
@@ -53,13 +55,19 @@ import {
   fillHandleCenter,
   filterButtonRect,
   fontFor,
+  hasFilterButton,
+  horizontalAlign,
   measureText,
   renderGrid,
+  type HAlign,
   type RefHighlight,
+  textBaseline,
+  wrapLines,
+  wrappedBox,
   type RemoteCursor,
 } from './renderer';
 import { FilterMenu, ListMenu } from '../rules/cell-menus';
-import { readGridTheme, REFERENCE_COLORS, type GridTheme } from './theme';
+import { defaultTextClass, EDITOR_FRAME_CLASS, ownTextColor, readGridTheme, REFERENCE_COLORS, type GridTheme } from './theme';
 
 /** How long someone's name shows after they move; after that only while the pointer is on their cell. */
 const NAME_LABEL_MS = 3000;
@@ -94,6 +102,8 @@ const ADD_ROWS_HEIGHT = 48;
 const ADD_ROWS_DEFAULT = '1000';
 const TABLE_CHIP_HEIGHT = 22;
 const HINT_ID = 'sheet-cell-hint';
+/** For the canvas: an edit is going on, in no cell of the sheet it draws. */
+const ELSEWHERE = { row: -1, col: -1 };
 
 interface Props {
   controller: SheetController;
@@ -103,6 +113,8 @@ interface Props {
   onCreatePivot?: () => void;
   /** What each connected table lists, by its id: the name on its chip. */
   tableLabels?: Record<string, string>;
+  /** The comment card (the page's: it needs the sheet's chat), floated beside its cell. */
+  commentCard?: ReactNode;
 }
 
 /**
@@ -110,7 +122,7 @@ interface Props {
  * supplies scrollbars and wheel/touch scrolling), and one textarea that is
  * both the keyboard sink and the in-cell editor.
  */
-export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels }: Props) {
+export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels, commentCard }: Props) {
   const version = useSyncExternalStore(controller.subscribe, controller.getVersion);
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -147,7 +159,10 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
   const chipMenuOpen = useRef(false);
 
   const sheet = controller.sheet;
-  const editing = controller.editing;
+  /** The edit going on, maybe on another sheet: a formula being typed there points at the cells of this one. */
+  const edit = controller.editing;
+  /** The edit when it is in a cell of this sheet. */
+  const editing = controller.editingHere;
   const canAddRows = !controller.readOnly && sheet.rowCount < MAX_ROWS;
   // The scroll space ends past the last row by the add-rows bar.
   const cells = scrollContentSize(sheet);
@@ -163,24 +178,31 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
   // Rows grow to fit wrapped text (the canvas measures it), and refusals show as toasts.
   const freezeRefused = t.weldsheets.freeze.splitsMerge;
   const moveRefused = t.weldsheets.editor.moveSplitsMerge;
+  const pivotRefused = t.weldsheets.editor.pivotResults;
   useEffect(() => {
     controller.autoFit = (row) => fittedHeight(controller, row, measureText);
-    controller.notify = (notice) => toast.error(notice === 'freezeSplitsMerge' ? freezeRefused : moveRefused);
+    const texts = { freezeSplitsMerge: freezeRefused, moveSplitsMerge: moveRefused, pivotResults: pivotRefused };
+    // One toast for each kind: typing on in a pivot table repeats the refusal with every key.
+    controller.notify = (notice) => toast.error(texts[notice], { id: `sheet-${notice}` });
     return () => {
       controller.autoFit = null;
       controller.notify = null;
     };
-  }, [controller, freezeRefused, moveRefused]);
+  }, [controller, freezeRefused, moveRefused, pivotRefused]);
 
   // Size and theme.
   useLayoutEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      setSize({ width: Math.floor(entry.contentRect.width), height: Math.floor(entry.contentRect.height) });
+    const scroller = scrollerRef.current;
+    if (!el || !scroller) return;
+    // The grid ends where the scrollbars start (those that take room), so they cover no row or column.
+    const observer = new ResizeObserver(() => {
+      const width = el.clientWidth - (scroller.offsetWidth - scroller.clientWidth);
+      const height = el.clientHeight - (scroller.offsetHeight - scroller.clientHeight);
+      setSize((s) => (s.width === width && s.height === height ? s : { width, height }));
     });
     observer.observe(el);
+    observer.observe(scroller);
     themeRef.current = readGridTheme(el);
     const themeObserver = new MutationObserver(() => {
       themeRef.current = readGridTheme(el);
@@ -194,8 +216,8 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
   }, []);
 
   // Formula references to outline while editing.
-  const highlights: RefHighlight[] = editing
-    ? refsInEdit(editing.text, sheet.name, controller.options.formulaLocale).map((r) => ({
+  const highlights: RefHighlight[] = edit
+    ? refsInEdit(edit.text, sheet.name, controller.options.formulaLocale, controller.editSheetName).map((r) => ({
         range: r.range,
         color: REFERENCE_COLORS[r.colorIndex % REFERENCE_COLORS.length]!,
       }))
@@ -245,7 +267,7 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
       controller,
       theme,
       selection: controller.selection,
-      editing: editing ? { row: editing.row, col: editing.col } : null,
+      editing: editing ? { row: editing.row, col: editing.col } : edit && ELSEWHERE,
       highlights,
       remote,
       chartPreview,
@@ -256,6 +278,32 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
     });
     if (resizeGhost !== null) drawResizeGhost(ctx, layout, resizeGhost, dragRef.current, theme);
   });
+
+  // A side panel narrows the grid, which can scroll the active cell or a chart into view: once it closes, the
+  // sheet goes back to where it was, unless the person scrolled in the meantime. Before the two effects that scroll.
+  const narrowed = useRef<{ sheetId: string; width: number; from: number; to: number } | null>(null);
+  const lastWidth = useRef(0);
+  useEffect(() => {
+    const was = lastWidth.current;
+    lastWidth.current = size.width;
+    const scroller = scrollerRef.current;
+    const l = layoutRef.current;
+    if (!scroller || !l || was === 0 || was === size.width) return;
+    const at = toLogicalScroll(scroller.scrollLeft, content.width, viewW);
+    if (size.width < was) {
+      narrowed.current ??= { sheetId: sheet.id, width: was, from: at, to: at };
+      return;
+    }
+    const before = narrowed.current;
+    if (!before || size.width < before.width) return;
+    narrowed.current = null;
+    // Wider, the sheet may not scroll as far as it did.
+    const reach = Math.max(0, content.width - viewW);
+    if (before.sheetId !== sheet.id || Math.abs(at - Math.min(before.to, reach)) > 1) return;
+    const { row, col } = controller.selection.active;
+    const inView = scrollIntoView({ ...l, scrollX: before.from }, sheet, row, col);
+    scroller.scrollLeft = toPhysicalScroll(inView?.scrollX ?? before.from, content.width, viewW);
+  }, [controller, sheet, size.width, content.width, viewW]);
 
   // Keep the active cell in view after keyboard moves.
   useEffect(() => {
@@ -269,6 +317,7 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
     if (!l || !scroller || l.width === 0 || dragRef.current) return;
     const next = scrollIntoView(l, sheet, row, col);
     if (next) {
+      if (narrowed.current) narrowed.current.to = next.scrollX;
       scroller.scrollLeft = toPhysicalScroll(next.scrollX, content.width, viewW);
       scroller.scrollTop = toPhysicalScroll(next.scrollY, content.height, viewH);
     }
@@ -297,6 +346,7 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
     const dx = chart.anchor.col < l.frozenCols ? 0 : shift(rect.x, rect.x + rect.w, l.rowHeaderWidth + l.frozenWidth, l.width);
     const dy = chart.anchor.row < l.frozenRows ? 0 : shift(rect.y, rect.y + rect.h, l.colHeaderHeight + l.frozenHeight, l.height);
     if (dx === 0 && dy === 0) return;
+    if (narrowed.current) narrowed.current.to = Math.max(0, l.scrollX + dx);
     scroller.scrollLeft = toPhysicalScroll(Math.max(0, l.scrollX + dx), content.width, viewW);
     scroller.scrollTop = toPhysicalScroll(Math.max(0, l.scrollY + dy), content.height, viewH);
   }, [version, controller, sheet, content.width, content.height, viewW, viewH, size.width, size.height]);
@@ -334,11 +384,16 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
   // The editor follows the active cell and keeps focus unless the formula bar has it,
   // or a field in a side panel, dialog, the find bar or the add-rows bar does (a chart panel saves as it is typed in).
   useEffect(() => {
-    if (editing?.origin === 'bar' || chipMenuOpen.current) return;
+    if (chipMenuOpen.current) return;
+    if (edit?.origin === 'bar') {
+      // A click on a tab, to point at another sheet, took the focus from the formula.
+      if (document.activeElement?.closest('[role="tab"]')) barInputRef?.current?.focus({ preventScroll: true });
+      return;
+    }
     // A sheet tab's rename field too.
     if (document.activeElement?.closest('aside, form, [role="dialog"], [role="search"], [role="tablist"] input')) return;
     editorRef.current?.focus({ preventScroll: true });
-  }, [version, editing?.origin]);
+  }, [version, edit?.origin, barInputRef]);
 
   const onScroll = useCallback(() => {
     const el = scrollerRef.current;
@@ -377,7 +432,7 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
 
   /** The fill handle of the selection, while it can be dragged. */
   const onFillHandle = (x: number, y: number): boolean => {
-    const source = controller.readOnly || editing ? null : controller.fillSource();
+    const source = controller.readOnly || edit ? null : controller.fillSource();
     if (!source) return false;
     const [hx, hy] = fillHandleCenter(rangeRect(layout, sheet, source));
     return Math.abs(x - hx) <= HANDLE_GRIP && Math.abs(y - hy) <= HANDLE_GRIP;
@@ -385,7 +440,7 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
 
   /** On the outline of the selected block (whole rows and columns excepted): grabs it to move it. */
   const onSelectionEdge = (x: number, y: number): boolean => {
-    if (controller.readOnly || editing || controller.selection.ranges.length !== 1) return false;
+    if (controller.readOnly || edit || controller.selection.ranges.length !== 1) return false;
     const primary = primaryRange(controller.selection);
     if (isWholeColumns(primary) || isWholeRows(primary)) return false;
     const r = rangeRect(layout, sheet, primary);
@@ -441,13 +496,18 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
 
   const cellRect = (row: number, col: number): Rect => rangeRect(layout, sheet, sheet.mergeAt(row, col) ?? { r1: row, c1: col, r2: row, c2: col });
 
+  /** The chart at a point over the cells, or the picked chart's handle there (one can reach over the headers). */
+  const chartUnder = (hit: Hit, x: number, y: number) => {
+    const found = chartAt(layout, sheet, x, y, controller.selectedChart);
+    return hit.area === 'cell' || found?.handle ? found : null;
+  };
+
   /** A click on a filter button, a checkbox or a dropdown arrow: handled here instead of selecting. */
   const clickedControl = (hit: Hit, x: number, y: number): boolean => {
     if (hit.area !== 'cell' || controller.readOnly) return false;
     const cell = cellRect(hit.row, hit.col);
     const inside = (r: Rect) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
-    const filter = sheet.filter;
-    if (filter && hit.row === filter.range.r1 && hit.col >= filter.range.c1 && hit.col <= filter.range.c2 && inside(filterButtonRect(cell))) {
+    if (hasFilterButton(sheet, hit.row, hit.col) && inside(filterButtonRect(cell))) {
       setCellMenu({ kind: 'filter', row: hit.row, col: hit.col });
       return true;
     }
@@ -469,7 +529,7 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     const { hit, x, y } = pointAt(e);
-    if (hit.area === 'cell' && x > layout.width - 16 && y > layout.height - 16) return; // scrollbar corner
+    if (x >= layout.width || y >= layout.height) return; // the scrollbars
     const marker = hiddenMarkerAt(layout, sheet, x, y);
     if (marker) {
       // The mark where rows or columns are hidden shows them again.
@@ -478,13 +538,13 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
       activeInput()?.focus({ preventScroll: true });
       return;
     }
-    const onChart = hit.area === 'cell' ? chartAt(layout, sheet, x, y, controller.selectedChart) : null;
+    const onChart = chartUnder(hit, x, y);
     if (onChart) {
       pickChart(onChart.chart, onChart.handle ?? null, e);
       return;
     }
     if (hit.area === 'cell' && grabSelection(hit, x, y, e)) return;
-    if (!editing && clickedControl(hit, x, y)) {
+    if (!edit && clickedControl(hit, x, y)) {
       e.preventDefault();
       return;
     }
@@ -495,8 +555,8 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
   const startPress = (hit: Hit, e: React.PointerEvent<HTMLDivElement>) => {
     const input = activeInput();
     const caretPos = input?.selectionStart ?? 0;
-    const pointing = hit.area === 'cell' && !!editing && acceptsReference(editing.text, caretPos);
-    if (!pointing && !controller.commitEdit()) {
+    const pointing = hit.area === 'cell' && !!edit && acceptsReference(edit.text, caretPos);
+    if (!pointing && !controller.commitAndStay()) {
       // Refused by a strict validation rule: keep editing that cell.
       e.preventDefault();
       input?.focus({ preventScroll: true });
@@ -533,7 +593,7 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
   /** A press on a chart picks it, and starts moving it (or resizing it, on a handle). */
   const pickChart = (chart: Chart, handle: ChartHandle | null, e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
-    if (!controller.commitEdit()) {
+    if (!controller.commitAndStay()) {
       activeInput()?.focus({ preventScroll: true });
       return;
     }
@@ -550,7 +610,7 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
 
   const startPointMode = (hit: Hit, caretPos: number) => {
     const edit = controller.editing!;
-    const ref = referenceText({ r1: hit.row, c1: hit.col, r2: hit.row, c2: hit.col }, sheet.name, sheet.name);
+    const ref = referenceText({ r1: hit.row, c1: hit.col, r2: hit.row, c2: hit.col }, sheet.name, controller.editSheetName);
     const text = edit.text.slice(0, caretPos) + ref + edit.text.slice(caretPos);
     controller.updateEdit(text);
     dragRef.current = { kind: 'point', anchor: { row: hit.row, col: hit.col }, start: caretPos, end: caretPos + ref.length };
@@ -681,7 +741,7 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
       case 'point': {
         const edit = controller.editing;
         if (!edit) return;
-        const ref = referenceText(rangeFrom(drag.anchor, hit), sheet.name, sheet.name);
+        const ref = referenceText(rangeFrom(drag.anchor, hit), sheet.name, controller.editSheetName);
         controller.updateEdit(edit.text.slice(0, drag.start) + ref + edit.text.slice(drag.end));
         drag.end = drag.start + ref.length;
         placeCaret(drag.end);
@@ -796,7 +856,7 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
 
   /** What a press at this point would do, as a cursor. */
   const cursorAt = (hit: Hit, x: number, y: number): string => {
-    const onChart = hit.area === 'cell' ? chartAt(layout, sheet, x, y, controller.selectedChart) : null;
+    const onChart = chartUnder(hit, x, y);
     if (onChart) return chartCursor(onChart.handle, controller.readOnly);
     if (hit.resize) return hit.resize.axis === 'col' ? 'col-resize' : 'row-resize';
     if (hit.area !== 'cell') return onSelectedHeader(hit) ? 'grab' : 'default';
@@ -806,7 +866,7 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
 
   const onDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const { hit, x, y } = pointAt(e);
-    const onChart = hit.area === 'cell' ? chartAt(layout, sheet, x, y, controller.selectedChart) : null;
+    const onChart = chartUnder(hit, x, y);
     if (onChart) {
       if (!controller.readOnly) controller.openPanel('chart');
       return;
@@ -831,15 +891,15 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
     // closes and the keys (Ctrl+Z, arrows) keep working.
     activeInput()?.focus({ preventScroll: true });
     const { hit, x, y } = pointAt(e);
-    const onChart = hit.area === 'cell' ? chartAt(layout, sheet, x, y, controller.selectedChart) : null;
+    const onChart = chartUnder(hit, x, y);
     if (onChart) {
-      if (controller.commitEdit()) controller.selectChart(onChart.chart.id);
+      if (controller.commitAndStay()) controller.selectChart(onChart.chart.id);
       return;
     }
     // Right-clicking outside the selection selects what was clicked first: the
     // cell, or the whole row or column under a header, so the menu acts on it.
     const target = contextMenuSelection(controller.selection, hit);
-    if (target && controller.commitEdit()) controller.select(target);
+    if (target && controller.commitAndStay()) controller.select(target);
   };
 
   // -------------------------------------------------------------------------
@@ -929,11 +989,16 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
   const editRect = rangeRect(layout, sheet, activeMerge ?? { r1: active.row, c1: active.col, r2: active.row, c2: active.col });
   const editStyle = controller.engine.workbook.style(sheet, active.row, active.col);
   const editorVisible = !!editing;
+  // A value being changed keeps its side of the cell; new text and formulas are typed from the left.
+  const editedValue = editing && !editing.replace && !editing.text.startsWith('=') ? controller.engine.getValue(sheet.id, active.row, active.col) : null;
+  const editor = editing
+    ? editorBox(editing.text, editRect, editStyle, horizontalAlign(editStyle, editedValue), { room: size.height - editRect.y, left: headerW, right: size.width })
+    : null;
   const addRowsTop = canAddRows ? rowTop(layout, sheet, sheet.rowCount) : size.height;
 
   // The chip of the connected table the active cell is in, on the table's top edge
   // (over the column headers when the table starts at the top).
-  const activeTable = editing ? undefined : controller.dataTableAt(controller.selection.active.row, controller.selection.active.col);
+  const activeTable = edit ? undefined : controller.dataTableAt(controller.selection.active.row, controller.selection.active.col);
   const chipPlace = (() => {
     if (!activeTable) return null;
     const { r1, c1, r2 } = activeTable.range;
@@ -949,12 +1014,12 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
       setAddRowsCount(ADD_ROWS_DEFAULT);
       return;
     }
-    if (!controller.commitEdit()) return;
+    if (!controller.commitAndStay()) return;
     controller.addRows(count);
     editorRef.current?.focus({ preventScroll: true });
   };
 
-  /** The add-rows bar sits over the canvas, not in the scroller: wheel turns over it still scroll the grid. */
+  /** The add-rows bar and the headers are not in the scroller: wheel turns over them still scroll the grid. */
   const scrollBy = (e: React.WheelEvent) => {
     const el = scrollerRef.current;
     if (!el) return;
@@ -962,23 +1027,35 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
     el.scrollLeft += e.deltaX;
   };
 
+  // The comment card's cell: the new comment's, else the active cell's thread (not while that cell is being typed in).
+  const commentCell = (() => {
+    if (!commentCard) return null;
+    const draft = controller.commentDraft;
+    if (draft) return draft.tabId === controller.activeSheetId ? cellRect(draft.row, draft.col) : null;
+    const thread = edit ? null : controller.pickedThread();
+    return thread?.comment.cell ? cellRect(thread.comment.cell.row, thread.comment.cell.col) : null;
+  })();
+
   const hint = visibleHint(controller, {
-    pointer: tipCell,
-    busy: !!editing || !!dragRef.current,
+    // Not beside an open cell menu, which covers part of it.
+    pointer: cellMenu ? null : tipCell,
+    busy: !!edit || !!dragRef.current || !!cellMenu,
     strings: t.weldsheets.cellHints,
     cellRect,
     view: { ...size, headerW },
   });
 
   return (
-    <div ref={containerRef} className="relative min-h-0 flex-1 overflow-hidden select-none" data-testid="sheet-grid">
+    // The headers' colour shows where the canvas stops short of a scrollbar.
+    <div ref={containerRef} className="relative min-h-0 flex-1 overflow-hidden bg-muted select-none" data-testid="sheet-grid" data-sheet-grid="">
       <canvas ref={canvasRef} className="pointer-events-none absolute left-0 top-0" aria-hidden />
       <GridContextMenu controller={controller} onCreatePivot={onCreatePivot}>
         <div
-          ref={scrollerRef}
-          className="absolute inset-0 overflow-auto"
+          className="absolute inset-0"
           style={{ cursor: 'cell' }}
-          onScroll={onScroll}
+          onWheel={(e) => {
+            if (!scrollerRef.current?.contains(e.target as Node)) scrollBy(e);
+          }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -996,12 +1073,10 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
           aria-colcount={sheet.colCount}
           aria-label={sheet.name}
         >
-          <div
-            style={{
-              width: headerW + frozenW + physicalScrollSize(content.width),
-              height: COL_HEADER_HEIGHT + frozenH + physicalScrollSize(content.height),
-            }}
-          />
+          {/* Under the column letters and beside the row numbers, so its scrollbars don't run over them. */}
+          <div ref={scrollerRef} className="absolute bottom-0 right-0 overflow-auto" style={{ top: COL_HEADER_HEIGHT, left: headerW }} onScroll={onScroll}>
+            <div style={{ width: frozenW + physicalScrollSize(content.width), height: frozenH + physicalScrollSize(content.height) }} />
+          </div>
         </div>
       </GridContextMenu>
       {activeTable && chipPlace && (
@@ -1044,8 +1119,8 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
       )}
       <textarea
         ref={editorRef}
-        rows={editing ? editing.text.split('\n').length : 1}
-        value={editing ? editing.text : ''}
+        rows={editor?.rows ?? 1}
+        value={edit ? edit.text : ''}
         onChange={onChange}
         onKeyDown={onKeyDown}
         onKeyUp={(e) => setCaret(e.currentTarget.selectionStart ?? 0)}
@@ -1056,21 +1131,24 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
         spellCheck={false}
         autoComplete="off"
         data-sheet-editor=""
-        aria-label={controller.inputText(active.row, active.col)}
+        aria-label={controller.barText(active.row, active.col)}
         aria-describedby={hint ? HINT_ID : undefined}
-        className="absolute z-10 resize-none overflow-hidden whitespace-pre-wrap break-words border-2 border-[#1a73e8] bg-background px-[3px] text-foreground outline-none"
+        className={cn(
+          'absolute z-10 resize-none overflow-hidden whitespace-pre-wrap break-words border-2 bg-background px-[3px] text-foreground outline-none',
+          EDITOR_FRAME_CLASS,
+          editorVisible && !editStyle?.color && defaultTextClass(editStyle?.fill),
+        )}
         style={
-          editorVisible
+          editor
             ? {
-                left: editRect.x - 1,
+                left: editor.left,
                 top: editRect.y - 1,
                 minWidth: editRect.w + 2,
-                width: Math.max(editRect.w + 2, Math.min(600, measureEditor(editing.text, editStyle) + 16)),
                 minHeight: editRect.h + 2,
                 height: 'auto',
                 font: fontFor(editStyle),
-                lineHeight: `${editRect.h - 4}px`,
-                color: editStyle?.color,
+                ...editor.style,
+                color: ownTextColor(editStyle?.color, editStyle?.fill, themeRef.current?.dark ?? false),
                 backgroundColor: editStyle?.fill,
               }
             : { left: clamp(editRect.x, 0, Math.max(0, size.width - 2)), top: clamp(editRect.y, 0, Math.max(0, size.height - 2)), width: 1, height: 1, opacity: 0, padding: 0, border: 0 }
@@ -1083,9 +1161,71 @@ export function SheetGrid({ controller, barInputRef, onCreatePivot, tableLabels 
         <ListMenu controller={controller} row={cellMenu.row} col={cellMenu.col} rect={cellRect(cellMenu.row, cellMenu.col)} onClose={() => setCellMenu(null)} />
       )}
       {hint && <CellHintTooltip text={hint.text} rect={hint.rect} width={size.width} height={size.height} />}
-      {editorVisible && <FormulaAssistPopup assist={assist} controller={controller} style={{ left: editRect.x, top: editRect.y + editRect.h + 2 }} />}
+      {commentCard && (
+        <FloatingCommentCard cell={commentCell} view={{ ...size, headerW }} onWheel={scrollBy}>
+          {commentCard}
+        </FloatingCommentCard>
+      )}
+      {editorVisible && (
+        <CellAssistPopup
+          assist={assist}
+          controller={controller}
+          cell={{ left: editRect.x, top: editRect.y, bottom: editRect.y + (editor?.height ?? editRect.h) }}
+          view={size}
+        />
+      )}
     </div>
   );
+}
+
+/**
+ * How the cell editor holds `text`, its first line where the grid draws it.
+ * Wrapped text keeps the cell's width and line breaks, and the editor grows
+ * down (`view.room` is what is left of the grid there); other text runs on
+ * over the cells beside it, away from the side it is aligned to, and wraps
+ * where the cells in view end (`view.left`, `view.right`).
+ */
+function editorBox(
+  text: string,
+  rect: Rect,
+  style: CellStyle | undefined,
+  align: HAlign,
+  view: { room: number; left: number; right: number },
+): { rows: number; height: number; left: number; style: React.CSSProperties } {
+  const measurer = { measureText: (t: string) => ({ width: measureText(t, style) }) };
+  const wrapped = style?.wrap === 'wrap';
+  const place = wrapped ? { left: rect.x - 1, width: rect.w + 2 } : runOn(rect, align, measureEditor(text, style) + 16, view);
+  // The editor's borders and padding leave exactly the width the grid wraps to.
+  const rows = wrapLines(measurer, text, place.width - 10).length;
+  const { px, lineHeight, top: wrappedTop } = wrappedBox(rect.h, rows, style);
+  const top = wrapped ? wrappedTop : textBaseline({ y: 0, h: rect.h }, style) - px * 0.85;
+  return {
+    rows,
+    height: Math.max(rect.h, top + rows * lineHeight),
+    left: place.left,
+    // A line box puts its text a little lower than the grid does, and the border already takes a pixel of the top.
+    style: {
+      width: place.width,
+      maxHeight: Math.max(rect.h + 2, view.room),
+      lineHeight: `${lineHeight}px`,
+      paddingTop: Math.max(0, top - 1 - px * 0.12),
+      textAlign: align,
+      fieldSizing: 'content',
+    },
+  };
+}
+
+/** Where an editor `needed` wide goes: over its cell, and past it on the side its text is not aligned to (both sides when centred). */
+function runOn(rect: Rect, align: HAlign, needed: number, view: { left: number; right: number }): { left: number; width: number } {
+  const room = align === 'right' ? 600 : Math.min(600, view.right - rect.x + 1);
+  const width = Math.max(rect.w + 2, Math.min(room, needed));
+  const extra = width - (rect.w + 2);
+  const over = { left: 0, center: extra / 2, right: extra }[align];
+  const left = rect.x - 1 - over;
+  if (over === 0 || left >= view.left) return { left, width };
+  // No room on the left: right-aligned text wraps there, centred text moves over.
+  const kept = Math.min(rect.x - 1, view.left);
+  return { left: kept, width: align === 'right' ? rect.x + rect.w + 1 - kept : width };
 }
 
 function measureEditor(text: string, style: Parameters<typeof fontFor>[0]): number {

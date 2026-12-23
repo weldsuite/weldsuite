@@ -127,8 +127,11 @@ const composerIconButtonClass =
 
 /**
  * Send: a rounded square, solid while there is something to send and plain
- * grey (never faded) while there isn't. A submit button unless `type` says
- * otherwise; `label` is its accessible name and tooltip.
+ * grey (never faded) while there isn't. The grey is `secondary` in dark mode,
+ * not `muted`: `muted` is the card and popover colour, so on a raised frame
+ * (the AI island) the empty button had no area around its arrow. A submit
+ * button unless `type` says otherwise; `label` is its accessible name and
+ * tooltip.
  */
 function ComposerSendButton({
   canSend,
@@ -154,7 +157,7 @@ function ComposerSendButton({
         "flex size-8 shrink-0 items-center justify-center rounded-[12px] transition-all",
         canSend
           ? "bg-primary text-primary-foreground hover:bg-primary/90"
-          : "cursor-not-allowed bg-gray-300 text-gray-500 dark:bg-muted dark:text-muted-foreground",
+          : "cursor-not-allowed bg-gray-300 text-gray-500 dark:bg-secondary dark:text-muted-foreground",
         className
       )}
     >

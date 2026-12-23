@@ -1,4 +1,4 @@
-import { ScreenSkeleton, TableSkeleton, TabsSkeleton } from '@weldsuite/ui/components/screen-skeleton';
+import { ListSkeleton, ScreenSkeleton, TableSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { AppSettingsHeaderSkeleton } from '../skeletons';
 
@@ -24,34 +24,45 @@ export function PhoneNumbersSettingsSkeleton() {
   );
 }
 
-/** The back link, title and subtitle that head the phone number wizards (a `max-w-3xl` column). */
-function WizardHeadSkeleton() {
-  return (
-    <div className="space-y-1">
-      <Skeleton className="h-8 w-36" />
-      <Skeleton className="h-8 w-56" />
-      <Skeleton className="h-5 w-80 max-w-full" />
-    </div>
-  );
-}
-
-/** Buy a number (`/settings/apps/phone-numbers/new-number`): head, step indicator, the number step's form. */
+/**
+ * Buy a number (`/settings/apps/phone-numbers/new-number`): the page of the
+ * checkout layout (title, the filters, the numbers they find) and the purchase
+ * summary column beside it, with its button at the bottom.
+ */
 export function NewPhoneNumberSkeleton() {
   return (
-    <ScreenSkeleton className="mx-auto w-full max-w-3xl space-y-6">
-      <WizardHeadSkeleton />
-      <TabsSkeleton count={5} />
-      <div className="space-y-5 rounded-lg border p-6">
-        {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="space-y-2">
-            <Skeleton className="h-4 w-28" />
-            <Skeleton className="h-9 w-full" />
+    <ScreenSkeleton className="@container">
+      <div className="flex min-h-0 flex-1 flex-col @4xl:flex-row">
+        <div className="min-w-0 flex-1 bg-muted/30">
+          <div className="container mx-auto max-w-[1600px] space-y-4 px-4 pt-5 md:px-6 md:pt-6">
+            <div className="space-y-2">
+              <Skeleton className="h-7 w-40 md:h-8" />
+              <Skeleton className="h-5 w-80 max-w-full" />
+            </div>
+            <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2">
+              {Array.from({ length: 2 }, (_, i) => (
+                <div key={i} className="space-y-2">
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-9 w-full" />
+                </div>
+              ))}
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-9 w-full" />
+            </div>
+            <ListSkeleton rows={6} avatar={false} lines={1} className="rounded-lg border bg-card" />
           </div>
-        ))}
-      </div>
-      <div className="flex justify-between">
-        <Skeleton className="h-9 w-20" />
-        <Skeleton className="h-9 w-24" />
+        </div>
+        <div className="hidden shrink-0 flex-col border-l @4xl:flex @4xl:w-[340px] @6xl:w-[400px]">
+          <div className="flex h-[53px] items-center border-b px-4">
+            <Skeleton className="h-5 w-32" />
+          </div>
+          <div className="flex-1" />
+          <div className="border-t p-4">
+            <Skeleton className="h-10 w-full" />
+          </div>
+        </div>
       </div>
     </ScreenSkeleton>
   );

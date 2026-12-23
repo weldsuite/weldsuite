@@ -11,7 +11,7 @@ A WeldApp is an app you build and WeldSuite hosts: a static bundle that runs in 
 <ResourceVersionBanner />
 
 <Note>
-  `weld login` creates a personal key named Weld CLI that holds just `user-apps:manage`. A personal key also needs its owner to hold the WeldApps permission Install & manage apps (`weldapps:manage`), which admins have by default.
+  `weld login` creates a personal key named Weld CLI that holds `user-apps:manage` and `agents:connect`. A personal key also needs its owner to hold the WeldApps permission Install & manage apps (`weldapps:manage`), which admins have by default.
 </Note>
 
 An app belongs to the workspace whose key created it. Another workspace's app, or a deleted one, answers `404`. An installed app keeps its data in [App storage](/app-storage), and its backend calls the API with [app tokens](/app-tokens).

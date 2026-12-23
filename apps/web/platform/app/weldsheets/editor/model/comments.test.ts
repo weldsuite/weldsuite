@@ -55,7 +55,7 @@ describe('comment threads', () => {
     addThread(ctl, 'ignored', { row: 0, col: 0 }, ALICE);
     ctl.startComment();
     expect(ctl.sheet.comments).toEqual([]);
-    expect(ctl.panel).toBeNull();
+    expect(ctl.commentDraft).toBeNull();
     expect(onOp).not.toHaveBeenCalled();
 
     ctl.setCanComment(true);
@@ -63,15 +63,15 @@ describe('comment threads', () => {
     addThread(ctl, 'kept', { row: 0, col: 0 }, ALICE);
     expect(ctl.sheet.comments.map((c) => c.id)).toEqual(['kept']);
     ctl.startComment();
-    expect(ctl.panel).toBe('comments');
-    expect(ctl.commentRequested).toBe(true);
+    expect(ctl.replyRequested).toBe(true);
   });
 
   it('has no comments where the sheet has no chat (a preview kept in the browser)', () => {
     const { ctl } = make({ comments: false });
     expect(ctl.mayComment).toBe(false);
     ctl.startComment();
-    expect(ctl.panel).toBeNull();
+    expect(ctl.commentDraft).toBeNull();
+    expect(ctl.pickedThread()).toBeNull();
   });
 
   it('keeps comments out of undo: undo reverses the edit before them, not the comment', () => {
@@ -83,11 +83,45 @@ describe('comment threads', () => {
     expect(ctl.sheet.comments.map((c) => c.id)).toEqual(['why']);
   });
 
-  it('opens the comments panel on a thread', () => {
+  it('opens a thread from a link: its cell, with its card', () => {
     const { ctl } = make();
     addThread(ctl, 'look', { row: 1, col: 1 }, ALICE);
     ctl.openThread('look');
-    expect(ctl.panel).toBe('comments');
-    expect(ctl.focusedThread).toBe('look');
+    expect(ctl.selection.active).toEqual({ row: 1, col: 1 });
+    expect(ctl.pickedThread()?.comment.id).toBe('look');
+  });
+
+  it('writes a new thread on a cell without one, and replies on a cell with an open one', () => {
+    const { ctl } = make();
+    ctl.startComment();
+    expect(ctl.commentDraft).toEqual({ tabId: ctl.activeSheetId, row: 0, col: 0 });
+    // While it is written, the card is the new comment's.
+    addThread(ctl, 'here', { row: 0, col: 0 }, ALICE);
+    expect(ctl.pickedThread()).toBeNull();
+    ctl.cancelComment();
+    expect(ctl.commentDraft).toBeNull();
+    expect(ctl.pickedThread()?.comment.id).toBe('here');
+
+    ctl.startComment();
+    expect(ctl.commentDraft).toBeNull();
+    expect(ctl.replyRequested).toBe(true);
+  });
+
+  it('lets go of a card until the active cell moves, or the grid is clicked again', () => {
+    const { ctl } = make();
+    addThread(ctl, 'here', { row: 0, col: 0 }, ALICE);
+    expect(ctl.pickedThread()?.comment.id).toBe('here');
+    expect(ctl.letGoOfThread()).toBe(true);
+    expect(ctl.pickedThread()).toBeNull();
+    expect(ctl.letGoOfThread()).toBe(false);
+
+    ctl.goTo(ctl.activeSheetId, 1, 0);
+    expect(ctl.pickedThread()).toBeNull();
+    ctl.goTo(ctl.activeSheetId, 0, 0);
+    expect(ctl.pickedThread()?.comment.id).toBe('here');
+
+    ctl.letGoOfThread();
+    ctl.repickThread();
+    expect(ctl.pickedThread()?.comment.id).toBe('here');
   });
 });

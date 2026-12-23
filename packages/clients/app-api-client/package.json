@@ -64,6 +64,7 @@
     "./schemas/wms-suppliers": "./src/schemas/wms-suppliers.ts",
     "./schemas/product-suppliers": "./src/schemas/product-suppliers.ts",
     "./schemas/purchase-orders": "./src/schemas/purchase-orders.ts",
+    "./schemas/product-marketplaces": "./src/schemas/product-marketplaces.ts",
     "./schemas/replenishment": "./src/schemas/replenishment.ts",
     "./schemas/shipping": "./src/schemas/shipping.ts",
     "./schemas/stock-adjustments": "./src/schemas/stock-adjustments.ts",
@@ -285,7 +286,8 @@
     "./domains/sso": "./src/domains/sso.ts",
     "./domains/workspace-exports": "./src/domains/workspace-exports.ts",
     "./domains/legal-entities": "./src/domains/legal-entities.ts",
-    "./domains/analytics": "./src/domains/analytics.ts"
+    "./domains/analytics": "./src/domains/analytics.ts",
+    "./domains/product-marketplaces": "./src/domains/product-marketplaces.ts"
   },
   "dependencies": {
     "@weldsuite/api-client": "workspace:*",

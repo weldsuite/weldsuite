@@ -12,6 +12,7 @@ import {
   refText,
   resolveRef,
   toText,
+  isDateFormat,
   isError,
   type Op,
   type PivotLayoutSpec,
@@ -76,8 +77,19 @@ export function fieldValues(ctl: SheetController, source: RangeAt, field: string
   return { values: [...seen.values()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), complete };
 }
 
-/** A first layout that shows something: the first text field as rows, the sum of the first number field. */
-export function suggestedLayout(data: Scalar[][]): PivotLayoutSpec {
+/** The columns of a source that hold dates, counted from its first one: its first number says so. */
+function dateColumns(ctl: SheetController, { sheetId, range }: RangeAt, data: Scalar[][]): Set<number> {
+  const sheet = ctl.engine.workbook.getSheet(sheetId);
+  const out = new Set<number>();
+  for (let col = 0; sheet && col < (data[0]?.length ?? 0); col++) {
+    const row = data.findIndex((line, i) => i > 0 && typeof line[col] === 'number');
+    if (row > 0 && isDateFormat(ctl.engine.workbook.style(sheet, range.r1 + row, range.c1 + col)?.numFmt)) out.add(col);
+  }
+  return out;
+}
+
+/** A first layout that shows something: the first text field as rows, the sum of the first number field that is not a date (`dates`). */
+export function suggestedLayout(data: Scalar[][], dates: ReadonlySet<number> = new Set()): PivotLayoutSpec {
   const header = data[0] ?? [];
   const sample = data.slice(1, 50);
   const kind = (col: number) => {
@@ -87,7 +99,7 @@ export function suggestedLayout(data: Scalar[][]): PivotLayoutSpec {
   };
   const named = header.flatMap((v, col) => (textOf(v).trim() ? [{ name: textOf(v).trim(), col }] : []));
   const label = named.find((f) => kind(f.col) === 'text');
-  const number = named.find((f) => f !== label && kind(f.col) === 'number');
+  const number = named.find((f) => f !== label && kind(f.col) === 'number' && !dates.has(f.col));
   return {
     rows: label ? [{ field: label.name }] : [],
     columns: [],
@@ -114,7 +126,7 @@ export function createPivotTable(
   if (!source) return 'noSource';
   const data = pivotSourceData(ctl.engine, source);
   if (data.length < 2 || pivotFields(ctl, source).length === 0) return 'noFields';
-  const spec: PivotSpec = { source: refText(ctl.engine, source), ...suggestedLayout(data) };
+  const spec: PivotSpec = { source: refText(ctl.engine, source), ...suggestedLayout(data, dateColumns(ctl, source, data)) };
   const content = { v: null, f: pivotFormula(spec) };
   if (target) {
     if (!ctl.engine.workbook.getSheet(target.sheetId)) return 'noTarget';

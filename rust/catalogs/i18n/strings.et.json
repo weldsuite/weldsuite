@@ -208,6 +208,7 @@
   "bound.pause.sender": "Saatja domeen pole enam kampaaniateks valmis: kontrolli seda saatmisseadetes ja jätka seejärel",
   "call.invalidChoice": "See pole kehtiv valik.",
   "call.voicemailGreeting": "Palun jäta pärast signaali sõnum.",
+  "drive.share.someone": "Keegi",
   "email-format.date.long": "{weekday}, {d}. {month} {y}",
   "email-format.date.weekday.0": "esmaspäev",
   "email-format.date.weekday.1": "teisipäev",

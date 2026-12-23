@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { TooltipProvider } from '@weldsuite/ui/components/tooltip';
+import { TooltipGroup } from '@weldsuite/ui/components/tooltip';
 import { DocHeader, type DocStatus } from '../doc/doc-chrome';
 import { SuggestionsPanel } from './comments-panel';
 import { DocDialogs } from './dialogs';
@@ -39,7 +39,7 @@ export function DocEditor({
   headerExtra?: React.ReactNode;
   /** The share button, right of the mode menu. */
   share?: React.ReactNode;
-  /** The comments beside the pages (a workspace document's; without it only suggestions show). */
+  /** The comment cards beside the pages (a workspace document's; without them only suggestions show). */
   commentsPanel?: React.ReactNode;
   /** The version history panel, shown while the controller has it open. */
   versionsPanel?: React.ReactNode;
@@ -52,31 +52,32 @@ export function DocEditor({
   return (
     <DocScrollContext.Provider value={scroll}>
       <ReturnFocusContext.Provider value={controller.returnFocus}>
-        <TooltipProvider delayDuration={400}>
+        <TooltipGroup>
           <div className="flex h-full min-h-0 flex-col bg-background">
-            <DocHeader name={name} canRename={canRename} onRename={onRename} status={status}>
+            <DocHeader name={name} canRename={canRename} onRename={onRename} status={status} menus={<Menubar controller={controller} name={name} />}>
               {headerExtra}
               <ModeMenu controller={controller} />
               {share}
             </DocHeader>
-            <Toolbar controller={controller} end={<Menubar controller={controller} name={name} />} />
+            <Toolbar controller={controller} />
             {controller.showRuler && !controller.doc.props.pageless && <Ruler controller={controller} scrollRef={scrollRef} />}
             <div className="flex min-h-0 flex-1">
               {controller.showOutline && <Outline controller={controller} />}
               <div className="relative min-w-0 flex-1">
                 <div ref={scrollRef} className="absolute inset-0 overflow-auto bg-muted/60">
                   <PageView controller={controller} scrollRef={scrollRef} />
+                  {/* The comment cards float on the canvas right of the pages, as in Google Docs. */}
+                  {controller.cardsShown() && (commentsPanel ?? <SuggestionsPanel controller={controller} />)}
                   {roomBelow > 0 && <div aria-hidden style={{ height: roomBelow }} />}
                 </div>
                 {controller.find && <FindBar controller={controller} />}
               </div>
               {controller.showVersions && versionsPanel}
-              {!controller.showVersions && controller.showComments && (controller.draft || controller.threads().length > 0) && (commentsPanel ?? <SuggestionsPanel controller={controller} />)}
             </div>
           </div>
           <DocDialogs controller={controller} />
           {controller.printing && <PrintView controller={controller} />}
-        </TooltipProvider>
+        </TooltipGroup>
       </ReturnFocusContext.Provider>
     </DocScrollContext.Provider>
   );

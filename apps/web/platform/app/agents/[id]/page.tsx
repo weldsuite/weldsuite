@@ -11,17 +11,23 @@ import { useActivateAgent, useAgent, useAgentMainChat, usePauseAgent } from '@/h
 import { useAgentRoutines } from '@/hooks/queries/use-agent-parity-queries';
 import { AgentAvatar } from '../components/agent-avatar';
 import { agentNeedsSetup } from '../components/agent-state';
+import { ConnectedAgentPanel } from '../components/connected-agent-panel';
 import { AgentChat } from '../components/chat/agent-chat';
 import { AgentChatPageSkeleton } from '../skeletons';
 import { errorMessage } from '../components/chat/labels';
-import { AgentSettingsSheet, SETTINGS_TABS, type SettingsTab } from '../components/settings/agent-settings-sheet';
+import { AgentSettingsSheet, SETTINGS_TABS, settingsTabsOf, type SettingsTab } from '../components/settings/agent-settings-sheet';
 import { formatNextRun } from '../components/routine-schedule';
 
-function StatusButton({ agentId, status }: Readonly<{ agentId: string; status: string }>) {
+function StatusButton({
+  agentId,
+  status,
+  connected,
+}: Readonly<{ agentId: string; status: string; connected: boolean }>) {
   const t = getTranslations('common').agents;
   const activate = useActivateAgent();
   const pause = usePauseAgent();
   const active = status === 'active';
+  const hints = connected ? t.connected : t.detail.header;
 
   const toggle = async () => {
     try {
@@ -44,7 +50,7 @@ function StatusButton({ agentId, status }: Readonly<{ agentId: string; status: s
       className="h-8 gap-1.5"
       disabled={activate.isPending || pause.isPending}
       onClick={() => void toggle()}
-      title={active ? t.detail.header.pauseHint : t.detail.header.activateHint}
+      title={active ? hints.pauseHint : hints.activateHint}
     >
       {active ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
       <span className="hidden sm:inline">{active ? t.actions.pause : t.actions.activate}</span>
@@ -84,7 +90,7 @@ export default function AgentDetailPage() {
   // land here: each person has one continuous chat with an agent.)
   const linkedTab = search.get('settings');
   const { data: agent, isLoading } = useAgent(id);
-  const { data: mainChat } = useAgentMainChat(agent ? id : '');
+  const { data: mainChat } = useAgentMainChat(agent && !agent.connected ? id : '');
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
@@ -147,7 +153,7 @@ export default function AgentDetailPage() {
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5 md:gap-1">
-          <ScheduledButton agentId={agent.id} onOpen={() => openSettings('routines')} />
+          {!agent.connected && <ScheduledButton agentId={agent.id} onOpen={() => openSettings('routines')} />}
           <Button
             variant="ghost"
             size="icon"
@@ -158,19 +164,23 @@ export default function AgentDetailPage() {
           >
             <Settings2 className="h-4 w-4" />
           </Button>
-          {!setup && <StatusButton agentId={agent.id} status={agent.status} />}
+          {!setup && <StatusButton agentId={agent.id} status={agent.status} connected={agent.connected ?? false} />}
         </div>
       </header>
 
       <div className="min-h-0 flex-1">
-        <AgentChat
-          key={agent.id}
-          agentId={agent.id}
-          agentName={agent.name}
-          needsSetup={setup}
-          conversationId={mainChat?.id ?? null}
-          onOpenRoutines={() => openSettings('routines')}
-        />
+        {agent.connected ? (
+          <ConnectedAgentPanel agent={agent} />
+        ) : (
+          <AgentChat
+            key={agent.id}
+            agentId={agent.id}
+            agentName={agent.name}
+            needsSetup={setup}
+            conversationId={mainChat?.id ?? null}
+            onOpenRoutines={() => openSettings('routines')}
+          />
+        )}
       </div>
 
       <AgentSettingsSheet
@@ -178,7 +188,7 @@ export default function AgentDetailPage() {
         agent={agent}
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
-        tab={settingsTab}
+        tab={settingsTabsOf(agent).includes(settingsTab) ? settingsTab : 'general'}
         onTabChange={setSettingsTab}
       />
     </div>

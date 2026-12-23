@@ -15,4 +15,10 @@ export const apiErrors: Record<string, string> = {
   'Threads are disabled in this channel': 'Los hilos están desactivados en este canal',
   'Bookmarks and drafts are personal: use a personal key': 'Los marcadores y borradores son personales: usa una clave personal',
   'This key can only use public channels': 'Esta clave solo puede usar canales públicos',
+  'A poll needs a question': 'Una encuesta necesita una pregunta',
+  'Choose one option in this poll': 'Elige una sola opción en esta encuesta',
+  'Failed to save your vote': 'No se pudo guardar tu voto',
+  'This message has no poll': 'Este mensaje no tiene encuesta',
+  'This option is not in the poll': 'Esta opción no está en la encuesta',
+  'Too many votes — slow down and try again': 'Demasiados votos: ve más despacio e inténtalo de nuevo',
 };

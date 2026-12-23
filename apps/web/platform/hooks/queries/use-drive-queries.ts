@@ -287,13 +287,27 @@ export function useDriveItemSharing(item: DriveItemRef | null) {
   });
 }
 
-/** Share an item with a teammate, or change their role. */
+/**
+ * Share an item with a teammate, or change their role. With `notify` they get
+ * an in-app notification and a push, with `message` as its note.
+ */
 export function useShareDriveItem() {
   const queryClient = useQueryClient();
   const { files, folders } = useAppApi();
   return useMutation({
-    mutationFn: ({ item, userId, role }: { item: DriveItemRef; userId: string; role: DriveShareRole }) =>
-      (item.kind === 'file' ? files : folders).share(item.id, userId, { role }),
+    mutationFn: ({
+      item,
+      userId,
+      role,
+      notify,
+      message,
+    }: {
+      item: DriveItemRef;
+      userId: string;
+      role: DriveShareRole;
+      notify?: boolean;
+      message?: string;
+    }) => (item.kind === 'file' ? files : folders).share(item.id, userId, { role, notify, message }),
     onSuccess: (res, { item }) => {
       queryClient.setQueryData(driveKeys.sharing(item), res.data);
       queryClient.invalidateQueries({ queryKey: driveKeys.all });

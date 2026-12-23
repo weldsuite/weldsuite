@@ -202,7 +202,7 @@ export const weldapps = {
     pageTitle: 'Aanmelden bij de Weld CLI',
     title: 'Aanmelden bij de Weld CLI',
     description:
-      'Controleer of deze code overeenkomt met die in je terminal en geef dan toestemming. De CLI krijgt een persoonlijke API-sleutel voor deze workspace waarmee alleen je apps beheerd kunnen worden.',
+      'Controleer of deze code overeenkomt met die in je terminal en geef dan toestemming. De CLI krijgt een persoonlijke API-sleutel voor deze workspace waarmee je apps beheerd kunnen worden en Claude Code op je computer als je eigen agent verbonden kan worden.',
     codeLabel: 'Code uit je terminal',
     codeHint: 'Hij ziet eruit als ABCD-EF12 en verloopt na tien minuten.',
     workspaceLabel: 'Workspace',

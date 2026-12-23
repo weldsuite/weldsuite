@@ -40,6 +40,7 @@ export function parseInput(text: string, opts: ParseInputOptions = {}): ParsedIn
   const order = opts.dateOrder ?? locale.dateOrder ?? 'mdy';
   const parsed =
     parseNumber(s, locale) ??
+    parseOtherConvention(s, locale) ??
     parseFraction(s) ??
     parseDateTime(s, locale, order, opts.currentYear ?? new Date().getFullYear());
   if (parsed) {
@@ -69,12 +70,15 @@ function escapeRe(s: string): string {
 const SPACE_GROUPS = ' \u00a0\u202f';
 
 /** The pattern of the locale's group separator. */
-function groupPattern(locale: FormatLocale): string {
+function groupPattern(locale: Separators): string {
   return locale.group.length === 1 && SPACE_GROUPS.includes(locale.group) ? `[${SPACE_GROUPS}]` : escapeRe(locale.group);
 }
 
+/** The separators of a number. */
+type Separators = Pick<FormatLocale, 'decimal' | 'group'>;
+
 /** Digits with the locale's group (in threes) and decimal separators, optional exponent. */
-function coreRe(locale: FormatLocale): RegExp {
+function coreRe(locale: Separators): RegExp {
   const key = locale.decimal + locale.group;
   let re = coreCache.get(key);
   if (!re) {
@@ -104,7 +108,24 @@ interface NumberAffixes {
 const PRE_CURRENCY_RE = new RegExp(`^([${CURRENCY}])(\\s*)`);
 const POST_CURRENCY_RE = new RegExp(`(\\s*)([${CURRENCY}])$`);
 
-function parseNumber(input: string, locale: FormatLocale): Parsed | null {
+/**
+ * A number written the other way around than the locale does, "€ 184,50" or
+ * "1.250,00" in English, when the locale allows for it (`otherDecimal`). Only
+ * tried on what is no number in the locale: "1,250" stays a thousand in English.
+ */
+function parseOtherConvention(input: string, locale: FormatLocale): Parsed | null {
+  if (!locale.otherDecimal) return null;
+  const other = locale.decimal === ',' ? { decimal: '.', group: ',' } : { decimal: ',', group: '.' };
+  const stripped = stripAffixes(input);
+  const m = stripped && coreRe(other).exec(stripped.body);
+  if (!m) return null;
+  const { currency, percent } = stripped.affixes;
+  const grouped = (m[1] ?? '').includes(other.group);
+  const clear = grouped || currency !== '' || percent;
+  return clear || locale.otherDecimal === 'always' ? parseNumber(input, other) : null;
+}
+
+function parseNumber(input: string, locale: Separators): Parsed | null {
   const stripped = stripAffixes(input);
   if (!stripped) return null;
   const { body, affixes } = stripped;

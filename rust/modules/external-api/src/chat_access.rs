@@ -104,6 +104,25 @@ fn text_of(value: Option<&Value>) -> &str {
     value.and_then(Value::as_str).unwrap_or_default()
 }
 
+/// A poll and its votes are WeldChat's to write: metadata sent with a message
+/// keeps the poll `row` has, and adds none.
+fn keep_poll(row: &Value, body: &mut Map<String, Value>) {
+    let poll = row
+        .get("metadata")
+        .and_then(|metadata| metadata.get("poll"))
+        .cloned();
+    match (body.get_mut("metadata"), poll) {
+        (Some(Value::Object(metadata)), Some(poll)) => {
+            metadata.insert("poll".into(), poll);
+        }
+        (Some(Value::Object(metadata)), None) => {
+            metadata.remove("poll");
+        }
+        (Some(metadata), Some(poll)) => *metadata = json!({ "poll": poll }),
+        _ => {}
+    }
+}
+
 fn no_channel_access() -> Fail {
     forbidden("You do not have access to this channel").into()
 }
@@ -185,6 +204,9 @@ impl ChatObject {
         caller: &Caller,
         body: &mut Map<String, Value>,
     ) -> Result<(), Fail> {
+        if self == Self::Messages {
+            keep_poll(&Value::Null, body);
+        }
         let Some(user) = person(caller) else {
             return self.create_without_person(caller, body).await;
         };
@@ -253,6 +275,9 @@ impl ChatObject {
         let Some(user) = person(caller) else {
             self.read(caller, label, row).await?;
             self.stays_public(caller, row, body).await?;
+            if self == Self::Messages {
+                keep_poll(row, body);
+            }
             return Ok(true);
         };
         if self != Self::Members {

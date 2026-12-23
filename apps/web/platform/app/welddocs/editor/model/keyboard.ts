@@ -103,7 +103,8 @@ const PLAIN_KEYS = new Map<string, Command>([
         ctl.leaveHeaderOrFooter();
         return true;
       }
-      return false;
+      // Lets go of the picked comment card.
+      return ctl.letGoOfThread();
     },
   ],
 ]);

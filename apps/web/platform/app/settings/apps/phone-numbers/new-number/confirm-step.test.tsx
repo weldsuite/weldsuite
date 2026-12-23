@@ -20,7 +20,7 @@ vi.mock('@/lib/i18n', async (importOriginal) => ({
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
 
 import { CREDITS_PAY } from '@/lib/telephony/number-billing';
-import { ConfirmStep, type ConfirmStepProps } from './confirm-step';
+import { ChargedNow, ConfirmStep, PayButton, PurchaseSummary, type ConfirmStepProps } from './confirm-step';
 
 const t = en.settings.phoneNumbers.newNumber;
 
@@ -38,58 +38,120 @@ const GROUP: NumberGroup = {
   restrictionMessage: null,
 };
 
+/** A workspace whose plan is billed through Mollie: the number is a line on that bill. */
+const PLAN: NumberBilling = {
+  payer: 'plan',
+  hasPaymentMethod: true,
+  pastDue: false,
+  renewsAt: '2027-01-14T10:00:00.000Z',
+};
+const PLAN_REQUIRED: NumberBilling = { ...PLAN, payer: 'plan_required', hasPaymentMethod: false, renewsAt: null };
+
 function props(overrides: Partial<ConfirmStepProps> = {}): ConfirmStepProps {
   return {
     group: GROUP,
-    picked: { id: 'n1', number: '31201234567', groupId: 'g1' },
-    country: 'NL',
-    numberType: 'local',
+    formId: 'confirm-form',
     serviceDescriptionRequired: false,
     values: { serviceDescription: '', displayName: '', autoTopUp: false },
     onValuesChange: vi.fn(),
     billing: CREDITS_PAY,
     refusal: null,
-    credits: 800,
     boughtTokens: 500,
     autoTopUp: null,
     canTopUp: true,
     onTopUp: vi.fn(),
     insufficient: null,
     isPaying: false,
-    canPay: true,
     onPay: vi.fn(),
     ...overrides,
   };
 }
 
-describe('ConfirmStep', () => {
-  beforeEach(() => vi.clearAllMocks());
+const PICKED = { id: 'n1', number: '31201234567', groupId: 'g1' };
 
-  it('lists what is bought, what it costs and the balance', () => {
-    render(<ConfirmStep {...props()} />);
+/** The step with the purchase summary's pay button, which sends the step's form from outside it. */
+function renderWithPay(p: ConfirmStepProps, canPay = true) {
+  return render(
+    <>
+      <ConfirmStep {...p} />
+      <PayButton
+        formId={p.formId}
+        isPaying={p.isPaying}
+        canPay={canPay}
+        firstCharge={p.group.firstChargeTokens}
+        billing={p.billing}
+      />
+    </>,
+  );
+}
+
+describe('PurchaseSummary', () => {
+  it('lists what is bought, what it costs each month and the balance', () => {
+    render(<PurchaseSummary group={GROUP} picked={PICKED} country="NL" billing={CREDITS_PAY} credits={800} boughtTokens={500} />);
     expect(screen.getByText('+31201234567')).toBeInTheDocument();
     expect(screen.getByText('Netherlands')).toBeInTheDocument();
     expect(screen.getByText('Local')).toBeInTheDocument();
     expect(screen.getByText('250 credits (€2.50)')).toBeInTheDocument();
-    expect(screen.getAllByText('120 credits (€1.20)').length).toBeGreaterThan(0);
     expect(screen.getByText(t.confirm.balanceRow)).toBeInTheDocument();
     expect(screen.getByText('500 credits (€5.00)')).toBeInTheDocument();
-    expect(screen.queryByText(t.confirm.insufficientTitle)).not.toBeInTheDocument();
   });
 
   it('describes any number of the area when none was picked', () => {
-    render(<ConfirmStep {...props({ picked: null })} />);
+    render(<PurchaseSummary group={GROUP} picked={null} country="NL" billing={CREDITS_PAY} credits={800} boughtTokens={500} />);
     expect(screen.getByText('You get a number in Amsterdam.')).toBeInTheDocument();
   });
 
   it('describes any number of the group when none was picked and there is no area', () => {
-    render(<ConfirmStep {...props({ picked: null, group: { ...GROUP, areaName: null } })} />);
+    render(<PurchaseSummary group={{ ...GROUP, areaName: null }} picked={null} country="NL" billing={CREDITS_PAY} credits={800} boughtTokens={500} />);
     expect(screen.getByText(t.search.anyNumberNoArea)).toBeInTheDocument();
   });
 
   it('leaves the balance row out while the balance is unknown', () => {
-    render(<ConfirmStep {...props({ boughtTokens: null })} />);
+    render(<PurchaseSummary group={GROUP} picked={PICKED} country="NL" billing={CREDITS_PAY} credits={800} boughtTokens={null} />);
     expect(screen.queryByText(t.confirm.balanceRow)).not.toBeInTheDocument();
+  });
+
+  it('prices a number on the plan’s bill in euros and shows the credits as what pays for calls', () => {
+    render(
+      <PurchaseSummary group={GROUP} picked={PICKED} country="NL" billing={PLAN} credits={800} boughtTokens={20} />,
+    );
+    expect(screen.getByText('€2.50')).toBeInTheDocument();
+    expect(screen.getByText(t.confirm.callCreditsRow)).toBeInTheDocument();
+    expect(screen.getByText('800 credits (€8.00)')).toBeInTheDocument();
+    expect(screen.queryByText(t.confirm.balanceRow)).not.toBeInTheDocument();
+  });
+});
+
+describe('ChargedNow', () => {
+  it('says what is charged when paying, and that it is the rest of this month', () => {
+    render(<ChargedNow group={GROUP} billing={CREDITS_PAY} />);
+    expect(screen.getByText(t.confirm.chargeRow)).toBeInTheDocument();
+    expect(screen.getByText('120 credits (€1.20)')).toBeInTheDocument();
+    expect(screen.getByText(t.search.firstChargeHint)).toBeInTheDocument();
+  });
+
+  it('says it is the rest of the plan’s month on the plan’s bill, and a whole month without a plan', () => {
+    const { rerender } = render(<ChargedNow group={GROUP} billing={PLAN} />);
+    expect(screen.getByText('€1.20')).toBeInTheDocument();
+    expect(screen.getByText(t.search.firstChargeHintPlan)).toBeInTheDocument();
+    rerender(<ChargedNow group={GROUP} billing={PLAN_REQUIRED} />);
+    expect(screen.getByText(t.search.firstChargeHintFirstMonth)).toBeInTheDocument();
+  });
+});
+
+describe('ConfirmStep', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('says what the carrier still asks and the terms, without a summary of its own', () => {
+    render(<ConfirmStep {...props()} />);
+    expect(screen.getByRole('heading', { name: t.confirm.title })).toBeInTheDocument();
+    expect(screen.getByLabelText(t.confirm.displayNameLabel)).toBeInTheDocument();
+    expect(screen.getByText(/then 250 credits \(€2\.50\) a month on the 1st/)).toBeInTheDocument();
+    expect(screen.queryByText(t.confirm.numberRow)).not.toBeInTheDocument();
+  });
+
+  it('does not warn while the balance is unknown', () => {
+    render(<ConfirmStep {...props({ boughtTokens: null })} />);
     expect(screen.queryByText(t.confirm.insufficientTitle)).not.toBeInTheDocument();
   });
 
@@ -133,7 +195,7 @@ describe('ConfirmStep', () => {
 
   it('pays with the entered name and sends the form values', async () => {
     const p = props();
-    render(<ConfirmStep {...p} />);
+    renderWithPay(p);
     await userEvent.type(screen.getByLabelText(t.confirm.displayNameLabel), 'Support');
     await userEvent.click(screen.getByRole('button', { name: 'Pay 120 credits (€1.20) and order' }));
     await waitFor(() => expect(p.onPay).toHaveBeenCalledWith({ serviceDescription: '', displayName: 'Support', autoTopUp: false }));
@@ -147,7 +209,7 @@ describe('ConfirmStep', () => {
 
   it('requires the service description when the carrier asks for it', async () => {
     const p = props({ serviceDescriptionRequired: true });
-    render(<ConfirmStep {...p} />);
+    renderWithPay(p);
     await userEvent.click(screen.getByRole('button', { name: 'Pay 120 credits (€1.20) and order' }));
     expect(await screen.findByText(t.identity.errors.required)).toBeInTheDocument();
     expect(p.onPay).not.toHaveBeenCalled();
@@ -155,32 +217,22 @@ describe('ConfirmStep', () => {
     await userEvent.type(screen.getByLabelText(t.confirm.serviceDescriptionLabel), '  Customer line ');
     await userEvent.click(screen.getByRole('button', { name: 'Pay 120 credits (€1.20) and order' }));
     await waitFor(() => expect(p.onPay).toHaveBeenCalledTimes(1));
-    expect(p.onPay).toHaveBeenCalledWith({
-      serviceDescription: 'Customer line',
-      displayName: '',
-      autoTopUp: false,
-    });
+    expect(p.onPay).toHaveBeenCalledWith({ serviceDescription: 'Customer line', displayName: '', autoTopUp: false });
   });
 
   it('shows the ordering state and blocks the form while paying', () => {
-    render(<ConfirmStep {...props({ isPaying: true, serviceDescriptionRequired: true })} />);
+    renderWithPay(props({ isPaying: true, serviceDescriptionRequired: true }));
     expect(screen.getByRole('button', { name: t.confirm.paying })).toBeDisabled();
     expect(screen.getByLabelText(t.confirm.displayNameLabel)).toBeDisabled();
     expect(screen.getByLabelText(t.confirm.serviceDescriptionLabel)).toBeDisabled();
   });
 
   it('disables paying for a person who may not buy numbers', () => {
-    render(<ConfirmStep {...props({ canPay: false })} />);
+    renderWithPay(props(), false);
     expect(screen.getByRole('button', { name: 'Pay 120 credits (€1.20) and order' })).toBeDisabled();
   });
 
   describe('on the plan’s bill', () => {
-    const PLAN: NumberBilling = {
-      payer: 'plan',
-      hasPaymentMethod: true,
-      pastDue: false,
-      renewsAt: '2027-01-14T10:00:00.000Z',
-    };
     const TOP_UP: AutoTopUpSettings = {
       available: true,
       paymentMethod: true,
@@ -191,25 +243,16 @@ describe('ConfirmStep', () => {
       failedAt: null,
     };
 
-    it('prices the number in euros before VAT and shows the credits as what pays for calls', () => {
-      render(<ConfirmStep {...props({ billing: PLAN, boughtTokens: 20 })} />);
-      expect(screen.getByText('€2.50')).toBeInTheDocument();
-      expect(screen.getByText('€1.20')).toBeInTheDocument();
-      expect(screen.getByText(t.confirm.callCreditsRow)).toBeInTheDocument();
-      expect(screen.getByText('800 credits (€8.00)')).toBeInTheDocument();
+    it('charges euros before VAT, whatever the credit balance is', () => {
+      renderWithPay(props({ billing: PLAN, boughtTokens: 20 }));
       expect(screen.getByRole('button', { name: 'Pay €1.20 excl. VAT and order' })).toBeEnabled();
       expect(screen.getByText(/then €2\.50 a month with your plan, from January 14, 2027\./)).toBeInTheDocument();
       // Credits don't pay for this number, so too few of them are no obstacle.
-      expect(screen.queryByText(t.confirm.balanceRow)).not.toBeInTheDocument();
       expect(screen.queryByText(t.confirm.insufficientTitle)).not.toBeInTheDocument();
     });
 
     it('says a paid plan is needed, with the billing page in a new tab', () => {
-      render(
-        <ConfirmStep
-          {...props({ billing: { ...PLAN, payer: 'plan_required', hasPaymentMethod: false, renewsAt: null } })}
-        />,
-      );
+      render(<ConfirmStep {...props({ billing: PLAN_REQUIRED })} />);
       expect(screen.getByText(t.billing.planRequiredTitle)).toBeInTheDocument();
       const link = screen.getByRole('link', { name: 'Open billing (opens in a new tab)' });
       expect(link).toHaveAttribute('href', '/settings/billing');
@@ -226,7 +269,7 @@ describe('ConfirmStep', () => {
 
     it('offers auto top-up unticked, says what it buys, and sends the choice along', async () => {
       const p = props({ billing: PLAN, autoTopUp: TOP_UP });
-      render(<ConfirmStep {...p} />);
+      renderWithPay(p);
       const offer = screen.getByRole('checkbox', { name: t.confirm.autoTopUpLabel });
       expect(offer).not.toBeChecked();
       expect(offer).toHaveAccessibleDescription(/below 200 credits, 1,000 credits are bought for €10\.00/);

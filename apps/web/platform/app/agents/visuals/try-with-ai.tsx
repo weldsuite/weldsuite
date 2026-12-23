@@ -17,6 +17,7 @@ import { ChatVisualActionsProvider } from '@/components/weldagent/visuals/visual
 import { getTranslations } from '@/lib/i18n';
 import { useWeldAgentChat } from '@/hooks/queries/use-ai-chat';
 import { useAgents } from '@/hooks/queries/use-agent-queries';
+import { runsHere } from '../components/agent-state';
 import { fill } from '@/components/weldagent/visuals/chat-visual';
 
 const PERSONA = '__weldagent__';
@@ -29,7 +30,8 @@ function specText(visual: ChatVisual): string {
 export function TryWithAi({ onOpen }: Readonly<{ onOpen: (visual: ChatVisual) => void }>) {
   const t = getTranslations('common').ai;
   const g = t.visuals.gallery;
-  const { data: agents = [] } = useAgents({ status: 'active' });
+  const { data: active = [] } = useAgents({ status: 'active' });
+  const agents = active.filter(runsHere);
   const [agent, setAgent] = useState(PERSONA);
   const [input, setInput] = useState('');
   const { messages, sendMessage, isSending, error, reset } = useWeldAgentChat({

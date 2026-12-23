@@ -169,12 +169,16 @@ export class DocController {
   /** What is said in each discussion, read from the chat when a .docx is written (null: comments are left out). */
   commentTexts: (() => Promise<(thread: string) => CommentText[]>) | null = null;
   showComments = true;
+  /** Resolved discussions show beside the pages too. */
+  showResolved = false;
   /** The version history panel is open (it replaces the comments beside the pages). */
   showVersions = false;
   /** The document has a version history (a workspace document, not the preview). */
   versionsAvailable = false;
-  /** The discussion picked in the side panel. */
+  /** The discussion picked among the comment cards. */
   activeThread: string | null = null;
+  /** Where the caret was when a picked card was let go: its own discussion counts as picked again once the caret moves. */
+  private letGoAt: DocSelection | null = null;
   /** A new comment being written, on this range. */
   draft: DocSelection | null = null;
   private threadCache: { version: number; threads: Thread[] } | null = null;
@@ -926,7 +930,23 @@ export class DocController {
     return this.threadCache.threads;
   }
 
-  /** Opens a new comment on the selection (or the word at the caret) in the side panel. */
+  /**
+   * The discussions shown beside the pages: the open ones (resolved ones
+   * too while asked), and suggestions only where the document has no chat
+   * for comments.
+   */
+  shownThreads(): Thread[] {
+    if (!this.showComments || this.showVersions) return [];
+    return this.threads().filter((t) => (this.showResolved || !t.root.resolved) && (this.commentsAvailable || t.root.suggestion));
+  }
+
+  /** Comment cards show beside the pages (a discussion, or a comment being written); the pages move left for them. */
+  cardsShown(): boolean {
+    if (!this.showComments || this.showVersions) return false;
+    return (!!this.draft && this.commentsAvailable) || this.shownThreads().length > 0;
+  }
+
+  /** Opens a new comment on the selection (or the word at the caret), as a card beside it. */
   startComment(): void {
     if (!this.commentsAvailable || (!this.canComment && this.readOnly)) return;
     this.draft = this.selection;
@@ -996,9 +1016,32 @@ export class DocController {
     for (const id of suggestionIds(this.doc)) this.resolveSuggestion(id, accept);
   }
 
-  /** Picks a discussion: highlighted in the panel, and its text selected. */
+  /**
+   * The discussion picked among the cards: the one clicked, or the one the
+   * caret is in, unless it was let go (Escape, a click away) and the caret
+   * has not moved since.
+   */
+  pickedThread(): string | null {
+    if (this.activeThread) return this.activeThread;
+    const sel = this.selection;
+    const at = this.letGoAt;
+    if (at && at.story === sel.story && at.anchor === sel.anchor && at.head === sel.head) return null;
+    return this.shownThreads().find((t) => t.at && t.at.story === sel.story && sel.head >= t.at.from && sel.head <= t.at.to)?.root.id ?? null;
+  }
+
+  /** Lets go of the picked card (Escape, a click away from it); false when none was picked. */
+  letGoOfThread(): boolean {
+    if (!this.pickedThread()) return false;
+    this.activeThread = null;
+    this.letGoAt = this.selection;
+    this.emit();
+    return true;
+  }
+
+  /** Picks a discussion: its card highlighted, and its text selected. */
   selectThread(id: string | null): void {
     this.activeThread = id;
+    this.letGoAt = null;
     const at = id ? this.threads().find((t) => t.root.id === id)?.at : null;
     if (at) this.setSelection({ story: at.story, anchor: at.from, head: at.to });
     else this.emit();
@@ -1007,6 +1050,11 @@ export class DocController {
   setShowComments(show: boolean): void {
     this.showComments = show;
     if (show) this.showVersions = false;
+    this.emit();
+  }
+
+  setShowResolved(show: boolean): void {
+    this.showResolved = show;
     this.emit();
   }
 

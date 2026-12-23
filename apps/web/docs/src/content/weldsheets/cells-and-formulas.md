@@ -13,6 +13,8 @@ Type in a cell, start a formula with `=`, and use the toolbar to format what you
 - Double-click a cell, or press F2, to change what is in it.
 - Press Delete to clear the selected cells.
 - Ctrl+; (⌘; on a Mac) types today's date, Ctrl+Shift+; the time.
+- Dates are read the way your language writes them. In English, the way your workspace's country does: `5-1-2027` is 5 January in the Netherlands and May 1 in the United States.
+- Amounts with a currency sign can have a comma or a point for the cents: `€ 184,50` and `€ 184.50` are the same number.
 
 ### Fill a series
 
@@ -31,10 +33,10 @@ If your browser blocks the clipboard for the menu, the message tells you which s
 1. Select a cell and type `=`.
 2. Start typing a function name. The **Formula suggestions** list shows matching functions and named ranges, each with a short description. Press Tab or click to pick one.
 3. While you type the arguments, a hint shows what each one is.
-4. Click or drag over cells to add their reference, or type it: `A1`, `A1:B10`, or `Sheet2!C3` for another sheet.
+4. Click or drag over cells to add their reference, or type it: `A1`, `A1:B10`, or `Sheet2!C3` for another sheet. For cells on another sheet you can also click its tab and then the cells; the formula stays open.
 5. Press Enter.
 
-The formula bar shows the formula of the selected cell, and grows when a formula is long. Missing closing brackets are added for you.
+The formula bar shows the formula of the selected cell. Click it to read a long formula in full. Missing closing brackets are added for you.
 
 {% figure src="/images/help/weldsheets-editor.png" alt="An event budget in WeldSheets with prices formatted as euros and a SUM formula open in the total cell, its range outlined in the Total column" caption="The total cell holds =SUM(E2:E9). While you edit it, the formula bar shows it and the range it adds up is outlined on the grid." /%}
 
@@ -79,6 +81,8 @@ Type a reference such as `B7`, `A1:C9` or `Sheet2!D4`, or the name of a named ra
 | **Decrease decimal places**, **Increase decimal places** | Rounds what you see, not the value |
 | **More formats** | **Automatic**, **Plain text**, **Number**, **Percent**, **Scientific**, **Accounting**, **Currency**, **Date**, **Time**, **Date time** or **Duration** |
 
+A number without a format of its own shows fewer decimals when its column is narrow; the value stays the same. A number that still doesn't fit shows as `###`: make the column wider.
+
 ---
 
 ## Style cells
@@ -86,7 +90,7 @@ Type a reference such as `B7`, `A1:C9` or `Sheet2!D4`, or the name of a named ra
 - **Font size**, **Bold**, **Italic**, **Underline** and **Strikethrough**.
 - **Text colour** and **Fill colour**. **Reset** takes the colour off.
 - **Borders**: **All borders**, **Outer borders**, **Inner borders**, a single side, or **Clear borders**.
-- **Merge cells** joins the selected cells into one. Click it again to split them.
+- **Merge cells** joins the selected cells into one. Only the value in the top-left cell is kept, so WeldSheets asks first when other cells hold values. Click it again to split them.
 - **Horizontal align** (**Left**, **Center**, **Right**) and **Vertical align** (**Top**, **Middle**, **Bottom**).
 - **Text wrapping**: **Overflow** into the next cell, **Wrap** onto more lines, or **Clip** at the cell's edge.
 - **Clear formatting** removes the styling and keeps the values.

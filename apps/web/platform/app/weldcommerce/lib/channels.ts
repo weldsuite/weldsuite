@@ -21,7 +21,7 @@ import type {
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { MONEY_PATTERN } from './order-form';
 
-/** The channel types staff create by hand; Shopify and WooCommerce channels come from a connection. */
+/** The channel types staff create by hand; Shopify, WooCommerce and bol channels come from a connection. */
 export const CREATABLE_CHANNEL_TYPES: readonly ChannelType[] = ['storefront', 'manual'];
 export const CHANNEL_AUDIENCES: readonly ChannelAudience[] = ['b2c', 'b2b'];
 export const CHANNEL_FORM_STATUSES: readonly ChannelStatus[] = ['draft', 'active'];
@@ -156,7 +156,7 @@ export function buildChannelFormSchema() {
   const t = getTranslations('commerce').channels.form;
   return z.object({
     name: z.string().trim().min(1, t.nameRequired).max(255),
-    type: z.enum(['storefront', 'manual', 'shopify', 'woocommerce']),
+    type: z.enum(['storefront', 'manual', 'shopify', 'woocommerce', 'bol']),
     audience: z.enum(['b2c', 'b2b']),
     status: z.enum(['draft', 'active', 'archived']),
     currency: z.string().trim().regex(/^[A-Za-z]{3}$/, t.currencyInvalid),
@@ -172,9 +172,9 @@ export function isStorefront(type: ChannelType): boolean {
   return type === 'storefront';
 }
 
-/** Connector channels (Shopify, WooCommerce) keep their name and status here; the rest comes from the shop. */
+/** Connector channels (Shopify, WooCommerce, bol) keep their name and status here; the rest comes from the shop. */
 export function isConnectorChannel(type: ChannelType): boolean {
-  return type === 'shopify' || type === 'woocommerce';
+  return type === 'shopify' || type === 'woocommerce' || type === 'bol';
 }
 
 /**

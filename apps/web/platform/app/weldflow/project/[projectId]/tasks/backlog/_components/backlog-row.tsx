@@ -124,6 +124,7 @@ function RowBody({ item, interactive = true }: Readonly<{ item: BacklogItem; int
           <Checkbox
             checked={selected}
             onCheckedChange={() => env.toggleSelected(item.id)}
+            {...env.checkboxProps(item.id)}
             aria-label={format(copy.select, { title: item.title })}
             className="h-4 w-4"
             disabled={!interactive}

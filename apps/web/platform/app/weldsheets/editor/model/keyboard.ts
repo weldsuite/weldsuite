@@ -39,6 +39,7 @@ function handleModKey(ctl: SheetController, e: KeyInput): boolean {
     ctl.startComment();
     return true;
   }
+  if (e.shiftKey && !e.altKey && align(ctl, e.key)) return true;
   switch (e.key.toLowerCase()) {
     case 'z':
       if (e.shiftKey) ctl.redo();
@@ -68,10 +69,13 @@ function handleModKey(ctl: SheetController, e: KeyInput): boolean {
     case ' ':
       selectWholeColumns(ctl);
       return true;
+    // Fills write over cells: only on the exact keys, not with Shift or Alt held.
     case 'd':
+      if (e.shiftKey || e.altKey) return false;
       ctl.fillDown();
       return true;
     case 'r':
+      if (e.shiftKey || e.altKey) return false;
       ctl.fillRight();
       return true;
     case ';':
@@ -97,11 +101,21 @@ function handleModKey(ctl: SheetController, e: KeyInput): boolean {
   }
 }
 
+const ALIGN_KEYS: Record<string, 'left' | 'center' | 'right'> = { l: 'left', e: 'center', r: 'right' };
+
+/** Ctrl+Shift+L, E and R: left, centre and right, as in Google Sheets. */
+function align(ctl: SheetController, key: string): boolean {
+  const hAlign = ALIGN_KEYS[key.toLowerCase()];
+  if (!hAlign) return false;
+  ctl.format({ hAlign });
+  return true;
+}
+
 function handlePlainKey(ctl: SheetController, e: KeyInput, pageRows: number): boolean {
   switch (e.key) {
     case 'Escape':
-      // Puts down the copy outline.
-      if (!ctl.copied) return false;
+      // Puts down the copy outline, else lets go of the comment card beside the cell.
+      if (!ctl.copied) return ctl.letGoOfThread();
       ctl.setCopied(null);
       return true;
     case 'Enter':

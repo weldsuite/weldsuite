@@ -20,6 +20,8 @@ import { Switch } from '@weldsuite/ui/components/switch';
 import type { MergeTeamDto } from '@weldsuite/app-api-client/schemas/weldmerge';
 import { useAddMergeRepository, useMergeAvailableRepositories } from '@/hooks/queries/use-weldmerge-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
+import { shiftClickLabel } from '@/lib/range-selection';
 import { fill } from '../lib/format';
 
 const NO_TEAM = '__none__';
@@ -70,6 +72,14 @@ export function AddRepositoriesDialog({
   const toggle = (externalId: string) =>
     setSelected((current) => (current.includes(externalId) ? current.filter((id) => id !== externalId) : [...current, externalId]));
 
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (externalId) => selected.includes(externalId),
+    setSelected: (externalIds, on) =>
+      setSelected((current) =>
+        on ? [...new Set([...current, ...externalIds])] : current.filter((id) => !externalIds.includes(id)),
+      ),
+  });
+
   const submit = async () => {
     if (!connectionId || selected.length === 0) return;
     setBusy(true);
@@ -115,11 +125,15 @@ export function AddRepositoriesDialog({
           {rows.length === 0 && <li className="p-4 text-center text-sm text-muted-foreground">{ta.empty}</li>}
           {rows.map((repo) => (
             <li key={repo.externalId}>
-              <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-muted/50">
+              <label
+                ref={shiftClickLabel}
+                className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-muted/50"
+              >
                 <Checkbox
                   checked={repo.added || selected.includes(repo.externalId)}
                   disabled={repo.added}
                   onCheckedChange={() => toggle(repo.externalId)}
+                  {...checkboxProps(repo.externalId)}
                 />
                 <span className="min-w-0 flex-1 truncate">
                   {repo.fullName}

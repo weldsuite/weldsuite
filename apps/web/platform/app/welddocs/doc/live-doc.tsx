@@ -23,6 +23,7 @@ import { CollabPresence } from '@/components/collab-peer-avatar';
 import { VersionsPanel } from './versions-panel';
 import { CommentsPanel } from '../editor/comments-panel';
 import { commentTexts } from '../comment-texts';
+import { publicLink } from '@/lib/workspace-url-rewrite';
 
 /** How often, at most, this person's caret goes out to the others. */
 const PRESENCE_MS = 120;
@@ -217,7 +218,7 @@ export function LiveDoc({ docId }: { docId: string }) {
             <Button
               size="sm"
               className="h-8"
-              onClick={() => setShareTarget({ kind: 'item', fileId: record.data.fileId, name: name || tw.home.untitled, link: `${window.location.origin}/welddocs/${encodeURIComponent(docId)}` })}
+              onClick={() => setShareTarget({ kind: 'item', fileId: record.data.fileId, name: name || tw.home.untitled, link: publicLink(`/welddocs/${encodeURIComponent(docId)}`) })}
             >
               {tw.editor.share}
             </Button>

@@ -13,7 +13,6 @@ export const weldbooksUsSettings = {
   },
   entity: {
     label: 'Legal entity',
-    hint: 'These settings apply to the selected legal entity.',
     none: 'WeldBooks is not enabled for any legal entity yet.',
   },
 };

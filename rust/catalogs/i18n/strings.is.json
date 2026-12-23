@@ -208,6 +208,7 @@
   "bound.pause.sender": "Lén sendanda er ekki lengur tilbúið fyrir herferðir: athugaðu það í sendingarstillingunum og haltu svo áfram",
   "call.invalidChoice": "Þetta er ekki gilt val.",
   "call.voicemailGreeting": "Vinsamlegast skildu eftir skilaboð eftir tóninn.",
+  "drive.share.someone": "Einhver",
   "email-format.date.long": "{weekday}, {d}. {month} {y}",
   "email-format.date.weekday.0": "mánudagur",
   "email-format.date.weekday.1": "þriðjudagur",

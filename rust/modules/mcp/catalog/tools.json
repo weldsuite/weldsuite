@@ -11524,6 +11524,45 @@
       "parentId": {
        "type": "string",
        "description": "To reply in a thread: the id of the top-level message"
+      },
+      "poll": {
+       "type": "object",
+       "description": "Make the message a poll: body is the question, people vote by clicking an option in WeldChat. One question per poll. search_record_chat_messages gives the votes, in metadata.poll",
+       "properties": {
+        "options": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 10,
+         "items": {
+          "type": "object",
+          "properties": {
+           "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The answer"
+           },
+           "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "A line under it, such as what it means"
+           }
+          },
+          "required": [
+           "text"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "multiple": {
+         "type": "boolean",
+         "description": "Let people choose several options (default: one)"
+        }
+       },
+       "required": [
+        "options"
+       ],
+       "additionalProperties": false
       }
      },
      "required": [

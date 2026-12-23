@@ -39,7 +39,7 @@ The home page lists the spreadsheets you own and the ones shared with you. Use *
 
 | Part | What it holds |
 | --- | --- |
-| Header | The back arrow, the name, the people in the sheet, **Comments**, **Version history**, **WeldSuite data**, **Import**, **Download** and **Share** |
+| Header | The back arrow, the name, the people in the sheet, **Comments**, **Version history**, **WeldSuite data**, **Import** and **Share**, where the download choices are too |
 | Toolbar | Undo and redo, number formats, font size, text style, colours, borders, merging, alignment, wrapping, **Freeze**, **Functions**, filters and sorting, conditional formatting, data validation, charts and pivot tables |
 | Formula bar | The **Cell reference** box and the contents of the selected cell |
 | Grid | The cells. Right-click for more commands |
@@ -77,7 +77,7 @@ Values, formulas, formatting, merged cells, conditional formatting, data validat
 
 ### Download
 
-Click **Download** in the header and choose:
+Click **Share** in the header, then **Export** at the bottom of the dialog, and choose a format under **Download as**:
 
 - **Microsoft Excel (.xlsx)**: the whole spreadsheet.
 - **CSV, current sheet (.csv)**: the values of the sheet you are on.

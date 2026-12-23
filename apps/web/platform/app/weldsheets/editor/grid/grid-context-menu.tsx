@@ -101,7 +101,7 @@ export function GridContextMenu({
       {chartMenu && (
         <ContextMenuContent className="w-64">
           <ContextMenuItem onSelect={() => controller.openPanel('chart')}>{t.weldsheets.charts.edit}</ContextMenuItem>
-          <ContextMenuItem onSelect={() => removeChart(controller, controller.chart!.id)}>
+          <ContextMenuItem variant="destructive" onSelect={() => removeChart(controller, controller.chart!.id)}>
             {t.weldsheets.charts.delete}
             {/* i18n-ignore: key name on a keyboard */}
             <ContextMenuShortcut>Del</ContextMenuShortcut>

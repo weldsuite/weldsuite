@@ -13,12 +13,13 @@ import {
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
 import { PromptDialog } from '@weldsuite/ui/components/prompt-dialog';
-import { TooltipProvider } from '@weldsuite/ui/components/tooltip';
+import { TooltipGroup } from '@weldsuite/ui/components/tooltip';
 import { formatShortcut } from '@weldsuite/ui/lib/shortcut';
+import { AgentIslandDock } from '@/components/weldagent/agent-island';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
-import { CanvasContextMenu, ContextToolbar, SelectionContextMenu, type ContextActions } from './context-toolbar';
+import { CanvasContextMenu, SelectionContextMenu, SelectionTools, type ContextActions } from './context-toolbar';
 import { CropDialog } from './crop-dialog';
 import { copyAsImage, exportBoard, type ExportFormat } from './export';
 import type { BoardController } from './model/board-controller';
@@ -520,7 +521,7 @@ export function BoardEditor(props: BoardEditorProps) {
   };
 
   return (
-    <TooltipProvider delayDuration={400}>
+    <TooltipGroup>
       <SavedColorsContext.Provider value={savedColors}>
         {/* Presenting takes the whole window: the slides, without the app around them. */}
         <div ref={root} className={editorRootClass(presentation.presenting)}>
@@ -670,7 +671,7 @@ export function BoardEditor(props: BoardEditorProps) {
           </div>
 
           <div className="@container relative flex min-h-0 flex-1">
-            {/* The board: its tool row over the canvas, both as wide as the board (the side panel sits beside them). */}
+            {/* The board: its tool row (the tools, then those for what is selected) over the canvas, both as wide as the board (the side panel sits beside them). */}
             <div className="flex min-w-0 flex-1 flex-col">
               {/* Tools */}
               {!presentation.presenting && (
@@ -686,6 +687,7 @@ export function BoardEditor(props: BoardEditorProps) {
                       imageAt.current = c.center();
                       filePicker.current?.click();
                     } : undefined} onTemplates={() => setTemplates(true)} onRecords={props.onRecords} />
+                    <SelectionTools controller={c} actions={context} />
                   </ScrollFade>
                   <ZoomControls controller={c} />
                 </div>
@@ -749,15 +751,11 @@ export function BoardEditor(props: BoardEditorProps) {
                   }}
                 />
 
-                {/* Context toolbar over the selection */}
-                {!presentation.presenting && <ContextToolbar controller={c} actions={context} />}
                 <SelectionContextMenu controller={c} actions={context} at={menuAt} onClose={closeMenu} />
                 <CanvasContextMenu controller={c} at={canvasMenuAt} onClose={() => setCanvasMenuAt(null)} />
 
                 {/* Bottom centre: the AI island, or the presenting controls */}
-                {props.island && !presentation.presenting && (
-                  <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-4">{props.island}</div>
-                )}
+                {props.island && !presentation.presenting && <AgentIslandDock>{props.island}</AgentIslandDock>}
                 <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center gap-2">
                   <PresentControls presentation={presentation} />
                 </div>
@@ -818,6 +816,6 @@ export function BoardEditor(props: BoardEditorProps) {
           }}
         />
       </SavedColorsContext.Provider>
-    </TooltipProvider>
+    </TooltipGroup>
   );
 }

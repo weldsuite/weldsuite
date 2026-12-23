@@ -6,6 +6,7 @@
 
 import { createContext, useContext } from 'react';
 import type { EpicRollup, ItemType, ItemTypeNaming, Sprint } from '@weldsuite/app-api-client/schemas/flow-agile';
+import type { ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
 
 export interface BacklogActions {
   open: (id: string) => void;
@@ -31,6 +32,8 @@ export interface BacklogEnv {
   epicsById: ReadonlyMap<string, EpicRollup>;
   selected: ReadonlySet<string>;
   toggleSelected: (id: string) => void;
+  /** Shift-click range selection on an item's checkbox. */
+  checkboxProps: (id: string) => ShiftRangeCheckboxProps;
   /** The items an action on `id` applies to: the whole selection when `id` is part of it. */
   targetsFor: (id: string) => string[];
   actions: BacklogActions;

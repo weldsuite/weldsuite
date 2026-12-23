@@ -9,7 +9,7 @@ use axum::Router;
 use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, FromRequest, Multipart, Path, RawQuery, Request, State};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{delete, get, patch, post};
+use axum::routing::{delete, get, patch, post, put};
 use http::HeaderMap;
 use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{
@@ -34,6 +34,7 @@ use crate::ChatState;
 use crate::access::{Caller, ChatError, answer, unhandled, validate};
 use crate::groups::channels::{before_cursor, feature_error, js, millis, sql_limit};
 use crate::pins::{UNPIN_EXPIRED_MESSAGE_JOB, pin_message, post_pin_notice, unpin_message};
+use crate::polls::{read_poll, vote};
 use crate::post::{PostInput, channel_feature_flags, post_chat_message, refresh_channel_preview};
 use crate::util::{consume_rate_limit, list_limit, list_response, now, page, query_map};
 
@@ -72,6 +73,10 @@ where
         .route(
             "/{id}/reactions/{emoji}",
             delete(remove_reaction).route_layer(update()),
+        )
+        .route(
+            "/{id}/poll-vote",
+            put(vote).route_layer(gate.require(["messages:create"])),
         )
         .route("/{id}/pin", post(pin).delete(unpin).route_layer(update()))
 }
@@ -222,7 +227,7 @@ fn read_message_body(
 }
 
 /// `messageInputFromBody`: `body` (mobile) or `content` (platform) is the text.
-fn message_input(data: &Map<String, Value>) -> PostInput {
+fn message_input(data: &Map<String, Value>, poll: Option<Value>) -> PostInput {
     let text = |key: &str| data.get(key).and_then(Value::as_str).map(str::to_owned);
     PostInput {
         content: text("body").or_else(|| text("content")).unwrap_or_default(),
@@ -236,8 +241,10 @@ fn message_input(data: &Map<String, Value>) -> PostInput {
                 .collect()
         }),
         metadata: data.get("metadata").cloned().filter(|m| !m.is_null()),
+        poll,
         reply_to_id: text("replyToId"),
         reply_mention: data.get("replyMention").and_then(Value::as_bool),
+        from_api: false,
     }
 }
 
@@ -248,8 +255,9 @@ async fn create_one(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let data = match validate(&headers, &body, |issues, body| {
-        read_message_body(issues, body, false)
+    let (data, poll) = match validate(&headers, &body, |issues, body| {
+        let poll = read_poll(issues, body);
+        (read_message_body(issues, body, false), poll)
     }) {
         Ok(data) => data,
         Err(error) => return error.respond(""),
@@ -282,7 +290,7 @@ async fn create_one(
         return ApiError::bad_request("Too many messages — slow down and try again")
             .into_response();
     }
-    match post_chat_message(&caller, &state, &org, &channel, message_input(&data)).await {
+    match post_chat_message(&caller, &state, &org, &channel, message_input(&data, poll)).await {
         Ok(message) => {
             let id = message["id"].as_str().unwrap_or_default().to_owned();
             caller.publish(

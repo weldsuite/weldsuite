@@ -25,23 +25,23 @@ vi.mock('@/lib/i18n', async (importOriginal) => ({
   getLocale: () => 'en',
 }));
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('@/components/country-flag', () => ({ CountryFlag: ({ code }: { code: string }) => <i data-testid={`flag-${code}`} /> }));
 vi.mock('./city-picker', () => ({
   CityPicker: ({
     value,
     onChange,
-    invalid,
-    hint,
+    anyLabel,
   }: {
     value: CoverageCity | null;
-    onChange: (city: CoverageCity) => void;
-    invalid?: boolean;
-    hint?: string;
+    onChange: (city: CoverageCity | null) => void;
+    anyLabel?: string;
   }) => (
     <div>
-      <p>{hint}</p>
+      <button type="button" onClick={() => onChange(null)}>
+        {anyLabel}
+      </button>
       <button
         type="button"
-        data-invalid={invalid || undefined}
         onClick={() => onChange({ id: 'c1', name: 'Amsterdam', areaId: 'a1', areaName: 'Amsterdam' })}
       >
         {value ? `city:${value.name}` : 'pick city'}
@@ -85,9 +85,9 @@ function props(overrides: Partial<NumberStepProps> = {}): NumberStepProps {
     onNumberTypeChange: vi.fn(),
     city: null,
     onCityChange: vi.fn(),
-    onSearch: vi.fn(),
     isSearching: false,
     searchFailed: false,
+    onRetrySearch: vi.fn(),
     result: null,
     selectedGroup: null,
     onSelectGroup: vi.fn(),
@@ -121,19 +121,15 @@ describe('number step helpers', () => {
 describe('NumberStep', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('searches when the search button is pressed', async () => {
-    const p = props();
-    render(<NumberStep {...p} />);
-    await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
-    expect(p.onSearch).toHaveBeenCalledTimes(1);
-  });
-
   it('shows the picked country and lets another one be chosen', async () => {
     const p = props();
     render(<NumberStep {...p} />);
-    const trigger = screen.getByText(/Netherlands \(\+31\)/);
+    const trigger = screen.getByRole('combobox', { name: `${t.search.countryLabel} Netherlands (+31)` });
+    expect(within(trigger).getByTestId('flag-NL')).toBeInTheDocument();
     await userEvent.click(trigger);
-    await userEvent.click(await screen.findByRole('option', { name: /Germany/ }));
+    const germany = await screen.findByRole('option', { name: /Germany/ });
+    expect(within(germany).getByTestId('flag-DE')).toBeInTheDocument();
+    await userEvent.click(germany);
     expect(p.onCountryChange).toHaveBeenCalledWith('DE');
   });
 
@@ -167,38 +163,46 @@ describe('NumberStep', () => {
     expect(screen.queryByText('pick city')).not.toBeInTheDocument();
   });
 
-  it('refuses to search a local number without a city and says why', async () => {
+  it('narrows local numbers to a city, or back to all of them', async () => {
     const p = props({ numberType: 'local' });
     render(<NumberStep {...p} />);
-    await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
-    expect(p.onSearch).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent(t.search.cityNeeded);
-  });
-
-  it('clears the city error once a city is chosen, and then searches', async () => {
-    const p = props({ numberType: 'local' });
-    const { rerender } = render(<NumberStep {...p} />);
-    await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
-    expect(screen.getByRole('alert')).toBeInTheDocument();
-
     await userEvent.click(screen.getByRole('button', { name: 'pick city' }));
-    expect(p.onCityChange).toHaveBeenCalledWith(AMSTERDAM);
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-
-    rerender(<NumberStep {...p} city={AMSTERDAM} />);
-    await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
-    expect(p.onSearch).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(t.search.cityHint)).toBeInTheDocument();
+    expect(p.onCityChange).toHaveBeenLastCalledWith(AMSTERDAM);
+    await userEvent.click(screen.getByRole('button', { name: t.search.allCities }));
+    expect(p.onCityChange).toHaveBeenLastCalledWith(null);
   });
 
-  it('disables the search while it runs and says so', () => {
+  it('shows placeholder rows while it searches, and says so', async () => {
     render(<NumberStep {...props({ isSearching: true })} />);
-    expect(screen.getByRole('button', { name: t.search.searching })).toBeDisabled();
+    expect(await screen.findByText(t.search.searching)).toBeInTheDocument();
+    expect(screen.queryByText(t.search.groupsTitle)).not.toBeInTheDocument();
   });
 
-  it('shows an error when the search failed', () => {
-    render(<NumberStep {...props({ searchFailed: true })} />);
+  it('shows an error when the search failed, with a retry', async () => {
+    const p = props({ searchFailed: true });
+    render(<NumberStep {...p} />);
     expect(screen.getByText(t.search.searchFailed)).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole('alert')).getByRole('button'));
+    expect(p.onRetrySearch).toHaveBeenCalledTimes(1);
+  });
+
+  it('lists fifty groups at first, and more on request', async () => {
+    const groups = Array.from({ length: 60 }, (_, i) => group({ id: `g${i}`, areaName: `City ${i}` }));
+    render(<NumberStep {...props({ result: { groups, numbers: [], canPickNumber: false } })} />);
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(50);
+    await userEvent.click(screen.getByRole('button', { name: t.search.showMore }));
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(60);
+    expect(screen.queryByRole('button', { name: t.search.showMore })).not.toBeInTheDocument();
+  });
+
+  it('shows the selected group on return, however far down the list it is', () => {
+    const groups = Array.from({ length: 60 }, (_, i) => group({ id: `g${i}`, areaName: `City ${i}` }));
+    render(
+      <NumberStep
+        {...props({ result: { groups, numbers: [], canPickNumber: false }, selectedGroup: groups[55]! })}
+      />,
+    );
+    expect(screen.getByRole('button', { name: t.search.selectedGroup })).toBeInTheDocument();
   });
 
   it('says so when no group of this type is available', () => {
@@ -206,7 +210,7 @@ describe('NumberStep', () => {
     expect(screen.getByText(t.search.noGroups)).toBeInTheDocument();
   });
 
-  it('lists each group with its prices, what it needs and the carrier note', async () => {
+  it('lists each group on one line, with its price and what it needs left out', async () => {
     const result: NumberSearchResult = {
       groups: [
         group({ features: ['voice', 'emergency'], restrictionMessage: 'Business only' }),
@@ -223,15 +227,35 @@ describe('NumberStep', () => {
     expect(within(list).getByRole('heading', { name: 'Amsterdam (+20)' })).toBeInTheDocument();
     expect(within(list).getByRole('heading', { name: `${t.search.anyArea} (+30)` })).toBeInTheDocument();
     expect(within(list).getByRole('heading', { name: 'Rotterdam' })).toBeInTheDocument();
-    expect(within(list).getByText(t.search.needsDetails)).toBeInTheDocument();
-    expect(within(list).getByText(t.search.needsNothing)).toBeInTheDocument();
-    expect(within(list).getByText(t.search.needsDocuments)).toBeInTheDocument();
-    expect(within(list).getByText(t.search.emergencyAvailable)).toBeInTheDocument();
-    expect(within(list).getByText('Business only')).toBeInTheDocument();
+    expect(within(list).getAllByText('250 credits (€2.50) a month')).toHaveLength(2);
+    expect(within(list).getByText('1 credit (€0.01) a month')).toBeInTheDocument();
+    expect(within(list).queryByText(t.search.needsDetails)).not.toBeInTheDocument();
+    expect(within(list).queryByText(t.search.emergencyAvailable)).not.toBeInTheDocument();
+    expect(within(list).queryByText('Business only')).not.toBeInTheDocument();
 
     const selectButtons = within(list).getAllByRole('button', { name: t.search.selectGroup });
+    expect(selectButtons[1]).toHaveAccessibleDescription(`${t.search.anyArea} (+30)`);
     await userEvent.click(selectButtons[1]!);
     expect(p.onSelectGroup).toHaveBeenCalledWith(result.groups[1]);
+  });
+
+  it.each([
+    ['none', t.search.needsNothing],
+    ['details', t.search.needsDetails],
+    ['documents', t.search.needsDocuments],
+  ] as const)('says what the selected group needs (%s), under its row', (registration, needs) => {
+    const selected = group({ registration, features: ['voice', 'emergency'], restrictionMessage: 'Business only' });
+    render(
+      <NumberStep
+        {...props({
+          result: { groups: [selected, group({ id: 'g2' })], numbers: [], canPickNumber: false },
+          selectedGroup: selected,
+        })}
+      />,
+    );
+    expect(screen.getAllByText(needs)).toHaveLength(1);
+    expect(screen.getAllByText(t.search.emergencyAvailable)).toHaveLength(1);
+    expect(screen.getByText('Business only')).toBeInTheDocument();
   });
 
   it('marks the selected group and tells an any-number group what the person gets', () => {
@@ -294,6 +318,22 @@ describe('NumberStep', () => {
     expect(screen.getByText(/^Held for you until /)).toBeInTheDocument();
   });
 
+  it('keeps a held number in the list when a newer search no longer offers it', () => {
+    const selected = group();
+    const held: AvailableDid = { id: 'n9', number: '31209999999', groupId: 'g1' };
+    render(
+      <NumberStep
+        {...props({
+          result: { groups: [selected], numbers: NUMBERS, canPickNumber: true },
+          selectedGroup: selected,
+          picked: held,
+        })}
+      />,
+    );
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    expect(screen.getByRole('radio', { name: '+31209999999' })).toBeChecked();
+  });
+
   it('disables the numbers while one is being held', () => {
     const selected = group();
     render(
@@ -332,11 +372,9 @@ describe('NumberStep', () => {
     };
     const result = { groups: [group()], numbers: [], canPickNumber: false };
 
-    it('prices the groups in euros before VAT, for the rest of the plan’s month', () => {
+    it('prices the groups in euros before VAT', () => {
       render(<NumberStep {...props({ result: { ...result, billing } })} />);
-      expect(screen.getByText('€2.50')).toBeInTheDocument();
-      expect(screen.getByText('€0.01')).toBeInTheDocument();
-      expect(screen.getByText(t.search.firstChargeHintPlan)).toBeInTheDocument();
+      expect(screen.getByText('€2.50 a month')).toBeInTheDocument();
       expect(screen.getByText(t.search.pricesPlan)).toBeInTheDocument();
       expect(screen.queryByText(t.billing.planRequiredTitle)).not.toBeInTheDocument();
     });
@@ -344,7 +382,6 @@ describe('NumberStep', () => {
     it('says a paid plan is needed before anyone registers for a number', () => {
       render(<NumberStep {...props({ result: { ...result, billing: { ...billing, payer: 'plan_required' } } })} />);
       expect(screen.getByText(t.billing.planRequiredTitle)).toBeInTheDocument();
-      expect(screen.getByText(t.search.firstChargeHintFirstMonth)).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /^Open billing/ })).toHaveAttribute('href', '/settings/billing');
     });
 

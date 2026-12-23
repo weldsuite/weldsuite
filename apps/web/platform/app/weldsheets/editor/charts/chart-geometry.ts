@@ -28,6 +28,18 @@ export function chartClip(layout: GridLayout, chart: Chart): Rect {
   return { x, y, w: Math.max(0, layout.width - x), h: Math.max(0, layout.height - y) };
 }
 
+/**
+ * Where a picked chart's frame and handles may draw: a handle past
+ * `chartClip` on a side whose edge is in view (a chart right against the row
+ * numbers or the column letters), so they show and grab whole.
+ */
+export function chartFrameClip(layout: GridLayout, rect: Rect, chart: Chart): Rect {
+  const clip = chartClip(layout, chart);
+  const left = rect.x >= clip.x ? HANDLE_RADIUS + 1 : 0;
+  const top = rect.y >= clip.y ? HANDLE_RADIUS + 1 : 0;
+  return { x: clip.x - left, y: clip.y - top, w: clip.w + left, h: clip.h + top };
+}
+
 /** Centre of each resize handle on a chart's frame. */
 export function handleCenter(rect: Rect, handle: ChartHandle): [number, number] {
   return [edge(rect.x, rect.w, handle.includes('w'), handle.includes('e')), edge(rect.y, rect.h, handle.includes('n'), handle.includes('s'))];
@@ -64,8 +76,8 @@ export function chartAt(
   selected: string | null,
 ): { chart: Chart; handle?: ChartHandle } | null {
   const picked = selected ? sheet.charts.find((c) => c.id === selected) : undefined;
-  if (picked && inside(chartClip(layout, picked), x, y)) {
-    const rect = chartRect(layout, sheet, picked);
+  const rect = picked && chartRect(layout, sheet, picked);
+  if (picked && rect && inside(chartFrameClip(layout, rect, picked), x, y)) {
     const handle = CHART_HANDLES.find((h) => {
       const [hx, hy] = handleCenter(rect, h);
       return Math.abs(hx - x) <= HANDLE_GRAB && Math.abs(hy - y) <= HANDLE_GRAB;

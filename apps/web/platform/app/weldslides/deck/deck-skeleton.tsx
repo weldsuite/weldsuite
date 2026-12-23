@@ -39,12 +39,18 @@ export function DeckSkeleton({ withAppHeader = false }: Readonly<{ withAppHeader
             <Skeleton className="h-5 w-48 max-w-[40vw]" />
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            {/* The menus, before the buttons. */}
+            <div className="mr-2 hidden items-center gap-4 md:flex">
+              {Array.from({ length: 7 }, (_, i) => (
+                <Skeleton key={i} className="h-4 w-9 shrink-0" />
+              ))}
+            </div>
             <Skeleton className="size-7 rounded-[32%]" />
             <Skeleton className="h-8 w-20" />
             <Skeleton className="h-8 w-16" />
           </div>
         </div>
-        <div className="flex h-11 shrink-0 items-center gap-2 overflow-hidden border-b bg-muted/30 px-3">
+        <div className="flex h-12 shrink-0 items-center gap-2 overflow-hidden border-b bg-muted/30 px-3">
           {Array.from({ length: 14 }, (_, i) => (
             <Skeleton key={i} className="h-5 w-6 shrink-0" />
           ))}

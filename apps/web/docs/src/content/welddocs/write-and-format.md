@@ -3,9 +3,9 @@ title: Write and format
 description: Use styles, fonts, lists, links, pictures and tables, and set up pages, headers, footers and footnotes in WeldDocs.
 ---
 
-Most formatting is on the toolbar. Everything else is in the menus at the right end of the toolbar. {% .lead %}
+Most formatting is on the toolbar. Everything else is in the menus above it, in the row with the document's name. {% .lead %}
 
-{% figure src="/images/help/welddocs-editor.png" alt="A proposal open in the WeldDocs editor with headings, a bulleted list, a table and a numbered list, below the toolbar and the ruler" caption="The toolbar holds styles, fonts and formatting, with the File, Edit, View, Insert, Format, Tools and Help menus at its right end." /%}
+{% figure src="/images/help/welddocs-editor.png" alt="A proposal open in the WeldDocs editor with headings, a bulleted list, a table and a numbered list, below the toolbar and the ruler" caption="The toolbar holds styles, fonts and formatting. The File, Edit, View, Insert, Format, Tools and Help menus are above it, before Editing and Share." /%}
 
 ---
 
@@ -96,7 +96,7 @@ Open **File → Page setup**:
 | **Columns** | The number of text columns |
 | **Different first page header and footer** | A separate header and footer for the first page |
 
-**View → Pageless** switches between pages and one long page, and **View → Zoom** sets the zoom level.
+**View → Pageless** switches between pages and one long page. To zoom, use **−** and **+** at the right end of the toolbar, or **View → Zoom**; click the percentage to go back to 100%.
 
 ### Breaks
 

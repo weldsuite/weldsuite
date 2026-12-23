@@ -42,6 +42,7 @@ export const CORE_INTEGRATION_PAGES: readonly string[] = [
   // Store, accounting and ERP connectors.
   'woocommerce',
   'shopify',
+  'bol',
   'moneybird',
   'picqer',
   'odoo',

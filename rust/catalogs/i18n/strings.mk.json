@@ -208,6 +208,7 @@
   "bound.pause.sender": "Доменот на испраќачот повеќе не е подготвен за кампањи: проверете го во поставките за испраќање, па продолжете",
   "call.invalidChoice": "Тоа не е валиден избор.",
   "call.voicemailGreeting": "Ве молиме оставете порака по тонот.",
+  "drive.share.someone": "Некој",
   "email-format.date.long": "{weekday}, {d} {month} {y} г.",
   "email-format.date.weekday.0": "понеделник",
   "email-format.date.weekday.1": "вторник",

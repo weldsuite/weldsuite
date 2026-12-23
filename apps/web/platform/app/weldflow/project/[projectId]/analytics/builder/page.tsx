@@ -1,5 +1,5 @@
 
-import React, { useState, useTransition } from 'react';
+import React, { useRef, useState, useTransition } from 'react';
 import { useRouter, useSearchParams, useParams } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { toast } from 'sonner';
@@ -9,6 +9,7 @@ import { analyticsApi } from '@/app/weldflow/lib/api-client';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
+import { FieldError } from '@weldsuite/ui/components/field';
 import {
   ChevronDown, BarChart3, PieChart, Activity,
   AreaChart as AreaChartIcon, Layers, FolderKanban, CheckSquare, Clock,
@@ -137,7 +138,26 @@ export default function ProjectAnalyticsBuilderPage() {
   const [sortOrder] = useState('asc');
   const [limit] = useState('10');
 
+  // Required fields are marked only after a first attempt to add the chart, and each
+  // mark clears as soon as its field is filled.
+  const [showErrors, setShowErrors] = useState(false);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const entityRef = useRef<HTMLButtonElement>(null);
+  const metricRef = useRef<HTMLButtonElement>(null);
+  const titleMissing = showErrors && !chartTitle.trim();
+  const entityMissing = showErrors && !selectedEntity;
+  // The metric field only shows once an entity is picked.
+  const metricMissing = showErrors && !!selectedEntity && !selectedMetric;
+
   const handleSave = () => {
+    if (!chartTitle.trim() || !selectedEntity || !selectedMetric) {
+      setShowErrors(true);
+      // Focus the first field to fill in, in page order, so its error is read out.
+      if (!chartTitle.trim()) titleRef.current?.focus();
+      else if (!selectedEntity) entityRef.current?.focus();
+      else metricRef.current?.focus();
+      return;
+    }
     if (!reportId) {
       router.push(basePath);
       return;
@@ -213,7 +233,7 @@ export default function ProjectAnalyticsBuilderPage() {
           <div className="flex-1 flex items-center justify-center p-8">
             <div className="w-full max-w-3xl">
               <Card className="border-gray-200/50 dark:border-border/50">
-                <CardHeader className="pb-3">
+                <CardHeader className="gap-0.5 pb-3">
                   <CardTitle className="text-lg">{chartTitle || t.projects.analyticsBuilder.chartTitle}</CardTitle>
                   <CardDescription className="text-sm">{chartDescription || t.projects.analyticsBuilder.chartDescription}</CardDescription>
                 </CardHeader>
@@ -238,25 +258,27 @@ export default function ProjectAnalyticsBuilderPage() {
       {/* Right Sidebar */}
       <div className="w-[360px] bg-white dark:bg-background border-l flex flex-col overflow-hidden">
         <div className="px-5 py-4 border-b flex-shrink-0">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">{t.projects.analyticsBuilder.chartConfiguration}</h2>
-            <div className="flex items-center gap-2">
-              <Button onClick={() => router.push(basePath)} variant="outline" size="sm">{t.projects.analyticsBuilder.close}</Button>
-              <Button onClick={handleSave} size="sm" disabled={!selectedEntity || !selectedMetric || !chartTitle || !reportId || isPending}>
-                {isPending ? t.projects.analyticsReports.addChartPending : t.projects.analyticsReports.addChart}
-              </Button>
-            </div>
-          </div>
+          <h2 className="text-sm font-semibold">{t.projects.analyticsBuilder.chartConfiguration}</h2>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-6">
+        <div className="flex-1 overflow-y-auto p-5 space-y-8">
           {/* Basic Information */}
           <div className="space-y-4">
             <h3 className="text-xs font-semibold text-gray-500 uppercase">{t.projects.analyticsBuilder.basicInformation}</h3>
             <div className="space-y-4">
               <div>
                 <Label htmlFor="title" className="text-xs mb-1.5 block">{t.projects.analyticsBuilder.titleLabel}</Label>
-                <Input id="title" value={chartTitle} onChange={(e) => { setTitleEdited(true); setChartTitle(e.target.value); }} placeholder={t.projects.analyticsBuilder.titlePlaceholder} className="h-9 text-sm" />
+                <Input
+                  ref={titleRef}
+                  id="title"
+                  value={chartTitle}
+                  onChange={(e) => { setTitleEdited(true); setChartTitle(e.target.value); }}
+                  placeholder={t.projects.analyticsBuilder.titlePlaceholder}
+                  aria-invalid={titleMissing}
+                  aria-describedby={titleMissing ? 'title-error' : undefined}
+                  className="h-9 text-sm"
+                />
+                {titleMissing && <FieldError id="title-error" className="mt-1.5 text-xs">{t.projects.analyticsBuilder.titleRequired}</FieldError>}
               </div>
               <div>
                 <Label htmlFor="description" className="text-xs mb-1.5 block">{t.projects.analyticsBuilder.descriptionLabel}</Label>
@@ -265,17 +287,23 @@ export default function ProjectAnalyticsBuilderPage() {
             </div>
           </div>
 
-          <div className="h-px bg-gray-200 dark:bg-secondary" />
 
           {/* Data Source */}
           <div className="space-y-4">
             <h3 className="text-xs font-semibold text-gray-500 uppercase">{t.projects.analyticsBuilder.dataSource}</h3>
             <div className="space-y-4">
               <div>
-                <Label className="text-xs mb-1.5 block">{t.projects.analyticsBuilder.entityLabel}</Label>
+                <Label htmlFor="entity" className="text-xs mb-1.5 block">{t.projects.analyticsBuilder.entityLabel}</Label>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="w-full h-9 justify-between text-sm">
+                    <Button
+                      ref={entityRef}
+                      id="entity"
+                      variant="outline"
+                      aria-invalid={entityMissing}
+                      aria-describedby={entityMissing ? 'entity-error' : undefined}
+                      className="w-full h-9 justify-between text-sm aria-invalid:border-destructive!"
+                    >
                       <span className="flex items-center gap-2">
                         {selectedEntity ? (<>{React.createElement(entities.find(e => e.id === selectedEntity)?.icon || FolderKanban, { className: "h-3.5 w-3.5" })}<span>{entities.find(e => e.id === selectedEntity)?.name}</span></>) : (<span className="text-gray-500">{t.projects.analyticsBuilder.chooseEntity}</span>)}
                       </span>
@@ -286,14 +314,22 @@ export default function ProjectAnalyticsBuilderPage() {
                     {entities.map((entity) => (<DropdownMenuItem key={entity.id} onClick={() => { setSelectedEntity(entity.id); setSelectedMetric(''); }} className="flex items-center gap-2 text-sm">{React.createElement(entity.icon, { className: "h-3.5 w-3.5" })}<span>{entity.name}</span></DropdownMenuItem>))}
                   </DropdownMenuContent>
                 </DropdownMenu>
+                {entityMissing && <FieldError id="entity-error" className="mt-1.5 text-xs">{t.projects.analyticsBuilder.entityRequired}</FieldError>}
               </div>
 
               {selectedEntity && (
                 <div>
-                  <Label className="text-xs mb-1.5 block">{t.projects.analyticsBuilder.metricLabel}</Label>
+                  <Label htmlFor="metric" className="text-xs mb-1.5 block">{t.projects.analyticsBuilder.metricLabel}</Label>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="outline" className="w-full h-9 justify-between text-sm">
+                      <Button
+                        ref={metricRef}
+                        id="metric"
+                        variant="outline"
+                        aria-invalid={metricMissing}
+                        aria-describedby={metricMissing ? 'metric-error' : undefined}
+                        className="w-full h-9 justify-between text-sm aria-invalid:border-destructive!"
+                      >
                         <span>{selectedMetric ? metrics[selectedEntity]?.find(m => m.id === selectedMetric)?.name : t.projects.analyticsBuilder.chooseMetric}</span>
                         <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
                       </Button>
@@ -307,12 +343,12 @@ export default function ProjectAnalyticsBuilderPage() {
                       ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
+                  {metricMissing && <FieldError id="metric-error" className="mt-1.5 text-xs">{t.projects.analyticsBuilder.metricRequired}</FieldError>}
                 </div>
               )}
             </div>
           </div>
 
-          <div className="h-px bg-gray-200 dark:bg-secondary" />
 
           {/* Time & Grouping */}
           <div className="space-y-4">
@@ -350,7 +386,6 @@ export default function ProjectAnalyticsBuilderPage() {
             </div>
           </div>
 
-          <div className="h-px bg-gray-200 dark:bg-secondary" />
 
           {/* Appearance */}
           <div className="space-y-4">
@@ -381,6 +416,14 @@ export default function ProjectAnalyticsBuilderPage() {
               ))}
             </div>
           </div>
+        </div>
+
+        {/* Footer - stays at the bottom while the settings scroll */}
+        <div className="px-5 py-3 border-t flex-shrink-0 flex items-center justify-end gap-2">
+          <Button onClick={() => router.push(basePath)} variant="outline" size="sm">{t.projects.analyticsBuilder.close}</Button>
+          <Button onClick={handleSave} size="sm" disabled={isPending}>
+            {isPending ? t.projects.analyticsReports.addChartPending : t.projects.analyticsReports.addChart}
+          </Button>
         </div>
       </div>
     </div>

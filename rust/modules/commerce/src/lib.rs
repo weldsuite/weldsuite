@@ -25,6 +25,9 @@
 //! `/api/products/:id/prices` ([`prices`]) and the master key registry they
 //! write ([`StorefrontRegistry`]).
 //!
+//! A product on a marketplace (bol), `/api/products/:id/marketplaces`
+//! ([`marketplaces`]), over the workspace's connectors.
+//!
 //! Phase 5 is payments (Mollie, ADR COM-013): the workspace's connection
 //! `/api/commerce-payments`, the payments, refunds and invoice of an order
 //! (`/api/orders/:id/payments` …), Mollie's webhook and the OAuth callback
@@ -50,6 +53,7 @@ mod decide;
 mod discounts;
 mod js;
 mod mail;
+mod marketplaces;
 pub mod online_store;
 mod orders;
 mod overview;
@@ -76,7 +80,7 @@ use serde_json::{Map, Value};
 use time::OffsetDateTime;
 use weldsuite_auth::AuthContext;
 use weldsuite_catalogs::entity_events::EventName;
-use weldsuite_db::{PgPool, Tenant};
+use weldsuite_db::{Keyring, PgPool, Tenant};
 use weldsuite_events::{EntityEventPublisher, EventContext, iso_timestamp, publish_entity_event};
 use weldsuite_kit::ApiError;
 use weldsuite_kit::validation::{Issues, json_body, query_values};
@@ -111,6 +115,9 @@ pub struct CommerceState {
     /// The online store (storefronts plan): free addresses, custom domains,
     /// the renderer's secret, the public bucket for static deployments.
     pub online_store: online_store::OnlineStoreConfig,
+    /// The keys the marketplace accounts' credentials are encrypted with
+    /// ([`marketplaces`]).
+    pub keyring: Keyring,
 }
 
 impl std::fmt::Debug for CommerceState {

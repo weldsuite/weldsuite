@@ -1177,8 +1177,8 @@ export const weldmeet = {
       inThisCall: 'In dit gesprek ({count})',
       timerHint: 'Alleen jij ziet deze timer.',
       noNumberTitle: 'Koppel eerst een telefoonnummer',
-      noNumberDescription: 'Je werkruimte heeft nog geen telefoonnummer. Koop er een om te kunnen bellen en gebeld te worden.',
-      noNumberPurchaseUnavailable: 'Je werkruimte heeft nog geen telefoonnummer. In deze editie kun je nog geen nummers kopen of porteren.',
+      noNumberDescription: 'Koop er een om te kunnen bellen',
+      noNumberPurchaseUnavailable: 'In deze editie kun je nog geen nummers kopen of porteren',
       configureNumber: 'Nummer instellen',
     },
     callDetail: {

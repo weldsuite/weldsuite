@@ -51,10 +51,10 @@ Because every document is a WeldDrive file, you also find your documents in [Wel
 
 | Part | What it holds |
 | --- | --- |
-| Header | The back arrow, the document name, the people in the document, the mode (**Editing**, **Suggesting** or **Viewing**) and **Share** |
-| Toolbar | Undo, redo, print, zoom, styles, font, size, text formatting, colours, links, pictures, tables, comments, alignment, spacing, lists and indents |
-| Menus | **File**, **Edit**, **View**, **Insert**, **Format**, **Tools** and **Help**, at the right end of the toolbar |
-| Page | Your document, with a ruler when **View → Show ruler** is on |
+| Header | The back arrow, the document name, the people in the document, the **Comments** button, the mode (**Editing**, **Suggesting** or **Viewing**) and **Share** |
+| Toolbar | Undo, redo, styles, font, size, text formatting, colours, links, pictures, tables, comments, alignment, spacing, lists and indents, with the zoom at the right end |
+| Menus | **File**, **Edit**, **View**, **Insert**, **Format**, **Tools** and **Help**, at the top right, before **Editing** and **Share** |
+| Page | Your document, with a ruler when **View → Show ruler** is on, and the comments as cards on its right |
 
 If you can only view a document, the header says **View only** and the **Insert** and **Format** menus are hidden.
 

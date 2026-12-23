@@ -206,6 +206,7 @@
   "bound.pause.sender": "Afsenderens domæne er ikke længere klar til kampagner: kontrollér det i indstillingerne for afsendelse, og genoptag derefter",
   "call.invalidChoice": "Det er ikke et gyldigt valg.",
   "call.voicemailGreeting": "Læg venligst en besked efter signalet.",
+  "drive.share.someone": "Nogen",
   "email-format.date.long": "{weekday} den {d}. {month} {y}",
   "email-format.date.weekday.0": "mandag",
   "email-format.date.weekday.1": "tirsdag",

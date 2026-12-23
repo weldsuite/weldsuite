@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button } from '@weldsuite/ui/components/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
+import { Tooltip, TooltipContent, TooltipGroup, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { Link } from '@tanstack/react-router';
 import { AlertCircle, ChevronLeft, CloudOff, Eye, Loader2, MessageSquare } from 'lucide-react';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
@@ -132,12 +132,10 @@ export function PanelToggle({
   useSyncExternalStore(controller.subscribe, controller.getVersion);
   const active = controller.panel === panel;
   const onClick = () => {
-    if (active) controller.openPanel(null);
-    else if (panel === 'comments') controller.openThread(null);
-    else controller.openPanel(panel);
+    controller.openPanel(active ? null : panel);
   };
   return (
-    <TooltipProvider delayDuration={400}>
+    <TooltipGroup>
       <Tooltip>
         <TooltipTrigger asChild>
           <Button variant="ghost" size="icon" className={`size-8 ${active ? 'bg-accent' : ''}`} onClick={onClick} aria-label={label} aria-pressed={active}>
@@ -146,7 +144,7 @@ export function PanelToggle({
         </TooltipTrigger>
         <TooltipContent>{label}</TooltipContent>
       </Tooltip>
-    </TooltipProvider>
+    </TooltipGroup>
   );
 }
 

@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
 import { AGENT_INPUT_ICON_BUTTON } from '@/components/weldagent/agent-chat-input';
-import { AGENT_ISLAND_TEXT_BUTTON, AgentIsland, AgentIslandIdeas, type AgentIslandHandle } from '@/components/weldagent/agent-island';
+import { AGENT_ISLAND_TEXT_BUTTON, AgentIsland, AgentIslandIdeas, AgentIslandMenuChevron, type AgentIslandHandle } from '@/components/weldagent/agent-island';
 import { useAiCreditsToast } from '@/hooks/use-ai-credits-toast';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useI18n } from '@/lib/i18n/provider';
@@ -107,6 +107,7 @@ export function BoardAiIsland({ controller: c, boardId }: { controller: BoardCon
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost" disabled={busy} aria-label={ta.makeLabel} title={ta.makeLabel} className={AGENT_ISLAND_TEXT_BUTTON}>
                 {ta[make]}
+                <AgentIslandMenuChevron />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="start" className="w-56" onCloseAutoFocus={controls.backToPrompt}>

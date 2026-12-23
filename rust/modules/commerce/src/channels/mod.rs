@@ -273,7 +273,7 @@ fn read_body(issues: &mut Issues, fields: &Map<String, Value>, creating: bool) -
                 fields,
                 "type",
                 Presence::Optional,
-                &["storefront", "manual", "shopify", "woocommerce"],
+                &["storefront", "manual", "shopify", "woocommerce", "bol"],
             )
             .into_option(),
         audience: issues
@@ -326,7 +326,7 @@ struct Channel {
 }
 
 fn is_connector(kind: &str) -> bool {
-    matches!(kind, "shopify" | "woocommerce")
+    matches!(kind, "shopify" | "woocommerce" | "bol")
 }
 
 impl Channel {

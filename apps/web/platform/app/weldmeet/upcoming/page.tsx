@@ -3,6 +3,7 @@ import { useAuth } from '@/lib/auth';
 import { useMeetings, useCancelMeeting, useUpdateMeeting, type Meeting } from '@/hooks/queries/use-weldmeet-queries';
 import { useState, useMemo, useCallback } from 'react';
 import { CancelMeetingDialog } from '../components/cancel-meeting-dialog';
+import { useCanManageMeeting } from '../components/use-can-manage-meeting';
 import { OrganizerCell, ParticipantsCell } from '../components/meeting-people-cells';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
@@ -104,6 +105,7 @@ export default function UpcomingMeetingsPage() {
   const [renameId, setRenameId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const cancelMeeting = useCancelMeeting();
+  const canManage = useCanManageMeeting();
 
   const { data, isLoading } = useMeetings({ pageSize: 50, view: 'upcoming', include: 'lastSession' });
   const { mutate: updateMeeting } = useUpdateMeeting();
@@ -355,11 +357,13 @@ export default function UpcomingMeetingsPage() {
                   {t.upcomingPage.actions.copyMeetingLink}
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onClick={() => { setRenameId(meeting.id); setRenameDraft(meeting.title); }}>
-                <Pencil className="h-3.5 w-3.5 mr-0.5" />
-                {t.upcomingPage.actions.rename}
-              </DropdownMenuItem>
-              {meeting.status === 'scheduled' && (
+              {canManage(meeting) && (
+                <DropdownMenuItem onClick={() => { setRenameId(meeting.id); setRenameDraft(meeting.title); }}>
+                  <Pencil className="h-3.5 w-3.5 mr-0.5" />
+                  {t.upcomingPage.actions.rename}
+                </DropdownMenuItem>
+              )}
+              {canManage(meeting) && meeting.status === 'scheduled' && (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
@@ -383,7 +387,7 @@ export default function UpcomingMeetingsPage() {
         />
       </div>
     );
-  }, [navigate, t, intlLocale, meetingTypeConfig, workspaceId]);
+  }, [navigate, t, intlLocale, meetingTypeConfig, workspaceId, canManage]);
 
   return (
     <div className="flex-1 flex flex-col w-full min-h-0 h-full overflow-hidden">

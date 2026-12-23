@@ -9,10 +9,10 @@ import type {
   InsufficientTokensDetails,
   NumberBilling,
   NumberGroup,
-  PhoneNumberType,
 } from '@weldsuite/app-api-client/schemas/phone-number-registration';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
+import { CheckoutSummaryRow } from '@weldsuite/ui/components/checkout-layout';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
@@ -40,9 +40,8 @@ export interface ConfirmValues {
 
 export interface ConfirmStepProps {
   group: NumberGroup;
-  picked: AvailableDid | null;
-  country: string;
-  numberType: PhoneNumberType;
+  /** The id of the step's form, for the pay button in the purchase summary. */
+  formId: string;
   serviceDescriptionRequired: boolean;
   values: ConfirmValues;
   onValuesChange: (values: ConfirmValues) => void;
@@ -50,9 +49,7 @@ export interface ConfirmStepProps {
   billing: NumberBilling;
   /** What the plan's billing refused the purchase for. */
   refusal: NumberBillingProblem | null;
-  /** The credit balance, which pays for the calls; null while unknown. */
-  credits: number | null;
-  /** The bought part of it, which alone pays for a number the plan doesn't; null while unknown. */
+  /** The bought credits, which alone pay for a number the plan doesn't; null while unknown. */
   boughtTokens: number | null;
   /** The auto top-up to offer with the purchase; null when there is nothing to offer. */
   autoTopUp: AutoTopUpSettings | null;
@@ -62,30 +59,28 @@ export interface ConfirmStepProps {
   /** The purchase was refused for lack of credits. */
   insufficient: InsufficientTokensDetails | null;
   isPaying: boolean;
-  /** The person may buy numbers (telephony:manage). */
-  canPay: boolean;
   onPay: (values: ConfirmValues) => void;
 }
 
-/** Step: what is bought and what it costs now and each month, then order it on the plan's bill or from bought credits. */
+/**
+ * Step: what the carrier still asks and the terms, then pay on the plan's bill
+ * or from bought credits. What is bought and its price are in the purchase summary beside it
+ * ({@link PurchaseSummary}), with the pay button ({@link PayButton}).
+ */
 export function ConfirmStep({
   group,
-  picked,
-  country,
-  numberType,
+  formId,
   serviceDescriptionRequired,
   values,
   onValuesChange,
   billing,
   refusal,
-  credits,
   boughtTokens,
   autoTopUp,
   canTopUp,
   onTopUp,
   insufficient,
   isPaying,
-  canPay,
   onPay,
 }: Readonly<ConfirmStepProps>) {
   const t = getTranslations('settings').phoneNumbers.newNumber;
@@ -114,32 +109,14 @@ export function ConfirmStep({
     return () => subscription.unsubscribe();
   }, [form, onValuesChange]);
 
-  const creditsPay = billing.payer === 'credits';
   const problem = refusal ?? billingProblem(billing);
+  const creditsPay = billing.payer === 'credits';
   const shortfall = !creditsPay || boughtTokens === null ? 0 : Math.max(0, group.firstChargeTokens - boughtTokens);
   const lacking = insufficient !== null || shortfall > 0;
-  const rows: Array<[string, string]> = [
-    [t.confirm.numberRow, numberRowText(picked, group, t)],
-    [t.confirm.countryRow, localizedCountryName(country)],
-    [t.confirm.typeRow, numberTypeText(numberType, t)],
-    [t.confirm.monthlyRow, priceText(group.monthlyPriceTokens, billing, t)],
-    [t.confirm.chargeRow, priceText(group.firstChargeTokens, billing, t)],
-  ];
-  if (creditsPay && boughtTokens !== null) rows.push([t.confirm.balanceRow, creditsText(boughtTokens, t)]);
-  if (!creditsPay && credits !== null) rows.push([t.confirm.callCreditsRow, creditsText(credits, t)]);
 
   return (
     <div className="space-y-5">
       <h2 className="text-lg font-semibold">{t.confirm.title}</h2>
-
-      <dl className="divide-y divide-border rounded-md border border-border text-sm">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex items-baseline justify-between gap-4 px-3 py-2.5">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className="text-right font-medium">{value}</dd>
-          </div>
-        ))}
-      </dl>
 
       {problem ? <BillingProblemBanner problem={problem} canManageBilling={canTopUp} /> : null}
 
@@ -148,7 +125,13 @@ export function ConfirmStep({
       ) : null}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit((v) => onPay(v))} noValidate className="space-y-4" aria-label={t.confirm.title}>
+        <form
+          id={formId}
+          onSubmit={form.handleSubmit((v) => onPay(v))}
+          noValidate
+          className="space-y-4"
+          aria-label={t.confirm.title}
+        >
           {serviceDescriptionRequired ? (
             <FormField
               control={form.control}
@@ -182,10 +165,6 @@ export function ConfirmStep({
           {autoTopUp ? <AutoTopUpOffer form={form} settings={autoTopUp} disabled={isPaying} /> : null}
 
           <p className="text-xs text-muted-foreground">{termsText(group, billing, t)}</p>
-
-          <Button type="submit" disabled={isPaying || !canPay}>
-            <PayLabel isPaying={isPaying} firstCharge={group.firstChargeTokens} billing={billing} />
-          </Button>
         </form>
       </Form>
     </div>
@@ -193,12 +172,6 @@ export function ConfirmStep({
 }
 
 type NewNumberText = ReturnType<typeof getTranslations<'settings'>>['phoneNumbers']['newNumber'];
-
-/** The number row: the picked number, else any number of the group's area. */
-function numberRowText(picked: AvailableDid | null, group: NumberGroup, t: NewNumberText): string {
-  if (picked) return toE164(picked.number);
-  return group.areaName ? fillTemplate(t.search.anyNumber, { area: group.areaName }) : t.search.anyNumberNoArea;
-}
 
 /** When and from what the number is charged. */
 function termsText(group: NumberGroup, billing: NumberBilling, t: NewNumberText): string {
@@ -251,6 +224,96 @@ function AutoTopUpOffer({
       )}
     />
   );
+}
+
+/**
+ * The purchase summary beside the steps: the number, where it is from, what it
+ * costs each month, and the credits that pay for it or, where the plan's bill
+ * does, for its calls.
+ */
+export function PurchaseSummary({
+  group,
+  picked,
+  country,
+  billing,
+  credits,
+  boughtTokens,
+}: Readonly<{
+  group: NumberGroup;
+  picked: AvailableDid | null;
+  country: string;
+  billing: NumberBilling;
+  /** The credit balance, which pays for the calls; null while unknown. */
+  credits: number | null;
+  /** The bought part of it, which alone pays for a number the plan doesn't; null while unknown. */
+  boughtTokens: number | null;
+}>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber;
+  const creditsPay = billing.payer === 'credits';
+  const balance = creditsPay ? boughtTokens : credits;
+  return (
+    <dl className="space-y-3">
+      <CheckoutSummaryRow label={t.confirm.numberRow}>{numberRowText(picked, group, t)}</CheckoutSummaryRow>
+      <CheckoutSummaryRow label={t.confirm.countryRow}>{localizedCountryName(country)}</CheckoutSummaryRow>
+      <CheckoutSummaryRow label={t.confirm.typeRow}>{numberTypeText(group.numberType, t)}</CheckoutSummaryRow>
+      <CheckoutSummaryRow label={t.confirm.monthlyRow}>
+        {priceText(group.monthlyPriceTokens, billing, t)}
+      </CheckoutSummaryRow>
+      {balance === null ? null : (
+        <CheckoutSummaryRow label={creditsPay ? t.confirm.balanceRow : t.confirm.callCreditsRow}>
+          {creditsText(balance, t)}
+        </CheckoutSummaryRow>
+      )}
+    </dl>
+  );
+}
+
+/** What the charge now covers: the rest of the month of whoever pays it. */
+function firstChargeHint(billing: NumberBilling, t: NewNumberText): string {
+  switch (billing.payer) {
+    case 'plan':
+      return t.search.firstChargeHintPlan;
+    case 'plan_required':
+      return t.search.firstChargeHintFirstMonth;
+    default:
+      return t.search.firstChargeHint;
+  }
+}
+
+/** What is charged when paying: the rest of the month, pro rata. The total at the bottom of the summary. */
+export function ChargedNow({ group, billing }: Readonly<{ group: NumberGroup; billing: NumberBilling }>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber;
+  return (
+    <div className="space-y-1">
+      <dl>
+        <CheckoutSummaryRow label={t.confirm.chargeRow} className="text-base">
+          <span className="font-semibold">{priceText(group.firstChargeTokens, billing, t)}</span>
+        </CheckoutSummaryRow>
+      </dl>
+      <p className="text-xs text-muted-foreground">{firstChargeHint(billing, t)}</p>
+    </div>
+  );
+}
+
+/** The pay button of the purchase summary: it sends the confirm step's form (`formId`). */
+export function PayButton({
+  formId,
+  isPaying,
+  canPay,
+  firstCharge,
+  billing,
+}: Readonly<{ formId: string; isPaying: boolean; canPay: boolean; firstCharge: number; billing: NumberBilling }>) {
+  return (
+    <Button type="submit" form={formId} size="lg" className="w-full shadow-none" disabled={isPaying || !canPay}>
+      <PayLabel isPaying={isPaying} firstCharge={firstCharge} billing={billing} />
+    </Button>
+  );
+}
+
+/** The number row: the picked number, else any number of the group's area. */
+function numberRowText(picked: AvailableDid | null, group: NumberGroup, t: NewNumberText): string {
+  if (picked) return toE164(picked.number);
+  return group.areaName ? fillTemplate(t.search.anyNumber, { area: group.areaName }) : t.search.anyNumberNoArea;
 }
 
 /** Why the credits fall short: the server's figures when it sent them, else the plain notice. */

@@ -4,7 +4,10 @@ import { handleEditKey, handleGridKey } from './keyboard';
 import {
   currentRegion,
   filterValues,
+  hasHeaderRow,
   moveFormat,
+  removeFormat,
+  removeValidation,
   saveFormat,
   saveValidation,
   setFilterColumn,
@@ -74,7 +77,52 @@ describe('filters from the editor', () => {
   });
 });
 
+describe('sorting without a filter', () => {
+  const column = (ctl: SheetController, col: number) => [1, 2, 3, 4, 5].map((r) => value(ctl, r, col));
+
+  it('leaves the row of titles where it is, both ways', () => {
+    const { ctl } = make();
+    ctl.select(cellSelection(3, 2));
+    expect(sortByColumn(ctl, 2, false)).toBeNull();
+    expect(column(ctl, 2)).toEqual(['Qty', 3, 5, 7, 12]);
+    expect(sortByColumn(ctl, 1, true)).toBeNull();
+    expect(column(ctl, 1)).toEqual(['Fruit', 'Pear', 'Pear', 'Apple', null]);
+  });
+
+  it('sees titles by the numbers under them, bold text or a frozen row, and sorts plain text whole', () => {
+    const { ctl } = make();
+    const names = { r1: 1, c1: 1, r2: 4, c2: 1 };
+    expect(hasHeaderRow(ctl, { r1: 1, c1: 1, r2: 5, c2: 2 })).toBe(true);
+    // Rows of data: a number in the first one.
+    expect(hasHeaderRow(ctl, { r1: 2, c1: 1, r2: 5, c2: 2 })).toBe(false);
+    // Text over text says nothing, until the first row is bold.
+    expect(hasHeaderRow(ctl, names)).toBe(false);
+    ctl.select({ ranges: [{ r1: 1, c1: 1, r2: 1, c2: 1 }], active: { row: 1, col: 1 }, anchor: { row: 1, col: 1 } });
+    ctl.toggle('bold');
+    expect(hasHeaderRow(ctl, names)).toBe(true);
+    expect(hasHeaderRow(ctl, { r1: 1, c1: 1, r2: 1, c2: 2 })).toBe(false);
+  });
+});
+
 describe('rules from the editor', () => {
+  it('saves and removes a rule on the sheet it was opened on, whatever tab shows by then', () => {
+    const { ctl } = make();
+    const first = ctl.activeSheetId;
+    const sheet = ctl.sheet;
+    ctl.addSheet();
+    expect(ctl.activeSheetId).not.toBe(first);
+    saveValidation(ctl, { id: 'v', ranges: [{ r1: 0, c1: 0, r2: 1, c2: 0 }], criteria: { type: 'checkbox' }, strict: false }, first);
+    saveFormat(ctl, { id: 'f', order: 1, ranges: [{ r1: 0, c1: 0, r2: 1, c2: 0 }], rule: { type: 'condition', condition: { type: 'notEmpty' }, style: { bold: true } } }, first);
+    expect(sheet.validations.map((v) => v.id)).toEqual(['v']);
+    expect(sheet.conditionalFormats.map((f) => f.id)).toEqual(['f']);
+    expect(ctl.sheet.validations).toEqual([]);
+    expect(ctl.sheet.conditionalFormats).toEqual([]);
+    removeValidation(ctl, 'v', first);
+    removeFormat(ctl, 'f', first);
+    expect(sheet.validations).toEqual([]);
+    expect(sheet.conditionalFormats).toEqual([]);
+  });
+
   it('refuses typed values a strict rule does not allow', () => {
     const { ctl, onInputRefused } = make();
     saveValidation(ctl, { id: 'v1', ranges: [{ r1: 2, c1: 1, r2: 5, c2: 1 }], criteria: { type: 'list', values: ['Apple', 'Pear'] }, strict: true });

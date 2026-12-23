@@ -1,10 +1,11 @@
 //! Every connector's client behind one type (`createConnectorProviderClient`
 //! / `createConnectorClient`, the `ConnectorProviderClient` interface):
-//! WooCommerce, Shopify and Picqer ([`StoreClient`]), Moneybird and Odoo.
+//! WooCommerce, Shopify and Picqer ([`StoreClient`]), Moneybird, Odoo and bol.
 
 use serde_json::{Map, Value};
 use weldsuite_ports::OutboundHttp;
 
+use crate::bol::Bol;
 use crate::clients::{ConnectorError, Kind, StoreClient, product_write_client};
 use crate::moneybird::Moneybird;
 use crate::odoo::Odoo;
@@ -50,6 +51,8 @@ pub enum ProviderClient {
     /// Odoo syncs through its own runner ([`crate::odoo`]); this client
     /// connects, tests and probes.
     Odoo(Odoo),
+    /// bol syncs through its own runner too ([`crate::bol`]).
+    Bol(Bol),
 }
 
 impl ProviderClient {
@@ -65,6 +68,7 @@ impl ProviderClient {
                 fallback,
             ))),
             "odoo" => Odoo::from_credentials(credentials).map(Self::Odoo),
+            crate::bol::PROVIDER => Bol::from_credentials(credentials).map(Self::Bol),
             "woocommerce" | "shopify" | "picqer" => {
                 product_write_client(provider, credentials, fallback).map(Self::Store)
             }
@@ -82,6 +86,7 @@ impl ProviderClient {
             Self::Store(store) => store.store_url(),
             Self::Moneybird(client) => client.store_url(),
             Self::Odoo(client) => client.store_url(),
+            Self::Bol(client) => client.account(),
         }
     }
 
@@ -94,6 +99,7 @@ impl ProviderClient {
             }),
             Self::Moneybird(client) => client.test(http).await,
             Self::Odoo(client) => client.test(http).await,
+            Self::Bol(client) => client.test(http).await,
         }
     }
 }
@@ -131,8 +137,9 @@ impl ProviderClient {
                     .list_sync(http, sync_name, page, cursor, limit, modified_after)
                     .await
             }
-            // Never paged by the generic runner (`crate::odoo` runs its syncs).
-            Self::Odoo(_) => Ok(ListPage::empty()),
+            // Never paged by the generic runner (`crate::odoo` and
+            // `crate::bol` run their syncs).
+            Self::Odoo(_) | Self::Bol(_) => Ok(ListPage::empty()),
         }
     }
 
@@ -151,6 +158,9 @@ impl ProviderClient {
             Self::Store(StoreClient::Picqer(c)) => c.has_updates_since(http, resource, since).await,
             Self::Moneybird(c) => c.has_updates_since(http, resource, since).await,
             Self::Odoo(c) => crate::odoo::sync::has_updates_since(c, http, resource, since).await,
+            // A due catch-up always runs: it also sends what the shop has
+            // for bol, and a run without news leaves no trace.
+            Self::Bol(_) => Ok(true),
         }
     }
 
@@ -167,6 +177,8 @@ impl ProviderClient {
             #[allow(clippy::cast_precision_loss)]
             Self::Moneybird(c) => c.count_resource(http, resource).await.map(|n| n as f64),
             Self::Odoo(c) => crate::odoo::sync::count_resource(c, http, resource).await,
+            // bol does not say how many orders there are.
+            Self::Bol(_) => Ok(0.0),
         }
     }
 
@@ -191,8 +203,8 @@ impl ProviderClient {
                     .await
             }
             Self::Moneybird(c) => c.register_webhooks(http, delivery_url, topics).await,
-            // A poll connector: Odoo has no webhooks to register.
-            Self::Odoo(_) => Ok(Vec::new()),
+            // Poll connectors: no webhooks to register.
+            Self::Odoo(_) | Self::Bol(_) => Ok(Vec::new()),
         }
     }
 
@@ -207,7 +219,7 @@ impl ProviderClient {
             Self::Store(StoreClient::Shopify(c)) => c.delete_webhook(http, id).await,
             Self::Store(StoreClient::Picqer(c)) => c.delete_webhook(http, id).await,
             Self::Moneybird(c) => c.delete_webhook(http, id).await,
-            Self::Odoo(_) => Ok(()),
+            Self::Odoo(_) | Self::Bol(_) => Ok(()),
         }
     }
 }

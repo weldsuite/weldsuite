@@ -6,7 +6,7 @@
 //! GET  /v1/record-chats/:recordType/:recordId               the record's chat, or null
 //! POST /v1/record-chats/:recordType/:recordId/open          create it when there is none, and follow it
 //! GET  /v1/record-chats/:recordType/:recordId/messages      newest first; parentId: a thread's replies
-//! POST /v1/record-chats/:recordType/:recordId/messages      { body, parentId? }
+//! POST /v1/record-chats/:recordType/:recordId/messages      { body, parentId?, poll? }
 //! ```
 //!
 //! Each route runs WeldChat's own handlers (`weldsuite_chat::record_chats_v1_router`),
@@ -156,8 +156,8 @@ async fn send(
     .await
 }
 
-/// `{ body, parentId? }` as WeldChat's send takes it. Only these two travel
-/// on: the author is always the person acting.
+/// `{ body, parentId?, poll? }` as WeldChat's send takes it. Only these travel
+/// on: the author is always the person acting. WeldChat checks the poll.
 fn message_of(bytes: &[u8]) -> Result<Value, ApiError> {
     let sent: Value =
         serde_json::from_slice(bytes).map_err(|_| bad_request("The body is not JSON"))?;
@@ -172,6 +172,9 @@ fn message_of(bytes: &[u8]) -> Result<Value, ApiError> {
             message.insert("parentId".to_owned(), json!(parent));
         }
         _ => return Err(bad_request("parentId must be a message id")),
+    }
+    if !sent["poll"].is_null() {
+        message.insert("poll".to_owned(), sent["poll"].clone());
     }
     Ok(Value::Object(message))
 }
@@ -257,7 +260,7 @@ async fn task_id(tenant: &Tenant, reference: &str) -> Result<String, ApiError> {
 }
 
 /// The person a call acts for, and what WeldChat needs to know of them.
-struct Acting {
+pub(crate) struct Acting {
     person: String,
     tenant: Tenant,
     master: Option<weldsuite_db::MasterDb>,
@@ -268,14 +271,14 @@ impl Acting {
     /// 403 for a caller that is not a person.
     fn of(state: &ExternalApiState, request: &Request) -> Result<(Router, Self), Box<Response>> {
         let extensions = request.extensions();
-        let (Some(chat), Some(session), Some(tenant)) = (
+        let (Some(chat), Some(_), Some(_)) = (
             state.record_chats.clone(),
             extensions.get::<ApiSession>(),
             extensions.get::<Tenant>(),
         ) else {
             return Err(Box::new(unavailable()));
         };
-        let Some(person) = session.user_id.clone() else {
+        let Some(acting) = Self::person(request) else {
             return Err(Box::new(
                 forbidden(
                     "Record chats need a person: use a personal API key, not a workspace key or an app install token",
@@ -283,21 +286,27 @@ impl Acting {
                 .into_response(),
             ));
         };
-        let acting = Self {
-            person,
-            tenant: tenant.clone(),
-            master: extensions.get::<weldsuite_db::MasterDb>().cloned(),
-        };
         Ok((chat, acting))
     }
 
-    /// Runs `path` on WeldChat's router as this person. The request is a new
+    /// The person the session acts for; `None` for a workspace key or an app
+    /// install token.
+    pub(crate) fn person(request: &Request) -> Option<Self> {
+        let extensions = request.extensions();
+        Some(Self {
+            person: extensions.get::<ApiSession>()?.user_id.clone()?,
+            tenant: extensions.get::<Tenant>()?.clone(),
+            master: extensions.get::<weldsuite_db::MasterDb>().cloned(),
+        })
+    }
+
+    /// Runs `path` on `module`'s router as this person. The request is a new
     /// one: none of the caller's headers or earlier extensions (resolved
-    /// permissions included) travel on, so WeldChat resolves the person's
+    /// permissions included) travel on, so the module resolves the person's
     /// permissions itself.
-    async fn forward(
+    pub(crate) async fn forward(
         self,
-        chat: Router,
+        module: Router,
         method: Method,
         path: String,
         body: Option<Value>,
@@ -321,7 +330,7 @@ impl Acting {
         if let Some(master) = self.master {
             extensions.insert(master);
         }
-        let response = match chat.oneshot(inner).await {
+        let response = match module.oneshot(inner).await {
             Ok(response) => response,
             Err(never) => match never {},
         };
@@ -347,4 +356,4 @@ fn unavailable() -> Response {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

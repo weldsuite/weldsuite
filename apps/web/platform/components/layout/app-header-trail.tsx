@@ -28,14 +28,19 @@ import {
 import { useFallbackLabelRegistry } from './app-header-fallback-registry';
 import { useCurrentBreadcrumbsMaybe } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
+import { usePageTitle } from '@/hooks/use-page-title';
 
 /**
  * Crumb sizing. The trail never wraps: when the header is narrow every crumb
- * truncates with an ellipsis on its own line, the current page (the last
- * crumb) keeping its width (up to a cap) while its parents give way first.
+ * truncates with an ellipsis on its own line. The parents give way first, down
+ * to a few readable letters (`parentWidth`); then the current page (the last
+ * crumb) does too.
  */
-const CRUMB_PARENT = 'min-w-0 max-w-[200px] shrink';
-const CRUMB_CURRENT = 'min-w-0 max-w-[320px] shrink-0';
+const CRUMB_PARENT = 'max-w-[200px] shrink-[999]';
+const CRUMB_CURRENT = 'min-w-0 max-w-[320px] shrink';
+
+/** The least room a parent crumb keeps: about four letters and the ellipsis, or all of a shorter label. */
+const parentWidth = (seg: BreadcrumbSegment) => ({ minWidth: `${Math.min(6, (seg.label?.length ?? 0) * 0.75)}ch` });
 
 interface AppHeaderTrailHandle {
   hideAll: boolean;
@@ -75,6 +80,10 @@ export function AppHeaderTrail({ onResolved }: Readonly<AppHeaderTrailProps>) {
     onResolved?.({ hideAll });
   }, [onResolved, hideAll]);
 
+  // The tab title follows the trail ("Documents · WeldDocs · WeldSuite"), as under
+  // `BreadcrumbHeader`; a title the page sets itself (an open document's name) wins.
+  usePageTitle(hideAll ? [] : segments.map((segment) => segment.label));
+
   if (hideAll || segments.length === 0) return null;
 
   const { visible, ellipsis } = collapseLongTrail(segments, 4);
@@ -86,7 +95,7 @@ export function AppHeaderTrail({ onResolved }: Readonly<AppHeaderTrailProps>) {
           <>
             {visible[0] && (
               <Fragment key={`first-${visible[0].href}`}>
-                <BreadcrumbItem className={CRUMB_PARENT}>
+                <BreadcrumbItem className={CRUMB_PARENT} style={parentWidth(visible[0])}>
                   <SegmentLink seg={visible[0]} />
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="shrink-0" />
@@ -100,7 +109,7 @@ export function AppHeaderTrail({ onResolved }: Readonly<AppHeaderTrailProps>) {
               const isLast = i === arr.length - 1;
               return (
                 <Fragment key={`mid-${seg.href}`}>
-                  <BreadcrumbItem className={isLast ? CRUMB_CURRENT : CRUMB_PARENT}>
+                  <BreadcrumbItem className={isLast ? CRUMB_CURRENT : CRUMB_PARENT} style={isLast ? undefined : parentWidth(seg)}>
                     {isLast ? <SegmentPage seg={seg} /> : <SegmentLink seg={seg} />}
                   </BreadcrumbItem>
                   {!isLast && <BreadcrumbSeparator className="shrink-0" />}
@@ -113,7 +122,7 @@ export function AppHeaderTrail({ onResolved }: Readonly<AppHeaderTrailProps>) {
             const isLast = i === visible.length - 1;
             return (
               <Fragment key={`seg-${seg.href}`}>
-                <BreadcrumbItem className={isLast ? CRUMB_CURRENT : CRUMB_PARENT}>
+                <BreadcrumbItem className={isLast ? CRUMB_CURRENT : CRUMB_PARENT} style={isLast ? undefined : parentWidth(seg)}>
                   {isLast ? <SegmentPage seg={seg} /> : <SegmentLink seg={seg} />}
                 </BreadcrumbItem>
                 {!isLast && <BreadcrumbSeparator className="shrink-0" />}

@@ -23,6 +23,8 @@ export interface CopyButtonProps {
   className?: string;
   /** Feedback stays this long, in milliseconds. */
   feedbackMs?: number;
+  /** The icon before anything is copied (a link icon for "Copy link"); a copy icon by default. */
+  icon?: typeof Copy;
 }
 
 type CopyState = 'idle' | 'copied' | 'failed';
@@ -64,6 +66,7 @@ export function CopyButton({
   size,
   className,
   feedbackMs = 2000,
+  icon,
 }: Readonly<CopyButtonProps>) {
   const [state, setState] = React.useState<CopyState>('idle');
   const [message, setMessage] = React.useState('');
@@ -101,7 +104,7 @@ export function CopyButton({
     }
   };
 
-  const Icon = ICONS[state];
+  const Icon = state === 'idle' && icon ? icon : ICONS[state];
 
   return (
     <span className={cn('relative inline-flex', className)}>

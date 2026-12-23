@@ -81,7 +81,10 @@ function ContextMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
+      {/* Kept clear of the text when the row is only as wide as its content. */}
+      <span className="ml-auto pl-2">
+        <ChevronRightIcon />
+      </span>
     </ContextMenuPrimitive.SubTrigger>
   )
 }

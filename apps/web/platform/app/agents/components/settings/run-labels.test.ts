@@ -14,6 +14,7 @@ describe('runTrigger', () => {
     expect(runTrigger({ triggerType: 'manual', triggerData: null })).toBe('manual');
     expect(runTrigger({ triggerType: 'event', triggerData: { entityType: 'ticket' } })).toBe('event');
     expect(runTrigger({ triggerType: 'chat', triggerData: {} })).toBe('chat');
+    expect(runTrigger({ triggerType: 'bridge', triggerData: { channelId: 'chn_1' } })).toBe('bridge');
   });
 
   it('has no label for a trigger it does not know', () => {

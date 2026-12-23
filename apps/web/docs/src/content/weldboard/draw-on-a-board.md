@@ -5,7 +5,7 @@ description: Use the WeldBoard tools to add sticky notes, shapes, connectors, dr
 
 The toolbar on the board holds the tools. Pick one, then click or drag on the board. {% .lead %}
 
-{% figure src="/images/help/weldboard-editor.png" alt="A brainstorm board with sticky notes around a central idea, the tools along the top and one selected sticky note with its style toolbar" caption="The tools run along the top of the board. A selected item shows the toolbar for its colour, text and more." /%}
+{% figure src="/images/help/weldboard-editor.png" alt="A brainstorm board with sticky notes around a central idea, the tools along the top and one selected sticky note, its colour and text options at the end of the tools" caption="The tools run along the top of the board. When you select an item, the options for its colour, text and more join them at the end of that row." /%}
 
 ---
 
@@ -60,7 +60,7 @@ Pick **Mind map** and click the board for a central idea. With an idea selected:
 
 ## Style items
 
-Select one or more items. The toolbar above them shows what you can change for that kind of item:
+Select one or more items. The options for that kind of item appear at the end of the toolbar along the top:
 
 - **Fill**, **Border**, **Thickness**, **Line style** (**Solid**, **Dashed**, **Dotted**) and **Opacity**
 - **Text colour**, **Text size**, **Align text**, **Vertical position**, **Bold**, **Italic**, **Underline**, **Strikethrough** and **Highlight**
@@ -73,7 +73,7 @@ Under **Your colours**, click **Add a colour** to save a colour by its **Hex cod
 
 ## Arrange items
 
-Select items and use the toolbar or its **More** menu:
+Select items and use the options at the end of the toolbar, or their **More** menu:
 
 | Command | What it does |
 | --- | --- |

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider, focusManager } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { ApiError } from '@weldsuite/api-client';
 
@@ -36,6 +36,7 @@ import {
   useCreateRegistrationAddress,
   useCreateRegistrationIdentity,
   useDeleteRegistrationDocument,
+  useNumberSearch,
   useRegisterEmergency,
   useRegistrationAddresses,
   useRegistrationDocuments,
@@ -44,7 +45,6 @@ import {
   useRegistrationRequirement,
   useReserveNumber,
   useResubmitVerification,
-  useSearchNumbers,
   useUpdateRegistrationIdentity,
   useUploadRegistrationDocument,
 } from './use-phone-number-registration-queries';
@@ -277,16 +277,56 @@ describe('queries', () => {
   });
 });
 
-describe('search and reserve mutations', () => {
-  it('searches numbers with the posted criteria', async () => {
-    const search = { groups: [], numbers: [], canPickNumber: false };
-    mocks.post.mockResolvedValue({ data: search });
+describe('searching and reserving', () => {
+  it('searches numbers for the filters, and again when one changes', async () => {
+    const found = { groups: [], numbers: [], canPickNumber: false };
+    mocks.post.mockResolvedValue({ data: found });
     const { wrapper } = setup();
-    const { result } = renderHook(() => useSearchNumbers(), { wrapper });
+    const { result, rerender } = renderHook(
+      ({ cityId }: { cityId?: string }) => useNumberSearch({ country: 'NL', numberType: 'local', cityId }, true),
+      { wrapper, initialProps: {} },
+    );
+    await waitFor(() => expect(result.current.data).toEqual(found));
+    // Every city: the server is not sent one.
+    expect(mocks.post).toHaveBeenLastCalledWith('/telephony/phone-numbers/search', {
+      country: 'NL',
+      numberType: 'local',
+    });
 
-    const input = { country: 'NL', numberType: 'local' as const, cityId: 'c1' };
-    await expect(result.current.mutateAsync(input)).resolves.toEqual(search);
-    expect(mocks.post).toHaveBeenCalledWith('/telephony/phone-numbers/search', input);
+    rerender({ cityId: 'c1' });
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenLastCalledWith('/telephony/phone-numbers/search', {
+        country: 'NL',
+        numberType: 'local',
+        cityId: 'c1',
+      }),
+    );
+  });
+
+  it.each([
+    ['searches again on coming back while the plan can’t pay yet', 'plan_required', 2],
+    ['leaves the results alone on coming back otherwise', 'plan', 1],
+  ])('%s', async (_name, payer, searches) => {
+    const billing = { payer, hasPaymentMethod: true, pastDue: false, renewsAt: null };
+    mocks.post.mockReset();
+    mocks.post.mockResolvedValue({ data: { groups: [], numbers: [], canPickNumber: false, billing } });
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useNumberSearch({ country: 'NL', numberType: 'mobile' }, true), { wrapper });
+    await waitFor(() => expect(result.current.data?.billing?.payer).toBe(payer));
+
+    await act(async () => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    focusManager.setFocused(undefined);
+    await waitFor(() => expect(mocks.post).toHaveBeenCalledTimes(searches));
+  });
+
+  it('does not search while it is off', () => {
+    mocks.post.mockClear();
+    const { wrapper } = setup();
+    renderHook(() => useNumberSearch({ country: 'NL', numberType: 'mobile' }, false), { wrapper });
+    expect(mocks.post).not.toHaveBeenCalled();
   });
 
   it('reserves a picked number', async () => {

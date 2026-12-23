@@ -27,7 +27,7 @@ To buy numbers you need access to Phone Numbers. If you don't have it, ask a wor
 
 Click **Buy number** to open **Get a number**. It walks you through up to six steps; the ones a number doesn't need are skipped.
 
-1. **Number**: choose the **Country**, the **Number type** and, for a local number, the **City**. Click **Search numbers** and pick one of the available numbers. It's held for you while you finish the steps. Each option shows its **Monthly** price and what is **Charged now**.
+1. **Number**: the available numbers for your workspace's country are listed straight away, each with its monthly price. Change the **Country** or the **Number type**, or narrow local numbers to one **City**, and the list follows. Click the cart next to the one you want: the **Purchase summary** shows what it costs every month and what is **Charged now**. If you can pick an exact number, it's held for you while you finish the steps.
 2. **Identity**: the person or company the number is registered to, **Personal** or **Business**. Pick one your workspace already has, or add one.
 3. **Address**: the address of that identity. Some countries want it in the same country, area or city as the number.
 4. **Documents**: upload what the carrier asks for, as a PDF or image of up to 20 MB. Your file is encrypted in your browser before it's uploaded.

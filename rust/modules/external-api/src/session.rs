@@ -126,7 +126,8 @@ impl ApiSession {
 
 /// Scopes a key holds only when granted by name: neither `*` nor
 /// `<namespace>:*` covers them (ADR API-011).
-pub(crate) const NAMED_ONLY_SCOPES: [&str; 3] = [
+pub(crate) const NAMED_ONLY_SCOPES: [&str; 4] = [
+    "agents:connect",
     "mail_messages:send",
     "reach_inbox:reply",
     "bound_campaigns:send",

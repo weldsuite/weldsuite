@@ -209,6 +209,7 @@
   "bound.pause.sender": "Sūtītāja domēns vairs nav gatavs kampaņām: pārbaudiet to sūtīšanas iestatījumos un pēc tam atsāciet",
   "call.invalidChoice": "Tā nav derīga izvēle.",
   "call.voicemailGreeting": "Lūdzu, atstājiet ziņojumu pēc signāla.",
+  "drive.share.someone": "Kāds",
   "email-format.date.long": "{weekday}, {y}. gada {d}. {month}",
   "email-format.date.weekday.0": "pirmdiena",
   "email-format.date.weekday.1": "otrdiena",

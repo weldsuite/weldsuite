@@ -1242,6 +1242,7 @@ export const settings = {
           github: 'Tweerichtingssynchronisatie tussen GitHub Issues en je WeldFlow-taken. Koppel repositories aan projecten.',
           woocommerce: 'Importeer producten, bestellingen en klanten uit een of meer winkels. Updates komen binnen via webhooks.',
           shopify: 'Importeer producten, bestellingen en klanten uit een of meer shops. Updates komen binnen via webhooks.',
+          bol: 'Verkoop je producten op bol en haal de bestellingen binnen. Nieuwe bestellingen komen ongeveer elk kwartier binnen.',
           moneybird: 'Importeer contacten, verkoopfacturen, producten en inkoopfacturen naar WeldBooks.',
           picqer: 'Tweerichtingssynchronisatie van producten, voorraad, magazijnen, bestellingen, picklijsten en inkopen met Picqer WMS.',
           gmail: 'Verstuur e-mail vanuit workflows en start workflows wanneer er nieuwe mail binnenkomt.',
@@ -1373,6 +1374,32 @@ export const settings = {
         description: 'Importeer producten, orders en klanten uit een of meer Shopify-winkels.',
         overview:
           'Verbind een custom app met het Admin API-token en de API-secret. Na de eerste import pusht Shopify wijzigingen via webhooks. Je kunt meerdere shops verbinden; dezelfde SKU’s delen één product met een verkoopkanaal per shop.',
+      },
+      bol: {
+        title: 'bol',
+        description: 'Verkoop je producten op bol en verwerk de bestellingen in WeldSuite.',
+        overview: 'Koppel je bol-verkoopaccount met een Client ID en secret. Je vindt ze in het bol Seller Dashboard onder Instellingen > Diensten > API Instellingen. Publiceer producten op EAN met een eigen prijs vanaf het product in WeldCommerce; WeldSuite houdt de voorraad bij, haalt ongeveer elk kwartier bestellingen op en stuurt track-and-trace terug naar bol.',
+        pollHint: 'WeldSuite kijkt ongeveer elk kwartier op bol of er nieuwe bestellingen zijn.',
+        addAccount: 'Account toevoegen',
+        noAccounts: 'Nog geen bol-account gekoppeld.',
+        disconnectDescription: 'WeldSuite haalt geen bestellingen meer op en werkt de voorraad niet meer bij. Je aanbod blijft op bol staan: haal het daar weg, of eerst via de producten, als je het niet meer wilt verkopen.',
+        connectDescription: 'Vul de Client ID en secret uit het bol Seller Dashboard in: Instellingen > Diensten > API Instellingen.',
+        syncDescription: 'Kies wat je van bol importeert.',
+        delivery: {
+          label: 'Levertijd',
+          description: 'Zo staat het op bol bij elk aanbod van dit account.',
+          cutoffLabel: 'Bestellen vóór',
+          cutoffDescription: 'Bestellingen vóór dit tijdstip worden de volgende dag geleverd.',
+          cutoffOption: 'Vóór {time}',
+          options: {
+            '0-1': 'Volgende dag',
+            '1-2': '1–2 werkdagen',
+            '2-3': '2–3 werkdagen',
+            '3-5': '3–5 werkdagen',
+            '4-8': '4–8 werkdagen',
+            '1-8': '1–8 werkdagen',
+          },
+        },
       },
       moneybird: {
         title: 'Moneybird',
@@ -2997,6 +3024,9 @@ export const settings = {
         },
         modelPreference: 'Modelvoorkeur',
         useWorkspaceDefault: 'Werkruimte standaard gebruiken',
+        threadSummaries: 'Lange gesprekken samenvatten',
+        threadSummariesDescription:
+          'WeldMail maakt een AI-samenvatting als iemand een gesprek van vier of meer berichten opent, en een nieuwe na elk nieuw bericht. Iedereen in de mailbox ziet dezelfde samenvatting. Dit kost AI-tegoed.',
         cancel: 'Annuleren',
         save: 'Opslaan',
         messages: {
@@ -3111,7 +3141,7 @@ export const settings = {
       newNumber: {
         title: 'Nummer aanschaffen',
         subtitle: 'Zoek een nummer, registreer het waar het land dat vraagt en betaal',
-        backToNumbers: 'Telefoonnummers',
+        summaryTitle: 'Aankoopoverzicht',
         notConfigured: 'De telefoondienst moet eerst worden geactiveerd',
         restored: 'Welkom terug. Je aankoop staat nog zoals je hem achterliet.',
         steps: {
@@ -3140,11 +3170,10 @@ export const settings = {
           numberTypeLabel: 'Nummertype',
           cityLabel: 'Plaats',
           cityPlaceholder: 'Begin met typen, bijv. Amsterdam',
-          cityHint: 'Een lokaal nummer hoort bij een plaats. Kies de plaats waar je een nummer wilt.',
           cityTypeMore: 'Typ minstens twee letters',
           cityNoResults: 'Geen plaats gevonden',
-          cityNeeded: 'Kies een plaats voor een lokaal nummer',
-          searchButton: 'Nummers zoeken',
+          allCities: 'Alle plaatsen',
+          showMore: 'Meer tonen',
           searching: 'Beschikbare nummers zoeken...',
           searchFailed: 'Zoeken is niet gelukt. Probeer het opnieuw.',
           noGroups: 'Hier zijn geen nummers van dit type beschikbaar.',

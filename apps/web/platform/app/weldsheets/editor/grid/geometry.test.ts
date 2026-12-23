@@ -89,4 +89,13 @@ describe('grid geometry', () => {
     expect(hiddenMarkerAt(layout, s, col.pos + 40, 10)).toBeUndefined();
     expect(hiddenMarkerAt(layout, s, col.pos, 100)).toBeUndefined();
   });
+
+  it('has no mark for hidden columns scrolled under the frozen ones', () => {
+    const s = sheet();
+    s.freeze = { rows: 0, cols: 1 };
+    s.cols.setHidden(3, true);
+    expect(hiddenMarkers(computeLayout(s, 1000, 600, 0, 0), s)).toHaveLength(1);
+    // Column D's boundary has moved to just left of where the scrolled part starts.
+    expect(hiddenMarkers(computeLayout(s, 1000, 600, s.cols.offsetOf(4) - s.cols.offsetOf(1) + 5, 0), s)).toHaveLength(0);
+  });
 });

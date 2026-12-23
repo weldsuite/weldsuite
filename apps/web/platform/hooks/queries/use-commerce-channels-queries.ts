@@ -28,7 +28,7 @@ import { commerceOrderKeys } from '@/hooks/queries/use-commerce-orders-queries';
 // Types
 // ---------------------------------------------------------------------------
 
-export type ChannelType = 'storefront' | 'manual' | 'shopify' | 'woocommerce';
+export type ChannelType = 'storefront' | 'manual' | 'shopify' | 'woocommerce' | 'bol';
 export type ChannelAudience = 'b2c' | 'b2b';
 export type ChannelStatus = 'draft' | 'active' | 'archived';
 export type ChannelPaymentMethod = 'mollie' | 'invoice';

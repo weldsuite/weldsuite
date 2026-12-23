@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { act, fireEvent, render } from '@testing-library/react';
 import { newPresentation } from '@weldsuite/slides-engine';
 import type { TextMeasurer } from '@weldsuite/docs-engine';
 import { newTextBox, plainContent } from './model/shapes';
@@ -75,70 +74,40 @@ function setup() {
       <SlideCanvas controller={ctl} keyHooks={{ present: vi.fn() }} onFiles={vi.fn()} menuActions={{ replacePicture: vi.fn() }} />
     </EditorEnvContext.Provider>,
   );
-  return { ctl, id: id!, user: userEvent.setup() };
+  return { ctl, id: id! };
 }
 
-const toolbar = () => screen.queryByRole('toolbar', { name: 'Toolbar' });
 const pointer = (x: number, y: number) => ({ button: 0, buttons: 1, pointerId: 1, clientX: x, clientY: y });
 
-describe('SlideCanvas selection toolbar', () => {
-  it('floats over the selection, and goes when nothing is selected', () => {
+describe('SlideCanvas selection', () => {
+  it('clears the selection on a press on the empty slide', () => {
     const { ctl } = setup();
-    expect(toolbar()).toBeTruthy();
+    expect(ctl.selected).toHaveLength(1);
 
     // Empty slide, far from the text box.
     const frame = document.querySelector('[data-slot="slide-frame"]')!;
     fireEvent.pointerDown(frame, pointer(900, 500));
     fireEvent.pointerUp(frame, pointer(900, 500));
     expect(ctl.selected).toEqual([]);
-    expect(toolbar()).toBeNull();
   });
 
-  it('follows the text being typed in', () => {
+  it('shows no handles while the text is typed in', () => {
     const { ctl, id } = setup();
     act(() => ctl.startEditing(id));
     expect(ctl.editing?.owner).toBe(id);
-    // Over the box being typed in; no handles while typing, so no room kept for the rotate one.
-    expect(toolbar()).toBeTruthy();
     expect(document.querySelector('[data-handle]')).toBeNull();
   });
 
-  it('is not there in a read-only deck', () => {
-    const { ctl } = setup();
-    act(() => ctl.setReadOnly(true));
-    expect(toolbar()).toBeNull();
-  });
-
-  it("lets its menus work over the slide: a press on a menu item doesn't reach the slide", async () => {
-    const { ctl, id, user } = setup();
-    await user.click(screen.getByRole('button', { name: 'Font' }));
-    const georgia = await screen.findByRole('menuitemradio', { name: 'Georgia' });
-
-    // The menu is a portal outside the slide frame, but React bubbles its
-    // events through the frame. Pressed where the slide is empty, this used to
-    // clear the selection and close the menu before the font applied.
-    fireEvent.pointerDown(georgia, pointer(900, 500));
-    expect(ctl.selected).toEqual([id]);
-    expect(screen.getByRole('menu')).toBeTruthy();
-
-    fireEvent.click(georgia);
-    expect(ctl.textStyle().font).toBe('Georgia');
-  });
-
-  it('steps aside while a handle is dragged, and comes back after', () => {
+  it('resizes the selection with a handle', () => {
     const { ctl, id } = setup();
     const east = document.querySelector('[data-handle="e"]')!;
     const frame = document.querySelector('[data-slot="slide-frame"]')!;
 
     fireEvent.pointerDown(east, pointer(660, 230));
-    expect(toolbar()).toBeTruthy();
     fireEvent.pointerMove(frame, pointer(700, 230));
     expect(ctl.element(id)?.w).toBe(400);
-    expect(toolbar()).toBeNull();
     fireEvent.pointerMove(frame, pointer(720, 230));
-    expect(toolbar()).toBeNull();
-
     fireEvent.pointerUp(frame, pointer(720, 230));
-    expect(toolbar()).toBeTruthy();
+    expect(ctl.element(id)?.w).toBe(420);
   });
 });

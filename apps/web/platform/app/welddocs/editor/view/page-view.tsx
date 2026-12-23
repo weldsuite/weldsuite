@@ -51,6 +51,32 @@ export function pagesHeight(tops: readonly number[]): number {
   return tops[tops.length - 1]! + PAD_TOP;
 }
 
+/** The comment cards beside the pages: how wide they are, and how far from the page. */
+export const CARDS_WIDTH = 300;
+export const CARDS_GAP = 24;
+/** Space kept between the pages or the cards and the canvas's edges. */
+const EDGE = 16;
+
+/**
+ * Where things go across the canvas (the scrolled area) this wide, with the
+ * widest page `maxWidth` wide: the pages centred, or moved left as far as
+ * the comment cards on their right need (`cards`), as in Google Docs.
+ */
+export function canvasLayout(canvasWidth: number, maxWidth: number, cards: boolean) {
+  const span = Math.max(canvasWidth, maxWidth + 2 * EDGE);
+  const centred = Math.max(EDGE, (span - maxWidth) / 2);
+  const left = cards ? Math.max(EDGE, Math.min(centred, canvasWidth - maxWidth - CARDS_GAP - CARDS_WIDTH - EDGE)) : centred;
+  const shift = centred - left;
+  return {
+    /** Where a page this wide starts. */
+    pageLeft: (width: number) => Math.max(EDGE, (span - width) / 2 - shift),
+    /** Where the comment cards start. */
+    cardsLeft: left + maxWidth + CARDS_GAP,
+    /** How wide the content is, cards included (wider than the canvas scrolls sideways). */
+    width: cards ? left + maxWidth + CARDS_GAP + CARDS_WIDTH + EDGE : maxWidth + 2 * EDGE,
+  };
+}
+
 /** Focus is on nothing, or in a toolbar drop-down or popover (a menu, the table grid, the colours). */
 export function focusIsNowhereOrInPopup(): boolean {
   const active = document.activeElement;
@@ -105,7 +131,8 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
   const caretPage = controller.caretPage();
   if (!visible.includes(caretPage) && pages[caretPage]) visible.push(caretPage);
 
-  const pageLeft = (p: PageLayout) => Math.max(16, (Math.max(viewport.width, maxWidth + 32) - p.width * scale) / 2);
+  const canvas = canvasLayout(viewport.width, maxWidth, controller.cardsShown());
+  const pageLeft = (p: PageLayout) => canvas.pageLeft(p.width * scale);
 
   // Keep the caret in view after keyboard moves and edits.
   const caret = controller.caret();
@@ -288,7 +315,7 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
   const showLinkBubble = !!caretLink && !!caretPx && linkKey !== dismissedLink;
 
   return (
-    <div className="relative" style={{ height: totalHeight, width: Math.max(maxWidth + 32, 0) }} onKeyDownCapture={onKeyDownCapture}>
+    <div className="relative" style={{ height: totalHeight, width: Math.max(canvas.width, 0) }} onKeyDownCapture={onKeyDownCapture}>
       {visible.map((index) => {
         const page = pages[index]!;
         return (
@@ -346,6 +373,7 @@ export function PageView({ controller, scrollRef }: { controller: DocController;
           or the second click of a double click lands on it instead of the page. */}
       <textarea
         ref={inputRef}
+        data-doc-input=""
         aria-label={t.welddocs.title}
         aria-multiline
         autoCapitalize="off"

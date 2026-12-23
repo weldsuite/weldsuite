@@ -104,6 +104,17 @@ describe('PIVOT formulas', () => {
     expect(parsePivotFormula('SUM(A1:A3)')).toBeNull();
   });
 
+  it('shows nothing, not a zero, without fields or in an empty corner', () => {
+    const wb = new Workbook();
+    wb.sheets.push(new Sheet('d', 'Data'), new Sheet('p', 'Pivot'));
+    const e = new Engine(wb, { now: () => 0, random: () => 0.5, timezoneOffset: () => 0 });
+    applyOp(e, { type: 'setCells', sheetId: 'd', cells: DATA.flatMap((row, r) => row.map((v, c): CellPatch => [r, c, v === null ? null : { v }])) });
+    applyOp(e, { type: 'setCells', sheetId: 'p', cells: [[0, 0, { v: null, f: 'PIVOT(Data!A:E,"","","")' }]] });
+    expect(e.getValue('p', 0, 0) || '').toBe('');
+    applyOp(e, { type: 'setCells', sheetId: 'p', cells: [[0, 0, { v: null, f: 'PIVOT(Data!A:E,"Region","Year","SUM:Amount")' }]] });
+    expect(e.getValue('p', 0, 0)).not.toBe(0);
+  });
+
   it('spills, and follows its source as it changes and moves', () => {
     const wb = new Workbook();
     wb.sheets.push(new Sheet('d', 'Data'), new Sheet('p', 'Pivot'));

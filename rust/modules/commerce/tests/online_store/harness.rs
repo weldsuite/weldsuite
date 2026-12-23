@@ -162,6 +162,7 @@ impl Env {
             http: None,
             payments: weldsuite_commerce::PaymentsConfig::default(),
             online_store: self.config(),
+            keyring: weldsuite_db::Keyring::default(),
         };
         Staff {
             router: staff_router(

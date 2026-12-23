@@ -31,6 +31,22 @@ const ROUTES: &[(&str, &str, &str)] = &[
         "/products/prod_1/variants/pvr_1",
         "products:update",
     ),
+    ("GET", "/products/prod_1/marketplaces", "products:read"),
+    (
+        "PUT",
+        "/products/prod_1/marketplaces/con_1",
+        "products:update",
+    ),
+    (
+        "DELETE",
+        "/products/prod_1/marketplaces/con_1",
+        "products:update",
+    ),
+    (
+        "GET",
+        "/products/prod_1/marketplaces/con_1/status",
+        "products:read",
+    ),
     ("GET", "/products/prod_1/categories", "categories:read"),
     ("GET", "/categories", "categories:read"),
     ("POST", "/categories", "categories:create"),

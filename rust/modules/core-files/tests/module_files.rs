@@ -100,6 +100,7 @@ fn app(db: &PgPool) -> Router {
         storage: StorageState::default(),
         ai: None,
         master: None,
+        notifier: weldsuite_notifications::Notifier::default(),
     };
     let db = db.clone();
     Router::new()

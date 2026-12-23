@@ -40,8 +40,8 @@ use crate::lifecycle;
 use crate::participants::{self, Input};
 use crate::recording::{self, Outcome};
 use crate::sessions::{
-    CursorRow, avatars, before, build_participant, ensure_presets, leave_other_calls_later,
-    limit_of, may_join, page_and_count, page_of, write_mappings,
+    CursorRow, admits, avatars, before, build_participant, ensure_presets, leave_other_calls_later,
+    limit_of, may_join, member_email, page_and_count, page_of, takes_part, write_mappings,
 };
 use crate::table::{iso, js_instant, now_both, row_json, sql_timestamp};
 use crate::tables::MEETINGS;
@@ -134,7 +134,8 @@ where
 }
 
 /// `scopeFor(c)`: the organizer the caller is limited to, or none with
-/// `meetings:scope:all`.
+/// `meetings:scope:all`. It guards changes and recordings; reading a meeting
+/// also takes an invitation ([`Reader`], [`detail`]).
 fn scope(caller: &Caller) -> Option<String> {
     (!caller.can("meetings:scope:all")).then(|| caller.user_id.clone())
 }
@@ -187,9 +188,54 @@ async fn set_meeting(
 // GET /
 // ============================================================================
 
+/// A member who sees the meetings they organize or were invited to: the SQL
+/// form of [`takes_part`].
+struct Reader {
+    user_id: String,
+    /// Lowercase, empty when not known.
+    email: String,
+}
+
+impl Reader {
+    async fn of(caller: &Caller) -> Result<Self, DbErr> {
+        Ok(Self {
+            user_id: caller.user_id.clone(),
+            email: member_email(&caller.db, &caller.user_id).await?,
+        })
+    }
+
+    fn condition(&self) -> Condition {
+        use sea_orm::ExprTrait as _;
+        // An attendee whose `key` is `value`, walk-ins left out.
+        let invited = |attendees: Expr, key: &str, value: &str| {
+            Expr::expr(
+                Func::cust("jsonb_path_exists")
+                    .arg(attendees)
+                    .arg(
+                        Expr::val(format!(
+                            r#"$[*] ? (@.{key} == $value && !(@.source == "walk_in"))"#
+                        ))
+                        .cast_as("jsonpath"),
+                    )
+                    .arg(Expr::val(json!({ "value": value }))),
+            )
+        };
+        let attendees = || Expr::col((meetings::Entity, Meeting::Attendees));
+        let mut any = Condition::any()
+            .add(Meeting::OrganizerId.eq(&self.user_id))
+            .add(invited(attendees(), "userId", &self.user_id));
+        if !self.email.is_empty() {
+            // Stored addresses keep the case they were typed in.
+            let lowered = Expr::expr(Func::lower(attendees().cast_as("text"))).cast_as("jsonb");
+            any = any.add(invited(lowered, "email", &self.email));
+        }
+        any
+    }
+}
+
 /// The list's filter values, in the order the route pushes its conditions.
 struct Filters {
-    scope: Option<String>,
+    reader: Option<Reader>,
     search: Option<String>,
     statuses: Option<Vec<String>>,
     counterparty: Option<String>,
@@ -252,16 +298,14 @@ fn history_condition() -> Condition {
 }
 
 impl Filters {
-    /// The conditions in the route's order (`[live, scope, search, status,
+    /// The conditions in the route's order (`[live, reader, search, status,
     /// counterparty, person, upcoming, history, cursor]`), `None` where the
     /// query left one out.
     fn conditions(&self) -> Vec<Option<Condition>> {
         let one = |condition| Some(Condition::all().add(condition));
         vec![
             one(Meeting::DeletedAt.is_null()),
-            self.scope
-                .as_ref()
-                .and_then(|scope| one(Meeting::OrganizerId.eq(scope))),
+            self.reader.as_ref().map(Reader::condition),
             self.search
                 .as_ref()
                 .and_then(|search| one(Meeting::Title.like(search))),
@@ -323,8 +367,16 @@ async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response {
         },
         None => None,
     };
+    let reader = if scope(&caller).is_some() {
+        match Reader::of(&caller).await {
+            Ok(reader) => Some(reader),
+            Err(error) => return internal(&error, "Failed to list meetings"),
+        }
+    } else {
+        None
+    };
     let filters = Filters {
-        scope: scope(&caller),
+        reader,
         search: value("search").map(|s| format!("%{s}%")),
         statuses,
         counterparty: value("counterpartyId"),
@@ -512,7 +564,7 @@ async fn upcoming(caller: Caller, RawQuery(query): RawQuery) -> Response {
     }
 }
 
-/// The caller's live meetings (organized, or attended) starting between
+/// The caller's live meetings (organized, or invited to) starting between
 /// `from` and `to` (`toISOString()` texts), soonest first.
 async fn upcoming_rows(
     caller: &Caller,
@@ -520,7 +572,6 @@ async fn upcoming_rows(
     to: &str,
     limit: f64,
 ) -> Result<Vec<Value>, DbErr> {
-    use sea_orm::sea_query::extension::postgres::PgExpr;
     let rows = meetings::Entity::find()
         .filter(Meeting::DeletedAt.is_null())
         .filter(
@@ -528,14 +579,7 @@ async fn upcoming_rows(
                 .add(Meeting::Status.eq("scheduled"))
                 .add(Meeting::Status.eq("in_progress")),
         )
-        .filter(
-            Condition::any()
-                .add(Meeting::OrganizerId.eq(&caller.user_id))
-                .add(PgExpr::contains(
-                    Expr::col((meetings::Entity, Meeting::Attendees)),
-                    json!([{ "userId": caller.user_id }]),
-                )),
-        )
+        .filter(Reader::of(caller).await?.condition())
         .filter(Meeting::ScheduledStart.gte(sql_timestamp(from)?))
         .filter(Meeting::ScheduledStart.lte(sql_timestamp(to)?))
         .order_by_asc(Meeting::ScheduledStart)
@@ -1454,9 +1498,46 @@ async fn transcription_status_alias(caller: Caller, Path(id): Path<String>) -> R
 // CRUD
 // ============================================================================
 
+/// What only the people of a meeting see of it. The join code is among them:
+/// it opens the whole meeting (`join_code`).
+const INVITED_FIELDS: [&str; 6] = [
+    "description",
+    "attendees",
+    "joinCode",
+    "calendarEventId",
+    "tags",
+    "metadata",
+];
+
+/// The meeting as this member may read it: whole for its organizer and who
+/// was invited, without [`INVITED_FIELDS`] for who may join it all the same
+/// (what the room page needs), `None` for anyone else. `email` is lowercase.
+fn readable(mut meeting: Value, user_id: &str, email: &str) -> Option<Value> {
+    if takes_part(&meeting, user_id, email) {
+        return Some(meeting);
+    }
+    if !admits(&meeting, user_id, email) {
+        return None;
+    }
+    for field in INVITED_FIELDS {
+        meeting[field] = Value::Null;
+    }
+    Some(meeting)
+}
+
 async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
-    let scope = scope(&caller);
-    match live_meeting(&caller.db, &id, scope.as_deref()).await {
+    let found: Result<Option<Value>, DbErr> = async {
+        let Some(row) = live_meeting(&caller.db, &id, None).await? else {
+            return Ok(None);
+        };
+        if scope(&caller).is_none() {
+            return Ok(Some(row));
+        }
+        let email = member_email(&caller.db, &caller.user_id).await?;
+        Ok(readable(row, &caller.user_id, &email))
+    }
+    .await;
+    match found {
         Ok(Some(row)) => Data(row).into_response(),
         Ok(None) => ApiError::not_found("Meeting", Some(&id)).into_response(),
         Err(error) => internal(&error, "Failed to fetch meeting"),
@@ -2061,7 +2142,10 @@ mod tests {
     fn the_list_filters_read_as_the_worker_wrote_them() {
         let at = crate::table::sql_timestamp("2026-10-01T12:00:00.123Z").expect("at");
         let filters = Filters {
-            scope: Some("u1".into()),
+            reader: Some(Reader {
+                user_id: "u1".into(),
+                email: "u1@x.io".into(),
+            }),
             search: Some("%x%".into()),
             statuses: Some(vec!["scheduled".into(), "completed".into()]),
             counterparty: Some("cp1".into()),
@@ -2079,7 +2163,12 @@ mod tests {
             sql.split_once(" WHERE ").map(|(_, rest)| rest.to_owned())
         };
         let common = concat!(
-            r#""meetings"."deleted_at" IS NULL AND "meetings"."organizer_id" = 'u1' AND "#,
+            r#""meetings"."deleted_at" IS NULL AND ("meetings"."organizer_id" = 'u1' OR "#,
+            r#"jsonb_path_exists("meetings"."attendees", CAST('$[*] ? (@.userId == $value && "#,
+            r#"!(@.source == "walk_in"))' AS jsonpath), '{"value":"u1"}') OR "#,
+            r#"jsonb_path_exists(CAST(LOWER(CAST("meetings"."attendees" AS text)) AS jsonb), "#,
+            r#"CAST('$[*] ? (@.email == $value && !(@.source == "walk_in"))' AS jsonpath), "#,
+            r#"'{"value":"u1@x.io"}')) AND "#,
             r#""meetings"."title" LIKE '%x%' AND "meetings"."status" IN ('scheduled', 'completed') AND "#,
             r#""meetings"."attendees" @> '[{"counterpartyId":"cp1"}]' AND "#,
             r#"("meetings"."attendees" @> '[{"personId":"p1"}]' OR "meetings"."attendees" @> '[{"contactId":"p1"}]') AND "#,
@@ -2099,6 +2188,42 @@ mod tests {
         );
         // A `?cursor=` makes the count drop the last condition.
         assert_eq!(sql(count), Some(common.to_owned()));
+    }
+
+    #[test]
+    fn a_meeting_reads_whole_for_its_people_and_bare_for_who_may_join() {
+        let meeting = |access: &str| {
+            json!({
+                "id": "mtg1",
+                "title": "Sync",
+                "accessType": access,
+                "organizerId": "u_host",
+                "description": "Salaries",
+                "joinCode": "wm-aaa-bbb-ccc",
+                "attendees": [
+                    { "userId": "u_ann", "email": "ann@x.io" },
+                    { "userId": "", "email": "Bob@x.io" },
+                    { "userId": "u_walk", "email": "walk@x.io", "source": "walk_in" },
+                ],
+            })
+        };
+        for access in ["workspace", "anyone_with_link", "invited_only"] {
+            for (user, email) in [("u_host", ""), ("u_ann", ""), ("u_bob", "bob@x.io")] {
+                assert_eq!(
+                    readable(meeting(access), user, email),
+                    Some(meeting(access)),
+                    "{access} {user}"
+                );
+            }
+        }
+        for (user, email) in [("u_other", "other@x.io"), ("u_walk", "walk@x.io")] {
+            let bare = readable(meeting("workspace"), user, email).expect("may join");
+            assert_eq!(bare["title"], "Sync");
+            for field in INVITED_FIELDS {
+                assert_eq!(bare[field], Value::Null, "{field}");
+            }
+            assert_eq!(readable(meeting("invited_only"), user, email), None);
+        }
     }
 
     #[test]

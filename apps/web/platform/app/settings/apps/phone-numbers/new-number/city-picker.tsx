@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { ChevronsUpDown } from 'lucide-react';
 import type { CoverageCity } from '@weldsuite/app-api-client/schemas/phone-number-registration';
 import { Button } from '@weldsuite/ui/components/button';
@@ -11,9 +11,11 @@ import { useCoverageCities } from '@/hooks/queries/use-phone-number-registration
 interface CityPickerProps {
   country: string;
   value: CoverageCity | null;
-  onChange: (city: CoverageCity) => void;
+  /** `null` when the person goes back to any city; only with `anyLabel`. */
+  onChange: (city: CoverageCity | null) => void;
   label?: string;
-  hint?: string;
+  /** Makes the city optional: the first choice, shown while none is picked ("All cities"). */
+  anyLabel?: string;
   invalid?: boolean;
 }
 
@@ -29,14 +31,20 @@ function searchPrompt(query: string, isFetching: boolean, t: { cityTypeMore: str
 }
 
 /** A city of the carrier's coverage, searched by name as the person types. */
-export function CityPicker({ country, value, onChange, label, hint, invalid }: Readonly<CityPickerProps>) {
+export function CityPicker({ country, value, onChange, label, anyLabel, invalid }: Readonly<CityPickerProps>) {
   const t = getTranslations('settings').phoneNumbers.newNumber.search;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const hintId = useId();
   const { data: cities = [], isFetching } = useCoverageCities(country, query, open);
 
   const prompt = searchPrompt(query, isFetching, t);
+
+  const choose = (city: CoverageCity | null) => {
+    onChange(city);
+    setOpen(false);
+    // Opened again, the picker starts over instead of at the last search.
+    setQuery('');
+  };
 
   return (
     <div className="space-y-2">
@@ -49,10 +57,9 @@ export function CityPicker({ country, value, onChange, label, hint, invalid }: R
             role="combobox"
             aria-expanded={open}
             aria-invalid={invalid || undefined}
-            aria-describedby={hint ? hintId : undefined}
             className="w-full justify-between font-normal"
           >
-            {value ? cityLabel(value) : t.cityPlaceholder}
+            {value ? cityLabel(value) : (anyLabel ?? t.cityPlaceholder)}
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
           </Button>
         </PopoverTrigger>
@@ -63,14 +70,19 @@ export function CityPicker({ country, value, onChange, label, hint, invalid }: R
             <CommandList>
               <CommandEmpty>{prompt}</CommandEmpty>
               <CommandGroup>
+                {anyLabel && query.trim() === '' ? (
+                  <CommandItem
+                    value="any"
+                    onSelect={() => choose(null)}
+                  >
+                    {anyLabel}
+                  </CommandItem>
+                ) : null}
                 {cities.map((city) => (
                   <CommandItem
                     key={city.id}
                     value={city.id}
-                    onSelect={() => {
-                      onChange(city);
-                      setOpen(false);
-                    }}
+                    onSelect={() => choose(city)}
                   >
                     {city.name}
                     {city.areaName ? <span className="ml-2 text-xs text-muted-foreground">{city.areaName}</span> : null}
@@ -81,11 +93,6 @@ export function CityPicker({ country, value, onChange, label, hint, invalid }: R
           </Command>
         </PopoverContent>
       </Popover>
-      {hint ? (
-        <p id={hintId} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
     </div>
   );
 }

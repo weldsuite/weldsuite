@@ -14,6 +14,8 @@ weldsuite-auth = { workspace = true }
 weldsuite-books-domain = { workspace = true }
 weldsuite-catalogs = { workspace = true }
 weldsuite-commerce-domain = { workspace = true }
+# The marketplace accounts (bol) and what is sent to them.
+weldsuite-connect-domain = { workspace = true }
 weldsuite-core-domain = { workspace = true }
 # Shop domains on Kubernetes: cert-manager certificates and ingresses (storefronts plan).
 weldsuite-custom-domains = { workspace = true }
@@ -44,6 +46,7 @@ unicode-normalization = { workspace = true }
 url = { workspace = true }
 
 [dev-dependencies]
+weldsuite-connect-domain = { workspace = true, features = ["testing"] }
 tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
 tower = { workspace = true }
 

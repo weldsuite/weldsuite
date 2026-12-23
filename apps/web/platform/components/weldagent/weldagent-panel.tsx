@@ -23,6 +23,7 @@ import { getTranslations } from '@/lib/i18n';
 import { usePathname } from '@/lib/router';
 import { cn } from '@/lib/utils';
 import { useWeldAgentChat, type ChatMessage } from '@/hooks/queries/use-ai-chat';
+import { runsHere } from '@/app/agents/components/agent-state';
 import { useAgents } from '@/hooks/queries/use-agent-queries';
 import { useBetaAppCodes } from '@/hooks/queries/use-settings-queries';
 import { BetaBadge } from '@/components/layout/beta-badge';
@@ -103,7 +104,8 @@ export function WeldAgentPanel({
 }: Readonly<WeldAgentPanelProps>) {
   const t = getTranslations('common').ai.chat;
   const pathname = usePathname();
-  const { data: agents = [], isSuccess: agentsLoaded } = useAgents();
+  const { data: allAgents, isSuccess: agentsLoaded } = useAgents();
+  const agents = useMemo(() => (allAgents ?? []).filter(runsHere), [allAgents]);
   const { data: betaAppCodes } = useBetaAppCodes();
   // The agent and the conversation outlive the panel: it unmounts on close and
   // remounts on another module's page.

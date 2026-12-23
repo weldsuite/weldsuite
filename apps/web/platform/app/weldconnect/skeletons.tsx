@@ -2,6 +2,7 @@ import {
   ChartSkeleton,
   DetailHeaderSkeleton,
   KpiGridSkeleton,
+  ListSkeleton,
   PageHeaderSkeleton,
   ScreenSkeleton,
   SectionCardSkeleton,
@@ -21,25 +22,37 @@ import { Skeleton } from '@weldsuite/ui/components/skeleton';
 /** The centred, padded column most WeldConnect pages use (`container mx-auto max-w-[1600px]`). */
 const PAGE_COLUMN = 'container mx-auto max-w-[1600px] space-y-4 p-4 md:space-y-8 md:p-8';
 
-/** Dashboard (`/weldconnect`): title, the execution chart, four shortcut tiles, then recent activity. */
+/**
+ * Dashboard (`/weldconnect`), laid out like the WeldBooks dashboard's: the period button in the
+ * toolbar, the headline figure over the chart, the four figures, then the recent runs.
+ */
 export function ConnectDashboardSkeleton() {
   return (
-    <ScreenSkeleton className={PAGE_COLUMN}>
-      <Skeleton className="h-9 w-48" />
-      <SectionCardSkeleton action>
-        <ChartSkeleton height={220} />
-      </SectionCardSkeleton>
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-        {['a', 'b', 'c', 'd'].map((key) => (
-          <div key={key} className="flex items-center gap-3 rounded-lg border bg-card p-3">
-            <Skeleton className="size-7 shrink-0" />
+    <ScreenSkeleton className="h-full">
+      <ToolbarSkeleton filters={1} search={false} create={false} />
+      <div className="mx-auto w-full max-w-7xl space-y-14 overflow-hidden px-3 pt-8 pb-6 md:px-4 md:pt-16">
+        <div className="space-y-6">
+          <div className="space-y-2">
             <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-9 w-24" />
+            <Skeleton className="h-3 w-32" />
           </div>
-        ))}
+          <ChartSkeleton variant="block" height={200} />
+        </div>
+        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+          {['a', 'b', 'c', 'd'].map((slot) => (
+            <div key={slot} className="space-y-2">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-7 w-12" />
+              <Skeleton className="h-3 w-24" />
+            </div>
+          ))}
+        </div>
+        <div className="space-y-3">
+          <Skeleton className="h-4 w-28" />
+          <ListSkeleton rows={5} lines={1} avatar={false} meta={false} className="rounded-lg border [&>*:last-child]:border-b-0" />
+        </div>
       </div>
-      <SectionCardSkeleton>
-        <TableSkeleton columns={3} rows={5} className="-mx-4" />
-      </SectionCardSkeleton>
     </ScreenSkeleton>
   );
 }

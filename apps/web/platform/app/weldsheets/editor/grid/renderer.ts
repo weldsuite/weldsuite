@@ -1,10 +1,10 @@
-import { colToLetters, formatValue, isError, type BorderSide, type CellStyle, type Chart, type Range, type Scalar, type Sheet } from '@weldsuite/sheets-engine';
-import { CHART_HANDLES, chartClip, chartRect, handleCenter, HANDLE_RADIUS } from '../charts/chart-geometry';
+import { colToLetters, fitGeneral, formatValue, isError, type BorderSide, type CellStyle, type Chart, type Range, type Scalar, type Sheet } from '@weldsuite/sheets-engine';
+import { CHART_HANDLES, chartClip, chartFrameClip, chartRect, handleCenter, HANDLE_RADIUS } from '../charts/chart-geometry';
 import { drawChart, type ChartPaint } from '../charts/draw-chart';
 import type { SheetController } from '../model/sheet-controller';
 import { primaryRange, type Selection } from '../model/selection';
 import { colLeft, hiddenMarkers, panes, rangeRect, rowTop, type GridLayout, type Rect, type Segment } from './geometry';
-import type { GridTheme } from './theme';
+import { defaultTextColor, isBlack, ownTextColor, type GridTheme } from './theme';
 
 const DEFAULT_FONT_FAMILY = 'Arial';
 const DEFAULT_FONT_PT = 10;
@@ -12,7 +12,7 @@ const CELL_PADDING = 4;
 /** How far left of the viewport to look for text that overflows into it. */
 const OVERFLOW_LOOKBEHIND = 30;
 
-type HAlign = 'left' | 'center' | 'right';
+export type HAlign = 'left' | 'center' | 'right';
 
 /** A formula reference to outline while a formula is being edited. */
 export interface RefHighlight {
@@ -86,6 +86,8 @@ export function renderGrid(ctx: CanvasRenderingContext2D, state: RenderState): v
       withClip(ctx, clip, () => drawPane(ctx, state, rows, cols));
     }
   }
+  // Over the cells, but under the selection, its handle and the charts.
+  drawFreezeLines(ctx, state);
   for (const clip of panes(layout)) {
     withClip(ctx, clip, () => {
       drawFilterButtons(ctx, state);
@@ -97,9 +99,10 @@ export function renderGrid(ctx: CanvasRenderingContext2D, state: RenderState): v
       drawDropRange(ctx, state);
     });
   }
+  drawFillHandle(ctx, state);
   drawCharts(ctx, state);
-  drawFreezeLines(ctx, state);
   drawHeaders(ctx, state);
+  drawChartFrame(ctx, state);
   drawDimDrop(ctx, state);
   drawFillHint(ctx, state);
 }
@@ -137,8 +140,9 @@ function drawPane(ctx: CanvasRenderingContext2D, state: RenderState, rows: Segme
   if (rows.length === 0 || cols.length === 0) return;
   const sheet = state.controller.sheet;
   if (sheet.dataTables.length) drawTableBands(ctx, state, rows, cols);
-  drawFills(ctx, state, rows, cols);
+  // Fills go over the gridlines, as in every spreadsheet.
   if (sheet.props.gridlines !== false) drawGridlines(ctx, state.theme, rows, cols);
+  drawFills(ctx, state, rows, cols);
   const merges = visibleMerges(sheet, rows, cols);
   for (const m of merges) drawMergeBackground(ctx, state, m);
   drawTexts(ctx, state, rows, cols);
@@ -222,13 +226,18 @@ function cellStyle(state: RenderState, row: number, col: number): CellStyle | un
   return conditional ? { ...style, ...conditional } : style;
 }
 
+/** Cell fills, on whole pixels so each covers its own gridlines; a merged cell's is drawn as one (`drawMergeBackground`). */
 function drawFills(ctx: CanvasRenderingContext2D, state: RenderState, rows: Segment[], cols: Segment[]): void {
+  const sheet = state.controller.sheet;
   for (const r of rows) {
+    const top = Math.round(r.start);
+    const height = Math.round(r.start + r.size) - top;
     for (const c of cols) {
       const fill = cellStyle(state, r.index, c.index)?.fill;
-      if (!fill) continue;
+      if (!fill || (sheet.merges.length && sheet.mergeAt(r.index, c.index))) continue;
+      const left = Math.round(c.start);
       ctx.fillStyle = fill;
-      ctx.fillRect(c.start, r.start, c.size, r.size);
+      ctx.fillRect(left, top, Math.round(c.start + c.size) - left, height);
     }
   }
 }
@@ -265,8 +274,11 @@ function visibleMerges(sheet: Sheet, rows: Segment[], cols: Segment[]): Range[] 
 
 function drawMergeBackground(ctx: CanvasRenderingContext2D, state: RenderState, m: Range): void {
   const rect = rangeRect(state.layout, state.controller.sheet, m);
-  ctx.fillStyle = cellStyle(state, m.r1, m.c1)?.fill ?? state.theme.cellBackground;
-  ctx.fillRect(rect.x, rect.y, rect.w - 1, rect.h - 1);
+  const fill = cellStyle(state, m.r1, m.c1)?.fill;
+  // Without a fill the gridlines on its right and bottom edge stay.
+  const edge = fill ? 0 : 1;
+  ctx.fillStyle = fill ?? state.theme.cellBackground;
+  ctx.fillRect(rect.x, rect.y, rect.w - edge, rect.h - edge);
 }
 
 function drawTexts(ctx: CanvasRenderingContext2D, state: RenderState, rows: Segment[], cols: Segment[]): void {
@@ -295,7 +307,8 @@ function drawOverflowFromLeft(ctx: CanvasRenderingContext2D, state: RenderState,
   }
 }
 
-function horizontalAlign(style: CellStyle | undefined, value: Scalar): HAlign {
+/** Where a cell's text goes: as set, else by its value (numbers right, booleans and errors centred, text left). */
+export function horizontalAlign(style: CellStyle | undefined, value: Scalar): HAlign {
   if (style?.hAlign === 'center' || style?.hAlign === 'right' || style?.hAlign === 'left') return style.hAlign;
   if (typeof value === 'number') return 'right';
   if (typeof value === 'boolean' || isError(value)) return 'center';
@@ -306,14 +319,15 @@ function drawCellText(ctx: CanvasRenderingContext2D, state: RenderState, row: nu
   const editing = state.editing;
   if (editing && editing.row === row && editing.col === col) return;
   const value = state.controller.engine.getValue(state.controller.sheet.id, row, col);
-  const rect = drawValidationDecor(ctx, state, row, col, cell, value);
-  if (!rect || value === null) return;
+  const decorated = drawValidationDecor(ctx, state, row, col, cell, value);
+  if (!decorated || value === null) return;
+  const rect = besideFilterButton(state, row, merge?.c2 ?? col, cell, decorated);
   const style = cellStyle(state, row, col);
   const display = state.controller.displayText(row, col);
   if (!display.text) return;
 
   ctx.font = fontFor(style);
-  ctx.fillStyle = display.color ?? style?.color ?? defaultTextColor(style?.fill, state.theme);
+  ctx.fillStyle = ownTextColor(display.color ?? style?.color, style?.fill, state.theme.dark) ?? defaultTextColor(style?.fill, state.theme);
   const align = horizontalAlign(style, value);
   const indent = (style?.indent ?? 0) * 9;
 
@@ -327,9 +341,20 @@ function drawCellText(ctx: CanvasRenderingContext2D, state: RenderState, row: nu
   let clip = rect;
   if (width + CELL_PADDING * 2 + indent > rect.w) {
     if (typeof value === 'number') {
-      text = '#'.repeat(Math.max(1, Math.floor((rect.w - CELL_PADDING * 2) / ctx.measureText('#').width)));
-    } else if (style?.wrap !== 'clip' && !merge) {
-      clip = overflowRect(state, row, col, rect, align, width + CELL_PADDING * 2 + indent);
+      const room = rect.w - CELL_PADDING * 2 - indent;
+      // Without a number format of its own, a number drops decimals to fit; one that still doesn't shows as ###.
+      text =
+        fitGeneral(value, style?.numFmt, state.controller.options.locale, (s) => ctx.measureText(s).width <= room) ??
+        '#'.repeat(Math.max(1, Math.floor(room / ctx.measureText('#').width)));
+    } else if (style?.wrap !== 'clip' && !merge && rect === cell) {
+      // Beside a dropdown arrow or a filter button (less room than the cell has) text stops there instead.
+      const over = overflowRect(state, row, col, rect, align, width + CELL_PADDING * 2 + indent);
+      clip = over.rect;
+      if (state.controller.sheet.props.gridlines !== false) {
+        ctx.save();
+        clearGridlines(ctx, state, row, over.crossed, rect);
+        ctx.restore();
+      }
     }
   }
   const y = textBaseline(rect, style);
@@ -340,13 +365,25 @@ function drawCellText(ctx: CanvasRenderingContext2D, state: RenderState, row: nu
   });
 }
 
-/** Text without a colour of its own: dark on a light fill in dark mode, where the theme's text is light. */
-function defaultTextColor(fill: string | undefined, theme: GridTheme): string {
-  const hex = fill && /^#([0-9a-f]{6})$/i.exec(fill)?.[1];
-  if (!theme.dark || !hex) return theme.text;
-  const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-  const luminance = (0.299 * r! + 0.587 * g! + 0.114 * b!) / 255;
-  return luminance > 0.6 ? '#202124' : theme.text;
+/** Takes away the gridlines text runs over: the right edge of each column in `cols` (their cells are empty). */
+function clearGridlines(ctx: CanvasRenderingContext2D, state: RenderState, row: number, cols: { col: number; right: number }[], rect: Rect): void {
+  const top = Math.round(rect.y);
+  const height = Math.round(rect.y + rect.h) - 1 - top;
+  const tables = state.controller.sheet.dataTables;
+  for (const { col, right } of cols) {
+    const x = Math.round(right) - 1;
+    const fills = [state.theme.cellBackground];
+    for (const { range } of tables) {
+      const band = col >= range.c1 && col <= range.c2 ? tableRowFill(state.theme, range, row) : null;
+      if (band) fills.push(band);
+    }
+    const own = cellStyle(state, row, col)?.fill;
+    if (own) fills.push(own);
+    for (const fill of fills) {
+      ctx.fillStyle = fill;
+      ctx.fillRect(x, top, 1, height);
+    }
+  }
 }
 
 const CHECKBOX_SIZE = 14;
@@ -362,6 +399,18 @@ export function checkboxRect(cell: Rect): Rect {
 /** Where a list cell's dropdown arrow is (right edge), for drawing and for clicks. */
 export function dropdownRect(cell: Rect): Rect {
   return { x: cell.x + cell.w - DROPDOWN_WIDTH - 1, y: cell.y, w: DROPDOWN_WIDTH, h: cell.h };
+}
+
+/** The part of a cell its text may use next to the filter button, when it has one. */
+function besideFilterButton(state: RenderState, row: number, col: number, cell: Rect, rect: Rect): Rect {
+  if (!hasFilterButton(state.controller.sheet, row, col)) return rect;
+  return { ...rect, w: Math.max(0, Math.min(rect.x + rect.w, filterButtonRect(cell).x) - rect.x) };
+}
+
+/** Whether a cell is in the header row of the sheet's filter, where its button is. */
+export function hasFilterButton(sheet: Sheet, row: number, col: number): boolean {
+  const range = sheet.filter?.range;
+  return !!range && row === range.r1 && col >= range.c1 && col <= range.c2;
 }
 
 /** Where the filter button of a header cell is (right edge). */
@@ -383,7 +432,7 @@ function drawValidationDecor(ctx: CanvasRenderingContext2D, state: RenderState, 
   }
   let rect = cell;
   if (rule.dropdown && (rule.criteria.type === 'list' || rule.criteria.type === 'listRange')) {
-    drawDropdownArrow(ctx, state, cell);
+    drawDropdownArrow(ctx, state, cell, cellStyle(state, row, col));
     rect = { ...cell, w: Math.max(0, cell.w - DROPDOWN_WIDTH) };
   }
   return rect;
@@ -411,11 +460,17 @@ function drawCheckbox(ctx: CanvasRenderingContext2D, state: RenderState, cell: R
   ctx.restore();
 }
 
-function drawDropdownArrow(ctx: CanvasRenderingContext2D, state: RenderState, cell: Rect): void {
+/** The middle of a list cell's arrow: beside its text, which in a tall row is at the bottom (or where it is aligned). */
+export function dropdownArrowCenter(cell: Rect, style: CellStyle | undefined): [number, number] {
   const r = dropdownRect(cell);
-  const cx = r.x + r.w / 2;
-  const cy = r.y + r.h / 2;
-  ctx.fillStyle = state.theme.headerText;
+  const px = ((style?.fontSize ?? DEFAULT_FONT_PT) * 4) / 3;
+  return [r.x + r.w / 2, textBaseline(cell, style) - px * 0.35];
+}
+
+function drawDropdownArrow(ctx: CanvasRenderingContext2D, state: RenderState, cell: Rect, style: CellStyle | undefined): void {
+  const [cx, cy] = dropdownArrowCenter(cell, style);
+  // On a coloured cell the arrow is as dark or light as the text there.
+  ctx.fillStyle = style?.fill ? defaultTextColor(style.fill, state.theme) : state.theme.headerText;
   ctx.beginPath();
   ctx.moveTo(cx - 4, cy - 2);
   ctx.lineTo(cx + 4, cy - 2);
@@ -524,11 +579,13 @@ function alignedX(ctx: CanvasRenderingContext2D, text: string, rect: Rect, align
   return rect.x + CELL_PADDING + indent;
 }
 
-function textBaseline(rect: Rect, style: CellStyle | undefined): number {
+/** The baseline of one line of text in a cell (the cell editor puts its text there too). */
+export function textBaseline(rect: Pick<Rect, 'y' | 'h'>, style: CellStyle | undefined): number {
   const px = ((style?.fontSize ?? DEFAULT_FONT_PT) * 4) / 3;
   if (style?.vAlign === 'top') return rect.y + CELL_PADDING + px * 0.85;
   if (style?.vAlign === 'middle') return rect.y + rect.h / 2 + px * 0.35;
-  return rect.y + rect.h - CELL_PADDING - 1;
+  // Large text hangs further below its baseline than the padding has room for.
+  return rect.y + rect.h - Math.max(CELL_PADDING, px * 0.22) - 1;
 }
 
 /** Underline and strikethrough, which canvas text has no setting for. */
@@ -549,18 +606,35 @@ function decorate(ctx: CanvasRenderingContext2D, style: CellStyle | undefined, x
   ctx.stroke();
 }
 
-/** Text spills over empty neighbours in the direction it is aligned, as in Excel. */
-function overflowRect(state: RenderState, row: number, col: number, rect: Rect, align: string, needed: number): Rect {
+/**
+ * Text spills over empty neighbours in the direction it is aligned, as in
+ * Excel: the space it gets, and the columns whose right edge it crosses.
+ */
+function overflowRect(
+  state: RenderState,
+  row: number,
+  col: number,
+  rect: Rect,
+  align: string,
+  needed: number,
+): { rect: Rect; crossed: { col: number; right: number }[] } {
   const sheet = state.controller.sheet;
   const engine = state.controller.engine;
   const free = (c: number) => c >= 0 && c < sheet.colCount && engine.getValue(sheet.id, row, c) === null && !sheet.mergeAt(row, c);
   let left = rect.x;
   let right = rect.x + rect.w;
+  const crossed: { col: number; right: number }[] = [];
   const grow = (dir: 1 | -1) => {
     let c = col + dir;
     while (right - left < needed && free(c)) {
-      if (dir > 0) right += sheet.cols.sizeOf(c);
-      else left -= sheet.cols.sizeOf(c);
+      const size = sheet.cols.sizeOf(c);
+      if (dir > 0) {
+        if (size > 0) crossed.push({ col: c - 1, right });
+        right += size;
+      } else {
+        if (size > 0) crossed.push({ col: c, right: left });
+        left -= size;
+      }
       c += dir;
     }
   };
@@ -570,19 +644,13 @@ function overflowRect(state: RenderState, row: number, col: number, rect: Rect, 
     grow(1);
     grow(-1);
   }
-  return { x: left, y: rect.y, w: right - left, h: rect.h };
+  return { rect: { x: left, y: rect.y, w: right - left, h: rect.h }, crossed };
 }
 
 function drawWrapped(ctx: CanvasRenderingContext2D, text: string, rect: Rect, align: HAlign, style: CellStyle | undefined): void {
-  const px = ((style?.fontSize ?? DEFAULT_FONT_PT) * 4) / 3;
-  const lineHeight = px * 1.25;
   const lines = wrapLines(ctx, text, rect.w - CELL_PADDING * 2);
-  const total = lines.length * lineHeight;
-  let y = rect.y + CELL_PADDING + px * 0.85;
-  if (style?.vAlign !== 'top') {
-    const offset = style?.vAlign === 'middle' ? (rect.h - total) / 2 : rect.h - total - CELL_PADDING;
-    y = rect.y + Math.max(CELL_PADDING, offset) + px * 0.85;
-  }
+  const { px, lineHeight, top } = wrappedBox(rect.h, lines.length, style);
+  let y = rect.y + top + px * 0.85;
   withClip(ctx, { x: rect.x, y: rect.y, w: rect.w - 1, h: rect.h - 1 }, () => {
     for (const line of lines) {
       ctx.fillText(line, alignedX(ctx, line, rect, align, 0), y);
@@ -591,22 +659,69 @@ function drawWrapped(ctx: CanvasRenderingContext2D, text: string, rect: Rect, al
   });
 }
 
-export function wrapLines(ctx: { measureText(t: string): { width: number } }, text: string, width: number): string[] {
+/** The font size, line height and top of `lines` lines of wrapped text in a cell `height` tall (the cell editor puts its text there too). */
+export function wrappedBox(height: number, lines: number, style: CellStyle | undefined): { px: number; lineHeight: number; top: number } {
+  const px = ((style?.fontSize ?? DEFAULT_FONT_PT) * 4) / 3;
+  const lineHeight = px * 1.25;
+  if (style?.vAlign === 'top') return { px, lineHeight, top: CELL_PADDING };
+  const spare = height - lines * lineHeight;
+  return { px, lineHeight, top: Math.max(CELL_PADDING, style?.vAlign === 'middle' ? spare / 2 : spare - CELL_PADDING) };
+}
+
+interface TextMeasurer {
+  measureText(t: string): { width: number };
+}
+
+/** Text broken into lines of at most `width`: at spaces, and inside a word that is wider than a line itself (a link). */
+export function wrapLines(ctx: TextMeasurer, text: string, width: number): string[] {
+  const fits = (t: string) => ctx.measureText(t).width <= width;
+  return text.split('\n').flatMap((paragraph) => wrapParagraph(paragraph, fits));
+}
+
+function wrapParagraph(paragraph: string, fits: (t: string) => boolean): string[] {
   const out: string[] = [];
-  for (const paragraph of text.split('\n')) {
-    let line = '';
-    for (const word of paragraph.split(' ')) {
-      const candidate = line ? `${line} ${word}` : word;
-      if (line && ctx.measureText(candidate).width > width) {
-        out.push(line);
-        line = word;
-      } else {
-        line = candidate;
-      }
+  let line = '';
+  for (const word of paragraph.split(' ')) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (fits(candidate)) {
+      line = candidate;
+      continue;
     }
-    out.push(line);
+    if (line) out.push(line);
+    const pieces = breakWord(word, fits);
+    line = pieces.pop()!;
+    out.push(...pieces);
   }
+  out.push(line);
   return out;
+}
+
+/** A word in pieces that each fit on a line: the word itself when it does. */
+function breakWord(word: string, fits: (t: string) => boolean): string[] {
+  const pieces: string[] = [];
+  let rest = word;
+  while (rest.length > 1 && !fits(rest)) {
+    const at = breakAt(rest, fits);
+    if (at >= rest.length) break;
+    pieces.push(rest.slice(0, at));
+    rest = rest.slice(at);
+  }
+  pieces.push(rest);
+  return pieces;
+}
+
+/** How many characters of a too wide word fit on a line: one at least, and never half of a pair (an emoji). */
+function breakAt(word: string, fits: (t: string) => boolean): number {
+  let lo = 1;
+  let hi = word.length - 1;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (fits(word.slice(0, mid))) lo = mid;
+    else hi = mid - 1;
+  }
+  const splitsPair = /[\uD800-\uDBFF]/.test(word[lo - 1]!) && /[\uDC00-\uDFFF]/.test(word[lo] ?? '');
+  if (!splitsPair) return lo;
+  return lo > 1 ? lo - 1 : lo + 1;
 }
 
 const BORDER_WIDTH: Record<BorderSide['style'], number> = { thin: 1, dashed: 1, dotted: 1, medium: 2, thick: 3, double: 3 };
@@ -621,17 +736,27 @@ const BORDER_DASH: Record<BorderSide['style'], number[]> = {
 
 function drawBorders(ctx: CanvasRenderingContext2D, state: RenderState, rows: Segment[], cols: Segment[]): void {
   for (const r of rows) {
-    for (const c of cols) {
-      const style = cellStyle(state, r.index, c.index);
-      if (!style || !(style.borderTop || style.borderRight || style.borderBottom || style.borderLeft)) continue;
-      const { start: x, size: w } = c;
-      const { start: y, size: h } = r;
-      strokeSide(ctx, state, style.borderTop, x, y, x + w, y);
-      strokeSide(ctx, state, style.borderBottom, x, y + h, x + w, y + h);
-      strokeSide(ctx, state, style.borderLeft, x, y, x, y + h);
-      strokeSide(ctx, state, style.borderRight, x + w, y, x + w, y + h);
-    }
+    for (const c of cols) drawCellBorders(ctx, state, r, c);
   }
+}
+
+function drawCellBorders(ctx: CanvasRenderingContext2D, state: RenderState, r: Segment, c: Segment): void {
+  const style = cellStyle(state, r.index, c.index);
+  if (!style || !(style.borderTop || style.borderRight || style.borderBottom || style.borderLeft)) return;
+  const sheet = state.controller.sheet;
+  const { start: x, size: w } = c;
+  const { start: y, size: h } = r;
+  const sides = outerSides(sheet.merges.length ? sheet.mergeAt(r.index, c.index) : undefined, r.index, c.index);
+  if (sides.top) strokeSide(ctx, state, style.borderTop, x, y, x + w, y);
+  if (sides.bottom) strokeSide(ctx, state, style.borderBottom, x, y + h, x + w, y + h);
+  if (sides.left) strokeSide(ctx, state, style.borderLeft, x, y, x, y + h);
+  if (sides.right) strokeSide(ctx, state, style.borderRight, x + w, y, x + w, y + h);
+}
+
+/** The sides of a cell that can carry a border: all of them, or in a merged cell only those on its outline. */
+export function outerSides(merge: Range | undefined, row: number, col: number): { top: boolean; right: boolean; bottom: boolean; left: boolean } {
+  if (!merge) return { top: true, right: true, bottom: true, left: true };
+  return { top: row === merge.r1, right: col === merge.c2, bottom: row === merge.r2, left: col === merge.c1 };
 }
 
 /** A border's colour; the default (none, or black) is the theme's text colour, so it shows on a dark background. */
@@ -639,11 +764,6 @@ export function borderColor(color: string | undefined, theme: GridTheme): string
   if (!color) return theme.text;
   if (theme.dark && isBlack(color)) return theme.text;
   return color;
-}
-
-function isBlack(color: string): boolean {
-  const c = color.trim().toLowerCase().replace(/\s+/g, '');
-  return c === 'black' || c === '#000' || c === '#000000' || c === 'rgb(0,0,0)';
 }
 
 function strokeSide(ctx: CanvasRenderingContext2D, state: RenderState, side: BorderSide | undefined, x1: number, y1: number, x2: number, y2: number): void {
@@ -690,14 +810,22 @@ function drawSelection(ctx: CanvasRenderingContext2D, state: RenderState): void 
   }
   ctx.lineWidth = 2;
   ctx.strokeRect(activeRect.x, activeRect.y, activeRect.w - 1, activeRect.h - 1);
-  // Fill handle on a single range, while it can be dragged.
+}
+
+/** The fill handle on a single range, while it can be dragged. Drawn past the edge of its pane, so it stays whole against a freeze line. */
+function drawFillHandle(ctx: CanvasRenderingContext2D, state: RenderState): void {
+  const { layout, theme, selection } = state;
   if (state.controller.readOnly || state.editing || selection.ranges.length !== 1) return;
-  const primary = rangeRect(layout, sheet, primaryRange(selection));
-  const [hx, hy] = fillHandleCenter(primary);
-  ctx.fillStyle = theme.cellBackground;
-  ctx.fillRect(hx - 4, hy - 4, 8, 8);
-  ctx.fillStyle = theme.selectionBorder;
-  ctx.fillRect(hx - 3, hy - 3, 6, 6);
+  const range = primaryRange(selection);
+  const [hx, hy] = fillHandleCenter(rangeRect(layout, state.controller.sheet, range));
+  const x = layout.rowHeaderWidth + (range.c2 < layout.frozenCols ? 0 : layout.frozenWidth);
+  const y = layout.colHeaderHeight + (range.r2 < layout.frozenRows ? 0 : layout.frozenHeight);
+  withClip(ctx, { x, y, w: Math.max(0, layout.width - x), h: Math.max(0, layout.height - y) }, () => {
+    ctx.fillStyle = theme.cellBackground;
+    ctx.fillRect(hx - 4, hy - 4, 8, 8);
+    ctx.fillStyle = theme.selectionBorder;
+    ctx.fillRect(hx - 3, hy - 3, 6, 6);
+  });
 }
 
 /** The middle of the fill handle on a range's rectangle (its bottom-right corner). */
@@ -829,31 +957,44 @@ function drawCharts(ctx: CanvasRenderingContext2D, state: RenderState): void {
     const rect = chartRect(layout, sheet, chart);
     const clip = chartClip(layout, chart);
     if (rect.x > clip.x + clip.w || rect.y > clip.y + clip.h || rect.x + rect.w < clip.x || rect.y + rect.h < clip.y) continue;
-    withClip(ctx, clip, () => {
-      drawChart(ctx, rect, chart, controller.chartData(stored), paint);
-      if (controller.selectedChart === chart.id) drawChartFrame(ctx, rect, theme);
-    });
+    withClip(ctx, clip, () => drawChart(ctx, rect, chart, controller.chartData(stored), paint));
   }
 }
 
-function drawChartFrame(ctx: CanvasRenderingContext2D, rect: Rect, theme: GridTheme): void {
-  ctx.strokeStyle = theme.selectionBorder;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
-  ctx.fillStyle = theme.cellBackground;
-  ctx.lineWidth = 1.5;
-  for (const handle of CHART_HANDLES) {
-    const [x, y] = handleCenter(rect, handle);
-    ctx.fillRect(x - HANDLE_RADIUS, y - HANDLE_RADIUS, HANDLE_RADIUS * 2, HANDLE_RADIUS * 2);
-    ctx.strokeRect(x - HANDLE_RADIUS, y - HANDLE_RADIUS, HANDLE_RADIUS * 2, HANDLE_RADIUS * 2);
-  }
+/** The picked chart's frame and handles, over the headers: on a chart against them, the handles stay whole. */
+function drawChartFrame(ctx: CanvasRenderingContext2D, state: RenderState): void {
+  const { layout, controller, theme } = state;
+  const stored = controller.sheet.charts.find((c) => c.id === controller.selectedChart);
+  if (!stored) return;
+  const chart = state.chartPreview?.id === stored.id ? state.chartPreview : stored;
+  const rect = chartRect(layout, controller.sheet, chart);
+  withClip(ctx, chartFrameClip(layout, rect, chart), () => {
+    ctx.strokeStyle = theme.selectionBorder;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+    ctx.fillStyle = theme.cellBackground;
+    ctx.lineWidth = 1.5;
+    for (const handle of CHART_HANDLES) {
+      const [x, y] = handleCenter(rect, handle);
+      ctx.fillRect(x - HANDLE_RADIUS, y - HANDLE_RADIUS, HANDLE_RADIUS * 2, HANDLE_RADIUS * 2);
+      ctx.strokeRect(x - HANDLE_RADIUS, y - HANDLE_RADIUS, HANDLE_RADIUS * 2, HANDLE_RADIUS * 2);
+    }
+  });
 }
 
+/** The lines under frozen rows and beside frozen columns, as far as the cells go (not through the add-rows bar). */
 function drawFreezeLines(ctx: CanvasRenderingContext2D, state: RenderState): void {
   const { layout, theme } = state;
+  const sheet = state.controller.sheet;
   ctx.fillStyle = theme.freezeLine;
-  if (layout.frozenRows > 0) ctx.fillRect(0, layout.colHeaderHeight + layout.frozenHeight - 2, layout.width, 3);
-  if (layout.frozenCols > 0) ctx.fillRect(layout.rowHeaderWidth + layout.frozenWidth - 2, 0, 3, layout.height);
+  if (layout.frozenRows > 0) {
+    const right = Math.min(layout.width, colLeft(layout, sheet, sheet.colCount));
+    ctx.fillRect(0, layout.colHeaderHeight + layout.frozenHeight - 2, right, 3);
+  }
+  if (layout.frozenCols > 0) {
+    const bottom = Math.min(layout.height, rowTop(layout, sheet, sheet.rowCount));
+    ctx.fillRect(layout.rowHeaderWidth + layout.frozenWidth - 2, 0, 3, bottom);
+  }
 }
 
 function drawHeaders(ctx: CanvasRenderingContext2D, state: RenderState): void {

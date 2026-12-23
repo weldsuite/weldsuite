@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
+import { Input } from '@weldsuite/ui/components/input';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { useFileUpload } from '@/hooks/use-file-upload';
 import { useI18n } from '@/lib/i18n/provider';
@@ -24,6 +25,7 @@ export function ImageDialog({ controller, onClose }: { controller: DocController
   const { uploadFile, isUploading } = useFileUpload({ folder: 'welddocs', maxFileSize: MAX_IMAGE_BYTES, allowedTypes: IMAGE_TYPES });
   const fileInput = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState('');
+  const urlId = useId();
   const [busy, setBusy] = useState(false);
 
   const insert = async (src: string) => {
@@ -83,9 +85,11 @@ export function ImageDialog({ controller, onClose }: { controller: DocController
               else toast.error(ti.invalidUrl);
             }}
           >
-            <span className="text-xs font-medium text-muted-foreground">{ti.byUrl}</span>
+            <label htmlFor={urlId} className="text-xs font-medium text-muted-foreground">
+              {ti.byUrl}
+            </label>
             <div className="flex gap-2">
-              <input value={url} placeholder="https://" onChange={(e) => setUrl(e.target.value)} className="h-8 min-w-0 flex-1 rounded border bg-background px-2" />
+              <Input id={urlId} inputMode="url" value={url} placeholder="https://" onChange={(e) => setUrl(e.target.value)} className="h-8 min-w-0 flex-1" />
               <Button type="submit" size="sm" disabled={busy || !url.trim()}>
                 {ti.insert}
               </Button>

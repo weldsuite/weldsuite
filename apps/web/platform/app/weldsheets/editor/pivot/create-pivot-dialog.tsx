@@ -71,7 +71,7 @@ export function CreatePivotDialog({ controller, onClose }: { controller: SheetCo
           </div>
         </div>
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             {tp.cancel}
           </Button>
           <Button onClick={create}>{tp.createButton}</Button>

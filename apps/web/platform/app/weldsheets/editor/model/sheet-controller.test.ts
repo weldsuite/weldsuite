@@ -809,6 +809,23 @@ describe('freezing through a merged cell', () => {
   });
 });
 
+describe('values a merge throws away', () => {
+  it('are told before merging, and there are none in an empty block or one that is merged', () => {
+    const { ctl } = make();
+    const range = { r1: 20, c1: 0, r2: 20, c2: 2 };
+    ctl.select({ ranges: [range], active: { row: 20, col: 0 }, anchor: { row: 20, col: 0 } });
+    expect(ctl.mergeLosesValues).toBe(false);
+    ctl.setInput(20, 0, 'Kept');
+    expect(ctl.mergeLosesValues).toBe(false);
+    ctl.setInput(20, 2, 'Lost');
+    expect(ctl.mergeLosesValues).toBe(true);
+    ctl.toggleMerge();
+    expect(value(ctl, 20, 0)).toBe('Kept');
+    expect(value(ctl, 20, 2)).toBeNull();
+    expect(ctl.mergeLosesValues).toBe(false);
+  });
+});
+
 describe('merged cells and moving around them', () => {
   const merge = (ctl: SheetController, r: { r1: number; c1: number; r2: number; c2: number }) => {
     ctl.select({ ranges: [r], active: { row: r.r1, col: r.c1 }, anchor: { row: r.r1, col: r.c1 } });
