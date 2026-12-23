@@ -241,7 +241,7 @@ async fn scenario(db: &PgPool) {
     let elsewhere = message(db, &other, None).await;
     let call = generate_id("chcall");
     sqlx::query(
-        "insert into chat_calls (id, channel_id, type, initiator_id) values ($1, $2, 'audio', $3)",
+        "insert into chat_calls (id, channel_id, initiator_id, initiator_name) values ($1, $2, $3, 'Someone')",
     )
     .bind(&call)
     .bind(&opened)
