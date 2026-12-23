@@ -34,7 +34,7 @@ paths:
   /api/meetings:
     get:
       operationId: listMeetings
-      summary: Meetings, newest first. `view=upcoming` is what is still to come or running, `view=history` what is over.
+      summary: Meetings the member organizes or is invited to (every meeting for an admin), newest first. `view=upcoming` is what is still to come or running, `view=history` what is over.
       parameters:
         - name: view
           in: query
@@ -131,7 +131,7 @@ paths:
   /api/meetings/{meetingId}:
     get:
       operationId: getMeeting
-      summary: One meeting.
+      summary: One meeting. For a member who may join it but wasn't invited, `description`, `attendees` and `joinCode` are null; 404 when they may not join.
       parameters:
         - $ref: '#/components/parameters/MeetingId'
       responses:

@@ -897,6 +897,50 @@ async fn waiting_for_the_host(contract: &Contract, host: &Router, guest: &Router
     assert_eq!(locked.status, 403);
 }
 
+/// What a member who organizes nothing reads. Not invited to the invited-only
+/// meeting: a 404 for it. Invited (the address is stored with a capital): the
+/// whole meeting, in their list too. A meeting any member may join reads
+/// without what only its people see, and is in no list of theirs.
+async fn reads_as(contract: &Contract, member: &Router, invited: bool) {
+    let invited_only = [("meetingId", "mt_oc_inv")];
+    if invited {
+        let read = contract
+            .success(member, "getMeeting", &invited_only, &[], None)
+            .await;
+        assert_eq!(read["data"]["joinCode"], "wm-oct-inv-fff", "{read}");
+    } else {
+        let refused = contract
+            .failure(member, "getMeeting", &invited_only, None)
+            .await;
+        assert_eq!(refused.status, 404);
+    }
+    let open = contract
+        .success(
+            member,
+            "getMeeting",
+            &[("meetingId", "mt_oc_wait")],
+            &[],
+            None,
+        )
+        .await;
+    assert_eq!(open["data"]["title"], "Waiting room", "{open}");
+    assert!(open["data"]["joinCode"].is_null(), "{open}");
+    assert!(open["data"]["attendees"].is_null(), "{open}");
+
+    let list = contract
+        .success(member, "listMeetings", &[], &[("limit", "100")], None)
+        .await;
+    let listed = |id: &str| {
+        list["data"]
+            .as_array()
+            .expect("meetings")
+            .iter()
+            .any(|meeting| meeting["id"] == id)
+    };
+    assert_eq!(listed("mt_oc_inv"), invited, "{list}");
+    assert!(!listed("mt_oc_wait"), "{list}");
+}
+
 /// "Who can join" on invited only: a member who isn't invited can't look the
 /// meeting up by its code, join it or start it, whatever their role and though
 /// their address is on the list as a walk-in; the organizer can, and so can
@@ -929,6 +973,7 @@ async fn invited_only(contract: &Contract, host: &Router, guest: &Router, admin:
             assert_eq!(body["error"]["code"], "INVITE_ONLY", "{body}");
         }
     }
+    reads_as(contract, guest, false).await;
     let organizer = contract
         .success(
             host,
@@ -962,6 +1007,7 @@ async fn invited_only(contract: &Contract, host: &Router, guest: &Router, admin:
         )
         .await;
     assert_eq!(found["data"]["attendees"][0]["userId"], "", "{found}");
+    reads_as(contract, guest, true).await;
     let invited = contract
         .success(
             guest,
