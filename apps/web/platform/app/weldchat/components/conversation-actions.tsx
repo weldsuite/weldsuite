@@ -117,6 +117,25 @@ function withLiveChannel(target: GroupSettingsTarget, live: ReadonlyArray<{ id: 
 }
 
 /**
+ * Archive or Unarchive for a record chat. It looks at the user's own archive,
+ * not at one an owner set for everyone, which this action can't undo.
+ */
+function recordArchiveAction(
+  entry: ConversationEntry,
+  t: (key: string) => string,
+  setArchived: (isArchived: boolean) => void,
+): ConversationAction {
+  const isArchived = !!entry.source.isArchivedForMe;
+  return {
+    key: isArchived ? 'unarchive' : 'archive',
+    label: t(isArchived ? 'sweep.weldchat.sidebar.unarchive' : 'sweep.weldchat.sidebar.archive'),
+    icon: isArchived ? ArchiveRestore : Archive,
+    separatorBefore: true,
+    onSelect: () => setArchived(!isArchived),
+  };
+}
+
+/**
  * What can be done to a conversation, and the dialogs that do it: the actions
  * of the conversation list's rows, its New menu and its section chips. Lives
  * in the WeldChat layout, so the command palette's "New channel" / "New
@@ -212,17 +231,12 @@ export function ConversationActionsProvider({ children }: Readonly<{ children: R
                       { onError: () => toast.error(st('sweep.weldchat.recordChats.unfollowFailed')) },
                     ),
                 },
-                {
-                  key: entry.isArchived ? 'unarchive' : 'archive',
-                  label: st(entry.isArchived ? 'sweep.weldchat.sidebar.unarchive' : 'sweep.weldchat.sidebar.archive'),
-                  icon: entry.isArchived ? ArchiveRestore : Archive,
-                  separatorBefore: true,
-                  onSelect: () =>
-                    setRecordChatArchived(
-                      { entityType: recordType, entityId, channelId: entry.id, isArchived: !entry.isArchived },
-                      { onError: () => toast.error(st('sweep.weldchat.recordChats.archiveFailed')) },
-                    ),
-                },
+                recordArchiveAction(entry, st, (isArchived) =>
+                  setRecordChatArchived(
+                    { entityType: recordType, entityId, channelId: entry.id, isArchived },
+                    { onError: () => toast.error(st('sweep.weldchat.recordChats.archiveFailed')) },
+                  ),
+                ),
               ]
             : [];
         return [mute, ...record];

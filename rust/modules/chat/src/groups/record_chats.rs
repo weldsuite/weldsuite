@@ -21,8 +21,7 @@ use sea_orm::{
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::{
-    CHAT_CHANNEL_ARCHIVED, CHAT_CHANNEL_CREATED, CHAT_CHANNEL_JOINED, CHAT_CHANNEL_LEFT,
-    CHAT_CHANNEL_UPDATED,
+    CHAT_CHANNEL_CREATED, CHAT_CHANNEL_JOINED, CHAT_CHANNEL_LEFT, CHAT_CHANNEL_UPDATED,
 };
 use weldsuite_chat_domain::Can;
 use weldsuite_chat_domain::agents::{agent_viewer_for, inaccessible_agent_ids};
@@ -40,8 +39,8 @@ use weldsuite_schema::tenant::{
 use crate::ChatState;
 use crate::access::{Caller, ChatError, ChatResult, answer, validate, validate_query};
 use crate::followers::{
-    add_followers, announce_new_followers, default_followers_who_may_open, remove_follower,
-    set_followed_channels_muted,
+    add_followers, announce_new_followers, default_followers_who_may_open, is_archived_for,
+    remove_follower, set_archived_for, set_followed_channels_muted,
 };
 use crate::polls::read_poll;
 use crate::post::{PostError, PostInput, post_chat_message};
@@ -701,6 +700,7 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
             .into_iter()
             .map(|row| {
                 let id = row["id"].as_str().unwrap_or_default().to_owned();
+                let archived_for_me = is_archived_for(&row, &caller.user_id);
                 let mut fields = match row {
                     Value::Object(map) => map,
                     _ => Map::new(),
@@ -719,6 +719,7 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
                     "unreadCount".to_owned(),
                     json!(unread.get(&id).copied().unwrap_or(0)),
                 );
+                fields.insert("isArchivedForMe".to_owned(), json!(archived_for_me));
                 Value::Object(fields)
             })
             .collect();
@@ -1278,6 +1279,10 @@ async fn unfollow(
     let result = async {
         if let Some(channel) = find_entity_channel(&caller, &entity_type, &entity_id).await? {
             let id = channel["id"].as_str().unwrap_or_default().to_owned();
+            if is_archived_for(&channel, &caller.user_id) {
+                // Following it again later brings it back into the list.
+                set_archived_for(&caller.db, &id, &caller.user_id, false).await?;
+            }
             if remove_follower(&caller.db, &id, &caller.user_id).await? {
                 Caller::realtime(&state)
                     .member(&id, &caller.user_id, "left")
@@ -1291,9 +1296,11 @@ async fn unfollow(
     answer(result, "Failed to unfollow entity channel")
 }
 
-/// `PATCH /:entityType/:entityId/archive` `{ isArchived }`: archive or
-/// unarchive a record's chat. Channel-wide, like a DM's archive: anyone who
-/// may see the record may do it, and the chat and its messages stay.
+/// `PATCH /:entityType/:entityId/archive` `{ isArchived }`: the caller
+/// archives or unarchives a record's chat for themselves. It is a personal
+/// setting like mute, so whoever may see the record may use it: the others
+/// keep the chat in their lists, and everyone can still post in it. Closing
+/// the chat for everyone is `PATCH /channels/:id`, for its owners and admins.
 async fn archive(
     State(state): State<ChatState>,
     caller: Caller,
@@ -1317,25 +1324,15 @@ async fn archive(
         "Failed to unarchive entity channel"
     };
     let result = async {
-        resolve_access(&caller, &entity_type, &entity_id).await?;
-        let Some(channel) = find_entity_channel(&caller, &entity_type, &entity_id).await? else {
+        let provider = resolve_access(&caller, &entity_type, &entity_id).await?;
+        let Some(channel) = find_entity_channel(&caller, provider.type_name(), &entity_id).await?
+        else {
             return Err(ChatError::not_found("Channel", None));
         };
         let id = channel["id"].as_str().unwrap_or_default().to_owned();
-        channels::Entity::update_many()
-            .col_expr(channels::Column::IsArchived, Expr::value(archived))
-            .col_expr(channels::Column::UpdatedAt, Expr::value(utc_now()))
-            .filter(channels::Column::Id.eq(&id))
-            .filter(channels::Column::Type.eq("entity"))
-            .exec(&orm(&caller.db))
-            .await?;
-        let event = if archived {
-            CHAT_CHANNEL_ARCHIVED
-        } else {
-            CHAT_CHANNEL_UPDATED
-        };
-        caller.publish(&state, event, &id, &json!({ "id": id }));
-        Ok(Data(json!({ "id": id, "isArchived": archived })).into_response())
+        set_archived_for(&caller.db, &id, &caller.user_id, archived).await?;
+        caller.publish(&state, CHAT_CHANNEL_UPDATED, &id, &json!({ "id": id }));
+        Ok(Data(json!({ "id": id, "isArchivedForMe": archived })).into_response())
     }
     .await;
     answer(result, fallback)

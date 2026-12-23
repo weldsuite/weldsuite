@@ -43,6 +43,7 @@ export interface ConversationEntry {
   unread: boolean;
   mentionCount: number;
   isMuted: boolean;
+  /** Archived for everyone, or a record chat the user archived for themselves. */
   isArchived: boolean;
   /** A private channel (shown with a lock). */
   isPrivate: boolean;
@@ -91,7 +92,7 @@ function common(ch: ChatChannel): Pick<
     unread: hasUnreadMessages(ch),
     mentionCount: ch.unreadMentionCount ?? 0,
     isMuted: !!ch.isMuted,
-    isArchived: !!ch.isArchived,
+    isArchived: !!ch.isArchived || !!ch.isArchivedForMe,
     source: ch,
   };
 }

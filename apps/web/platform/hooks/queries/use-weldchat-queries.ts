@@ -127,7 +127,10 @@ export interface ChatChannel {
   description?: string | null;
   icon?: string | null;
   memberCount?: number;
+  /** Archived for everyone: nobody can post in it. */
   isArchived?: boolean;
+  /** A record chat the user archived for themselves only; posting still works. */
+  isArchivedForMe?: boolean;
   isMuted?: boolean;
   isPrivate?: boolean;
   voiceCallsEnabled?: boolean;
@@ -1306,7 +1309,7 @@ interface ChannelCacheSnapshot {
 async function patchChannelInCaches(
   queryClient: QueryClient,
   channelId: string,
-  patch: Pick<ChatChannel, 'isMuted' | 'isArchived'>,
+  patch: Pick<ChatChannel, 'isMuted' | 'isArchived' | 'isArchivedForMe'>,
 ): Promise<ChannelCacheSnapshot> {
   const channelsKey = weldchatKeys.channels();
   const dmsKey = weldchatKeys.dms();
@@ -1681,10 +1684,10 @@ export interface RecordChatArchiveInput {
 }
 
 /**
- * Archive or unarchive a record's chat
+ * Archive or unarchive a record's chat for the current user
  * (`PATCH /api/chat-entity-channels/:entityType/:entityId/archive`). Unlike
- * `PATCH /channels/:id`, anyone who may see the record may do this, not only
- * the chat's owners and admins.
+ * `PATCH /channels/:id { isArchived }`, it changes nothing for the others who
+ * follow the chat, and everyone can still post in it.
  */
 export function useSetRecordChatArchived() {
   const queryClient = useQueryClient();
@@ -1697,11 +1700,12 @@ export function useSetRecordChatArchived() {
         { isArchived },
       );
     },
-    onMutate: ({ channelId, isArchived }) => patchChannelInCaches(queryClient, channelId, { isArchived }),
+    onMutate: ({ channelId, isArchived }) =>
+      patchChannelInCaches(queryClient, channelId, { isArchivedForMe: isArchived }),
     onError: (_err, { channelId }, snapshot) => restoreChannelCaches(queryClient, channelId, snapshot),
     onSettled: (_data, _err, { channelId }) => {
-      queryClient.invalidateQueries({ queryKey: weldchatKeys.recordChats() });
-      queryClient.invalidateQueries({ queryKey: weldchatKeys.channelDetail(channelId) });
+      void queryClient.invalidateQueries({ queryKey: weldchatKeys.recordChats() });
+      void queryClient.invalidateQueries({ queryKey: weldchatKeys.channelDetail(channelId) });
     },
   });
 }
