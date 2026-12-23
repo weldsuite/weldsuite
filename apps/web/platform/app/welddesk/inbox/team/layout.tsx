@@ -25,7 +25,7 @@ export default function TeamInboxLayout({ teamId, children }: Readonly<TeamInbox
   React.useEffect(() => {
     getToken().then(token => {
       if (token) setAccessToken(token);
-    });
+    }).catch(() => undefined);
   }, [getToken]);
 
   const isDetailSelected = useIsDetailSelected(`/welddesk/inbox/team/${teamId}`);
