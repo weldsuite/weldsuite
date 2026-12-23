@@ -169,6 +169,8 @@ pub(crate) async fn write_charge(
         package_id: None,
         auto_top_up: top_up.auto.then_some(true),
         domain: None,
+        hold: None,
+        numbers: Vec::new(),
     };
     Ok(ChargeRow::create(&state.master, workspace_id, top_up.key, &meta).await?)
 }

@@ -3,6 +3,9 @@ export const serverStrings = {
   date: '{d} de {month} de {y}',
   inboxes: 'Bandejas de WeldReach',
   inboxRestOfMonth: 'Bandeja de WeldReach, resto del mes',
+  phoneNumber: 'Número de teléfono {number}',
+  phoneNumberRestOfMonth: 'Número de teléfono {number}, resto del mes',
+  phoneNumberSetup: 'Número de teléfono {number}, alta única',
   domain: {
     registration: 'Registro de dominio: {domain} (1 año)',
     renewal: 'Renovación de dominio: {domain} (1 año)',

@@ -16,7 +16,11 @@
 //! says when the workspace will be deleted; a cancelled trial gets no
 //! reminder, and that email when it ends. And staff moving a paying
 //! workspace to another plan at a price of their own (ADR BILL-021): now,
-//! nothing charged, the renewal charging their price.
+//! nothing charged, the renewal charging their price. And phone numbers on
+//! the plan's charge (ADR CALL-014): charged when bought and invoiced once
+//! delivered, refunded when they can't be ordered, billed on each anchor and,
+//! when credits stop paying them, between anchors, and pulled back when the
+//! plan ends unpaid.
 
 #![allow(
     clippy::disallowed_methods,
@@ -40,9 +44,10 @@ use weldsuite_core_billing::trial;
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
     BillingState, InboxCharge, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice, Language,
-    Line, LineKind, MovedAccount, Settled, TopUpRequest, Treatment, TrialMail, TrialMailKind,
-    UsageMail, WalletMail, WalletMailKind, charge_inbox_added, inbox_line, quote_top_up,
-    settle_payment,
+    Line, LineKind, MovedAccount, NumberAdded, NumberCharge, NumberPayer, Settled, TopUpRequest,
+    Treatment, TrialMail, TrialMailKind, UsageMail, WalletMail, WalletMailKind, charge_inbox_added,
+    charge_number_added, inbox_line, number_billing, number_delivered, plan_pays_numbers,
+    quote_top_up, refund_number, settle_payment,
 };
 use weldsuite_db::OrmConn;
 use weldsuite_ports::{
@@ -372,6 +377,12 @@ async fn clear(master: &PgPool, workspace_id: &str) {
     ] {
         exec(master, sql, &[workspace_id]).await;
     }
+    exec(
+        master,
+        "delete from phone_number_registry where clerk_org_id in ($1, $2)",
+        &[workspace_id, ORG],
+    )
+    .await;
 }
 
 /// Business (€25 per seat per month) and Free.
@@ -2096,5 +2107,329 @@ async fn staff_move_a_paying_workspace_to_their_own_price() {
     );
     assert_eq!(account(&master).await["unit_amount"], 1900, "it stays");
 
+    reset(&master, &tenant).await;
+}
+
+/// A bought number in the master registry: €3.10 a month, paid until
+/// `paid_until`.
+async fn own_number(master: &PgPool, id: &str, phone: &str, paid_until: OffsetDateTime) {
+    sqlx::query(
+        "insert into phone_number_registry (phone_number, clerk_org_id, voip_phone_number_id,
+             is_active, provider, country_code, number_type, monthly_price_tokens, paid_until)
+         values ($1, $2, $3, true, 'didww', 'NL', 'local', 310, $4)",
+    )
+    .bind(phone)
+    .bind(ORG)
+    .bind(id)
+    .bind(weldsuite_db::utc_timestamp(paid_until))
+    .execute(master)
+    .await
+    .expect("number");
+}
+
+async fn paid_until(master: &PgPool, id: &str) -> String {
+    sqlx::query_scalar(
+        "select to_char(paid_until, 'YYYY-MM-DD\"T\"HH24:MI:SS')
+         from phone_number_registry where voip_phone_number_id = $1",
+    )
+    .bind(id)
+    .fetch_one(master)
+    .await
+    .expect("paid until")
+}
+
+fn number<'a>(id: &'a str, name: &'a str, setup: i64) -> NumberAdded<'a> {
+    NumberAdded {
+        workspace_id: WS,
+        user_id: Some("user_billingdb"),
+        number_id: id,
+        name,
+        monthly: 310,
+        setup,
+    }
+}
+
+/// The code a purchase was refused with.
+fn refused(result: Result<NumberCharge, BillingError>) -> String {
+    match result {
+        Err(BillingError::Api(error)) => error.code().to_owned(),
+        other => panic!("not refused: {other:?}"),
+    }
+}
+
+/// A paid Business plan of 3 seats from `t0`, on card.
+async fn subscribe(
+    state: &BillingState,
+    master: &PgPool,
+    tenant: &PgPool,
+    mollie: &FakeMollie,
+    t0: OffsetDateTime,
+) {
+    let actor = Actor {
+        workspace_id: WS.to_owned(),
+        user_id: Some("user_billingdb".to_owned()),
+        tenant: Some(tenant.clone()),
+    };
+    let input = CheckoutInput {
+        plan_id: PLAN.to_owned(),
+        seats: 3,
+        cycle: Cycle::Monthly,
+        success_url: None,
+        cancel_url: None,
+    };
+    engine::checkout(state, master, None, &actor, &input, t0)
+        .await
+        .expect("checkout");
+    assert_eq!(
+        pay(state, mollie, "tr_billingdb1", t0).await,
+        Settled::Activated
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::too_many_lines)] // one number after another, on one plan
+async fn a_phone_number_is_charged_when_bought_and_invoiced_when_delivered() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    reset(&master, &tenant).await;
+    seed(&master, &tenant).await;
+    let mollie = Arc::new(FakeMollie::default());
+    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    let invoices = || issuer.issued.lock().expect("lock").len();
+    let payments = || mollie.created.lock().expect("lock").len();
+    let last_payment = || format!("tr_billingdb{}", payments());
+
+    // 1. Without a paid plan nothing is sold, and nothing is asked of Mollie.
+    let t0 = datetime!(2026-11-14 10:00:00 UTC);
+    assert_eq!(
+        refused(charge_number_added(&state, &number("vpn_1", "+31200000001", 0), t0).await),
+        "PAID_PLAN_REQUIRED"
+    );
+    assert_eq!(payments(), 0);
+    subscribe(&state, &master, &tenant, &mollie, t0).await;
+
+    // 2. Ten days in: 20 of the 30 days, €3.10 × 20/30 = €2.07, and €1.00
+    // setup, + 21% = €3.71. The quote says the same before VAT.
+    let t1 = datetime!(2026-11-24 09:00:00 UTC);
+    let quote = number_billing(&state, WS, t1).await.expect("quote");
+    assert_eq!(quote.payer, NumberPayer::Plan);
+    assert_eq!(quote.first_charge(310, 100, t1), Some(307));
+    let bought = number("vpn_1", "+31200000001", 100);
+    let charged = charge_number_added(&state, &bought, t1).await;
+    assert!(
+        matches!(charged, Ok(NumberCharge::Charged { .. })),
+        "{charged:?}"
+    );
+    let payment = mollie.last_created();
+    assert_eq!(payment["sequenceType"], "recurring");
+    assert_eq!(payment["amount"]["value"], "3.71");
+    // The same purchase again is the same charge.
+    let sent = payments();
+    assert!(charge_number_added(&state, &bought, t1).await.is_ok());
+    assert_eq!(payments(), sent);
+
+    // 3. Paid, but not delivered yet: no invoice, the hourly job included.
+    assert_eq!(invoices(), 1, "the plan's");
+    run_renewals(&state, t1).await;
+    assert_eq!(invoices(), 1, "not before the carrier delivers");
+    let until = datetime!(2026-12-14 10:00:00 UTC);
+    assert_eq!(
+        number_delivered(&state, WS, "vpn_1")
+            .await
+            .expect("delivered"),
+        Some(until)
+    );
+    assert_eq!(invoices(), 2);
+    let lines = issuer.issued.lock().expect("lock")[1].charge.lines.clone();
+    assert_eq!(
+        lines.iter().map(|line| line.amount).collect::<Vec<_>>(),
+        [207, 100]
+    );
+    // Told twice, invoiced once. A delivered number is no longer refunded.
+    assert!(number_delivered(&state, WS, "vpn_1").await.is_ok());
+    assert!(refund_number(&state, WS, "vpn_1").await.expect("no refund"));
+    assert_eq!(invoices(), 2);
+    assert_eq!(mollie.refunds.lock().expect("lock").len(), 0);
+
+    // 4. The carrier refuses the next one: all of it goes back, once, and it
+    // is never invoiced.
+    charge_number_added(&state, &number("vpn_2", "+31200000002", 0), t1)
+        .await
+        .expect("charged");
+    let refused_payment = last_payment();
+    assert!(refund_number(&state, WS, "vpn_2").await.expect("refunded"));
+    assert!(refund_number(&state, WS, "vpn_2").await.expect("refunded"));
+    let refunds = mollie.refunds_of(&refused_payment);
+    assert_eq!(refunds.len(), 1);
+    assert_eq!(refunds[0]["amount"]["value"], "2.50", "€2.07 + 21%");
+    run_renewals(&state, t1).await;
+    assert_eq!(invoices(), 2);
+
+    // 5. A direct debit still under way when the carrier refuses: refunded
+    // once the money is in.
+    *mollie.recurring_status.lock().expect("lock") = "pending".to_owned();
+    charge_number_added(&state, &number("vpn_3", "+31200000003", 0), t1)
+        .await
+        .expect("granted while it clears");
+    let debit = last_payment();
+    assert!(refund_number(&state, WS, "vpn_3").await.expect("marked"));
+    assert_eq!(mollie.refunds_of(&debit).len(), 0);
+    pay(&state, &mollie, &debit, t1).await;
+    assert_eq!(mollie.refunds_of(&debit).len(), 1);
+
+    // 6. A payment refused at once: no number, and the plan isn't past due.
+    *mollie.recurring_status.lock().expect("lock") = "failed".to_owned();
+    assert_eq!(
+        refused(charge_number_added(&state, &number("vpn_4", "+31200000004", 0), t1).await),
+        "PAYMENT_FAILED"
+    );
+    assert!(account(&master).await["past_due_payment_id"].is_null());
+    assert_eq!(workspace(&master).await["status"], "active");
+    assert_eq!(invoices(), 2);
+
+    // 7. A number the plan didn't charge is nobody's to refund or date here.
+    assert!(!refund_number(&state, WS, "vpn_other").await.expect("none"));
+    assert_eq!(
+        number_delivered(&state, WS, "vpn_other")
+            .await
+            .expect("none"),
+        None
+    );
+
+    // 8. A comped workspace keeps paying from credits.
+    exec(
+        &master,
+        "update workspaces set comp_granted_at = '2026-11-20' where id = $1",
+        &[WS],
+    )
+    .await;
+    assert_eq!(
+        charge_number_added(&state, &number("vpn_5", "+31200000005", 0), t1)
+            .await
+            .expect("credits"),
+        NumberCharge::Credits
+    );
+    assert!(!plan_pays_numbers(&master, ORG, t1).await.expect("comped"));
+    reset(&master, &tenant).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn phone_numbers_renew_with_the_plan_and_stop_with_it() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    reset(&master, &tenant).await;
+    seed(&master, &tenant).await;
+    let mollie = Arc::new(FakeMollie::default());
+    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    subscribe(
+        &state,
+        &master,
+        &tenant,
+        &mollie,
+        datetime!(2026-11-14 10:00:00 UTC),
+    )
+    .await;
+    let anchor = datetime!(2026-12-14 10:00:00 UTC);
+    own_number(&master, "vpn_1", "+31200000001", anchor).await;
+    // Paid with credits, for the calendar month.
+    let first = datetime!(2027-01-01 00:00:00 UTC);
+    own_number(&master, "vpn_2", "+31200000002", first).await;
+    assert!(plan_pays_numbers(&master, ORG, anchor).await.expect("plan"));
+
+    // 1. The anchor bills the seats and each number up to the next one: the
+    // second only from the day its credits stop paying (13 of 31 days).
+    let report = run_renewals(&state, datetime!(2026-12-14 10:30:00 UTC)).await;
+    assert_eq!((report.charged, report.failed), (1, 0), "{report:?}");
+    assert_eq!(
+        mollie.last_created()["amount"]["value"],
+        "96.07",
+        "(3 × €25 + €3.10 + €1.30) + 21%"
+    );
+    assert_eq!(paid_until(&master, "vpn_1").await, "2027-01-14T10:00:00");
+    assert_eq!(paid_until(&master, "vpn_2").await, "2027-01-14T10:00:00");
+
+    // 2. A number that comes over from credits between anchors, paused for
+    // lack of them, is charged for the days left and works again.
+    own_number(&master, "vpn_3", "+31200000003", first).await;
+    exec(
+        &master,
+        "update phone_number_registry set paused_at = now() where voip_phone_number_id = $1",
+        &["vpn_3"],
+    )
+    .await;
+    let t1 = datetime!(2027-01-04 08:05:00 UTC);
+    let report = run_renewals(&state, t1).await;
+    assert_eq!(
+        (report.numbers_charged, report.failed),
+        (1, 0),
+        "{report:?}"
+    );
+    assert_eq!(
+        mollie.last_created()["amount"]["value"],
+        "1.21",
+        "€3.10 × 10/31 + 21%"
+    );
+    assert_eq!(paid_until(&master, "vpn_3").await, "2027-01-14T10:00:00");
+    let paused: bool = sqlx::query_scalar(
+        "select paused_at is not null from phone_number_registry where voip_phone_number_id = 'vpn_3'",
+    )
+    .fetch_one(&master)
+    .await
+    .expect("paused");
+    assert!(!paused);
+    // Once: the next hour has nothing to charge.
+    let again = run_renewals(&state, t1).await;
+    assert_eq!(again.numbers_charged, 0, "{again:?}");
+    // Every charge was invoiced: the plan's, the anchor's, the number's.
+    assert_eq!(issuer.issued.lock().expect("lock").len(), 3);
+
+    // 3. A released number isn't billed any more.
+    exec(
+        &master,
+        "update phone_number_registry set is_active = false where voip_phone_number_id = $1",
+        &["vpn_3"],
+    )
+    .await;
+
+    // 4. The next anchor's payment fails: past due, the numbers keep working
+    // through the grace period, and no new one is sold.
+    *mollie.recurring_status.lock().expect("lock") = "failed".to_owned();
+    let t2 = datetime!(2027-01-14 10:30:00 UTC);
+    let report = run_renewals(&state, t2).await;
+    assert_eq!(report.past_due, 1, "{report:?}");
+    assert_eq!(
+        mollie.last_created()["amount"]["value"],
+        "98.25",
+        "(3 × €25 + 2 × €3.10) + 21%"
+    );
+    assert_eq!(paid_until(&master, "vpn_1").await, "2027-02-14T10:00:00");
+    assert_eq!(
+        refused(charge_number_added(&state, &number("vpn_4", "+31200000004", 0), t2).await),
+        "PAYMENT_OUTSTANDING"
+    );
+
+    // 5. Never paid: the plan ends, and with it the month its numbers were
+    // to get from that payment. Credits are asked for them from here.
+    let t3 = datetime!(2027-01-29 11:00:00 UTC);
+    let report = run_renewals(&state, t3).await;
+    assert_eq!(report.ended, 1, "{report:?}");
+    for id in ["vpn_1", "vpn_2"] {
+        assert_eq!(paid_until(&master, id).await, "2027-01-29T11:00:00", "{id}");
+    }
+    assert!(!plan_pays_numbers(&master, ORG, t3).await.expect("ended"));
     reset(&master, &tenant).await;
 }

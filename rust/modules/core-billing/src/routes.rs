@@ -59,6 +59,7 @@ use crate::access::{answer, validate};
 use crate::account::Account;
 use crate::buyer;
 use crate::engine::{self, Actor, CheckoutAnswer, CheckoutInput, http_of};
+use crate::numbers;
 use crate::payment_method::payment_method_needed;
 use crate::period::{Cycle, iso};
 use crate::plans::Plan;
@@ -79,7 +80,7 @@ where
         .route("/plans-page", get(plans_page))
         .route("/managed", get(managed))
         .route("/limits", get(limits))
-        .route("/phone-numbers", get(empty_list))
+        .route("/phone-numbers", get(phone_numbers).route_layer(read()))
         .route("/domains", get(empty_list))
         .route(
             "/phone-subscription",
@@ -475,14 +476,58 @@ fn meter_usage_json(
         .collect()
 }
 
-/// Phone numbers and domains aren't bought through billing on the EU
-/// edition (`phone-number-purchase`, `domain-purchase` stay hidden).
+/// Domains are listed by WeldHost, not here.
 async fn empty_list() -> Response {
     data(json!([]))
 }
 
-async fn phone_subscription() -> Response {
-    no_store(data(Value::Null))
+/// `GET /phone-numbers`: the numbers the workspace pays a monthly price for
+/// (ADR CALL-014), from the master registry.
+async fn phone_numbers(State(state): State<BillingState>, caller: Caller) -> Response {
+    answer(
+        async {
+            let workspace = workspace_of(&state, &caller).await?;
+            let rows = numbers::billed_numbers(&caller.master(&state), &workspace).await?;
+            let list = rows
+                .iter()
+                .map(|number| {
+                    json!({
+                        "id": number.voip_phone_number_id,
+                        "phoneNumber": number.phone_number,
+                        "countryCode": number.country_code,
+                        "numberType": number.number_type,
+                        "monthlyPriceTokens": number.monthly_price_tokens,
+                        "paidUntil": number.paid_until.map(|at| iso(at.assume_utc())),
+                        "pausedAt": number.paused_at.map(|at| iso(at.assume_utc())),
+                    })
+                })
+                .collect();
+            Ok(no_store(data(Value::Array(list))))
+        }
+        .await,
+    )
+}
+
+/// `GET /phone-subscription`: what those numbers cost a month together, in
+/// cents before VAT; `null` without any.
+async fn phone_subscription(State(state): State<BillingState>, caller: Caller) -> Response {
+    answer(
+        async {
+            let workspace = workspace_of(&state, &caller).await?;
+            let rows = numbers::billed_numbers(&caller.master(&state), &workspace).await?;
+            let total: i64 = rows
+                .iter()
+                .filter_map(|number| number.monthly_price_tokens)
+                .map(i64::from)
+                .sum();
+            Ok(no_store(data(if rows.is_empty() {
+                Value::Null
+            } else {
+                json!({ "exists": true, "totalMonthly": total })
+            })))
+        }
+        .await,
+    )
 }
 
 /// What one seat costs on the running period: the price it was bought at.

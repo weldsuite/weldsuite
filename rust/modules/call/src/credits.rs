@@ -130,6 +130,16 @@ pub(crate) fn cost_of(rate: Hundredths, duration_secs: i64) -> i64 {
     (minutes * rate + 99) / 100
 }
 
+/// How long the `balance` covers a call at `rate`, in seconds: whole
+/// minutes, at most `most`. Nothing when it doesn't cover one.
+pub(crate) fn covered_secs(balance: i64, rate: Hundredths, most: u32) -> u32 {
+    if rate <= 0 {
+        return most;
+    }
+    let minutes = balance.max(0).saturating_mul(100) / rate;
+    u32::try_from(minutes.saturating_mul(60)).map_or(most, |secs| secs.min(most))
+}
+
 /// The rate card's rows (`call_out`, `call_out:+<prefix>`), on or off.
 pub(crate) async fn rate_rows(master: &PgPool) -> Result<Vec<RateRow>, DbErr> {
     let rows: Vec<(String, BigDecimal, bool)> = rates::Entity::find()
@@ -260,6 +270,24 @@ mod tests {
                 .expect("a rate"),
             is_active,
         }
+    }
+
+    #[test]
+    fn a_call_lasts_as_long_as_the_balance_covers() {
+        let four_hours = 4 * 60 * 60;
+        // 100 credits at 3 a minute: 33 minutes, not 34.
+        assert_eq!(covered_secs(100, 300, four_hours), 33 * 60);
+        assert!(cost_of(300, 33 * 60) <= 100);
+        // At a rate below a credit the minutes still fit the balance.
+        let secs = covered_secs(10, 145, four_hours);
+        assert_eq!(secs, 6 * 60);
+        assert!(cost_of(145, i64::from(secs)) <= 10);
+        // Plenty, or a free destination: the longest call.
+        assert_eq!(covered_secs(1_000_000, 300, four_hours), four_hours);
+        assert_eq!(covered_secs(0, 0, four_hours), four_hours);
+        // Not a minute, or an empty wallet: nothing.
+        assert_eq!(covered_secs(2, 300, four_hours), 0);
+        assert_eq!(covered_secs(-5, 300, four_hours), 0);
     }
 
     #[test]

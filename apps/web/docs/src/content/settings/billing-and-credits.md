@@ -41,7 +41,7 @@ When all seats are in use, you can't invite anyone until you add a seat or remov
 
 ## Credits
 
-Your credit balance pays for AI features, calls and social posting. Some purchases, such as a phone number, are paid from credits you bought.
+Your credit balance pays for AI features, calls and social posting. It's one balance for all of them. One credit is €0.01, before VAT, and the **Billing** page shows what your balance is worth next to the number of credits.
 
 - **Credits included in your plan**: paid plans include credits for each seat, every billing period. They don't carry over to the next period.
 - **Credits you buy**: these never expire.
@@ -102,7 +102,7 @@ If a payment fails, the **Billing** page shows **Payment overdue** with a **Pay 
 
 ## Phone numbers and domains
 
-The **Billing** page also lists the **Phone numbers** and **Domains** your workspace pays for, with their details. Manage them in [WeldCall](/weldcall) and [WeldHost](/weldhost).
+The **Billing** page also lists the **Phone numbers** and **Domains** your workspace pays for, with their details. Phone numbers are part of your plan's monthly payment and invoice; the calls you make with them are paid from your credits. Manage them in [WeldCall](/weldcall) and [WeldHost](/weldhost).
 
 ---
 

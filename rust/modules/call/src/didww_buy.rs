@@ -1,12 +1,13 @@
 //! Buying a number at DIDWW (ADR CALL-012): price, the registration check,
-//! the charge in tokens, the order, and finishing the order once DIDWW has
+//! the charge (on the plan's payment method, or from bought credits;
+//! ADR CALL-014, [`crate::number_billing`]), the order, and finishing the order once DIDWW has
 //! completed it, in the request when it is quick and from DIDWW's callback
 //! when it isn't. A regulated number is then submitted for verification;
 //! a rejected one can be submitted again, and an active one registered for
 //! emergency calling. Releasing a number ends it at DIDWW.
 //!
 //! Money first, then the order: a definitive refusal by DIDWW gives the
-//! tokens back and removes the number; an answer that never came leaves the
+//! money back and removes the number; an answer that never came leaves the
 //! number `ordering` with its charge, because the order may exist and its
 //! callback finishes it.
 
@@ -41,9 +42,10 @@ use weldsuite_schema::tenant::{
 use crate::didww_registration::{Registration, dry_run, load_registration};
 use crate::didww_search::is_didww_id;
 use crate::didww_support::{
-    PROVIDER, client, failed, find_number, internal_failure, next_month, pro_rata, read_number,
-    registration_incomplete, tokens_for, unavailable, year_month,
+    PROVIDER, Tokens, client, failed, find_number, internal_failure, next_month, pro_rata,
+    read_number, registration_incomplete, tokens_for, unavailable, year_month,
 };
+use crate::number_billing::{NumberBilling, NumberPurchase};
 use crate::numbers::price_list;
 use crate::registry::{self, Bought, OwnRow};
 use crate::{CallState, Caller, validate};
@@ -62,6 +64,8 @@ pub(crate) struct Ctx<'a> {
     pub(crate) workspace_id: &'a str,
     /// What the workspace's registry rows are keyed by.
     pub(crate) registry_ref: &'a str,
+    /// The plan's charge, where plans are billed.
+    pub(crate) billing: Option<&'a dyn NumberBilling>,
     /// Publishes an entity event for the request (or the system).
     pub(crate) publish: &'a (dyn Fn(EventName, &str, &Value) + Sync),
 }
@@ -219,14 +223,89 @@ async fn charged(master: &PgPool, key: &str) -> Result<Option<i64>, DbErr> {
     Ok(amount.map(|amount| i64::from(amount).abs()))
 }
 
-/// Gives a purchase's tokens back, once (the refund has a key of its own).
-async fn give_back(
-    ctx: &Ctx<'_>,
-    row_id: &str,
-    key: &str,
-    amount: i64,
-    reason: &str,
-) -> Result<(), String> {
+/// What a number's first charge needs.
+struct First<'a> {
+    row: &'a numbers::Model,
+    user_id: &'a str,
+    /// What the plan's invoice calls the number.
+    name: &'a str,
+    tokens: Tokens,
+    metadata: Value,
+}
+
+/// The first charge, before the order: on the plan's payment method for the
+/// rest of its month, or, where the plan doesn't bill the workspace, from
+/// bought credits for the rest of the calendar month. `Err` is the refusal to
+/// answer with.
+async fn pay(ctx: &Ctx<'_>, first: First<'_>) -> Result<(), Response> {
+    if let Some(billing) = ctx.billing {
+        let billed = billing
+            .charge(NumberPurchase {
+                workspace_id: ctx.workspace_id,
+                user_id: first.user_id,
+                number_id: &first.row.id,
+                name: first.name,
+                monthly: first.tokens.monthly,
+                setup: first.tokens.setup,
+            })
+            .await
+            .map_err(IntoResponse::into_response)?;
+        if billed {
+            return Ok(());
+        }
+    }
+    let row = first.row;
+    let paid = purchase_credits(
+        ctx.master,
+        &LedgerEntry {
+            workspace_id: ctx.workspace_id,
+            amount: pro_rata(first.tokens.monthly, row.created_at) + first.tokens.setup,
+            service_type: Some("phone_number"),
+            idempotency_key: Some(purchase_key(&row.id, row.created_at)),
+            reference_id: Some(&row.id),
+            reference_type: Some("voip_phone_number"),
+            description: Some(format!(
+                "Phone number {} {}",
+                row.country_code,
+                row.number_type.as_deref().unwrap_or_default()
+            )),
+            metadata: Some(first.metadata),
+        },
+        Some(first.user_id),
+    )
+    .await;
+    match paid {
+        Ok(Consumed::Ok { .. }) => Ok(()),
+        Ok(Consumed::Insufficient {
+            current_balance,
+            required,
+        }) =>
+        {
+            #[allow(clippy::cast_precision_loss)]
+            Err(ApiError::insufficient_credits(Some(CreditShortfall {
+                current_balance: Some(current_balance as f64),
+                required: Some(required as f64),
+                shortfall: Some((required - current_balance) as f64),
+            }))
+            .into_response())
+        }
+        Err(error) => Err(internal_failure(&error, "Failed to buy the number")),
+    }
+}
+
+/// Gives a purchase's money back, once: the plan's charge is refunded, or the
+/// credits are returned (that refund has a key of its own).
+async fn give_back(ctx: &Ctx<'_>, row: &numbers::Model, reason: &str) -> Result<(), String> {
+    if let Some(billing) = ctx.billing
+        && billing.refund(ctx.workspace_id, &row.id).await?
+    {
+        return Ok(());
+    }
+    let key = purchase_key(&row.id, row.created_at);
+    let amount = charged(ctx.master, &key)
+        .await
+        .map_err(|error| error.to_string())?
+        .unwrap_or(0);
     if amount <= 0 {
         return Ok(());
     }
@@ -237,7 +316,7 @@ async fn give_back(
             amount,
             service_type: Some("phone_number"),
             idempotency_key: Some(format!("{key}:refund")),
-            reference_id: Some(row_id),
+            reference_id: Some(&row.id),
             reference_type: Some("voip_phone_number"),
             description: Some(reason.to_owned()),
             metadata: None,
@@ -307,6 +386,7 @@ pub(crate) async fn buy(
             master: &master,
             workspace_id: &caller.workspace_id,
             registry_ref: &registry_ref,
+            billing: state.number_billing.as_deref(),
             publish: &publish,
         };
         // What the group is, from DIDWW: its country and registration are
@@ -341,7 +421,6 @@ pub(crate) async fn buy(
             );
         };
         let now = utc_now();
-        let first_charge = pro_rata(tokens.monthly, now) + tokens.setup;
 
         // The registration, when the group's numbers need one.
         let mut registration = None;
@@ -424,52 +503,33 @@ pub(crate) async fn buy(
             .await
             .map_err(|error| internal_failure(&error, "Failed to buy the number"))?;
 
-        // The charge: the first, pro rata month and any setup fee.
-        let key = purchase_key(&id, now);
-        let paid = purchase_credits(
-            &master,
-            &LedgerEntry {
-                workspace_id: &caller.workspace_id,
-                amount: first_charge,
-                service_type: Some("phone_number"),
-                idempotency_key: Some(key.clone()),
-                reference_id: Some(&id),
-                reference_type: Some("voip_phone_number"),
-                description: Some(format!("Phone number {} {}", country, data.number_type)),
-                metadata: Some(json!({ "groupId": data.group_id, "skuId": data.sku_id })),
+        // The charge: the first part of a month and any setup fee.
+        let name = data.number.as_ref().map_or_else(
+            || {
+                let area = if group.area_name.is_empty() {
+                    &data.number_type
+                } else {
+                    &group.area_name
+                };
+                format!("{country} {area}")
             },
-            Some(&caller.user_id),
-        )
-        .await;
-        match paid {
-            Ok(Consumed::Ok { .. }) => {}
-            Ok(Consumed::Insufficient {
-                current_balance,
-                required,
-            }) => {
-                if let Err(error) = numbers::Entity::delete_by_id(&id)
-                    .exec(&orm(&caller.db))
-                    .await
-                {
-                    tracing::error!(%error, "[call] removing an unpaid number failed");
-                }
-                #[allow(clippy::cast_precision_loss)]
-                return Err(ApiError::insufficient_credits(Some(CreditShortfall {
-                    current_balance: Some(current_balance as f64),
-                    required: Some(required as f64),
-                    shortfall: Some((required - current_balance) as f64),
-                }))
-                .into_response());
+            |digits| format!("+{digits}"),
+        );
+        let first = First {
+            row: &row,
+            user_id: &caller.user_id,
+            name: &name,
+            tokens,
+            metadata: json!({ "groupId": data.group_id, "skuId": data.sku_id }),
+        };
+        if let Err(refused) = pay(&ctx, first).await {
+            if let Err(error) = numbers::Entity::delete_by_id(&id)
+                .exec(&orm(&caller.db))
+                .await
+            {
+                tracing::error!(%error, "[call] removing an unpaid number failed");
             }
-            Err(error) => {
-                if let Err(error) = numbers::Entity::delete_by_id(&id)
-                    .exec(&orm(&caller.db))
-                    .await
-                {
-                    tracing::error!(%error, "[call] removing an unpaid number failed");
-                }
-                return Err(internal_failure(&error, "Failed to buy the number"));
-            }
+            return Err(refused);
         }
 
         // The order.
@@ -498,14 +558,8 @@ pub(crate) async fn buy(
                 } else {
                     tracing::error!(%error, "[call] DIDWW refused an order");
                 }
-                if let Err(error) = give_back(
-                    &ctx,
-                    &id,
-                    &key,
-                    first_charge,
-                    "Phone number could not be ordered",
-                )
-                .await
+                if let Err(error) =
+                    give_back(&ctx, &row, "Phone number could not be ordered").await
                 {
                     tracing::error!(%error, "[call] refunding a refused order failed");
                 }
@@ -641,6 +695,12 @@ pub(crate) async fn complete(
     .ok_or("no price is set for the number's country and type")?;
     let monthly = i32::try_from(monthly).map_err(|_| "the monthly price is out of range")?;
     let now = utc_now();
+    // The plan's charge is invoiced now, and says how far it pays. Before the
+    // number leaves `ordering`, so a failure is tried again.
+    let plan_paid = match ctx.billing {
+        Some(billing) => billing.delivered(ctx.workspace_id, &row.id).await?,
+        None => None,
+    };
     let needs_registration = row.provider_requirement_id.is_some();
     update_row(
         ctx.db,
@@ -673,7 +733,7 @@ pub(crate) async fn complete(
             country_code: &row.country_code,
             number_type: row.number_type.as_deref().unwrap_or_default(),
             monthly_price_tokens: monthly,
-            paid_until: next_month(now),
+            paid_until: plan_paid.unwrap_or_else(|| next_month(now)),
         },
     )
     .await?;
@@ -691,24 +751,12 @@ pub(crate) async fn complete(
     Ok(())
 }
 
-/// The order was canceled: the tokens go back, the number goes.
+/// The order was canceled: the money goes back, the number goes.
 pub(crate) async fn cancel(ctx: &Ctx<'_>, row: &numbers::Model) -> Result<(), String> {
     if row.status != "ordering" {
         return Ok(());
     }
-    let key = purchase_key(&row.id, row.created_at);
-    let amount = charged(ctx.master, &key)
-        .await
-        .map_err(|error| error.to_string())?
-        .unwrap_or(0);
-    give_back(
-        ctx,
-        &row.id,
-        &key,
-        amount,
-        "Phone number order was canceled",
-    )
-    .await?;
+    give_back(ctx, row, "Phone number order was canceled").await?;
     discard(ctx.db, row, "failed")
         .await
         .map_err(|error| error.to_string())?;
@@ -982,6 +1030,8 @@ impl Parts {
             master: &self.master,
             workspace_id: &caller.workspace_id,
             registry_ref: &self.registry_ref,
+            // Its numbers are bought: nothing is charged or given back here.
+            billing: None,
             publish,
         }
     }

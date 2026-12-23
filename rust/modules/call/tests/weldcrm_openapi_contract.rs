@@ -62,6 +62,7 @@ fn app(tenant: &PgPool) -> Router {
         media: None,
         livekit_keys: None,
         didww: None,
+        number_billing: None,
         recordings: None,
         ai: None,
         jobs: None,

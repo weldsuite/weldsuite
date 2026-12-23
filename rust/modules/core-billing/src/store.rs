@@ -47,8 +47,9 @@ pub(crate) enum Purpose {
     /// A credit package (BILL-013's top-up), its VAT on top: the payment is
     /// the top-up's, this row prices and invoices it ([`crate::top_up`]).
     Credits,
-    /// An add-on added between anchors (a WeldReach inbox), for the rest of
-    /// the month, on the mandate ([`crate::addons`]).
+    /// An add-on added between anchors (a WeldReach inbox, a phone number),
+    /// for the rest of the month, on the mandate ([`crate::addons`],
+    /// [`crate::numbers`]).
     Addon,
     /// The storefront fees Mollie collected as application fees (ADR
     /// COM-015): paid already, never sent to Mollie, billed once a month
@@ -126,6 +127,36 @@ pub(crate) struct ChargeMeta {
     /// A domain charge's: the order and the domains it pays.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) domain: Option<crate::domains::DomainOrderMeta>,
+    /// A phone number's first charge while its order is open (ADR CALL-014,
+    /// [`crate::numbers`]): not invoiced yet, and refunded when the order is
+    /// refused.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) hold: Option<Hold>,
+    /// The phone numbers it pays a month of, and from when: if it is never
+    /// paid, that is where their paid time ends ([`crate::numbers::stop`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) numbers: Vec<NumberPaid>,
+}
+
+/// A phone number in a charge (`ChargeMeta.numbers`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct NumberPaid {
+    /// Its `voip_phone_numbers` id in the workspace's tenant database.
+    pub(crate) id: String,
+    /// ISO: the first moment this charge pays for.
+    pub(crate) from: String,
+}
+
+/// Why a charge has no invoice yet, though it may be paid
+/// (`ChargeMeta.hold`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Hold {
+    /// What it pays for is still being ordered.
+    Ordering,
+    /// The order was refused: the money goes back, now or once it is paid.
+    Refund,
 }
 
 /// `billing_payments.status` for a Mollie state: what Global's mirror uses.
@@ -287,6 +318,16 @@ impl ChargeRow {
             .ok_or_else(|| DbErr::RecordNotFound("billing_payments".to_owned()))
     }
 
+    /// The charge written under `key`.
+    pub(crate) async fn by_key(master: &PgPool, key: &str) -> Result<Option<Self>, DbErr> {
+        Ok(billing_payments::Entity::find()
+            .filter(billing_payments::Column::Provider.eq("mollie"))
+            .filter(billing_payments::Column::IdempotencyKey.eq(key))
+            .one(&orm(master))
+            .await?
+            .map(Self::from))
+    }
+
     /// Renewals written but never sent (Mollie unreachable, or the run
     /// stopped between the row and the call), created before `before`.
     pub(crate) async fn unsent_renewals(
@@ -411,7 +452,7 @@ impl ChargeRow {
 
     /// Paid charges still without their invoice (the issuer was down). A
     /// trial's first payment never gets one: it only checks the payment
-    /// method and is refunded.
+    /// method and is refunded. A charge on [`Hold`] doesn't have one yet.
     pub(crate) async fn paid_without_invoice(
         master: &PgPool,
         limit: u64,
@@ -427,6 +468,10 @@ impl ChargeRow {
                     .add(P::Kind.is_null())
                     .add(P::Kind.ne(Purpose::Trial.as_str())),
             )
+            .filter(sea_orm::ExprTrait::is_null(pg::PgExpr::cast_json_field(
+                Expr::col(P::Metadata),
+                "hold",
+            )))
             .order_by_asc(P::PaidAt)
             .limit(limit)
             .all(&orm(master))

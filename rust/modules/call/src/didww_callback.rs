@@ -159,6 +159,7 @@ async fn handle(
                 master: &target.master,
                 workspace_id: &target.workspace_id,
                 registry_ref: &target.registry_ref,
+                billing: state.number_billing.as_deref(),
                 publish: &publish,
             };
             match order.status {

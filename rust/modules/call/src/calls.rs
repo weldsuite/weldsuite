@@ -440,7 +440,10 @@ fn read_new_call(
 
 /// `resolveMetering(env, workspaceId)`: the master database and the
 /// workspace's id there, or `None` (unmetered).
-async fn metering(caller: &Caller, state: &CallState) -> Option<(weldsuite_db::PgPool, String)> {
+pub(crate) async fn metering(
+    caller: &Caller,
+    state: &CallState,
+) -> Option<(weldsuite_db::PgPool, String)> {
     let master = caller.master(state)?;
     match credits::resolve_workspace(&master, &caller.workspace_id).await {
         Ok(Some(id)) => Some((master, id)),
