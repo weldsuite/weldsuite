@@ -8100,7 +8100,7 @@
         },
         {
           "id": "share-a-mailbox",
-          "text": "1. Open **Settings → Apps → WeldMail**. The **Accounts** tab lists every mailbox.\n2. Open the mailbox's menu and choose **Manage Access**.\n3. Choose who can read it:\n   - Switch on **Shared account** to let every member of the workspace open it.\n   - Or leave it off and choose the **Assigned users** who can.\n4. Click **Save**.\n\nA shared mailbox shows a **Shared** badge in the list. Everyone with access sees it in their account switcher in WeldMail.\n\n**Admins and private mailboxes**\nOnly the assigned users can read the mail in a mailbox that is not shared. Admins can always manage the mailbox, but can read its mail only while no one is assigned to it.",
+          "text": "1. Open **Settings → Apps → WeldMail**. The **Accounts** tab lists every mailbox.\n2. Open the mailbox's menu and choose **Manage Access**.\n3. Choose who can read it:\n   - Switch on **Shared account** to let every member of the workspace open it.\n   - Or leave it off and choose the **Assigned users** who can.\n4. Click **Save**. If the change lets someone new read the mailbox, WeldSuite may ask you to confirm with your second factor.\n\nA shared mailbox shows a **Shared** badge in the list. Everyone with access sees it in their account switcher in WeldMail.\n\n**Admins and private mailboxes**\nOnly the assigned users can read the mail in a mailbox that is not shared. Admins can always manage the mailbox, but can read its mail only while no one is assigned to it.",
           "title": "Share a mailbox"
         },
         {

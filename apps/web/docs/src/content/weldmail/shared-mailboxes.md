@@ -23,7 +23,7 @@ Both are set up in **Settings → Apps → WeldMail** by members who may manage 
 3. Choose who can read it:
    - Switch on **Shared account** to let every member of the workspace open it.
    - Or leave it off and choose the **Assigned users** who can.
-4. Click **Save**.
+4. Click **Save**. If the change lets someone new read the mailbox, WeldSuite may ask you to confirm with your second factor.
 
 A shared mailbox shows a **Shared** badge in the list. Everyone with access sees it in their account switcher in WeldMail.
 

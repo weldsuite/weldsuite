@@ -243,6 +243,28 @@ pub fn can_manage_account(account: &AccountAccess, user_id: &str, is_admin: bool
     is_admin || has_access_to_account(account, user_id, false)
 }
 
+/// Whether changing a mailbox's access from `before` to `after` opens it to
+/// anyone who can't open it now. That hands over the mail in it, password
+/// resets included, so the caller confirms with a second factor first (ADR
+/// SEC-022). Taking access away never counts.
+pub fn opens_to_more_people(before: &AccountAccess, after: &AccountAccess) -> bool {
+    if before.is_shared {
+        return false; // every member has it already
+    }
+    if after.is_shared {
+        return true;
+    }
+    // Assigned to nobody is open to the workspace's admins and owners: from
+    // there any assignee may be new, and going there lets all of them in.
+    if before.assigned_user_ids.is_empty() || after.assigned_user_ids.is_empty() {
+        return before.assigned_user_ids.is_empty() != after.assigned_user_ids.is_empty();
+    }
+    after
+        .assigned_user_ids
+        .iter()
+        .any(|id| !before.assigned_user_ids.contains(id))
+}
+
 /// `checkAccountManageAccess(db, accountId, userId)`: whether `user_id` may
 /// change the mailbox's settings (admins may, without opening it).
 pub async fn check_account_manage_access(
@@ -255,4 +277,59 @@ pub async fn check_account_manage_access(
     };
     let admin = is_admin_or_owner(db, user_id).await?;
     Ok(can_manage_account(&account, user_id, admin))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn private(ids: &[&str]) -> AccountAccess {
+        AccountAccess {
+            is_shared: false,
+            assigned_user_ids: ids.iter().map(|id| (*id).to_owned()).collect(),
+        }
+    }
+
+    fn shared() -> AccountAccess {
+        AccountAccess {
+            is_shared: true,
+            assigned_user_ids: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn a_new_reader_opens_the_mailbox_to_more_people() {
+        for (before, after) in [
+            (private(&["a"]), private(&["a", "b"])),
+            (private(&["a"]), private(&["b"])),
+            (private(&["a"]), shared()),
+            // Nobody's mailbox is open to every admin and owner.
+            (private(&["a"]), private(&[])),
+            (private(&[]), private(&["a"])),
+            (private(&[]), shared()),
+        ] {
+            assert!(
+                opens_to_more_people(&before, &after),
+                "{before:?} {after:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_same_or_fewer_readers_do_not() {
+        for (before, after) in [
+            (private(&["a"]), private(&["a"])),
+            (private(&["a", "b"]), private(&["b"])),
+            (private(&["a", "b"]), private(&["b", "a"])),
+            (private(&[]), private(&[])),
+            (shared(), shared()),
+            (shared(), private(&["a"])),
+            (shared(), private(&[])),
+        ] {
+            assert!(
+                !opens_to_more_people(&before, &after),
+                "{before:?} {after:?}"
+            );
+        }
+    }
 }

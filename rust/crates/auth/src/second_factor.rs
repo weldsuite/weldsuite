@@ -10,7 +10,8 @@
 //! letting the user confirm it again and retrying.
 //!
 //! Two tiers ([`StepUp`]): money actions (bank accounts, payment provider
-//! connections) always want a second factor; other sensitive actions (API
+//! connections) and opening a mailbox to more people always want a second
+//! factor; other sensitive actions (API
 //! keys, invites, roles, SSO, deleting the workspace) take a fresh sign-in
 //! from a user who has no second factor. Step-up runs only where the
 //! install switched it on ([`StepUpEnabled`], WeldID): the guard
@@ -75,7 +76,7 @@ pub fn require_second_factor(context: &AuthContext, max_age_minutes: u32) -> Api
 /// How much a sensitive action asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StepUp {
-    /// Money: a second factor verified within the window. A user without
+    /// Money and mailboxes: a second factor verified within the window. A user without
     /// one gets `MFA_REQUIRED` and sets one up first.
     SecondFactor,
     /// A second factor verified within the window, or, for a session
