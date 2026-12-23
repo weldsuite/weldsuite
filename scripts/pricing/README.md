@@ -24,15 +24,37 @@ has every app (Free and Enterprise). An app outside the plan can't be
 installed and its API answers `403 APP_NOT_IN_PLAN`; its data stays. A
 workspace's exceptions are its approved rows in `workspace_app_access`.
 
-1. **Deploy the code.** No row lists apps yet, so nothing changes.
-2. **Let the workspaces on a paid plan keep what they have installed.** For
-   each one: `weldsuite admin access keep-installed <workspace> --reason
-   "Apps installed before the packages" --as <staff email>` (try `--dry-run`
-   first). Workspaces on Free need nothing until they pick a plan: the plan
-   change then names the apps that lock.
+1. **Deploy the code.** Merging to `main` does that on EU: production follows
+   within the hour. No row lists apps yet, so nothing changes.
+2. **Let the workspaces that bought a plan before the packages keep what they
+   have installed.** The dry run of step 3 lists every workspace on Starter
+   and Business with its approved apps. For each that should keep its apps:
+   `weldsuite admin access keep-installed <workspace> --reason "Apps installed
+   before the packages" --as <staff email>` (try `--dry-run` first).
+   Workspaces on Free need nothing until they pick a plan: the plan change
+   then names the apps that lock.
 3. **Run `2026-12-eu-plan-packages.sql`** against the EU master, after
-   `2026-12-eu-plan-limits.sql` and `2026-12-eu-analytics.sql` (command in
-   its header). It puts Business+ on sale when it commits.
+   `2026-12-eu-plan-limits.sql`, `2026-12-eu-meters.sql` and
+   `2026-12-eu-analytics.sql` (Business+ starts from Business's limits). Its
+   header has the commands: first the dry run, and keep its output, which has
+   the old values. It stops and changes nothing when a plan isn't as
+   expected. It puts Business+ on sale when it commits.
+
+**Rollback.** Take the lists away and Business+ off sale; every workspace has
+every app again within 15 seconds, nothing was uninstalled. A workspace that
+bought Business+ keeps it. Put `max_users` of Business back by hand from the
+dry run's output if it has to change too.
+
+```sql
+BEGIN;
+UPDATE plans SET features = features #- '{limits,apps}', updated_at = now()
+ WHERE slug IN ('starter', 'business', 'business-plus');
+UPDATE plans SET is_active = false, updated_at = now() WHERE slug = 'business-plus';
+COMMIT;
+```
+
+Running the script again undoes the rollback for Starter and Business only:
+set `is_active` and `limits.apps` of Business+ by hand first, or it stops.
 
 A running server picks the change up within 5 minutes: until then a workspace
 it has in its cache keeps every app. Once a workspace is limited to its plan's
