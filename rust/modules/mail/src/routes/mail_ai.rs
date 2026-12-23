@@ -69,6 +69,10 @@ where
             "/mail-ai/inbox-summary",
             post(inbox_summary).route_layer(gate.require([MESSAGES_READ])),
         )
+        .route(
+            "/mail-ai/thread-summary",
+            post(thread_summary).route_layer(gate.require([MESSAGES_READ])),
+        )
         .route("/mail-ai/label", post(label).route_layer(update()))
         .route(
             "/mail-ai/label/batch",
@@ -388,6 +392,36 @@ async fn inbox_summary(
     };
     let cx = context(&caller, &state);
     match ai::inbox_summary(&cx, account_id.as_deref(), model_id.as_deref()).await {
+        Ok(answer) => success(json!({ "data": answer.data }), answer.served),
+        Err(error) => handle_error(error),
+    }
+}
+
+/// `POST /thread-summary` (`threadSummaryMailAiSchema`): the summary of the
+/// message's conversation, kept or made now. Anyone who may read the
+/// conversation may ask.
+async fn thread_summary(
+    State(state): State<MailState>,
+    caller: Caller,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let input = validate(&headers, &body, |issues, body| {
+        let message = issues
+            .text(body, "messageId", Presence::Required, Some(1), None)
+            .into_option()
+            .unwrap_or_default();
+        let regenerate = issues
+            .boolean(body, "regenerate", Presence::Optional)
+            .into_option()
+            .unwrap_or_default();
+        (message, regenerate)
+    });
+    let (message_id, regenerate) = match input {
+        Ok(input) => input,
+        Err(error) => return error.respond(""),
+    };
+    match ai::thread_summary(&context(&caller, &state), &message_id, regenerate).await {
         Ok(answer) => success(json!({ "data": answer.data }), answer.served),
         Err(error) => handle_error(error),
     }

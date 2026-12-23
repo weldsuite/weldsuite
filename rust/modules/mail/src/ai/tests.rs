@@ -76,6 +76,12 @@ fn each_route_asks_for_its_task_tier_and_op() {
             Tier::Free,
             "inbox-summary",
         ),
+        (
+            Op::ThreadSummary,
+            Task::Summarize,
+            Tier::Free,
+            "thread-summary",
+        ),
         (Op::Label, Task::Classify, Tier::Free, "label"),
         (Op::LabelBatch, Task::Classify, Tier::Free, "label"),
     ];
@@ -407,4 +413,189 @@ fn tone_and_length_fall_back_to_the_defaults() {
         account().model_preference(),
         Some("@cf/meta/llama-3.3-70b-instruct-fp8-fast")
     );
+}
+
+fn thread_message(id: &str, text: &str) -> ThreadMessage {
+    ThreadMessage {
+        id: id.to_owned(),
+        from: json!({ "name": "Ana", "email": "ana@example.com" }),
+        subject: Some("Delivery".to_owned()),
+        sent_date: time::PrimitiveDateTime::new(
+            time::macros::date!(2026 - 03 - 02),
+            time::Time::MIDNIGHT,
+        ),
+        text_body: Some(text.to_owned()),
+        html_body: None,
+        preview: None,
+        custom_fields: None,
+    }
+}
+
+#[test]
+fn a_thread_summary_reads_what_each_sender_wrote() {
+    let quoted = thread_message("m1", "Tuesday works.\n\n> When can you deliver?\n> Bob");
+    let html = ThreadMessage {
+        text_body: None,
+        html_body: Some("<p>See you <b>then</b></p>".to_owned()),
+        ..thread_message("m2", "")
+    };
+    let prompt = thread_summary_prompt(&[quoted, html]);
+    assert!(
+        prompt.starts_with(
+            "Subject: Delivery\n\n---\n\nFrom: Ana <ana@example.com>\nDate: 2026-03-02\n\nTuesday works.\n\n---"
+        ),
+        "{prompt}"
+    );
+    assert!(prompt.contains("See you then"), "{prompt}");
+    assert!(!prompt.contains("When can you deliver"), "{prompt}");
+
+    // A long conversation: its newest messages, each cut.
+    let many: Vec<_> = (0..30)
+        .map(|n| thread_message("m", &format!("no {n} {}", "x".repeat(5000))))
+        .collect();
+    let prompt = thread_summary_prompt(&many);
+    assert!(prompt.contains("(5 earlier messages left out)"));
+    assert!(!prompt.contains("no 4 ") && prompt.contains("no 5 ") && prompt.contains("no 29 "));
+    assert!(prompt.len() < 25 * 2200, "{}", prompt.len());
+}
+
+#[test]
+fn a_kept_summary_counts_until_a_message_is_added() {
+    let mut thread: Vec<_> = (0..4).map(|_| thread_message("m", "Hi")).collect();
+    assert_eq!(kept_summary(&thread), None);
+    thread[3].custom_fields =
+        Some(json!({ "threadSummary": { "summary": "Short.", "messageCount": 4 } }));
+    assert_eq!(
+        kept_summary(&thread).expect("kept")["summary"],
+        json!("Short.")
+    );
+    // One in the trash changes nothing worth paying for.
+    assert!(kept_summary(&thread[1..]).is_some());
+    // One that arrived late, between the others.
+    thread.insert(2, thread_message("late", "Hi"));
+    assert_eq!(kept_summary(&thread), None);
+    thread.remove(2);
+    thread.push(thread_message("new", "Hi"));
+    assert_eq!(kept_summary(&thread), None);
+}
+
+#[test]
+fn thread_summaries_are_on_until_switched_off() {
+    let of = |ai_settings: Value| AccountContext {
+        ai_settings,
+        display_name: None,
+    };
+    assert!(of(Value::Null).thread_summaries());
+    assert!(of(json!({ "defaultTone": "casual" })).thread_summaries());
+    assert!(of(json!({ "threadSummaries": true })).thread_summaries());
+    assert!(!of(json!({ "threadSummaries": false })).thread_summaries());
+}
+
+/// On the real tenant schema when `WELDSUITE_TEST_TENANT_URL` is set.
+#[tokio::test]
+#[allow(
+    clippy::disallowed_methods,
+    reason = "test fixtures are written in SQL"
+)]
+async fn a_conversation_is_summarised_once_until_it_grows() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = weldsuite_db::master_pool(&url, 1).expect("tenant pool");
+    let nanos = time::OffsetDateTime::now_utc().unix_timestamp_nanos();
+    let tag = format!("ts{nanos:x}");
+    let member = format!("user_{tag}");
+    sqlx::query(
+        "insert into mail_accounts (id, name, email, assigned_user_ids)
+         values ($1, 'Summaries', $1 || '@example.test', jsonb_build_array($2::text))",
+    )
+    .bind(&tag)
+    .bind(&member)
+    .execute(&db)
+    .await
+    .expect("mailbox");
+    let add = async |n: i32, draft: bool| {
+        sqlx::query(
+            "insert into mail_messages (id, account_id, message_id, thread_id, \"from\", \"to\",
+               subject, text_body, sent_date, is_draft, custom_fields)
+             values ($1 || '_' || $2, $1, $1 || $2, $1, '{\"email\": \"ana@example.com\"}', '[]',
+               'Delivery', 'Message ' || $2, '2026-03-01'::timestamp + $2 * interval '1 day', $3,
+               '{\"kept\": true}')",
+        )
+        .bind(&tag)
+        .bind(n)
+        .bind(draft)
+        .execute(&db)
+        .await
+        .expect("message");
+    };
+    let fake = FakeProvider::new()
+        .reply_text(" Ana delivers on Tuesday. ")
+        .reply_text("Ana delivers on Wednesday.")
+        .reply_text("Once more.");
+    let cx = MailAi {
+        db: db.clone(),
+        user_id: member,
+        workspace_id: "ws_1".to_owned(),
+        master: None,
+        ai: Some(ai(&fake)),
+    };
+    let first = format!("{tag}_1");
+    let ask = async |regenerate: bool| {
+        thread_summary(&cx, &first, regenerate)
+            .await
+            .expect("answer")
+    };
+
+    // Three messages and a draft are too few.
+    for n in 1..=3 {
+        add(n, false).await;
+    }
+    add(9, true).await;
+    assert_eq!(ask(true).await.data["summary"], Value::Null);
+    assert_eq!(fake.calls().len(), 0);
+
+    add(4, false).await;
+    let made = ask(false).await;
+    assert_eq!(made.data["summary"], "Ana delivers on Tuesday.");
+    assert_eq!(made.data["messageCount"], 4);
+    assert_eq!(made.served.as_ref().expect("served")["provider"], "mistral");
+    // The next reader gets the same one, with who made it, for free.
+    assert_eq!(ask(false).await, made);
+    assert_eq!(fake.calls().len(), 1);
+    let custom: Value =
+        sqlx::query_scalar("select custom_fields from mail_messages where id = $1 || '_4'")
+            .bind(&tag)
+            .fetch_one(&db)
+            .await
+            .expect("custom fields");
+    assert_eq!(custom["kept"], true, "the other fields stay");
+
+    add(5, false).await;
+    assert_eq!(
+        ask(false).await.data["summary"],
+        "Ana delivers on Wednesday."
+    );
+    assert_eq!(ask(true).await.data["summary"], "Once more.");
+    assert_eq!(fake.calls().len(), 3);
+
+    // Someone without the mailbox, and a mailbox that switched it off.
+    let stranger = MailAi {
+        user_id: "user_stranger".to_owned(),
+        ..cx.clone()
+    };
+    assert!(matches!(
+        thread_summary(&stranger, &first, false).await,
+        Err(MailAiError::Forbidden(_))
+    ));
+    sqlx::query(
+        "update mail_accounts set ai_settings = '{\"threadSummaries\": false}' where id = $1",
+    )
+    .bind(&tag)
+    .execute(&db)
+    .await
+    .expect("setting");
+    assert_eq!(ask(true).await.data["summary"], Value::Null);
+    assert_eq!(fake.calls().len(), 3);
 }

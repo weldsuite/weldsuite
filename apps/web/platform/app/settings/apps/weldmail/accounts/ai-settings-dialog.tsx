@@ -22,11 +22,13 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from '@weldsuite/ui/components/form';
+import { Switch } from '@weldsuite/ui/components/switch';
 import { Loader2 } from 'lucide-react';
 import { useUpdateMailAccount } from '@/hooks/queries/use-mail-queries';
 import { toast } from 'sonner';
@@ -59,6 +61,7 @@ const aiSettingsSchema = z.object({
   defaultTone: z.enum(['professional', 'friendly', 'casual', NONE]).optional(),
   defaultLength: z.enum(['short', 'medium', 'long', NONE]).optional(),
   modelPreference: z.string().max(100).optional(),
+  threadSummaries: z.boolean(),
 });
 
 type AiSettingsFormValues = z.infer<typeof aiSettingsSchema>;
@@ -73,6 +76,7 @@ interface AiSettingsDialogProps {
     defaultTone?: 'professional' | 'friendly' | 'casual';
     defaultLength?: 'short' | 'medium' | 'long';
     modelPreference?: string;
+    threadSummaries?: boolean;
   };
 }
 
@@ -100,6 +104,7 @@ export function AiSettingsDialog({
       defaultTone: defaultValues?.defaultTone || NONE,
       defaultLength: defaultValues?.defaultLength || NONE,
       modelPreference: defaultValues?.modelPreference || NONE,
+      threadSummaries: defaultValues?.threadSummaries ?? true,
     },
   });
 
@@ -110,6 +115,7 @@ export function AiSettingsDialog({
         defaultTone: defaultValues?.defaultTone || NONE,
         defaultLength: defaultValues?.defaultLength || NONE,
         modelPreference: defaultValues?.modelPreference || NONE,
+        threadSummaries: defaultValues?.threadSummaries ?? true,
       });
     }
   }, [open, defaultValues, form]);
@@ -123,6 +129,7 @@ export function AiSettingsDialog({
           defaultTone: values.defaultTone && values.defaultTone !== NONE ? values.defaultTone as 'professional' | 'friendly' | 'casual' : undefined,
           defaultLength: values.defaultLength && values.defaultLength !== NONE ? values.defaultLength as 'short' | 'medium' | 'long' : undefined,
           modelPreference: values.modelPreference && values.modelPreference !== NONE ? values.modelPreference : undefined,
+          threadSummaries: values.threadSummaries,
         },
       });
       toast.success(tai.messages.saved);
@@ -241,6 +248,22 @@ export function AiSettingsDialog({
                     </SelectContent>
                   </Select>
                   <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="threadSummaries"
+              render={({ field }) => (
+                <FormItem className="flex items-start justify-between gap-4">
+                  <div className="space-y-1">
+                    <FormLabel>{tai.threadSummaries}</FormLabel>
+                    <FormDescription>{tai.threadSummariesDescription}</FormDescription>
+                  </div>
+                  <FormControl>
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
                 </FormItem>
               )}
             />

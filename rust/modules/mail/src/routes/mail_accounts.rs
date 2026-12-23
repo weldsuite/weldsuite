@@ -624,6 +624,12 @@ fn read_account(issues: &mut Issues, body: &Map<String, Value>, partial: bool) -
         {
             settings.insert("modelPreference".into(), Value::String(v));
         }
+        if let Some(v) = issues
+            .boolean(ai, "threadSummaries", Presence::Optional)
+            .into_option()
+        {
+            settings.insert("threadSummaries".into(), Value::Bool(v));
+        }
         Value::Object(settings)
     });
     put("aiSettings", ai.into_option());

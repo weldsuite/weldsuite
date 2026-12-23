@@ -73,6 +73,22 @@ export const smartRepliesMailAiSchema = z.object({
   modelId: z.string().nullish(),
 });
 
+/** The summary of the message's conversation; `regenerate` makes a new one. */
+export const threadSummaryMailAiSchema = z.object({
+  messageId: z.string().min(1),
+  regenerate: z.boolean().optional(),
+});
+
+/**
+ * `data` of `POST /mail-ai/thread-summary`. `summary` is null for a short
+ * conversation and for a mailbox with `aiSettings.threadSummaries` off.
+ */
+export const mailAiThreadSummarySchema = z.object({
+  summary: z.string().nullable(),
+  messageCount: z.number(),
+  createdAt: z.string().nullable(),
+});
+
 export type DraftMailAiInput = z.infer<typeof draftMailAiSchema>;
 export type ImproveTextMailAiInput = z.infer<typeof improveTextMailAiSchema>;
 export type AutoDraftMailAiInput = z.infer<typeof autoDraftMailAiSchema>;
@@ -81,3 +97,5 @@ export type ClassifyMailAiInput = z.infer<typeof classifyMailAiSchema>;
 export type ClassifyBatchMailAiInput = z.infer<typeof classifyBatchMailAiSchema>;
 export type InboxSummaryMailAiInput = z.infer<typeof inboxSummaryMailAiSchema>;
 export type SmartRepliesMailAiInput = z.infer<typeof smartRepliesMailAiSchema>;
+export type ThreadSummaryMailAiInput = z.infer<typeof threadSummaryMailAiSchema>;
+export type MailAiThreadSummary = z.infer<typeof mailAiThreadSummarySchema>;

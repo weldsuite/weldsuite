@@ -33,6 +33,32 @@ beforeEach(() => {
   state.mutate.mockResolvedValue({});
 });
 
+describe('mail account AI dialog conversation summaries', () => {
+  it('is on until switched off, and keeps the choice', async () => {
+    const user = userEvent.setup();
+    open();
+    const toggle = screen.getByRole('switch', { name: 'Summarize long conversations' });
+    expect(toggle).toBeChecked();
+    await user.click(toggle);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(state.mutate).toHaveBeenCalled());
+    expect(state.mutate.mock.calls[0]![0].aiSettings.threadSummaries).toBe(false);
+  });
+
+  it('shows a mailbox that has it off', () => {
+    renderWithProviders(
+      <AiSettingsDialog
+        open
+        onOpenChange={() => undefined}
+        accountId="acc_1"
+        accountEmail="a@example.com"
+        defaultValues={{ threadSummaries: false }}
+      />,
+    );
+    expect(screen.getByRole('switch', { name: 'Summarize long conversations' })).not.toBeChecked();
+  });
+});
+
 describe('mail account AI dialog model picker', () => {
   it('lists the workspace models with where each is processed on a Kubernetes install', async () => {
     state.models = [

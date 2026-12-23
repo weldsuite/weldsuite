@@ -3028,6 +3028,9 @@ export const settings = {
         },
         modelPreference: 'Model Preference',
         useWorkspaceDefault: 'Use workspace default',
+        threadSummaries: 'Summarize long conversations',
+        threadSummariesDescription:
+          'WeldMail writes an AI summary when someone opens a conversation of four or more messages, and a new one after each new message. Everyone in the mailbox sees the same summary. This uses AI credits.',
         cancel: 'Cancel',
         save: 'Save',
         messages: {

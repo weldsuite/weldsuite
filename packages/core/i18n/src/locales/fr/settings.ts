@@ -2913,6 +2913,9 @@ export const settings = {
       },
       modelPreference: 'Modèle préféré',
       useWorkspaceDefault: 'Utiliser la valeur par défaut de l’espace de travail',
+      threadSummaries: 'Résumer les longues conversations',
+      threadSummariesDescription:
+        'WeldMail rédige un résumé par IA quand quelqu’un ouvre une conversation de quatre messages ou plus, puis un nouveau après chaque nouveau message. Tous les utilisateurs de la boîte voient le même résumé. Cela consomme des crédits IA.',
       cancel: 'Annuler',
       save: 'Enregistrer',
       messages: {

@@ -1,12 +1,12 @@
 ---
 title: WeldMail AI
-description: Let AI draft new emails and replies, rewrite your text, and label incoming mail in WeldMail.
+description: Let AI draft new emails and replies, rewrite your text, summarize long conversations, and label incoming mail in WeldMail.
 ---
 
-WeldMail AI writes a first version of an email or a reply for you to check and send, rewrites what you wrote, and can sort incoming mail under your labels. {% .lead %}
+WeldMail AI writes a first version of an email or a reply for you to check and send, rewrites what you wrote, summarizes long conversations, and can sort incoming mail under your labels. {% .lead %}
 
 {% callout title="AI credits" %}
-Drafts, replies and rewrites are charged to your workspace's AI credits. When the credits run out, WeldMail shows **Out of AI credits** with a **Top up** button for those who can buy more. Nothing is sent without you: AI only fills in the message, and you decide whether to send it.
+Drafts, replies, rewrites and summaries are charged to your workspace's AI credits. When the credits run out, WeldMail shows **Out of AI credits** with a **Top up** button for those who can buy more. Nothing is sent without you: AI only fills in the message, and you decide whether to send it.
 {% /callout %}
 
 ---
@@ -46,6 +46,18 @@ You can also open a normal reply and use **Write with AI** in it, as for a new e
 
 ---
 
+## Read the summary of a long conversation
+
+When you open a conversation of four or more messages, WeldMail shows a short **Summary** above it: what it is about, what was agreed and what is still open. Click **Summary** to fold it away, or the arrows next to it to **Summarize again**.
+
+{% figure src="/images/help/weldmail-summary.png" alt="A WeldMail conversation of four messages about a delivery schedule, with an AI summary above it that says what was agreed and what is still open" caption="The summary sits above the conversation." /%}
+
+The summary is made the first time someone opens the conversation and kept for everyone in the mailbox. After a new message, the next person to open the conversation gets a new one. Drafts and mail in the trash or in spam are left out.
+
+Summaries are on for every mailbox. To stop them, switch off **Summarize long conversations** in the mailbox's AI settings, see below.
+
+---
+
 ## Set the AI defaults of a mailbox
 
 Every mailbox has its own defaults for AI drafts. Members who may manage mailboxes, usually admins, set them in **Settings → Apps → WeldMail**:
@@ -59,6 +71,7 @@ Every mailbox has its own defaults for AI drafts. Members who may manage mailbox
 | **Default Tone** | **Professional**, **Friendly** or **Casual** |
 | **Default Length** | **Short**, **Medium** or **Long** |
 | **Model Preference** | **Use workspace default**, or one of the AI models your workspace allows |
+| **Summarize long conversations** | Whether conversations of four or more messages get a summary |
 
 3. Click **Save**.
 

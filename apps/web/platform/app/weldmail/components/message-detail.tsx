@@ -132,6 +132,7 @@ import { useComposeSignature } from './compose-signature';
 import { isAttachmentForwardable } from '../lib/attachment-scan';
 import { AttachmentChip, type AttachmentChipData } from './attachment-chip';
 import { MailThreatBanner } from './mail-threat-banner';
+import { ThreadSummary } from './thread-summary';
 import { useSaveMailAttachment } from './use-save-mail-attachment';
 import type { Mail as MailTypes } from '@/lib/api/types/apps/mail.types';
 import { CustomerDetailPanel } from './customer-detail-panel';
@@ -1427,6 +1428,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   // placeholder until the thread refetches, and the server answers the newest
   // stored message in its place. The To field must show what gets sent.
   const allThreadMessages = useMemo(() => [message, ...localThread], [message, localThread]);
+  // Without the optimistic replies: what the server has to summarise.
+  const storedMessages = useMemo(() => [message, ...thread], [message, thread]);
   const replyRecipientsFor = (picked: EmailMessage, all: boolean) =>
     recipientsForReplyTo(allThreadMessages, picked, newestMessage, { all, selfEmail: accountEmail });
   const replyTargetFor = (picked: EmailMessage) =>
@@ -2545,6 +2548,9 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           folder={folder}
         />
       )}
+
+      {/* Above the scroll area: the conversation opens on the clicked message, not on its top. */}
+      <ThreadSummary messages={storedMessages} account={sendingAccount} />
 
       {/* Scrollable Content Area.
           Person panels open via ObjectPanelHost (flex sibling of ModuleContent),

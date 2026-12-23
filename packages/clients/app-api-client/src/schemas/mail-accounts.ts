@@ -37,6 +37,8 @@ export const createMailAccountSchema = z.object({
       defaultTone: z.enum(['professional', 'friendly', 'casual']).optional(),
       defaultLength: z.enum(['short', 'medium', 'long']).optional(),
       modelPreference: z.string().max(100).optional(),
+      /** Long conversations get an AI summary; on when left out. */
+      threadSummaries: z.boolean().optional(),
     })
     .optional(),
 });
