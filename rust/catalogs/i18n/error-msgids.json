@@ -41,7 +41,9 @@
     "A paused campaign's subject and content can't be changed",
     "A payment is outstanding. Pay it first, then change your plan.",
     "A payment is outstanding. Pay it on the billing page, then add the inbox.",
+    "A payment is outstanding. Pay it on the billing page, then buy the number.",
     "A payment method is required before adding inboxes",
+    "A payment method is required before buying a phone number",
     "A poll needs a question",
     "A product with variants cannot be sold on bol yet",
     "A project needs at least one owner",
@@ -1558,6 +1560,7 @@
     "People data cannot be shared publicly: remove person, URL and element-text breakdowns",
     "Phone calls are not available",
     "Phone calls are not set up on this server",
+    "Phone numbers are billed with your plan. Subscribe to a paid plan to buy one.",
     "Phone numbers are not available on this server",
     "Phone service is not activated",
     "Pick a list of people.",
@@ -2164,6 +2167,7 @@
     "Your GitHub account is linked through GitHub; unlink it before typing a different username",
     "Your account has no email address",
     "Your payment method was refused. Update it on the billing page, then add the inbox.",
+    "Your payment method was refused. Update it on the billing page, then buy the number.",
     "Your plan does not include removing the \"Made with WeldForms\" badge.",
     "Your plan does not include this analytics feature.",
     "Your plan has no seats left. Upgrade your plan, or remove a member or pending invitation, then try again.",
@@ -2767,5 +2771,5 @@
     "Workspace selection",
     "vault"
   ],
-  "dynamic": 304
+  "dynamic": 305
 }

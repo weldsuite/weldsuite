@@ -10,12 +10,14 @@
 //!    the card will be charged then (once per trial; ADR BILL-020);
 //! 3. charges every account whose anchor (`next_charge_at`) has come: the
 //!    plan when its period ends (after the change scheduled for then, or the
-//!    end of a cancelled plan), the monthly add-ons always, and grants the
-//!    plan's monthly credits. Accounts are claimed one at a time with
+//!    end of a cancelled plan), the monthly add-ons and phone numbers
+//!    always, and grants the plan's monthly credits. Accounts are claimed one at a time with
 //!    `FOR UPDATE SKIP LOCKED`, and a renewal's charge row is keyed on
 //!    (workspace, anchor), so overlapping runs never charge twice. The period
 //!    moves forward when the charge is made; a refusal makes the account past
-//!    due, and the plan keeps working through the grace period;
+//!    due, and the plan keeps working through the grace period. Phone
+//!    numbers the plan pays whose time ran out in between are charged up to
+//!    the next anchor ([`crate::numbers`], ADR CALL-014);
 //! 4. emails the invoices whose email is still due (no mailer when they were
 //!    issued, or nobody took it), then issues the invoices of paid charges
 //!    the issuer couldn't take earlier, emailing each as it is issued;
@@ -50,8 +52,8 @@ use crate::settle::{self, go_past_due};
 use crate::store::{ChargeMeta, ChargeRow, Purpose, status_of};
 use crate::workspace::Workspace;
 use crate::{
-    BillingError, BillingResult, BillingState, Language, credits, seats, storefront_fees, trial,
-    usage, wallet,
+    BillingError, BillingResult, BillingState, Language, credits, numbers, seats, storefront_fees,
+    trial, usage, wallet,
 };
 
 /// At most this many anchors per run; the rest wait for the next hour.
@@ -61,6 +63,9 @@ pub(crate) const BATCH: usize = 200;
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RenewalReport {
     pub charged: usize,
+    /// Workspaces charged for phone numbers between anchors
+    /// (`crate::numbers`).
+    pub numbers_charged: usize,
     pub credited_only: usize,
     pub ended: usize,
     pub past_due: usize,
@@ -89,6 +94,7 @@ impl RenewalReport {
     pub fn to_json(&self) -> Value {
         json!({
             "charged": self.charged,
+            "numbersCharged": self.numbers_charged,
             "creditedOnly": self.credited_only,
             "ended": self.ended,
             "pastDue": self.past_due,
@@ -154,6 +160,11 @@ pub async fn run_renewals(state: &BillingState, now: OffsetDateTime) -> RenewalR
             }
         }
     }
+    // After the renewals, which bill the numbers of the anchors that came.
+    if let Err(error) = numbers::charge_due(state, now, &mut report).await {
+        tracing::error!(?error, "billing-renewals: phone numbers not swept");
+        report.failed += 1;
+    }
     // After the renewals, whose grants may lift a wallet over its threshold.
     if let Err(error) = wallet::run_auto_top_ups(state, now, &mut report).await {
         tracing::error!(?error, "billing-renewals: auto top-ups not swept");
@@ -190,26 +201,31 @@ pub async fn run_renewals(state: &BillingState, now: OffsetDateTime) -> RenewalR
             }
         }
     }
-    match ChargeRow::paid_without_invoice(&state.master, 50).await {
-        Ok(rows) => {
-            for row in rows {
-                settle::issue_invoice(state, &row).await;
-                if let Ok(Some(row)) = ChargeRow::load(&state.master, &row.id).await
-                    && row.invoice_id.is_some()
-                {
-                    report.invoices_issued += 1;
-                    if row.invoice_mail() == Some("sent") {
-                        report.invoices_mailed += 1;
-                    }
-                }
-            }
-        }
+    issue_missing_invoices(state, &mut report).await;
+    report
+}
+
+/// Paid charges whose invoice couldn't be issued when they were settled.
+async fn issue_missing_invoices(state: &BillingState, report: &mut RenewalReport) {
+    let rows = match ChargeRow::paid_without_invoice(&state.master, 50).await {
+        Ok(rows) => rows,
         Err(error) => {
             tracing::error!(%error, "billing-renewals: uninvoiced charges unreadable");
             report.failed += 1;
+            return;
+        }
+    };
+    for row in rows {
+        settle::issue_invoice(state, &row).await;
+        if let Ok(Some(row)) = ChargeRow::load(&state.master, &row.id).await
+            && row.invoice_id.is_some()
+        {
+            report.invoices_issued += 1;
+            if row.invoice_mail() == Some("sent") {
+                report.invoices_mailed += 1;
+            }
         }
     }
-    report
 }
 
 /// BILL-011: a comp whose end passed is cleared; without a paid
@@ -607,7 +623,7 @@ pub(crate) async fn claim_renewal_notice(
 
 /// What one anchor came to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Outcome {
+pub(crate) enum Outcome {
     Charged,
     CreditedOnly,
     Ended,
@@ -839,7 +855,12 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
         }
     }
 
-    // Advance first (in this transaction): plan, period and anchor.
+    // The month on the grid, so a number paid past the anchor pays from there.
+    let owed = numbers::owed(&OrmConn::new(&mut tx), &workspace, (due, next_anchor), due).await?;
+    lines.append(&mut numbers::lines(&owed, next_anchor, language));
+
+    // Advance first (in this transaction): plan, period, anchor and numbers.
+    numbers::mark_billed(&OrmConn::new(&mut tx), &owed, next_anchor).await?;
     if plan_due {
         crate::workspace::set_subscription(
             &OrmConn::new(&mut tx),
@@ -891,6 +912,8 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
         package_id: None,
         auto_top_up: None,
         domain: None,
+        hold: None,
+        numbers: numbers::paid_by(&owed),
     };
     // The charge row commits with the period it pays for: if Mollie can't
     // be reached, or this run stops before the call, `resend_unsent` sends it.
@@ -971,7 +994,7 @@ async fn resend_unsent(
 }
 
 /// Charges `row` on the mandate: accepted, or past due.
-async fn charge_row(
+pub(crate) async fn charge_row(
     state: &BillingState,
     workspace_id: &str,
     row: &ChargeRow,
@@ -1064,6 +1087,8 @@ pub async fn retry_open_charge(
         charged_back: None,
         credits: None,
         package_id: None,
+        hold: None,
+        numbers: Vec::new(),
         ..open_meta.clone()
     };
     let row = ChargeRow::create(

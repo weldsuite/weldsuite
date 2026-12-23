@@ -35,8 +35,9 @@ export const numberGroupSchema = z.object({
   areaName: z.string().nullable().optional(),
   prefix: z.string().nullable().optional(),
   features: z.array(z.string()),
+  /** A month of it, in cents before VAT (a credit is a cent). */
   monthlyPriceTokens: z.number().int(),
-  /** The charge now: the rest of the current month, pro rata, plus a setup fee. */
+  /** The charge now, in cents before VAT: the rest of the month that pays it, pro rata, plus a setup fee. */
   firstChargeTokens: z.number().int(),
   registration: registrationLevelSchema,
   requirementId: z.string().nullable(),
@@ -51,11 +52,29 @@ export const availableNumberSchema = z.object({
 });
 export type AvailableDid = z.infer<typeof availableNumberSchema>;
 
+/**
+ * What pays for the workspace's numbers (ADR CALL-014): the plan's Mollie
+ * charge, bought credits (a workspace that charge doesn't bill), or nothing
+ * until it has a paid plan. The prices are cents either way.
+ */
+export const numberBillingSchema = z.object({
+  payer: z.enum(['plan', 'credits', 'plan_required']),
+  /** The plan has a payment method to charge. */
+  hasPaymentMethod: z.boolean(),
+  /** A payment for the plan is outstanding: no number is sold until it is paid. */
+  pastDue: z.boolean(),
+  /** When the plan charges the next whole month (ISO). */
+  renewsAt: z.string().nullable(),
+});
+export type NumberBilling = z.infer<typeof numberBillingSchema>;
+
 /** `POST /api/telephony/phone-numbers/search`. */
 export const numberSearchSchema = z.object({
   groups: z.array(numberGroupSchema),
   numbers: z.array(availableNumberSchema),
   canPickNumber: z.boolean(),
+  /** Left out by a server from before numbers were on the plan's charge: credits pay. */
+  billing: numberBillingSchema.optional(),
 });
 export type NumberSearchResult = z.infer<typeof numberSearchSchema>;
 

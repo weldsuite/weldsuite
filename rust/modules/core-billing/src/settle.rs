@@ -28,7 +28,9 @@ use crate::engine::{self, BRAND};
 use crate::notify::{self, BillingMail, BillingMailKind, InvoiceMail};
 use crate::period::{Cycle, anchor_day, first_period, parse_iso};
 use crate::plans::Plan;
-use crate::store::{ChargeMeta, ChargeRow, InvoiceMirror, Purpose, mirror_invoice, status_of};
+use crate::store::{
+    ChargeMeta, ChargeRow, Hold, InvoiceMirror, Purpose, mirror_invoice, status_of,
+};
 use crate::workspace::{self, Workspace};
 use crate::{BillingError, BillingResult, BillingState, IssueRequest, Language, credits, seats};
 
@@ -50,7 +52,8 @@ pub enum Settled {
     TrialStarted,
     /// A credit top-up was paid (its credits are the top-up's to grant).
     CreditsBought,
-    /// An add-on added between anchors (a WeldReach inbox) was paid.
+    /// An add-on added between anchors (a WeldReach inbox, a phone number)
+    /// was paid.
     AddonPaid,
     /// A WeldHost domain's registration or renewal was paid; the host
     /// module registers or renews it (ADR HOST-009, [`crate::domains`]).
@@ -117,7 +120,12 @@ pub async fn settle_payment(
             if meta.charge.gross > 0 =>
         {
             if let Some(row) = ChargeRow::load(master, &row.id).await? {
-                issue_invoice(state, &row).await;
+                if meta.hold == Some(Hold::Refund) {
+                    // Paid after its phone number's order was refused.
+                    crate::numbers::refund_held(state, &row).await;
+                } else {
+                    issue_invoice(state, &row).await;
+                }
             }
         }
         Settled::MandateSaved => after_mandate(state, &row.workspace_id, payment, now).await,
@@ -220,7 +228,11 @@ async fn settle_locked(
             reversed,
         )
         .await?;
-        if payment.charged_back() && meta.charged_back != Some(true) && reopens(meta.purpose) {
+        if payment.charged_back()
+            && meta.charged_back != Some(true)
+            && meta.hold != Some(Hold::Refund)
+            && reopens(meta.purpose)
+        {
             billing_payments::Entity::update_many()
                 .col_expr(
                     billing_payments::Column::Metadata,
@@ -256,8 +268,11 @@ async fn settle_locked(
                 Settled::PastDue
             }
             // Granted at acceptance (the plan change, the inbox): the charge
-            // that fails afterwards is owed.
-            Purpose::Change | Purpose::Addon if applied_on_acceptance => {
+            // that fails afterwards is owed. One to be refunded is not: its
+            // phone number was never ordered.
+            Purpose::Change | Purpose::Addon
+                if applied_on_acceptance && meta.hold != Some(Hold::Refund) =>
+            {
                 go_past_due(tx, &row.workspace_id, &row.id, now).await?;
                 Settled::PastDue
             }
@@ -743,6 +758,10 @@ async fn try_issue_invoice(state: &BillingState, row: &ChargeRow) -> BillingResu
     // A trial's first payment only checks the payment method: it is
     // refunded, so it has no invoice.
     if meta.charge.gross <= 0 || meta.purpose == Purpose::Trial {
+        return Ok(());
+    }
+    // Not yet: a phone number's order is open, or was refused (refunded).
+    if meta.hold.is_some() {
         return Ok(());
     }
     let Some(customer) = meta.customer.clone() else {
