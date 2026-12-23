@@ -27,6 +27,7 @@ use weldsuite_catalogs::permission_keys::{
 };
 use weldsuite_db::record::JsonTable;
 use weldsuite_db::{PgPool, orm, utc_now};
+use weldsuite_flow_domain::baselines::moves_agreed_budget;
 use weldsuite_flow_domain::js::{
     contains_pattern, js_date, math_round, number_value, numeric, parse_int, slice_utf16,
 };
@@ -1659,6 +1660,11 @@ async fn update_project(
     {
         return Err(Refusal::forbidden(
             "Only a project owner can change the project manager",
+        ));
+    }
+    if moves_agreed_budget(db, id, &data).await? {
+        return Err(Refusal::conflict(
+            "This budget is agreed in a baseline. Change it with a change request",
         ));
     }
     let Value::Object(body) = bindable(&data) else {

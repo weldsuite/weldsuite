@@ -21,7 +21,7 @@ import { TemplatePicker } from '@/app/weldflow/components/template-picker';
 import { TemplateProjectForm } from '@/app/weldflow/components/template-project-form';
 import { useConvertProjectRequest, useCreateProjectRequest, useUpdateProjectRequest } from '@/hooks/queries/use-flow-portfolio-queries';
 import { projectKeys } from '@/hooks/queries/use-projects-queries';
-import { AMOUNT, amount, needsText, parseNeededSkills } from '../_lib/intake';
+import { AMOUNT, amount, formatMoney, needsText, parseNeededSkills } from '../_lib/intake';
 
 const DATE = /^(\d{4}-\d{2}-\d{2})?$/;
 const DAY = 'yyyy-MM-dd';
@@ -166,7 +166,7 @@ type ProjectValues = z.infer<typeof projectSchema>;
 
 /** "Create project": makes the project with the normal create endpoint, then links it to the approved request. */
 export function CreateProjectDialog({ request, onClose }: Readonly<{ request: ProjectRequest | null; onClose: () => void }>) {
-  const { t, format } = useI18n();
+  const { t, format, language } = useI18n();
   const copy = t.flowPortfolio.intake.createProject;
   const { projects } = useAppApi();
   const convert = useConvertProjectRequest();
@@ -215,7 +215,10 @@ export function CreateProjectDialog({ request, onClose }: Readonly<{ request: Pr
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{format(copy.title, { code: request?.code ?? '' })}</DialogTitle>
-          <DialogDescription>{copy.description}</DialogDescription>
+          <DialogDescription>
+            {copy.description}
+            {request?.estimatedCost ? ` ${format(copy.budget, { amount: formatMoney(request.estimatedCost, language) })}` : null}
+          </DialogDescription>
         </DialogHeader>
         {request ? <TemplatePicker value={templateId} onChange={setTemplateId} /> : null}
         {request && templateId ? (

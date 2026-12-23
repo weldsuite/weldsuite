@@ -273,7 +273,7 @@ export const changeControlResponseSchema = z.object({
 
 // ── Change requests ─────────────────────────────────────────────────────────
 
-/** The date moves an approved change writes to the live plan (FLOW-012). */
+/** The date moves and the hours an approved change writes to the live plan (FLOW-012). */
 export const planChangesSchema = z
   .object({
     milestones: z
@@ -294,6 +294,8 @@ export const planChangesSchema = z
       .optional(),
     /** The new go-live (the project end date). */
     goLive: isoDateTime.nullish(),
+    /** Budgeted hours the change adds; negative when it takes hours away. */
+    budgetedHoursDelta: signedAmount.nullish(),
   })
   .strict();
 
@@ -425,6 +427,8 @@ export const changeEffectsSchema = z.object({
       delta: z.string(),
     })
     .nullable(),
+  /** The budgeted hours; null when the change leaves them alone. */
+  hours: z.object({ from: nullableString, to: nullableString, delta: z.string() }).nullish(),
 });
 
 /** Why the change went to its approvers (FLOW-013). */

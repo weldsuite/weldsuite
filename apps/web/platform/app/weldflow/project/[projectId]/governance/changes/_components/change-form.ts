@@ -18,6 +18,7 @@ export function changeFormSchema(copy: ChangeFormCopy) {
     title: z.string().trim().min(1, copy.titleRequired).max(255),
     description: z.string().max(10000),
     costDelta: optionalNumber(false),
+    hoursDelta: optionalNumber(false),
     scheduleDeltaDays: optionalNumber(true),
     goLive: z.string(),
     milestoneMoves: z.array(z.object({ milestoneId: z.string().min(1), to: z.string().min(1) })),
@@ -31,17 +32,18 @@ const dayIso = (day: string) => new Date(`${day}T00:00:00.000Z`).toISOString();
 const isoDay = (iso: string) => iso.slice(0, 10);
 
 export function emptyChangeForm(): ChangeFormValues {
-  return { title: '', description: '', costDelta: '', scheduleDeltaDays: '', goLive: '', milestoneMoves: [], addDeliverables: [] };
+  return { title: '', description: '', costDelta: '', hoursDelta: '', scheduleDeltaDays: '', goLive: '', milestoneMoves: [], addDeliverables: [] };
 }
 
 /** The form's starting values for an existing change. */
 export function changeFormFrom(change: ChangeRequest): ChangeFormValues {
-  const plan = (change.planChanges ?? {}) as { goLive?: string | null; milestones?: Array<{ milestoneId: string; to: string }> };
+  const plan = (change.planChanges ?? {}) as { goLive?: string | null; budgetedHoursDelta?: number | null; milestones?: Array<{ milestoneId: string; to: string }> };
   const scope = (change.scopeChanges ?? {}) as { add?: Array<{ title: string }> };
   return {
     title: change.title,
     description: change.description ?? '',
     costDelta: change.costDelta === null ? '' : String(Number(change.costDelta)),
+    hoursDelta: plan.budgetedHoursDelta ? String(plan.budgetedHoursDelta) : '',
     scheduleDeltaDays: change.scheduleDeltaDays === null ? '' : String(change.scheduleDeltaDays),
     goLive: plan.goLive ? isoDay(plan.goLive) : '',
     milestoneMoves: (plan.milestones ?? []).map((move) => ({ milestoneId: move.milestoneId, to: isoDay(move.to) })),
@@ -58,8 +60,10 @@ export function changeBodyFrom(values: ChangeFormValues, existing?: Pick<ChangeR
   const kept = (existing?.planChanges ?? {}) as { deliverables?: unknown[] };
   const keptScope = (existing?.scopeChanges ?? {}) as { remove?: string[]; add?: Array<Record<string, unknown>> };
   const milestones = values.milestoneMoves.map((move) => ({ milestoneId: move.milestoneId, to: dayIso(move.to) }));
+  const hoursDelta = Number(values.hoursDelta);
   const planChanges = {
     ...(values.goLive ? { goLive: dayIso(values.goLive) } : {}),
+    ...(hoursDelta === 0 ? {} : { budgetedHoursDelta: hoursDelta }),
     ...(milestones.length > 0 ? { milestones } : {}),
     ...(kept.deliverables && kept.deliverables.length > 0 ? { deliverables: kept.deliverables } : {}),
   };

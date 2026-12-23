@@ -277,6 +277,14 @@ describe('CreateProjectDialog', () => {
     expect(screen.getByLabelText(cp.end)).toHaveValue('2026-06-20');
   });
 
+  it('says the estimated cost becomes the budget, when there is one', () => {
+    const { unmount } = setup(request({ estimatedCost: '140000.00' }));
+    expect(screen.getByRole('dialog')).toHaveAccessibleDescription(/budget.*€140,000/);
+    unmount();
+    setup(request({ estimatedCost: null }));
+    expect(screen.getByRole('dialog')).toHaveAccessibleDescription(cp.description);
+  });
+
   it('pre-fills empty dates when the request has none', async () => {
     setup(request({ desiredStart: null, desiredEnd: null }));
     await waitFor(() => expect(screen.getByLabelText(cp.name)).toHaveValue('Customer portal'));
