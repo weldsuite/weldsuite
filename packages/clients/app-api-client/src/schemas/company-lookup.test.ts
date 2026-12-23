@@ -13,6 +13,20 @@ describe('looksLikeVatNumber', () => {
     expect(looksLikeVatNumber('68750110')).toBe(false);
     expect(looksLikeVatNumber('Test BV')).toBe(false);
   });
+
+  it('leaves names with a number in them to the KvK search', () => {
+    expect(looksLikeVatNumber('Studio 54')).toBe(false);
+    expect(looksLikeVatNumber('Hotel 1890')).toBe(false);
+    expect(looksLikeVatNumber('Bureau 7')).toBe(false);
+    // A real prefix, but a name after it.
+    expect(looksLikeVatNumber('De Vries 1234567')).toBe(false);
+  });
+
+  it('knows the VAT number shapes with letters in them', () => {
+    expect(looksLikeVatNumber('ATU12345678')).toBe(true);
+    expect(looksLikeVatNumber('IE1234567WA')).toBe(true);
+    expect(looksLikeVatNumber('EL123456789')).toBe(true);
+  });
 });
 
 describe('company lookup schemas', () => {

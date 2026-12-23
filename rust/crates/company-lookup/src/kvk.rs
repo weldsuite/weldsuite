@@ -307,10 +307,16 @@ fn industry(activities: &[SbiActivity]) -> Option<String> {
         .filter(|d| !d.is_empty())
 }
 
-/// `20170519` as `2017-05-19`.
+/// `20170519` as `2017-05-19`. KvK writes an unknown month or day as `00`
+/// (`20170500`), which is no date, so it is dropped.
 fn iso_date(value: Option<String>) -> Option<String> {
     let v = value?;
-    (v.len() == 8 && v.bytes().all(|b| b.is_ascii_digit()) && &v[4..] != "0000")
+    if v.len() != 8 || !v.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let month: u8 = v[4..6].parse().ok()?;
+    let day: u8 = v[6..].parse().ok()?;
+    ((1..=12).contains(&month) && (1..=31).contains(&day))
         .then(|| format!("{}-{}-{}", &v[..4], &v[4..6], &v[6..]))
 }
 
@@ -504,6 +510,17 @@ mod tests {
         let address = details.address.expect("address");
         assert_eq!(address.line1.as_deref(), Some("Postbus 12"));
         assert_eq!(address.street, None);
+    }
+
+    #[test]
+    fn drops_dates_with_an_unknown_month_or_day() {
+        assert_eq!(
+            iso_date(Some("20170519".to_owned())).as_deref(),
+            Some("2017-05-19")
+        );
+        assert_eq!(iso_date(Some("20170500".to_owned())), None);
+        assert_eq!(iso_date(Some("20170000".to_owned())), None);
+        assert_eq!(iso_date(Some("2017".to_owned())), None);
     }
 
     #[test]

@@ -190,12 +190,12 @@ export function QuickAddCompanyForm({ initialName, onCreated, onCancel }: Readon
       <div className="space-y-1.5">
         <CompanyRegisterLookup onFill={onRegisterFill} />
         {registerFill && (
-          <p className="text-xs text-muted-foreground" role="status">
+          <output className="block text-xs text-muted-foreground">
             {t('crm.quickAddCompany.lookupFilled', {
               source: registerFill.source === 'kvk' ? 'KvK' : 'VIES',
             })}
             {filledSummary ? ` · ${filledSummary}` : ''}
-          </p>
+          </output>
         )}
       </div>
 

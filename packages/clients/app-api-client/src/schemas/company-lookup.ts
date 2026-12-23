@@ -75,11 +75,24 @@ export const vatCheckSchema = z.object({
 });
 export type VatCheck = z.infer<typeof vatCheckSchema>;
 
+/** The country prefixes VIES knows: the EU member states (Greece is `EL`) and Northern Ireland. */
+const VIES_PREFIXES = new Set([
+  'AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'EL', 'ES', 'FI', 'FR', 'HR', 'HU',
+  'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'XI',
+]);
+
 /**
- * Whether `raw` reads as an EU VAT number: a country prefix and at least two
- * more characters, with a digit among them (`NL123456789B01`, `be 0123.456.789`).
+ * Whether `raw` reads as an EU VAT number: a VIES country prefix, then mostly
+ * digits (at least seven, and at most three letters, as in `NL123456789B01`,
+ * `ATU12345678` or `IE1234567WA`). A company name with a number in it
+ * (`Studio 54`) is not one, so it goes to the KvK search.
  */
 export function looksLikeVatNumber(raw: string): boolean {
   const compact = raw.replace(/[\s.-]/g, '').toUpperCase();
-  return /^[A-Z]{2}[0-9A-Z+*]{2,13}$/.test(compact) && /\d/.test(compact.slice(2));
+  if (!/^[A-Z]{2}[0-9A-Z+*]{2,13}$/.test(compact)) return false;
+  if (!VIES_PREFIXES.has(compact.slice(0, 2))) return false;
+  const rest = compact.slice(2);
+  const digits = rest.replace(/\D/g, '').length;
+  const letters = rest.replace(/[^A-Z]/g, '').length;
+  return digits >= 7 && letters <= 3;
 }
