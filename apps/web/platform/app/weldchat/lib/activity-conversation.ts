@@ -10,3 +10,9 @@ export function activityChannelId(item: {
   if (item.channelId) return item.channelId;
   return /\/weldchat\/(?:dm\/)?(ch_[a-z0-9]+)/i.exec(item.actionUrl ?? '')?.[1] ?? null;
 }
+
+/** Whether a notification's link, `/weldchat/<id>` or `/weldchat/dm/<id>`, is to this conversation. */
+export function isActivityInChannel(item: { actionUrl?: string | null }, channelId: string): boolean {
+  const [path = ''] = (item.actionUrl ?? '').split(/[?#]/);
+  return path.startsWith('/weldchat/') && path.split('/').includes(channelId);
+}
