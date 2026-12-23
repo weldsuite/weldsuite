@@ -61,8 +61,7 @@ const PANEL_GROUP_WIDTH = 400;
 
 function GroupPanelAvatar({ name }: Readonly<{ name?: string }>) {
   if (!name) return <div className="size-[22px] animate-pulse rounded-[32%] bg-muted" />;
-  // No hairline: the record panels' header avatars have none.
-  return <VisitorAvatar name={name} className="border-0" />;
+  return <VisitorAvatar name={name} />;
 }
 
 function GroupPanelTitle({ name }: Readonly<{ name?: string }>) {
