@@ -31,6 +31,19 @@ describe('phone number registration schemas', () => {
     expect(parsed.groups[0]?.registration).toBe('details');
   });
 
+  it('reads who pays for a number, and an answer that does not say', () => {
+    const answer = { groups: [], numbers: [], canPickNumber: false };
+    const billing = {
+      payer: 'plan',
+      hasPaymentMethod: true,
+      pastDue: false,
+      renewsAt: '2027-01-14T10:00:00.000Z',
+    };
+    expect(numberSearchSchema.parse({ ...answer, billing }).billing).toEqual(billing);
+    expect(numberSearchSchema.parse(answer).billing).toBeUndefined();
+    expect(numberSearchSchema.safeParse({ ...answer, billing: { ...billing, payer: 'card' } }).success).toBe(false);
+  });
+
   it('refuses an unknown number type', () => {
     const result = numberSearchSchema.safeParse({
       groups: [{ id: 'g', numberType: 'shared_cost' }],

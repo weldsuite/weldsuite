@@ -415,6 +415,8 @@ pub async fn checkout(
         package_id: None,
         auto_top_up: None,
         domain: None,
+        hold: None,
+        numbers: Vec::new(),
     };
     let row = ChargeRow::create(
         master,
@@ -567,6 +569,8 @@ pub(crate) async fn change(
         package_id: None,
         auto_top_up: None,
         domain: None,
+        hold: None,
+        numbers: Vec::new(),
     };
     if prorated <= 0 {
         let mut tx = master.begin().await?;
@@ -1018,6 +1022,8 @@ pub async fn mandate_checkout(
         package_id: None,
         auto_top_up: None,
         domain: None,
+        hold: None,
+        numbers: Vec::new(),
     };
     let row = ChargeRow::create(
         master,
@@ -1105,6 +1111,8 @@ pub async fn outstanding_checkout(
         charged_back: None,
         credits: None,
         package_id: None,
+        hold: None,
+        numbers: Vec::new(),
         ..open_meta.clone()
     };
     let row = ChargeRow::create(
@@ -1228,6 +1236,8 @@ pub async fn end_subscription(
     if workspace.is_partner() {
         return Ok(Ended::SkippedPartner);
     }
+    // Reads the charge the account is past due on, which its end forgets.
+    crate::numbers::stop(&OrmConn::new(&mut tx), &workspace, now).await?;
     account::end(&OrmConn::new(&mut tx), workspace_id).await?;
     // Unbilled from here on: WeldReach's inboxes pause until a paid plan.
     crate::addons::pause_inboxes(&OrmConn::new(&mut tx), workspace_id).await?;

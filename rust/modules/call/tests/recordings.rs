@@ -209,6 +209,7 @@ impl Setup {
                 api_secret: LIVEKIT_SECRET.to_owned(),
             }),
             didww: None,
+            number_billing: None,
             recordings: records.then(|| Arc::clone(&self.store) as Arc<dyn DynFileStore>),
             ai: records.then(|| fake_ai(&self.fake)),
             jobs: records.then(|| Arc::clone(&self.jobs) as Arc<dyn DynJobs>),

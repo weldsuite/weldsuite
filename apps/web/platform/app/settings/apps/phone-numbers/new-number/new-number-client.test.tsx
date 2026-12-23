@@ -1,9 +1,12 @@
+import type { AnchorHTMLAttributes } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '@weldsuite/api-client';
+import type { AutoTopUpSettings } from '@weldsuite/app-api-client/schemas/credits';
 import type {
   CoverageCity,
+  NumberBilling,
   NumberGroup,
   NumberSearchResult,
   RegistrationCheck,
@@ -23,6 +26,7 @@ const mocks = vi.hoisted(() => ({
   reserveAsync: vi.fn(),
   buyAsync: vi.fn(),
   buyCreditsAsync: vi.fn(),
+  autoTopUpAsync: vi.fn(),
   state: {
     /** What each search finds, by its filters; nothing while it is undefined. */
     found: (() => undefined) as (filters: { country: string; numberType: string; cityId?: string }) => unknown,
@@ -35,6 +39,7 @@ const mocks = vi.hoisted(() => ({
     requirementError: false,
     requirementId: null as string | null,
     balance: undefined as unknown,
+    autoTopUp: undefined as unknown,
     workspaceCountry: undefined as string | undefined,
     docsComplete: true,
     onetimeId: undefined as string | undefined,
@@ -55,7 +60,14 @@ vi.mock('@/lib/i18n/provider', async () => {
   return { useI18n: () => ({ t: english, language: 'en', format: interpolate }) };
 });
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: mocks.can }) }));
-vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock('@/lib/router', () => ({
+  useRouter: () => ({ push: mocks.push }),
+  Link: ({ href, children, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
   useWorkspaceSettings: () => ({
     data: mocks.state.settingsPending ? undefined : { data: { country: mocks.state.workspaceCountry } },
@@ -65,6 +77,18 @@ vi.mock('@/hooks/queries/use-settings-queries', () => ({
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useCreditsBalance: () => ({ data: mocks.state.balance }),
   useBuyCredits: () => ({ mutateAsync: mocks.buyCreditsAsync, isPending: false }),
+  useAutoTopUp: (enabled: boolean) => ({ data: enabled ? mocks.state.autoTopUp : undefined }),
+  useUpdateAutoTopUp: () => ({ mutateAsync: mocks.autoTopUpAsync, isPending: false }),
+}));
+vi.mock('@/app/settings/billing/billing-details-dialog', () => ({
+  BillingDetailsDialog: ({ open, onSaved }: { open: boolean; onSaved: () => void }) =>
+    open ? (
+      <div role="dialog" aria-label="billing details">
+        <button type="button" onClick={onSaved}>
+          save details
+        </button>
+      </div>
+    ) : null,
 }));
 vi.mock('@/app/settings/billing/credit-checkout-return', () => ({ useCreditCheckoutReturn: () => undefined }));
 vi.mock('@/app/settings/billing/buy-credits-dialog', () => ({
@@ -298,6 +322,7 @@ describe('NewNumberClient', () => {
       requirementError: false,
       requirementId: null,
       balance: { data: { boughtTokens: 1000 } },
+      autoTopUp: undefined,
       workspaceCountry: 'NL',
       docsComplete: true,
       onetimeId: undefined,
@@ -510,9 +535,9 @@ describe('NewNumberClient', () => {
       const summary = screen.getByRole('complementary', { name: t.summaryTitle });
       expect(within(summary).getByText('Netherlands')).toBeInTheDocument();
       expect(within(summary).getByText('National')).toBeInTheDocument();
-      expect(within(summary).getByText('250 tokens')).toBeInTheDocument();
+      expect(within(summary).getByText('250 credits (€2.50)')).toBeInTheDocument();
       expect(within(summary).getByText(t.confirm.chargeRow)).toBeInTheDocument();
-      expect(within(summary).getByText('120 tokens')).toBeInTheDocument();
+      expect(within(summary).getByText('120 credits (€1.20)')).toBeInTheDocument();
     });
 
     it('keeps the choice when the same group is selected again, and clears the number for another group', async () => {
@@ -799,7 +824,7 @@ describe('NewNumberClient', () => {
       expect(mocks.buyAsync).not.toHaveBeenCalled();
     });
 
-    it('shows the insufficient-tokens banner with the figures when the purchase is refused for tokens', async () => {
+    it('shows the insufficient-credits banner with the figures when the purchase is refused for credits', async () => {
       mocks.buyAsync.mockRejectedValue(
         apiError(402, { error: { code: 'INSUFFICIENT_CREDITS', details: { required: 1200, currentBalance: 300 } } }),
       );
@@ -807,11 +832,11 @@ describe('NewNumberClient', () => {
       renderClient();
       await userEvent.click(screen.getByRole('button', { name: PAY }));
       expect(await screen.findByText(t.confirm.insufficientTitle)).toBeInTheDocument();
-      expect(screen.getByText('You need 1,200 tokens and have 300 tokens.', { exact: false })).toBeInTheDocument();
+      expect(screen.getByText('You need 1,200 credits (€12.00) and have 300 credits (€3.00).', { exact: false })).toBeInTheDocument();
       expect(mocks.push).not.toHaveBeenCalled();
     });
 
-    it('shows the plain insufficient-tokens notice when the refusal carries no figures', async () => {
+    it('shows the plain insufficient-credits notice when the refusal carries no figures', async () => {
       mocks.buyAsync.mockRejectedValue(apiError(402, { error: { code: 'INSUFFICIENT_CREDITS' } }));
       arriveWithDraft(draft());
       renderClient();
@@ -889,7 +914,101 @@ describe('NewNumberClient', () => {
     });
   });
 
-  describe('topping up tokens', () => {
+  describe('paying on the plan’s bill', () => {
+    const PLAN: NumberBilling = {
+      payer: 'plan',
+      hasPaymentMethod: true,
+      pastDue: false,
+      renewsAt: '2027-01-14T10:00:00.000Z',
+    };
+    const TOP_UP: AutoTopUpSettings = {
+      available: true,
+      paymentMethod: true,
+      enabled: false,
+      threshold: 200,
+      amount: 1000,
+      lastTopUpAt: null,
+      failedAt: null,
+    };
+
+    /** The confirm step of a number the plan pays for. */
+    async function reachConfirm() {
+      mocks.state.balance = { data: { currentBalance: 40, boughtTokens: 0 } };
+      nationalFinds({ groups: [group()], numbers: [], canPickNumber: false, billing: PLAN });
+      renderClient();
+      await chooseNationalType();
+      await screen.findByText(t.search.groupsTitle);
+      await userEvent.click(screen.getByRole('button', { name: t.search.selectGroup }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(await screen.findByRole('heading', { name: t.confirm.title })).toBeInTheDocument();
+    }
+
+    it('orders without any bought credits', async () => {
+      mocks.buyAsync.mockResolvedValue({ status: 'active' });
+      await reachConfirm();
+      const summary = screen.getByRole('complementary', { name: t.summaryTitle });
+      expect(within(summary).getByText('€2.50')).toBeInTheDocument();
+      expect(within(summary).getByText('€1.20')).toBeInTheDocument();
+      expect(within(summary).getByText(t.search.firstChargeHintPlan)).toBeInTheDocument();
+      expect(within(summary).getByText('40 credits (€0.40)')).toBeInTheDocument();
+      expect(screen.queryByText(t.confirm.insufficientTitle)).not.toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Pay €1.20 excl. VAT and order' }));
+      await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers'));
+      expect(mocks.autoTopUpAsync).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['PAID_PLAN_REQUIRED', t.billing.planRequiredTitle],
+      ['PAYMENT_OUTSTANDING', t.billing.paymentOutstandingTitle],
+      ['PAYMENT_METHOD_REQUIRED', t.billing.paymentMethodRequiredTitle],
+      ['PAYMENT_FAILED', t.billing.paymentFailedTitle],
+    ])('says what to do about %s and stays on the step', async (code, title) => {
+      mocks.buyAsync.mockRejectedValue(apiError(402, { error: { code } }));
+      await reachConfirm();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+      expect(await screen.findByText(title)).toBeInTheDocument();
+      expect(screen.queryByText(t.confirm.insufficientTitle)).not.toBeInTheDocument();
+      expect(mocks.push).not.toHaveBeenCalled();
+    });
+
+    it('asks for the billing details, then orders', async () => {
+      mocks.buyAsync
+        .mockRejectedValueOnce(apiError(400, { error: { code: 'BILLING_DETAILS_REQUIRED' } }))
+        .mockResolvedValueOnce({ status: 'active' });
+      await reachConfirm();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+      await userEvent.click(await screen.findByRole('button', { name: 'save details' }));
+      await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers'));
+      expect(mocks.toastInfo).toHaveBeenCalledWith(t.confirm.billingDetailsNeeded);
+      expect(mocks.buyAsync).toHaveBeenCalledTimes(2);
+    });
+
+    it('switches auto top-up on with the purchase when asked to', async () => {
+      mocks.state.autoTopUp = TOP_UP;
+      mocks.buyAsync.mockResolvedValue({ status: 'active' });
+      mocks.autoTopUpAsync.mockResolvedValue({ ...TOP_UP, enabled: true });
+      await reachConfirm();
+      await userEvent.click(screen.getByRole('checkbox', { name: t.confirm.autoTopUpLabel }));
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+      await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers'));
+      expect(mocks.autoTopUpAsync).toHaveBeenCalledWith({ enabled: true, threshold: 200, amount: 1000 });
+      expect(mocks.buyAsync.mock.calls[0][0]).not.toHaveProperty('autoTopUp');
+    });
+
+    it('keeps the order when auto top-up could not be switched on, and says so', async () => {
+      mocks.state.autoTopUp = TOP_UP;
+      mocks.buyAsync.mockResolvedValue({ status: 'active' });
+      mocks.autoTopUpAsync.mockRejectedValue(new Error('down'));
+      await reachConfirm();
+      await userEvent.click(screen.getByRole('checkbox', { name: t.confirm.autoTopUpLabel }));
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+      await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers'));
+      expect(mocks.toastSuccess).toHaveBeenCalledWith(t.confirm.orderedActive);
+      expect(mocks.toastError).toHaveBeenCalledWith(en.settings.billing.creditsWallet.autoTopUp.saveFailed);
+    });
+  });
+
+  describe('topping up credits', () => {
     function stubLocation() {
       const location = {
         href: 'http://localhost/settings/apps/phone-numbers/new-number?credits=success',

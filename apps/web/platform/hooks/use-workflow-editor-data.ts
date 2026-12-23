@@ -1,5 +1,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { buildQueryString, type ListResponse } from '@weldsuite/app-api-client';
+import type { MailAccountRow } from '@weldsuite/app-api-client/domains/mail-accounts';
+import { fetchAllMailAccounts } from '@/app/weldmail/lib/all-mail-accounts';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { EditorWorkflow } from '@/components/workflow-editor/workflow-editor-client';
 import type { ActionType, TriggerType, EntityEvent, WorkflowVariable } from '@/hooks/queries/use-automation-queries';
@@ -77,10 +80,10 @@ export function useEmailAccounts() {
     queryKey: workflowEditorKeys.emailAccounts(),
     queryFn: async () => {
       const client = await getClient();
-      const result = await client.get<{
-        data: Array<{ id: string; email: string; displayName?: string; name?: string }>;
-      }>('/mail-accounts?status=active');
-      const accounts = result.data || [];
+      const { data: accounts } = await fetchAllMailAccounts(
+        (query) => client.get<ListResponse<MailAccountRow>>(`/mail-accounts${buildQueryString(query)}`),
+        { status: 'active' },
+      );
       return accounts.map((account) => ({
         id: account.id,
         email: account.email,

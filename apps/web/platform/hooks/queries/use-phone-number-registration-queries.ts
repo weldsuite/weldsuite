@@ -36,6 +36,7 @@ import {
 } from '@weldsuite/app-api-client/schemas/phone-number-registration';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { encryptFileForDidww } from '@/lib/telephony/encrypt-document';
+import { billingProblem } from '@/lib/telephony/number-billing';
 import { phoneNumberKeys } from '@/hooks/use-phone-numbers';
 
 /** app-api's single envelope. */
@@ -132,6 +133,9 @@ export function useNumberSearch(
     staleTime: 5 * 60_000,
     gcTime: 5 * 60_000,
     retry: 1,
+    // The billing problem it reports is sorted out in another tab: look again on coming back.
+    refetchOnWindowFocus: (query) =>
+      query.state.data?.billing && billingProblem(query.state.data.billing) ? 'always' : false,
     // What is for sale and its price change: never shown from an earlier visit.
     meta: { persist: false },
     queryFn: async () => {

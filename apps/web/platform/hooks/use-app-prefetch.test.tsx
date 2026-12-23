@@ -44,7 +44,7 @@ describe('useAppPrefetch — weldmail', () => {
     getMock.mockReset();
     routerPrefetchMock.mockReset();
     getMock.mockImplementation((url: string) => {
-      if (url === '/mail-accounts') return Promise.resolve({ data: accounts });
+      if (url === '/mail-accounts?limit=100') return Promise.resolve({ data: accounts });
       if (url.startsWith('/mail-labels/threads')) return Promise.resolve({ data: { threads: [], totalCount: 0 } });
       if (url.startsWith('/mail-labels?')) return Promise.resolve({ data: [] });
       if (url.startsWith('/mail-messages/stats')) return Promise.resolve({ data: {} });
@@ -61,7 +61,7 @@ describe('useAppPrefetch — weldmail', () => {
 
     await waitFor(() => expect(routerPrefetchMock).toHaveBeenCalledWith('/weldmail/macc_2/inbox'));
 
-    expect(getMock).toHaveBeenCalledWith('/mail-accounts');
+    expect(getMock).toHaveBeenCalledWith('/mail-accounts?limit=100');
     expect(getMock).toHaveBeenCalledWith('/mail-labels/threads?accountId=macc_2&labelSlug=inbox&pageSize=25&page=1');
     expect(getMock).toHaveBeenCalledWith('/mail-labels?accountId=macc_2');
     expect(
@@ -100,14 +100,14 @@ describe('useAppPrefetch — weldmail', () => {
 
     await waitFor(() => expect(routerPrefetchMock).toHaveBeenCalledWith('/weldmail/macc_2/inbox'));
 
-    expect(getMock).toHaveBeenCalledWith('/mail-accounts');
+    expect(getMock).toHaveBeenCalledWith('/mail-accounts?limit=100');
     expect(getMock).not.toHaveBeenCalledWith(expect.stringContaining('/mail-labels/threads'));
     expect(getMock).not.toHaveBeenCalledWith(expect.stringMatching(/^\/mail-labels\?/));
   });
 
   it('does nothing past the accounts fetch when the workspace has no mailbox', async () => {
     getMock.mockImplementation((url: string) => {
-      if (url === '/mail-accounts') return Promise.resolve({ data: [] });
+      if (url === '/mail-accounts?limit=100') return Promise.resolve({ data: [] });
       return Promise.reject(new Error(`unexpected url ${url}`));
     });
     const client = newClient();
@@ -115,7 +115,7 @@ describe('useAppPrefetch — weldmail', () => {
     const { result } = renderHook(() => useAppPrefetch(), { wrapper: createWrapper(client) });
     act(() => result.current.prefetch('weldmail'));
 
-    await waitFor(() => expect(getMock).toHaveBeenCalledWith('/mail-accounts'));
+    await waitFor(() => expect(getMock).toHaveBeenCalledWith('/mail-accounts?limit=100'));
     expect(routerPrefetchMock).not.toHaveBeenCalled();
   });
 });

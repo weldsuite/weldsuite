@@ -52,7 +52,7 @@ When you open another page during a call, the call keeps going in a small panel.
 | --- | --- |
 | "Not enough credits to start a call. Top up your balance in Settings → Billing." | Ask a billing admin to top up the workspace's balance. |
 | "This number cannot be called from your workspace" | Check the number and its country code. Calls to some destinations aren't offered. |
-| "This number is paused until its month is paid. Top up your tokens to call from it again" | The number's monthly price couldn't be paid. Top up your tokens. |
+| "This number is paused until its month is paid. Top up your credits to call from it again" | The number's monthly price couldn't be paid. Top up your credits. |
 
 The call's result (**Completed**, **No Answer**, **Busy**, **Failed** or **Canceled**) is saved in the [call history](/weldcall/call-history).
 

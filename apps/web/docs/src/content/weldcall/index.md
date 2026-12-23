@@ -38,11 +38,13 @@ WeldCall needs a phone number to call from. A workspace admin gets one in **Sett
 
 ## What a call costs
 
-Calls you make are charged by the minute at the rate of the country you call, from your workspace's balance. Only answered calls are charged: a call nobody picks up, or that is busy, costs nothing. If the balance is too low, WeldCall says "Not enough credits to start a call"; top up in **Settings** → **Billing**.
+Calls are paid from your workspace's credits, the same balance AI uses. One credit is €0.01, before VAT.
+
+Calls you make are charged by the minute at the rate of the country you call. Only answered calls are charged: a call nobody picks up, or that is busy, costs nothing. If the balance is too low, WeldCall says "Not enough credits to start a call"; top up in **Settings** → **Billing**. A call you make, or one you forward, can last as long as your balance covers when it starts, and ends when that time is up. [Auto top-up](/settings/billing-and-credits#auto-top-up) buys credits before the balance gets that low.
 
 Calls to your numbers cost a flat 3 credits a minute of talk time once a member answers. Ringing, waiting and voicemail cost nothing. A call forwarded to another number is charged at the rate of the country it's forwarded to.
 
-Each phone number also has a monthly price, paid from your workspace's bought tokens.
+Each phone number also has a monthly price, which is billed with your plan. See [How numbers are paid](/weldcall/phone-numbers#get-a-number).
 
 ---
 
