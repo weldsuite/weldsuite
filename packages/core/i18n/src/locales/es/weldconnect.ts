@@ -3,7 +3,6 @@ export const weldconnect = {
   description: 'Automatización de flujos de trabajo — acciones, disparadores, flujos, ejecuciones, plantillas, variables, webhooks, análisis',
   notInstalled: 'Aplicación no instalada',
   dashboard: {
-    title: 'Panel de control',
     periodLabel: 'Período',
     loading: 'Cargando panel de control...',
     loadError: 'No se pudieron cargar los datos del panel. Inténtalo de nuevo.',
@@ -14,23 +13,15 @@ export const weldconnect = {
       monthly: 'Este mes',
       yearly: 'Este año',
     },
-    stats: {
-      activeWorkflows: {
-        one: '{count} flujo activo',
-        other: '{count} flujos activos',
-      },
-      failedExecutions: {
-        one: '{count} ejecución fallida',
-        other: '{count} ejecuciones fallidas',
-      },
-      runningExecutions: {
-        one: '{count} ejecución en curso',
-        other: '{count} ejecuciones en curso',
-      },
-      successfulExecutions: {
-        one: '{count} ejecución correcta',
-        other: '{count} ejecuciones correctas',
-      },
+    figures: {
+      activeWorkflows: 'Flujos activos',
+      failedExecutions: 'Ejecuciones fallidas',
+      runningExecutions: 'Ejecuciones en curso',
+      successfulExecutions: 'Ejecuciones correctas',
+      ofWorkflows: { one: 'de {count} flujo', other: 'de {count} flujos' },
+      shareOfExecutions: '{percent} de todas las ejecuciones',
+      noExecutionsYet: 'Aún no hay ejecuciones',
+      queuedOrRunning: 'En cola o en curso ahora',
     },
   },
   workflows: {
@@ -931,10 +922,6 @@ export const weldconnect = {
       viewAll: 'Ver todo',
     },
     chart: {
-      seriesGroupLabel: 'Series mostradas en el gráfico',
-      noDataAvailable: 'No hay datos disponibles',
-      showingActivity: 'Mostrando actividad de los últimos 3 meses',
-      noDataToDisplay: 'No hay datos para mostrar',
       seriesTotal: 'Total',
       seriesSuccessful: 'Correctas',
       seriesFailed: 'Fallidas',
@@ -1349,22 +1336,14 @@ export const weldconnect = {
   },
   generateWithAi: {
     button: 'Generar con IA',
-    dialogTitle: 'Generar flujo de trabajo con IA',
-    dialogDescription: 'Describe la automatización que quieres. La IA redacta un disparador y unos pasos para que los revises antes de guardar.',
-    charCount: '{count} / {max}',
     examplesLabel: 'Prueba un ejemplo',
     examples: {
       newLead: 'Cuando se cree un lead nuevo, envía un correo de bienvenida y notifica al equipo de ventas.',
       urgentTicket: 'Cuando un ticket de soporte se etiquete como "urgente", asígnalo al agente de guardia y envía una notificación.',
       weeklyDigest: 'Cada lunes a las 9:00, usa IA para resumir los clientes nuevos de la semana pasada y envía el resumen por correo al equipo.',
     },
-    submit: 'Generar',
-    generating: 'Generando…',
-    cancel: 'Cancelar',
     warningsIntro: 'Revisa antes de publicar:',
     successToast: 'Borrador de IA cargado — revisa el disparador y los pasos, y luego guarda',
-    loadIntoEditor: 'Cargar en el editor',
-    tryAgain: 'Intentar de nuevo',
     replaceConfirm: {
       title: '¿Reemplazar el flujo de trabajo actual?',
       description: 'Este flujo de trabajo ya tiene un disparador o pasos. Generar un borrador nuevo los reemplaza. No se guarda nada hasta que hagas clic en Guardar.',
@@ -1373,11 +1352,8 @@ export const weldconnect = {
     },
     errors: {
       permission: {
-        title: 'Sin permiso',
         body: 'No tienes permiso para generar flujos de trabajo con IA.',
       },
-      retry: 'Reintentar',
-      topUpCta: 'Recargar créditos',
     },
   },
   triggerConfigDialog: {

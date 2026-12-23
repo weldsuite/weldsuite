@@ -9,22 +9,17 @@ import { Input } from '@weldsuite/ui/components/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { useI18n } from '@/lib/i18n/provider';
 import type { SheetController } from '../model/sheet-controller';
-import { currentRegion, sortRange } from '../model/rules';
-import { clampToGrid, primaryRange } from '../model/selection';
+import { hasHeaderRow, selectedTable, sortRange } from '../model/rules';
 import { parseRanges, rangesText } from './conditions';
 
-/** "Sort range": the selection (or its current region), by one or more columns. */
+/** "Sort range": the selection (or the table around it), by one or more columns. */
 export function SortDialog({ controller, onClose }: { controller: SheetController; onClose: () => void }) {
   const { t, format } = useI18n();
   const ts = t.weldsheets.sortDialog;
   const td = t.weldsheets.data;
-  const [initial] = useState(() => {
-    const sheet = controller.sheet;
-    const sel = clampToGrid(primaryRange(controller.selection), sheet.rowCount, sheet.colCount);
-    return sel.r1 === sel.r2 && sel.c1 === sel.c2 ? currentRegion(controller, sel.r1, sel.c1) : sel;
-  });
+  const [initial] = useState(() => selectedTable(controller));
   const [rangeText, setRangeText] = useState(rangesText([initial]));
-  const [header, setHeader] = useState(initial.r1 < controller.sheet.freeze.rows);
+  const [header, setHeader] = useState(() => hasHeaderRow(controller, initial));
   const [keys, setKeys] = useState<SortKey[]>([{ col: Math.max(initial.c1, Math.min(controller.selection.active.col, initial.c2)) }]);
   const range = parseRanges(rangeText)?.[0] ?? null;
   const columns = range ? Array.from({ length: range.c2 - range.c1 + 1 }, (_, i) => range.c1 + i) : [];
@@ -65,11 +60,14 @@ export function SortDialog({ controller, onClose }: { controller: SheetControlle
             {ts.header}
           </label>
           {keys.map((key, i) => (
-            // Label, column, order and a slot for the remove button (empty in the first row), so every row lines up.
-            <div key={i} className="grid grid-cols-[5rem_minmax(0,1fr)_6rem_1.75rem] items-center gap-2">
+            // Label, column, order and, with more than one row, a slot for the remove button (empty in the first), so every row lines up.
+            <div
+              key={i}
+              className={`grid items-center gap-2 ${keys.length > 1 ? 'grid-cols-[5rem_minmax(0,1fr)_6rem_1.75rem]' : 'grid-cols-[5rem_minmax(0,1fr)_6rem]'}`}
+            >
               <span className="text-xs text-muted-foreground">{i === 0 ? ts.sortBy : ts.thenBy}</span>
               <Select value={String(key.col)} onValueChange={(v) => setKey(i, { col: Number(v) })}>
-                <SelectTrigger className="h-8 w-full min-w-0 text-sm">
+                <SelectTrigger size="sm" className="w-full min-w-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -81,7 +79,7 @@ export function SortDialog({ controller, onClose }: { controller: SheetControlle
                 </SelectContent>
               </Select>
               <Select value={key.descending ? 'desc' : 'asc'} onValueChange={(v) => setKey(i, { descending: v === 'desc' })}>
-                <SelectTrigger className="h-8 w-full text-sm">
+                <SelectTrigger size="sm" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -89,12 +87,10 @@ export function SortDialog({ controller, onClose }: { controller: SheetControlle
                   <SelectItem value="desc">{ts.descending}</SelectItem>
                 </SelectContent>
               </Select>
-              {i > 0 ? (
+              {i > 0 && (
                 <button type="button" className="flex size-7 items-center justify-center rounded hover:bg-accent" aria-label={ts.removeColumn} onClick={() => setKeys((ks) => ks.filter((_, j) => j !== i))}>
                   <X className="size-4" />
                 </button>
-              ) : (
-                <span />
               )}
             </div>
           ))}
@@ -111,7 +107,7 @@ export function SortDialog({ controller, onClose }: { controller: SheetControlle
           )}
         </div>
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             {ts.cancel}
           </Button>
           <Button onClick={sort}>{ts.sort}</Button>

@@ -11,6 +11,7 @@ import {
 } from '@weldsuite/sheets-engine';
 import { clampToGrid, primaryRange } from './selection';
 import type { SheetController } from './sheet-controller';
+import { withoutTotals } from './totals';
 
 /**
  * Sheet-level commands for filters, sorting, conditional formatting and data
@@ -44,11 +45,16 @@ export function currentRegion(ctl: SheetController, row: number, col: number): R
   return r;
 }
 
-/** The selection, or its current region when it is one cell. */
-function targetRange(ctl: SheetController): Range {
+/** The table around a cell: its current region, without the totals under it. */
+export function tableAround(ctl: SheetController, row: number, col: number): Range {
+  return withoutTotals(ctl, currentRegion(ctl, row, col));
+}
+
+/** The selection, or the table around it when it is one cell. */
+export function selectedTable(ctl: SheetController): Range {
   const sheet = ctl.sheet;
   const sel = clampToGrid(primaryRange(ctl.selection), sheet.rowCount, sheet.colCount);
-  return sel.r1 === sel.r2 && sel.c1 === sel.c2 ? currentRegion(ctl, sel.r1, sel.c1) : sel;
+  return sel.r1 === sel.r2 && sel.c1 === sel.c2 ? tableAround(ctl, sel.r1, sel.c1) : sel;
 }
 
 // ---------------------------------------------------------------------------
@@ -57,7 +63,7 @@ function targetRange(ctl: SheetController): Range {
 
 /** Creates a filter on the selection (or its current region), or removes the sheet's filter. */
 export function toggleFilter(ctl: SheetController): void {
-  const filter = ctl.sheet.filter ? null : { range: targetRange(ctl), columns: [] };
+  const filter = ctl.sheet.filter ? null : { range: selectedTable(ctl), columns: [] };
   ctl.apply({ type: 'setFilter', sheetId: ctl.activeSheetId, filter });
 }
 
@@ -115,24 +121,66 @@ function compareSame(a: { value: Scalar; label: string }, b: { value: Scalar; la
 
 export type SortProblem = 'merged' | 'nothing';
 
-/** Sorts a range by keys; returns why it did not when it did not. */
+/** Sorts a range by keys, the totals it ends with staying where they are; returns why it did not when it did not. */
 export function sortRange(ctl: SheetController, range: Range, keys: SortKey[], header: boolean): SortProblem | null {
-  const result = sortRangeOp(ctl.engine, ctl.activeSheetId, range, keys, { header });
+  const sorted = withoutTotals(ctl, range);
+  const result = sortRangeOp(ctl.engine, ctl.activeSheetId, sorted, keys, { header });
   if ('error' in result) return result.error;
-  ctl.apply(result.op);
+  ctl.applySort(result.op, sorted);
   return null;
+}
+
+/** Rows read at most to tell whether a block starts with a row of titles. */
+export const HEADER_SCAN = 200;
+
+/**
+ * Whether a block's first row holds the titles of its columns: a row frozen
+ * at the top or a connected table's first one, else a row with nothing but
+ * text that differs from what is under it, a title over a column of numbers
+ * or dates, or bold over rows that are not.
+ */
+export function hasHeaderRow(ctl: SheetController, range: Range): boolean {
+  const { freeze, dataTables } = ctl.sheet;
+  if (range.r1 < freeze.rows) return true;
+  if (dataTables.some((table) => table.range.r1 === range.r1 && rangesIntersect(table.range, range))) return true;
+  const used = ctl.engine.usedRange(ctl.activeSheetId);
+  const last = Math.min(range.r2, used?.r2 ?? -1, range.r1 + HEADER_SCAN);
+  if (last <= range.r1) return false;
+  let titles = 0;
+  let bold = 0;
+  let overValues = false;
+  for (let col = range.c1; col <= Math.min(range.c2, used?.c2 ?? -1); col++) {
+    const title = ctl.engine.getValue(ctl.activeSheetId, range.r1, col);
+    if (title === null || title === '') continue;
+    if (typeof title !== 'string') return false;
+    titles++;
+    if (ctl.cellStyle(range.r1, col)?.bold && !ctl.cellStyle(range.r1 + 1, col)?.bold) bold++;
+    if (!overValues) overValues = mostlyValues(ctl, col, range.r1 + 1, last);
+  }
+  return titles > 0 && (overValues || bold === titles);
+}
+
+/** Whether a column holds more numbers, dates and ticks than text between two rows. */
+function mostlyValues(ctl: SheetController, col: number, r1: number, r2: number): boolean {
+  let balance = 0;
+  for (let row = r1; row <= r2; row++) {
+    const v = ctl.engine.getValue(ctl.activeSheetId, row, col);
+    if (typeof v === 'number' || typeof v === 'boolean') balance++;
+    else if (typeof v === 'string' && v !== '') balance--;
+  }
+  return balance > 0;
 }
 
 /**
  * Sorts by one column: the filter's range when the column is in it, else the
- * selection (or its current region). Rows frozen at the top, or the filter's
- * first row, are headers and stay put.
+ * selection (or its current region). A row of titles (`hasHeaderRow`, or the
+ * filter's first row) stays put.
  */
 export function sortByColumn(ctl: SheetController, col: number, descending: boolean): SortProblem | null {
   const filter = ctl.sheet.filter;
   const inFilter = !!filter && col >= filter.range.c1 && col <= filter.range.c2;
-  const range = inFilter ? filter.range : targetRange(ctl);
-  const header = inFilter || range.r1 < ctl.sheet.freeze.rows;
+  const range = inFilter ? filter.range : selectedTable(ctl);
+  const header = inFilter || hasHeaderRow(ctl, range);
   return sortRange(ctl, range, [{ col, descending }], header);
 }
 
@@ -151,12 +199,14 @@ export function nextFormatOrder(ctl: SheetController): number {
   return Math.max(0, ...ctl.sheet.conditionalFormats.map((cf) => cf.order)) + 1;
 }
 
-export function saveFormat(ctl: SheetController, cf: ConditionalFormat): void {
-  ctl.apply({ type: 'patchConditionalFormats', sheetId: ctl.activeSheetId, set: [cf] });
+// A rule is saved on the sheet it was opened on (`sheetId`), which need not be the one showing by then.
+
+export function saveFormat(ctl: SheetController, cf: ConditionalFormat, sheetId = ctl.activeSheetId): void {
+  ctl.apply({ type: 'patchConditionalFormats', sheetId, set: [cf] });
 }
 
-export function removeFormat(ctl: SheetController, id: string): void {
-  ctl.apply({ type: 'patchConditionalFormats', sheetId: ctl.activeSheetId, remove: [id] });
+export function removeFormat(ctl: SheetController, id: string, sheetId = ctl.activeSheetId): void {
+  ctl.apply({ type: 'patchConditionalFormats', sheetId, remove: [id] });
 }
 
 /** Moves a conditional format up or down the list (earlier rules win). */
@@ -175,21 +225,21 @@ export function moveFormat(ctl: SheetController, id: string, delta: -1 | 1): voi
  * Saves a validation rule. A cell follows one rule, so the rule's ranges are
  * taken out of every other rule that covered them (a rule left empty goes).
  */
-export function saveValidation(ctl: SheetController, dv: DataValidation): void {
+export function saveValidation(ctl: SheetController, dv: DataValidation, sheetId = ctl.activeSheetId): void {
   const set: DataValidation[] = [];
   const remove: string[] = [];
-  for (const other of ctl.sheet.validations) {
+  for (const other of ctl.engine.workbook.getSheet(sheetId)?.validations ?? []) {
     if (other.id === dv.id || !other.ranges.some((r) => dv.ranges.some((x) => rangesIntersect(r, x)))) continue;
     const ranges = dv.ranges.reduce((rest, cut) => rest.flatMap((r) => subtractRange(r, cut)), other.ranges);
     if (ranges.length) set.push({ ...other, ranges });
     else remove.push(other.id);
   }
   set.push(dv);
-  ctl.apply({ type: 'patchValidations', sheetId: ctl.activeSheetId, set, remove });
+  ctl.apply({ type: 'patchValidations', sheetId, set, remove });
 }
 
-export function removeValidation(ctl: SheetController, id: string): void {
-  ctl.apply({ type: 'patchValidations', sheetId: ctl.activeSheetId, remove: [id] });
+export function removeValidation(ctl: SheetController, id: string, sheetId = ctl.activeSheetId): void {
+  ctl.apply({ type: 'patchValidations', sheetId, remove: [id] });
 }
 
 /** `a` without the cells of `b`: up to four ranges. */

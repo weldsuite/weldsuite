@@ -21,6 +21,7 @@ import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { useI18n } from '@/lib/i18n/provider';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import {
   useFormInvitationStats,
   useFormInvitations,
@@ -234,6 +235,11 @@ function InvitationsTable({
   const te = t.weldformsResults.share.email;
   const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium' });
   const allSelected = invitations.length > 0 && invitations.every((i) => selected.includes(i.id));
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => selected.includes(id),
+    setSelected: (ids, on) =>
+      onSelectedChange((current) => (on ? [...new Set([...current, ...ids])] : current.filter((id) => !ids.includes(id)))),
+  });
 
   return (
     <div className="overflow-x-auto rounded-md border">
@@ -272,6 +278,7 @@ function InvitationsTable({
                         checked === true ? [...new Set([...current, invitation.id])] : current.filter((id) => id !== invitation.id),
                       )
                     }
+                    {...checkboxProps(invitation.id)}
                   />
                 </TableCell>
                 <TableCell>

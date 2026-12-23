@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { err } from '../values';
-import { EN_LOCALE, ES_LOCALE, FORMAT_LOCALES, FR_LOCALE, formatCategory, formatValue, isDateFormat, NL_LOCALE } from './number-format';
+import { EN_LOCALE, ES_LOCALE, FORMAT_LOCALES, FR_LOCALE, fitGeneral, formatCategory, formatValue, isDateFormat, NL_LOCALE } from './number-format';
 
 const fmt = (v: number | string, code: string | undefined, locale = EN_LOCALE) => formatValue(v, code, locale).text;
 
@@ -242,5 +242,29 @@ describe('formatValue: Spanish and French', () => {
       expect(locale.dayNames).toHaveLength(7);
       expect(locale.dayShort).toHaveLength(7);
     }
+  });
+});
+
+describe('fitGeneral', () => {
+  /** Fits when it is at most `n` characters. */
+  const upTo = (n: number) => (text: string) => text.length <= n;
+
+  it('drops decimals until the number fits', () => {
+    expect(fitGeneral(10 / 3, undefined, EN_LOCALE, upTo(8))).toBe('3.333333');
+    expect(fitGeneral(10 / 3, 'General', NL_LOCALE, upTo(4))).toBe('3,33');
+    expect(fitGeneral(-2 / 3, undefined, EN_LOCALE, upTo(5))).toBe('-0.67');
+    expect(fitGeneral(12.999, undefined, EN_LOCALE, upTo(4))).toBe('13');
+  });
+
+  it('never cuts a whole number, and leaves formats of their own alone', () => {
+    expect(fitGeneral(123456789, undefined, EN_LOCALE, upTo(5))).toBeNull();
+    expect(fitGeneral(123456.789, undefined, EN_LOCALE, upTo(5))).toBeNull();
+    expect(fitGeneral(10 / 3, '0.000000', EN_LOCALE, upTo(4))).toBeNull();
+  });
+
+  it('does not round a small number to nothing', () => {
+    expect(fitGeneral(0.0000123456, undefined, EN_LOCALE, upTo(5))).toBe('1E-05');
+    expect(fitGeneral(0.0000123456, undefined, EN_LOCALE, upTo(7))).toBe('0.00001');
+    expect(fitGeneral(0.0000123456, undefined, EN_LOCALE, upTo(3))).toBeNull();
   });
 });

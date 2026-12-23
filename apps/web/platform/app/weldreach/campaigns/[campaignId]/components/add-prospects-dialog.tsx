@@ -32,6 +32,8 @@ import {
   type ReachProspect,
 } from '@weldsuite/app-api-client/schemas/reach';
 import { useDebounce } from '@/hooks/use-debounce';
+import { useShiftRangeSelect, type ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
+import { shiftClickLabel, withRangeSelected } from '@/lib/range-selection';
 import { useAddReachCampaignProspects } from '@/hooks/queries/use-reach-campaign-queries';
 import {
   useReachProspectLists,
@@ -129,6 +131,7 @@ function ProspectRows({
   onToggle,
   onToggleVisible,
   onLoadMore,
+  checkboxProps,
 }: Readonly<{
   isLoading: boolean;
   rows: ReachProspect[];
@@ -139,6 +142,8 @@ function ProspectRows({
   onToggle: (id: string) => void;
   onToggleVisible: () => void;
   onLoadMore: () => void;
+  /** Shift-click range selection on a prospect's checkbox. */
+  checkboxProps: (id: string) => ShiftRangeCheckboxProps;
 }>) {
   const t = useTranslations();
 
@@ -157,8 +162,15 @@ function ProspectRows({
       </li>
       {rows.map((prospect) => (
         <li key={prospect.id}>
-          <label className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-muted/40">
-            <Checkbox checked={selected.has(prospect.id)} onCheckedChange={() => onToggle(prospect.id)} />
+          <label
+            ref={shiftClickLabel}
+            className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-muted/40"
+          >
+            <Checkbox
+              checked={selected.has(prospect.id)}
+              onCheckedChange={() => onToggle(prospect.id)}
+              {...checkboxProps(prospect.id)}
+            />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm">{personName(prospect) ?? prospect.email}</span>
               <span className="block truncate text-xs text-muted-foreground">
@@ -200,6 +212,11 @@ function ProspectPicker({
     onSelectedChange(next);
   }
 
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => selected.has(id),
+    setSelected: (ids, on) => onSelectedChange(withRangeSelected(selected, ids, on)),
+  });
+
   function toggleVisible() {
     const next = new Set(selected);
     for (const id of visibleIds) {
@@ -233,6 +250,7 @@ function ProspectPicker({
           onToggle={toggle}
           onToggleVisible={toggleVisible}
           onLoadMore={() => void prospects.fetchNextPage()}
+          checkboxProps={checkboxProps}
         />
       </div>
     </div>

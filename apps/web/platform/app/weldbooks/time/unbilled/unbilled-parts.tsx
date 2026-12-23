@@ -23,6 +23,7 @@ import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
 import { useInfiniteAccountingInvoices } from '@/hooks/queries/use-accounting-queries';
 import type { UnbilledCustomer, UnbilledProject } from '@/lib/api/domains/weldbooks-time-billing';
 import { useI18n } from '@/lib/i18n/provider';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { plural } from '@/lib/i18n/plural';
 import { cn } from '@/lib/utils';
 import { type PreviewLine, type TimeTotals } from '@/lib/weldbooks/time-billing';
@@ -118,6 +119,14 @@ export function EntriesTable({
   const { t } = useI18n();
   const copy = t.weldbooksContactPage.unbilled;
   const { formatMoney, formatDate, formatNumber } = useWeldbooksFormat();
+  // A row is ticked when it is not left out.
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (entryId) => !unchecked.has(entryId),
+    setSelected: (entryIds, on) =>
+      entryIds.forEach((entryId) => {
+        if (unchecked.has(entryId) === on) onToggle(entryId);
+      }),
+  });
   return (
     <div
       role="region"
@@ -197,6 +206,7 @@ export function EntriesTable({
                       <Checkbox
                         checked={checked}
                         onCheckedChange={() => onToggle(entry.id)}
+                        {...checkboxProps(entry.id)}
                         aria-label={copy.selectEntry
                           .replace('{date}', formatDate(entry.date))
                           .replace('{who}', entry.userName)}

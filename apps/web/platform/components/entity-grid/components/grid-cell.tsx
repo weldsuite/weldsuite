@@ -15,6 +15,7 @@ import {
   ContextMenuTrigger,
 } from '@weldsuite/ui/components/context-menu';
 import { cn } from '@/lib/utils';
+import { preventShiftClickTextSelection, releaseMouseFocus } from '@/lib/range-selection';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { MemberSelect } from '@/components/team/member-select';
 import { useGridRowContext } from '../context';
@@ -223,7 +224,7 @@ interface CompanyCellProps<TEntity> {
 // Render company/name column (special case - first column with avatar)
 function CompanyCell<TEntity>({ entity, column, compact, isRowSelected }: Readonly<CompanyCellProps<TEntity>>) {
   const t = useTranslations();
-  const { config, setRowSelected, openRow } = useGridRowContext<TEntity>();
+  const { config, setRowSelected, selectRowRange, openRow } = useGridRowContext<TEntity>();
   const entityId = config.getEntityId(entity);
   const name = config.getEntityName(entity);
   const initials = config.getEntityInitials?.(entity) || name.charAt(0).toUpperCase();
@@ -248,7 +249,14 @@ function CompanyCell<TEntity>({ entity, column, compact, isRowSelected }: Readon
           <Checkbox
             checked={isRowSelected}
             onCheckedChange={toggleRowSelected}
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={preventShiftClickTextSelection}
+            onClick={(e) => {
+              e.stopPropagation();
+              releaseMouseFocus(e);
+              // Shift-click ticks the whole range; cancelling the click keeps
+              // the checkbox from toggling this row a second time.
+              if (e.shiftKey && selectRowRange(entityId)) e.preventDefault();
+            }}
             aria-label={t('sweep.entities.selectRow', { name })}
             className="relative z-[1] flex-shrink-0 rounded-[5px]"
           />

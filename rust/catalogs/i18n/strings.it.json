@@ -207,6 +207,7 @@
   "bound.pause.sender": "Il dominio del mittente non è più pronto per le campagne: controllalo nelle impostazioni di invio, poi riprendi",
   "call.invalidChoice": "Scelta non valida.",
   "call.voicemailGreeting": "Lascia un messaggio dopo il segnale acustico.",
+  "drive.share.someone": "Qualcuno",
   "email-format.date.long": "{weekday} {d} {month} {y}",
   "email-format.date.weekday.0": "lunedì",
   "email-format.date.weekday.1": "martedì",

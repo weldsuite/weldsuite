@@ -623,6 +623,23 @@ body[data-grid-dragging="true"] [data-grid-hover-only="true"] {
   }
 }
 
+/* The AI island's pill (components/weldagent/agent-island.tsx): its star
+   rests, then twinkles once every cycle: it grows with a small tilt and
+   settles back. The tilt stays well under 45deg, where a four-pointed star
+   reads as an x (a close button). Transform only; the class is motion-safe,
+   so with reduced motion the star stays still. */
+@keyframes ai-island-twinkle {
+  0%, 80%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  87% {
+    transform: scale(1.35) rotate(18deg);
+  }
+  94% {
+    transform: scale(0.92) rotate(-6deg);
+  }
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 320ms;

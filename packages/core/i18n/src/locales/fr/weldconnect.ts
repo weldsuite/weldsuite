@@ -3,7 +3,6 @@ export const weldconnect = {
   description: 'Automatisation des workflows : actions, déclencheurs, workflows, exécutions, modèles, variables, webhooks, analyses',
   notInstalled: 'Application non installée',
   dashboard: {
-    title: 'Aperçu',
     periodLabel: 'Période',
     loading: 'Chargement du tableau de bord...',
     loadError: 'Échec du chargement des données du tableau de bord. Veuillez réessayer.',
@@ -14,23 +13,15 @@ export const weldconnect = {
       monthly: 'Ce mois-ci',
       yearly: 'Cette année',
     },
-    stats: {
-      activeWorkflows: {
-        one: '{count} workflow actif',
-        other: '{count} workflows actifs',
-      },
-      failedExecutions: {
-        one: '{count} exécution échouée',
-        other: '{count} exécutions échouées',
-      },
-      runningExecutions: {
-        one: '{count} exécution en cours',
-        other: '{count} exécutions en cours',
-      },
-      successfulExecutions: {
-        one: '{count} exécution réussie',
-        other: '{count} exécutions réussies',
-      },
+    figures: {
+      activeWorkflows: 'Workflows actifs',
+      failedExecutions: 'Exécutions échouées',
+      runningExecutions: 'Exécutions en cours',
+      successfulExecutions: 'Exécutions réussies',
+      ofWorkflows: { one: 'sur {count} workflow', other: 'sur {count} workflows' },
+      shareOfExecutions: '{percent} de toutes les exécutions',
+      noExecutionsYet: 'Aucune exécution pour l’instant',
+      queuedOrRunning: 'En file d’attente ou en cours',
     },
   },
   workflows: {
@@ -931,10 +922,6 @@ export const weldconnect = {
       viewAll: 'Tout afficher',
     },
     chart: {
-      seriesGroupLabel: 'Séries affichées dans le graphique',
-      noDataAvailable: 'Aucune donnée disponible',
-      showingActivity: 'Activité d’exécution pour la période sélectionnée',
-      noDataToDisplay: 'Aucune donnée à afficher',
       seriesTotal: 'Total',
       seriesSuccessful: 'Réussies',
       seriesFailed: 'Échouées',
@@ -1349,22 +1336,14 @@ export const weldconnect = {
   },
   generateWithAi: {
     button: 'Générer avec l’IA',
-    dialogTitle: 'Générer un workflow avec l’IA',
-    dialogDescription: 'Décrivez l’automatisation souhaitée. L’IA rédige un déclencheur et des étapes que vous pourrez vérifier avant d’enregistrer.',
-    charCount: '{count} / {max}',
     examplesLabel: 'Essayer un exemple',
     examples: {
       newLead: 'Lorsqu’un nouveau prospect est créé, envoyer un e-mail de bienvenue et avertir l’équipe commerciale.',
       urgentTicket: 'Lorsqu’un ticket de support est étiqueté "urgent", l’assigner à l’agent d’astreinte et envoyer une notification.',
       weeklyDigest: 'Chaque lundi à 9 h, utiliser l’IA pour résumer les nouveaux clients de la semaine précédente et envoyer le résumé à l’équipe par e-mail.',
     },
-    submit: 'Générer',
-    generating: 'Génération…',
-    cancel: 'Annuler',
     warningsIntro: 'À vérifier avant de publier :',
     successToast: 'Brouillon IA chargé : vérifiez le déclencheur et les étapes, puis enregistrez',
-    loadIntoEditor: 'Charger dans l’éditeur',
-    tryAgain: 'Réessayer',
     replaceConfirm: {
       title: 'Remplacer le workflow actuel ?',
       description: 'Ce workflow contient déjà un déclencheur ou des étapes. La génération d’un nouveau brouillon les remplace. Rien n’est enregistré tant que vous n’avez pas cliqué sur Enregistrer.',
@@ -1373,11 +1352,8 @@ export const weldconnect = {
     },
     errors: {
       permission: {
-        title: 'Aucune autorisation',
         body: 'Vous n’êtes pas autorisé à générer des workflows avec l’IA.',
       },
-      retry: 'Réessayer',
-      topUpCta: 'Recharger des crédits',
     },
   },
   triggerConfigDialog: {

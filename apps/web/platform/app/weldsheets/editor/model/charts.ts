@@ -17,8 +17,7 @@ import {
   type RangeAt,
 } from '@weldsuite/sheets-engine';
 import { referenceText } from './formula-edit';
-import { currentRegion } from './rules';
-import { clampToGrid, primaryRange } from './selection';
+import { selectedTable } from './rules';
 import type { SheetController } from './sheet-controller';
 
 const DEFAULT_WIDTH = 480;
@@ -30,11 +29,9 @@ export function newChartId(): string {
   return `ch_${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** The cells a new chart draws: the selection, or the block of data around a single selected cell. */
+/** The cells a new chart draws: the selection, or the table around a single selected cell. */
 export function chartRange(ctl: SheetController): Range {
-  const sheet = ctl.sheet;
-  const sel = clampToGrid(primaryRange(ctl.selection), sheet.rowCount, sheet.colCount);
-  return sel.r1 === sel.r2 && sel.c1 === sel.c2 ? currentRegion(ctl, sel.r1, sel.c1) : sel;
+  return selectedTable(ctl);
 }
 
 /** Data this tall (rows) is long enough that the cells under it are off screen; the chart goes beside it. */

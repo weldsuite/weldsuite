@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseInput, type ParseInputOptions } from './input';
-import { formatValue, FR_LOCALE, NL_LOCALE } from './number-format';
+import { EN_LOCALE, formatValue, FR_LOCALE, NL_LOCALE, type FormatLocale } from './number-format';
 
 const opts: ParseInputOptions = { currentYear: 2026 };
 const value = (text: string, o: ParseInputOptions = opts) => parseInput(text, o);
@@ -123,5 +123,32 @@ describe('parseInput', () => {
     expect(value('1/15/2026 1:45 PM')).toEqual({ kind: 'value', value: 46037 + 13.75 / 24, numFmt: 'm/d/yyyy h:mm AM/PM' });
     const p = value('1:45 PM');
     if (p.kind === 'value') expect(formatValue(p.value, p.numFmt).text).toBe('1:45 PM');
+  });
+});
+
+describe('numbers written the other way around', () => {
+  const en = { ...EN_LOCALE, otherDecimal: 'clear' as const };
+  const nl = { ...NL_LOCALE, otherDecimal: 'clear' as const };
+  const typed = (text: string, locale: FormatLocale) => value(text, { ...opts, locale });
+
+  it('are read where a currency, a percent sign or the grouping leaves no doubt', () => {
+    expect(typed('€ 184,50', en)).toEqual({ kind: 'value', value: 184.5, numFmt: '"€ "#,##0.00' });
+    expect(typed('1.250,00', en)).toEqual({ kind: 'value', value: 1250, numFmt: '#,##0.00' });
+    expect(typed('-1.250.000', en)).toEqual({ kind: 'value', value: -1250000, numFmt: '#,##0' });
+    expect(typed('12,5%', en)).toEqual({ kind: 'value', value: 0.125, numFmt: '0.00%' });
+    expect(typed('€ 184.50', nl)).toMatchObject({ value: 184.5 });
+    expect(typed('1,250.00', nl)).toMatchObject({ value: 1250 });
+  });
+
+  it('never win from the locale, and stay text where they could be something else', () => {
+    expect(typed('1,250', en)).toMatchObject({ value: 1250 });
+    expect(typed('€ 1,250', en)).toMatchObject({ value: 1250 });
+    expect(typed('1.250', en)).toMatchObject({ value: 1.25 });
+    expect(typed('1,2', en)).toEqual({ kind: 'value', value: '1,2' });
+    // A Dutch time.
+    expect(typed('10.30', nl)).toEqual({ kind: 'value', value: '10.30' });
+    expect(typed('12,5', { ...EN_LOCALE, otherDecimal: 'always' })).toEqual({ kind: 'value', value: 12.5 });
+    // Functions that read text (VALUE) keep to the locale.
+    expect(value('€ 184,50')).toEqual({ kind: 'value', value: '€ 184,50' });
   });
 });

@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { ChevronDown, ChevronUp, Replace, Settings2, X } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Input } from '@weldsuite/ui/components/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { useI18n } from '@/lib/i18n/provider';
 import { findMatches, replaceMatches, type FindMatch, type FindOptions } from './model/find';
 import type { SheetController } from './model/sheet-controller';
@@ -129,65 +130,90 @@ export function FindBar({ controller }: { controller: SheetController }) {
     <div
       ref={barRef}
       style={{ top: COL_HEADER_HEIGHT + 4 }}
-      className="absolute right-5 z-30 flex w-[min(420px,calc(100%-2rem))] flex-col gap-2 rounded-md border bg-popover p-2 text-sm text-popover-foreground shadow-md"
+      className="@container absolute right-5 z-30 w-[min(420px,calc(100%-2rem))] rounded-md border bg-popover p-2 text-sm text-popover-foreground shadow-md"
       role="search"
     >
-      <div className="flex items-center gap-1">
-        <div className="relative min-w-0 flex-1">
+      {/* Two fields of one width with their buttons beside them; in a narrow bar (a phone) each field has a row of its own. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1 gap-y-2 @max-[23rem]:grid-cols-1">
+        <div className="relative min-w-0">
           <Input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tf.placeholder} aria-label={tf.placeholder} className="h-8 pr-20" />
           <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground" aria-live="polite">
             {status}
           </span>
         </div>
-        <Button variant="ghost" size="icon" className="size-8" onClick={() => go(-1)} disabled={matches.length === 0} aria-label={tf.previous} title={tf.previous}>
-          <ChevronUp className="size-4" />
-        </Button>
-        <Button variant="ghost" size="icon" className="size-8" onClick={() => go(1)} disabled={matches.length === 0} aria-label={tf.next} title={tf.next}>
-          <ChevronDown className="size-4" />
-        </Button>
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="size-8" aria-label={tf.options} title={tf.options}>
-              <Settings2 className="size-4" />
+        <div className="flex items-center justify-end gap-1">
+          <WithTooltip label={tf.previous}>
+            <Button variant="ghost" size="icon" className="size-8" onClick={() => go(-1)} disabled={matches.length === 0} aria-label={tf.previous}>
+              <ChevronUp className="size-4" />
             </Button>
-          </PopoverTrigger>
-          <PopoverContent align="end" className="flex w-60 flex-col gap-2 p-3 text-sm">
-            {(['matchCase', 'wholeCell', 'formulas', 'allSheets'] as const).map((key) => (
-              <label key={key} className="flex items-center gap-2">
-                <Checkbox checked={opts[key]} onCheckedChange={(v) => setOpt(key, v === true)} />
-                {tf[key]}
-              </label>
-            ))}
-          </PopoverContent>
-        </Popover>
-        {!controller.readOnly && (
-          <Button
-            variant={replacing ? 'secondary' : 'ghost'}
-            size="icon"
-            className="size-8"
-            onClick={() => controller.openFind(replacing ? 'find' : 'replace')}
-            aria-label={tf.replace}
-            title={tf.replace}
-          >
-            <Replace className="size-4" />
-          </Button>
-        )}
-        <Button variant="ghost" size="icon" className="size-8" onClick={close} aria-label={tf.close} title={tf.close}>
-          <X className="size-4" />
-        </Button>
-      </div>
-      {replacing && (
-        <div className="flex items-center gap-1">
-          <Input value={replacement} onChange={(e) => setReplacement(e.target.value)} placeholder={tf.replacePlaceholder} aria-label={tf.replacePlaceholder} className="h-8 min-w-0 flex-1" />
-          <Button variant="outline" size="sm" className="h-8" onClick={replaceOne} disabled={matches.length === 0}>
-            {tf.replace}
-          </Button>
-          <Button variant="outline" size="sm" className="h-8" onClick={replaceAll} disabled={matches.length === 0}>
-            {tf.replaceAll}
-          </Button>
+          </WithTooltip>
+          <WithTooltip label={tf.next}>
+            <Button variant="ghost" size="icon" className="size-8" onClick={() => go(1)} disabled={matches.length === 0} aria-label={tf.next}>
+              <ChevronDown className="size-4" />
+            </Button>
+          </WithTooltip>
+          <Popover>
+            <WithTooltip label={tf.options}>
+              <PopoverTrigger asChild>
+                {/* Lit while an option is on, so a search that finds less than expected explains itself. */}
+                <Button variant={Object.values(opts).some(Boolean) ? 'secondary' : 'ghost'} size="icon" className="size-8" aria-label={tf.options}>
+                  <Settings2 className="size-4" />
+                </Button>
+              </PopoverTrigger>
+            </WithTooltip>
+            <PopoverContent align="end" className="flex w-60 flex-col gap-2 p-3 text-sm">
+              {(['matchCase', 'wholeCell', 'formulas', 'allSheets'] as const).map((key) => (
+                <label key={key} className="flex items-center gap-2">
+                  <Checkbox checked={opts[key]} onCheckedChange={(v) => setOpt(key, v === true)} />
+                  {tf[key]}
+                </label>
+              ))}
+            </PopoverContent>
+          </Popover>
+          {!controller.readOnly && (
+            <WithTooltip label={tf.replace}>
+              <Button
+                variant={replacing ? 'secondary' : 'ghost'}
+                size="icon"
+                className="size-8"
+                onClick={() => controller.openFind(replacing ? 'find' : 'replace')}
+                aria-label={tf.replace}
+              >
+                <Replace className="size-4" />
+              </Button>
+            </WithTooltip>
+          )}
+          <WithTooltip label={tf.close}>
+            <Button variant="ghost" size="icon" className="size-8" onClick={close} aria-label={tf.close}>
+              <X className="size-4" />
+            </Button>
+          </WithTooltip>
         </div>
-      )}
+        {replacing && (
+          <>
+            <Input value={replacement} onChange={(e) => setReplacement(e.target.value)} placeholder={tf.replacePlaceholder} aria-label={tf.replacePlaceholder} className="h-8 min-w-0" />
+            <div className="flex items-center gap-1">
+              <Button variant="outline" size="sm" className="h-8 flex-1" onClick={replaceOne} disabled={matches.length === 0}>
+                {tf.replace}
+              </Button>
+              <Button variant="outline" size="sm" className="h-8 flex-1" onClick={replaceAll} disabled={matches.length === 0}>
+                {tf.replaceAll}
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
     </div>
+  );
+}
+
+/** What an icon button does, in our own tooltip (its `aria-label` says the same to a screen reader). */
+function WithTooltip({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   );
 }
 

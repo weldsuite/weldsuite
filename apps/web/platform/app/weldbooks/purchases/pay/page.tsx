@@ -23,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { useCan } from '@weldsuite/permissions/react';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
 import { useObjectPanelUrlSync } from '@/components/object-panel';
 import { RecordLink } from '@/components/object-panel/record-link';
@@ -84,6 +85,10 @@ function selectAllState(allSelected: boolean, someSelected: boolean): boolean | 
 
 function BillsTable({ rows, selected, pending, ibanOf, selectable, allSelected, someSelected, onToggle, onToggleAll, tp, format }: Readonly<BillsTableProps>) {
   const { formatMoney, formatDate } = format;
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => selected.has(id),
+    setSelected: (ids, on) => ids.forEach((id) => onToggle(id, on)),
+  });
   return (
     <div className="overflow-x-auto rounded-lg border">
       <Table>
@@ -115,6 +120,7 @@ function BillsTable({ rows, selected, pending, ibanOf, selectable, allSelected, 
                   <Checkbox
                     checked={selected.has(bill.id)}
                     onCheckedChange={(checked) => onToggle(bill.id, checked === true)}
+                    {...checkboxProps(bill.id)}
                     aria-label={tp.selectRow.replace('{number}', number)}
                     disabled={isPending}
                   />

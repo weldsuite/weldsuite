@@ -43,12 +43,15 @@ export function useCloseAutoFocus(): (event: Event) => void {
   const returnFocus = useContext(ReturnFocusContext);
   return (event) => {
     event.preventDefault();
+    // Closed by clicking another menu (File, then Edit): that menu has the
+    // focus now, and taking it back to the page would close it again.
+    if (document.querySelector('[role="menu"][data-state="open"]')) return;
     returnFocus();
   };
 }
 
 export const BUTTON =
-  'inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-0.5 rounded px-1 text-foreground hover:bg-accent disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4';
+  'inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-0.5 rounded-md px-1 text-foreground hover:bg-accent disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4';
 
 export const PALETTE = [
   '#000000', '#434343', '#666666', '#999999', '#b7b7b7', '#cccccc', '#d9d9d9', '#efefef', '#f3f3f3', '#ffffff',
@@ -82,7 +85,7 @@ export function Toggle({ label, active, onClick, disabled, children }: { label: 
     <WithTooltip label={label}>
       <button
         type="button"
-        className={`${BUTTON} ${active ? 'bg-accent' : ''}`}
+        className={`${BUTTON} ${active ? 'bg-primary/10 text-primary hover:bg-primary/15' : ''}`}
         onClick={onClick}
         disabled={disabled}
         aria-label={shortcutLabel(label)}

@@ -10,7 +10,6 @@ export const weldconnect = {
 
   // Dashboard page
   dashboard: {
-    title: 'Overview',
     periodLabel: 'Period',
     loading: 'Loading dashboard...',
     loadError: 'Failed to load dashboard data. Please try again.',
@@ -21,11 +20,15 @@ export const weldconnect = {
       monthly: 'This month',
       yearly: 'This year',
     },
-    stats: {
-      activeWorkflows: { one: '{count} active workflow', other: '{count} active workflows' },
-      failedExecutions: { one: '{count} failed execution', other: '{count} failed executions' },
-      runningExecutions: { one: '{count} running execution', other: '{count} running executions' },
-      successfulExecutions: { one: '{count} successful execution', other: '{count} successful executions' },
+    figures: {
+      activeWorkflows: 'Active workflows',
+      failedExecutions: 'Failed executions',
+      runningExecutions: 'Running executions',
+      successfulExecutions: 'Successful executions',
+      ofWorkflows: { one: 'of {count} workflow', other: 'of {count} workflows' },
+      shareOfExecutions: '{percent} of all executions',
+      noExecutionsYet: 'No executions yet',
+      queuedOrRunning: 'Queued or running now',
     },
   },
 
@@ -956,10 +959,6 @@ export const weldconnect = {
       viewAll: 'View all',
     },
     chart: {
-      seriesGroupLabel: 'Series shown in the chart',
-      noDataAvailable: 'No data available',
-      showingActivity: 'Showing execution activity for the selected period',
-      noDataToDisplay: 'No data to display',
       seriesTotal: 'Total',
       seriesSuccessful: 'Successful',
       seriesFailed: 'Failed',
@@ -1263,26 +1262,18 @@ export const weldconnect = {
     },
   },
 
-  // Generate workflow with AI (workflow editor toolbar) — single-shot
+  // Generate workflow with AI (the workflow editor's AI island) — single-shot
   // prompt-to-draft generation, distinct from the disabled chat builder above.
   generateWithAi: {
     button: 'Generate with AI',
-    dialogTitle: 'Generate workflow with AI',
-    dialogDescription: 'Describe the automation you want. AI drafts a trigger and steps for you to review before saving.',
-    charCount: '{count} / {max}',
     examplesLabel: 'Try an example',
     examples: {
       newLead: 'When a new lead is created, send a welcome email and notify the sales team.',
       urgentTicket: 'When a support ticket is tagged "urgent", assign it to the on-call agent and send a notification.',
       weeklyDigest: "Every Monday at 9am, use AI to summarize last week's new customers and email the summary to the team.",
     },
-    submit: 'Generate',
-    generating: 'Generating…',
-    cancel: 'Cancel',
     warningsIntro: 'Review before publishing:',
     successToast: 'AI draft loaded — review the trigger and steps, then save',
-    loadIntoEditor: 'Load into editor',
-    tryAgain: 'Try again',
     replaceConfirm: {
       title: 'Replace current workflow?',
       description: 'This workflow already has a trigger or steps. Generating a new draft replaces them. Nothing is saved until you click Save.',
@@ -1291,11 +1282,8 @@ export const weldconnect = {
     },
     errors: {
       permission: {
-        title: 'No permission',
         body: 'You do not have permission to generate workflows with AI.',
       },
-      retry: 'Retry',
-      topUpCta: 'Top up credits',
     },
   },
 

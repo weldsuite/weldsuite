@@ -27,6 +27,7 @@ import {
   AGENT_ISLAND_TEXT_BUTTON,
   AgentIsland,
   AgentIslandIdeas,
+  AgentIslandMenuChevron,
 } from "@/components/weldagent/agent-island";
 import { useI18n } from "@/lib/i18n/provider";
 
@@ -130,6 +131,7 @@ export function ComposeAiIsland({
                 className={AGENT_ISLAND_TEXT_BUTTON}
               >
                 {optionsSummary}
+                <AgentIslandMenuChevron />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent

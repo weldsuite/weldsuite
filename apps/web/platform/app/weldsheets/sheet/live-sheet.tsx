@@ -5,9 +5,9 @@ import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { isApiError } from '@weldsuite/api-client';
 import { SHEET_CONNECT_PATH, type SheetSessionMode, type SheetSummary } from '@weldsuite/app-api-client/schemas/sheets';
-import { Database, History, MessageSquare, Share2 } from 'lucide-react';
+import { Database, History, Share2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
-import { ShareDialog, type DriveShareTarget } from '@/app/welddrive/components/share-dialog';
+import type { DriveShareTarget } from '@/app/welddrive/components/share-dialog';
 import { useWorkspaceMemberDirectory } from '@/hooks/queries/use-settings-queries';
 import type { Peer, Presence } from '@weldsuite/sheets-engine';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
@@ -16,18 +16,21 @@ import { getAppApiUrl } from '@/lib/api/public-env';
 import { useI18n } from '@/lib/i18n/provider';
 import { SheetEditor } from '../editor/sheet-editor';
 import { SheetController } from '../editor/model/sheet-controller';
-import { CommentsPanel } from '../editor/comments/comments-panel';
+import { CommentCards } from '../editor/comments/comment-cards';
+import { CommentsMenu } from '../editor/comments/comments-menu';
 import { sheetLocale } from '../editor/number-formats';
 import { SheetConnection } from '../collab/sheet-connection';
 import { sheetsQueryKey, useSheetMutations } from '../store/use-sheet-store';
 import { MissingSheet, PanelToggle, SheetHeader, type SheetStatus } from './sheet-chrome';
-import { DownloadMenu } from './download-menu';
+import { DownloadMenu, SheetShareDialog } from './download-menu';
 import { ImportButton } from './import-file';
 import { CollabPresence } from '@/components/collab-peer-avatar';
 import { DataPanel, useDataSources } from './data-panel';
 import { VersionsPanel, versionsQueryKey } from './versions-panel';
 import { SheetAgentContext } from './sheet-agent-context';
+import { useSheetRegion } from './use-sheet-region';
 import { WeldSheetSkeleton } from '../skeletons';
+import { publicLink } from '@/lib/workspace-url-rewrite';
 
 /** How often, at most, this person's cursor goes out to the others. */
 const PRESENCE_MS = 120;
@@ -40,21 +43,22 @@ function presenceOf(controller: SheetController): Presence {
     sheetId: controller.activeSheetId,
     active: selection.active,
     ranges: selection.ranges.slice(-MAX_PRESENCE_RANGES),
-    editing: !!controller.editing,
+    // Not while a formula typed on another sheet points at this one.
+    editing: controller.editing?.sheetId === controller.activeSheetId,
   };
 }
 
 /**
  * What Share opens: the sheet's sharing, or for a WeldFlow project sheet
- * (whose access follows the project) a note saying so and its link.
+ * (whose access follows the project) a note saying so and its link. Links
+ * name the workspace (`/w/acme/…`), so a teammate in several opens the right one.
  */
 function shareTargetOf(sheet: SheetSummary, name: string): DriveShareTarget {
-  const origin = window.location.origin;
   if (sheet.projectId) {
-    const link = `${origin}/weldflow/project/${encodeURIComponent(sheet.projectId)}/table/${encodeURIComponent(sheet.fileId)}`;
+    const link = publicLink(`/weldflow/project/${encodeURIComponent(sheet.projectId)}/table/${encodeURIComponent(sheet.fileId)}`);
     return { kind: 'item', fileId: sheet.fileId, name, link, recordFile: true };
   }
-  return { kind: 'item', fileId: sheet.fileId, name, link: `${origin}/weldsheets/${encodeURIComponent(sheet.id)}` };
+  return { kind: 'item', fileId: sheet.fileId, name, link: publicLink(`/weldsheets/${encodeURIComponent(sheet.id)}`) };
 }
 
 /** The room socket for a session ticket, on the API's host. */
@@ -186,6 +190,8 @@ export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: stri
     };
   }, [controller]);
 
+  useSheetRegion(controller, language);
+
   const canEdit = canUpdate && roomCanEdit;
   useEffect(() => {
     if (!controller) return;
@@ -243,9 +249,7 @@ export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: stri
             if (peer.presence) controller.goTo(peer.presence.sheetId, peer.presence.active.row, peer.presence.active.col);
           }}
         />
-        <PanelToggle controller={controller} panel="comments" label={tw.comments.title}>
-          <MessageSquare className="size-4" />
-        </PanelToggle>
+        <CommentsMenu controller={controller} sheetId={sheetId} people={people} />
         <PanelToggle controller={controller} panel="versions" label={tw.versions.title}>
           <History className="size-4" />
         </PanelToggle>
@@ -253,8 +257,7 @@ export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: stri
           <Database className="size-4" />
         </PanelToggle>
         <ImportButton controller={controller} drive={canReadDrive} />
-        <DownloadMenu controller={controller} name={name || tw.home.untitled} />
-        {record.data && (
+        {record.data ? (
           <Button
             size="sm"
             className="h-8 max-sm:w-8 max-sm:px-0"
@@ -265,16 +268,18 @@ export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: stri
             <Share2 className="sm:hidden" />
             <span className="max-sm:sr-only">{tw.editor.share}</span>
           </Button>
+        ) : (
+          <DownloadMenu controller={controller} name={name || tw.home.untitled} />
         )}
-        <ShareDialog target={shareTarget} onOpenChange={(open) => !open && setShareTarget(null)} />
+        <SheetShareDialog controller={controller} name={name || tw.home.untitled} target={shareTarget} onClose={() => setShareTarget(null)} />
       </SheetHeader>
       <SheetAgentContext controller={controller} sheetId={sheetId} name={name || tw.home.untitled} />
       <div className="min-h-0 flex-1">
         <SheetEditor
           controller={controller}
           tableLabels={tableLabels}
+          comments={<CommentCards controller={controller} sheetId={sheetId} people={people} />}
           panels={{
-            comments: <CommentsPanel controller={controller} sheetId={sheetId} people={people} />,
             versions: (
               <VersionsPanel
                 sheetId={sheetId}

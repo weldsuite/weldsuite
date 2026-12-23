@@ -71,7 +71,10 @@ function pivot(args: EvalValue[], ctx: EvalContext): EvalValue {
   if (isError(spec)) return spec;
   const result = computePivot(data, spec);
   if (isError(result)) return result;
-  return result.cells.length ? matrix(result.cells) : '';
+  const [head, ...rest] = result.cells;
+  if (!head) return '';
+  // An empty corner is an empty text: a formula that results in nothing shows 0.
+  return matrix([[head[0] ?? '', ...head.slice(1)], ...rest]);
 }
 
 export const pivotFunctions: FunctionSpec[] = [{ name: 'PIVOT', minArgs: 4, maxArgs: 6, impl: pivot }];

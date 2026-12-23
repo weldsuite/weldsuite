@@ -202,6 +202,7 @@
   "bound.pause.sender": "Domeniul expeditorului nu mai este pregătit pentru campanii: verificați-l în setările de trimitere, apoi reluați",
   "call.invalidChoice": "Această alegere nu este validă.",
   "call.voicemailGreeting": "Lăsați un mesaj după semnal.",
+  "drive.share.someone": "Cineva",
   "email-format.date.long": "{weekday}, {d} {month} {y}",
   "email-format.date.weekday.0": "luni",
   "email-format.date.weekday.1": "marți",

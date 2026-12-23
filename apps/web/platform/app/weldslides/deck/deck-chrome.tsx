@@ -24,7 +24,7 @@ export function DeckHeader({
   status: DeckStatus;
   /** Right of the name (the star and move controls). */
   start?: ReactNode;
-  /** The editor's menus (File … Arrange), before the buttons on the right; they scroll when the window is narrow. */
+  /** The editor's menus (File … Arrange), first on the right, before the other buttons; they scroll when the window is too narrow for them. */
   menus?: ReactNode;
   children?: ReactNode;
 }>) {
@@ -50,7 +50,7 @@ export function DeckHeader({
 
   return (
     <div className="flex h-[53px] shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-3 md:px-4">
-      <div className="flex min-w-0 flex-1 items-center gap-1">
+      <div className="flex min-w-32 flex-1 items-center gap-1">
         <Button variant="ghost" size="icon" className="size-[30px] shrink-0 text-muted-foreground" asChild>
           <Link to={preview ? '/preview/weldslides' : '/weldslides'} aria-label={t.weldslides.home.backHome} title={t.weldslides.home.backHome}>
             <ChevronLeft className="!size-[18px]" />
@@ -64,7 +64,13 @@ export function DeckHeader({
           onChange={(e) => setDraft(e.target.value)}
           onBlur={(e) => commit(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') e.currentTarget.blur();
+            // Enter keeps the name, Escape puts the old one back (after the
+            // re-render, so the blur saves nothing).
+            if (e.nativeEvent.isComposing || (e.key !== 'Enter' && e.key !== 'Escape')) return;
+            e.preventDefault();
+            if (e.key === 'Escape') setDraft(name);
+            const input = e.currentTarget;
+            requestAnimationFrame(() => input.blur());
           }}
           aria-label={t.weldslides.home.rename}
           className="h-7 min-w-0 max-w-md flex-1 text-ellipsis rounded px-1 text-[15px] font-medium leading-6 text-foreground outline-none hover:bg-muted focus:bg-muted"
@@ -72,8 +78,11 @@ export function DeckHeader({
         {start}
         <StatusLabel status={status} />
       </div>
-      {menus && <div className="flex min-w-0 items-center overflow-x-auto">{menus}</div>}
-      <div className="flex shrink-0 items-center gap-2">{children}</div>
+      {/* The menus come first on the right, before the buttons. On a narrow window they scroll; the name keeps some room. */}
+      <div className="flex min-w-0 items-center gap-2">
+        {menus && <div className="flex min-w-0 items-center overflow-x-auto py-1 [scrollbar-width:none]">{menus}</div>}
+        <div className="flex shrink-0 items-center gap-2">{children}</div>
+      </div>
     </div>
   );
 }

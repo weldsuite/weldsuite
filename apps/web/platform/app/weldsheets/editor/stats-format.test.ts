@@ -16,5 +16,8 @@ describe('formatStat', () => {
   });
   it('uses the workbook locale', () => {
     expect(formatStat(1234.5, NL_LOCALE)).toBe('1.234,5');
+    expect(formatStat(1234.5, NL_LOCALE, '"€ "#,##0.00')).toBe('€ 1.234,50');
+    // Hours add up past a day.
+    expect(formatStat(1.5, EN_LOCALE, 'h:mm')).toBe('36:00');
   });
 });

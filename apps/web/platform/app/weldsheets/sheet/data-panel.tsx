@@ -1,25 +1,28 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { AlertCircle, MoreVertical } from 'lucide-react';
+import { AlertCircle, ChevronLeft, Clock, EllipsisVertical, MapPin, RefreshCw, Rows3, User, X } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { SHEET_DATA_OBJECT_KEYS, SHEET_DATA_OBJECTS, type SheetDataObjectKey } from '@weldsuite/app-api-client/schemas/sheet-data';
 import type { SheetDataRefreshResult, SheetDataSource } from '@weldsuite/app-api-client/schemas/sheets';
 import { findDataTable, formatA1 } from '@weldsuite/sheets-engine';
-import { EmptyText } from '@weldsuite/ui/components/empty-state';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
+import { Button } from '@weldsuite/ui/components/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { PanelRow } from '@/components/objects/_shared/record-panel-parts';
+import { tabBodyClassName } from '@/components/objects/_shared/tab-empty-state';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useIsAppInstalled } from '@/hooks/use-is-app-installed';
 import { weldformsKeys } from '@/hooks/queries/use-weldforms-queries';
 import { defaultFormResponseColumns, sheetFormColumns, type SheetFormColumn } from '@/app/weldforms/lib/sheet-columns';
 import { useI18n } from '@/lib/i18n/provider';
-import type { Person } from '../editor/comments/comments-panel';
+import { cn } from '@/lib/utils';
+import type { Person } from '../editor/comments/comment-cards';
 import type { SheetController } from '../editor/model/sheet-controller';
-import { PanelAction, PanelIntro, RulePanel } from '../editor/rules/panel';
 import { sheetsQueryKey } from '../store/use-sheet-store';
 import { definitionOf, draftOf, newDraft, type SourceDraft } from './data-source-draft';
 import { DataSourceForm, useFieldLabel, type FormPicker } from './data-source-form';
+import { DataSourceList, TableMenuItems, useTableSearch, type TableActions, type TableRow } from './data-source-list';
 
 export const dataSourcesQueryKey = (sheetId: string) => [...sheetsQueryKey, 'data-sources', sheetId] as const;
 
@@ -34,7 +37,7 @@ function withCurrent(forms: { id: string; title: string }[], current: { id: stri
   return current && !forms.some((f) => f.id === current.id) ? [...forms, { id: current.id, title: current.title }] : forms;
 }
 
-/** The table being connected (source null) or changed. */
+/** The table being connected (source null), or an existing one's own view. */
 interface Editing {
   source: SheetDataSource | null;
   draft: SourceDraft;
@@ -64,6 +67,9 @@ function showTable(controller: SheetController, id: string): void {
  * invoices, …) listed into a range of the sheet, refreshed by hand or on a
  * schedule. A table lists what the person who connected it may read; whoever
  * changes what it lists becomes that person.
+ *
+ * Laid out as a record's panel: the tables are a list as in its Tasks tab, and
+ * a table (or a new one) opens in place, with a back arrow.
  */
 export function DataPanel({
   sheetId,
@@ -94,6 +100,7 @@ export function DataPanel({
   const weldforms = useAppApi().weldforms;
   const [editing, setEditing] = useState<Editing | null>(null);
   const [removing, setRemoving] = useState<SheetDataSource | null>(null);
+  const search = useTableSearch();
   /** A table just connected: shown (its new tab opened) once its first refresh reaches the workbook. */
   const [arriving, setArriving] = useState<string | null>(null);
   const refetch = () => queryClient.invalidateQueries({ queryKey: key });
@@ -160,8 +167,10 @@ export function DataPanel({
   });
   const remove = useMutation({
     mutationFn: (source: SheetDataSource) => sheets.removeDataSource(sheetId, source.id),
-    onSuccess: () => {
+    onSuccess: (_, source) => {
       setRemoving(null);
+      // Its own view has nothing left to show; another table's stays open.
+      setEditing((current) => (current?.source?.id === source.id ? null : current));
       void refetch();
     },
     onError: () => toast.error(td.failed),
@@ -192,40 +201,66 @@ export function DataPanel({
     else setRemoving(source);
   }, [sources, controller, canEdit, refreshSource, version]);
 
+  const rowOf = (source: SheetDataSource): TableRow => ({
+    id: source.id,
+    source,
+    name: t.sheetData.objects[source.objectType],
+    place: placeOf(controller, source.id),
+    placing: arriving === source.id,
+    by: people.find((p) => p.id === source.createdById)?.name,
+    busy: refresh.isPending && refresh.variables?.id === source.id,
+  });
+  const open = (row: TableRow) => setEditing({ source: row.source, draft: draftOf(row.source) });
+  const actions: TableActions = {
+    onRefresh: (row) => refresh.mutate(row.source),
+    onEdit: open,
+    onShow: (row) => showTable(controller, row.id),
+    onRemove: (row) => setRemoving(row.source),
+  };
+  // The open table as it is now: a refresh changes it while its view is open.
+  const opened = editing?.source ? rowOf(sources?.find((s) => s.id === editing.source?.id) ?? editing.source) : null;
+  const details = opened && <TableDetails row={opened} withRefresh={!canEdit} />;
+
+  let title: string = td.title;
+  if (editing) title = opened ? opened.name : td.addTable;
+
   return (
-    <RulePanel title={td.title} closeLabel={td.close} onClose={onClose}>
-      <PanelIntro>{td.intro}</PanelIntro>
-      {canEdit && !editing && readable.length > 0 && <PanelAction onClick={connect}>{td.connect}</PanelAction>}
-      {canEdit && !editing && readable.length === 0 && <PanelIntro>{td.noObjects}</PanelIntro>}
-      {editing && (
+    <aside className="flex min-h-0 w-[400px] max-w-full shrink-0 flex-col border-l bg-background" aria-label={td.title}>
+      <PanelHeader
+        title={title}
+        onBack={editing ? () => setEditing(null) : undefined}
+        onClose={onClose}
+        menu={opened && (canEdit || opened.place) ? <TableMenuItems row={opened} canEdit={canEdit} actions={{ ...actions, onEdit: undefined }} /> : null}
+      />
+      {!editing && (
+        <div className={cn('min-h-0 flex-1 overflow-y-auto', tabBodyClassName('panel'))}>
+          <DataSourceList
+            rows={(sources ?? []).map(rowOf)}
+            loading={list.isLoading}
+            error={list.error}
+            canEdit={canEdit}
+            search={search}
+            actions={actions}
+            onOpen={open}
+            onAdd={canEdit && readable.length > 0 ? connect : undefined}
+          />
+        </div>
+      )}
+      {editing && canEdit && (
         <DataSourceForm
           draft={editing.draft}
           onChange={(draft) => setEditing({ ...editing, draft })}
           objects={editing.source ? [] : readable}
           onObjectChange={(objectType: SheetDataObjectKey) => setEditing({ ...editing, draft: newDraft(objectType, label) })}
           at={editing.source ? undefined : t.sheetData.objects[editing.draft.objectType]}
+          intro={details ?? <p className="text-sm text-muted-foreground">{td.intro}</p>}
           saving={save.isPending}
           formPicker={formPicker}
           onSave={() => save.mutate(editing)}
           onCancel={() => setEditing(null)}
         />
       )}
-      {sources?.length === 0 && !editing && <EmptyText>{td.empty}</EmptyText>}
-      {sources?.map((source) => (
-        <SourceCard
-          key={source.id}
-          source={source}
-          place={placeOf(controller, source.id)}
-          placing={arriving === source.id}
-          by={people.find((p) => p.id === source.createdById)?.name}
-          canEdit={canEdit}
-          busy={refresh.isPending && refresh.variables?.id === source.id}
-          onRefresh={() => refresh.mutate(source)}
-          onEdit={() => setEditing({ source, draft: draftOf(source) })}
-          onShow={() => showTable(controller, source.id)}
-          onRemove={() => setRemoving(source)}
-        />
-      ))}
+      {editing && !canEdit && <div className="min-h-0 flex-1 overflow-y-auto p-4">{details}</div>}
       <ConfirmDialog
         open={!!removing}
         onOpenChange={(o) => !o && setRemoving(null)}
@@ -238,77 +273,78 @@ export function DataPanel({
           if (removing) remove.mutate(removing);
         }}
       />
-    </RulePanel>
+    </aside>
   );
 }
 
-function SourceCard({
-  source,
-  place,
-  placing,
-  by,
-  canEdit,
-  busy,
-  onRefresh,
-  onEdit,
-  onShow,
-  onRemove,
-}: {
-  source: SheetDataSource;
-  place: string | null;
-  /** Just connected: its tab is on its way over the room. */
-  placing: boolean;
-  by: string | undefined;
-  canEdit: boolean;
-  busy: boolean;
-  onRefresh: () => void;
-  onEdit: () => void;
-  onShow: () => void;
-  onRemove: () => void;
-}) {
+/** The panel's title row, as a record's panel has it: back (in a table's own view), the title, its menu and close. */
+function PanelHeader({
+  title,
+  onBack,
+  onClose,
+  menu,
+}: Readonly<{ title: string; onBack?: () => void; onClose: () => void; menu: ReactNode }>) {
+  const { t } = useI18n();
+  const td = t.weldsheets.dataSources;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shown = useRef(title);
+  // The view swapped in place and took the focused row or button with it: focus goes to the new view's title.
+  useEffect(() => {
+    if (shown.current === title) return;
+    shown.current = title;
+    heading.current?.focus();
+  }, [title]);
+  return (
+    <div className="flex h-[53px] shrink-0 items-center gap-2 border-b px-4">
+      {onBack && (
+        <Button variant="ghost" size="icon-sm" className="size-7" aria-label={t.common.actions.back} onClick={onBack}>
+          <ChevronLeft className="text-muted-foreground" />
+        </Button>
+      )}
+      <h2 ref={heading} tabIndex={-1} className="min-w-0 flex-1 truncate text-[15px] font-medium outline-none">
+        {title}
+      </h2>
+      <div className="flex items-center gap-1.5">
+        {menu && (
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon-sm" className="size-7 data-[state=open]:bg-accent" aria-label={td.actions}>
+                <EllipsisVertical className="text-muted-foreground" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">{menu}</DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        <Button variant="ghost" size="icon-sm" className="size-7" aria-label={td.close} onClick={onClose}>
+          <X className="size-[18px] text-muted-foreground" strokeWidth={1.78} />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Where a connected table is, what its last refresh did, and whose access it lists with. */
+function TableDetails({ row, withRefresh }: Readonly<{ row: TableRow; withRefresh: boolean }>) {
   const { t, language } = useI18n();
   const td = t.weldsheets.dataSources;
+  const { source } = row;
   const when = source.lastRefreshedAt
-    ? td.refreshedAt.replace('{time}', new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(source.lastRefreshedAt)))
+    ? new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(source.lastRefreshedAt))
     : td.never;
   return (
-    <div className="flex items-start gap-2 rounded-lg border bg-card p-3 text-sm">
-      <div className="min-w-0 flex-1">
-        <div className="truncate font-medium">{t.sheetData.objects[source.objectType]}</div>
-        <div className="truncate text-xs text-muted-foreground">{place ?? (placing ? td.placing : td.notPlaced)}</div>
-        <div className="text-xs text-muted-foreground">
-          {td.rows.replace('{count}', String(source.rowCount))} · {td.refreshModes[source.refresh]}
-        </div>
-        <div className="text-xs text-muted-foreground">{busy ? td.refreshing : when}</div>
-        {by && <div className="truncate text-xs text-muted-foreground">{td.by.replace('{name}', by)}</div>}
-        {source.lastError && (
-          <div className="mt-1 flex items-start gap-1 text-xs text-destructive">
-            <AlertCircle className="mt-0.5 size-3 shrink-0" />
-            {td.errors[source.lastError]}
-          </div>
-        )}
-      </div>
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <button type="button" aria-label={td.actions} className="rounded p-1 hover:bg-accent">
-            <MoreVertical className="size-4" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {canEdit && (
-            <DropdownMenuItem disabled={busy} onSelect={onRefresh}>
-              {td.refreshNow}
-            </DropdownMenuItem>
-          )}
-          {canEdit && <DropdownMenuItem onSelect={onEdit}>{td.edit}</DropdownMenuItem>}
-          {place && <DropdownMenuItem onSelect={onShow}>{td.goTo}</DropdownMenuItem>}
-          {canEdit && (
-            <DropdownMenuItem className="text-destructive" onSelect={onRemove}>
-              {td.disconnect}
-            </DropdownMenuItem>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+    <div>
+      {source.lastError && (
+        <p role="alert" className="mb-2 flex items-start gap-2 text-sm text-destructive">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          {td.errors[source.lastError]}
+        </p>
+      )}
+      <PanelRow icon={MapPin} label={td.location} value={row.place ?? (row.placing ? td.placing : td.notPlaced)} />
+      <PanelRow icon={Rows3} label={td.records} value={String(source.rowCount)} tabular />
+      {/* An editor changes this in the form below. */}
+      {withRefresh && <PanelRow icon={RefreshCw} label={td.refresh} value={td.refreshModes[source.refresh]} />}
+      <PanelRow icon={Clock} label={td.lastRefreshed} value={row.busy ? td.refreshing : when} tabular />
+      <PanelRow icon={User} label={td.connectedBy} value={row.by} />
     </div>
   );
 }

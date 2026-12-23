@@ -23,6 +23,15 @@ export interface FormatLocale {
   ampm: readonly [string, string];
   /** Day/month/year order of typed numeric dates (used by `parseInput`). */
   dateOrder?: 'mdy' | 'dmy' | 'ymd';
+  /** The code a date is written in when nothing says otherwise ("d-m-yyyy"), in `dateOrder`. */
+  shortDate?: string;
+  /**
+   * Typed numbers may also be written the other way around (a decimal comma
+   * in a language with a decimal point): 'clear' where a currency, a percent
+   * sign or the grouping leaves no doubt ("€ 184,50", "1.250,00"), 'always'
+   * wherever it is no number in this locale ("12,5").
+   */
+  otherDecimal?: 'clear' | 'always';
 }
 
 export const EN_LOCALE: FormatLocale = {
@@ -922,6 +931,63 @@ function approxFraction(x: number, maxDen: number): [number, number] {
 function generalText(n: number, locale: FormatLocale): string {
   const s = formatGeneralNumber(n);
   return locale.decimal === '.' ? s : s.replace('.', locale.decimal);
+}
+
+/**
+ * A number shown in the General format, its decimals rounded until `fits`
+ * says it does, as Excel shows 10/3 in a narrow column. Null when the format
+ * is another one, or when not even the whole number fits. A small number that
+ * would round to 0 goes to E notation instead.
+ */
+export function fitGeneral(value: number, code: string | undefined, locale: FormatLocale, fits: (text: string) => boolean): string | null {
+  if (!compiled(code).general || !Number.isFinite(value)) return null;
+  const local = (text: string) => (locale.decimal === '.' ? text : text.replace('.', locale.decimal));
+  const full = formatGeneralNumber(value);
+  const scientific = full.includes('E');
+  const decimals = full.split('E')[0]?.split('.')[1]?.length ?? 0;
+  const plain = (n: number) => trimmedFixed(value, n);
+  const exponent = (n: number) => {
+    const [mant = '0', exp = '0'] = value.toExponential(n).split('e');
+    const e = Number(exp);
+    return `${trimZeros(mant)}E${e < 0 ? '-' : '+'}${String(Math.abs(e)).padStart(2, '0')}`;
+  };
+  if (!scientific) {
+    const text = longest(decimals - 1, plain, (s) => fits(local(s)));
+    if (text !== null && (Number(text) !== 0 || value === 0)) return local(text);
+    // Whole numbers stay as they are (they may be ids): they fit or they don't.
+    if (Math.abs(value) >= 1) return null;
+  }
+  const text = longest(scientific ? decimals - 1 : 5, exponent, (s) => fits(local(s)));
+  return text === null ? null : local(text);
+}
+
+/** The text with the most decimals (`max` down to 0) that fits, or null. */
+function longest(max: number, textOf: (decimals: number) => string, fits: (text: string) => boolean): string | null {
+  let best: string | null = null;
+  let lo = 0;
+  let hi = max;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const text = textOf(mid);
+    if (fits(text)) {
+      best = text;
+      lo = mid + 1;
+    } else hi = mid - 1;
+  }
+  return best;
+}
+
+function trimZeros(s: string): string {
+  if (!s.includes('.')) return s;
+  let end = s.length;
+  while (s[end - 1] === '0') end--;
+  if (s[end - 1] === '.') end--;
+  return s.slice(0, end);
+}
+
+function trimmedFixed(value: number, decimals: number): string {
+  const text = trimZeros(Number(value.toPrecision(15)).toFixed(decimals));
+  return text === '-0' ? '0' : text;
 }
 
 /**

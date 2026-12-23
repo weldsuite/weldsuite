@@ -211,6 +211,7 @@
   "bound.pause.sender": "Níl fearann an tseoltóra réidh d’fheachtais a thuilleadh: seiceáil sna socruithe seolta é, ansin atosaigh",
   "call.invalidChoice": "Ní rogha bhailí í sin.",
   "call.voicemailGreeting": "Fág teachtaireacht tar éis an ton le do thoil.",
+  "drive.share.someone": "Duine éigin",
   "email-format.date.long": "{weekday} {d} {month} {y}",
   "email-format.date.weekday.0": "Dé Luain",
   "email-format.date.weekday.1": "Dé Máirt",

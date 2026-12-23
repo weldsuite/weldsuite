@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import {
   AlignCenter,
@@ -62,15 +62,14 @@ import { formatShortcut, isMacPlatform } from '@weldsuite/ui/lib/shortcut';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import type { BoardController } from './model/board-controller';
-import { toBoard, toScreen } from './model/camera';
+import { toBoard } from './model/camera';
 import { duplicateSelection } from './model/clipboard';
 import { copyToClipboard, cutToClipboard, pasteFromClipboard } from './clipboard-actions';
-import { handlePositions } from './model/interactions';
 import { copyStyle, pasteStyle } from './model/style';
 import { hasMark, setMark, toggleMark } from './model/text-editing';
 import { BASIC_SHAPES, FLOW_SHAPES, ShapeGrid, ShapeIcon } from './toolbar';
 import { Swatches } from './swatches';
-import { BarButton, BarPopover, Divider } from './ui';
+import { BarButton, BarPopover, Divider, TooltipSideContext } from './ui';
 
 export interface ContextActions {
   onLink: () => void;
@@ -145,102 +144,36 @@ const STRONG_FILLS = PALETTE.map((color) => (color === '#ffffff' ? '#9ca3af' : c
 /** Line colours: "none" and the palette but white (a white line on the board is lost). */
 const LINE_COLORS = ['transparent', ...PALETTE.filter((color) => color !== '#ffffff')];
 
-/** The floating bar's height: a 32px button, 4px padding each side and a 1px border each side. */
-const BAR_HEIGHT = 42;
-
 /**
- * Whether the bar, at `top` (canvas pixels) and centred on `left`, would
- * cover something on the board other than the selection: a neighbouring
- * sticky, the node next to it. Frames, lines and drawings don't count.
+ * The tools for what is selected, at the end of the board's tool row: what
+ * fits the selected kind (sticky colour, fill, shape, line ends, text), then
+ * link, lock and the ⋯ menu; the text marks while text is typed. Nothing
+ * while nothing is selected, or in a read-only board.
  */
-function coversOthers(c: BoardController, left: number, top: number, width: number): boolean {
-  const a = toBoard(c.camera, { x: left - width / 2, y: top });
-  const b = toBoard(c.camera, { x: left + width / 2, y: top + BAR_HEIGHT });
-  const area = { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
-  const selected = c.selection;
-  // The index answers with everything in the cells around the area: each one is checked against it.
-  for (const id of c.index.query(area)) {
-    if (selected.has(id)) continue;
-    const el = c.board.get(id);
-    if (!el || el.type === 'frame' || el.type === 'connector' || el.type === 'pen' || el.type === 'group' || el.type === 'comment') continue;
-    const r = c.boundsOf(el);
-    if (r.x < area.x + area.w && area.x < r.x + r.w && r.y < area.y + area.h && area.y < r.y + r.h) return true;
-  }
-  return false;
-}
-
-/** Where the bar's centre goes: over the selection, but with the whole bar inside the canvas. */
-function barCenter(x: number, barWidth: number, viewportWidth: number): number {
-  const half = barWidth / 2 + 8;
-  if (viewportWidth <= half * 2) return viewportWidth / 2;
-  return Math.max(half, Math.min(viewportWidth - half, x));
-}
-
-/** A bar's own width, measured as it changes, and the ref that measures it. */
-function useBarWidth(): [number, (el: HTMLDivElement | null) => void] {
-  const [barWidth, setBarWidth] = useState(0);
-  const observerRef = useRef<ResizeObserver | null>(null);
-  const barRef = useCallback((el: HTMLDivElement | null) => {
-    observerRef.current?.disconnect();
-    observerRef.current = null;
-    if (!el) return;
-    setBarWidth(el.offsetWidth);
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => setBarWidth(el.offsetWidth));
-    observer.observe(el);
-    observerRef.current = observer;
-  }, []);
-  return [barWidth, barRef];
-}
-
-/** Where the bar goes (canvas pixels): above the selection, unless it would hide a neighbour there and below is clear. */
-function barPlacement(c: BoardController, box: { x: number; y: number; w: number; h: number }, barWidth: number): { left: number; top: number } {
-  const top = toScreen(c.camera, { x: box.x + box.w / 2, y: box.y });
-  const bottom = toScreen(c.camera, { x: box.x + box.w / 2, y: box.y + box.h });
-  // Clear of the handles when they show: the rotate handle sits 34px above the box, a connect handle 18px out.
-  const gap = handlePositions(c).length ? 48 : 16;
-  const left = barCenter(top.x, barWidth, c.viewport.width);
-  const aboveTop = top.y - gap - BAR_HEIGHT;
-  const belowTop = Math.min(c.viewport.height - 56, bottom.y + gap);
-  if (aboveTop <= 16) return { left, top: belowTop };
-  if (!coversOthers(c, left, aboveTop, barWidth)) return { left, top: aboveTop };
-  const belowClear = belowTop + BAR_HEIGHT < c.viewport.height && !coversOthers(c, left, belowTop, barWidth);
-  return { left, top: belowClear ? belowTop : aboveTop };
-}
-
-const BAR_CLASS = 'pointer-events-auto absolute z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-xl border bg-background p-1 shadow-lg';
-
-export function ContextToolbar({ controller: c, actions }: { controller: BoardController; actions: ContextActions }) {
+export function SelectionTools({ controller: c, actions }: { controller: BoardController; actions: ContextActions }) {
   const { t } = useI18n();
-  // The bar's own width, so an element near the edge doesn't push half of it off the canvas.
-  const [barWidth, barRef] = useBarWidth();
   const te = t.weldboard.editor;
   const ta = te.actions;
   const els = c.selected;
-  const box = c.selectionRect();
-  if (!els.length || !box || c.readOnly) return null;
-  if (c.transient.marquee || c.transient.guides) return null;
+  if (!els.length || c.readOnly) return null;
 
-  const style = barPlacement(c, box, barWidth);
   const locked = els.every((e) => e.locked);
   const lockButton = (
     <BarButton label={locked ? ta.unlock : ta.lock} keys={['mod', 'L']} onClick={() => setAll(c, els, { locked: !locked })}>
       {locked ? <LockOpen /> : <Lock />}
     </BarButton>
   );
-
-  if (locked) {
-    return (
-      <div ref={barRef} className={BAR_CLASS} style={style}>
-        {lockButton}
-      </div>
-    );
-  }
+  let controls: ReactNode = lockButton;
+  if (!locked) controls = c.editing ? <EditingTextControls c={c} actions={actions} /> : <SelectionControls c={c} els={els} actions={actions} lockButton={lockButton} />;
 
   return (
-    <div ref={barRef} className={BAR_CLASS} style={style} role="toolbar" aria-label={te.selectionToolbar} onPointerDown={(e) => e.stopPropagation()}>
-      {c.editing ? <EditingTextControls c={c} actions={actions} /> : <SelectionControls c={c} els={els} actions={actions} lockButton={lockButton} />}
-    </div>
+    // In the top row: tooltips open below, clear of the header, as the rest of the row's do.
+    <TooltipSideContext.Provider value="bottom">
+      <Divider />
+      <div className="flex shrink-0 items-center gap-0.5" role="group" aria-label={te.selectionToolbar}>
+        {controls}
+      </div>
+    </TooltipSideContext.Provider>
   );
 }
 

@@ -209,6 +209,7 @@
   "bound.pause.sender": "Domen pošiljaoca više nije spreman za kampanje: provjerite ga u podešavanjima slanja, pa nastavite",
   "call.invalidChoice": "To nije ispravan izbor.",
   "call.voicemailGreeting": "Ostavite poruku nakon signala.",
+  "drive.share.someone": "Neko",
   "email-format.date.long": "{weekday}, {d}. {month} {y}.",
   "email-format.date.weekday.0": "ponedeljak",
   "email-format.date.weekday.1": "utorak",

@@ -36,6 +36,7 @@ use weldsuite_kit::ApiError;
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_ports::{JobRequest, PutOptions};
 
+use crate::notify::{Shared, notify_shared};
 use crate::trash_purge::{TRASH_PURGE_JOB, TRASH_RETENTION, TrashPurge};
 
 use crate::drive::{DRIVE_VIEW_ONLY, UrlBases, normalize_generic_files, query_array};
@@ -915,11 +916,41 @@ pub(crate) async fn sharing(caller: Caller, Path(id): Path<String>) -> Response 
     )
 }
 
-/// `shareDriveItemSchema`.
-pub(crate) fn read_share_role(issues: &mut Issues, body: &Map<String, Value>) -> String {
-    issues
+/// The longest note a share carries (`shareDriveItemSchema`).
+const MAX_SHARE_MESSAGE: usize = 2000;
+
+/// `shareDriveItemSchema`: the role, and whether to tell the person, with an
+/// optional note from the sharer.
+pub(crate) struct ShareInput {
+    pub(crate) role: String,
+    pub(crate) notify: bool,
+    pub(crate) message: Option<String>,
+}
+
+pub(crate) fn read_share(issues: &mut Issues, body: &Map<String, Value>) -> ShareInput {
+    let role = issues
         .one_of(body, "role", &["viewer", "editor"])
-        .unwrap_or_default()
+        .unwrap_or_default();
+    let notify = issues
+        .boolean(body, "notify", Presence::Optional)
+        .into_option()
+        .unwrap_or(false);
+    let message = issues
+        .text(
+            body,
+            "message",
+            Presence::Optional,
+            None,
+            Some(MAX_SHARE_MESSAGE),
+        )
+        .into_option()
+        .map(|note| note.trim().to_owned())
+        .filter(|note| !note.is_empty());
+    ShareInput {
+        role,
+        notify,
+        message,
+    }
 }
 
 pub(crate) async fn share(
@@ -931,7 +962,8 @@ pub(crate) async fn share(
 ) -> Response {
     answer(
         async {
-            let role = validate(&headers, &body, read_share_role)?;
+            let input = validate(&headers, &body, read_share)?;
+            let role = input.role;
             let Some(user_id) = caller.user_id.clone() else {
                 return Err(ApiError::unauthorized().into());
             };
@@ -974,6 +1006,19 @@ pub(crate) async fn share(
                     "userId": target_user, "role": role, "previousRole": previous,
                 }),
             );
+            // Told only when their access changed.
+            if input.notify && previous.as_deref() != Some(role.as_str()) {
+                let item = Shared::file(&id, row);
+                notify_shared(
+                    &caller,
+                    &state,
+                    &target_user,
+                    &user_id,
+                    &item,
+                    input.message.as_deref(),
+                )
+                .await;
+            }
             ok(file_sharing(&caller, &opened).await?)
         }
         .await,
@@ -1062,6 +1107,7 @@ mod tests {
             },
             ai: None,
             master: None,
+            notifier: weldsuite_notifications::Notifier::default(),
         };
         let deleted_at =
             OffsetDateTime::from_unix_timestamp_nanos(1_790_665_200_123_000_000).expect("a time");

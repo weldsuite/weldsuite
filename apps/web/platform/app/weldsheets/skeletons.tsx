@@ -30,7 +30,7 @@ export function WeldSheetSkeleton() {
           <Skeleton className="h-8 w-20" />
         </div>
       </div>
-      <div className="flex h-10 shrink-0 items-center gap-2 overflow-hidden border-b bg-muted/30 px-3">
+      <div className="flex h-12 shrink-0 items-center gap-2 overflow-hidden border-b bg-muted/30 px-3">
         {Array.from({ length: 16 }, (_, i) => (
           <Skeleton key={i} className={i === 3 || i === 4 ? 'h-5 w-16 shrink-0' : 'h-5 w-6 shrink-0'} />
         ))}

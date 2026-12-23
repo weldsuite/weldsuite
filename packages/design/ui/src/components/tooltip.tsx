@@ -18,14 +18,33 @@ function TooltipProvider({
   )
 }
 
+/** Set inside a `TooltipGroup`: its tooltips use the group's provider instead of one each. */
+const TooltipGroupContext = React.createContext(false)
+
+/**
+ * Tooltips that behave as one, as in a toolbar: each waits `delayDuration`
+ * before it shows, and once one has shown, the next one hovered within
+ * `skipDelayDuration` shows at once. Opt-in: a `Tooltip` outside a group
+ * keeps its own provider and shows straight away.
+ */
+function TooltipGroup({
+  delayDuration = 500,
+  skipDelayDuration = 300,
+  children,
+}: Readonly<{ delayDuration?: number; skipDelayDuration?: number; children: React.ReactNode }>) {
+  return (
+    <TooltipPrimitive.Provider data-slot="tooltip-group" delayDuration={delayDuration} skipDelayDuration={skipDelayDuration}>
+      <TooltipGroupContext.Provider value={true}>{children}</TooltipGroupContext.Provider>
+    </TooltipPrimitive.Provider>
+  )
+}
+
 function Tooltip({
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
-  return (
-    <TooltipProvider>
-      <TooltipPrimitive.Root data-slot="tooltip" {...props} />
-    </TooltipProvider>
-  )
+  const inGroup = React.useContext(TooltipGroupContext)
+  const root = <TooltipPrimitive.Root data-slot="tooltip" {...props} />
+  return inGroup ? root : <TooltipProvider>{root}</TooltipProvider>
 }
 
 function TooltipTrigger({
@@ -58,4 +77,4 @@ function TooltipContent({
   )
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, TooltipGroup }

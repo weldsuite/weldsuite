@@ -1,19 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Check, MoreVertical, RotateCcw, X } from 'lucide-react';
+import { Check, RotateCcw, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { MemberAvatar } from '@/components/member-avatar';
 import type { RecordCommentMessage } from '@weldsuite/app-api-client';
 import { Button } from '@weldsuite/ui/components/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { LINE_BREAK, OBJECT, PARA, caretRect, suggestionRanges, type Thread } from '@weldsuite/docs-engine';
 import { useI18n } from '@/lib/i18n/provider';
-import { RecordChatPanelBar } from '@/app/weldchat/components/record-chat-panel-bar';
-import { CommentBody, CommentComposer, initials, type ComposerLabels, type Person } from '@/components/record-comments/comment-parts';
-import { fromChatContent } from '@/components/record-comments/mentions';
+import { CommentComposer, initials, type ComposerLabels, type Person } from '@/components/record-comments/comment-parts';
+import { CARD_ACTION, CommentCard, CommentMessage, DraftCommentCard, type CommentMessageLabels } from '@/components/record-comments/comment-card';
 import { useRecordComments, type RecordCommentsState } from '@/components/record-comments/use-record-comments';
 import type { DocController } from './model/doc-controller';
 import { stackCards, type MarginCard } from './view/margin-cards';
-import { PX_PER_PT, pageTops, pagesHeight } from './view/page-view';
+import { CARDS_WIDTH, PX_PER_PT, canvasLayout, pageTops, pagesHeight } from './view/page-view';
 import { useDocScroll } from './view/scroll-context';
 
 export type { Person };
@@ -39,28 +37,27 @@ export function CommentsPanel({ controller, docId, people }: { controller: DocCo
     docId,
     controller.threads().map((t) => t.root.id),
   );
-  return <Panel controller={controller} people={people} comments={comments} docId={docId} />;
+  return <Panel controller={controller} people={people} comments={comments} />;
 }
 
 /** Suggestions only: a document kept in the browser has no chat for comments. */
 export function SuggestionsPanel({ controller }: { controller: DocController }) {
   useSyncExternalStore(controller.subscribe, controller.getVersion);
-  return <Panel controller={controller} people={[]} comments={null} docId={null} />;
+  return <Panel controller={controller} people={[]} comments={null} />;
 }
 
-function Panel({ controller, people, comments, docId }: { controller: DocController; people: Person[]; comments: RecordCommentsState | null; docId: string | null }) {
+function Panel({ controller, people, comments }: { controller: DocController; people: Person[]; comments: RecordCommentsState | null }) {
   const { t } = useI18n();
   const tr = t.welddocs.review;
-  const [showResolved, setShowResolved] = useState(false);
   const names = useMemo(() => new Map(people.map((p) => [p.id, p.name])), [people]);
-  const threads = controller.threads().filter((th) => (showResolved || !th.root.resolved) && (comments || th.root.suggestion));
+  const threads = controller.shownThreads();
   // The discussion picked, or the one the caret is in.
-  const sel = controller.selection;
-  const active =
-    controller.activeThread ??
-    threads.find((th) => th.at && th.at.story === sel.story && sel.head >= th.at.from && sel.head <= th.at.to)?.root.id ??
-    null;
+  const active = controller.pickedThread();
   const labels: ComposerLabels = { placeholder: tr.commentPlaceholder, submit: tr.post, cancel: tr.cancel, noMatch: tr.mentionNoMatch };
+  const loadFailed = !!comments?.isError;
+  useEffect(() => {
+    if (loadFailed) toast.error(tr.loadFailed);
+  }, [loadFailed, tr.loadFailed]);
 
   const post = async (body: string) => {
     const draft = controller.draftComment();
@@ -75,34 +72,20 @@ function Panel({ controller, people, comments, docId }: { controller: DocControl
   };
 
   return (
-    <aside className="flex w-80 shrink-0 flex-col border-l bg-background" aria-label={tr.comments}>
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b px-3 text-sm">
-        <span className="font-medium">{tr.comments}</span>
-        <label className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
-          <input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} />
-          {tr.showResolved}
-        </label>
-        <button type="button" aria-label={tr.cancel} className="rounded p-1 hover:bg-accent" onClick={() => controller.setShowComments(false)}>
-          <X className="size-4" />
-        </button>
-      </div>
-      {docId && comments && <RecordChatPanelBar entityType="doc" entityId={docId} channelId={comments.channelId} />}
-      {comments?.isError && <p className="px-3 pt-3 text-sm text-destructive">{tr.loadFailed}</p>}
-      {!controller.draft && threads.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted-foreground">{tr.empty}</p>}
-      <MarginCards
-        controller={controller}
-        draft={
-          controller.draft && comments ? (
-            <div className="rounded-lg border bg-card p-3 shadow-sm">
-              <CommentComposer people={people} labels={labels} autoFocus onSubmit={post} onCancel={() => controller.cancelComment()} />
-            </div>
-          ) : null
-        }
-        threads={threads}
-        active={active}
-        renderThread={(thread) => <ThreadCard controller={controller} thread={thread} people={people} names={names} comments={comments} active={thread.root.id === active} />}
-      />
-    </aside>
+    <MarginCards
+      controller={controller}
+      label={tr.comments}
+      draft={
+        controller.draft && comments ? (
+          <DraftCommentCard me={controller.reviewer} youLabel={tr.you} cancelLabel={tr.cancel} onCancel={() => controller.cancelComment()}>
+            <CommentComposer people={people} labels={labels} autoFocus onSubmit={post} onCancel={() => controller.cancelComment()} cancelButton={false} />
+          </DraftCommentCard>
+        ) : null
+      }
+      threads={threads}
+      active={active}
+      renderThread={(thread) => <ThreadCard controller={controller} thread={thread} people={people} names={names} comments={comments} active={thread.root.id === active} />}
+    />
   );
 }
 
@@ -112,30 +95,35 @@ const DRAFT = '\0draft';
 const CARD_GUESS = 96;
 
 /**
- * The cards beside the pages, each level with the text it is about, moving
- * with the pages as they scroll (the wheel over the cards scrolls the pages).
+ * The cards on the canvas right of the pages, each level with the text it is
+ * about, as in Google Docs: no panel around them. They are laid in the pages'
+ * scrolled area, so they scroll with the pages.
  */
 function MarginCards({
   controller,
+  label,
   draft,
   threads,
   active,
   renderThread,
 }: {
   controller: DocController;
+  label: string;
   draft: React.ReactNode;
   threads: Thread[];
   active: string | null;
   renderThread: (thread: Thread) => React.ReactNode;
 }) {
   const scroll = useDocScroll();
-  const areaRef = useRef<HTMLDivElement>(null);
-  const layerRef = useRef<HTMLDivElement>(null);
   const heights = useCardHeights();
+  const asideRef = useRef<HTMLElement>(null);
+  const canvasWidth = useCanvasWidth(asideRef);
 
   // Where each card's text starts, in the pages' scrolled area.
   const scale = controller.zoom * PX_PER_PT;
   const tops = pageTops(controller.pages, scale);
+  const maxWidth = Math.max(...controller.pages.map((p) => p.width)) * scale;
+  const left = canvasLayout(canvasWidth, maxWidth, true).cardsLeft;
   const textTop = (at: { story: string; from: number } | null): number | null => {
     if (!at) return null;
     const r = caretRect(controller.layout, at.story, at.from);
@@ -155,50 +143,45 @@ function MarginCards({
   useEffect(() => setRoomBelow?.(roomBelow), [setRoomBelow, roomBelow]);
   useEffect(() => () => setRoomBelow?.(0), [setRoomBelow]);
 
-  // The cards move with the pages: the layer is shifted directly, with no render per scroll.
-  const follow = useCallback(() => {
-    const el = scroll?.scrollRef.current;
-    const area = areaRef.current;
-    const layer = layerRef.current;
-    if (!el || !area || !layer) return;
-    const offset = el.getBoundingClientRect().top - area.getBoundingClientRect().top;
-    layer.style.transform = `translateY(${offset - el.scrollTop}px)`;
-  }, [scroll]);
-  useLayoutEffect(follow);
+  // A press anywhere but on a card, or in a menu opened from one, lets go of the picked card.
   useEffect(() => {
-    const el = scroll?.scrollRef.current;
-    const area = areaRef.current;
-    if (!el || !area) return;
-    el.addEventListener('scroll', follow, { passive: true });
-    const ro = new ResizeObserver(follow);
-    ro.observe(area);
-    ro.observe(el);
-    return () => {
-      el.removeEventListener('scroll', follow);
-      ro.disconnect();
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target instanceof Element) || e.target.closest('[data-comment-card], [role="menu"], [data-radix-popper-content-wrapper]')) return;
+      controller.letGoOfThread();
     };
-  }, [scroll, follow]);
-
-  const onWheel = (e: React.WheelEvent) => {
-    const el = scroll?.scrollRef.current;
-    if (!el || e.ctrlKey) return;
-    // A comment box that scrolls itself keeps the wheel.
-    if ((e.target as HTMLElement).closest('textarea')) return;
-    el.scrollBy({ top: e.deltaY, left: e.deltaX });
-  };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  }, [controller]);
 
   const byId = new Map(threads.map((th) => [th.root.id, th]));
   return (
-    <div ref={areaRef} className="relative min-h-0 flex-1 overflow-hidden" onWheel={onWheel}>
-      <div ref={layerRef} className="absolute inset-x-0 top-0">
-        {cards.map((c) => (
-          <div key={c.id} ref={heights.ref(c.id)} className="absolute inset-x-3 transition-[top] duration-150 ease-out motion-reduce:transition-none" style={{ top: placed.get(c.id) }}>
-            {c.id === DRAFT ? draft : renderThread(byId.get(c.id)!)}
-          </div>
-        ))}
-      </div>
-    </div>
+    <aside ref={asideRef} aria-label={label} className="absolute top-0" style={{ left, width: CARDS_WIDTH }}>
+      {cards.map((c) => (
+        <div key={c.id} ref={heights.ref(c.id)} data-comment-card="" className="absolute inset-x-0 transition-[top] duration-150 ease-out motion-reduce:transition-none" style={{ top: placed.get(c.id) }}>
+          {c.id === DRAFT ? draft : renderThread(byId.get(c.id)!)}
+        </div>
+      ))}
+    </aside>
   );
+}
+
+/**
+ * How wide the pages' scrolled area is, as it resizes: the element the cards
+ * are in, which is there before they paint (the editor's own ref to it is not
+ * yet, when the cards come with the editor).
+ */
+function useCanvasWidth(cardsRef: React.RefObject<HTMLElement | null>): number {
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = cardsRef.current?.parentElement;
+    if (!el) return;
+    const update = () => setWidth(el.clientWidth);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [cardsRef]);
+  return width;
 }
 
 /** Measures the cards as they render and grow (a reply box opening, a long comment). */
@@ -270,6 +253,22 @@ function ThreadCard({
   // A discussion goes as a whole only while nobody else has said anything in it.
   const deletable = !root.suggestion && root.author.id === me && messages.every((m) => m.authorId === me);
   const labels: ComposerLabels = { placeholder: tr.replyPlaceholder, submit: tr.reply, cancel: tr.cancel, noMatch: tr.mentionNoMatch };
+  const messageLabels: CommentMessageLabels = {
+    you: tr.you,
+    someone: tr.someone,
+    edited: tr.edited,
+    edit: tr.edit,
+    delete: tr.delete,
+    deleteThread: tr.deleteThread,
+    composer: { placeholder: tr.commentPlaceholder, submit: tr.save, cancel: tr.cancel, noMatch: tr.mentionNoMatch },
+  };
+
+  /** Lets go of the card, and typing goes on in the page. */
+  const letGo = () => {
+    controller.letGoOfThread();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    controller.returnFocus();
+  };
 
   const deleteThread = async () => {
     try {
@@ -287,22 +286,15 @@ function ThreadCard({
   };
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      className={`rounded-lg border bg-card p-3 text-sm shadow-sm outline-none transition-shadow ${active ? 'ring-2 ring-blue-500/60' : 'hover:shadow'} ${root.resolved ? 'opacity-70' : ''}`}
-      onClick={() => controller.selectThread(root.id)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' && e.target === e.currentTarget) controller.selectThread(root.id);
-      }}
-    >
+    // Escape lets go of the card and goes back to the page (a menu opened from it closes by itself).
+    <CommentCard active={active} resolved={!!root.resolved} onPick={() => controller.selectThread(root.id)} onLetGo={letGo}>
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
           {root.quote && !suggestion && <p className="mb-2 line-clamp-2 border-l-2 border-amber-400 pl-2 text-xs text-muted-foreground">{root.quote}</p>}
           {!thread.at && !suggestion && <p className="mb-2 text-xs italic text-muted-foreground">{tr.textGone}</p>}
         </div>
         {!root.resolved && canComment && (
-          <button type="button" aria-label={tr.resolve} title={tr.resolve} className="rounded p-1 text-blue-600 hover:bg-accent" onClick={(e) => {
+          <button type="button" aria-label={tr.resolve} title={tr.resolve} className={`rounded-md p-1 text-blue-600 hover:bg-accent ${CARD_ACTION}`} onClick={(e) => {
             e.stopPropagation();
             controller.setResolved(root.id, true);
           }}>
@@ -333,29 +325,38 @@ function ThreadCard({
         </div>
       )}
       {suggestion === null && messages.length === 0 && <p className="text-xs italic text-muted-foreground">{comments?.isLoading ? tr.loading : tr.missing}</p>}
-      {messages.map((m, i) => (
-        <div key={m.id} className={i > 0 || suggestion !== null ? 'mt-3 border-t pt-3' : ''}>
-          <CommentEntry
-            message={m}
-            people={people}
-            names={names}
-            own={m.authorId === me && canComment}
-            first={i === 0 && suggestion === null}
-            onDelete={onDeleteOf(m, i === 0 && suggestion === null)}
-            onEdit={(body) =>
-              comments!.edit(m.id, body).catch((err) => {
-                toast.error(tr.failed);
-                throw err;
-              })
-            }
-          />
+      {messages.length > 0 && (
+        <div className={suggestion !== null ? 'mt-3 border-t pt-3' : undefined}>
+          {messages.map((m, i) => (
+            <CommentMessage
+              key={m.id}
+              className={i === 0 ? undefined : 'pt-[10px]'}
+              message={m}
+              people={people}
+              names={names}
+              labels={messageLabels}
+              mine={m.authorId === me}
+              canEdit={m.authorId === me && canComment}
+              first={i === 0 && suggestion === null}
+              onDelete={onDeleteOf(m, i === 0 && suggestion === null)}
+              onEdit={(body) =>
+                comments!.edit(m.id, body).catch((err) => {
+                  toast.error(tr.failed);
+                  throw err;
+                })
+              }
+            />
+          ))}
         </div>
-      ))}
+      )}
       {active && canComment && !root.resolved && (
         <div className="mt-3 border-t pt-3" onClick={(e) => e.stopPropagation()}>
           <CommentComposer
             people={people}
             labels={labels}
+            onCancel={letGo}
+            cancelButton={false}
+            keepTextOnEscape
             onSubmit={async (body) => {
               try {
                 await comments!.reply({ id: root.id, ...(root.quote ? { quote: root.quote } : {}) }, body);
@@ -376,7 +377,7 @@ function ThreadCard({
           {tr.reopen}
         </Button>
       )}
-    </div>
+    </CommentCard>
   );
 }
 
@@ -425,83 +426,15 @@ function Byline({
         fallbackClassName="bg-blue-600 text-xs font-medium text-white"
         fallback={initials(name)}
       />
+      {/* Name and date together as tall as the avatar beside them (16px + 12px lines; the date in 11px). */}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium">{name}</div>
-        <div className="text-xs text-muted-foreground">
+        <div className="truncate text-sm leading-4 font-medium">{name}</div>
+        <div className="text-[11px] leading-3 text-muted-foreground">
           {when}
           {edited ? ` · ${t.welddocs.review.edited}` : ''}
         </div>
       </div>
       {children}
-    </div>
-  );
-}
-
-/** One message of a discussion; \`first\`: the discussion's first comment, which deletes the discussion. */
-function CommentEntry({
-  message,
-  people,
-  names,
-  own,
-  first,
-  onDelete,
-  onEdit,
-}: {
-  message: RecordCommentMessage;
-  people: Person[];
-  names: ReadonlyMap<string, string>;
-  own: boolean;
-  first: boolean;
-  onDelete?: () => void;
-  onEdit: (body: string) => Promise<unknown>;
-}) {
-  const { t, language } = useI18n();
-  const tr = t.welddocs.review;
-  const [editing, setEditing] = useState(false);
-  const labels: ComposerLabels = { placeholder: tr.commentPlaceholder, submit: tr.save, cancel: tr.cancel, noMatch: tr.mentionNoMatch };
-  return (
-    <div>
-      <Byline
-        name={own ? tr.you : message.authorName || tr.someone}
-        userId={message.authorId}
-        picture={message.authorAvatar}
-        at={new Date(message.createdAt).getTime()}
-        edited={message.isEdited}
-        language={language}
-      >
-        {own && (
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild>
-              <button type="button" aria-label={tr.edit} className="rounded p-1 hover:bg-accent" onClick={(e) => e.stopPropagation()}>
-                <MoreVertical className="size-4" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-              <DropdownMenuItem onSelect={() => setEditing(true)}>{tr.edit}</DropdownMenuItem>
-              {onDelete && <DropdownMenuItem onSelect={onDelete}>{first ? tr.deleteThread : tr.delete}</DropdownMenuItem>}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </Byline>
-      {editing ? (
-        <div className="mt-2">
-          <CommentComposer
-            people={people}
-            labels={labels}
-            initial={fromChatContent(message.content)}
-            autoFocus
-            onSubmit={async (body) => {
-              await onEdit(body);
-              setEditing(false);
-            }}
-            onCancel={() => setEditing(false)}
-          />
-        </div>
-      ) : (
-        <div className="mt-1.5">
-          <CommentBody content={message.content} names={names} />
-        </div>
-      )}
     </div>
   );
 }

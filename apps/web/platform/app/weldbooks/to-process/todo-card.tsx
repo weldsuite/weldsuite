@@ -18,6 +18,7 @@ import { AskReceiptsDialog } from '@/components/accounting/questions/ask-receipt
 import { useBulkRemind } from '@/components/accounting/bulk-remind';
 import { useObjectPanel } from '@/components/object-panel';
 import { RecordLink } from '@/components/object-panel/record-link';
+import { useShiftRangeSelect, type ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
 import { fetchCreditPayment } from '@/hooks/queries/use-weldbooks-processing-queries';
 import {
   TODO_TOP_LIMIT,
@@ -79,6 +80,8 @@ function CreditItemChip({
 export interface TodoSelection {
   ids: ReadonlySet<string>;
   toggle: (id: string) => void;
+  /** Shift-click range selection on a line's checkbox. */
+  checkboxProps: (id: string) => ShiftRangeCheckboxProps;
 }
 
 /** The due date in words, else the plain date, else nothing. */
@@ -143,6 +146,7 @@ export function TodoItemRow({ item, selection }: Readonly<{ item: TodoItem; sele
         <Checkbox
           checked={selection.ids.has(item.objectId)}
           onCheckedChange={() => selection.toggle(item.objectId)}
+          {...selection.checkboxProps(item.objectId)}
           aria-label={copy.receiptsPick.replace('{name}', label)}
           data-testid={`todo-select-${item.objectId}`}
         />
@@ -275,10 +279,18 @@ type TodoCopy = ReturnType<typeof useI18n>['t']['weldbooksConnected']['todo'];
 function useReceiptsPicking(setExpanded: (expanded: boolean) => void) {
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => picked.includes(id),
+    setSelected: (ids, on) =>
+      setPicked((current) =>
+        on ? [...current, ...ids.filter((id) => !current.includes(id))] : current.filter((id) => !ids.includes(id)),
+      ),
+  });
   const selection: TodoSelection | undefined = selecting
     ? {
         ids: new Set(picked),
         toggle: (id) => setPicked((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id])),
+        checkboxProps,
       }
     : undefined;
   const startSelecting = () => {

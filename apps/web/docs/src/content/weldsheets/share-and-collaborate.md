@@ -10,10 +10,12 @@ A spreadsheet is a WeldDrive file, so you share it the way you share any file. E
 ## Share a spreadsheet
 
 1. Click **Share** at the top right of the editor.
-2. Under **Add people**, search for a teammate and choose **Viewer** (can open and download) or **Editor** (can change, move, delete and share).
-3. Click **Share**.
+2. In the field at the top, type a teammate's name or email and pick them from the list. Pick more people the same way.
+3. Choose **Viewer** (can open and download) or **Editor** (can change, move, delete and share) at the right of the field.
+4. With **Notify people** ticked, each person gets a notification in WeldSuite and on their phone that opens the spreadsheet. Type a note in **Message** to send with it, or untick **Notify people** to share without telling them.
+5. Click **Share**. **Cancel** or the back arrow goes back without sharing.
 
-**People with access** lists everyone who has the spreadsheet. Change a role there, or choose **Remove access**. **General access** sets what the rest of the workspace can do: **Restricted**, **Everyone in the workspace can view** or **Everyone in the workspace can edit**. **Copy link** copies the spreadsheet's address. Workspace owners and admins can open every spreadsheet.
+**People with access**, under the field, shows everyone who has the spreadsheet. Change a role with the menu beside a name, or choose **Remove access**. The menu under **General access** sets what the rest of the workspace can do: **Editor** (everyone can edit), **Viewer** (everyone can view) or **Restricted** (only the owner and the people you added). **Copy link** at the bottom of the dialog copies the spreadsheet's address. Workspace owners and admins can open every spreadsheet.
 
 What you can do also depends on your workspace role. See [Team and permissions](/settings/team-and-permissions).
 
@@ -32,18 +34,17 @@ When the connection drops, the header shows **Reconnecting…** and your changes
 ## Comments
 
 1. Right-click a cell and choose **Comment**.
-2. Type your comment. Type **@** to mention someone.
-3. Click **Comment**.
+2. Type your comment. Type **@**, or click **@** under the box, to mention someone.
+3. Press Enter, or click the send arrow. Shift+Enter starts a new line.
 
-A cell with a comment gets a coloured corner: orange while the discussion is open, grey once it is resolved.
+A cell with a comment gets a coloured corner: orange while the discussion is open, grey once it is resolved. Select the cell and the discussion opens in a card beside it, with a box to reply. Press Escape, or click outside the card, to close it.
 
-Click **Comments** in the header to open the comments panel. Filter it on **Open**, **Resolved** or **All**.
+Click **Comments** in the header to see every discussion in the spreadsheet, open ones first. Click one to go to its cell and open its card.
 
-- **Reply** answers a comment, and **Go to the cell** selects the cell it is on.
-- **Resolve** closes a discussion. **Reopen** brings it back.
-- The menu on your own comments has **Edit** and **Delete**. **Delete thread** removes a discussion with its replies.
+- Point at the card to see **Resolve** (the tick), which closes the discussion. Select the cell again and **Reopen** brings it back.
+- Point at a comment of your own to see its menu, with **Edit** and **Delete**. On the first comment, **Delete thread** removes the discussion with its replies.
 
-If the cell is deleted, its comments stay in the panel, marked **Cell deleted**.
+If the cell is deleted, its discussion no longer shows on the sheet. **Comments** still lists it, marked **Cell deleted**, and what was said stays in the spreadsheet's chat in WeldChat.
 
 People who can only view a spreadsheet can still comment when their workspace role allows commenting on spreadsheets. The header then says **Can comment**.
 

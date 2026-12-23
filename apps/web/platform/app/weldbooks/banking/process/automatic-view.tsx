@@ -18,6 +18,7 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { ListSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { ReviewChip, ReviewMarkButton, useCanReview } from '@/components/accounting/questions/review-mark';
 import { RecordLink } from '@/components/object-panel/record-link';
+import { useShiftRangeSelect, type ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
 import { useBankLineLinks, useInfiniteBankLines } from '@/hooks/queries/use-weldbooks-banking-queries';
 import { useReviewBankLines } from '@/hooks/queries/use-weldbooks-questions-queries';
 import { useUndoBankLine } from '@/hooks/queries/use-weldbooks-processing-queries';
@@ -35,7 +36,7 @@ interface AutomaticRowProps {
   currency: string | null;
   canUndo: boolean;
   /** The review controls: the chip, the per-line button and the checkbox. */
-  review: { selected: boolean; onToggle: () => void } | null;
+  review: { selected: boolean; onToggle: () => void; checkboxProps: ShiftRangeCheckboxProps } | null;
 }
 
 function AutomaticRow({ line, currency, canUndo, review }: Readonly<AutomaticRowProps>) {
@@ -54,6 +55,7 @@ function AutomaticRow({ line, currency, canUndo, review }: Readonly<AutomaticRow
         <Checkbox
           checked={review.selected}
           onCheckedChange={review.onToggle}
+          {...review.checkboxProps}
           aria-label={t.weldbooksQuestions.review.selectLine.replace('{name}', name)}
           data-testid={`automatic-select-${line.id}`}
         />
@@ -190,6 +192,11 @@ function AutomaticLines({ query, canReview, filter, currency, picked, setPicked 
   // What was picked on a list that has since changed is not marked by mistake.
   const pickedShown = picked.filter((id) => shownIds.includes(id));
   const toggle = (id: string) => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => pickedShown.includes(id),
+    setSelected: (ids, on) =>
+      setPicked(on ? [...picked, ...ids.filter((id) => !picked.includes(id))] : picked.filter((id) => !ids.includes(id))),
+  });
 
   return (
     <>
@@ -208,7 +215,11 @@ function AutomaticLines({ query, canReview, filter, currency, picked, setPicked 
             line={line}
             currency={currency}
             canUndo={can('banking:update')}
-            review={canReview ? { selected: pickedShown.includes(line.id), onToggle: () => toggle(line.id) } : null}
+            review={
+              canReview
+                ? { selected: pickedShown.includes(line.id), onToggle: () => toggle(line.id), checkboxProps: checkboxProps(line.id) }
+                : null
+            }
           />
         ))}
       </ul>

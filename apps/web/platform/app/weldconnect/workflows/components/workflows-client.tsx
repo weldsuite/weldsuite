@@ -44,6 +44,8 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { isUnsupportedWorkflowError } from '../../mvp';
 import { getTriggerLabel } from '../../trigger-labels';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { useShiftRangeSelect, type ShiftRangeCheckboxProps } from '@/hooks/use-shift-range-select';
+import { withRangeSelected } from '@/lib/range-selection';
 import { plural } from '@weldsuite/i18n/plural';
 import { getLocale } from '@weldsuite/i18n';
 
@@ -139,6 +141,7 @@ function WorkflowRow({
   selected,
   selectLabel,
   onSelectChange,
+  checkboxProps,
   onOpen,
   actions,
   actionsLabel,
@@ -152,6 +155,8 @@ function WorkflowRow({
   selected: boolean;
   selectLabel: string;
   onSelectChange: (checked: boolean) => void;
+  /** Shift-click range selection on the row's checkbox. */
+  checkboxProps: ShiftRangeCheckboxProps;
   onOpen: () => void;
   actions: WorkflowRowAction[];
   actionsLabel: string;
@@ -182,6 +187,7 @@ function WorkflowRow({
         <Checkbox
           checked={selected}
           onCheckedChange={(checked) => onSelectChange(checked === true)}
+          {...checkboxProps}
           aria-label={selectLabel}
           className="h-4 w-4"
         />
@@ -498,6 +504,11 @@ export function WorkflowsClient({
     setSelectedIds(checked ? new Set(workflows.map((w) => w.id)) : new Set());
   }, [workflows]);
 
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (workflowId) => selectedIds.has(workflowId),
+    setSelected: (workflowIds, checked) => setSelectedIds((prev) => withRangeSelected(prev, workflowIds, checked)),
+  });
+
   const confirmBulkDelete = async () => {
     const ids = [...selectedIds];
     if (ids.length === 0) return;
@@ -793,12 +804,13 @@ export function WorkflowsClient({
         selected={selectedIds.has(workflow.id)}
         selectLabel={workflow.name}
         onSelectChange={(checked) => toggleSelect(workflow.id, checked)}
+        checkboxProps={checkboxProps(workflow.id)}
         onOpen={() => router.push(rowOpenPath(workflow.id))}
         actions={actions.filter((a) => !a.hidden)}
         actionsLabel={t.common.actions.openMenu}
       />
     );
-  }, [router, category, t, handleDelete, handleActivate, handlePause, handleDuplicate, triggerLabelFn, selectedIds, toggleSelect, formatDate, rowOpenPath]);
+  }, [router, category, t, handleDelete, handleActivate, handlePause, handleDuplicate, triggerLabelFn, selectedIds, toggleSelect, checkboxProps, formatDate, rowOpenPath]);
 
   return (
     <>

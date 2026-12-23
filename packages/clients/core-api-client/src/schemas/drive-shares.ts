@@ -24,8 +24,14 @@ export type DriveShareRole = (typeof DRIVE_SHARE_ROLES)[number];
 /** The caller's own role on an item. */
 export type DriveAccessRole = 'owner' | DriveShareRole;
 
+/** The longest note a share carries. */
+export const DRIVE_SHARE_MESSAGE_MAX = 2000;
+
 export const shareDriveItemSchema = z.object({
   role: z.enum(DRIVE_SHARE_ROLES),
+  /** Tell the person: an in-app notification and a push, with `message` as its note. */
+  notify: z.boolean().optional(),
+  message: z.string().max(DRIVE_SHARE_MESSAGE_MAX).optional(),
 });
 
 export type ShareDriveItemInput = z.infer<typeof shareDriveItemSchema>;

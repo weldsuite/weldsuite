@@ -1,5 +1,5 @@
 import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { TooltipProvider } from '@weldsuite/ui/components/tooltip';
+import { TooltipGroup } from '@weldsuite/ui/components/tooltip';
 import { ChartPanel } from './charts/chart-panel';
 import { FindBar } from './find-bar';
 import { FormulaBar } from './formula-bar';
@@ -16,18 +16,21 @@ import { Toolbar } from './toolbar';
 /**
  * Toolbar, formula bar, grid with its side panel (conditional formatting,
  * data validation, chart and pivot table editors, and the panels the page
- * adds: comments, version history, connected tables), and sheet tabs around
- * one controller. Read-only sheets have no toolbar, and of the panels only
- * comments, version history and connected tables.
+ * adds: version history, connected tables) and the comment card beside its
+ * cell, and sheet tabs around one controller. Read-only sheets have no
+ * toolbar, and of the panels only version history and connected tables.
  */
 export function SheetEditor({
   controller,
   panels = {},
+  comments,
   tableLabels,
 }: {
   controller: SheetController;
   /** Panels the page provides (they need the sheet's record). */
-  panels?: Partial<Record<'comments' | 'versions' | 'data', ReactNode>>;
+  panels?: Partial<Record<'versions' | 'data', ReactNode>>;
+  /** The comment card, floated beside its cell (the page's: it needs the sheet's chat). */
+  comments?: ReactNode;
   /** What each connected table lists ("Companies"), by its id: the name on its chip. */
   tableLabels?: Record<string, string>;
 }) {
@@ -35,23 +38,22 @@ export function SheetEditor({
   const barInputRef = useRef<HTMLTextAreaElement>(null);
   const [sorting, setSorting] = useState(false);
   const [creatingPivot, setCreatingPivot] = useState(false);
-  const readOnlyPanel = controller.panel === 'comments' || controller.panel === 'versions' || controller.panel === 'data';
+  const readOnlyPanel = controller.panel === 'versions' || controller.panel === 'data';
   const panel = controller.readOnly && !readOnlyPanel ? null : controller.panel;
   return (
-    <TooltipProvider delayDuration={400}>
+    <TooltipGroup>
       <div className="flex h-full min-h-0 flex-col bg-background">
         {!controller.readOnly && <Toolbar controller={controller} onSortRange={() => setSorting(true)} onCreatePivot={() => setCreatingPivot(true)} />}
         <FormulaBar controller={controller} inputRef={barInputRef} />
         <div className="flex min-h-0 flex-1">
           <div className="relative flex min-w-0 flex-1 flex-col">
-            <SheetGrid controller={controller} barInputRef={barInputRef} onCreatePivot={() => setCreatingPivot(true)} tableLabels={tableLabels} />
+            <SheetGrid controller={controller} barInputRef={barInputRef} onCreatePivot={() => setCreatingPivot(true)} tableLabels={tableLabels} commentCard={comments} />
             {controller.find && <FindBar controller={controller} />}
           </div>
           {panel === 'formats' && <FormatsPanel controller={controller} />}
           {panel === 'validation' && <ValidationPanel controller={controller} />}
           {panel === 'chart' && <ChartPanel controller={controller} />}
           {panel === 'pivot' && <PivotPanel controller={controller} />}
-          {panel === 'comments' && panels.comments}
           {panel === 'versions' && panels.versions}
           {panel === 'data' && panels.data}
         </div>
@@ -59,6 +61,6 @@ export function SheetEditor({
       </div>
       {sorting && <SortDialog controller={controller} onClose={() => setSorting(false)} />}
       {creatingPivot && <CreatePivotDialog controller={controller} onClose={() => setCreatingPivot(false)} />}
-    </TooltipProvider>
+    </TooltipGroup>
   );
 }

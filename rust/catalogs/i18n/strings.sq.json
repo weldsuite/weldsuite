@@ -208,6 +208,7 @@
   "bound.pause.sender": "Domeni i dërguesit nuk është më gati për fushata: kontrollojeni në cilësimet e dërgimit, pastaj rifilloni",
   "call.invalidChoice": "Ky nuk është zgjedhje e vlefshme.",
   "call.voicemailGreeting": "Ju lutemi lini një mesazh pas tonit.",
+  "drive.share.someone": "Dikush",
   "email-format.date.long": "{weekday}, {d} {month} {y}",
   "email-format.date.weekday.0": "e hënë",
   "email-format.date.weekday.1": "e martë",

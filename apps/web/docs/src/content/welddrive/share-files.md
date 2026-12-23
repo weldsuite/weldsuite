@@ -10,8 +10,10 @@ New files and folders are open to everyone in your workspace who has WeldDrive a
 ## Share with teammates
 
 1. Right-click a file or folder and choose **Share**.
-2. Under **Add people**, pick a teammate and choose **Viewer** or **Editor**.
-3. Click **Share**.
+2. In the field at the top, type a teammate's name or email and pick them from the list. Pick more people the same way.
+3. Choose **Viewer** or **Editor** at the right of the field.
+4. With **Notify people** ticked, each person gets a notification in WeldSuite and on their phone that opens the file. Type a note in **Message** to send with it, or untick **Notify people** to share without telling them.
+5. Click **Share**. **Cancel** or the back arrow goes back without sharing.
 
 The item now shows under **Shared with me** for them.
 
@@ -21,18 +23,18 @@ The item now shows under **Shared with me** for them.
 | **Editor** | Open, download, rename, move, delete, and share it with others |
 | **Viewer** | Open and download it |
 
-**People with access** lists everyone who has a role. To change someone's role or take their access away, use the menu next to their name. To drop something that was shared with you, open **Share** and pick **Remove me**.
+The list under the field shows everyone who has a role. To change someone's role or take their access away, use the menu next to their name. To drop something that was shared with you, open **Share** and pick **Remove me**.
 
 ---
 
 ## General access
 
-**General access** in the share dialog decides what the rest of the workspace can do:
+The menu under **General access** in the share dialog decides what the rest of the workspace can do:
 
 | Option | What it means |
 | --- | --- |
-| **Everyone in the workspace can edit** | The default. Anyone with WeldDrive access can open and change it. |
-| **Everyone in the workspace can view** | Anyone with WeldDrive access can open it. Only the owner and editors can change it. |
+| **Editor** | The default. Anyone with WeldDrive access can open and change it. |
+| **Viewer** | Anyone with WeldDrive access can open it. Only the owner and editors can change it. |
 | **Restricted** | Only the owner and the people added in the dialog can open it. |
 
 If you can only view an item, the dialog shows who has access but you can't change it.
@@ -58,8 +60,8 @@ Files that belong to another app, such as a WeldFlow project file or a WeldMail 
 A **Public link** opens one file for anyone who has the link, without a WeldSuite account. Owners and editors of a file can make one.
 
 1. Right-click a file and choose **Share**.
-2. Turn on **Public link**.
-3. Click **Copy public link** and send it.
+2. Click **Public link** at the bottom of the dialog, and turn it on.
+3. Click **Copy public link** and send it. The back arrow returns to the people.
 
 The person who opens it sees images, PDFs, video and audio right in the browser, and gets a **Download** button for the rest.
 

@@ -1225,6 +1225,7 @@ mod tests {
             },
             ai: None,
             master: None,
+            notifier: weldsuite_notifications::Notifier::default(),
         };
         let request = axum::http::Request::get(format!("/api/storage/public/{key}"))
             .header("host", "weldsuite.example.com")

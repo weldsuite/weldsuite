@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@weldsuite/ui/components/sheet';
-import { TooltipProvider } from '@weldsuite/ui/components/tooltip';
+import { TooltipGroup } from '@weldsuite/ui/components/tooltip';
 import { ReturnFocusContext } from '@/app/welddocs/editor/ui';
 import { useI18n } from '@/lib/i18n/provider';
 import { DeckHeader, type DeckStatus } from '../deck/deck-chrome';
@@ -27,6 +27,7 @@ import { InSheetContext } from './panels/panel-ui';
 import { ThemesPanel } from './panels/themes-panel';
 import { layoutLabel } from './model/design';
 import { SlideCanvas } from './slide-canvas';
+import { Toolbar } from './toolbar';
 
 // The export dialog is written with the file formats and loads when it is first opened.
 const ExportDialog = lazy(() => import('../export/export-dialog').then((m) => ({ default: m.ExportDialog })));
@@ -98,9 +99,8 @@ export interface SlidesEditorProps {
 }
 
 /**
- * The deck editor: the header with the menus, the filmstrip, the slide (with
- * the toolbar floating over what is selected) and its notes, and the panel on
- * the right. It is driven entirely by the controller, so a deck from a room
+ * The deck editor: the header with the menus, the tools row (as in WeldDocs),
+ * the filmstrip, the slide and its notes, and the panel on the right. It is driven entirely by the controller, so a deck from a room
  * and one kept in the browser look the same.
  */
 export function SlidesEditor({ controller: ctl, name, status, canRename, onRename, env, people = [], canEdit, headerExtra, share, onPresent, onPresenter, onDownload }: SlidesEditorProps) {
@@ -224,7 +224,7 @@ export function SlidesEditor({ controller: ctl, name, status, canRename, onRenam
   return (
     <EditorEnvContext.Provider value={env}>
       <ReturnFocusContext.Provider value={ctl.returnFocus}>
-        <TooltipProvider delayDuration={400}>
+        <TooltipGroup>
           <div className="flex h-full min-h-0 flex-col bg-background">
             <DeckHeader name={name} canRename={canRename} onRename={onRename} status={status} menus={<MenuBar controller={ctl} actions={actions} />}>
               {headerExtra}
@@ -235,6 +235,7 @@ export function SlidesEditor({ controller: ctl, name, status, canRename, onRenam
               )}
               {share}
             </DeckHeader>
+            <Toolbar controller={ctl} actions={actions} />
             {phone && (
               <p role="note" className="border-b bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground">
                 {tw.narrow.viewOnly}
@@ -291,7 +292,7 @@ export function SlidesEditor({ controller: ctl, name, status, canRename, onRenam
               <ExportDialog open onOpenChange={(open) => !open && ctl.openDialog(null)} presentation={ctl.p} title={name} slideId={ctl.slideId ?? undefined} />
             </Suspense>
           )}
-        </TooltipProvider>
+        </TooltipGroup>
       </ReturnFocusContext.Provider>
     </EditorEnvContext.Provider>
   );

@@ -210,6 +210,7 @@
   "bound.pause.sender": "Домен отправителя больше не готов к кампаниям: проверьте его в настройках отправки и затем возобновите работу",
   "call.invalidChoice": "Это некорректный выбор.",
   "call.voicemailGreeting": "Пожалуйста, оставьте сообщение после сигнала.",
+  "drive.share.someone": "Кто-то",
   "email-format.date.long": "{weekday}, {d} {month} {y} г.",
   "email-format.date.weekday.0": "понедельник",
   "email-format.date.weekday.1": "вторник",

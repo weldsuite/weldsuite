@@ -85,7 +85,7 @@ function PivotForm({ controller, table }: { controller: SheetController; table: 
         {spec.values.map((v, i) => (
           <FieldRow key={`${i}:${v.field}`} field={v.field} removeLabel={tp.remove} onRemove={() => save({ values: spec.values.filter((_, j) => j !== i) })}>
             <Select value={v.fn} onValueChange={(fn) => save({ values: spec.values.map((x, j) => (j === i ? { ...x, fn: fn as PivotFunction } : x)) })}>
-              <SelectTrigger className="h-7 w-32 text-xs" aria-label={tp.summarizeBy}>
+              <SelectTrigger size="sm" className="w-32 text-xs data-[size=sm]:h-7" aria-label={tp.summarizeBy}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -171,7 +171,7 @@ function Section({
 
 function FieldRow({ field, removeLabel, onRemove, children }: { field: string; removeLabel: string; onRemove: () => void; children?: ReactNode }) {
   return (
-    <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-2 py-1">
+    <div className="flex h-9 items-center gap-2 rounded-md border bg-muted/40 px-2">
       <span className="min-w-0 flex-1 truncate text-sm">{field}</span>
       {children}
       <button type="button" className="rounded p-0.5 hover:bg-accent [&_svg]:size-3.5" aria-label={`${removeLabel}: ${field}`} title={removeLabel} onClick={onRemove}>

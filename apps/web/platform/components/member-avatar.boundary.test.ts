@@ -65,7 +65,6 @@ const NOT_A_MEMBER: Record<string, string> = {
   'app/welddesk/inbox/customer-panel.tsx': 'helpdesk customer or visitor',
   'app/welddesk/reviews/reviews-client.tsx': 'reviewing customers',
   'app/welddesk/tickets/[ticketId]/ticket-detail-client.tsx': 'ticket sender and linked customers',
-  'app/weldconnect/components/recent-workflows-table.tsx': 'workflow customer',
   'components/accounting/weldbooks-row-cells.tsx': 'WeldBooks contacts and companies',
   'components/customer-detail/contact-detail-view.tsx': "the contact's own picture",
   'components/customer-detail/customer-detail-header.tsx': 'contact header and record chip',

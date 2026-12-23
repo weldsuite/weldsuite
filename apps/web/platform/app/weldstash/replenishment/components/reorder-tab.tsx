@@ -18,6 +18,7 @@ import { ListTable, type ListTableColumn, type ListTableGroup } from '@weldsuite
 import { StashReplenishmentRowsSkeleton } from '@/app/weldstash/skeletons';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { useDebounce } from '@/hooks/use-debounce';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { plural } from '@/lib/i18n/plural';
 import { useDismissPlan, useInfinitePlans } from '@/hooks/queries/use-replenishment-queries';
@@ -73,6 +74,10 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
       }
       return next;
     });
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (id) => selected.has(id),
+    setSelected: toggle,
+  });
 
   const groups: ListTableGroup<ReplenishmentPlan>[] = groupBySupplier(plans).map((group, index) => {
     const ids = group.plans.map((p) => p.id);
@@ -117,6 +122,7 @@ export function ReorderTab({ onOpenPlan, onOpenSettings }: Readonly<ReorderTabPr
                 checked={selected.has(row.id)}
                 disabled={!row.supplierId}
                 onCheckedChange={(checked) => toggle([row.id], checked === true)}
+                {...checkboxProps(row.id)}
                 aria-label={t.selectRow.replace('{product}', row.productName ?? '')}
               />
             ),

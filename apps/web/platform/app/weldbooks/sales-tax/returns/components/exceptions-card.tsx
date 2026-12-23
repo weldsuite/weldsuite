@@ -16,6 +16,8 @@ import {
 } from '@weldsuite/ui/components/table';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { useI18n } from '@/lib/i18n/provider';
+import { useShiftRangeSelect } from '@/hooks/use-shift-range-select';
+import { withRangeSelected } from '@/lib/range-selection';
 import {
   useAmendTaxReturn,
   useCarryForwardExceptions,
@@ -80,6 +82,10 @@ export function ExceptionsCard({ ret, canCarryForward, canAmend }: Readonly<Exce
     });
   const allSelected = openItems.length > 0 && openItems.every((item) => selected.has(item.key));
   const toggleAll = () => setSelected(allSelected ? new Set() : new Set(openItems.map((item) => item.key)));
+  const { checkboxProps } = useShiftRangeSelect({
+    isSelected: (key) => selected.has(key),
+    setSelected: (keys, on) => setSelected((current) => withRangeSelected(current, keys, on)),
+  });
 
   const carryRows = async (taxLineIds?: string[]) => {
     try {
@@ -160,6 +166,7 @@ export function ExceptionsCard({ ret, canCarryForward, canAmend }: Readonly<Exce
                             <Checkbox
                               checked={selected.has(item.key)}
                               onCheckedChange={() => toggle(item.key)}
+                              {...checkboxProps(item.key)}
                               aria-label={fill(te.selectRow, { document: documentLabel })}
                             />
                           ) : null}

@@ -255,7 +255,8 @@ export interface HiddenMarker {
 /** Marks for the hidden rows and columns around the visible ones (a hidden run touching the sheet's start or end included). */
 export function hiddenMarkers(layout: GridLayout, sheet: Sheet): HiddenMarker[] {
   const out: HiddenMarker[] = [];
-  const scan = (axis: 'row' | 'col', segments: Segment[], dims: AxisDims, count: number, frozen: number) => {
+  // `edge` is where the frozen part ends: a boundary scrolled under it is out of view, so it has no mark.
+  const scan = (axis: 'row' | 'col', segments: Segment[], dims: AxisDims, count: number, frozen: number, edge: number) => {
     const run = (from: number, step: 1 | -1, floor: number): number[] => {
       const found: number[] = [];
       for (let i = from; i >= floor && i < count && dims.isHidden(i); i += step) found.push(i);
@@ -264,15 +265,16 @@ export function hiddenMarkers(layout: GridLayout, sheet: Sheet): HiddenMarker[] 
     segments.forEach((s, k) => {
       const floor = s.index < frozen ? 0 : frozen;
       const before = run(s.index - 1, -1, floor);
-      if (before.length) out.push({ axis, pos: s.start, indices: before });
+      const inView = s.index < frozen || s.start >= edge;
+      if (before.length && inView) out.push({ axis, pos: s.start, indices: before });
       if (k === segments.length - 1) {
         const after = run(s.index + 1, 1, floor);
         if (after.length) out.push({ axis, pos: s.start + s.size, indices: after });
       }
     });
   };
-  scan('col', layout.cols, sheet.cols, sheet.colCount, layout.frozenCols);
-  scan('row', layout.rows, sheet.rows, sheet.rowCount, layout.frozenRows);
+  scan('col', layout.cols, sheet.cols, sheet.colCount, layout.frozenCols, layout.rowHeaderWidth + layout.frozenWidth);
+  scan('row', layout.rows, sheet.rows, sheet.rowCount, layout.frozenRows, layout.colHeaderHeight + layout.frozenHeight);
   return out;
 }
 

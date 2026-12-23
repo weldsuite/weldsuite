@@ -32,8 +32,13 @@ function OutOfScopeNotice() {
   );
 }
 
-/** List pages run edge to edge like every other platform list; the rest keep the page padding. */
-const LIST_PAGES = new Set([
+/**
+ * Pages that run edge to edge: the lists, like every other platform list, and
+ * the overview, whose toolbar sits right under the header like the WeldBooks
+ * dashboard's. The rest keep the page padding.
+ */
+const FULL_BLEED_PAGES = new Set([
+  '/weldconnect',
   '/weldconnect/workflows',
   '/weldconnect/executions',
   '/weldconnect/templates',
@@ -41,12 +46,25 @@ const LIST_PAGES = new Set([
   '/weldconnect/webhooks',
 ]);
 
+/**
+ * The editors fill the page too: the workflow editor and its Settings tab
+ * (the Editor / Executions / Settings row under the header, the checklist
+ * column down the right edge) and the template editor.
+ */
+const FULL_BLEED_EDITOR = /^\/weldconnect\/(workflows\/[^/]+\/(edit|settings)|templates\/[^/]+\/edit)$/;
+
+/** Whether a WeldConnect path draws its own edges instead of sitting in the page padding. */
+export function isFullBleedPage(pathname: string): boolean {
+  const path = pathname.replace(/\/$/, '');
+  return FULL_BLEED_PAGES.has(path) || FULL_BLEED_EDITOR.test(path);
+}
+
 interface ConnectLayoutClientProps {
   children: ReactNode;
 }
 
 export function ConnectLayoutClient({ children }: Readonly<ConnectLayoutClientProps>) {
-  const isListPage = LIST_PAGES.has(usePathname().replace(/\/$/, ''));
+  const isFullBleed = isFullBleedPage(usePathname());
   return (
     <BreadcrumbProvider>
       <div className="flex-1 flex flex-col w-full min-h-0 h-full overflow-hidden">
@@ -54,7 +72,7 @@ export function ConnectLayoutClient({ children }: Readonly<ConnectLayoutClientPr
         <ModuleContent
           className={cn(
             'overflow-y-auto overflow-x-hidden subtle-scrollbar',
-            !isListPage && 'px-3 md:px-4 pt-3 md:pt-4',
+            !isFullBleed && 'px-3 md:px-4 pt-3 md:pt-4',
           )}
         >
           <OutOfScopeNotice />
