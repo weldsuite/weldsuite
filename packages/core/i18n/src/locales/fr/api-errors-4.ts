@@ -611,4 +611,6 @@ export const apiErrors: Record<string, string> = {
   "Several tasks have this number: use the task's id": "Plusieurs tâches portent ce numéro : utilisez l’identifiant de la tâche",
   "WeldChat is not available on this server": "WeldChat n’est pas disponible sur ce serveur",
   "The message is too large": "Le message est trop volumineux",
+  "The {0} plan does not include WeldCall. Release your phone numbers first: {1}.": "L'offre {0} n'inclut pas WeldCall. Libérez d'abord vos numéros de téléphone : {1}.",
+  "Your workspace moves to the {0} plan, which does not include WeldCall, so you can't buy a phone number.": "Votre espace de travail passe à l'offre {0}, qui n'inclut pas WeldCall. Vous ne pouvez donc pas acheter de numéro de téléphone.",
 };

@@ -121,6 +121,10 @@ function OtherAppCard({ app, byLabel }: Readonly<{ app: AvailableApp; byLabel: s
   );
 }
 
+function canUninstall(app: Pick<AvailableApp, 'isInstalled'>, canManage: boolean): boolean {
+  return app.isInstalled && canManage;
+}
+
 export function AppDetailClient({ app: initialApp, canManage = false, content, otherApps = [] }: Readonly<AppDetailClientProps>) {
   const { data: betaAppCodes } = useBetaAppCodes();
   const t = getTranslations('navigation');
@@ -224,7 +228,7 @@ export function AppDetailClient({ app: initialApp, canManage = false, content, o
   } else if (isOutsidePlan(app)) {
     installControls = <PlanLockNotice app={app} canManage={canManage} buttonClassName={PRIMARY_BUTTON} />;
     // Installed before the plan changed: it can still be taken off.
-    if (app.isInstalled && canManage) sidebarAction = installButton(true);
+    if (canUninstall(app, canManage)) sidebarAction = installButton(true);
   } else if (needsAccess) {
     installControls = (
       <AppAccessControls

@@ -125,6 +125,7 @@ pub async fn checkout(
     };
     let unit = engine::unit_for(&plan, input.cycle)?;
     engine::refuse_too_few_seats(state, master, &workspace, &plan, input.seats).await?;
+    crate::numbers::refuse_stranded_numbers(master, &workspace, &plan).await?;
     let Some(tenant) = &actor.tenant else {
         return Err(BillingError::internal(
             "Failed to start checkout",

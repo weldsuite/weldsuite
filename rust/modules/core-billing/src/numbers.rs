@@ -45,7 +45,7 @@ use crate::addons::collect;
 use crate::engine::http_of;
 use crate::lines::{Charge, Line, LineKind};
 use crate::period::{add_months_on_anchor, anchor_on_or_before, iso, parse_iso, prorate};
-use crate::plans::CURRENCY;
+use crate::plans::{CURRENCY, Plan};
 use crate::renewals::{Outcome, RenewalReport, charge_row, details_for};
 use crate::settle::{issue_invoice, record_full_refund};
 use crate::store::{ChargeMeta, ChargeRow, Hold, NumberPaid, Purpose, jsonb_set};
@@ -310,6 +310,7 @@ pub async fn charge_number_added(
     let (Some(account), Some((start, end))) = (account, billing.month) else {
         return Err(paid_plan_required());
     };
+    refuse_before_plan_without_weldcall(&state.master, &workspace, &account).await?;
     if billing.past_due {
         return Err(refusal(
             "PAYMENT_OUTSTANDING",
@@ -540,6 +541,65 @@ pub(crate) async fn billed_numbers(
         .await
 }
 
+async fn leaves_out_weldcall(
+    master: &PgPool,
+    workspace_id: &str,
+    features: Option<&serde_json::Value>,
+) -> Result<bool, DbErr> {
+    let apps = apps_on_plan(master, workspace_id, features).await?;
+    Ok(apps.is_some_and(|apps| !includes_app(&apps, "weldcall")))
+}
+
+/// Refuses moving to `plan` while it would strand numbers
+/// ([`stranded_numbers`]).
+pub(crate) async fn refuse_stranded_numbers(
+    master: &PgPool,
+    workspace: &Workspace,
+    plan: &Plan,
+) -> BillingResult<()> {
+    let numbers = stranded_numbers(master, &workspace.id, plan.features.as_ref()).await?;
+    if numbers.is_empty() {
+        return Ok(());
+    }
+    Err(ApiError::new(
+        StatusCode::CONFLICT,
+        "PHONE_NUMBERS_NOT_RELEASED",
+        format!(
+            "The {} plan does not include WeldCall. Release your phone numbers first: {}.",
+            plan.name,
+            numbers.join(", ")
+        ),
+    )
+    .into())
+}
+
+/// Refuses a number while the plan the workspace moves to at the end of its
+/// period leaves WeldCall out: it couldn't be released there.
+async fn refuse_before_plan_without_weldcall(
+    master: &PgPool,
+    workspace: &Workspace,
+    account: &Account,
+) -> BillingResult<()> {
+    let Some(scheduled) = account.scheduled_plan_id.as_deref() else {
+        return Ok(());
+    };
+    let Some(plan) = Plan::load(master, scheduled).await? else {
+        return Ok(());
+    };
+    if leaves_out_weldcall(master, &workspace.id, plan.features.as_ref()).await? {
+        return Err(ApiError::new(
+            StatusCode::CONFLICT,
+            "PLAN_CHANGE_SCHEDULED",
+            format!(
+                "Your workspace moves to the {} plan, which does not include WeldCall, so you can't buy a phone number.",
+                plan.name
+            ),
+        )
+        .into());
+    }
+    Ok(())
+}
+
 /// The numbers the workspace would go on paying for on a plan with these
 /// `features` while it can't open WeldCall there, which is where a number is
 /// released. The plan change waits until they are.
@@ -548,9 +608,8 @@ pub async fn stranded_numbers(
     workspace_id: &str,
     features: Option<&serde_json::Value>,
 ) -> Result<Vec<String>, DbErr> {
-    match apps_on_plan(master, workspace_id, features).await? {
-        Some(apps) if !includes_app(&apps, "weldcall") => {}
-        _ => return Ok(Vec::new()),
+    if !leaves_out_weldcall(master, workspace_id, features).await? {
+        return Ok(Vec::new());
     }
     let Some(workspace) = Workspace::load(master, workspace_id).await? else {
         return Ok(Vec::new());

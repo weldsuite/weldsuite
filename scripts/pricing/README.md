@@ -34,7 +34,9 @@ workspace's exceptions are its approved rows in `workspace_app_access`.
    `2026-12-eu-plan-limits.sql` and `2026-12-eu-analytics.sql` (command in
    its header). It puts Business+ on sale when it commits.
 
-A running server picks the change up within 15 seconds.
+A running server picks the change up within 5 minutes: until then a workspace
+it has in its cache keeps every app. Once a workspace is limited to its plan's
+apps, it is read again every 15 seconds, so an upgrade opens its new apps soon.
 
 ## Run order — app analytics (2026-12, EU)
 
