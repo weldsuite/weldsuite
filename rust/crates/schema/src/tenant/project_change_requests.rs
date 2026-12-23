@@ -44,6 +44,14 @@ pub struct Model {
         serialize_with = "crate::js::Numeric::<2>::serialize_option"
     )]
     pub cost_delta: Option<BigDecimal>,
+    /// How many hours the change adds to (or, negative, takes from) the
+    /// project's budgeted hours once approved.
+    #[sea_orm(column_type = "Decimal(Some((18, 2)))")]
+    #[serde(
+        rename = "hoursDelta",
+        serialize_with = "crate::js::Numeric::<2>::serialize_option"
+    )]
+    pub hours_delta: Option<BigDecimal>,
     #[serde(rename = "scheduleDeltaDays")]
     pub schedule_delta_days: Option<i32>,
     #[sea_orm(column_type = "JsonBinary")]

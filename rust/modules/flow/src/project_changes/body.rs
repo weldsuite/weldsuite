@@ -136,6 +136,7 @@ fn scope_changes(r: &mut Reader<'_>) {
 /// The impact fields after the common ones (`changeImpactFields`).
 fn impact(r: &mut Reader<'_>) {
     r.number("costDelta", Presence::Nullish, signed_amount())
+        .number("hoursDelta", Presence::Nullish, signed_amount())
         .whole(
             "scheduleDeltaDays",
             Presence::Nullish,

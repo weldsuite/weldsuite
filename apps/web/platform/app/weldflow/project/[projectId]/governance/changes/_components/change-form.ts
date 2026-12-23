@@ -18,6 +18,7 @@ export function changeFormSchema(copy: ChangeFormCopy) {
     title: z.string().trim().min(1, copy.titleRequired).max(255),
     description: z.string().max(10000),
     costDelta: optionalNumber(false),
+    hoursDelta: optionalNumber(false),
     scheduleDeltaDays: optionalNumber(true),
     goLive: z.string(),
     milestoneMoves: z.array(z.object({ milestoneId: z.string().min(1), to: z.string().min(1) })),
@@ -31,7 +32,7 @@ const dayIso = (day: string) => new Date(`${day}T00:00:00.000Z`).toISOString();
 const isoDay = (iso: string) => iso.slice(0, 10);
 
 export function emptyChangeForm(): ChangeFormValues {
-  return { title: '', description: '', costDelta: '', scheduleDeltaDays: '', goLive: '', milestoneMoves: [], addDeliverables: [] };
+  return { title: '', description: '', costDelta: '', hoursDelta: '', scheduleDeltaDays: '', goLive: '', milestoneMoves: [], addDeliverables: [] };
 }
 
 /** The form's starting values for an existing change. */
@@ -42,6 +43,7 @@ export function changeFormFrom(change: ChangeRequest): ChangeFormValues {
     title: change.title,
     description: change.description ?? '',
     costDelta: change.costDelta === null ? '' : String(Number(change.costDelta)),
+    hoursDelta: change.hoursDelta == null ? '' : String(Number(change.hoursDelta)),
     scheduleDeltaDays: change.scheduleDeltaDays === null ? '' : String(change.scheduleDeltaDays),
     goLive: plan.goLive ? isoDay(plan.goLive) : '',
     milestoneMoves: (plan.milestones ?? []).map((move) => ({ milestoneId: move.milestoneId, to: isoDay(move.to) })),
@@ -75,6 +77,7 @@ export function changeBodyFrom(values: ChangeFormValues, existing?: Pick<ChangeR
     title: values.title.trim(),
     description: values.description.trim() ? values.description.trim() : null,
     costDelta: values.costDelta.trim() === '' ? null : Number(values.costDelta),
+    hoursDelta: values.hoursDelta.trim() === '' ? null : Number(values.hoursDelta),
     scheduleDeltaDays: values.scheduleDeltaDays.trim() === '' ? null : Number(values.scheduleDeltaDays),
     planChanges: Object.keys(planChanges).length > 0 ? (planChanges as never) : null,
     scopeChanges: Object.keys(scopeChanges).length > 0 ? (scopeChanges as never) : null,

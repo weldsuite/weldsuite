@@ -87,6 +87,12 @@ export function ChangeDialog({ projectId, currency, change, open, onOpenChange, 
                 {errors.costDelta ? <p role="alert" className="text-xs text-destructive">{errors.costDelta.message}</p> : null}
               </div>
               <div className="space-y-1">
+                <label className="text-sm font-medium" htmlFor="chg-hours">{copy.form.hoursDelta}</label>
+                <Input id="chg-hours" inputMode="decimal" {...form.register('hoursDelta')} aria-invalid={!!errors.hoursDelta} />
+                <p className="text-xs text-muted-foreground">{copy.form.hoursHint}</p>
+                {errors.hoursDelta ? <p role="alert" className="text-xs text-destructive">{errors.hoursDelta.message}</p> : null}
+              </div>
+              <div className="space-y-1">
                 <label className="text-sm font-medium" htmlFor="chg-days">{copy.form.scheduleDelta}</label>
                 <Input id="chg-days" inputMode="numeric" {...form.register('scheduleDeltaDays')} aria-invalid={!!errors.scheduleDeltaDays} />
                 <p className="text-xs text-muted-foreground">{copy.form.scheduleHint}</p>
