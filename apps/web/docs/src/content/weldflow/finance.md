@@ -15,9 +15,9 @@ Amounts are only shown to project managers and to people whose role has **See pr
 
 ## Set the budget
 
-Open the project's **Settings** and fill in the **Budget amount**, **Currency** and **Budgeted hours** under **Budget** on **General**, then click **Save budget**. Project managers and admins can do this. You can also fill them in under **All Projects** when you create a project.
+Open the project's **Settings** and fill in the **Budget amount**, **Currency** and **Budgeted hours** under **Budget** on **General**, then click **Save budget**. Project managers and admins can do this. You can also fill them in under **All Projects** when you create a project. A project created from an approved [intake request](/weldflow/portfolio) gets the request's estimated cost as its budget, in euros, unless it already has one.
 
-Values agreed in a [signed-off baseline](/weldflow/gantt#sign-off-the-baseline) are read-only there: they change only through an approved [change request](/weldflow/governance).
+Values agreed in a [signed-off baseline](/weldflow/gantt#sign-off-the-baseline) are read-only there: they change only through an approved [change request](/weldflow/governance). The API refuses a change to them too.
 
 ---
 

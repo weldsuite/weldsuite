@@ -1242,6 +1242,15 @@ async fn link_project(state: &FlowState, caller: &Caller, id: &str, project_id: 
         .into_tuple()
         .all(&orm(db))
         .await?;
+    // The request's estimated cost becomes the project's budget (in euros, as
+    // intake shows it), unless the project already has one.
+    let estimated_cost: Option<BigDecimal> = project_requests::Entity::find_by_id(id)
+        .select_only()
+        .column(Column::EstimatedCost)
+        .into_tuple::<Option<BigDecimal>>()
+        .one(&orm(db))
+        .await?
+        .flatten();
     let now = instant(crate::now_ms());
     let (id_owned, project_owned) = (id.to_owned(), project_id.to_owned());
     weldsuite_db::atomically_with(db, |tx| {
@@ -1257,6 +1266,26 @@ async fn link_project(state: &FlowState, caller: &Caller, id: &str, project_id: 
                 .filter(Column::DeletedAt.is_null())
                 .exec(&tx)
                 .await?;
+            if let Some(cost) = estimated_cost {
+                projects::Entity::update_many()
+                    .col_expr(projects::Column::BudgetedAmount, Expr::value(cost))
+                    .col_expr(
+                        projects::Column::BudgetCurrency,
+                        Expr::from(Func::coalesce([
+                            Expr::col(projects::Column::BudgetCurrency),
+                            Expr::value("EUR"),
+                        ])),
+                    )
+                    .col_expr(
+                        projects::Column::UpdatedAt,
+                        Expr::value(weldsuite_db::utc_timestamp(now)),
+                    )
+                    .filter(projects::Column::Id.eq(project_id))
+                    .filter(projects::Column::BudgetedAmount.is_null())
+                    .filter(projects::Column::DeletedAt.is_null())
+                    .exec(&tx)
+                    .await?;
+            }
             resource_bookings::Entity::update_many()
                 .col_expr(Booking::ProjectId, Expr::value(project_id))
                 .col_expr(Booking::RequestId, Expr::value(Option::<String>::None))
