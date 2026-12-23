@@ -27,6 +27,7 @@ use weldsuite_catalogs::permission_keys::{
 };
 use weldsuite_db::record::JsonTable;
 use weldsuite_db::{PgPool, orm, utc_now};
+use weldsuite_flow_domain::baselines::{decimal, decimal_f64, latest_baseline};
 use weldsuite_flow_domain::js::{
     contains_pattern, js_date, math_round, number_value, numeric, parse_int, slice_utf16,
 };
@@ -1302,6 +1303,58 @@ fn check_budget(issues: &mut Issues, fields: &Map<String, Value>) {
     }
 }
 
+pub(crate) const BUDGET_BASELINED: &str =
+    "The baseline has fixed this project's budget; an approved change request changes it";
+
+/// The budget fields of a PATCH that change what the newest baseline agreed:
+/// once a baseline holds a value, only an approved change request moves it
+/// (FLOW-012). Sending the value the project already has is not a change.
+async fn baselined_budget_change(
+    db: &PgPool,
+    project_id: &str,
+    existing: &Map<String, Value>,
+    body: &Map<String, Value>,
+) -> Result<Option<&'static str>, DbErr> {
+    if !["budgetedAmount", "budgetedHours", "budgetCurrency"]
+        .iter()
+        .any(|key| body.contains_key(*key))
+    {
+        return Ok(None);
+    }
+    let Some(baseline) = latest_baseline(db, project_id).await? else {
+        return Ok(None);
+    };
+    let changed = moves_baselined_budget(&baseline["snapshot"], existing, body);
+    Ok(changed.then_some(BUDGET_BASELINED))
+}
+
+/// Whether `body` changes a budget field the baseline `snapshot` holds a value for.
+fn moves_baselined_budget(
+    snapshot: &Value,
+    existing: &Map<String, Value>,
+    body: &Map<String, Value>,
+) -> bool {
+    ["budgetedAmount", "budgetedHours", "budgetCurrency"]
+        .into_iter()
+        .any(|key| {
+            body.get(key).is_some_and(|sent| {
+                !snapshot[key].is_null()
+                    && budget_value(key, sent)
+                        != budget_value(key, existing.get(key).unwrap_or(&Value::Null))
+            })
+        })
+}
+
+/// A budget field as it compares: amounts and hours as two-decimal text, a currency upper case.
+fn budget_value(key: &str, value: &Value) -> Option<String> {
+    match value {
+        Value::String(text) if key == "budgetCurrency" => Some(text.trim().to_ascii_uppercase()),
+        Value::String(text) => decimal(Some(text.trim())),
+        Value::Number(number) => number.as_f64().and_then(decimal_f64),
+        _ => None,
+    }
+}
+
 /// `coerceTimestamps(pickWritable(body, WRITABLE), TIMESTAMPS)`: the
 /// allow-listed, defined keys with dates as `toISOString()`, or the first
 /// field that is not a valid date.
@@ -1647,6 +1700,9 @@ async fn update_project(
     let Some(Value::Object(existing)) = project_row(db, id, true).await? else {
         return Err(Refusal::not_found("Project", id));
     };
+    if let Some(message) = baselined_budget_change(db, id, &existing, &data).await? {
+        return Err(Refusal::conflict(message));
+    }
     let custom = prepare_custom_fields(db, input.custom_fields.as_ref()).await?;
     // Handing over the manager seat is an owner-level change.
     if let Some(next) = data.get("projectManagerId")
@@ -1880,6 +1936,34 @@ mod tests {
         ] {
             assert!(read(&body).is_ok(), "{body}");
         }
+    }
+
+    fn object(value: Value) -> Map<String, Value> {
+        match value {
+            Value::Object(map) => map,
+            _ => Map::new(),
+        }
+    }
+
+    #[test]
+    fn a_baseline_fixes_the_budget_values_it_holds() {
+        let snapshot =
+            json!({ "budgetedAmount": "12000.00", "budgetedHours": null, "budgetCurrency": "EUR" });
+        let existing = object(
+            json!({ "budgetedAmount": "15000.00", "budgetedHours": "40.00", "budgetCurrency": "EUR" }),
+        );
+        let moves = |body: Value| moves_baselined_budget(&snapshot, &existing, &object(body));
+        // The value a change request moved it to, in any spelling, is not a change.
+        assert!(!moves(json!({ "budgetedAmount": "15000" })));
+        assert!(!moves(
+            json!({ "budgetedAmount": 15000, "budgetCurrency": "eur" })
+        ));
+        // Hours the baseline left empty stay free, and other fields are not budget.
+        assert!(!moves(json!({ "budgetedHours": "80" })));
+        assert!(!moves(json!({ "budgetedHours": null, "name": "Website" })));
+        assert!(moves(json!({ "budgetedAmount": "20000" })));
+        assert!(moves(json!({ "budgetedAmount": null })));
+        assert!(moves(json!({ "budgetCurrency": "USD" })));
     }
 
     #[test]
