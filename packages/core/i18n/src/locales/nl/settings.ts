@@ -3111,7 +3111,7 @@ export const settings = {
       newNumber: {
         title: 'Nummer aanschaffen',
         subtitle: 'Zoek een nummer, registreer het waar het land dat vraagt en betaal met je tokens',
-        backToNumbers: 'Telefoonnummers',
+        summaryTitle: 'Aankoopoverzicht',
         notConfigured: 'De telefoondienst moet eerst worden geactiveerd',
         restored: 'Welkom terug. Je aankoop staat nog zoals je hem achterliet.',
         steps: {
@@ -3140,11 +3140,10 @@ export const settings = {
           numberTypeLabel: 'Nummertype',
           cityLabel: 'Plaats',
           cityPlaceholder: 'Begin met typen, bijv. Amsterdam',
-          cityHint: 'Een lokaal nummer hoort bij een plaats. Kies de plaats waar je een nummer wilt.',
           cityTypeMore: 'Typ minstens twee letters',
           cityNoResults: 'Geen plaats gevonden',
-          cityNeeded: 'Kies een plaats voor een lokaal nummer',
-          searchButton: 'Nummers zoeken',
+          allCities: 'Alle plaatsen',
+          showMore: 'Meer tonen',
           searching: 'Beschikbare nummers zoeken...',
           searchFailed: 'Zoeken is niet gelukt. Probeer het opnieuw.',
           noGroups: 'Hier zijn geen nummers van dit type beschikbaar.',

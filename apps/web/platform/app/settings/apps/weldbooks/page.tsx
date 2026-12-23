@@ -55,11 +55,7 @@ function WeldbooksSettingsTabs() {
     <>
       <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={setTab} overflow="dropdown" />
       <div className="@container mt-6 min-w-0">
-        {activeTab === 'dimensions' && (
-          <div className="h-[640px] overflow-hidden rounded-lg border">
-            <DimensionsPage />
-          </div>
-        )}
+        {activeTab === 'dimensions' && <DimensionsPage />}
         {activeTab === 'tax-rates' && <TaxRatesPage />}
         {activeTab === 'sales-tax' && <SalesTaxEngineSettingsPage />}
         {activeTab === 'payment-runs' && (

@@ -1,6 +1,15 @@
 import { toast } from 'sonner';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from '@weldsuite/ui/components/field';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
 import { SettingRow, SettingsSection } from '@weldsuite/ui/components/settings-layout';
 import { Switch } from '@weldsuite/ui/components/switch';
@@ -11,7 +20,15 @@ import {
   type UpdateCrmSettingsInput,
 } from '@weldsuite/app-api-client/schemas/crm-settings';
 import { useCrmSettings, useUpdateCrmSettings } from '@/hooks/queries/use-crm-settings-queries';
+import { AppIcon } from '@/components/app-icon';
 import { useI18n } from '@/lib/i18n/provider';
+
+/** The app each source comes from, for the logo before its name. */
+const SOURCE_APP: Record<CrmAutoAddSource, string> = {
+  email: 'weldmail',
+  meetings: 'weldmeet',
+  helpdesk: 'welddesk',
+};
 
 /**
  * The Auto-add tab of Settings → Apps → WeldCRM: whether WeldCRM adds the
@@ -58,32 +75,34 @@ export function AutoAddSettings() {
         />
       </SettingRow>
 
-      <fieldset className="space-y-3 rounded-md border p-4" disabled={locked || !settings.enabled}>
-        <legend className="px-1 text-sm font-medium">{ta.sourcesLegend}</legend>
-        {CRM_AUTO_ADD_SOURCES.map((source) => {
-          const id = `crm-auto-add-source-${source}`;
-          return (
-            <div key={source} className="flex items-start gap-3">
-              <Checkbox
-                id={id}
-                checked={settings.sources[source]}
-                onCheckedChange={(checked) => saveSource(source, checked === true)}
-                disabled={locked || !settings.enabled}
-                aria-describedby={`${id}-description`}
-                className="mt-0.5"
-              />
-              <div className="space-y-0.5">
-                <label htmlFor={id} className="text-sm font-medium">
-                  {ta.sources[source].label}
-                </label>
-                <p id={`${id}-description`} className="text-sm text-muted-foreground">
-                  {ta.sources[source].description}
-                </p>
-              </div>
-            </div>
-          );
-        })}
-      </fieldset>
+      <FieldSet className="rounded-md border p-4" disabled={locked || !settings.enabled}>
+        <FieldLegend variant="label" className="px-1">{ta.sourcesLegend}</FieldLegend>
+        <FieldGroup data-slot="checkbox-group">
+          {CRM_AUTO_ADD_SOURCES.map((source) => {
+            const id = `crm-auto-add-source-${source}`;
+            return (
+              <Field key={source} orientation="horizontal">
+                <Checkbox
+                  id={id}
+                  checked={settings.sources[source]}
+                  onCheckedChange={(checked) => saveSource(source, checked === true)}
+                  disabled={locked || !settings.enabled}
+                  aria-describedby={`${id}-description`}
+                />
+                <FieldContent className="gap-0">
+                  <FieldLabel htmlFor={id}>
+                    <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center">
+                      <AppIcon icon={SOURCE_APP[source]} className="h-auto max-h-4 w-auto max-w-4 object-contain" />
+                    </span>
+                    {ta.sources[source].label}
+                  </FieldLabel>
+                  <FieldDescription id={`${id}-description`}>{ta.sources[source].description}</FieldDescription>
+                </FieldContent>
+              </Field>
+            );
+          })}
+        </FieldGroup>
+      </FieldSet>
 
       <SettingRow
         label={ta.companiesLabel}

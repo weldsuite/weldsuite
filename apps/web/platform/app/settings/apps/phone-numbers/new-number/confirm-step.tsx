@@ -7,9 +7,9 @@ import type {
   AvailableDid,
   InsufficientTokensDetails,
   NumberGroup,
-  PhoneNumberType,
 } from '@weldsuite/app-api-client/schemas/phone-number-registration';
 import { Button } from '@weldsuite/ui/components/button';
+import { CheckoutSummaryRow } from '@weldsuite/ui/components/checkout-layout';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@weldsuite/ui/components/form';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Input } from '@weldsuite/ui/components/input';
@@ -27,9 +27,8 @@ export interface ConfirmValues {
 
 export interface ConfirmStepProps {
   group: NumberGroup;
-  picked: AvailableDid | null;
-  country: string;
-  numberType: PhoneNumberType;
+  /** The id of the step's form, for the pay button in the purchase summary. */
+  formId: string;
   serviceDescriptionRequired: boolean;
   values: ConfirmValues;
   onValuesChange: (values: ConfirmValues) => void;
@@ -41,17 +40,17 @@ export interface ConfirmStepProps {
   /** The purchase was refused for lack of tokens. */
   insufficient: InsufficientTokensDetails | null;
   isPaying: boolean;
-  /** The person may buy numbers (telephony:manage). */
-  canPay: boolean;
   onPay: (values: ConfirmValues) => void;
 }
 
-/** Step: what is bought and what it costs now and each month, then pay from the bought tokens. */
+/**
+ * Step: what the carrier still asks and the terms, then pay from the bought
+ * tokens. What is bought and its price are in the purchase summary beside it
+ * ({@link PurchaseSummary}), with the pay button ({@link PayButton}).
+ */
 export function ConfirmStep({
   group,
-  picked,
-  country,
-  numberType,
+  formId,
   serviceDescriptionRequired,
   values,
   onValuesChange,
@@ -60,7 +59,6 @@ export function ConfirmStep({
   onTopUp,
   insufficient,
   isPaying,
-  canPay,
   onPay,
 }: Readonly<ConfirmStepProps>) {
   const t = getTranslations('settings').phoneNumbers.newNumber;
@@ -86,34 +84,23 @@ export function ConfirmStep({
 
   const shortfall = boughtTokens === null ? 0 : Math.max(0, group.firstChargeTokens - boughtTokens);
   const lacking = insufficient !== null || shortfall > 0;
-  const rows: Array<[string, string]> = [
-    [t.confirm.numberRow, numberRowText(picked, group, t)],
-    [t.confirm.countryRow, localizedCountryName(country)],
-    [t.confirm.typeRow, numberTypeText(numberType, t)],
-    [t.confirm.monthlyRow, tokensText(group.monthlyPriceTokens, t)],
-    [t.confirm.chargeRow, tokensText(group.firstChargeTokens, t)],
-  ];
-  if (boughtTokens !== null) rows.push([t.confirm.balanceRow, tokensText(boughtTokens, t)]);
 
   return (
     <div className="space-y-5">
       <h2 className="text-lg font-semibold">{t.confirm.title}</h2>
-
-      <dl className="divide-y divide-border rounded-md border border-border text-sm">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex items-baseline justify-between gap-4 px-3 py-2.5">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className="text-right font-medium">{value}</dd>
-          </div>
-        ))}
-      </dl>
 
       {lacking ? (
         <InsufficientBanner insufficient={insufficient} shortfall={shortfall} canTopUp={canTopUp} onTopUp={onTopUp} />
       ) : null}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit((v) => onPay(v))} noValidate className="space-y-4" aria-label={t.confirm.title}>
+        <form
+          id={formId}
+          onSubmit={form.handleSubmit((v) => onPay(v))}
+          noValidate
+          className="space-y-4"
+          aria-label={t.confirm.title}
+        >
           {serviceDescriptionRequired ? (
             <FormField
               control={form.control}
@@ -147,10 +134,6 @@ export function ConfirmStep({
           <p className="text-xs text-muted-foreground">
             {fillTemplate(t.confirm.terms, { monthly: tokensText(group.monthlyPriceTokens, t) })}
           </p>
-
-          <Button type="submit" disabled={isPaying || !canPay}>
-            <PayLabel isPaying={isPaying} firstChargeTokens={group.firstChargeTokens} />
-          </Button>
         </form>
       </Form>
     </div>
@@ -158,6 +141,56 @@ export function ConfirmStep({
 }
 
 type NewNumberText = ReturnType<typeof getTranslations<'settings'>>['phoneNumbers']['newNumber'];
+
+/** The purchase summary beside the steps: the number, where it is from, what it costs each month and the bought tokens. */
+export function PurchaseSummary({
+  group,
+  picked,
+  country,
+  boughtTokens,
+}: Readonly<{ group: NumberGroup; picked: AvailableDid | null; country: string; boughtTokens: number | null }>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber;
+  return (
+    <dl className="space-y-3">
+      <CheckoutSummaryRow label={t.confirm.numberRow}>{numberRowText(picked, group, t)}</CheckoutSummaryRow>
+      <CheckoutSummaryRow label={t.confirm.countryRow}>{localizedCountryName(country)}</CheckoutSummaryRow>
+      <CheckoutSummaryRow label={t.confirm.typeRow}>{numberTypeText(group.numberType, t)}</CheckoutSummaryRow>
+      <CheckoutSummaryRow label={t.confirm.monthlyRow}>{tokensText(group.monthlyPriceTokens, t)}</CheckoutSummaryRow>
+      {boughtTokens === null ? null : (
+        <CheckoutSummaryRow label={t.confirm.balanceRow}>{tokensText(boughtTokens, t)}</CheckoutSummaryRow>
+      )}
+    </dl>
+  );
+}
+
+/** What is charged when paying: the rest of this month, pro rata. The total at the bottom of the summary. */
+export function ChargedNow({ group }: Readonly<{ group: NumberGroup }>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber;
+  return (
+    <div className="space-y-1">
+      <dl>
+        <CheckoutSummaryRow label={t.confirm.chargeRow} className="text-base">
+          <span className="font-semibold">{tokensText(group.firstChargeTokens, t)}</span>
+        </CheckoutSummaryRow>
+      </dl>
+      <p className="text-xs text-muted-foreground">{t.search.firstChargeHint}</p>
+    </div>
+  );
+}
+
+/** The pay button of the purchase summary: it sends the confirm step's form (`formId`). */
+export function PayButton({
+  formId,
+  isPaying,
+  canPay,
+  firstChargeTokens,
+}: Readonly<{ formId: string; isPaying: boolean; canPay: boolean; firstChargeTokens: number }>) {
+  return (
+    <Button type="submit" form={formId} size="lg" className="w-full shadow-none" disabled={isPaying || !canPay}>
+      <PayLabel isPaying={isPaying} firstChargeTokens={firstChargeTokens} />
+    </Button>
+  );
+}
 
 /** The number row: the picked number, else any number of the group's area. */
 function numberRowText(picked: AvailableDid | null, group: NumberGroup, t: NewNumberText): string {

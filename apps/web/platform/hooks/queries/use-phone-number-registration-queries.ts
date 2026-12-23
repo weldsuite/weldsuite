@@ -50,6 +50,8 @@ function read<S extends z.ZodType>(schema: S, envelope: Envelope<unknown>): z.ou
 const registrationKeys = {
   all: [...phoneNumberKeys.all, 'registration'] as const,
   cities: (country: string, query: string) => [...phoneNumberKeys.all, 'cities', country, query] as const,
+  search: (country: string, numberType: PhoneNumberType, cityId: string | null) =>
+    [...phoneNumberKeys.all, 'search', country, numberType, cityId] as const,
   requirement: (id: string) => [...registrationKeys.all, 'requirement', id] as const,
   identities: () => [...registrationKeys.all, 'identities'] as const,
   identity: (id: string) => [...registrationKeys.all, 'identity', id] as const,
@@ -114,12 +116,31 @@ export function useCoverageCities(country: string, query: string, enabled: boole
   });
 }
 
-export function useSearchNumbers() {
+/**
+ * The numbers for sale for a country and type, in one city or (without
+ * `cityId`) in all of them. Every combination is its own query, so changing a
+ * filter searches again and a slow answer to the previous one is never shown.
+ */
+export function useNumberSearch(
+  { country, numberType, cityId = null }: { country: string; numberType: PhoneNumberType; cityId?: string | null },
+  enabled: boolean,
+) {
   const { getClient } = useAppApiClient();
-  return useMutation({
-    mutationFn: async (input: { country: string; numberType: PhoneNumberType; cityId?: string }) => {
+  return useQuery({
+    queryKey: registrationKeys.search(country, numberType, cityId),
+    enabled,
+    staleTime: 5 * 60_000,
+    gcTime: 5 * 60_000,
+    retry: 1,
+    // What is for sale and its price change: never shown from an earlier visit.
+    meta: { persist: false },
+    queryFn: async () => {
       const client = await getClient();
-      const result = await client.post<Envelope<unknown>>('/telephony/phone-numbers/search', input);
+      const result = await client.post<Envelope<unknown>>('/telephony/phone-numbers/search', {
+        country,
+        numberType,
+        ...(cityId ? { cityId } : {}),
+      });
       return read(numberSearchSchema, result);
     },
   });

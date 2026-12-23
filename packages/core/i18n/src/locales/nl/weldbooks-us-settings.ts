@@ -13,7 +13,6 @@ export const weldbooksUsSettings = {
   },
   entity: {
     label: 'Juridische entiteit',
-    hint: 'Deze instellingen gelden voor de geselecteerde juridische entiteit.',
     none: 'WeldBooks is nog voor geen enkele juridische entiteit ingeschakeld.',
   },
 };

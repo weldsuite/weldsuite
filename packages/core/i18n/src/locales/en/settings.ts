@@ -3115,7 +3115,7 @@ export const settings = {
       newNumber: {
         title: 'Get a number',
         subtitle: 'Find a number, register it where the country requires it, and pay from your tokens',
-        backToNumbers: 'Phone Numbers',
+        summaryTitle: 'Purchase summary',
         notConfigured: 'Phone service needs to be activated first',
         restored: 'Welcome back. Your purchase is where you left it.',
         steps: {
@@ -3144,11 +3144,10 @@ export const settings = {
           numberTypeLabel: 'Number type',
           cityLabel: 'City',
           cityPlaceholder: 'Start typing a city, e.g. Amsterdam',
-          cityHint: 'A local number belongs to a city. Pick the city you want a number in.',
           cityTypeMore: 'Type at least two letters',
           cityNoResults: 'No city found',
-          cityNeeded: 'Choose a city for a local number',
-          searchButton: 'Search numbers',
+          allCities: 'All cities',
+          showMore: 'Show more',
           searching: 'Searching available numbers...',
           searchFailed: 'Could not search numbers. Try again.',
           noGroups: 'No numbers of this type are available here.',
