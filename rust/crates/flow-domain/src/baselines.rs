@@ -8,7 +8,7 @@
 use std::collections::HashMap;
 
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::{
     milestones, project_baselines, project_deliverables, project_scope, projects,
@@ -401,6 +401,60 @@ pub async fn latest_baseline(db: &PgPool, project_id: &str) -> Result<Option<Val
     Ok(latest.map(row))
 }
 
+/// The budget fields of a project, named alike in a baseline's snapshot.
+const BUDGET_KEYS: [&str; 3] = ["budgetedAmount", "budgetedHours", "budgetCurrency"];
+
+/// Whether two budget values are the same once stored: numbers at two
+/// decimals, a currency code in any case.
+fn same_budget_value(key: &str, a: &Value, b: &Value) -> bool {
+    if key == "budgetCurrency" {
+        let code = |v: &Value| v.as_str().map(str::to_ascii_uppercase);
+        return code(a) == code(b);
+    }
+    let number = |v: &Value| match v {
+        Value::Number(n) => n.as_f64().and_then(decimal_f64),
+        Value::String(text) => decimal(Some(text)),
+        _ => None,
+    };
+    number(a) == number(b)
+}
+
+/// Whether `data` (a project's fields, camelCase) moves a budget value the
+/// baseline agreed. A value the snapshot leaves empty is free, and sending the
+/// agreed or the current value again moves nothing.
+fn moves_agreed(snapshot: &Value, current: &Value, data: &Map<String, Value>) -> bool {
+    BUDGET_KEYS.iter().any(|key| {
+        let agreed = &snapshot[*key];
+        data.get(*key).is_some_and(|next| {
+            !agreed.is_null()
+                && !same_budget_value(key, next, agreed)
+                && !same_budget_value(key, next, &current[*key])
+        })
+    })
+}
+
+/// Whether writing `data` to the project would move a budget value its newest
+/// baseline agreed, which only an approved change request may do (FLOW-012).
+/// Every write path of a project asks this; nothing is read when `data` has no
+/// budget field.
+pub async fn moves_agreed_budget(
+    db: &PgPool,
+    project_id: &str,
+    data: &Map<String, Value>,
+) -> Result<bool, DbErr> {
+    if !BUDGET_KEYS.iter().any(|key| data.contains_key(*key)) {
+        return Ok(false);
+    }
+    let Some(baseline) = latest_baseline(db, project_id).await? else {
+        return Ok(false);
+    };
+    let current = projects::Entity::find_by_id(project_id.to_owned())
+        .one(&orm(db))
+        .await?
+        .map_or(Value::Null, row);
+    Ok(moves_agreed(&baseline["snapshot"], &current, data))
+}
+
 /// `findBaseline(db, id)`.
 pub async fn find_baseline(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
     let found = project_baselines::Entity::find_by_id(id.to_owned())
@@ -591,5 +645,37 @@ mod tests {
                 ("d3".into(), "added".into())
             ]
         );
+    }
+
+    #[test]
+    fn an_agreed_budget_only_moves_through_a_change_request() {
+        let snapshot =
+            json!({"budgetedAmount": "12000.00", "budgetedHours": null, "budgetCurrency": "EUR"});
+        let current =
+            json!({"budgetedAmount": "15000.00", "budgetedHours": null, "budgetCurrency": "EUR"});
+        let moves = |data: Value| {
+            moves_agreed(
+                &snapshot,
+                &current,
+                &data.as_object().cloned().unwrap_or_default(),
+            )
+        };
+        for refused in [
+            json!({"budgetedAmount": 20_000}),
+            json!({"budgetedAmount": null}),
+            json!({"budgetedAmount": "much"}),
+            json!({"budgetCurrency": "USD"}),
+        ] {
+            assert!(moves(refused.clone()), "{refused}");
+        }
+        for taken in [
+            // The agreed value, the current one, and what the baseline left empty.
+            json!({"budgetedAmount": "12000", "budgetCurrency": "eur"}),
+            json!({"budgetedAmount": 15_000}),
+            json!({"budgetedHours": 80}),
+            json!({"name": "Website"}),
+        ] {
+            assert!(!moves(taken.clone()), "{taken}");
+        }
     }
 }

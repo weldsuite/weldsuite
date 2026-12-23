@@ -208,6 +208,7 @@ export const flowPortfolio = {
     createProject: {
       title: 'Crear proyecto a partir de {code}',
       description: 'El proyecto se crea ahora y se vincula a la solicitud.',
+      budget: 'Su presupuesto será el coste estimado, {amount}.',
       name: 'Nombre del proyecto',
       start: 'Fecha de inicio',
       end: 'Fecha de fin',

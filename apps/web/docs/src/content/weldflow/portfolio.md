@@ -44,7 +44,7 @@ Requests move through **New**, **Assessing**, **Approved**, **Rejected** and **C
 1. Click a request to open it next to the list and see **How the score adds up**, its payback time and the **Free capacity** for its period.
 2. Members of the portfolio board rate the criteria, from 1 to 5.
 3. Click **Submit to the board**. Every board member has to approve; they answer in [My reviews](/weldflow/approvals).
-4. Once it is approved, click **Create project**, give the project a name and dates, and click **Create project**. The project is linked to the request.
+4. Once it is approved, click **Create project**, give the project a name and dates, and click **Create project**. The project is linked to the request, and its budget is the estimated cost.
 
 ### The scoring model
 
