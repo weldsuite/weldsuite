@@ -656,7 +656,8 @@ export const sweep = {
       },
       "undo": "Undo",
       "unfollow": "Unfollow",
-      "unfollowFailed": "Couldn't unfollow this chat"
+      "unfollowFailed": "Couldn't unfollow this chat",
+      "archiveFailed": "Couldn't archive this chat"
     },
     "relativeTime": {
       "daysAgo": "{count}d ago",

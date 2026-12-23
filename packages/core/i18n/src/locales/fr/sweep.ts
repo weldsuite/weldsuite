@@ -655,6 +655,7 @@ export const sweep = {
       undo: 'Annuler',
       unfollow: 'Ne plus suivre',
       unfollowFailed: 'Impossible de ne plus suivre cette discussion',
+      archiveFailed: "Impossible d'archiver cette discussion",
     },
     relativeTime: {
       daysAgo: 'il y a {count} j',

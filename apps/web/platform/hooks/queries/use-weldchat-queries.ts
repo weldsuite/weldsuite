@@ -1655,6 +1655,39 @@ export function useUnfollowRecordChat() {
   return useRecordChatFollowMutation(false);
 }
 
+export interface RecordChatArchiveInput {
+  entityType: string;
+  entityId: string;
+  channelId: string;
+  isArchived: boolean;
+}
+
+/**
+ * Archive or unarchive a record's chat
+ * (`PATCH /api/chat-entity-channels/:entityType/:entityId/archive`). Unlike
+ * `PATCH /channels/:id`, anyone who may see the record may do this, not only
+ * the chat's owners and admins.
+ */
+export function useSetRecordChatArchived() {
+  const queryClient = useQueryClient();
+  const { getClient } = useAppApiClient();
+  return useMutation({
+    mutationFn: async ({ entityType, entityId, isArchived }: RecordChatArchiveInput) => {
+      const client = await getClient();
+      return client.patch<unknown>(
+        `/chat-entity-channels/${encodeURIComponent(entityType)}/${encodeURIComponent(entityId)}/archive`,
+        { isArchived },
+      );
+    },
+    onMutate: ({ channelId, isArchived }) => patchChannelInCaches(queryClient, channelId, { isArchived }),
+    onError: (_err, { channelId }, snapshot) => restoreChannelCaches(queryClient, channelId, snapshot),
+    onSettled: (_data, _err, { channelId }) => {
+      queryClient.invalidateQueries({ queryKey: weldchatKeys.recordChats() });
+      queryClient.invalidateQueries({ queryKey: weldchatKeys.channelDetail(channelId) });
+    },
+  });
+}
+
 // ============================================================================
 // DM Queries
 // ============================================================================

@@ -22,6 +22,7 @@ import {
   useDeleteChannel,
   useDmChannels,
   useMuteChannel,
+  useSetRecordChatArchived,
   useUnarchiveChannel,
   useUnfollowRecordChat,
 } from '@/hooks/queries/use-weldchat-queries';
@@ -153,6 +154,7 @@ export function ConversationActionsProvider({ children }: Readonly<{ children: R
   const { mutate: archiveChannel, isPending: isArchiving } = useArchiveChannel();
   const { mutate: unarchiveChannel } = useUnarchiveChannel();
   const { mutate: unfollowRecordChat } = useUnfollowRecordChat();
+  const { mutate: setRecordChatArchived } = useSetRecordChatArchived();
 
   const newChannel = React.useCallback((sectionId?: string | null) => {
     setPendingSectionId(sectionId ?? null);
@@ -208,6 +210,17 @@ export function ConversationActionsProvider({ children }: Readonly<{ children: R
                     unfollowRecordChat(
                       { entityType: recordType, entityId, channelId: entry.id },
                       { onError: () => toast.error(st('sweep.weldchat.recordChats.unfollowFailed')) },
+                    ),
+                },
+                {
+                  key: entry.isArchived ? 'unarchive' : 'archive',
+                  label: st(entry.isArchived ? 'sweep.weldchat.sidebar.unarchive' : 'sweep.weldchat.sidebar.archive'),
+                  icon: entry.isArchived ? ArchiveRestore : Archive,
+                  separatorBefore: true,
+                  onSelect: () =>
+                    setRecordChatArchived(
+                      { entityType: recordType, entityId, channelId: entry.id, isArchived: !entry.isArchived },
+                      { onError: () => toast.error(st('sweep.weldchat.recordChats.archiveFailed')) },
                     ),
                 },
               ]
@@ -287,6 +300,7 @@ export function ConversationActionsProvider({ children }: Readonly<{ children: R
       moveChannelToSection,
       unarchiveChannel,
       unfollowRecordChat,
+      setRecordChatArchived,
       openObjectPanel,
       pushRoute,
     ],
