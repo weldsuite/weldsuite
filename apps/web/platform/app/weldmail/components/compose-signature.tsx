@@ -21,7 +21,9 @@ import { cn } from '@/lib/utils';
 import {
   applySignature,
   currentSignatureId,
+  isSignatureBlockOf,
   pickDefaultSignature,
+  signatureBlockHtml,
   signaturesForAccount,
   userWrittenText,
   type MailSignature,
@@ -33,9 +35,12 @@ export const SIGNATURE_SETTINGS_HREF = '/settings/apps/weldmail?tab=signatures';
 interface UseComposeSignatureOptions {
   editorRef: React.RefObject<HTMLDivElement | null>;
   accountId: string | undefined;
-  /** Puts the default signature in once, for this kind of mail. Null: never on its own. */
+  /** Puts the default signature in, for this kind of mail. Null: never on its own. */
   autoInsert: SignatureMode | null;
-  /** Called after the user picked another signature, with the editor's new content. */
+  /**
+   * Called with the editor's new content after the user picked another signature,
+   * or after the one under text they wrote was brought up to date.
+   */
   onChange?: (html: string, text: string) => void;
   /**
    * One mail being written. The default goes in once per session; an editor
@@ -45,37 +50,81 @@ interface UseComposeSignatureOptions {
   session?: string | null;
 }
 
+/** Editors whose signature was chosen in the picker for the mail being written. */
+const pickedEditors = new WeakSet<HTMLElement>();
+
 export function useComposeSignature({ editorRef, accountId, autoInsert, onChange, session }: UseComposeSignatureOptions) {
-  const { data } = useMailSignatures({ usable: true });
+  const { data, refetch } = useMailSignatures({ usable: true });
   const loaded = data !== undefined;
   const signatures = signaturesForAccount(data?.data ?? [], accountId);
+  const writing = autoInsert !== null;
 
-  // Once per session, when the signatures are in. Deferred a tick so the
-  // caller's own setup (writing a handed-over body into the editor) has happened
-  // first; a body that already holds text or a signature is left as it is.
-  const defaultSignature = autoInsert ? pickDefaultSignature(signatures, accountId, autoInsert) : null;
-  const defaultRef = useRef(defaultSignature);
+  // The mail the default was last considered for, and the markup of the block
+  // that went in (null: none did). Null until the first mail.
+  const placedRef = useRef<{ session: string | null | undefined; html: string | null } | null>(null);
+
+  // Puts the default of `rows` in a body that holds no text and no signature.
+  // Called again for the same mail with newer rows, it brings the block it put
+  // in up to date, unless the user picked, removed or edited the signature.
+  const place = (rows: MailSignature[]) => {
+    const editor = editorRef.current;
+    if (!editor || !autoInsert) return;
+    const placed = placedRef.current?.session === session ? placedRef.current : null;
+    const current = signatureBlockHtml(editor);
+    const untouched = placed?.html ? current === placed.html : !current && !userWrittenText(editor.innerHTML);
+    if (!untouched || pickedEditors.has(editor)) {
+      placedRef.current = placed ?? { session, html: null };
+      return;
+    }
+    const next = pickDefaultSignature(signaturesForAccount(rows, accountId), accountId, autoInsert);
+    // Unchanged: the block stays, and with it the caret and the undo history.
+    if (!placed?.html || !next || !isSignatureBlockOf(placed.html, next)) applySignature(editor, next);
+    placedRef.current = { session, html: signatureBlockHtml(editor) };
+    // A draft of what was already typed holds the replaced block.
+    if (placed?.html && placedRef.current.html !== placed.html && userWrittenText(editor.innerHTML)) {
+      onChange?.(editor.innerHTML, editor.textContent ?? '');
+    }
+  };
+  const latestRef = useRef({ place, rows: data?.data });
   useEffect(() => {
-    defaultRef.current = defaultSignature;
+    latestRef.current = { place, rows: data?.data };
   });
-  // The session the default was last considered for; null until the first one.
-  const handledRef = useRef<{ session: string | null | undefined } | null>(null);
+
+  // A new mail starts without a choice made in the picker.
   useEffect(() => {
-    if (!loaded || !autoInsert || (handledRef.current && handledRef.current.session === session)) return undefined;
+    if (writing && editorRef.current) pickedEditors.delete(editorRef.current);
+  }, [writing, session, editorRef]);
+
+  // Once per session, as soon as there are signatures, cached ones included.
+  // Deferred a tick so the caller's own setup (writing a handed-over body into
+  // the editor) has happened first.
+  useEffect(() => {
+    if (!loaded || !autoInsert || (placedRef.current && placedRef.current.session === session)) return undefined;
     const timer = setTimeout(() => {
-      const editor = editorRef.current;
-      const signature = defaultRef.current;
-      if (!editor) return;
-      handledRef.current = { session };
-      if (!signature || currentSignatureId(editor) || userWrittenText(editor.innerHTML)) return;
-      applySignature(editor, signature);
+      const { place: placeLatest, rows } = latestRef.current;
+      if (placedRef.current?.session !== session || !placedRef.current) placeLatest(rows ?? []);
     }, 0);
     return () => clearTimeout(timer);
-  }, [loaded, autoInsert, session, editorRef]);
+  }, [loaded, autoInsert, session]);
+
+  // The cached copy can be old: restored from an earlier page load, or edited
+  // on another device while it still counts as fresh. So every mail asks for
+  // the current one, without waiting for it.
+  useEffect(() => {
+    if (!writing) return undefined;
+    let cancelled = false;
+    void refetch({ cancelRefetch: false }).then((result) => {
+      if (!cancelled && result.isSuccess) latestRef.current.place(result.data.data);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [writing, session, refetch]);
 
   const select = (signature: MailSignature | null) => {
     const editor = editorRef.current;
     if (!editor) return;
+    pickedEditors.add(editor);
     applySignature(editor, signature);
     onChange?.(editor.innerHTML, editor.textContent ?? '');
   };

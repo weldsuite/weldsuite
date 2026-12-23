@@ -60,6 +60,7 @@ weldsuite-core-team = { path = "modules/core-team" }
 weldsuite-commerce = { path = "modules/commerce" }
 weldsuite-commerce-domain = { path = "crates/commerce-domain" }
 weldsuite-crm = { path = "modules/crm" }
+weldsuite-company-lookup = { path = "crates/company-lookup" }
 weldsuite-crm-domain = { path = "crates/crm-domain" }
 weldsuite-data = { path = "modules/data" }
 weldsuite-custom-domains = { path = "crates/custom-domains" }

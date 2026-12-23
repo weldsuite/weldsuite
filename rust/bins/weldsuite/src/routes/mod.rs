@@ -329,6 +329,11 @@ fn crm(router: Router<AppState>, state: &AppState) -> Router<AppState> {
             services,
             chat_api: record_chat_binding(state),
             master: Some(state.workspaces.master().clone()),
+            lookup: weldsuite_crm::CompanyLookup::from_env(
+                |name| std::env::var(name).ok(),
+                books::books_http(),
+                state.infra.cache.clone(),
+            ),
         },
         &state.permissions,
     ))

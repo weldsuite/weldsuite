@@ -147,6 +147,7 @@ fn app(db: PgPool) -> Router {
         },
         chat_api: None,
         master: None,
+        lookup: weldsuite_crm::CompanyLookup::default(),
     };
     // The permissions are in the request, so the gate never asks.
     let gate = Arc::new(PermissionGate::new(|_| {

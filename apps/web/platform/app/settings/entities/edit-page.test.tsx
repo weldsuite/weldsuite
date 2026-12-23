@@ -405,6 +405,7 @@ describe('EditEntityPage (non-US entity)', () => {
     expect(mocks.updateEntity.mock.calls[0]?.[0].data.ssn).toBe('123456782B01');
     // What was typed does not stay in the form.
     await waitFor(() => expect(screen.getByLabelText(ownerNumber)).toHaveValue(''));
+    // Renders the page twice and types two numbers: over 5 s on a busy CI runner.
   }, 20_000);
 
   it('shows a stored omzetbelastingnummer masked and removes it', async () => {

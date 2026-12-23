@@ -1,0 +1,26 @@
+[package]
+name = "weldsuite-company-lookup"
+description = "Company lookup: the Dutch KvK register (Zoeken, Basisprofiel, Vestigingsprofiel) and EU VAT numbers (VIES), to fill in a new company"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+weldsuite-books-domain = { workspace = true }
+weldsuite-db = { workspace = true }
+weldsuite-ports = { workspace = true }
+sea-orm = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+tracing = { workspace = true }
+url = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

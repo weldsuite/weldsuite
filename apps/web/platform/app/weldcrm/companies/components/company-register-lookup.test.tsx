@@ -1,0 +1,194 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { act, render } from '@testing-library/react';
+import type { AutocompleteOption, AutocompleteProps } from '@weldsuite/ui/components/autocomplete';
+
+vi.mock('@weldsuite/i18n/client', () => ({
+  useTranslations: () => (key: string, values?: Record<string, unknown>) =>
+    values ? `${key} ${JSON.stringify(values)}` : key,
+}));
+
+const toastError = vi.fn();
+vi.mock('sonner', () => ({ toast: { error: (message: string) => toastError(message) } }));
+
+const lookup = vi.hoisted(() => ({
+  available: true,
+  searchKvk: vi.fn(),
+  kvkDetails: vi.fn(),
+  checkVat: vi.fn(),
+}));
+
+vi.mock('@/hooks/queries/use-company-lookup-queries', () => ({
+  useKvkAvailable: () => lookup.available,
+  useCompanyLookup: () => ({
+    searchKvk: lookup.searchKvk,
+    kvkDetails: lookup.kvkDetails,
+    checkVat: lookup.checkVat,
+  }),
+}));
+
+// The popover itself is the library's; here we hold on to what it is given.
+const autocomplete = vi.hoisted(() => ({ props: null as AutocompleteProps | null }));
+vi.mock('@weldsuite/ui/components/autocomplete', () => ({
+  Autocomplete: (props: AutocompleteProps) => {
+    autocomplete.props = props;
+    return <div data-testid="autocomplete">{props.placeholder}</div>;
+  },
+}));
+
+import { CompanyRegisterLookup } from './company-register-lookup';
+
+function props(): AutocompleteProps {
+  if (!autocomplete.props) throw new Error('not rendered');
+  return autocomplete.props;
+}
+
+async function search(query: string): Promise<AutocompleteOption[]> {
+  const onSearch = props().onSearch;
+  if (!onSearch) throw new Error('no onSearch');
+  return onSearch(query);
+}
+
+async function pick(value: string) {
+  await act(async () => {
+    props().onValueChange?.(value);
+    await Promise.resolve();
+  });
+}
+
+const details = {
+  source: 'kvk',
+  name: 'Test BV Donald',
+  tradingName: null,
+  registrationNumber: '68750110',
+  branchNumber: '000037178598',
+  vatNumber: null,
+  legalForm: 'Besloten vennootschap',
+  industry: 'Teelt van appels en peren',
+  sbiActivities: [],
+  website: null,
+  employeeCount: '1',
+  foundationDate: '2017-05-19',
+  address: { line1: 'Hizzaarderlaan 3-A', postalCode: '8823SJ', city: 'Lollum', country: 'NL' },
+};
+
+describe('CompanyRegisterLookup', () => {
+  beforeEach(() => {
+    lookup.available = true;
+    lookup.searchKvk.mockReset();
+    lookup.kvkDetails.mockReset();
+    lookup.checkVat.mockReset();
+    toastError.mockReset();
+  });
+
+  it('searches KvK for a name and fills in the details of the pick', async () => {
+    const onFill = vi.fn();
+    render(<CompanyRegisterLookup onFill={onFill} />);
+    expect(props().placeholder).toBe('crm.quickAddCompany.lookupPlaceholderKvk');
+
+    lookup.searchKvk.mockResolvedValue({
+      available: true,
+      results: [
+        { kvkNumber: '68750110', branchNumber: null, name: 'Test BV Donald', kind: 'rechtspersoon', street: null, city: null },
+        { kvkNumber: '69599068', branchNumber: '000038509504', name: 'Bolderbast', kind: 'nevenvestiging', street: 'Oosterwal', city: 'Lochem' },
+      ],
+    });
+    const options = await search('Donald');
+    expect(lookup.searchKvk).toHaveBeenCalledWith('Donald');
+    expect(options.map((o) => o.label)).toEqual(['Test BV Donald', 'Bolderbast']);
+    expect(options[1]?.description).toContain('crm.quickAddCompany.lookupKindBranch');
+    expect(options[1]?.description).toContain('Oosterwal, Lochem');
+
+    lookup.kvkDetails.mockResolvedValue(details);
+    await pick(options[0]?.value ?? '');
+    // A legal entity is read from the Basisprofiel: no branch.
+    expect(lookup.kvkDetails).toHaveBeenCalledWith('68750110', null);
+    expect(onFill).toHaveBeenCalledWith(
+      expect.objectContaining({ source: 'kvk', name: 'Test BV Donald', legalForm: 'Besloten vennootschap' }),
+    );
+  });
+
+  it('asks the branch profile for a branch office', async () => {
+    render(<CompanyRegisterLookup onFill={vi.fn()} />);
+    lookup.searchKvk.mockResolvedValue({
+      available: true,
+      results: [{ kvkNumber: '69599068', branchNumber: '000038509504', name: 'Bolderbast', kind: 'nevenvestiging' }],
+    });
+    const [option] = await search('Bolderbast');
+    lookup.kvkDetails.mockResolvedValue(details);
+    await pick(option?.value ?? '');
+    expect(lookup.kvkDetails).toHaveBeenCalledWith('69599068', '000038509504');
+  });
+
+  it('checks a VAT number with VIES and fills in from the answer, with no second call', async () => {
+    const onFill = vi.fn();
+    render(<CompanyRegisterLookup onFill={onFill} />);
+    lookup.checkVat.mockResolvedValue({
+      available: true,
+      valid: true,
+      vatNumber: 'BE0123456789',
+      countryCode: 'BE',
+      name: 'ACME SA',
+      address: { line1: 'Rue de la Loi 16', postalCode: '1000', city: 'Bruxelles', country: 'BE' },
+    });
+    const [option] = await search('be 0123.456.789');
+    expect(lookup.searchKvk).not.toHaveBeenCalled();
+    expect(option).toMatchObject({ label: 'ACME SA', disabled: false });
+    expect(option?.description).toContain('crm.quickAddCompany.lookupVatValid');
+
+    await pick(option?.value ?? '');
+    expect(lookup.checkVat).toHaveBeenCalledTimes(1);
+    expect(onFill).toHaveBeenCalledWith({
+      source: 'vies',
+      name: 'ACME SA',
+      vatNumber: 'BE0123456789',
+      primaryAddress: { line1: 'Rue de la Loi 16', postalCode: '1000', city: 'Bruxelles', country: 'BE' },
+    });
+  });
+
+  it('cannot pick an invalid VAT number, and says when VIES was down', async () => {
+    render(<CompanyRegisterLookup onFill={vi.fn()} />);
+    lookup.checkVat.mockResolvedValueOnce({ available: true, valid: false, vatNumber: 'NL000000000B00', countryCode: 'NL' });
+    const [invalid] = await search('NL000000000B00');
+    expect(invalid).toMatchObject({ disabled: true, description: 'crm.quickAddCompany.lookupVatInvalid' });
+
+    lookup.checkVat.mockResolvedValueOnce({ available: false, valid: false, vatNumber: 'DE123456789', countryCode: 'DE' });
+    const [down] = await search('DE123456789');
+    expect(down).toMatchObject({ disabled: false, description: 'crm.quickAddCompany.lookupVatUnavailable' });
+  });
+
+  it('without KvK only takes VAT numbers', async () => {
+    lookup.available = false;
+    render(<CompanyRegisterLookup onFill={vi.fn()} />);
+    expect(props().placeholder).toBe('crm.quickAddCompany.lookupPlaceholderVat');
+    expect(await search('Donald')).toEqual([]);
+    expect(lookup.searchKvk).not.toHaveBeenCalled();
+  });
+
+  it("shows the server's message when a lookup is refused", async () => {
+    render(<CompanyRegisterLookup onFill={vi.fn()} />);
+    lookup.searchKvk.mockRejectedValue({ isApiError: true, message: 'This workspace has used today’s company lookups.' });
+    expect(await search('Donald')).toEqual([]);
+    expect(toastError).toHaveBeenCalledWith('This workspace has used today’s company lookups.');
+
+    lookup.searchKvk.mockResolvedValue({
+      available: true,
+      results: [{ kvkNumber: '68750110', name: 'Test BV Donald', kind: 'rechtspersoon' }],
+    });
+    const [option] = await search('Donald');
+    lookup.kvkDetails.mockRejectedValue(new Error('network'));
+    const onFill = vi.fn();
+    render(<CompanyRegisterLookup onFill={onFill} />);
+    await search('Donald');
+    await pick(option?.value ?? '');
+    expect(toastError).toHaveBeenLastCalledWith('crm.quickAddCompany.lookupFailed');
+    expect(onFill).not.toHaveBeenCalled();
+  });
+
+  it('clears the choice when the picked value is not a listed hit', async () => {
+    const onFill = vi.fn();
+    render(<CompanyRegisterLookup onFill={onFill} />);
+    await pick('');
+    expect(props().value).toBe('');
+    expect(onFill).not.toHaveBeenCalled();
+  });
+});
