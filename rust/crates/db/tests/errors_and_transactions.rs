@@ -132,15 +132,22 @@ async fn a_read_only_database_is_a_moving_workspace() {
 // --workspace` shares one database, and a table of the same name left by
 // another crate's test has other columns.
 const MASTER_SCHEMA: &str = "
-drop table if exists workspaces, workspace_licences, partners, workspace_database_moves cascade;
+drop table if exists workspaces, workspace_licences, partners, plans, workspace_app_access, workspace_database_moves cascade;
 create table partners (id varchar(30) primary key, status varchar(20) not null default 'active');
+create table plans (id varchar(30) primary key, features jsonb);
+create table workspace_app_access (
+    workspace_id varchar(255) not null,
+    app_code varchar(100) not null,
+    status varchar(20) not null default 'requested'
+);
 create table workspaces (
     id varchar(255) primary key,
     clerk_org_id varchar(255) unique,
     database_url text,
     is_active boolean not null default true,
     billing_mode varchar(20) not null default 'direct',
-    partner_id varchar(30)
+    partner_id varchar(30),
+    plan_id varchar(30)
 );
 create table workspace_licences (
     workspace_id varchar(255) not null unique,

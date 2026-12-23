@@ -1,4 +1,5 @@
 import { en } from '@weldsuite/i18n/locales/en';
+import { normalizeAppCode } from '@weldsuite/permissions';
 import { getTranslations } from '@/lib/i18n';
 import type { Billing } from '@/lib/api/types/apps/billing.types';
 
@@ -6,7 +7,14 @@ import type { Billing } from '@/lib/api/types/apps/billing.types';
 // (`settings.planFeatures`). The seat limit and the apps line are not listed
 // there: they are derived from the plan itself (see `planCardFeatures`) so they
 // can never disagree with what is enforced.
-const PLAN_FEATURE_SLUGS: Record<string, true> = { free: true, business: true, scale: true, enterprise: true };
+const PLAN_FEATURE_SLUGS: Record<string, true> = {
+  free: true,
+  starter: true,
+  business: true,
+  'business-plus': true,
+  scale: true,
+  enterprise: true,
+};
 
 /**
  * The plans to offer a workspace on `currentPlanId`. Free is no longer offered
@@ -100,15 +108,11 @@ export function planStorefrontFeeLine(
   return fillTemplate(copy.storefrontFee, { percent: basisPointsPercent(basisPoints, intlLocale) });
 }
 
-/** A plan's listed features, with its storefront fee line after them when it has one. */
-export function withStorefrontFeeLine(
-  listed: readonly string[],
-  plan: Pick<Billing.BillingPlan, 'storefrontFeeBasisPoints'>,
-  copy: StorefrontFeeCopy,
-  intlLocale = 'en',
-): string[] {
-  const fee = planStorefrontFeeLine(plan, copy, intlLocale);
-  return fee ? [...listed, fee] : [...listed];
+/** Whether the plan has the app: its row lists apps, or none and then it has every app. */
+export function planIncludesApp(plan: Pick<Billing.BillingPlan, 'apps'>, appCode: string): boolean {
+  if (!plan.apps) return true;
+  const code = normalizeAppCode(appCode);
+  return plan.apps.some((app) => normalizeAppCode(app) === code);
 }
 
 /** The seat line on a plan card, e.g. "1 user" or "Up to 10 users". */

@@ -130,6 +130,10 @@ export namespace Billing {
      * the fee, or when the plan states none (ADR COM-015).
      */
     storefrontFeeBasisPoints?: number | null;
+    /** The apps the plan includes, as canonical codes; `null` is every app. */
+    apps?: string[] | null;
+    /** Credits included per seat each month. */
+    includedCreditsPerSeat?: number | null;
   }
 
   // ==========================================
@@ -156,5 +160,7 @@ export namespace Billing {
   export interface DowngradeValidationResult {
     canDowngrade: boolean;
     blockers: string[];
+    /** Installed apps the plan leaves out: they lock on the change, their data stays. */
+    lockedApps?: string[];
   }
 }

@@ -13,6 +13,7 @@ import { BetaBadge } from '@/components/layout/beta-badge';
 import { getTranslations } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/provider';
 import { useAppLicence } from '@/components/partner/use-app-licence';
+import { isOutsidePlan, usePlanLockLabel } from './plan-lock';
 import { isNotLicensedError } from '@/lib/partner/api-errors';
 import { CustomAppsSection, OfficialHostedAppsSection } from './custom-apps-section';
 import { AppAccessRequestDialog } from './app-access-request-dialog';
@@ -57,6 +58,7 @@ export function AppStoreClient({ initialApps, canManage = false, canDevelop = fa
   const { t: allT, format } = useI18n();
   // In a partner-managed workspace the licence decides which apps can be added.
   const licence = useAppLicence();
+  const planLockLabel = usePlanLockLabel();
   const [apps, setApps] = useState<AvailableApp[]>(initialApps);
   const [hoveredApp, setHoveredApp] = useState<string | null>(null);
   const [loadingApp, setLoadingApp] = useState<string | null>(null);
@@ -324,7 +326,12 @@ export function AppStoreClient({ initialApps, canManage = false, canDevelop = fa
                       onMouseEnter={() => setHoveredApp(app.code)}
                       onMouseLeave={() => setHoveredApp(null)}
                     >
-                      {app.isInstalled && hoveredApp !== app.code && (
+                      {isOutsidePlan(app) && (hoveredApp !== app.code || !app.isInstalled || !canManage) && (
+                        <Badge variant="secondary" className="absolute top-3 right-3 rounded">
+                          {planLockLabel(app)}
+                        </Badge>
+                      )}
+                      {app.isInstalled && !isOutsidePlan(app) && hoveredApp !== app.code && (
                         <Badge className="absolute top-3 right-3 rounded bg-blue-100 text-blue-600 border-transparent dark:bg-blue-950 dark:text-blue-400">
                           {t.appstore.installed}
                         </Badge>
@@ -366,7 +373,7 @@ export function AppStoreClient({ initialApps, canManage = false, canDevelop = fa
                           {accessStatusOf(app) === 'rejected' ? allT.reach.access.requestAgain : allT.reach.access.requestAccess}
                         </Button>
                       )}
-                      {hoveredApp === app.code && canManage && !needsAccess(app) && !(!app.isInstalled && licence.isUnlicensed(app.code)) && (
+                      {hoveredApp === app.code && canManage && !needsAccess(app) && (app.isInstalled || !(licence.isUnlicensed(app.code) || isOutsidePlan(app))) && (
                         <Button
                           variant={app.isInstalled ? 'outline' : 'default'}
                           size="sm"

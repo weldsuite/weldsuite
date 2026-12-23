@@ -2799,7 +2799,8 @@ async fn identity_sync(config: Config) -> Result<(), Box<dyn std::error::Error>>
         identity,
         tenant_databases(&infra.workspaces),
         infra.provisioner,
-    );
+    )
+    .with_member_limits(config.edition.plan_billing);
     // WeldID's outbox has a watermark of its own; Zitadel's event store is
     // read by time.
     let report = if config.infra.weldid.is_some() {

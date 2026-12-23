@@ -37,7 +37,7 @@ pub struct ApiSession {
     pub user_id: Option<String>,
     #[serde(default)]
     pub scopes: Vec<String>,
-    /// `free`, `starter`, `business`, `scale` or `enterprise`.
+    /// `free`, `starter`, `business`, `business-plus`, `scale` or `enterprise`.
     #[serde(default = "free_tier")]
     pub tier: String,
     /// Requests a minute the workspace's plan allows on the API and MCP
@@ -47,9 +47,13 @@ pub struct ApiSession {
     /// The workspace's identity-provider organization id.
     #[serde(default)]
     pub clerk_org_id: Option<String>,
-    /// Apps a partner-managed workspace is licensed for; `None` is unrestricted.
+    /// Apps the workspace may use: its plan's, or a partner-managed one's
+    /// licence; `None` is unrestricted.
     #[serde(default)]
     pub licensed_apps: Option<Vec<String>>,
+    /// `licensed_apps` is what the workspace's plan includes.
+    #[serde(default)]
+    pub plan_limited: bool,
     #[serde(default)]
     pub read_only: bool,
     /// `partner_suspended`, `licence_inactive` or `database_move`.

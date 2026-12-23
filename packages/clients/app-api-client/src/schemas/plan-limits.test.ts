@@ -26,6 +26,18 @@ describe('planLimitsSchema', () => {
     }
   });
 
+  it('accepts the apps the EU packages script writes, each app once', () => {
+    const script = readFileSync(
+      new URL('../../../../../scripts/pricing/2026-12-eu-plan-packages.sql', import.meta.url),
+      'utf8',
+    );
+    const lists = [...script.matchAll(/'(\[[^']+\])'::jsonb/g)].map((match) => JSON.parse(match[1] ?? '') as string[]);
+    expect(lists.map((list) => list.length)).toEqual([13, 8, 7]);
+    const apps = lists.flat();
+    expect(new Set(apps).size).toBe(apps.length);
+    expect(planLimitsSchema.strict().safeParse({ apps }).error).toBeUndefined();
+  });
+
   it('refuses an analytics key it does not know', () => {
     expect(planLimitsSchema.safeParse({ analytics: { charts: true } }).success).toBe(false);
     expect(planLimitsSchema.safeParse({ analytics: { historyMonths: -1 } }).success).toBe(false);

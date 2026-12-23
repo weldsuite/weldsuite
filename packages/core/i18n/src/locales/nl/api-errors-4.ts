@@ -329,6 +329,7 @@ export const apiErrors: Record<string, string> = {
   "This workspace is billed by its partner. Contact them to change your subscription.": "Deze werkruimte wordt gefactureerd door de partner. Neem contact met hen op om je abonnement te wijzigen.",
   "This workspace is billed by {0}. Contact them to change your subscription.": "Deze werkruimte wordt gefactureerd door {0}. Neem contact met hen op om je abonnement te wijzigen.",
   "This workspace is not licensed for {0}.": "Deze werkruimte heeft geen licentie voor {0}.",
+  "This workspace's plan does not include {0}.": "Het abonnement van deze werkruimte bevat {0} niet.",
   "This workspace is read-only": "Deze werkruimte is alleen-lezen",
   "This workspace is suspended": "Deze werkruimte is opgeschort",
   "This workspace's member limit prevents adding this guest. Upgrade your plan or remove a member or pending invitation, then try again.": "Door de ledenlimiet van deze werkruimte kan deze gast niet worden toegevoegd. Upgrade je plan of verwijder een lid of openstaande uitnodiging en probeer het opnieuw.",

@@ -568,6 +568,7 @@ pub async fn authenticate(
         role: resolved.role,
         client_id: None,
         licensed_apps: tenant.licensed_apps().map(<[String]>::to_vec),
+        plan_limited: tenant.restrictions.plan_limited,
         read_only: tenant.restrictions.read_only,
         read_only_reason: tenant
             .read_only_reason()

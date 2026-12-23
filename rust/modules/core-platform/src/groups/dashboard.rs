@@ -25,10 +25,10 @@
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 
-use axum::Router;
 use axum::body::Bytes;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
+use axum::{Extension, Router};
 use sea_orm::sea_query::{Asterisk, Expr, Func, IntoColumnRef, IntoCondition};
 use sea_orm::{
     ActiveValue::Set, ColumnTrait, Condition, DatabaseConnection, DbErr, EntityTrait, QueryFilter,
@@ -36,7 +36,7 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use time::{Duration, OffsetDateTime, PrimitiveDateTime};
-use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
+use weldsuite_db::{PgPool, Tenant, orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{js_number, js_trim};
 use weldsuite_kit::{ApiError, Data, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -257,9 +257,15 @@ const FALLBACK_APPS: [&str; 6] = [
     "weldflow",
 ];
 
-async fn installed_apps(caller: Caller) -> Response {
+/// Without the apps the workspace's plan leaves out: their routes refuse it,
+/// so the platform doesn't show them. They stay installed, and come back
+/// with a plan that includes them.
+async fn installed_apps(caller: Caller, Extension(tenant): Extension<Tenant>) -> Response {
     match list_member_app_codes(&caller.db, &caller.user_id).await {
-        Ok(apps) => Data(apps).into_response(),
+        Ok(mut apps) => {
+            apps.retain(|code| !tenant.plan_excludes(code));
+            Data(apps).into_response()
+        }
         Err(error) => {
             tracing::error!(%error, "dashboard: installed-apps failed");
             Data(FALLBACK_APPS).into_response()

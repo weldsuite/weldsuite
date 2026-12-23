@@ -114,6 +114,12 @@ export const planLimitsSchema = z.object({
   storefrontFeeBasisPoints: z.number().int().min(0).max(10_000).optional(),
   fileStorageGbPerSeat: limit.optional(),
   analytics: planAnalyticsLimitsSchema.strict().optional(),
+  /**
+   * The apps the plan includes (`weldcrm`, `weldmail`, …). Left out, the plan
+   * includes every app. The server refuses the other apps' routes and installs
+   * with 403 `APP_NOT_IN_PLAN`, unless staff approved the app for a workspace.
+   */
+  apps: z.array(z.string()).optional(),
 });
 export type PlanLimits = z.infer<typeof planLimitsSchema>;
 

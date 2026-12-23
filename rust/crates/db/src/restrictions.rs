@@ -68,6 +68,10 @@ pub fn read_only_message(reason: Option<ReadOnlyReason>) -> &'static str {
 pub struct WorkspaceRestrictions {
     /// App codes the workspace is licensed for; `None` = every app.
     pub licensed_apps: Option<Vec<String>>,
+    /// The workspace's plan lists its apps, so `licensed_apps` is what the
+    /// plan includes: a refusal is 403 `APP_NOT_IN_PLAN`, which a bigger plan
+    /// lifts, instead of `APP_NOT_LICENSED`.
+    pub plan_limited: bool,
     pub read_only: bool,
     pub read_only_reason: Option<ReadOnlyReason>,
 }
@@ -89,13 +93,17 @@ pub struct RestrictionInput<'a> {
     /// `workspace_licences.status` and `allowed_apps`, for a partner workspace.
     pub licence: Option<(&'a str, &'a [String])>,
     pub partner_status: Option<&'a str>,
+    /// The apps a direct workspace's plan lets it use (`plan_apps`); `None`
+    /// = every app.
+    pub plan_apps: Option<&'a [String]>,
     /// A database move in a write-blocking status.
     pub database_move_in_progress: bool,
     /// The install's licence; `None` is the community edition.
     pub install: Option<&'a InstallCeiling>,
 }
 
-/// Direct workspaces are unrestricted. A partner workspace may use the apps
+/// Direct workspaces may use the apps their plan lists, or every app when it
+/// lists none. A partner workspace may use the apps
 /// in its licence (none without a licence row, failing closed) and is
 /// read-only while its partner is suspended or its licence is not active.
 /// The install's licence narrows every workspace's apps to the ones it
@@ -118,11 +126,16 @@ pub fn compute_workspace_restrictions(input: &RestrictionInput<'_>) -> Workspace
                     .map(|(_, apps)| apps.to_vec())
                     .unwrap_or_default(),
             ),
+            plan_limited: false,
             read_only: reason.is_some(),
             read_only_reason: reason,
         }
     } else {
-        WorkspaceRestrictions::default()
+        WorkspaceRestrictions {
+            licensed_apps: input.plan_apps.map(<[String]>::to_vec),
+            plan_limited: input.plan_apps.is_some(),
+            ..WorkspaceRestrictions::default()
+        }
     };
     if let Some(install) = input.install {
         if let Some(covered) = &install.apps {
@@ -235,6 +248,29 @@ mod tests {
     }
 
     #[test]
+    fn a_plan_limits_a_direct_workspace_to_its_apps() {
+        let mail = ["weldmail".to_owned()];
+        let direct = compute_workspace_restrictions(&RestrictionInput {
+            billing_mode: Some("direct"),
+            plan_apps: Some(&mail),
+            ..RestrictionInput::default()
+        });
+        assert_eq!(direct.licensed_apps, Some(mail.to_vec()));
+        assert!(direct.plan_limited);
+        assert!(!direct.read_only);
+        // A partner's licence decides on its own.
+        let crm = ["weldcrm".to_owned()];
+        let partner = compute_workspace_restrictions(&RestrictionInput {
+            billing_mode: Some("partner"),
+            licence: Some(("active", &crm)),
+            plan_apps: Some(&mail),
+            ..RestrictionInput::default()
+        });
+        assert_eq!(partner.licensed_apps, Some(crm.to_vec()));
+        assert!(!partner.plan_limited);
+    }
+
+    #[test]
     fn partner_rules() {
         let apps = ["weldcrm".to_owned()];
         assert_eq!(
@@ -263,8 +299,7 @@ mod tests {
             billing_mode: Some("partner"),
             licence: Some(("active", &apps)),
             partner_status: Some("suspended"),
-            database_move_in_progress: false,
-            install: None,
+            ..RestrictionInput::default()
         });
         assert_eq!(
             suspended.read_only_reason,

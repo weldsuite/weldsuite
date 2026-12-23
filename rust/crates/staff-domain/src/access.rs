@@ -713,7 +713,8 @@ fn refusal_before_planning(
     if action != AccessAction::Approve {
         return Some(NOT_FOUND.to_owned());
     }
-    let known = weldsuite_catalogs::store_app(app_code).is_some();
+    // WeldBound is not in the store, but a plan lists it like any app.
+    let known = weldsuite_db::is_first_party(app_code);
     (!known).then(|| format!("Unknown app \"{app_code}\"."))
 }
 
@@ -808,6 +809,63 @@ pub async fn decide(
         warnings,
         applied: true,
     })
+}
+
+/// Lets a workspace keep the apps it has installed today whatever its plan
+/// lists (`plans.features.limits.apps`): approves each one that has no
+/// approval yet, with an audit row per app. Apps on request only are left to
+/// their own approval, and a suspended one stays suspended.
+pub async fn keep_installed(
+    master: &PgPool,
+    actor: &Actor,
+    workspace: &str,
+    reason: &str,
+    dry_run: bool,
+    effects: Effects<'_>,
+) -> StaffResult<Vec<DecisionOutcome>> {
+    let workspace = find_workspace(master, workspace).await?;
+    let Some(tenants) = effects.tenants else {
+        return Err(StaffError::refused(
+            "The workspace's installed apps can't be read without tenant database access.",
+        ));
+    };
+    let tenant = tenants.tenant(&workspace.id).await.map_err(|error| {
+        StaffError::refused(format!(
+            "The workspace's database can't be opened: {error}."
+        ))
+    })?;
+    let codes: Vec<String> = installed::Entity::find()
+        .select_only()
+        .column(installed::Column::AppCode)
+        .filter(installed::Column::IsActive.eq(true))
+        .filter(installed::Column::DeletedAt.is_null())
+        .order_by_asc(installed::Column::AppCode)
+        .into_tuple()
+        .all(&orm(&tenant.db))
+        .await?;
+    let mut outcomes = Vec::new();
+    for app_code in codes {
+        let on_request =
+            weldsuite_catalogs::store_app(&app_code).is_some_and(|app| app.requires_approval);
+        if on_request || !weldsuite_db::is_first_party(&app_code) {
+            continue;
+        }
+        let status = get(master, &workspace.id, &app_code)
+            .await?
+            .map(|access| access.status);
+        if matches!(status.as_deref(), Some("approved" | "suspended")) {
+            continue;
+        }
+        let decision = Decision {
+            workspace: &workspace.id,
+            app_code: &app_code,
+            action: AccessAction::Approve,
+            reason,
+            dry_run,
+        };
+        outcomes.push(decide(master, actor, decision, effects).await?);
+    }
+    Ok(outcomes)
 }
 
 /// Writes the planned update (or the first row) and its audit row in one

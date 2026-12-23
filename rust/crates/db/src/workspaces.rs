@@ -27,13 +27,14 @@ use serde_json::Value;
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
 use weldsuite_schema::master::{
-    partners, workspace_database_moves, workspace_licences, workspaces,
+    partners, plans, workspace_database_moves, workspace_licences, workspaces,
 };
 
 use crate::orm::{db_error_text, orm, orm_error};
 
 use crate::crypto::{DecryptError, Keyring, resolve_database_url};
 use crate::install_licence::InstallLicence;
+use crate::plan_apps::{apps_on_plan, is_first_party};
 use crate::restrictions::{
     ReadOnlyReason, RestrictionInput, WorkspaceRestrictions, compute_workspace_restrictions,
 };
@@ -49,8 +50,12 @@ pub const WRITE_BLOCKING_DATABASE_MOVE_STATUSES: [&str; 6] = [
     "cancelling",
 ];
 
-/// One master query: the row by either identifier, its licence, its partner
-/// and whether a database move blocks writes.
+/// How long a workspace limited to its plan's apps is reused, at most: an
+/// upgrade opens its new apps this soon on every pod.
+const PLAN_LIMITED_CACHE_TTL: Duration = Duration::from_secs(15);
+
+/// One master query: the row by either identifier, its licence, its partner,
+/// its plan's features and whether a database move blocks writes.
 fn select_workspace(reference: &str) -> Select<workspaces::Entity> {
     let moving = Query::select()
         .expr(Expr::val(1))
@@ -82,7 +87,15 @@ fn select_workspace(reference: &str) -> Select<workspaces::Entity> {
         .column_as(workspace_licences::Column::Status, "licence_status")
         .column_as(workspace_licences::Column::AllowedApps, "licence_apps")
         .column_as(partners::Column::Status, "partner_status")
+        .column_as(plans::Column::Features, "plan_features")
         .column_as(Expr::exists(moving), "database_move_in_progress")
+        .join(
+            JoinType::LeftJoin,
+            workspaces::Entity::belongs_to(plans::Entity)
+                .from(workspaces::Column::PlanId)
+                .to(plans::Column::Id)
+                .into(),
+        )
         .join(
             JoinType::LeftJoin,
             workspaces::Entity::belongs_to(workspace_licences::Entity)
@@ -210,6 +223,16 @@ pub struct Tenant {
 impl Tenant {
     pub fn licensed_apps(&self) -> Option<&[String]> {
         self.restrictions.licensed_apps.as_deref()
+    }
+
+    /// Whether the workspace's plan leaves out this app of WeldSuite's (any
+    /// spelling of its code). A partner's licence is not a plan.
+    pub fn plan_excludes(&self, code: &str) -> bool {
+        self.restrictions.plan_limited
+            && is_first_party(code)
+            && self
+                .licensed_apps()
+                .is_some_and(|apps| !crate::includes_app(apps, code))
     }
 
     pub fn read_only_reason(&self) -> Option<ReadOnlyReason> {
@@ -401,7 +424,14 @@ impl Workspaces {
         let cache = self.resolved.lock().unwrap_or_else(PoisonError::into_inner);
         cache
             .get(reference)
-            .filter(|(at, _)| at.elapsed() < self.config.cache_ttl)
+            .filter(|(at, resolved)| {
+                let ttl = if resolved.restrictions.plan_limited {
+                    self.config.cache_ttl.min(PLAN_LIMITED_CACHE_TTL)
+                } else {
+                    self.config.cache_ttl
+                };
+                at.elapsed() < ttl
+            })
             .map(|(_, resolved)| Arc::clone(resolved))
     }
 
@@ -419,6 +449,11 @@ impl Workspaces {
         let database_url = resolve_database_url(stored, &row.id, &self.keyring)
             .map_err(WorkspaceError::Decrypt)?;
         let licence_apps = string_array(row.licence_apps.as_ref());
+        let plan_apps = if row.billing_mode.as_deref() == Some("partner") {
+            None
+        } else {
+            apps_on_plan(&self.master, &row.id, row.plan_features.as_ref()).await?
+        };
         let install = self
             .install
             .current(&self.master)
@@ -431,6 +466,7 @@ impl Workspaces {
                 .as_deref()
                 .map(|status| (status, licence_apps.as_slice())),
             partner_status: row.partner_status.as_deref(),
+            plan_apps: plan_apps.as_deref(),
             database_move_in_progress: row.database_move_in_progress,
             install: install.as_ref(),
         });
@@ -520,6 +556,7 @@ struct WorkspaceRow {
     licence_status: Option<String>,
     licence_apps: Option<Value>,
     partner_status: Option<String>,
+    plan_features: Option<Value>,
     database_move_in_progress: bool,
 }
 

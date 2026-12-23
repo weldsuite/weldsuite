@@ -14,6 +14,6 @@ pub use app_access::{
 };
 pub use flags::{FlagGate, Flags, feature_flags};
 pub use licence::{
-    app_not_licensed, is_read_only_request_allowed, licence_decision, licence_gate,
-    workspace_read_only,
+    app_not_in_plan, app_not_licensed, app_refused, is_read_only_request_allowed, licence_decision,
+    licence_gate, workspace_read_only,
 };

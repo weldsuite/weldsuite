@@ -14,6 +14,9 @@
 //! A limit a row leaves out is unlimited on a paid plan and takes the Free
 //! row's value on an unpaid one, the rule of [`crate::plan_limits::plan_limit`].
 //!
+//! `limits.apps` lists the apps a plan includes; a row without it includes
+//! every app. `weldsuite_db::plan_apps` enforces it on every request.
+//!
 //! `limits.analytics` is what a plan allows of app analytics (ADR EVT-023,
 //! `weldsuite-documentation/plans/app-analytics.md`): how many months of
 //! history a query reads, and the report builder, scheduled reports and
@@ -141,6 +144,9 @@ pub struct PlanLimits {
     pub file_storage_gb_per_seat: Stated<i64>,
     /// `analytics`: history and the Business-only analytics features.
     pub analytics: AnalyticsLimits,
+    /// The apps the plan includes, in canonical codes; `None` is every app.
+    /// `weldsuite_db` enforces it (`plan_apps`).
+    pub apps: Option<Vec<String>>,
 }
 
 /// What a plan row states of analytics (`limits.analytics`).
@@ -322,6 +328,19 @@ impl PlanLimits {
                     });
                 }
                 "counts" => limits.counts = Self::keyed(key, value, count_keys(), issues, limit),
+                "apps" => {
+                    match weldsuite_db::plan_stated_apps(&json!({ "limits": { "apps": value } })) {
+                        Some(apps) => {
+                            for app in &apps {
+                                if !weldsuite_db::is_first_party(app) {
+                                    issues.push(format!("apps names {app}, which is not an app"));
+                                }
+                            }
+                            limits.apps = Some(apps);
+                        }
+                        None => issues.push(format!("{key} is not a list of app codes")),
+                    }
+                }
                 "analytics" => limits.analytics = AnalyticsLimits::from_value(value, issues),
                 _ => issues.push(format!("unknown key {key}")),
             }
@@ -631,6 +650,20 @@ mod tests {
 
         let (_, issues) = PlanLimits::parse(&json!({ "limits": [1, 2] }));
         assert_eq!(issues, ["not an object"]);
+    }
+
+    #[test]
+    fn a_row_lists_its_apps_or_has_them_all() {
+        let row = limits(&json!({ "apps": ["weldmail", "weldcrm"] }));
+        assert_eq!(
+            row.apps,
+            Some(vec!["weldmail".to_owned(), "weldcrm".to_owned()])
+        );
+        assert_eq!(limits(&json!({})).apps, None);
+        // A mistake must not lock a workspace out.
+        let (wrong, issues) = PlanLimits::parse(&json!({ "limits": { "apps": "weldmail" } }));
+        assert_eq!(wrong.apps, None);
+        assert_eq!(issues.len(), 1, "{issues:?}");
     }
 
     #[test]

@@ -33,10 +33,16 @@ use weldsuite_db::{
 };
 
 const SCHEMA: &str = "
-drop table if exists workspaces, workspace_licences, partners, workspace_database_moves, user_workspaces cascade;
+drop table if exists workspaces, workspace_licences, partners, plans, workspace_app_access, workspace_database_moves, user_workspaces cascade;
 drop type if exists membership_status;
 create type membership_status as enum ('ACTIVE', 'PENDING');
 create table partners (id varchar(30) primary key, status varchar(20) not null default 'active');
+create table plans (id varchar(30) primary key, features jsonb);
+create table workspace_app_access (
+    workspace_id varchar(255) not null,
+    app_code varchar(100) not null,
+    status varchar(20) not null default 'requested'
+);
 create table workspaces (
     id varchar(255) primary key,
     clerk_org_id varchar(255) unique,
@@ -46,6 +52,7 @@ create table workspaces (
     is_active boolean not null default true,
     billing_mode varchar(20) not null default 'direct',
     partner_id varchar(30),
+    plan_id varchar(30),
     deleted_at timestamp
 );
 create table user_workspaces (

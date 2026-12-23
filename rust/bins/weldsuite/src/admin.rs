@@ -50,6 +50,10 @@ without writing.
         approve also installs the app in the workspace and emails the
         requester; reject emails them the reason; suspend shows the reason
         to the workspace
+  access keep-installed <workspace> --reason <text>
+        approve every app the workspace has installed today, so it keeps them
+        when its plan starts to list its apps; apps on request only are left
+        out
   access limits <workspace> --reason <text> [--max-domains <n>]
         [--max-mailboxes <n>] [--max-daily-sends <n>]
         [--consumer-recipients on|off] [--allow-domains <list>]
@@ -190,6 +194,9 @@ enum Command {
         workspace: String,
         app: String,
         action: AccessAction,
+    },
+    AccessKeepInstalled {
+        workspace: String,
     },
     AccessLimits {
         workspace: String,
@@ -412,6 +419,9 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
                 },
             }
         }
+        (Some("access"), Some("keep-installed")) => Command::AccessKeepInstalled {
+            workspace: target("workspace")?,
+        },
         (Some("access"), Some(word)) => match AccessAction::parse(word) {
             Some(action) => Command::AccessDecide {
                 workspace: target("workspace")?,
@@ -713,6 +723,38 @@ async fn execute(options: &Options, master_url: &str) -> StaffResult<String> {
     }
 }
 
+/// `access keep-installed`.
+async fn keep_installed(
+    master: &PgPool,
+    options: &Options,
+    workspace: &str,
+) -> StaffResult<String> {
+    let json = options.json;
+    let actor = acting(master, options).await?;
+    let environment = Environment::from_env(master);
+    let outcomes = access::keep_installed(
+        master,
+        &actor,
+        workspace,
+        &options.reason,
+        options.dry_run,
+        environment.effects(),
+    )
+    .await?;
+    if outcomes.is_empty() && !json {
+        return Ok("Nothing to keep: every installed app is approved already.\n".to_owned());
+    }
+    let lines: Vec<String> = outcomes
+        .iter()
+        .map(|outcome| decision_output(outcome, json))
+        .collect();
+    Ok(if json {
+        format!("[{}]\n", lines.join(","))
+    } else {
+        lines.concat()
+    })
+}
+
 /// `access …`.
 async fn execute_access(master: &PgPool, options: &Options) -> StaffResult<String> {
     let json = options.json;
@@ -772,6 +814,9 @@ async fn execute_access(master: &PgPool, options: &Options) -> StaffResult<Strin
                 outcome.warnings.push(problem);
             }
             Ok(decision_output(&outcome, json))
+        }
+        Command::AccessKeepInstalled { workspace } => {
+            keep_installed(master, options, workspace).await
         }
         Command::AccessLimits {
             workspace,
@@ -1288,6 +1333,14 @@ mod tests {
         assert!(options.writes());
         assert!(parse(&args("flags unset a b --reason test"), None).is_err());
         assert!(parse(&args("access approve ws_1 extra --reason test"), None).is_err());
+        let keep = run_options("access keep-installed ws_1 --as a@weldsuite.org --reason=fine");
+        assert_eq!(
+            keep.command,
+            Command::AccessKeepInstalled {
+                workspace: "ws_1".to_owned(),
+            }
+        );
+        assert!(keep.writes());
         assert!(parse(&args("staff list --cancel-deletion"), None).is_err());
         let options = run_options("workspaces unsuspend acme --cancel-deletion --reason paid");
         assert_eq!(

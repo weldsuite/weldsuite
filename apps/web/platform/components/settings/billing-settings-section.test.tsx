@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '@weldsuite/api-client';
 
@@ -37,7 +37,13 @@ vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useRefreshBillingVat: () => mocks.refreshVat,
 }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
-  useAvailableApps: () => ({ data: [] }),
+  useAvailableApps: () => ({
+    data: [
+      { code: 'weldmail', name: 'WeldMail' },
+      { code: 'weldcrm', name: 'WeldCRM' },
+      { code: 'weldreach', name: 'WeldReach', requiresApproval: true },
+    ],
+  }),
   useWorkspaceSettings: () => ({
     data: {
       data: {
@@ -140,6 +146,7 @@ describe('BillingSettingsSection (Mollie)', () => {
     mocks.provider.mockReturnValue('mollie');
     mocks.get.mockResolvedValue({ data: { plans: PLANS, subscription: SUBSCRIPTION, partnerManaged: null } });
     mocks.saveSettings.mockResolvedValue({ data: {} });
+    mocks.post.mockResolvedValue({ data: { canDowngrade: true, blockers: [], lockedApps: [] } });
     mocks.vat.mockReturnValue(vatAnswer(VAT_NL));
     vi.stubGlobal('location', { href: 'https://app.test/settings/billing' });
   });
@@ -312,6 +319,40 @@ describe('BillingSettingsSection (Mollie)', () => {
     render(<BillingSettingsSection />);
     await screen.findAllByRole('button', { name: UPGRADE });
     expect(screen.queryByText(mollie.excludingVat)).not.toBeInTheDocument();
+  });
+
+  it('compares the plans by what each one includes', async () => {
+    mocks.get.mockResolvedValue({
+      data: {
+        plans: [PLANS[0], { ...PLANS[1], apps: ['weldmail'], includedCreditsPerSeat: 1000, sso: true }],
+        subscription: SUBSCRIPTION,
+        partnerManaged: null,
+      },
+    });
+    render(<BillingSettingsSection />);
+
+    const row = (await screen.findByText('WeldCRM')).parentElement!;
+    const cells = within(row).getAllByRole('img');
+    expect(cells.map((cell) => cell.getAttribute('aria-label'))).toEqual(['Included', 'Not included']);
+    expect(screen.getByText('1,000')).toBeInTheDocument();
+    expect(screen.queryByText('WeldReach')).not.toBeInTheDocument();
+  });
+
+  it('names the installed apps a plan locks, and stops unless the person goes ahead', async () => {
+    mocks.post.mockResolvedValue({ data: { canDowngrade: true, blockers: [], lockedApps: ['weldcrm', 'weldbooks'] } });
+    mocks.changePlan.mockResolvedValue({ success: true, url: 'https://www.mollie.com/checkout/x' });
+    const { user, confirm } = await openCheckout();
+    const copy = en.settings.lockedApps;
+
+    await user.click(confirm);
+    expect(await screen.findByText(/WeldCRM and WeldBooks/)).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByText(/WeldCRM and WeldBooks/)).not.toBeInTheDocument());
+    expect(mocks.changePlan).not.toHaveBeenCalled();
+
+    await user.click(await screen.findByRole('button', { name: CONTINUE }));
+    await user.click(await screen.findByRole('button', { name: copy.confirm }));
+    await waitFor(() => expect(mocks.changePlan).toHaveBeenCalledTimes(1));
   });
 
   it('goes to the hosted Mollie checkout', async () => {

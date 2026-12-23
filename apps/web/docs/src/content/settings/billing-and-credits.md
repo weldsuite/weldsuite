@@ -19,7 +19,7 @@ Open **Settings** → **Plans** to see the plans side by side.
 
 Payments go through Mollie, a European payment provider. Prices exclude VAT; VAT is added based on your billing details.
 
-Some changes take effect later, for example a downgrade at the end of the period you already paid for. The page shows the date. If your workspace uses more than the new plan allows, WeldSuite lists what to reduce first.
+Some changes take effect later, for example a downgrade at the end of the period you already paid for. The page shows the date. If your workspace uses more than the new plan allows, WeldSuite lists what to reduce first. If the new plan does not include an app you have installed, WeldSuite names it and asks whether to change the plan anyway; the app is then locked, and its data is kept.
 
 A new workspace starts with a 14-day free trial. See [Start your free trial](/getting-started#start-your-free-trial).
 

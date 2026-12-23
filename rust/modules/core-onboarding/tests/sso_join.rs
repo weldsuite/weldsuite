@@ -88,7 +88,8 @@ async fn sso_sign_ins_join_the_workspace_once_with_its_default_role() {
         return;
     };
     let (new, existing, deleted) = ("usr_ssojoin_new", "usr_ssojoin_old", "usr_ssojoin_del");
-    for user in [new, existing, deleted] {
+    let late = "usr_ssojoin_late";
+    for user in [new, existing, deleted, late] {
         sqlx::query("delete from user_workspaces where user_id = $1")
             .bind(user)
             .execute(&master)
@@ -152,7 +153,8 @@ async fn sso_sign_ins_join_the_workspace_once_with_its_default_role() {
         MemoryIdentity::new()
             .with_profile(profile(new, "new@ssojoin.test", "Noor"))
             .with_profile(profile(existing, "old@ssojoin.test", "Otto"))
-            .with_profile(profile(deleted, "del@ssojoin.test", "Dirk")),
+            .with_profile(profile(deleted, "del@ssojoin.test", "Dirk"))
+            .with_profile(profile(late, "late@ssojoin.test", "Lars")),
     );
     weldid.record_event("user.created", new);
     weldid.record_event_with(SSO_SIGNED_IN, new, signed_in(WS));
@@ -236,4 +238,45 @@ async fn sso_sign_ins_join_the_workspace_once_with_its_default_role() {
         members(&tenant, new).await,
         [("VIEWER".to_owned(), "ACTIVE".to_owned())]
     );
+
+    // A plan for two users has them: the next one doesn't join, someone
+    // already in still signs in, and a larger plan makes room.
+    sqlx::query(
+        "insert into plans (id, name, slug, price_monthly, price_yearly, currency, max_users, sort_order)
+         values ('plan_ssojoin', 'SSO join', 'ssojoin', 0, 0, 'EUR', 2, 90)
+         on conflict (id) do update set max_users = 2",
+    )
+    .execute(&master)
+    .await
+    .expect("plan");
+    sqlx::query("update workspaces set plan_id = 'plan_ssojoin' where id = $1")
+        .bind(WS)
+        .execute(&master)
+        .await
+        .expect("on the plan");
+    let sync = sync.with_member_limits(true);
+    weldid.record_event_with(SSO_SIGNED_IN, late, signed_in(WS));
+    weldid.record_event_with(SSO_SIGNED_IN, new, signed_in(WS));
+    let full = sync.run_feed().await.expect("full");
+    assert_eq!(full.failed, 0);
+    assert_eq!(members(&tenant, late).await, Vec::new());
+    assert_eq!(master_role(&master, late).await, None);
+    assert_eq!(members(&tenant, new).await.len(), 1);
+    sqlx::query("update plans set max_users = 3 where id = 'plan_ssojoin'")
+        .execute(&master)
+        .await
+        .expect("larger plan");
+    weldid.record_event_with(SSO_SIGNED_IN, late, signed_in(WS));
+    sync.run_feed().await.expect("room");
+    assert_eq!(members(&tenant, late).await.len(), 1);
+
+    sqlx::query("update workspaces set plan_id = null where id = $1")
+        .bind(WS)
+        .execute(&master)
+        .await
+        .expect("off the plan");
+    sqlx::query("delete from plans where id = 'plan_ssojoin'")
+        .execute(&master)
+        .await
+        .expect("clean plan");
 }

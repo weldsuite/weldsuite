@@ -4,7 +4,7 @@
 //!
 //! - `GET /my-apps`: the codes actively assigned to the caller.
 //! - `GET /installed-apps`: the workspace's active `workspace_installed_apps`
-//!   rows, whole.
+//!   rows, whole, without the apps its plan leaves out.
 //! - `GET /can-manage-apps`: whether the caller's member row is OWNER or
 //!   ADMIN; a failure reads as `false`, so the store still renders.
 //! - `POST /apps/:appCode/assign-all-members` (`general:update`, and the
@@ -18,15 +18,15 @@
 
 use std::sync::Arc;
 
-use axum::Router;
 use axum::extract::Path;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
+use axum::{Extension, Router};
 use sea_orm::sea_query::OnConflict;
 use sea_orm::{ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::json;
 use weldsuite_catalogs::permission_keys::{GENERAL_READ, GENERAL_UPDATE};
-use weldsuite_db::{PgPool, orm, utc_now};
+use weldsuite_db::{PgPool, Tenant, orm, utc_now};
 use weldsuite_kit::{ApiError, Data, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{user_app_assignments, workspace_installed_apps, workspace_members};
@@ -98,14 +98,17 @@ async fn my_apps(caller: Caller) -> Response {
 
 // ── GET /installed-apps ─────────────────────────────────────────────────────
 
-async fn installed_apps(caller: Caller) -> Response {
+async fn installed_apps(caller: Caller, Extension(tenant): Extension<Tenant>) -> Response {
     let rows = workspace_installed_apps::Entity::find()
         .filter(workspace_installed_apps::Column::IsActive.eq(true))
         .filter(workspace_installed_apps::Column::DeletedAt.is_null())
         .all(&orm(&caller.db))
         .await;
     match rows {
-        Ok(rows) => Data(rows).into_response(),
+        Ok(mut rows) => {
+            rows.retain(|row| !tenant.plan_excludes(&row.app_code));
+            Data(rows).into_response()
+        }
         Err(error) => PlatformError::internal("Failed to fetch installed apps", error).respond(),
     }
 }

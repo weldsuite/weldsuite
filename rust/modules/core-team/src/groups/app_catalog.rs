@@ -11,7 +11,8 @@
 //! - `GET /categories`, `GET /beta`.
 //! - `POST /:code/install`, `DELETE /:code/install`: OWNER/ADMIN of the
 //!   tenant `workspace_members` row. A partner-managed workspace installs only
-//!   what its licence lists; an app on request only installs once staff
+//!   what its licence lists, one whose plan lists its apps only those (403
+//!   `APP_NOT_IN_PLAN`); an app on request only installs once staff
 //!   approved the workspace.
 //! - `GET /:code/access-request`, `POST /:code/access-request`: the
 //!   workspace's request for an app on request only (WeldReach).
@@ -33,12 +34,12 @@ use http::StatusCode;
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::{Expr, IntoCondition, OnConflict};
 use sea_orm::{
-    ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType, QueryFilter,
+    ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType, QueryFilter, QueryOrder,
     QuerySelect, RelationDef,
 };
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::{StoreApp, app_store, store_app};
-use weldsuite_db::{PgPool, orm, utc_now};
+use weldsuite_db::{PgPool, includes_app, orm, plan_stated_apps, utc_now, workspace_plan_apps};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::validation::Format;
 use weldsuite_kit::validation::{Issues, Number, Presence, Text, query_values};
@@ -46,7 +47,7 @@ use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_ports::DynCache;
 use weldsuite_schema::master::{
-    partners, workspace_app_access as app_access, workspace_licences as licences, workspaces,
+    partners, plans, workspace_app_access as app_access, workspace_licences as licences, workspaces,
 };
 use weldsuite_schema::tenant::{
     workspace_installed_apps as installed, workspace_members as members,
@@ -139,6 +140,87 @@ async fn statuses_for(
     }
 }
 
+/// What the workspace's plan includes, for the store: its apps, and the plans
+/// on sale that name a way to the others.
+#[derive(Debug, Default)]
+struct PlanOffer {
+    /// The apps the workspace may use; `None` is every app.
+    apps: Option<Vec<String>>,
+    /// Only loaded when `apps` lists some, in the order they are shown.
+    plans: Vec<OfferedPlan>,
+}
+
+/// A plan on sale: `apps` is what it lists, `None` every app.
+#[derive(Debug)]
+struct OfferedPlan {
+    slug: String,
+    name: String,
+    apps: Option<Vec<String>>,
+}
+
+impl PlanOffer {
+    async fn load(master: &PgPool, workspace: &str) -> Result<Self, DbErr> {
+        let apps = workspace_plan_apps(master, workspace).await?;
+        if apps.is_none() {
+            return Ok(Self::default());
+        }
+        // Free is no longer offered (ADR BILL-020).
+        let rows: Vec<(String, String, Option<Value>)> = plans::Entity::find()
+            .select_only()
+            .columns([
+                plans::Column::Slug,
+                plans::Column::Name,
+                plans::Column::Features,
+            ])
+            .filter(plans::Column::IsActive.eq(true))
+            .filter(plans::Column::DeletedAt.is_null())
+            .filter(plans::Column::Slug.ne("free"))
+            .order_by_asc(plans::Column::SortOrder)
+            .into_tuple()
+            .all(&orm(master))
+            .await?;
+        let plans = rows
+            .into_iter()
+            .map(|(slug, name, features)| OfferedPlan {
+                slug,
+                name,
+                apps: features.as_ref().and_then(plan_stated_apps),
+            })
+            .collect();
+        Ok(Self { apps, plans })
+    }
+
+    fn includes(&self, code: &str) -> bool {
+        self.apps
+            .as_ref()
+            .is_none_or(|apps| includes_app(apps, code))
+    }
+
+    /// The first plan on sale that includes the app: `{ slug, name }`.
+    fn available_from(&self, code: &str) -> Value {
+        self.plans
+            .iter()
+            .find(|plan| {
+                plan.apps
+                    .as_ref()
+                    .is_none_or(|apps| includes_app(apps, code))
+            })
+            .map_or(
+                Value::Null,
+                |plan| json!({ "slug": plan.slug, "name": plan.name }),
+            )
+    }
+
+    /// `includedInPlan` on a catalog item, and `availableFrom` when not.
+    fn describe(&self, item: &mut Value, code: &str) {
+        let included = self.includes(code);
+        item["includedInPlan"] = json!(included);
+        if !included {
+            item["availableFrom"] = self.available_from(code);
+        }
+    }
+}
+
 /// `toCatalogItem`. The code stands in for the listing's id: the store is
 /// code, so a listing has no row.
 fn catalog_item(
@@ -206,15 +288,18 @@ async fn list(
             .await?
             .into_iter()
             .collect();
+        let offer = PlanOffer::load(&master, &caller.workspace_id).await?;
         let items = app_store()
             .iter()
             .map(|app| {
-                catalog_item(
+                let mut item = catalog_item(
                     app,
                     installed.contains(&app.code),
                     statuses.as_ref(),
                     query.as_deref(),
-                )
+                );
+                offer.describe(&mut item, &app.code);
+                item
             })
             .collect();
         Ok(Value::Array(items))
@@ -298,6 +383,9 @@ async fn detail(
             statuses.as_ref(),
             query.as_deref(),
         );
+        PlanOffer::load(&master, &caller.workspace_id)
+            .await?
+            .describe(&mut item, &app.code);
         item["installation"] = installation.unwrap_or(Value::Null);
         Ok(Some(item))
     }
@@ -405,6 +493,30 @@ async fn licence_refusal(
     }
 }
 
+/// 403 `APP_NOT_IN_PLAN` for an app the workspace's plan leaves out, with the
+/// plan that has it. Read fresh, so an upgrade counts at once.
+async fn plan_refusal(
+    master: &PgPool,
+    workspace: &str,
+    app_code: &str,
+) -> Result<Option<ApiError>, DbErr> {
+    let offer = PlanOffer::load(master, workspace).await?;
+    if offer.includes(app_code) {
+        return Ok(None);
+    }
+    Ok(Some(
+        ApiError::new(
+            StatusCode::FORBIDDEN,
+            "APP_NOT_IN_PLAN",
+            format!("This workspace's plan does not include {app_code}."),
+        )
+        .with_details(json!({
+            "app": app_code,
+            "availableFrom": offer.available_from(app_code),
+        })),
+    ))
+}
+
 /// `checkInstallAccess`: `Some(status)` when an app on request only is not
 /// approved for the workspace.
 async fn missing_access(
@@ -498,6 +610,11 @@ async fn install_app(
     let org = caller.org_id.as_deref();
     if let Some(refusal) = licence_refusal(&master, org, app_code).await? {
         return Ok(refusal);
+    }
+    if store_app(app_code).is_some()
+        && let Some(refusal) = plan_refusal(&master, &caller.workspace_id, app_code).await?
+    {
+        return Err(refusal.into());
     }
     if let Some(status) = missing_access(&master, org, app_code).await? {
         return Ok((
@@ -1087,6 +1204,40 @@ mod tests {
         assert_eq!(emit_code(None, "weldmail"), "mail");
         assert_eq!(emit_code(Some("codes=canonical"), "weldmail"), "weldmail");
         assert_eq!(emit_code(Some("codes=legacy"), "weldcrm"), "weldcrm");
+    }
+
+    #[test]
+    fn a_locked_app_names_the_first_plan_with_it() {
+        let list = |apps: &[&str]| Some(apps.iter().map(|app| (*app).to_owned()).collect());
+        let plan = |slug: &str, name: &str, apps: Option<Vec<String>>| OfferedPlan {
+            slug: slug.to_owned(),
+            name: name.to_owned(),
+            apps,
+        };
+        let offer = PlanOffer {
+            apps: list(&["weldmail"]),
+            plans: vec![
+                plan("starter", "Starter", list(&["weldmail"])),
+                plan("business", "Business", list(&["weldmail", "weldcrm"])),
+                plan("enterprise", "Enterprise", None),
+            ],
+        };
+        let described = |code: &str| {
+            let mut item = json!({});
+            offer.describe(&mut item, code);
+            item
+        };
+        assert_eq!(described("weldmail"), json!({ "includedInPlan": true }));
+        assert_eq!(
+            described("weldcrm"),
+            json!({
+                "includedInPlan": false,
+                "availableFrom": { "slug": "business", "name": "Business" },
+            })
+        );
+        assert_eq!(described("social")["availableFrom"]["slug"], "enterprise");
+        // A plan without a list has every app.
+        assert!(PlanOffer::default().includes("social"));
     }
 
     #[test]

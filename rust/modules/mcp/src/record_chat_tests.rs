@@ -83,6 +83,7 @@ fn member(permissions: &[&str]) -> McpSession {
         role: "member".to_owned(),
         client_id: None,
         licensed_apps: None,
+        plan_limited: false,
         read_only: false,
         read_only_reason: None,
     }

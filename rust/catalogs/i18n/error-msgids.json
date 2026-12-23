@@ -2433,6 +2433,7 @@
     "This workspace has no approved access to {0}.",
     "This workspace is billed by {0}. Contact them to change your subscription.",
     "This workspace is not licensed for {0}.",
+    "This workspace's plan does not include {0}.",
     "This zone is not managed by {0}.",
     "Token exchange failed: {0}",
     "Token refresh not supported for {0}",

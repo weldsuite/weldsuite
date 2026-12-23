@@ -82,6 +82,9 @@ struct WorkspaceScope {
     org: String,
     /// Why the workspace may only be read (`readOnlyReason`).
     read_only: Option<ReadOnlyReason>,
+    /// The workspace's plan leaves out WeldMerge; the other modules here are
+    /// on every plan.
+    without_merge: bool,
 }
 
 impl WorkspaceScope {
@@ -97,6 +100,7 @@ impl WorkspaceScope {
                 .read_only
                 .then(|| tenant.read_only_reason())
                 .flatten(),
+            without_merge: tenant.plan_excludes("weldmerge"),
         }
     }
 }
@@ -108,6 +112,7 @@ impl ModuleTools for AppModules {
                 id: workspace_id,
                 org: clerk_org_id,
                 read_only,
+                without_merge,
             } = self.workspace(call.workspace_id).await?;
             match call.module {
                 "sheets" => {
@@ -152,6 +157,9 @@ impl ModuleTools for AppModules {
                         &call.input,
                     )
                     .await
+                }
+                "merge" if without_merge => {
+                    Err("This workspace's plan does not include weldmerge.".to_owned())
                 }
                 "merge" => {
                     weldsuite_merge::agent_tool(
@@ -288,14 +296,28 @@ mod tests {
         ] {
             let scope = WorkspaceScope::of(
                 &tenant(WorkspaceRestrictions {
-                    licensed_apps: None,
                     read_only: true,
                     read_only_reason: Some(reason),
+                    ..WorkspaceRestrictions::default()
                 }),
                 "ws_1",
             );
             assert_eq!(scope.read_only, Some(reason));
         }
+    }
+
+    #[tokio::test]
+    async fn a_plan_without_weldmerge_keeps_its_tools_from_the_agent() {
+        let on = |apps: &[&str]| {
+            let restrictions = WorkspaceRestrictions {
+                licensed_apps: Some(apps.iter().map(|app| (*app).to_owned()).collect()),
+                plan_limited: true,
+                ..WorkspaceRestrictions::default()
+            };
+            WorkspaceScope::of(&tenant(restrictions), "ws_1").without_merge
+        };
+        assert!(on(&["weldmail"]));
+        assert!(!on(&["weldmail", "weldmerge"]));
     }
 
     #[tokio::test]

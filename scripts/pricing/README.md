@@ -11,10 +11,30 @@ no plan is now a new one that has yet to start its trial (ADR BILL-020), and
 the script would put it on Free.
 
 New workspaces on the hosted install no longer get Free. They start with a
-14-day trial of Starter or Business, and a card is required to start it
+14-day trial of Starter, Business or Business+, and a card is required to start it
 (`rust/modules/core-billing/src/trial.rs`). Workspaces already on Free keep
 it. Self-hosted installs without plan billing still put new workspaces on
 Free.
+
+## Run order — packages with their own apps (2026-12, EU)
+
+Starter, Business and Business+ each include a set of apps, as on the pricing
+page. A plan row lists them in `features.limits.apps`; a row without the key
+has every app (Free and Enterprise). An app outside the plan can't be
+installed and its API answers `403 APP_NOT_IN_PLAN`; its data stays. A
+workspace's exceptions are its approved rows in `workspace_app_access`.
+
+1. **Deploy the code.** No row lists apps yet, so nothing changes.
+2. **Let the workspaces on a paid plan keep what they have installed.** For
+   each one: `weldsuite admin access keep-installed <workspace> --reason
+   "Apps installed before the packages" --as <staff email>` (try `--dry-run`
+   first). Workspaces on Free need nothing until they pick a plan: the plan
+   change then names the apps that lock.
+3. **Run `2026-12-eu-plan-packages.sql`** against the EU master, after
+   `2026-12-eu-plan-limits.sql` and `2026-12-eu-analytics.sql` (command in
+   its header). It puts Business+ on sale when it commits.
+
+A running server picks the change up within 15 seconds.
 
 ## Run order — app analytics (2026-12, EU)
 

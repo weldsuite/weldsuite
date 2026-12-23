@@ -213,6 +213,7 @@ fn api_session(session: &McpSession) -> ApiSession {
         requests_per_minute: None,
         clerk_org_id: Some(session.clerk_org_id.clone()),
         licensed_apps: session.licensed_apps.clone(),
+        plan_limited: session.plan_limited,
         read_only: session.read_only,
         read_only_reason: session.read_only_reason.clone(),
         app_id: None,

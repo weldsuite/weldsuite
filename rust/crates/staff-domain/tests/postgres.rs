@@ -417,6 +417,57 @@ async fn staff_decide_access_with_an_audit_row_each() {
     f.clean_up().await;
 }
 
+/// `weldsuite admin access keep-installed`: every installed app is approved
+/// once, except one on request only.
+#[tokio::test]
+async fn a_workspace_keeps_its_installed_apps() {
+    let Some(f) = fixture().await else { return };
+    f.add_workspace("keep", None).await;
+    let actor = staff::writer(&f.master, &f.staff).await.expect("staff");
+    for app in ["welddesk", "weldreach"] {
+        sqlx::query(
+            "insert into workspace_installed_apps (id, app_code, is_active)
+             select $1, $2, true
+             where not exists (select 1 from workspace_installed_apps where app_code = $2)",
+        )
+        .bind(generate_id("wia"))
+        .bind(app)
+        .execute(&f.tenant)
+        .await
+        .expect("installed");
+    }
+    let tenants = Workspaces::new(
+        f.master.clone(),
+        Keyring::default(),
+        WorkspaceConfig::default(),
+    );
+    let effects = Effects {
+        tenants: Some(&tenants),
+        ..Effects::default()
+    };
+    let workspace = f.workspace("keep");
+    let keep = |dry_run| {
+        access::keep_installed(
+            &f.master,
+            &actor,
+            &workspace,
+            "Before plans",
+            dry_run,
+            effects,
+        )
+    };
+    assert!(!keep(true).await.expect("dry run").is_empty());
+    assert_eq!(f.status("keep", "welddesk").await, None);
+    assert!(!keep(false).await.expect("keep").is_empty());
+    assert_eq!(
+        f.status("keep", "welddesk").await.as_deref(),
+        Some("approved")
+    );
+    assert_eq!(f.status("keep", "weldreach").await, None);
+    assert!(keep(false).await.expect("again").is_empty());
+    f.clean_up().await;
+}
+
 #[tokio::test]
 async fn only_a_superadmin_changes_the_staff_list() {
     let Some(f) = fixture().await else { return };

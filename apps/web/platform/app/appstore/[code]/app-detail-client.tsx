@@ -43,6 +43,7 @@ import { useAppLicence } from '@/components/partner/use-app-licence';
 import { isNotLicensedError } from '@/lib/partner/api-errors';
 import { AppAccessControls } from '../app-access-controls';
 import { getConsolidatedCategory } from '../app-categories';
+import { isOutsidePlan, PlanLockNotice } from '../plan-lock';
 import { useAppAccessGate } from '../use-app-access-gate';
 import { AppGallery } from './app-gallery';
 
@@ -220,6 +221,10 @@ export function AppDetailClient({ app: initialApp, canManage = false, content, o
         </Button>
       </div>
     );
+  } else if (isOutsidePlan(app)) {
+    installControls = <PlanLockNotice app={app} canManage={canManage} buttonClassName={PRIMARY_BUTTON} />;
+    // Installed before the plan changed: it can still be taken off.
+    if (app.isInstalled && canManage) sidebarAction = installButton(true);
   } else if (needsAccess) {
     installControls = (
       <AppAccessControls
