@@ -69,7 +69,7 @@ export function visible(text: string): string {
   let out = '';
   for (const char of text) {
     const code = char.codePointAt(0) ?? 0;
-    out += changesReading(code) ? `\\u{${code.toString(16)}}` : char;
+    out += changesReading(code) ? String.raw`\u{${code.toString(16)}}` : char;
   }
   return out;
 }

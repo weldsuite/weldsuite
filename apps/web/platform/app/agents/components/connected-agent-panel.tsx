@@ -24,13 +24,13 @@ export function ConnectedAgentPanel({ agent }: Readonly<{ agent: AgentWithRuns }
     <div className="h-full overflow-y-auto">
       <div className="mx-auto w-full max-w-2xl space-y-6 px-4 py-8 sm:px-6">
         <section className="space-y-3 rounded-xl border bg-card p-4">
-          <p role="status" className="flex items-center gap-2 text-sm font-medium">
+          <output className="flex items-center gap-2 text-sm font-medium">
             <span
               aria-hidden
               className={cn('h-2 w-2 shrink-0 rounded-full', online ? 'bg-emerald-500' : 'bg-muted-foreground')}
             />
             {online ? onlineLabel : t.offline}
-          </p>
+          </output>
           {agent.status !== 'active' && <p className="text-sm text-muted-foreground">{t.paused}</p>}
           {own && !online && (
             <div className="space-y-1.5">

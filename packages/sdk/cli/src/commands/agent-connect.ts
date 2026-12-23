@@ -142,7 +142,7 @@ export async function run(args: ParsedArgs): Promise<void> {
       );
     };
     // A session belongs to the folder it was started in.
-    if (known && known.cwd === cwd) {
+    if (known?.cwd === cwd) {
       const result = await turn(known.sessionId, true);
       if (!result.sessionGone || signal.aborted) return result;
     }
