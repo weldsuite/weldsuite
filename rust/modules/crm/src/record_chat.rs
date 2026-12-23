@@ -257,6 +257,7 @@ mod tests {
             },
             chat_api,
             master: None,
+            lookup: crate::CompanyLookup::default(),
         }
     }
 

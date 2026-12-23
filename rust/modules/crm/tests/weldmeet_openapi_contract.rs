@@ -93,6 +93,7 @@ fn app(db: PgPool) -> Router {
         },
         chat_api: None,
         master: None,
+        lookup: weldsuite_crm::CompanyLookup::default(),
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

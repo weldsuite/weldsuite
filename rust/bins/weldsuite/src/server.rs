@@ -1487,6 +1487,7 @@ mod tests {
                 },
                 chat_api: binding,
                 master: None,
+                lookup: weldsuite_crm::CompanyLookup::default(),
             },
             &state.permissions,
         );
