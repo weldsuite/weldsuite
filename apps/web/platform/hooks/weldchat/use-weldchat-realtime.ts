@@ -126,7 +126,7 @@ export function useWeldChatUserEvents() {
           queryClient.invalidateQueries({ queryKey: weldchatKeys.dms() });
           // Read here or on another device: its Activity items are read too.
           if (event.data?.unreadCount === 0) {
-            queryClient.invalidateQueries({ queryKey: weldchatExtrasKeys.activity() });
+            void queryClient.invalidateQueries({ queryKey: weldchatExtrasKeys.activity() });
           }
           break;
       }

@@ -632,7 +632,7 @@ export function useMarkChannelAsRead() {
       queryClient.invalidateQueries({ queryKey: weldchatKeys.dms() });
       queryClient.invalidateQueries({ queryKey: weldchatKeys.readReceipts(channelId) });
       // The server read the channel's mentions and missed calls with it.
-      queryClient.invalidateQueries({ queryKey: weldchatExtrasKeys.activity() });
+      void queryClient.invalidateQueries({ queryKey: weldchatExtrasKeys.activity() });
       // Record chats have their own lists: clear the row's unread state now, and
       // let the group header counts catch up.
       if (isCachedRecordChat(queryClient, channelId)) {
@@ -656,7 +656,7 @@ export function useMarkThreadAsRead() {
       return client.post<unknown>(`/channels/${channelId}/read`, { threadParentMessageId: messageId });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: weldchatExtrasKeys.activity() });
+      void queryClient.invalidateQueries({ queryKey: weldchatExtrasKeys.activity() });
     },
   });
 }
