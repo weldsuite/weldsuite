@@ -1162,7 +1162,9 @@ impl<'a> Live<'a> {
             return refuse("the number is not E.164").await;
         };
         // The destination's rate and a minute of it in the wallet, as
-        // `POST /api/calls` asks before it dials.
+        // `POST /api/calls` asks before it dials; the leg lasts as long as the
+        // wallet covers.
+        let mut max_duration_secs = MAX_DURATION_SECS;
         if let Some(master) = self.ctx.master(self.state) {
             match credits::destination_rate(&master, &to)
                 .await
@@ -1170,12 +1172,14 @@ impl<'a> Live<'a> {
             {
                 Rate::PerMinute(rate) => {
                     let required = credits::cost_of(rate, 60);
-                    let (available, _) = credits::check(&master, &self.workspace_id, required)
-                        .await
-                        .map_err(|error| error.to_string())?;
+                    let (available, balance) =
+                        credits::check(&master, &self.workspace_id, required)
+                            .await
+                            .map_err(|error| error.to_string())?;
                     if required > 0 && !available {
                         return refuse("not enough credits").await;
                     }
+                    max_duration_secs = credits::covered_secs(balance, rate, MAX_DURATION_SECS);
                 }
                 Rate::Blocked => return refuse("the destination is blocked").await,
             }
@@ -1200,7 +1204,7 @@ impl<'a> Live<'a> {
             ]
             .into(),
             ringing_timeout_secs: RINGING_TIMEOUT_SECS,
-            max_duration_secs: MAX_DURATION_SECS,
+            max_duration_secs,
             dialtone: true,
         };
         if let Err(error) = self.media.rooms.dial(&dial).await {

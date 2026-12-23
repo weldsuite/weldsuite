@@ -15,7 +15,7 @@ use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::json;
 use weldsuite_catalogs::entity_events::CALL_UPDATED;
 use weldsuite_db::{PgPool, orm, utc_now};
-use weldsuite_kit::{ApiError, Created, Data};
+use weldsuite_kit::{ApiError, Created, CreditShortfall, Data};
 use weldsuite_ports::call_rooms::{CallMedia, CallParticipant, NewCallRoom, SipDial};
 use weldsuite_schema::tenant::{voip_calls, voip_phone_numbers};
 
@@ -345,9 +345,74 @@ async fn find_call(
     found.one(&orm(&caller.db)).await
 }
 
+/// How long the call may last: what the wallet covers at the destination's
+/// rate, at most [`MAX_DURATION_SECS`] (ADR CALL-014). The media server ends
+/// the line then, so a call never runs on minutes nobody can pay. `Err` when
+/// the wallet no longer covers a minute.
+#[allow(clippy::result_large_err, reason = "the Err is the response to send")]
+async fn longest(state: &CallState, caller: &Caller, to: &str) -> Result<u32, Response> {
+    let Some((master, workspace)) = crate::calls::metering(caller, state).await else {
+        return Ok(MAX_DURATION_SECS);
+    };
+    let failed = |error: DbErr| internal(&error, "Failed to dial call");
+    let Rate::PerMinute(rate) = credits::destination_rate(&master, to)
+        .await
+        .map_err(failed)?
+    else {
+        // Switched off since the call was made.
+        return Err(cannot_dial());
+    };
+    let required = credits::cost_of(rate, 60);
+    let (_, balance) = credits::check(&master, &workspace, required)
+        .await
+        .map_err(failed)?;
+    let secs = credits::covered_secs(balance, rate, MAX_DURATION_SECS);
+    if secs == 0 {
+        #[allow(clippy::cast_precision_loss)]
+        return Err(ApiError::insufficient_credits(Some(CreditShortfall {
+            current_balance: Some(balance as f64),
+            required: Some(required as f64),
+            shortfall: Some((required - balance) as f64),
+        }))
+        .into_response());
+    }
+    Ok(secs)
+}
+
+/// The line is ringing: the ids always; the status only while nothing newer
+/// has been heard (the line may answer before this write).
+async fn mark_ringing(
+    tenant: &PgPool,
+    id: &str,
+    room: &str,
+    sip_call_id: String,
+    participant_id: String,
+) -> Result<(), DbErr> {
+    let db = orm(tenant);
+    voip_calls::Entity::update_many()
+        .col_expr(voip_calls::Column::ProviderCallId, Expr::value(sip_call_id))
+        .col_expr(
+            voip_calls::Column::ProviderLegId,
+            Expr::value(participant_id),
+        )
+        .col_expr(voip_calls::Column::ProviderSessionId, Expr::value(room))
+        .col_expr(voip_calls::Column::UpdatedAt, Expr::value(utc_now()))
+        .filter(voip_calls::Column::Id.eq(id))
+        .exec(&db)
+        .await?;
+    voip_calls::Entity::update_many()
+        .col_expr(voip_calls::Column::Status, Expr::value("ringing"))
+        .filter(voip_calls::Column::Id.eq(id))
+        .filter(voip_calls::Column::Status.eq("dialing"))
+        .exec(&db)
+        .await?;
+    Ok(())
+}
+
 /// `POST /api/calls/:id/dial`: the server dials the call's number into its
 /// room. Only the call's own user, only from `initiated` (a second request,
-/// or a double click, is a 409).
+/// or a double click, is a 409). `maxDurationSecs` in the answer is when the
+/// line ends by itself.
 pub(crate) async fn dial(
     State(state): State<CallState>,
     caller: Caller,
@@ -366,6 +431,10 @@ pub(crate) async fn dial(
     }
     let Some(room) = room_name(&caller.workspace_id, &id) else {
         return internal(&"ids not fit for a room name", "Failed to dial call");
+    };
+    let max_duration_secs = match longest(&state, &caller, &call.to_number).await {
+        Ok(secs) => secs,
+        Err(response) => return response,
     };
     let db = orm(&caller.db);
     // One request wins the move to `dialing`; the others find it taken.
@@ -390,36 +459,19 @@ pub(crate) async fn dial(
         name: call.to_number.clone(),
         attributes: [("weldsuite.callId".to_owned(), id.clone())].into(),
         ringing_timeout_secs: RINGING_TIMEOUT_SECS,
-        max_duration_secs: MAX_DURATION_SECS,
+        max_duration_secs,
         dialtone: true,
     };
     match media.rooms.dial(&request).await {
         Ok(placed) => {
-            // The ids always; the status only while nothing newer has been
-            // heard (the line may answer before this write).
-            if let Err(error) = voip_calls::Entity::update_many()
-                .col_expr(
-                    voip_calls::Column::ProviderCallId,
-                    Expr::value(placed.sip_call_id),
-                )
-                .col_expr(
-                    voip_calls::Column::ProviderLegId,
-                    Expr::value(placed.participant_id),
-                )
-                .col_expr(voip_calls::Column::ProviderSessionId, Expr::value(&room))
-                .col_expr(voip_calls::Column::UpdatedAt, Expr::value(utc_now()))
-                .filter(voip_calls::Column::Id.eq(&id))
-                .exec(&db)
-                .await
-            {
-                return internal(&error, "Failed to update call");
-            }
-            if let Err(error) = voip_calls::Entity::update_many()
-                .col_expr(voip_calls::Column::Status, Expr::value("ringing"))
-                .filter(voip_calls::Column::Id.eq(&id))
-                .filter(voip_calls::Column::Status.eq("dialing"))
-                .exec(&db)
-                .await
+            if let Err(error) = mark_ringing(
+                &caller.db,
+                &id,
+                &room,
+                placed.sip_call_id,
+                placed.participant_id,
+            )
+            .await
             {
                 return internal(&error, "Failed to update call");
             }
@@ -435,7 +487,13 @@ pub(crate) async fn dial(
                 &id,
                 &json!({ "id": id, "status": "ringing", "isRecorded": recorded }),
             );
-            Data(json!({ "id": id, "status": "ringing", "isRecorded": recorded })).into_response()
+            Data(json!({
+                "id": id,
+                "status": "ringing",
+                "isRecorded": recorded,
+                "maxDurationSecs": max_duration_secs,
+            }))
+            .into_response()
         }
         Err(error) => {
             tracing::error!(%error, call = id, "[call-api/calls] dialling through the media server failed");

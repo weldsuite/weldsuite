@@ -2520,10 +2520,11 @@ cron:
       enabled: false
       schedule: "5 * * * *"
       activeDeadlineSeconds: 3000
-    # The monthly fee of bought phone numbers (ADR CALL-012): charged from the
-    # bought tokens, a number they don't cover paused, and a reminder to the
-    # billing owners in the last days of the month. Hourly; master database
-    # only. Enable it with config.telephony.didww.
+    # The monthly fee of the phone numbers the plan's charge doesn't pay (ADR
+    # CALL-014; billing-renewals charges the others): charged from the bought
+    # credits, a number they don't cover paused, and a reminder to the billing
+    # owners in the last days of the month. Hourly; master database only.
+    # Enable it with config.telephony.didww.
     phone-number-renewals:
       enabled: false
       schedule: "10 * * * *"

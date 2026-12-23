@@ -7,6 +7,9 @@ export const serverStrings = {
   date: '{d} {month} {y}',
   inboxes: 'WeldReach inboxes',
   inboxRestOfMonth: 'WeldReach inbox, rest of the month',
+  phoneNumber: 'Phone number {number}',
+  phoneNumberRestOfMonth: 'Phone number {number}, rest of the month',
+  phoneNumberSetup: 'Phone number {number}, one-time setup',
   /** A WeldHost domain on its invoice (ADR HOST-009). */
   domain: {
     registration: 'Domain registration: {domain} (1 year)',

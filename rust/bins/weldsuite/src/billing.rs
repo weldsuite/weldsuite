@@ -20,15 +20,15 @@ use sea_orm::prelude::BigDecimal;
 use sea_orm::sea_query::{Expr, Func, NullOrdering, Order};
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use serde_json::{Value, json};
-use time::OffsetDateTime;
+use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
     BillingState, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice, Language, Line,
-    LineKind, TopUpRequest, Treatment, TrialMail, TrialMailKind, UsageMail, WEBHOOK_PATH,
-    WalletMail, WalletMailKind,
+    LineKind, NumberAdded, NumberCharge, NumberPayer, TopUpRequest, Treatment, TrialMail,
+    TrialMailKind, UsageMail, WEBHOOK_PATH, WalletMail, WalletMailKind,
 };
 use weldsuite_core_platform::{TopUpBilling, TopUpPrice, TopUpQuote};
-use weldsuite_db::{Keyring, OrmConn, PgPool, Workspaces, orm, orm_error};
+use weldsuite_db::{Keyring, OrmConn, PgPool, Workspaces, orm, orm_error, utc_timestamp};
 use weldsuite_emails::billing::{
     Dunning, DunningKind, Invoice, InvoiceVat, Trial, TrialKind, Usage, Wallet, WalletKind,
     dunning, invoice, trial, usage, usage_meter_name, wallet,
@@ -561,6 +561,109 @@ impl weldsuite_reach::InboxBilling for ReachInboxBilling {
             .map(|_| ())
             .map_err(reach_error)
         })
+    }
+}
+
+/// WeldCall's bought numbers on the plan's Mollie charge (ADR CALL-014), over
+/// core-billing.
+pub(crate) fn phone_number_billing(
+    billing: BillingState,
+) -> Arc<dyn weldsuite_call::NumberBilling> {
+    Arc::new(PhoneNumberBilling { billing })
+}
+
+struct PhoneNumberBilling {
+    billing: BillingState,
+}
+
+impl weldsuite_call::NumberBilling for PhoneNumberBilling {
+    fn quote<'a>(
+        &'a self,
+        workspace_id: &'a str,
+        monthly: i64,
+        setup: i64,
+    ) -> BoxFuture<'a, Result<weldsuite_call::NumberQuote, ApiError>> {
+        Box::pin(async move {
+            let now = OffsetDateTime::now_utc();
+            let billing = weldsuite_core_billing::number_billing(&self.billing, workspace_id, now)
+                .await
+                .map_err(number_error)?;
+            Ok(weldsuite_call::NumberQuote {
+                payer: match billing.payer {
+                    NumberPayer::Plan => weldsuite_call::NumberPayer::Plan,
+                    NumberPayer::Credits => weldsuite_call::NumberPayer::Credits,
+                    NumberPayer::PlanRequired => weldsuite_call::NumberPayer::PlanRequired,
+                },
+                first_charge: billing.first_charge(monthly, setup, now),
+                renews_at: billing.month.map(|(_, end)| utc_timestamp(end)),
+                has_payment_method: billing.has_payment_method,
+                past_due: billing.past_due,
+            })
+        })
+    }
+
+    fn charge<'a>(
+        &'a self,
+        number: weldsuite_call::NumberPurchase<'a>,
+    ) -> BoxFuture<'a, Result<bool, ApiError>> {
+        Box::pin(async move {
+            let charge = weldsuite_core_billing::charge_number_added(
+                &self.billing,
+                &NumberAdded {
+                    workspace_id: number.workspace_id,
+                    user_id: Some(number.user_id),
+                    number_id: number.number_id,
+                    name: number.name,
+                    monthly: number.monthly,
+                    setup: number.setup,
+                },
+                OffsetDateTime::now_utc(),
+            )
+            .await
+            .map_err(number_error)?;
+            Ok(matches!(charge, NumberCharge::Charged { .. }))
+        })
+    }
+
+    fn delivered<'a>(
+        &'a self,
+        workspace_id: &'a str,
+        number_id: &'a str,
+    ) -> BoxFuture<'a, Result<Option<PrimitiveDateTime>, String>> {
+        Box::pin(async move {
+            weldsuite_core_billing::number_delivered(&self.billing, workspace_id, number_id)
+                .await
+                .map(|until| until.map(utc_timestamp))
+                .map_err(|error| format!("{error:?}"))
+        })
+    }
+
+    fn refund<'a>(
+        &'a self,
+        workspace_id: &'a str,
+        number_id: &'a str,
+    ) -> BoxFuture<'a, Result<bool, String>> {
+        Box::pin(async move {
+            weldsuite_core_billing::refund_number(&self.billing, workspace_id, number_id)
+                .await
+                .map_err(|error| format!("{error:?}"))
+        })
+    }
+}
+
+/// A billing refusal as the number routes answer it.
+fn number_error(error: BillingError) -> ApiError {
+    match error {
+        BillingError::Api(error) => error,
+        BillingError::Internal(message, cause) => {
+            tracing::error!(cause, "billing: {message}");
+            ApiError::internal()
+        }
+        BillingError::Database(error) => {
+            tracing::error!(%error, "billing: database error billing a phone number");
+            ApiError::internal()
+        }
+        BillingError::Response(_) => ApiError::internal(),
     }
 }
 

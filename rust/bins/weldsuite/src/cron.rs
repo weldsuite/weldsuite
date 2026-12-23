@@ -753,7 +753,8 @@ async fn billing_renewals(config: Config) -> Result<(), Box<dyn std::error::Erro
     Ok(())
 }
 
-/// `phone-number-renewals`: the month of every bought phone number from the
+/// `phone-number-renewals`: the month of every bought phone number the plan's
+/// charge doesn't pay (ADR CALL-014; `billing-renewals` bills those) from the
 /// bought tokens (`weldsuite_call::renewals`), and, in the last days of a
 /// month, the billing owners of the workspaces whose tokens won't cover the
 /// next one. Master database only; reminders need plan billing's mailer.
@@ -761,11 +762,23 @@ async fn phone_number_renewals(config: Config) -> Result<(), Box<dyn std::error:
     let master =
         weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
     let now = weldsuite_db::utc_now();
-    let report = weldsuite_call::renewals::charge_due(&master, now).await?;
-    let reminders = weldsuite_call::renewals::reminders_due(&master, now).await?;
-    let mut reminded = 0_u32;
     let settings =
         weldsuite_core_billing::BillingSettings::from_lookup(&|name| std::env::var(name).ok())?;
+    let (plans, billed) = (master.clone(), settings.is_some());
+    let plan_pays = move |reference: String| -> weldsuite_ports::BoxFuture<'static, _> {
+        let plans = plans.clone();
+        Box::pin(async move {
+            if !billed {
+                return Ok(false);
+            }
+            weldsuite_core_billing::plan_pays_numbers(&plans, &reference, now.assume_utc())
+                .await
+                .map_err(|error| error.to_string())
+        })
+    };
+    let report = weldsuite_call::renewals::charge_due(&master, now, &plan_pays).await?;
+    let reminders = weldsuite_call::renewals::reminders_due(&master, now, &plan_pays).await?;
+    let mut reminded = 0_u32;
     if let (Some(settings), false) = (settings, reminders.is_empty()) {
         let workspaces = Arc::new(Workspaces::new(
             master.clone(),

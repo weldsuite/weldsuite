@@ -1,9 +1,11 @@
+import type { AnchorHTMLAttributes } from 'react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type {
   AvailableDid,
   CoverageCity,
+  NumberBilling,
   NumberGroup,
   NumberSearchResult,
 } from '@weldsuite/app-api-client/schemas/phone-number-registration';
@@ -11,6 +13,13 @@ import { en } from '@weldsuite/i18n/locales/en';
 
 const AMSTERDAM: CoverageCity = { id: 'c1', name: 'Amsterdam', areaId: 'a1', areaName: 'Amsterdam' };
 
+vi.mock('@/lib/router', () => ({
+  Link: ({ href, children, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock('@/lib/i18n', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/i18n')>()),
   getLocale: () => 'en',
@@ -41,7 +50,7 @@ vi.mock('./city-picker', () => ({
   ),
 }));
 
-import { NumberStep, numberTypeText, tokensText, type NumberStepProps } from './number-step';
+import { NumberStep, numberTypeText, type NumberStepProps } from './number-step';
 
 const t = en.settings.phoneNumbers.newNumber;
 
@@ -87,6 +96,7 @@ function props(overrides: Partial<NumberStepProps> = {}): NumberStepProps {
     isReserving: false,
     reserveFailed: false,
     reservation: null,
+    canManageBilling: true,
     ...overrides,
   };
 }
@@ -105,15 +115,6 @@ describe('number step helpers', () => {
     expect(numberTypeText('national', t)).toBe('National');
     expect(numberTypeText('mobile', t)).toBe('Mobile');
     expect(numberTypeText('toll_free', t)).toBe('Toll-free');
-  });
-
-  it('writes tokens with the unit in the right number', () => {
-    expect(tokensText(1, t)).toBe('1 token');
-    expect(tokensText(250, t)).toBe('250 tokens');
-  });
-
-  it('groups the digits of a large count', () => {
-    expect(tokensText(1250, t)).toBe('1,250 tokens');
   });
 });
 
@@ -320,5 +321,42 @@ describe('NumberStep', () => {
       />,
     );
     expect(screen.getByText(t.search.reserveFailed)).toBeInTheDocument();
+  });
+
+  describe('on the plan’s bill', () => {
+    const billing: NumberBilling = {
+      payer: 'plan',
+      hasPaymentMethod: true,
+      pastDue: false,
+      renewsAt: '2027-01-14T10:00:00.000Z',
+    };
+    const result = { groups: [group()], numbers: [], canPickNumber: false };
+
+    it('prices the groups in euros before VAT, for the rest of the plan’s month', () => {
+      render(<NumberStep {...props({ result: { ...result, billing } })} />);
+      expect(screen.getByText('€2.50')).toBeInTheDocument();
+      expect(screen.getByText('€0.01')).toBeInTheDocument();
+      expect(screen.getByText(t.search.firstChargeHintPlan)).toBeInTheDocument();
+      expect(screen.getByText(t.search.pricesPlan)).toBeInTheDocument();
+      expect(screen.queryByText(t.billing.planRequiredTitle)).not.toBeInTheDocument();
+    });
+
+    it('says a paid plan is needed before anyone registers for a number', () => {
+      render(<NumberStep {...props({ result: { ...result, billing: { ...billing, payer: 'plan_required' } } })} />);
+      expect(screen.getByText(t.billing.planRequiredTitle)).toBeInTheDocument();
+      expect(screen.getByText(t.search.firstChargeHintFirstMonth)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /^Open billing/ })).toHaveAttribute('href', '/settings/billing');
+    });
+
+    it('sends a person without billing access to an admin instead', () => {
+      render(
+        <NumberStep
+          {...props({ result: { ...result, billing: { ...billing, pastDue: true } }, canManageBilling: false })}
+        />,
+      );
+      expect(screen.getByText(t.billing.paymentOutstandingTitle)).toBeInTheDocument();
+      expect(screen.getByText(t.billing.askAdmin, { exact: false })).toBeInTheDocument();
+      expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    });
   });
 });

@@ -271,20 +271,20 @@ describe('PhoneNumberSettingsClient', () => {
     it('shows the monthly price and the next charge date, read in UTC', () => {
       renderClient([phone({ monthlyPriceTokens: 250, paidUntil: '2027-01-01T00:00:00Z' })]);
       const row = rowFor('+31 20 123 4567');
-      expect(within(row).getByText('250 tokens a month')).toBeInTheDocument();
+      expect(within(row).getByText('€2.50 a month')).toBeInTheDocument();
       expect(within(row).getByText('Next charge on Jan 1, 2027')).toBeInTheDocument();
     });
 
-    it('uses the singular for a price of one token and leaves out the date when there is none', () => {
+    it('writes a price of a cent and leaves out the date when there is none', () => {
       renderClient([phone({ monthlyPriceTokens: 1, paidUntil: null })]);
       const row = rowFor('+31 20 123 4567');
-      expect(within(row).getByText('1 token a month')).toBeInTheDocument();
+      expect(within(row).getByText('€0.01 a month')).toBeInTheDocument();
       expect(within(row).queryByText(/Next charge on/)).not.toBeInTheDocument();
     });
 
     it('groups the digits of a large monthly price', () => {
       renderClient([phone({ monthlyPriceTokens: 1200, paidUntil: null })]);
-      expect(within(rowFor('+31 20 123 4567')).getByText('1,200 tokens a month')).toBeInTheDocument();
+      expect(within(rowFor('+31 20 123 4567')).getByText('€12.00 a month')).toBeInTheDocument();
     });
 
     it('shows a dash for a number without a price', () => {

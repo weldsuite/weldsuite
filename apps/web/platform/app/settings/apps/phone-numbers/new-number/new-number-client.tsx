@@ -24,7 +24,13 @@ import { getTranslations } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
-import { useBuyCredits, useCreditsBalance } from '@/hooks/queries/use-billing-queries';
+import {
+  useAutoTopUp,
+  useBuyCredits,
+  useCreditsBalance,
+  useUpdateAutoTopUp,
+} from '@/hooks/queries/use-billing-queries';
+import { useBillingDetailsGate } from '@/hooks/use-billing-details-gate';
 import {
   isNumberTaken,
   isOrderingUnavailable,
@@ -35,8 +41,16 @@ import {
   useReserveNumber,
   useSearchNumbers,
 } from '@/hooks/queries/use-phone-number-registration-queries';
+import { billingDetailsFromSettings, type WorkspaceBillingSettings } from '@/app/settings/billing/billing-details';
+import { BillingDetailsDialog } from '@/app/settings/billing/billing-details-dialog';
 import { BuyCreditsDialog } from '@/app/settings/billing/buy-credits-dialog';
 import { useCreditCheckoutReturn } from '@/app/settings/billing/credit-checkout-return';
+import {
+  CREDITS_PAY,
+  canOfferAutoTopUp,
+  parseBillingProblem,
+  type NumberBillingProblem,
+} from '@/lib/telephony/number-billing';
 import {
   buildSteps,
   needsCity,
@@ -121,6 +135,13 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
   const buyMutation = useBuyNumber();
   const buyCredits = useBuyCredits();
   const { data: balanceData } = useCreditsBalance();
+  const { data: autoTopUp } = useAutoTopUp(canTopUp);
+  const updateAutoTopUp = useUpdateAutoTopUp();
+  const billingDetails = useMemo(
+    () => billingDetailsFromSettings(workspaceSettings?.data as WorkspaceBillingSettings | null | undefined),
+    [workspaceSettings],
+  );
+  const detailsGate = useBillingDetailsGate(t.confirm.billingDetailsNeeded);
   useCreditCheckoutReturn(i18n.settings.billing.creditsWallet);
 
   // A purchase saved before a top-up is picked up once, after coming back from its checkout.
@@ -143,8 +164,10 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
   const [confirmValues, setConfirmValues] = useState<ConfirmValues>({
     serviceDescription: restored?.serviceDescription ?? '',
     displayName: restored?.displayName ?? '',
+    autoTopUp: false,
   });
   const [insufficient, setInsufficient] = useState<InsufficientTokensDetails | null>(null);
+  const [refusal, setRefusal] = useState<NumberBillingProblem | null>(null);
   const [topUpOpen, setTopUpOpen] = useState(false);
   const [searchFailed, setSearchFailed] = useState(false);
   const [reserveFailed, setReserveFailed] = useState(false);
@@ -187,9 +210,12 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
     attention: id !== 'number' && id !== 'confirm' && Boolean(grouped[id]?.length),
   }));
 
-  const boughtTokens = useMemo(() => {
+  const { credits, boughtTokens } = useMemo(() => {
     const parsed = creditBalanceSchema.partial().safeParse((balanceData as { data?: unknown } | undefined)?.data);
-    return parsed.success ? (parsed.data.boughtTokens ?? null) : null;
+    return {
+      credits: parsed.data?.currentBalance ?? null,
+      boughtTokens: parsed.data?.boughtTokens ?? null,
+    };
   }, [balanceData]);
 
   const resetPurchase = () => {
@@ -199,6 +225,7 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
     setCheck(null);
     setProblems([]);
     setInsufficient(null);
+    setRefusal(null);
   };
 
   const handleCountryChange = (next: string) => {
@@ -241,6 +268,7 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
     setReservation(null);
     setProblems([]);
     setInsufficient(null);
+    setRefusal(null);
   };
 
   const handlePick = (number: AvailableDid) => {
@@ -323,7 +351,14 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
     return held.reservationId;
   };
 
-  const handleBuyError = (error: unknown) => {
+  const handleBuyError = (error: unknown, retry: () => void) => {
+    // The charge is invoiced, so it waits for complete billing details, then goes on.
+    if (detailsGate.intercept(error, retry)) return;
+    const refused = parseBillingProblem(error);
+    if (refused) {
+      setRefusal(refused);
+      return;
+    }
     const short = parseInsufficientTokens(error);
     if (short) {
       setInsufficient(short);
@@ -354,9 +389,20 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
     toast.error(t.confirm.buyFailed);
   };
 
+  /** The number is ordered whatever comes of this: a failed switch only says so. */
+  const turnOnAutoTopUp = async () => {
+    if (!canOfferAutoTopUp(autoTopUp)) return;
+    try {
+      await updateAutoTopUp.mutateAsync({ enabled: true, threshold: autoTopUp.threshold, amount: autoTopUp.amount });
+    } catch {
+      toast.error(i18n.settings.billing.creditsWallet.autoTopUp.saveFailed);
+    }
+  };
+
   const handlePay = async (values: ConfirmValues) => {
     if (!group) return;
     setInsufficient(null);
+    setRefusal(null);
     try {
       const reservationId = await currentReservationId();
       const bought = await buyMutation.mutateAsync(
@@ -372,9 +418,10 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
       );
       clearDraft();
       toast.success(orderedMessage(bought.status, t.confirm));
+      if (values.autoTopUp) await turnOnAutoTopUp();
       router.push('/settings/apps/phone-numbers');
     } catch (error) {
-      handleBuyError(error);
+      handleBuyError(error, () => void handlePay(values));
     }
   };
 
@@ -405,6 +452,7 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
             isReserving={reserveMutation.isPending}
             reserveFailed={reserveFailed}
             reservation={reservation}
+            canManageBilling={canTopUp}
           />
         );
       case 'confirm':
@@ -417,11 +465,15 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
             serviceDescriptionRequired={requirement?.serviceDescriptionRequired ?? false}
             values={confirmValues}
             onValuesChange={setConfirmValues}
+            billing={result?.billing ?? CREDITS_PAY}
+            refusal={refusal}
+            credits={credits}
             boughtTokens={boughtTokens}
+            autoTopUp={canOfferAutoTopUp(autoTopUp) ? autoTopUp : null}
             canTopUp={canTopUp}
             onTopUp={() => setTopUpOpen(true)}
             insufficient={insufficient}
-            isPaying={buyMutation.isPending || reserveMutation.isPending}
+            isPaying={buyMutation.isPending || reserveMutation.isPending || updateAutoTopUp.isPending}
             canPay={canManage}
             onPay={(values) => void handlePay(values)}
           />
@@ -526,6 +578,7 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
         pending={buyCredits.isPending}
         onBuy={(amount) => void handleTopUp(amount)}
       />
+      <BillingDetailsDialog {...detailsGate.dialogProps} details={billingDetails} />
     </div>
   );
 }

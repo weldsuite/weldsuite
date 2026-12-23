@@ -3,6 +3,7 @@ import { Check, ChevronsUpDown, Loader2, Search, ShieldCheck } from 'lucide-reac
 import type {
   AvailableDid,
   CoverageCity,
+  NumberBilling,
   NumberGroup,
   NumberReservation,
   NumberSearchResult,
@@ -22,7 +23,9 @@ import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { CREDITS_PAY, billingProblem, priceText } from '@/lib/telephony/number-billing';
 import { needsCity, numberTypesForCountry, toE164 } from '@/lib/telephony/registration';
+import { BillingProblemBanner } from './billing-problem-banner';
 import { CityPicker } from './city-picker';
 import { COUNTRIES } from './countries';
 
@@ -39,12 +42,16 @@ export function numberTypeText(type: PhoneNumberType, t: Strings): string {
   return t.search.types[TYPE_LABEL_KEY[type]];
 }
 
-/** Tokens, with the unit in the right number and the count grouped ("1 token", "1,250 tokens"). */
-export function tokensText(count: number, t: Strings): string {
-  const locale = getLocale();
-  // Not `plural()`: it fills in {count} unformatted, so the grouping would never show.
-  const template = new Intl.PluralRules(locale).select(count) === 'one' ? t.tokensOne : t.tokensOther;
-  return template.replace('{count}', new Intl.NumberFormat(locale).format(count));
+/** What the charge now covers: the rest of the month of whoever pays it. */
+function firstChargeHint(billing: NumberBilling, t: Strings): string {
+  switch (billing.payer) {
+    case 'plan':
+      return t.search.firstChargeHintPlan;
+    case 'plan_required':
+      return t.search.firstChargeHintFirstMonth;
+    default:
+      return t.search.firstChargeHint;
+  }
 }
 
 function needsText(group: NumberGroup, t: Strings): string {
@@ -65,12 +72,13 @@ function groupTitle(group: NumberGroup, t: Strings): string {
 
 interface GroupCardProps {
   group: NumberGroup;
+  billing: NumberBilling;
   selected: boolean;
   onSelect: () => void;
   t: Strings;
 }
 
-function GroupCard({ group, selected, onSelect, t }: Readonly<GroupCardProps>) {
+function GroupCard({ group, billing, selected, onSelect, t }: Readonly<GroupCardProps>) {
   const needsRegistration = group.registration !== 'none';
   return (
     <div
@@ -93,12 +101,12 @@ function GroupCard({ group, selected, onSelect, t }: Readonly<GroupCardProps>) {
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div>
           <dt className="text-xs text-muted-foreground">{t.search.monthly}</dt>
-          <dd className="font-medium">{tokensText(group.monthlyPriceTokens, t)}</dd>
+          <dd className="font-medium">{priceText(group.monthlyPriceTokens, billing, t)}</dd>
         </div>
         <div>
           <dt className="text-xs text-muted-foreground">{t.search.firstCharge}</dt>
-          <dd className="font-medium">{tokensText(group.firstChargeTokens, t)}</dd>
-          <dd className="text-xs text-muted-foreground">{t.search.firstChargeHint}</dd>
+          <dd className="font-medium">{priceText(group.firstChargeTokens, billing, t)}</dd>
+          <dd className="text-xs text-muted-foreground">{firstChargeHint(billing, t)}</dd>
         </div>
       </dl>
 
@@ -177,9 +185,15 @@ function CountryPicker({ country, onCountryChange }: Readonly<{ country: string;
 /** The groups the search found, each with its price and what it needs. */
 function GroupList({
   groups,
+  billing,
   selectedGroup,
   onSelectGroup,
-}: Readonly<{ groups: readonly NumberGroup[]; selectedGroup: NumberGroup | null; onSelectGroup: (group: NumberGroup) => void }>) {
+}: Readonly<{
+  groups: readonly NumberGroup[];
+  billing: NumberBilling;
+  selectedGroup: NumberGroup | null;
+  onSelectGroup: (group: NumberGroup) => void;
+}>) {
   const t = getTranslations('settings').phoneNumbers.newNumber;
   if (groups.length === 0) return <EmptyText>{t.search.noGroups}</EmptyText>;
   return (
@@ -190,12 +204,14 @@ function GroupList({
           <GroupCard
             key={group.id}
             group={group}
+            billing={billing}
             selected={selectedGroup?.id === group.id}
             onSelect={() => onSelectGroup(group)}
             t={t}
           />
         ))}
       </div>
+      {billing.payer === 'credits' ? null : <p className="text-xs text-muted-foreground">{t.search.pricesPlan}</p>}
     </section>
   );
 }
@@ -295,6 +311,8 @@ export interface NumberStepProps {
   isReserving: boolean;
   reserveFailed: boolean;
   reservation: NumberReservation | null;
+  /** The person may see to the bill (billing:manage). */
+  canManageBilling: boolean;
 }
 
 /** Step: country, number type and city, the groups found with their price and what they need, and the number to pick. */
@@ -316,6 +334,7 @@ export function NumberStep({
   isReserving,
   reserveFailed,
   reservation,
+  canManageBilling,
 }: Readonly<NumberStepProps>) {
   const t = getTranslations('settings').phoneNumbers.newNumber;
   const [cityMissing, setCityMissing] = useState(false);
@@ -335,6 +354,8 @@ export function NumberStep({
   const groupNumbers = selectedGroup ? (result?.numbers ?? []).filter((n) => n.groupId === selectedGroup.id) : [];
   const canPick = Boolean(result?.canPickNumber) && groupNumbers.length > 0;
   const SearchIcon = isSearching ? Loader2 : Search;
+  const billing = result?.billing ?? CREDITS_PAY;
+  const problem = billingProblem(billing);
 
   return (
     <div className="space-y-5">
@@ -379,7 +400,19 @@ export function NumberStep({
 
       {searchFailed ? <ErrorBanner error={t.search.searchFailed} /> : null}
 
-      {result ? <GroupList groups={result.groups} selectedGroup={selectedGroup} onSelectGroup={onSelectGroup} /> : null}
+      {/* Before the steps, so nobody registers for a number they can't buy yet. */}
+      {problem && result && result.groups.length > 0 ? (
+        <BillingProblemBanner problem={problem} canManageBilling={canManageBilling} />
+      ) : null}
+
+      {result ? (
+        <GroupList
+          groups={result.groups}
+          billing={billing}
+          selectedGroup={selectedGroup}
+          onSelectGroup={onSelectGroup}
+        />
+      ) : null}
 
       {selectedGroup && canPick ? (
         <NumberPicker

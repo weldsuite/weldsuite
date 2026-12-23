@@ -3,6 +3,9 @@ export const serverStrings = {
   date: '{d} {month} {y}',
   inboxes: 'WeldReach-inboxen',
   inboxRestOfMonth: 'WeldReach-inbox, rest van de maand',
+  phoneNumber: 'Telefoonnummer {number}',
+  phoneNumberRestOfMonth: 'Telefoonnummer {number}, rest van de maand',
+  phoneNumberSetup: 'Telefoonnummer {number}, eenmalige activering',
   domain: {
     registration: 'Domeinregistratie: {domain} (1 jaar)',
     renewal: 'Domeinverlenging: {domain} (1 jaar)',

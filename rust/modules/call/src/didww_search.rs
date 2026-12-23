@@ -14,7 +14,8 @@ use weldsuite_kit::validation::{Presence, Text, query_values};
 use weldsuite_kit::{ApiError, Data};
 
 use crate::calls::query_param;
-use crate::didww_support::{client, failed, internal_failure, pro_rata, tokens_for};
+use crate::didww_support::{client, failed, internal_failure, tokens_for};
+use crate::number_billing::price_now;
 use crate::numbers::price_list;
 use crate::{CallState, Caller, validate};
 
@@ -189,7 +190,17 @@ pub(crate) async fn search(
         Ok(None) => return none(),
         Err(error) => return failed(&error, "Failed to search phone numbers"),
     };
-    let first_charge = pro_rata(tokens.monthly, utc_now()) + tokens.setup;
+    let (first_charge, billing) = match price_now(
+        state.number_billing.as_deref(),
+        &caller.workspace_id,
+        tokens,
+        utc_now(),
+    )
+    .await
+    {
+        Ok(price) => price,
+        Err(error) => return error.into_response(),
+    };
     let offered: Vec<(&DidGroup, &Sku)> = groups
         .iter()
         .filter_map(|group| cheapest(group).map(|sku| (group, sku)))
@@ -246,6 +257,7 @@ pub(crate) async fn search(
         "groups": group_json,
         "numbers": numbers,
         "canPickNumber": can_pick,
+        "billing": billing,
     }))
     .into_response()
 }

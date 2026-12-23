@@ -1237,6 +1237,10 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
             _ => None,
         },
         didww: didww_client(),
+        // With plans billed through Mollie, numbers are a line on the plan's
+        // charge (ADR CALL-014); otherwise bought credits pay them.
+        number_billing: crate::billing::billing_state(state)
+            .map(crate::billing::phone_number_billing),
         recordings: state.infra.files.clone(),
         ai: state.ai.clone().filter(weldsuite_ai::Ai::enabled),
         jobs: Some(Arc::clone(&state.infra.jobs)),

@@ -1,15 +1,25 @@
+import type { AnchorHTMLAttributes } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { NumberGroup } from '@weldsuite/app-api-client/schemas/phone-number-registration';
+import type { AutoTopUpSettings } from '@weldsuite/app-api-client/schemas/credits';
+import type { NumberBilling, NumberGroup } from '@weldsuite/app-api-client/schemas/phone-number-registration';
 import { en } from '@weldsuite/i18n/locales/en';
 
+vi.mock('@/lib/router', () => ({
+  Link: ({ href, children, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock('@/lib/i18n', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/i18n')>()),
   getLocale: () => 'en',
 }));
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
 
+import { CREDITS_PAY } from '@/lib/telephony/number-billing';
 import { ConfirmStep, type ConfirmStepProps } from './confirm-step';
 
 const t = en.settings.phoneNumbers.newNumber;
@@ -35,9 +45,13 @@ function props(overrides: Partial<ConfirmStepProps> = {}): ConfirmStepProps {
     country: 'NL',
     numberType: 'local',
     serviceDescriptionRequired: false,
-    values: { serviceDescription: '', displayName: '' },
+    values: { serviceDescription: '', displayName: '', autoTopUp: false },
     onValuesChange: vi.fn(),
+    billing: CREDITS_PAY,
+    refusal: null,
+    credits: 800,
     boughtTokens: 500,
+    autoTopUp: null,
     canTopUp: true,
     onTopUp: vi.fn(),
     insufficient: null,
@@ -56,10 +70,10 @@ describe('ConfirmStep', () => {
     expect(screen.getByText('+31201234567')).toBeInTheDocument();
     expect(screen.getByText('Netherlands')).toBeInTheDocument();
     expect(screen.getByText('Local')).toBeInTheDocument();
-    expect(screen.getByText('250 tokens')).toBeInTheDocument();
-    expect(screen.getAllByText('120 tokens').length).toBeGreaterThan(0);
+    expect(screen.getByText('250 credits (€2.50)')).toBeInTheDocument();
+    expect(screen.getAllByText('120 credits (€1.20)').length).toBeGreaterThan(0);
     expect(screen.getByText(t.confirm.balanceRow)).toBeInTheDocument();
-    expect(screen.getByText('500 tokens')).toBeInTheDocument();
+    expect(screen.getByText('500 credits (€5.00)')).toBeInTheDocument();
     expect(screen.queryByText(t.confirm.insufficientTitle)).not.toBeInTheDocument();
   });
 
@@ -79,12 +93,12 @@ describe('ConfirmStep', () => {
     expect(screen.queryByText(t.confirm.insufficientTitle)).not.toBeInTheDocument();
   });
 
-  it('warns how many tokens are missing and offers a top-up', async () => {
+  it('warns how many credits are missing and offers a top-up', async () => {
     const p = props({ boughtTokens: 20 });
     render(<ConfirmStep {...p} />);
     expect(screen.getByText(t.confirm.insufficientTitle)).toBeInTheDocument();
     expect(screen.getByText(t.confirm.insufficient, { exact: false })).toBeInTheDocument();
-    expect(screen.getByText('You need 100 more tokens.', { exact: false })).toBeInTheDocument();
+    expect(screen.getByText('You need 100 more credits.', { exact: false })).toBeInTheDocument();
     expect(screen.queryByText(t.confirm.topUpDenied, { exact: false })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: t.confirm.topUp }));
@@ -97,14 +111,14 @@ describe('ConfirmStep', () => {
     expect(screen.getByText(t.confirm.topUpDenied, { exact: false })).toBeInTheDocument();
   });
 
-  it("uses the server's figures when the purchase was refused for lack of tokens", () => {
+  it("uses the server's figures when the purchase was refused for lack of credits", () => {
     render(
       <ConfirmStep
         {...props({ insufficient: { required: 1200, currentBalance: 300 }, boughtTokens: 1500 })}
       />,
     );
-    expect(screen.getByText('You need 1,200 tokens and have 300 tokens.', { exact: false })).toBeInTheDocument();
-    expect(screen.queryByText(/more tokens/)).not.toBeInTheDocument();
+    expect(screen.getByText('You need 1,200 credits (€12.00) and have 300 credits (€3.00).', { exact: false })).toBeInTheDocument();
+    expect(screen.queryByText(/more credits/)).not.toBeInTheDocument();
   });
 
   it('falls back to the plain notice when the server sent no figures', () => {
@@ -121,9 +135,9 @@ describe('ConfirmStep', () => {
     const p = props();
     render(<ConfirmStep {...p} />);
     await userEvent.type(screen.getByLabelText(t.confirm.displayNameLabel), 'Support');
-    await userEvent.click(screen.getByRole('button', { name: 'Pay 120 tokens and order' }));
-    await waitFor(() => expect(p.onPay).toHaveBeenCalledWith({ serviceDescription: '', displayName: 'Support' }));
-    expect(p.onValuesChange).toHaveBeenLastCalledWith({ serviceDescription: '', displayName: 'Support' });
+    await userEvent.click(screen.getByRole('button', { name: 'Pay 120 credits (€1.20) and order' }));
+    await waitFor(() => expect(p.onPay).toHaveBeenCalledWith({ serviceDescription: '', displayName: 'Support', autoTopUp: false }));
+    expect(p.onValuesChange).toHaveBeenLastCalledWith({ serviceDescription: '', displayName: 'Support', autoTopUp: false });
   });
 
   it('does not ask for a service description unless the carrier requires one', () => {
@@ -134,14 +148,18 @@ describe('ConfirmStep', () => {
   it('requires the service description when the carrier asks for it', async () => {
     const p = props({ serviceDescriptionRequired: true });
     render(<ConfirmStep {...p} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Pay 120 tokens and order' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Pay 120 credits (€1.20) and order' }));
     expect(await screen.findByText(t.identity.errors.required)).toBeInTheDocument();
     expect(p.onPay).not.toHaveBeenCalled();
 
     await userEvent.type(screen.getByLabelText(t.confirm.serviceDescriptionLabel), '  Customer line ');
-    await userEvent.click(screen.getByRole('button', { name: 'Pay 120 tokens and order' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Pay 120 credits (€1.20) and order' }));
     await waitFor(() => expect(p.onPay).toHaveBeenCalledTimes(1));
-    expect(p.onPay).toHaveBeenCalledWith({ serviceDescription: 'Customer line', displayName: '' });
+    expect(p.onPay).toHaveBeenCalledWith({
+      serviceDescription: 'Customer line',
+      displayName: '',
+      autoTopUp: false,
+    });
   });
 
   it('shows the ordering state and blocks the form while paying', () => {
@@ -153,6 +171,75 @@ describe('ConfirmStep', () => {
 
   it('disables paying for a person who may not buy numbers', () => {
     render(<ConfirmStep {...props({ canPay: false })} />);
-    expect(screen.getByRole('button', { name: 'Pay 120 tokens and order' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Pay 120 credits (€1.20) and order' })).toBeDisabled();
+  });
+
+  describe('on the plan’s bill', () => {
+    const PLAN: NumberBilling = {
+      payer: 'plan',
+      hasPaymentMethod: true,
+      pastDue: false,
+      renewsAt: '2027-01-14T10:00:00.000Z',
+    };
+    const TOP_UP: AutoTopUpSettings = {
+      available: true,
+      paymentMethod: true,
+      enabled: false,
+      threshold: 200,
+      amount: 1000,
+      lastTopUpAt: null,
+      failedAt: null,
+    };
+
+    it('prices the number in euros before VAT and shows the credits as what pays for calls', () => {
+      render(<ConfirmStep {...props({ billing: PLAN, boughtTokens: 20 })} />);
+      expect(screen.getByText('€2.50')).toBeInTheDocument();
+      expect(screen.getByText('€1.20')).toBeInTheDocument();
+      expect(screen.getByText(t.confirm.callCreditsRow)).toBeInTheDocument();
+      expect(screen.getByText('800 credits (€8.00)')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Pay €1.20 excl. VAT and order' })).toBeEnabled();
+      expect(screen.getByText(/then €2\.50 a month with your plan, from January 14, 2027\./)).toBeInTheDocument();
+      // Credits don't pay for this number, so too few of them are no obstacle.
+      expect(screen.queryByText(t.confirm.balanceRow)).not.toBeInTheDocument();
+      expect(screen.queryByText(t.confirm.insufficientTitle)).not.toBeInTheDocument();
+    });
+
+    it('says a paid plan is needed, with the billing page in a new tab', () => {
+      render(
+        <ConfirmStep
+          {...props({ billing: { ...PLAN, payer: 'plan_required', hasPaymentMethod: false, renewsAt: null } })}
+        />,
+      );
+      expect(screen.getByText(t.billing.planRequiredTitle)).toBeInTheDocument();
+      const link = screen.getByRole('link', { name: 'Open billing (opens in a new tab)' });
+      expect(link).toHaveAttribute('href', '/settings/billing');
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(screen.getByText(/The first month is charged when you order/)).toBeInTheDocument();
+    });
+
+    it('shows what the purchase was refused for', () => {
+      render(<ConfirmStep {...props({ billing: PLAN, refusal: 'paymentFailed', canTopUp: false })} />);
+      expect(screen.getByText(t.billing.paymentFailedTitle)).toBeInTheDocument();
+      expect(screen.getByText(t.billing.askAdmin, { exact: false })).toBeInTheDocument();
+      expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    });
+
+    it('offers auto top-up unticked, says what it buys, and sends the choice along', async () => {
+      const p = props({ billing: PLAN, autoTopUp: TOP_UP });
+      render(<ConfirmStep {...p} />);
+      const offer = screen.getByRole('checkbox', { name: t.confirm.autoTopUpLabel });
+      expect(offer).not.toBeChecked();
+      expect(offer).toHaveAccessibleDescription(/below 200 credits, 1,000 credits are bought for €10\.00/);
+      await userEvent.click(offer);
+      await userEvent.click(screen.getByRole('button', { name: 'Pay €1.20 excl. VAT and order' }));
+      await waitFor(() =>
+        expect(p.onPay).toHaveBeenCalledWith({ serviceDescription: '', displayName: '', autoTopUp: true }),
+      );
+    });
+
+    it('offers no auto top-up when there is none to offer', () => {
+      render(<ConfirmStep {...props({ billing: PLAN })} />);
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    });
   });
 });

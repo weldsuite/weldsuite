@@ -19,6 +19,7 @@ import {
   TableRow,
 } from '@weldsuite/ui/components/table';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
+import { topUpPriceCents } from '@weldsuite/app-api-client/schemas/credits';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { BillingSubscriptionResponse, BillingInvoiceResponse, PhoneSubscriptionResponse } from '@/lib/api/domains/billing';
@@ -67,7 +68,12 @@ import { SettingsBillingSkeleton } from '@/app/settings/skeletons';
 type BillingStrings = ReturnType<typeof useI18n>['t']['settings']['billing'];
 type Translate = ReturnType<typeof useTranslations>;
 
-function buildPhoneColumns(ts: BillingStrings, st: Translate): ColumnDef<VoipPhoneNumber>[] {
+function buildPhoneColumns(
+  ts: BillingStrings,
+  st: Translate,
+  monthly: string,
+  language: string,
+): ColumnDef<VoipPhoneNumber>[] {
   return [
     {
       accessorKey: 'phoneNumber',
@@ -97,15 +103,6 @@ function buildPhoneColumns(ts: BillingStrings, st: Translate): ColumnDef<VoipPho
       },
     },
     {
-      accessorKey: 'displayName',
-      header: ts.name,
-      cell: ({ row }) => (
-        <span className="text-sm text-muted-foreground">
-          {row.original.displayName || '—'}
-        </span>
-      ),
-    },
-    {
       id: 'type',
       header: ts.type,
       cell: ({ row }) => (
@@ -124,6 +121,17 @@ function buildPhoneColumns(ts: BillingStrings, st: Translate): ColumnDef<VoipPho
         </Badge>
       ),
     },
+    {
+      id: 'monthly',
+      header: monthly,
+      cell: ({ row }) => (
+        <span className="text-sm">
+          {row.original.monthlyPriceTokens == null
+            ? '—'
+            : formatBillingAmount(row.original.monthlyPriceTokens, 'EUR', language)}
+        </span>
+      ),
+    },
   ];
 }
 
@@ -136,10 +144,14 @@ function PhoneNumbersTable({
   phoneSubscription: PhoneSubscriptionResponse | null;
   formatCurrency: (amount: number, currency?: string) => string;
 }>) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const st = useTranslations();
   const ts = t.settings.billing;
-  const columns = useMemo(() => buildPhoneColumns(ts, st), [ts, st]);
+  const monthly = t.settings.phoneNumbers.status.priceColumn;
+  const columns = useMemo(
+    () => buildPhoneColumns(ts, st, monthly, language),
+    [ts, st, monthly, language],
+  );
 
   const table = useReactTable({
     data: phoneNumbers,
@@ -640,7 +652,10 @@ function DirectBillingSettings() {
             </div>
             <p className="text-lg font-semibold">
               {(creditsWallet?.currentBalance ?? creditsBalance).toLocaleString(getIntlLocale(getLocale()))}
-              <span className="text-sm font-normal text-muted-foreground ml-1">{ts.creditsWallet.creditsUnit}</span>
+              <span className="text-sm font-normal text-muted-foreground ml-1">
+                {ts.creditsWallet.creditsUnit} (
+                {formatBillingAmount(topUpPriceCents(creditsWallet?.currentBalance ?? creditsBalance), 'EUR', language)})
+              </span>
             </p>
             {creditsWallet?.currentBalance === 0 ? (
               <p className="text-xs text-muted-foreground mt-1">{ts.creditsWallet.noCredits}</p>

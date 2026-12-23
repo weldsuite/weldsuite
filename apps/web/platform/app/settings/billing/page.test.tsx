@@ -146,6 +146,24 @@ describe('BillingSettingsPage (Mollie edition)', () => {
     expect(mocks.get).toHaveBeenCalledWith('/billing/domains');
   });
 
+  it('shows what the credits are worth and what the phone numbers cost a month', async () => {
+    mocks.get.mockImplementation((path: string) =>
+      Promise.resolve({
+        data:
+          path === '/billing/phone-numbers'
+            ? [{ id: 'vpn_1', phoneNumber: '+31201234567', numberType: 'local', countryCode: 'NL', monthlyPriceTokens: 310 }]
+            : [],
+      }),
+    );
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('+31201234567')).toBeInTheDocument();
+      expect(screen.getByText('€3.10')).toBeInTheDocument();
+    });
+    expect(screen.getByText(/^credits \(€[\d,.]+\)$/)).toBeInTheDocument();
+  });
+
   it('hands an invoice link click to the invoice document handler', async () => {
     const user = userEvent.setup();
     renderPage();
