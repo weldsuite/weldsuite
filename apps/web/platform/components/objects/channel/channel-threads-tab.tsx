@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { MessageSquare } from 'lucide-react';
-import { MemberAvatar } from '@/components/member-avatar';
+import { AuthorAvatar } from '@/components/author-avatar';
 import { useTranslations } from '@weldsuite/i18n/client';
 import {
   EntityList,
@@ -129,10 +129,8 @@ export function ChannelThreadsTab({ channelId, messages }: Readonly<ChannelThrea
         />
         <div className="flex-1 min-w-0 flex items-start gap-3">
           <div className="relative flex-shrink-0 mt-0.5">
-            <MemberAvatar
-              userId={t.authorId}
-              name={t.authorName}
-              picture={t.authorAvatar}
+            <AuthorAvatar
+              author={t}
               className="h-6 w-6"
               fallbackClassName="text-[10px]"
             />

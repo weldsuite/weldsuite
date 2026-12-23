@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyAgentIcon } from './use-agents-sidebar-items';
+import { classifyAgentIcon } from '@/lib/agent-icon';
 
 describe('classifyAgentIcon', () => {
   it('treats a lucide name as an icon, not raw text', () => {

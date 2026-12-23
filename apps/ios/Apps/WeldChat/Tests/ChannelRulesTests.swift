@@ -244,4 +244,12 @@ final class ChannelRulesTests: XCTestCase {
         XCTAssertEqual(ChannelRules.invitable(roster: roster, memberIDs: [], search: " CY@ ").map(\.userID), ["u_cy"])
         XCTAssertTrue(ChannelRules.invitable(roster: roster, memberIDs: ["u_ann", "u_bob", "u_cy"], search: "").isEmpty)
     }
+
+    func testAnAgentsIconIsOnlyTextWhenItIsAnEmoji() {
+        XCTAssertEqual(ChannelRules.agentEmoji("🧾"), "🧾")
+        XCTAssertNil(ChannelRules.agentEmoji("Terminal"))
+        XCTAssertNil(ChannelRules.agentEmoji("https://cdn.test/agent.png"))
+        XCTAssertNil(ChannelRules.agentEmoji(""))
+        XCTAssertNil(ChannelRules.agentEmoji(nil))
+    }
 }

@@ -111,4 +111,10 @@ class ChannelRulesTest {
         assertEquals(listOf("u_bob", "u_cat"), ChannelRules.invitable(roster, setOf("u_ann"), "").map { it.userId })
         assertEquals(listOf("u_bob"), ChannelRules.invitable(roster, setOf("u_ann"), " BOB ").map { it.userId })
     }
+
+    @Test
+    fun anAgentsIconIsOnlyTextWhenItIsAnEmoji() {
+        assertEquals("🧾", ChannelRules.agentEmoji("🧾"))
+        for (icon in listOf("Terminal", "https://cdn.test/agent.png", "", null)) assertNull(ChannelRules.agentEmoji(icon))
+    }
 }

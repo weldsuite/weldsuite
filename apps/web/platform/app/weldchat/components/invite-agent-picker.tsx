@@ -9,12 +9,13 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bot, Plus, Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { useCan } from '@weldsuite/permissions/react';
 import type { WorkspaceAgent } from '@weldsuite/app-api-client/schemas/workspace-agents';
+import { AgentIcon } from '@/components/agent-icon';
 import { useAgents } from '@/hooks/queries/use-agent-queries';
 import { useChannel, useChannelMembers, useInviteChannelAgents } from '@/hooks/queries/use-weldchat-queries';
 import { useI18n } from '@/lib/i18n/provider';
@@ -129,7 +130,7 @@ export function InviteAgentPicker({ channelId, onClose }: Readonly<InviteAgentPi
               }}
             >
               <span className="h-6 w-6 flex-shrink-0 rounded-[6px] bg-muted flex items-center justify-center text-[13px]">
-                {agent.icon || <Bot className="h-3.5 w-3.5 text-muted-foreground" />}
+                <AgentIcon icon={agent.icon} className="h-3.5 w-3.5" />
               </span>
               <span className="flex-1 min-w-0">
                 <span className="block truncate">{agent.name}</span>
