@@ -23,11 +23,11 @@ use crate::vat_returns::btw_number;
 
 const NO_NUMBER: &str = "VAT/BTW number is not configured on this entity";
 
-const NO_SOFTWARE_NUMBER: &str = "Filing through Digipoort is not set up completely: the server has no software relation number (NL_SOFTWARE_RELATION_NUMBER). File in Mijn Belastingdienst Zakelijk and mark it as filed.";
+const NO_SOFTWARE_NUMBER: &str = "Filing through Digipoort is not set up completely: the server has no software relation number (NL_SOFTWARE_RELATION_NUMBER). File in Mijn Belastingdienst Zakelijk instead.";
 
 const NOT_AN_OMZETBELASTINGNUMMER: &str = "The Belastingdienst does not know this entity's VAT number as an omzetbelastingnummer. Sole traders file under the omzetbelastingnummer from their letter, not under their VAT ID: add it to the entity's tax identifiers. Otherwise, correct the VAT number.";
 
-const OTHER_YEAR: &str = "A period of this year can't be sent through Digipoort. File it in Mijn Belastingdienst Zakelijk, then mark it as filed.";
+const OTHER_YEAR: &str = "A period of this year can't be sent through Digipoort. File it in Mijn Belastingdienst Zakelijk instead.";
 
 const SUPPLETIE_TOO_EARLY: &str =
     "A correction (suppletie) can only be filed after its period has ended.";
