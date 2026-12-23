@@ -11392,6 +11392,7 @@ dependencies = [
  "sqlx",
  "time",
  "tokio",
+ "tower",
  "tracing",
  "weldsuite-ai",
  "weldsuite-auth",

@@ -17,6 +17,7 @@ use sea_orm::sea_query::extension::postgres as pg;
 use sea_orm::{ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
+use weldsuite_auth::{StepUp, StepUpGuard};
 use weldsuite_catalogs::entity_events as ev;
 use weldsuite_db::{PgPool, Tenant, orm, utc_now};
 use weldsuite_kit::validation::{Format, Presence, Text};
@@ -306,9 +307,13 @@ fn already_connected(email: &str) -> Response {
     .into_response()
 }
 
+/// `POST /addresses`: connects an address to the helpdesk. Mail to a connected
+/// mailbox becomes tickets the agents read, so connecting a private one asks
+/// for a second factor, as sharing it does (ADR SEC-022).
 async fn connect(
     State(state): State<DeskState>,
     caller: Caller,
+    step_up: StepUpGuard,
     Extension(tenant): Extension<Tenant>,
     headers: HeaderMap,
     body: Bytes,
@@ -332,7 +337,16 @@ async fn connect(
         Ok(master) => master,
         Err(response) => return response,
     };
-    match connect_address(&state, &caller, &master, &tenant.workspace_id, &email).await {
+    match connect_address(
+        &state,
+        &caller,
+        &step_up,
+        &master,
+        &tenant.workspace_id,
+        &email,
+    )
+    .await
+    {
         Ok(response) => response,
         Err(error) => Refusal::from(error).respond(message),
     }
@@ -341,27 +355,37 @@ async fn connect(
 async fn connect_address(
     state: &DeskState,
     caller: &Caller,
+    step_up: &StepUpGuard,
     master: &PgPool,
     workspace_id: &str,
     email: &str,
 ) -> Result<Response, DbErr> {
     // An active WeldMail account with this address.
-    let account: Option<(String, Option<Value>)> = mail_accounts::Entity::find()
+    let account: Option<(String, Option<Value>, Option<bool>)> = mail_accounts::Entity::find()
         .select_only()
-        .columns([mail_accounts::Column::Id, mail_accounts::Column::Metadata])
+        .columns([
+            mail_accounts::Column::Id,
+            mail_accounts::Column::Metadata,
+            mail_accounts::Column::IsShared,
+        ])
         .filter(mail_accounts::Column::Email.eq(email))
         .filter(mail_accounts::Column::Status.eq(MailAccountStatus::Active))
         .filter(mail_accounts::Column::DeletedAt.is_null())
         .into_tuple()
         .one(&orm(&caller.db))
         .await?;
-    if let Some((id, metadata)) = account {
+    if let Some((id, metadata, is_shared)) = account {
         let mut meta = match metadata {
             Some(Value::Object(fields)) => fields,
             _ => Map::new(),
         };
         if truthy(meta.get("helpdeskEnabled")) {
             return Ok(already_connected(email));
+        }
+        if is_shared != Some(true)
+            && let Err(refusal) = step_up.require(StepUp::SecondFactor)
+        {
+            return Ok(refusal.into_response());
         }
         meta.insert("helpdeskEnabled".to_owned(), Value::Bool(true));
         set_metadata(&caller.db, &id, meta).await?;
@@ -485,3 +509,6 @@ async fn disconnect_address(
     }
     Ok(ApiError::not_found("Email address", Some(id)).into_response())
 }
+
+#[cfg(test)]
+mod access_tests;

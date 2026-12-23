@@ -4992,7 +4992,7 @@
         },
         {
           "id": "connect-an-address",
-          "text": "1. Go to **Settings** → **Apps** → **WeldDesk** → **Email**.\n2. Click **Connect Address**.\n3. In **Add Email Address**, choose one of the two options:\n   - **Existing Account**: pick a WeldMail account that isn't connected yet and click **Connect**.\n   - **New Address**: type the part before the @, pick a verified domain and click **Connect Address**. The dialog shows the full address under **Will connect:**.\n\nThe address is listed with its **Mail account** and when it was **Connected**. Connect as many addresses as you need, for example one for support and one for billing.\n\nIf the dialog says **No verified domains available**, verify a domain in WeldMail first.",
+          "text": "1. Go to **Settings** → **Apps** → **WeldDesk** → **Email**.\n2. Click **Connect Address**.\n3. In **Add Email Address**, choose one of the two options:\n   - **Existing Account**: pick a WeldMail account that isn't connected yet and click **Connect**.\n   - **New Address**: type the part before the @, pick a verified domain and click **Connect Address**. The dialog shows the full address under **Will connect:**.\n\nEmails to a connected account become conversations your team reads, so for an account that is not shared WeldSuite may ask you to confirm with your second factor. The address is listed with its **Mail account** and when it was **Connected**. Connect as many addresses as you need, for example one for support and one for billing.\n\nIf the dialog says **No verified domains available**, verify a domain in WeldMail first.",
           "title": "Connect an address"
         },
         {
@@ -8100,7 +8100,7 @@
         },
         {
           "id": "share-a-mailbox",
-          "text": "1. Open **Settings → Apps → WeldMail**. The **Accounts** tab lists every mailbox.\n2. Open the mailbox's menu and choose **Manage Access**.\n3. Choose who can read it:\n   - Switch on **Shared account** to let every member of the workspace open it.\n   - Or leave it off and choose the **Assigned users** who can.\n4. Click **Save**.\n\nA shared mailbox shows a **Shared** badge in the list. Everyone with access sees it in their account switcher in WeldMail.\n\n**Admins and private mailboxes**\nOnly the assigned users can read the mail in a mailbox that is not shared. Admins can always manage the mailbox, but can read its mail only while no one is assigned to it.",
+          "text": "1. Open **Settings → Apps → WeldMail**. The **Accounts** tab lists every mailbox.\n2. Open the mailbox's menu and choose **Manage Access**.\n3. Choose who can read it:\n   - Switch on **Shared account** to let every member of the workspace open it.\n   - Or leave it off and choose the **Assigned users** who can.\n4. Click **Save**. If the change lets someone new read the mailbox, WeldSuite may ask you to confirm with your second factor.\n\nA shared mailbox shows a **Shared** badge in the list. Everyone with access sees it in their account switcher in WeldMail.\n\n**Admins and private mailboxes**\nOnly the assigned users can read the mail in a mailbox that is not shared. Admins can always manage the mailbox, but can read its mail only while no one is assigned to it.",
           "title": "Share a mailbox"
         },
         {

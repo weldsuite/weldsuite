@@ -21,6 +21,7 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
+use weldsuite_auth::{StepUp, StepUpGuard};
 use weldsuite_catalogs::entity_events::{
     EMAIL_EMAIL_SENT, MAIL_ACCOUNT_CREATED, MAIL_ACCOUNT_DELETED, MAIL_ACCOUNT_UPDATED,
 };
@@ -32,7 +33,7 @@ use weldsuite_kit::validation::{Format, Issues, Number, Presence, Text, json_bod
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_mail_domain::access::{
     AccountAccess, can_manage_account, check_account_access, check_account_manage_access,
-    has_access_to_account, is_admin_or_owner,
+    has_access_to_account, is_admin_or_owner, load_access_fields, opens_to_more_people,
 };
 use weldsuite_mail_domain::outbound::limits::{SHARED_WELDMAIL_APEXES, is_shared_weldmail_domain};
 use weldsuite_mail_domain::send::{SendInput, SendOptions, send_and_persist};
@@ -879,19 +880,7 @@ async fn create(
         };
         assert_weldmail_domain_allowed(&state, &caller, &org, &domain).await?;
 
-        let existing: Option<String> = mail_accounts::Entity::find()
-            .select_only()
-            .column(mail_accounts::Column::Id)
-            .filter(mail_accounts::Column::Email.eq(&email))
-            .filter(mail_accounts::Column::DeletedAt.is_null())
-            .into_tuple()
-            .one(&orm(&caller.db))
-            .await?;
-        if let Some(existing) = existing {
-            return Err(MailError::conflict(format!(
-                "An account for {email} already exists ({existing}). Delete it first or edit the existing account."
-            )));
-        }
+        assert_address_free(&caller, &email).await?;
 
         if super::mail_groups::group_holds(&caller, &email).await? {
             return Err(MailError::conflict(format!(
@@ -1088,11 +1077,90 @@ async fn write_update(caller: &Caller, id: &str, data: &AccountInput) -> Result<
     Ok(())
 }
 
+/// Refuses a change that opens the mailbox to someone who can't open it now,
+/// until the caller has confirmed with a second factor (ADR SEC-022): an
+/// admin's stolen session must not reach a colleague's mail. `None` leaves
+/// that field as it is.
+async fn confirm_wider_access(
+    caller: &Caller,
+    step_up: &StepUpGuard,
+    id: &str,
+    is_shared: Option<bool>,
+    assigned_user_ids: Option<Vec<String>>,
+) -> MailResult<()> {
+    if is_shared.is_none() && assigned_user_ids.is_none() {
+        return Ok(());
+    }
+    let Some(before) = load_access_fields(&caller.db, id).await? else {
+        return Ok(()); // the route answers its own 404
+    };
+    let after = AccountAccess {
+        is_shared: is_shared.unwrap_or(before.is_shared),
+        assigned_user_ids: assigned_user_ids.unwrap_or_else(|| before.assigned_user_ids.clone()),
+    };
+    if opens_to_more_people(&before, &after) {
+        step_up
+            .require(StepUp::SecondFactor)
+            .map_err(MailError::api)?;
+    }
+    Ok(())
+}
+
+/// Refuses an address another live mailbox has (409).
+async fn assert_address_free(caller: &Caller, email: &str) -> MailResult<()> {
+    let existing: Option<String> = mail_accounts::Entity::find()
+        .select_only()
+        .column(mail_accounts::Column::Id)
+        .filter(mail_accounts::Column::Email.eq(email))
+        .filter(mail_accounts::Column::DeletedAt.is_null())
+        .into_tuple()
+        .one(&orm(&caller.db))
+        .await?;
+    match existing {
+        Some(existing) => Err(MailError::conflict(format!(
+            "An account for {email} already exists ({existing}). Delete it first or edit the existing account."
+        ))),
+        None => Ok(()),
+    }
+}
+
+/// Checks changing the mailbox's address to `email`. On a mailbox the caller
+/// can't open it takes a second factor, as deleting it does (ADR SEC-022):
+/// the old address is free afterwards, and a new mailbox on it gets the mail.
+/// An address another mailbox has is refused: a mailbox connected to the
+/// helpdesk would take in the other one's mail.
+async fn confirm_new_address(
+    caller: &Caller,
+    step_up: &StepUpGuard,
+    id: &str,
+    email: &str,
+) -> MailResult<()> {
+    let Some((is_shared, assigned, current, _, _)) = account_identity(caller, id, true).await?
+    else {
+        return Ok(()); // the route answers its own 404
+    };
+    if current == email {
+        return Ok(());
+    }
+    let account = AccountAccess {
+        is_shared: is_shared.unwrap_or(false),
+        assigned_user_ids: assigned.as_ref().map(strings).unwrap_or_default(),
+    };
+    let admin = is_admin_or_owner(&caller.db, &caller.user_id).await?;
+    if !has_access_to_account(&account, &caller.user_id, admin) {
+        step_up
+            .require(StepUp::SecondFactor)
+            .map_err(MailError::api)?;
+    }
+    assert_address_free(caller, email).await
+}
+
 /// `PUT|PATCH /:id` (`updateMailAccount`): the given fields; the answer is
 /// `{ id, ...data }`.
 async fn update_account(
     State(state): State<MailState>,
     caller: Caller,
+    step_up: StepUpGuard,
     Path(id): Path<String>,
     headers: HeaderMap,
     body: Bytes,
@@ -1119,6 +1187,17 @@ async fn update_account(
                 "The address {email} belongs to an email group. Delete or change the group first."
             )));
         }
+        if let Some(email) = data.text("email") {
+            confirm_new_address(&caller, &step_up, &id, email).await?;
+        }
+        confirm_wider_access(
+            &caller,
+            &step_up,
+            &id,
+            data.flag("isShared"),
+            data.json("assignedUserIds").map(|ids| strings(&ids)),
+        )
+        .await?;
         if data.flag("isDefault") == Some(true) {
             clear_default(&caller).await?;
         }
@@ -1191,6 +1270,7 @@ async fn trigger_sync(
 async fn assign_users(
     State(state): State<MailState>,
     caller: Caller,
+    step_up: StepUpGuard,
     Path(id): Path<String>,
     headers: HeaderMap,
     body: Bytes,
@@ -1240,6 +1320,7 @@ async fn assign_users(
                 )));
             }
         }
+        confirm_wider_access(&caller, &step_up, &id, Some(is_shared), Some(ids.clone())).await?;
         let assigned = if is_shared { None } else { Some(json!(ids)) };
         mail_accounts::Entity::update_many()
             .col_expr(mail_accounts::Column::IsShared, Expr::value(is_shared))
@@ -1314,10 +1395,13 @@ async fn account_identity(
 }
 
 /// `DELETE /:id` (`deleteMailAccount`): a soft delete by someone who may
-/// manage the mailbox; a catch-all pointing at it is switched off.
+/// manage the mailbox; a catch-all pointing at it is switched off. Deleting a
+/// mailbox the caller can't open asks for a second factor (ADR SEC-022): its
+/// address is free afterwards, and a new mailbox on it gets the mail.
 async fn remove(
     State(state): State<MailState>,
     caller: Caller,
+    step_up: StepUpGuard,
     Path(id): Path<String>,
 ) -> Response {
     let result = async {
@@ -1332,6 +1416,11 @@ async fn remove(
         let admin = is_admin_or_owner(&caller.db, &caller.user_id).await?;
         if !can_manage_account(&account, &caller.user_id, admin) {
             return Err(MailError::not_found("Mail account", Some(&id)));
+        }
+        if !has_access_to_account(&account, &caller.user_id, admin) {
+            step_up
+                .require(StepUp::SecondFactor)
+                .map_err(MailError::api)?;
         }
         let at = utc_now();
         mail_accounts::Entity::update_many()
@@ -1595,3 +1684,6 @@ async fn send(
         Err(error) => send_error_response(error, "Mail account", None, "Failed to send email"),
     }
 }
+
+#[cfg(test)]
+mod access_tests;
