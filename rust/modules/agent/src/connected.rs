@@ -47,6 +47,12 @@ use crate::runs::{RunCompletion, complete_agent_run, create_agent_run};
 /// [`crate::agents::POLICY_DEFAULT_MODEL`]; no route lets anyone set it.
 pub const CONNECTED_MODEL: &str = "connected";
 
+/// A connected agent's icon: the platform draws the Claude logo for it.
+pub(crate) const CONNECTED_ICON: &str = "Claude";
+
+/// The icon connected agents got before the logo.
+const OLD_CONNECTED_ICON: &str = "Terminal";
+
 /// The `triggerType` of the runs the bridge takes. Nothing else writes it.
 pub const TRIGGER: &str = "bridge";
 
@@ -85,6 +91,11 @@ pub(crate) async fn voice(db: &PgPool) -> Result<Locale, DbErr> {
 /// Whether this agent runs on its owner's computer.
 pub fn is_connected(agent: &Value) -> bool {
     agent["modelId"] == CONNECTED_MODEL
+}
+
+/// Whether this connected agent still has the icon from before the logo.
+pub(crate) fn has_old_icon(agent: &Value) -> bool {
+    is_connected(agent) && agent["icon"] == OLD_CONNECTED_ICON
 }
 
 // ── The bridge's connection, in the cache ───────────────────────────────────
