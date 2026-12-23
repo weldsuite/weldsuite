@@ -37,6 +37,9 @@ use crate::{IntegrationsState, PublicCtx};
 /// threw.
 pub trait ExecuteWorkflowRuns: Send + Sync {
     fn create<'a>(&'a self, params: &'a Value) -> BoxFuture<'a, Result<(), String>>;
+
+    /// `create({ id, params })`: one run per `id`, however often it is asked.
+    fn start<'a>(&'a self, id: &'a str, params: &'a Value) -> BoxFuture<'a, Result<(), String>>;
 }
 
 /// A request's own `EXECUTE_WORKFLOW` (conformance: the test's, or none),

@@ -127,6 +127,10 @@ const TRIGGER_KEYS: Record<string, string[]> = {
   ],
   schedule: ['scheduledTime', 'scheduledTimeLocal', 'runId', 'scheduleId', 'cronExpression', 'timezone'],
   manual: ['timestamp'],
+  feed: [
+    'title', 'text', 'link', 'change', 'publishedAt', 'updatedAt', 'author',
+    'itemId', 'categories', 'feedTitle', 'feedUrl',
+  ],
   // `output` only when the trigger passes it along: see `extraTriggerKeys`.
   workflow_complete: ['sourceWorkflowId', 'sourceWorkflowName', 'sourceExecutionId', 'status'],
 };

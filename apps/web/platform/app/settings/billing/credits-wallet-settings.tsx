@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { topUpPriceCents } from '@weldsuite/app-api-client/schemas/credits';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
 import { useCreditsBalance, useBuyCredits, usePlanLimits } from '@/hooks/queries/use-billing-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import { formatBillingAmount } from './billing-details';
 import { BuyCreditsDialog } from './buy-credits-dialog';
 import { useCreditCheckoutReturn } from './credit-checkout-return';
 import { UsageMetersSection } from './usage-meters-section';
@@ -19,7 +21,7 @@ import { getLocale } from '@weldsuite/i18n';
  * its top-up, a Mollie payment (`credit-top-up`).
  */
 export function CreditsWalletSettings() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const st = useTranslations();
   const ts = t.settings.billing.creditsWallet;
   const { can } = usePermissions();
@@ -76,7 +78,9 @@ export function CreditsWalletSettings() {
         </div>
         <p className="text-lg font-semibold">
           {balance.toLocaleString(getIntlLocale(getLocale()))}
-          <span className="text-sm font-normal text-muted-foreground ml-1">{ts.creditsUnit}</span>
+          <span className="text-sm font-normal text-muted-foreground ml-1">
+            {ts.creditsUnit} ({formatBillingAmount(topUpPriceCents(balance), 'EUR', language)})
+          </span>
         </p>
         {wallet?.currentBalance === 0 ? (
           <p className="text-xs text-muted-foreground mt-1">{ts.noCredits}</p>

@@ -13,6 +13,7 @@ import { useEffect, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useUser } from '@/lib/auth';
 import { weldchatKeys, updateClipTranscriptInCache, affectsRecordChats } from '../queries/use-weldchat-queries';
+import { weldchatExtrasKeys } from '../queries/use-weldchat-extras-queries';
 import { useTopic } from '@weldsuite/realtime/react';
 import type { RoomClient } from '@weldsuite/realtime/client';
 
@@ -98,7 +99,7 @@ export function useWeldChatUserEvents() {
   const userId = user?.id;
 
   const handler = useCallback(
-    (event: { event: string; data?: { channelId?: string } }) => {
+    (event: { event: string; data?: { channelId?: string; unreadCount?: number } }) => {
       // Record chats (companies, people, …) have their own lists and header
       // counts; refresh them only for events that can be about one.
       const refreshRecordChats = () => {
@@ -123,6 +124,10 @@ export function useWeldChatUserEvents() {
           refreshRecordChats();
           queryClient.invalidateQueries({ queryKey: weldchatKeys.channels() });
           queryClient.invalidateQueries({ queryKey: weldchatKeys.dms() });
+          // Read here or on another device: its Activity items are read too.
+          if (event.data?.unreadCount === 0) {
+            void queryClient.invalidateQueries({ queryKey: weldchatExtrasKeys.activity() });
+          }
           break;
       }
     },

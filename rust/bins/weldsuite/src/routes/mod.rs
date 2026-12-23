@@ -329,6 +329,11 @@ fn crm(router: Router<AppState>, state: &AppState) -> Router<AppState> {
             services,
             chat_api: record_chat_binding(state),
             master: Some(state.workspaces.master().clone()),
+            lookup: weldsuite_crm::CompanyLookup::from_env(
+                |name| std::env::var(name).ok(),
+                books::books_http(),
+                state.infra.cache.clone(),
+            ),
         },
         &state.permissions,
     ))
@@ -563,6 +568,7 @@ pub(crate) fn connect_state(state: &AppState) -> weldsuite_connect::ConnectState
         cache: state.infra.cache.clone(),
         master: Some(state.workspaces.master().clone()),
         http: shared_outbound(),
+        feed_http: connect_http(),
         jobs: Some(Arc::clone(&state.infra.jobs)),
         tenants: Some(workspace_tenants(state)),
         env: Arc::clone(ENV.get_or_init(|| {
@@ -1239,6 +1245,10 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
             _ => None,
         },
         didww: didww_client(),
+        // With plans billed through Mollie, numbers are a line on the plan's
+        // charge (ADR CALL-014); otherwise bought credits pay them.
+        number_billing: crate::billing::billing_state(state)
+            .map(crate::billing::phone_number_billing),
         recordings: state.infra.files.clone(),
         ai: state.ai.clone().filter(weldsuite_ai::Ai::enabled),
         jobs: Some(Arc::clone(&state.infra.jobs)),

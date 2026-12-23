@@ -262,10 +262,16 @@ describe('VatReturnPanel', () => {
     expect(refund).toHaveClass('text-green-600');
   });
 
-  it('has no Mark as filed where Digipoort files the return', async () => {
+  it('keeps Mark as filed in the menu where Digipoort files the return', async () => {
+    const user = userEvent.setup();
     renderPanel();
     await screen.findByText('VAT return Q1 2026');
     expect(screen.queryByRole('button', { name: 'Mark as filed' })).not.toBeInTheDocument();
+
+    // For a return filed in Mijn Belastingdienst Zakelijk, such as one of a year Digipoort no longer takes.
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Mark as filed' }));
+    expect(within(await screen.findByRole('dialog')).getByLabelText('Filed on')).toBeInTheDocument();
   });
 
   it('marks a return as filed by hand where there is no Digipoort, with a reference and a date', async () => {

@@ -20,6 +20,7 @@ mod tables;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_db::{PgPool, js_timestamp, orm, orm_error};
+use weldsuite_flow_domain::baselines::moves_agreed_budget;
 use weldsuite_schema::tenant::mail_accounts;
 
 use super::{ActionCtx, ActionError, ActionResult};
@@ -418,6 +419,15 @@ pub(super) async fn update_record(
     }
     assert_mail_write(ctx, &entity, &data, false).await?;
     let table = table_of(&entity)?;
+    if entity == "project"
+        && moves_agreed_budget(ctx.db, &id, &data)
+            .await
+            .map_err(|e| db_error(&e))?
+    {
+        return Err(ActionError::plain(
+            "This budget is agreed in a baseline. Change it with a change request",
+        ));
+    }
     // `.set({ ...data, updatedAt })`.
     let mut values = table.values(&data, &["updatedAt"])?;
     table.set(&mut values, "updatedAt", json!(super::now_text()));

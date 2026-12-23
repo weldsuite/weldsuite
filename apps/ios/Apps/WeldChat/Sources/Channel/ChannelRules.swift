@@ -66,6 +66,13 @@ enum ChannelRules {
         return Array(agentRows) + Array(peopleRows)
     }
 
+    /// The emoji an agent's icon is, to show as text. Nil when it has none, or
+    /// when it holds the name of an icon ("Terminal") or a picture's address.
+    static func agentEmoji(_ icon: String?) -> String? {
+        guard let icon, !icon.isEmpty else { return nil }
+        return icon.contains { $0.isASCII && ($0.isLetter || $0.isNumber) } ? nil : icon
+    }
+
     /// Copy is offered for a message with text, not for one that is only a file or a voice note.
     static func canCopy(_ message: ChatMessage) -> Bool {
         !MentionText.stripFileTokens(message.content).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

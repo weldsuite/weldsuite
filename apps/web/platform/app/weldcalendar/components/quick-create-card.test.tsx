@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useRef } from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }));
 vi.mock('sonner', () => ({ toast: toastMock }));
@@ -43,7 +43,10 @@ vi.mock('@/components/objects/person/use-person-data', () => ({
   usePeople: () => ({ data: { data: peopleRows.current }, people: [] }),
 }));
 vi.mock('./location-autocomplete', () => ({
-  LocationAutocomplete: () => <input />,
+  // Like the real one, it reports the blur only after a grace period.
+  LocationAutocomplete: ({ onBlurAfterGrace }: { onBlurAfterGrace?: () => void }) => (
+    <input aria-label="Location search" onBlur={() => setTimeout(() => onBlurAfterGrace?.(), 200)} />
+  ),
 }));
 
 import { QuickCreateCard } from './calendar-view';
@@ -161,6 +164,60 @@ describe('QuickCreateCard WeldMeet', () => {
     await waitFor(() => expect(updateEvent).toHaveBeenCalledTimes(1));
     expect(updateEvent.mock.calls[0][0].data).toEqual(expect.objectContaining({ isVirtual: false, meetingUrl: '' }));
     expect(createMeeting).not.toHaveBeenCalled();
+  });
+});
+
+describe('QuickCreateCard rows', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  /** Opens a row by its placeholder text and returns the field that takes its place. */
+  const openRow = (row: string, field: () => HTMLElement) => {
+    fireEvent.click(screen.getByText(row));
+    expect(screen.queryByText(row)).not.toBeInTheDocument();
+    return field();
+  };
+  /** Some rows close only after a short grace period, so a click on a result still lands. */
+  const waitOutGracePeriod = () => act(() => { vi.advanceTimersByTime(500); });
+
+  const guestSearch = () => screen.getByPlaceholderText(/Search team members, people or type an email/);
+  const locationSearch = () => screen.getByLabelText('Location search');
+  const descriptionField = () => screen.getByPlaceholderText('Add description');
+  const labelField = () => screen.getByPlaceholderText('Add label and press Enter');
+  const assigneeSearch = () => screen.getByPlaceholderText('Search team members...');
+
+  it.each([
+    { type: 'event', row: 'Add participants', field: guestSearch },
+    { type: 'event', row: 'Add location', field: locationSearch },
+    { type: 'event', row: 'Add a description', field: descriptionField },
+    { type: 'reminder', row: 'Labels', field: labelField },
+    { type: 'reminder', row: 'Assignee', field: assigneeSearch },
+    { type: 'reminder', row: 'Add description', field: descriptionField },
+  ])('closes the $row row ($type) when it loses focus', ({ type, row, field }) => {
+    renderCard({ defaultType: type });
+
+    fireEvent.blur(openRow(row, field));
+    waitOutGracePeriod();
+
+    expect(screen.getByText(row)).toBeInTheDocument();
+  });
+
+  // Clicking another row blurs the open one, whose late close must not take
+  // the row that was just opened with it.
+  it.each([
+    { type: 'event', from: 'Add participants', field: guestSearch, to: 'Add location' },
+    { type: 'event', from: 'Add location', field: locationSearch, to: 'Add participants' },
+    { type: 'reminder', from: 'Labels', field: labelField, to: 'Assignee' },
+    { type: 'reminder', from: 'Assignee', field: assigneeSearch, to: 'Labels' },
+  ])('keeps the $to row open when coming from the $from row ($type)', ({ type, from, field, to }) => {
+    renderCard({ defaultType: type });
+
+    fireEvent.blur(openRow(from, field));
+    fireEvent.click(screen.getByText(to));
+    waitOutGracePeriod();
+
+    expect(screen.getByText(from)).toBeInTheDocument();
+    expect(screen.queryByText(to)).not.toBeInTheDocument();
   });
 });
 

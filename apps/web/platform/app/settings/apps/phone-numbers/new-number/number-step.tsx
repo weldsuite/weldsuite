@@ -3,6 +3,7 @@ import { Check, ChevronsUpDown, Loader2, ShieldCheck, ShoppingCart } from 'lucid
 import type {
   AvailableDid,
   CoverageCity,
+  NumberBilling,
   NumberGroup,
   NumberReservation,
   NumberSearchResult,
@@ -24,7 +25,9 @@ import { cn } from '@weldsuite/ui/lib/utils';
 import { CountryFlag } from '@/components/country-flag';
 import { getLocale, getTranslations } from '@/lib/i18n';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { CREDITS_PAY, billingProblem, priceText } from '@/lib/telephony/number-billing';
 import { needsCity, numberTypesForCountry, toE164 } from '@/lib/telephony/registration';
+import { BillingProblemBanner } from './billing-problem-banner';
 import { CityPicker } from './city-picker';
 import { COUNTRIES } from './countries';
 
@@ -39,14 +42,6 @@ const TYPE_LABEL_KEY = {
 
 export function numberTypeText(type: PhoneNumberType, t: Strings): string {
   return t.search.types[TYPE_LABEL_KEY[type]];
-}
-
-/** Tokens, with the unit in the right number and the count grouped ("1 token", "1,250 tokens"). */
-export function tokensText(count: number, t: Strings): string {
-  const locale = getLocale();
-  // Not `plural()`: it fills in {count} unformatted, so the grouping would never show.
-  const template = new Intl.PluralRules(locale).select(count) === 'one' ? t.tokensOne : t.tokensOther;
-  return template.replace('{count}', new Intl.NumberFormat(locale).format(count));
 }
 
 function needsText(group: NumberGroup, t: Strings): string {
@@ -67,13 +62,14 @@ function groupTitle(group: NumberGroup, t: Strings): string {
 
 interface GroupRowProps {
   group: NumberGroup;
+  billing: NumberBilling;
   selected: boolean;
   onSelect: () => void;
   t: Strings;
 }
 
 /** One group of the results, the same row as a domain in WeldHost's search: the name, its price, and the cart button. */
-function GroupRow({ group, selected, onSelect, t }: Readonly<GroupRowProps>) {
+function GroupRow({ group, billing, selected, onSelect, t }: Readonly<GroupRowProps>) {
   const titleId = useId();
   return (
     <div className="flex items-center justify-between gap-2 px-3 py-3 transition-colors hover:bg-muted/50">
@@ -83,7 +79,7 @@ function GroupRow({ group, selected, onSelect, t }: Readonly<GroupRowProps>) {
 
       <div className="flex shrink-0 items-center gap-2 md:gap-3">
         <p className="min-w-[70px] text-right text-sm font-medium text-foreground md:min-w-[100px] md:text-base">
-          {fillTemplate(t.perMonth, { price: tokensText(group.monthlyPriceTokens, t) })}
+          {fillTemplate(t.perMonth, { price: priceText(group.monthlyPriceTokens, billing, t) })}
         </p>
         <Button
           type="button"
@@ -202,11 +198,13 @@ const GROUPS_PER_PAGE = 50;
 /** The groups the search found, each with its price; what the selected one needs, and `detail`, open under it. */
 function GroupList({
   groups,
+  billing,
   selectedGroup,
   onSelectGroup,
   detail,
 }: Readonly<{
   groups: readonly NumberGroup[];
+  billing: NumberBilling;
   selectedGroup: NumberGroup | null;
   onSelectGroup: (group: NumberGroup) => void;
   detail: ReactNode;
@@ -219,13 +217,22 @@ function GroupList({
   if (groups.length === 0) return <EmptyText>{t.search.noGroups}</EmptyText>;
   return (
     <section className="space-y-3" aria-label={t.search.groupsTitle}>
-      <h2 className="text-sm font-semibold">{t.search.groupsTitle}</h2>
+      <div className="space-y-1">
+        <h2 className="text-sm font-semibold">{t.search.groupsTitle}</h2>
+        {billing.payer === 'credits' ? null : <p className="text-xs text-muted-foreground">{t.search.pricesPlan}</p>}
+      </div>
       <div className="divide-y divide-border rounded-lg border border-border bg-card">
         {groups.slice(0, shown).map((group) => {
           const selected = selectedGroup?.id === group.id;
           return (
             <div key={group.id}>
-              <GroupRow group={group} selected={selected} onSelect={() => onSelectGroup(group)} t={t} />
+              <GroupRow
+                group={group}
+                billing={billing}
+                selected={selected}
+                onSelect={() => onSelectGroup(group)}
+                t={t}
+              />
               {selected ? (
                 <div className="space-y-3 px-3 pt-1 pb-3">
                   <GroupFacts group={group} t={t} />
@@ -320,6 +327,8 @@ export interface NumberStepProps {
   isReserving: boolean;
   reserveFailed: boolean;
   reservation: NumberReservation | null;
+  /** The person may see to the bill (billing:manage). */
+  canManageBilling: boolean;
 }
 
 /** Step: country, number type and city, the groups they find with their price and what they need, and the number to pick. */
@@ -341,6 +350,7 @@ export function NumberStep({
   isReserving,
   reserveFailed,
   reservation,
+  canManageBilling,
 }: Readonly<NumberStepProps>) {
   const t = getTranslations('settings').phoneNumbers.newNumber;
   const types = numberTypesForCountry(country);
@@ -350,6 +360,8 @@ export function NumberStep({
   const numbers =
     picked && !groupNumbers.some((n) => n.id === picked.id) ? [picked, ...groupNumbers] : groupNumbers;
   const canPick = Boolean(result?.canPickNumber) && numbers.length > 0;
+  const billing = result?.billing ?? CREDITS_PAY;
+  const problem = billingProblem(billing);
 
   return (
     <div className="space-y-5">
@@ -387,11 +399,17 @@ export function NumberStep({
 
       {searchFailed ? <ErrorState message={t.search.searchFailed} onRetry={onRetrySearch} /> : null}
 
+      {/* Before the steps, so nobody registers for a number they can't buy yet. */}
+      {problem && result && result.groups.length > 0 ? (
+        <BillingProblemBanner problem={problem} canManageBilling={canManageBilling} />
+      ) : null}
+
       {result ? (
         <GroupList
           // Other filters are another list: it starts at the top again.
           key={`${country}-${numberType}-${city?.id ?? ''}`}
           groups={result.groups}
+          billing={billing}
           selectedGroup={selectedGroup}
           onSelectGroup={onSelectGroup}
           detail={

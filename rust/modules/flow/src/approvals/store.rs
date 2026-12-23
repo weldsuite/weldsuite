@@ -18,7 +18,7 @@ use weldsuite_flow_domain::approvals::{
     ApprovalOutcome, ApprovalRow, PendingReviewFilters, is_step_active, list_pending_for_approver,
     resolve_subject_rows, review_bucket,
 };
-use weldsuite_flow_domain::changes::{change_code, deliverable_code};
+use weldsuite_flow_domain::changes::{amount_of, change_code, deliverable_code};
 use weldsuite_flow_domain::js::{iso_from_millis, millis_of, number_text};
 use weldsuite_flow_domain::raid::{RaidKind, raid_code};
 use weldsuite_schema::tenant::{
@@ -150,6 +150,7 @@ async fn change_infos(
                     cost: text(row, "costDelta"),
                     currency: currency.clone(),
                     schedule_days: row["scheduleDeltaDays"].as_i64(),
+                    hours: amount_of(&row["planChanges"]["budgetedHoursDelta"]),
                     ..Figures::default()
                 }),
                 links: change_links(row, &milestones, &deliverables),

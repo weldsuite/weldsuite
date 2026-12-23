@@ -49,8 +49,27 @@ pub fn fiscal_number(vat_number: &str) -> String {
         .map_or_else(|| compact.clone(), str::to_owned)
 }
 
+/// The software relation number the Belastingdienst's ODB gave WeldSuite
+/// (`NL_SOFTWARE_RELATION_NUMBER`): `SWO` and five digits. Every message to
+/// the Belastingdienst states it; `None` when unset or malformed.
+pub fn software_relation_number(value: Option<&str>) -> Option<String> {
+    let number = value?.trim();
+    let digits = number.strip_prefix("SWO")?;
+    (digits.len() == 5 && digits.bytes().all(|b| b.is_ascii_digit())).then(|| number.to_owned())
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn reads_the_software_relation_number() {
+        let read = |value| super::software_relation_number(Some(value));
+        assert_eq!(read(" SWO12345 ").as_deref(), Some("SWO12345"));
+        for wrong in ["", "SWO1234", "SWO123456", "swo12345", "SWO1234a", "12345"] {
+            assert_eq!(read(wrong), None, "{wrong}");
+        }
+        assert_eq!(super::software_relation_number(None), None);
+    }
+
     #[test]
     fn strips_the_country_prefix() {
         assert_eq!(super::fiscal_number("NL001000044B37"), "001000044B37");

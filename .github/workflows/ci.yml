@@ -774,13 +774,12 @@ jobs:
                        const phone=all.find(x=>x.name.startsWith("iPhone"));
                        if(!phone){process.exit(1)} console.log(phone.udid)')
           echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
+      # ios-test.sh runs the tests a second time when the simulator hung, and
+      # only then.
       - name: WeldKit tests
         if: matrix.scheme == 'WeldPass'
         working-directory: apps/ios/WeldKit
-        run: |
-          xcodebuild test -scheme WeldKit-Package -destination "id=$SIMULATOR" \
-            -resultBundlePath "$RUNNER_TEMP/results/WeldKit.xcresult" \
-            -skipPackagePluginValidation -skipMacroValidation | xcbeautify --renderer github-actions
+        run: bash "$GITHUB_WORKSPACE/scripts/mobile/ios-test.sh" WeldKit -scheme WeldKit-Package
       - name: Generate the Xcode project
         working-directory: apps/ios
         run: tuist generate --no-open
@@ -789,10 +788,8 @@ jobs:
         env:
           SCHEME: ${{ matrix.scheme }}
         run: |
-          xcodebuild test -workspace WeldSuite.xcworkspace -scheme "$SCHEME" -destination "id=$SIMULATOR" \
-            -resultBundlePath "$RUNNER_TEMP/results/$SCHEME.xcresult" \
-            -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO \
-            | xcbeautify --renderer github-actions
+          bash "$GITHUB_WORKSPACE/scripts/mobile/ios-test.sh" "$SCHEME" \
+            -workspace WeldSuite.xcworkspace -scheme "$SCHEME" CODE_SIGNING_ALLOWED=NO
       # xcbeautify shows a test that crashed the host only as failed, without
       # the reason; the result bundle keeps it, and the crash log.
       - name: Why the tests failed

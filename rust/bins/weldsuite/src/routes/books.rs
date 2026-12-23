@@ -24,6 +24,8 @@ use crate::server::AppState;
 /// binding name: a name, or a prefix ending in `_`. Add what an area needs.
 const BOOKS_ENV: &[&str] = &[
     "DIGIPOORT_MODE",
+    // WeldSuite's software relation number, in every message to the Belastingdienst.
+    "NL_SOFTWARE_RELATION_NUMBER",
     "PLATFORM_URL",
     "BOOKS_API_URL",
     "BANK_FEED_PROVIDERS",

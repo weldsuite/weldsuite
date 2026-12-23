@@ -146,6 +146,7 @@ const TRIGGER_CATEGORY_HELP: &[&str] = &[
     "integration_event: config = { provider, event } — pick from the \"Integration triggers\" list below.",
     "api: config = {} (no fields needed).",
     "workflow_complete: config = { sourceWorkflowId, triggerOn }.",
+    "feed: an RSS or Atom feed (a status page, a supplier's changelog, news). config = { feedUrl, feedItems } — feedItems is \"new\" or \"new_and_updated\" (an item that changed runs again). Leave feedUrl empty unless the request gives the address. Steps read {{trigger.title}}, {{trigger.text}}, {{trigger.link}} and {{trigger.change}} (\"new\" or \"updated\").",
 ];
 
 /// `TRIGGER_CATEGORIES`.
@@ -157,6 +158,7 @@ const TRIGGER_CATEGORIES: &[&str] = &[
     "manual",
     "api",
     "workflow_complete",
+    "feed",
 ];
 
 fn text_of<'v>(value: &'v Value, key: &str) -> Option<&'v str> {

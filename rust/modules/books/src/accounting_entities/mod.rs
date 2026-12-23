@@ -252,6 +252,31 @@ const VALIDATED: [TaxIdField; 3] = [
     TaxIdField::EinOrSsn,
 ];
 
+/// The personal tax number of a sole proprietor (the `ssn` of a body), which
+/// is stored sealed, and the end of it that may be shown: the SSN of a US
+/// entity, or the omzetbelastingnummer a Dutch sole trader files VAT under,
+/// which contains their BSN (its suffix, `B01`, has no digit of it).
+fn owner_tax_number(code: &str, input: &str) -> Result<(String, Option<String>), Refusal> {
+    match code {
+        "US" => {
+            let ssn = check_ssn(input)?;
+            let last = us::tin_last4(&ssn);
+            Ok((ssn, last))
+        }
+        "NL" => {
+            let check = jurisdictions::nl::validate_omzetbelastingnummer(input);
+            let Some(number) = check.formatted else {
+                return Err(Refusal::bad_request(check.error.unwrap_or_default()));
+            };
+            let last = number.get(9..).map(str::to_owned);
+            Ok((number, last))
+        }
+        _ => Err(Refusal::bad_request(
+            "An SSN can only be stored on a US entity",
+        )),
+    }
+}
+
 /// `validatedFieldsFor(code)`.
 fn validated_fields_for(code: &str) -> Vec<TaxIdField> {
     if code.eq_ignore_ascii_case("US") {
@@ -769,13 +794,8 @@ async fn create_entity(caller: &Caller, state: &BooksState, body: &EntityBody) -
     // `newEntitySsn`
     let (ssn_encrypted, ssn_last4) = match data.text("ssn").filter(|s| !s.is_empty()) {
         None => (Value::Null, Value::Null),
-        Some(_) if !is_us => {
-            return Err(Refusal::bad_request(
-                "An SSN can only be stored on a US entity",
-            ));
-        }
         Some(input) => {
-            let ssn = check_ssn(input)?;
+            let (ssn, last) = owner_tax_number(&code, input)?;
             let keyring = caller.keyring(state);
             if keyring.is_empty() {
                 return Err(Refusal::unavailable(
@@ -784,7 +804,7 @@ async fn create_entity(caller: &Caller, state: &BooksState, body: &EntityBody) -
             }
             let sealed = weldsuite_db::encrypt_field(&ssn, &keyring)
                 .map_err(|error| Refusal::Internal(error.to_string()))?;
-            (json!(sealed), json!(us::tin_last4(&ssn)))
+            (json!(sealed), json!(last))
         }
     };
 
@@ -1581,12 +1601,7 @@ async fn update_entity(caller: &Caller, state: &BooksState, id: &str, body: Enti
             patch.insert("ssnLast4".to_owned(), Value::Null);
         }
         Some(value) => {
-            if !is_us {
-                return Err(Refusal::bad_request(
-                    "An SSN can only be stored on a US entity",
-                ));
-            }
-            let formatted = check_ssn(value.as_str().unwrap_or_default())?;
+            let (formatted, last) = owner_tax_number(&next, value.as_str().unwrap_or_default())?;
             let keyring = caller.keyring(state);
             if keyring.is_empty() {
                 return Err(Refusal::unavailable(
@@ -1596,7 +1611,7 @@ async fn update_entity(caller: &Caller, state: &BooksState, id: &str, body: Enti
             let sealed = weldsuite_db::encrypt_field(&formatted, &keyring)
                 .map_err(|error| Refusal::Internal(error.to_string()))?;
             patch.insert("ssnEncrypted".to_owned(), json!(sealed));
-            patch.insert("ssnLast4".to_owned(), json!(us::tin_last4(&formatted)));
+            patch.insert("ssnLast4".to_owned(), json!(last));
         }
     }
 
@@ -1975,6 +1990,28 @@ fn plain(response: impl IntoResponse) -> Response {
 /// An entity update against the real schema (`WELDSUITE_TEST_TENANT_URL`; the
 /// test returns early without it): the differences settings phase 2 keeps in
 /// `jurisdictionSettings` survive an update that replaces the settings.
+#[cfg(test)]
+mod owner_tax_number_tests {
+    use super::*;
+
+    #[test]
+    fn the_country_decides_which_number_an_owner_stores() {
+        let read = |code, input| owner_tax_number(code, input).ok();
+        assert_eq!(
+            read("US", "123-45-6789"),
+            Some(("123-45-6789".to_owned(), Some("6789".to_owned())))
+        );
+        // Of a Dutch number only the suffix may show: the digits are the BSN.
+        assert_eq!(
+            read("NL", "NL 1234.56.782.B01"),
+            Some(("123456782B01".to_owned(), Some("B01".to_owned())))
+        );
+        assert_eq!(read("NL", "NL123456789B01"), None);
+        assert_eq!(read("NL", "123-45-6789"), None);
+        assert_eq!(read("BE", "123-45-6789"), None);
+    }
+}
+
 #[cfg(test)]
 #[allow(
     clippy::disallowed_methods,

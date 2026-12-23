@@ -342,6 +342,18 @@ const TRIGGER_OUTPUTS: Record<string, TriggerDef[]> = {
     { path: 'data', key: 'apiRequestData', type: 'object' },
     { path: 'triggeredBy', key: 'api', type: 'string' },
   ],
+  feed: [
+    { path: 'title', key: 'feedItemTitle', type: 'string' },
+    { path: 'text', key: 'feedItemText', type: 'string' },
+    { path: 'link', key: 'feedItemLink', type: 'string' },
+    { path: 'change', key: 'feedItemChange', type: 'string' },
+    { path: 'publishedAt', key: 'feedItemPublished', type: 'string' },
+    { path: 'updatedAt', key: 'feedItemUpdated', type: 'string' },
+    { path: 'author', key: 'feedItemAuthor', type: 'string' },
+    { path: 'itemId', key: 'feedItemId', type: 'string' },
+    { path: 'feedTitle', key: 'feedTitle', type: 'string' },
+    { path: 'feedUrl', key: 'feedUrl', type: 'string' },
+  ],
 };
 
 const DEFAULT_TRIGGER_OUTPUT: TriggerDef[] = [{ path: 'data', key: 'triggerData', type: 'object' }];

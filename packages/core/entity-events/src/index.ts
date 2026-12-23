@@ -24,6 +24,7 @@ export {
   type PublishEntityEventRawParams,
   type EntityEventPublisherEnv,
   type EntityEventPublisherVariables,
+  type EntityEventRequestContext,
 } from './publisher';
 
 // Hub subscriber registry (Phase 1+)

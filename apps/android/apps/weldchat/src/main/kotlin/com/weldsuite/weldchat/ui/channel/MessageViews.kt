@@ -104,6 +104,7 @@ import com.weldsuite.weldchat.AgentVisuals
 import com.weldsuite.weldchat.BuildConfig
 import com.weldsuite.weldchat.CallLog
 import com.weldsuite.weldchat.CallLogEntry
+import com.weldsuite.weldchat.ChannelRules
 import com.weldsuite.weldchat.ChatAttachment
 import com.weldsuite.weldchat.ChatDates
 import com.weldsuite.weldchat.ChatLogic
@@ -709,8 +710,9 @@ fun AgentAvatar(icon: String?, size: Dp, extraRounding: Dp = 0.dp) {
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
-        if (!icon.isNullOrEmpty()) {
-            Text(icon, fontSize = (size.value * 0.45f).sp)
+        val emoji = ChannelRules.agentEmoji(icon)
+        if (emoji != null) {
+            Text(emoji, fontSize = (size.value * 0.45f).sp)
         } else {
             Icon(Icons.Filled.SmartToy, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(size * 0.5f))
         }

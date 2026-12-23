@@ -377,6 +377,49 @@ describe('EditEntityPage (non-US entity)', () => {
     fiscalYearStart: 1,
     taxIdentifiers: { vatNumber: 'NL123456789B01' },
   } satisfies AccountingEntity;
+  const ownerNumber = 'Omzetbelastingnummer (sole traders)';
+
+  it('asks only a sole trader for the omzetbelastingnummer, and stores a valid one', async () => {
+    const user = userEvent.setup();
+    mocks.updateEntity.mockReset();
+    mocks.entity = nlEntity;
+    const { unmount } = render(<EditEntityPage />);
+    expect(screen.queryByLabelText(ownerNumber)).not.toBeInTheDocument();
+    unmount();
+
+    const soleTrader = { ...nlEntity, entityType: 'sole' } satisfies AccountingEntity;
+    mocks.entity = soleTrader;
+    mocks.updateEntity.mockResolvedValue({ data: { ...soleTrader, hasSsn: true, ssnLast4: 'B01' } });
+    render(<EditEntityPage />);
+    const input = screen.getByLabelText(ownerNumber);
+    // The VAT ID of the invoices is another number, and fails the check.
+    await user.type(input, 'NL123456789B01');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText(en.weldbooksNl.soleTrader.numberInvalid)).toBeInTheDocument();
+    expect(mocks.updateEntity).not.toHaveBeenCalled();
+
+    await user.clear(input);
+    await user.type(input, 'nl1234.56.782.b01');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(mocks.updateEntity).toHaveBeenCalled());
+    expect(mocks.updateEntity.mock.calls[0]?.[0].data.ssn).toBe('123456782B01');
+    // What was typed does not stay in the form.
+    await waitFor(() => expect(screen.getByLabelText(ownerNumber)).toHaveValue(''));
+    // Renders the page twice and types two numbers: over 5 s on a busy CI runner.
+  }, 20_000);
+
+  it('shows a stored omzetbelastingnummer masked and removes it', async () => {
+    const user = userEvent.setup();
+    const stored = { ...nlEntity, entityType: 'sole', hasSsn: true, ssnLast4: 'B01' } satisfies AccountingEntity;
+    mocks.entity = stored;
+    mocks.updateEntity.mockReset().mockResolvedValue({ data: stored });
+    render(<EditEntityPage />);
+    expect(screen.getByTestId('ssn-display')).toHaveTextContent('•••••••••B01');
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(mocks.updateEntity).toHaveBeenCalled());
+    expect(mocks.updateEntity.mock.calls[0]?.[0].data.ssn).toBeNull();
+  });
 
   it('locks the fiscal year start, with the reason, once the entity has posted transactions', () => {
     mocks.entity = { ...nlEntity, hasPostings: true, baseSettingsLocked: true, fiscalYearLocked: true };

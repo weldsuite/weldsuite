@@ -54,7 +54,7 @@ use crate::renewals::{self, RenewalReport};
 use crate::settle::{self, Settled};
 use crate::store::{ChargeMeta, ChargeRow, Purpose};
 use crate::workspace::{self, Workspace};
-use crate::{BillingError, BillingResult, BillingState, Language, buyer, credits, seats};
+use crate::{BillingError, BillingResult, BillingState, Language, buyer, credits, numbers, seats};
 
 /// How long a trial runs before its first charge.
 pub const TRIAL_DAYS: i64 = 14;
@@ -159,6 +159,8 @@ pub async fn checkout(
         package_id: None,
         auto_top_up: None,
         domain: None,
+        hold: None,
+        numbers: Vec::new(),
     };
     let row = ChargeRow::create(
         master,
@@ -480,8 +482,8 @@ struct FirstCharge {
 
 /// The first charge of `workspace`'s trial as the renewal job will make it
 /// (`renewals::renew_next`): the plan, seats and cycle the trial has (after
-/// a change scheduled for its end, if any), the monthly add-ons, and VAT for
-/// `details`. `None` without a period or a plan.
+/// a change scheduled for its end, if any), the monthly add-ons and phone
+/// numbers, and VAT for `details`. `None` without a period or a plan.
 async fn first_charge(
     state: &BillingState,
     workspace: &Workspace,
@@ -533,7 +535,8 @@ async fn first_charge(
         ));
     }
     let anchor_at = account.next_charge().unwrap_or(end);
-    let next_anchor = add_months_on_anchor(anchor_on_or_before(end, anchor_at, anchor), 1, anchor);
+    let due = anchor_on_or_before(end, anchor_at, anchor);
+    let next_anchor = add_months_on_anchor(due, 1, anchor);
     if let Some(addons) = &state.addons {
         match addons
             .lines(&workspace.id, (anchor_at, next_anchor), language)
@@ -545,6 +548,8 @@ async fn first_charge(
             }
         }
     }
+    let owed = numbers::owed(&orm(&state.master), workspace, (due, next_anchor), due).await?;
+    lines.append(&mut numbers::lines(&owed, next_anchor, language));
     let vat = buyer::vat_for(state.http.as_ref(), &state.settings.seller_country, details).await;
     Ok(Some(FirstCharge {
         plan_name: plan.name.clone(),

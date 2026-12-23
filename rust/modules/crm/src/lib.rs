@@ -13,6 +13,7 @@
 mod activities;
 mod companies;
 mod companies_more;
+mod company_lookup;
 mod crm_analytics;
 mod customer_statuses;
 mod field_visibility;
@@ -83,10 +84,14 @@ pub struct CrmState {
     /// plan; a request's own [`MasterDb`] (conformance) comes first. Without
     /// either, the free plan's analytics allowances apply.
     pub master: Option<PgPool>,
+    /// The KvK and VIES lookups of the "new company" form
+    /// ([`company_lookup`]); the default has neither KvK nor outbound HTTP.
+    pub lookup: weldsuite_company_lookup::CompanyLookup,
 }
 
 pub use record_chat::ServiceBinding;
 pub use sequences::{JobsSequenceRuns, RequestSequenceRuns, RunStart, SequenceRuns};
+pub use weldsuite_company_lookup::CompanyLookup;
 pub use weldsuite_crm_domain::sequence_run::{
     EXECUTE_SEQUENCE_JOB, ExecuteSequenceJob, SEQUENCE_RESUME_EVENT, TenantDatabases,
 };
@@ -132,6 +137,18 @@ where
         .route(
             "/companies",
             post(companies::create).route_layer(need(keys::COMPANIES_CREATE)),
+        )
+        .route(
+            "/companies/lookup/kvk",
+            get(company_lookup::kvk_search).route_layer(need(keys::COMPANIES_READ)),
+        )
+        .route(
+            "/companies/lookup/kvk/{kvk_number}",
+            get(company_lookup::kvk_details).route_layer(need(keys::COMPANIES_READ)),
+        )
+        .route(
+            "/companies/lookup/vat",
+            get(company_lookup::vat_check).route_layer(need(keys::COMPANIES_READ)),
         )
         .route(
             "/companies/import",

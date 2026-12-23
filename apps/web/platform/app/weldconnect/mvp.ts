@@ -15,6 +15,7 @@ export const WELDCONNECT_TRIGGER_TYPES = [
   'schedule',
   'webhook',
   'workflow_complete',
+  'feed',
 ] as const;
 
 /** Recurring (cron) and one-time (fires once at a date/time, then disables itself) schedules are both supported. */

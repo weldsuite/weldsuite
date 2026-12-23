@@ -660,9 +660,10 @@ config:
   # Extra plain environment variables. Traces go to an OpenTelemetry
   # Collector when OTEL_EXPORTER_OTLP_ENDPOINT is set here, e.g.
   #   - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector:4318" }
-  # WeldHR's Dutch payroll needs the software relation number the
-  # Belastingdienst gave WeldSuite (SWO and five digits): every loonaangifte
-  # carries it, and without it none is generated.
+  # WeldHR's Dutch payroll and WeldBooks' Digipoort filing need the software
+  # relation number the Belastingdienst gave WeldSuite (SWO and five digits):
+  # every loonaangifte, BTW-aangifte, suppletie and Opgaaf ICP carries it, and
+  # without it none is generated or sent.
   #   - { name: NL_SOFTWARE_RELATION_NUMBER, value: "SWO12345" }
   # Helm replaces a list instead of merging it: a values file that sets
   # extraEnv repeats every entry it needs, the ones it inherits included.
@@ -2486,9 +2487,9 @@ cron:
       schedule: "*/5 * * * *"
       activeDeadlineSeconds: 280
     # WeldConnect's Google Sheets, Gmail, Google Calendar and Airtable poll
-    # triggers (the master workspace_due_index, kind workflow_poll), new items
-    # dispatched to their workflows on Restate. Needs
-    # config.jobs.restate.ingressUrl.
+    # triggers and its RSS and Atom feeds (the master workspace_due_index,
+    # kind workflow_poll), new items dispatched to their workflows on Restate.
+    # Needs config.jobs.restate.ingressUrl.
     workflow-polls:
       enabled: true
       schedule: "*/10 * * * *"
@@ -2520,10 +2521,11 @@ cron:
       enabled: false
       schedule: "5 * * * *"
       activeDeadlineSeconds: 3000
-    # The monthly fee of bought phone numbers (ADR CALL-012): charged from the
-    # bought tokens, a number they don't cover paused, and a reminder to the
-    # billing owners in the last days of the month. Hourly; master database
-    # only. Enable it with config.telephony.didww.
+    # The monthly fee of the phone numbers the plan's charge doesn't pay (ADR
+    # CALL-014; billing-renewals charges the others): charged from the bought
+    # credits, a number they don't cover paused, and a reminder to the billing
+    # owners in the last days of the month. Hourly; master database only.
+    # Enable it with config.telephony.didww.
     phone-number-renewals:
       enabled: false
       schedule: "10 * * * *"

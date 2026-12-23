@@ -45,12 +45,37 @@ vi.mock('@/app/settings/object-templates/use-template-picker', () => ({
     visibleSlugs: ['name'],
     requiredSlugs: [],
     customFieldBySlug: {},
-    buildPayload: (values: Record<string, unknown>) => values,
+    // As the real one: only shown fields, and no empty values.
+    buildPayload: (values: Record<string, unknown>) =>
+      Object.fromEntries(Object.entries(values).filter(([, v]) => v !== '' && v !== undefined)),
     reset: vi.fn(),
   }),
 }));
 
-import { QuickAddCompanyForm } from './quick-add-company-form';
+// The register search itself is a popover over the network; here it is a
+// button that hands the form what a KvK pick returns.
+const kvkFill = vi.hoisted(() => ({
+  source: 'kvk' as const,
+  name: 'Test BV Donald',
+  registrationNumber: '68750110',
+  industry: 'Teelt van appels en peren',
+  employeeCount: '1',
+  foundationDate: '2017-05-19',
+  legalForm: 'Besloten vennootschap',
+  primaryAddress: { line1: 'Hizzaarderlaan 3-A', postalCode: '8823SJ', city: 'Lollum', country: 'NL' },
+}));
+
+vi.mock('./company-register-lookup', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./company-register-lookup')>()),
+  CompanyRegisterLookup: ({ onFill }: { onFill: (fill: typeof kvkFill) => void }) => (
+    <button type="button" onClick={() => onFill(kvkFill)}>
+      pick from register
+    </button>
+  ),
+}));
+
+import { QuickAddCompanyForm, withRegisterFill } from './quick-add-company-form';
+import { fillFromKvk, fillFromVat } from './company-register-lookup';
 
 describe('QuickAddCompanyForm', () => {
   it('rejects a name of only spaces as missing', async () => {
@@ -83,4 +108,71 @@ describe('QuickAddCompanyForm', () => {
     await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
     expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ ownerId: 'user_me', status: 'lead_in' }));
   });
+
+  it('fills the form from a register pick and saves what it cannot show', async () => {
+    mutateAsync.mockClear();
+    mutateAsync.mockResolvedValue({ data: { id: 'cmp_3', displayName: 'Test BV Donald' } });
+
+    render(<QuickAddCompanyForm initialName="donald" onCancel={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'pick from register' }));
+
+    expect(screen.getByRole('textbox', { name: /name/i })).toHaveValue('Test BV Donald');
+    expect(screen.getByRole('status')).toHaveTextContent('Besloten vennootschap');
+    fireEvent.click(screen.getByRole('button', { name: 'crm.quickAddCompany.saveButton' }));
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Test BV Donald',
+        registrationNumber: '68750110',
+        industry: 'Teelt van appels en peren',
+        foundationDate: '2017-05-19',
+        primaryAddress: kvkFill.primaryAddress,
+      }),
+    );
+    // Companies have no legal form field: it is shown, not sent.
+    expect(mutateAsync.mock.calls[0]?.[0]).not.toHaveProperty('legalForm');
+  });
 });
+
+describe('withRegisterFill', () => {
+  it('keeps what the user left in a shown field', () => {
+    const payload = withRegisterFill(
+      { name: 'Mine' },
+      { source: 'vies', name: 'THEIRS', vatNumber: 'BE0123456789', primaryAddress: { city: 'Bruxelles' } },
+      ['name', 'vatNumber'],
+    );
+    // vatNumber is shown and was emptied by the user, so it stays out.
+    expect(payload).toEqual({ name: 'Mine', primaryAddress: { city: 'Bruxelles' } });
+  });
+});
+
+describe('register fills', () => {
+  it('drops empty values', () => {
+    const fill = fillFromKvk({
+      source: 'kvk',
+      name: 'Test BV Donald',
+      tradingName: null,
+      registrationNumber: '68750110',
+      branchNumber: null,
+      vatNumber: null,
+      legalForm: ' ',
+      industry: null,
+      sbiActivities: [],
+      website: 'www.example.nl',
+      employeeCount: null,
+      foundationDate: null,
+      address: { line1: 'Kerkstraat 1', city: 'Lochem', postalCode: null },
+    });
+    expect(fill).toMatchObject({ name: 'Test BV Donald', website: 'www.example.nl', primaryAddress: { line1: 'Kerkstraat 1', city: 'Lochem' } });
+    expect(fill.legalForm).toBeUndefined();
+    expect(fill.primaryAddress).not.toHaveProperty('postalCode');
+  });
+
+  it('takes the VAT number VIES normalized', () => {
+    expect(
+      fillFromVat({ available: true, valid: true, vatNumber: 'BE0123456789', countryCode: 'BE', name: null, address: null }),
+    ).toEqual({ source: 'vies', name: undefined, vatNumber: 'BE0123456789', primaryAddress: undefined });
+  });
+});
+

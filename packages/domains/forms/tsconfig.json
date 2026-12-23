@@ -10,7 +10,7 @@
     "declarationMap": false,
     "noUncheckedIndexedAccess": false,
     "jsx": "react-jsx",
-    "types": ["@cloudflare/workers-types", "node"]
+    "types": ["node"]
   },
   "include": ["src"],
   "exclude": ["node_modules", "dist"]

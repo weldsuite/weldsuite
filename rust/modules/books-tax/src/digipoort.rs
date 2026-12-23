@@ -1,4 +1,4 @@
-//! Filing the BTW-aangifte and the Opgaaf ICP over Digipoort, when the
+//! Filing the BTW-aangifte, its suppletie and the Opgaaf ICP over Digipoort, when the
 //! install has a connection (`BooksState::digipoort`, the EU and self-hosted
 //! editions with a PKIoverheid certificate; `vat-digipoort`). Without one the
 //! routes keep the worker's simulated submission ([`crate::filing`]).
@@ -30,13 +30,25 @@ use weldsuite_schema::tenant::{icp_declarations, vat_returns};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Filing {
     VatReturn,
+    /// The correction of a filed return, itself a row of `vat_returns`.
+    Suppletie,
     IcpDeclaration,
 }
 
 impl Filing {
+    /// The filing a row of `vat_returns` is.
+    pub(crate) fn of_return(ret: &Value) -> Self {
+        if ret.get("correctionOfId").is_some_and(Value::is_string) {
+            Self::Suppletie
+        } else {
+            Self::VatReturn
+        }
+    }
+
     pub(crate) fn berichtsoort(self) -> &'static str {
         match self {
             Self::VatReturn => profile::BERICHTSOORT_OB,
+            Self::Suppletie => profile::BERICHTSOORT_OB_SUPPLETIE,
             Self::IcpDeclaration => profile::BERICHTSOORT_ICP,
         }
     }
@@ -44,14 +56,16 @@ impl Filing {
     fn file_name(self) -> &'static str {
         match self {
             Self::VatReturn => "Omzetbelasting.xbrl",
+            Self::Suppletie => "SuppletieOmzetbelasting.xbrl",
             Self::IcpDeclaration => "OpgaafICP.xbrl",
         }
     }
 
     /// What the messages call it.
-    fn label(self) -> &'static str {
+    pub(crate) fn label(self) -> &'static str {
         match self {
             Self::VatReturn => "BTW-aangifte",
+            Self::Suppletie => "suppletie",
             Self::IcpDeclaration => "Opgaaf ICP",
         }
     }
@@ -89,12 +103,12 @@ impl Refused {
 }
 
 /// `aanleveren` of the XBRL `xml` for the entity with omzetbelastingnummer
-/// `vat_number`, with `reference` (the return's `OB-…` / `ICP-…`) as our
-/// aanleverkenmerk.
+/// `number` (without "NL", as the message states it), with the message's
+/// `reference` as our aanleverkenmerk.
 pub(crate) async fn deliver(
     digipoort: &Digipoort,
     filing: Filing,
-    vat_number: &str,
+    number: &str,
     reference: &str,
     xml: &str,
     now: OffsetDateTime,
@@ -103,8 +117,8 @@ pub(crate) async fn deliver(
         berichtsoort: filing.berichtsoort().to_owned(),
         aanleverkenmerk: reference.chars().take(40).collect(),
         belanghebbende: Identity {
-            number: weldsuite_digipoort::fiscal_number(vat_number),
-            kind: profile::IDENTITY_FISCAL.to_owned(),
+            number: number.to_owned(),
+            kind: profile::IDENTITY_VAT.to_owned(),
         },
         role: profile::ROLE_COMPANY.to_owned(),
         file_name: filing.file_name().to_owned(),
@@ -141,7 +155,7 @@ pub(crate) async fn record_refusal(
 ) -> Result<(), Refusal> {
     let at = utc_timestamp(OffsetDateTime::now_utc());
     let result = match filing {
-        Filing::VatReturn => {
+        Filing::VatReturn | Filing::Suppletie => {
             vat_returns::Entity::update_many()
                 .col_expr(
                     vat_returns::Column::DigipoortResponse,
@@ -232,7 +246,7 @@ pub(crate) async fn refresh(
     let settled = settled_status(assessment.outcome);
     let at = utc_timestamp(now);
     match filing {
-        Filing::VatReturn => {
+        Filing::VatReturn | Filing::Suppletie => {
             let mut update = vat_returns::Entity::update_many()
                 .col_expr(
                     vat_returns::Column::DigipoortResponse,
@@ -410,7 +424,9 @@ pub async fn poll_open_filings(
             Ok(refreshed) => {
                 if let Some(status) = refreshed.settled {
                     let data = match filing {
-                        Filing::VatReturn => json!({ "id": id, "status": status }),
+                        Filing::VatReturn | Filing::Suppletie => {
+                            json!({ "id": id, "status": status })
+                        }
                         Filing::IcpDeclaration => {
                             json!({ "id": id, "kind": "icp", "status": status })
                         }
@@ -447,7 +463,20 @@ mod tests {
         assert!(!is_delivery(None));
         assert_eq!(settled_status(Outcome::Accepted), Some("accepted"));
         assert_eq!(settled_status(Outcome::Processing), None);
+    }
+
+    #[test]
+    fn names_each_message_type() {
+        assert_eq!(
+            Filing::of_return(&json!({ "correctionOfId": null })).berichtsoort(),
+            "Omzetbelasting"
+        );
+        assert_eq!(
+            Filing::of_return(&json!({ "correctionOfId": "vat_1" })).berichtsoort(),
+            "OBSUP"
+        );
         assert_eq!(Filing::IcpDeclaration.berichtsoort(), "ICP");
+        assert_eq!(profile::IDENTITY_VAT, "BTW");
     }
 
     #[test]

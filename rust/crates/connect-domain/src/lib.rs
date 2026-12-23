@@ -33,6 +33,7 @@
 //!   replenishment, on this backend only;
 //! - [`bol`]: the bol marketplace connector: orders in, offers, stock and
 //!   shipments out;
+//! - [`feeds`]: reading RSS and Atom feeds, for WeldConnect's feed trigger;
 //! - [`square`]: the Square connector, which syncs nothing and holds the
 //!   token the apps' `/v1/square` calls use (ADR INT-015).
 //!
@@ -57,6 +58,7 @@ pub mod catchup;
 pub mod clients;
 pub mod connections;
 pub mod crypto;
+pub mod feeds;
 pub mod github_app;
 pub mod github_connections;
 pub mod github_user;

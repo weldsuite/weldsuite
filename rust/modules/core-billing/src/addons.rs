@@ -297,6 +297,8 @@ pub async fn charge_inbox_added(
         package_id: None,
         auto_top_up: None,
         domain: None,
+        hold: None,
+        numbers: Vec::new(),
     };
     // One row per inbox: a retry of the same create reuses its payment.
     let row = ChargeRow::create(
@@ -307,28 +309,30 @@ pub async fn charge_inbox_added(
     )
     .await?;
     if row.provider_payment_id.is_none() {
-        collect(state, &http, &account, &row, &charge, now).await?;
+        collect(state, &http, &account, &row, &charge, now, payment_refused).await?;
         tracing::info!(workspace = %workspace.id, row = %row.id, extra, per_inbox, "billing: inbox charged for the rest of the month");
     }
     Ok(InboxCharge::Charged { charge_id: row.id })
 }
 
-/// Charges `row` on the mandate. The inbox is granted once Mollie accepts
-/// the payment; a refusal, or a payment failed at once, refuses it.
-async fn collect(
+/// Charges `row`, an add-on's, on the mandate. The add-on is granted once
+/// Mollie accepts the payment; a refusal, or a payment failed at once,
+/// refuses it with `refused`.
+pub(crate) async fn collect(
     state: &BillingState,
     http: &weldsuite_ports::OutboundHttp,
     account: &Account,
     row: &ChargeRow,
     charge: &Charge,
     now: OffsetDateTime,
+    refused: fn() -> BillingError,
 ) -> BillingResult<()> {
     let payment = match recurring_payment(state, &state.master, http, account, row, charge).await {
         Ok(payment) => payment,
         Err(error) if error.is_refusal() => {
-            tracing::warn!(%error, workspace = %row.workspace_id, "billing: mandate refused an inbox charge");
+            tracing::warn!(%error, workspace = %row.workspace_id, "billing: mandate refused an add-on's charge");
             mark_unsent(state, &row.id, "failed", "The mandate refused the charge").await;
-            return Err(payment_refused());
+            return Err(refused());
         }
         Err(error) => {
             mark_unsent(state, &row.id, "canceled", "Mollie couldn't be reached").await;
@@ -336,9 +340,9 @@ async fn collect(
         }
     };
     if !payment.status.is_accepted() {
-        // Failed at once: recorded, and the inbox isn't added.
+        // Failed at once: recorded, and the add-on isn't added.
         crate::settle::settle_payment(state, &payment, now).await?;
-        return Err(payment_refused());
+        return Err(refused());
     }
     // Granted now: a later failure (SEPA) makes the account past due.
     let mut tx = state.master.begin().await?;
@@ -423,7 +427,7 @@ pub async fn resume_inboxes(
         .map_err(crate::orm_bridge::sqlx_error)
 }
 
-/// An inbox charge Mollie never took (the inbox isn't added): kept for the
+/// An add-on's charge Mollie never took (it isn't added): kept for the
 /// record, never a paid slot. Should Mollie have created the payment after
 /// all (a timeout), its webhook still settles the row.
 async fn mark_unsent(state: &BillingState, row_id: &str, status: &str, reason: &str) {
@@ -437,7 +441,7 @@ async fn mark_unsent(state: &BillingState, row_id: &str, status: &str, reason: &
         .exec(&orm(&state.master))
         .await
     {
-        tracing::error!(%error, row = row_id, "billing: unsent inbox charge not marked");
+        tracing::error!(%error, row = row_id, "billing: unsent add-on charge not marked");
     }
 }
 

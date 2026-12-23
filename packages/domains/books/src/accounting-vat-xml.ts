@@ -52,15 +52,18 @@ export interface VatXmlRubrieken {
 }
 
 export interface VatXmlInput {
-  btwNumber: string; // e.g. "NL123456789B01"
+  /** The omzetbelastingnummer; "NL" in front is left out of the message. */
+  btwNumber: string;
   companyName: string;
   contactName: string;
   contactPhone: string;
   periodStart: string; // ISO date
   periodEnd: string; // ISO date
   rubrieken: VatXmlRubrieken;
-  /** Unique reference of this message (MessageReferenceSupplierVAT). Defaults to `OB-<start>-<end>`. */
+  /** Unique reference of this message (MessageReferenceSupplierVAT), at most 20 characters. Defaults to `OB-<start>-<end>`. */
   messageReference?: string;
+  /** The software relation number the Belastingdienst gave the vendor (`SWO12345`), mandatory in a delivery. */
+  softwareNumber?: string;
 }
 
 /**
@@ -107,6 +110,22 @@ function telephoneOf(phone: string): string {
   return phone.replace(/[^\d+]/g, '').slice(0, 14);
 }
 
+/** `YYYYMMDDhhmm` on the Dutch clock, the format of DateTimeCreation. */
+function creationTime(at: Date): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Amsterdam',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(at);
+  return (['year', 'month', 'day', 'hour', 'minute'] as const)
+    .map((type) => parts.find((part) => part.type === type)?.value ?? '')
+    .join('');
+}
+
 /** The Belastingdienst's entity scheme for an omzetbelastingnummer. */
 export const OMZETBELASTINGNUMMER_SCHEME = 'http://www.belastingdienst.nl/omzetbelastingnummer';
 
@@ -114,7 +133,7 @@ export const OMZETBELASTINGNUMMER_SCHEME = 'http://www.belastingdienst.nl/omzetb
  * Generate the XBRL instance document for a Dutch BTW-aangifte.
  */
 export function generateVatXml(input: VatXmlInput): string {
-  const now = new Date().toISOString();
+  const now = creationTime(new Date());
   const periodStartDate = input.periodStart.slice(0, 10);
   const periodEndDate = input.periodEnd.slice(0, 10);
   const taxonomy = nlTaxonomyUris(periodStartDate);
@@ -124,8 +143,12 @@ export function generateVatXml(input: VatXmlInput): string {
   const escapedContactName = escapeXml(input.contactName.slice(0, 200));
   const escapedInitials = escapeXml(initialsOf(input.contactName));
   const phone = telephoneOf(input.contactPhone);
-  const escapedBtwNumber = escapeXml(input.btwNumber);
-  const reference = escapeXml((input.messageReference ?? `OB-${periodStartDate}-${periodEndDate}`).slice(0, 200));
+  const escapedBtwNumber = escapeXml(input.btwNumber.replace(/[^0-9a-z]/gi, '').toUpperCase().replace(/^NL/, ''));
+  const reference = escapeXml((input.messageReference ?? `OB-${periodStartDate.replaceAll('-', '')}-${periodEndDate.replaceAll('-', '')}`).slice(0, 20));
+
+  const softwareNumber = input.softwareNumber
+    ? `\n  <bd-i:SoftwareVendorAccountNumber contextRef="Msg">${escapeXml(input.softwareNumber)}</bd-i:SoftwareVendorAccountNumber>`
+    : '';
 
   const amount = (element: string, value: number) =>
     `  <bd-i:${element} contextRef="Msg" unitRef="EUR" decimals="0">${value}</bd-i:${element}>`;
@@ -209,7 +232,7 @@ export function generateVatXml(input: VatXmlInput): string {
   <bd-i:DateTimeCreation contextRef="Msg">${now}</bd-i:DateTimeCreation>
   <bd-i:MessageReferenceSupplierVAT contextRef="Msg">${reference}</bd-i:MessageReferenceSupplierVAT>
   <bd-i:SoftwarePackageName contextRef="Msg">WeldSuite</bd-i:SoftwarePackageName>
-  <bd-i:SoftwarePackageVersion contextRef="Msg">1.0</bd-i:SoftwarePackageVersion>
+  <bd-i:SoftwarePackageVersion contextRef="Msg">1.0</bd-i:SoftwarePackageVersion>${softwareNumber}
 ${contact}
 
 ${facts}

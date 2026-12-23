@@ -7,7 +7,7 @@
     "paths": {
       "@weldsuite/ui/*": ["./src/*"]
     },
-    "types": ["node", "react", "react-dom", "color", "styled-jsx"]
+    "types": ["node", "react", "react-dom", "color"]
   },
   "include": ["."],
   "exclude": ["node_modules", "dist"]

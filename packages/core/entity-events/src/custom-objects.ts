@@ -42,12 +42,12 @@
  * column across every tenant database first.
  */
 
-import type { Context } from 'hono';
 import {
   publishEntityEvent,
   publishEntityEventRaw,
   type EntityEventPublisherEnv,
   type EntityEventPublisherVariables,
+  type EntityEventRequestContext,
 } from './publisher';
 import type { EntityType } from './events';
 import type { EventSource } from './types';
@@ -109,25 +109,11 @@ function assertCustomObjectEntityKey(entityKey: string): void {
 // Publishers
 // ---------------------------------------------------------------------------
 
-/**
- * Hono's `Context` is invariant in its Bindings and brands `HonoRequest` with a
- * non-unique symbol per path literal, so a concrete route context
- * (`Context<{Bindings: Env}, "/:slug/records">`) is not assignable to the
- * generic `Context<{Bindings: EntityEventPublisherEnv}>` the publisher declares
- * — and a shared helper that forwards `c` hits this immediately.
- *
- * The same widening the permissions middleware uses (`LooseContext`/`RouteSlot`
- * in @weldsuite/permissions/server) applies here. Confining it to this module
- * is the point: callers keep their fully-typed context, and exactly one file
- * knows about the variance.
- */
-type LooseHonoContext = Context<any, any, any>;
-
 export interface PublishCustomObjectEventParams<
   B extends EntityEventPublisherEnv = EntityEventPublisherEnv,
   V extends EntityEventPublisherVariables = EntityEventPublisherVariables,
 > {
-  c: Context<{ Bindings: B; Variables: V }> | LooseHonoContext;
+  c: EntityEventRequestContext<B, V>;
   /** `co_<slug>`, resolved from the tenant's `custom_objects` table. */
   entityKey: string;
   action: CustomObjectAction;
@@ -185,7 +171,7 @@ export interface PublishCustomObjectEventRawParams {
 
 /**
  * Context-free variant, for queue consumers and Workflow steps that mutate
- * custom object records without a Hono context. Awaits every sink.
+ * custom object records without a request context. Awaits every sink.
  */
 export async function publishCustomObjectEventRaw(
   params: PublishCustomObjectEventRawParams,

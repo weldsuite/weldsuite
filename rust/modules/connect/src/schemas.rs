@@ -144,7 +144,7 @@ const EVENT_TYPES: &[&str] = &[
 /// accepts it.
 fn trigger_config(value: Option<&Value>) -> Option<Value> {
     let map = object(value)?;
-    let options: [&[(&str, &dyn Fn(&Object, &str) -> Read)]; 6] = [
+    let options: [&[(&str, &dyn Fn(&Object, &str) -> Read)]; 7] = [
         &[
             ("type", &|m, k| literal(m, k, "schedule")),
             ("scheduleType", &|m, k| {
@@ -209,6 +209,13 @@ fn trigger_config(value: Option<&Value>) -> Option<Value> {
             }),
             ("passOutput", &|m, k| boolean(m, k, None)),
         ],
+        &[
+            ("type", &|m, k| literal(m, k, "feed")),
+            ("feedUrl", &|m, k| string(m, k, false, 1)),
+            ("feedItems", &|m, k| {
+                choice(m, k, &["new", "new_and_updated"], Some("new"), false)
+            }),
+        ],
     ];
     options
         .iter()
@@ -224,6 +231,7 @@ const TRIGGER_CATEGORIES: &[&str] = &[
     "manual",
     "api",
     "workflow_complete",
+    "feed",
 ];
 
 /// `triggerConfigSchema.safeParse(item)`.

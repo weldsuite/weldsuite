@@ -65,6 +65,7 @@ pub mod engine;
 pub mod lines;
 pub mod moved;
 mod notify;
+pub mod numbers;
 mod orm_bridge;
 pub mod paylink;
 mod payment_method;
@@ -106,6 +107,10 @@ pub use moved::MovedAccount;
 pub use notify::{
     BillingMail, BillingMailKind, BillingMailer, InvoiceMail, TrialMail, TrialMailKind, UsageMail,
     WalletMail, WalletMailKind,
+};
+pub use numbers::{
+    NumberAdded, NumberBilling, NumberCharge, NumberPayer, charge_number_added, number_billing,
+    number_delivered, plan_pays_numbers, refund_number,
 };
 pub use settings::{BillingSettings, WEBHOOK_PATH};
 pub use settle::{Settled, settle_payment};

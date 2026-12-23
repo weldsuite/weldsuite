@@ -69,6 +69,7 @@ import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useRegisterEmergency } from '@/hooks/queries/use-phone-number-registration-queries';
+import { euroText } from '@/lib/telephony/number-billing';
 import { isPlaceholderNumber } from '@/lib/telephony/registration';
 import {
   canRegisterEmergency,
@@ -80,7 +81,6 @@ import {
   supportsEmergencyRegistration,
 } from '@/lib/telephony/number-status';
 import { isApiError } from '@weldsuite/api-client';
-import { tokensText } from './new-number/number-step';
 import { isFeatureAvailable } from '@/lib/edition';
 import { NUMBER_PORTING_OFFERED } from '@/lib/telephony/porting';
 
@@ -335,13 +335,12 @@ function buildPhoneNumberColumns(
     cell: ({ row }) => {
       const phone = row.original;
       if (phone.monthlyPriceTokens == null) return <span className="text-sm text-muted-foreground">{'—'}</span>;
-      const tokens = tokensText(phone.monthlyPriceTokens, tp.newNumber);
       return (
         <div className="text-sm leading-tight">
-          <div>{fillTemplate(tp.status.perMonth, { price: tokens })}</div>
+          <div>{fillTemplate(tp.status.perMonth, { price: euroText(phone.monthlyPriceTokens) })}</div>
           {phone.paidUntil ? (
             <div className="text-xs text-muted-foreground">
-              {/* `paidUntil` is midnight UTC on the 1st the next month is charged, so read it in UTC. */}
+              {/* Paid from credits, that is midnight UTC on the 1st; read in UTC it is that day everywhere. */}
               {fillTemplate(tp.status.nextCharge, {
                 date: new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeZone: 'UTC' }).format(
                   new Date(phone.paidUntil),

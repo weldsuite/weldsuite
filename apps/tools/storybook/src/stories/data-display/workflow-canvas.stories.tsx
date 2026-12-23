@@ -7,6 +7,7 @@ import {
   manualTrigger,
   scheduleTrigger,
   entityEventTrigger,
+  feedTrigger,
   linearSteps,
   branchingSteps,
   subAgentSteps,
@@ -65,6 +66,15 @@ export const LinearWorkflow: Story = {
 export const WithConditionBranching: Story = {
   args: {
     trigger: entityEventTrigger,
+    steps: branchingSteps,
+    selectedNodeId: null,
+  },
+};
+
+/** RSS or Atom feed trigger: every new or changed item in the feed starts a run. */
+export const FeedTrigger: Story = {
+  args: {
+    trigger: feedTrigger,
     steps: branchingSteps,
     selectedNodeId: null,
   },

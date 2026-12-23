@@ -143,9 +143,9 @@ checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 
 [[package]]
 name = "ammonia"
-version = "4.2.6"
+version = "4.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "89ff51a816ac1c26ca15222a619c97b5a88a6b5ffc6884d3c4fdd72bb210b7be"
+checksum = "46e8e86c5554732f3adf61fa85d9e5acd628c3399fce7211147b32a724532156"
 dependencies = [
  "cssparser",
  "html5ever",
@@ -10556,6 +10556,7 @@ dependencies = [
  "form_urlencoded",
  "getrandom 0.4.3",
  "http",
+ "jiff 0.2.38",
  "regex",
  "sea-orm",
  "serde",
@@ -10864,6 +10865,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "weldsuite-company-lookup"
+version = "0.0.0"
+dependencies = [
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "time",
+ "tokio",
+ "tracing",
+ "url",
+ "weldsuite-books-domain",
+ "weldsuite-db",
+ "weldsuite-ports",
+]
+
+[[package]]
 name = "weldsuite-connect"
 version = "0.0.0"
 dependencies = [
@@ -10915,11 +10932,13 @@ name = "weldsuite-connect-domain"
 version = "0.0.0"
 dependencies = [
  "base64 0.22.1",
+ "encoding_rs",
  "getrandom 0.4.3",
  "hex",
  "hmac",
  "http",
  "jsonwebtoken 11.1.0",
+ "quick-xml 0.42.0",
  "regex",
  "sea-orm",
  "serde_json",
@@ -10936,6 +10955,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",
+ "weldsuite-mail-domain",
  "weldsuite-ports",
  "weldsuite-schema",
  "weldsuite-square",
@@ -11246,6 +11266,7 @@ dependencies = [
  "weldsuite-analytics",
  "weldsuite-auth",
  "weldsuite-catalogs",
+ "weldsuite-company-lookup",
  "weldsuite-core-domain",
  "weldsuite-crm-domain",
  "weldsuite-db",
@@ -11883,6 +11904,7 @@ dependencies = [
  "axum",
  "base64 0.22.1",
  "form_urlencoded",
+ "futures-util",
  "hex",
  "hmac",
  "http",

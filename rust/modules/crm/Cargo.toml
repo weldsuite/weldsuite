@@ -12,6 +12,7 @@ publish.workspace = true
 weldsuite-analytics = { workspace = true }
 weldsuite-auth = { workspace = true }
 weldsuite-catalogs = { workspace = true }
+weldsuite-company-lookup = { workspace = true }
 weldsuite-core-domain = { workspace = true }
 weldsuite-crm-domain = { workspace = true }
 weldsuite-db = { workspace = true }

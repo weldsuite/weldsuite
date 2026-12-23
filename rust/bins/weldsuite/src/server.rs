@@ -956,6 +956,7 @@ mod tests {
             panel_analytics: true,
             sso_connections: false,
             digipoort: false,
+            software_relation_number: false,
             books_public_link: true,
             phone_numbers: false,
             google_calendar_sync: false,
@@ -1486,6 +1487,7 @@ mod tests {
                 },
                 chat_api: binding,
                 master: None,
+                lookup: weldsuite_crm::CompanyLookup::default(),
             },
             &state.permissions,
         );

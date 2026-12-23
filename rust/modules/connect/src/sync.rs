@@ -46,7 +46,8 @@ const POLL_TRIGGER_EVENTS: [(&str, &str); 4] = [
     ("airtable", "airtable.new_record"),
 ];
 
-/// `triggersIncludeWorkflowPoll(triggers)`.
+/// `triggersIncludeWorkflowPoll(triggers)`, or an RSS or Atom feed, which the
+/// same tick checks.
 fn includes_workflow_poll(triggers: &[Value]) -> bool {
     triggers.iter().any(|t| {
         if !t.is_object() || t.get("isEnabled") == Some(&Value::Bool(false)) {
@@ -59,10 +60,13 @@ fn includes_workflow_poll(triggers: &[Value]) -> bool {
                 .or_else(|| config.and_then(|c| c.get(key)).filter(|v| !v.is_null()))
                 .and_then(Value::as_str)
         };
-        pick("type") == Some("integration_event")
-            && POLL_TRIGGER_EVENTS
+        match pick("type") {
+            Some("feed") => true,
+            Some("integration_event") => POLL_TRIGGER_EVENTS
                 .iter()
-                .any(|(p, e)| pick("provider") == Some(*p) && pick("event") == Some(*e))
+                .any(|(p, e)| pick("provider") == Some(*p) && pick("event") == Some(*e)),
+            _ => false,
+        }
     })
 }
 
@@ -94,8 +98,8 @@ impl SyncContext {
     }
 
     /// `syncWorkflowPollIndex`: an active workflow with a Google Sheets,
-    /// Gmail, Google Calendar or Airtable poll trigger makes the integration
-    /// polls (`weldsuite cron workflow-polls`) look at this workspace on the
+    /// Gmail, Google Calendar or Airtable poll trigger or a feed trigger makes
+    /// the polls (`weldsuite cron workflow-polls`) look at this workspace on the
     /// next tick; they drop it again once it has none. Best effort.
     pub(crate) async fn poll_due(&self, triggers: Option<&Value>, active: bool) {
         let polls = triggers

@@ -192,6 +192,7 @@ fn app_with(
         }),
         livekit_keys: None,
         didww: None,
+        number_billing: None,
         recordings: None,
         ai: None,
         jobs: None,

@@ -595,4 +595,5 @@ export const apiErrors: Record<string, string> = {
   'Send the image in the "file" field.': 'Stuur de afbeelding mee in het veld "file".',
   'Send the secret access key': 'Stuur de geheime toegangssleutel mee',
   'Sequence': 'Sequence',
+  'This budget is agreed in a baseline. Change it with a change request': 'Dit budget is vastgelegd in een baseline. Wijzig het met een wijzigingsverzoek',
 };

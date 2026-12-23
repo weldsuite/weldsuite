@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider, focusManager } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { ApiError } from '@weldsuite/api-client';
 
@@ -301,6 +301,25 @@ describe('searching and reserving', () => {
         cityId: 'c1',
       }),
     );
+  });
+
+  it.each([
+    ['searches again on coming back while the plan can’t pay yet', 'plan_required', 2],
+    ['leaves the results alone on coming back otherwise', 'plan', 1],
+  ])('%s', async (_name, payer, searches) => {
+    const billing = { payer, hasPaymentMethod: true, pastDue: false, renewsAt: null };
+    mocks.post.mockReset();
+    mocks.post.mockResolvedValue({ data: { groups: [], numbers: [], canPickNumber: false, billing } });
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useNumberSearch({ country: 'NL', numberType: 'mobile' }, true), { wrapper });
+    await waitFor(() => expect(result.current.data?.billing?.payer).toBe(payer));
+
+    await act(async () => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    focusManager.setFocused(undefined);
+    await waitFor(() => expect(mocks.post).toHaveBeenCalledTimes(searches));
   });
 
   it('does not search while it is off', () => {

@@ -307,7 +307,7 @@ export function GuestSearchInput({
           onBlurAway?.();
         }, 150)}
         onKeyDown={handleKeyDown}
-        className="h-7 text-sm shadow-none border-0 px-0 focus-visible:ring-0"
+        className="h-7 text-sm shadow-none border-0 px-0 focus-visible:ring-0 dark:bg-transparent"
         autoFocus
       />
       {showDropdown && (

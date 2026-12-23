@@ -93,6 +93,7 @@ mod js;
 mod livekit_calls;
 mod livekit_inbound;
 mod livekit_webhook;
+mod number_billing;
 mod numbers;
 mod porting;
 mod registry;
@@ -144,6 +145,7 @@ pub use crate::call_transcription::{
 use crate::desk_phone_ring::Phone;
 pub use crate::inbound_jobs::InboundJob;
 pub use crate::livekit_webhook::LiveKitKeys;
+pub use crate::number_billing::{NumberBilling, NumberPayer, NumberPurchase, NumberQuote};
 pub use weldsuite_ports::call_rooms::CallMedia;
 
 /// A workspace's tenant database, by its Clerk org id
@@ -191,6 +193,9 @@ pub struct CallState {
     /// DIDWW, where numbers are bought (`DIDWW_*`); without it the buying
     /// routes answer 503 `TELEPHONY_UNAVAILABLE`.
     pub didww: Option<weldsuite_didww::Didww>,
+    /// Numbers on the plan's charge (ADR CALL-014); without it they are paid
+    /// from bought credits.
+    pub number_billing: Option<Arc<dyn NumberBilling>>,
     /// The private bucket (`PRIVATE_STORAGE`) the media server's recorder
     /// writes call recordings into and they are played from
     /// (`call_recordings`); without it no call is recorded.
@@ -227,6 +232,7 @@ impl std::fmt::Debug for CallState {
             .field("ai", &self.ai.is_some())
             .field("jobs", &self.jobs.is_some())
             .field("worker", &self.worker.is_some())
+            .field("number_billing", &self.number_billing.is_some())
             .finish_non_exhaustive()
     }
 }

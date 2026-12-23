@@ -35,7 +35,13 @@ Click **Buy number** to open **Get a number**. It walks you through up to six st
 6. **Confirm and pay**: describe what you'll use the number for, give it a name if you like, and click the pay button, which shows the amount charged now, to order the number.
 
 {% callout title="How numbers are paid" %}
-The rest of the current month is charged straight away, then the monthly price on the 1st of every month, from your workspace's bought tokens. If you don't have enough, click **Top up tokens**; what you filled in is kept.
+Phone numbers are billed with your plan. When you buy one, the rest of your plan's month is charged straight away to your payment method. After that, the number is on your plan's monthly payment and invoice. If the carrier can't deliver the number, you get the money back. Prices exclude VAT.
+
+You need a paid plan and a payment method. If either is missing, or a payment is outstanding, click **Open billing** to sort it out in a new tab; what you filled in is kept.
+
+Calls are paid separately, from your workspace's credits. See [What a call costs](/weldcall#what-a-call-costs).
+
+If WeldSuite gave your workspace its plan for free, or a partner pays for it, numbers are paid from credits you bought instead: the rest of the calendar month when you buy, then the monthly price on the 1st.
 {% /callout %}
 
 If you don't see **Buy number**, buying numbers isn't available for your workspace yet. Moving an existing number to WeldSuite (porting) isn't available yet either.
@@ -50,7 +56,7 @@ If you don't see **Buy number**, buying numbers isn't available for your workspa
 | **Awaiting verification** | The carrier is checking your identity and address. This can take a few days. |
 | **Not submitted** | The verification couldn't be sent. Choose **Submit verification** from the number's menu. |
 | **Verification rejected** | The carrier said no. Read the reasons, then choose **Fix and resubmit**. |
-| **Paused** | The month couldn't be paid. No calls until a top-up pays it. |
+| **Paused** | Your plan doesn't pay for the number, and there weren't enough bought credits for the month. No calls until a top-up pays it. |
 | **Active** | Ready to use. |
 
 ---

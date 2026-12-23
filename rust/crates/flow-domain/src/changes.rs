@@ -366,30 +366,34 @@ fn iso_of(value: Option<&Value>) -> Option<String> {
         .and_then(js_date)
 }
 
+/// The milestones the change moves, each with its date now and after.
+fn milestone_moves(plan_changes: &Value, plan: &PlanState, applied: bool) -> Vec<Value> {
+    array(plan_changes, "milestones")
+        .iter()
+        .filter_map(|mv| {
+            let current = plan
+                .milestones
+                .iter()
+                .find(|m| m.id == str_of(mv, "milestoneId"))?;
+            let from = if applied {
+                None
+            } else {
+                js_date(&current.due_date)
+            };
+            let to = iso_of(mv.get("to")).unwrap_or_default();
+            Some(json!({
+                "id": current.id, "name": current.name, "from": from, "to": to,
+                "deltaDays": day_delta(from.as_deref(), Some(&to)),
+            }))
+        })
+        .collect()
+}
+
 /// `computeEffects(change, plan, applied)`: what the change does to the plan.
 pub fn compute_effects(change: &Value, plan: &PlanState, applied: bool) -> Value {
     let plan_changes = change.get("planChanges").cloned().unwrap_or(Value::Null);
     let scope_changes = change.get("scopeChanges").cloned().unwrap_or(Value::Null);
-    let mut milestones = Vec::new();
-    for mv in array(&plan_changes, "milestones") {
-        let Some(current) = plan
-            .milestones
-            .iter()
-            .find(|m| m.id == str_of(mv, "milestoneId"))
-        else {
-            continue;
-        };
-        let from = if applied {
-            None
-        } else {
-            js_date(&current.due_date)
-        };
-        let to = iso_of(mv.get("to")).unwrap_or_default();
-        milestones.push(json!({
-            "id": current.id, "name": current.name, "from": from, "to": to,
-            "deltaDays": day_delta(from.as_deref(), Some(&to)),
-        }));
-    }
+    let milestones = milestone_moves(&plan_changes, plan, applied);
     let mut moved = Vec::new();
     for mv in array(&plan_changes, "deliverables") {
         let Some(current) = plan
@@ -456,6 +460,11 @@ pub fn compute_effects(change: &Value, plan: &PlanState, applied: bool) -> Value
         }
         _ => Value::Null,
     };
+    let hours = hours_effect(
+        amount_of(&plan_changes["budgetedHoursDelta"]),
+        plan.budgeted_hours.as_deref(),
+        applied,
+    );
     json!({
         "goLive": go_live_to.as_ref().map_or(Value::Null, |to| json!({
             "from": go_live_from, "to": to, "deltaDays": day_delta(go_live_from.as_deref(), Some(to)),
@@ -463,7 +472,23 @@ pub fn compute_effects(change: &Value, plan: &PlanState, applied: bool) -> Value
         "milestones": milestones,
         "deliverables": {"moved": moved, "added": added, "removed": removed},
         "budget": budget,
+        "hours": hours,
     })
+}
+
+/// What a change does to the budgeted hours; `null` when it leaves them alone.
+fn hours_effect(delta: Option<f64>, live: Option<&str>, applied: bool) -> Value {
+    let Some(delta) = delta.filter(|d| *d != 0.0) else {
+        return Value::Null;
+    };
+    let live = decimal(live);
+    let moved = |by: f64| decimal_sum(live.as_deref(), &decimal_f64(by).unwrap_or_default());
+    let (from, to) = if applied {
+        (Some(moved(-delta)), live.clone())
+    } else {
+        (live.clone(), Some(moved(delta)))
+    };
+    json!({"from": from, "to": to, "delta": decimal_f64(delta)})
 }
 
 fn day_of(iso: Option<&str>) -> String {
@@ -520,6 +545,18 @@ pub fn consequence_lines(effects: &Value) -> Vec<String> {
             .unwrap_or_default();
         lines.push(format!(
             "The budget {word} by {}{currency}",
+            delta.trim_start_matches('-')
+        ));
+    }
+    if let Some(h) = effects.get("hours").filter(|h| !h.is_null()) {
+        let delta = str_of(h, "delta");
+        let word = if delta.starts_with('-') {
+            "fall"
+        } else {
+            "rise"
+        };
+        lines.push(format!(
+            "The budgeted hours {word} by {}",
             delta.trim_start_matches('-')
         ));
     }
@@ -746,6 +783,7 @@ struct ApprovalWrites<'a> {
     added: Vec<project_deliverables::ActiveModel>,
     go_live: Option<String>,
     budget_to: Option<String>,
+    hours_to: Option<String>,
     baseline: Option<project_baselines::ActiveModel>,
     decision: project_decisions::ActiveModel,
     baseline_id: Option<String>,
@@ -825,7 +863,7 @@ async fn write_approval(tx: &impl ConnectionTrait, w: ApprovalWrites<'_>) -> Res
             .exec_without_returning(tx)
             .await?;
     }
-    if w.go_live.is_some() || w.budget_to.is_some() {
+    if w.go_live.is_some() || w.budget_to.is_some() || w.hours_to.is_some() {
         // Only the fields the change moves are written.
         let mut update =
             projects::Entity::update_many().col_expr(projects::Column::UpdatedAt, Expr::val(wall));
@@ -839,6 +877,12 @@ async fn write_approval(tx: &impl ConnectionTrait, w: ApprovalWrites<'_>) -> Res
             update = update.col_expr(
                 projects::Column::BudgetedAmount,
                 cast_text(Some(budget), "numeric"),
+            );
+        }
+        if let Some(hours) = w.hours_to.as_deref() {
+            update = update.col_expr(
+                projects::Column::BudgetedHours,
+                cast_text(Some(hours), "numeric"),
             );
         }
         update
@@ -1030,13 +1074,18 @@ async fn write_approved_change(
             planned_end: iso_of(item.get("plannedEnd")),
         });
     }
-    let budget_to = effects
-        .get("budget")
-        .filter(|b| !b.is_null())
-        .and_then(|b| b["to"].as_str())
-        .map(str::to_owned);
+    let moves_to = |key: &str| {
+        effects
+            .get(key)
+            .and_then(|effect| effect["to"].as_str())
+            .map(str::to_owned)
+    };
+    let (budget_to, hours_to) = (moves_to("budget"), moves_to("hours"));
     if budget_to.is_some() {
         after.budgeted_amount.clone_from(&budget_to);
+    }
+    if hours_to.is_some() {
+        after.budgeted_hours.clone_from(&hours_to);
     }
 
     let previous = latest_baseline(db, &project_id).await?;
@@ -1111,6 +1160,7 @@ async fn write_approved_change(
         added: added_rows,
         go_live: iso_of(plan_changes.get("goLive")),
         budget_to,
+        hours_to,
         baseline,
         decision,
         baseline_id: baseline_id.clone(),
@@ -1418,6 +1468,42 @@ mod tests {
             consequence_lines(&saves),
             ["The budget falls by 250.00 EUR"]
         );
+    }
+
+    #[test]
+    fn a_change_moves_the_budgeted_hours() {
+        let with_hours = PlanState {
+            budgeted_hours: Some("300.00".into()),
+            ..plan()
+        };
+        let change = json!({"planChanges": {"budgetedHoursDelta": 40}});
+        let effects = compute_effects(&change, &with_hours, false);
+        assert_eq!(
+            effects["hours"],
+            json!({"from": "300.00", "to": "340.00", "delta": "40.00"})
+        );
+        assert!(effects["budget"].is_null());
+        assert_eq!(
+            consequence_lines(&effects),
+            ["The budgeted hours rise by 40.00"]
+        );
+        let applied = compute_effects(&change, &with_hours, true);
+        assert_eq!(
+            applied["hours"],
+            json!({"from": "260.00", "to": "300.00", "delta": "40.00"})
+        );
+        let fewer = json!({"planChanges": {"budgetedHoursDelta": -7.5}});
+        assert_eq!(
+            consequence_lines(&compute_effects(&fewer, &with_hours, false)),
+            ["The budgeted hours fall by 7.50"]
+        );
+        // A plan without hours starts from none, and zero moves nothing.
+        assert_eq!(
+            compute_effects(&change, &plan(), false)["hours"],
+            json!({"from": null, "to": "40.00", "delta": "40.00"})
+        );
+        let zero = json!({"planChanges": {"budgetedHoursDelta": 0}});
+        assert!(compute_effects(&zero, &with_hours, false)["hours"].is_null());
     }
 
     #[test]

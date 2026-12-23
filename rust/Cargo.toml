@@ -60,6 +60,7 @@ weldsuite-core-team = { path = "modules/core-team" }
 weldsuite-commerce = { path = "modules/commerce" }
 weldsuite-commerce-domain = { path = "crates/commerce-domain" }
 weldsuite-crm = { path = "modules/crm" }
+weldsuite-company-lookup = { path = "crates/company-lookup" }
 weldsuite-crm-domain = { path = "crates/crm-domain" }
 weldsuite-data = { path = "modules/data" }
 weldsuite-custom-domains = { path = "crates/custom-domains" }
@@ -152,7 +153,7 @@ iceberg-datafusion = "=0.11.0"
 iceberg-storage-opendal = { version = "=0.11.0", default-features = false, features = ["opendal-fs", "opendal-s3"] }
 parquet = { version = "=58.4.2", default-features = false, features = ["arrow", "async", "zstd"] }
 async-trait = "0.1.92"
-ammonia = "4.2.6"
+ammonia = "4.2.7"
 async-imap = { version = "0.12.0", default-features = false, features = ["runtime-tokio"] }
 async-nats = { version = "0.51.0", default-features = false }
 aws-lc-rs = "1.19.0"

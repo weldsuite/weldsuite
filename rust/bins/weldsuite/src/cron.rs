@@ -753,7 +753,8 @@ async fn billing_renewals(config: Config) -> Result<(), Box<dyn std::error::Erro
     Ok(())
 }
 
-/// `phone-number-renewals`: the month of every bought phone number from the
+/// `phone-number-renewals`: the month of every bought phone number the plan's
+/// charge doesn't pay (ADR CALL-014; `billing-renewals` bills those) from the
 /// bought tokens (`weldsuite_call::renewals`), and, in the last days of a
 /// month, the billing owners of the workspaces whose tokens won't cover the
 /// next one. Master database only; reminders need plan billing's mailer.
@@ -761,11 +762,23 @@ async fn phone_number_renewals(config: Config) -> Result<(), Box<dyn std::error:
     let master =
         weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
     let now = weldsuite_db::utc_now();
-    let report = weldsuite_call::renewals::charge_due(&master, now).await?;
-    let reminders = weldsuite_call::renewals::reminders_due(&master, now).await?;
-    let mut reminded = 0_u32;
     let settings =
         weldsuite_core_billing::BillingSettings::from_lookup(&|name| std::env::var(name).ok())?;
+    let (plans, billed) = (master.clone(), settings.is_some());
+    let plan_pays = move |reference: String| -> weldsuite_ports::BoxFuture<'static, _> {
+        let plans = plans.clone();
+        Box::pin(async move {
+            if !billed {
+                return Ok(false);
+            }
+            weldsuite_core_billing::plan_pays_numbers(&plans, &reference, now.assume_utc())
+                .await
+                .map_err(|error| error.to_string())
+        })
+    };
+    let report = weldsuite_call::renewals::charge_due(&master, now, &plan_pays).await?;
+    let reminders = weldsuite_call::renewals::reminders_due(&master, now, &plan_pays).await?;
+    let mut reminded = 0_u32;
     if let (Some(settings), false) = (settings, reminders.is_empty()) {
         let workspaces = Arc::new(Workspaces::new(
             master.clone(),
@@ -2495,9 +2508,9 @@ async fn bank_feed_due(config: Config) -> Result<(), Box<dyn std::error::Error>>
 }
 
 /// `workflow-polls`: WeldConnect's Google Sheets, Gmail, Google Calendar and
-/// Airtable poll triggers of the workspaces that are due (the master
-/// `workspace_due_index`, kind `workflow_poll`), each new item dispatched
-/// to the matching workflows (integration-webhook-worker's
+/// Airtable poll triggers and its RSS and Atom feeds, of the workspaces that
+/// are due (the master `workspace_due_index`, kind `workflow_poll`), each new
+/// item dispatched to the matching workflows (integration-webhook-worker's
 /// `runIntegrationPolls`). The runs go to Restate; without
 /// `RESTATE_INGRESS_URL`, or while connect is not served, the run only logs
 /// a skip.
@@ -2543,9 +2556,12 @@ async fn workflow_polls(config: Config) -> Result<(), Box<dyn std::error::Error>
     let read = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
     let google_client = read("GOOGLE_CLIENT_ID").zip(read("GOOGLE_CLIENT_SECRET"));
     let http = crate::routes::shared_outbound();
+    // A feed's address is the workspace's choice.
+    let feed_http = crate::routes::connect_http();
     let sweep = weldsuite_integrations::workflow_polls::PollSweep {
         open: &open,
         http: http.as_ref(),
+        feed_http: feed_http.as_ref(),
         runs: Some(runs.as_ref()),
         keyring: &config.keyring,
         google_client,

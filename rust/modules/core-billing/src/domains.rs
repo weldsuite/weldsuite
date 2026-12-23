@@ -268,6 +268,8 @@ async fn write_charge(
             order_id: request.order_id.to_owned(),
             domain_ids: request.domain_ids.to_vec(),
         }),
+        hold: None,
+        numbers: Vec::new(),
     };
     let row = ChargeRow::create(
         master,

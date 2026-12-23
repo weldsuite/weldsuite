@@ -105,6 +105,7 @@ const TRIGGER_FILTER_VALUES = [
   'schedule',
   'webhook',
   'workflow_complete',
+  'feed',
   'manual',
 ] as const;
 

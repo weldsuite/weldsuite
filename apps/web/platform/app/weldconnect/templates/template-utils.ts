@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   FileText,
   Mail,
+  Rss,
   ShieldCheck,
   Sheet,
   Siren,
@@ -61,6 +62,7 @@ export function hasUnavailableParts(template: Pick<WorkflowTemplateItem, 'setupI
 const TEMPLATE_ICONS: Record<string, LucideIcon> = {
   AlertTriangle,
   Mail,
+  Rss,
   ShieldCheck,
   Sheet,
   Siren,

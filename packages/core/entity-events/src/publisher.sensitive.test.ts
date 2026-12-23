@@ -56,7 +56,7 @@ describe('entity events never carry ciphertext columns', () => {
     expect(JSON.stringify(msg)).not.toMatch(/ciphertext|blob|Encrypted/);
   });
 
-  it('strips them on the Hono-context publisher too', () => {
+  it('strips them on the request-context publisher too', () => {
     const ENTITY_EVENTS = mockQueue();
     const waitUntil = vi.fn();
     const vars: Record<string, string> = { workspaceId: 'org_1', userId: 'user_1' };

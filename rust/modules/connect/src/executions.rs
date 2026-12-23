@@ -930,6 +930,7 @@ const TEST_TRIGGER_TYPES: &[&str] = &[
     "integration_event",
     "api",
     "workflow_complete",
+    "feed",
 ];
 
 /// A started Test run.

@@ -2,7 +2,7 @@
  * @weldsuite/permissions — Server-side permission resolver
  *
  * Resolves a user's effective permissions from the database.
- * Generic over the database type so it works in any Hono worker.
+ * Generic over the database type so it works with any driver.
  *
  * effectivePermissions = rolePermissions UNION teamPermissions[] UNION memberExtraPermissions
  *                        (an EMPLOYEE member: EMPLOYEE_MEMBER_PERMISSIONS, nothing else)

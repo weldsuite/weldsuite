@@ -6,6 +6,7 @@ import { useChatContext } from '../components/chat-context';
 import { X } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { useChannel } from '@/hooks/queries/use-weldchat-queries';
+import { useMarkThreadRead } from '@/hooks/weldchat/use-mark-thread-read';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -32,6 +33,8 @@ export default function ThreadPage() {
   const { data, isError } = useChannel(channelId);
   const channel = data?.data;
   const opensInPanel = !!channel && channel.type !== 'dm';
+  // A channel's thread is marked read by the panel it opens in.
+  useMarkThreadRead(channel && !opensInPanel ? channelId : null, messageId);
 
   useEffect(() => {
     if (!opensInPanel) return;

@@ -12,7 +12,9 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
+import { useFeedPreview } from '@/hooks/queries/use-automation-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import { feedErrorMessage, readFeedSettings } from '../lib/feed-settings';
 
 export interface TestRecordField {
   path: string;
@@ -94,6 +96,12 @@ export function TestRunDialog({
   const td = t.weldconnect.workflowEditorClient.testDialog;
   const fieldIdPrefix = useId();
   const isEntityEvent = trigger?.type === 'entity_event';
+  const isFeed = trigger?.type === 'feed';
+  const feedUrl = readFeedSettings(trigger).feedUrl.trim();
+  // A feed workflow is tested with the newest item, read when the dialog opens.
+  const feedQuery = useFeedPreview(feedUrl, open && isFeed);
+  const feed = feedQuery.data?.data;
+  const feedItem = feed?.ok ? feed.items[0] : undefined;
   const [values, setValues] = useState<Record<string, string>>({});
   const [json, setJson] = useState(FALLBACK_SAMPLE);
 
@@ -119,6 +127,11 @@ export function TestRunDialog({
 
   const handleRun = () => {
     if (!sampleRecord) return;
+    if (feed?.ok && feedItem) {
+      // The shape the feed check sends (`trigger_data` in rust/modules/integrations/src/workflow_feeds.rs).
+      onRun({ triggerType: 'feed', testData: { ...feedItem, change: 'new', feedTitle: feed.title, feedUrl } });
+      return;
+    }
     if (!isEntityEvent) {
       onRun({ triggerType: trigger?.type, testData: {} });
       return;
@@ -190,11 +203,32 @@ export function TestRunDialog({
           </div>
         )}
 
+        {isFeed && (
+          <div className="space-y-1">
+            <p className="text-sm font-medium">{td.feedItemTitle}</p>
+            <div aria-live="polite" className="text-xs text-muted-foreground">
+              {feedQuery.isFetching && <p>{td.feedItemLoading}</p>}
+              {!feedQuery.isFetching && feedItem && (
+                <>
+                  <p>{td.feedItemHint}</p>
+                  <p className="mt-2 break-words rounded-lg bg-muted/50 p-3 text-foreground">{feedItem.title}</p>
+                </>
+              )}
+              {!feedQuery.isFetching && !feedItem && (
+                <p>
+                  {feed && !feed.ok && `${feedErrorMessage(feed.error, t.weldconnect.triggerConfigDialog.feed.errors)} `}
+                  {td.feedItemNone}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isRunning}>
             {td.cancel}
           </Button>
-          <Button onClick={handleRun} disabled={isRunning || !sampleRecord}>
+          <Button onClick={handleRun} disabled={isRunning || !sampleRecord || (isFeed && feedQuery.isFetching)}>
             {isRunning && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
             {td.run}
           </Button>

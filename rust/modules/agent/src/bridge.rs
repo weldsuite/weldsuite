@@ -32,16 +32,19 @@ use tokio::time::Instant;
 use weldsuite_catalogs::permission_keys::{WELDAGENT_CREATE, WELDAGENT_MANAGE};
 use weldsuite_db::orm;
 use weldsuite_i18n::{Locale, t, tf};
-use weldsuite_kit::validation::{Number, Presence, Text};
+use weldsuite_kit::validation::{Field, Number, Presence, Text};
 use weldsuite_kit::{ApiError, Data, NoContent};
 use weldsuite_ports::DynCache;
 use weldsuite_schema::tenant::chat_messages;
 
-use crate::agents::{CreateAgent, create_agent, get_agent, js, list_agents};
+use crate::agents::{
+    CreateAgent, UpdateAgent, create_agent, get_agent, js, list_agents, update_agent,
+};
 use crate::approvals::{create_approval, get_approval};
 use crate::connected::{
-    self, CONNECTED_MODEL, FINISHING, STOPPING, advance, channel_of, close_approvals, fail_run,
-    fenced, is_connected, pending_in, run_of, runs_in, voice, wake_count,
+    self, CONNECTED_ICON, CONNECTED_MODEL, FINISHING, STOPPING, advance, channel_of,
+    close_approvals, fail_run, fenced, has_old_icon, is_connected, pending_in, run_of, runs_in,
+    voice, wake_count,
 };
 use crate::rooms::{
     RoomAgent, describe_room, load_reply_reference, load_room_context, post_agent_message, typing,
@@ -186,7 +189,18 @@ async fn connect_with(
         });
     let created = mine.is_none();
     let agent = if let Some(agent) = mine {
-        agent
+        if has_old_icon(&agent) {
+            let patch = UpdateAgent {
+                icon: Field::Set(CONNECTED_ICON.to_owned()),
+                ..UpdateAgent::default()
+            };
+            update_agent(&caller.db, id_of(&agent), patch)
+                .await
+                .map_err(oops("Failed to connect the agent"))?
+                .unwrap_or(agent)
+        } else {
+            agent
+        }
     } else {
         if !caller
             .permissions
@@ -201,7 +215,7 @@ async fn connect_with(
             CreateAgent {
                 name: name.unwrap_or_else(|| "Claude Code".to_owned()),
                 description: Some("Claude Code on its owner's computer".to_owned()),
-                icon: Some("Terminal".to_owned()),
+                icon: Some(CONNECTED_ICON.to_owned()),
                 model_id: Some(CONNECTED_MODEL.to_owned()),
                 created_by: Some(caller.user_id.clone()),
                 status: Some("active".to_owned()),

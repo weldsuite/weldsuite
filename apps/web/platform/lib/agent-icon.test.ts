@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyAgentIcon } from './use-agents-sidebar-items';
+import { classifyAgentIcon } from '@/lib/agent-icon';
 
 describe('classifyAgentIcon', () => {
   it('treats a lucide name as an icon, not raw text', () => {
@@ -16,6 +16,11 @@ describe('classifyAgentIcon', () => {
     expect(classifyAgentIcon('🧾')).toBe('emoji');
     expect(classifyAgentIcon('/assets/images/weldagent/icon.svg')).toBe('image');
     expect(classifyAgentIcon('https://example.com/icon.png')).toBe('image');
+  });
+
+  it("knows a connected agent's Claude logo", () => {
+    expect(classifyAgentIcon('Claude')).toBe('claude');
+    expect(classifyAgentIcon('Claude Code')).toBe('fallback');
   });
 
   it('treats an empty icon as the default', () => {

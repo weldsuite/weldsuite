@@ -148,6 +148,7 @@ describe('generateVatXml', () => {
     periodStart: '2026-01-01',
     periodEnd: '2026-03-31',
     rubrieken,
+    softwareNumber: 'SWO12345',
   });
   const fact = (element: string) => new RegExp(`<bd-i:${element}[^>]*>(-?\\d+)</bd-i:${element}>`).exec(xml)?.[1];
 
@@ -175,7 +176,10 @@ describe('generateVatXml', () => {
   it('writes the mandatory contact data and a message reference', () => {
     expect(xml).toContain('<bd-i:ContactType contextRef="Msg">BPL</bd-i:ContactType>');
     expect(xml).toContain('<bd-i:ContactTelephoneNumber contextRef="Msg">+31201234567</bd-i:ContactTelephoneNumber>');
-    expect(xml).toContain('<bd-i:MessageReferenceSupplierVAT contextRef="Msg">OB-2026-01-01-2026-03-31</bd-i:MessageReferenceSupplierVAT>');
+    expect(xml).toContain('<bd-i:MessageReferenceSupplierVAT contextRef="Msg">OB-20260101-20260331</bd-i:MessageReferenceSupplierVAT>');
+    expect(xml).toContain('<bd-i:SoftwareVendorAccountNumber contextRef="Msg">SWO12345</bd-i:SoftwareVendorAccountNumber>');
+    expect(xml).toContain('>123456789B01</xbrli:identifier>');
+    expect(xml).toMatch(/<bd-i:DateTimeCreation contextRef="Msg">\d{12}</);
   });
 });
 

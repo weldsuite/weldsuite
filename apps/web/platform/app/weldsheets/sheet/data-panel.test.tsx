@@ -195,7 +195,8 @@ describe('connecting a table', () => {
     const [, input] = api.createDataSource.mock.calls[0]!;
     expect(input).toMatchObject({ refresh: 'daily', definition: { filters: [{ field: 'website', op: 'empty' }], sort: { field: 'name', descending: true }, limit: 50 } });
     expect(input.definition.headers.at(-1)).toBe('Site');
-  });
+    // Some 25 steps in one go: a busy runner needs more than the default five seconds.
+  }, 20_000);
 
   it('can be put in no order again, lose its filter, and be given up', async () => {
     const { show, user, pick } = open();

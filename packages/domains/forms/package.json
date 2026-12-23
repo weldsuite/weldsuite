@@ -18,7 +18,6 @@
     "drizzle-orm": "^0.45.2"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20250110.0",
     "@types/node": "^20",
     "@weldsuite/typescript-config": "workspace:*",
     "typescript": "^5.9.2"

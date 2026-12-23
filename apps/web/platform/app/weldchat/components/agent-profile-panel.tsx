@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { Bot, X, ExternalLink, CheckCircle2, XCircle, Loader2, Timer } from 'lucide-react';
+import { X, ExternalLink, CheckCircle2, XCircle, Loader2, Timer } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
+import { AgentIcon } from '@/components/agent-icon';
 import { useAgent } from '@/hooks/queries/use-agent-queries';
 import type { AgentRun } from '@/hooks/queries/use-agent-queries';
 import { cn } from '@/lib/utils';
@@ -237,7 +238,7 @@ export function AgentProfilePanel({ agentId, isOpen, onClose, skipAnimation }: R
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <div className="relative flex-shrink-0">
             <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center text-base">
-              {agent?.icon || <Bot className="h-4 w-4 text-muted-foreground" />}
+              <AgentIcon icon={agent?.icon} className="h-4 w-4" />
             </div>
           </div>
           <div className="flex flex-col min-w-0 leading-tight">

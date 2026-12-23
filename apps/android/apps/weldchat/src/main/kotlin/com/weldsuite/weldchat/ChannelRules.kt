@@ -51,6 +51,13 @@ object ChannelRules {
     const val JUMP_FLASH_MS = 1_800L
 
     /**
+     * The emoji an agent's icon is, to show as text. Null when it has none, or
+     * when it holds the name of an icon ("Terminal") or a picture's address.
+     */
+    fun agentEmoji(icon: String?): String? =
+        icon?.takeIf { it.isNotEmpty() && it.none { char -> char.code < 128 && char.isLetterOrDigit() } }
+
+    /**
      * The channel's agents first, then the workspace's people; both matched
      * on name or e-mail, case-insensitively. An empty query matches everyone.
      */
