@@ -260,6 +260,12 @@ function brSettingsOnly(br: BrEntityValues) {
   return brPayload;
 }
 
+/** A new or removed omzetbelastingnummer; only filled on an NL entity, whose form has the field. */
+function ownerVatNumberPayload(values: EntityFormValues): Pick<UpdateAccountingEntityInput, 'ssn'> {
+  if (values.ownerVatNumber) return { ssn: values.ownerVatNumber };
+  return values.clearOwnerVatNumber ? { ssn: null } : {};
+}
+
 /** The update body of the entity form. */
 function entityUpdatePayload(
   values: EntityFormValues,
@@ -282,9 +288,7 @@ function entityUpdatePayload(
   } else {
     payload.fiscalYearStart = Number(values.fiscalYearStart);
     if (values.entityType !== NO_ENTITY_TYPE) payload.entityType = values.entityType;
-    // Only filled on an NL entity, whose form has the field.
-    if (values.ownerVatNumber) payload.ssn = values.ownerVatNumber;
-    else if (values.clearOwnerVatNumber) payload.ssn = null;
+    Object.assign(payload, ownerVatNumberPayload(values));
   }
   if (isBr) {
     // Regime, municipality, ISS, Pix ... : the CNPJ and the state registration went with the identifiers above.

@@ -207,6 +207,42 @@ function VatRecalculateItem({
   );
 }
 
+/** The menu items beside filing through Digipoort: mark a return filed elsewhere, or read what became of a sent one. */
+function VatDigipoortItems({
+  canMarkFiled,
+  canCheckStatus,
+  checkingStatus,
+  onMarkFiled,
+  onCheckStatus,
+  t,
+}: Readonly<{
+  canMarkFiled: boolean;
+  canCheckStatus: boolean;
+  checkingStatus: boolean;
+  onMarkFiled: () => void;
+  onCheckStatus: () => void;
+  t: Translations;
+}>) {
+  const st = useTranslations();
+  const tv = t.accounting.vat;
+  return (
+    <>
+      {canMarkFiled ? (
+        <DropdownMenuItem onClick={onMarkFiled}>
+          <CheckCircle2 />
+          {st('sweep.weldbooks.records.markFiled')}
+        </DropdownMenuItem>
+      ) : null}
+      {canCheckStatus ? (
+        <DropdownMenuItem onClick={onCheckStatus} disabled={checkingStatus}>
+          <ShieldCheck />
+          {checkingStatus ? tv.checkingStatus : tv.checkStatus}
+        </DropdownMenuItem>
+      ) : null}
+    </>
+  );
+}
+
 function VatReturnActions({
   vr,
   filing,
@@ -269,17 +305,15 @@ function VatReturnActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {canFile && digipoort ? (
-            <DropdownMenuItem onClick={onMarkFiled}>
-              <CheckCircle2 />
-              {st('sweep.weldbooks.records.markFiled')}
-            </DropdownMenuItem>
-          ) : null}
-          {canCheckFilingStatus(vr.status) && digipoort ? (
-            <DropdownMenuItem onClick={onCheckStatus} disabled={checkingStatus}>
-              <ShieldCheck />
-              {checkingStatus ? tv.checkingStatus : tv.checkStatus}
-            </DropdownMenuItem>
+          {digipoort ? (
+            <VatDigipoortItems
+              canMarkFiled={canFile}
+              canCheckStatus={canCheckFilingStatus(vr.status)}
+              checkingStatus={checkingStatus}
+              onMarkFiled={onMarkFiled}
+              onCheckStatus={onCheckStatus}
+              t={t}
+            />
           ) : null}
           {filed && can('reports:create') ? (
             <DropdownMenuItem onClick={onCheckCorrections} disabled={checkingCorrections}>
