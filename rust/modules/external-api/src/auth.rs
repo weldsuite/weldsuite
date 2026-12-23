@@ -156,6 +156,7 @@ pub fn tier_from_plan(slug: Option<&str>) -> &'static str {
     match slug {
         Some("starter") => "starter",
         Some("business") => "business",
+        Some("business-plus") => "business-plus",
         Some("scale") => "scale",
         Some("enterprise") => "enterprise",
         _ => "free",
@@ -299,6 +300,7 @@ fn restricted(session: &mut ApiSession, tenant: &Tenant, rate: &PlanRate) {
     session.requests_per_minute = rate.requests_per_minute;
     session.clerk_org_id.clone_from(&tenant.clerk_org_id);
     session.licensed_apps = tenant.licensed_apps().map(<[String]>::to_vec);
+    session.plan_limited = tenant.restrictions.plan_limited;
     session.read_only = tenant.restrictions.read_only;
     session.read_only_reason = tenant.restrictions.read_only.then(|| {
         tenant
@@ -391,6 +393,7 @@ async fn validate_api_key(
         requests_per_minute: None,
         clerk_org_id: None,
         licensed_apps: None,
+        plan_limited: false,
         read_only: false,
         read_only_reason: None,
         app_id: None,
@@ -583,6 +586,7 @@ async fn validate_app_token(
         requests_per_minute: None,
         clerk_org_id: None,
         licensed_apps: None,
+        plan_limited: false,
         read_only: false,
         read_only_reason: None,
         app_id: Some(entry.app_id),
@@ -868,6 +872,7 @@ mod tests {
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
         assert_eq!(tier_from_plan(Some("starter")), "starter");
+        assert_eq!(tier_from_plan(Some("business-plus")), "business-plus");
         assert_eq!(tier_from_plan(Some("scale")), "scale");
         assert_eq!(tier_from_plan(Some("pro")), "free");
         assert_eq!(tier_from_plan(None), "free");

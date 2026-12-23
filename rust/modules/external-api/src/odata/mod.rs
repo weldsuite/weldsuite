@@ -392,6 +392,7 @@ mod tests {
             requests_per_minute: None,
             clerk_org_id: None,
             licensed_apps: None,
+            plan_limited: false,
             read_only: false,
             read_only_reason: None,
             app_id: None,

@@ -68,7 +68,7 @@ use weldsuite_ports::{
     Teardown, UserProfile,
 };
 use weldsuite_schema::master::enums::MembershipStatus;
-use weldsuite_schema::master::{system_settings, user_workspaces, users, workspaces};
+use weldsuite_schema::master::{plans, system_settings, user_workspaces, users, workspaces};
 use weldsuite_schema::tenant::workspace_members as members;
 
 use crate::TenantDatabases;
@@ -223,6 +223,7 @@ pub struct IdentitySync {
     identity: Arc<dyn Identity>,
     tenants: TenantDatabases,
     provisioner: Option<Arc<dyn DatabaseProvisioner>>,
+    member_limits: bool,
 }
 
 /// A tenant member row, as the reconcile reads it ([`member_rows`]).
@@ -246,7 +247,65 @@ impl IdentitySync {
             identity,
             tenants,
             provisioner,
+            member_limits: false,
         }
+    }
+
+    /// Holds SSO joins to the plan's most users, on an install that sells
+    /// plans (without billing no plan could be bought, so none limits).
+    #[must_use]
+    pub fn with_member_limits(mut self, on: bool) -> Self {
+        self.member_limits = on;
+        self
+    }
+
+    /// How an SSO join ends when the workspace has no room for a new member.
+    async fn no_room(&self, workspace_id: &str, user_id: &str) -> Option<Outcome> {
+        match self.is_full(workspace_id).await {
+            Ok(false) => None,
+            Ok(true) => {
+                tracing::warn!(
+                    workspace_id,
+                    user_id,
+                    "identity sync: an SSO sign-in for a workspace with as many members as its plan allows; not joined"
+                );
+                Some(Outcome::Done)
+            }
+            Err(error) => Some(error.into()),
+        }
+    }
+
+    /// Whether the workspace has as many members as its plan allows
+    /// (`plans.max_users`).
+    async fn is_full(&self, workspace_id: &str) -> Result<bool, DbErr> {
+        if !self.member_limits {
+            return Ok(false);
+        }
+        let master = orm(&self.master);
+        let max: Option<Option<i32>> = plans::Entity::find()
+            .select_only()
+            .column(plans::Column::MaxUsers)
+            .join(
+                JoinType::InnerJoin,
+                plans::Entity::belongs_to(workspaces::Entity)
+                    .from(plans::Column::Id)
+                    .to(workspaces::Column::PlanId)
+                    .into(),
+            )
+            .filter(workspaces::Column::Id.eq(workspace_id))
+            .filter(workspaces::Column::BillingMode.ne("partner"))
+            .into_tuple()
+            .one(&master)
+            .await?;
+        let Some(max) = max.flatten().filter(|max| *max > 0) else {
+            return Ok(false);
+        };
+        let members = user_workspaces::Entity::find()
+            .filter(user_workspaces::Column::WorkspaceId.eq(workspace_id))
+            .filter(user_workspaces::Column::Status.eq(MembershipStatus::ACTIVE))
+            .count(&master)
+            .await?;
+        Ok(members >= u64::from(max.unsigned_abs()))
     }
 
     async fn watermark(&self, key: &str) -> Result<Option<String>, DbErr> {
@@ -441,6 +500,13 @@ impl IdentitySync {
         };
         if master_role.is_some() && existing.is_some() {
             return Outcome::Done;
+        }
+        // A new member, not someone half joined.
+        if master_role.is_none()
+            && existing.is_none()
+            && let Some(outcome) = self.no_room(&workspace_id, &join.user_id).await
+        {
+            return outcome;
         }
         // The role they have, else the one the workspace gives SSO members.
         let role = match (&existing, &master_role) {

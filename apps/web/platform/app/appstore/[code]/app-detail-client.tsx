@@ -43,6 +43,7 @@ import { useAppLicence } from '@/components/partner/use-app-licence';
 import { isNotLicensedError } from '@/lib/partner/api-errors';
 import { AppAccessControls } from '../app-access-controls';
 import { getConsolidatedCategory } from '../app-categories';
+import { isOutsidePlan, PlanLockNotice } from '../plan-lock';
 import { useAppAccessGate } from '../use-app-access-gate';
 import { AppGallery } from './app-gallery';
 
@@ -118,6 +119,10 @@ function OtherAppCard({ app, byLabel }: Readonly<{ app: AvailableApp; byLabel: s
       <p className="relative line-clamp-2 text-sm leading-5 font-medium text-muted-foreground">{app.description}</p>
     </Link>
   );
+}
+
+function canUninstall(app: Pick<AvailableApp, 'isInstalled'>, canManage: boolean): boolean {
+  return app.isInstalled && canManage;
 }
 
 export function AppDetailClient({ app: initialApp, canManage = false, content, otherApps = [] }: Readonly<AppDetailClientProps>) {
@@ -220,6 +225,10 @@ export function AppDetailClient({ app: initialApp, canManage = false, content, o
         </Button>
       </div>
     );
+  } else if (isOutsidePlan(app)) {
+    installControls = <PlanLockNotice app={app} canManage={canManage} buttonClassName={PRIMARY_BUTTON} />;
+    // Installed before the plan changed: it can still be taken off.
+    if (canUninstall(app, canManage)) sidebarAction = installButton(true);
   } else if (needsAccess) {
     installControls = (
       <AppAccessControls

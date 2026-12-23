@@ -69,6 +69,10 @@ export interface CatalogAppItem {
    * File or read the request via `createAppAccessApi` (`/:code/access-request`).
    */
   accessStatus?: AppAccessStatus | 'none';
+  /** False when the workspace's plan leaves the app out: install answers 403 APP_NOT_IN_PLAN. */
+  includedInPlan?: boolean;
+  /** The first plan on sale that has the app, sent when `includedInPlan` is false. */
+  availableFrom?: { slug: string; name: string } | null;
 }
 
 /** Installation metadata attached to GET /:code when installed. */
@@ -105,6 +109,8 @@ export const catalogAppItemSchema = z.object({
   screenshots: z.array(z.object({ url: z.string(), altText: z.string() })),
   requiresApproval: z.boolean().optional(),
   accessStatus: accessStatusOrNone.optional(),
+  includedInPlan: z.boolean().optional(),
+  availableFrom: z.object({ slug: z.string(), name: z.string() }).nullable().optional(),
 });
 
 /** GET /: the catalog, not paginated. */

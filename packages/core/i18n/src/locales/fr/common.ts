@@ -433,32 +433,6 @@ export const common = {
     failedToChangePlan: 'Échec du changement d’offre',
     failedToCreateCheckout: 'Échec de la création de la session de paiement',
     errorOccurred: 'Une erreur s’est produite',
-    features: {
-      business: [
-        'Jusqu’à 25 utilisateurs (3 utilisateurs minimum)',
-        '250 Go de stockage par utilisateur',
-        'Accès à l’API et webhooks',
-        'Domaines e-mail personnalisés',
-        'Rôles et autorisations',
-        'SSO / SAML',
-        'Support standard',
-      ],
-      scale: [
-        'Utilisateurs illimités',
-        '1 To de stockage par utilisateur',
-        'Support prioritaire',
-        'Rôles et autorisations avancés',
-        'Historique des automatisations sur 90 jours',
-        'Intelligence des appels et des réunions',
-      ],
-      enterprise: [
-        'Nombre de sièges personnalisé',
-        'SLA de disponibilité de 99,999 %',
-        'Résidence des données',
-        'Support dédié',
-        'Intégrations personnalisées',
-      ],
-    },
   },
   resourceUsage: {
     credits: 'Crédits',

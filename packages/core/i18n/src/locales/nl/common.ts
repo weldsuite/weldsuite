@@ -396,32 +396,6 @@ export const common = {
       failedToChangePlan: 'Abonnement wijzigen mislukt',
       failedToCreateCheckout: 'Afrekensessie aanmaken mislukt',
       errorOccurred: 'Er is een fout opgetreden',
-      features: {
-        business: [
-          'Tot 25 gebruikers (minimaal 3 gebruikers)',
-          '250 GB opslag per gebruiker',
-          'API-toegang en webhooks',
-          'Eigen e-maildomeinen',
-          'Rollen en rechten',
-          'SSO / SAML',
-          'Standaard support',
-        ],
-        scale: [
-          'Onbeperkt aantal gebruikers',
-          '1 TB opslag per gebruiker',
-          'Prioriteitssupport',
-          'Geavanceerde rollen en rechten',
-          '90 dagen automatiseringsgeschiedenis',
-          'Gesprekken- en meeting-intelligentie',
-        ],
-        enterprise: [
-          'Aangepast aantal plekken',
-          '99,999% uptime-SLA',
-          'Dataresidentie',
-          'Dedicated support',
-          'Aangepaste integraties',
-        ],
-      },
     },
     resourceUsage: {
       credits: 'Credits',

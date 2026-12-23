@@ -195,6 +195,7 @@ impl Plan {
     pub(crate) fn page_json(&self) -> Value {
         let features = self.features();
         let storefront_fee = Self::storefront_fee(&features, storefront_fee_mode().is_live());
+        let limits = PlanLimits::parse(&features).0;
         let on_request = self.on_request();
         let (monthly, yearly) = if on_request {
             (0, 0)
@@ -236,6 +237,8 @@ impl Plan {
             "sso": flag("sso"),
             "customIntegrations": flag("customIntegrations"),
             "storefrontFeeBasisPoints": storefront_fee,
+            "apps": limits.apps,
+            "includedCreditsPerSeat": limits.included_tokens_per_seat,
             "stripePriceIdMonthly": Value::Null,
             "stripePriceIdYearly": Value::Null,
         })
@@ -293,6 +296,20 @@ mod tests {
         assert_eq!(starter.page_json()["monthlyPrice"], 1200);
         assert_eq!(enterprise.page_json()["requiresContact"], true);
         assert_eq!(starter.list_json()["priceYearly"], "120.00");
+    }
+
+    #[test]
+    fn the_plans_page_says_what_a_plan_includes() {
+        let mut starter = plan("starter", "25.00", "240.00", "EUR");
+        assert_eq!(starter.page_json()["apps"], Value::Null);
+        starter.features = Some(json!({
+            "sso": true,
+            "limits": { "apps": ["weldmail"], "includedTokensPerSeat": 200 },
+        }));
+        let page = starter.page_json();
+        assert_eq!(page["apps"], json!(["weldmail"]));
+        assert_eq!(page["includedCreditsPerSeat"], 200);
+        assert_eq!(page["sso"], true);
     }
 
     #[test]

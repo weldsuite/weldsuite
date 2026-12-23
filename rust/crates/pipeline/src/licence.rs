@@ -4,7 +4,8 @@
 //! A partner-managed workspace may use only the apps in its licence, and
 //! every workspace only the apps the install's licence covers (ADR OPS-028):
 //! a path owned by a module none of them opens is refused with 403
-//! `APP_NOT_LICENSED`. A read-only workspace (partner suspended, licence not
+//! `APP_NOT_LICENSED`. A workspace whose plan lists its apps gets 403
+//! `APP_NOT_IN_PLAN` for a path of another app. A read-only workspace (partner suspended, licence not
 //! active, the install's licence expired past its grace) refuses writes with
 //! 403 `WORKSPACE_READ_ONLY`; one whose database
 //! is being moved answers 503 `WORKSPACE_MOVING` with `Retry-After`. Reads,
@@ -15,7 +16,7 @@ use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use http::{Method, StatusCode};
 use serde_json::json;
-use weldsuite_catalogs::missing_licensed_app_for_path;
+use weldsuite_catalogs::{missing_licensed_app_for_path, missing_plan_app_for_path};
 use weldsuite_db::{ReadOnlyReason, Tenant};
 use weldsuite_kit::ApiError;
 
@@ -75,6 +76,31 @@ pub fn app_not_licensed(app: &str) -> ApiError {
     .with_details(json!({ "app": app }))
 }
 
+/// 403 `APP_NOT_IN_PLAN`: the workspace's plan doesn't include the app, and a
+/// bigger one does.
+pub fn app_not_in_plan(app: &str) -> ApiError {
+    ApiError::new(
+        StatusCode::FORBIDDEN,
+        "APP_NOT_IN_PLAN",
+        format!("This workspace's plan does not include {app}."),
+    )
+    .with_details(json!({ "app": app }))
+}
+
+/// The refusal for an app the workspace may not use: its plan's, or its
+/// licence's.
+pub fn app_refused(app: &str, plan_limited: bool) -> ApiError {
+    if plan_limited {
+        app_not_in_plan(app)
+    } else {
+        app_not_licensed(app)
+    }
+}
+
+fn is_write(method: &Method) -> bool {
+    !matches!(*method, Method::GET | Method::HEAD | Method::OPTIONS)
+}
+
 /// 403 `WORKSPACE_READ_ONLY` (`workspaceReadOnlyBody`); `details.reason` is
 /// `partner_suspended`, `install_licence_expired` (the install's licence,
 /// ADR OPS-028) or `licence_inactive`.
@@ -95,10 +121,16 @@ pub fn workspace_read_only(reason: Option<ReadOnlyReason>) -> ApiError {
 
 /// The gate's decision for one request; `None` lets it through.
 pub fn licence_decision(tenant: &Tenant, method: &Method, path: &str) -> Option<ApiError> {
-    if let Some(licensed) = tenant.licensed_apps()
-        && let Some(missing) = missing_licensed_app_for_path(path, licensed)
-    {
-        return Some(app_not_licensed(missing));
+    if let Some(licensed) = tenant.licensed_apps() {
+        let plan_limited = tenant.restrictions.plan_limited;
+        let missing = if plan_limited {
+            missing_plan_app_for_path(path, is_write(method), licensed)
+        } else {
+            missing_licensed_app_for_path(path, licensed)
+        };
+        if let Some(missing) = missing {
+            return Some(app_refused(missing, plan_limited));
+        }
     }
     if tenant.restrictions.read_only && !is_read_only_request_allowed(method, path) {
         return Some(match tenant.read_only_reason() {
@@ -207,9 +239,9 @@ mod tests {
         assert_eq!(workflows.details(), Some(&json!({ "app": "weldconnect" })));
 
         let moving = tenant(weldsuite_db::WorkspaceRestrictions {
-            licensed_apps: None,
             read_only: true,
             read_only_reason: Some(ReadOnlyReason::DatabaseMove),
+            ..weldsuite_db::WorkspaceRestrictions::default()
         });
         let refusal = licence_decision(&moving, &Method::POST, &crm_path).expect("refused");
         assert_eq!(
@@ -223,11 +255,44 @@ mod tests {
             licensed_apps: Some(vec![own_app.clone()]),
             read_only: true,
             read_only_reason: Some(ReadOnlyReason::PartnerSuspended),
+            ..weldsuite_db::WorkspaceRestrictions::default()
         });
         let refusal = licence_decision(&suspended, &Method::DELETE, &crm_path).expect("refused");
         assert_eq!(
             (refusal.status().as_u16(), refusal.code()),
             (403, "WORKSPACE_READ_ONLY")
+        );
+    }
+
+    /// A plan's app list through the gate: its own code, and narrower on the
+    /// routes apps share than a licence.
+    #[tokio::test]
+    async fn a_plans_apps_through_the_gate() {
+        let on = |plan_limited: bool| {
+            tenant(weldsuite_db::WorkspaceRestrictions {
+                licensed_apps: Some(vec!["weldmail".to_owned()]),
+                plan_limited,
+                ..weldsuite_db::WorkspaceRestrictions::default()
+            })
+        };
+        let plan = on(true);
+        let refusal = licence_decision(&plan, &Method::GET, "/api/tickets").expect("refused");
+        assert_eq!(
+            (refusal.status().as_u16(), refusal.code()),
+            (403, "APP_NOT_IN_PLAN")
+        );
+        assert_eq!(refusal.details(), Some(&json!({ "app": "welddesk" })));
+        assert!(licence_decision(&plan, &Method::POST, "/api/people").is_none());
+        assert!(licence_decision(&plan, &Method::GET, "/api/projects").is_none());
+        assert!(licence_decision(&plan, &Method::POST, "/api/projects").is_some());
+        assert!(licence_decision(&plan, &Method::GET, "/api/opportunities").is_some());
+        // The same apps as a partner's licence open the whole CRM module.
+        assert!(licence_decision(&on(false), &Method::GET, "/api/opportunities").is_none());
+        assert_eq!(
+            licence_decision(&on(false), &Method::GET, "/api/tickets")
+                .expect("refused")
+                .code(),
+            "APP_NOT_LICENSED"
         );
     }
 

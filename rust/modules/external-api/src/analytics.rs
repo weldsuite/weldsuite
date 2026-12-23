@@ -34,7 +34,7 @@ use weldsuite_analytics::{AnalyticsError, MetricAsk, MetricsRequest, Via};
 use weldsuite_insights_domain::{self as insights, App, Asker};
 use weldsuite_kit::validation::query_values;
 use weldsuite_permissions::Grants;
-use weldsuite_pipeline::app_not_licensed;
+use weldsuite_pipeline::app_refused;
 
 use crate::ExternalApiState;
 use crate::crud::{Answer, Caller, Fail, ok};
@@ -155,7 +155,12 @@ fn refuse(scope: &str) -> Fail {
     Fail::from(forbidden(format!("Missing required permission for: {scope}")).into_response())
 }
 
-/// An app the workspace's licence leaves out (a partner-managed workspace).
+fn not_included(session: &ApiSession, app: App) -> Fail {
+    Fail::from(app_refused(app.code(), session.plan_limited).into_response())
+}
+
+/// Whether the workspace's plan or licence (a partner-managed workspace)
+/// includes the app.
 fn licensed(session: &ApiSession, app: App) -> bool {
     session
         .licensed_apps
@@ -188,7 +193,7 @@ async fn catalogue(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
         Some(name) => {
             let app = App::find(name).ok_or_else(|| unknown_app(name))?;
             if !licensed(&caller.session, app) {
-                return Err(Fail::from(app_not_licensed(app.code()).into_response()));
+                return Err(not_included(&caller.session, app));
             }
             if !asker.may_read(app) {
                 return Err(refuse(&app.analytics().permission()));
@@ -312,7 +317,7 @@ async fn answer_query(caller: Caller, mut body: QueryBody) -> Answer {
     body.flatten()?;
     let app = query_app(&body)?;
     if !licensed(&caller.session, app) {
-        return Err(Fail::from(app_not_licensed(app.code()).into_response()));
+        return Err(not_included(&caller.session, app));
     }
     let principal = principal(&caller.session)?;
     let asker = asker(&caller, &principal);

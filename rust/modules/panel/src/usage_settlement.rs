@@ -80,7 +80,7 @@ const FREE: PlanLimits = PlanLimits {
 #[allow(clippy::cast_possible_truncation, reason = "a whole allowance")]
 pub fn plan_limits(slug: Option<&str>, features: Option<&Value>) -> PlanLimits {
     let base = match js::trim(slug.unwrap_or_default()).to_lowercase().as_str() {
-        "business" => PlanLimits {
+        "business" | "business-plus" => PlanLimits {
             events: 1_000_000,
             recordings: 5_000,
             event_retention_months: 25,

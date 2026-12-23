@@ -341,6 +341,68 @@ pub fn missing_licensed_app_for_path<S: AsRef<str>>(
     }
 }
 
+/// Paths a module shares with other apps that are one app's own on a plan: the
+/// prefix, its app, and whether reading it stays open. The apps of a module
+/// (`api-modules.json`) say who may call it at all, and WeldMail, WeldCalendar
+/// and WeldChat need contacts and tasks; without this table a plan with those
+/// apps would open WeldCRM's sales pipeline, WeldFlow's projects and
+/// WeldConnect's workflows too. A partner's licence keeps the wider rule.
+///
+/// A path not listed stays shared: companies, people, lists, activities,
+/// tasks. WeldBoard, WeldMail and WeldForms list projects to link to.
+const PLAN_OWN_PREFIXES: [(&str, &str, bool); 27] = [
+    ("/api/crm-analytics", "weldcrm", false),
+    ("/api/customer-sequences", "weldcrm", false),
+    ("/api/leads", "weldcrm", false),
+    ("/api/opportunities", "weldcrm", false),
+    ("/api/pipeline-field-visibility", "weldcrm", false),
+    ("/api/pipeline-stages", "weldcrm", false),
+    ("/api/pipelines", "weldcrm", false),
+    ("/api/sequences", "weldcrm", false),
+    ("/api/approvals", "weldflow", false),
+    ("/api/capacity", "weldflow", false),
+    ("/api/goals", "weldflow", false),
+    ("/api/milestones", "weldflow", false),
+    ("/api/project-analytics", "weldflow", false),
+    ("/api/projects", "weldflow", true),
+    ("/api/sprints", "weldflow", false),
+    ("/api/time-entries", "weldflow", false),
+    ("/api/workflow-builder", "weldconnect", false),
+    ("/api/workflow-dashboard", "weldconnect", false),
+    ("/api/workflow-executions", "weldconnect", false),
+    ("/api/workflow-integrations", "weldconnect", false),
+    ("/api/workflow-schedules", "weldconnect", false),
+    ("/api/workflow-templates", "weldconnect", false),
+    ("/api/workflow-triggers", "weldconnect", false),
+    ("/api/workflow-variables", "weldconnect", false),
+    ("/api/workflow-versions", "weldconnect", false),
+    ("/api/workflow-webhooks", "weldconnect", false),
+    ("/api/workflows", "weldconnect", false),
+];
+
+/// The app a workspace limited to its plan's apps lacks for `path`: the
+/// licence rule ([`missing_licensed_app_for_path`]), and for a path that is
+/// one app's own ([`PLAN_OWN_PREFIXES`]) that app. `write` is a request that
+/// changes something.
+pub fn missing_plan_app_for_path<S: AsRef<str>>(
+    path: &str,
+    write: bool,
+    plan_apps: &[S],
+) -> Option<&'static str> {
+    if let Some(missing) = missing_licensed_app_for_path(path, plan_apps) {
+        return Some(missing);
+    }
+    PLAN_OWN_PREFIXES
+        .iter()
+        .find(|(prefix, app, reads_open)| {
+            path.strip_prefix(prefix)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with(['/', '?']))
+                && (write || !reads_open)
+                && !plan_apps.iter().any(|own| own.as_ref() == *app)
+        })
+        .map(|(_, app, _)| *app)
+}
+
 /// The module that owns `path` (`findModuleForPath`): longest whole-segment
 /// prefix wins, and anything unclaimed belongs to `core`.
 ///
@@ -412,6 +474,50 @@ mod tests {
                 assert!(!shot.alt.trim().is_empty(), "{url} has no alt text");
                 assert!(public.join(&url[1..]).is_file(), "{url} is missing");
             }
+        }
+    }
+
+    /// Starter's apps share contacts and tasks with WeldCRM and WeldFlow, not
+    /// their pipelines, project planning or workflows.
+    #[test]
+    fn a_plan_keeps_each_apps_own_paths() {
+        let starter = ["weldmail", "weldcalendar", "weldchat", "weldboard"];
+        let missing = |path: &str, write: bool| missing_plan_app_for_path(path, write, &starter);
+        for path in [
+            "/api/people/prs_1",
+            "/api/companies",
+            "/api/tasks/tsk_1",
+            "/api/messages",
+        ] {
+            assert_eq!(missing(path, true), None, "{path}");
+        }
+        assert_eq!(missing("/api/opportunities/opp_1", false), Some("weldcrm"));
+        assert_eq!(missing("/api/sprints", false), Some("weldflow"));
+        assert_eq!(
+            missing("/api/workflows?limit=5", false),
+            Some("weldconnect")
+        );
+        assert_eq!(missing("/api/projects", false), None);
+        assert_eq!(missing("/api/projects", true), Some("weldflow"));
+        assert_eq!(missing("/api/tickets", false), Some("welddesk"));
+        // Core paths and WeldAgent are on every plan.
+        assert_eq!(missing("/api/me/permissions", true), None);
+        // With the app the path is open.
+        assert_eq!(
+            missing_plan_app_for_path("/api/opportunities", true, &["weldcrm"]),
+            None
+        );
+    }
+
+    /// Every own path belongs to a module that lists its app: a renamed route
+    /// must be renamed here.
+    #[test]
+    fn plan_own_prefixes_are_their_modules_paths() {
+        for (prefix, app, _) in PLAN_OWN_PREFIXES {
+            let (owner, module) = owning_prefix(prefix).expect(prefix);
+            assert_eq!(owner, prefix);
+            let apps = module.apps.as_ref().expect(prefix);
+            assert_eq!(apps[0], app, "{prefix}");
         }
     }
 

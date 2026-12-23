@@ -8,12 +8,12 @@ import {
   offeredPlans,
   planCardFeatures,
   planGridLineLeft,
+  planIncludesApp,
   planSeatCell,
   planStorefrontFeeLine,
   planSeatLimit,
   planSeatLine,
   resolvePlanKey,
-  withStorefrontFeeLine,
 } from './plan-features';
 
 describe('formatPlanFeatures', () => {
@@ -28,6 +28,28 @@ describe('formatPlanFeatures', () => {
 
   it('returns an empty list for an unknown plan', () => {
     expect(formatPlanFeatures({ slug: 'mystery', name: 'Mystery' })).toEqual([]);
+  });
+});
+
+describe('planIncludesApp', () => {
+  it('gives a plan without a list every app', () => {
+    expect(planIncludesApp({}, 'weldcrm')).toBe(true);
+    expect(planIncludesApp({ apps: null }, 'weldcrm')).toBe(true);
+  });
+
+  it('reads the list whatever name the app goes by', () => {
+    const starter = { apps: ['weldmail', 'weldsocial'] };
+    expect(planIncludesApp(starter, 'weldmail')).toBe(true);
+    expect(planIncludesApp(starter, 'social')).toBe(true);
+    expect(planIncludesApp(starter, 'weldcrm')).toBe(false);
+  });
+});
+
+describe('SSO on the plan cards', () => {
+  it('is listed on Business+, not on Business', () => {
+    expect(formatPlanFeatures({ slug: 'business', name: 'Business' })).not.toContain('SSO / SAML');
+    expect(formatPlanFeatures({ slug: 'business-plus', name: 'Business+' })).toContain('SSO / SAML');
+    expect(formatPlanFeatures({ slug: 'starter', name: 'Starter' }).length).toBeGreaterThan(0);
   });
 });
 
@@ -128,17 +150,6 @@ describe('planStorefrontFeeLine', () => {
     expect(planStorefrontFeeLine({ storefrontFeeBasisPoints: 200 }, copy)).toBe('2% transaction fee on online store sales');
     expect(planStorefrontFeeLine({ storefrontFeeBasisPoints: 0 }, copy)).toBe(copy.storefrontFeeNone);
     expect(planStorefrontFeeLine({}, copy)).toBeNull();
-  });
-
-  it('adds the line after the listed features, and nothing without a rate', () => {
-    const listed = ['Email', 'Calendar'];
-    expect(withStorefrontFeeLine(listed, { storefrontFeeBasisPoints: 50 }, copy, 'en-US')).toEqual([
-      'Email',
-      'Calendar',
-      '0.5% transaction fee on online store sales',
-    ]);
-    expect(withStorefrontFeeLine(listed, { storefrontFeeBasisPoints: null }, copy)).toEqual(listed);
-    expect(listed).toEqual(['Email', 'Calendar']);
   });
 });
 

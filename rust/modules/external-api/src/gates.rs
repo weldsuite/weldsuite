@@ -6,11 +6,11 @@ use axum::extract::{OriginalUri, Request, State};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use http::{HeaderValue, Method, StatusCode};
-use weldsuite_catalogs::{ApiModule, api_module, find_module_for_path};
+use weldsuite_catalogs::{ApiModule, api_module, find_module_for_path, missing_plan_app_for_path};
 use weldsuite_core_domain::api_rate_limit::count_workspace_request;
 use weldsuite_db::ReadOnlyReason;
 use weldsuite_kit::ApiError;
-use weldsuite_pipeline::{app_not_licensed, workspace_read_only};
+use weldsuite_pipeline::{app_refused, workspace_read_only};
 
 use crate::ExternalApiState;
 use crate::session::{ApiSession, unauthorized};
@@ -61,6 +61,34 @@ pub(crate) fn missing_licensed_app<'a>(
     apps.first().map(String::as_str)
 }
 
+/// The app a plan-limited workspace lacks for a path of a module it may use:
+/// the paths that are one app's own (`missing_plan_app_for_path`), read
+/// through the first-party path of the same object. Quotes are WeldCRM's.
+fn missing_own_app(path: &str, method: &Method, plan_apps: &[String]) -> Option<&'static str> {
+    let rest = path.strip_prefix("/v1/")?;
+    let object = rest.split(['/', '?']).next().unwrap_or_default();
+    if object == "quotes" {
+        return (!plan_apps.iter().any(|app| app == "weldcrm")).then_some("weldcrm");
+    }
+    if aliased_module(object).is_some() {
+        return None;
+    }
+    let write = !matches!(*method, Method::GET | Method::HEAD | Method::OPTIONS);
+    missing_plan_app_for_path(&format!("/api/{rest}"), write, plan_apps)
+}
+
+/// The refusal of a path of an app the workspace's plan or licence leaves out.
+fn app_refusal(session: &ApiSession, method: &Method, path: &str) -> Option<ApiError> {
+    let apps = session.licensed_apps.as_ref()?;
+    let missing = missing_licensed_app(module_for_external_path(path), apps).or_else(|| {
+        session
+            .plan_limited
+            .then(|| missing_own_app(path, method, apps))
+            .flatten()
+    })?;
+    Some(app_refused(missing, session.plan_limited))
+}
+
 /// `isReadOnlyRequestAllowed` of external-api: reads always, a write only on
 /// `/v1/search`.
 pub(crate) fn is_read_only_request_allowed(method: &Method, path: &str) -> bool {
@@ -81,7 +109,7 @@ pub(crate) fn read_only_refusal(reason: Option<&str>) -> ApiError {
     }
 }
 
-/// `licenceMiddleware`: a partner-managed workspace's licence and the
+/// `licenceMiddleware`: the apps of the workspace's plan, a partner-managed workspace's licence and the
 /// install's (ADR OPS-028), and a read-only workspace's refusal of writes (a
 /// moving database answers a retryable 503).
 pub async fn licence_gate(request: Request, next: Next) -> Response {
@@ -91,10 +119,8 @@ pub async fn licence_gate(request: Request, next: Next) -> Response {
     }
     if let Some(session) = request.extensions().get::<ApiSession>() {
         let path = path.as_str();
-        if let Some(licensed) = &session.licensed_apps
-            && let Some(missing) = missing_licensed_app(module_for_external_path(path), licensed)
-        {
-            return app_not_licensed(missing).into_response();
+        if let Some(refusal) = app_refusal(session, request.method(), path) {
+            return refusal.into_response();
         }
         if session.read_only && !is_read_only_request_allowed(request.method(), path) {
             return read_only_refusal(session.read_only_reason.as_deref()).into_response();
@@ -196,6 +222,22 @@ mod tests {
         assert!(!is_read_only_request_allowed(&Method::POST, "/v1/people"));
         assert!(is_read_only_request_allowed(&Method::POST, "/v1/search/x"));
         assert!(!is_read_only_request_allowed(&Method::POST, "/v1/searches"));
+    }
+
+    #[test]
+    fn a_plan_keeps_each_apps_own_objects() {
+        let mail = vec!["weldmail".to_owned()];
+        let missing = |method: Method, path: &str| missing_own_app(path, &method, &mail);
+        assert_eq!(missing(Method::GET, "/v1/people?limit=5"), None);
+        assert_eq!(
+            missing(Method::GET, "/v1/opportunities/opp_1"),
+            Some("weldcrm")
+        );
+        assert_eq!(missing(Method::GET, "/v1/quotes"), Some("weldcrm"));
+        assert_eq!(missing(Method::GET, "/v1/projects"), None);
+        assert_eq!(missing(Method::POST, "/v1/projects"), Some("weldflow"));
+        assert_eq!(missing(Method::GET, "/v1/square/connection"), None);
+        assert_eq!(missing(Method::GET, "/v1/record-chats/task/tsk_1"), None);
     }
 
     #[test]

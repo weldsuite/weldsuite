@@ -48,7 +48,7 @@ All workspaces on weldsuite.eu keep their data in the EU.
 
 ## Start your free trial
 
-A new workspace does not start on a free plan. Before you can use it, an owner or admin starts a **14-day free trial** of **Starter** or **Business** (Business is preselected):
+A new workspace does not start on a free plan. Before you can use it, an owner or admin starts a **14-day free trial** of **Starter**, **Business** or **Business+** (Business is preselected):
 
 1. Choose a plan, **Monthly** or **Yearly** billing, and the number of **Seats**.
 2. Fill in your **Billing details** on the same screen: company name, billing email, address and country, and your VAT number if you have one. The billing email and company name start as your own email address and the workspace name. The summary below them shows what you will pay each month or year after the trial. VAT is added based on your billing details.

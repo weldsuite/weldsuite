@@ -37,6 +37,7 @@ use time::OffsetDateTime;
 use time::macros::datetime;
 use weldsuite_core_billing::engine::{self, Actor, CheckoutAnswer, CheckoutInput};
 use weldsuite_core_billing::moved::open_account;
+use weldsuite_core_billing::numbers::stranded_numbers;
 use weldsuite_core_billing::period::Cycle;
 use weldsuite_core_billing::renewals::run_renewals;
 use weldsuite_core_billing::staff::{Applied, PlanChange, Refusal, change_plan};
@@ -2127,6 +2128,80 @@ async fn own_number(master: &PgPool, id: &str, phone: &str, paid_until: OffsetDa
     .expect("number");
 }
 
+/// A plan without WeldCall waits until the workspace's three numbers are
+/// released; a plan with it, or without a list, doesn't.
+async fn numbers_hold_a_plan_without_weldcall(
+    state: &BillingState,
+    master: &PgPool,
+    tenant: &PgPool,
+) {
+    let starter = json!({ "limits": { "apps": ["weldmail"] } });
+    let business = json!({ "limits": { "apps": ["weldmail", "weldcall"] } });
+    assert_eq!(
+        stranded_numbers(master, WS, Some(&starter))
+            .await
+            .expect("numbers")
+            .len(),
+        3
+    );
+    for features in [None, Some(&business)] {
+        let numbers = stranded_numbers(master, WS, features).await;
+        assert!(numbers.expect("numbers").is_empty(), "{features:?}");
+    }
+
+    // The checkout holds it too, for a client that skips the check before it,
+    // and no number is sold once such a plan is scheduled.
+    let before: Option<Value> = sqlx::query_scalar("select features from plans where id = $1")
+        .bind(PLAN)
+        .fetch_one(master)
+        .await
+        .expect("features");
+    set_features(master, Some(&starter)).await;
+    exec(
+        master,
+        "update billing_accounts set scheduled_plan_id = $2 where workspace_id = $1",
+        &[WS, PLAN],
+    )
+    .await;
+    let now = datetime!(2027-01-04 09:00:00 UTC);
+    let actor = Actor {
+        workspace_id: WS.to_owned(),
+        user_id: Some("user_billingdb".to_owned()),
+        tenant: Some(tenant.clone()),
+    };
+    let input = CheckoutInput {
+        plan_id: PLAN.to_owned(),
+        seats: 3,
+        cycle: Cycle::Monthly,
+        success_url: None,
+        cancel_url: None,
+    };
+    match engine::checkout(state, master, None, &actor, &input, now).await {
+        Err(BillingError::Api(error)) => assert_eq!(error.code(), "PHONE_NUMBERS_NOT_RELEASED"),
+        other => panic!("not refused: {other:?}"),
+    }
+    assert_eq!(
+        refused(charge_number_added(state, &number("vpn_4", "+31200000004", 0), now).await),
+        "PLAN_CHANGE_SCHEDULED"
+    );
+    exec(
+        master,
+        "update billing_accounts set scheduled_plan_id = null where workspace_id = $1",
+        &[WS],
+    )
+    .await;
+    set_features(master, before.as_ref()).await;
+}
+
+async fn set_features(master: &PgPool, features: Option<&Value>) {
+    sqlx::query("update plans set features = $2 where id = $1")
+        .bind(PLAN)
+        .bind(features)
+        .execute(master)
+        .await
+        .expect("features");
+}
+
 async fn paid_until(master: &PgPool, id: &str) -> String {
     sqlx::query_scalar(
         "select to_char(paid_until, 'YYYY-MM-DD\"T\"HH24:MI:SS')
@@ -2396,6 +2471,8 @@ async fn phone_numbers_renew_with_the_plan_and_stop_with_it() {
     assert_eq!(again.numbers_charged, 0, "{again:?}");
     // Every charge was invoiced: the plan's, the anchor's, the number's.
     assert_eq!(issuer.issued.lock().expect("lock").len(), 3);
+
+    numbers_hold_a_plan_without_weldcall(&state, &master, &tenant).await;
 
     // 3. A released number isn't billed any more.
     exec(

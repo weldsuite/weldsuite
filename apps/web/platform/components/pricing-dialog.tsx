@@ -42,7 +42,8 @@ import { useManagedBilling } from '@/hooks/queries/use-partner-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { getLocale } from '@/lib/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
-import { offeredPlans, withStorefrontFeeLine } from '@/components/settings/plan-features';
+import { useLockedAppsConfirm } from '@/components/billing/use-locked-apps-confirm';
+import { offeredPlans, planCardFeatures } from '@/components/settings/plan-features';
 
 // Monthly email options (values in emails)
 const EMAIL_CREDIT_OPTIONS = [
@@ -82,9 +83,6 @@ const getEmailPrice = (planName: string, emailCount: number, currency: string): 
   const pricePerThousand = EMAIL_PRICE_PER_THOUSAND[planName.toLowerCase()] || EMAIL_PRICE_PER_THOUSAND['business'];
   return Math.round((emailCount / 1000) * pricePerThousand);
 };
-
-// Curated feature lists per plan (matching settings/plans page) live in the
-// locale: `common.pricingDialog.features.<plan>`.
 
 interface PricingDialogProps {
   open: boolean;
@@ -928,6 +926,7 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
     }
   };
 
+  const { confirmLockedApps, planChangeBlockers, lockedAppsDialog } = useLockedAppsConfirm();
   const handleCheckout = async () => {
     if (!selectedPlanForCheckout) return;
 
@@ -936,19 +935,20 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
     setDowngradeBlockers([]);
 
     try {
-      // Check if this is a downgrade or if the target plan has a lower seat limit
-      const needsValidation = isDowngrade(selectedPlanForCheckout) || (selectedPlanForCheckout.maxMembers != null && subscription && (subscription.usedSeats ?? 0) > selectedPlanForCheckout.maxMembers);
-      if (needsValidation) {
-        const client = await getClient();
-        // app-api POST /api/billing/validate-downgrade — `{ data }` envelope.
-        const validation = await client.post<{
-          data?: { canDowngrade: boolean; blockers: string[] };
-        }>(`/billing/validate-downgrade`, { planId: selectedPlanForCheckout.id });
-        if (validation.data && !validation.data.canDowngrade) {
-          setDowngradeBlockers(validation.data.blockers);
-          setProcessingPlanId(null);
-          return;
-        }
+      // Asked for every change, not only downgrades: Free has every app, so
+      // even an upgrade from it can lock installed ones.
+      const client = await getClient();
+      const validation = await client.post<{ data?: Billing.DowngradeValidationResult }>('/billing/validate-downgrade', {
+        planId: selectedPlanForCheckout.id,
+      });
+      if (validation.data && !validation.data.canDowngrade) {
+        setDowngradeBlockers(planChangeBlockers(selectedPlanForCheckout.name, validation.data));
+        setProcessingPlanId(null);
+        return;
+      }
+      if (!(await confirmLockedApps(selectedPlanForCheckout.name, validation.data?.lockedApps))) {
+        setProcessingPlanId(null);
+        return;
       }
 
       // Create Stripe Checkout session and redirect
@@ -988,11 +988,8 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
     return tp.selectPlan;
   };
 
-  const getPlanFeatures = (plan: Billing.BillingPlan): string[] => {
-    const features: Record<string, string[]> = tp.features;
-    const listed = features[plan.slug] ?? features[plan.name.toLowerCase()] ?? [];
-    return withStorefrontFeeLine(listed, plan, t.settings.billingComparison.planCard, getIntlLocale(getLocale()));
-  };
+  const getPlanFeatures = (plan: Billing.BillingPlan): string[] =>
+    planCardFeatures(plan, t.settings.billingComparison.planCard, getIntlLocale(getLocale()));
 
   const isPlanHighlighted = (plan: Billing.BillingPlan): boolean => {
     if (highlightPlan) {
@@ -1103,6 +1100,7 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
+      {lockedAppsDialog}
       <DialogContent
         className={cn(
           "sm:max-w-[960px] max-h-[90vh] !duration-0 !animate-none p-0 overflow-hidden gap-0",

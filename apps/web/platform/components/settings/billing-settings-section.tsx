@@ -41,10 +41,11 @@ import {
   offeredPlans,
   planCardFeatures,
   planGridLineLeft,
-  planSeatCell,
-  resolvePlanKey,
+  planIncludesApp,
   yearlyPriceOf,
 } from './plan-features';
+import { PlanComparisonSections } from './plan-comparison';
+import { useLockedAppsConfirm } from '@/components/billing/use-locked-apps-confirm';
 import { useAvailableApps, useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
 import { AppIcon } from '@/components/app-icon';
 import type { BillingInvoiceResponse } from '@/lib/api/domains/billing';
@@ -115,197 +116,6 @@ const getEmailPrice = (_planName: string, creditCount: number, currency: string)
   if (currency !== EMAIL_PRICE_CURRENCY) return null;
   return Math.round(creditCount * PRICE_PER_CREDIT_CENTS);
 };
-
-// Feature comparison table data (matching www.weldsuite.eu/pricing). Labels live in
-// the settings locale under `billingComparison`; a string value that is one of
-// COMPARISON_VALUE_TOKENS is resolved there too, any other string (`3–25`, `25MB`) is shown as is.
-const COMPARISON_VALUE_TOKENS = ['unlimited', 'custom', 'days7', 'days30', 'days90', 'addOn'] as const;
-type ComparisonValueToken = (typeof COMPARISON_VALUE_TOKENS)[number];
-const isComparisonValueToken = (val: string): val is ComparisonValueToken =>
-  (COMPARISON_VALUE_TOKENS as readonly string[]).includes(val);
-
-type ComparisonSectionKey =
-  | 'platform'
-  | 'automations'
-  | 'crm'
-  | 'helpdesk'
-  | 'mail'
-  | 'projects'
-  | 'taskAutomation'
-  | 'host'
-  | 'mobileApp'
-  | 'communication'
-  | 'moreApps';
-// `derived` rows are computed from the plan itself instead of listed per slug.
-type ComparisonRow = { key: string; indent?: boolean; derived?: 'seatLimit'; values: Record<string, string | boolean> };
-type ComparisonSection = { key: ComparisonSectionKey; rows: ComparisonRow[] };
-
-const COMPARISON_SECTIONS: ComparisonSection[] = [
-  {
-    key: 'platform',
-    rows: [
-      // Derived from the plan's enforced member cap (`plans.max_users`).
-      { key: 'seatLimit', derived: 'seatLimit', values: {} },
-      { key: 'removeBranding', indent: true, values: { free: false, business: true, scale: true, enterprise: true } },
-      { key: 'prioritySupport', indent: true, values: { free: false, business: false, scale: true, enterprise: true } },
-      { key: 'dedicatedSupport', indent: true, values: { free: false, business: false, scale: false, enterprise: true } },
-      { key: 'apiAccess', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      // Included in every paid plan (`plans.features.sso`); Free upgrades to get it.
-      { key: 'ssoSaml', indent: true, values: { free: false, business: true, scale: true, enterprise: true } },
-      { key: 'customIntegrations', indent: true, values: { free: false, business: false, scale: false, enterprise: true } },
-      { key: 'rolesAndPermissions', indent: true, values: { free: false, business: true, scale: true, enterprise: true } },
-      { key: 'activityLog', indent: true, values: { free: false, business: false, scale: true, enterprise: true } },
-      { key: 'passkeys', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-    ],
-  },
-  {
-    key: 'automations',
-    rows: [
-      { key: 'creditsIncluded', values: { free: '100', business: '1,000', scale: '2,500', enterprise: 'custom' } },
-      { key: 'emailsPerMonth', values: { free: '1,000', business: '10,000', scale: '25,000', enterprise: 'custom' } },
-      { key: 'integrationBlocks', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'emailSequences', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'workflowAutomations', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-    ],
-  },
-  {
-    key: 'crm',
-    rows: [
-      { key: 'customerManagementB2bB2c', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'contacts', values: { free: 'unlimited', business: 'unlimited', scale: 'unlimited', enterprise: 'unlimited' } },
-      { key: 'leads', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'opportunities', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'salesPipelines', values: { free: 'unlimited', business: 'unlimited', scale: 'unlimited', enterprise: 'unlimited' } },
-      { key: 'activities', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'customerLists', values: { free: 'unlimited', business: 'unlimited', scale: 'unlimited', enterprise: 'unlimited' } },
-      { key: 'importExport', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'tagsAndCustomFields', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'callIntelligence', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'meetingIntelligence', indent: true, values: { free: false, business: false, scale: true, enterprise: true } },
-    ],
-  },
-  {
-    key: 'helpdesk',
-    rows: [
-      { key: 'tickets', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'liveChat', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'emailChannel', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'knowledgeBase', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'cannedResponses', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'departments', values: { free: 'unlimited', business: 'unlimited', scale: 'unlimited', enterprise: 'unlimited' } },
-      { key: 'agents', values: { free: 'unlimited', business: 'unlimited', scale: 'unlimited', enterprise: 'unlimited' } },
-      { key: 'slaManagement', indent: true, values: { free: false, business: false, scale: true, enterprise: true } },
-      { key: 'customerReviews', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'multiChannelDiscordSlack', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'analytics', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'weldagentAi', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-    ],
-  },
-  {
-    key: 'mail',
-    rows: [
-      { key: 'customEmailDomain', indent: true, values: { free: false, business: true, scale: true, enterprise: true } },
-      { key: 'emailAccounts', values: { free: '2', business: '10', scale: 'unlimited', enterprise: 'unlimited' } },
-      { key: 'emailDomains', values: { free: '0', business: '1', scale: 'unlimited', enterprise: 'unlimited' } },
-      { key: 'templates', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'rulesAndFilters', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'labelsAndFolders', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'draftsAndScheduledSend', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'snooze', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'aiSmartReplies', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'aiSummaries', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'contactsIntegration', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'attachments', values: { free: '25MB', business: '25MB', scale: '25MB', enterprise: 'custom' } },
-    ],
-  },
-  {
-    key: 'projects',
-    rows: [
-      { key: 'projects', values: { free: 'unlimited', business: 'unlimited', scale: 'unlimited', enterprise: 'unlimited' } },
-      { key: 'tasksAndSubtasks', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'kanbanBoards', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'ganttCharts', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'timelineView', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'calendarView', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'tableView', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'workloadView', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'timeTracking', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'milestones', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'goalsAndOkrs', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'documents', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'files', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'messages', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'whiteboard', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'analytics', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-    ],
-  },
-  {
-    key: 'taskAutomation',
-    rows: [
-      { key: 'visualWorkflowBuilder', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'templates', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'cronTriggers', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'entityTriggers', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'variables', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'integrationsMarketplace', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'executionHistory', values: { free: 'days7', business: 'days30', scale: 'days90', enterprise: 'unlimited' } },
-      { key: 'errorHandlingAndRetries', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'workflowChaining', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'analytics', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-    ],
-  },
-  {
-    key: 'host',
-    rows: [
-      { key: 'domainRegistration', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'externalDomains', values: { free: 'unlimited', business: 'unlimited', scale: 'unlimited', enterprise: 'unlimited' } },
-      { key: 'dnsZones', values: { free: 'unlimited', business: 'unlimited', scale: 'unlimited', enterprise: 'unlimited' } },
-      { key: 'dnsRecords', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'domainTransfers', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'sslCertificates', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'autoRenewal', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'whoisPrivacy', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-    ],
-  },
-  {
-    key: 'mobileApp',
-    rows: [
-      { key: 'iosAndAndroid', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'crmMobile', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'helpdeskMobile', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'mailMobile', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'projectsMobile', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'pushNotifications', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-    ],
-  },
-  {
-    key: 'communication',
-    rows: [
-      { key: 'realTimeMessaging', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'typingIndicators', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'presenceStatus', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'inAppNotifications', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'emailNotifications', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'pushNotifications', indent: true, values: { free: true, business: true, scale: true, enterprise: true } },
-    ],
-  },
-  // Apps the sections above do not cover. Every app is on every plan; Calls
-  // additionally needs a (separately billed) phone number.
-  {
-    key: 'moreApps',
-    rows: [
-      { key: 'chat', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'drive', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'calendar', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'meet', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'calls', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'hr', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'knowledge', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'secrets', values: { free: true, business: true, scale: true, enterprise: true } },
-      { key: 'accounting', values: { free: true, business: true, scale: true, enterprise: true } },
-    ],
-  },
-];
 
 /**
  * Mollie's checkout summary below the subtotal (ADR BILL-014, decision 6):
@@ -800,13 +610,16 @@ function InvoiceStatusBadge({ status }: Readonly<{ status: string }>) {
 }
 
 /**
- * The apps every plan includes, from the app catalog (the same list as the App
- * Store) with the registry's icons. Apps that are on request only are left out.
+ * The apps every offered plan includes, from the app catalog (the same list as
+ * the App Store) with the registry's icons. Apps that are on request only are
+ * left out; the comparison table has what each plan adds.
  */
-function IncludedApps() {
+function IncludedApps({ plans }: Readonly<{ plans: Billing.BillingPlan[] }>) {
   const t = useTranslations();
   const { data: apps = [] } = useAvailableApps();
-  const included = apps.filter((app) => !app.requiresApproval);
+  const included = apps.filter(
+    (app) => !app.requiresApproval && plans.every((plan) => planIncludesApp(plan, app.code)),
+  );
   if (included.length === 0) return null;
 
   return (
@@ -833,10 +646,12 @@ function IncludedApps() {
 }
 
 function PlansHeaderBar({
+  plans,
   isAnnual,
   onToggleAnnual,
   annualSavingText,
 }: Readonly<{
+  plans: Billing.BillingPlan[];
   isAnnual: boolean;
   onToggleAnnual: () => void;
   /** "Save 14%" / "Save up to 14%" from the real prices; null hides the label. */
@@ -846,7 +661,7 @@ function PlansHeaderBar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-[18px] min-h-[53px] px-4 py-2.5 md:px-5 bg-card rounded-2xl border">
       {/* App icons */}
-      <IncludedApps />
+      <IncludedApps plans={plans} />
 
       {/* Annual/Monthly toggle */}
       <div className="ml-auto flex shrink-0 items-center gap-3">
@@ -1143,57 +958,6 @@ function ComparisonPlanColumn({
   );
 }
 
-function ComparisonValue({ val }: Readonly<{ val: string | boolean }>) {
-  const { t } = useI18n();
-  if (val === true) return <Check className="w-4 h-4 text-primary mx-auto" />;
-  if (val === false) return <span className="text-muted-foreground/40">{'\u2715'}</span>;
-  return <span className="text-muted-foreground">{isComparisonValueToken(val) ? t.settings.billingComparison.values[val] : val}</span>;
-}
-
-function ComparisonSectionBlock({
-  section,
-  plans,
-}: Readonly<{
-  section: ComparisonSection;
-  plans: Billing.BillingPlan[];
-}>) {
-  const { t } = useI18n();
-  const copy = t.settings.billingComparison.sections[section.key];
-  const rowLabels: Record<string, string> = copy.rows;
-  const comparison = t.settings.billingComparison;
-  const seatCopy = {
-    seatsOne: comparison.values.seatsOne,
-    seatsUpTo: comparison.values.seatsUpTo,
-    unlimited: comparison.values.unlimited,
-    custom: comparison.values.custom,
-  };
-  return (
-    <div className="mt-10">
-      <h4 className="text-lg font-semibold pb-4 border-b border-border/50">{copy.title}</h4>
-      {section.rows.map((row) => (
-        <div key={row.key} className="grid gap-0 py-4 border-b border-border/50" style={{ gridTemplateColumns: `1fr repeat(${plans.length}, 1fr)` }}>
-          <div className={`flex items-center gap-2 text-sm ${row.indent ? 'text-muted-foreground pl-4' : 'font-medium'}`}>{rowLabels[row.key]}</div>
-          {plans.map((plan, index) => {
-            const val = row.derived === 'seatLimit'
-              ? planSeatCell(plan, seatCopy)
-              : row.values[resolvePlanKey(plan, row.values)] ?? '';
-            return (
-              <div
-                key={plan.id}
-                className={`text-center text-sm ${
-                  plan.highlighted ? 'bg-blue-50 dark:bg-blue-950/30 py-4 -my-4 flex items-center justify-center' : ''
-                } ${index === plans.length - 1 ? 'pl-4 pr-0' : 'px-4'}`}
-              >
-                <ComparisonValue val={val} />
-              </div>
-            );
-          })}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function PlanComparisonTable({
   plans,
   currentApiPlan,
@@ -1256,10 +1020,7 @@ function PlanComparisonTable({
         </div>
       </div>
 
-      {/* Comparison sections rendered from data */}
-      {COMPARISON_SECTIONS.map((section) => (
-        <ComparisonSectionBlock key={section.key} section={section} plans={plans} />
-      ))}
+      <PlanComparisonSections plans={plans} />
     </div>
   );
 }
@@ -1343,7 +1104,7 @@ function PlansView({
       )}
 
       {/* Pricing Header Bar */}
-      <PlansHeaderBar isAnnual={isAnnual} onToggleAnnual={onToggleAnnual} annualSavingText={annualSavingText} />
+      <PlansHeaderBar plans={plans} isAnnual={isAnnual} onToggleAnnual={onToggleAnnual} annualSavingText={annualSavingText} />
       {billingProvider() === 'mollie' && (
         <p className="text-xs text-muted-foreground -mt-4">{i18n.settings.billing.mollie.excludingVat}</p>
       )}
@@ -2083,24 +1844,24 @@ export function BillingSettingsSection() {
 
   // Validate a downgrade / seat limit before checkout. Returns true when the
   // checkout must stop (blockers or a validation failure were surfaced).
+  const { confirmLockedApps, planChangeBlockers, lockedAppsDialog } = useLockedAppsConfirm();
   const isCheckoutBlocked = async (plan: Billing.BillingPlan): Promise<boolean> => {
-    const currentPlan = plans.find(p => p.id === subscription?.planId);
-
-    // Check if this is a downgrade or if the target plan has a lower seat limit than current members
-    // Ladder position, not price: an on-request plan carries no price.
-    const isDowngrade = currentPlan && plan.displayOrder < currentPlan.displayOrder;
-    const needsValidation = isDowngrade || (plan.maxMembers != null && (planLimits?.currentUsage.memberCount ?? 0) > plan.maxMembers);
-    if (!needsValidation) return false;
-
+    // Asked for every change, not only downgrades: Free has every app, so even
+    // an upgrade from it can lock installed ones.
     const client = await getClient();
     // app-api POST /api/billing/validate-downgrade — `{ data }` envelope.
     const validationResult = await client.post<{
-      data?: { canDowngrade: boolean; blockers: string[] };
+      data?: Billing.DowngradeValidationResult;
     }>(`/billing/validate-downgrade`, { planId: plan.id });
-    if (validationResult.data?.canDowngrade) return false;
+    if (validationResult.data?.canDowngrade) {
+      if (await confirmLockedApps(plan.name, validationResult.data.lockedApps)) return false;
+      // Back to the checkout dialog, which is still open.
+      setProcessing(false);
+      return true;
+    }
 
     if (validationResult.data) {
-      setDowngradeBlockers(validationResult.data.blockers);
+      setDowngradeBlockers(planChangeBlockers(plan.name, validationResult.data));
     } else {
       setError(t('sweep.settings.billing.errors.validateDowngradeFailed'));
     }
@@ -2268,6 +2029,7 @@ export function BillingSettingsSection() {
           onToggleAnnual={() => setIsAnnual(!isAnnual)}
           onSelectPlan={handleSelectPlan}
         />
+        {lockedAppsDialog}
         <TerritoryDialog
           open={territory !== null}
           onOpenChange={(open) => !open && setTerritory(null)}

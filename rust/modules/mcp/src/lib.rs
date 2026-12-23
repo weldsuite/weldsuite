@@ -102,7 +102,7 @@ pub struct McpSession {
     /// `workspaces.id`.
     pub workspace_id: String,
     pub workspace_name: String,
-    /// `free`, `business`, `scale` or `enterprise`.
+    /// `free`, `starter`, `business`, `business-plus`, `scale` or `enterprise`.
     pub tier: String,
     /// Not used here: the tenant database comes with the request.
     #[serde(default)]
@@ -116,6 +116,8 @@ pub struct McpSession {
     pub client_id: Option<String>,
     #[serde(default)]
     pub licensed_apps: Option<Vec<String>>,
+    #[serde(default)]
+    pub plan_limited: bool,
     #[serde(default)]
     pub read_only: bool,
     #[serde(default)]

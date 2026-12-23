@@ -38,13 +38,14 @@ use http::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE};
 use http::{HeaderMap, HeaderValue, StatusCode};
 use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{
-    ColumnTrait, EntityTrait, FromQueryResult, JoinType, QueryFilter, QueryOrder, QuerySelect,
+    ColumnTrait, DbErr, EntityTrait, FromQueryResult, JoinType, QueryFilter, QueryOrder,
+    QuerySelect,
 };
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_core_domain::plan_limits::utc_month_range;
 use weldsuite_core_domain::{meters, plan_catalogue};
-use weldsuite_db::{OrmConn, orm};
+use weldsuite_db::{OrmConn, PgPool, apps_on_plan, includes_app, is_first_party, orm};
 use weldsuite_kit::validation::Presence;
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -52,6 +53,7 @@ use weldsuite_schema::master::{
     billing_accounts, billing_invoices, billing_payments, partners, workspace_credits,
     workspace_licences, workspace_usage, workspaces,
 };
+use weldsuite_schema::tenant::workspace_installed_apps;
 
 use crate::access::{answer, validate};
 use crate::account::Account;
@@ -856,6 +858,28 @@ async fn payment_methods(State(state): State<BillingState>, caller: Caller) -> R
     )
 }
 
+/// The installed apps the workspace can't open on `plan`: its list leaves
+/// them out and staff granted no exception. Their data stays.
+async fn locked_apps(master: &PgPool, caller: &Caller, plan: &Plan) -> Result<Vec<String>, DbErr> {
+    let apps = apps_on_plan(master, &caller.workspace_id, plan.features.as_ref()).await?;
+    let Some(apps) = apps else {
+        return Ok(Vec::new());
+    };
+    let installed: Vec<String> = workspace_installed_apps::Entity::find()
+        .select_only()
+        .column(workspace_installed_apps::Column::AppCode)
+        .filter(workspace_installed_apps::Column::IsActive.eq(true))
+        .filter(workspace_installed_apps::Column::DeletedAt.is_null())
+        .order_by_asc(workspace_installed_apps::Column::DisplayOrder)
+        .into_tuple()
+        .all(&orm(&caller.db))
+        .await?;
+    Ok(installed
+        .into_iter()
+        .filter(|code| is_first_party(code) && !includes_app(&apps, code))
+        .collect())
+}
+
 async fn validate_downgrade(
     State(state): State<BillingState>,
     caller: Caller,
@@ -888,7 +912,19 @@ async fn validate_downgrade(
                     if over == 1 { "" } else { "s" },
                 ));
             }
-            Ok(data(json!({ "canDowngrade": blockers.is_empty(), "blockers": blockers })))
+            let locked = locked_apps(&master, &caller, &plan).await?;
+            let numbers = crate::numbers::stranded_numbers(
+                &master,
+                &caller.workspace_id,
+                plan.features.as_ref(),
+            )
+            .await?;
+            Ok(data(json!({
+                "canDowngrade": blockers.is_empty() && numbers.is_empty(),
+                "blockers": blockers,
+                "numbersToRelease": numbers,
+                "lockedApps": locked,
+            })))
         }
         .await,
     )

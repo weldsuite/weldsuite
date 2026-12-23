@@ -11368,6 +11368,7 @@ dependencies = [
  "tower",
  "tracing",
  "weldsuite-auth",
+ "weldsuite-catalogs",
  "weldsuite-kit",
  "weldsuite-licence",
  "weldsuite-permissions",

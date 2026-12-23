@@ -49,6 +49,14 @@ What members can do inside the app depends on their role. See [Team and permissi
 
 ---
 
+## Apps outside your plan
+
+Each plan includes its own set of apps. An app that is not in yours shows the plan that has it, for example **In Business**, instead of **Install**. Open the app's page and click **View plans** to compare the plans.
+
+If you move to a plan without an app you already use, the app is locked but stays installed. Its data is kept, and it opens again once you move to a plan that includes it.
+
+---
+
 ## Apps you request first
 
 **WeldReach**, for cold outreach, is available on request. Its page shows a **Request access** button instead of **Install**. Fill in the form about your company and how you will use it, and accept the terms. The WeldSuite team reviews the request; once it is approved, you can install the app.

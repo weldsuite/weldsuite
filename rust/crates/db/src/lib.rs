@@ -22,6 +22,7 @@ mod middleware;
 mod orm;
 mod permissions;
 pub mod pg_errors;
+mod plan_apps;
 pub mod record;
 mod restrictions;
 mod rows;
@@ -47,6 +48,10 @@ pub use pg_errors::{
     MovedDatabaseFailure, classify_moved_database_error, database_error, has_pg_error_code,
     is_foreign_key_violation, is_missing_table, is_password_auth_failure, is_read_only_transaction,
     is_unique_violation, pg_constraint, pg_error_code,
+};
+pub use plan_apps::{
+    apps_on_plan, canonical_app_code, includes_app, is_first_party, plan_stated_apps,
+    workspace_plan_apps,
 };
 pub use restrictions::{
     InstallCeiling, ReadOnlyReason, RestrictionInput, WorkspaceRestrictions,

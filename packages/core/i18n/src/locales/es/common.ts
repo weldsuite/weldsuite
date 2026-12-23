@@ -433,32 +433,6 @@ export const common = {
     failedToChangePlan: 'No se pudo cambiar el plan',
     failedToCreateCheckout: 'No se pudo crear la sesión de pago',
     errorOccurred: 'Se produjo un error',
-    features: {
-      business: [
-        'Hasta 25 usuarios (mínimo 3 usuarios)',
-        '250 GB de almacenamiento por usuario',
-        'Acceso a la API y webhooks',
-        'Dominios de correo personalizados',
-        'Roles y permisos',
-        'SSO / SAML',
-        'Soporte estándar',
-      ],
-      scale: [
-        'Usuarios ilimitados',
-        '1 TB de almacenamiento por usuario',
-        'Soporte prioritario',
-        'Roles y permisos avanzados',
-        'Historial de automatizaciones de 90 días',
-        'Inteligencia de llamadas y reuniones',
-      ],
-      enterprise: [
-        'Límite de puestos personalizado',
-        'SLA de disponibilidad del 99,999 %',
-        'Residencia de datos',
-        'Soporte dedicado',
-        'Integraciones personalizadas',
-      ],
-    },
   },
   resourceUsage: {
     credits: 'Créditos',

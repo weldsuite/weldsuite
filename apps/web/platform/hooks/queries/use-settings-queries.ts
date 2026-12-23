@@ -736,6 +736,10 @@ export interface AvailableApp {
    * sends it, so read it defensively (`getAppAccessState` in app/appstore/app-access-state.ts).
    */
   accessStatus?: string | null;
+  /** False when the workspace's plan leaves the app out; absent from an older server. */
+  includedInPlan?: boolean;
+  /** The first plan on sale with the app, sent when `includedInPlan` is false. */
+  availableFrom?: { slug: string; name: string } | null;
 }
 
 // The legacy /settings app-store surface is split across two app-api routes:

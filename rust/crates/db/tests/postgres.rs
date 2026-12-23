@@ -13,21 +13,28 @@
 
 use weldsuite_db::{
     Keyring, ReadOnlyReason, TenantPermissionQueries, WorkspaceConfig, WorkspaceError, Workspaces,
-    master_pool,
+    includes_app, master_pool, workspace_plan_apps,
 };
 use weldsuite_permissions::resolve_effective_permissions;
 
 const SCHEMA: &str = "
-drop table if exists workspaces, workspace_licences, partners, workspace_database_moves,
+drop table if exists workspaces, workspace_licences, partners, plans, workspace_app_access, workspace_database_moves,
     workspace_members, roles cascade;
 create table partners (id varchar(30) primary key, status varchar(20) not null default 'active');
+create table plans (id varchar(30) primary key, features jsonb);
+create table workspace_app_access (
+    workspace_id varchar(255) not null,
+    app_code varchar(100) not null,
+    status varchar(20) not null default 'requested'
+);
 create table workspaces (
     id varchar(255) primary key,
     clerk_org_id varchar(255) unique,
     database_url text,
     is_active boolean not null default true,
     billing_mode varchar(20) not null default 'direct',
-    partner_id varchar(30)
+    partner_id varchar(30),
+    plan_id varchar(30)
 );
 create table workspace_licences (
     workspace_id varchar(255) not null unique,
@@ -78,6 +85,18 @@ async fn setup() -> Option<Workspaces> {
              values ('ws_moving', 'org_moving', 'TENANT_URL', false);
          insert into workspace_database_moves values ('ws_moving', 'copying');
          insert into workspaces (id, clerk_org_id) values ('ws_nodb', 'org_nodb');
+         insert into plans values
+             ('plan_free', '{"limits": {"includedTokensPerSeat": 100}}'),
+             ('plan_starter', '{"limits": {"apps": ["weldmail", "weldchat"]}}');
+         insert into workspaces (id, clerk_org_id, database_url, plan_id) values
+             ('ws_free', 'org_free', 'TENANT_URL', 'plan_free'),
+             ('ws_starter', 'org_starter', 'TENANT_URL', 'plan_starter'),
+             ('ws_kept', 'org_kept', 'TENANT_URL', 'plan_starter');
+         insert into workspaces (id, clerk_org_id, database_url, billing_mode, plan_id)
+             values ('ws_licensed', 'org_licensed', 'TENANT_URL', 'partner', 'plan_starter');
+         insert into workspace_licences values ('ws_licensed', '["weldcrm"]', 'active');
+         insert into workspace_app_access values
+             ('ws_kept', 'social', 'approved'), ('ws_kept', 'welddesk', 'revoked');
          insert into roles values ('role_sales', 'Sales', false, '["leads:*"]', null);
          insert into roles values ('role_admin', 'admin', true, '["ignored:read"]', null);
          insert into workspace_members (id, user_id, role, role_id, permissions, permission_denies)
@@ -145,6 +164,33 @@ async fn resolution_and_permissions() {
         workspaces.tenant("org_nodb").await,
         Err(WorkspaceError::NoDatabase)
     ));
+
+    // A plan that lists no apps limits nothing; one that does limits its
+    // workspaces to them, with what staff approved on top.
+    let free = workspaces.tenant("ws_free").await.expect("free");
+    assert_eq!(free.licensed_apps(), None);
+    assert!(!free.plan_excludes("weldcrm"));
+    let starter = workspaces.tenant("org_starter").await.expect("starter");
+    assert!(starter.restrictions.plan_limited);
+    assert!(starter.plan_excludes("weldcrm"));
+    assert!(starter.plan_excludes("social"));
+    assert!(!starter.plan_excludes("weldmail"));
+    // On request only: its own gate answers. A custom app: no plan lists it.
+    assert!(!starter.plan_excludes("weldreach"));
+    assert!(!starter.plan_excludes("my-own-app"));
+    let kept = workspaces.tenant("ws_kept").await.expect("kept");
+    assert!(!kept.plan_excludes("social"));
+    assert!(kept.plan_excludes("welddesk"));
+    let licensed = workspaces.tenant("ws_licensed").await.expect("licensed");
+    assert_eq!(licensed.licensed_apps(), Some(&["weldcrm".to_owned()][..]));
+    assert!(!licensed.restrictions.plan_limited);
+    // The fresh read an install makes agrees.
+    let fresh = |reference: &'static str| workspace_plan_apps(workspaces.master(), reference);
+    assert_eq!(fresh("org_free").await.expect("free"), None);
+    assert_eq!(fresh("ws_licensed").await.expect("licensed"), None);
+    let apps = fresh("org_kept").await.expect("kept").expect("limited");
+    assert!(includes_app(&apps, "weldsocial"));
+    assert!(!includes_app(&apps, "welddesk"));
 
     let queries = TenantPermissionQueries::new(direct.db.clone());
     let member = resolve_effective_permissions(&queries, "user_1")

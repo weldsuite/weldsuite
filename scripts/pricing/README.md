@@ -11,10 +11,54 @@ no plan is now a new one that has yet to start its trial (ADR BILL-020), and
 the script would put it on Free.
 
 New workspaces on the hosted install no longer get Free. They start with a
-14-day trial of Starter or Business, and a card is required to start it
+14-day trial of Starter, Business or Business+, and a card is required to start it
 (`rust/modules/core-billing/src/trial.rs`). Workspaces already on Free keep
 it. Self-hosted installs without plan billing still put new workspaces on
 Free.
+
+## Run order — packages with their own apps (2026-12, EU)
+
+Starter, Business and Business+ each include a set of apps, as on the pricing
+page. A plan row lists them in `features.limits.apps`; a row without the key
+has every app (Free and Enterprise). An app outside the plan can't be
+installed and its API answers `403 APP_NOT_IN_PLAN`; its data stays. A
+workspace's exceptions are its approved rows in `workspace_app_access`.
+
+1. **Deploy the code.** Merging to `main` does that on EU: production follows
+   within the hour. No row lists apps yet, so nothing changes.
+2. **Let the workspaces that bought a plan before the packages keep what they
+   have installed.** The dry run of step 3 lists every workspace on Starter
+   and Business with its approved apps. For each that should keep its apps:
+   `weldsuite admin access keep-installed <workspace> --reason "Apps installed
+   before the packages" --as <staff email>` (try `--dry-run` first).
+   Workspaces on Free need nothing until they pick a plan: the plan change
+   then names the apps that lock.
+3. **Run `2026-12-eu-plan-packages.sql`** against the EU master, after
+   `2026-12-eu-plan-limits.sql`, `2026-12-eu-meters.sql` and
+   `2026-12-eu-analytics.sql` (Business+ starts from Business's limits). Its
+   header has the commands: first the dry run, and keep its output, which has
+   the old values. It stops and changes nothing when a plan isn't as
+   expected. It puts Business+ on sale when it commits.
+
+**Rollback.** Take the lists away and Business+ off sale; every workspace has
+every app again within 15 seconds, nothing was uninstalled. A workspace that
+bought Business+ keeps it. Put `max_users` of Business back by hand from the
+dry run's output if it has to change too.
+
+```sql
+BEGIN;
+UPDATE plans SET features = features #- '{limits,apps}', updated_at = now()
+ WHERE slug IN ('starter', 'business', 'business-plus');
+UPDATE plans SET is_active = false, updated_at = now() WHERE slug = 'business-plus';
+COMMIT;
+```
+
+Running the script again undoes the rollback for Starter and Business only:
+set `is_active` and `limits.apps` of Business+ by hand first, or it stops.
+
+A running server picks the change up within 5 minutes: until then a workspace
+it has in its cache keeps every app. Once a workspace is limited to its plan's
+apps, it is read again every 15 seconds, so an upgrade opens its new apps soon.
 
 ## Run order — app analytics (2026-12, EU)
 
@@ -54,6 +98,10 @@ delivers and form responses per workspace and month, in the master table
    and 100%.
 
 ## Run order — SSO / SAML in Business (2026-11)
+
+**Not on EU any more.** On EU, SSO comes with Business+ and Enterprise only
+(see "packages with their own apps"); `2026-11-sso-in-business.sql` never ran
+there and must not.
 
 SSO used to be included in Enterprise only, with a €100/month add-on for
 Business and Scale. It is now part of the plans named Business and up: on

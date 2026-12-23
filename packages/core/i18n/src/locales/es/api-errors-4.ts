@@ -329,6 +329,7 @@ export const apiErrors: Record<string, string> = {
   "This workspace is billed by its partner. Contact them to change your subscription.": "Su socio factura este espacio de trabajo. Ponte en contacto con él para cambiar tu suscripción.",
   "This workspace is billed by {0}. Contact them to change your subscription.": "{0} factura este espacio de trabajo. Ponte en contacto con ellos para cambiar tu suscripción.",
   "This workspace is not licensed for {0}.": "Este espacio de trabajo no tiene licencia para {0}.",
+  "This workspace's plan does not include {0}.": "El plan de este espacio de trabajo no incluye {0}.",
   "This workspace is read-only": "Este espacio de trabajo es de solo lectura",
   "This workspace is suspended": "Este espacio de trabajo está suspendido",
   "This workspace's member limit prevents adding this guest. Upgrade your plan or remove a member or pending invitation, then try again.": "El límite de miembros de este espacio de trabajo impide añadir a este invitado. Mejora tu plan o quita a un miembro o una invitación pendiente, y vuelve a intentarlo.",
@@ -610,4 +611,6 @@ export const apiErrors: Record<string, string> = {
   "Several tasks have this number: use the task's id": "Varias tareas tienen este número: usa el id de la tarea",
   "WeldChat is not available on this server": "WeldChat no está disponible en este servidor",
   "The message is too large": "El mensaje es demasiado grande",
+  "The {0} plan does not include WeldCall. Release your phone numbers first: {1}.": "El plan {0} no incluye WeldCall. Libera primero tus números de teléfono: {1}.",
+  "Your workspace moves to the {0} plan, which does not include WeldCall, so you can't buy a phone number.": "Tu espacio de trabajo pasará al plan {0}, que no incluye WeldCall, así que no puedes comprar un número de teléfono.",
 };
