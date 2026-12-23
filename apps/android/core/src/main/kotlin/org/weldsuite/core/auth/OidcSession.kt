@@ -6,6 +6,7 @@ import androidx.core.net.toUri
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,11 +66,14 @@ sealed interface SignInOutcome {
  * a choice made here and sent in `X-Weld-Workspace`.
  *
  * The refresh token is kept in [secure]; the access token only in memory.
+ * WeldID replaces the refresh token at every use and takes an old one that
+ * comes back later for a stolen one, which ends the sign-in: a refresh that
+ * has started always runs to its end and saves the new token ([refresh]).
  * After a sign-out, the next sign-in asks WeldID for its form
  * (`prompt=login`), so WeldID's own session in the browser can't sign the
  * same account straight back in.
  */
-class OidcSession(
+class OidcSession internal constructor(
     context: Context,
     private val settings: OidcSettings,
     private val redirectUri: String,
@@ -80,6 +84,8 @@ class OidcSession(
     private val loadWorkspaces: suspend (token: String) -> List<WorkspaceRef>?,
     private val scope: CoroutineScope,
     private val now: () -> Long = System::currentTimeMillis,
+    /** Trades a refresh token for new tokens at WeldID; null uses AppAuth. Throws [AuthorizationException]. */
+    private val exchange: (suspend (refreshToken: String) -> RefreshedTokens)? = null,
 ) {
     private val appContext = context.applicationContext
     private val authService by lazy { AuthorizationService(appContext) }
@@ -109,9 +115,11 @@ class OidcSession(
         if (session != null && cached != null && session.sub == cached.person.id) {
             stored = session
             profile = cached
-        } else {
+        } else if (session != null) {
             clearStorage()
         }
+        // Without a session: never signed in, or the Keystore can't read it
+        // right now. What is stored stays, so a next start can.
         publish()
         if (profile != null) readDirectory(force = false)
     }
@@ -238,24 +246,24 @@ class OidcSession(
 
     // ── tokens ────────────────────────────────────────────────────────────────
 
-    /** Called with [tokenLock] held. */
-    private suspend fun refresh(session: StoredSession): String? {
+    /**
+     * Called with [tokenLock] held. Its caller may go away meanwhile (the
+     * socket closes when the app goes to the background, a screen is left):
+     * the refresh still runs to its end, because WeldID has replaced the
+     * token once the request is out, and the reply is the only copy of the
+     * new one.
+     */
+    private suspend fun refresh(session: StoredSession): String? =
+        withContext(NonCancellable) { renew(session) }
+
+    private suspend fun renew(session: StoredSession): String? {
         if (session.refresh.isEmpty()) {
             forget()
             publish()
             return null
         }
-        val config = try {
-            serviceConfiguration()
-        } catch (_: Exception) {
-            return null
-        }
-        val request = TokenRequest.Builder(config, settings.clientId)
-            .setGrantType(GrantTypeValues.REFRESH_TOKEN)
-            .setRefreshToken(session.refresh)
-            .build()
         val token = try {
-            performTokenRequest(request)
+            exchange?.invoke(session.refresh) ?: exchangeAtWeldId(session.refresh) ?: return null
         } catch (exception: AuthorizationException) {
             if (exception == AuthorizationException.TokenRequestErrors.INVALID_GRANT ||
                 exception == AuthorizationException.TokenRequestErrors.INVALID_CLIENT
@@ -265,15 +273,29 @@ class OidcSession(
             }
             return null
         }
-        val accessToken = token.accessToken ?: return null
-        token.refreshToken?.let { stored = session.copy(refresh = it) }
-        personFromClaims(jwtClaims(token.idToken))?.takeIf { it.id == session.sub }?.let { person ->
+        token.refresh?.let { stored = session.copy(refresh = it) }
+        personFromClaims(jwtClaims(token.id))?.takeIf { it.id == session.sub }?.let { person ->
             profile = profile?.copy(person = person)
         }
-        access = AccessToken(accessToken, token.accessTokenExpirationTime ?: (now() + DEFAULT_EXPIRES_MS))
+        access = token.access?.let { AccessToken(it, token.accessExpiresAt ?: (now() + DEFAULT_EXPIRES_MS)) }
         persist()
         publish()
-        return accessToken
+        return token.access
+    }
+
+    /** Null when WeldID's discovery document can't be read: the request never went out. */
+    private suspend fun exchangeAtWeldId(refreshToken: String): RefreshedTokens? {
+        val config = try {
+            serviceConfiguration()
+        } catch (_: Exception) {
+            return null
+        }
+        val request = TokenRequest.Builder(config, settings.clientId)
+            .setGrantType(GrantTypeValues.REFRESH_TOKEN)
+            .setRefreshToken(refreshToken)
+            .build()
+        val token = performTokenRequest(request)
+        return RefreshedTokens(token.accessToken, token.refreshToken, token.idToken, token.accessTokenExpirationTime)
     }
 
     private suspend fun performTokenRequest(request: TokenRequest): TokenResponse =
@@ -423,6 +445,14 @@ class OidcSession(
         val DIRECTORY_RETRY_MS = listOf(1_000L, 3_000L, 9_000L)
     }
 }
+
+/** What WeldID answered to a refresh; [refresh] replaces the token it was asked with. */
+internal class RefreshedTokens(
+    val access: String?,
+    val refresh: String?,
+    val id: String?,
+    val accessExpiresAt: Long?,
+)
 
 /** WeldID's discovery document couldn't be read. */
 class SignInUnreachable : Exception("The sign-in server could not be reached")

@@ -21,7 +21,7 @@ export default function DiscordInboxLayout({
   React.useEffect(() => {
     getToken().then(token => {
       if (token) setAccessToken(token);
-    });
+    }).catch(() => undefined);
   }, [getToken]);
 
   const isDetailSelected = useIsDetailSelected('/welddesk/inbox/discord');

@@ -120,7 +120,7 @@ let package = Package(
         ),
         .testTarget(
             name: "WeldCoreTests",
-            dependencies: ["WeldCore", "CoreAPI"]
+            dependencies: ["WeldCore", "CoreAPI", .product(name: "AppAuth", package: "AppAuth-iOS")]
         ),
         .testTarget(
             name: "WeldUITests",

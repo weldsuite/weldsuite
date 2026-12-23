@@ -63,6 +63,13 @@
  * stayed signed in until their token next needed refreshing, and their calls
  * kept running.
  *
+ * **A refresh that fails is not a sign-out.** Only the provider ends a
+ * session, by refusing its refresh token (`REFRESH_REFUSED`). Without a
+ * network (a laptop that just woke up), or while the provider restarts or
+ * limits the rate, the session stays and `getToken` rejects with
+ * `NetworkError`, like any request that can't reach the server: queries and
+ * the realtime socket try again later, and the next one refreshes.
+ *
  * **Step-up** (ADR SEC-022): before a sensitive action the API may want a
  * fresh sign-in or second factor (`MFA_REQUIRED` / `REVERIFICATION_REQUIRED`).
  * `stepUp` signs the same person in again with `prompt=login` and, for a
@@ -73,7 +80,15 @@
  * page (`completeSignIn`).
  */
 
-import { OidcClient, User, UserManager, WebStorageStateStore, type UserManagerSettings } from 'oidc-client-ts';
+import {
+  ErrorResponse,
+  OidcClient,
+  User,
+  UserManager,
+  WebStorageStateStore,
+  type UserManagerSettings,
+} from 'oidc-client-ts';
+import { NetworkError } from '@weldsuite/api-client';
 import { getLocale } from '@weldsuite/i18n';
 import type { OidcAuthConfig } from '@/lib/runtime-config';
 import { parseWorkspacePath, workspacePath } from '@/lib/workspace-url';
@@ -108,6 +123,8 @@ const ACTIVE_WORKSPACE_KEY = 'weldsuite:oidc:activeWorkspace';
 const STEP_UP_WINDOW = 'weldsuite-step-up';
 const STEP_UP_WIDTH = 500;
 const STEP_UP_HEIGHT = 640;
+/** The token endpoint's answers (RFC 6749 section 5.2) that end the session: this refresh token never works again. */
+const REFRESH_REFUSED: ReadonlySet<string | null> = new Set(['invalid_grant', 'invalid_client']);
 
 export type OidcSessionConfig = OidcAuthConfig & { clientId: string };
 
@@ -302,8 +319,8 @@ export class OidcSession {
 
   /**
    * Another tab changed the stored session. Only its removal matters here: a
-   * sign-out there, or a refresh that failed there (no tab can renew the
-   * session after that either). `key` is null when the whole storage was
+   * sign-out there, or a refresh the provider refused there (no tab can renew
+   * the session after that either). `key` is null when the whole storage was
    * cleared.
    */
   private readonly onStorage = (event: StorageEvent): void => {
@@ -348,20 +365,24 @@ export class OidcSession {
 
   getSnapshot = (): OidcSnapshot => this.snapshot;
 
-  /** Read the stored session once; an expired one is refreshed or dropped. */
+  /** Read the stored session once; an expired one is refreshed, or dropped when the provider refuses it. */
   init(): Promise<void> {
     this.initialised ??= (async () => {
       // On its way to the page a sign-out asked for: stays unloaded, so the
       // shell renders nothing (and redirects nowhere) while the page leaves.
       if (await this.continueAfterSignOut()) return;
       let user = await this.manager.getUser().catch(() => null);
-      if (user?.expired) user = await this.refresh();
+      // Not renewable right now: still signed in, and `getToken` tries again.
+      if (user?.expired) user = await this.refresh().catch(() => user);
       this.setUser(user, true);
     })();
     return this.initialised;
   }
 
-  /** The access token, refreshed when it has expired. Null when signed out. */
+  /**
+   * The access token, refreshed when it has expired. Null when signed out;
+   * rejects with `NetworkError` when it can't be refreshed right now.
+   */
   async getToken(): Promise<string | null> {
     await this.init();
     let user = this.user;
@@ -637,9 +658,9 @@ export class OidcSession {
     });
   }
 
-  /** Re-read the profile (refresh with the refresh token). */
+  /** Re-read the profile (refresh with the refresh token). Keeps the last one when that fails. */
   async reload(): Promise<void> {
-    await this.refresh();
+    await this.refresh().catch(() => null);
   }
 
   /** Read WeldSuite's workspace list again (after creating a workspace server-side). */
@@ -676,17 +697,28 @@ export class OidcSession {
     return namesTarget ? here : workspacePath(target?.slug || orgId, '/');
   }
 
+  /** Renew the session. Null when it is over; rejects with `NetworkError` when it can't be renewed right now. */
   private refresh(): Promise<User | null> {
     this.refreshing ??= this.manager
       .signinSilent()
-      .catch(async () => {
-        await this.manager.removeUser().catch(() => undefined);
-        return null;
-      })
+      .catch((err: unknown) => this.refreshFailed(err))
       .finally(() => {
         this.refreshing = null;
       });
     return this.refreshing;
+  }
+
+  /**
+   * The session ends here only when nothing can renew it any more: the
+   * provider refused the refresh token, or there is none. Any other failure
+   * (no network, a restart, a rate limit) keeps it for the next try.
+   */
+  private async refreshFailed(err: unknown): Promise<null> {
+    const refused = err instanceof ErrorResponse && REFRESH_REFUSED.has(err.error);
+    const stored = refused ? null : await this.manager.getUser().catch(() => null);
+    if (stored?.refresh_token) throw new NetworkError('The session could not be renewed', err);
+    await this.manager.removeUser().catch(() => undefined);
+    return null;
   }
 
   private rememberMemberships(user: User): void {

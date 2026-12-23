@@ -21,7 +21,7 @@ export default function AllInboxLayout({
   useEffect(() => {
     getToken().then(token => {
       if (token) setAccessToken(token);
-    });
+    }).catch(() => undefined);
   }, [getToken]);
 
   const isDetailSelected = useIsDetailSelected('/welddesk/inbox/all');

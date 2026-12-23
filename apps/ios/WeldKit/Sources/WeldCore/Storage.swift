@@ -1,9 +1,16 @@
 import Foundation
 import Security
 
+/// Where the session keeps its secrets, so it can be tested without a Keychain.
+public protocol SecretStore {
+    func data(for key: String) -> Data?
+    func set(_ data: Data, for key: String)
+    func remove(_ key: String)
+}
+
 /// Secrets (the OIDC session) in the Keychain, this device only, readable
 /// once the phone has been unlocked after a restart.
-public struct Keychain: Sendable {
+public struct Keychain: SecretStore, Sendable {
     private let service: String
 
     public init(service: String = "org.weldsuite.session") {

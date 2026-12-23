@@ -21,9 +21,11 @@ public enum SignInOutcome: Equatable, Sendable {
 /// is a choice made here and sent in `X-Weld-Workspace`.
 ///
 /// AppAuth's `OIDAuthState` (refresh token included) is kept in the
-/// Keychain. After a sign-out, the next sign-in asks WeldID for its form
-/// (`prompt=login`), so WeldID's own session in the browser can't sign the
-/// same account straight back in.
+/// Keychain, and saved again whenever it changes: WeldID replaces the refresh
+/// token at every use and takes an old one that comes back later for a stolen
+/// one, which ends the sign-in. After a sign-out, the next sign-in asks
+/// WeldID for its form (`prompt=login`), so WeldID's own session in the
+/// browser can't sign the same account straight back in.
 @MainActor
 @Observable
 public final class OidcSession {
@@ -36,13 +38,14 @@ public final class OidcSession {
 
     @ObservationIgnored private let settings: OidcSettings
     @ObservationIgnored private let redirectURL: URL
-    @ObservationIgnored private let keychain: Keychain
+    @ObservationIgnored private let keychain: any SecretStore
     @ObservationIgnored private let cache: Cache
     @ObservationIgnored private let loadWorkspaces: (String) async -> [WorkspaceRef]?
     @ObservationIgnored private let authKey: String
     @ObservationIgnored private let profileKey: String
     @ObservationIgnored private let promptLoginKey: String
-    @ObservationIgnored private var authState: OIDAuthState?
+    @ObservationIgnored private(set) var authState: OIDAuthState?
+    @ObservationIgnored private var stateObserver: AuthStateObserver?
     @ObservationIgnored private var profile: CachedProfile?
     @ObservationIgnored private var configuration: OIDServiceConfiguration?
     @ObservationIgnored private var userAgentSession: OIDExternalUserAgentSession?
@@ -53,7 +56,7 @@ public final class OidcSession {
         settings: OidcSettings,
         redirectURL: URL,
         storageID: String,
-        keychain: Keychain = Keychain(),
+        keychain: any SecretStore = Keychain(),
         cache: Cache = Cache(),
         loadWorkspaces: @escaping (String) async -> [WorkspaceRef]?
     ) {
@@ -65,43 +68,53 @@ public final class OidcSession {
         authKey = "weldsuite.oidc.\(storageID)"
         profileKey = "weldsuite:oidc-profile:\(storageID)"
         promptLoginKey = "weldsuite:oidc-prompt-login:\(storageID)"
+        stateObserver = AuthStateObserver { [weak self] in self?.persist() }
     }
 
     /// Read the stored session. Never waits for the network.
     public func start() {
         guard !isLoaded else { return }
-        let state = keychain.data(for: authKey).flatMap {
-            try? NSKeyedUnarchiver.unarchivedObject(ofClass: OIDAuthState.self, from: $0)
-        }
+        let stored = keychain.data(for: authKey)
+        let state = stored.flatMap { try? NSKeyedUnarchiver.unarchivedObject(ofClass: OIDAuthState.self, from: $0) }
         let cached = cache.data(for: profileKey).flatMap { try? JSONDecoder().decode(CachedProfile.self, from: $0) }
         if let state, let cached, state.isAuthorized {
-            authState = state
+            adopt(state)
             profile = cached
-        } else {
+        } else if stored != nil {
             clearStorage()
         }
+        // Without a stored one: never signed in, or the Keychain can't be read
+        // right now. What is there stays, so a next start can.
         publish()
         if profile != nil { readDirectory(force: false) }
     }
 
     /// The access token for API calls, refreshed when it's about to run out. Nil when signed out.
     public func token() async -> String? {
-        guard let state = authState else { return nil }
-        return await withCheckedContinuation { (continuation: CheckedContinuation<String?, Never>) in
-            state.performAction { [weak self] accessToken, _, error in
-                if let error = error as NSError?, error.domain == OIDOAuthTokenErrorDomain {
-                    // The refresh token was refused: the session is over.
-                    Task { @MainActor in self?.forget() }
-                }
-                continuation.resume(returning: accessToken)
-            }
-        }
+        await token(renewing: false)
     }
 
     /// Refresh now, whatever the expiry says (after a 401).
     public func refreshedToken() async -> String? {
         authState?.setNeedsTokenRefresh()
-        return await token()
+        return await token(renewing: true)
+    }
+
+    private func token(renewing: Bool) async -> String? {
+        guard let state = authState else { return nil }
+        // The reply to a refresh is the only copy of the new refresh token:
+        // it has to arrive when the app goes to the background meanwhile.
+        let expires = state.lastTokenResponse?.accessTokenExpirationDate ?? .distantPast
+        let background = renewing || expires.timeIntervalSinceNow < Self.expiryMargin ? BackgroundTime() : nil
+        defer { background?.end() }
+        return await withCheckedContinuation { (continuation: CheckedContinuation<String?, Never>) in
+            state.performAction { [weak self] accessToken, _, error in
+                if refusesSession(error) {
+                    Task { @MainActor in self?.forget() }
+                }
+                continuation.resume(returning: accessToken)
+            }
+        }
     }
 
     /// Sign in (or create an account) on WeldID's page.
@@ -155,7 +168,7 @@ public final class OidcSession {
         guard let signedIn = WeldCore.person(fromClaims: claims) else { return .failed }
 
         let samePerson = profile?.person.id == signedIn.id
-        authState = state
+        adopt(state)
         profile = CachedProfile(
             person: signedIn,
             workspaces: samePerson ? profile?.workspaces ?? [] : [],
@@ -268,8 +281,16 @@ public final class OidcSession {
         return fetched
     }
 
+    /// Use `state` from now on, and save it whenever AppAuth changes it.
+    private func adopt(_ state: OIDAuthState) {
+        authState = state
+        state.stateChangeDelegate = stateObserver
+    }
+
     private func persist() {
-        if let authState,
+        // One that holds an error isn't saved: a refused session is forgotten,
+        // and after anything else the next refresh clears the error.
+        if let authState, authState.isAuthorized,
            let data = try? NSKeyedArchiver.archivedData(withRootObject: authState, requiringSecureCoding: true) {
             keychain.set(data, for: authKey)
         }
@@ -315,6 +336,48 @@ public final class OidcSession {
     }
 
     private static let directoryRetrySeconds: [Int] = [1, 3, 9]
+    /// Seconds before its expiry from which a token counts as expired; AppAuth's own margin is 60.
+    private static let expiryMargin: TimeInterval = 65
+}
+
+/// Whether WeldID ended the session: it refused the refresh token. AppAuth
+/// gives any 4xx answer the same error domain, a rate limit included.
+func refusesSession(_ error: Error?) -> Bool {
+    guard let error = error as NSError?, error.domain == OIDOAuthTokenErrorDomain else { return false }
+    return error.code == OIDErrorCodeOAuthToken.invalidGrant.rawValue
+        || error.code == OIDErrorCodeOAuthToken.invalidClient.rawValue
+}
+
+/// Passes on that AppAuth changed its state (a refresh gave new tokens).
+private final class AuthStateObserver: NSObject, OIDAuthStateChangeDelegate {
+    private let changed: @MainActor () -> Void
+
+    init(changed: @escaping @MainActor () -> Void) {
+        self.changed = changed
+    }
+
+    /// AppAuth calls this on the main queue, before it hands out the new access token.
+    func didChange(_ state: OIDAuthState) {
+        MainActor.assumeIsolated { changed() }
+    }
+}
+
+/// Time from iOS to finish a refresh when the app goes to the background, until `end()`.
+@MainActor
+private final class BackgroundTime {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    init() {
+        id = UIApplication.shared.beginBackgroundTask(withName: "org.weldsuite.refresh") { [weak self] in
+            MainActor.assumeIsolated { self?.end() }
+        }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
+    }
 }
 
 extension UIApplication {

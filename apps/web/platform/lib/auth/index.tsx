@@ -9,7 +9,9 @@
  * API:
  * - `<AuthProvider>`: mounts the provider.
  * - `useAuth()`: `{ isLoaded, isSignedIn, userId, orgId, orgSlug, getToken, signOut }`.
- *   `getToken()` resolves to the bearer token the API clients send.
+ *   `getToken()` resolves to the bearer token the API clients send, null when
+ *   signed out. It rejects with `NetworkError` (`@weldsuite/api-client`) when
+ *   an expired token can't be renewed right now (no network): not a sign-out.
  * - `useUser()`: `{ isLoaded, isSignedIn, user }`, the person's name, email, avatar.
  * - `useOrganization()`: the active workspace as the provider knows it.
  * - `useOrganizationList()`: the person's workspaces and `setActive()` to switch.

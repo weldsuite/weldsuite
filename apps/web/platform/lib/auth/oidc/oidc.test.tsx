@@ -6,6 +6,7 @@
  */
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { isNetworkError } from '@weldsuite/api-client';
 import { createOidcAuth } from './index';
 import { defaultAccountUrl, type OidcSessionConfig, type OidcSessionOptions } from './session';
 import { parseWorkspaceDirectory, type WorkspaceDirectoryEntry } from './workspaces';
@@ -73,6 +74,8 @@ interface IssuerState {
   revocations?: URLSearchParams[];
   /** The ID token's subject; another person signing in when set. */
   sub?: string;
+  /** Answers a refresh instead of new tokens, while set; throws for "no network". */
+  refreshAnswer?: () => Response;
 }
 
 function idToken(state: IssuerState) {
@@ -124,6 +127,7 @@ function mockIssuer(state: IssuerState) {
     if (url !== `${ISSUER}/oauth/v2/token`) return json({ error: 'not_found' }, 404);
     const body = new URLSearchParams(String(init?.body ?? ''));
     state.tokenRequests.push(body);
+    if (body.get('grant_type') === 'refresh_token' && state.refreshAnswer) return state.refreshAnswer();
     if (body.get('grant_type') === 'authorization_code') {
       // PKCE: the verifier must hash to the challenge sent on the redirect.
       const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body.get('code_verifier') ?? ''));
@@ -899,6 +903,71 @@ describe('inside the desktop shell (system browser, loopback redirect)', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe('when the session cannot be renewed', () => {
+    const answer = (status: number, body: string, type = 'application/json') => () =>
+      new Response(body, { status, headers: { 'content-type': type } });
+    const noNetwork = (): Response => {
+      throw new TypeError('Failed to fetch');
+    };
+
+    /** Signed in, then an hour asleep: the access token ran out. */
+    async function wakeUp(body: () => Promise<void>) {
+      desktop();
+      await signInWithBrowser();
+      const { result } = renderHook(() => useAuth());
+      await waitFor(() => expect(result.current.isSignedIn).toBe(true));
+      vi.useFakeTimers({ now: Date.now() + 60 * 60 * 1000, toFake: ['Date'] });
+      try {
+        await body();
+      } finally {
+        vi.useRealTimers();
+      }
+      return result;
+    }
+
+    it.each([
+      ['there is no network yet', noNetwork],
+      ['WeldID restarts', answer(503, '{"error":"temporarily_unavailable"}')],
+      ['WeldID limits the rate', answer(429, '{"error":"slow_down"}')],
+      ['a proxy answers with a page', answer(502, '<html></html>', 'text/html')],
+    ])('stays signed in while %s, and renews afterwards', async (_when, failure) => {
+      const auth = await wakeUp(async () => {
+        issuer.refreshAnswer = failure;
+        // Not "signed out" (null): callers see a request that never went out, and retry.
+        await expect(getAuthToken()).rejects.toSatisfy(isNetworkError);
+        issuer.refreshAnswer = undefined;
+        await expect(getAuthToken()).resolves.toBe('at-3');
+      });
+      expect(auth.current.isSignedIn).toBe(true);
+    });
+
+    it('stays signed in when the app starts before the network is there', async () => {
+      desktop();
+      await signInWithBrowser();
+      vi.useFakeTimers({ now: Date.now() + 60 * 60 * 1000, toFake: ['Date'] });
+      try {
+        issuer.refreshAnswer = noNetwork;
+        desktop(); // the page loads again, with only the stored session
+        const { result } = renderHook(() => useAuth());
+        await waitFor(() => expect(result.current.isLoaded).toBe(true));
+        expect(result.current.isSignedIn).toBe(true);
+        issuer.refreshAnswer = undefined;
+        await expect(getAuthToken()).resolves.toMatch(/^at-/);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('is signed out when WeldID refuses the refresh token', async () => {
+      const auth = await wakeUp(async () => {
+        issuer.refreshAnswer = answer(400, '{"error":"invalid_grant"}');
+        await expect(getAuthToken()).resolves.toBeNull();
+      });
+      await waitFor(() => expect(auth.current.isSignedIn).toBe(false));
+      expect(window.localStorage.getItem(`oidc.user:${ISSUER}:weldsuite-desktop`)).toBeNull();
+    });
   });
 
   it('leaves no session when the person cancels, and stops the shell listening', async () => {
