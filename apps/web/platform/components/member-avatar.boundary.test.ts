@@ -27,7 +27,7 @@ const NOT_A_MEMBER: Record<string, string> = {
   // AI agents and bots
   'app/agents/components/agent-avatar.tsx': 'AI agent icon',
   'app/weldchat/components/mention-autocomplete.tsx': 'AI agent row in the mention list',
-  'app/weldchat/components/message-item.tsx': "an agent's emoji in a quoted reply",
+  'components/author-avatar.tsx': "an agent's icon in a quote, forward, search result or thread",
   'app/welddesk/settings/integrations/discord/discord-settings-client.tsx': 'Discord bot picture',
 
   // Workspace, companies, partners and other logos
