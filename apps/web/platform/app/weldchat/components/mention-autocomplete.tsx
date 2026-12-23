@@ -19,8 +19,9 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AtSign, Bot, Loader2 } from 'lucide-react';
+import { AtSign, Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { AgentIcon } from '@/components/agent-icon';
 import { MemberAvatar } from '@/components/member-avatar';
 import {
   useWorkspaceMembers,
@@ -471,7 +472,7 @@ export function MentionAutocomplete({
         {s.isAgent ? (
           <Avatar className="h-5 w-5">
             <AvatarFallback className="bg-muted text-[11px]">
-              {s.agentIcon || <Bot className="h-3 w-3 text-muted-foreground" />}
+              <AgentIcon icon={s.agentIcon} className="h-3 w-3" />
             </AvatarFallback>
           </Avatar>
         ) : (

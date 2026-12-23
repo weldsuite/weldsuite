@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Bot, Crown, MoreHorizontal, Plus, ShieldCheck, UserMinus, UserRound, Users } from 'lucide-react';
 import { toast } from 'sonner';
+import { AgentIcon } from '@/components/agent-icon';
 import { useUser } from '@/lib/auth';
 import { useCan } from '@weldsuite/permissions/react';
 import {
@@ -253,7 +254,7 @@ export function ChannelPeopleTab({ channelId }: Readonly<ChannelPeopleTabProps>)
               picture={r.picture}
               className="h-7 w-7"
               fallbackClassName="text-[9px]"
-              fallback={(isAgent && r.agentIcon) || undefined}
+              fallback={isAgent ? <AgentIcon icon={r.agentIcon} className="h-3.5 w-3.5" /> : undefined}
             />
             <StatusDot
               status={isAgent ? 'online' : presenceMap[r.userId]?.status}
