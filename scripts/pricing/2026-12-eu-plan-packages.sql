@@ -72,7 +72,7 @@ WHERE slug = 'enterprise' AND deleted_at IS NULL;
 INSERT INTO plans (id, name, slug, description, price_monthly, price_yearly, currency,
                    included_users, max_users, monthly_credits, features, sort_order,
                    is_active, is_default)
-SELECT 'plan_business_plus', 'Business+', 'business-plus', 'Run the whole company', 55, 528, 'EUR',
+SELECT 'plan_business_plus', 'Business+', 'business-plus', NULL, 55, 528, 'EUR',
        0, NULL, 0,
        jsonb_build_object(
          'sso', true,

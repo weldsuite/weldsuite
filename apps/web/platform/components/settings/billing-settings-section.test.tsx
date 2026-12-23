@@ -355,6 +355,18 @@ describe('BillingSettingsSection (Mollie)', () => {
     await waitFor(() => expect(mocks.changePlan).toHaveBeenCalledTimes(1));
   });
 
+  it('waits until the phone numbers a plan leaves out are released', async () => {
+    mocks.post.mockResolvedValue({
+      data: { canDowngrade: false, blockers: [], lockedApps: ['weldcall'], numbersToRelease: ['+31200000001'] },
+    });
+    const { user, confirm } = await openCheckout();
+
+    await user.click(confirm);
+
+    expect(await screen.findByText(/does not include WeldCall\. Release \+31200000001 first/)).toBeInTheDocument();
+    expect(mocks.changePlan).not.toHaveBeenCalled();
+  });
+
   it('goes to the hosted Mollie checkout', async () => {
     mocks.changePlan.mockResolvedValue({ success: true, url: 'https://www.mollie.com/checkout/x' });
     const { user, confirm } = await openCheckout();

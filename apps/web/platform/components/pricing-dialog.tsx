@@ -926,7 +926,7 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
     }
   };
 
-  const { confirmLockedApps, lockedAppsDialog } = useLockedAppsConfirm();
+  const { confirmLockedApps, planChangeBlockers, lockedAppsDialog } = useLockedAppsConfirm();
   const handleCheckout = async () => {
     if (!selectedPlanForCheckout) return;
 
@@ -942,7 +942,7 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
         planId: selectedPlanForCheckout.id,
       });
       if (validation.data && !validation.data.canDowngrade) {
-        setDowngradeBlockers(validation.data.blockers);
+        setDowngradeBlockers(planChangeBlockers(selectedPlanForCheckout.name, validation.data));
         setProcessingPlanId(null);
         return;
       }

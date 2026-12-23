@@ -33,7 +33,7 @@ use sea_orm::{
 };
 use serde_json::json;
 use time::{OffsetDateTime, PrimitiveDateTime};
-use weldsuite_db::{OrmConn, PgPool, orm, utc_timestamp};
+use weldsuite_db::{OrmConn, PgPool, apps_on_plan, includes_app, orm, utc_timestamp};
 use weldsuite_kit::{ApiError, generate_id};
 use weldsuite_mollie::Money;
 use weldsuite_schema::master::{
@@ -538,6 +538,25 @@ pub(crate) async fn billed_numbers(
         .order_by_asc(R::PhoneNumber)
         .all(&orm(master))
         .await
+}
+
+/// The numbers the workspace would go on paying for on a plan with these
+/// `features` while it can't open WeldCall there, which is where a number is
+/// released. The plan change waits until they are.
+pub async fn stranded_numbers(
+    master: &PgPool,
+    workspace_id: &str,
+    features: Option<&serde_json::Value>,
+) -> Result<Vec<String>, DbErr> {
+    match apps_on_plan(master, workspace_id, features).await? {
+        Some(apps) if !includes_app(&apps, "weldcall") => {}
+        _ => return Ok(Vec::new()),
+    }
+    let Some(workspace) = Workspace::load(master, workspace_id).await? else {
+        return Ok(Vec::new());
+    };
+    let numbers = billed_numbers(master, &workspace).await?;
+    Ok(numbers.into_iter().map(|row| row.phone_number).collect())
 }
 
 /// A number's part of `month` from the day it is paid until, or from

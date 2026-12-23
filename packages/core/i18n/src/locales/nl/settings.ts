@@ -4843,6 +4843,8 @@ export const settings = {
       description:
         '{plan} bevat {apps} niet. Na de wijziging kan uw werkruimte deze apps niet meer openen. De gegevens blijven bewaard en de apps komen terug zodra u overstapt naar een abonnement waar ze wel in zitten.',
       confirm: 'Toch wijzigen',
+      releaseNumbers:
+        '{plan} bevat WeldCall niet. Zeg eerst {numbers} op, anders blijft u betalen voor een nummer dat u niet meer kunt gebruiken.',
     },
 
     planFeatures: {

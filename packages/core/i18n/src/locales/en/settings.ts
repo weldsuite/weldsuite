@@ -4847,6 +4847,8 @@ export const settings = {
       description:
         '{plan} does not include {apps}. Your workspace can no longer open them after the change. Their data stays, and they come back when you move to a plan that includes them.',
       confirm: 'Change plan anyway',
+      releaseNumbers:
+        '{plan} does not include WeldCall. Release {numbers} first, or you keep paying for a number you can no longer use.',
     },
 
     planFeatures: {

@@ -37,6 +37,7 @@ use time::OffsetDateTime;
 use time::macros::datetime;
 use weldsuite_core_billing::engine::{self, Actor, CheckoutAnswer, CheckoutInput};
 use weldsuite_core_billing::moved::open_account;
+use weldsuite_core_billing::numbers::stranded_numbers;
 use weldsuite_core_billing::period::Cycle;
 use weldsuite_core_billing::renewals::run_renewals;
 use weldsuite_core_billing::staff::{Applied, PlanChange, Refusal, change_plan};
@@ -2127,6 +2128,24 @@ async fn own_number(master: &PgPool, id: &str, phone: &str, paid_until: OffsetDa
     .expect("number");
 }
 
+/// A plan without WeldCall waits until the workspace's three numbers are
+/// released; a plan with it, or without a list, doesn't.
+async fn numbers_hold_a_plan_without_weldcall(master: &PgPool) {
+    let starter = json!({ "limits": { "apps": ["weldmail"] } });
+    let business = json!({ "limits": { "apps": ["weldmail", "weldcall"] } });
+    assert_eq!(
+        stranded_numbers(master, WS, Some(&starter))
+            .await
+            .expect("numbers")
+            .len(),
+        3
+    );
+    for features in [None, Some(&business)] {
+        let numbers = stranded_numbers(master, WS, features).await;
+        assert!(numbers.expect("numbers").is_empty(), "{features:?}");
+    }
+}
+
 async fn paid_until(master: &PgPool, id: &str) -> String {
     sqlx::query_scalar(
         "select to_char(paid_until, 'YYYY-MM-DD\"T\"HH24:MI:SS')
@@ -2396,6 +2415,8 @@ async fn phone_numbers_renew_with_the_plan_and_stop_with_it() {
     assert_eq!(again.numbers_charged, 0, "{again:?}");
     // Every charge was invoiced: the plan's, the anchor's, the number's.
     assert_eq!(issuer.issued.lock().expect("lock").len(), 3);
+
+    numbers_hold_a_plan_without_weldcall(&master).await;
 
     // 3. A released number isn't billed any more.
     exec(

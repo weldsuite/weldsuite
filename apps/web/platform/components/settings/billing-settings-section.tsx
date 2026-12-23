@@ -1844,7 +1844,7 @@ export function BillingSettingsSection() {
 
   // Validate a downgrade / seat limit before checkout. Returns true when the
   // checkout must stop (blockers or a validation failure were surfaced).
-  const { confirmLockedApps, lockedAppsDialog } = useLockedAppsConfirm();
+  const { confirmLockedApps, planChangeBlockers, lockedAppsDialog } = useLockedAppsConfirm();
   const isCheckoutBlocked = async (plan: Billing.BillingPlan): Promise<boolean> => {
     // Asked for every change, not only downgrades: Free has every app, so even
     // an upgrade from it can lock installed ones.
@@ -1861,7 +1861,7 @@ export function BillingSettingsSection() {
     }
 
     if (validationResult.data) {
-      setDowngradeBlockers(validationResult.data.blockers);
+      setDowngradeBlockers(planChangeBlockers(plan.name, validationResult.data));
     } else {
       setError(t('sweep.settings.billing.errors.validateDowngradeFailed'));
     }

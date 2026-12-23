@@ -75,6 +75,10 @@ delivers and form responses per workspace and month, in the master table
 
 ## Run order — SSO / SAML in Business (2026-11)
 
+**Not on EU any more.** On EU, SSO comes with Business+ and Enterprise only
+(see "packages with their own apps"); `2026-11-sso-in-business.sql` never ran
+there and must not.
+
 SSO used to be included in Enterprise only, with a €100/month add-on for
 Business and Scale. It is now part of the plans named Business and up: on
 Global Business, Scale and Enterprise; on the EU edition, which sells Global's

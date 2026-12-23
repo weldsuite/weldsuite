@@ -4733,6 +4733,8 @@ export const settings = {
     description:
       '{plan} no incluye {apps}. Tras el cambio, tu espacio de trabajo ya no podrá abrir estas aplicaciones. Sus datos se conservan y vuelven a estar disponibles cuando pases a un plan que las incluya.',
     confirm: 'Cambiar de plan igualmente',
+    releaseNumbers:
+      '{plan} no incluye WeldCall. Libera primero {numbers}; si no, seguirás pagando por un número que ya no puedes usar.',
   },
 
   planFeatures: {

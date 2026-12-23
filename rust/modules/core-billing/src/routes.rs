@@ -913,9 +913,16 @@ async fn validate_downgrade(
                 ));
             }
             let locked = locked_apps(&master, &caller, &plan).await?;
+            let numbers = crate::numbers::stranded_numbers(
+                &master,
+                &caller.workspace_id,
+                plan.features.as_ref(),
+            )
+            .await?;
             Ok(data(json!({
-                "canDowngrade": blockers.is_empty(),
+                "canDowngrade": blockers.is_empty() && numbers.is_empty(),
                 "blockers": blockers,
+                "numbersToRelease": numbers,
                 "lockedApps": locked,
             })))
         }

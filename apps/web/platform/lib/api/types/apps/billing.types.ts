@@ -162,5 +162,7 @@ export namespace Billing {
     blockers: string[];
     /** Installed apps the plan leaves out: they lock on the change, their data stays. */
     lockedApps?: string[];
+    /** Paid phone numbers the workspace couldn't release on a plan without WeldCall. */
+    numbersToRelease?: string[];
   }
 }
