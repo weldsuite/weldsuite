@@ -297,7 +297,8 @@ export function formatOmzetbelastingnummerInput(value: string): string {
  */
 export function isOmzetbelastingnummer(value: string): boolean {
   if (!/^(?!000)\d{9}B(?!00)\d{2}$/.test(value)) return false;
-  const sum = [...value.slice(0, 8)].reduce((total, digit, index) => total + Number(digit) * (9 - index), 0);
+  let sum = 0;
+  for (let index = 0; index < 8; index += 1) sum += Number(value[index]) * (9 - index);
   return sum % 11 === Number(value[8]);
 }
 
