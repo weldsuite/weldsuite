@@ -18,7 +18,6 @@
     "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-start": "^1.169.4",
     "@weldsuite/app-api-client": "workspace:*",
-    "@weldsuite/docs-engine": "workspace:*",
     "@weldsuite/i18n": "workspace:*",
     "@weldsuite/slides-engine": "workspace:*",
     "@weldsuite/slides-renderer": "workspace:*",

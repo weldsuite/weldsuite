@@ -5,7 +5,7 @@
     "moduleResolution": "bundler",
     "noEmit": true,
     "jsx": "react-jsx",
-    "types": ["@cloudflare/workers-types"]
+    "types": []
   },
   "include": ["src"],
   "exclude": ["node_modules"]

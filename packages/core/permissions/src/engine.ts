@@ -1,7 +1,7 @@
 /**
  * @weldsuite/permissions — Permission matching engine
  *
- * Zero-dependency module shared between server (Hono) and client (React).
+ * Zero-dependency module shared between server and client (React).
  * Implements wildcard matching for the permission format: "object:action"
  *
  * Wildcard rules:
