@@ -55,7 +55,7 @@ function GroupsList({ projectId }: Readonly<{ projectId: string }>) {
       width: 'flex-1 min-w-[180px]',
       render: (group) => {
         const name = group.name?.trim() || group.groupKey;
-        // Initials, like the people on Users and the group's own panel.
+        // A generated avatar, like the people on Users and the group's own panel.
         return (
           <div className="flex min-w-0 items-center gap-2.5">
             <VisitorAvatar name={name} />
