@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useRef } from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }));
 vi.mock('sonner', () => ({ toast: toastMock }));
@@ -161,6 +161,27 @@ describe('QuickCreateCard WeldMeet', () => {
     await waitFor(() => expect(updateEvent).toHaveBeenCalledTimes(1));
     expect(updateEvent.mock.calls[0][0].data).toEqual(expect.objectContaining({ isVirtual: false, meetingUrl: '' }));
     expect(createMeeting).not.toHaveBeenCalled();
+  });
+});
+
+describe('QuickCreateCard rows', () => {
+  it('keeps the clicked row open when the row it came from closes late', () => {
+    vi.useFakeTimers();
+    try {
+      renderCard();
+      fireEvent.click(screen.getByText('Add participants'));
+
+      // Clicking another row blurs the search, which closes its row only after
+      // a short grace period (so a click on a result still lands).
+      fireEvent.blur(screen.getByPlaceholderText(/Search team members, people or type an email/));
+      fireEvent.click(screen.getByText('Add location'));
+      act(() => { vi.advanceTimersByTime(500); });
+
+      expect(screen.getByText('Add participants')).toBeInTheDocument();
+      expect(screen.queryByText('Add location')).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

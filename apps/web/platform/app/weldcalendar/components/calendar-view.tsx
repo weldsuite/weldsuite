@@ -1469,12 +1469,12 @@ function TaskLabelsRow({
     );
   }
   return (
-    <div className="flex items-center gap-3 px-4 py-[10px] cursor-pointer hover:bg-accent/50 transition-colors">
+    <div className="flex items-center gap-3 px-4 py-[10px] cursor-pointer">
       <Tag className="h-4 w-4 text-muted-foreground shrink-0" />
       <div className="flex-1">
         <Input
           placeholder={t.quickCreate.labelsPlaceholder}
-          className="h-7 text-sm shadow-none border-0 px-0 focus-visible:ring-0"
+          className="h-7 text-sm shadow-none border-0 px-0 focus-visible:ring-0 dark:bg-transparent"
           autoFocus
           onBlur={() => setTimeout(onClose, 150)}
           onKeyDown={(e) => {
@@ -1630,7 +1630,7 @@ function DescriptionRow({
     );
   }
   return (
-    <div className="flex items-start gap-3 px-4 py-[10px] cursor-pointer hover:bg-accent/50 transition-colors">
+    <div className="flex items-start gap-3 px-4 py-[10px] cursor-pointer">
       <AlignLeft className="h-4 w-4 text-muted-foreground shrink-0 mt-1.5" />
       <textarea
         ref={descriptionRef}
@@ -1994,13 +1994,13 @@ function LocationRow({
     );
   }
   return (
-    <div className="flex items-center gap-3 px-4 py-[10px] cursor-pointer hover:bg-accent/50 transition-colors">
+    <div className="flex items-center gap-3 px-4 py-[10px] cursor-pointer">
       <MapPin className="h-4 w-4 text-muted-foreground shrink-0" />
       <LocationAutocomplete
         placeholder={t.quickCreate.addLocation}
         value={location}
         onChange={onChange}
-        className="h-7 text-sm shadow-none border-0 px-0 focus-visible:ring-0"
+        className="h-7 text-sm shadow-none border-0 px-0 focus-visible:ring-0 dark:bg-transparent"
         autoFocus
         onBlurAfterGrace={onDeactivate}
       />
@@ -2174,7 +2174,11 @@ export function QuickCreateCard({
     }
     return [];
   });
-  const [activeField, setActiveField] = useState<'guests' | 'meeting' | 'location' | 'description' | 'time' | 'assignee' | 'labels' | null>(null);
+  type RowField = 'guests' | 'meeting' | 'location' | 'description' | 'time' | 'assignee' | 'labels';
+  const [activeField, setActiveField] = useState<RowField | null>(null);
+  // Rows close a moment after they lose focus. By then another row may have
+  // been opened, so a row only ever closes itself.
+  const closeField = (field: RowField) => setActiveField((current) => (current === field ? null : current));
 
   // Auto-grow the description textarea from a single line instead of snapping
   // to a fixed 2-row height — keeps the row height (and the text position)
@@ -2474,7 +2478,7 @@ export function QuickCreateCard({
               labels={taskLabels}
               isActive={activeField === 'labels'}
               onToggle={() => setActiveField(activeField === 'labels' ? null : 'labels')}
-              onClose={() => setActiveField(null)}
+              onClose={() => closeField('labels')}
               onAddLabel={(label) => setTaskLabels((prev) => [...prev, label])}
               onRemoveLabel={(label) => setTaskLabels((prev) => prev.filter((x) => x !== label))}
             />
@@ -2489,7 +2493,7 @@ export function QuickCreateCard({
               search={taskAssigneeSearch}
               onSearchChange={setTaskAssigneeSearch}
               onActivate={() => setActiveField('assignee')}
-              onDeactivate={() => setActiveField(null)}
+              onDeactivate={() => closeField('assignee')}
               onAdd={(guest) => {
                 setTaskAssignees((prev) => [...prev, guest]);
                 setTaskAssigneeSearch('');
@@ -2516,7 +2520,7 @@ export function QuickCreateCard({
               placeholder={t.quickCreate.descriptionPlaceholder}
               emptyPlaceholder={t.quickCreate.descriptionPlaceholder}
               onActivate={() => setActiveField('description')}
-              onDeactivate={() => setActiveField(null)}
+              onDeactivate={() => closeField('description')}
               onChange={setDescription}
             />
           </>
@@ -2547,7 +2551,7 @@ export function QuickCreateCard({
               search={guestSearch}
               onSearchChange={setGuestSearch}
               onActivate={() => setActiveField('guests')}
-              onDeactivate={() => setActiveField(null)}
+              onDeactivate={() => closeField('guests')}
               onAdd={(guest) => {
                 setSelectedGuests((prev) =>
                   prev.some((g) => g.email.toLowerCase() === guest.email.toLowerCase()) ? prev : [...prev, guest],
@@ -2579,7 +2583,7 @@ export function QuickCreateCard({
               isActive={activeField === 'location'}
               location={location}
               onActivate={() => setActiveField('location')}
-              onDeactivate={() => setActiveField(null)}
+              onDeactivate={() => closeField('location')}
               onChange={setLocation}
             />
 
@@ -2591,7 +2595,7 @@ export function QuickCreateCard({
               placeholder={t.quickCreate.descriptionPlaceholder}
               emptyPlaceholder={t.quickCreate.descriptionWithDrivePlaceholder}
               onActivate={() => setActiveField('description')}
-              onDeactivate={() => setActiveField(null)}
+              onDeactivate={() => closeField('description')}
               onChange={setDescription}
             />
 
@@ -4604,7 +4608,7 @@ export function EventDetailPanel({
                 </div>
                 <Popover open={openSelector === 'type'} onOpenChange={(open) => setOpenSelector(open ? 'type' : null)}>
                   <PopoverTrigger asChild>
-                    <Button variant="ghost" className="h-8 text-sm text-left cursor-pointer inline-flex items-center self-start group/field">
+                    <Button variant="ghost" className="h-8 px-0 text-sm text-left cursor-pointer inline-flex items-center self-start group/field hover:bg-transparent dark:hover:bg-transparent">
                       <span
                         className="inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 transition-shadow"
                         style={{ backgroundColor: `${color}20`, color }}
@@ -4637,7 +4641,7 @@ export function EventDetailPanel({
                 </div>
                 <Popover open={openSelector === 'calendar'} onOpenChange={(open) => setOpenSelector(open ? 'calendar' : null)}>
                   <PopoverTrigger asChild>
-                    <Button variant="ghost" className="h-8 text-sm text-left cursor-pointer inline-flex items-center self-start group/field">
+                    <Button variant="ghost" className="h-8 px-0 text-sm text-left cursor-pointer inline-flex items-center self-start group/field hover:bg-transparent dark:hover:bg-transparent">
                       {calendar ? (
                         <span className="inline-flex items-center gap-2 px-1.5 -mx-1.5 rounded ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 h-[22px] transition-shadow">
                           <div
@@ -4686,7 +4690,7 @@ export function EventDetailPanel({
                   variant="ghost"
                   type="button"
                   onClick={onEdit}
-                  className="h-auto min-h-8 min-w-0 whitespace-normal text-sm inline-flex items-center self-start group/field text-left"
+                  className="h-auto min-h-8 min-w-0 px-0 whitespace-normal text-sm inline-flex items-center self-start group/field text-left hover:bg-transparent dark:hover:bg-transparent"
                 >
                   {/* A long range (an event over two days) wraps rather than being clipped. */}
                   <span className="px-1.5 -mx-1.5 rounded ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 min-h-[22px] inline-flex items-center transition-shadow">
@@ -4703,7 +4707,7 @@ export function EventDetailPanel({
                 </div>
                 <Popover open={openSelector === 'priority'} onOpenChange={(open) => setOpenSelector(open ? 'priority' : null)}>
                   <PopoverTrigger asChild>
-                    <Button variant="ghost" className="h-8 text-sm text-left cursor-pointer inline-flex items-center self-start group/field">
+                    <Button variant="ghost" className="h-8 px-0 text-sm text-left cursor-pointer inline-flex items-center self-start group/field hover:bg-transparent dark:hover:bg-transparent">
                       {event.priority ? (
                         <span className="inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none bg-muted ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 transition-shadow">
                           {labelFor(priorityLabels, event.priority)}
@@ -4737,7 +4741,7 @@ export function EventDetailPanel({
                 </div>
                 <Popover open={openSelector === 'status'} onOpenChange={(open) => setOpenSelector(open ? 'status' : null)}>
                   <PopoverTrigger asChild>
-                    <Button variant="ghost" className="h-8 text-sm text-left cursor-pointer inline-flex items-center self-start group/field">
+                    <Button variant="ghost" className="h-8 px-0 text-sm text-left cursor-pointer inline-flex items-center self-start group/field hover:bg-transparent dark:hover:bg-transparent">
                       <span className="inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none bg-muted ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 transition-shadow">
                         {labelFor(statusLabels, event.status ?? 'confirmed')}
                       </span>
@@ -4794,7 +4798,7 @@ export function EventDetailPanel({
                       type="button"
                       disabled={isCreatingMeeting || !event.id}
                       onClick={handleGenerateMeeting}
-                      className="text-muted-foreground group-hover/field:underline disabled:opacity-50 disabled:cursor-wait inline-flex items-center gap-1.5"
+                      className="px-0 has-[>svg]:px-0 text-muted-foreground group-hover/field:underline disabled:opacity-50 disabled:cursor-wait inline-flex items-center gap-1.5 hover:bg-transparent hover:text-muted-foreground dark:hover:bg-transparent"
                     >
                       {isCreatingMeeting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       {isCreatingMeeting ? t.eventPreview.generatingLink : t.eventPreview.generateWeldMeet}
@@ -4931,7 +4935,7 @@ function EventInlineTextField({
           variant="ghost"
           type="button"
           onClick={() => setIsEditing(true)}
-          className="h-8 text-sm inline-flex items-center self-start group/field min-w-0 text-left flex-1"
+          className="h-8 px-0 text-sm inline-flex items-center justify-start self-start group/field min-w-0 text-left flex-1 hover:bg-transparent dark:hover:bg-transparent"
         >
           {value ? (
             <span className="px-1.5 -mx-1.5 rounded ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 h-[22px] inline-flex items-center transition-shadow truncate max-w-full">
