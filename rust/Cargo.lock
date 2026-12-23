@@ -10864,6 +10864,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "weldsuite-company-lookup"
+version = "0.0.0"
+dependencies = [
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "time",
+ "tokio",
+ "tracing",
+ "url",
+ "weldsuite-books-domain",
+ "weldsuite-db",
+ "weldsuite-ports",
+]
+
+[[package]]
 name = "weldsuite-connect"
 version = "0.0.0"
 dependencies = [
@@ -11246,6 +11262,7 @@ dependencies = [
  "weldsuite-analytics",
  "weldsuite-auth",
  "weldsuite-catalogs",
+ "weldsuite-company-lookup",
  "weldsuite-core-domain",
  "weldsuite-crm-domain",
  "weldsuite-db",

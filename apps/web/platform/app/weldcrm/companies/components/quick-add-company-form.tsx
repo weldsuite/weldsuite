@@ -11,6 +11,47 @@ import { useTemplatePicker } from '@/app/settings/object-templates/use-template-
 import { TemplateFieldsRenderer } from '@/app/settings/object-templates/template-fields-renderer';
 import { DialogFooter } from '@weldsuite/ui/components/dialog';
 import { Button } from '@weldsuite/ui/components/button';
+import { CompanyRegisterLookup, type CompanyRegisterFill } from './company-register-lookup';
+
+/** The fields a register pick may fill that the form can also show. */
+const FILLABLE_FIELDS = [
+  'name',
+  'tradingName',
+  'registrationNumber',
+  'vatNumber',
+  'industry',
+  'website',
+  'employeeCount',
+] as const;
+
+/**
+ * The payload with what the register filled in for fields the form doesn't
+ * show (the address, the founding date, and any field the template hides).
+ * A shown field keeps what the user left in it.
+ */
+export function withRegisterFill(
+  payload: Record<string, unknown>,
+  fill: CompanyRegisterFill | null,
+  visibleSlugs: readonly string[],
+): Record<string, unknown> {
+  if (!fill) return payload;
+  const out = { ...payload };
+  const extras: Record<string, unknown> = {
+    tradingName: fill.tradingName,
+    registrationNumber: fill.registrationNumber,
+    vatNumber: fill.vatNumber,
+    industry: fill.industry,
+    website: fill.website,
+    employeeCount: fill.employeeCount,
+    foundationDate: fill.foundationDate,
+    primaryAddress: fill.primaryAddress,
+  };
+  for (const [key, value] of Object.entries(extras)) {
+    if (value === undefined || visibleSlugs.includes(key) || key in out) continue;
+    out[key] = value;
+  }
+  return out;
+}
 
 /**
  * Create-a-Company form body — the `<form>` only, with no surrounding dialog.
@@ -76,6 +117,7 @@ export function QuickAddCompanyForm({ initialName, onCreated, onCancel }: Readon
   const create = useCreateCompany();
   const picker = useTemplatePicker('company');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [registerFill, setRegisterFill] = useState<CompanyRegisterFill | null>(null);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -103,10 +145,36 @@ export function QuickAddCompanyForm({ initialName, onCreated, onCancel }: Readon
     if (firstStatus && !form.getFieldState('status').isDirty) form.setValue('status', firstStatus);
   }, [firstStatus, form]);
 
+  const onRegisterFill = (fill: CompanyRegisterFill) => {
+    for (const key of FILLABLE_FIELDS) {
+      const value = fill[key];
+      if (value !== undefined && picker.visibleSlugs.includes(key)) {
+        form.setValue(key, value, { shouldDirty: true, shouldValidate: true });
+      }
+    }
+    setRegisterFill(fill);
+  };
+
+  const filledAddress = registerFill?.primaryAddress;
+  const filledSummary = registerFill
+    ? [
+        registerFill.legalForm,
+        filledAddress && [filledAddress.line1, [filledAddress.postalCode, filledAddress.city].filter(Boolean).join(' ')]
+          .filter(Boolean)
+          .join(', '),
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : '';
+
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
     try {
-      const payload = picker.buildPayload(values as Record<string, unknown>);
+      const payload = withRegisterFill(
+        picker.buildPayload(values as Record<string, unknown>),
+        registerFill,
+        picker.visibleSlugs,
+      );
       const res = await create.mutateAsync(payload as Parameters<typeof create.mutateAsync>[0]);
       toast.success(t('crm.quickAddCompany.createdSuccess'));
       onCreated?.(res.data);
@@ -119,6 +187,18 @@ export function QuickAddCompanyForm({ initialName, onCreated, onCancel }: Readon
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <div className="space-y-1.5">
+        <CompanyRegisterLookup onFill={onRegisterFill} />
+        {registerFill && (
+          <p className="text-xs text-muted-foreground" role="status">
+            {t('crm.quickAddCompany.lookupFilled', {
+              source: registerFill.source === 'kvk' ? 'KvK' : 'VIES',
+            })}
+            {filledSummary ? ` · ${filledSummary}` : ''}
+          </p>
+        )}
+      </div>
+
       <TemplateFieldsRenderer
         entityType="company"
         visibleSlugs={picker.visibleSlugs}
