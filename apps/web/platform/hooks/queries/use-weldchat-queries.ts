@@ -20,6 +20,7 @@ import { useAuth, useUser } from '@/lib/auth';
 import { useCurrentUserAvatar } from '@/hooks/use-member-avatar';
 import { toast } from 'sonner';
 import { useAppApiClient } from '@/lib/api/use-app-api';
+import { weldchatExtrasKeys } from './use-weldchat-extras-queries';
 import { isApiError } from '@weldsuite/api-client';
 import { isModuleOffered } from '@/lib/edition';
 import { refreshAfterDelete } from '@/lib/refresh-after-delete';
@@ -630,6 +631,8 @@ export function useMarkChannelAsRead() {
       queryClient.invalidateQueries({ queryKey: weldchatKeys.channels() });
       queryClient.invalidateQueries({ queryKey: weldchatKeys.dms() });
       queryClient.invalidateQueries({ queryKey: weldchatKeys.readReceipts(channelId) });
+      // The server read the channel's mentions and missed calls with it.
+      queryClient.invalidateQueries({ queryKey: weldchatExtrasKeys.activity() });
       // Record chats have their own lists: clear the row's unread state now, and
       // let the group header counts catch up.
       if (isCachedRecordChat(queryClient, channelId)) {
@@ -639,6 +642,21 @@ export function useMarkChannelAsRead() {
         });
         queryClient.invalidateQueries({ queryKey: weldchatKeys.recordChatSummary() });
       }
+    },
+  });
+}
+
+/** Reads a thread's replies in Activity; the channel's own read marker stays. */
+export function useMarkThreadAsRead() {
+  const queryClient = useQueryClient();
+  const { getClient } = useAppApiClient();
+  return useMutation({
+    mutationFn: async ({ channelId, messageId }: { channelId: string; messageId: string }) => {
+      const client = await getClient();
+      return client.post<unknown>(`/channels/${channelId}/read`, { threadParentMessageId: messageId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: weldchatExtrasKeys.activity() });
     },
   });
 }

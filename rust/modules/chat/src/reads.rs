@@ -4,7 +4,9 @@
 
 use std::collections::HashMap;
 
-use sea_orm::sea_query::{Alias, Expr, Func, IntoColumnRef, OnConflict, SimpleExpr};
+use sea_orm::sea_query::{
+    Alias, Expr, Func, IntoColumnRef, OnConflict, Query, SelectStatement, SimpleExpr,
+};
 use sea_orm::{
     ColumnTrait, Condition, DbErr, EntityTrait, JoinType, QueryFilter, QueryOrder, QuerySelect, Set,
 };
@@ -13,8 +15,11 @@ use time::{Duration, PrimitiveDateTime};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::tenant::{
-    chat_channel_members as members, chat_message_reads as reads, chat_messages as messages,
+    chat_calls as calls, chat_channel_members as members, chat_message_reads as reads,
+    chat_messages as messages, notifications,
 };
+
+use crate::groups::activity::FEED_TYPES;
 
 /// A `timestamp` as Drizzle hands it back (`toISOString()`).
 fn iso(at: PrimitiveDateTime) -> String {
@@ -79,7 +84,83 @@ pub(crate) async fn unread_counts(
         .collect())
 }
 
-/// `markChannelRead`: every live message read, the cursor on the newest.
+/// Marks the caller's unread Activity items `about` something read.
+async fn mark_activity_read(db: &PgPool, user_id: &str, about: Condition) -> Result<(), DbErr> {
+    use notifications::Column;
+    notifications::Entity::update_many()
+        .col_expr(Column::ReadAt, Expr::value(utc_now().assume_utc()))
+        .col_expr(Column::IsRead, Expr::value(true))
+        .filter(Column::UserId.eq(user_id))
+        .filter(Column::Category.eq("weldchat"))
+        .filter(Column::NotificationType.is_in(FEED_TYPES))
+        .filter(Column::ReadAt.is_null())
+        .filter(Column::DeletedAt.is_null())
+        .filter(about)
+        .exec(&orm(db))
+        .await?;
+    Ok(())
+}
+
+/// The channel's messages, for an activity item's `entity_id`: a stored
+/// notification names its message or call, not its channel.
+fn message_ids(channel_id: &str) -> SelectStatement {
+    Query::select()
+        .column(messages::Column::Id)
+        .from(messages::Entity)
+        .and_where(messages::Column::ChannelId.eq(channel_id))
+        .to_owned()
+}
+
+/// Opening a channel reads the Activity items it shows: mentions and replies
+/// in the channel itself, and its missed calls. One in a thread stays until
+/// the thread is opened ([`mark_thread_activity_read`]).
+async fn mark_channel_activity_read(
+    db: &PgPool,
+    channel_id: &str,
+    user_id: &str,
+) -> Result<(), DbErr> {
+    use notifications::Column;
+    let top_level = message_ids(channel_id)
+        .and_where(messages::Column::ParentId.is_null())
+        .to_owned();
+    let channel_calls = Query::select()
+        .column(calls::Column::Id)
+        .from(calls::Entity)
+        .and_where(calls::Column::ChannelId.eq(channel_id))
+        .to_owned();
+    let about = Condition::any()
+        .add(
+            Condition::all()
+                .add(Column::EntityType.eq("chat_message"))
+                .add(Column::EntityId.in_subquery(top_level)),
+        )
+        .add(
+            Condition::all()
+                .add(Column::EntityType.eq("chat_call"))
+                .add(Column::EntityId.in_subquery(channel_calls)),
+        );
+    mark_activity_read(db, user_id, about).await
+}
+
+/// Opening a thread reads the Activity items of its replies.
+pub(crate) async fn mark_thread_activity_read(
+    db: &PgPool,
+    channel_id: &str,
+    parent_id: &str,
+    user_id: &str,
+) -> Result<(), DbErr> {
+    use notifications::Column;
+    let replies = message_ids(channel_id)
+        .and_where(messages::Column::ParentId.eq(parent_id))
+        .to_owned();
+    let about = Condition::all()
+        .add(Column::EntityType.eq("chat_message"))
+        .add(Column::EntityId.in_subquery(replies));
+    mark_activity_read(db, user_id, about).await
+}
+
+/// `markChannelRead`: every live message read, the cursor on the newest, and
+/// the channel's Activity items with them.
 pub(crate) async fn mark_read(
     db: &PgPool,
     channel_id: &str,
@@ -146,6 +227,7 @@ pub(crate) async fn mark_read(
         .filter(members::Column::UserId.eq(user_id))
         .exec(&orm)
         .await?;
+    mark_channel_activity_read(db, channel_id, user_id).await?;
     Ok(json!({
         "channelId": channel_id,
         "lastReadAt": iso(at),

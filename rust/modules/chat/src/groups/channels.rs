@@ -1724,7 +1724,9 @@ async fn forward(
     answer(result, "Failed to forward message")
 }
 
-/// `POST /:channelId/read`: mark read, or with `beforeMessageId` unread from there.
+/// `POST /:channelId/read`: mark read, or with `beforeMessageId` unread from
+/// there. With `threadParentMessageId` only that thread's Activity items are
+/// read; the channel's read marker stays.
 async fn mark_read(
     State(state): State<ChatState>,
     caller: Caller,
@@ -1738,13 +1740,20 @@ async fn mark_read(
     // The body is optional; whatever arrives is validated.
     let raw: Value = serde_json::from_slice(&body).unwrap_or_else(|_| json!({}));
     let raw = if raw.is_null() { json!({}) } else { raw };
-    let before = match &raw {
-        Value::Object(fields) => match fields.get("beforeMessageId") {
-            None => None,
-            Some(Value::String(text)) => Some(text.clone()),
-            Some(_) => return ApiError::bad_request("Invalid request body").into_response(),
-        },
-        _ => return ApiError::bad_request("Invalid request body").into_response(),
+    let Value::Object(fields) = &raw else {
+        return ApiError::bad_request("Invalid request body").into_response();
+    };
+    let message_id = |key: &str| match fields.get(key) {
+        None => Ok(None),
+        Some(Value::String(text)) => Ok(Some(text.clone()).filter(|id| !id.is_empty())),
+        Some(_) => Err(ApiError::bad_request("Invalid request body")),
+    };
+    let (before, thread) = match (
+        message_id("beforeMessageId"),
+        message_id("threadParentMessageId"),
+    ) {
+        (Ok(before), Ok(thread)) => (before, thread),
+        (Err(error), _) | (_, Err(error)) => return error.into_response(),
     };
     match can_access_channel(&caller.db, &id, &caller.user_id, None).await {
         Ok(true) => {}
@@ -1752,7 +1761,16 @@ async fn mark_read(
         Err(error) => return unhandled(error.into()),
     }
     let result = async {
-        if let Some(before) = before.as_deref().filter(|b| !b.is_empty()) {
+        if let Some(parent) = thread.as_deref() {
+            crate::reads::mark_thread_activity_read(&caller.db, &id, parent, &caller.user_id)
+                .await?;
+            return Ok(Data(json!({
+                "channelId": id,
+                "threadParentMessageId": parent,
+            }))
+            .into_response());
+        }
+        if let Some(before) = before.as_deref() {
             return match crate::reads::mark_unread_from(&caller.db, &id, &caller.user_id, before)
                 .await?
             {

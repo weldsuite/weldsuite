@@ -48,7 +48,7 @@ where
 const FILTERS: [&str; 4] = ["all", "mentions", "replies", "dms"];
 
 /// What the feed lists, counts and marks read.
-const FEED_TYPES: [&str; 3] = ["chat_mention", "chat_thread_reply", "chat_missed_call"];
+pub(crate) const FEED_TYPES: [&str; 3] = ["chat_mention", "chat_thread_reply", "chat_missed_call"];
 
 fn filter_types(filter: &str) -> Vec<String> {
     let types: &[&str] = match filter {

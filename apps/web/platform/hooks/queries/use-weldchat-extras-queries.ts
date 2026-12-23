@@ -37,7 +37,7 @@ interface ChatDraftRow {
 // Query key factory
 // ============================================================================
 
-const weldchatExtrasKeys = {
+export const weldchatExtrasKeys = {
   all: ['weldchat-extras'] as const,
 
   activity: () => [...weldchatExtrasKeys.all, 'activity'] as const,
