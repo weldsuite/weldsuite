@@ -1,8 +1,12 @@
 //! The Dutch filings' rules (`jurisdictions/nl/{btw-return,taxonomy}`,
 //! `accounting-vat-xml`, books-api's `accounting-icp-xml`): the BTW-aangifte
 //! boxes (rubrieken) from tax-ledger lines, stored returns read in the
-//! current layout, and the SBR/XBRL messages of the aangifte and the Opgaaf
-//! ICP.
+//! current layout, and the SBR/XBRL messages of the aangifte, its suppletie
+//! and the Opgaaf ICP.
+//!
+//! The messages follow the Belastingdienst's specifications in the ODB (the
+//! OB aangifte and suppletie "OB A+S 2025 v3" and the Opgaaf ICP "ICP2021
+//! v3.2", for NT20 and NT21).
 
 use std::fmt::Write as _;
 
@@ -219,10 +223,20 @@ const TAXONOMY_VERSIONS: [(i64, &str, &str); 2] =
 /// `nlTaxonomyUris(periodStart)`.
 pub(crate) struct TaxonomyUris {
     pub ob_entrypoint: String,
+    pub ob_suppletie_entrypoint: String,
     pub icp_entrypoint: String,
     pub data_namespace: String,
     pub axes_namespace: String,
     pub domains_namespace: String,
+}
+
+/// Whether the messages of the period's year can be delivered: this file
+/// knows that year's taxonomy. Other years are rendered with the nearest one,
+/// for the download only.
+pub(crate) fn has_taxonomy(period_start: &str) -> bool {
+    TAXONOMY_VERSIONS
+        .iter()
+        .any(|(year, _, _)| period_start.starts_with(&format!("{year}-")))
 }
 
 pub(crate) fn taxonomy_uris(period_start: &str) -> TaxonomyUris {
@@ -237,6 +251,7 @@ pub(crate) fn taxonomy_uris(period_start: &str) -> TaxonomyUris {
     let root = format!("http://www.nltaxonomie.nl/{nt}/bd/{release}");
     TaxonomyUris {
         ob_entrypoint: format!("{root}/entrypoints/bd-rpt-ob-aangifte-{year_of}.xsd"),
+        ob_suppletie_entrypoint: format!("{root}/entrypoints/bd-rpt-ob-suppletie-{year_of}.xsd"),
         icp_entrypoint: format!("{root}/entrypoints/bd-rpt-icp-opgaaf-{year_of}.xsd"),
         data_namespace: format!("{root}/dictionary/bd-data"),
         axes_namespace: format!("{root}/validation/bd-axes"),
@@ -297,26 +312,49 @@ fn head(text: &str, n: usize) -> String {
 /// `OMZETBELASTINGNUMMER_SCHEME`.
 const SCHEME: &str = "http://www.belastingdienst.nl/omzetbelastingnummer";
 
-/// `VatXmlInput`.
-pub(crate) struct VatXmlInput<'a> {
-    pub btw_number: &'a str,
-    pub contact_name: &'a str,
-    pub contact_phone: &'a str,
-    /// ISO timestamps (`toISOString()`).
-    pub period_start: &'a str,
-    pub period_end: &'a str,
-    pub rubrieken: &'a Rubrieken,
-    pub message_reference: &'a str,
-    /// `new Date().toISOString()`.
-    pub now: &'a str,
+/// What every message states about itself.
+pub(crate) struct MessageHeader<'a> {
+    /// The omzetbelastingnummer without "NL"; Digipoort's envelope names the
+    /// same one.
+    pub number: &'a str,
+    /// WeldSuite's software relation number (`SWO12345`). Mandatory in a
+    /// delivery; a download from an install without one leaves it out.
+    pub software_number: Option<&'a str>,
+    /// Unique per message, at most 20 characters.
+    pub reference: &'a str,
+    /// `YYYYMMDDhhmm`.
+    pub created: &'a str,
 }
 
-/// `generateVatXml(input)`.
-pub(crate) fn generate_vat_xml(input: &VatXmlInput<'_>) -> String {
-    let start = head(input.period_start, 10);
-    let end = head(input.period_end, 10);
-    let taxonomy = taxonomy_uris(&start);
-    let mut r = input.rubrieken.clone();
+impl MessageHeader<'_> {
+    /// The facts, the reference in `reference_element` (each message type
+    /// has its own).
+    fn facts(&self, reference_element: &str) -> String {
+        let mut facts = vec![
+            message_fact("DateTimeCreation", self.created),
+            message_fact(reference_element, &head(self.reference, 20)),
+            message_fact("SoftwarePackageName", "WeldSuite"),
+            message_fact("SoftwarePackageVersion", "1.0"),
+        ];
+        if let Some(number) = self.software_number {
+            facts.push(message_fact("SoftwareVendorAccountNumber", number));
+        }
+        facts.join("\n")
+    }
+}
+
+/// A text fact of the message's own context.
+fn message_fact(element: &str, value: &str) -> String {
+    format!(
+        "  <bd-i:{element} contextRef=\"Msg\">{}</bd-i:{element}>",
+        escape_xml(value)
+    )
+}
+
+/// The boxes as filed: whole euros, with 5a the sum of the rounded tax boxes
+/// so the message adds up.
+fn message_boxes(rubrieken: &Rubrieken) -> Rubrieken {
+    let mut r = rubrieken.clone();
     for value in &mut r.0 {
         *value = whole_euros(*value);
     }
@@ -330,13 +368,44 @@ pub(crate) fn generate_vat_xml(input: &VatXmlInput<'_>) -> String {
             + r.get("r4aBtw")
             + r.get("r4bBtw"),
     );
+    r
+}
+
+/// 5a less 5b in whole euros: the total a message with these boxes declares.
+pub(crate) fn declared_total(rubrieken: &Rubrieken) -> f64 {
+    let r = message_boxes(rubrieken);
+    r.get("r5a") - r.get("r5b")
+}
+
+/// `VatXmlInput`.
+pub(crate) struct VatXmlInput<'a> {
+    pub header: MessageHeader<'a>,
+    pub contact_name: &'a str,
+    pub contact_phone: &'a str,
+    /// ISO timestamps (`toISOString()`).
+    pub period_start: &'a str,
+    pub period_end: &'a str,
+    pub rubrieken: &'a Rubrieken,
+    /// Of a suppletie: the [`declared_total`] already filed for the period.
+    /// `None` writes a regular aangifte.
+    pub corrects_total: Option<f64>,
+}
+
+/// `generateVatXml(input)`: the aangifte, or the suppletie of a filed one.
+/// The suppletie repeats the period's boxes as they should have been and, in
+/// place of 5c, the new total, the filed one and their difference.
+pub(crate) fn generate_vat_xml(input: &VatXmlInput<'_>) -> String {
+    let start = head(input.period_start, 10);
+    let end = head(input.period_end, 10);
+    let taxonomy = taxonomy_uris(&start);
+    let r = message_boxes(input.rubrieken);
     let amount = |element: &str, value: f64| {
         format!(
             "  <bd-i:{element} contextRef=\"Msg\" unitRef=\"EUR\" decimals=\"0\">{}</bd-i:{element}>",
             js::number_text(value)
         )
     };
-    let facts = [
+    let mut facts = vec![
         "  <!-- 1. Prestaties binnenland -->".to_owned(),
         "  <!-- 1a: hoog tarief -->".to_owned(),
         amount("TaxedTurnoverSuppliesServicesGeneralTariff", r.get("r1a")),
@@ -398,30 +467,32 @@ pub(crate) fn generate_vat_xml(input: &VatXmlInput<'_>) -> String {
         amount("ValueAddedTaxOwed", r.get("r5a")),
         "  <!-- 5b: voorbelasting -->".to_owned(),
         amount("ValueAddedTaxOnInput", r.get("r5b")),
-        "  <!-- 5c: subtotaal -->".to_owned(),
-        amount("ValueAddedTaxOwedToBePaidBack", r.get("r5a") - r.get("r5b")),
-    ]
-    .join("\n");
+    ];
+    let total = r.get("r5a") - r.get("r5b");
+    if let Some(filed) = input.corrects_total {
+        facts.extend([
+            "  <!-- Suppletie: nieuw totaal, eerder aangegeven, verschil -->".to_owned(),
+            amount("ValueAddedTaxAmountTotalNew", total),
+            amount("ValueAddedTaxAmountTotalOld", filed),
+            amount("ValueAddedTaxToBePaidAdditionalToBePaidBack", total - filed),
+        ]);
+    } else {
+        facts.extend([
+            "  <!-- 5c: subtotaal -->".to_owned(),
+            amount("ValueAddedTaxOwedToBePaidBack", total),
+        ]);
+    }
+    let facts = facts.join("\n");
     let phone = telephone_of(input.contact_phone);
     let mut contact = vec![
-        "  <bd-i:ContactType contextRef=\"Msg\">BPL</bd-i:ContactType>".to_owned(),
-        format!(
-            "  <bd-i:ContactInitials contextRef=\"Msg\">{}</bd-i:ContactInitials>",
-            escape_xml(&initials_of(input.contact_name))
-        ),
-        format!(
-            "  <bd-i:ContactSurname contextRef=\"Msg\">{}</bd-i:ContactSurname>",
-            escape_xml(&head(input.contact_name, 200))
-        ),
+        message_fact("ContactType", "BPL"),
+        message_fact("ContactInitials", &initials_of(input.contact_name)),
+        message_fact("ContactSurname", &head(input.contact_name, 200)),
     ];
     if !phone.is_empty() {
-        contact.push(format!(
-            "  <bd-i:ContactTelephoneNumber contextRef=\"Msg\">{}</bd-i:ContactTelephoneNumber>",
-            escape_xml(&phone)
-        ));
+        contact.push(message_fact("ContactTelephoneNumber", &phone));
     }
     let contact = contact.join("\n");
-    let reference = escape_xml(&head(input.message_reference, 200));
     format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>
 <xbrli:xbrl
@@ -450,19 +521,20 @@ pub(crate) fn generate_vat_xml(input: &VatXmlInput<'_>) -> String {
   </xbrli:unit>
 
   <!-- Message details and contact -->
-  <bd-i:DateTimeCreation contextRef=\"Msg\">{now}</bd-i:DateTimeCreation>
-  <bd-i:MessageReferenceSupplierVAT contextRef=\"Msg\">{reference}</bd-i:MessageReferenceSupplierVAT>
-  <bd-i:SoftwarePackageName contextRef=\"Msg\">WeldSuite</bd-i:SoftwarePackageName>
-  <bd-i:SoftwarePackageVersion contextRef=\"Msg\">1.0</bd-i:SoftwarePackageVersion>
+{header}
 {contact}
 
 {facts}
 
 </xbrli:xbrl>",
         data = taxonomy.data_namespace,
-        entry = taxonomy.ob_entrypoint,
-        btw = escape_xml(input.btw_number),
-        now = input.now,
+        entry = if input.corrects_total.is_some() {
+            taxonomy.ob_suppletie_entrypoint
+        } else {
+            taxonomy.ob_entrypoint
+        },
+        btw = escape_xml(input.header.number),
+        header = input.header.facts("MessageReferenceSupplierVAT"),
     )
 }
 
@@ -486,14 +558,12 @@ fn icp_supply_element(kind: &str) -> &'static str {
 
 /// `IcpXmlInput`.
 pub(crate) struct IcpXmlInput<'a> {
-    pub btw_number: &'a str,
+    pub header: MessageHeader<'a>,
     pub contact_name: &'a str,
     pub contact_phone: &'a str,
-    pub message_reference: &'a str,
     pub period_start: &'a str,
     pub period_end: &'a str,
     pub lines: &'a [IcpXmlLine],
-    pub now: &'a str,
 }
 
 /// `generateIcpXml(input)`.
@@ -501,7 +571,7 @@ pub(crate) fn generate_icp_xml(input: &IcpXmlInput<'_>) -> String {
     let start = head(input.period_start, 10);
     let end = head(input.period_end, 10);
     let taxonomy = taxonomy_uris(&start);
-    let btw = escape_xml(input.btw_number);
+    let btw = escape_xml(input.header.number);
 
     // One context per counterparty, in first-seen order.
     let mut per: Vec<(String, String, Vec<(String, f64)>)> = Vec::new();
@@ -525,6 +595,9 @@ pub(crate) fn generate_icp_xml(input: &IcpXmlInput<'_>) -> String {
 
     let mut contexts = String::new();
     let mut facts: Vec<String> = Vec::new();
+    // A customer whose amounts all round to zero is left out: the message
+    // takes no zero amounts.
+    per.retain(|(_, _, amounts)| amounts.iter().any(|(_, a)| whole_euros(*a) != 0.0));
     for (idx, (vat, country, amounts)) in per.iter().enumerate() {
         let id = format!("Line{}", idx + 1);
         let country = country.to_uppercase();
@@ -558,27 +631,31 @@ pub(crate) fn generate_icp_xml(input: &IcpXmlInput<'_>) -> String {
             escape_xml(&number)
         );
         for kind in ["goods", "services", "triangulation"] {
-            let Some((_, amount)) = amounts.iter().find(|(t, _)| t == kind) else {
+            let Some(amount) = amounts
+                .iter()
+                .find(|(t, _)| t == kind)
+                .map(|(_, amount)| whole_euros(*amount))
+                .filter(|amount| *amount != 0.0)
+            else {
                 continue;
             };
             let element = icp_supply_element(kind);
             facts.push(format!(
                 "  <bd-i:{element} contextRef=\"{id}\" unitRef=\"EUR\" decimals=\"0\">{}</bd-i:{element}>",
-                js::number_text(whole_euros(*amount))
+                js::number_text(amount)
             ));
         }
     }
 
     let phone = telephone_of(input.contact_phone);
-    let reference = escape_xml(&head(input.message_reference, 200));
-    let phone_line = if phone.is_empty() {
-        String::new()
-    } else {
-        format!(
-            "\n  <bd-i:ContactTelephoneNumber contextRef=\"Msg\">{}</bd-i:ContactTelephoneNumber>",
-            escape_xml(&phone)
-        )
-    };
+    // No ContactType: the ICP message has none.
+    let mut contact = vec![
+        message_fact("ContactInitials", &initials_of(input.contact_name)),
+        message_fact("ContactSurname", &head(input.contact_name, 35)),
+    ];
+    if !phone.is_empty() {
+        contact.push(message_fact("ContactTelephoneNumber", &phone));
+    }
     format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>
 <xbrli:xbrl
@@ -603,22 +680,16 @@ pub(crate) fn generate_icp_xml(input: &IcpXmlInput<'_>) -> String {
   <xbrli:unit id=\"EUR\">
     <xbrli:measure>iso4217:EUR</xbrli:measure>
   </xbrli:unit>
-  <bd-i:DateTimeCreation contextRef=\"Msg\">{now}</bd-i:DateTimeCreation>
-  <bd-i:MessageReferenceSupplierVAT contextRef=\"Msg\">{reference}</bd-i:MessageReferenceSupplierVAT>
-  <bd-i:SoftwarePackageName contextRef=\"Msg\">WeldSuite</bd-i:SoftwarePackageName>
-  <bd-i:SoftwarePackageVersion contextRef=\"Msg\">1.0</bd-i:SoftwarePackageVersion>
-  <bd-i:ContactType contextRef=\"Msg\">BPL</bd-i:ContactType>
-  <bd-i:ContactInitials contextRef=\"Msg\">{initials}</bd-i:ContactInitials>
-  <bd-i:ContactSurname contextRef=\"Msg\">{surname}</bd-i:ContactSurname>{phone_line}
+{header}
+{contact}
 {facts}
 </xbrli:xbrl>",
         data = taxonomy.data_namespace,
         axes = taxonomy.axes_namespace,
         domains = taxonomy.domains_namespace,
         entry = taxonomy.icp_entrypoint,
-        now = input.now,
-        initials = escape_xml(&initials_of(input.contact_name)),
-        surname = escape_xml(&head(input.contact_name, 200)),
+        header = input.header.facts("MessageReferenceSupplierICP"),
+        contact = contact.join("\n"),
         facts = facts.join("\n"),
     )
 }
@@ -674,5 +745,148 @@ mod tests {
         assert_eq!(initials_of("Aangifte BV"), "AB");
         assert_eq!(initials_of("  "), "X");
         assert_eq!(telephone_of("+31 (20) 123-4567"), "+31201234567");
+    }
+
+    const HEADER: MessageHeader<'static> = MessageHeader {
+        number: "123456782B01",
+        software_number: Some("SWO12345"),
+        reference: "OB-0123456789abcdef",
+        created: "202604240915",
+    };
+
+    fn vat_message(rubrieken: &Rubrieken, corrects_total: Option<f64>) -> String {
+        generate_vat_xml(&VatXmlInput {
+            header: HEADER,
+            contact_name: "Weld & Zn",
+            contact_phone: "+31 20 123 4567",
+            period_start: "2026-01-01T00:00:00.000Z",
+            period_end: "2026-03-31T00:00:00.000Z",
+            rubrieken,
+            corrects_total,
+        })
+    }
+
+    fn fact<'a>(xml: &'a str, element: &str) -> Option<&'a str> {
+        let (_, rest) = xml.split_once(&format!("<bd-i:{element} "))?;
+        let (_, rest) = rest.split_once('>')?;
+        rest.split_once('<').map(|(value, _)| value)
+    }
+
+    fn boxes(lines: &[ReturnLine]) -> Rubrieken {
+        compute_rubrieken(lines)
+    }
+
+    #[test]
+    fn the_aangifte_states_what_the_specification_requires() {
+        let xml = vat_message(
+            &boxes(&[
+                line("1a", "standard", "sales", 1000.4, 210.4),
+                line("1b", "reduced", "sales", 500.4, 45.4),
+                line("1a", "standard", "purchase", 100.0, 21.6),
+            ]),
+            None,
+        );
+        assert!(xml.contains("/entrypoints/bd-rpt-ob-aangifte-2026.xsd"));
+        assert!(xml.contains(">123456782B01</xbrli:identifier>"));
+        assert_eq!(fact(&xml, "DateTimeCreation"), Some("202604240915"));
+        assert_eq!(
+            fact(&xml, "MessageReferenceSupplierVAT"),
+            Some("OB-0123456789abcdef")
+        );
+        assert_eq!(fact(&xml, "SoftwareVendorAccountNumber"), Some("SWO12345"));
+        assert_eq!(fact(&xml, "ContactType"), Some("BPL"));
+        assert_eq!(fact(&xml, "ContactSurname"), Some("Weld &amp; Zn"));
+        // The total of the rounded boxes, not the rounded total.
+        assert_eq!(fact(&xml, "ValueAddedTaxOwed"), Some("255"));
+        assert_eq!(fact(&xml, "ValueAddedTaxOwedToBePaidBack"), Some("233"));
+        assert_eq!(fact(&xml, "ValueAddedTaxAmountTotalNew"), None);
+    }
+
+    #[test]
+    fn a_message_without_a_software_number_leaves_it_out() {
+        let xml = generate_vat_xml(&VatXmlInput {
+            header: MessageHeader {
+                software_number: None,
+                reference: "a reference of more than twenty characters",
+                ..HEADER
+            },
+            contact_name: "Weld",
+            contact_phone: "",
+            period_start: "2027-01-01",
+            period_end: "2027-01-31",
+            rubrieken: &Rubrieken::default(),
+            corrects_total: None,
+        });
+        assert_eq!(fact(&xml, "SoftwareVendorAccountNumber"), None);
+        assert_eq!(fact(&xml, "ContactTelephoneNumber"), None);
+        assert_eq!(
+            fact(&xml, "MessageReferenceSupplierVAT"),
+            Some("a reference of more ")
+        );
+        assert_eq!(fact(&xml, "ValueAddedTaxOwedToBePaidBack"), Some("0"));
+    }
+
+    #[test]
+    fn the_suppletie_states_the_filed_and_the_new_total() {
+        let filed = boxes(&[line("1a", "standard", "sales", 10000.0, 2100.0)]);
+        let corrected = boxes(&[
+            line("1a", "standard", "sales", 10000.0, 2100.0),
+            line("1a", "standard", "purchase", 20000.0, 4200.0),
+        ]);
+        let xml = vat_message(&corrected, Some(declared_total(&filed)));
+        assert!(xml.contains("/entrypoints/bd-rpt-ob-suppletie-2026.xsd"));
+        assert_eq!(fact(&xml, "ValueAddedTaxAmountTotalNew"), Some("-2100"));
+        assert_eq!(fact(&xml, "ValueAddedTaxAmountTotalOld"), Some("2100"));
+        assert_eq!(
+            fact(&xml, "ValueAddedTaxToBePaidAdditionalToBePaidBack"),
+            Some("-4200")
+        );
+        assert_eq!(fact(&xml, "ValueAddedTaxOwed"), Some("2100"));
+        // Not an element of the suppletie message.
+        assert_eq!(fact(&xml, "ValueAddedTaxOwedToBePaidBack"), None);
+    }
+
+    #[test]
+    fn the_icp_message_has_its_own_reference_and_no_contact_type() {
+        let supply = |vat: &str, country: &str, kind: &str, amount: f64| IcpXmlLine {
+            vat_number: vat.into(),
+            country_code: country.into(),
+            supply_type: kind.into(),
+            amount,
+        };
+        let xml = generate_icp_xml(&IcpXmlInput {
+            header: MessageHeader {
+                reference: "ICP-0123456789abcdef",
+                ..HEADER
+            },
+            contact_name: "Weld",
+            contact_phone: "020 1234567",
+            period_start: "2026-01-01",
+            period_end: "2026-03-31",
+            lines: &[
+                supply("BE0123456789", "BE", "goods", 1200.6),
+                supply("BE0123456789", "BE", "services", 0.4),
+                supply("DE123456789", "DE", "services", 0.3),
+            ],
+        });
+        assert_eq!(
+            fact(&xml, "MessageReferenceSupplierICP"),
+            Some("ICP-0123456789abcdef")
+        );
+        assert_eq!(fact(&xml, "MessageReferenceSupplierVAT"), None);
+        assert_eq!(fact(&xml, "ContactType"), None);
+        assert_eq!(fact(&xml, "SoftwareVendorAccountNumber"), Some("SWO12345"));
+        assert_eq!(fact(&xml, "SuppliesAmount"), Some("1201"));
+        // Amounts that round to zero are refused, so they are not sent.
+        assert_eq!(fact(&xml, "ServicesAmount"), None);
+        assert!(!xml.contains("Line2"));
+    }
+
+    #[test]
+    fn knows_the_years_it_can_deliver() {
+        assert!(has_taxonomy("2026-10-01T00:00:00.000Z"));
+        assert!(has_taxonomy("2027-01-01"));
+        assert!(!has_taxonomy("2025-10-01"));
+        assert!(!has_taxonomy("2028-01-01"));
     }
 }

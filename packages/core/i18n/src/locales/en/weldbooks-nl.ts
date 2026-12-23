@@ -30,6 +30,13 @@ export const weldbooksNl = {
       unknown: 'Unknown',
     },
   },
+  soleTrader: {
+    number: 'Omzetbelastingnummer (sole traders)',
+    numberHelp: 'Only for a sole trader: the VAT number from the Belastingdienst\'s letter, which you file under. It is not your VAT ID (btw-id) and contains your BSN, so it is stored encrypted. Leave it empty for a BV, NV or VOF.',
+    numberInvalid: 'Enter the number from the Belastingdienst\'s letter: 9 digits, B and 2 digits, like 123456782B01',
+    numberWillBeRemoved: 'The omzetbelastingnummer is removed when you save.',
+    numberRevealFailed: 'Could not reveal the omzetbelastingnummer',
+  },
   annualReports: {
     title: 'Annual reports',
     description: 'Your jaarrekening for the KvK: prepared from the ledger, downloaded as XBRL or deposited through Digipoort.',

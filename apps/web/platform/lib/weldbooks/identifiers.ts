@@ -281,3 +281,28 @@ export function isValidMunicipalityCode(value: string): boolean {
 export function isValidKvk(raw: string): boolean {
   return /^\d{8}$/.test(raw.replace(/\s/g, ''));
 }
+
+/** What the user has typed so far of an omzetbelastingnummer, without "NL" and separators: `123456782B01`. */
+export function formatOmzetbelastingnummerInput(value: string): string {
+  return value
+    .toUpperCase()
+    .replace(/[^0-9A-Z]/g, '')
+    .replace(/^NL/, '')
+    .slice(0, 12);
+}
+
+/**
+ * Whether it is an omzetbelastingnummer: nine digits that pass the elfproef, `B` and a suffix from 01. A sole
+ * trader's btw-id has other digits, which fail it.
+ */
+export function isOmzetbelastingnummer(value: string): boolean {
+  if (!/^(?!000)\d{9}B(?!00)\d{2}$/.test(value)) return false;
+  let sum = 0;
+  for (let index = 0; index < 8; index += 1) sum += Number(value[index]) * (9 - index);
+  return sum % 11 === Number(value[8]);
+}
+
+/** `•••••••••B01`: the digits before the suffix hold the owner's BSN. */
+export function maskedOmzetbelastingnummer(suffix: string | null | undefined): string {
+  return `${'•'.repeat(9)}${suffix && /^B\d{2}$/.test(suffix) ? suffix : '•••'}`;
+}

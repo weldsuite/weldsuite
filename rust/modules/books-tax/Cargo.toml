@@ -24,6 +24,7 @@ encoding_rs = { workspace = true }
 form_urlencoded = { workspace = true }
 getrandom = { workspace = true }
 http = { workspace = true }
+jiff = { workspace = true }
 regex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

@@ -30,6 +30,13 @@ export const weldbooksNl = {
       unknown: 'Onbekend',
     },
   },
+  soleTrader: {
+    number: 'Omzetbelastingnummer (eenmanszaak)',
+    numberHelp: 'Alleen voor een eenmanszaak: het nummer uit de brief van de Belastingdienst waaronder je aangifte doet. Het is niet je btw-id en bevat je BSN, daarom slaan we het versleuteld op. Laat het leeg voor een BV, NV of VOF.',
+    numberInvalid: 'Vul het nummer uit de brief van de Belastingdienst in: 9 cijfers, B en 2 cijfers, zoals 123456782B01',
+    numberWillBeRemoved: 'Het omzetbelastingnummer wordt verwijderd als je opslaat.',
+    numberRevealFailed: 'Het omzetbelastingnummer kon niet worden getoond',
+  },
   annualReports: {
     title: 'Jaarrekening',
     description: 'Je jaarrekening voor de KvK: opgesteld uit de boekhouding, te downloaden als XBRL of te deponeren via Digipoort.',

@@ -356,7 +356,9 @@ pub(crate) const PANEL_ANALYTICS_FEATURE: &str = "panel-analytics";
 /// certificate (`weldsuite_digipoort`). Unavailable without one
 /// (`DIGIPOORT_MODE` unset or `simulated`): the routes then answer the
 /// worker's simulated submission, so the platform hides filing and the
-/// return is filed by hand and marked as filed.
+/// return is filed by hand and marked as filed. Unavailable too without
+/// WeldSuite's software relation number (`NL_SOFTWARE_RELATION_NUMBER`),
+/// which the Belastingdienst requires in every message.
 pub(crate) const VAT_DIGIPOORT_FEATURE: &str = "vat-digipoort";
 
 /// WeldBooks: depositing the jaarrekening with the `KvK` through Digipoort
@@ -444,6 +446,10 @@ pub(crate) struct EditionConfig {
     /// A Digipoort connection with a usable certificate (`DIGIPOORT_*`):
     /// [`VAT_DIGIPOORT_FEATURE`] and [`KVK_DIGIPOORT_FEATURE`].
     pub(crate) digipoort: bool,
+    /// WeldSuite's software relation number is set
+    /// (`NL_SOFTWARE_RELATION_NUMBER`), which [`VAT_DIGIPOORT_FEATURE`]
+    /// needs besides the connection.
+    pub(crate) software_relation_number: bool,
     /// The pay portal's address is set (`PAY_PORTAL_PUBLIC_URL`):
     /// [`BOOKS_PUBLIC_LINK_FEATURE`].
     pub(crate) books_public_link: bool,
@@ -512,6 +518,7 @@ impl Default for EditionConfig {
             panel_analytics: false,
             sso_connections: false,
             digipoort: false,
+            software_relation_number: false,
             books_public_link: false,
             domain_purchase: false,
             mobile_min_versions: BTreeMap::new(),
@@ -569,6 +576,10 @@ impl EditionConfig {
             plan_billing,
             domain_purchase: plan_billing && domain_purchase_configured(lookup),
             digipoort,
+            software_relation_number: weldsuite_digipoort::software_relation_number(
+                lookup("NL_SOFTWARE_RELATION_NUMBER").as_deref(),
+            )
+            .is_some(),
             books_public_link: lookup("PAY_PORTAL_PUBLIC_URL")
                 .is_some_and(|url| is_web_origin(url.trim())),
             phone_numbers: weldsuite_didww::Settings::from_lookup(lookup).is_some(),
@@ -666,8 +677,10 @@ impl EditionConfig {
         if !self.panel_analytics {
             features.push(PANEL_ANALYTICS_FEATURE);
         }
-        if !self.digipoort {
+        if !(self.digipoort && self.software_relation_number) {
             features.push(VAT_DIGIPOORT_FEATURE);
+        }
+        if !self.digipoort {
             features.push(KVK_DIGIPOORT_FEATURE);
         }
         if self.edition != Edition::Eu {
@@ -935,9 +948,20 @@ mod tests {
         assert!(lacks.contains(&VAT_DIGIPOORT_FEATURE));
         assert!(lacks.contains(&KVK_DIGIPOORT_FEATURE));
         assert!(!UNAVAILABLE_FEATURES.contains(&VAT_DIGIPOORT_FEATURE));
-        let on = EditionConfig {
+        // The KvK takes a deposit without the software relation number, the
+        // Belastingdienst takes nothing without it.
+        let connected = EditionConfig {
             digipoort: true,
             ..off
+        };
+        let lacks = connected.unavailable_features();
+        assert!(lacks.contains(&VAT_DIGIPOORT_FEATURE));
+        assert!(!lacks.contains(&KVK_DIGIPOORT_FEATURE));
+        let (numbered, _) = read(&[("NL_SOFTWARE_RELATION_NUMBER", "SWO12345")]);
+        assert!(numbered.software_relation_number);
+        let on = EditionConfig {
+            digipoort: true,
+            ..numbered
         };
         let lacks = on.unavailable_features();
         assert!(!lacks.contains(&VAT_DIGIPOORT_FEATURE));

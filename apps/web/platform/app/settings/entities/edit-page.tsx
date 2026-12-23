@@ -33,7 +33,13 @@ import { useTerminologyLabels } from '@/lib/weldbooks/use-jurisdiction';
 import { entityTypesFor } from '@/lib/weldbooks/entity-types';
 import { classificationsOf, isUsJurisdictionCode, type UsEntityTypeSummary } from '@/lib/weldbooks/us-entity';
 import { useI18n } from '@/lib/i18n/provider';
-import { isValidIban, normalizeCep } from '@/lib/weldbooks/identifiers';
+import {
+  formatOmzetbelastingnummerInput,
+  isOmzetbelastingnummer,
+  isValidIban,
+  maskedOmzetbelastingnummer,
+  normalizeCep,
+} from '@/lib/weldbooks/identifiers';
 import {
   DEFAULT_BR_VALUES,
   brEntityPayload,
@@ -48,6 +54,7 @@ import { LockExceptionsCard } from './components/lock-exceptions-card';
 import { RemapTaxLinesDialog } from './components/remap-tax-lines-dialog';
 import { BrEntityCards } from './components/br-entity-cards';
 import { addBrEntityIssues, brFieldErrors, type BrEntityErrorMessages } from './components/br-entity-form';
+import { SsnField } from './components/ssn-field';
 import { UsEntityCards, usFieldErrors } from './components/us-entity-cards';
 import {
   DEFAULT_US_VALUES,
@@ -81,6 +88,7 @@ interface EntitySchemaMessages {
   einInvalidPrefix: string;
   ssnInvalid: string;
   ibanInvalid: string;
+  ownerVatNumberInvalid: string;
   br: BrEntityErrorMessages;
 }
 
@@ -110,6 +118,11 @@ function createEntitySchema(messages: EntitySchemaMessages, isUs: boolean, isBr:
     routingNumber: z.string().optional(),
     taxId: z.string().optional(),
     registrationNumber: z.string().optional(),
+    // NL: a new omzetbelastingnummer of a sole trader; empty keeps the stored one.
+    ownerVatNumber: z
+      .string()
+      .refine((value) => !value || isOmzetbelastingnummer(value), messages.ownerVatNumberInvalid),
+    clearOwnerVatNumber: z.boolean(),
     us,
     br: z.custom<BrEntityValues>(),
   })
@@ -179,6 +192,8 @@ function toFormValues(
     routingNumber: entity.bankDetails?.routingNumber ?? '',
     taxId: ids[taxIdField] ?? '',
     registrationNumber: ids.registrationNumber ?? '',
+    ownerVatNumber: '',
+    clearOwnerVatNumber: false,
     us: isUsJurisdictionCode(entity.jurisdictionCode) ? usValuesFromEntity(entity, usEntityTypes) : DEFAULT_US_VALUES,
     br: entity.jurisdictionCode?.toUpperCase() === 'BR' ? brValuesFromEntity(entity) : DEFAULT_BR_VALUES,
   };
@@ -245,6 +260,12 @@ function brSettingsOnly(br: BrEntityValues) {
   return brPayload;
 }
 
+/** A new or removed omzetbelastingnummer; only filled on an NL entity, whose form has the field. */
+function ownerVatNumberPayload(values: EntityFormValues): Pick<UpdateAccountingEntityInput, 'ssn'> {
+  if (values.ownerVatNumber) return { ssn: values.ownerVatNumber };
+  return values.clearOwnerVatNumber ? { ssn: null } : {};
+}
+
 /** The update body of the entity form. */
 function entityUpdatePayload(
   values: EntityFormValues,
@@ -267,6 +288,7 @@ function entityUpdatePayload(
   } else {
     payload.fiscalYearStart = Number(values.fiscalYearStart);
     if (values.entityType !== NO_ENTITY_TYPE) payload.entityType = values.entityType;
+    Object.assign(payload, ownerVatNumberPayload(values));
   }
   if (isBr) {
     // Regime, municipality, ISS, Pix ... : the CNPJ and the state registration went with the identifiers above.
@@ -423,6 +445,8 @@ function EntityDetailsForm({
   const updateEntity = useUpdateAccountingEntity();
   const isUs = isUsJurisdictionCode(entity.jurisdictionCode);
   const isBr = entity.jurisdictionCode?.toUpperCase() === 'BR';
+  const isNl = entity.jurisdictionCode?.toUpperCase() === 'NL';
+  const tn = t.weldbooksNl.soleTrader;
   const [remap, setRemap] = useState<{ formLabel: string | null } | null>(null);
   // The books rest on the fiscal year once there are postings or generated periods.
   const lockedBy = entity.hasPostings ? te.fiscalYearLockedPostings : te.fiscalYearLockedPeriods;
@@ -440,12 +464,13 @@ function EntityDetailsForm({
           einInvalidPrefix: tu.einInvalidPrefix,
           ssnInvalid: tu.ssnInvalid,
           ibanInvalid: t.accounting.contacts.ibanInvalid,
+          ownerVatNumberInvalid: tn.numberInvalid,
           br: t.weldbooksBr.entity.errors as BrEntityErrorMessages,
         },
         isUs,
         isBr,
       ),
-    [isBr, t.weldbooksBr.entity.errors, t.accounting.contacts.ibanInvalid, te.nameRequired, te.invalidEmail, tu.entityTypeRequired, tu.classificationRequired, tu.einInvalidFormat, tu.einInvalidPrefix, tu.ssnInvalid, isUs],
+    [isBr, t.weldbooksBr.entity.errors, t.accounting.contacts.ibanInvalid, te.nameRequired, te.invalidEmail, tu.entityTypeRequired, tu.classificationRequired, tu.einInvalidFormat, tu.einInvalidPrefix, tu.ssnInvalid, tn.numberInvalid, isUs],
   );
   const initial = useMemo(() => toFormValues(entity, taxIdField, usEntityTypes), [entity, taxIdField, usEntityTypes]);
 
@@ -472,7 +497,7 @@ function EntityDetailsForm({
     try {
       const res = await updateEntity.mutateAsync({ id: entity.id, data: payload });
       // Start from what the server stored: the SSN field is write-only and must not keep what was typed.
-      form.reset(toFormValues(res.data, taxIdField, usEntityTypes));
+      form.reset(toFormValues(res.data, taxIdField, usEntityTypes), { keepDirtyValues: false });
       if (res.data.taxLineRemapNeeded) {
         const formLabel =
           classificationsOf(usEntityTypes, res.data.entityType).find((c) => c.value === res.data.taxClassification)
@@ -490,6 +515,9 @@ function EntityDetailsForm({
 
   const errors = form.formState.errors;
   const state = form.watch('address.state');
+  const entityType = form.watch('entityType');
+  // Only a sole trader files VAT under another number than their VAT ID.
+  const hasOwnerVatNumber = isNl && (entityType === 'sole' || entityType === NO_ENTITY_TYPE || Boolean(entity.hasSsn));
 
   return (
     <>
@@ -695,6 +723,36 @@ function EntityDetailsForm({
                 <Input id="entity-registrationNumber" disabled={disabled} {...form.register('registrationNumber')} />
                 {errors.registrationNumber && <p className="text-sm text-destructive">{errors.registrationNumber.message}</p>}
               </div>
+              {hasOwnerVatNumber && (
+                <div className="sm:col-span-2">
+                  <SsnField
+                    id="entity-ownerVatNumber"
+                    entityId={entity.id}
+                    hasSsn={entity.hasSsn ?? false}
+                    last4={entity.ssnLast4 ?? null}
+                    value={form.watch('ownerVatNumber')}
+                    clearSsn={form.watch('clearOwnerVatNumber')}
+                    error={errors.ownerVatNumber?.message}
+                    disabled={disabled}
+                    canReveal={canRevealTaxIds}
+                    onChange={(patch) => {
+                      const options = { shouldDirty: true, shouldValidate: form.formState.isSubmitted };
+                      if (patch.ssn !== undefined) form.setValue('ownerVatNumber', patch.ssn, options);
+                      if (patch.clearSsn !== undefined) form.setValue('clearOwnerVatNumber', patch.clearSsn, options);
+                    }}
+                    kind={{
+                      label: tn.number,
+                      placeholder: '123456782B01',
+                      help: tn.numberHelp,
+                      willBeRemoved: tn.numberWillBeRemoved,
+                      revealFailed: tn.numberRevealFailed,
+                      format: formatOmzetbelastingnummerInput,
+                      mask: maskedOmzetbelastingnummer,
+                      letters: true,
+                    }}
+                  />
+                </div>
+              )}
             </CardContent>
           </Card>
         )}
@@ -765,7 +823,7 @@ function EntityDetailsForm({
             formId="entity-details"
             dirty={form.formState.isDirty}
             saving={updateEntity.isPending}
-            onCancel={() => form.reset(initial)}
+            onCancel={() => form.reset(initial, { keepDirtyValues: false })}
             saveLabel={te.save}
           />
         )}

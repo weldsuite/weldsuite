@@ -67,13 +67,27 @@ How you file depends on your WeldSuite:
 - **Filing through Digipoort**: when the return shows **File**, click it to send it to the Belastingdienst. The status goes to **Sent**, then **Accepted** or **Rejected**. Use **Check status** in the **More actions** menu to see the latest. A rejected return shows the reason: correct the problem and file it again.
 - **Filing yourself**: when the return shows **Mark as filed**, enter the boxes in Mijn Belastingdienst Zakelijk yourself. Then click **Mark as filed**, fill in the **Filing reference (optional)** and the date it was **Filed on**, and confirm. Nothing is sent from WeldBooks.
 
+The Belastingdienst takes the return of a period from the 24th of its last month, so the return of the first quarter from March 24. Digipoort takes periods from 2026 on. File an earlier period in Mijn Belastingdienst Zakelijk, then choose **Mark as filed** in the **More actions** menu.
+
 In both cases, **Download XML** in the **More actions** menu gives you the return as a file.
 
 While a return of a past period is not filed, it shows as **Tax return to file** in **To process**.
 
+### Sole traders: add your omzetbelastingnummer
+
+A sole trader (eenmanszaak) has two numbers: the VAT ID (btw-id) that goes on invoices, and the omzetbelastingnummer the VAT return is filed under. Digipoort needs the second one. You find it in the letter from the Belastingdienst.
+
+1. Go to **Settings** → **Entities** and open the entity.
+2. Under **Tax identifiers**, fill in **Omzetbelastingnummer (sole traders)**.
+3. Click **Save changes**.
+
+The number contains your BSN, so WeldBooks stores it encrypted and shows only its last part. Members who may see tax IDs can reveal it, and every reveal is logged. A BV, NV or VOF leaves the field empty.
+
 ### Correct a filed return
 
 If you book something into a period you already filed, open the return and click **Check for corrections** in the **More actions** menu. WeldBooks compares the return with the ledger. When a correction (suppletie) is needed, it makes a correction return and opens it. The **Correction deadline** shows until when you can file it.
+
+File the correction the same way as the return itself: click **File**, or enter it in Mijn Belastingdienst Zakelijk and click **Mark as filed**. A correction can be filed once its period has ended.
 
 To keep filed periods from changing by accident, set the **Tax lock date** on the entity. See [Ledger and closing](/weldbooks/ledger#lock-dates).
 

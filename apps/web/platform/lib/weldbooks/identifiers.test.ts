@@ -15,8 +15,28 @@ import {
   isValidKvk,
   isValidInscricaoEstadual,
   isValidMunicipalityCode,
+  formatOmzetbelastingnummerInput,
+  isOmzetbelastingnummer,
+  maskedOmzetbelastingnummer,
   normalizeCep,
 } from './identifiers';
+
+describe('omzetbelastingnummer', () => {
+  it('takes numbers that pass the elfproef', () => {
+    expect(formatOmzetbelastingnummerInput('nl 0010.00.044.b37')).toBe('001000044B37');
+    expect(isOmzetbelastingnummer('001000044B37')).toBe(true);
+    expect(isOmzetbelastingnummer('123456782B01')).toBe(true);
+    // A btw-id of a sole trader, a wrong suffix, zeros and a bare RSIN.
+    for (const wrong of ['123456789B01', '123456782B00', '000000000B01', '123456782', '']) {
+      expect(isOmzetbelastingnummer(wrong)).toBe(false);
+    }
+  });
+
+  it('shows only the suffix of a stored number', () => {
+    expect(maskedOmzetbelastingnummer('B01')).toBe('•••••••••B01');
+    expect(maskedOmzetbelastingnummer('782')).toBe('••••••••••••');
+  });
+});
 
 describe('checkVatNumberFormat', () => {
   it('refuses a Belgian number that is too short, with or without spaces and dots', () => {
