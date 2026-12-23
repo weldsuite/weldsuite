@@ -87,15 +87,27 @@ export function ChangeDialog({ projectId, currency, change, open, onOpenChange, 
                 {errors.costDelta ? <p role="alert" className="text-xs text-destructive">{errors.costDelta.message}</p> : null}
               </div>
               <div className="space-y-1">
+                <label className="text-sm font-medium" htmlFor="chg-hours">{copy.form.hoursDelta}</label>
+                <Input
+                  id="chg-hours"
+                  inputMode="decimal"
+                  {...form.register('hoursDelta')}
+                  aria-invalid={!!errors.hoursDelta}
+                  aria-describedby={errors.hoursDelta ? 'chg-hours-hint chg-hours-error' : 'chg-hours-hint'}
+                />
+                <p id="chg-hours-hint" className="text-xs text-muted-foreground">{copy.form.hoursHint}</p>
+                {errors.hoursDelta ? <p id="chg-hours-error" role="alert" className="text-xs text-destructive">{errors.hoursDelta.message}</p> : null}
+              </div>
+              <div className="space-y-1">
                 <label className="text-sm font-medium" htmlFor="chg-days">{copy.form.scheduleDelta}</label>
                 <Input id="chg-days" inputMode="numeric" {...form.register('scheduleDeltaDays')} aria-invalid={!!errors.scheduleDeltaDays} />
                 <p className="text-xs text-muted-foreground">{copy.form.scheduleHint}</p>
                 {errors.scheduleDeltaDays ? <p role="alert" className="text-xs text-destructive">{errors.scheduleDeltaDays.message}</p> : null}
               </div>
-            </div>
-            <div className="space-y-1">
-              <label className="text-sm font-medium" htmlFor="chg-golive">{copy.form.goLive}</label>
-              <Input id="chg-golive" type="date" className="sm:w-48" {...form.register('goLive')} />
+              <div className="space-y-1">
+                <label className="text-sm font-medium" htmlFor="chg-golive">{copy.form.goLive}</label>
+                <Input id="chg-golive" type="date" {...form.register('goLive')} />
+              </div>
             </div>
 
             <fieldset className="space-y-2">

@@ -1,7 +1,8 @@
 import { useRef, useState, useMemo, type ComponentProps, type ReactNode } from 'react';
+import { AgentIcon } from '@/components/agent-icon';
+import { AuthorAvatar } from '@/components/author-avatar';
 import { useI18n } from '@/lib/i18n/provider';
 import { useAuth } from '@/lib/auth';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { MemberAvatar } from '@/components/member-avatar';
 import { ReactionBar } from './reaction-bar';
 import { MessageActions } from './message-actions';
@@ -18,7 +19,6 @@ import {
   CornerUpRight,
   Hash,
   Lock,
-  Bot,
   Workflow,
   type LucideIcon,
 } from 'lucide-react';
@@ -161,10 +161,8 @@ function ForwardedMessage({
         </span>
       </div>
       <div className="flex items-start gap-2">
-        <MemberAvatar
-          userId={forwardedFrom.authorId}
-          name={forwardedFrom.authorName}
-          picture={forwardedFrom.authorAvatar}
+        <AuthorAvatar
+          author={forwardedFrom}
           className="h-5 w-5 flex-shrink-0 mt-0.5"
           fallbackClassName="text-[9px]"
         />
@@ -205,11 +203,6 @@ export interface MessageItemMessage extends ChatMessage {
   isPinned?: boolean;
   channelName?: string;
   forwardedFrom?: ForwardedFromInfo;
-}
-
-/** A real avatar image, as opposed to an agent's emoji icon. */
-function isImageUrl(avatar: string | null | undefined): avatar is string {
-  return !!avatar && /^(https?:|data:|blob:|\/)/.test(avatar);
 }
 
 /** From the middle of the avatar; on your side, mirrored from the bubble's right. */
@@ -834,7 +827,7 @@ function MessageAvatar({
         className={cn(AVATAR_CLASS, 'p-0 flex-shrink-0 bg-muted flex items-center justify-center text-[13px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:opacity-80 transition-opacity')}
         title={`${message.authorName} ${t.weldchat.messageItem.agentClickDetails}`}
       >
-        {message.authorAvatar || <Bot className="size-[13px] text-muted-foreground" />}
+        <AgentIcon icon={message.authorAvatar} className="size-[13px]" />
       </Button>
     );
   }
@@ -970,26 +963,6 @@ function AgentThinking({ text, label }: Readonly<{ text: string; label: string }
         <span className="h-1 w-1 rounded-full bg-current [animation:weldchat-bounce_1s_ease-in-out_0.3s_infinite]" />
       </span>
     </span>
-  );
-}
-
-/** The 16px avatar of the author a reply answers; an agent's is its emoji icon, not an image. */
-function ReplyAuthorAvatar({ author }: Readonly<{ author: NonNullable<MessageItemProps['replyToMessage']> }>) {
-  if (author.authorAvatar && !isImageUrl(author.authorAvatar)) {
-    return (
-      <Avatar className="h-4 w-4">
-        <AvatarFallback className="text-[8px]">{author.authorAvatar}</AvatarFallback>
-      </Avatar>
-    );
-  }
-  return (
-    <MemberAvatar
-      userId={author.authorId}
-      name={author.authorName}
-      picture={author.authorAvatar}
-      className="h-4 w-4"
-      fallbackClassName="text-[8px]"
-    />
   );
 }
 
@@ -1244,7 +1217,7 @@ export function MessageItem({
       {replyToMessage && (
         <ReferenceLine
           layout={layout}
-          lead={<ReplyAuthorAvatar author={replyToMessage} />}
+          lead={<AuthorAvatar author={replyToMessage} className="h-4 w-4" fallbackClassName="text-[8px]" />}
         >
           <span className="font-semibold text-foreground/70">{replyToMessage.authorName}</span>
           <span className="truncate max-w-[300px]">{messagePreviewText(replyToMessage.content ?? '', membersMap)}</span>

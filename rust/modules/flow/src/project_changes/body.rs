@@ -87,7 +87,11 @@ fn plan_changes(r: &mut Reader<'_>) {
                 },
             );
             n.keep("deliverables", array_field(deliverables));
-            n.text("goLive", Presence::Nullish, iso_date_time());
+            n.text("goLive", Presence::Nullish, iso_date_time()).number(
+                "budgetedHoursDelta",
+                Presence::Nullish,
+                signed_amount(),
+            );
             Value::Object(n.strict())
         });
     r.keep("planChanges", field);

@@ -259,6 +259,13 @@ describe('ChangeDetailsTab', () => {
     expect(screen.getByText('Baseline v2 was created.')).toBeTruthy();
   });
 
+  it('says what the change does to the budgeted hours', () => {
+    const effects = { goLive: null, milestones: [], deliverables: { moved: [], added: [], removed: [] }, budget: null, hours: { from: '1300.00', to: '1340.50', delta: '40.50' } };
+    render(<ChangeDetailsTab change={detail({ effects })} currency="EUR" nameOf={nameOf} />);
+    expect(screen.getByText('Budgeted hours go from 1,300 to 1,340.5')).toBeTruthy();
+    expect(screen.queryByText(en.flowApprovals.changes.detail.nothing)).toBeNull();
+  });
+
   it('warns when a change over a limit has no board to go to', () => {
     render(<ChangeDetailsTab change={detail({ routing: { route: 'manager', overLimit: true, costLimit: 5000, scheduleLimitDays: 5, noBoard: true } })} currency="EUR" nameOf={nameOf} />);
     expect(screen.getByText(en.flowApprovals.changes.detail.noBoardRouted)).toBeTruthy();

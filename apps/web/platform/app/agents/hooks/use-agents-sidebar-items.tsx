@@ -3,7 +3,9 @@ import * as React from 'react';
 import type { MenuGroupProps, MenuItemProps } from '@/components/app-sidebar-layout';
 import { useAgents } from '@/hooks/queries/use-agent-queries';
 import { WeldAgentIcon } from '@weldsuite/ui/components/weldagent-icon';
-import { isKnownLucideIcon, LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
+import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
+import { ClaudeLogo } from '@/components/claude-logo';
+import { classifyAgentIcon } from '@/lib/agent-icon';
 import { getTranslations } from '@/lib/i18n';
 import { useCan } from '@weldsuite/permissions/react';
 
@@ -31,29 +33,6 @@ function iconColorForAgent(agent: { id: string; name: string; isSystem: boolean 
   return AGENT_ICON_PALETTES[Math.abs(hash) % AGENT_ICON_PALETTES.length];
 }
 
-function isImageUrl(value: string | undefined | null): boolean {
-  if (!value) return false;
-  return value.startsWith('http://') || value.startsWith('https://') || value.startsWith('/');
-}
-
-/** A glyph (emoji / ZWJ sequence), not a word like "Receipt". */
-function isEmojiIcon(value: string): boolean {
-  const trimmed = value.trim();
-  if (!trimmed || trimmed.length > 16) return false;
-  if (/[A-Za-z0-9]/.test(trimmed)) return false;
-  return /\p{Extended_Pictographic}/u.test(trimmed);
-}
-
-export type AgentIconKind = 'empty' | 'image' | 'emoji' | 'lucide' | 'fallback';
-
-export function classifyAgentIcon(icon: string | null | undefined): AgentIconKind {
-  if (!icon?.trim()) return 'empty';
-  if (isImageUrl(icon)) return 'image';
-  if (isEmojiIcon(icon)) return 'emoji';
-  if (isKnownLucideIcon(icon)) return 'lucide';
-  return 'fallback';
-}
-
 export function makeAgentIcon(agent: { id: string; name: string; icon?: string | null; isSystem: boolean }): React.ComponentType<{ className?: string }> {
   const colorClass = iconColorForAgent(agent);
   const kind = classifyAgentIcon(agent.icon);
@@ -75,6 +54,7 @@ export function makeAgentIcon(agent: { id: string; name: string; icon?: string |
         </span>
       );
     }
+    if (kind === 'claude') return <ClaudeLogo className={slot} />;
     const fallbackIcon = <WeldAgentIcon className={`${slot} ${colorClass}`} />;
     if (kind === 'lucide' && agent.icon && !agent.isSystem) {
       return (

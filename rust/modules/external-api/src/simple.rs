@@ -14,6 +14,7 @@ use sea_orm::TransactionTrait;
 use serde_json::{Map, Value};
 use weldsuite_catalogs::entity_events::EventName;
 use weldsuite_db::orm;
+use weldsuite_flow_domain::baselines::moves_agreed_budget;
 use weldsuite_kit::id::generate_id;
 
 use crate::ExternalApiState;
@@ -23,7 +24,7 @@ use crate::crud::{
     ok, page, pick, soft_delete, text, to_date, with_id, with_updated,
 };
 use crate::list::{Filter, list_page_mapped};
-use crate::session::{not_found, require_scope};
+use crate::session::{conflict, not_found, require_scope};
 use crate::table::Table;
 use crate::zod::{self, Parsed, Z};
 
@@ -301,6 +302,12 @@ async fn update(
         if !writes {
             return ok(row);
         }
+    }
+    if spec.scope == "projects" && moves_agreed_budget(&caller.db, &id, &body).await? {
+        return Err(conflict(
+            "This budget is agreed in a baseline. Change it with a change request",
+        )
+        .into());
     }
     let set = match spec.prepare {
         Some(prepare) => prepare(&caller, &mut body, false)?,

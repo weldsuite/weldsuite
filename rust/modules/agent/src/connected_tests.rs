@@ -90,6 +90,23 @@ impl Scene {
         })
     }
 
+    async fn icon(&self, agent: &str) -> String {
+        sqlx::query_scalar("select icon from weldagent_agents where id = $1")
+            .bind(agent)
+            .fetch_one(&self.db)
+            .await
+            .expect("icon")
+    }
+
+    async fn set_icon(&self, agent: &str, icon: &str) {
+        sqlx::query("update weldagent_agents set icon = $2 where id = $1")
+            .bind(agent)
+            .bind(icon)
+            .execute(&self.db)
+            .await
+            .expect("icon set");
+    }
+
     /// The bridge's routes and the approval decision, for `user`.
     fn app(&self, user: &str) -> Router {
         let state = AgentState {
@@ -454,6 +471,22 @@ async fn only_the_owner_approves_and_stop_stops() {
         )
         .await;
     assert_eq!(body["data"]["status"], "rejected");
+}
+
+#[tokio::test]
+async fn it_wears_the_claude_logo_and_one_from_before_gets_it_when_it_connects() {
+    let Some(scene) = Scene::new().await else {
+        return;
+    };
+    let (agent, _) = scene.connect(BRIDGE).await;
+    assert_eq!(scene.icon(&agent).await, "Claude");
+    scene.set_icon(&agent, "Terminal").await;
+    scene.connect(BRIDGE).await;
+    assert_eq!(scene.icon(&agent).await, "Claude");
+    // An icon someone chose stays.
+    scene.set_icon(&agent, "🦀").await;
+    scene.connect(BRIDGE).await;
+    assert_eq!(scene.icon(&agent).await, "🦀");
 }
 
 #[tokio::test]

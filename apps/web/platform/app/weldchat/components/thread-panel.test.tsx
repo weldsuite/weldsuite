@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   dms: [] as Array<{ id: string; name: string | null; otherMembers?: Array<{ name: string | null }> }>,
   useDmChannels: vi.fn(),
   closeThread: vi.fn(),
+  useMarkThreadRead: vi.fn(),
 }));
 
 vi.mock('@/lib/i18n/provider', () => ({ useI18n: () => ({ t: en }) }));
@@ -27,6 +28,7 @@ vi.mock('@/hooks/queries/use-weldchat-queries', () => ({
     return { data: enabled ? { data: mocks.dms } : undefined };
   },
 }));
+vi.mock('@/hooks/weldchat/use-mark-thread-read', () => ({ useMarkThreadRead: mocks.useMarkThreadRead }));
 // The conversation itself has tests of its own.
 vi.mock('./message-list', () => ({ MessageList: () => <div data-testid="messages" /> }));
 vi.mock('./message-input', () => ({ MessageInput: () => <div data-testid="composer" /> }));
@@ -57,6 +59,13 @@ beforeEach(() => {
 });
 
 afterEach(cleanup);
+
+describe('ThreadPanel reading', () => {
+  it('marks the thread it shows read', () => {
+    renderPanel();
+    expect(mocks.useMarkThreadRead).toHaveBeenCalledWith('ch_1', 'msg_1');
+  });
+});
 
 describe('ThreadPanel heading', () => {
   it('names a channel with its privacy icon, without loading the DM list', () => {

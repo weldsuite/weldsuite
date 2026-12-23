@@ -44,7 +44,7 @@ use time::Date;
 use time::macros::format_description;
 use weldsuite_catalogs::entity_events::{
     EventName, FLOW_WORKSPACE_SETTINGS_UPDATED, PROJECT_REQUEST_CONVERTED, PROJECT_REQUEST_CREATED,
-    PROJECT_REQUEST_DELETED, PROJECT_REQUEST_SUBMITTED, PROJECT_REQUEST_UPDATED,
+    PROJECT_REQUEST_DELETED, PROJECT_REQUEST_SUBMITTED, PROJECT_REQUEST_UPDATED, PROJECT_UPDATED,
     RESOURCE_BOOKING_DELETED, RESOURCE_BOOKING_UPDATED,
 };
 use weldsuite_db::{OrmConn, orm};
@@ -1215,23 +1215,34 @@ async fn convert(
         if linked.is_some() {
             return Err(Refusal::conflict(intake_messages::PROJECT_LINKED));
         }
-        Ok(project_id)
+        Ok((existing, project_id))
     }
     .await;
-    let project_id = match checked {
-        Ok(project_id) => project_id,
+    let (existing, project_id) = match checked {
+        Ok(found) => found,
         Err(refused) => return outside(Err(refused)),
     };
     reply(
-        link_project(&state, &caller, &id, &project_id).await,
+        link_project(&state, &caller, &existing, &project_id).await,
         "Failed to convert project request",
     )
 }
 
-async fn link_project(state: &FlowState, caller: &Caller, id: &str, project_id: &str) -> Reply {
+/// The currency of the intake amounts, which carry none of their own.
+const INTAKE_CURRENCY: &str = "EUR";
+
+async fn link_project(
+    state: &FlowState,
+    caller: &Caller,
+    request: &Value,
+    project_id: &str,
+) -> Reply {
+    use projects::Column as Project;
     use resource_bookings::Column as Booking;
 
     let db = &caller.db;
+    let id = row_text(request, "id").unwrap_or_default();
+    let budget = decimal(row_text(request, "estimatedCost").map(str::to_owned))?;
     // The people held tentatively for the request move onto the project.
     let held: Vec<String> = resource_bookings::Entity::find()
         .select_only()
@@ -1244,7 +1255,8 @@ async fn link_project(state: &FlowState, caller: &Caller, id: &str, project_id: 
         .await?;
     let now = instant(crate::now_ms());
     let (id_owned, project_owned) = (id.to_owned(), project_id.to_owned());
-    weldsuite_db::atomically_with(db, |tx| {
+    let wall = weldsuite_db::utc_timestamp(now);
+    let budgeted = weldsuite_db::atomically_with(db, |tx| {
         Box::pin(async move {
             let tx = OrmConn::new(tx);
             let (id, project_id) = (id_owned.as_str(), project_owned.as_str());
@@ -1265,7 +1277,20 @@ async fn link_project(state: &FlowState, caller: &Caller, id: &str, project_id: 
                 .filter(Booking::DeletedAt.is_null())
                 .exec(&tx)
                 .await?;
-            Ok::<_, Refusal>(())
+            // The estimated cost is the new project's budget, unless it has one.
+            let Some(budget) = budget else {
+                return Ok::<_, Refusal>(false);
+            };
+            let filled = projects::Entity::update_many()
+                .col_expr(Project::BudgetedAmount, Expr::value(budget))
+                .col_expr(Project::BudgetCurrency, Expr::value(INTAKE_CURRENCY))
+                .col_expr(Project::UpdatedAt, Expr::value(wall))
+                .filter(Project::Id.eq(project_id))
+                .filter(Project::BudgetedAmount.is_null())
+                .filter(Project::DeletedAt.is_null())
+                .exec(&tx)
+                .await?;
+            Ok(filled.rows_affected > 0)
         })
     })
     .await?;
@@ -1273,6 +1298,21 @@ async fn link_project(state: &FlowState, caller: &Caller, id: &str, project_id: 
         return Err(Refusal::not_found(REQUEST_LABEL, id));
     };
     publish_request(state, caller, PROJECT_REQUEST_CONVERTED, &row);
+    if budgeted {
+        let project = projects::Entity::find_by_id(project_id)
+            .one(&orm(db))
+            .await?
+            .map(row_json)
+            .transpose()?;
+        if let Some(Value::Object(fields)) = project {
+            caller.publish(
+                state,
+                PROJECT_UPDATED,
+                project_id,
+                &crate::projects::analytics_payload(&fields),
+            );
+        }
+    }
     for booking_id in &held {
         let moved = resource_bookings::Entity::find_by_id(booking_id.as_str())
             .one(&orm(db))
