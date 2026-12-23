@@ -83,13 +83,13 @@ Below both limits, the project manager approves. Click **Save rules**.
 
 1. Open **Governance → Change requests** and click **New change request**.
 2. Give it a **Title** and say why in the **Description**.
-3. Fill in the impact: the **Cost change**, the **Delay (working days)**, a **New go-live** date, milestones to move under **Move a milestone**, and **Deliverables to add**. Use negative numbers for a change that saves money or time.
+3. Fill in the impact: the **Cost change**, the **Hours change** to the budgeted hours, the **Delay (working days)**, a **New go-live** date, milestones to move under **Move a milestone**, and **Deliverables to add**. Use negative numbers for a change that saves money, hours or time.
 4. Click **Create change request**. It is saved as a draft.
 5. Click **Submit for approval**.
 
 WeldFlow routes the change by its impact and asks the approvers in [My reviews](/weldflow/approvals). The change request shows **What changes once approved**.
 
-When it is approved, WeldFlow applies it: go-live, milestones, budget and deliverables change, and a new baseline version is created. **Withdraw** takes back a change that hasn't been decided; its approvals are cleared.
+When it is approved, WeldFlow applies it: go-live, milestones, budget, budgeted hours and deliverables change, and a new baseline version is created. **Withdraw** takes back a change that hasn't been decided; its approvals are cleared.
 
 A change request is **Draft**, **Assessing**, **Awaiting approval**, **Approved**, **Rejected**, **Implemented** or **Withdrawn**.
 

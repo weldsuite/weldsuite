@@ -228,8 +228,10 @@ async fn publish_applied(
         deliverable_event(PROJECT_DELIVERABLE_DELETED, id);
     }
 
-    let cost_moves =
-        weldsuite_flow_domain::changes::amount_of(&change["costDelta"]).is_some_and(|d| d != 0.0);
+    let delta_moves = |key: &str| {
+        weldsuite_flow_domain::changes::amount_of(&change[key]).is_some_and(|d| d != 0.0)
+    };
+    let cost_moves = delta_moves("costDelta") || delta_moves("hoursDelta");
     if plan["goLive"].as_str().is_some_and(|g| !g.is_empty()) || cost_moves {
         let row = projects::Entity::find_by_id(project_id)
             .one(&orm(db))

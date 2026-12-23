@@ -104,18 +104,20 @@ describe('change form', () => {
     expect(schema.safeParse(emptyChangeForm()).success).toBe(false);
     expect(schema.safeParse({ ...emptyChangeForm(), title: 'Move', costDelta: 'abc' }).success).toBe(false);
     expect(schema.safeParse({ ...emptyChangeForm(), title: 'Move', scheduleDeltaDays: '1.5' }).success).toBe(false);
+    expect(schema.safeParse({ ...emptyChangeForm(), title: 'Move', hoursDelta: 'lots' }).success).toBe(false);
     expect(schema.safeParse({ ...emptyChangeForm(), title: 'Move', costDelta: '-250.5', scheduleDeltaDays: '3' }).success).toBe(true);
   });
 
   it('builds the request body, keeping deliverable moves it has no control for', () => {
     const body = changeBodyFrom(
-      { ...emptyChangeForm(), title: ' Move ', costDelta: '4000', goLive: '2026-12-09', milestoneMoves: [{ milestoneId: 'm1', to: '2026-11-28' }], addDeliverables: [{ title: 'Training' }] },
+      { ...emptyChangeForm(), title: ' Move ', costDelta: '4000', hoursDelta: '-12.5', goLive: '2026-12-09', milestoneMoves: [{ milestoneId: 'm1', to: '2026-11-28' }], addDeliverables: [{ title: 'Training' }] },
       { planChanges: { deliverables: [{ deliverableId: 'd1' }] }, scopeChanges: { remove: ['d2'] } },
     );
     expect(body).toEqual({
       title: 'Move',
       description: null,
       costDelta: 4000,
+      hoursDelta: -12.5,
       scheduleDeltaDays: null,
       planChanges: {
         goLive: '2026-12-09T00:00:00.000Z',

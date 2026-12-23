@@ -561,6 +561,7 @@ async fn create(State(state): State<FlowState>, caller: Caller, body: Bytes) -> 
                 "description": null_if_absent(input.get("description")),
                 "requested_by": caller.user_id, "status": "draft",
                 "cost_delta": money(input.get("costDelta")),
+                "hours_delta": money(input.get("hoursDelta")),
                 "schedule_delta_days": null_if_absent(input.get("scheduleDeltaDays")),
                 "plan_changes": null_if_absent(input.get("planChanges")),
                 "scope_changes": null_if_absent(input.get("scopeChanges")),
@@ -657,6 +658,13 @@ async fn update_change(
             update = update.col_expr(
                 Column::CostDelta,
                 sea_orm::ExprTrait::cast_as(Expr::value(amount), "numeric"),
+            );
+        }
+        if has(data, "hoursDelta") {
+            let hours = money(data.get("hoursDelta")).as_str().map(str::to_owned);
+            update = update.col_expr(
+                Column::HoursDelta,
+                sea_orm::ExprTrait::cast_as(Expr::value(hours), "numeric"),
             );
         }
         if has(data, "scheduleDeltaDays") {

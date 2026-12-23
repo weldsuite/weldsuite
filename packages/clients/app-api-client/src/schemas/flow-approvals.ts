@@ -322,6 +322,8 @@ export const scopeChangesSchema = z
 const changeImpactFields = {
   /** In the project's budget currency; negative when the change saves money. */
   costDelta: signedAmount.nullish(),
+  /** Added to the budgeted hours once approved; negative when the change takes hours off. */
+  hoursDelta: signedAmount.nullish(),
   /** In working days; negative when the change saves time. */
   scheduleDeltaDays: z.number().int().min(-3_650).max(3_650).nullish(),
   planChanges: planChangesSchema.nullish(),
@@ -377,6 +379,7 @@ export const changeRequestSchema = z
     requestedByName: nullableString,
     status: z.enum(CHANGE_REQUEST_STATUSES),
     costDelta: nullableString,
+    hoursDelta: nullableString.optional(),
     scheduleDeltaDays: z.number().int().nullable(),
     planChanges: z.record(z.string(), z.unknown()).nullable(),
     scopeChanges: z.record(z.string(), z.unknown()).nullable(),
@@ -425,6 +428,8 @@ export const changeEffectsSchema = z.object({
       delta: z.string(),
     })
     .nullable(),
+  /** The budgeted hours. */
+  hours: z.object({ from: nullableString, to: nullableString, delta: z.string() }).nullish(),
 });
 
 /** Why the change went to its approvers (FLOW-013). */

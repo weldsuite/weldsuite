@@ -1,0 +1,1 @@
+ALTER TABLE "project_change_requests" ADD COLUMN "hours_delta" numeric(18, 2);

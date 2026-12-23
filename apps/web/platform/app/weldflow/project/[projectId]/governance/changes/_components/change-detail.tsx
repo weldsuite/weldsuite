@@ -39,6 +39,11 @@ type Copy = ReturnType<typeof useI18n>['t']['flowApprovals']['changes'];
 type Language = ReturnType<typeof useI18n>['language'];
 type Format = ReturnType<typeof useI18n>['format'];
 
+/** Hours as the locale writes numbers, with up to two decimals. */
+function formatHours(hours: string, language: Language): string {
+  return new Intl.NumberFormat(language, { maximumFractionDigits: 2 }).format(Number(hours));
+}
+
 /** What the change moves once approved, one line each: the go-live, milestones, deliverables and the budget. */
 function effectLines(effects: ChangeEffects, copy: Copy['detail'], language: Language, format: Format): string[] {
   const lines: string[] = [];
@@ -54,6 +59,9 @@ function effectLines(effects: ChangeEffects, copy: Copy['detail'], language: Lan
         to: formatMoney(effects.budget.to ?? '0', effects.budget.currency, language),
       }),
     );
+  }
+  if (effects.hours) {
+    lines.push(format(copy.hoursMove, { from: formatHours(effects.hours.from ?? '0', language), to: formatHours(effects.hours.to ?? '0', language) }));
   }
   return lines;
 }
@@ -122,6 +130,7 @@ export function ChangeDetailsTab({ change, currency, nameOf }: Readonly<ChangeTa
       <Section title={detail.impact}>
         <Facts>
           <Fact label={detail.cost}>{change.costDelta === null ? '—' : formatMoney(change.costDelta, currency, language)}</Fact>
+          {change.hoursDelta == null ? null : <Fact label={detail.hours}>{formatHours(change.hoursDelta, language)}</Fact>}
           <Fact label={detail.schedule}>
             {change.scheduleDeltaDays === null ? '—' : format(t.flowApprovals.reviews.scheduleDays, { count: String(change.scheduleDeltaDays) })}
           </Fact>
