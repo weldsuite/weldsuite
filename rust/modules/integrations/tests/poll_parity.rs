@@ -87,6 +87,10 @@ impl ExecuteWorkflowRuns for Runs {
         self.0.lock().expect("runs").push(params.clone());
         Box::pin(std::future::ready(Ok(())))
     }
+
+    fn start<'a>(&'a self, _id: &'a str, params: &'a Value) -> BoxFuture<'a, Result<(), String>> {
+        self.create(params)
+    }
 }
 
 fn is_iso(text: &str) -> bool {
@@ -232,6 +236,7 @@ async fn the_polls_do_what_the_worker_did() {
         let deps = PollDeps {
             db: &db,
             http: Some(&http),
+            feed_http: None,
             runs: Some(&runs),
             keyring: &keyring,
             google_client,

@@ -14,6 +14,7 @@ export const triggerCategorySchema = z.enum([
   'manual',
   'api',
   'workflow_complete',
+  'feed',
 ]);
 
 export const filterSchema = z.object({
@@ -83,6 +84,16 @@ export const workflowCompleteTriggerConfigSchema = z.object({
   passOutput: z.boolean().optional(),
 });
 
+/** Which items of a feed start a run: new ones, or ones that changed too. */
+export const feedItemsSchema = z.enum(['new', 'new_and_updated']);
+
+/** New items in an RSS or Atom feed. */
+export const feedTriggerConfigSchema = z.object({
+  type: z.literal('feed'),
+  feedUrl: z.string().min(1),
+  feedItems: feedItemsSchema.default('new'),
+});
+
 export const triggerConfigSchema = z.object({
   id: z.string().min(1),
   type: triggerCategorySchema,
@@ -95,6 +106,7 @@ export const triggerConfigSchema = z.object({
     webhookTriggerConfigSchema,
     manualTriggerConfigSchema,
     workflowCompleteTriggerConfigSchema,
+    feedTriggerConfigSchema,
     z.record(z.string(), z.unknown()),
   ]),
 });
@@ -195,8 +207,52 @@ export const triggerWorkflowSchema = z.object({
   data: z.record(z.string(), z.unknown()).optional(),
   // Test runs only: the trigger type to simulate (default: the workflow's first enabled trigger).
   triggerType: z
-    .enum(['manual', 'schedule', 'webhook', 'entity_event', 'integration_event', 'api', 'workflow_complete'])
+    .enum(['manual', 'schedule', 'webhook', 'entity_event', 'integration_event', 'api', 'workflow_complete', 'feed'])
     .optional(),
+});
+
+// ============================================================================
+// Feed trigger (/workflow-triggers/feeds)
+// ============================================================================
+
+/** An item of a feed, as a run receives it (`{{trigger.title}}`, …). */
+export const feedItemSchema = z.object({
+  itemId: z.string(),
+  title: z.string(),
+  link: z.string().nullable(),
+  text: z.string(),
+  author: z.string().nullable(),
+  publishedAt: z.string().nullable(),
+  updatedAt: z.string().nullable(),
+  categories: z.array(z.string()),
+});
+
+/** POST /workflow-triggers/feeds/preview */
+export const previewFeedSchema = z.object({ url: z.string().min(1).max(2000) });
+
+/**
+ * Its answer: what is in the feed (the newest items only), or the code of why
+ * it could not be read: `invalid_url`, `unreachable`, `http_status:<status>`,
+ * `too_large` or `not_a_feed`.
+ */
+export const feedPreviewSchema = z.discriminatedUnion('ok', [
+  z.object({
+    ok: z.literal(true),
+    title: z.string(),
+    itemCount: z.number(),
+    items: z.array(feedItemSchema),
+  }),
+  z.object({ ok: z.literal(false), error: z.string() }),
+]);
+
+/** GET /workflow-triggers/feeds?workflowId= — how the last check of each feed went. */
+export const feedStateSchema = z.object({
+  triggerId: z.string(),
+  url: z.string(),
+  lastCheckedAt: z.string().nullable(),
+  lastSuccessAt: z.string().nullable(),
+  /** A code of `feedPreviewSchema`; null when the last check succeeded. */
+  lastError: z.string().nullable(),
 });
 
 // ============================================================================
@@ -388,6 +444,9 @@ export type ListWorkflowsQuery = z.infer<typeof listWorkflowsQuery>;
 export type TriggerWorkflowInput = z.infer<typeof triggerWorkflowSchema>;
 export type ApprovalDecisionInput = z.infer<typeof approvalDecisionSchema>;
 export type PendingApprovalResponse = z.infer<typeof pendingApprovalResponseSchema>;
+export type FeedItems = z.infer<typeof feedItemsSchema>;
+export type FeedPreview = z.infer<typeof feedPreviewSchema>;
+export type FeedState = z.infer<typeof feedStateSchema>;
 export type WorkflowStep = z.infer<typeof workflowStepSchema>;
 export type TriggerConfig = z.infer<typeof triggerConfigSchema>;
 export type WorkflowSettings = z.infer<typeof workflowSettingsSchema>;

@@ -4127,7 +4127,7 @@
         },
         {
           "id": "choose-a-trigger",
-          "text": "An empty canvas shows **Choose a trigger**. Pick one:\n\n| Trigger | Starts a run when |\n| --- | --- |\n| **Entity Event** | A record is created, updated or deleted (a contact, lead, deal, ticket, order, task, …) |\n| **Schedule** | A recurring schedule fires, or once at a date and time |\n| **Workflow Complete** | Another workflow finishes (shown as **After another workflow** in the trigger panel) |\n| **Webhook** | An external system sends an HTTP request to the workflow's URL |\n\nFill in the trigger's settings in the side panel. [Triggers](/weldconnect/triggers) explains each one.",
+          "text": "An empty canvas shows **Choose a trigger**. Pick one:\n\n| Trigger | Starts a run when |\n| --- | --- |\n| **Entity Event** | A record is created, updated or deleted (a contact, lead, deal, ticket, order, task, …) |\n| **Schedule** | A recurring schedule fires, or once at a date and time |\n| **Workflow Complete** | Another workflow finishes (shown as **After another workflow** in the trigger panel) |\n| **RSS or Atom feed** | A status page, changelog or news feed has a new or changed item |\n| **Webhook** | An external system sends an HTTP request to the workflow's URL |\n\nFill in the trigger's settings in the side panel. [Triggers](/weldconnect/triggers) explains each one.",
           "title": "Choose a trigger"
         },
         {
@@ -4142,7 +4142,7 @@
         },
         {
           "id": "test-the-workflow",
-          "text": "1. Click **Save**.\n2. Click **Test**. The **Test this workflow** dialog opens.\n3. For an Entity Event trigger, edit the sample record the steps receive (as JSON).\n4. Click **Run test**.\n\n**A test is a real run**\nA test run really executes the steps: emails are sent, records are created and messages are posted. Test with your own address and test data. A test always runs the last **saved** version.\n\nTest runs show a **Test** badge in the run list. They don't count in Analytics, don't start workflows that run [after this one](/weldconnect/triggers#after-another-workflow), and are not limited by the concurrency setting.",
+          "text": "1. Click **Save**.\n2. Click **Test**. The **Test this workflow** dialog opens.\n3. For an Entity Event trigger, edit the sample record the steps receive (as JSON). A feed trigger is tested with the newest item in the feed.\n4. Click **Run test**.\n\n**A test is a real run**\nA test run really executes the steps: emails are sent, records are created and messages are posted. Test with your own address and test data. A test always runs the last **saved** version.\n\nTest runs show a **Test** badge in the run list. They don't count in Analytics, don't start workflows that run [after this one](/weldconnect/triggers#after-another-workflow), and are not limited by the concurrency setting.",
           "title": "Test the workflow"
         },
         {
@@ -4170,12 +4170,12 @@
       "sections": [
         {
           "id": null,
-          "text": "WeldConnect automates work across WeldSuite and the apps you connect. A workflow starts from a **trigger** (a record changes, a schedule fires, a webhook is called, another workflow finishes) and then runs its **steps** one after the other.\n\n- [Create a workflow](/weldconnect/create-workflow): Build, test and publish your first workflow.\n\n- [Triggers](/weldconnect/triggers): Record events, schedules, webhooks and chained workflows.\n\n- [Logic steps](/weldconnect/logic-steps): Conditions, loops, delays and approvals.\n\n- [Runs and history](/weldconnect/runs-and-history): Follow runs, fix failures and restore older versions.",
+          "text": "WeldConnect automates work across WeldSuite and the apps you connect. A workflow starts from a **trigger** (a record changes, a schedule fires, a feed has news, a webhook is called, another workflow finishes) and then runs its **steps** one after the other.\n\n- [Create a workflow](/weldconnect/create-workflow): Build, test and publish your first workflow.\n\n- [Triggers](/weldconnect/triggers): Record events, schedules, feeds, webhooks and chained workflows.\n\n- [Logic steps](/weldconnect/logic-steps): Conditions, loops, delays and approvals.\n\n- [Runs and history](/weldconnect/runs-and-history): Follow runs, fix failures and restore older versions.",
           "title": null
         },
         {
           "id": "what-you-can-do",
-          "text": "- **Workflows**: build automations in a visual editor, test them, then publish.\n- **Triggers**: start a run when a record is created or changed, on a schedule, from a webhook call, or after another workflow finishes. See [Triggers](/weldconnect/triggers).\n- **WeldSuite steps**: create companies, contacts, leads, deals and tasks, move deals, log activities, post to WeldChat, notify teammates, send email and call any API. See [WeldSuite steps](/weldconnect/weldsuite-steps).\n- **Logic**: branch with conditions, repeat steps for each item in a list, wait, and pause for an approval. See [Logic steps](/weldconnect/logic-steps).\n- **AI**: generate text or classify it inside a run, with a credit limit per run. See [AI steps](/weldconnect/ai-steps).\n- **Apps**: post to Slack, write to Google Sheets, send from Gmail, create Google Calendar events and open GitHub issues. See [Connect apps](/weldconnect/connect-apps).\n- **Runs**: every run is recorded with its status, input, output and errors. See [Runs and history](/weldconnect/runs-and-history).\n\nThe WeldConnect sidebar has **Overview**, **Workflows** and **Executions**, then **Templates**, **Variables** and **Webhooks**, and **Analytics**.",
+          "text": "- **Workflows**: build automations in a visual editor, test them, then publish.\n- **Triggers**: start a run when a record is created or changed, on a schedule, from an RSS or Atom feed, from a webhook call, or after another workflow finishes. See [Triggers](/weldconnect/triggers).\n- **WeldSuite steps**: create companies, contacts, leads, deals and tasks, move deals, log activities, post to WeldChat, notify teammates, send email and call any API. See [WeldSuite steps](/weldconnect/weldsuite-steps).\n- **Logic**: branch with conditions, repeat steps for each item in a list, wait, and pause for an approval. See [Logic steps](/weldconnect/logic-steps).\n- **AI**: generate text or classify it inside a run, with a credit limit per run. See [AI steps](/weldconnect/ai-steps).\n- **Apps**: post to Slack, write to Google Sheets, send from Gmail, create Google Calendar events and open GitHub issues. See [Connect apps](/weldconnect/connect-apps).\n- **Runs**: every run is recorded with its status, input, output and errors. See [Runs and history](/weldconnect/runs-and-history).\n\nThe WeldConnect sidebar has **Overview**, **Workflows** and **Executions**, then **Templates**, **Variables** and **Webhooks**, and **Analytics**.",
           "title": "What you can do"
         },
         {
@@ -4185,7 +4185,7 @@
         },
         {
           "id": "templates",
-          "text": "Open **Templates** in the WeldConnect sidebar to start from a ready-made workflow instead of a blank one. The gallery has two groups:\n\n- **Starter templates**: ready-made workflows for common jobs, such as following up on new leads, celebrating won deals in WeldChat, a weekly AI kickoff email or alerting you when a workflow fails.\n- **Your templates**: workflows your team saved with **Save as template** on a workflow's **Settings** page.\n\nEach template shows whether it is ready to use or how many fields you still need to fill in, and which app connections it needs (for example Slack or Google Sheets). **Use template** creates a draft workflow and opens it in the editor; fill in the steps marked as needing setup, then publish it as described in [Create a workflow](/weldconnect/create-workflow).",
+          "text": "Open **Templates** in the WeldConnect sidebar to start from a ready-made workflow instead of a blank one. The gallery has two groups:\n\n- **Starter templates**: ready-made workflows for common jobs, such as following up on new leads, celebrating won deals in WeldChat, a weekly AI kickoff email, turning a supplier's required changes into tasks or alerting you when a workflow fails.\n- **Your templates**: workflows your team saved with **Save as template** on a workflow's **Settings** page.\n\nEach template shows whether it is ready to use or how many fields you still need to fill in, and which app connections it needs (for example Slack or Google Sheets). **Use template** creates a draft workflow and opens it in the editor; fill in the steps marked as needing setup, then publish it as described in [Create a workflow](/weldconnect/create-workflow).",
           "title": "Templates"
         },
         {
@@ -4299,12 +4299,12 @@
     },
     {
       "app": "WeldConnect",
-      "description": "Start WeldConnect workflows from record events, recurring or one-time schedules, webhooks, or when another workflow finishes.",
+      "description": "Start WeldConnect workflows from record events, recurring or one-time schedules, RSS and Atom feeds, webhooks, or when another workflow finishes.",
       "path": "/weldconnect/triggers",
       "sections": [
         {
           "id": null,
-          "text": "The trigger decides when a workflow runs. Every workflow has exactly one.\n\nSelect the trigger at the top of the canvas to change it. WeldConnect offers four triggers: **Entity Event**, **Schedule**, **Webhook** and **After another workflow**.",
+          "text": "The trigger decides when a workflow runs. Every workflow has exactly one.\n\nSelect the trigger at the top of the canvas to change it. WeldConnect offers five triggers: **Entity Event**, **Schedule**, **RSS or Atom feed**, **Webhook** and **After another workflow**.",
           "title": null
         },
         {
@@ -4316,6 +4316,11 @@
           "id": "schedules",
           "text": "Use **Schedule** to run a workflow at set times. Choose the **Schedule Type**.\n\n### Recurring\n\n1. Pick a **Schedule** preset (**Every 5 minutes**, **Every hour**, **Every day at 9:00 AM**, **Every weekday at 9:00 AM**, **Every Monday at 9:00 AM**, **First of every month**) or **Custom cron expression**.\n2. For a custom schedule, enter a **Cron Expression** with five fields: minute, hour, day, month, weekday. For example `0 9 * * 1-5` is 9:00 on weekdays.\n3. Choose the **Timezone**. The schedule follows that timezone, including daylight saving changes.\n\nThe panel shows the **Next run** so you can check the schedule before publishing.\n\n### One-time\n\n1. Switch **Schedule Type** to **One-time**.\n2. Pick the date and time under **Execute At**.\n3. Choose the **Timezone** the date and time are in.\n\nThe workflow runs once at that moment and never again, even if you pause and publish it later. The date must be in the future when you publish; a past date blocks publishing.\n\nVariables: `{{trigger.scheduledTime}}` (UTC) and `{{trigger.scheduledTimeLocal}}` (in the schedule's timezone).",
           "title": "Schedules"
+        },
+        {
+          "id": "rss-or-atom-feed",
+          "text": "Use **RSS or Atom feed** to follow a page you don't control: a supplier's status page, a changelog or a news page.\n\n1. Enter the **Feed address**. That is the RSS or Atom address of the page, not the page itself; look for an RSS icon or a **Subscribe** link. The address must be public.\n2. Click **Check feed**. You see the name of the feed, how many items it has and the newest one.\n3. Under **Run for**, choose **New items only** or **New items and changes to earlier ones**. Choose the second for a status page, which adds updates such as \"resolved\" to the same item.\n4. **Publish** the workflow.\n\nWhile the workflow is active, WeldConnect checks the feed about every 10 minutes and starts one run per item, oldest first. The first check only records what is already in the feed, so you don't get a run for every old item. The trigger panel shows when the feed was last checked, and why if that failed. A feed that keeps failing is checked less often, at least every six hours.\n\n| Variable | Contains |\n| --- | --- |\n| `{{trigger.title}}` / `{{trigger.text}}` | The item's title, and its text without markup |\n| `{{trigger.link}}` | The address of the item |\n| `{{trigger.change}}` | `new` or `updated` |\n| `{{trigger.publishedAt}}` / `{{trigger.updatedAt}}` | When the item was published and last changed, if the feed says so |\n| `{{trigger.author}}` / `{{trigger.categories}}` | The author and the categories, if the feed gives them |\n| `{{trigger.feedTitle}}` / `{{trigger.feedUrl}}` | The name and the address of the feed |\n\n**Start from the template**\nThe starter template **Required changes from suppliers** reads a feed, lets AI decide whether an item asks something of you, creates a task for the ones that do and posts the rest in a WeldChat channel. See [Templates](/weldconnect#templates).",
+          "title": "RSS or Atom feed"
         },
         {
           "id": "webhook",

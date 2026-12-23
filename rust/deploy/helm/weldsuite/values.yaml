@@ -2487,9 +2487,9 @@ cron:
       schedule: "*/5 * * * *"
       activeDeadlineSeconds: 280
     # WeldConnect's Google Sheets, Gmail, Google Calendar and Airtable poll
-    # triggers (the master workspace_due_index, kind workflow_poll), new items
-    # dispatched to their workflows on Restate. Needs
-    # config.jobs.restate.ingressUrl.
+    # triggers and its RSS and Atom feeds (the master workspace_due_index,
+    # kind workflow_poll), new items dispatched to their workflows on Restate.
+    # Needs config.jobs.restate.ingressUrl.
     workflow-polls:
       enabled: true
       schedule: "*/10 * * * *"

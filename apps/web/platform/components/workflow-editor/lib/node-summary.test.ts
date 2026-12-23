@@ -31,6 +31,8 @@ const labels: NodeSummaryLabels = {
     afterSucceeds: 'After "{name}" succeeds',
     afterFails: 'After "{name}" fails',
     afterFinishes: 'After "{name}" finishes',
+    feedNew: 'New in {host}',
+    feedAll: 'New or changed in {host}',
   },
 };
 
@@ -104,6 +106,15 @@ describe('summarizeTrigger', () => {
     expect(summarizeTrigger({ type: 'manual' }, ctx)).toBe('Manually triggered');
     expect(summarizeTrigger({ type: 'webhook' }, ctx)).toBe('HTTP endpoint');
     expect(summarizeTrigger({ type: 'api' }, ctx)).toBe('Triggered via API');
+  });
+
+  it('names the site a feed trigger reads', () => {
+    const feedUrl = 'https://status.example.com/history.rss';
+    expect(summarizeTrigger({ type: 'feed', feedUrl }, ctx)).toBe('New in status.example.com');
+    expect(summarizeTrigger({ type: 'feed', config: { feedUrl, feedItems: 'new_and_updated' } }, ctx)).toBe(
+      'New or changed in status.example.com',
+    );
+    expect(summarizeTrigger({ type: 'feed', feedUrl: 'not an address' }, ctx)).toBeUndefined();
   });
 
   it('names the workflow a workflow_complete trigger waits for', () => {

@@ -15,6 +15,7 @@ const KNOWN_TRIGGER_IDS = new Set([
   'entity_event',
   'integration_event',
   'workflow_complete',
+  'feed',
   'api',
 ]);
 

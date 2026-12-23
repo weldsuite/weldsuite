@@ -223,6 +223,8 @@ export const apiErrors: Record<string, string> = {
   "Failed to generate Voice token": "Voice-token genereren mislukt",
   "Failed to generate upload URL": "Upload-URL genereren mislukt",
   "Failed to generate workflow": "Workflow genereren mislukt",
+  "Failed to preview the feed": "Feed controleren mislukt",
+  "Failed to list workflow feeds": "Feeds van de workflow laden mislukt",
   "Failed to get GitHub connection": "GitHub-koppeling ophalen mislukt",
   "Failed to get active call": "Actieve oproep ophalen mislukt",
   "Failed to get active session": "Actieve sessie ophalen mislukt",

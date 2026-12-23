@@ -9,7 +9,7 @@ import type {
   WorkflowVariable,
   ExecutionStep as ApiExecutionStep,
 } from '@weldsuite/core-api-client/schemas/weldconnect';
-import type { ApprovalDecisionInput, PendingApprovalResponse } from '@weldsuite/app-api-client/schemas/weldconnect';
+import type { ApprovalDecisionInput, FeedPreview, FeedState, PendingApprovalResponse } from '@weldsuite/app-api-client/schemas/weldconnect';
 import type {
   CreateFromTemplateInput,
   SaveWorkflowAsTemplateInput,
@@ -72,6 +72,7 @@ export const WELDCONNECT_API = {
   dashboard: '/workflow-dashboard',
   integrations: '/workflow-integrations',
   builder: '/workflow-builder',
+  feeds: '/workflow-triggers/feeds',
 } as const;
 
 export interface ConnectDashboardStats {
@@ -125,6 +126,9 @@ export const automationKeys = {
   variable: (id: string) => [...automationKeys.all, 'variable', id] as const,
   triggers: (filters?: unknown) => [...automationKeys.all, 'triggers', filters] as const,
   trigger: (id: string) => [...automationKeys.all, 'trigger', id] as const,
+  /** How the last checks of a workflow's feed trigger went. */
+  feeds: (workflowId: string) => [...automationKeys.all, 'feeds', workflowId] as const,
+  feedPreview: (url: string) => [...automationKeys.all, 'feed-preview', url] as const,
   webhooks: (filters?: unknown) => [...automationKeys.all, 'webhooks', filters] as const,
   webhook: (id: string) => [...automationKeys.all, 'webhook', id] as const,
   webhookEvents: (id: string) => [...automationKeys.all, 'webhook-events', id] as const,
@@ -859,6 +863,40 @@ export function useTestWorkflow() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: automationKeys.executionsPrefix() });
     },
+  });
+}
+// ---- Feed trigger ----
+
+/** How the last check of each feed of the workflow went. */
+export function useWorkflowFeeds(workflowId: string) {
+  const { getClient } = useAppApiClient();
+  return useQuery({
+    queryKey: automationKeys.feeds(workflowId),
+    queryFn: async () => {
+      const client = await getClient();
+      return client.get<{ data: FeedState[] }>(`${WELDCONNECT_API.feeds}${buildQueryString({ workflowId })}`);
+    },
+    enabled: !!workflowId,
+  });
+}
+
+/**
+ * What an RSS or Atom feed holds right now, or why it can't be read. Read
+ * again each time it is asked for: a feed changes.
+ */
+export function useFeedPreview(url: string, enabled: boolean) {
+  const { getClient } = useAppApiClient();
+  return useQuery({
+    queryKey: automationKeys.feedPreview(url),
+    queryFn: async () => {
+      const client = await getClient();
+      return client.post<{ data: FeedPreview }>(`${WELDCONNECT_API.feeds}/preview`, { url });
+    },
+    enabled: enabled && !!url,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
   });
 }
 // ---- Executions ----

@@ -19,6 +19,8 @@ vi.mock('@/lib/i18n/provider', () => ({
           workflowCompleteDesc: 'Run when another workflow finishes',
           webhook: 'Webhook',
           webhookDesc: 'Run when an HTTP request is received',
+          feed: 'RSS or Atom feed',
+          feedDesc: 'Run when a feed has something new',
           manual: 'Manual',
           manualDesc: 'Run only when triggered manually',
           api: 'API',

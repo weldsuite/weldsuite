@@ -563,6 +563,7 @@ pub(crate) fn connect_state(state: &AppState) -> weldsuite_connect::ConnectState
         cache: state.infra.cache.clone(),
         master: Some(state.workspaces.master().clone()),
         http: shared_outbound(),
+        feed_http: connect_http(),
         jobs: Some(Arc::clone(&state.infra.jobs)),
         tenants: Some(workspace_tenants(state)),
         env: Arc::clone(ENV.get_or_init(|| {

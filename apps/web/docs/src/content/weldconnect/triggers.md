@@ -1,6 +1,6 @@
 ---
 title: Triggers
-description: Start WeldConnect workflows from record events, recurring or one-time schedules, webhooks, or when another workflow finishes.
+description: Start WeldConnect workflows from record events, recurring or one-time schedules, RSS and Atom feeds, webhooks, or when another workflow finishes.
 screenshots_todo:
   - file: weldconnect-trigger-entity-event.png
     shows: Trigger panel for an Entity Event trigger with Entity Type (e.g. Lead) and Event (e.g. created) selected
@@ -16,7 +16,7 @@ screenshots_todo:
 
 The trigger decides when a workflow runs. Every workflow has exactly one. {% .lead %}
 
-Select the trigger at the top of the canvas to change it. WeldConnect offers four triggers: **Entity Event**, **Schedule**, **Webhook** and **After another workflow**.
+Select the trigger at the top of the canvas to change it. WeldConnect offers five triggers: **Entity Event**, **Schedule**, **RSS or Atom feed**, **Webhook** and **After another workflow**.
 
 ---
 
@@ -64,6 +64,34 @@ The panel shows the **Next run** so you can check the schedule before publishing
 The workflow runs once at that moment and never again, even if you pause and publish it later. The date must be in the future when you publish; a past date blocks publishing.
 
 Variables: `{{trigger.scheduledTime}}` (UTC) and `{{trigger.scheduledTimeLocal}}` (in the schedule's timezone).
+
+---
+
+## RSS or Atom feed
+
+Use **RSS or Atom feed** to follow a page you don't control: a supplier's status page, a changelog or a news page.
+
+1. Enter the **Feed address**. That is the RSS or Atom address of the page, not the page itself; look for an RSS icon or a **Subscribe** link. The address must be public.
+2. Click **Check feed**. You see the name of the feed, how many items it has and the newest one.
+3. Under **Run for**, choose **New items only** or **New items and changes to earlier ones**. Choose the second for a status page, which adds updates such as "resolved" to the same item.
+4. **Publish** the workflow.
+
+{% figure src="/images/help/weldconnect-trigger-feed.png" alt="Trigger panel of an RSS or Atom feed after Check feed, with the feed's name, its newest item and the Run for choice" caption="Check the feed before you publish" /%}
+
+While the workflow is active, WeldConnect checks the feed about every 10 minutes and starts one run per item, oldest first. The first check only records what is already in the feed, so you don't get a run for every old item. The trigger panel shows when the feed was last checked, and why if that failed. A feed that keeps failing is checked less often, at least every six hours.
+
+| Variable | Contains |
+| --- | --- |
+| `{{trigger.title}}` / `{{trigger.text}}` | The item's title, and its text without markup |
+| `{{trigger.link}}` | The address of the item |
+| `{{trigger.change}}` | `new` or `updated` |
+| `{{trigger.publishedAt}}` / `{{trigger.updatedAt}}` | When the item was published and last changed, if the feed says so |
+| `{{trigger.author}}` / `{{trigger.categories}}` | The author and the categories, if the feed gives them |
+| `{{trigger.feedTitle}}` / `{{trigger.feedUrl}}` | The name and the address of the feed |
+
+{% callout title="Start from the template" %}
+The starter template **Required changes from suppliers** reads a feed, lets AI decide whether an item asks something of you, creates a task for the ones that do and posts the rest in a WeldChat channel. See [Templates](/weldconnect#templates).
+{% /callout %}
 
 ---
 

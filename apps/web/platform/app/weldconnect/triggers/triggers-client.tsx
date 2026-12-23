@@ -21,6 +21,7 @@ import {
   Globe,
   Plug,
   GitMerge,
+  Rss,
   type LucideIcon,
 } from 'lucide-react';
 import type { TriggerType } from '@/hooks/queries/use-automation-queries';
@@ -50,6 +51,7 @@ const TRIGGER_ICONS: Record<string, LucideIcon> = {
   webhook: Webhook,
   manual: Play,
   api: Globe,
+  feed: Rss,
   integration: Plug,
 };
 
@@ -109,6 +111,8 @@ export function TriggersClient({ triggerTypes, entityEvents }: Readonly<Triggers
         return 'bg-orange-50 text-orange-700 dark:bg-orange-900/20 dark:text-orange-300';
       case 'api':
         return 'bg-pink-50 text-pink-700 dark:bg-pink-900/20 dark:text-pink-300';
+      case 'feed':
+        return 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300';
       case 'integration_event':
         return 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/20 dark:text-indigo-300';
       case 'workflow_complete':

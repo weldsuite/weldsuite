@@ -40,11 +40,12 @@ An empty canvas shows **Choose a trigger**. Pick one:
 | **Entity Event** | A record is created, updated or deleted (a contact, lead, deal, ticket, order, task, …) |
 | **Schedule** | A recurring schedule fires, or once at a date and time |
 | **Workflow Complete** | Another workflow finishes (shown as **After another workflow** in the trigger panel) |
+| **RSS or Atom feed** | A status page, changelog or news feed has a new or changed item |
 | **Webhook** | An external system sends an HTTP request to the workflow's URL |
 
 Fill in the trigger's settings in the side panel. [Triggers](/weldconnect/triggers) explains each one.
 
-{% figure src="/images/help/weldconnect-choose-trigger.png" alt="Empty workflow editor showing Choose a trigger with Entity Event, Schedule, After another workflow and Webhook tiles" caption="A new workflow starts with Choose a trigger; the checklist on the right shows the trigger still needs setting up." /%}
+{% figure src="/images/help/weldconnect-choose-trigger.png" alt="Empty workflow editor showing Choose a trigger with Entity Event, Schedule, After another workflow, Webhook and RSS or Atom feed tiles" caption="A new workflow starts with Choose a trigger; the checklist on the right shows the trigger still needs setting up." /%}
 
 ---
 
@@ -95,7 +96,7 @@ Use it in any field as `{{variables.api_key}}`.
 
 1. Click **Save**.
 2. Click **Test**. The **Test this workflow** dialog opens.
-3. For an Entity Event trigger, edit the sample record the steps receive (as JSON).
+3. For an Entity Event trigger, edit the sample record the steps receive (as JSON). A feed trigger is tested with the newest item in the feed.
 4. Click **Run test**.
 
 {% callout type="warning" title="A test is a real run" %}

@@ -538,6 +538,7 @@ pub mod whiteboards;
 pub mod workflow_error_logs;
 pub mod workflow_execution_steps;
 pub mod workflow_executions;
+pub mod workflow_feeds;
 pub mod workflow_integrations;
 pub mod workflow_schedules;
 pub mod workflow_templates;
@@ -1168,6 +1169,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<workflow_error_logs::Entity>(&workflow_error_logs::DDL),
         crate::snapshot::table::<workflow_execution_steps::Entity>(&workflow_execution_steps::DDL),
         crate::snapshot::table::<workflow_executions::Entity>(&workflow_executions::DDL),
+        crate::snapshot::table::<workflow_feeds::Entity>(&workflow_feeds::DDL),
         crate::snapshot::table::<workflow_integrations::Entity>(&workflow_integrations::DDL),
         crate::snapshot::table::<workflow_schedules::Entity>(&workflow_schedules::DDL),
         crate::snapshot::table::<workflow_templates::Entity>(&workflow_templates::DDL),
@@ -2032,6 +2034,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
             json(Box::pin(workflow_execution_steps::Entity::find().all(db)).await?)
         }
         "workflow_executions" => json(Box::pin(workflow_executions::Entity::find().all(db)).await?),
+        "workflow_feeds" => json(Box::pin(workflow_feeds::Entity::find().all(db)).await?),
         "workflow_integrations" => {
             json(Box::pin(workflow_integrations::Entity::find().all(db)).await?)
         }

@@ -373,7 +373,8 @@ ingress host, at the server), with conformance suites named `integrations: …`:
   `/integration-webhook/twilio/:id` and `/github/:id` (the connection's own secret), each
   matching active workflow's trigger dispatched to `EXECUTE_WORKFLOW` (WeldConnect's
   `connect.execute-workflow` job); and `weldsuite cron workflow-polls`, the Google Sheets,
-  Gmail, Google Calendar and Airtable poll triggers, where Global keeps the D1
+  Gmail, Google Calendar and Airtable poll triggers and the RSS and Atom feed triggers
+  (`workflow_feeds`, what each feed's last check saw), where Global keeps the D1
   `tenant_work_index` (kind `workflow_poll`) and these editions the master
   `workspace_due_index` of the same kind, marked when a workflow with a poll trigger is
   saved active (Global's one-time seed of every workspace has no equivalent). Parity of the

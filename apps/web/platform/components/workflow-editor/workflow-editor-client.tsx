@@ -73,6 +73,7 @@ import {
   Briefcase,
   Move,
   Activity,
+  Rss,
 } from 'lucide-react';
 import { ScrollArea } from '@weldsuite/ui/components/scroll-area';
 import { EditorPanelHeader, EditorSidePanel } from '@weldsuite/ui/components/editor-side-panel';
@@ -112,7 +113,9 @@ import { deriveWebhookStatus } from '@/app/weldconnect/webhooks/webhook-utils';
 import { TriggerEmptyState } from './components/trigger-empty-state';
 import { RunsPanel } from './components/runs-panel';
 import { TestRunDialog, type TestRunRequest } from './components/test-run-dialog';
+import { FeedTriggerFields } from './components/feed-trigger-fields';
 import { isValidCronExpression, nextCronRun } from './lib/cron';
+import { parseFeedUrl, readFeedSettings } from './lib/feed-settings';
 import { findUnknownVariables, getStepFormatIssues, isInsideLoop, isNestedWaitingStep } from './lib/step-issues';
 import { TriggerRecordFieldsProvider } from './lib/editor-field-context';
 import { withActionDefaults } from './lib/action-defaults';
@@ -402,7 +405,9 @@ type TriggerWarning =
   | 'invalidCron'
   | 'missingExecuteAt'
   | 'missingSourceWorkflow'
-  | 'missingIntegrationEvent';
+  | 'missingIntegrationEvent'
+  | 'missingFeedUrl'
+  | 'invalidFeedUrl';
 
 type TriggerWarningCheck = (trigger: TriggerBag) => TriggerWarning | null;
 
@@ -436,12 +441,19 @@ function getIntegrationEventWarning(trigger: TriggerBag): TriggerWarning | null 
   return provider && event ? null : 'missingIntegrationEvent';
 }
 
+function getFeedWarning(trigger: TriggerBag): TriggerWarning | null {
+  const { feedUrl } = readFeedSettings(trigger);
+  if (!feedUrl.trim()) return 'missingFeedUrl';
+  return parseFeedUrl(feedUrl) ? null : 'invalidFeedUrl';
+}
+
 // Trigger types without an entry (api, manual, unknown) never warn.
 const TRIGGER_WARNING_CHECKS = new Map<string, TriggerWarningCheck>([
   ['entity_event', getEntityEventWarning],
   ['schedule', getScheduleWarning],
   ['workflow_complete', getWorkflowCompleteWarning],
   ['integration_event', getIntegrationEventWarning],
+  ['feed', getFeedWarning],
 ]);
 
 function getTriggerWarning(trigger: TriggerBag | null | undefined, triggerType: string): TriggerWarning | null {
@@ -537,6 +549,7 @@ const TRIGGER_TYPE_META: Record<string, { icon: LucideIcon; color: string }> = {
   integration_event: { icon: Plug, color: 'bg-indigo-500' },
   schedule: { icon: Calendar, color: 'bg-blue-500' },
   workflow_complete: { icon: GitMerge, color: 'bg-orange-500' },
+  feed: { icon: Rss, color: 'bg-amber-500' },
   webhook: { icon: Webhook, color: 'bg-pink-500' },
   manual: { icon: MousePointerClick, color: 'bg-gray-500' },
   api: { icon: Code, color: 'bg-teal-500' },
@@ -546,6 +559,7 @@ const TRIGGER_TYPE_IDS = [
   'integration_event',
   'schedule',
   'workflow_complete',
+  'feed',
   'webhook',
   'manual',
   'api',
@@ -1812,7 +1826,8 @@ function TriggerHint({ text }: Readonly<{ text: string }>) {
 
 interface TriggerPanelProps {
   module: EditorModule;
-  hasTrigger: boolean;
+  /** The trigger being edited, unsaved changes included. */
+  trigger: WorkflowTriggerBag | undefined;
   warning: TriggerWarning | null;
   filteredTriggerTypes: TriggerTypeOption[];
   groupedEntityEvents: Array<{ category: string; entities: EntityEvent[] }>;
@@ -1834,6 +1849,7 @@ interface TriggerPanelProps {
 
 /** The per-type settings shown under the trigger type list. */
 function TriggerTypeDetails({
+  trigger,
   filteredEntityEvents,
   groupedEntityEvents,
   integrationTriggers,
@@ -1845,7 +1861,7 @@ function TriggerTypeDetails({
   oneTimeScheduleAllowed,
   form,
   applyTriggerData,
-}: Readonly<Omit<TriggerPanelProps, 'module' | 'hasTrigger' | 'warning' | 'filteredTriggerTypes' | 'initialTriggerData' | 'onClose'>>) {
+}: Readonly<Omit<TriggerPanelProps, 'module' | 'warning' | 'filteredTriggerTypes' | 'initialTriggerData' | 'onClose'>>) {
   const { t } = useI18n();
   const tec = t.weldconnect.workflowEditorClient;
   const tcd = t.weldconnect.triggerConfigDialog;
@@ -1873,6 +1889,14 @@ function TriggerTypeDetails({
       return <IntegrationEventFields form={form} integrationTriggers={integrationTriggers} applyTriggerData={applyTriggerData} />;
     case 'workflow_complete':
       return <WorkflowCompleteFields form={form} workflowsForChaining={workflowsForChaining} applyTriggerData={applyTriggerData} />;
+    case 'feed':
+      return (
+        <FeedTriggerFields
+          workflowId={workflowId}
+          trigger={trigger}
+          onChange={(settings) => applyTriggerData({ type: 'feed', ...settings })}
+        />
+      );
     case 'webhook':
       return <WebhookFields webhookData={webhookData} workflowId={workflowId} workflowStatus={workflowStatus} form={form} />;
     case 'manual':
@@ -1886,7 +1910,6 @@ function TriggerTypeDetails({
 
 function TriggerPanel({
   module,
-  hasTrigger,
   warning,
   filteredTriggerTypes,
   initialTriggerData,
@@ -1895,7 +1918,7 @@ function TriggerPanel({
 }: Readonly<TriggerPanelProps>) {
   const { t } = useI18n();
   const tec = t.weldconnect.workflowEditorClient;
-  const { form, applyTriggerData } = detailProps;
+  const { trigger, form, applyTriggerData } = detailProps;
 
   const handleSelectType = (typeId: string) => {
     form.setTriggerType(typeId);
@@ -1905,7 +1928,7 @@ function TriggerPanel({
 
   return (
     <>
-      <PanelHeader title={hasTrigger ? tec.triggerPanel.editTrigger : tec.triggerPanel.addTrigger} onClose={onClose} />
+      <PanelHeader title={trigger ? tec.triggerPanel.editTrigger : tec.triggerPanel.addTrigger} onClose={onClose} />
       {warning && (
         <div className="mx-3 mt-3 p-2.5 rounded-lg bg-amber-50 dark:bg-muted border border-amber-200 dark:border-border">
           <div className="flex items-center gap-2 text-amber-700 dark:text-muted-foreground">
@@ -2088,6 +2111,8 @@ function useNodeSummaryLabels(): NodeSummaryLabels {
         afterSucceeds: summary.afterSucceeds,
         afterFails: summary.afterFails,
         afterFinishes: summary.afterFinishes,
+        feedNew: summary.feedNew,
+        feedAll: summary.feedAll,
       },
     };
   }, [t]);
@@ -4243,7 +4268,7 @@ export function WorkflowEditorClient({
       return (
         <TriggerPanel
           module={module}
-          hasTrigger={workflow.triggers.length > 0}
+          trigger={workflow.triggers[0]}
           warning={getTriggerWarning(workflow.triggers?.[0], triggerType)}
           filteredTriggerTypes={filteredTriggerTypes}
           groupedEntityEvents={groupedEntityEvents}

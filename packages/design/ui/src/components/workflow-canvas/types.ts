@@ -15,7 +15,8 @@ export type TriggerCategory =
   | 'webhook'
   | 'manual'
   | 'api'
-  | 'workflow_complete';
+  | 'workflow_complete'
+  | 'feed';
 
 /**
  * What a Send Email step shows on the canvas, where it is drawn as a small

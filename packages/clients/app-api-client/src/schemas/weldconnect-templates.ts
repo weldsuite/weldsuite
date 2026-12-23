@@ -158,7 +158,8 @@ export type BuiltInTemplateKey =
   | 'weldmergeReleaseShipped'
   | 'weldmergeKnownExploited'
   | 'alertToTicket'
-  | 'formResponseToChat';
+  | 'formResponseToChat'
+  | 'supplierChanges';
 
 /** One template's strings in one language (`@weldsuite/i18n/locales/<locale>/weldconnect-templates`). */
 export interface BuiltInTemplateStrings {
@@ -688,6 +689,101 @@ export const BUILT_IN_WORKFLOW_TEMPLATES: readonly BuiltInTemplateDefinition[] =
         },
       ]),
     }),
+  },
+  {
+    // A supplier's status page or changelog. A changed item (a status page adds "resolved" to the item it is about)
+    // is only passed on: it had its task the first time.
+    id: 'builtin_supplier_changes',
+    key: 'supplierChanges',
+    category: 'operations',
+    icon: 'Rss',
+    setup: [
+      { triggerId: MAIN_TRIGGER, field: 'feedUrl' },
+      { stepId: 'step_update', field: 'channelId' },
+      { stepId: 'step_task', field: 'projectId' },
+      { stepId: 'step_announce', field: 'channelId' },
+      { stepId: 'step_inform', field: 'channelId' },
+    ],
+    build: ({ steps, text }) => {
+      const values = {
+        feed: '{{trigger.feedTitle}}',
+        title: '{{trigger.title}}',
+        text: '{{trigger.text}}',
+        link: '{{trigger.link}}',
+        category: '{{steps.step_classify.category}}',
+        summary: '{{steps.step_summary.text}}',
+        task: '{{steps.step_task.url}}',
+        action: at(text, 'action'),
+      };
+      return {
+        triggers: [{ id: MAIN_TRIGGER, type: 'feed', isEnabled: true, feedUrl: '', feedItems: 'new_and_updated' }],
+        steps: ordered([
+          {
+            id: 'step_changed',
+            type: 'condition',
+            name: at(steps, 'changed'),
+            config: { field: '{{trigger.change}}', operator: 'eq', value: 'updated' },
+          },
+          {
+            id: 'step_update',
+            type: 'post_chat_message',
+            name: at(steps, 'update'),
+            parentBranchId: 'step_changed_if',
+            config: { channelId: '', message: fillPlaceholders(at(text, 'updateMessage'), values) },
+          },
+          {
+            id: 'step_classify',
+            type: 'ai_classify',
+            name: at(steps, 'classify'),
+            parentBranchId: 'step_changed_if_not',
+            config: {
+              text: fillPlaceholders(at(text, 'classifyText'), values),
+              categories: [at(text, 'action'), at(text, 'outage'), at(text, 'information')],
+            },
+          },
+          {
+            id: 'step_check',
+            type: 'condition',
+            name: at(steps, 'check'),
+            parentBranchId: 'step_changed_if_not',
+            config: { field: values.category, operator: 'eq', value: at(text, 'action') },
+          },
+          {
+            id: 'step_summary',
+            type: 'ai_generate',
+            name: at(steps, 'summary'),
+            parentBranchId: 'step_check_if',
+            config: { prompt: fillPlaceholders(at(text, 'summaryPrompt'), values) },
+          },
+          {
+            id: 'step_task',
+            type: 'create_task',
+            name: at(steps, 'task'),
+            parentBranchId: 'step_check_if',
+            config: {
+              projectId: '',
+              title: fillPlaceholders(at(text, 'taskTitle'), values),
+              description: fillPlaceholders(at(text, 'taskDescription'), values),
+              priority: 'high',
+            },
+          },
+          {
+            id: 'step_announce',
+            type: 'post_chat_message',
+            name: at(steps, 'announce'),
+            parentBranchId: 'step_check_if',
+            config: { channelId: '', message: fillPlaceholders(at(text, 'actionMessage'), values) },
+          },
+          {
+            id: 'step_inform',
+            type: 'post_chat_message',
+            name: at(steps, 'inform'),
+            parentBranchId: 'step_check_if_not',
+            config: { channelId: '', message: fillPlaceholders(at(text, 'informMessage'), values) },
+          },
+        ]),
+      };
+    },
   },
 ];
 

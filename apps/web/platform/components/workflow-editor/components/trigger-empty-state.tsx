@@ -1,5 +1,5 @@
 
-import { Zap, Clock, Globe, MousePointerClick, GitMerge, Plug, Code } from 'lucide-react';
+import { Zap, Clock, Globe, MousePointerClick, GitMerge, Plug, Code, Rss } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ type TriggerType =
   | 'schedule'
   | 'workflow_complete'
   | 'webhook'
+  | 'feed'
   | 'manual'
   | 'api';
 
@@ -117,6 +118,16 @@ export function TriggerEmptyState({ onSelectType, allowedTypes }: Readonly<Trigg
               onClick={() => onSelectType('webhook')}
               iconClassName="text-emerald-600 dark:text-emerald-400"
               iconBgClassName="bg-emerald-100 dark:bg-emerald-900/30"
+            />
+          )}
+          {show('feed') && (
+            <TriggerTile
+              icon={Rss}
+              title={tes.feed}
+              description={tes.feedDesc}
+              onClick={() => onSelectType('feed')}
+              iconClassName="text-amber-600 dark:text-amber-400"
+              iconBgClassName="bg-amber-100 dark:bg-amber-900/30"
             />
           )}
           {show('manual') && (
