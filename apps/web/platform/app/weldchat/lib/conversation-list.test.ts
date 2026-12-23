@@ -142,6 +142,20 @@ describe('filterConversations', () => {
     ]);
   });
 
+  it('hides a record chat the user archived for themselves, and keeps it for who did not', () => {
+    const chats = build({
+      recordChats: [
+        recordChat({ id: 'rc_mine', isArchived: false, isArchivedForMe: true }),
+        recordChat({ id: 'rc_open', isArchived: false, isArchivedForMe: false }),
+      ],
+    });
+    expect(chats.map((entry) => [entry.id, entry.isArchived]).sort()).toEqual([
+      ['rc_mine', true],
+      ['rc_open', false],
+    ]);
+    expect(ids(filterConversations(chats, 'all', '', undefined, { hideArchived: true }))).toEqual(['rc_open']);
+  });
+
   it('counts unread conversations, muted ones left out', () => {
     expect(countUnreadConversations(entries)).toBe(2);
   });

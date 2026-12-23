@@ -655,6 +655,7 @@ export const sweep = {
       undo: 'Deshacer',
       unfollow: 'Dejar de seguir',
       unfollowFailed: 'No se pudo dejar de seguir este chat',
+      archiveFailed: 'No se pudo archivar este chat',
     },
     relativeTime: {
       daysAgo: 'hace {count} d',

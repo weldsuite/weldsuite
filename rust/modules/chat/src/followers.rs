@@ -8,6 +8,7 @@ use sea_orm::sea_query::{Asterisk, Expr, Func, OnConflict};
 use sea_orm::{
     ColumnTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect, QueryTrait, RelationDef,
 };
+use serde_json::Value;
 use weldsuite_chat_domain::entity::{self, can_access_entity};
 use weldsuite_chat_domain::{Can, Realtime};
 use weldsuite_db::{PgPool, orm, utc_now};
@@ -165,6 +166,49 @@ pub(crate) async fn set_followed_channels_muted(
         .exec(&db)
         .await?;
     Ok(channel_ids)
+}
+
+/// The key in a record chat's `metadata` that lists who archived it for
+/// themselves (a DM's pins are kept the same way, in `pinnedBy`).
+const ARCHIVED_BY: &str = "archivedBy";
+
+/// Whether the user archived this record chat (a `chat_channels` row as JSON)
+/// for themselves.
+pub(crate) fn is_archived_for(channel: &Value, user_id: &str) -> bool {
+    channel["metadata"][ARCHIVED_BY]
+        .as_array()
+        .is_some_and(|users| users.iter().any(|user| user.as_str() == Some(user_id)))
+}
+
+/// Archives or unarchives a record chat for one user. The channel's own
+/// `is_archived`, which stops everyone from posting, stays as it is. One
+/// statement, so two people archiving at once don't undo each other.
+pub(crate) async fn set_archived_for(
+    db: &PgPool,
+    channel_id: &str,
+    user_id: &str,
+    archived: bool,
+) -> Result<(), DbErr> {
+    let metadata = "case when jsonb_typeof(metadata) = 'object' then metadata else '{}'::jsonb end";
+    let others = format!("coalesce(metadata -> '{ARCHIVED_BY}', '[]'::jsonb) - $1::text");
+    let list = if archived {
+        format!("({others}) || to_jsonb($1::text)")
+    } else {
+        others
+    };
+    chat_channels::Entity::update_many()
+        .col_expr(
+            chat_channels::Column::Metadata,
+            Expr::cust_with_values(
+                format!("jsonb_set({metadata}, '{{{ARCHIVED_BY}}}', {list})"),
+                [user_id],
+            ),
+        )
+        .filter(chat_channels::Column::Id.eq(channel_id))
+        .filter(chat_channels::Column::Type.eq("entity"))
+        .exec(&orm(db))
+        .await?;
+    Ok(())
 }
 
 /// `defaultFollowersWhoMayOpen`: of the record's default followers (the

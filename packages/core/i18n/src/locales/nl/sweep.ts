@@ -656,7 +656,8 @@ export const sweep = {
       },
       "undo": "Ongedaan maken",
       "unfollow": "Niet meer volgen",
-      "unfollowFailed": "Kon deze chat niet ontvolgen"
+      "unfollowFailed": "Kon deze chat niet ontvolgen",
+      "archiveFailed": "Kon deze chat niet archiveren"
     },
     "relativeTime": {
       "daysAgo": "{count}d geleden",
