@@ -30,13 +30,14 @@ run() {
 # Whether all that failed in a result bundle is the simulator's hang. No bundle,
 # or one without failures (the build failed), is not.
 only_hung() {
-  xcrun xcresulttool get test-results summary --path "$1" \
+  local bundle=$1
+  xcrun xcresulttool get test-results summary --path "$bundle" \
     | jq -e --arg hung "$HUNG" '(.testFailures // []) | length > 0 and all(.failureText == $hung)' >/dev/null
 }
 
 status=0
 run "$results/$name.xcresult" "$@" || status=$?
-if [ "$status" -eq 0 ]; then exit 0; fi
+if [[ "$status" -eq 0 ]]; then exit 0; fi
 if ! only_hung "$results/$name.xcresult"; then exit "$status"; fi
 
 echo "::warning title=iOS simulator hung::$name: the simulator never started a test bundle; running the tests again."
