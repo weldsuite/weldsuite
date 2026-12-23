@@ -128,6 +128,16 @@ function buildSignatureBlock(signature: Pick<MailSignature, 'id' | 'content'>): 
   return block;
 }
 
+/** The signature block's own markup, or null when the editor has none. */
+export function signatureBlockHtml(editor: HTMLElement): string | null {
+  return editor.querySelector(SIGNATURE_SELECTOR)?.outerHTML ?? null;
+}
+
+/** Whether `html` (from `signatureBlockHtml`) is the block this version of the signature makes. */
+export function isSignatureBlockOf(html: string, signature: Pick<MailSignature, 'id' | 'content'>): boolean {
+  return buildSignatureBlock(signature).outerHTML === html;
+}
+
 const isBlankEditor = (editor: HTMLElement) =>
   !editor.textContent?.trim() && !editor.querySelector('img, li, hr, table');
 
@@ -143,6 +153,8 @@ export function applySignature(
   const existing = editor.querySelector(SIGNATURE_SELECTOR);
   if (!signature) {
     existing?.remove();
+    // Truly empty again, so the placeholder shows.
+    if (existing && isBlankEditor(editor)) editor.innerHTML = '';
     return;
   }
   const block = buildSignatureBlock(signature);
