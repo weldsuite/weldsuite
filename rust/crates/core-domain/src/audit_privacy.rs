@@ -35,8 +35,8 @@ use crate::drive_access::{
 /// settings.
 const DRIVE_ENTITIES: [&str; 6] = ["file", "folder", "doc", "sheet", "presentation", "board"];
 
-/// Is an entry of this entity type about a Drive item?
-fn is_drive_entity(entity_type: &str) -> bool {
+/// Is an entry, or an event, of this entity type about a Drive item?
+pub fn is_drive_entity(entity_type: &str) -> bool {
     !entity_type.ends_with("_settings")
         && DRIVE_ENTITIES.iter().any(|entity| {
             entity_type

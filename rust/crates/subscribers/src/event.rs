@@ -10,8 +10,8 @@ use std::fmt;
 
 use serde::Deserialize;
 use serde::de::{Deserializer, MapAccess, Visitor};
-use serde_json::Value;
 use serde_json::value::RawValue;
+use serde_json::{Map, Value};
 
 /// One entity event off the hub.
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -60,6 +60,19 @@ impl HubEvent {
             .as_ref()
             .and_then(|raw| serde_json::from_str(raw.get()).ok())
             .unwrap_or(Value::Null)
+    }
+
+    /// `event.data` with nothing but its ids (`id`, `folderId`, …): what may
+    /// be told about a Drive item of private people, whose name is its
+    /// maker's alone (`weldsuite_core_domain::audit_privacy`).
+    pub fn data_ids(&self) -> Value {
+        let Value::Object(mut map) = self.data_value() else {
+            return Value::Object(Map::new());
+        };
+        map.retain(|key, value| {
+            (key == "id" || key.ends_with("Id")) && (value.is_string() || value.is_null())
+        });
+        Value::Object(map)
     }
 
     /// `JSON.stringify(event.data ?? {})`, keys as published.
