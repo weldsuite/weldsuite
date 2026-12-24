@@ -20,7 +20,7 @@ use crate::drive_access::{
     ancestor_folder_ids, effective_file_access, effective_folder_access, effective_general_access,
     file_role, folder_role,
 };
-use crate::files::{js, timestamptz_of};
+use crate::files::{file_js, js, timestamptz_of};
 
 impl DriveFolderRef {
     /// Build from a `folders` row as Drizzle returns it.
@@ -467,7 +467,7 @@ pub async fn list_shared_with_user(
         .all(&db)
         .await?
         .into_iter()
-        .map(|row| Ok(row.share.item(js(row.item)?)))
+        .map(|row| Ok(row.share.item(file_js(row.item)?)))
         .collect::<Result<Vec<_>, DbErr>>()?;
     let folders = ShareOf::columns(folders::Entity::find())
         .join(

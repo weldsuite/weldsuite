@@ -29,6 +29,24 @@ pub(crate) fn js<M: serde::Serialize>(model: M) -> Result<Value, DbErr> {
     serde_json::to_value(model).map_err(|error| DbErr::Json(error.to_string()))
 }
 
+/// A `files` row as the API shows it ([`with_exact_size`]).
+pub(crate) fn file_js(model: files_table::Model) -> Result<Value, DbErr> {
+    js(model).map(with_exact_size)
+}
+
+/// `row` with its exact size as `fileSize`: the `integer` column of that name
+/// stops at 2 GiB, and `size_bytes` holds what doesn't fit. Which column it
+/// came from is the database's business, so `sizeBytes` itself goes.
+pub fn with_exact_size(mut row: Value) -> Value {
+    if let Value::Object(fields) = &mut row
+        && let Some(size) = fields.remove("sizeBytes")
+        && !size.is_null()
+    {
+        fields.insert("fileSize".to_owned(), size);
+    }
+    row
+}
+
 /// `$n::timestamptz` of a `toISOString()` the route wrote. A text Postgres
 /// can't read is the failed cast (the route's 500).
 pub(crate) fn timestamptz_of(iso: &str) -> Result<OffsetDateTime, DbErr> {
@@ -116,7 +134,7 @@ async fn file_row(db: &DatabaseConnection, condition: Condition) -> Result<Optio
         .filter(condition)
         .one(db)
         .await?
-        .map(js)
+        .map(file_js)
         .transpose()
 }
 
@@ -171,7 +189,7 @@ pub async fn list_files(db: &PgPool, params: &ListFiles<'_>) -> Result<Vec<Value
         .all(&orm(db))
         .await?
         .into_iter()
-        .map(js)
+        .map(file_js)
         .collect()
 }
 
@@ -201,10 +219,10 @@ fn truthy(value: Option<&String>) -> Option<&str> {
     value.map(String::as_str).filter(|v| !v.is_empty())
 }
 
-/// `file_size` as the `integer` column takes it: Postgres refuses a size
-/// outside its range.
-fn file_size(size: i64) -> Result<i32, DbErr> {
-    i32::try_from(size).map_err(|_| DbErr::Custom("integer out of range".to_owned()))
+/// `size` as the `file_size` column holds it: at most its largest value, next
+/// to the exact `size_bytes`.
+pub fn capped_file_size(size: i64) -> i32 {
+    i32::try_from(size).unwrap_or(if size < 0 { 0 } else { i32::MAX })
 }
 
 /// Insert a file under a name free in its folder (`createFile`).
@@ -224,7 +242,8 @@ pub async fn create_file(db: &PgPool, file: &NewFile, now: &str) -> Result<Value
                 .to_owned(),
         )),
         mime_type: Set(file.mime_type.clone()),
-        file_size: Set(file_size(file.file_size)?),
+        file_size: Set(capped_file_size(file.file_size)),
+        size_bytes: Set(Some(file.file_size)),
         file_type: Set(truthy(file.file_type.as_ref()).unwrap_or("file").to_owned()),
         storage_path: Set(file.storage_path.clone()),
         file_key: Set(text(file.file_key.as_ref())),
@@ -392,8 +411,9 @@ pub async fn touch_file_size(
     files_table::Entity::update_many()
         .col_expr(
             files_table::Column::FileSize,
-            Expr::value(self::file_size(file_size)?),
+            Expr::value(capped_file_size(file_size)),
         )
+        .col_expr(files_table::Column::SizeBytes, Expr::value(file_size))
         .col_expr(
             files_table::Column::UpdatedAt,
             Expr::value(timestamp_of(now)?),
@@ -920,6 +940,20 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn sizes_past_two_gigabytes() {
+        assert_eq!(capped_file_size(5), 5);
+        assert_eq!(capped_file_size(3_000_000_000), i32::MAX);
+        let shown = |row| with_exact_size(row)["fileSize"].clone();
+        assert_eq!(
+            shown(json!({ "fileSize": i32::MAX, "sizeBytes": 3_000_000_000_u64 })),
+            json!(3_000_000_000_u64)
+        );
+        // A row from before large files.
+        let old = with_exact_size(json!({ "fileSize": 7, "sizeBytes": null }));
+        assert_eq!(old, json!({ "fileSize": 7 }));
+    }
 
     #[test]
     fn descriptions_and_keys() {

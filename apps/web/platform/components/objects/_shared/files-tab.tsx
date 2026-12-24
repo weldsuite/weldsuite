@@ -131,6 +131,7 @@ export function FilesTab({ entityId, entityKind }: Readonly<FilesTabProps>) {
         name: item.name,
         url: row?.url ?? null,
         source: row?.source ?? 'drive',
+        fileSize: row?.fileSize ?? null,
       });
     },
     [filesById],

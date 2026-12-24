@@ -61,8 +61,8 @@ import {
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
 import { DriveFolderCard } from './drive-folder-card';
-import { useAllFiles, useDriveFile, useDriveFiles, useDriveFolders, useAllDriveFolders, useStarDriveFile, useUpdateDriveFile, useDeleteDriveFile, useMoveDriveFile, useCreateDriveFile, useCreateDriveFolder, useUpdateDriveFolder, useDeleteDriveFolder, useDriveTrash, useRestoreDriveFile, useRestoreDriveFolder, usePermanentDeleteDriveFile, usePermanentDeleteDriveFolder, useEmptyDriveTrash, useSharedWithMe } from '@/hooks/queries/use-drive-queries';
-import { useFileUpload } from '@/hooks/use-file-upload';
+import { useAllFiles, useDriveFile, useDriveFiles, useDriveFolders, useAllDriveFolders, useStarDriveFile, useUpdateDriveFile, useDeleteDriveFile, useMoveDriveFile, useCreateDriveFolder, useUpdateDriveFolder, useDeleteDriveFolder, useDriveTrash, useRestoreDriveFile, useRestoreDriveFolder, usePermanentDeleteDriveFile, usePermanentDeleteDriveFolder, useEmptyDriveTrash, useSharedWithMe } from '@/hooks/queries/use-drive-queries';
+import { useDriveUpload } from './use-drive-upload';
 import { toast } from 'sonner';
 import type { UnifiedFile, DriveFolder } from '@/lib/api/domains/welddrive';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type ActiveFilter, type SortState } from '@/components/entity-list';
@@ -720,8 +720,6 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   // Page-level drag-and-drop
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const dragCounter = useRef(0);
-  const createFileMutation = useCreateDriveFile();
-  const { uploadFile } = useFileUpload({ folder: 'drive' });
 
   const handlePageDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -743,54 +741,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     e.preventDefault();
   }, []);
 
-  const guessFileType = (mimeType: string) => {
-    if (mimeType.startsWith('image/')) return 'image';
-    if (mimeType.startsWith('video/')) return 'video';
-    if (mimeType.startsWith('audio/')) return 'audio';
-    if (mimeType === 'application/pdf') return 'pdf';
-    if (mimeType.includes('spreadsheet') || mimeType.includes('excel') || mimeType.includes('csv')) return 'spreadsheet';
-    if (mimeType.includes('presentation') || mimeType.includes('powerpoint')) return 'presentation';
-    if (mimeType.includes('document') || mimeType.includes('word')) return 'document';
-    if (mimeType.includes('zip') || mimeType.includes('rar') || mimeType.includes('tar')) return 'archive';
-    return 'file';
-  };
-
-  const uploadFiles = useCallback(async (files: File[]) => {
-    if (files.length === 0) return;
-
-    // One toast for the batch: "Uploading…" turns into the result once done.
-    const toastId = toast.loading(countLabel(files.length, t.welddrive.toasts.uploadingOne, t.welddrive.toasts.uploadingMany));
-    let uploaded = 0;
-
-    for (const file of files) {
-      try {
-        const result = await uploadFile(file);
-        if (!result) {
-          toast.error(t.welddrive.toasts.uploadFailed.replace('{name}', file.name));
-        } else {
-          await createFileMutation.mutateAsync({
-            fileName: result.fileName || file.name,
-            originalName: file.name,
-            mimeType: result.mimeType || file.type,
-            fileSize: result.fileSize || file.size,
-            fileType: guessFileType(file.type),
-            storagePath: result.fileKey || '',
-            fileKey: result.fileKey,
-            url: result.url,
-            folderId: currentFolderId || undefined,
-          });
-          uploaded++;
-        }
-      } catch {
-        toast.error(t.welddrive.toasts.uploadFailed.replace('{name}', file.name));
-      }
-    }
-    if (uploaded > 0) {
-      toast.success(countLabel(uploaded, t.welddrive.toasts.uploadedOne, t.welddrive.toasts.uploadedMany), { id: toastId });
-    } else {
-      toast.dismiss(toastId);
-    }
-  }, [uploadFile, createFileMutation, currentFolderId, t]);
+  const uploadFiles = useDriveUpload(currentFolderId);
 
   const handleUploadClick = useCallback(() => {
     fileInputRef.current?.click();

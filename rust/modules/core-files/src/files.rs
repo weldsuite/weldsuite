@@ -11,7 +11,7 @@
 use axum::body::Bytes;
 use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
-use http::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_LENGTH, CONTENT_TYPE};
+use http::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE};
 use http::{HeaderMap, HeaderValue, StatusCode};
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
@@ -32,8 +32,8 @@ use weldsuite_core_domain::files::{
     self as files_db, Change, FileUpdate, ListFiles, MovedFile, NewFile, UpdatedFile,
 };
 use weldsuite_events::iso_timestamp;
-use weldsuite_kit::ApiError;
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
+use weldsuite_kit::{ApiError, object_response, requested_range};
 use weldsuite_ports::{JobRequest, PutOptions};
 
 use crate::notify::{Shared, notify_shared};
@@ -726,6 +726,7 @@ pub(crate) async fn content(
     caller: Caller,
     Path(id): Path<String>,
     RawQuery(query): RawQuery,
+    request_headers: HeaderMap,
 ) -> Response {
     let wants_download = query_param(query.as_deref(), "download").as_deref() == Some("1");
     answer(
@@ -744,8 +745,10 @@ pub(crate) async fn content(
             if !caller.owns_key(key) {
                 return Err(not_found("File content", &id));
             }
+            let (range, if_range) = requested_range(&request_headers);
+            let public = stores.public.as_deref();
             let Some(object) =
-                weldsuite_ports::get_stored(&*stores.private, stores.public.as_deref(), key)
+                weldsuite_ports::open_stored(&*stores.private, public, key, range, if_range)
                     .await?
             else {
                 return Err(not_found("File content", &id));
@@ -759,11 +762,9 @@ pub(crate) async fn content(
                     .filter(|m| !m.is_empty()))
                 .unwrap_or("application/octet-stream");
             let (content_type, attachment) = resolve_stored_content(declared);
-            let size = object.bytes.len();
-            let mut response = (StatusCode::OK, object.bytes).into_response();
+            let mut response = object_response(object);
             let headers = response.headers_mut();
             headers.insert(CONTENT_TYPE, header(&content_type));
-            headers.insert(CONTENT_LENGTH, HeaderValue::from(size));
             headers.insert(CACHE_CONTROL, HeaderValue::from_static("private, no-cache"));
             headers.insert(
                 http::header::X_CONTENT_TYPE_OPTIONS,

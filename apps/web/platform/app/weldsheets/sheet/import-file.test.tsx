@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SHEET_IMPORT_MAX_BYTES } from '@weldsuite/app-api-client/schemas/sheets';
@@ -44,23 +44,6 @@ vi.mock('@/app/welddrive/components/drive-file-picker-dialog', () => ({
     </div>
   ),
 }));
-
-beforeAll(() => {
-  // Browsers read a picked file with Blob.arrayBuffer(); jsdom's Blob has no such method.
-  if (!('arrayBuffer' in Blob.prototype)) {
-    Object.defineProperty(Blob.prototype, 'arrayBuffer', {
-      configurable: true,
-      value(this: Blob) {
-        return new Promise<ArrayBuffer>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as ArrayBuffer);
-          reader.onerror = () => reject(reader.error);
-          reader.readAsArrayBuffer(this);
-        });
-      },
-    });
-  }
-});
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -4,10 +4,17 @@
 //!
 //! A create-only put sends `If-None-Match: *` (conditional writes: AWS S3,
 //! MinIO, Ceph RGW and RustFS honour it; a store that ignores it overwrites).
+//!
+//! Large files go up in parts (`multipart`) and come back as a stream
+//! ([`FileStore::open`]), so neither is held in memory whole. What does read
+//! an object whole can be capped ([`S3FileStore::with_read_limit`]).
+
+mod multipart;
 
 use std::collections::BTreeMap;
 use std::time::Duration;
 
+use futures_util::{StreamExt, stream};
 use reqwest::header::{
     CONTENT_DISPOSITION, CONTENT_LENGTH, CONTENT_RANGE, CONTENT_TYPE, ETAG, HeaderMap, RANGE,
 };
@@ -15,8 +22,8 @@ use reqwest::{Client, Method, StatusCode, Url};
 use rusty_s3::actions::{DeleteObjectsResponse, ListObjectsV2, ObjectIdentifier};
 use rusty_s3::{Bucket, Credentials, S3Action, UrlStyle};
 use weldsuite_ports::{
-    ByteRange, FileStore, ListedObject, ObjectInfo, PortError, PutOptions, RangedObject, Stored,
-    StoredObject, is_safe_key, unsafe_key,
+    ByteRange, ByteStream, FileStore, ListedObject, MultipartStore, ObjectInfo, OpenedObject,
+    PortError, PutOptions, RangedObject, Stored, StoredObject, is_safe_key, unsafe_key,
 };
 
 /// How long a signed request stays valid. Each one is sent at once; the margin
@@ -25,6 +32,15 @@ const SIGNED_FOR: Duration = Duration::from_mins(5);
 
 /// S3 accepts at most this many keys in one `DeleteObjects`.
 const DELETE_BATCH: usize = 1000;
+
+/// How long a streamed read may take in all: a large file on a slow
+/// connection. The client's own timeout covers whole requests, so it would cut
+/// a long download short.
+const STREAM_TIMEOUT: Duration = Duration::from_hours(24);
+
+/// How long the store may take to start answering a streamed read, and how
+/// long it may pause in one.
+const STALL_TIMEOUT: Duration = Duration::from_mins(1);
 
 const META_PREFIX: &str = "x-amz-meta-";
 
@@ -59,6 +75,7 @@ pub struct S3FileStore {
     client: Client,
     bucket: Bucket,
     credentials: Credentials,
+    read_limit: Option<u64>,
 }
 
 impl S3FileStore {
@@ -84,7 +101,35 @@ impl S3FileStore {
                 options.access_key_id.clone(),
                 options.secret_access_key.clone(),
             ),
+            read_limit: None,
         })
+    }
+
+    /// Refuse to read more than `bytes` into memory at once ([`FileStore::get`]
+    /// and [`FileStore::get_range`]): a server that holds a few large files
+    /// whole runs out of memory. [`FileStore::open`] streams, and has no limit.
+    #[must_use]
+    pub fn with_read_limit(mut self, bytes: u64) -> Self {
+        self.read_limit = Some(bytes);
+        self
+    }
+
+    /// The body, unless it is over the read limit.
+    async fn read_whole(
+        &self,
+        key: &str,
+        response: reqwest::Response,
+    ) -> Result<Vec<u8>, PortError> {
+        if let Some(limit) = self.read_limit
+            && let Some(length) = response.content_length()
+            && length > limit
+        {
+            return Err(PortError::backend(format!(
+                "S3 get {key}: {length} bytes are too many to read whole (at most {limit})"
+            )));
+        }
+        let bytes = response.bytes().await.map_err(PortError::backend)?;
+        Ok(bytes.to_vec())
     }
 
     pub fn bucket_name(&self) -> &str {
@@ -164,6 +209,38 @@ fn header_map(pairs: impl Iterator<Item = (String, String)>) -> Result<HeaderMap
     Ok(headers)
 }
 
+/// The headers an object is stored with, `create_only` aside.
+fn object_headers(options: &PutOptions) -> Vec<(String, String)> {
+    let mut headers = Vec::new();
+    if let Some(content_type) = &options.content_type {
+        headers.push(("content-type".to_owned(), content_type.clone()));
+    }
+    if let Some(disposition) = &options.content_disposition {
+        headers.push(("content-disposition".to_owned(), disposition.clone()));
+    }
+    for (name, value) in &options.metadata {
+        headers.push((
+            format!("{META_PREFIX}{}", name.to_ascii_lowercase()),
+            value.clone(),
+        ));
+    }
+    headers
+}
+
+/// The body as it arrives; a store that stops sending ends it with an error.
+fn body_stream(response: reqwest::Response) -> ByteStream {
+    let chunks = Box::pin(response.bytes_stream());
+    Box::pin(stream::unfold(Some(chunks), |chunks| async move {
+        let mut chunks = chunks?;
+        match tokio::time::timeout(STALL_TIMEOUT, chunks.next()).await {
+            Ok(None) => None,
+            Ok(Some(Ok(bytes))) => Some((Ok(bytes), Some(chunks))),
+            Ok(Some(Err(error))) => Some((Err(PortError::backend(error)), None)),
+            Err(_) => Some((Err(PortError::backend("the object store stalled")), None)),
+        }
+    }))
+}
+
 /// What the response headers say about the object.
 fn info_of(headers: &HeaderMap, size: Option<u64>) -> ObjectInfo {
     let text = |value: &reqwest::header::HeaderValue| value.to_str().ok().map(str::to_owned);
@@ -221,21 +298,9 @@ impl FileStore for S3FileStore {
     ) -> Result<Option<Stored>, PortError> {
         Self::check(key)?;
         let mut action = self.bucket.put_object(Some(&self.credentials), key);
-        let mut signed = Vec::new();
-        if let Some(content_type) = &options.content_type {
-            signed.push(("content-type".to_owned(), content_type.clone()));
-        }
-        if let Some(disposition) = &options.content_disposition {
-            signed.push(("content-disposition".to_owned(), disposition.clone()));
-        }
+        let mut signed = object_headers(options);
         if options.create_only {
             signed.push(("if-none-match".to_owned(), "*".to_owned()));
-        }
-        for (name, value) in &options.metadata {
-            signed.push((
-                format!("{META_PREFIX}{}", name.to_ascii_lowercase()),
-                value.clone(),
-            ));
         }
         for (name, value) in &signed {
             action.headers_mut().insert(name.clone(), value.clone());
@@ -278,7 +343,7 @@ impl FileStore for S3FileStore {
             StatusCode::NOT_FOUND => Ok(None),
             StatusCode::PARTIAL_CONTENT => {
                 let headers = response.headers().clone();
-                let bytes = response.bytes().await.map_err(PortError::backend)?.to_vec();
+                let bytes = self.read_whole(key, response).await?;
                 let Some((offset, length, size)) = content_range(&headers) else {
                     return Err(PortError::backend(format!(
                         "S3 get {key}: a 206 without a Content-Range"
@@ -293,7 +358,7 @@ impl FileStore for S3FileStore {
             // The store ignored the range: cut it here.
             StatusCode::OK => {
                 let headers = response.headers().clone();
-                let bytes = response.bytes().await.map_err(PortError::backend)?.to_vec();
+                let bytes = self.read_whole(key, response).await?;
                 let size = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
                 let object = StoredObject {
                     info: info_of(&headers, Some(size)),
@@ -313,6 +378,57 @@ impl FileStore for S3FileStore {
         }
     }
 
+    async fn open(
+        &self,
+        key: &str,
+        range: Option<ByteRange>,
+    ) -> Result<Option<OpenedObject>, PortError> {
+        Self::check(key)?;
+        let mut range = range;
+        loop {
+            let url = self
+                .bucket
+                .get_object(Some(&self.credentials), key)
+                .sign(SIGNED_FOR);
+            let mut request = self.client.get(url).timeout(STREAM_TIMEOUT);
+            if let Some(range) = range {
+                request = request.header(RANGE, range.header());
+            }
+            let response = tokio::time::timeout(STALL_TIMEOUT, request.send())
+                .await
+                .map_err(|_| PortError::backend(format!("S3 get {key}: no answer")))?
+                .map_err(PortError::backend)?;
+            let (size, served) = match response.status() {
+                StatusCode::NOT_FOUND => return Ok(None),
+                // Past the end: the whole object, as `get_range` does.
+                StatusCode::RANGE_NOT_SATISFIABLE if range.is_some() => {
+                    range = None;
+                    continue;
+                }
+                StatusCode::PARTIAL_CONTENT => {
+                    let Some((offset, length, size)) = content_range(response.headers()) else {
+                        return Err(PortError::backend(format!(
+                            "S3 get {key}: a 206 without a Content-Range"
+                        )));
+                    };
+                    (Some(size), Some((offset, length)))
+                }
+                // Without a range, or the store ignored it: all of it.
+                status if status.is_success() => (None, None),
+                _ => return Err(Self::refused(response, &format!("get {key}")).await),
+            };
+            return Ok(Some(OpenedObject {
+                info: info_of(response.headers(), size),
+                range: served,
+                bytes: body_stream(response),
+            }));
+        }
+    }
+
+    fn multipart(&self, _key: &str) -> Option<&dyn MultipartStore> {
+        Some(self)
+    }
+
     async fn get(&self, key: &str) -> Result<Option<StoredObject>, PortError> {
         Self::check(key)?;
         let url = self
@@ -324,7 +440,7 @@ impl FileStore for S3FileStore {
             StatusCode::NOT_FOUND => Ok(None),
             status if status.is_success() => {
                 let headers = response.headers().clone();
-                let bytes = response.bytes().await.map_err(PortError::backend)?.to_vec();
+                let bytes = self.read_whole(key, response).await?;
                 let size = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
                 Ok(Some(StoredObject {
                     info: info_of(&headers, Some(size)),

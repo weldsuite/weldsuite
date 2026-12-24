@@ -35,6 +35,7 @@ import type { UnifiedFile } from '@/lib/api/domains/welddrive';
 import { useI18n } from '@/lib/i18n/provider';
 import { getTranslations } from '@/lib/i18n';
 import { getLocale } from '@weldsuite/i18n';
+import type { SignedObjectUrls } from '@weldsuite/core-api-client/schemas/storage';
 import { WELDSHEET_MIME_TYPE, sheetFileLocaleSchema } from '@weldsuite/app-api-client/schemas/sheets';
 import { WELDBOARD_MIME_TYPE } from '@weldsuite/app-api-client/schemas/boards';
 import { isImportable } from '@/app/weldsheets/files';
@@ -70,6 +71,34 @@ export async function fetchDriveFileContent(id: string, signal?: AbortSignal): P
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     signal,
   });
+}
+
+/** From here on the browser saves a download itself: a blob would hold the whole file in memory first. */
+const DIRECT_DOWNLOAD_FROM_BYTES = 50 * 1024 * 1024;
+/** Long enough to pause a download and go on with it. */
+const DIRECT_DOWNLOAD_TTL_SECONDS = 24 * 60 * 60;
+
+/**
+ * A link that saves a private file under its name, without a session: the
+ * browser downloads it by itself, and can pause it or go on after a lost
+ * connection. Null when the file isn't in the private store.
+ */
+async function directDownloadUrl(url: string, name: string): Promise<string | null> {
+  if (!isPrivateStorageUrl(url)) return null;
+  const token = await getAuthToken();
+  const res = await fetch(apiUrl('/api/storage/sign'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
+    body: JSON.stringify({ files: [url], ttlSeconds: DIRECT_DOWNLOAD_TTL_SECONDS }),
+  });
+  if (!res.ok) return null;
+  const { data } = (await res.json()) as { data: SignedObjectUrls };
+  const signed = data[url];
+  if (!signed) return null;
+  const link = new URL(signed.url, globalThis.location.href);
+  link.searchParams.set('download', '1');
+  link.searchParams.set('name', name);
+  return link.href;
 }
 
 /** An Excel or CSV file in WeldDrive, which WeldSheets can make a spreadsheet of. */
@@ -141,11 +170,13 @@ async function downloadSpreadsheet(sheetId: string, name: string): Promise<void>
  *   • returns a clear 404 when the R2 object hasn't been written yet
  *     (a freshly-created doc that's never been edited+saved)
  *
+ * A large one goes straight to disk through a signed link instead.
+ *
  * Other sources (mail attachments, voip recordings, etc.) keep their direct
  * URLs because they live in different tables / buckets.
  */
 export async function downloadFile(
-  file: Pick<UnifiedFile, 'id' | 'name' | 'url' | 'source'> & Partial<Pick<UnifiedFile, 'mimeType' | 'navigateTo'>>,
+  file: Pick<UnifiedFile, 'id' | 'name' | 'url' | 'source'> & Partial<Pick<UnifiedFile, 'mimeType' | 'navigateTo' | 'fileSize'>>,
 ): Promise<void> {
   const t = getTranslations('welddrive');
   const sheetId = weldsheetIdOf(file);
@@ -154,6 +185,13 @@ export async function downloadFile(
   if (boardId) return downloadBoard(boardId, file.name);
   if (file.source === 'drive') {
     try {
+      if (file.url && (file.fileSize ?? 0) > DIRECT_DOWNLOAD_FROM_BYTES) {
+        const link = await directDownloadUrl(file.url, file.name);
+        if (link) {
+          triggerAnchorDownload(link, file.name, false);
+          return;
+        }
+      }
       const token = await getAuthToken();
       const res = await fetch(apiUrl(`/api/files/${file.id}/content?download=1`), {
         headers: token ? { Authorization: `Bearer ${token}` } : {},

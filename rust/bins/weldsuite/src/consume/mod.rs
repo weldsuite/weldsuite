@@ -339,11 +339,13 @@ fn books_ocr_handler(
         .build()
         .ok()
         .and_then(|client| {
-            let private =
-                weldsuite_adapters_oss::S3FileStore::new(&files.private, client.clone()).ok()?;
-            let public = files.public().and_then(|options| {
-                weldsuite_adapters_oss::S3FileStore::new(&options, client).ok()
-            });
+            let open = |options: &weldsuite_adapters_oss::S3Options| {
+                weldsuite_adapters_oss::S3FileStore::new(options, client.clone())
+                    .ok()
+                    .map(|store| store.with_read_limit(crate::infra::WHOLE_READ_LIMIT))
+            };
+            let private = open(&files.private)?;
+            let public = files.public().and_then(|options| open(&options));
             Some(weldsuite_ports::FileStores {
                 private: Arc::new(private) as Arc<dyn DynFileStore>,
                 public: public.map(|store| Arc::new(store) as Arc<dyn DynFileStore>),
