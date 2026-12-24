@@ -1309,11 +1309,38 @@ async fn start_deletion_window(
     Ok(deletion)
 }
 
+/// A private person's workspace no longer needs a paid plan: it has Free to
+/// go to. Clears the trial paywall with it; a deletion someone asked for stays.
+async fn release_from_paid_plan(
+    tx: &impl ConnectionTrait,
+    workspace_id: &str,
+) -> Result<(), DbErr> {
+    use workspaces::Column as W;
+    workspaces::Entity::update_many()
+        .col_expr(W::PaidPlanRequired, Expr::value(false))
+        .col_expr(W::TrialExpiredAt, Expr::null())
+        .col_expr(
+            W::ScheduledDeletionAt,
+            Expr::case(W::DeletionRequestedBy.is_null(), Expr::null())
+                .finally(Expr::col(W::ScheduledDeletionAt))
+                .into(),
+        )
+        .filter(W::Id.eq(workspace_id))
+        .exec(tx)
+        .await?;
+    Ok(())
+}
+
 /// The subscription ended (cancelled at the period end, or past due beyond
 /// the grace period): Global's `applySubscriptionEnded`. A
 /// `paid_plan_required` workspace gets the 30-day window before deletion,
 /// and its billing owners an email with the date (`trial::mail_deletion`);
 /// any other goes to Free, its seats to 0 and its cap to Free's.
+///
+/// A private person's workspace always goes to their free plan
+/// (`Plan::personal_free`), after a trial too: nothing is deleted or locked,
+/// and every member stays. The plan's own limits do the rest: over its
+/// members nobody new can join, over its storage nothing can be added.
 pub async fn end_subscription(
     state: &BillingState,
     master: &PgPool,
@@ -1332,7 +1359,7 @@ pub async fn end_subscription(
     account::end(&OrmConn::new(&mut tx), workspace_id).await?;
     // Unbilled from here on: WeldReach's inboxes pause until a paid plan.
     crate::addons::pause_inboxes(&OrmConn::new(&mut tx), workspace_id).await?;
-    if workspace.paid_plan_required {
+    if workspace.ends_in_deletion() {
         if !workspace.is_active {
             tx.commit().await?;
             return Ok(Ended::SkippedInactive);
@@ -1342,7 +1369,12 @@ pub async fn end_subscription(
         crate::trial::mail_deletion(state, &workspace, deletion, workspace.is_trialing()).await;
         return Ok(Ended::GracePeriod);
     }
-    let free = Plan::free(master).await?;
+    let free = if workspace.is_personal() {
+        release_from_paid_plan(&OrmConn::new(&mut tx), workspace_id).await?;
+        Plan::personal_free(master).await?
+    } else {
+        Plan::free(master).await?
+    };
     workspaces::Entity::update_many()
         .col_expr(
             workspaces::Column::PlanId,

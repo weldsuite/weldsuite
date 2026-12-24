@@ -919,6 +919,8 @@ export const settings = {
       totalPerYearExclVat: 'Al año, sin IVA',
       vatFromDetails: 'Según tus datos de facturación',
       optional: 'Opcional',
+      fieldName: 'Nombre',
+      nameRequired: 'Introduce tu nombre',
       fieldEmail: 'Correo de facturación',
       fieldAddress: 'Dirección',
       fieldAddressLine2: 'Línea 2 de la dirección',

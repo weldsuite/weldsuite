@@ -18,6 +18,11 @@ export const SEAT_PRICE_CURRENCY = 'EUR';
 /** Subscription states the renewal job charges (core-billing `RUNNING_STATUSES`). */
 const RUNNING_STATUSES = new Set(['active', 'trialing', 'past_due']);
 
+/** The free plans, for work and for private people: never charged, never sold. */
+export function isFreeSlug(slug: string): boolean {
+  return slug === 'free' || slug === 'personal-free';
+}
+
 type PricedPlan = Pick<PlanOption, 'slug' | 'priceMonthly' | 'priceYearly' | 'currency'>;
 
 /** "25.00" → 2500; anything unreadable → 0, as the Rust billing reads an unpriced plan. */
@@ -33,7 +38,7 @@ function decimalCents(text: string | null | undefined): number {
  * plan has none.
  */
 export function listSeatPrice(plan: PricedPlan | null | undefined, cycle: string | null | undefined): number | null {
-  if (!plan || plan.slug === 'free' || plan.currency.toUpperCase() !== SEAT_PRICE_CURRENCY) return null;
+  if (!plan || isFreeSlug(plan.slug) || plan.currency.toUpperCase() !== SEAT_PRICE_CURRENCY) return null;
   const monthly = decimalCents(plan.priceMonthly);
   const amount = cycle === 'yearly' ? decimalCents(plan.priceYearly) || monthly * 12 : monthly;
   return amount > 0 ? amount : null;

@@ -50,12 +50,15 @@ pub struct PlanTerms {
 }
 
 impl PlanTerms {
-    /// Reads them from `plans.features`.
+    /// Reads them from `plans.features`: next to `limits`, or in it.
     pub fn from_features(features: Option<&Value>) -> Self {
         let stated = |key: &str| {
-            features
-                .and_then(|features| features.get(key))
-                .filter(|value| !value.is_null())
+            let features = features?;
+            [Some(features), features.get("limits")]
+                .into_iter()
+                .flatten()
+                .filter_map(|holder| holder.get(key))
+                .find(|value| !value.is_null())
         };
         let flag = |key: &str| {
             stated(key).is_some_and(|value| {
@@ -84,10 +87,10 @@ impl PlanTerms {
     }
 }
 
-/// Whose plans a workspace is offered: those of the plan it is on
-/// (`on_plan`), else what the workspace itself `stated`, else business.
-pub fn workspace_audience(on_plan: Option<Audience>, stated: Option<Audience>) -> Audience {
-    on_plan.or(stated).unwrap_or_default()
+/// Whose plans a workspace is offered: what the workspace itself `stated`,
+/// else those of the plan it is on (`on_plan`), else business.
+pub fn workspace_audience(stated: Option<Audience>, on_plan: Option<Audience>) -> Audience {
+    stated.or(on_plan).unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -95,6 +98,14 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn the_settings_may_stand_in_the_limits() {
+        let features = json!({ "limits": { "flatPrice": true, "audience": "personal" } });
+        let terms = PlanTerms::from_features(Some(&features));
+        assert!(terms.flat_price && !terms.price_includes_vat);
+        assert_eq!(terms.audience, Audience::Personal);
+    }
 
     #[test]
     fn a_plan_that_states_nothing_is_a_business_plan_per_seat_before_vat() {
@@ -136,9 +147,9 @@ mod tests {
     fn the_plan_a_workspace_is_on_decides_its_audience() {
         use Audience::{Business, Personal};
         assert_eq!(workspace_audience(None, None), Business);
-        assert_eq!(workspace_audience(None, Some(Personal)), Personal);
-        assert_eq!(workspace_audience(Some(Business), Some(Personal)), Business);
         assert_eq!(workspace_audience(Some(Personal), None), Personal);
+        assert_eq!(workspace_audience(Some(Personal), Some(Business)), Personal);
+        assert_eq!(workspace_audience(None, Some(Personal)), Personal);
         for audience in [Business, Personal] {
             assert_eq!(Audience::parse(audience.as_str()), Some(audience));
         }

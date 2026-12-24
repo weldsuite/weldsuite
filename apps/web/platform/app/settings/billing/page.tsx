@@ -58,6 +58,7 @@ import { useCreditCheckoutReturn, type BillingCheckoutReturnStrings } from './cr
 import { MollieBillingNotices } from '@/components/billing/mollie-billing-notices';
 import { ManageSeatsAction } from '@/components/billing/manage-seats';
 import { hasRunningPlan } from '@/components/settings/plan-pricing';
+import { isFreeSlug } from '@/components/settings/plan-features';
 import { useInvoiceLinkClick } from '@/hooks/use-invoice-document';
 import { CreditsWalletSettings } from './credits-wallet-settings';
 import { UsageMetersSection } from './usage-meters-section';
@@ -403,7 +404,7 @@ function describePlanStatus(
   }
   if (subscription?.status === 'active' && !subscription?.cancelAtPeriodEnd) {
     if (renewalDate) return ts.renews.replace('{date}', renewalDate);
-    return subscription.planSlug === 'free' ? ts.freePlanNoRenewal : '';
+    return isFreeSlug(subscription.planSlug) ? ts.freePlanNoRenewal : '';
   }
   if (subscription?.cancelAtPeriodEnd) {
     return renewalDate ? ts.cancels.replace('{date}', renewalDate) : ts.canceling;

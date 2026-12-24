@@ -67,8 +67,6 @@ export interface BillingSubscriptionResponse extends BillingMollieFields {
   flatPrice?: boolean;
   /** Whether `pricePerCycle` includes VAT. Absent from an older server. */
   priceIncludesVat?: boolean;
-  /** Whom the workspace's plan is for. Absent from an older server. */
-  audience?: 'business' | 'personal';
   purchasedSeats: number;
   usedSeats: number;
   currentPeriodStart: string | null;
@@ -95,6 +93,8 @@ export interface BillingSubscriptionResponse extends BillingMollieFields {
    * starts. Absent from an older server.
    */
   trialAvailable?: boolean;
+  /** `personal` for a private person's workspace, null for work. Absent from an older server. */
+  audience?: string | null;
   /** Length of the trial in days (14). Absent from an older server. */
   trialDays?: number;
   /** When the trial ends and the first charge happens while `status === 'trialing'`, else null. */

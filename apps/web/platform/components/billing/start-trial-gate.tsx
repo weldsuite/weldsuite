@@ -301,7 +301,12 @@ function ChooseTrialScreen({
   const startTrial = useStartTrial();
   const saveDetails = useUpdateWorkspaceSettings();
   const workspaceName = useOrganization().organization?.name ?? '';
-  const userEmail = useUser().user?.primaryEmailAddress?.emailAddress ?? '';
+  const { user } = useUser();
+  const userEmail = user?.primaryEmailAddress?.emailAddress ?? '';
+  // A private person's invoice is in their own name, whatever the workspace is called.
+  const isPersonal = subscription.audience === 'personal';
+  const ownName = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
+  const billedName = (isPersonal && ownName) || workspaceName;
   const { data: settingsData } = useWorkspaceSettings();
   // Keyed on the values, not the settings object: an equal copy must not reset the form below.
   const savedKey = JSON.stringify(
@@ -313,12 +318,12 @@ function ChooseTrialScreen({
     () => ({
       ...savedDetails,
       email: savedDetails.email || userEmail,
-      company: savedDetails.company || workspaceName,
+      company: savedDetails.company || billedName,
     }),
-    [savedDetails, userEmail, workspaceName],
+    [savedDetails, userEmail, billedName],
   );
   const detailsForm = useForm<BillingDetails>({
-    resolver: zodResolver(getBillingDetailsSchema({ t, format })),
+    resolver: zodResolver(getBillingDetailsSchema({ t, format }, isPersonal)),
     defaultValues: startingDetails,
   });
   // The settings arrive after the first render: take them until the person types.
@@ -381,7 +386,7 @@ function ChooseTrialScreen({
     const missing = apiErrorDetails<{ missing?: string[] }>(err)?.missing ?? [];
     const v = t.settings.generalSettings.validation;
     const fields: Partial<Record<string, [keyof BillingDetails, string]>> = {
-      legalName: ['company', v.companyNameRequired],
+      legalName: ['company', isPersonal ? ts.nameRequired : v.companyNameRequired],
       addressLine1: ['addressLine1', v.addressRequired],
       postalCode: ['postalCode', v.postalCodeRequired],
       city: ['city', v.cityRequired],
@@ -521,6 +526,7 @@ function ChooseTrialScreen({
                     <BillingDetailsFields
                       form={detailsForm}
                       optionalLabel={ts.optional}
+                      personal={isPersonal}
                       labels={{
                         email: ts.fieldEmail,
                         addressLine1: ts.fieldAddress,

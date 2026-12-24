@@ -946,6 +946,8 @@ export const settings = {
         totalPerYearExclVat: 'Per year, excl. VAT',
         vatFromDetails: 'From your billing details',
         optional: 'Optional',
+        fieldName: 'Name',
+        nameRequired: 'Enter your name',
         fieldEmail: 'Billing email',
         fieldAddress: 'Address',
         fieldAddressLine2: 'Address line 2',

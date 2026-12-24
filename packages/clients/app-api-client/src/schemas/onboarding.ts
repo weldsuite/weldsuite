@@ -8,6 +8,7 @@ import { z } from 'zod';
 //   GET  /status            has the active workspace completed onboarding?
 //   GET  /database-status   tenant DB provisioning progress (poll target)
 //   GET  /user-info         Clerk user basics + the active workspace's name
+//   GET  /sign-up-options   what private people can sign up for
 //   GET  /available-apps    the published app catalog (static fallback)
 //   POST /profile, /role    Clerk user name and metadata
 //   POST /workspace         the first workspace (workspace worker)
@@ -68,6 +69,21 @@ export const onboardingUserInfoSchema = z.object({
   organization: z.object({ id: z.string(), name: z.string() }).nullable(),
 });
 
+/**
+ * GET /sign-up-options: `personal` is null until a plan for private people is
+ * on sale; then sign-up asks "For work" or "For myself". A null list is every app.
+ */
+export const onboardingSignUpOptionsSchema = z.object({
+  personal: z
+    .object({
+      /** The apps at least one of their plans includes. */
+      apps: z.array(z.string()).nullable(),
+      /** The apps every one of their plans includes. */
+      defaultApps: z.array(z.string()).nullable(),
+    })
+    .nullable(),
+});
+
 /** An item of the static catalog GET /available-apps falls back to. */
 export const onboardingFallbackAppSchema = z
   .object({
@@ -121,6 +137,7 @@ export const onboardingCompleteResultSchema = z.object({
 export type OnboardingStatus = z.infer<typeof onboardingStatusSchema>;
 export type OnboardingDatabaseStatus = z.infer<typeof onboardingDatabaseStatusSchema>;
 export type OnboardingUserInfo = z.infer<typeof onboardingUserInfoSchema>;
+export type OnboardingSignUpOptions = z.infer<typeof onboardingSignUpOptionsSchema>;
 export type OnboardingAvailableApp = z.infer<typeof onboardingAvailableAppSchema>;
 export type OnboardingWorkspaceCreated = z.infer<typeof onboardingWorkspaceCreatedSchema>;
 export type OnboardingInvitationsResult = z.infer<typeof onboardingInvitationsResultSchema>;

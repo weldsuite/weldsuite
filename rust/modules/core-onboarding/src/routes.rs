@@ -18,14 +18,15 @@ use serde::Serialize;
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::{StoreAppStep, app_store};
-use weldsuite_db::{PgPool, orm};
+use weldsuite_core_domain::plan_limits::FREE_SLUGS;
+use weldsuite_db::{PgPool, orm, plan_stated_apps};
 use weldsuite_kit::validation::{Issues, Presence, Text, js_trim, json_body};
 use weldsuite_kit::{ApiError, Created, Data};
 use weldsuite_ports::{
     Identity, IdentityError, IdentityResult, NewInvitation, UserChanges, UserProfile, with_identity,
 };
 use weldsuite_schema::master::enums::MembershipStatus;
-use weldsuite_schema::master::{user_workspaces, workspaces};
+use weldsuite_schema::master::{plans, user_workspaces, workspaces};
 use weldsuite_schema::tenant::{user_app_assignments, workspace_installed_apps};
 
 use crate::caller::OnboardingCaller;
@@ -47,6 +48,7 @@ pub(crate) fn router() -> Router<OnboardingState> {
         .route("/database-status", get(database_status))
         .route("/user-info", get(user_info))
         .route("/country", get(country))
+        .route("/sign-up-options", get(sign_up_options))
         .route("/available-apps", get(available_apps))
         .route("/profile", post(profile))
         .route("/workspace", post(workspace))
@@ -542,6 +544,90 @@ async fn country(
     }
     let country = detected_country(&headers, state.geoip.as_deref(), state.trusted_proxies);
     ok(json!({ "country": country }))
+}
+
+// ── GET /sign-up-options ────────────────────────────────────────────────────
+
+/// What sign-up offers private people: the apps of the plans on sale to them.
+#[derive(Debug, Serialize, PartialEq, Eq)]
+struct PersonalOffer {
+    /// The apps at least one of the plans includes; `None` is every app.
+    apps: Option<Vec<String>>,
+    /// Those every one of the plans includes, to start with.
+    #[serde(rename = "defaultApps")]
+    default_apps: Option<Vec<String>>,
+}
+
+/// The offer of `rows` (`features` of the paid plans on sale); `None` while
+/// no plan for private people is on sale.
+fn personal_offer(rows: &[Value]) -> Option<PersonalOffer> {
+    let stated: Vec<Option<Vec<String>>> = rows
+        .iter()
+        .filter(|features| features["audience"] == "personal")
+        .map(plan_stated_apps)
+        .collect();
+    if stated.is_empty() {
+        return None;
+    }
+    // A plan that lists no apps includes them all.
+    let lists: Vec<&Vec<String>> = stated.iter().flatten().collect();
+    let mut any: Vec<String> = Vec::new();
+    for app in lists.iter().copied().flatten() {
+        if !any.contains(app) {
+            any.push(app.clone());
+        }
+    }
+    let every = any
+        .iter()
+        .filter(|app| lists.iter().all(|list| list.contains(app)))
+        .cloned()
+        .collect();
+    Some(PersonalOffer {
+        apps: (lists.len() == stated.len()).then_some(any),
+        default_apps: (!lists.is_empty()).then_some(every),
+    })
+}
+
+/// What private people can sign up for: nothing where a workspace doesn't
+/// start with a trial (plans aren't sold here), or until a plan of theirs is
+/// on sale. Their free plan doesn't count: nothing starts on it yet.
+async fn load_personal_offer(
+    master: &PgPool,
+    service: Option<&Arc<WorkspaceService>>,
+) -> Result<Option<PersonalOffer>, DbErr> {
+    if !service.is_some_and(|service| service.requires_a_trial()) {
+        return Ok(None);
+    }
+    let rows: Vec<Option<Value>> = plans::Entity::find()
+        .select_only()
+        .column(plans::Column::Features)
+        .filter(plans::Column::IsActive.eq(true))
+        .filter(plans::Column::DeletedAt.is_null())
+        .filter(plans::Column::Slug.is_not_in(FREE_SLUGS))
+        .into_tuple()
+        .all(&orm(master))
+        .await?;
+    let rows: Vec<Value> = rows.into_iter().flatten().collect();
+    Ok(personal_offer(&rows))
+}
+
+/// `{ personal }`: whether sign-up asks "For work" or "For myself", and the
+/// apps to offer then; `null` leaves the question out.
+async fn sign_up_options(
+    State(state): State<OnboardingState>,
+    caller: OnboardingCaller,
+) -> Response {
+    if caller.user_id.is_none() {
+        return not_authenticated();
+    }
+    let master = caller.master(&state);
+    match load_personal_offer(&master, state.workspace_service.as_ref()).await {
+        Ok(personal) => ok(json!({ "personal": personal })),
+        Err(error) => {
+            tracing::error!(%error, "onboarding: error reading the sign-up options");
+            ApiError::internal().into_response()
+        }
+    }
 }
 
 // ── GET /user-info ──────────────────────────────────────────────────────────
@@ -1103,6 +1189,17 @@ async fn complete(
     let Some(service) = state.workspace_service.clone() else {
         return no_workspace_service();
     };
+    let personal = data.get("audience").and_then(Value::as_str) == Some("personal");
+    if personal {
+        match load_personal_offer(&caller.master(&state), Some(&service)).await {
+            Ok(Some(_)) => {}
+            Ok(None) => {
+                return ApiError::bad_request("Plans for private use are not available yet.")
+                    .into_response();
+            }
+            Err(error) => return failed(&error),
+        }
+    }
     let user = match user_basics(identity.as_ref(), &user_id).await {
         Ok(user) => user,
         Err(error) => return failed(&error),
@@ -1127,10 +1224,24 @@ async fn complete(
         ("selectedApps", "selectedApps"),
         ("productUpdates", "productUpdates"),
         ("role", "role"),
+        ("audience", "audience"),
     ] {
         if let Some(value) = data.get(from) {
             request.insert(to.to_owned(), value.clone());
         }
+    }
+    // A private person has no organization to name: the workspace is theirs.
+    if personal
+        && data
+            .get("organizationName")
+            .and_then(Value::as_str)
+            .is_none_or(|typed| js_trim(typed).is_empty())
+    {
+        let own = [name.clone(), user.full_name(), user.email.clone()]
+            .into_iter()
+            .find(|name| !name.is_empty())
+            .unwrap_or_default();
+        request.insert("workspaceName".to_owned(), json!(own));
     }
     request.insert(
         "initialMember".to_owned(),
@@ -1352,5 +1463,38 @@ mod tests {
         assert!(!truthy(Some(&json!(0))));
         assert!(!truthy(None));
         assert_eq!(js_text(&json!(5)), "5");
+    }
+
+    #[test]
+    fn sign_up_offers_private_people_the_apps_of_their_plans() {
+        let plan = |audience: &str, apps: &[&str]| json!({ "audience": audience, "limits": { "apps": apps } });
+        // Only plans for work, as today: the question isn't asked.
+        assert_eq!(personal_offer(&[]), None);
+        assert_eq!(
+            personal_offer(&[json!({}), json!({ "limits": { "apps": ["weldcrm"] } })]),
+            None
+        );
+        // Every app of a plan of theirs, starting with those in all of them.
+        let offer = personal_offer(&[
+            json!({ "limits": { "apps": ["weldcrm"] } }),
+            plan("personal", &["weldmail", "weldsheets"]),
+            plan("personal", &["weldmail", "weldsheets", "weldchat"]),
+        ])
+        .expect("on sale");
+        assert_eq!(
+            serde_json::to_value(offer).expect("json"),
+            json!({
+                "apps": ["weldmail", "weldsheets", "weldchat"],
+                "defaultApps": ["weldmail", "weldsheets"],
+            })
+        );
+        // A plan that lists none has every app.
+        let offer = personal_offer(&[
+            json!({ "audience": "personal" }),
+            plan("personal", &["weldmail"]),
+        ])
+        .expect("on sale");
+        assert_eq!(offer.apps, None);
+        assert_eq!(offer.default_apps, Some(vec!["weldmail".to_owned()]));
     }
 }

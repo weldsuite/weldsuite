@@ -47,6 +47,7 @@ import {
   annualSavingPercent,
   annualSavingSummary,
   fillTemplate,
+  isFreeSlug,
   offeredPlans,
   planCardFeatures,
   planGridLineLeft,
@@ -597,7 +598,7 @@ const hasNoPublicPrice = (plan: Billing.BillingPlan) =>
 // Free is no longer offered (ADR BILL-020) and POST /billing/checkout rejects
 // it, so it is only ever shown as the current plan of a workspace still on it
 // (`offeredPlans`), never as a target.
-const isFreePlan = (plan: Billing.BillingPlan) => plan.slug === 'free';
+const isFreePlan = (plan: Billing.BillingPlan) => isFreeSlug(plan.slug);
 
 const isPlanCurrent = (currentApiPlan: Billing.BillingPlan | undefined, plan: Billing.BillingPlan) => {
   return currentApiPlan?.id === plan.id;

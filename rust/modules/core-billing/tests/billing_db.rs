@@ -20,9 +20,7 @@
 //! the plan's charge (ADR CALL-014): charged when bought and invoiced once
 //! delivered, refunded when they can't be ordered, billed on each anchor and,
 //! when credits stop paying them, between anchors, and pulled back when the
-//! plan ends unpaid. And the personal plans: one price including VAT for up
-//! to six people, sold to private people only, from trial to upgrade, next to
-//! business plans that bill as they always did.
+//! plan ends unpaid.
 
 #![allow(
     clippy::disallowed_methods,
@@ -60,6 +58,9 @@ use weldsuite_ports::{
 const WS: &str = "ws_billingdb1";
 const ORG: &str = "org_billingdb1";
 const PLAN: &str = "plan_billingdb_business";
+/// Family, and the free plan of private people.
+const FAMILY: &str = "plan_billingdb_family";
+const PERSONAL_FREE: &str = "plan_billingdb_pfree";
 const FREE: &str = "plan_billingdb_free";
 const MOVED: &str = "ws_billingdb2";
 
@@ -2513,15 +2514,159 @@ async fn phone_numbers_renew_with_the_plan_and_stop_with_it() {
     reset(&master, &tenant).await;
 }
 
-const PERSONAL: &str = "plan_billingdb_personal";
-const FAMILY: &str = "plan_billingdb_family";
+/// A family's plan, and the free plan of private people, which isn't on sale.
+async fn seed_personal_plans(master: &PgPool) {
+    exec(
+        master,
+        "insert into plans (id, name, slug, price_monthly, price_yearly, currency, max_users,
+             monthly_credits, sort_order, is_active)
+         values ($1, 'Family', 'billingdb-family', 24, 240, 'EUR', 6, 300, 13, true)
+         on conflict (id) do nothing",
+        &[FAMILY],
+    )
+    .await;
+    exec(
+        master,
+        "insert into plans (id, name, slug, price_monthly, price_yearly, currency, max_users,
+             monthly_credits, sort_order, is_active)
+         values ($1, 'Free', 'personal-free', 0, 0, 'EUR', 1, 0, 10, false)
+         on conflict do nothing",
+        &[PERSONAL_FREE],
+    )
+    .await;
+}
+
+/// A family's workspace on `status` of the Family plan, with three members.
+async fn seed_family(master: &PgPool, status: &'static str) {
+    seed_personal_plans(master).await;
+    exec(
+        master,
+        "insert into workspaces (id, clerk_org_id, name, slug, plan_id, purchased_seats,
+             subscription_status, subscription_cycle, subscription_current_period_start,
+             subscription_current_period_end, is_active, paid_plan_required, audience)
+         values ($1, $2, 'Billing DB', 'billing-db-test', $3, 3, $4, 'monthly',
+                 '2026-12-10 09:00:00', '2026-12-24 09:00:00', true, true, 'personal')",
+        &[WS, ORG, FAMILY, status],
+    )
+    .await;
+    for (id, user) in [
+        ("uw_billingdbf1", "user_billingdbf1"),
+        ("uw_billingdbf2", "user_billingdbf2"),
+        ("uw_billingdbf3", "user_billingdbf3"),
+    ] {
+        exec(
+            master,
+            "insert into users (id, email) values ($1, $1 || '@home.test') on conflict do nothing",
+            &[user],
+        )
+        .await;
+        exec(
+            master,
+            "insert into user_workspaces (id, user_id, workspace_id, role, status)
+             values ($1, $2, $3, 'org:member', 'ACTIVE')",
+            &[id, user, WS],
+        )
+        .await;
+    }
+}
+
+async fn end(state: &BillingState, master: &PgPool) -> engine::Ended {
+    engine::end_subscription(state, master, WS, datetime!(2026-12-24 09:30:00 UTC))
+        .await
+        .expect("ended")
+}
+
+/// Members and `paid_plan_required`.
+async fn members_and_requirement(master: &PgPool) -> (i64, bool) {
+    sqlx::query_as(
+        "select (select count(*) from user_workspaces where workspace_id = w.id and status = 'ACTIVE'),
+                w.paid_plan_required
+           from workspaces w where w.id = $1",
+    )
+    .bind(WS)
+    .fetch_one(master)
+    .await
+    .expect("workspace")
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_private_plan_that_ends_moves_to_free_and_loses_nothing() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    let mollie = Arc::new(FakeMollie::default());
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+
+    // A paid plan and a trial that isn't continued follow the same rule.
+    for status in ["active", "trialing"] {
+        reset(&master, &tenant).await;
+        seed_plans(&master).await;
+        seed_details(&tenant).await;
+        seed_family(&master, status).await;
+
+        assert_eq!(end(&state, &master).await, engine::Ended::DowngradedToFree);
+
+        let ws = workspace(&master).await;
+        let personal_free: String =
+            sqlx::query_scalar("select id from plans where slug = 'personal-free'")
+                .fetch_one(&master)
+                .await
+                .expect("the free plan of private people");
+        assert_eq!(
+            ws["plan"],
+            json!(personal_free),
+            "{status}: not on sale, still used"
+        );
+        assert_eq!(ws["status"], "canceled");
+        assert_eq!(ws["seats"], 0);
+        assert_eq!(scheduled_deletion(&master).await, None, "{status}");
+        assert_eq!(
+            members_and_requirement(&master).await,
+            (3, false),
+            "{status}: every member stays"
+        );
+        assert!(trial_mails(&mailer).is_empty(), "no deletion notice");
+    }
+
+    // A deletion the owner asked for isn't called off by the plan's end.
+    reset(&master, &tenant).await;
+    seed_details(&tenant).await;
+    seed_family(&master, "active").await;
+    exec(
+        &master,
+        "update workspaces set deletion_requested_by = 'user_billingdbf1',
+             scheduled_deletion_at = '2027-01-20 09:00:00' where id = $1",
+        &[WS],
+    )
+    .await;
+    assert_eq!(end(&state, &master).await, engine::Ended::DowngradedToFree);
+    assert_eq!(
+        scheduled_deletion(&master).await.as_deref(),
+        Some("2027-01-20T09:00:00")
+    );
+    reset(&master, &tenant).await;
+}
+
+const FLAT_PERSONAL: &str = "plan_billingdb_flat_personal";
+const FLAT_FAMILY: &str = "plan_billingdb_flat_family";
 
 /// Personal (€9, one person) and Family (€24, six people): one price a month
 /// for the workspace, VAT included.
-async fn seed_personal_plans(master: &PgPool) {
+async fn seed_flat_plans(master: &PgPool) {
     for (id, name, slug, price, people) in [
-        (PERSONAL, "Personal", "billingdb-personal", "9", "1"),
-        (FAMILY, "Family", "billingdb-family", "24", "6"),
+        (
+            FLAT_PERSONAL,
+            "Personal",
+            "billingdb-flat-personal",
+            "9",
+            "1",
+        ),
+        (FLAT_FAMILY, "Family", "billingdb-flat-family", "24", "6"),
     ] {
         exec(
             master,
@@ -2581,14 +2726,14 @@ async fn a_family_pays_one_price_including_vat() {
     let _serial = serial().await;
     reset(&master, &tenant).await;
     seed(&master, &tenant).await;
-    seed_personal_plans(&master).await;
+    seed_flat_plans(&master).await;
     // A private person's workspace, already on Personal: its plan says whose
     // plans it is offered.
     let t0 = datetime!(2026-12-14 10:00:00 UTC);
     exec(
         &master,
         "update workspaces set plan_id = $2 where id = $1",
-        &[WS, PERSONAL],
+        &[WS, FLAT_PERSONAL],
     )
     .await;
     seed_members(&master, 1).await;
@@ -2621,7 +2766,7 @@ async fn a_family_pays_one_price_including_vat() {
     );
 
     // 2. Personal: €9.00 to pay, €7.44 and €1.56 VAT, one seat whatever is asked.
-    engine::checkout(&state, &master, None, &actor, &input(PERSONAL, 4), t0)
+    engine::checkout(&state, &master, None, &actor, &input(FLAT_PERSONAL, 4), t0)
         .await
         .expect("checkout");
     assert_eq!(mollie.last_created()["amount"]["value"], "9.00");
@@ -2630,7 +2775,10 @@ async fn a_family_pays_one_price_including_vat() {
         Settled::Activated
     );
     let ws = workspace(&master).await;
-    assert_eq!((&ws["plan"], &ws["seats"]), (&json!(PERSONAL), &json!(1)));
+    assert_eq!(
+        (&ws["plan"], &ws["seats"]),
+        (&json!(FLAT_PERSONAL), &json!(1))
+    );
     assert_eq!(account(&master).await["unit_amount"], 900);
     {
         let issued = issuer.issued.lock().expect("lock");
@@ -2655,16 +2803,31 @@ async fn a_family_pays_one_price_including_vat() {
     let halfway = datetime!(2026-12-30 10:00:00 UTC);
     seed_members(&master, 7).await;
     let (_, message) = api_error(
-        engine::checkout(&state, &master, None, &actor, &input(FAMILY, 7), halfway).await,
+        engine::checkout(
+            &state,
+            &master,
+            None,
+            &actor,
+            &input(FLAT_FAMILY, 7),
+            halfway,
+        )
+        .await,
     );
     assert!(message.contains("for up to 6 people"), "{message}");
     seed_members(&master, 6).await;
 
     // 5. The upgrade: the difference for the days left, VAT included. 15 of
     // 31 days of (€24 - €9) is €7.26.
-    let answer = engine::checkout(&state, &master, None, &actor, &input(FAMILY, 6), halfway)
-        .await
-        .expect("upgrade");
+    let answer = engine::checkout(
+        &state,
+        &master,
+        None,
+        &actor,
+        &input(FLAT_FAMILY, 6),
+        halfway,
+    )
+    .await
+    .expect("upgrade");
     assert_eq!(
         answer,
         CheckoutAnswer::Changed {
@@ -2710,13 +2873,28 @@ async fn a_family_pays_one_price_including_vat() {
     // 7. Back to Personal needs the others gone, and waits for the period end.
     let after = datetime!(2027-01-15 10:00:00 UTC);
     let (_, message) = api_error(
-        engine::checkout(&state, &master, None, &actor, &input(PERSONAL, 1), after).await,
+        engine::checkout(
+            &state,
+            &master,
+            None,
+            &actor,
+            &input(FLAT_PERSONAL, 1),
+            after,
+        )
+        .await,
     );
     assert!(message.contains("for up to 1 people"), "{message}");
     seed_members(&master, 1).await;
-    let answer = engine::checkout(&state, &master, None, &actor, &input(PERSONAL, 1), after)
-        .await
-        .expect("downgrade");
+    let answer = engine::checkout(
+        &state,
+        &master,
+        None,
+        &actor,
+        &input(FLAT_PERSONAL, 1),
+        after,
+    )
+    .await
+    .expect("downgrade");
     assert!(
         matches!(
             answer,
@@ -2740,7 +2918,7 @@ async fn a_company_takes_no_personal_plan() {
     let _serial = serial().await;
     reset(&master, &tenant).await;
     seed(&master, &tenant).await;
-    seed_personal_plans(&master).await;
+    seed_flat_plans(&master).await;
     let mollie = Arc::new(FakeMollie::default());
     let issuer = Arc::new(CountingIssuer::default());
     let inboxes = Arc::new(FakeInboxes::default());
@@ -2752,7 +2930,7 @@ async fn a_company_takes_no_personal_plan() {
         tenant: Some(tenant.clone()),
     };
     let family = CheckoutInput {
-        plan_id: FAMILY.to_owned(),
+        plan_id: FLAT_FAMILY.to_owned(),
         seats: 1,
         cycle: Cycle::Monthly,
         success_url: None,
@@ -2777,5 +2955,22 @@ async fn a_company_takes_no_personal_plan() {
     .await;
     let trial = trial::checkout(&state, &master, None, &actor, &family).await;
     assert_eq!(api_error(trial).0, "PLAN_AUDIENCE");
+
+    // A private person's new workspace has no plan either, and says so itself.
+    exec(
+        &master,
+        "update workspaces set audience = 'personal' where id = $1",
+        &[WS],
+    )
+    .await;
+    let business = CheckoutInput {
+        plan_id: PLAN.to_owned(),
+        ..family.clone()
+    };
+    let trial = trial::checkout(&state, &master, None, &actor, &business).await;
+    assert_eq!(api_error(trial).0, "PLAN_AUDIENCE");
+    trial::checkout(&state, &master, None, &actor, &family)
+        .await
+        .expect("a private person's trial of Family");
     reset(&master, &tenant).await;
 }

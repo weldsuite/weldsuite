@@ -25,7 +25,7 @@ use sea_orm::{
 };
 use serde_json::Value;
 use sqlx::PgPool;
-use sqlx::postgres::PgPoolOptions;
+use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use weldsuite_schema::master::{
     partners, plans, workspace_database_moves, workspace_licences, workspaces,
 };
@@ -34,6 +34,7 @@ use crate::orm::{db_error_text, orm, orm_error};
 
 use crate::crypto::{DecryptError, Keyring, resolve_database_url};
 use crate::install_licence::InstallLicence;
+use crate::personal::{PERSONAL_APPLICATION_NAME, plan_is_personal};
 use crate::plan_apps::{apps_on_plan, is_first_party};
 use crate::restrictions::{
     ReadOnlyReason, RestrictionInput, WorkspaceRestrictions, compute_workspace_restrictions,
@@ -247,10 +248,13 @@ struct Resolved {
     database_url: String,
     suspended: bool,
     restrictions: WorkspaceRestrictions,
+    /// On a plan for private people ([`crate::is_personal_workspace`]).
+    personal: bool,
 }
 
 struct TenantPool {
     database_url: String,
+    personal: bool,
     pool: PgPool,
     last_used: Instant,
 }
@@ -476,15 +480,18 @@ impl Workspaces {
             database_url,
             suspended: !row.is_active,
             restrictions,
+            personal: plan_is_personal(row.plan_features.as_ref()),
         })
     }
 
     /// The workspace's pool, opened on first use and replaced when its
-    /// database URL changed (a move or a rotated password).
+    /// database URL changed (a move or a rotated password), or when it moved
+    /// between a plan for private people and a business plan.
     fn pool_for(&self, resolved: &Resolved) -> Result<PgPool, WorkspaceError> {
         let mut pools = self.pools.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some(existing) = pools.get_mut(&resolved.id)
             && existing.database_url == resolved.database_url
+            && existing.personal == resolved.personal
         {
             existing.last_used = Instant::now();
             return Ok(existing.pool.clone());
@@ -500,13 +507,19 @@ impl Workspaces {
             pools.remove(&oldest);
         }
 
+        let mut options: PgConnectOptions = resolved
+            .database_url
+            .parse()
+            .map_err(|_| WorkspaceError::BadDatabaseUrl)?;
+        if resolved.personal {
+            options = options.application_name(PERSONAL_APPLICATION_NAME);
+        }
         let pool = PgPoolOptions::new()
             .max_connections(self.config.tenant_max_connections)
             .min_connections(0)
             .acquire_timeout(self.config.acquire_timeout)
             .idle_timeout(Some(self.config.idle_timeout))
-            .connect_lazy(&resolved.database_url)
-            .map_err(|_| WorkspaceError::BadDatabaseUrl)?;
+            .connect_lazy_with(options);
         // An evicted or replaced pool is dropped, never closed: `close()` would
         // fail the next query of a request still holding a clone. Requests
         // finish on it, and it is freed when the last clone goes.
@@ -514,6 +527,7 @@ impl Workspaces {
             resolved.id.clone(),
             TenantPool {
                 database_url: resolved.database_url.clone(),
+                personal: resolved.personal,
                 pool: pool.clone(),
                 last_used: Instant::now(),
             },

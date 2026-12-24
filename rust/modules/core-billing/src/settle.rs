@@ -699,7 +699,7 @@ pub(crate) async fn mail(
         ends_on: ends.map(|at| notify::date_text(at, language)),
         billing_url: state.settings.return_url.clone(),
         no_method,
-        paid_plan_required: workspace.paid_plan_required,
+        paid_plan_required: workspace.ends_in_deletion(),
     };
     notify::send(state.mailer.as_ref(), &message).await;
     Ok(())
