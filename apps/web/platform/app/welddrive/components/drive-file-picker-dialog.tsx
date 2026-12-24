@@ -12,6 +12,7 @@ import { ChevronRight, Clock, Folder, HardDrive, Loader2, Search, Upload, Users 
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@weldsuite/ui/components/dialog';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Input } from '@weldsuite/ui/components/input';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { EntityList, type GroupConfig, type HeaderColumn } from '@/components/entity-list';
@@ -74,7 +75,9 @@ export function DriveFilePickerDialog({
 
   const folderId = path.at(-1)?.id;
   const content = usePickerListing({ fileType, accept, tab, folderId, search: deferredSearch });
-  const full = maxSelect !== undefined && chosen.size >= maxSelect;
+  // With room for one file, a click on another takes its place.
+  const single = maxSelect === 1;
+  const full = !single && maxSelect !== undefined && chosen.size >= maxSelect;
 
   const selectTab = (next: Tab) => {
     setTab(next);
@@ -84,6 +87,7 @@ export function DriveFilePickerDialog({
 
   const toggle = (file: UnifiedFile) =>
     setChosen((previous) => {
+      if (single) return new Map(previous.has(file.id) ? [] : [[file.id, file]]);
       const next = new Map(previous);
       if (next.has(file.id)) next.delete(file.id);
       else next.set(file.id, file);
@@ -121,11 +125,11 @@ export function DriveFilePickerDialog({
         <PageTabs tabs={tabs} activeTab={tab} onTabChange={(id) => selectTab(id as Tab)} innerClassName="px-4" />
 
         {!(uploading && upload) && (
-          <div className="flex items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-2">
             {browsing ? (
               <Breadcrumb root={tab === 'shared' ? tp.tabs.shared : tp.tabs.myDrive} path={path} onOpen={(depth) => setPath(path.slice(0, depth))} />
             ) : (
-              <span />
+              <span className="max-sm:hidden" />
             )}
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -135,7 +139,7 @@ export function DriveFilePickerDialog({
                 placeholder={tp.searchPlaceholder}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-8 w-56 pl-8 text-sm shadow-none md:text-sm"
+                className="h-8 w-56 pl-8 text-sm shadow-none max-sm:w-full md:text-sm"
               />
             </div>
           </div>
@@ -220,6 +224,8 @@ interface Listing {
   limited: boolean;
   /** Under date headings, as the recent files are. */
   grouped: boolean;
+  /** Asks again after a failure. */
+  retry: () => void;
 }
 
 interface ListingInput {
@@ -262,6 +268,7 @@ function listingOf(query: ReturnType<typeof useDriveFiles>, keep: (file: Unified
     failed: query.isError,
     limited: query.data?.pagination?.hasMore === true,
     grouped: false,
+    retry: () => void query.refetch(),
   };
 }
 
@@ -271,6 +278,10 @@ function withFolders(listing: Listing, folders: ReturnType<typeof useDriveFolder
     folders: folders.data?.data ?? [],
     loading: listing.loading || folders.isLoading,
     failed: listing.failed || folders.isError,
+    retry: () => {
+      if (listing.failed) listing.retry();
+      if (folders.isError) void folders.refetch();
+    },
   };
 }
 
@@ -282,6 +293,7 @@ function sharedListing(shared: ReturnType<typeof useSharedWithMe>, keep: (file: 
     failed: shared.isError,
     limited: false,
     grouped: false,
+    retry: () => void shared.refetch(),
   };
 }
 
@@ -327,7 +339,7 @@ interface PickerListProps extends Listing {
   onUpload?: () => void;
 }
 
-function PickerList({ files, folders, loading, failed, limited, grouped, searching, chosen, full, disabled, onToggle, onOpenFolder, onUpload }: Readonly<PickerListProps>) {
+function PickerList({ files, folders, loading, failed, retry, limited, grouped, searching, chosen, full, disabled, onToggle, onOpenFolder, onUpload }: Readonly<PickerListProps>) {
   const { t, format } = useI18n();
   const tp = t.welddrive.picker.files;
 
@@ -339,7 +351,7 @@ function PickerList({ files, folders, loading, failed, limited, grouped, searchi
       </p>
     );
   }
-  if (failed) return <p className="py-16 text-center text-sm text-destructive">{tp.loadFailed}</p>;
+  if (failed) return <ErrorState message={tp.loadFailed} onRetry={retry} className="mx-4 mt-1" />;
   if (files.length === 0 && folders.length === 0) {
     return (
       <TabEmptyState
@@ -448,7 +460,8 @@ function Breadcrumb({ root, path, onOpen }: Readonly<{ root: string; path: Pick<
       {steps.map((step, depth) => {
         const last = depth === steps.length - 1;
         return (
-          <span key={step.id} className="flex min-w-0 items-center gap-0.5">
+          // The open folder keeps its name; the way to it is what gives in when there is no room.
+          <span key={step.id} className={cn('flex min-w-0 items-center gap-0.5', last && depth > 0 && 'max-w-[60%] shrink-0')}>
             {depth > 0 && <ChevronRight className="size-4 shrink-0 text-muted-foreground" />}
             {last ? (
               <span className="truncate px-1 font-medium text-foreground">{step.name}</span>

@@ -200,8 +200,9 @@ function LinkSettings({ fileId, link }: Readonly<{ fileId: string; link: DrivePu
 
       <PasswordControl link={link} busy={busy} onSave={onSave} />
 
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
+      {/* On a phone the date goes under the text: next to it, the text had room for one word per line. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="min-w-0 flex-[1_1_9rem]">
           <p id={`${expiresId}-label`} className="text-sm font-medium">{tl.expires}</p>
           <p className="text-xs text-muted-foreground">{link.expiresAt ? tl.expiresHint : tl.neverExpires}</p>
         </div>

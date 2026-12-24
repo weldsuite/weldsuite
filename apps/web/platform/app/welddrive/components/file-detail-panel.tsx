@@ -157,6 +157,8 @@ export function FileDetailPanel({
 }: Readonly<FileDetailPanelProps>) {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState('overview');
+  // The address of a picture this browser can't show (a HEIC photo): the panel goes without it.
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
   const widthNum = Number.parseInt(width, 10) || 500;
 
   const panelTabs: PageTab[] = [
@@ -190,7 +192,7 @@ export function FileDetailPanel({
   const typeConfig = fileTypeIcons[file.fileType] || fileTypeIcons.file;
   const Icon = typeConfig.icon;
   const badgeClass = sourceBadgeStyles[driveSourceKey(file)] || sourceBadgeStyles.drive;
-  const isImage = file.fileType === 'image' && (file.url || file.thumbnailUrl);
+  const imageUrl = file.fileType === 'image' ? (file.url || file.thumbnailUrl) : null;
 
   const detailFields = [
     { icon: typeConfig.icon, label: t.welddrive.fileDetail.fields.type, value: fileKindLabel(file, t) },
@@ -228,7 +230,7 @@ export function FileDetailPanel({
                 <EllipsisVertical className="h-4 w-4 text-gray-500" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuContent align="end" className="min-w-48">
               {file.url && (
                 <DropdownMenuItem asChild>
                   <a href={file.url} target="_blank" rel="noopener noreferrer">
@@ -277,8 +279,8 @@ export function FileDetailPanel({
                     {t.welddrive.fileDetail.actions.moveToFolder}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="text-red-600 focus:bg-red-50 focus:text-red-600 dark:focus:bg-red-950" onClick={() => onDelete?.(file)}>
-                    <Trash2 className="h-4 w-4 mr-0.5 text-red-600" />
+                  <DropdownMenuItem variant="destructive" onClick={() => onDelete?.(file)}>
+                    <Trash2 className="h-4 w-4 mr-0.5" />
                     {t.welddrive.page.actions.moveToTrash}
                   </DropdownMenuItem>
                 </>
@@ -333,13 +335,13 @@ export function FileDetailPanel({
                 ))}
               </div>
 
-              {isImage && (
+              {imageUrl && imageUrl !== brokenUrl && (
                 <button
                   type="button"
                   className="mt-4 block w-full p-0 rounded-lg overflow-hidden bg-muted/30 border border-border/50 cursor-pointer hover:opacity-90 transition-opacity"
                   onClick={() => onPreview?.(file)}
                 >
-                  <img src={file.url || file.thumbnailUrl!} alt={file.name} className="w-full object-contain max-h-[300px]" />
+                  <img src={imageUrl} alt={file.name} onError={() => setBrokenUrl(imageUrl)} className="w-full object-contain max-h-[300px]" />
                 </button>
               )}
 

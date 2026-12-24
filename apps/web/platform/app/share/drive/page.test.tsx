@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { en } from '@weldsuite/i18n/locales/en';
 import { DrivePublicLinkError } from '@weldsuite/core-api-client/domains/drive-public-links';
@@ -107,6 +107,19 @@ describe('Public WeldDrive file page', () => {
     expect(screen.getByText(tp.noPreviewNoDownload)).toBeTruthy();
   });
 
+  it.each([
+    ['image/heic', 'image', 'img'],
+    ['video/quicktime', 'video', 'video'],
+    ['audio/ogg', 'audio', 'audio'],
+  ])('offers the download when this browser cannot show a file of type %s', (mimeType, fileType, element) => {
+    state.view = view({ file: { name: 'Holiday', mimeType, fileType, size: 10, updatedAt: null } });
+    const { container } = render(<DriveSharePage />);
+    fireEvent.error(container.querySelector(element)!);
+    expect(container.querySelector(element)).toBeNull();
+    expect(screen.getByText(tp.noPreviewTitle)).toBeTruthy();
+    expect(screen.getByText(tp.noPreviewDownload)).toBeTruthy();
+  });
+
   it('asks for the password, says when it is wrong, and opens the file with the access it gives', async () => {
     state.view = view({ needsPassword: true, file: null });
     state.unlockedView = view({ needsPassword: true });
@@ -121,6 +134,7 @@ describe('Public WeldDrive file page', () => {
     await userEvent.click(screen.getByRole('button', { name: tp.open }));
     expect(state.unlock).toHaveBeenCalledWith('nope', expect.anything());
     expect(screen.getByRole('alert').textContent).toBe(tp.wrongPassword);
+    expect(document.activeElement).toBe(screen.getByLabelText(tp.passwordLabel));
 
     state.unlock.mockImplementationOnce((_password: string, options: { onSuccess: (result: { access: string }) => void }) =>
       options.onSuccess({ access: '123.abc' }),
