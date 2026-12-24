@@ -1897,6 +1897,12 @@ export const crm = {
     lookupVatUnavailable: "VIES est injoignable, le numéro n'a donc pas été vérifié",
     lookupFilled: 'Rempli depuis {source}',
     lookupFailed: 'Impossible de récupérer les informations. Saisissez-les à la main.',
+    refreshFromKvk: 'Actualiser depuis KvK',
+    refreshDescription: 'Cochez ce que vous voulez reprendre du registre du commerce néerlandais.',
+    refreshUpToDate: 'Cette entreprise correspond déjà à KvK',
+    refreshUpdated: 'Mis à jour depuis KvK',
+    refreshApply: "Mettre à jour l'entreprise",
+    refreshEmpty: 'Vide',
   },
   bulkActions: {
     addedToList: '{count} ajouté(s) à {listName}',

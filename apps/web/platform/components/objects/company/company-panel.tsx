@@ -31,6 +31,7 @@ import {
   MapPin,
   Phone,
   Receipt,
+  RefreshCw,
   Smile,
   Tag,
   Trash2,
@@ -113,6 +114,7 @@ import { TabListScope } from '@/components/objects/_shared/tab-list-row';
 import { LinkPersonPopover } from './link-person-popover';
 import { CompanyChat } from './company-chat';
 import { useCompanyDeleteGuard } from './use-company-delete-guard';
+import { useKvkRefresh } from './use-kvk-refresh';
 import { logoDomainForCompany, useCompanyLogo } from '@/lib/crm/company-logo';
 import { type CompanyTab } from './company-tabs';
 import { useCompanyTabList } from './use-company-tab-list';
@@ -183,6 +185,7 @@ export function CompanyActions({
   company,
   onArchiveToggle,
   onDelete,
+  onKvkRefresh,
   tabFields,
   isTabVisible,
   onToggleTab,
@@ -191,6 +194,8 @@ export function CompanyActions({
   company?: Company;
   onArchiveToggle: () => void;
   onDelete: () => void;
+  /** Left out when the company can't be looked up at KvK. */
+  onKvkRefresh?: () => void;
   tabFields: TabConfigEntry[];
   isTabVisible: (id: string) => boolean;
   onToggleTab: (id: string) => void;
@@ -267,6 +272,12 @@ export function CompanyActions({
             onResetTabs={onResetTabs}
           />
           <DropdownMenuSeparator />
+          {onKvkRefresh && (
+            <DropdownMenuItem onClick={onKvkRefresh}>
+              <RefreshCw />
+              {st('crm.quickAddCompany.refreshFromKvk')}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={onArchiveToggle}>
             <Archive />
             {company.archivedAt ? st('sweep.entities.unarchive') : st('sweep.entities.archive')}
@@ -670,6 +681,8 @@ export function CompanyPanel(props: Readonly<ObjectPanelComponentProps>) {
     await updateMut.mutateAsync({ id: company.id, data: patch as Parameters<typeof updateMut.mutate>[0]['data'] });
   }, [company, updateMut]);
 
+  const kvkRefresh = useKvkRefresh(company, handleUpdateFieldAsync);
+
   const handleArchiveToggle = useCallback(() => {
     if (!company) return;
     const mut = company.archivedAt ? unarchiveMut : archiveMut;
@@ -766,6 +779,7 @@ export function CompanyPanel(props: Readonly<ObjectPanelComponentProps>) {
           company={company}
           onArchiveToggle={handleArchiveToggle}
           onDelete={handleDelete}
+          onKvkRefresh={kvkRefresh.available ? () => void kvkRefresh.refresh() : undefined}
           tabFields={tabConfigEntries}
           isTabVisible={isTabVisible}
           onToggleTab={toggleTab}
@@ -865,6 +879,7 @@ export function CompanyPanel(props: Readonly<ObjectPanelComponentProps>) {
         <CompanyBuyersTab companyId={company.id} companyName={company.displayName} />
       )}
       {companyDeleteDialog}
+      {kvkRefresh.dialog}
     </EntityDetailView>
   );
 }
