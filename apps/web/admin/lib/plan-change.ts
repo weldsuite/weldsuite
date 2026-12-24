@@ -119,7 +119,8 @@ export function paidFormState(
   const maxSeats = plan?.maxUsers && plan.maxUsers > 0 ? plan.maxUsers : null;
   const minSeats = Math.max(1, input.inUse);
   // A flat price bills one seat, whatever number of people it lets in.
-  const total = seats !== null && cents !== null ? (plan?.flatPrice ? 1 : seats) * cents : null;
+  const billed = plan?.flatPrice && seats !== null ? 1 : seats;
+  const total = billed !== null && cents !== null ? billed * cents : null;
 
   let problem: PaidFormProblem | null = null;
   if (!plan || isFreeSlug(plan.slug)) problem = 'plan';

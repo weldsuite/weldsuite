@@ -595,11 +595,11 @@ pub(crate) async fn change(
     };
     // Two totals compare only when both include VAT or neither does.
     let includes_vat = plan.terms().price_includes_vat;
-    let included_vat = current_plan
+    let vat_was_in_price = current_plan
         .as_ref()
         .is_some_and(|p| p.terms().price_includes_vat);
     let mut old_total = current_unit * current_seats;
-    if included_vat != includes_vat {
+    if vat_was_in_price != includes_vat {
         let vat = buyer::vat_for(Some(http), &state.settings.seller_country, details).await;
         old_total = if includes_vat {
             old_total + vat_of(old_total, vat.rate_bps)

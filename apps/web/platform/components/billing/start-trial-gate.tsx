@@ -60,8 +60,8 @@ import {
   markInclVat,
   planCharge,
   planPeopleText,
+  planVatLabel,
   vatHint,
-  vatRateText,
 } from '@/components/settings/plan-pricing';
 import { BillingDetailsFields, getBillingDetailsSchema } from '@/app/settings/billing/billing-details-fields';
 import {
@@ -756,6 +756,18 @@ function SeatLimitPopover({
   );
 }
 
+/** What the receipt's price is for: "3 seats × €29.00", or the people a flat price covers. */
+function receiptQuantityText(
+  plan: Billing.BillingPlan,
+  seats: number,
+  price: string,
+  { t, format }: Pick<ReturnType<typeof useI18n>, 't' | 'format'>,
+): string {
+  const { trialGate, planPrice } = t.settings.billing;
+  if (plan.flatPrice) return planPeopleText(plan, planPrice);
+  return format(seats === 1 ? trialGate.receiptSeatsOne : trialGate.receiptSeats, { seats, price });
+}
+
 /**
  * The receipt: what is paid every cycle once the trial ends (the seats, the
  * VAT the billing details lead to and the total), then what is due today.
@@ -783,7 +795,7 @@ function TrialSummary({
 }>) {
   const { t, format, language } = useI18n();
   const ts = t.settings.billing.trialGate;
-  const { mollie: m, planPrice } = t.settings.billing;
+  const m = t.settings.billing.mollie;
   const currency = planCurrency(plan);
   const money = (cents: number) => formatPlanAmount(cents, currency);
   const rate = vat?.vat?.rateBps;
@@ -801,11 +813,6 @@ function TrialSummary({
   let totalLabel = yearly ? ts.totalPerYearExclVat : ts.totalPerMonthExclVat;
   if (tax !== null || plan.priceIncludesVat) totalLabel = yearly ? ts.totalPerYear : ts.totalPerMonth;
 
-  let vatLabel = plan.priceIncludesVat ? planPrice.vatIncluded : m.vat;
-  if (rate !== undefined) {
-    vatLabel = format(plan.priceIncludesVat ? planPrice.vatRateIncluded : m.vatRate, { rate: vatRateText(rate, language) });
-  }
-
   return (
     // One bordered card: the bill on white, what is due today in a grey band that closes it.
     <div className="overflow-clip rounded-lg border bg-card text-sm">
@@ -816,18 +823,13 @@ function TrialSummary({
               {plan.name}
               <span className="text-muted-foreground">
                 {' · '}
-                {plan.flatPrice
-                  ? planPeopleText(plan, planPrice)
-                  : format(seats === 1 ? ts.receiptSeatsOne : ts.receiptSeats, {
-                      seats,
-                      price: money(trialSeatPrice(plan, cycle)),
-                    })}
+                {receiptQuantityText(plan, seats, money(trialSeatPrice(plan, cycle)), { t, format })}
               </span>
             </dt>
             <dd className="shrink-0 tabular-nums">{money(charge)}</dd>
           </div>
           <div className="mt-2 flex items-baseline justify-between gap-4 leading-5 text-muted-foreground">
-            <dt>{vatLabel}</dt>
+            <dt>{planVatLabel(plan, rate, language, t.settings.billing, format)}</dt>
             <dd className="shrink-0 text-right tabular-nums">{vatValue}</dd>
           </div>
         </dl>

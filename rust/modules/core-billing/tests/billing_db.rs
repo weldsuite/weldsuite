@@ -2919,8 +2919,8 @@ async fn a_family_pays_one_price_including_vat() {
     );
     assert_eq!(account(&master).await["unit_amount"], 900);
     {
-        let issued = issuer.issued.lock().expect("lock");
-        let charge = &issued[0].charge;
+        let invoices = issuer.issued.lock().expect("lock");
+        let charge = &invoices[0].charge;
         assert_eq!((charge.net, charge.tax, charge.gross), (744, 156, 900));
         assert_eq!(charge.lines[0].description, "Personal, maandelijks");
     }
@@ -2976,8 +2976,8 @@ async fn a_family_pays_one_price_including_vat() {
     );
     assert_eq!(mollie.last_created()["amount"]["value"], "7.26");
     {
-        let issued = issuer.issued.lock().expect("lock");
-        let charge = &issued.last().expect("invoice").charge;
+        let invoices = issuer.issued.lock().expect("lock");
+        let charge = &invoices.last().expect("invoice").charge;
         assert_eq!((charge.net, charge.tax, charge.gross), (600, 126, 726));
         assert_eq!(
             charge.lines[0].description,
@@ -2990,23 +2990,24 @@ async fn a_family_pays_one_price_including_vat() {
     inboxes.count.store(1, Ordering::SeqCst);
     let renewal = datetime!(2027-01-14 10:05:00 UTC);
     run_renewals(&state, renewal).await;
-    let issued = issuer.issued.lock().expect("lock");
-    let charge = &issued.last().expect("invoice").charge;
-    let family = charge
-        .lines
-        .iter()
-        .find(|line| line.kind == LineKind::Plan)
-        .expect("the plan line");
-    assert_eq!((family.quantity, family.gross), (1, Some(2400)));
-    assert_eq!((family.amount, family.tax(2100)), (1983, 417));
-    let inbox = charge
-        .lines
-        .iter()
-        .find(|line| line.kind == LineKind::Addon)
-        .expect("the inbox line");
-    assert_eq!(inbox.gross, None);
-    assert_eq!(charge.gross, 2400 + inbox.amount + inbox.tax(2100));
-    drop(issued);
+    {
+        let invoices = issuer.issued.lock().expect("lock");
+        let charge = &invoices.last().expect("invoice").charge;
+        let family = charge
+            .lines
+            .iter()
+            .find(|line| line.kind == LineKind::Plan)
+            .expect("the plan line");
+        assert_eq!((family.quantity, family.gross), (1, Some(2400)));
+        assert_eq!((family.amount, family.tax(2100)), (1983, 417));
+        let inbox = charge
+            .lines
+            .iter()
+            .find(|line| line.kind == LineKind::Addon)
+            .expect("the inbox line");
+        assert_eq!(inbox.gross, None);
+        assert_eq!(charge.gross, 2400 + inbox.amount + inbox.tax(2100));
+    }
 
     // 7. Back to Personal needs the others gone, and waits for the period end.
     let after = datetime!(2027-01-15 10:00:00 UTC);
