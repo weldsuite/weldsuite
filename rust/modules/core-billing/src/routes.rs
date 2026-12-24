@@ -276,15 +276,17 @@ async fn plans(State(state): State<BillingState>, caller: Caller) -> Response {
 async fn plans_page(State(state): State<BillingState>, caller: Caller) -> Response {
     answer(
         async {
-            let all = Plan::active(&caller.master(&state)).await?;
+            let master = caller.master(&state);
+            let all = Plan::active(&master).await?;
             let subscription = subscription_value(&state, &caller).await.ok();
-            let stated = |key: &str| {
-                subscription
-                    .as_ref()
-                    .and_then(|subscription| subscription[key].as_str())
-            };
-            let current = stated("planId");
-            let audience = stated("audience").and_then(Audience::parse).unwrap_or_default();
+            let current = subscription
+                .as_ref()
+                .and_then(|subscription| subscription["planId"].as_str());
+            // Not the subscription's `audience`: that is only what the
+            // workspace states itself, and its plan can say it too.
+            let audience = audience_of(&state, &caller, &master)
+                .await
+                .unwrap_or_default();
             Ok(data(json!({
                 "plans": all
                     .iter()
