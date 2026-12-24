@@ -214,6 +214,11 @@ pub(super) async fn purge_later(state: &ExternalApiState, mail: &MailCaller, now
     .await;
 }
 
+/// Whether a bulk action starts the term a message is kept for.
+fn discards(action: &str) -> bool {
+    action == "delete" || starts_term(location_label(action))
+}
+
 /// `POST /bulk`: every id must be a live message in a mailbox the caller
 /// opens; one that isn't fails the whole request.
 pub(super) async fn bulk(
@@ -252,7 +257,7 @@ pub(super) async fn bulk(
     for (_, ids) in &by_account {
         apply_bulk(&mail, &action, ids, now).await?;
     }
-    if ["trash", "delete"].contains(&action.as_str()) {
+    if discards(&action) {
         purge_later(&state, &mail, now).await;
     }
     for id in &unique {
@@ -513,4 +518,19 @@ pub(super) async fn remove(State(state): S, mail: MailCaller, Path(id): Path<Str
     .await;
     mail.caller.publish(&state.events, EMAIL_DELETED, &id, data);
     no_content()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::schemas::BULK_ACTIONS;
+    use super::*;
+
+    #[test]
+    fn a_bulk_move_to_trash_or_spam_starts_the_term_as_a_delete_does() {
+        let discarding: Vec<&str> = BULK_ACTIONS
+            .into_iter()
+            .filter(|action| discards(action))
+            .collect();
+        assert_eq!(discarding, ["trash", "spam", "delete"]);
+    }
 }
