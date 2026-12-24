@@ -24,7 +24,7 @@ include(":push")
 include(":call")
 
 // The apps, and the API client each generates from apps/mobile-shared/openapi/<app>.yaml.
-val apps = listOf("weldpass", "weldbooks", "weldmail", "weldcalendar", "weldchat", "welddesk", "weldhr", "weldagent", "weldflow", "weldmeet", "weldcrm")
+val apps = listOf("weldpass", "weldbooks", "weldmail", "weldcalendar", "weldchat", "welddesk", "welddrive", "weldhr", "weldagent", "weldflow", "weldmeet", "weldcrm")
 for (app in apps) {
     include(":api:$app")
     include(":apps:$app")

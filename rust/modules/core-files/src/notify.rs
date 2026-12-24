@@ -1,7 +1,8 @@
 //! Telling a teammate that a file or folder was shared with them, when the
 //! sharer asks for it (`notify` on `PUT /api/files/:id/shares/:userId` and
 //! the folder route): an in-app notification and a push, in their language,
-//! with the sharer's note as its body. Email waits for the notification
+//! with the sharer's note as its body. The push goes to the WeldDrive apps
+//! (category `welddrive`). Email waits for the notification
 //! templates (see `weldsuite_notifications`).
 
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
@@ -86,7 +87,7 @@ pub(crate) async fn notify_shared(
         body: message
             .map(|note| notification_preview(note, MAX_BODY))
             .unwrap_or_default(),
-        category: "system".to_owned(),
+        category: "welddrive".to_owned(),
         notification_type: "drive_share".to_owned(),
         entity_type: if item.folder { "folder" } else { "file" }.to_owned(),
         entity_id: item.id.to_owned(),

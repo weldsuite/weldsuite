@@ -26,6 +26,7 @@ let package = Package(
         .library(name: "WeldCalendarAPI", targets: ["WeldCalendarAPI"]),
         .library(name: "WeldChatAPI", targets: ["WeldChatAPI"]),
         .library(name: "WeldDeskAPI", targets: ["WeldDeskAPI"]),
+        .library(name: "WeldDriveAPI", targets: ["WeldDriveAPI"]),
         .library(name: "WeldHRAPI", targets: ["WeldHRAPI"]),
         .library(name: "WeldMeetAPI", targets: ["WeldMeetAPI"]),
         .library(name: "WeldFlowAPI", targets: ["WeldFlowAPI"]),
@@ -74,6 +75,11 @@ let package = Package(
         ),
         .target(
             name: "WeldDeskAPI",
+            dependencies: [.product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")],
+            plugins: [.plugin(name: "OpenAPIGenerator", package: "swift-openapi-generator")]
+        ),
+        .target(
+            name: "WeldDriveAPI",
             dependencies: [.product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")],
             plugins: [.plugin(name: "OpenAPIGenerator", package: "swift-openapi-generator")]
         ),

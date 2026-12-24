@@ -549,6 +549,7 @@ default) organisation:
      `weldagent://sso-callback`, `weldbooks://sso-callback`,
      `weldcalendar://sso-callback`, `weldchat://sso-callback`,
      `weldcrm://sso-callback`, `welddesk://sso-callback`,
+     `welddrive://sso-callback`,
      `weldflow://sso-callback`, `weldhr://sso-callback`,
      `weldmail://sso-callback`, `weldmeet://sso-callback`,
      and `weldpass://sso-callback` (the
