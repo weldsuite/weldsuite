@@ -54,11 +54,11 @@ async fn stored_attachments(
         .map_err(|error| error.to_string())?;
     let mut stored = Vec::new();
     for key in keys.into_iter().flatten().filter(|key| !key.is_empty()) {
-        let stores = files
+        let places = files
             .iter()
             .map(|store| -> &dyn DynFileStore { store.as_ref() })
             .chain([mail]);
-        for store in stores {
+        for store in places {
             let object = store
                 .get_boxed(&key)
                 .await
