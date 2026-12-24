@@ -15,7 +15,7 @@
 
 import { parseMajorUnitsToCents } from './billing-format';
 import type { MollieBillingAccount, PlanOption, WorkspaceBilling } from './billing-types';
-import { MAX_SEAT_PRICE_CENTS, SEAT_PRICE_CURRENCY, canAdjustSeatPrice, listSeatPrice } from './seat-price';
+import { MAX_SEAT_PRICE_CENTS, SEAT_PRICE_CURRENCY, canAdjustSeatPrice, isFreeSlug, listSeatPrice } from './seat-price';
 
 /** Why a paid plan change isn't offered, or null when it is. */
 export type PaidChangeBlock = 'not_paying' | 'past_due' | 'comped';
@@ -62,7 +62,7 @@ function hasPaymentMethod(account: MollieBillingAccount | null): boolean {
 export function paidPlanOptions(plans: PlanOption[], currentPlanId: string | null): PlanOption[] {
   return plans.filter(
     (plan) =>
-      plan.slug !== 'free' &&
+      !isFreeSlug(plan.slug) &&
       plan.currency.toUpperCase() === SEAT_PRICE_CURRENCY &&
       (plan.isActive || plan.id === currentPlanId),
   );
@@ -70,7 +70,7 @@ export function paidPlanOptions(plans: PlanOption[], currentPlanId: string | nul
 
 /** The plans a comp may grant: every active plan but Free, and the current one. */
 export function compPlanOptions(plans: PlanOption[], currentPlanId: string | null): PlanOption[] {
-  return plans.filter((plan) => plan.slug !== 'free' && (plan.isActive || plan.id === currentPlanId));
+  return plans.filter((plan) => !isFreeSlug(plan.slug) && (plan.isActive || plan.id === currentPlanId));
 }
 
 export type PaidFormProblem = 'plan' | 'seats' | 'too_few_seats' | 'too_many_seats' | 'price' | 'price_too_high' | 'unchanged';
@@ -121,7 +121,7 @@ export function paidFormState(
   const total = seats !== null && cents !== null ? seats * cents : null;
 
   let problem: PaidFormProblem | null = null;
-  if (!plan || plan.slug === 'free') problem = 'plan';
+  if (!plan || isFreeSlug(plan.slug)) problem = 'plan';
   else if (seats === null) problem = 'seats';
   else if (seats < minSeats) problem = 'too_few_seats';
   else if (maxSeats !== null && seats > maxSeats) problem = 'too_many_seats';
@@ -160,7 +160,7 @@ export function compFormProblem(
 ): CompFormProblem | null {
   if (input.withPlan) {
     const plan = plans.find((p) => p.id === input.planId);
-    if (!plan || plan.slug === 'free') return 'plan';
+    if (!plan || isFreeSlug(plan.slug)) return 'plan';
     const seats = parseSeats(input.seats);
     if (seats === null) return 'seats';
     if (seats < Math.max(1, input.inUse)) return 'too_few_seats';

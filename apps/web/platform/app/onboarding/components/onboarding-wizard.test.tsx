@@ -121,6 +121,22 @@ describe("OnboardingWizard", () => {
     expect(await screen.findByText("Setting up Acme")).toBeInTheDocument();
   });
 
+  it("creates a private person's workspace without anything about a company", async () => {
+    const user = userEvent.setup();
+    const personalOffer = { apps: ["weldmail"], defaultApps: ["weldmail"] };
+    const { organizationSize: _size, role: _role, ...rest } = workspace;
+    const personal = { ...rest, organizationName: "Alex Morgan", audience: "personal" as const };
+    mocks.answers = { ...personal, picture: null };
+    mocks.complete.mockResolvedValue({ data: { success: true, clerkOrgId: "org_new" } });
+    render(<OnboardingWizard {...props} personalOffer={personalOffer} />);
+
+    expect(mocks.stepsProps?.personalOffer).toBe(personalOffer);
+    await user.click(screen.getByRole("button", { name: "Get started" }));
+
+    expect(mocks.complete).toHaveBeenCalledWith(personal);
+    expect(await screen.findByText("Setting up Alex Morgan")).toBeInTheDocument();
+  });
+
   it("leaves a name the account already has alone", async () => {
     const user = userEvent.setup();
     mocks.complete.mockResolvedValue({ data: { success: true, clerkOrgId: "org_new" } });

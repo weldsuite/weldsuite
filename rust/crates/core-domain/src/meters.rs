@@ -56,7 +56,7 @@ use crate::credits::{
     Consumed, CreditsError, LedgerEntry, charge_up_to, check_credits, consume_credits,
 };
 use crate::plan_catalogue::{MeterLimit, PastAllowance, load_plan_allowances, pooled_seats};
-use crate::plan_limits::utc_month_range;
+use crate::plan_limits::{WorkspacePlan, utc_month_range};
 use crate::wallet::active_members;
 
 /// How long a workspace's [`MeterPlan`] is cached: a plan or seat change
@@ -468,15 +468,12 @@ impl MeterPlan {
 pub(crate) async fn workspace_seats(
     master: &PgPool,
     workspace_id: &str,
-    paid: bool,
+    plan: &WorkspacePlan,
 ) -> Result<i64, DbErr> {
     let db = orm(master);
-    if !paid {
-        return Ok(pooled_seats(
-            false,
-            0,
-            active_members(&db, workspace_id).await?,
-        ));
+    if !plan.paid {
+        let members = active_members(&db, workspace_id).await?;
+        return Ok(pooled_seats(false, 0, plan.pooled_members(members)));
     }
     let purchased: Option<i32> = workspaces::Entity::find()
         .select_only()
@@ -499,7 +496,7 @@ pub async fn meter_plan(ctx: MeterContext<'_>, workspace_id: &str) -> Result<Met
         return Ok(plan);
     }
     let (plan, allowances) = load_plan_allowances(ctx.master, workspace_id).await?;
-    let seats = workspace_seats(ctx.master, workspace_id, plan.paid).await?;
+    let seats = workspace_seats(ctx.master, workspace_id, &plan).await?;
     let limits = allowances
         .meters
         .iter()

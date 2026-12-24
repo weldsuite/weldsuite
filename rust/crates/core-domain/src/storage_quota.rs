@@ -53,9 +53,6 @@ const SETTLE_FOR: Duration = Duration::from_mins(10);
 /// A plan's GB, as the app shows sizes (1 GB is 1024 MB).
 const BYTES_PER_GB: i64 = 1024 * 1024 * 1024;
 
-/// The slug of the free plan for private people.
-const PERSONAL_FREE: &str = "personal-free";
-
 /// The kinds of `billing_payments` that pay for a plan. A trial's own payment
 /// (`trial`, given back at once), credits and add-ons don't.
 const PLAN_PAYMENTS: [&str; 4] = ["checkout", "change", "renewal", "pay_link"];
@@ -140,13 +137,7 @@ pub async fn storage_limit(master: &PgPool, workspace_id: &str) -> Result<Option
     let Some(per_seat) = allowances.file_storage_gb_per_seat else {
         return Ok(trial_gb.map(|gb| gb.saturating_mul(BYTES_PER_GB)));
     };
-    // The free plan for private people is for one person: a family that ends
-    // up on it keeps its members, not a free plan's storage for each.
-    let seats = if plan.slug.as_deref() == Some(PERSONAL_FREE) {
-        1
-    } else {
-        workspace_seats(master, workspace_id, plan.paid).await?
-    };
+    let seats = workspace_seats(master, workspace_id, &plan).await?;
     let plan_gb = per_seat.saturating_mul(seats);
     let gb = trial_gb.map_or(plan_gb, |trial| trial.min(plan_gb));
     Ok(Some(gb.saturating_mul(BYTES_PER_GB)))

@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), info: mocks.toastInfo, error: mocks.toastError } }));
 vi.mock('@/lib/auth', () => ({
   useOrganization: () => ({ organization: { name: 'Acme' } }),
-  useUser: () => ({ user: { primaryEmailAddress: { emailAddress: 'owner@acme.test' } } }),
+  useUser: () => ({ user: { firstName: 'Alex', lastName: 'Morgan', primaryEmailAddress: { emailAddress: 'owner@acme.test' } } }),
 }));
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useBillingPlans: () => mocks.plans(),
@@ -95,10 +95,20 @@ const DUTCH_VAT = {
 /** What `useBillingVat` returns once `data` has arrived. */
 const vatAnswer = (data: unknown) => ({ data, isLoading: false, isFetching: false, isPlaceholderData: false });
 
-function renderGate(view: 'choose' | 'ask-owner' | 'starting' | 'slow' | 'failed' = 'choose') {
+function renderGate(
+  view: 'choose' | 'ask-owner' | 'starting' | 'slow' | 'failed' = 'choose',
+  audience: string | null = null,
+) {
   const onTryAgain = vi.fn();
   const onCheckAgain = vi.fn();
-  render(<StartTrialGate view={view} subscription={SUBSCRIPTION} onTryAgain={onTryAgain} onCheckAgain={onCheckAgain} />);
+  render(
+    <StartTrialGate
+      view={view}
+      subscription={{ ...SUBSCRIPTION, audience }}
+      onTryAgain={onTryAgain}
+      onCheckAgain={onCheckAgain}
+    />,
+  );
   return { onTryAgain, onCheckAgain };
 }
 
@@ -298,6 +308,23 @@ describe('StartTrialGate', () => {
     renderGate();
     expect(screen.getByLabelText('Billing email')).toHaveValue('owner@acme.test');
     expect(screen.getByLabelText('Company name')).toHaveValue('Acme');
+  });
+
+  it('asks a private person for their own name, not a company or VAT number', async () => {
+    mocks.settings.mockReturnValue({ country: 'NL' });
+    const user = userEvent.setup();
+    renderGate('choose', 'personal');
+
+    const name = screen.getByLabelText('Name');
+    expect(name).toHaveValue('Alex Morgan');
+    expect(name).toHaveAttribute('autocomplete', 'name');
+    expect(screen.queryByLabelText('Company name')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/VAT number/)).not.toBeInTheDocument();
+
+    await user.clear(name);
+    await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
+    expect(await screen.findByText(en.settings.billing.trialGate.nameRequired)).toBeInTheDocument();
+    expect(mocks.startTrial).not.toHaveBeenCalled();
   });
 
   it('starts nothing while the billing details are incomplete, and marks what is missing', async () => {

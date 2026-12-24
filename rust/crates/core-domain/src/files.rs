@@ -9,8 +9,9 @@
 use sea_orm::sea_query::extension::postgres::PgExpr;
 use sea_orm::sea_query::{Expr, Func};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, Condition, DatabaseConnection, DbErr, EntityTrait, JoinType,
-    QueryFilter, QueryOrder, QuerySelect,
+    ActiveValue::{NotSet, Set},
+    ColumnTrait, Condition, DatabaseConnection, DbErr, EntityTrait, JoinType, QueryFilter,
+    QueryOrder, QuerySelect,
 };
 use serde_json::{Map, Value};
 use time::format_description::well_known::Rfc3339;
@@ -22,6 +23,8 @@ use weldsuite_schema::tenant::{
     presentation_publications, presentation_shows, presentation_versions, presentations,
     sheet_versions, sheets, whiteboards,
 };
+
+use crate::drive_access::{DriveFileRef, is_module_file, moved_item_access, new_item_access};
 
 /// A row as Drizzle returns it: the entity serializes as the TypeScript
 /// route's JSON.
@@ -239,6 +242,11 @@ pub async fn create_file(db: &PgPool, file: &NewFile, now: &str) -> Result<Value
     let id = generate_id("fil");
     let text = |value: Option<&String>| truthy(value).map(str::to_owned);
     let now = timestamp_of(now)?;
+    let general_access = match truthy(file.entity_type.as_ref()) {
+        // A record's file: its module decides who opens it.
+        Some(_) => None,
+        None => new_item_access(db, folder_id),
+    };
     let db = orm(db);
     files_table::Entity::insert(files_table::ActiveModel {
         id: Set(id.clone()),
@@ -263,6 +271,7 @@ pub async fn create_file(db: &PgPool, file: &NewFile, now: &str) -> Result<Value
         entity_type: Set(text(file.entity_type.as_ref())),
         entity_id: Set(text(file.entity_id.as_ref())),
         metadata: Set(file.metadata.clone()),
+        general_access: general_access.map_or(NotSet, |access| Set(access.as_str().to_owned())),
         created_at: Set(now),
         updated_at: Set(now),
         ..Default::default()
@@ -297,6 +306,27 @@ pub struct FileUpdate {
     /// or `""` clears it.
     pub description: Change<Option<String>>,
     pub general_access: Change<String>,
+}
+
+/// The general access a file `row` takes when it moves to `folder_id`
+/// ([`moved_item_access`]); `None` leaves it as it is.
+async fn moved_file_access(
+    db: &PgPool,
+    row: &Value,
+    folder_id: Option<&str>,
+) -> Result<Option<String>, DbErr> {
+    let file = DriveFileRef::from_row(row);
+    if is_module_file(file.entity_type.as_deref()) {
+        return Ok(None);
+    }
+    let access = moved_item_access(
+        db,
+        file.general_access,
+        file.folder_id.as_deref(),
+        folder_id,
+    )
+    .await?;
+    Ok(access.map(|access| access.as_str().to_owned()))
 }
 
 /// How `updateFile` ended.
@@ -355,6 +385,13 @@ pub async fn update_file(
             Some(Value::Object(metadata))
         }
     };
+    let general_access = match (&update.general_access, &update.folder_id) {
+        (Change::Set(access), _) => Some(access.clone()),
+        (Change::Keep, Change::Set(folder)) => {
+            moved_file_access(db, &existing, folder.as_deref()).await?
+        }
+        (Change::Keep, Change::Keep) => None,
+    };
     let mut query = files_table::Entity::update_many().col_expr(
         files_table::Column::UpdatedAt,
         Expr::value(timestamp_of(now)?),
@@ -371,11 +408,8 @@ pub async fn update_file(
     if let Change::Set(public) = update.is_public {
         query = query.col_expr(files_table::Column::IsPublic, Expr::value(public));
     }
-    if let Change::Set(access) = &update.general_access {
-        query = query.col_expr(
-            files_table::Column::GeneralAccess,
-            Expr::value(access.as_str()),
-        );
+    if let Some(access) = general_access {
+        query = query.col_expr(files_table::Column::GeneralAccess, Expr::value(access));
     }
     if let Some(metadata) = metadata {
         query = query.col_expr(files_table::Column::Metadata, Expr::value(metadata));
@@ -522,8 +556,8 @@ pub async fn move_file(
     if has_file_name_conflict(db, name, folder_id, Some(id)).await? {
         return Ok(MovedFile::NameConflict);
     }
-    let db = orm(db);
-    files_table::Entity::update_many()
+    let access = moved_file_access(db, &existing, folder_id).await?;
+    let mut query = files_table::Entity::update_many()
         .col_expr(
             files_table::Column::FolderId,
             Expr::value(folder_id.map(str::to_owned)),
@@ -531,7 +565,12 @@ pub async fn move_file(
         .col_expr(
             files_table::Column::UpdatedAt,
             Expr::value(timestamp_of(now)?),
-        )
+        );
+    if let Some(access) = access {
+        query = query.col_expr(files_table::Column::GeneralAccess, Expr::value(access));
+    }
+    let db = orm(db);
+    query
         .filter(files_table::Column::Id.eq(id))
         .exec(&db)
         .await?;

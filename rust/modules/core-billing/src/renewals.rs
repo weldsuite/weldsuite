@@ -35,6 +35,7 @@ use sea_orm::{
 };
 use serde_json::{Value, json};
 use time::OffsetDateTime;
+use weldsuite_core_domain::plan_limits::FREE_SLUGS;
 use weldsuite_db::{OrmConn, PgPool, orm, utc_timestamp};
 use weldsuite_kit::generate_id;
 use weldsuite_mollie::PaymentStatus;
@@ -441,7 +442,7 @@ async fn warn_without_payment_method(
             ends_on: Some(notify::date_text(needed.due_at, language)),
             billing_url: state.settings.return_url.clone(),
             no_method: true,
-            paid_plan_required: workspace.paid_plan_required,
+            paid_plan_required: workspace.ends_in_deletion(),
         };
         notify::send(state.mailer.as_ref(), &message).await;
         report.method_notices += 1;
@@ -518,8 +519,8 @@ async fn renewing_without_method(
     window_end: OffsetDateTime,
 ) -> Result<Vec<String>, DbErr> {
     use workspaces::Column as W;
-    // `exists (select 1 from plans p where p.id = w.plan_id and p.slug <>
-    // 'free')`.
+    // `exists (select 1 from plans p where p.id = w.plan_id and p.slug
+    // not in ('free', 'personal-free'))`.
     let paid_plan = Query::select()
         .column((plans::Entity, plans::Column::Id))
         .from(plans::Entity)
@@ -527,7 +528,7 @@ async fn renewing_without_method(
             Expr::col((plans::Entity, plans::Column::Id)),
             (workspaces::Entity, W::PlanId),
         ))
-        .and_where(plans::Column::Slug.ne("free"))
+        .and_where(plans::Column::Slug.is_not_in(FREE_SLUGS))
         .to_owned();
     billing_accounts::Entity::find()
         .select_only()
