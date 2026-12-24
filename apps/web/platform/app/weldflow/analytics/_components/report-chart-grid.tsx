@@ -68,6 +68,19 @@ interface Glide extends Rect {
   fade: number;
 }
 
+/** Draws a card at `rect`, plus what is left of its glide, relative to its place in the grid. */
+function drawCard({ style }: HTMLElement, place: Rect, rect: Rect, glide: Glide | undefined, onTop: boolean) {
+  const now = mapRect((key) => rect[key] + (glide?.[key] ?? 0));
+  const [x, y] = [now.left - place.left, now.top - place.top];
+  style.transform = x || y ? `translate(${x}px, ${y}px)` : '';
+  style.width = now.width === place.width ? '' : `${now.width}px`;
+  style.height = now.height === place.height ? '' : `${now.height}px`;
+  // A chart that fades in waits for its place to be free, behind the ones that glide away from there.
+  style.opacity = glide?.fade ? `${Math.max(0, 1 - glide.fade * 4)}` : '';
+  if (onTop) style.zIndex = '10';
+  else style.zIndex = glide && !glide.fade ? '1' : '';
+}
+
 interface ReportChartGridProps {
   /** Every chart's position, in order. */
   boxes: ChartBox[];
@@ -111,18 +124,9 @@ export function ReportChartGrid({ boxes, editing, onChange, renderChart }: Reado
     for (const box of layout) {
       const card = grid.querySelector<HTMLElement>(`[data-report-chart="${CSS.escape(box.id)}"] > *`);
       if (!card) continue;
-      const place = toRect(box, grid.clientWidth);
-      const rect = rects.get(box.id)!;
       const glide = glides.current.get(box.id);
-      const now = mapRect((key) => rect[key] + (glide?.[key] ?? 0));
-      const [x, y] = [now.left - place.left, now.top - place.top];
-      card.style.transform = x || y ? `translate(${x}px, ${y}px)` : '';
-      card.style.width = now.width === place.width ? '' : `${now.width}px`;
-      card.style.height = now.height === place.height ? '' : `${now.height}px`;
-      // A chart that fades in waits for its place to be free, behind the ones that glide away from there.
-      card.style.opacity = glide?.fade ? `${Math.max(0, 1 - glide.fade * 4)}` : '';
-      if (lifted.current === box.id && (gesture || glide)) card.style.zIndex = '10';
-      else card.style.zIndex = glide && !glide.fade ? '1' : '';
+      const onTop = lifted.current === box.id && Boolean(gesture || glide);
+      drawCard(card, toRect(box, grid.clientWidth), rects.get(box.id)!, glide, onTop);
     }
   };
 
