@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { useAllDriveFolders } from '@/hooks/queries/use-drive-queries';
 import type { DriveFolder } from '@/lib/api/domains/welddrive';
 import { useI18n } from '@/lib/i18n/provider';
+import { canChangeDriveFolder } from './drive-items';
 
 interface MoveToFolderDialogProps {
   open: boolean;
@@ -67,8 +68,9 @@ export function MoveToFolderDialog({
   onMove,
 }: Readonly<MoveToFolderDialogProps>) {
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(currentFolderId);
-  const { data: foldersData } = useAllDriveFolders();
+  const { data: foldersData, isLoading, isError } = useAllDriveFolders();
   const { t } = useI18n();
+  const tp = t.welddrive.picker.folders;
   const options = useMemo(
     () => folderTreeOptions(foldersData?.data || [], movingFolderId),
     [foldersData, movingFolderId],
@@ -77,6 +79,11 @@ export function MoveToFolderDialog({
   useEffect(() => {
     if (open) setSelectedFolderId(currentFolderId);
   }, [open, currentFolderId]);
+
+  // Only a list that has arrived can say there are no folders.
+  let emptyText = t.welddrive.moveToFolder.noFolders;
+  if (isLoading) emptyText = tp.loading;
+  else if (isError) emptyText = tp.loadFailed;
 
   const handleMove = () => {
     onMove(selectedFolderId);
@@ -87,7 +94,7 @@ export function MoveToFolderDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[460px]">
         <DialogHeader>
-          <DialogTitle className="truncate pr-6">{t.welddrive.moveToFolder.title.replace('{fileName}', itemName)}</DialogTitle>
+          <DialogTitle className="truncate pr-6 leading-normal" title={itemName}>{t.welddrive.moveToFolder.title.replace('{fileName}', itemName)}</DialogTitle>
         </DialogHeader>
 
         <div className="py-2">
@@ -98,7 +105,7 @@ export function MoveToFolderDialog({
               variant="ghost"
               onClick={() => setSelectedFolderId(null)}
               className={cn(
-                'w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left transition-colors h-auto justify-start rounded-none',
+                'w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left transition-colors h-auto justify-start rounded-none focus-visible:ring-inset',
                 selectedFolderId === null
                   ? 'bg-accent text-accent-foreground'
                   : 'hover:bg-muted'
@@ -107,7 +114,7 @@ export function MoveToFolderDialog({
               <Home className="h-4 w-4 text-muted-foreground shrink-0" />
               <span className="font-medium">{t.welddrive.moveToFolder.myDrive}</span>
               {currentFolderId === null && (
-                <span className="text-xs text-muted-foreground ml-auto">{t.welddrive.moveToFolder.current}</span>
+                <span className="text-xs text-muted-foreground ml-auto shrink-0">{t.welddrive.moveToFolder.current}</span>
               )}
             </Button>
 
@@ -115,9 +122,11 @@ export function MoveToFolderDialog({
               <Button
                 key={folder.id}
                 variant="ghost"
+                // A folder shared to look at shows, since it can hold folders to change, but takes nothing in.
+                disabled={!canChangeDriveFolder(folder)}
                 onClick={() => setSelectedFolderId(folder.id)}
                 className={cn(
-                  'w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left transition-colors h-auto justify-start rounded-none',
+                  'w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left transition-colors h-auto justify-start rounded-none focus-visible:ring-inset',
                   selectedFolderId === folder.id
                     ? 'bg-accent text-accent-foreground'
                     : 'hover:bg-muted'
@@ -131,15 +140,16 @@ export function MoveToFolderDialog({
                 )}
                 <span className="truncate">{folder.name}</span>
                 {currentFolderId === folder.id && (
-                  <span className="text-xs text-muted-foreground ml-auto">{t.welddrive.moveToFolder.current}</span>
+                  <span className="text-xs text-muted-foreground ml-auto shrink-0">{t.welddrive.moveToFolder.current}</span>
+                )}
+                {currentFolderId !== folder.id && !canChangeDriveFolder(folder) && (
+                  <span className="text-xs text-muted-foreground ml-auto shrink-0">{tp.viewOnly}</span>
                 )}
               </Button>
             ))}
 
             {options.length === 0 && (
-              <div className="px-3 py-6 text-center text-sm text-muted-foreground">
-                {t.welddrive.moveToFolder.noFolders}
-              </div>
+              <div className="px-3 py-6 text-center text-sm text-muted-foreground">{emptyText}</div>
             )}
           </div>
         </div>

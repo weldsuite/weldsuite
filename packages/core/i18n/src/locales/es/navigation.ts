@@ -347,7 +347,7 @@ export const navigation = {
       people: 'Personas',
     },
     welddrive: {
-      myDrive: 'Mi unidad',
+      myDrive: 'Mi Drive',
       sharedWithMe: 'Compartido conmigo',
       allFiles: 'Todos los archivos',
       recent: 'Reciente',

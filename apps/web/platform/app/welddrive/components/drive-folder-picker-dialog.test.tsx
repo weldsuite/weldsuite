@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   folders: [] as unknown[],
   isLoading: false,
   isError: false,
+  refetch: vi.fn(),
 }));
 
 vi.mock('@/hooks/queries/use-drive-queries', () => ({
@@ -16,6 +17,7 @@ vi.mock('@/hooks/queries/use-drive-queries', () => ({
     data: state.isLoading || state.isError ? undefined : { success: true, data: state.folders },
     isLoading: state.isLoading,
     isError: state.isError,
+    refetch: state.refetch,
   }),
 }));
 
@@ -140,7 +142,7 @@ describe('Drive folder picker', () => {
     expect(onPick).not.toHaveBeenCalled();
   });
 
-  it('says it is loading, when it failed, and when there are no folders', () => {
+  it('says it is loading, when it failed, and when there are no folders', async () => {
     state.isLoading = true;
     renderPicker();
     expect(screen.getByText(tp.loading)).toBeInTheDocument();
@@ -150,6 +152,8 @@ describe('Drive folder picker', () => {
     state.isError = true;
     renderPicker();
     expect(screen.getByText(tp.loadFailed)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(state.refetch).toHaveBeenCalledTimes(1);
     cleanup();
 
     state.isError = false;

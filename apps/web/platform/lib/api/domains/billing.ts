@@ -19,6 +19,8 @@ export interface BillingScheduledChange {
   planName: string;
   seats: number;
   cycle: 'monthly' | 'yearly';
+  /** The new plan has one price, so `seats` says nothing. */
+  flatPrice?: boolean;
   effectiveAt: string;
 }
 
@@ -61,6 +63,10 @@ export interface BillingSubscriptionResponse extends BillingMollieFields {
   planSlug: string;
   status: string;
   cycle: 'monthly' | 'yearly';
+  /** One price for the whole workspace: a single seat is billed and none can be bought. Absent from an older server. */
+  flatPrice?: boolean;
+  /** Whether `pricePerCycle` includes VAT. Absent from an older server. */
+  priceIncludesVat?: boolean;
   purchasedSeats: number;
   usedSeats: number;
   currentPeriodStart: string | null;
@@ -87,6 +93,8 @@ export interface BillingSubscriptionResponse extends BillingMollieFields {
    * starts. Absent from an older server.
    */
   trialAvailable?: boolean;
+  /** `personal` for a private person's workspace, null for work. Absent from an older server. */
+  audience?: string | null;
   /** Length of the trial in days (14). Absent from an older server. */
   trialDays?: number;
   /** When the trial ends and the first charge happens while `status === 'trialing'`, else null. */

@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { en } from '@weldsuite/i18n/locales/en';
 import {
+  billedSeats,
   countryName,
   formatPlanPrice,
   hasRunningPlan,
+  markInclVat,
+  netOfCents,
+  planCharge,
+  planPeopleText,
+  plansVatNote,
   vatOfCents,
   vatRateText,
   type PlanOfSubscription,
@@ -87,5 +94,55 @@ describe('countryName', () => {
 
   it('keeps the code when it cannot be named', () => {
     expect(countryName('not a code', 'en')).toBe('not a code');
+  });
+});
+
+describe('netOfCents', () => {
+  it('takes the VAT out as the server does', () => {
+    // €24.00 at 21% is €19.83 and €4.17, where 21% of €19.83 is €4.16.
+    expect(netOfCents(2400, 2100)).toBe(1983);
+    expect(netOfCents(2400, 1900)).toBe(2017);
+    expect(netOfCents(2400, 0)).toBe(2400);
+    expect(netOfCents(0, 2100)).toBe(0);
+  });
+});
+
+describe('planCharge', () => {
+  it('adds the VAT to a price before VAT', () => {
+    expect(planCharge({}, 5800, 2100)).toEqual({ tax: 1218, total: 7018 });
+    expect(planCharge({ priceIncludesVat: false }, 5800, null)).toEqual({ tax: null, total: 5800 });
+  });
+
+  it('keeps the total of a price including VAT, whatever the rate', () => {
+    const plan = { priceIncludesVat: true };
+    expect(planCharge(plan, 2400, 2100)).toEqual({ tax: 417, total: 2400 });
+    expect(planCharge(plan, 2400, 0)).toEqual({ tax: 0, total: 2400 });
+    expect(planCharge(plan, 2400, undefined)).toEqual({ tax: null, total: 2400 });
+  });
+});
+
+describe('flat prices', () => {
+  const copy = en.settings.billing;
+
+  it('bills one seat on a flat price and every seat otherwise', () => {
+    expect(billedSeats({ flatPrice: true }, 6)).toBe(1);
+    expect(billedSeats({}, 6)).toBe(6);
+  });
+
+  it('says how many people the price is for', () => {
+    expect(planPeopleText({ maxMembers: 1 }, copy.planPrice)).toBe('For 1 person');
+    expect(planPeopleText({ maxMembers: 6 }, copy.planPrice)).toBe('Up to 6 people for one price');
+    expect(planPeopleText({}, copy.planPrice)).toBe('One price for everyone');
+  });
+
+  it('marks only a price that includes VAT', () => {
+    expect(markInclVat({ priceIncludesVat: true }, 'Per month', copy.planPrice)).toBe('Per month incl. VAT');
+    expect(markInclVat({}, 'Per month', copy.planPrice)).toBe('Per month');
+  });
+
+  it('says of a list of plans whether VAT is in the prices', () => {
+    expect(plansVatNote([{}, {}], copy)).toBe(copy.mollie.excludingVat);
+    expect(plansVatNote([{ priceIncludesVat: true }], copy)).toBe(copy.planPrice.includingVat);
+    expect(plansVatNote([{ priceIncludesVat: true }, {}], copy)).toBe(copy.planPrice.excludingVatUnlessMarked);
   });
 });

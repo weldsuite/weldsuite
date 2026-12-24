@@ -615,6 +615,14 @@ export const common = {
         nextProfile: 'Pas je profiel aan wanneer het jou uitkomt.',
         nextTeam: 'Beheer je team en werkruimte via Instellingen.',
       },
+      audienceStep: {
+        title: 'Waarvoor gaat u WeldSuite gebruiken?',
+        work: 'Voor werk',
+        workDescription: 'Voor uw bedrijf, uw team of uw eigen zaak.',
+        personal: 'Voor mezelf',
+        personalDescription: 'Voor uzelf, voor u samen of voor uw gezin.',
+        continue: 'Doorgaan',
+      },
       profileStep: {
         title: 'Stel uw profiel in',
         profilePictureLabel: 'Profielfoto',
@@ -641,6 +649,9 @@ export const common = {
         selectSize: 'Selecteer grootte',
         referralSourceLabel: 'Hoe heeft u ons gevonden?',
         referralSourcePlaceholder: 'Google, vriend, sociale media...',
+        personalNameLabel: 'Naam van de werkruimte',
+        personalNameHint: 'De mensen die u uitnodigt zien deze naam. Laat het veld leeg om uw eigen naam te gebruiken.',
+        referralSourceOptionalLabel: 'Hoe heeft u ons gevonden? (optioneel)',
         continue: 'Doorgaan',
       },
       roleStep: {

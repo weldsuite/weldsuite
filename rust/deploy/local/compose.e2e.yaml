@@ -1,0 +1,27 @@
+# The platform's browser tests against this stack (apps/web/platform/e2e/README.md):
+#
+#   node mint-token.mjs
+#   docker compose -f compose.yaml -f compose.e2e.yaml up -d
+#
+# On top of compose.yaml: `user_admin`, whose token mint-token.mjs writes, owns
+# the workspace and is listed in its switcher; the web client id lets the
+# platform use that token; and a test environment lets the tests turn a flag
+# on (X-Test-Flags, rust/crates/pipeline/src/flags.rs). With EU test sign-in on,
+# turn it off first (`node eu-test-auth.mjs --off`).
+x-e2e-user: &e2e-user
+  LOCAL_ORG_ID: org_local
+  LOCAL_USER_ID: user_admin
+  LOCAL_USER_EMAIL: admin@weldsuite.localhost
+  LOCAL_USER_FIRST_NAME: E2E
+  LOCAL_USER_LAST_NAME: Admin
+
+services:
+  seed-master:
+    environment: *e2e-user
+  seed-tenant:
+    environment: *e2e-user
+  weldsuite:
+    environment:
+      ENVIRONMENT: test
+      TEST_FIXTURES_TOKEN: local-e2e-token
+      OIDC_WEB_CLIENT_ID: weldsuite-local-web

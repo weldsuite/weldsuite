@@ -4,7 +4,9 @@
 //! (`rust/deploy/hetzner/TEST-CLUSTER.md`, "Prices"; staff edit them on the
 //! admin console's Plans page): `price_monthly` per seat per month on
 //! monthly billing, `price_yearly` per seat per year (0: twelve months at the
-//! monthly price). A paid plan priced at 0 is sold through sales ("On
+//! monthly price). Three settings of a row change that (`plan_terms`): a flat
+//! price is for the whole workspace, a price may include VAT, and a plan is
+//! sold to companies or to private people. A paid plan priced at 0 is sold through sales ("On
 //! request"). Global's per-country price list (BILL-007) is not read here
 //! (ADR BILL-014, simpler first version). The amount is charged as is: there
 //! are no price objects at Mollie.
@@ -12,6 +14,8 @@
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder};
 use serde_json::{Value, json};
 use weldsuite_core_domain::plan_catalogue::PlanLimits;
+use weldsuite_core_domain::plan_limits::{FREE_SLUGS, PERSONAL_FREE_SLUG};
+use weldsuite_core_domain::plan_terms::{Audience, PlanTerms};
 use weldsuite_core_domain::storefront_fee::storefront_fee_mode;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_mollie::Money;
@@ -96,6 +100,22 @@ impl Plan {
         Ok(row.map(Self::from))
     }
 
+    /// The free plan of private people ([`PERSONAL_FREE_SLUG`]), which their
+    /// workspace moves to when its paid plan ends. Read whether or not it is
+    /// on sale: Free can open to new people later than the paid plans do.
+    /// Without that row, the Free plan of workspaces for work.
+    pub(crate) async fn personal_free(master: &PgPool) -> Result<Option<Self>, DbErr> {
+        let row = plans::Entity::find()
+            .filter(plans::Column::Slug.eq(PERSONAL_FREE_SLUG))
+            .filter(plans::Column::DeletedAt.is_null())
+            .one(&orm(master))
+            .await?;
+        match row {
+            Some(row) => Ok(Some(Self::from(row))),
+            None => Self::free(master).await,
+        }
+    }
+
     /// Active plans in ladder order (Free included).
     pub(crate) async fn active(master: &PgPool) -> Result<Vec<Self>, DbErr> {
         let rows = plans::Entity::find()
@@ -108,22 +128,33 @@ impl Plan {
     }
 
     pub(crate) fn is_free(&self) -> bool {
-        self.slug == "free"
+        FREE_SLUGS.contains(&self.slug.as_str())
     }
 
-    /// Whether `GET /plans-page` lists this plan to a workspace on
+    /// How it is sold: flat or per seat, with or without VAT, to whom.
+    pub(crate) fn terms(&self) -> PlanTerms {
+        PlanTerms::from_features(self.features.as_ref())
+    }
+
+    /// The most people the plan lets in; `None`: no limit of its own.
+    pub(crate) fn member_cap(&self) -> Option<i64> {
+        self.max_users.filter(|max| *max > 0).map(i64::from)
+    }
+
+    /// Whether the plan pages list this plan to a workspace of `audience` on
     /// `current_plan_id`. Free is no longer offered (ADR BILL-020): only a
     /// workspace still on it sees it, as its current plan.
-    pub(crate) fn offered_to(&self, current_plan_id: Option<&str>) -> bool {
-        !self.is_free() || current_plan_id == Some(self.id.as_str())
+    pub(crate) fn offered_to(&self, audience: Audience, current_plan_id: Option<&str>) -> bool {
+        current_plan_id == Some(self.id.as_str())
+            || (!self.is_free() && self.terms().audience == audience)
     }
 
-    /// Per seat per month, cents.
+    /// Per seat per month (the workspace's on a flat price), cents.
     pub(crate) fn monthly_cents(&self) -> i64 {
         cents(&self.price_monthly)
     }
 
-    /// Per seat per year, cents: `price_yearly`, else twelve months.
+    /// Per seat per year (the workspace's on a flat price), cents: `price_yearly`, else twelve months.
     pub(crate) fn yearly_cents(&self) -> i64 {
         match cents(&self.price_yearly) {
             0 => self.monthly_cents() * 12,
@@ -131,7 +162,8 @@ impl Plan {
         }
     }
 
-    /// The seat price for `cycle`, in cents before VAT, when this plan is
+    /// The price of a billed seat for `cycle`, in cents, before VAT unless the
+    /// plan's price includes it ([`PlanTerms::price_includes_vat`]), when this plan is
     /// sold by checkout: in EUR and priced.
     pub(crate) fn unit_amount(&self, cycle: Cycle) -> Option<i64> {
         if self.is_free() || !self.currency.eq_ignore_ascii_case(CURRENCY) {
@@ -156,6 +188,7 @@ impl Plan {
     /// `GET /plans` row (app-api's shape).
     pub(crate) fn list_json(&self) -> Value {
         let on_request = self.on_request();
+        let terms = self.terms();
         let money = |cents: i64| format!("{}.{:02}", cents / 100, cents % 100);
         json!({
             "id": self.id,
@@ -165,8 +198,11 @@ impl Plan {
             "priceMonthly": if on_request { Value::Null } else { json!(money(self.monthly_cents())) },
             "priceYearly": if on_request { Value::Null } else { json!(money(self.yearly_cents())) },
             "currency": self.currency,
-            "pricePerUser": if on_request || self.is_free() { Value::Null } else { json!(money(self.monthly_cents())) },
+            "pricePerUser": if on_request || self.is_free() || terms.flat_price { Value::Null } else { json!(money(self.monthly_cents())) },
             "priceOnRequest": on_request,
+            "flatPrice": terms.flat_price,
+            "priceIncludesVat": terms.price_includes_vat,
+            "audience": terms.audience.as_str(),
             "includedUsers": self.included_users,
             "maxUsers": self.max_users,
             "features": self.features(),
@@ -197,6 +233,7 @@ impl Plan {
         let storefront_fee = Self::storefront_fee(&features, storefront_fee_mode().is_live());
         let limits = PlanLimits::parse(&features).0;
         let on_request = self.on_request();
+        let terms = self.terms();
         let (monthly, yearly) = if on_request {
             (0, 0)
         } else {
@@ -212,9 +249,12 @@ impl Plan {
             "monthlyPrice": monthly,
             "yearlyPrice": yearly,
             "currency": self.currency,
-            "pricePerSeat": if self.is_free() { 0 } else { monthly },
+            "pricePerSeat": if self.is_free() || terms.flat_price { 0 } else { monthly },
             "priceOnRequest": on_request,
-            "isPerSeatPricing": !self.is_free(),
+            "isPerSeatPricing": !self.is_free() && !terms.flat_price,
+            "flatPrice": terms.flat_price,
+            "priceIncludesVat": terms.price_includes_vat,
+            "audience": terms.audience.as_str(),
             "includedUsers": self.included_users,
             "maxMembers": self.max_users,
             "emailsPerMonth": features.get("emailsPerMonth").and_then(Value::as_i64).unwrap_or(0),
@@ -315,14 +355,60 @@ mod tests {
     #[test]
     fn free_is_listed_only_to_a_workspace_on_it() {
         let free = plan("free", "0", "0", "EUR");
-        assert!(free.offered_to(Some("plan_free")));
-        assert!(!free.offered_to(Some("plan_business")));
+        assert!(free.offered_to(Audience::Business, Some("plan_free")));
+        assert!(!free.offered_to(Audience::Business, Some("plan_business")));
         // A workspace without a plan (waiting for its trial) isn't on Free.
-        assert!(!free.offered_to(None));
+        assert!(!free.offered_to(Audience::Business, None));
 
         let business = plan("business", "25.00", "0", "EUR");
-        assert!(business.offered_to(Some("plan_free")));
-        assert!(business.offered_to(None));
+        assert!(business.offered_to(Audience::Business, Some("plan_free")));
+        assert!(business.offered_to(Audience::Business, None));
+    }
+
+    #[test]
+    fn companies_and_private_people_see_their_own_plans() {
+        let business = plan("business", "25.00", "0", "EUR");
+        let mut family = plan("family", "24.00", "240.00", "EUR");
+        family.features = Some(json!({ "audience": "personal" }));
+        assert!(!family.offered_to(Audience::Business, Some("plan_business")));
+        assert!(!family.offered_to(Audience::Business, None));
+        assert!(family.offered_to(Audience::Personal, None));
+        assert!(!business.offered_to(Audience::Personal, Some("plan_family")));
+    }
+
+    #[test]
+    fn a_flat_price_including_vat_says_so() {
+        let mut family = plan("family", "24.00", "240.00", "EUR");
+        family.max_users = Some(6);
+        family.features =
+            Some(json!({ "flatPrice": true, "priceIncludesVat": true, "audience": "personal" }));
+        assert_eq!(family.unit_amount(Cycle::Monthly), Some(2400));
+        let page = family.page_json();
+        assert_eq!(page["monthlyPrice"], 2400);
+        assert_eq!(page["pricePerSeat"], 0);
+        assert_eq!(page["isPerSeatPricing"], false);
+        assert_eq!(page["flatPrice"], true);
+        assert_eq!(page["priceIncludesVat"], true);
+        assert_eq!(page["audience"], "personal");
+        assert_eq!(family.list_json()["pricePerUser"], Value::Null);
+
+        let business = plan("business", "25.00", "0", "EUR").page_json();
+        assert_eq!(business["pricePerSeat"], 2500);
+        assert_eq!(business["isPerSeatPricing"], true);
+        assert_eq!(business["flatPrice"], false);
+        assert_eq!(business["priceIncludesVat"], false);
+        assert_eq!(business["audience"], "business");
+    }
+
+    #[test]
+    fn the_free_plan_of_private_people_is_free_too() {
+        let free = plan("personal-free", "0", "0", "EUR");
+        assert!(free.is_free());
+        assert!(!free.on_request(), "not \"price on request\"");
+        assert_eq!(free.unit_amount(Cycle::Monthly), None);
+        assert!(free.offered_to(Audience::Business, Some("plan_personal-free")));
+        assert!(!free.offered_to(Audience::Business, None));
+        assert!(!plan("personal", "10.00", "100.00", "EUR").is_free());
     }
 
     #[test]

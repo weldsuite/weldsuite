@@ -73,6 +73,16 @@ export function pickDefaultApps(apps: AppDefinition[]): string[] {
   return apps.length > 0 ? [apps[0].code] : [];
 }
 
+/**
+ * What private people can sign up for (`GET /onboarding/sign-up-options`), app
+ * codes in canonical form; a null list is every app.
+ */
+export interface PersonalOffer {
+  apps: string[] | null;
+  /** The apps every plan of theirs includes, preselected. */
+  defaultApps: string[] | null;
+}
+
 export interface OnboardingSetupProps {
   initialUserInfo: {
     firstName: string;

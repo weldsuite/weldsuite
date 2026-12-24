@@ -41,8 +41,10 @@ pub const MAX_SEAT_PRICE: i64 = 1_000_000;
 pub struct PlanChange {
     /// `plans.id`.
     pub plan_id: String,
+    /// One is billed on a flat price, whatever is asked for.
     pub seats: i64,
-    /// Per seat per billing cycle, in cents before VAT.
+    /// Per seat per billing cycle, in cents: before VAT, or including it when
+    /// the plan's own price does.
     pub unit_amount: i64,
 }
 
@@ -190,8 +192,14 @@ fn refusal(
         return Some(Refusal::Price);
     }
     let min = in_use.max(1);
-    let max = plan.max_users.filter(|max| *max > 0).map(i64::from);
-    if change.seats < min || max.is_some_and(|max| change.seats > max) {
+    let max = plan.member_cap();
+    // On a flat price the members must fit the plan, not the seats billed.
+    let seats = if plan.terms().flat_price {
+        min
+    } else {
+        change.seats
+    };
+    if seats < min || max.is_some_and(|max| seats > max) {
         return Some(Refusal::Seats { min, max });
     }
     let unchanged = workspace.plan_id.as_deref() == Some(plan.id.as_str())
@@ -236,6 +244,12 @@ pub async fn change_plan(
         .one(tx)
         .await?
         .map(Plan::from);
+    let change = &PlanChange {
+        seats: plan
+            .as_ref()
+            .map_or(change.seats, |plan| plan.terms().billed_seats(change.seats)),
+        ..change.clone()
+    };
     let in_use = seats_in_use(state, master, &workspace).await?;
     if let Some(refused) = refusal(
         &workspace,
@@ -300,6 +314,7 @@ mod tests {
             scheduled_deletion_at: None,
             comp_granted_at: None,
             comp_ends_at: None,
+            audience: None,
         }
     }
 

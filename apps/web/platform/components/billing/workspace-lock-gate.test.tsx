@@ -173,4 +173,27 @@ describe('WorkspaceLockGate and the trial', () => {
     expect(mocks.changePlan).toHaveBeenLastCalledWith({ planId: 'plan_business', seats: 1, cycle: 'monthly' });
     vi.unstubAllGlobals();
   });
+
+  it('takes a locked personal workspace back to its own plan, for one seat', async () => {
+    vi.stubGlobal('location', { href: 'https://app.test/', search: '', pathname: '/weldcrm' });
+    const personalPlan = (id: string, maxMembers: number) => ({
+      id: `plan_${id}`,
+      slug: id,
+      name: id,
+      monthlyPrice: 2400,
+      flatPrice: true,
+      maxMembers,
+      displayOrder: maxMembers,
+    });
+    mocks.plans.mockReturnValue({ data: { plans: [personalPlan('personal', 1), personalPlan('family', 6)] }, isLoading: false });
+    mocks.changePlan.mockResolvedValue({ url: 'https://www.mollie.com/checkout/family' });
+    answer({ ...LOCKED, planId: 'plan_family', usedSeats: 4 });
+    renderGate();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: en.settings.billing.lockout.addPaymentMethod }));
+
+    await waitFor(() => expect(window.location.href).toBe('https://www.mollie.com/checkout/family'));
+    expect(mocks.changePlan).toHaveBeenCalledWith({ planId: 'plan_family', seats: 1, cycle: 'monthly' });
+    vi.unstubAllGlobals();
+  });
 });

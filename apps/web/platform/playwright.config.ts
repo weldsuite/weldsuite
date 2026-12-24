@@ -6,10 +6,10 @@ dotenv.config({ path: path.resolve(__dirname, '.env.test') });
 
 const authFile = path.join(__dirname, 'e2e/.auth/user.json');
 
+const baseURL = process.env.BASE_URL || 'http://localhost:3000';
+
 export default defineConfig({
   testDir: './e2e',
-  // Installs the workspace apps once before the suite. See e2e/global-setup.ts.
-  globalSetup: require.resolve('./e2e/global-setup'),
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -22,7 +22,7 @@ export default defineConfig({
   ],
 
   use: {
-    baseURL: process.env.BASE_URL || 'http://localhost:3000',
+    baseURL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -79,10 +79,9 @@ export default defineConfig({
     },
   ],
 
-  webServer: {
-    command: 'pnpm dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
-  },
+  // Only the dev server is started here; any other BASE_URL already runs.
+  webServer:
+    baseURL === 'http://localhost:3000'
+      ? { command: 'pnpm dev', url: baseURL, reuseExistingServer: !process.env.CI, timeout: 120000 }
+      : undefined,
 });

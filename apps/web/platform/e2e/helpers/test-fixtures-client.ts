@@ -1,27 +1,21 @@
 /**
- * Client for the app-api `/test-fixtures/*` router. Stamps the
- * X-Test-Token + X-Test-Workspace-Id headers on every request so specs
- * don't have to.
+ * Seed helpers for specs. Projects and tasks go through the platform's own API
+ * (`workspace-api.ts`); gate specs that need only those on `canSeed()`.
  *
- * Configured by env vars (set in `.env.test`):
- *   TEST_API_URL          — base URL of the running app-api (e.g.
- *                            http://localhost:8789 locally, or the test
- *                            env URL https://app.test.weldsuite.eu).
- *   TEST_FIXTURES_TOKEN   — must match the worker secret.
- *   TEST_WORKSPACE_ID     — org id of the dedicated test workspace.
- *
- * `isTestFixturesConfigured()` returns false when any of the three env
- * vars are missing. Specs that depend on seeded data use it to skip
- * gracefully in environments where the infrastructure hasn't been set up
- * yet — keeps CI green during the rollout.
+ * Every other helper still calls the `/test-fixtures/*` router of the deleted
+ * TypeScript app-api, which the Rust backend doesn't have. The specs that use
+ * them are gated on `isTestFixturesConfigured()`, which is false, so they
+ * skip. To bring a module back, move its helpers to `workspace-api.ts` and
+ * its specs to `canSeed()`.
  */
 
+import { createProject, createTask, deleteRow } from './workspace-api';
+
+export { canSeed } from './workspace-api';
+
+/** Whether the `/test-fixtures` router can be reached: never, it was deleted. */
 export function isTestFixturesConfigured(): boolean {
-  return Boolean(
-    process.env.TEST_API_URL &&
-      process.env.TEST_FIXTURES_TOKEN &&
-      process.env.TEST_WORKSPACE_ID,
-  );
+  return false;
 }
 
 const baseUrl = () => {
@@ -548,17 +542,9 @@ export const testFixtures = {
       body: JSON.stringify(input),
     }),
 
-  seedProject: (input: Partial<SeededProject> = {}) =>
-    request<SeededProject>('/seed/project', {
-      method: 'POST',
-      body: JSON.stringify(input),
-    }),
+  seedProject: (input: Partial<SeededProject> = {}): Promise<SeededProject> => createProject(input),
 
-  seedTask: (input: SeedTaskInput = {}) =>
-    request<SeededTask>('/seed/task', {
-      method: 'POST',
-      body: JSON.stringify(input),
-    }),
+  seedTask: (input: SeedTaskInput = {}): Promise<SeededTask> => createTask(input),
 
   // --- WeldChat ---
   seedChatChannel: (input: SeedChatChannelInput = {}) =>
@@ -782,27 +768,13 @@ export const testFixtures = {
       body: JSON.stringify(input),
     }),
 
-  /**
-   * Installs apps for the test workspace (idempotent). A fresh E2E workspace
-   * has zero apps, which makes AppAccessGuard redirect every module route to
-   * home — so the whole authenticated module suite needs this run once up
-   * front. Pass `apps` to install a subset; omit for the default full set.
-   */
-  installApps: (apps?: string[]) =>
-    request<{ installed: string[]; members?: unknown[] }>('/install-apps', {
-      method: 'POST',
-      body: JSON.stringify({
-        ...(apps ? { apps } : {}),
-        // Grant the test user assignments for every app so they see all of
-        // it even without an OWNER membership row.
-        ...(process.env.TEST_USER_ID ? { userId: process.env.TEST_USER_ID } : {}),
-      }),
-    }),
-
-  deleteEntity: (type: SeedEntityType, id: string) =>
-    request<{ deleted: boolean }>(`/entity/${type}/${id}`, {
+  deleteEntity: (type: SeedEntityType, id: string): Promise<{ deleted: boolean }> => {
+    if (type === 'project') return deleteRow('projects', id);
+    if (type === 'task') return deleteRow('tasks', id);
+    return request<{ deleted: boolean }>(`/entity/${type}/${id}`, {
       method: 'DELETE',
-    }),
+    });
+  },
 
   /**
    * Fully tears down a workspace created by the onboarding E2E spec: deletes

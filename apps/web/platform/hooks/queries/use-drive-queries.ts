@@ -67,6 +67,54 @@ export function useDriveFiles(params?: DriveFilesParams) {
   });
 }
 
+/** The most rows the file lists return at once. */
+const LIST_PAGE_SIZE = 200;
+/** Pages asked for at the same time after the first. */
+const LIST_PAGES_AT_ONCE = 4;
+
+interface FilePage {
+  data: UnifiedFile[];
+  pagination: PaginationMeta;
+}
+
+/**
+ * Every page of a file list as one page. WeldDrive builds its folders, search
+ * and filters from the whole list, so a list cut off after its first page
+ * showed folders as empty and never found the older files.
+ */
+export async function fetchEveryPage<T extends FilePage>(fetchPage: (page: number) => Promise<T>): Promise<T> {
+  const first = await fetchPage(1);
+  const totalPages = first.pagination?.totalPages ?? 1;
+  const pages = [first.data];
+  for (let from = 2; from <= totalPages; from += LIST_PAGES_AT_ONCE) {
+    const count = Math.min(LIST_PAGES_AT_ONCE, totalPages - from + 1);
+    const batch = await Promise.all(Array.from({ length: count }, (_, i) => fetchPage(from + i)));
+    pages.push(...batch.map((page) => page.data));
+  }
+  if (pages.length === 1) return first;
+  // A file added while the pages load moves the last row of one page to the next.
+  const rows = new Map(pages.flat().map((file) => [`${file.source}-${file.id}`, file]));
+  return { ...first, data: [...rows.values()], pagination: { ...first.pagination, hasMore: false } };
+}
+
+/** Every Drive file matching `params`, not only the first page; no params, no request. */
+export function useEveryDriveFile(params?: DriveFilesParams) {
+  const { files } = useAppApi();
+  return useQuery({
+    queryKey: [...driveKeys.files(params), 'every'] as const,
+    queryFn: () =>
+      fetchEveryPage(
+        (page) =>
+          files.list({ ...params, page, pageSize: LIST_PAGE_SIZE }) as Promise<{
+            success: boolean;
+            data: UnifiedFile[];
+            pagination: PaginationMeta;
+          }>,
+      ),
+    enabled: params !== undefined,
+  });
+}
+
 /** One drive file row by id (a shared `/welddrive?file=` link). */
 export function useDriveFile(id: string | null | undefined) {
   const { files } = useAppApi();
@@ -106,12 +154,15 @@ export function useAllDriveFolders(enabled = true) {
 
 // ── Aggregation Queries ─────────────────────────────────────────────────
 
-/** Files from every source (`/api/drive/all`); no params, no request. */
+/** Every file from every source (`/api/drive/all`); no params, no request. */
 export function useAllFiles(params?: DriveFilesParams) {
   const { drive } = useAppApi();
   return useQuery({
     queryKey: driveKeys.aggregated(params),
-    queryFn: () => drive.all((params ?? {}) as DriveFilesParams) as Promise<DriveFilesResponse>,
+    queryFn: () =>
+      fetchEveryPage(
+        (page) => drive.all({ ...params, page, pageSize: LIST_PAGE_SIZE }) as Promise<DriveFilesResponse>,
+      ),
     enabled: params !== undefined,
   });
 }
@@ -436,7 +487,8 @@ export function useUnlockDrivePublicLink(token: string) {
 
 // ── Trash ──────────────────────────────────────────────────────────────
 
-export function useDriveTrash() {
+/** What is in the trash. `enabled` keeps it quiet outside the Trash view. */
+export function useDriveTrash(enabled = true) {
   const { drive } = useAppApi();
   return useQuery({
     queryKey: driveKeys.trash(),
@@ -444,6 +496,7 @@ export function useDriveTrash() {
       const res = await drive.trash();
       return res.data;
     },
+    enabled,
   });
 }
 

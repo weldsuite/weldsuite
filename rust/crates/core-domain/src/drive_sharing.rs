@@ -522,6 +522,7 @@ mod tests {
             folders: BTreeMap::from([(folder.id.clone(), folder)]),
             file_shares: HashMap::from([("fil_shared".to_owned(), DriveRole::Viewer)]),
             folder_shares: HashMap::new(),
+            personal: false,
         }
     }
 

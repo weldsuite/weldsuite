@@ -6,8 +6,9 @@ use std::collections::HashSet;
 
 use sea_orm::sea_query::{Expr, Query, SelectStatement};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, Condition, DatabaseConnection, DbErr, EntityTrait, QueryFilter,
-    QueryOrder, QuerySelect,
+    ActiveValue::{NotSet, Set},
+    ColumnTrait, Condition, DatabaseConnection, DbErr, EntityTrait, QueryFilter, QueryOrder,
+    QuerySelect,
 };
 use serde_json::{Value, json};
 use weldsuite_db::{PgPool, orm, orm_error};
@@ -19,6 +20,7 @@ use weldsuite_schema::tenant::{
 
 use crate::drive_access::{
     DriveAccessIndex, DriveFileRef, DriveFolderRef, can_edit, file_role, folder_role,
+    moved_item_access, new_item_access,
 };
 use crate::files::{Change, js, timestamp_of};
 
@@ -177,6 +179,7 @@ pub async fn create_folder(db: &PgPool, folder: &NewFolder, now: &str) -> Result
     let id = generate_id("fld");
     let text = |value: Option<&String>| truthy(value).map(str::to_owned);
     let now = timestamp_of(now)?;
+    let general_access = new_item_access(db, folder.parent_id.as_deref());
     let db = orm(db);
     folders_table::Entity::insert(folders_table::ActiveModel {
         id: Set(id.clone()),
@@ -185,6 +188,7 @@ pub async fn create_folder(db: &PgPool, folder: &NewFolder, now: &str) -> Result
         color: Set(text(folder.color.as_ref())),
         icon: Set(text(folder.icon.as_ref())),
         created_by_id: Set(folder.created_by_id.clone()),
+        general_access: general_access.map_or(NotSet, |access| Set(access.as_str().to_owned())),
         created_at: Set(now),
         updated_at: Set(now),
         ..Default::default()
@@ -211,9 +215,24 @@ pub async fn update_folder(
     update: &FolderUpdate,
     now: &str,
 ) -> Result<Option<Value>, DbErr> {
-    if live_folder(db, id).await?.is_none() {
+    let Some(existing) = live_folder(db, id).await? else {
         return Ok(None);
-    }
+    };
+    let general_access = match (&update.general_access, &update.parent_id) {
+        (Change::Set(access), _) => Some(access.clone()),
+        (Change::Keep, Change::Set(parent)) => {
+            let folder = DriveFolderRef::from_row(&existing);
+            moved_item_access(
+                db,
+                folder.general_access,
+                folder.parent_id.as_deref(),
+                parent.as_deref(),
+            )
+            .await?
+            .map(|access| access.as_str().to_owned())
+        }
+        (Change::Keep, Change::Keep) => None,
+    };
     let mut query = folders_table::Entity::update_many().col_expr(
         folders_table::Column::UpdatedAt,
         Expr::value(timestamp_of(now)?),
@@ -230,11 +249,8 @@ pub async fn update_folder(
     if let Change::Set(icon) = &update.icon {
         query = query.col_expr(folders_table::Column::Icon, Expr::value(icon.clone()));
     }
-    if let Change::Set(access) = &update.general_access {
-        query = query.col_expr(
-            folders_table::Column::GeneralAccess,
-            Expr::value(access.as_str()),
-        );
+    if let Some(access) = general_access {
+        query = query.col_expr(folders_table::Column::GeneralAccess, Expr::value(access));
     }
     let db = orm(db);
     query

@@ -18,6 +18,7 @@ use sea_orm::sea_query::{Expr, Func, OnConflict};
 use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use time::OffsetDateTime;
+use weldsuite_core_domain::plan_terms::PlanTerms;
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::{
@@ -191,6 +192,12 @@ fn plan_seat_limit(
     None
 }
 
+/// How many people a flat price lets in: the plan's `max_users`, however many
+/// seats are billed (one). `None` is unlimited.
+pub(crate) fn flat_seat_limit(max_users: Option<i32>) -> Option<i64> {
+    max_users.filter(|max| *max > 0).map(i64::from)
+}
+
 /// `Number.parseFloat` for a `numeric` column's text: the leading number, or
 /// NaN (which is not > 0).
 fn parse_float(text: &str) -> f64 {
@@ -208,8 +215,14 @@ fn parse_float(text: &str) -> f64 {
 
 /// `workspaces`: id, plan, purchased seats, billing mode, partner.
 type WorkspaceRow = (String, Option<String>, i32, String, Option<String>);
-/// `plans`: name, max users, price per user, included users.
-type PlanRow = (String, Option<i32>, Option<String>, Option<i32>);
+/// `plans`: name, max users, price per user, included users, features.
+type PlanRow = (
+    String,
+    Option<i32>,
+    Option<String>,
+    Option<i32>,
+    Option<Value>,
+);
 
 /// `getWorkspaceSeatLimit(env, orgId)`: `None` when no workspace matches
 /// `org_ref` (its id or its Clerk org id).
@@ -271,15 +284,18 @@ pub(crate) async fn workspace_seat_limit(
                 "price_per_user",
             )
             .column(plans::Column::IncludedUsers)
+            .column(plans::Column::Features)
             .into_tuple()
             .one(&master)
             .await?;
-        if let Some((name, max_users, price_per_user, included_users)) = plan {
+        if let Some((name, max_users, price_per_user, included_users, features)) = plan {
             plan_name = name;
             // Without billing on this install (an EU or self-hosted install
             // without Mollie) no plan could be bought, so its limit doesn't
             // apply: the workspace is unlimited.
-            if state.plan_seat_limits {
+            if state.plan_seat_limits && PlanTerms::from_features(features.as_ref()).flat_price {
+                limit = flat_seat_limit(max_users);
+            } else if state.plan_seat_limits {
                 limit = plan_seat_limit(
                     max_users,
                     price_per_user.as_deref(),

@@ -42,7 +42,9 @@ import { canOpenInWeldDocs, useOpenInWeldDocs } from '@/app/welddocs/use-doc-fil
 import { canOpenInWeldBoard, useOpenInWeldBoard } from '@/app/weldboard/use-board-open';
 import { canOpenInWeldSlides, useOpenInWeldSlides } from '@/app/weldslides/use-slide-files';
 import { SendFileForSignatureItem } from '@/app/weldsign/start/send-for-signature-item';
-import { driveSourceKey, driveSourceLabel, fileKindLabel, isTextPreviewable } from './drive-utils';
+import { canChangeDriveFile } from './drive-items';
+import { driveSourceKey, driveSourceLabel, fileKindLabel, hasOpenOverlay, isTextPreviewable } from './drive-utils';
+import { ImagePreview } from './image-preview';
 import { cn } from '@/lib/utils';
 import type { UnifiedFile } from '@/lib/api/domains/welddrive';
 import { useI18n } from '@/lib/i18n/provider';
@@ -172,6 +174,8 @@ interface FilePreviewModalProps {
   onClose: () => void;
   onNext?: () => void;
   onPrevious?: () => void;
+  /** Only look and download: a file in the trash. */
+  readOnly?: boolean;
   onToggleStar?: (file: UnifiedFile) => void;
   onMoveToFolder?: (file: UnifiedFile) => void;
   onRename?: (file: UnifiedFile) => void;
@@ -180,7 +184,7 @@ interface FilePreviewModalProps {
   onShare?: (file: UnifiedFile) => void;
 }
 
-export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onToggleStar, onMoveToFolder, onRename, onCopyLink, onDelete, onShare }: Readonly<FilePreviewModalProps>) {
+export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, readOnly = false, onToggleStar, onMoveToFolder, onRename, onCopyLink, onDelete, onShare }: Readonly<FilePreviewModalProps>) {
   const { t } = useI18n();
   const openInSheets = useOpenInWeldSheets();
   const openInDocs = useOpenInWeldDocs();
@@ -188,8 +192,8 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
   const openInSlides = useOpenInWeldSlides();
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
-  const [skipTransition, setSkipTransition] = useState(false);
-  const imgRef = useRef<HTMLImageElement>(null);
+  // The file this browser turned out not to show (a HEIC photo, a MOV film, a recording that is gone).
+  const [unplayableId, setUnplayableId] = useState<string | null>(null);
 
   // Reset state when file changes
   useEffect(() => {
@@ -201,14 +205,16 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
+      // A menu, popover or dialog on top (the preview's own menus, Rename, Move
+      // to trash) gets its keys itself: Escape closes it first, and the letters
+      // typed into it must not zoom or turn the page under it.
+      if (e.defaultPrevented || hasOpenOverlay()) return;
       if (e.key === 'Escape') {
-        // A menu, popover or dialog on top (the preview's own menus, Rename,
-        // Move to trash) closes first: Radix marks the Escape it handled.
-        if (e.defaultPrevented) return;
-        if (document.querySelector('[role="dialog"][data-state="open"], [role="menu"][data-state="open"]')) return;
         onClose();
         return;
       }
+      // The arrows seek in a focused video or recording.
+      if (e.target instanceof HTMLMediaElement) return;
       if (e.key === 'ArrowRight' && onNext) onNext();
       if (e.key === 'ArrowLeft' && onPrevious) onPrevious();
       if (e.key === '+' || e.key === '=') setZoom(z => Math.min(z + 0.25, 5));
@@ -224,34 +230,25 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
   const handleRotate = useCallback(() => setRotation(r => r + 90), []);
   const handleFitToScreen = useCallback(() => {
     setZoom(1);
-    setRotation(prev => {
-      const mod = prev % 360;
-      if (mod === 0) {
-        // Already visually at 0 — skip the transition and just reset
-        setSkipTransition(true);
-        requestAnimationFrame(() => setSkipTransition(false));
-        return 0;
-      }
-      // Strip full rotations instantly (no transition), keep remainder
-      setSkipTransition(true);
-      // After snap, animate remainder back to 0
-      requestAnimationFrame(() => {
-        setSkipTransition(false);
-        requestAnimationFrame(() => setRotation(0));
-      });
-      return mod;
-    });
+    // Back upright by the short way: 350° and 720° don't spin all the way round.
+    setRotation(r => Math.round(r / 360) * 360);
   }, []);
 
   if (!open || !file) return null;
 
+  // The same rules as the row's own menu: a file from another module is starred
+  // and changed there, and a viewer opens and downloads but doesn't change it.
+  const isDriveFile = file.source === 'drive' && !readOnly;
+  const canChange = canChangeDriveFile(file) && !readOnly;
   const typeConfig = fileTypeIcons[file.fileType] || fileTypeIcons.file;
   const Icon = typeConfig.icon;
   const badgeClass = sourceBadgeStyles[driveSourceKey(file)] || sourceBadgeStyles.drive;
 
-  const isImage = file.fileType === 'image' && file.url;
-  const isVideo = (file.fileType === 'video' || (file.fileType === 'recording' && file.mimeType?.startsWith('video/'))) && file.url;
-  const isAudio = (file.fileType === 'audio' || (file.fileType === 'recording' && !file.mimeType?.startsWith('video/'))) && file.url;
+  const playable = file.url && unplayableId !== file.id;
+  const onUnplayable = () => setUnplayableId(file.id);
+  const isImage = file.fileType === 'image' && playable;
+  const isVideo = (file.fileType === 'video' || (file.fileType === 'recording' && file.mimeType?.startsWith('video/'))) && playable;
+  const isAudio = (file.fileType === 'audio' || (file.fileType === 'recording' && !file.mimeType?.startsWith('video/'))) && playable;
   const isPdf = file.fileType === 'pdf' && file.url;
   const isText = !isImage && !isVideo && !isAudio && !isPdf
     && isTextPreviewable(file) && (file.fileSize ?? 0) <= TEXT_PREVIEW_MAX_FILE_SIZE;
@@ -259,12 +256,13 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
   const zoomPercent = Math.round(zoom * 100);
 
   const unsupportedPreview = (
-    <div className="pointer-events-auto flex flex-col items-center gap-4 text-center">
+    // On a phone a long name keeps clear of the arrows at both sides.
+    <div className="pointer-events-auto flex min-w-0 flex-col items-center gap-4 text-center max-md:px-8">
       <div className="w-24 h-24 rounded-2xl bg-white/10 flex items-center justify-center">
         <Icon className={cn('h-12 w-12', typeConfig.color)} />
       </div>
       <div>
-        <p className="text-sm font-medium text-white">{file.name}</p>
+        <p className="text-sm font-medium text-white [overflow-wrap:anywhere]">{file.name}</p>
         <p className="text-xs text-white/50 mt-1">{fileKindLabel(file, t)}</p>
         {file.fileSize !== null && (
           <p className="text-xs text-white/50 mt-0.5">{formatFileSize(file.fileSize)}</p>
@@ -308,9 +306,15 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
   // Rendered on <body>: inside the page it sat under the app rail, whose
   // home link then took the clicks meant for the close button.
   return createPortal(
-    <div className="fixed inset-0 z-50 flex flex-col">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={file.name}
+      // Phones: under the app's own header, which would cover the close button (it is 56px high).
+      className="fixed inset-x-0 bottom-0 top-14 z-50 flex flex-col md:top-0"
+    >
       {/* Backdrop */}
-      <div aria-hidden="true" className="absolute inset-0 bg-black/80" onClick={onClose} />
+      <div aria-hidden="true" className="absolute inset-0 bg-black/90" onClick={onClose} />
 
       {/* Top Bar */}
       <div className="relative z-10 flex items-center justify-between h-14 px-4">
@@ -322,6 +326,8 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
               size="sm"
               className="h-9 w-9 p-0 rounded-[10px] text-white/70 hover:text-white hover:bg-white/10"
               onClick={onClose}
+              autoFocus
+              aria-label={t.welddrive.filePreview.tooltips.close}
             >
               <X className="size-5" />
             </Button>
@@ -335,7 +341,7 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
             {file.navigateTo && (
               <PreviewTooltip label={t.welddrive.filePreview.tooltips.openInModule} side="bottom">
                 <Button variant="ghost" size="sm" className="h-9 w-9 p-0 rounded-[10px] text-white/70 hover:text-white hover:bg-white/10" asChild>
-                  <a href={file.navigateTo}>
+                  <a href={file.navigateTo} aria-label={t.welddrive.filePreview.tooltips.openInModule}>
                     <ExternalLink className="size-5" />
                   </a>
                 </Button>
@@ -349,11 +355,12 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
                     variant="ghost"
                     size="sm"
                     className="h-9 w-9 p-0 rounded-[10px] text-white/70 hover:text-white hover:bg-white/10 data-[state=open]:bg-white/10 data-[state=open]:text-white"
+                    aria-label={t.welddrive.filePreview.tooltips.details}
                   >
                     <Info className="size-5" />
                   </Button>
                 </PopoverTrigger>
-              <PopoverContent align="end" className="w-56 p-1" sideOffset={6}>
+              <PopoverContent align="end" className="w-64 p-1" sideOffset={6}>
                 {isImage && file.thumbnailUrl && (
                   <div className="mx-1 mb-1 rounded-md overflow-hidden bg-muted">
                     <img src={file.thumbnailUrl} alt="" className="w-full object-cover" />
@@ -361,7 +368,7 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
                 )}
                 <div className="flex items-center justify-between px-2 py-1.5 text-sm">
                   <span className="text-muted-foreground">{t.welddrive.filePreview.details.type}</span>
-                  <span className="capitalize">{file.fileType}</span>
+                  <span>{fileKindLabel(file, t)}</span>
                 </div>
                 {file.fileSize !== null && (
                   <div className="flex items-center justify-between px-2 py-1.5 text-sm">
@@ -376,12 +383,12 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
                   </span>
                 </div>
                 <div className="flex items-center justify-between px-2 py-1.5 text-sm">
-                  <span className="text-muted-foreground">{t.welddrive.filePreview.details.modified}</span>
+                  <span className="text-muted-foreground">{t.welddrive.fileDetail.fields.created}</span>
                   <span className="tabular-nums">{formatDate(file.createdAt)}</span>
                 </div>
                 {file.updatedAt && (
                   <div className="flex items-center justify-between px-2 py-1.5 text-sm">
-                    <span className="text-muted-foreground">{t.welddrive.filePreview.details.updated}</span>
+                    <span className="text-muted-foreground">{t.welddrive.filePreview.details.modified}</span>
                     <span className="tabular-nums">{formatDate(file.updatedAt)}</span>
                   </div>
                 )}
@@ -390,7 +397,7 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
                     <div className="h-px bg-border mx-1 my-1" />
                     <div className="flex items-center justify-between px-2 py-1.5 text-sm">
                       <span className="text-muted-foreground">{t.welddrive.filePreview.details.mime}</span>
-                      <span className="text-xs text-muted-foreground font-mono truncate ml-2">{file.mimeType}</span>
+                      <span className="ml-4 text-right font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]">{file.mimeType}</span>
                     </div>
                   </>
                 )}
@@ -400,7 +407,7 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
 
             {(file.source === 'drive' || file.url) && (
               <PreviewTooltip label={t.welddrive.filePreview.tooltips.download} side="bottom">
-                <Button variant="ghost" size="sm" className="h-9 w-9 p-0 rounded-[10px] text-white/70 hover:text-white hover:bg-white/10" onClick={() => downloadFile(file)}>
+                <Button variant="ghost" size="sm" className="h-9 w-9 p-0 rounded-[10px] text-white/70 hover:text-white hover:bg-white/10" onClick={() => downloadFile(file)} aria-label={t.welddrive.filePreview.tooltips.download}>
                   <Download className="size-5" />
                 </Button>
               </PreviewTooltip>
@@ -409,11 +416,11 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
             <PreviewTooltip label={t.welddrive.filePreview.tooltips.moreOptions} side="bottom">
               <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-9 w-9 p-0 rounded-[10px] text-white/70 hover:text-white hover:bg-white/10 data-[state=open]:bg-white/10 data-[state=open]:text-white">
+                <Button variant="ghost" size="sm" className="h-9 w-9 p-0 rounded-[10px] text-white/70 hover:text-white hover:bg-white/10 data-[state=open]:bg-white/10 data-[state=open]:text-white" aria-label={t.welddrive.filePreview.tooltips.moreOptions}>
                   <MoreVertical className="size-5" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52" sideOffset={6}>
+              <DropdownMenuContent align="end" className="min-w-52" sideOffset={6}>
                 {file.url && (
                   <DropdownMenuItem asChild>
                     <a href={file.url} target="_blank" rel="noopener noreferrer">
@@ -448,50 +455,65 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
                     {t.welddrive.page.actions.openInWeldBoard}
                   </DropdownMenuItem>
                 )}
+                {openInSlides && canOpenInWeldSlides(file) && (
+                  <DropdownMenuItem onClick={() => void openInSlides(file)}>
+                    <PresentationIcon className="h-4 w-4 mr-0.5" />
+                    {t.welddrive.page.actions.openInWeldSlides}
+                  </DropdownMenuItem>
+                )}
                 {(file.source === 'drive' || file.url) && (
                   <DropdownMenuItem onClick={() => downloadFile(file)}>
                     <Download className="h-4 w-4 mr-0.5" />
                     {t.welddrive.filePreview.actions.download}
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => onToggleStar?.(file)}>
-                  <Star className={cn("h-4 w-4 mr-0.5", file.isStarred && "fill-yellow-400 text-yellow-400")} />
-                  {file.isStarred ? t.welddrive.filePreview.actions.removeFromStarred : t.welddrive.filePreview.actions.addToStarred}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onRename?.(file)}>
-                  <Pencil className="h-4 w-4 mr-0.5" />
-                  {t.welddrive.filePreview.actions.rename}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onMoveToFolder?.(file)}>
-                  <FolderInput className="h-4 w-4 mr-0.5" />
-                  {t.welddrive.filePreview.actions.moveToFolder}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => {
-                  if (onCopyLink) {
-                    onCopyLink(file);
-                  } else if (file.url) {
-                    copyText(file.url);
-                  }
-                }}>
-                  <Link className="h-4 w-4 mr-0.5" />
-                  {t.welddrive.filePreview.actions.copyLink}
-                </DropdownMenuItem>
-                {onShare && (
+                {!readOnly && <DropdownMenuSeparator />}
+                {isDriveFile && (
+                  <DropdownMenuItem onClick={() => onToggleStar?.(file)}>
+                    <Star className={cn("h-4 w-4 mr-0.5", file.isStarred && "fill-yellow-400 text-yellow-400")} />
+                    {file.isStarred ? t.welddrive.filePreview.actions.removeFromStarred : t.welddrive.filePreview.actions.addToStarred}
+                  </DropdownMenuItem>
+                )}
+                {canChange && (
+                  <>
+                    <DropdownMenuItem onClick={() => onRename?.(file)}>
+                      <Pencil className="h-4 w-4 mr-0.5" />
+                      {t.welddrive.filePreview.actions.rename}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onMoveToFolder?.(file)}>
+                      <FolderInput className="h-4 w-4 mr-0.5" />
+                      {t.welddrive.filePreview.actions.moveToFolder}
+                    </DropdownMenuItem>
+                  </>
+                )}
+                {!readOnly && (
+                  <DropdownMenuItem onClick={() => {
+                    if (onCopyLink) {
+                      onCopyLink(file);
+                    } else if (file.url) {
+                      copyText(file.url);
+                    }
+                  }}>
+                    <Link className="h-4 w-4 mr-0.5" />
+                    {t.welddrive.filePreview.actions.copyLink}
+                  </DropdownMenuItem>
+                )}
+                {onShare && !readOnly && (
                   <DropdownMenuItem onClick={() => onShare(file)}>
                     <UserPlus className="h-4 w-4 mr-0.5" />
                     {t.welddrive.filePreview.actions.share}
                   </DropdownMenuItem>
                 )}
-                <SendFileForSignatureItem file={file} iconClassName="h-4 w-4 mr-0.5" />
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950"
-                  onClick={() => onDelete?.(file)}
-                >
-                  <Trash2 className="h-4 w-4 mr-0.5 text-red-600" />
-                  {t.welddrive.filePreview.actions.delete}
-                </DropdownMenuItem>
+                {!readOnly && <SendFileForSignatureItem file={file} iconClassName="h-4 w-4 mr-0.5" />}
+                {canChange && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem variant="destructive" onClick={() => onDelete?.(file)}>
+                      <Trash2 className="h-4 w-4 mr-0.5" />
+                      {t.welddrive.page.actions.moveToTrash}
+                    </DropdownMenuItem>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
             </PreviewTooltip>
@@ -506,6 +528,8 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
             variant="ghost"
             size="icon"
             onClick={onPrevious}
+            aria-label={t.welddrive.common.previous}
+            title={t.welddrive.common.previous}
             className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm flex items-center justify-center text-white/70 hover:text-white transition-colors"
           >
             <ChevronLeft className="h-5 w-5" />
@@ -516,6 +540,8 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
             variant="ghost"
             size="icon"
             onClick={onNext}
+            aria-label={t.welddrive.common.next}
+            title={t.welddrive.common.next}
             className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm flex items-center justify-center text-white/70 hover:text-white transition-colors"
           >
             <ChevronRight className="h-5 w-5" />
@@ -523,7 +549,8 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
         )}
 
         {/* Preview Area */}
-        <div className="flex-1 overflow-auto">
+        {isImage && <ImagePreview key={file.id} src={file.url!} alt={file.name} zoom={zoom} rotation={rotation} onClose={onClose} onError={onUnplayable} />}
+        <div className={cn('min-w-0 flex-1 overflow-auto', isImage && 'hidden')}>
           <div className="relative h-full w-full">
             {/* Backdrop: clicking the empty area closes the preview. The content sits above it and
                 only lets the media, the file panels and the controls receive pointer events. */}
@@ -534,36 +561,24 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
               className="absolute inset-0 cursor-default"
               onClick={onClose}
             />
-            <div className="pointer-events-none relative flex h-full w-full items-center justify-center p-8 [&_audio]:pointer-events-auto [&_button]:pointer-events-auto [&_iframe]:pointer-events-auto [&_img]:pointer-events-auto [&_video]:pointer-events-auto">
-              {isImage && (
-                <img
-                  src={file.url!}
-                  alt={file.name}
-                  ref={imgRef}
-                  className={cn("max-w-full max-h-full object-contain select-none shadow-[0_8px_36px_rgba(0,0,0,0.14)]", !skipTransition && "transition-transform duration-200")}
-                  style={{
-                    transform: `scale(${zoom}) rotate(${rotation}deg)`,
-                  }}
-                  draggable={false}
-                />
-              )}
-
+            <div className="pointer-events-none relative flex h-full w-full items-center justify-center p-8 [&_audio]:pointer-events-auto [&_button]:pointer-events-auto [&_iframe]:pointer-events-auto [&_video]:pointer-events-auto">
               {isVideo && (
                 <video
                   src={file.url!}
                   controls
+                  onError={onUnplayable}
                   poster={file.thumbnailUrl || undefined}
                   className="max-w-full max-h-full rounded-lg shadow-[0_8px_36px_rgba(0,0,0,0.14)]"
                 />
               )}
 
               {isAudio && (
-                <div className="pointer-events-auto flex flex-col items-center gap-6">
+                <div className="pointer-events-auto flex w-full max-w-md flex-col items-center gap-6">
                   <div className="w-32 h-32 rounded-2xl bg-white/10 flex items-center justify-center">
                     <Icon className={cn('h-16 w-16', typeConfig.color)} />
                   </div>
-                  <p className="text-sm text-white/80 font-medium">{file.name}</p>
-                  <audio src={file.url!} controls className="w-full max-w-md" />
+                  <p className="text-center text-sm font-medium text-white/80 [overflow-wrap:anywhere] max-md:px-8">{file.name}</p>
+                  <audio src={file.url!} controls onError={onUnplayable} className="w-full" />
                 </div>
               )}
 
@@ -590,6 +605,7 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
           <div className="flex items-center gap-3">
             <PreviewTooltip label={t.welddrive.filePreview.tooltips.zoomOut}>
               <Button
+                aria-label={t.welddrive.filePreview.tooltips.zoomOut}
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9 rounded-[10px] text-white/70 hover:text-white hover:bg-white/10 disabled:opacity-30"
@@ -602,6 +618,7 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
             <span className="text-sm text-white/70 w-14 text-center select-none">{zoomPercent}%</span>
             <PreviewTooltip label={t.welddrive.filePreview.tooltips.zoomIn}>
               <Button
+                aria-label={t.welddrive.filePreview.tooltips.zoomIn}
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9 rounded-[10px] text-white/70 hover:text-white hover:bg-white/10 disabled:opacity-30"
@@ -614,6 +631,7 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
             <div className="w-px h-5 bg-white/20" />
             <PreviewTooltip label={t.welddrive.filePreview.tooltips.rotate}>
               <Button
+                aria-label={t.welddrive.filePreview.tooltips.rotate}
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9 rounded-[10px] text-white/70 hover:text-white hover:bg-white/10"
@@ -624,6 +642,7 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
             </PreviewTooltip>
             <PreviewTooltip label={t.welddrive.filePreview.tooltips.fitToScreen}>
               <Button
+                aria-label={t.welddrive.filePreview.tooltips.fitToScreen}
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9 rounded-[10px] text-white/70 hover:text-white hover:bg-white/10"

@@ -459,4 +459,69 @@ describe('BillingSettingsSection (Mollie)', () => {
     expect(mocks.saveSettings).not.toHaveBeenCalled();
     expect(mocks.changePlan).toHaveBeenCalledTimes(1);
   });
+
+  describe('one price including VAT', () => {
+    const FAMILY = plan({
+      id: 'plan_family',
+      name: 'Family',
+      slug: 'family',
+      displayOrder: 1,
+      monthlyPrice: 2400,
+      yearlyPrice: 24000,
+      maxMembers: 6,
+      isPerSeatPricing: false,
+      flatPrice: true,
+      priceIncludesVat: true,
+      audience: 'personal',
+    });
+    const planPrice = en.settings.billing.planPrice;
+
+    beforeEach(() => {
+      mocks.get.mockResolvedValue({ data: { plans: [FAMILY], subscription: null, partnerManaged: null } });
+    });
+
+    async function openFamily() {
+      const user = userEvent.setup();
+      render(<BillingSettingsSection />);
+      const [start] = await screen.findAllByRole('button', { name: 'sweep.settings.billing.getStarted' });
+      expect(screen.getByText('Per month incl. VAT')).toBeInTheDocument();
+      expect(screen.getByText(planPrice.includingVat)).toBeInTheDocument();
+      expect(screen.queryByText(mollie.excludingVat)).not.toBeInTheDocument();
+      await user.click(start);
+      return { user, confirm: await screen.findByRole('button', { name: CONTINUE }) };
+    }
+
+    it('has no seats to choose, and shows the VAT as part of the price', async () => {
+      const { user, confirm } = await openFamily();
+      const dialog = screen.getByRole('dialog');
+      expect(within(dialog).getByText('Up to 6 people for one price')).toBeInTheDocument();
+      expect(within(dialog).queryByText('sweep.settings.billing.seats')).not.toBeInTheDocument();
+      expect(within(dialog).getByRole('combobox')).toHaveTextContent('Monthly - €24 / month');
+      expect(within(dialog).getByText('VAT 21% included in the price')).toBeInTheDocument();
+      expect(within(dialog).getByText('€4.17')).toBeInTheDocument();
+      // The plan, the subtotal and the total are all €24: nothing is added.
+      expect(within(dialog).getAllByText('€24')).toHaveLength(3);
+
+      mocks.changePlan.mockResolvedValue({ success: true, url: 'https://www.mollie.com/checkout/f' });
+      await user.click(confirm);
+      await waitFor(() => expect(window.location.href).toBe('https://www.mollie.com/checkout/f'));
+      expect(mocks.changePlan).toHaveBeenCalledWith({ planId: 'plan_family', seats: 1, cycle: 'monthly' });
+    });
+
+    it('costs the same where no VAT is due', async () => {
+      mocks.vat.mockReturnValue(
+        vatAnswer({
+          missing: [],
+          country: 'US',
+          vatNumber: null,
+          vatNumberStatus: 'none',
+          vat: { treatment: 'outside_eu', rateBps: 0, country: 'US' },
+        }),
+      );
+      await openFamily();
+      const dialog = screen.getByRole('dialog');
+      expect(within(dialog).getByText('€0')).toBeInTheDocument();
+      expect(within(dialog).getAllByText('€24')).toHaveLength(3);
+    });
+  });
 });

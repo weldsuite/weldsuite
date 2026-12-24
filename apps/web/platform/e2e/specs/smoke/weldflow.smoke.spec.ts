@@ -3,7 +3,7 @@
  * in the module.
  */
 
-import { test } from '../../fixtures';
+import { expect, test } from '../../fixtures';
 import { smokeRoute } from '../../helpers/smoke';
 
 const routes = [
@@ -13,7 +13,6 @@ const routes = [
   '/weldflow/files',
   '/weldflow/intake',
   '/weldflow/intake/roadmap',
-  '/weldflow/my-tasks',
   '/weldflow/projects',
   '/weldflow/reviews',
   '/weldflow/whiteboard',
@@ -21,10 +20,22 @@ const routes = [
   '/weldflow/workload/capacity',
 ];
 
+/** Routes that send you on to another page. */
+const redirects = [
+  { path: '/weldflow/my-tasks', to: /\/weldflow$/ },
+];
+
 test.describe('WeldFlow · smoke', () => {
   for (const path of routes) {
     test(`${path} loads with no console errors`, async ({ page }) => {
       await smokeRoute(page, { path });
+    });
+  }
+
+  for (const { path, to } of redirects) {
+    test(`${path} redirects with no console errors`, async ({ page }) => {
+      await smokeRoute(page, { path, expectedUrl: to });
+      await expect(page).toHaveURL(to);
     });
   }
 });

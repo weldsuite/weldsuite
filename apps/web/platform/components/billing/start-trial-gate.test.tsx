@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), info: mocks.toastInfo, error: mocks.toastError } }));
 vi.mock('@/lib/auth', () => ({
   useOrganization: () => ({ organization: { name: 'Acme' } }),
-  useUser: () => ({ user: { primaryEmailAddress: { emailAddress: 'owner@acme.test' } } }),
+  useUser: () => ({ user: { firstName: 'Alex', lastName: 'Morgan', primaryEmailAddress: { emailAddress: 'owner@acme.test' } } }),
 }));
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useBillingPlans: () => mocks.plans(),
@@ -95,10 +95,20 @@ const DUTCH_VAT = {
 /** What `useBillingVat` returns once `data` has arrived. */
 const vatAnswer = (data: unknown) => ({ data, isLoading: false, isFetching: false, isPlaceholderData: false });
 
-function renderGate(view: 'choose' | 'ask-owner' | 'starting' | 'slow' | 'failed' = 'choose') {
+function renderGate(
+  view: 'choose' | 'ask-owner' | 'starting' | 'slow' | 'failed' = 'choose',
+  audience: string | null = null,
+) {
   const onTryAgain = vi.fn();
   const onCheckAgain = vi.fn();
-  render(<StartTrialGate view={view} subscription={SUBSCRIPTION} onTryAgain={onTryAgain} onCheckAgain={onCheckAgain} />);
+  render(
+    <StartTrialGate
+      view={view}
+      subscription={{ ...SUBSCRIPTION, audience }}
+      onTryAgain={onTryAgain}
+      onCheckAgain={onCheckAgain}
+    />,
+  );
   return { onTryAgain, onCheckAgain };
 }
 
@@ -300,6 +310,23 @@ describe('StartTrialGate', () => {
     expect(screen.getByLabelText('Company name')).toHaveValue('Acme');
   });
 
+  it('asks a private person for their own name, not a company or VAT number', async () => {
+    mocks.settings.mockReturnValue({ country: 'NL' });
+    const user = userEvent.setup();
+    renderGate('choose', 'personal');
+
+    const name = screen.getByLabelText('Name');
+    expect(name).toHaveValue('Alex Morgan');
+    expect(name).toHaveAttribute('autocomplete', 'name');
+    expect(screen.queryByLabelText('Company name')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/VAT number/)).not.toBeInTheDocument();
+
+    await user.clear(name);
+    await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
+    expect(await screen.findByText(en.settings.billing.trialGate.nameRequired)).toBeInTheDocument();
+    expect(mocks.startTrial).not.toHaveBeenCalled();
+  });
+
   it('starts nothing while the billing details are incomplete, and marks what is missing', async () => {
     mocks.settings.mockReturnValue({ country: 'NL' });
     const user = userEvent.setup();
@@ -392,5 +419,46 @@ describe('StartTrialGate', () => {
     expect(screen.getByRole('heading', { name: 'Your trial has not started' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onTryAgain).toHaveBeenCalled();
+  });
+
+  describe('one price including VAT', () => {
+    beforeEach(() => {
+      const terms = { flatPrice: true, priceIncludesVat: true, isPerSeatPricing: false, audience: 'personal' };
+      mocks.plans.mockReturnValue({
+        isLoading: false,
+        isError: false,
+        data: {
+          plans: [
+            { ...plan('personal', 'Personal', 900, 1), ...terms, maxMembers: 1 },
+            { ...plan('family', 'Family', 2400, 2), ...terms, yearlyPrice: 24000, maxMembers: 6 },
+          ],
+        },
+      });
+    });
+
+    it('asks for no seats and takes the VAT out of the price', async () => {
+      mocks.startTrial.mockResolvedValue({ url: 'https://www.mollie.com/checkout/card' });
+      const user = userEvent.setup();
+      renderGate();
+      await user.click(screen.getByRole('radio', { name: /Family/ }));
+
+      expect(screen.getByRole('radio', { name: /Family/ }).closest('label')).toHaveTextContent('€24 / month incl. VAT');
+      expect(screen.queryByLabelText('Seats')).not.toBeInTheDocument();
+      expect(screen.getByText('Then €24 per month.')).toBeInTheDocument();
+      expect(screen.getByText('VAT 21% included in the price').nextElementSibling).toHaveTextContent('€4.17');
+      expect(screen.getByText('Total per month').nextElementSibling).toHaveTextContent('€24.00');
+
+      await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
+      await waitFor(() => expect(mocks.startTrial).toHaveBeenCalledWith({ planId: 'plan_family', seats: 1, cycle: 'monthly' }));
+    });
+
+    it('never says VAT comes on top, also before the country is known', () => {
+      mocks.settings.mockReturnValue({});
+      mocks.vat.mockReturnValue({ data: undefined, isLoading: false, isFetching: false, isPlaceholderData: false });
+      renderGate();
+      expect(screen.getByText('Then €9 per month.')).toBeInTheDocument();
+      expect(screen.getByText('Total per month').nextElementSibling).toHaveTextContent('€9.00');
+      expect(screen.queryByText(/\+ VAT|excl\. VAT/)).not.toBeInTheDocument();
+    });
   });
 });

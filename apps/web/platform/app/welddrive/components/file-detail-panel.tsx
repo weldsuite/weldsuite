@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useLayoutEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import {
   X,
   Download,
@@ -15,7 +15,6 @@ import {
   LayoutGrid,
   HardDrive,
   FileText,
-  Copy,
   UserPlus,
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -30,8 +29,9 @@ import { cn } from '@/lib/utils';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { fileTypeIcons, sourceBadgeStyles, driveLabelClass, formatFileSize, formatDate, downloadFile } from './drive-file-card';
 import { DriveFileAccess } from './drive-access-list';
-import { driveSourceKey, driveSourceLabel } from './drive-utils';
-import { CommentsList, DescriptionField, type TaskComment } from '@/components/task-detail/task-detail-content';
+import { canChangeDriveFile } from './drive-items';
+import { driveSourceKey, driveSourceLabel, fileKindLabel } from './drive-utils';
+import { DescriptionField } from '@/components/task-detail/task-detail-content';
 import { AuditTimeline, AuditTimelineSkeleton } from '@weldsuite/ui/components/audit-timeline';
 import { useEntityAuditLogs } from '@/hooks/queries/use-audit-log-queries';
 import type { UnifiedFile } from '@/lib/api/domains/welddrive';
@@ -53,13 +53,8 @@ interface FileDetailPanelProps {
   onPreview?: (file: UnifiedFile) => void;
   onShare?: (file: UnifiedFile) => void;
   description?: string;
-  /** Saves the description; without it (files from other modules) none is shown. */
+  /** Saves the description; without it the description, if there is one, can only be read. */
   onDescriptionChange?: (description: string) => void;
-  comments?: TaskComment[];
-  onAddComment?: (content: string) => void;
-  onUpdateComment?: (commentId: string, content: string) => void;
-  onDeleteComment?: (commentId: string) => void;
-  currentUserId?: string;
   width?: string;
 }
 
@@ -79,6 +74,12 @@ function formatActivityDate(dateStr: string, justNowLabel: string, minutesAgoTem
   if (diffHours < 24) return hoursAgoTemplate.replace('{count}', String(diffHours));
   if (diffDays < 7) return daysAgoTemplate.replace('{count}', String(diffDays));
   return formatDate(dateStr);
+}
+
+/** The description's text without its formatting, for who can read but not edit it. */
+function descriptionText(html: string): string {
+  const withBreaks = html.replace(/<br\s*\/?>|<\/(p|div|li)>/gi, '$&\n');
+  return (new DOMParser().parseFromString(withBreaks, 'text/html').body.textContent ?? '').trim();
 }
 
 /**
@@ -152,43 +153,18 @@ export function FileDetailPanel({
   onShare,
   description,
   onDescriptionChange,
-  comments,
-  onAddComment,
-  onUpdateComment,
-  onDeleteComment,
-  currentUserId,
   width = '500px',
 }: Readonly<FileDetailPanelProps>) {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState('overview');
+  // The address of a picture this browser can't show (a HEIC photo): the panel goes without it.
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
   const widthNum = Number.parseInt(width, 10) || 500;
 
   const panelTabs: PageTab[] = [
     { id: 'overview', label: t.welddrive.fileDetail.tabs.overview, icon: LayoutGrid },
     { id: 'activity', label: t.welddrive.fileDetail.tabs.activity, icon: History },
   ];
-
-  // Resizable comments area (same as TaskDetailPanel)
-  const commentsContainerRef = useRef<HTMLDivElement>(null);
-  const [manualHeight, setManualHeight] = useState<number | null>(null);
-  const isDraggingRef = useRef(false);
-
-  const handleResizePointerDown = useCallback((e: React.PointerEvent) => {
-    isDraggingRef.current = true;
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
-  }, []);
-
-  const handleResizePointerMove = useCallback((e: React.PointerEvent) => {
-    if (!isDraggingRef.current || !commentsContainerRef.current) return;
-    const panelRect = commentsContainerRef.current.parentElement?.getBoundingClientRect();
-    if (!panelRect) return;
-    const newHeight = panelRect.bottom - e.clientY;
-    setManualHeight(Math.min(Math.max(newHeight, 100), 600));
-  }, []);
-
-  const handleResizePointerUp = useCallback(() => {
-    isDraggingRef.current = false;
-  }, []);
 
   useEffect(() => { setActiveTab('overview'); }, [file?.id]);
 
@@ -209,14 +185,18 @@ export function FileDetailPanel({
 
   if (!isOpen || !file) return null;
 
+  // The same rules as the row's own menu: a file from another module is starred
+  // and changed there, and a viewer opens and downloads but doesn't change it.
+  const isDriveFile = file.source === 'drive';
+  const canChange = canChangeDriveFile(file);
   const typeConfig = fileTypeIcons[file.fileType] || fileTypeIcons.file;
   const Icon = typeConfig.icon;
   const badgeClass = sourceBadgeStyles[driveSourceKey(file)] || sourceBadgeStyles.drive;
-  const isImage = file.fileType === 'image' && (file.url || file.thumbnailUrl);
+  const imageUrl = file.fileType === 'image' ? (file.url || file.thumbnailUrl) : null;
 
   const detailFields = [
-    { icon: typeConfig.icon, label: t.welddrive.fileDetail.fields.type, value: <span className="capitalize">{file.fileType}</span> },
-    { icon: HardDrive, label: t.welddrive.fileDetail.fields.size, value: file.fileSize !== null ? formatFileSize(file.fileSize) : '--' },
+    { icon: typeConfig.icon, label: t.welddrive.fileDetail.fields.type, value: fileKindLabel(file, t) },
+    { icon: HardDrive, label: t.welddrive.fileDetail.fields.size, value: file.fileSize !== null ? formatFileSize(file.fileSize) : '—' },
     { icon: HardDrive, label: t.welddrive.fileDetail.fields.source, value: <span className={cn(driveLabelClass, badgeClass)}>{driveSourceLabel(file, t)}</span> },
     { icon: FileText, label: t.welddrive.fileDetail.fields.created, value: <span className="tabular-nums">{formatDate(file.createdAt)}</span> },
   ];
@@ -227,29 +207,30 @@ export function FileDetailPanel({
     <div
       className={cn(
         "fixed bg-background z-50 flex flex-col border-l border-border overflow-x-hidden",
-        "inset-0",
-        "md:inset-auto md:right-0 md:top-[60px] md:bottom-0",
+        // Phones: the full width, under the app's own header (it covers the first 56px).
+        "inset-x-0 bottom-0 top-14 w-full",
+        "md:left-auto md:right-0 md:top-[60px] md:w-(--panel-width)",
         "transition-transform duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]",
         isOpen ? "translate-x-0" : "translate-x-full",
         !isOpen && "pointer-events-none",
       )}
-      style={{ width }}
+      style={{ '--panel-width': width } as React.CSSProperties}
     >
       {/* Header */}
       <div className="flex items-center gap-2 px-3 md:px-4 py-3 shrink-0 overflow-hidden">
         {/* Icon + Title */}
         <Icon className={cn('h-4 w-4 shrink-0', typeConfig.color)} />
-        <h1 className="text-[15px] font-medium text-foreground truncate flex-1 min-w-0">{file.name}</h1>
+        <h1 className="text-[15px] font-medium text-foreground truncate flex-1 min-w-0" title={file.name}>{file.name}</h1>
 
         {/* Buttons */}
         <div className="flex items-center gap-0.5 md:gap-1 shrink-0">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="p-1.5 hover:bg-muted data-[state=open]:bg-muted rounded-md transition-colors focus:outline-none focus-visible:outline-none h-auto w-auto">
+              <Button variant="ghost" className="p-1.5 hover:bg-muted data-[state=open]:bg-muted rounded-md transition-colors h-auto w-auto" aria-label={t.common.actions.openMenu}>
                 <EllipsisVertical className="h-4 w-4 text-gray-500" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuContent align="end" className="min-w-48">
               {file.url && (
                 <DropdownMenuItem asChild>
                   <a href={file.url} target="_blank" rel="noopener noreferrer">
@@ -278,31 +259,35 @@ export function FileDetailPanel({
                 </DropdownMenuItem>
               )}
               <SendFileForSignatureItem file={file} iconClassName="h-4 w-4 mr-0.5" />
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onToggleStar?.(file)}>
-                <Star className={cn("h-4 w-4 mr-0.5", file.isStarred && "fill-yellow-400 text-yellow-400")} />
-                {file.isStarred ? t.welddrive.fileDetail.actions.removeFromStarred : t.welddrive.fileDetail.actions.addToStarred}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onRename?.(file)}>
-                <Pencil className="h-4 w-4 mr-0.5" />
-                {t.welddrive.fileDetail.actions.rename}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onMoveToFolder?.(file)}>
-                <FolderInput className="h-4 w-4 mr-0.5" />
-                {t.welddrive.fileDetail.actions.moveToFolder}
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Copy className="h-4 w-4 mr-0.5" />
-                {t.welddrive.fileDetail.actions.duplicate}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-red-600 focus:bg-red-50 focus:text-red-600 dark:focus:bg-red-950" onClick={() => onDelete?.(file)}>
-                <Trash2 className="h-4 w-4 mr-0.5 text-red-600" />
-                {t.welddrive.fileDetail.actions.delete}
-              </DropdownMenuItem>
+              {isDriveFile && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => onToggleStar?.(file)}>
+                    <Star className={cn("h-4 w-4 mr-0.5", file.isStarred && "fill-yellow-400 text-yellow-400")} />
+                    {file.isStarred ? t.welddrive.fileDetail.actions.removeFromStarred : t.welddrive.fileDetail.actions.addToStarred}
+                  </DropdownMenuItem>
+                </>
+              )}
+              {canChange && (
+                <>
+                  <DropdownMenuItem onClick={() => onRename?.(file)}>
+                    <Pencil className="h-4 w-4 mr-0.5" />
+                    {t.welddrive.fileDetail.actions.rename}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onMoveToFolder?.(file)}>
+                    <FolderInput className="h-4 w-4 mr-0.5" />
+                    {t.welddrive.fileDetail.actions.moveToFolder}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" onClick={() => onDelete?.(file)}>
+                    <Trash2 className="h-4 w-4 mr-0.5" />
+                    {t.welddrive.page.actions.moveToTrash}
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="ghost" className="p-1.5 hover:bg-muted rounded-md transition-colors h-auto w-auto" onClick={onClose} title={t.welddrive.fileDetail.actions.close}>
+          <Button variant="ghost" className="p-1.5 hover:bg-muted rounded-md transition-colors h-auto w-auto" onClick={onClose} title={t.welddrive.fileDetail.actions.close} aria-label={t.welddrive.fileDetail.actions.close}>
             <X className="h-4 w-4 text-gray-500" />
           </Button>
         </div>
@@ -318,6 +303,12 @@ export function FileDetailPanel({
             onUpdate={(_id, data) => onDescriptionChange(data.description || '')}
           />
         </div>
+      )}
+
+      {!onDescriptionChange && description && (
+        <p className="-mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap break-words px-4 pb-3 text-sm text-muted-foreground">
+          {descriptionText(description)}
+        </p>
       )}
 
       {/* Tabs */}
@@ -344,13 +335,13 @@ export function FileDetailPanel({
                 ))}
               </div>
 
-              {isImage && (
+              {imageUrl && imageUrl !== brokenUrl && (
                 <button
                   type="button"
                   className="mt-4 block w-full p-0 rounded-lg overflow-hidden bg-muted/30 border border-border/50 cursor-pointer hover:opacity-90 transition-opacity"
                   onClick={() => onPreview?.(file)}
                 >
-                  <img src={file.url || file.thumbnailUrl!} alt={file.name} className="w-full object-contain max-h-[300px]" />
+                  <img src={imageUrl} alt={file.name} onError={() => setBrokenUrl(imageUrl)} className="w-full object-contain max-h-[300px]" />
                 </button>
               )}
 
@@ -379,33 +370,6 @@ export function FileDetailPanel({
           )}
         </div>
       </div>
-
-      {/* Comments — pinned at bottom with resizable handle (same as TaskDetailPanel) */}
-      {onAddComment && (
-        <div ref={commentsContainerRef} className="flex-shrink-0 flex flex-col" style={manualHeight != null ? { height: manualHeight } : { maxHeight: 300 }}>
-          {/* Drag handle */}
-          <div
-            onPointerDown={handleResizePointerDown}
-            onPointerMove={handleResizePointerMove}
-            onPointerUp={handleResizePointerUp}
-            className={cn(
-              "h-[9px] flex-shrink-0 cursor-row-resize flex items-center justify-center group touch-none",
-              (comments?.length ?? 0) > 0 && "border-t border-border"
-            )}
-          >
-            <div className="w-8 h-[3px] rounded-full bg-gray-300 dark:bg-border opacity-0 group-hover:opacity-100 transition-opacity" />
-          </div>
-          <div className="flex-1 min-h-0 flex flex-col px-4 pb-4">
-            <CommentsList
-              comments={comments || []}
-              currentUserId={currentUserId}
-              onAddComment={onAddComment}
-              onUpdateComment={onUpdateComment}
-              onDeleteComment={onDeleteComment}
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -23,4 +23,6 @@ export const apiErrors: Record<string, string> = {
     "Deze export loopt nog. Verwijder hem als hij klaar is.",
   "This install has no object storage, so the workspace's data cannot be exported.":
     "Deze installatie heeft geen objectopslag, dus de data van de workspace kan niet worden geëxporteerd.",
+  'This workspace has private files of other members, so its data cannot be exported as a whole.':
+    'In deze workspace staan privébestanden van andere leden. Daarom kun je de data niet als geheel exporteren.',
 };

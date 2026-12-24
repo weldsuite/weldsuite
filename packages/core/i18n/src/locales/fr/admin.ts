@@ -1927,6 +1927,8 @@ export const admin = {
       seats: 'Sièges',
       seatsHint: 'Au moins {min}, un par membre.',
       seatsHintMax: 'De {min}, un par membre, à {max}, le maximum de ce forfait.',
+      flatPrice: 'Un seul prix pour tout l’espace de travail : un seul siège est facturé.',
+      priceIncludesVat: 'Le prix est TTC.',
       price: 'Prix par siège et par {interval} (EUR, hors TVA)',
       onRequest: 'Ce forfait n’a pas de prix catalogue.',
       listPrice: 'Prix catalogue : {amount}.',
