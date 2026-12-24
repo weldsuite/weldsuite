@@ -22,14 +22,14 @@ use weldsuite_kit::validation::js_trim;
 use weldsuite_schema::tenant::mail_messages::{self, Column};
 
 use crate::labels::{
-    self, ARCHIVE, LabelMatch, SPAM, TRASH, carries, label_folder_hides_archived, msg,
-    thread_key_of, to_system_label,
+    self, ARCHIVE, LabelMatch, SPAM, TRASH, carries, label_folder_hides_archived,
+    label_folder_lists_outgoing, msg, outgoing, thread_key_of, to_system_label,
 };
 use crate::messages::{
     contains_pattern, enrich_sender_contacts, in_trash_or_spam, message_record, message_rows,
     recipient_matches, search_patterns, search_term, sender_matches, wide_rows,
 };
-use crate::outbound::clock::{parse_iso, timestamp};
+use crate::outbound::clock::{iso, parse_iso, timestamp};
 
 /// `MAX_THREAD_PAGE_SIZE`.
 pub const MAX_THREAD_PAGE_SIZE: i64 = 100;
@@ -387,7 +387,14 @@ pub fn normalize_subject(subject: Option<&str>) -> String {
 }
 
 /// `buildThreadSummary(row, messages)`, before the senders are resolved.
-fn thread_summary(account_id: &str, thread_id: &str, mut messages: Vec<Value>) -> Value {
+/// `latest_date` is the date the thread is listed under; the preview and the
+/// latest sender are always its newest message's.
+fn thread_summary(
+    account_id: &str,
+    thread_id: &str,
+    latest_date: &str,
+    mut messages: Vec<Value>,
+) -> Value {
     // `Array.prototype.sort` is stable; NaN compares as equal.
     messages.sort_by(|a, b| {
         date_of(a)
@@ -438,15 +445,6 @@ fn thread_summary(account_id: &str, thread_id: &str, mut messages: Vec<Value>) -
         .or_else(|| latest_from["email"].as_str().filter(|s| !s.is_empty()))
         .unwrap_or("Unknown")
         .to_owned();
-    let latest_date = [
-        &latest["receivedDate"],
-        &latest["sentDate"],
-        &latest["createdAt"],
-    ]
-    .into_iter()
-    .find(|v| !v.is_null())
-    .cloned()
-    .unwrap_or(Value::Null);
     json!({
         "threadId": thread_id,
         "accountId": account_id,
@@ -509,12 +507,26 @@ pub async fn list_threads(
         .one(&conn)
         .await?
         .unwrap_or_default();
-    let page = thread_page(&scope, condition, q.cursor.as_ref(), limit, offset);
-    let rows: Vec<(String, String)> = conn
+    let dated_by_received = !label_folder_lists_outgoing(&q.label_slug);
+    let page = thread_page(
+        &scope,
+        condition,
+        dated_by_received,
+        q.cursor.as_ref(),
+        limit,
+        offset,
+    );
+    let rows: Vec<(String, String, PrimitiveDateTime)> = conn
         .query_all(&page)
         .await?
         .iter()
-        .map(|row| Ok((row.try_get_by_index(0)?, row.try_get_by_index(1)?)))
+        .map(|row| {
+            Ok((
+                row.try_get_by_index(0)?,
+                row.try_get_by_index(1)?,
+                row.try_get_by_index(2)?,
+            ))
+        })
         .collect::<Result<_, DbErr>>()?;
     let total_count = i64::from(total);
     if rows.is_empty() {
@@ -527,11 +539,11 @@ pub async fn list_threads(
 
     let thread_ids: Vec<String> = rows
         .iter()
-        .map(|(_, tk)| tk.clone())
+        .map(|(_, tk, _)| tk.clone())
         .filter(|tk| !tk.is_empty())
         .collect();
     let mut page_accounts: Vec<String> = Vec::new();
-    for (account, _) in &rows {
+    for (account, ..) in &rows {
         if !page_accounts.contains(account) {
             page_accounts.push(account.clone());
         }
@@ -546,7 +558,7 @@ pub async fn list_threads(
     let found = wide_rows(found)?;
 
     let mut summaries: Vec<Value> = Vec::new();
-    for (account, tk) in &rows {
+    for (account, tk, latest) in &rows {
         let messages: Vec<Value> = found
             .iter()
             .filter(|m| {
@@ -558,7 +570,12 @@ pub async fn list_threads(
         if messages.is_empty() {
             continue;
         }
-        summaries.push(thread_summary(account, tk, messages));
+        summaries.push(thread_summary(
+            account,
+            tk,
+            &iso(epoch_ms(*latest)),
+            messages,
+        ));
     }
     enrich_thread_contacts(db, &mut summaries).await?;
 
@@ -587,24 +604,34 @@ pub async fn list_threads(
     })
 }
 
+/// A UTC column's milliseconds since the epoch.
+fn epoch_ms(at: PrimitiveDateTime) -> i64 {
+    i64::try_from(at.assume_utc().unix_timestamp_nanos() / 1_000_000).unwrap_or_default()
+}
+
 /// The page of `listThreadsForAccounts`: the scope's threads by their latest
 /// message (any message of the thread counts, matching or not), newest
-/// first, after the cursor.
+/// first, after the cursor. `dated_by_received` leaves a thread's own replies
+/// and drafts out of its date, unless it holds nothing else.
 ///
 /// ```sql
 /// with matching as (select account_id, coalesce(thread_id, id) as tk
 ///                   from mail_messages where <scope> group by 1, 2),
 ///      dates as (select account_id, coalesce(thread_id, id) as tk,
-///                       max(coalesce(received_date, sent_date, created_at)) as latest
+///                       coalesce(max(case when not <outgoing> then <date> end),
+///                                max(<date>)) as latest -- or only max(<date>)
 ///                from mail_messages where deleted_at is null
 ///                  and account_id = any(<accounts>) group by 1, 2)
-/// select mt.account_id, mt.tk from matching mt join dates d using the thread
+/// select mt.account_id, mt.tk, d.latest from matching mt join dates d using the thread
 /// where <after the cursor>
 /// order by d.latest desc, mt.account_id asc, mt.tk asc limit … offset …
 /// ```
+///
+/// `<date>` is `coalesce(received_date, sent_date, created_at)`.
 fn thread_page(
     scope: &Scope,
     condition: Condition,
+    dated_by_received: bool,
     cursor: Option<&ThreadCursor>,
     limit: i64,
     offset: i64,
@@ -621,17 +648,23 @@ fn thread_page(
         .group_by_columns([(mail_messages::Entity, Column::AccountId)])
         .add_group_by([thread_key_of()])
         .to_owned();
+    let date = || {
+        Func::coalesce([
+            msg(Column::ReceivedDate),
+            msg(Column::SentDate),
+            msg(Column::CreatedAt),
+        ])
+    };
+    let newest = if dated_by_received {
+        let received = Expr::case(outgoing().not(), date());
+        Func::coalesce([Func::max(received), Func::max(date())])
+    } else {
+        Func::max(date())
+    };
     let dates_query = Query::select()
         .expr(msg(Column::AccountId))
         .expr_as(thread_key_of(), tk.clone())
-        .expr_as(
-            Func::max(Func::coalesce([
-                msg(Column::ReceivedDate),
-                msg(Column::SentDate),
-                msg(Column::CreatedAt),
-            ])),
-            latest.clone(),
-        )
+        .expr_as(newest, latest.clone())
         .from(mail_messages::Entity)
         .cond_where(
             Condition::all()
@@ -664,6 +697,7 @@ fn thread_page(
     let select = Query::select()
         .expr(col(&mt, &account))
         .expr(col(&mt, &tk))
+        .expr(col(&d, &latest))
         .from_as(matching.clone(), mt.clone())
         .join_as(
             sea_orm::JoinType::InnerJoin,

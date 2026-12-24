@@ -23,7 +23,7 @@ A thread is a conversation: the messages of one mailbox that share a thread id, 
   <Property name="latestSender" type="string">Name of the newest message's sender.</Property>
   <Property name="latestSenderEmail" type="string">Address of the newest message's sender.</Property>
   <Property name="latestSenderAvatarUrl" type="string">Avatar of that sender's contact, or `null`.</Property>
-  <Property name="latestDate" type="timestamp">Date of the newest message. Lists are ordered by this field, newest first.</Property>
+  <Property name="latestDate" type="timestamp">The date the thread is listed under: its newest received message, so a reply you send does not move it. Under `sent`, `drafts`, `scheduled` and `all`, and for a thread with nothing received, its newest message. Lists are ordered by this field, newest first.</Property>
   <Property name="preview" type="string">Preview text of the newest message.</Property>
   <Property name="messageCount" type="integer">Number of messages in the thread.</Property>
   <Property name="unreadCount" type="integer">Number of unread messages.</Property>
