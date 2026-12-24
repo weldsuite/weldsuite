@@ -148,6 +148,26 @@ export function plansVatNote(plans: readonly Pick<PlanPriceTerms, 'priceIncludes
   return including === plans.length ? copy.planPrice.includingVat : copy.planPrice.excludingVatUnlessMarked;
 }
 
+/** The copy of `planVatLabel` (`settings.billing`). */
+export interface PlanVatLabelCopy {
+  mollie: { vat: string; vatRate: string };
+  planPrice: { vatIncluded: string; vatRateIncluded: string };
+}
+
+/** The label of the VAT line, with its rate once known: "VAT 21%", or "VAT 21% included in the price". */
+export function planVatLabel(
+  plan: Pick<PlanPriceTerms, 'priceIncludesVat'>,
+  rateBps: number | undefined,
+  language: string,
+  copy: PlanVatLabelCopy,
+  fill: (text: string, values: Record<string, string>) => string,
+): string {
+  const [vat, vatRate] = plan.priceIncludesVat
+    ? [copy.planPrice.vatIncluded, copy.planPrice.vatRateIncluded]
+    : [copy.mollie.vat, copy.mollie.vatRate];
+  return rateBps === undefined ? vat : fill(vatRate, { rate: vatRateText(rateBps, language) });
+}
+
 /** `21`, `25.5` (`25,5` in Dutch): a rate in basis points as a percentage. */
 export function vatRateText(rateBps: number, language: string): string {
   return new Intl.NumberFormat(language, { maximumFractionDigits: 2 }).format(rateBps / 100);

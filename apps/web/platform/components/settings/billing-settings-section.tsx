@@ -37,9 +37,9 @@ import {
   markInclVat,
   planCharge,
   planPeopleText,
+  planVatLabel,
   plansVatNote,
   vatHint,
-  vatRateText,
 } from './plan-pricing';
 import { ManageSeatsDialog } from '@/components/billing/manage-seats';
 import { useAppApiClient } from '@/lib/api/use-app-api';
@@ -150,16 +150,10 @@ function MollieVatSummary({
   const t = useTranslations();
   const { t: i18n, language, format: fill } = useI18n();
   const m = i18n.settings.billing.mollie;
-  const planPrice = i18n.settings.billing.planPrice;
   const { data: preview, isLoading, isError } = useBillingVat(true);
   const vat = preview?.vat ?? null;
   const { tax, total } = planCharge({ priceIncludesVat }, subtotal, vat?.rateBps);
   const hint = preview ? vatHint(preview, language, m, fill) : null;
-
-  let vatLabel = priceIncludesVat ? planPrice.vatIncluded : m.vat;
-  if (vat) {
-    vatLabel = fill(priceIncludesVat ? planPrice.vatRateIncluded : m.vatRate, { rate: vatRateText(vat.rateBps, language) });
-  }
 
   let vatValue: ReactNode;
   if (isLoading) {
@@ -192,7 +186,7 @@ function MollieVatSummary({
 
       <div className="space-y-1">
         <div className="flex justify-between text-sm">
-          <span>{vatLabel}</span>
+          <span>{planVatLabel({ priceIncludesVat }, vat?.rateBps, language, i18n.settings.billing, fill)}</span>
           {vatValue}
         </div>
         {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
@@ -265,6 +259,69 @@ function CheckoutTotals({
         <span className="font-semibold">{formatPlanPrice(subtotal, currency)}</span>
       </div>
     </>
+  );
+}
+
+/** The seats of the checkout. A flat price has none to choose, only the people it covers. */
+function CheckoutSeats({
+  plan,
+  seatCount,
+  minSeats,
+  onSeatCountChange,
+}: Readonly<{
+  plan: Billing.BillingPlan;
+  seatCount: number;
+  minSeats: number;
+  onSeatCountChange: (count: number) => void;
+}>) {
+  const t = useTranslations();
+  const { t: i18n } = useI18n();
+  if (plan.flatPrice) {
+    const planPrice = i18n.settings.billing.planPrice;
+    return (
+      <div className="space-y-2">
+        <Label className="text-sm text-muted-foreground">{planPrice.people}</Label>
+        <p className="px-4 py-3 border rounded-lg text-sm">{planPeopleText(plan, planPrice)}</p>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-2">
+      <Label className="text-sm text-muted-foreground">{t('sweep.settings.billing.seats')}</Label>
+      <div className="flex items-center justify-between px-4 py-3 border rounded-lg">
+        <div>
+          <p className="text-sm font-medium">{t('sweep.settings.billing.seats')}</p>
+          <p className="text-sm text-muted-foreground">
+            {plan.maxMembers != null
+              ? t('sweep.settings.billing.checkout.upToSeatsOnPlan', { max: plan.maxMembers, name: plan.name })
+              : t('sweep.settings.billing.checkout.purchaseAdditionalSeats')}
+          </p>
+        </div>
+        <div className="flex items-center border rounded-md overflow-hidden">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
+            onClick={() => onSeatCountChange(Math.max(minSeats, seatCount - 1))}
+            disabled={seatCount <= minSeats}
+          >
+            <Minus className="h-4 w-4" />
+          </Button>
+          <span className="w-8 text-center text-sm font-medium">{seatCount}</span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
+            onClick={() => onSeatCountChange(plan.maxMembers != null ? Math.min(plan.maxMembers, seatCount + 1) : seatCount + 1)}
+            disabled={plan.maxMembers != null && seatCount >= plan.maxMembers}
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -382,50 +439,7 @@ const CheckoutDialog = memo(function CheckoutDialog({
                 </Select>
               </div>
 
-              {/* Seats: a flat price has none to choose, only the people it covers. */}
-              {flat ? (
-                <div className="space-y-2">
-                  <Label className="text-sm text-muted-foreground">{planPrice.people}</Label>
-                  <p className="px-4 py-3 border rounded-lg text-sm">{planPeopleText(selectedPlan, planPrice)}</p>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <Label className="text-sm text-muted-foreground">{t('sweep.settings.billing.seats')}</Label>
-                  <div className="flex items-center justify-between px-4 py-3 border rounded-lg">
-                    <div>
-                      <p className="text-sm font-medium">{t('sweep.settings.billing.seats')}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {selectedPlan.maxMembers != null
-                          ? t('sweep.settings.billing.checkout.upToSeatsOnPlan', { max: selectedPlan.maxMembers, name: selectedPlan.name })
-                          : t('sweep.settings.billing.checkout.purchaseAdditionalSeats')}
-                      </p>
-                    </div>
-                    <div className="flex items-center border rounded-md overflow-hidden">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
-                        onClick={() => setSeatCount(Math.max(minSeats, seatCount - 1))}
-                        disabled={seatCount <= minSeats}
-                      >
-                        <Minus className="h-4 w-4" />
-                      </Button>
-                      <span className="w-8 text-center text-sm font-medium">{seatCount}</span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
-                        onClick={() => setSeatCount(selectedPlan.maxMembers != null ? Math.min(selectedPlan.maxMembers, seatCount + 1) : seatCount + 1)}
-                        disabled={selectedPlan.maxMembers != null && seatCount >= selectedPlan.maxMembers}
-                      >
-                        <Plus className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
+              <CheckoutSeats plan={selectedPlan} seatCount={seatCount} minSeats={minSeats} onSeatCountChange={setSeatCount} />
 
               {/* Monthly Emails */}
               <div className="space-y-2">
