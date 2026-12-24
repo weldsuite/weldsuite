@@ -10,6 +10,7 @@ import {
   useUserAndOrgInfo,
   useAvailableApps,
   useRequestCountry,
+  useSignUpOptions,
 } from '@/hooks/use-onboarding';
 import { OnboardingWizard } from './components/onboarding-wizard';
 import { ProvisioningScreen } from './components/provisioning-screen';
@@ -62,6 +63,9 @@ export function OnboardingPageClient({ browserCountry }: Readonly<{ browserCount
   // The wizard's country picker starts on it, so the wizard waits for it.
   const { data: requestCountry, isLoading: isLoadingCountry } = useRequestCountry(isLoaded && !orgId);
 
+  // Whether to ask "For work" or "For myself" first. When it can't be read, the setup is for work.
+  const { data: signUpOptions, isLoading: isLoadingOptions } = useSignUpOptions(isLoaded && !orgId);
+
   if (!isLoaded || isLoadingStatus || isActivatingOrg) {
     return <OnboardingSkeleton />;
   }
@@ -90,7 +94,7 @@ export function OnboardingPageClient({ browserCountry }: Readonly<{ browserCount
   }
 
   // No org yet - show wizard
-  if (isLoadingCountry) {
+  if (isLoadingCountry || isLoadingOptions) {
     return <OnboardingSkeleton />;
   }
   const detectedCountry = startingCountry(requestCountry, browserCountry);
@@ -112,6 +116,7 @@ export function OnboardingPageClient({ browserCountry }: Readonly<{ browserCount
       availableApps={availableApps || []}
       detectedCountry={detectedCountry}
       defaultRegion={defaultRegion}
+      personalOffer={signUpOptions?.personal ?? null}
     />
   );
 }

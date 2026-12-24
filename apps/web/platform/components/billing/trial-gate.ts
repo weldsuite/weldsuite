@@ -3,7 +3,7 @@
  * offers, the defaults, what the first charge is and when, and which screen
  * the gate shows. Pure, so it is tested without rendering.
  */
-import { yearlyPriceOf } from '@/components/settings/plan-features';
+import { isFreeSlug, yearlyPriceOf } from '@/components/settings/plan-features';
 import type { BillingCheckoutStatusResponse, BillingSubscriptionResponse } from '@/lib/api/domains/billing';
 import type { Billing } from '@/lib/api/types/apps/billing.types';
 
@@ -27,7 +27,7 @@ export function trialPlanOptions(plans: readonly Billing.BillingPlan[] | undefin
     .filter(
       (plan) =>
         plan.isActive !== false &&
-        plan.slug !== 'free' &&
+        !isFreeSlug(plan.slug) &&
         !plan.requiresContact &&
         !plan.priceOnRequest &&
         plan.name.toLowerCase() !== 'enterprise' &&

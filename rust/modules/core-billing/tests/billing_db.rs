@@ -58,6 +58,9 @@ use weldsuite_ports::{
 const WS: &str = "ws_billingdb1";
 const ORG: &str = "org_billingdb1";
 const PLAN: &str = "plan_billingdb_business";
+/// Family, and the free plan of private people.
+const FAMILY: &str = "plan_billingdb_family";
+const PERSONAL_FREE: &str = "plan_billingdb_pfree";
 const FREE: &str = "plan_billingdb_free";
 const MOVED: &str = "ws_billingdb2";
 
@@ -2508,5 +2511,143 @@ async fn phone_numbers_renew_with_the_plan_and_stop_with_it() {
         assert_eq!(paid_until(&master, id).await, "2027-01-29T11:00:00", "{id}");
     }
     assert!(!plan_pays_numbers(&master, ORG, t3).await.expect("ended"));
+    reset(&master, &tenant).await;
+}
+
+/// A family's plan, and the free plan of private people, which isn't on sale.
+async fn seed_personal_plans(master: &PgPool) {
+    exec(
+        master,
+        "insert into plans (id, name, slug, price_monthly, price_yearly, currency, max_users,
+             monthly_credits, sort_order, is_active)
+         values ($1, 'Family', 'billingdb-family', 24, 240, 'EUR', 6, 300, 13, true)
+         on conflict (id) do nothing",
+        &[FAMILY],
+    )
+    .await;
+    exec(
+        master,
+        "insert into plans (id, name, slug, price_monthly, price_yearly, currency, max_users,
+             monthly_credits, sort_order, is_active)
+         values ($1, 'Free', 'personal-free', 0, 0, 'EUR', 1, 0, 10, false)
+         on conflict do nothing",
+        &[PERSONAL_FREE],
+    )
+    .await;
+}
+
+/// A family's workspace on `status` of the Family plan, with three members.
+async fn seed_family(master: &PgPool, status: &'static str) {
+    seed_personal_plans(master).await;
+    exec(
+        master,
+        "insert into workspaces (id, clerk_org_id, name, slug, plan_id, purchased_seats,
+             subscription_status, subscription_cycle, subscription_current_period_start,
+             subscription_current_period_end, is_active, paid_plan_required, audience)
+         values ($1, $2, 'Billing DB', 'billing-db-test', $3, 3, $4, 'monthly',
+                 '2026-12-10 09:00:00', '2026-12-24 09:00:00', true, true, 'personal')",
+        &[WS, ORG, FAMILY, status],
+    )
+    .await;
+    for (id, user) in [
+        ("uw_billingdbf1", "user_billingdbf1"),
+        ("uw_billingdbf2", "user_billingdbf2"),
+        ("uw_billingdbf3", "user_billingdbf3"),
+    ] {
+        exec(
+            master,
+            "insert into users (id, email) values ($1, $1 || '@home.test') on conflict do nothing",
+            &[user],
+        )
+        .await;
+        exec(
+            master,
+            "insert into user_workspaces (id, user_id, workspace_id, role, status)
+             values ($1, $2, $3, 'org:member', 'ACTIVE')",
+            &[id, user, WS],
+        )
+        .await;
+    }
+}
+
+async fn end(state: &BillingState, master: &PgPool) -> engine::Ended {
+    engine::end_subscription(state, master, WS, datetime!(2026-12-24 09:30:00 UTC))
+        .await
+        .expect("ended")
+}
+
+/// Members and `paid_plan_required`.
+async fn members_and_requirement(master: &PgPool) -> (i64, bool) {
+    sqlx::query_as(
+        "select (select count(*) from user_workspaces where workspace_id = w.id and status = 'ACTIVE'),
+                w.paid_plan_required
+           from workspaces w where w.id = $1",
+    )
+    .bind(WS)
+    .fetch_one(master)
+    .await
+    .expect("workspace")
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_private_plan_that_ends_moves_to_free_and_loses_nothing() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    let mollie = Arc::new(FakeMollie::default());
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+
+    // A paid plan and a trial that isn't continued follow the same rule.
+    for status in ["active", "trialing"] {
+        reset(&master, &tenant).await;
+        seed_plans(&master).await;
+        seed_details(&tenant).await;
+        seed_family(&master, status).await;
+
+        assert_eq!(end(&state, &master).await, engine::Ended::DowngradedToFree);
+
+        let ws = workspace(&master).await;
+        let personal_free: String =
+            sqlx::query_scalar("select id from plans where slug = 'personal-free'")
+                .fetch_one(&master)
+                .await
+                .expect("the free plan of private people");
+        assert_eq!(
+            ws["plan"],
+            json!(personal_free),
+            "{status}: not on sale, still used"
+        );
+        assert_eq!(ws["status"], "canceled");
+        assert_eq!(ws["seats"], 0);
+        assert_eq!(scheduled_deletion(&master).await, None, "{status}");
+        assert_eq!(
+            members_and_requirement(&master).await,
+            (3, false),
+            "{status}: every member stays"
+        );
+        assert!(trial_mails(&mailer).is_empty(), "no deletion notice");
+    }
+
+    // A deletion the owner asked for isn't called off by the plan's end.
+    reset(&master, &tenant).await;
+    seed_details(&tenant).await;
+    seed_family(&master, "active").await;
+    exec(
+        &master,
+        "update workspaces set deletion_requested_by = 'user_billingdbf1',
+             scheduled_deletion_at = '2027-01-20 09:00:00' where id = $1",
+        &[WS],
+    )
+    .await;
+    assert_eq!(end(&state, &master).await, engine::Ended::DowngradedToFree);
+    assert_eq!(
+        scheduled_deletion(&master).await.as_deref(),
+        Some("2027-01-20T09:00:00")
+    );
     reset(&master, &tenant).await;
 }

@@ -71,6 +71,7 @@ pub struct BillingMail {
     /// A paid plan is required (ADR BILL-020): the reminder and the notice
     /// before a renewal say the workspace is locked and deleted when the
     /// plan ends (`engine::end_subscription`), not moved to Free.
+    /// Never set for private people, whose workspace does move to Free.
     pub paid_plan_required: bool,
 }
 

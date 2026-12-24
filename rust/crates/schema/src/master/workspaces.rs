@@ -132,6 +132,11 @@ pub struct Model {
     #[sea_orm(column_type = "String(StringLen::N(20))")]
     #[serde(rename = "billingMode")]
     pub billing_mode: String,
+    /// Who the workspace is for: `personal` for private people, null for work.
+    /// Set at sign-up, before there is a plan to tell the two apart.
+    #[sea_orm(column_type = "String(StringLen::N(20))")]
+    #[serde(rename = "audience")]
+    pub audience: Option<String>,
     #[serde(rename = "isActive")]
     pub is_active: bool,
     #[serde(

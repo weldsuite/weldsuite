@@ -55,6 +55,31 @@ const ORG_FAILED: &str = "Failed to create organization. Please try again or con
 const SOMETHING_WRONG: &str =
     "Something went wrong while setting up your workspace. Please try again or contact support.";
 
+/// `workspaces.audience` of a workspace for private people.
+const PERSONAL_AUDIENCE: &str = "personal";
+
+/// Who a new workspace is for: the answer to "For work" or "For myself".
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Audience {
+    Work,
+    Personal,
+}
+
+impl Audience {
+    pub(crate) fn parse(text: &str) -> Option<Self> {
+        match text {
+            "work" => Some(Self::Work),
+            PERSONAL_AUDIENCE => Some(Self::Personal),
+            _ => None,
+        }
+    }
+
+    /// `workspaces.audience`: null for work.
+    fn stored(self) -> Option<String> {
+        (self == Self::Personal).then(|| PERSONAL_AUDIENCE.to_owned())
+    }
+}
+
 /// The workspace's first member (`initialMember`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -81,6 +106,9 @@ pub(crate) struct OnboardInput {
     pub(crate) initial_member: Option<InitialMember>,
     pub(crate) create_new_org: bool,
     pub(crate) seed_sample_data: Option<bool>,
+    /// `None` when it wasn't asked: a new workspace is for work, and an
+    /// existing one stays as it is.
+    pub(crate) audience: Option<Audience>,
 }
 
 impl OnboardInput {
@@ -138,6 +166,10 @@ impl OnboardInput {
             }
             Some(_) => return None,
         };
+        let audience = match text("audience").ok()? {
+            Some(audience) => Some(Audience::parse(&audience)?),
+            None => None,
+        };
         Some(Self {
             clerk_user_id,
             workspace_name,
@@ -150,6 +182,7 @@ impl OnboardInput {
             initial_member,
             create_new_org: flag("createNewOrg").ok()?.unwrap_or(false),
             seed_sample_data: flag("seedSampleData").ok()?,
+            audience,
         })
     }
 
@@ -250,6 +283,11 @@ impl WorkspaceService {
     pub fn requiring_a_trial(mut self, required: bool) -> Self {
         self.trial_required = required;
         self
+    }
+
+    /// Whether a new workspace has to start a trial ([`Self::requiring_a_trial`]).
+    pub(crate) fn requires_a_trial(&self) -> bool {
+        self.trial_required
     }
 
     /// No pause before the dedupe (tests).
@@ -403,12 +441,17 @@ impl WorkspaceService {
                     error: None,
                 });
             }
-            workspaces::Entity::update_many()
+            let mut update = workspaces::Entity::update_many()
                 .col_expr(
                     workspaces::Column::Name,
                     Expr::value(data.workspace_name.as_str()),
                 )
-                .col_expr(workspaces::Column::UpdatedAt, Expr::current_timestamp())
+                .col_expr(workspaces::Column::UpdatedAt, Expr::current_timestamp());
+            if let Some(audience) = data.audience {
+                update =
+                    update.col_expr(workspaces::Column::Audience, Expr::value(audience.stored()));
+            }
+            update
                 .filter(workspaces::Column::Id.eq(&id))
                 .exec(&master)
                 .await?;
@@ -473,6 +516,7 @@ impl WorkspaceService {
             is_active: Set(true),
             paid_plan_required: Set(self.trial_required),
             scheduled_deletion_at: Set(deletion),
+            audience: Set(data.audience.and_then(Audience::stored)),
             ..Default::default()
         })
         .exec_without_returning(&master)
@@ -654,6 +698,18 @@ mod tests {
         assert!(parsed.create_new_org);
         assert_eq!(parsed.selected_apps, Some(vec!["crm".to_owned()]));
         assert_eq!(parsed.org_metadata(), json!({ "selectedApps": ["crm"] }));
+        assert_eq!(parsed.audience, None);
+        for (text, audience, stored) in [
+            ("work", Audience::Work, None),
+            ("personal", Audience::Personal, Some("personal".to_owned())),
+        ] {
+            let parsed = OnboardInput::parse(&json!({
+                "clerkUserId": "u", "workspaceName": "A", "audience": text,
+            }))
+            .expect("valid");
+            assert_eq!(parsed.audience, Some(audience));
+            assert_eq!(audience.stored(), stored);
+        }
         for invalid in [
             json!(null),
             json!({ "clerkUserId": "u", "workspaceName": "" }),
@@ -661,6 +717,7 @@ mod tests {
             json!({ "clerkUserId": "u", "workspaceName": "A", "region": 1 }),
             json!({ "clerkUserId": "u", "workspaceName": "A", "selectedApps": [1] }),
             json!({ "clerkUserId": "u", "workspaceName": "A", "productUpdates": "yes" }),
+            json!({ "clerkUserId": "u", "workspaceName": "A", "audience": "family" }),
         ] {
             assert_eq!(OnboardInput::parse(&invalid), None, "{invalid}");
         }

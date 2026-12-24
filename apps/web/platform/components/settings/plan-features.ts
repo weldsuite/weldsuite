@@ -16,6 +16,14 @@ const PLAN_FEATURE_SLUGS: Record<string, true> = {
   enterprise: true,
 };
 
+/** The free plans: for work, and for private people. */
+const FREE_PLAN_SLUGS = new Set(['free', 'personal-free']);
+
+/** Whether the plan costs nothing and is never checked out. */
+export function isFreeSlug(slug: string | null | undefined): boolean {
+  return FREE_PLAN_SLUGS.has(slug ?? '');
+}
+
 /**
  * The plans to offer a workspace on `currentPlanId`. Free is no longer offered
  * (ADR BILL-020): it is listed only to a workspace still on it, as its current
@@ -25,7 +33,7 @@ export function offeredPlans<P extends Pick<Billing.BillingPlan, 'id' | 'slug'>>
   plans: readonly P[],
   currentPlanId: string | null | undefined,
 ): P[] {
-  return plans.filter((plan) => plan.slug !== 'free' || plan.id === currentPlanId);
+  return plans.filter((plan) => !isFreeSlug(plan.slug) || plan.id === currentPlanId);
 }
 
 /**
