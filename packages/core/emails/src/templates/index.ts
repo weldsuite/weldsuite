@@ -56,6 +56,7 @@ import signVoided from './sign/voided';
 import taskAssigned from './task/assigned';
 import workspaceExport from './workspace/export';
 import workspaceInvitation from './workspace/invitation';
+import workspaceStorage from './workspace/storage';
 
 export const templates = {
   'calendar.event': calendarEvent,
@@ -63,6 +64,7 @@ export const templates = {
   booking,
   'workspace.invitation': workspaceInvitation,
   'workspace.export': workspaceExport,
+  'workspace.storage': workspaceStorage,
   'auth.verify-email': authVerifyEmail,
   'auth.sign-in-code': authSignInCode,
   'auth.password-reset': authPasswordReset,
@@ -171,3 +173,4 @@ export type { SignVoidedEmailProps } from './sign/voided';
 export type { TaskAssignedEmailProps } from './task/assigned';
 export type { WorkspaceExportEmailProps } from './workspace/export';
 export type { WorkspaceInvitationEmailProps } from './workspace/invitation';
+export type { WorkspaceStorageEmailProps } from './workspace/storage';

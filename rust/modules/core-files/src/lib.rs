@@ -22,7 +22,9 @@
 //!   and the visitors' [`public_links_router`] at `/public/drive`): a file
 //!   anyone can open without signing in, behind an optional password;
 //! - the 30-day purge of trashed files, a job ([`TrashPurgeJob`]) that
-//!   `DELETE /api/files/:id` starts with a delay.
+//!   `DELETE /api/files/:id` starts with a delay;
+//! - the notices as a private person's storage fills up ([`StorageNotices`]),
+//!   an hourly job.
 
 mod drive;
 mod files;
@@ -33,6 +35,7 @@ mod notify;
 mod search;
 mod search_scope;
 mod storage;
+mod storage_notices;
 mod trash_purge;
 mod understanding;
 
@@ -41,9 +44,11 @@ pub use storage::{
     FileLinkSigner, StorageState, UploadSweep, sign_file_links, storage_public_router,
     storage_router, sweep_unfinished_uploads,
 };
+pub use storage_notices::{StorageNotices, StorageNoticesReport};
 pub use trash_purge::{
     TRASH_PURGE_JOB, TRASH_RETENTION, TenantDatabases, TrashPurge, TrashPurgeJob,
 };
+pub use weldsuite_core_domain::storage_notice::mail_deferred;
 
 use std::fmt::Write as _;
 use std::sync::Arc;

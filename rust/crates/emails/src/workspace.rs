@@ -1,7 +1,9 @@
 //! The invitation to a workspace
 //! (`packages/core/emails/src/templates/workspace/invitation.tsx`), and the
 //! owner's data export being ready or failed
-//! (`packages/core/emails/src/templates/workspace/export.tsx`).
+//! (`packages/core/emails/src/templates/workspace/export.tsx`), and a private
+//! person's storage filling up
+//! (`packages/core/emails/src/templates/workspace/storage.tsx`).
 //!
 //! The identity adapter hands the invitation over
 //! ([`SystemInvitationMailer`]) instead of letting Zitadel mail its own.
@@ -70,6 +72,93 @@ pub fn export(
     }
     let flags: &[&str] = if props.failed { &["failed"] } else { &[] };
     render("workspace.export", locale, brand, flags, values)
+}
+
+/// What takes storage, as `workspaceStorage.kinds` names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StorageKind {
+    Mail,
+    Photos,
+    Videos,
+    Other,
+}
+
+impl StorageKind {
+    fn key(self) -> &'static str {
+        match self {
+            Self::Mail => "mail",
+            Self::Photos => "photos",
+            Self::Videos => "videos",
+            Self::Other => "other",
+        }
+    }
+
+    /// Its name in `locale`, English when the language lacks it.
+    #[must_use]
+    pub fn name(self, locale: EmailLocale) -> String {
+        let name = |locale: EmailLocale| {
+            crate::strings(locale)
+                .get("workspaceStorage")
+                .and_then(|storage| storage.get("kinds"))
+                .and_then(|kinds| kinds.get(self.key()))
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_owned)
+        };
+        name(locale)
+            .or_else(|| name(EmailLocale::EN))
+            .unwrap_or_else(|| self.key().to_owned())
+    }
+}
+
+/// `WorkspaceStorageEmailProps`: the storage of a private person's workspace
+/// is at 80%, or almost full.
+#[derive(Debug, Clone, Default)]
+pub struct WorkspaceStorage {
+    pub workspace_name: String,
+    pub almost_full: bool,
+    /// Sizes as the recipient reads them (`4.1 GB`).
+    pub used: String,
+    pub limit: String,
+    /// What takes the space, named ([`StorageKind::name`]), with its size;
+    /// the most first.
+    pub kinds: Vec<(String, String)>,
+    pub url: String,
+}
+
+pub fn storage(
+    locale: EmailLocale,
+    brand: &EmailBrand,
+    props: &WorkspaceStorage,
+) -> Result<RenderedEmail, EmailError> {
+    let mut values = BTreeMap::new();
+    for (key, value) in [
+        ("workspace_name", &props.workspace_name),
+        ("used", &props.used),
+        ("limit", &props.limit),
+        ("url", &props.url),
+    ] {
+        values.insert(key.to_owned(), Value::from(value.as_str()));
+    }
+    let mut flags = Vec::new();
+    if props.almost_full {
+        flags.push("almost_full");
+    }
+    if !props.kinds.is_empty() {
+        flags.push("rows");
+        let rows: Vec<Value> = props
+            .kinds
+            .iter()
+            .map(|(kind, size)| {
+                Value::from(BTreeMap::from([
+                    ("v", Value::from("")),
+                    ("kind", Value::from(kind.as_str())),
+                    ("size", Value::from(size.as_str())),
+                ]))
+            })
+            .collect();
+        values.insert("rows".to_owned(), Value::from(rows));
+    }
+    render("workspace.storage", locale, brand, &flags, values)
 }
 
 /// A provider role key as the invitee reads it (`mapClerkRoleToDisplay`).

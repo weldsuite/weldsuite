@@ -145,13 +145,15 @@ async fn a_group_address_delivers_into_each_member_mailbox_once() {
     assert_eq!(
         lookup_recipient(&master, "Info@MailIn-Groups.test")
             .await
-            .expect("looks up"),
+            .expect("looks up")
+            .map(|recipient| recipient.matched),
         Some(RecipientMatch::Exact)
     );
     assert_eq!(
         lookup_recipient(&master, "closed@mailin-groups.test")
             .await
-            .expect("looks up"),
+            .expect("looks up")
+            .map(|recipient| recipient.matched),
         None
     );
 

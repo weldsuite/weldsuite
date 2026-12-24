@@ -942,5 +942,29 @@
     "intro": "{inviter} ju ftoi të bashkoheni me",
     "preview": "Bashkohuni në {workspace} në WeldSuite.",
     "subject": "{inviter} ju ftoi në {workspace} në WeldSuite"
+  },
+  "workspaceStorage": {
+    "almostFull": {
+      "body": "{workspace} uses {used} of its {limit} of storage. Once it is full, you can't upload new files. You can still open, download and delete everything you have, and nothing is deleted for you. This is what takes up the most space:",
+      "heading": "Your storage is almost full",
+      "subject": "Your storage is almost full: {used} of {limit} used"
+    },
+    "button": "Open WeldDrive",
+    "filling": {
+      "body": "{workspace} uses {used} of its {limit} of storage. Nothing changes until it is full.",
+      "heading": "Your storage is filling up",
+      "subject": "Your storage is filling up: {used} of {limit} used"
+    },
+    "footer": "You get this email because you are a member of {workspace}.",
+    "kicker": "Hapësira ruajtëse",
+    "kinds": {
+      "mail": "Mail and attachments",
+      "other": "Other files",
+      "photos": "Foto",
+      "videos": "Video"
+    },
+    "mail": "New mail keeps arriving when your storage is full. Only if it stays full for 30 days, or gets 10% over, is new mail turned away for a while. Senders' mail servers then keep trying, and mail arrives again as soon as there is space.",
+    "makeSpace": "To make space, delete mail or files you no longer need, and empty the trash too.",
+    "preview": "{used} of {limit} used."
   }
 }

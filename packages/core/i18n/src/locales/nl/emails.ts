@@ -103,6 +103,30 @@ export const emails: Strings<typeof en> = {
     accept: 'Uitnodiging accepteren',
     footer: 'Deze uitnodiging is verstuurd naar {email}. Had je hem niet verwacht? Dan kun je deze e-mail negeren.',
   },
+  workspaceStorage: {
+    kicker: 'Opslag',
+    preview: '{used} van {limit} gebruikt.',
+    filling: {
+      subject: 'Je opslag raakt vol: {used} van {limit} gebruikt',
+      heading: 'Je opslag raakt vol',
+      body: '{workspace} gebruikt {used} van de {limit} opslag. Er verandert niets tot de opslag vol is.',
+    },
+    almostFull: {
+      subject: 'Je opslag is bijna vol: {used} van {limit} gebruikt',
+      heading: 'Je opslag is bijna vol',
+      body: '{workspace} gebruikt {used} van de {limit} opslag. Is de opslag vol, dan kun je geen nieuwe bestanden uploaden. Alles wat je hebt kun je blijven openen, downloaden en verwijderen, en wij verwijderen niets. Dit neemt de meeste ruimte in:',
+    },
+    makeSpace: 'Maak ruimte door mail of bestanden te verwijderen die je niet meer nodig hebt, en leeg ook de prullenbak.',
+    mail: 'Nieuwe mail blijft binnenkomen als je opslag vol is. Pas als die 30 dagen vol blijft, of 10% over de grens gaat, wordt nieuwe mail tijdelijk geweigerd. De mailserver van de afzender blijft het dan proberen, en zodra er ruimte is komt mail weer binnen.',
+    kinds: {
+      mail: 'Mail en bijlagen',
+      photos: 'Foto\'s',
+      videos: 'Video\'s',
+      other: 'Andere bestanden',
+    },
+    button: 'WeldDrive openen',
+    footer: 'Je krijgt deze e-mail omdat je lid bent van {workspace}.',
+  },
   workspaceExport: {
     readySubject: 'Je export van {workspace} staat klaar',
     failedSubject: 'Je export van {workspace} is niet gelukt',

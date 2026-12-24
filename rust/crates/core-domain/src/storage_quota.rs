@@ -42,6 +42,7 @@ use weldsuite_schema::tenant::pending_uploads::{self, Column as P};
 
 use crate::meters::workspace_seats;
 use crate::plan_catalogue::load_plan_allowances;
+use crate::storage_notice::look_soon;
 
 /// How long a sum is reused before the rows are added up again.
 const COUNT_TTL: Duration = Duration::from_mins(5);
@@ -99,6 +100,29 @@ pub struct StoredBytes {
 impl StoredBytes {
     pub fn total(self) -> i64 {
         self.files.saturating_add(self.mail)
+    }
+}
+
+/// The same by kind, for a person who has to make space.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct StoredKinds {
+    /// Messages and their attachments.
+    pub mail: i64,
+    pub photos: i64,
+    pub videos: i64,
+    /// Every other file.
+    pub other: i64,
+}
+
+impl StoredKinds {
+    pub fn bytes(self) -> StoredBytes {
+        StoredBytes {
+            files: self
+                .photos
+                .saturating_add(self.videos)
+                .saturating_add(self.other),
+            mail: self.mail,
+        }
     }
 }
 
@@ -176,22 +200,25 @@ async fn before_first_payment(master: &PgPool, workspace_id: &str) -> Result<boo
     clippy::disallowed_methods,
     reason = "a sum over the union of four tables, with a lateral over a JSON array"
 )]
-pub async fn stored_bytes(conn: &mut PgConnection) -> Result<StoredBytes, DbErr> {
-    let (files, mail): (i64, i64) = sqlx::query_as(
-        r"with rows (mail, object, bytes) as (
+pub async fn stored_kinds(conn: &mut PgConnection) -> Result<StoredKinds, DbErr> {
+    let (mail, photos, videos, other): (i64, i64, i64, i64) = sqlx::query_as(
+        r"with rows (mail, object, type, bytes) as (
             select false,
                    coalesce(nullif(file_key, ''), nullif(storage_path, ''), 'files:' || id),
+                   mime_type,
                    coalesce(size_bytes, file_size)
               from files
             union all
             select false,
                    coalesce(nullif(file_key, ''), nullif(storage_path, ''), 'project_files:' || id),
+                   mime_type,
                    file_size
               from project_files
              where not is_folder
             union all
             select true,
                    coalesce(nullif(a.storage_path, ''), 'mail_attachments:' || a.id),
+                   null,
                    a.size
               from mail_attachments a
               join mail_messages m on m.id = a.message_id
@@ -200,6 +227,7 @@ pub async fn stored_bytes(conn: &mut PgConnection) -> Result<StoredBytes, DbErr>
             select false,
                    coalesce(nullif(item ->> 'fileKey', ''), nullif(item ->> 'url', ''),
                             'chat_messages:' || c.id || ':' || nr),
+                   coalesce(item ->> 'fileType', item ->> 'mimeType', item ->> 'type'),
                    case when item ->> 'fileSize' ~ '^\d{1,15}$'
                         then (item ->> 'fileSize')::bigint
                         when item ->> 'size' ~ '^\d{1,15}$'
@@ -213,7 +241,13 @@ pub async fn stored_bytes(conn: &mut PgConnection) -> Result<StoredBytes, DbErr>
              where c.has_attachments and c.deleted_at is null
           ),
           objects as (
-            select bool_and(mail) as mail, max(bytes) as bytes from rows group by object
+            select case when bool_and(mail) then 'mail'
+                        when max(type) like 'image/%' then 'photos'
+                        when max(type) like 'video/%' then 'videos'
+                        else 'other' end as kind,
+                   max(bytes) as bytes
+              from rows
+             group by object
           ),
           messages as (
             select sum(coalesce(pg_column_size(text_body), 0)::bigint
@@ -222,15 +256,27 @@ pub async fn stored_bytes(conn: &mut PgConnection) -> Result<StoredBytes, DbErr>
               from mail_messages
              where deleted_at is null
           )
-          select coalesce(sum(bytes) filter (where not mail), 0)::bigint,
-                 (coalesce(sum(bytes) filter (where mail), 0)
-                  + coalesce((select bytes from messages), 0))::bigint
+          select (coalesce(sum(bytes) filter (where kind = 'mail'), 0)
+                  + coalesce((select bytes from messages), 0))::bigint,
+                 coalesce(sum(bytes) filter (where kind = 'photos'), 0)::bigint,
+                 coalesce(sum(bytes) filter (where kind = 'videos'), 0)::bigint,
+                 coalesce(sum(bytes) filter (where kind = 'other'), 0)::bigint
             from objects",
     )
     .fetch_one(conn)
     .await
     .map_err(orm_error)?;
-    Ok(StoredBytes { files, mail })
+    Ok(StoredKinds {
+        mail,
+        photos,
+        videos,
+        other,
+    })
+}
+
+/// [`stored_kinds`], as mail and files.
+pub async fn stored_bytes(conn: &mut PgConnection) -> Result<StoredBytes, DbErr> {
+    stored_kinds(conn).await.map(StoredKinds::bytes)
 }
 
 /// A sum, and the moment it was made: reservations after it are added.
@@ -450,15 +496,16 @@ async fn try_reserve(
         Box::pin(async move {
             let now = take_turn(tx).await.map_err(TxError)?;
             let cached = cached_count(&sum, tx).await.map_err(TxError)?;
-            if !cached.is_some_and(fits) {
-                let used = count(&sum, tx, now).await.map_err(TxError)?;
-                if !fits(used) {
-                    return Ok(Err(StorageFull {
-                        used,
-                        limit,
-                        upload: bytes,
-                    }));
-                }
+            let used = match cached.filter(|used| fits(*used)) {
+                Some(used) => used,
+                None => count(&sum, tx, now).await.map_err(TxError)?,
+            };
+            if !fits(used) {
+                return Ok(Err(StorageFull {
+                    used,
+                    limit,
+                    upload: bytes,
+                }));
             }
             // After the sum's moment, so the next upload adds it to that sum.
             let row = pending_uploads::ActiveModel {
@@ -470,7 +517,7 @@ async fn try_reserve(
                 .exec_without_returning(&OrmConn::new(tx))
                 .await
                 .map_err(TxError)?;
-            Ok(Ok(()))
+            Ok(Ok(used.saturating_add(bytes)))
         })
     })
     .await
@@ -478,7 +525,11 @@ async fn try_reserve(
     if decision.is_err() {
         release(ctx.cache, &id).await;
     }
-    Ok(decision.map(|()| Some(id)))
+    let in_use = decision
+        .as_ref()
+        .map_or_else(|full| full.used, |used| *used);
+    look_soon(ctx.master, ctx.workspace_id, in_use, limit).await;
+    Ok(decision.map(|_| Some(id)))
 }
 
 /// `DbErr` for `atomically_with`, which wants a `From<sqlx::Error>`.

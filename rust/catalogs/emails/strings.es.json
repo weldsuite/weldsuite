@@ -942,5 +942,29 @@
     "intro": "{inviter} te ha invitado a unirte a",
     "preview": "Únete a {workspace} en WeldSuite.",
     "subject": "{inviter} te ha invitado a {workspace} en WeldSuite"
+  },
+  "workspaceStorage": {
+    "almostFull": {
+      "body": "{workspace} usa {used} de sus {limit} de almacenamiento. Cuando esté lleno, no podrás subir archivos nuevos. Podrás seguir abriendo, descargando y eliminando todo lo que tienes, y no eliminaremos nada. Esto es lo que más espacio ocupa:",
+      "heading": "Tu almacenamiento está casi lleno",
+      "subject": "Tu almacenamiento está casi lleno: {used} de {limit} en uso"
+    },
+    "button": "Abrir WeldDrive",
+    "filling": {
+      "body": "{workspace} usa {used} de sus {limit} de almacenamiento. No cambia nada hasta que esté lleno.",
+      "heading": "Tu almacenamiento se está llenando",
+      "subject": "Tu almacenamiento se está llenando: {used} de {limit} en uso"
+    },
+    "footer": "Recibes este correo porque eres miembro de {workspace}.",
+    "kicker": "Almacenamiento",
+    "kinds": {
+      "mail": "Correo y adjuntos",
+      "other": "Otros archivos",
+      "photos": "Fotos",
+      "videos": "Vídeos"
+    },
+    "mail": "El correo nuevo sigue llegando aunque el almacenamiento esté lleno. Solo si sigue lleno durante 30 días, o supera el límite en un 10 %, se rechaza el correo nuevo durante un tiempo. Los servidores de los remitentes lo siguen intentando y el correo vuelve a llegar en cuanto haya espacio.",
+    "makeSpace": "Para liberar espacio, elimina el correo o los archivos que ya no necesites y vacía también la papelera.",
+    "preview": "{used} de {limit} en uso."
   }
 }

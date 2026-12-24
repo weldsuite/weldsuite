@@ -103,6 +103,30 @@ export const emails: Strings<typeof en> = {
     accept: 'Aceptar invitación',
     footer: 'Esta invitación se ha enviado a {email}. Si no la esperabas, puedes ignorar este correo.',
   },
+  workspaceStorage: {
+    kicker: 'Almacenamiento',
+    preview: '{used} de {limit} en uso.',
+    filling: {
+      subject: 'Tu almacenamiento se está llenando: {used} de {limit} en uso',
+      heading: 'Tu almacenamiento se está llenando',
+      body: '{workspace} usa {used} de sus {limit} de almacenamiento. No cambia nada hasta que esté lleno.',
+    },
+    almostFull: {
+      subject: 'Tu almacenamiento está casi lleno: {used} de {limit} en uso',
+      heading: 'Tu almacenamiento está casi lleno',
+      body: '{workspace} usa {used} de sus {limit} de almacenamiento. Cuando esté lleno, no podrás subir archivos nuevos. Podrás seguir abriendo, descargando y eliminando todo lo que tienes, y no eliminaremos nada. Esto es lo que más espacio ocupa:',
+    },
+    makeSpace: 'Para liberar espacio, elimina el correo o los archivos que ya no necesites y vacía también la papelera.',
+    mail: 'El correo nuevo sigue llegando aunque el almacenamiento esté lleno. Solo si sigue lleno durante 30 días, o supera el límite en un 10 %, se rechaza el correo nuevo durante un tiempo. Los servidores de los remitentes lo siguen intentando y el correo vuelve a llegar en cuanto haya espacio.',
+    kinds: {
+      mail: 'Correo y adjuntos',
+      photos: 'Fotos',
+      videos: 'Vídeos',
+      other: 'Otros archivos',
+    },
+    button: 'Abrir WeldDrive',
+    footer: 'Recibes este correo porque eres miembro de {workspace}.',
+  },
   workspaceExport: {
     readySubject: 'Tu exportación de {workspace} está lista',
     failedSubject: 'No se ha podido hacer tu exportación de {workspace}',

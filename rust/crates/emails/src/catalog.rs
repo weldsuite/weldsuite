@@ -233,6 +233,10 @@ const TEMPLATE_FILES: &[(&str, &str)] = &[
         "workspace.invitation",
         include_str!("../../../catalogs/emails/templates/workspace.invitation.json"),
     ),
+    (
+        "workspace.storage",
+        include_str!("../../../catalogs/emails/templates/workspace.storage.json"),
+    ),
 ];
 const LAYOUTS: &str = include_str!("../../../catalogs/emails/layouts.json");
 

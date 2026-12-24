@@ -2348,6 +2348,14 @@ cron:
       enabled: true
       schedule: "15 2 * * *"
       activeDeadlineSeconds: 3000
+    # The storage of the workspaces on a plan for private people (features
+    # audience: personal): tells their members at 80% and 95%, and has new mail
+    # deferred (4xx) while one is over 110%, or full for 30 days, until there
+    # is space again. Does nothing without such a plan.
+    storage-notices:
+      enabled: true
+      schedule: "40 * * * *"
+      activeDeadlineSeconds: 3000
     # WeldAgent: the due cron routines of the workspaces the weldagent_routine
     # due index lists. Does nothing without AI (config.ai) or while the agent
     # module is not served.

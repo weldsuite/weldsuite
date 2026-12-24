@@ -14,6 +14,7 @@ weldsuite-auth = { workspace = true }
 weldsuite-catalogs = { workspace = true }
 weldsuite-core-domain = { workspace = true }
 weldsuite-db = { workspace = true }
+weldsuite-emails = { workspace = true }
 weldsuite-events = { workspace = true }
 weldsuite-i18n = { workspace = true }
 weldsuite-kit = { workspace = true }
@@ -49,7 +50,7 @@ weldsuite-adapters-oss = { workspace = true }
 axum = { workspace = true, features = ["http1", "tokio"] }
 reqwest = { workspace = true, features = ["stream"] }
 rusty-s3 = { workspace = true }
-tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread"] }
+tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "sync"] }
 tower = { workspace = true, features = ["util"] }
 # The native WeldCRM apps' record files, held against their OpenAPI file
 # (tests/weldcrm_openapi_contract.rs).

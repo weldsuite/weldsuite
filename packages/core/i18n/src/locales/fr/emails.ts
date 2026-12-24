@@ -103,6 +103,30 @@ export const emails: Strings<typeof en> = {
     accept: 'Accepter l’invitation',
     footer: 'Cette invitation a été envoyée à {email}. Si vous ne l’attendiez pas, vous pouvez ignorer cet e-mail.',
   },
+  workspaceStorage: {
+    kicker: 'Stockage',
+    preview: '{used} sur {limit} utilisés.',
+    filling: {
+      subject: 'Votre stockage se remplit : {used} sur {limit} utilisés',
+      heading: 'Votre stockage se remplit',
+      body: '{workspace} utilise {used} de ses {limit} de stockage. Rien ne change tant qu’il n’est pas plein.',
+    },
+    almostFull: {
+      subject: 'Votre stockage est presque plein : {used} sur {limit} utilisés',
+      heading: 'Votre stockage est presque plein',
+      body: '{workspace} utilise {used} de ses {limit} de stockage. Une fois plein, vous ne pourrez plus importer de fichiers. Vous pourrez toujours ouvrir, télécharger et supprimer tout ce que vous avez, et nous ne supprimons rien. Voici ce qui prend le plus de place :',
+    },
+    makeSpace: 'Pour libérer de la place, supprimez les e-mails ou les fichiers dont vous n’avez plus besoin, et videz aussi la corbeille.',
+    mail: 'Les nouveaux e-mails continuent d’arriver quand votre stockage est plein. Ils ne sont refusés pour un temps que s’il reste plein pendant 30 jours ou dépasse la limite de 10 %. Les serveurs des expéditeurs réessaient alors, et les e-mails arrivent de nouveau dès qu’il y a de la place.',
+    kinds: {
+      mail: 'E-mails et pièces jointes',
+      photos: 'Photos',
+      videos: 'Vidéos',
+      other: 'Autres fichiers',
+    },
+    button: 'Ouvrir WeldDrive',
+    footer: 'Vous recevez cet e-mail parce que vous êtes membre de {workspace}.',
+  },
   workspaceExport: {
     readySubject: 'Votre export de {workspace} est prêt',
     failedSubject: 'Votre export de {workspace} n\'a pas pu être créé',

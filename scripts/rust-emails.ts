@@ -457,6 +457,22 @@ const SPECS: Spec[] = [
       exportUrl: S('export_url'),
     }),
   },
+  // A private person's storage at 80% (none) or 95% (`almost_full`), with what
+  // takes the space (`rows`, named by Rust from `workspaceStorage.kinds`).
+  {
+    id: 'workspace.storage',
+    flags: ['almost_full', 'rows'],
+    fields: ['workspace_name', 'used', 'limit', 'url'],
+    list: { flag: 'rows', flags: [], fields: ['kind', 'size'], row: (_f, i) => ({ kind: R(i, 'kind'), size: R(i, 'size') }) },
+    props: (f, rows) => ({
+      workspaceName: S('workspace_name'),
+      almostFull: f.has('almost_full'),
+      used: S('used'),
+      limit: S('limit'),
+      kinds: rows,
+      url: S('url'),
+    }),
+  },
   {
     id: 'hr.payslip-ready',
     flags: ['name', 'url'],

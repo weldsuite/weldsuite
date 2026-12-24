@@ -89,25 +89,29 @@ async fn a_spooled_message_is_stored_once() {
     assert_eq!(
         lookup_recipient(&master, " Hello@MailIn-E2E.test ")
             .await
-            .expect("looks up"),
+            .expect("looks up")
+            .map(|recipient| recipient.matched),
         Some(RecipientMatch::Exact)
     );
     assert_eq!(
         lookup_recipient(&master, "anyone@mailin-e2e.test")
             .await
-            .expect("looks up"),
+            .expect("looks up")
+            .map(|recipient| recipient.matched),
         Some(RecipientMatch::CatchAll)
     );
     assert_eq!(
         lookup_recipient(&master, "old@mailin-e2e.test")
             .await
-            .expect("looks up"),
+            .expect("looks up")
+            .map(|recipient| recipient.matched),
         Some(RecipientMatch::CatchAll)
     );
     assert_eq!(
         lookup_recipient(&master, "x@elsewhere-e2e.test")
             .await
-            .expect("looks up"),
+            .expect("looks up")
+            .map(|recipient| recipient.matched),
         None
     );
 

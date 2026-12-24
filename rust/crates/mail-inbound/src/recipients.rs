@@ -118,28 +118,41 @@ impl RecipientMatch {
     }
 }
 
+/// What a `RCPT TO` address belongs to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Recipient {
+    pub matched: RecipientMatch,
+    /// The workspaces it delivers to, once each.
+    pub workspaces: Vec<String>,
+}
+
 /// The `RCPT TO` check (MAIL-010): the registry lookup of MAIL-002 for one
 /// address, live (an address created a second ago already receives). Only
 /// workspace rows count: consumer WeldMail is not part of the Kubernetes
 /// editions.
-pub async fn lookup_recipient(
-    master: &PgPool,
-    address: &str,
-) -> Result<Option<RecipientMatch>, DbErr> {
+pub async fn lookup_recipient(master: &PgPool, address: &str) -> Result<Option<Recipient>, DbErr> {
     let normalized = js_trim(address).to_lowercase();
     if normalized.is_empty() {
         return Ok(None);
     }
     let exact = registry_rows(master, std::slice::from_ref(&normalized)).await?;
-    if exact.iter().any(|r| r.workspace_id.is_some()) {
-        return Ok(Some(RecipientMatch::Exact));
+    if let Some(recipient) = recipient(RecipientMatch::Exact, exact) {
+        return Ok(Some(recipient));
     }
     let candidates = expand_catch_all_candidates(std::slice::from_ref(&normalized), &[]);
     let catch_all = registry_rows(master, &candidates).await?;
-    Ok(catch_all
-        .iter()
-        .any(|r| r.workspace_id.is_some())
-        .then_some(RecipientMatch::CatchAll))
+    Ok(recipient(RecipientMatch::CatchAll, catch_all))
+}
+
+/// `None` when no row is a workspace's.
+fn recipient(matched: RecipientMatch, rows: Vec<RegistryRow>) -> Option<Recipient> {
+    let mut workspaces: Vec<String> = rows.into_iter().filter_map(|r| r.workspace_id).collect();
+    workspaces.sort_unstable();
+    workspaces.dedup();
+    (!workspaces.is_empty()).then_some(Recipient {
+        matched,
+        workspaces,
+    })
 }
 
 /// A member to notify.
