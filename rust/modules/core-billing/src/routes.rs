@@ -392,7 +392,7 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
             let seats = plan_catalogue::pooled_seats(
                 catalogue_plan.paid,
                 i64::from(workspace.purchased_seats),
-                members,
+                catalogue_plan.pooled_members(members),
             );
             let at = now();
             let usage = meters::usage_this_month(&master, &workspace.id, at).await?;

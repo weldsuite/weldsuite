@@ -5,4 +5,6 @@ export const apiErrors: Record<string, string> = {
     'Este espacio de trabajo no puede iniciar una prueba. Elige un plan al que suscribirte.',
   "Give the country as its two-letter ISO code, such as NL.":
     'Indica el país con su código ISO de dos letras, como NL.',
+  "Plans for private use are not available yet.":
+    'Los planes para uso privado aún no están disponibles.',
 };

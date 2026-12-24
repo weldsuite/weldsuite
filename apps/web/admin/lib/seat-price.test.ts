@@ -31,6 +31,7 @@ describe('listSeatPrice', () => {
 
   it('has none for Free, an unpriced plan, another currency or no plan', () => {
     expect(listSeatPrice(plan('free', '0', '0'), 'monthly')).toBeNull();
+    expect(listSeatPrice(plan('personal-free', '0', '0'), 'monthly')).toBeNull();
     expect(listSeatPrice(plan('enterprise', '0', '0'), 'monthly')).toBeNull();
     expect(listSeatPrice(plan('pro', '25.00', '0', 'USD'), 'monthly')).toBeNull();
     expect(listSeatPrice(null, 'monthly')).toBeNull();

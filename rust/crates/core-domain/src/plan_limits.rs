@@ -8,8 +8,15 @@ use sea_orm::prelude::BigDecimal;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, FromQueryResult, QueryFilter, QuerySelect, Select};
 use serde_json::Value;
 use time::{Date, Month, OffsetDateTime, Time};
-use weldsuite_db::{PgPool, orm};
+use weldsuite_db::{PgPool, orm, plan_is_personal};
 use weldsuite_schema::master::{plans, workspaces};
+
+/// `plans.slug` of the free plan of private people. A row of its own, so that
+/// Free for work keeps its own allowances.
+pub const PERSONAL_FREE_SLUG: &str = "personal-free";
+
+/// The plans that cost nothing and are never checked out.
+pub const FREE_SLUGS: [&str; 2] = ["free", PERSONAL_FREE_SLUG];
 
 /// The plan a workspace is on (`WorkspacePlan`).
 #[derive(Debug, Clone, PartialEq)]
@@ -39,11 +46,18 @@ impl WorkspacePlan {
             remove_branding: false,
         }
     }
+}
 
-    /// A plan for private people (Free, Personal, Duo, Family): its features
-    /// say `"audience": "personal"`. Any other plan is for work.
-    pub fn is_personal(&self) -> bool {
-        self.features.get("audience").and_then(Value::as_str) == Some("personal")
+impl WorkspacePlan {
+    /// The active members an unpaid plan's per-seat values are pooled over.
+    /// One on the free plan of private people: a duo or a family that ended
+    /// up there keeps its members, who share one person's allowance.
+    pub fn pooled_members(&self, active_members: i64) -> i64 {
+        if self.slug.as_deref() == Some(PERSONAL_FREE_SLUG) {
+            1
+        } else {
+            active_members
+        }
     }
 }
 
@@ -126,6 +140,34 @@ pub async fn load_workspace_plan(
     Ok(fallback.map_or_else(WorkspacePlan::none, to_plan))
 }
 
+/// Whether a workspace (`workspaces.id`) is one of private people: its plan
+/// says so ([`plan_is_personal`]), or it has none yet and signed up for
+/// private use (`workspaces.audience`). Any other workspace is for work.
+pub async fn is_private_workspace(master: &PgPool, workspace_id: &str) -> Result<bool, DbErr> {
+    let db = orm(master);
+    let row: Option<(Option<String>, Option<String>)> = workspaces::Entity::find()
+        .select_only()
+        .columns([workspaces::Column::PlanId, workspaces::Column::Audience])
+        .filter(workspaces::Column::Id.eq(workspace_id))
+        .into_tuple()
+        .one(&db)
+        .await?;
+    let Some((plan_id, audience)) = row else {
+        return Ok(false);
+    };
+    if let Some(plan_id) = plan_id {
+        let own = plan_rows()
+            .filter(plans::Column::Id.eq(plan_id))
+            .into_model::<PlanRow>()
+            .one(&db)
+            .await?;
+        if let Some(own) = own {
+            return Ok(plan_is_personal(own.features.as_ref()));
+        }
+    }
+    Ok(audience.as_deref() == Some("personal"))
+}
+
 /// `planLimit(table, plan)`: a slug in the table wins; a plan the table does
 /// not list is unlimited when it is paid, and gets the `free` row otherwise.
 pub fn plan_limit(table: &PlanLimitTable, plan: &WorkspacePlan) -> Option<i64> {
@@ -183,20 +225,9 @@ mod tests {
     }
 
     #[test]
-    fn only_a_plan_that_says_so_is_for_private_people() {
-        let with = |features: Value| WorkspacePlan {
-            features,
-            ..plan(Some("personal"), true)
-        };
-        assert!(with(serde_json::json!({ "audience": "personal" })).is_personal());
-        for features in [
-            serde_json::json!({}),
-            serde_json::json!({ "audience": "business" }),
-            serde_json::json!({ "audience": true }),
-        ] {
-            assert!(!with(features.clone()).is_personal(), "{features}");
-        }
-        assert!(!WorkspacePlan::none().is_personal());
+    fn a_family_on_free_shares_one_persons_allowance() {
+        assert_eq!(plan(Some(PERSONAL_FREE_SLUG), false).pooled_members(6), 1);
+        assert_eq!(plan(Some("free"), false).pooled_members(2), 2);
     }
 
     fn utc(year: i32, month: Month, day: u8, hour: u8) -> OffsetDateTime {

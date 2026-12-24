@@ -922,6 +922,8 @@ export const settings = {
         totalPerYearExclVat: 'Per jaar, excl. btw',
         vatFromDetails: 'Volgt uit uw factuurgegevens',
         optional: 'Optioneel',
+        fieldName: 'Naam',
+        nameRequired: 'Vul uw naam in',
         fieldEmail: 'Factuur-e-mail',
         fieldAddress: 'Adres',
         fieldAddressLine2: 'Adresregel 2',

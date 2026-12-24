@@ -4,6 +4,7 @@
  * subscription rules. Kept out of the components so they can be unit tested.
  */
 
+import { isFreeSlug } from '@/components/settings/plan-features';
 import type { BillingSubscriptionResponse } from '@/lib/api/domains/billing';
 
 /** The billing-details form, every field a string (empty = not set). */
@@ -108,6 +109,6 @@ export function formatBillingAmount(amountInCents: number, currency: string | nu
  */
 export function hasPaidSubscription(subscription: BillingSubscriptionResponse | null | undefined): boolean {
   if (!subscription || subscription.status !== 'active') return false;
-  if (subscription.planSlug === 'free') return false;
+  if (isFreeSlug(subscription.planSlug)) return false;
   return Boolean(subscription.stripeSubscriptionId);
 }

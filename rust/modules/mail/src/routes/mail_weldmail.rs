@@ -34,7 +34,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::permission_keys::{ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ};
-use weldsuite_core_domain::plan_limits::load_workspace_plan;
+use weldsuite_core_domain::plan_limits::{FREE_SLUGS, is_private_workspace};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Issues, Presence};
 use weldsuite_kit::{ApiError, Created, Data, generate_id};
@@ -219,7 +219,10 @@ async fn limits(master: &PgPool, org: &str) -> (bool, Option<i64>) {
     let defaults = (true, Some(DEFAULT_MAX_ADDRESSES));
     match row {
         Ok(Some((Some(_), Some(features), is_default, slug))) => {
-            let free = is_default == Some(true) || slug.as_deref() == Some("free");
+            let free = is_default == Some(true)
+                || slug
+                    .as_deref()
+                    .is_some_and(|slug| FREE_SLUGS.contains(&slug));
             let enabled = features["weldMailEnabled"].as_bool().unwrap_or(true);
             let max = features["maxWeldMailAddresses"]
                 .as_i64()
@@ -291,12 +294,12 @@ async fn domain(State(state): State<MailState>, caller: Caller) -> Response {
         let apex = free_apex(&state, &caller)?;
         let (_, slug) = workspace(&state, &caller).await?;
         let master = master_db(&state, &caller)?;
-        let plan = load_workspace_plan(&master, &caller.workspace_id).await?;
+        let private = is_private_workspace(&master, &caller.workspace_id).await?;
         Ok(Data(json!({
             "domain": domain_for(&slug, &apex),
             // Private people's addresses are here only
             // (`refuse_own_domain_on_private_plan`).
-            "ownDomains": !plan.is_personal(),
+            "ownDomains": !private,
         }))
         .into_response())
     }

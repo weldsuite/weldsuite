@@ -20,7 +20,7 @@ use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use time::OffsetDateTime;
-use weldsuite_core_domain::plan_limits::load_workspace_plan;
+use weldsuite_core_domain::plan_limits::is_private_workspace;
 use weldsuite_db::orm;
 use weldsuite_kit::ApiError;
 use weldsuite_mollie::{
@@ -210,7 +210,7 @@ async fn details_of(
 
 /// What private people pay for each of `nets` (cents before VAT): the price
 /// including VAT, which is what they must be shown. `None` for a workspace
-/// whose plan is for work.
+/// for work.
 ///
 /// The VAT is the one [`write_charge`] adds a moment later: same details, same
 /// decision, rounded per domain as [`Charge::new`] rounds each line, so the
@@ -223,8 +223,7 @@ pub async fn consumer_domain_prices(
     workspace_id: &str,
     nets: &[i64],
 ) -> BillingResult<Option<Vec<i64>>> {
-    let plan = load_workspace_plan(&state.master, workspace_id).await?;
-    if !plan.is_personal() {
+    if !is_private_workspace(&state.master, workspace_id).await? {
         return Ok(None);
     }
     let failed = |error: String| BillingError::internal("Failed to price the domains", error);

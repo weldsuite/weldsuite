@@ -52,6 +52,8 @@ async function pickDomain() {
   return user;
 }
 
+/** The page says that it redirects for a second before it does. */
+const REDIRECT = { timeout: 3000 };
 const pay = () => screen.getAllByRole('button', { name: tr.proceedToPayment })[0]!;
 const renewsAt = (price: string) => tr.renewsAt.replace('{price}', price);
 
@@ -71,7 +73,7 @@ describe('DomainRegistrationClient', () => {
     expect(screen.queryByText(`(${tr.exclVat})`)).not.toBeInTheDocument();
 
     await user.click(pay());
-    await waitFor(() => expect(env.redirect).toHaveBeenCalledWith('https://mollie.test/pay/1'));
+    await waitFor(() => expect(env.redirect).toHaveBeenCalledWith('https://mollie.test/pay/1'), REDIRECT);
     expect(env.domains.checkout).toHaveBeenCalledWith(
       expect.objectContaining({ domains: ['getacme.com'], expectedTotal: 1331 }),
     );
@@ -90,7 +92,7 @@ describe('DomainRegistrationClient', () => {
     expect((await screen.findAllByText('€13.09')).length).toBeGreaterThan(0);
 
     await user.click(pay());
-    await waitFor(() => expect(env.redirect).toHaveBeenCalled());
+    await waitFor(() => expect(env.redirect).toHaveBeenCalled(), REDIRECT);
     expect(env.domains.checkout).toHaveBeenLastCalledWith(
       expect.objectContaining({ expectedTotal: 1309 }),
     );
@@ -102,7 +104,7 @@ describe('DomainRegistrationClient', () => {
     expect(screen.getAllByText(`(${tr.exclVat})`).length).toBeGreaterThan(0);
     expect(screen.queryByText(tr.inclVat)).not.toBeInTheDocument();
     await user.click(pay());
-    await waitFor(() => expect(env.redirect).toHaveBeenCalled());
+    await waitFor(() => expect(env.redirect).toHaveBeenCalled(), REDIRECT);
     expect(env.domains.checkout.mock.calls[0]![0]).not.toHaveProperty('expectedTotal');
   });
 });

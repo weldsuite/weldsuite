@@ -65,7 +65,7 @@ use weldsuite_catalogs::entity_events::{
 use weldsuite_catalogs::permission_keys::{
     ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ, ACCOUNTS_UPDATE,
 };
-use weldsuite_core_domain::plan_limits::load_workspace_plan;
+use weldsuite_core_domain::plan_limits::is_private_workspace;
 use weldsuite_db::{PgPool, orm, utc_timestamp};
 use weldsuite_events::iso_timestamp;
 use weldsuite_host_domain::mail_records::ZoneState;
@@ -462,10 +462,7 @@ pub(crate) async fn refuse_own_domain_on_private_plan(
     let Some(master) = caller.bindings.master(state) else {
         return Ok(());
     };
-    if load_workspace_plan(&master, &caller.workspace_id)
-        .await?
-        .is_personal()
-    {
+    if is_private_workspace(&master, &caller.workspace_id).await? {
         return Err(MailError::api(ApiError::new(
             StatusCode::FORBIDDEN,
             "OWN_MAIL_DOMAIN_NOT_IN_PLAN",

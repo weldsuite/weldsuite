@@ -10,7 +10,7 @@ import { setPendingOrganization } from "@/lib/pending-organization";
 import { clearPendingProfilePicture, setPendingProfilePicture } from "../profile-picture";
 import { OnboardingFrame } from "./onboarding-frame";
 import { ProvisioningScreen } from "./provisioning-screen";
-import type { OnboardingSetupProps } from "./onboarding-setup";
+import type { OnboardingSetupProps, PersonalOffer } from "./onboarding-setup";
 import { OnboardingSteps, type OnboardingStepsData } from "./onboarding-steps";
 
 type OnboardingWizardProps = Pick<
@@ -20,7 +20,7 @@ type OnboardingWizardProps = Pick<
   | "availableApps"
   | "detectedCountry"
   | "defaultRegion"
->;
+> & { personalOffer?: PersonalOffer | null };
 
 export function OnboardingWizard(props: Readonly<OnboardingWizardProps>) {
   const { setActive } = useOrganizationList();
@@ -72,6 +72,7 @@ export function OnboardingWizard(props: Readonly<OnboardingWizardProps>) {
       }
 
       track("Onboarding Completed", {
+        audience: data.audience ?? "work",
         organization_size: data.organizationSize,
         role: data.role,
         country: data.country,

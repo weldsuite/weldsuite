@@ -308,6 +308,22 @@ async fn signup_creates_the_organization_the_workspace_and_starts_provisioning()
     .await
     .expect("deletion");
     assert!((29..=30).contains(&days), "deleted in {days} days");
+    assert_eq!(row["audience"], Value::Null, "for work unless told");
+
+    // "For myself": marked as a private person's, waiting for a trial too.
+    let personal = trial_service
+        .onboard(&json!({
+            "clerkUserId": format!("user_onbpersonal_{}", std::process::id()),
+            "workspaceName": format!("Bo Jansen {}", std::process::id()),
+            "initialMember": { "email": "bo@home.test", "name": "Bo Jansen" },
+            "audience": "personal",
+        }))
+        .await;
+    assert!(personal.success, "{personal:?}");
+    let row = workspace_row(&master, &personal.workspace_id.expect("workspace")).await;
+    assert_eq!(row["audience"], json!("personal"));
+    assert_eq!(row["plan_id"], Value::Null);
+    assert_eq!(row["paid_plan_required"], json!(true));
 }
 
 #[tokio::test(flavor = "multi_thread")]

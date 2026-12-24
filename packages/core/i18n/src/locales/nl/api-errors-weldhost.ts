@@ -22,5 +22,4 @@ export const apiErrors: Record<string, string> = {
   "The price has changed. Check the new total before you pay.": "De prijs is gewijzigd. Controleer het nieuwe totaal voordat je betaalt.",
   "Failed to fetch the renewal price": "Verlengingsprijs ophalen mislukt",
   "Email on your own domain isn't included in plans for private use. Use a WeldMail address instead.": "E-mail op je eigen domein zit niet in de abonnementen voor privégebruik. Gebruik in plaats daarvan een WeldMail-adres.",
-  "Failed to price the domains": "Prijzen van de domeinen berekenen mislukt",
 };

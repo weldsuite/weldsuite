@@ -50,6 +50,7 @@ async fn clean(master: &PgPool, tenant: &PgPool) {
          delete from mail_groups where email like '%mpriv.test' or email like '%acme-mpriv.weldmail.eu';
          delete from mail_accounts where email like '%mpriv.test' or email like '%acme-mpriv.weldmail.eu';
          delete from mail_domains where domain_name like '%mpriv.test';
+         delete from domains where full_domain = 'mpriv.test';
          delete from workspace_members where id = 'mbr_mpriv';",
     )
     .await;
@@ -157,7 +158,9 @@ async fn private_people_have_no_addresses_on_a_domain_of_their_own() {
         &tenant,
         "insert into workspace_members (id, user_id, role) values ('mbr_mpriv', 'user_mpriv', 'OWNER');
          insert into mail_accounts (id, name, email, provider, is_shared)
-           values ('mail_mpriv', 'Anna', 'anna@acme-mpriv.weldmail.eu', 'imap', true);",
+           values ('mail_mpriv', 'Anna', 'anna@acme-mpriv.weldmail.eu', 'imap', true);
+         insert into domains (id, name, tld, full_domain, status)
+           values ('dom_mpriv', 'mpriv', 'test', 'mpriv.test', 'active');",
     )
     .await;
     let app = app(&master, &tenant);
@@ -217,7 +220,13 @@ async fn private_people_have_no_addresses_on_a_domain_of_their_own() {
     .await;
     for (method, path, body) in &ways {
         let (status, answer) = call(&app, method, path, body).await;
-        assert!(status.is_success(), "{method} {path}: {status} {answer}");
+        if *path == "/mail-domains" {
+            // Past the plan, on to the mail server, which this test has none
+            // of (`mail_domains::db_tests` adds a domain with one).
+            assert_eq!(answer["error"]["code"], "MAIL_DOMAINS_NOT_CONFIGURED");
+        } else {
+            assert!(status.is_success(), "{method} {path}: {status} {answer}");
+        }
     }
 
     clean(&master, &tenant).await;

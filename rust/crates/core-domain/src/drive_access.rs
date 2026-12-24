@@ -16,6 +16,15 @@
 //! - a caller with no person behind it (a workspace API key) sees items that
 //!   are not restricted only.
 //!
+//! In a workspace of private people (the Personal, Duo and Family plans,
+//! [`is_personal_workspace`]) two rules differ:
+//!
+//! - a new item in My Drive is `restricted`, so it is its maker's alone until
+//!   they share it ([`new_item_access`]); one put in a folder follows the
+//!   folder;
+//! - OWNER / ADMIN open no more than any other member. Whoever runs the
+//!   family cannot read the others' private files, also after they left.
+//!
 //! Files a module keeps for one of its records (`entity_type` set) are outside
 //! these rules: their module decides who opens them, and Drive's own routes
 //! open them only to who may see the record (`weldsuite_record_access::files`,
@@ -25,7 +34,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::Value;
-use weldsuite_db::{PgPool, orm};
+use weldsuite_db::{PgPool, is_personal_workspace, orm};
 use weldsuite_schema::tenant::{drive_shares, files, folders, workspace_members};
 
 use crate::files::js;
@@ -111,7 +120,8 @@ impl DriveGeneralAccess {
 pub struct DriveCaller {
     /// The person asking, or `None` for a workspace API key.
     pub user_id: Option<String>,
-    /// Workspace OWNER / ADMIN: opens every item at editor.
+    /// Workspace OWNER / ADMIN: opens every item at editor. An index never
+    /// has it set in a workspace of private people ([`load_drive_access`]).
     pub is_admin: bool,
 }
 
@@ -147,13 +157,19 @@ pub struct DriveAccessIndex {
     pub folders: BTreeMap<String, DriveFolderRef>,
     pub file_shares: HashMap<String, DriveRole>,
     pub folder_shares: HashMap<String, DriveRole>,
+    /// A workspace of private people: an item whose folder can't be found is
+    /// private, not open.
+    pub personal: bool,
 }
 
 /// The index for `caller` (`loadDriveAccess`).
 pub async fn load_drive_access(
     db: &PgPool,
-    caller: DriveCaller,
+    mut caller: DriveCaller,
 ) -> Result<DriveAccessIndex, DbErr> {
+    let personal = is_personal_workspace(db);
+    // Here rather than where callers are made, so no reader can forget it.
+    caller.is_admin &= !personal;
     let db = orm(db);
     let rows: Vec<(String, Option<String>, Option<String>, String)> = folders::Entity::find()
         .select_only()
@@ -209,6 +225,7 @@ pub async fn load_drive_access(
         folders,
         file_shares,
         folder_shares,
+        personal,
     })
 }
 
@@ -272,12 +289,18 @@ fn container_chain(index: &DriveAccessIndex, folder_id: Option<&str>) -> Contain
     let user_id = index.caller.user_id.as_deref();
     let mut grant = None;
     let mut general = DriveGeneralAccess::WorkspaceEdit;
+    let mut above = folder_id;
     for folder in chain(index, folder_id) {
+        above = folder.parent_id.as_deref();
         if user_id.is_some() && folder.created_by_id.as_deref() == user_id {
             grant = higher(grant, Some(DriveRole::Editor));
         }
         grant = higher(grant, index.folder_shares.get(&folder.id).copied());
         general = stricter(general, folder.general_access);
+    }
+    // The walk ended before My Drive: a folder is missing.
+    if index.personal && above.is_some_and(|id| !id.is_empty()) {
+        general = DriveGeneralAccess::Restricted;
     }
     ContainerChain { grant, general }
 }
@@ -390,6 +413,42 @@ pub fn effective_general_access(
     parent_id: Option<&str>,
 ) -> DriveGeneralAccess {
     stricter(own, container_chain(index, parent_id).general)
+}
+
+/// The general access to store on a new item, or `None` for the column's
+/// default (open to the workspace, within what its folder allows). Only My
+/// Drive of a workspace of private people differs: nothing above the item
+/// narrows it there, so it is stored `restricted`. In a folder it follows the
+/// folder, so sharing the folder shares what is in it.
+pub fn new_item_access(db: &PgPool, parent_id: Option<&str>) -> Option<DriveGeneralAccess> {
+    let in_my_drive = parent_id.is_none_or(str::is_empty);
+    (in_my_drive && is_personal_workspace(db)).then_some(DriveGeneralAccess::Restricted)
+}
+
+/// The general access to store on an item that moves from `from` to `to`, or
+/// `None` to leave it. In a workspace of private people an item taken out of
+/// a folder to My Drive keeps the access it had there: without the folder,
+/// a file that was private through it would open to everyone.
+pub async fn moved_item_access(
+    db: &PgPool,
+    own: DriveGeneralAccess,
+    from: Option<&str>,
+    to: Option<&str>,
+) -> Result<Option<DriveGeneralAccess>, DbErr> {
+    let my_drive = |id: Option<&str>| id.is_none_or(str::is_empty);
+    if !my_drive(to) || my_drive(from) || !is_personal_workspace(db) {
+        return Ok(None);
+    }
+    let index = load_drive_access(
+        db,
+        DriveCaller {
+            user_id: None,
+            is_admin: false,
+        },
+    )
+    .await?;
+    let kept = effective_general_access(&index, own, from);
+    Ok((kept != own).then_some(kept))
 }
 
 /// Whether the caller may see a file, answered as `visibleFilesCondition`
@@ -662,6 +721,7 @@ mod tests {
             folders,
             file_shares,
             folder_shares,
+            personal: false,
         }
     }
 
