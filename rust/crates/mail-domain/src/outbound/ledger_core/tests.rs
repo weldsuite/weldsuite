@@ -56,6 +56,7 @@ fn policy() -> LedgerPolicy {
         state_set_at: None,
         allow_replies_when_suspended: false,
         limits: STANDARD_LIMITS,
+        plan_per_day: None,
     }
 }
 
@@ -374,6 +375,37 @@ fn only_logs_in_shadow_mode() {
         f.core.shadow_counts(),
         BTreeMap::from([("SENDING_LIMITED".to_owned(), 1)])
     );
+}
+
+#[test]
+fn the_plans_day_limit_is_refused_in_shadow_mode_too() {
+    let mut f = Fixture::new();
+    let p = LedgerPolicy {
+        mode: GuardMode::Shadow,
+        plan_per_day: Some(5),
+        ..policy()
+    };
+    assert!(
+        f.send(&p, with_recipients(recipients(3, "x.com"))).allow,
+        "within the limit"
+    );
+    let refused = f.reserve(&p, with_recipients(recipients(3, "y.com")));
+    assert!(!refused.allow);
+    let denial = refused.denial.expect("denial");
+    assert_eq!(denial.code, DenialCode::SendingLimited);
+    assert_eq!((denial.limit, denial.used), (Some(5), Some(3)));
+    assert_eq!(denial.reason.as_deref(), Some("plan_day"));
+    assert!(denial.retry_after.is_some());
+    assert!(
+        f.reserve(&p, with_recipients(recipients(2, "y.com"))).allow,
+        "what is left can still be sent"
+    );
+    // WeldSuite's own address isn't the user's mail.
+    let system = ReserveRequest {
+        sender: String::new(),
+        ..with_recipients(recipients(9, "z.com"))
+    };
+    assert!(f.reserve(&p, system).allow);
 }
 
 #[test]

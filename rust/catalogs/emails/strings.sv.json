@@ -942,5 +942,17 @@
     "intro": "{inviter} bjöd in dig att gå med",
     "preview": "Gå med i {workspace} i WeldSuite.",
     "subject": "{inviter} bjöd in dig till {workspace} i WeldSuite"
+  },
+  "workspaceUnused": {
+    "body": "Nobody has used {workspace} for months. A Free workspace that stays unused for a year is deleted, with all the mail, files and other data in it. That can't be undone.",
+    "button": "Sign in and keep it",
+    "footer": "You get this email because you are a member of {workspace}.",
+    "heading": "{workspace} will be deleted on {date}",
+    "keep": "Do you want to keep it? Sign in once before {date}. You don't have to do anything else.",
+    "kicker": "Unused workspace",
+    "lastKicker": "Unused workspace, last reminder",
+    "lastSubject": "Last reminder: {workspace} will be deleted on {date}",
+    "preview": "Sign in before {date} to keep it.",
+    "subject": "{workspace} will be deleted on {date}"
   }
 }

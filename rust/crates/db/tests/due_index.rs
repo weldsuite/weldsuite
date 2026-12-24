@@ -13,6 +13,7 @@ use time::{Duration, OffsetDateTime};
 use weldsuite_db::due_index::{
     insert_due, list_due, mark_due, read_due, run_sweep, set_due, settle,
 };
+use weldsuite_db::unused_free;
 
 #[tokio::test]
 async fn marks_only_pull_earlier_and_settles_respect_concurrent_writes() {
@@ -157,6 +158,74 @@ async fn an_insert_claims_a_workspace_only_once() {
 
     sqlx::query("delete from workspace_due_index where kind = $1")
         .bind(&kind)
+        .execute(&pool)
+        .await
+        .expect("cleanup");
+}
+
+#[tokio::test]
+async fn a_use_moves_only_a_tracked_workspace_on() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_MASTER_URL") else {
+        eprintln!("WELDSUITE_TEST_MASTER_URL not set; skipping");
+        return;
+    };
+    let pool = PgPoolOptions::new()
+        .max_connections(2)
+        .connect(&url)
+        .await
+        .expect("master database");
+    let tracked = weldsuite_kit::generate_id("ws_unused");
+    let paying = weldsuite_kit::generate_id("ws_unused");
+    let start = OffsetDateTime::now_utc()
+        .replace_nanosecond(0)
+        .expect("whole second");
+    let row = async || {
+        read_due(&pool, unused_free::KIND, &tracked)
+            .await
+            .expect("read")
+            .expect("tracked")
+    };
+
+    unused_free::track(&pool, &tracked, start).await;
+    let listed = row().await;
+    assert_eq!(listed.next_due_at, start + Duration::days(305));
+
+    // The same day again changes nothing, a later one does.
+    let soon = start + Duration::hours(3);
+    assert!(
+        !unused_free::note_use(&pool, &tracked, soon)
+            .await
+            .expect("noted")
+    );
+    let later = start + Duration::days(300);
+    assert!(
+        unused_free::note_use(&pool, &tracked, later)
+            .await
+            .expect("noted")
+    );
+    assert_eq!(row().await.next_due_at, later + Duration::days(305));
+    // A sweep that listed the workspace before the visit leaves it alone.
+    assert!(
+        !settle(&pool, unused_free::KIND, &listed, None)
+            .await
+            .expect("settle")
+    );
+
+    // A workspace that isn't tracked stays that way.
+    assert!(
+        !unused_free::note_use(&pool, &paying, later)
+            .await
+            .expect("noted")
+    );
+    assert_eq!(
+        read_due(&pool, unused_free::KIND, &paying)
+            .await
+            .expect("read"),
+        None
+    );
+
+    sqlx::query("delete from workspace_due_index where workspace_id = $1")
+        .bind(&tracked)
         .execute(&pool)
         .await
         .expect("cleanup");

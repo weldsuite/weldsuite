@@ -10,6 +10,7 @@
 //! | provisioning | `ProvisionWorkspaceWorkflow` | [`ProvisionJob`] (`workspace.provision`, on the Jobs port) |
 //! | Clerk's webhooks | `workspace-worker/src/routes/webhooks/clerk.ts` | [`IdentitySync`] (`weldsuite cron identity-sync`) |
 //! | scheduled deletion, teardown retry | `services/deletion-sweep.ts`, `services/teardown-sweep.ts` | [`sweep_scheduled_deletions`], [`sweep_unfinished_teardowns`] |
+//! | unused free workspaces of private people | (none: Rust only) | [`UnusedFreeSweep`] |
 //! | a deleted workspace's objects | (none: Global kept them) | [`sweep_deleted_workspace_objects`] |
 //!
 //! The routes need a session but no workspace (app-api mounts them above its
@@ -30,6 +31,7 @@ mod slug;
 mod sweeps;
 mod sync;
 mod territory;
+mod unused_free;
 
 use std::sync::Arc;
 
@@ -55,6 +57,8 @@ pub use sync::{
     FEED_WATERMARK_KEY, FeedAction, IdentitySync, SSO_SIGNED_IN, SsoJoin, SyncReport,
     WATERMARK_KEY, feed_action, feed_actions, sso_joins,
 };
+
+pub use unused_free::{UnusedFreeReport, UnusedFreeSweep};
 
 /// A workspace's tenant database, by `workspaces.id` or its organization id
 /// (jobs and crons run outside any request).

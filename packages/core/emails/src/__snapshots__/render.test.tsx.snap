@@ -11555,3 +11555,163 @@ Deze uitnodiging is verstuurd naar tom@example.com. Had je hem niet verwacht? Da
 
 WeldSuite https://www.weldsuite.eu"
 `;
+
+exports[`'workspace.unused' / 'default' / 'en' > matches the text snapshot 1`] = `
+"Sanne de Vries will be deleted on 24 december 2026
+
+Unused workspace
+
+Sanne de Vries will be deleted on 24 december 2026
+
+Nobody has used Sanne de Vries for months. A Free workspace that stays unused for a year is deleted, with all the mail, files and other data in it. That can't be undone.
+
+Do you want to keep it? Sign in once before 24 december 2026. You don't have to do anything else.
+
+Sign in and keep it https://app.weldsuite.eu
+
+Or open this link: https://app.weldsuite.eu
+
+You get this email because you are a member of Sanne de Vries.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.unused' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Sanne de Vries se eliminará el 24 december 2026
+
+Espacio de trabajo sin uso
+
+Sanne de Vries se eliminará el 24 december 2026
+
+Nadie ha usado Sanne de Vries desde hace meses. Un espacio de trabajo Free que pasa un año sin uso se elimina, con todo el correo, los archivos y los demás datos que contiene. Esto no se puede deshacer.
+
+¿Quieres conservarlo? Inicia sesión una vez antes del 24 december 2026. No tienes que hacer nada más.
+
+Iniciar sesión y conservarlo https://app.weldsuite.eu
+
+O abre este enlace: https://app.weldsuite.eu
+
+Recibes este correo porque eres miembro de Sanne de Vries.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.unused' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Sanne de Vries sera supprimé le 24 december 2026
+
+Espace de travail inutilisé
+
+Sanne de Vries sera supprimé le 24 december 2026
+
+Personne n'a utilisé Sanne de Vries depuis des mois. Un espace de travail Free resté inutilisé pendant un an est supprimé, avec tous les e-mails, fichiers et autres données qu'il contient. Cette suppression est définitive.
+
+Vous voulez le conserver ? Connectez-vous une fois avant le 24 december 2026. Vous n'avez rien d'autre à faire.
+
+Se connecter et le conserver https://app.weldsuite.eu
+
+Ou ouvrez ce lien : https://app.weldsuite.eu
+
+Vous recevez cet e-mail parce que vous êtes membre de Sanne de Vries.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.unused' / 'default' / 'nl' > matches the text snapshot 1`] = `
+"Sanne de Vries wordt verwijderd op 24 december 2026
+
+Ongebruikte werkruimte
+
+Sanne de Vries wordt verwijderd op 24 december 2026
+
+Niemand heeft Sanne de Vries de afgelopen maanden gebruikt. Een Free-werkruimte die een jaar niet wordt gebruikt, verwijderen we met alle mail, bestanden en andere gegevens die erin staan. Dat kan niet ongedaan worden gemaakt.
+
+Wil je de werkruimte houden? Log dan één keer in vóór 24 december 2026. Meer hoef je niet te doen.
+
+Inloggen en houden https://app.weldsuite.eu
+
+Of open deze link: https://app.weldsuite.eu
+
+Je krijgt deze e-mail omdat je lid bent van Sanne de Vries.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.unused' / 'last' / 'en' > matches the text snapshot 1`] = `
+"Last reminder: Sanne de Vries will be deleted on 24 december 2026
+
+Unused workspace, last reminder
+
+Sanne de Vries will be deleted on 24 december 2026
+
+Nobody has used Sanne de Vries for months. A Free workspace that stays unused for a year is deleted, with all the mail, files and other data in it. That can't be undone.
+
+Do you want to keep it? Sign in once before 24 december 2026. You don't have to do anything else.
+
+Sign in and keep it https://app.weldsuite.eu
+
+Or open this link: https://app.weldsuite.eu
+
+You get this email because you are a member of Sanne de Vries.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.unused' / 'last' / 'es' > matches the text snapshot 1`] = `
+"Último aviso: Sanne de Vries se eliminará el 24 december 2026
+
+Espacio de trabajo sin uso, último aviso
+
+Sanne de Vries se eliminará el 24 december 2026
+
+Nadie ha usado Sanne de Vries desde hace meses. Un espacio de trabajo Free que pasa un año sin uso se elimina, con todo el correo, los archivos y los demás datos que contiene. Esto no se puede deshacer.
+
+¿Quieres conservarlo? Inicia sesión una vez antes del 24 december 2026. No tienes que hacer nada más.
+
+Iniciar sesión y conservarlo https://app.weldsuite.eu
+
+O abre este enlace: https://app.weldsuite.eu
+
+Recibes este correo porque eres miembro de Sanne de Vries.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.unused' / 'last' / 'fr' > matches the text snapshot 1`] = `
+"Dernier rappel : Sanne de Vries sera supprimé le 24 december 2026
+
+Espace de travail inutilisé, dernier rappel
+
+Sanne de Vries sera supprimé le 24 december 2026
+
+Personne n'a utilisé Sanne de Vries depuis des mois. Un espace de travail Free resté inutilisé pendant un an est supprimé, avec tous les e-mails, fichiers et autres données qu'il contient. Cette suppression est définitive.
+
+Vous voulez le conserver ? Connectez-vous une fois avant le 24 december 2026. Vous n'avez rien d'autre à faire.
+
+Se connecter et le conserver https://app.weldsuite.eu
+
+Ou ouvrez ce lien : https://app.weldsuite.eu
+
+Vous recevez cet e-mail parce que vous êtes membre de Sanne de Vries.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.unused' / 'last' / 'nl' > matches the text snapshot 1`] = `
+"Laatste herinnering: Sanne de Vries wordt verwijderd op 24 december 2026
+
+Ongebruikte werkruimte, laatste herinnering
+
+Sanne de Vries wordt verwijderd op 24 december 2026
+
+Niemand heeft Sanne de Vries de afgelopen maanden gebruikt. Een Free-werkruimte die een jaar niet wordt gebruikt, verwijderen we met alle mail, bestanden en andere gegevens die erin staan. Dat kan niet ongedaan worden gemaakt.
+
+Wil je de werkruimte houden? Log dan één keer in vóór 24 december 2026. Meer hoef je niet te doen.
+
+Inloggen en houden https://app.weldsuite.eu
+
+Of open deze link: https://app.weldsuite.eu
+
+Je krijgt deze e-mail omdat je lid bent van Sanne de Vries.
+
+WeldSuite https://www.weldsuite.eu"
+`;

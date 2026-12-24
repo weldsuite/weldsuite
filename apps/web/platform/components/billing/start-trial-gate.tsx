@@ -18,6 +18,9 @@
  * first when they changed, so a new workspace needs no second step. Narrow
  * screens stack the two sides.
  *
+ * A private person can start on Free instead, under the trial's button: no
+ * payment method and no billing details (`POST /billing/free`).
+ *
  * The same component shows the other screens of that flow: waiting for the
  * webhook after Mollie sends the browser back, and a retry when the payment
  * step failed. What it shows is decided in `trial-gate.ts`.
@@ -47,7 +50,7 @@ import { formatDate, formatDayMonth } from '@/lib/utils';
 import { apiErrorCode, apiErrorDetails } from '@/lib/partner/api-errors';
 import { isBillingDetailsRequired } from '@/hooks/use-billing-details-gate';
 import { checkVatNumber } from '@weldsuite/app-api-client/schemas/vat-number';
-import { useBillingPlans, useBillingVat, useStartTrial } from '@/hooks/queries/use-billing-queries';
+import { useBillingPlans, useBillingVat, useStartFreePlan, useStartTrial } from '@/hooks/queries/use-billing-queries';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useUpdateWorkspaceSettings, useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
 import { annualSavingSummary } from '@/components/settings/plan-features';
@@ -71,6 +74,7 @@ import type { BillingSubscriptionResponse, BillingVatPreview, BillingVatQuestion
 import type { Billing } from '@/lib/api/types/apps/billing.types';
 import {
   DEFAULT_TRIAL_DAYS,
+  canStartFree,
   defaultTrialPlan,
   defaultTrialSeats,
   trialChargeDate,
@@ -274,15 +278,55 @@ function GateDescription({ trialDays }: Readonly<{ trialDays: number }>) {
 }
 
 /** The quiet line saying when the workspace is deleted if no trial is started. */
-function DeletionNote({ subscription }: Readonly<{ subscription: BillingSubscriptionResponse }>) {
+function DeletionNote({
+  subscription,
+  freeOffered = false,
+}: Readonly<{ subscription: BillingSubscriptionResponse; freeOffered?: boolean }>) {
   const { t, format } = useI18n();
+  const ts = t.settings.billing.trialGate;
   if (!subscription.scheduledDeletionAt) return null;
   const date = new Date(subscription.scheduledDeletionAt);
   if (Number.isNaN(date.getTime())) return null;
   return (
     <p className="text-center text-xs text-muted-foreground">
-      {format(t.settings.billing.trialGate.deletionNote, { date: formatDate(date) })}
+      {format(freeOffered ? ts.deletionNoteFree : ts.deletionNote, { date: formatDate(date) })}
     </p>
+  );
+}
+
+/** Under the trial's button: starting on Free instead, which asks for nothing else on this screen. */
+function StartFree({
+  disabled,
+  starting,
+  error,
+  onStart,
+}: Readonly<{ disabled: boolean; starting: boolean; error: string | null; onStart: () => void }>) {
+  const { t } = useI18n();
+  const ts = t.settings.billing.trialGate;
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+        {ts.freeOr}
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+      </div>
+      {error && <InfoBanner variant="warning">{error}</InfoBanner>}
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        className="w-full"
+        disabled={disabled}
+        aria-describedby="start-free-hint"
+        onClick={onStart}
+      >
+        {starting && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+        {starting ? ts.startingFree : ts.startFree}
+      </Button>
+      <p id="start-free-hint" className="text-center text-xs text-muted-foreground text-pretty">
+        {ts.startFreeHint}
+      </p>
+    </div>
   );
 }
 
@@ -299,6 +343,7 @@ function ChooseTrialScreen({
   const ts = t.settings.billing.trialGate;
   const { data: plansData, isLoading: plansLoading, isError: plansError } = useBillingPlans(true);
   const startTrial = useStartTrial();
+  const startFree = useStartFreePlan();
   const saveDetails = useUpdateWorkspaceSettings();
   const workspaceName = useOrganization().organization?.name ?? '';
   const { user } = useUser();
@@ -334,6 +379,8 @@ function ChooseTrialScreen({
   const { vat, loading: vatLoading } = useTypedVat(country, vatNumber);
 
   const options = useMemo(() => trialPlanOptions(plansData?.plans), [plansData]);
+  const freeOffered = canStartFree(subscription, plansData?.plans);
+  const [freeError, setFreeError] = useState<string | null>(null);
   const [planId, setPlanId] = useState<string | null>(null);
   const [cycle, setCycle] = useState<TrialCycle>('monthly');
   // Until the person edits the seats they follow the plan: the members so far, within its maximum.
@@ -436,6 +483,17 @@ function ChooseTrialScreen({
     }
   });
 
+  const handleStartFree = async () => {
+    setFreeError(null);
+    try {
+      await startFree.mutateAsync();
+    } catch (err) {
+      setFreeError(err instanceof Error && err.message ? err.message : ts.startFreeFailed);
+    }
+  };
+
+  // Stays true once it worked, until the subscription read again takes this screen away.
+  const startingFree = startFree.isPending || startFree.isSuccess;
   const redirecting = saveDetails.isPending || startTrial.isPending || startTrial.isSuccess;
 
   return (
@@ -549,7 +607,7 @@ function ChooseTrialScreen({
                   {unavailable && <InfoBanner variant="warning">{ts.unavailable}</InfoBanner>}
 
                   <div className="space-y-3">
-                    <Button type="submit" size="lg" className="w-full" disabled={!seatsValid || redirecting}>
+                    <Button type="submit" size="lg" className="w-full" disabled={!seatsValid || redirecting || startingFree}>
                       {redirecting ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
@@ -559,7 +617,15 @@ function ChooseTrialScreen({
                         format(ts.startTrial, { days: trialDays })
                       )}
                     </Button>
-                    <DeletionNote subscription={subscription} />
+                    {freeOffered && (
+                      <StartFree
+                        disabled={redirecting || startingFree}
+                        starting={startingFree}
+                        error={freeError}
+                        onStart={() => void handleStartFree()}
+                      />
+                    )}
+                    <DeletionNote subscription={subscription} freeOffered={freeOffered} />
                   </div>
                 </form>
               </Form>

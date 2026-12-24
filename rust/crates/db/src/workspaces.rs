@@ -310,6 +310,8 @@ pub struct Workspaces {
     install: Arc<InstallLicence>,
     resolved: Mutex<HashMap<String, (Instant, Arc<Resolved>)>>,
     pools: Mutex<HashMap<String, TenantPool>>,
+    /// When [`Workspaces::note_use`] last wrote a workspace's use.
+    uses: Arc<Mutex<HashMap<String, Instant>>>,
 }
 
 impl fmt::Debug for Workspaces {
@@ -325,6 +327,9 @@ impl fmt::Debug for Workspaces {
 /// Cap on cached resolutions; past it the cache starts over.
 const MAX_CACHED: usize = 10_000;
 
+/// How often one process writes that a workspace was used.
+const USE_NOTED_EVERY: Duration = Duration::from_hours(6);
+
 impl Workspaces {
     pub fn new(master: PgPool, keyring: Keyring, config: WorkspaceConfig) -> Self {
         Self {
@@ -334,6 +339,7 @@ impl Workspaces {
             install: Arc::new(InstallLicence::off()),
             resolved: Mutex::new(HashMap::new()),
             pools: Mutex::new(HashMap::new()),
+            uses: Arc::default(),
         }
     }
 
@@ -412,6 +418,42 @@ impl Workspaces {
             suspended: resolved.suspended,
             restrictions: resolved.restrictions.clone(),
         })
+    }
+
+    /// Somebody's request reached the workspace `reference` names, which
+    /// [`Self::tenant`] resolved just before. For private people's
+    /// workspaces it is written to the master database, in the background
+    /// and at most every [`USE_NOTED_EVERY`]: an unused free one is cleaned
+    /// up ([`crate::unused_free`]). Not for jobs, which nobody asked for.
+    pub fn note_use(&self, reference: &str) {
+        let Some(resolved) = self.cached(reference).filter(|found| found.personal) else {
+            return;
+        };
+        {
+            let mut uses = self.uses.lock().unwrap_or_else(PoisonError::into_inner);
+            if uses
+                .get(&resolved.id)
+                .is_some_and(|at| at.elapsed() < USE_NOTED_EVERY)
+            {
+                return;
+            }
+            if uses.len() >= MAX_CACHED {
+                uses.clear();
+            }
+            uses.insert(resolved.id.clone(), Instant::now());
+        }
+        let master = self.master.clone();
+        let uses = Arc::clone(&self.uses);
+        tokio::spawn(async move {
+            let now = time::OffsetDateTime::now_utc();
+            if let Err(error) = crate::unused_free::note_use(&master, &resolved.id, now).await {
+                tracing::warn!(%error, workspace = %resolved.id, "the workspace's use was not noted");
+                // The next request tries again: one visit has to be enough.
+                uses.lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .remove(&resolved.id);
+            }
+        });
     }
 
     /// Drop cached resolutions, so the next request reads the master DB

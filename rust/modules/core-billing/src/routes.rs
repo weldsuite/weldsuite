@@ -99,6 +99,7 @@ where
         .route("/validate-downgrade", post(validate_downgrade))
         .route("/checkout", post(checkout).route_layer(manage()))
         .route("/trial", post(trial).route_layer(manage()))
+        .route("/free", post(start_free).route_layer(manage()))
         .route("/checkout/{id}", get(checkout_status).route_layer(read()))
         .route("/seats", post(update_seats).route_layer(manage()))
         .route("/cancel", post(cancel).route_layer(manage()))
@@ -284,11 +285,18 @@ async fn plans_page(State(state): State<BillingState>, caller: Caller) -> Respon
                     .and_then(|subscription| subscription[key].as_str())
             };
             let current = stated("planId");
+            // A new workspace that hasn't started a plan yet.
+            let waiting = subscription
+                .as_ref()
+                .is_some_and(|subscription| subscription["trialAvailable"] == true);
             let audience = stated("audience").and_then(Audience::parse).unwrap_or_default();
             Ok(data(json!({
                 "plans": all
                     .iter()
-                    .filter(|plan| plan.offered_to(audience, current))
+                    .filter(|plan| {
+                        plan.offered_to(audience, current)
+                            || (waiting && plan.starts_free(audience))
+                    })
                     .map(Plan::page_json)
                     .collect::<Vec<_>>(),
                 "subscription": subscription,
@@ -419,7 +427,8 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
             );
             let at = now();
             let usage = meters::usage_this_month(&master, &workspace.id, at).await?;
-            let meter_rows = meter_usage_json(&allowances, seats, &usage);
+            let meter_rows =
+                meter_usage_json(catalogue_plan.slug.as_deref(), &allowances, seats, &usage);
             let (period_start, period_end) = utc_month_range(at);
             let db = orm(&master);
             let usage: Option<(i32, i32)> = workspace_usage::Entity::find()
@@ -476,6 +485,7 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
 /// allowance (`null`: unlimited), the blocks and tokens paid past it, and how
 /// this install runs the meter (`shadow`, `stop` or `enforce`).
 fn meter_usage_json(
+    slug: Option<&str>,
     allowances: &plan_catalogue::PlanAllowances,
     seats: i64,
     usage: &[meters::MeterUsage],
@@ -487,7 +497,7 @@ fn meter_usage_json(
         .filter(|meter| meter.counted())
         .map(|meter| {
             let row = usage.iter().find(|row| row.meter == meter.key());
-            let mode = enforce.mode(meter).for_plan(spends).as_str();
+            let mode = enforce.mode(meter).on_plan(slug).for_plan(spends).as_str();
             json!({
                 "meter": meter.key(),
                 "used": row.map_or(0, |row| row.used),
@@ -1038,6 +1048,20 @@ async fn trial(
             )
             .await?;
             Ok(data(json!({ "url": url })))
+        }
+        .await,
+    )
+}
+
+/// `POST /free`: starts a private person's new workspace on their free plan,
+/// without a payment method; `{ planId }`. 409 `FREE_UNAVAILABLE` for any
+/// other workspace, 409 `FREE_ALREADY_USED` when they have one.
+async fn start_free(State(state): State<BillingState>, caller: Caller) -> Response {
+    answer(
+        async {
+            let master = caller.master(&state);
+            let plan_id = crate::free::start(&state, &master, &actor(&caller), now()).await?;
+            Ok(data(json!({ "planId": plan_id })))
         }
         .await,
     )

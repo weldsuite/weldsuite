@@ -1311,7 +1311,7 @@ async fn start_deletion_window(
 
 /// A private person's workspace no longer needs a paid plan: it has Free to
 /// go to. Clears the trial paywall with it; a deletion someone asked for stays.
-async fn release_from_paid_plan(
+pub(crate) async fn release_from_paid_plan(
     tx: &impl ConnectionTrait,
     workspace_id: &str,
 ) -> Result<(), DbErr> {
@@ -1411,6 +1411,10 @@ pub async fn end_subscription(
     )
     .await?;
     tx.commit().await?;
+    if workspace.is_personal() {
+        // Its time without use starts now: unused for a year, it is cleaned up.
+        weldsuite_db::unused_free::track(master, workspace_id, now).await;
+    }
     if let Some(free) = &free {
         seats::write_cap(
             state.identity.as_ref(),

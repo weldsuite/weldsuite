@@ -110,6 +110,8 @@ export const planLimitsSchema = z.object({
   counts: z.partialRecord(z.enum(PLAN_COUNTS), limit).optional(),
   /** Requests a minute on the public API and MCP together (ADR API-019). */
   apiRequestsPerMinute: limit.optional(),
+  /** The most recipients the workspace may email in 24 hours, next to the monthly `emails` meter. */
+  emailsPerDay: z.number().int().min(0).optional(),
   /** The storefront transaction fee in hundredths of a percent (ADR COM-015). */
   storefrontFeeBasisPoints: z.number().int().min(0).max(10_000).optional(),
   fileStorageGbPerSeat: limit.optional(),

@@ -28,7 +28,8 @@
 //!   per meter and level.
 //! - **Shadow mode** ([`MeterMode`], `METERS_ENFORCE`). A meter that isn't
 //!   enforced counts and decides, logs what it would have done, and never
-//!   charges, refuses or warns. Every new meter starts there.
+//!   charges, refuses or warns. Every new meter starts there. The free plan
+//!   of private people never runs in it ([`MeterMode::on_plan`]).
 //! - **Failure.** When the master database can't be written or read, the use
 //!   is allowed and logged (fail open, like AI metering under BILL-006).
 //!   Nothing ever goes over the workspaces to catch up.
@@ -56,7 +57,7 @@ use crate::credits::{
     Consumed, CreditsError, LedgerEntry, charge_up_to, check_credits, consume_credits,
 };
 use crate::plan_catalogue::{MeterLimit, PastAllowance, load_plan_allowances, pooled_seats};
-use crate::plan_limits::{WorkspacePlan, utc_month_range};
+use crate::plan_limits::{PERSONAL_FREE_SLUG, WorkspacePlan, utc_month_range};
 use crate::wallet::active_members;
 
 /// How long a workspace's [`MeterPlan`] is cached: a plan or seat change
@@ -159,6 +160,18 @@ impl MeterMode {
             self
         } else {
             Self::Shadow
+        }
+    }
+
+    /// The mode on the plan with this slug: the free plan of private people is
+    /// always enforced. It is new, so no shadow period protects anyone on it,
+    /// and an account that costs nothing must not send without a limit.
+    #[must_use]
+    pub fn on_plan(self, slug: Option<&str>) -> Self {
+        if slug == Some(PERSONAL_FREE_SLUG) {
+            Self::Enforce
+        } else {
+            self
         }
     }
 
@@ -991,6 +1004,7 @@ async fn record(
     else {
         return MeterDecision::Included;
     };
+    let mode = mode.on_plan(plan.slug.as_deref());
     let before = after - quantity;
     let verdict = verdict(&limit, plan.spends, after, blocks_charged);
     if !mode.applies(plan.spends) {
@@ -1149,7 +1163,7 @@ pub async fn meter_status_as(
     let Some(limit) = limit else {
         return Ok(status);
     };
-    if !mode.applies(plan.spends) {
+    if !mode.on_plan(plan.slug.as_deref()).applies(plan.spends) {
         return Ok(status);
     }
     let reason = match verdict(&limit, plan.spends, used + 1, blocks_charged) {
@@ -1259,6 +1273,15 @@ mod tests {
             allowance,
             block,
             tokens_per_block,
+        }
+    }
+
+    #[test]
+    fn the_free_plan_of_private_people_is_always_enforced() {
+        for mode in [MeterMode::Shadow, MeterMode::Stop, MeterMode::Enforce] {
+            assert_eq!(mode.on_plan(Some(PERSONAL_FREE_SLUG)), MeterMode::Enforce);
+            assert_eq!(mode.on_plan(Some("free")), mode);
+            assert_eq!(mode.on_plan(None), mode);
         }
     }
 
