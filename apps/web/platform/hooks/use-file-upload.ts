@@ -63,6 +63,9 @@ export function useFileUpload(options: UseFileUploadOptions = {}): UseFileUpload
       setIsUploading(true);
       setProgress(0);
       setCurrentFileName(file.name);
+      // The browser knows no type for some files (`.sketch`, `.heic`, no extension at all) and says '',
+      // which the server refuses. The upload itself must send the type it was announced with.
+      const contentType = file.type || 'application/octet-stream';
 
       try {
         // Validate file type if restrictions specified
@@ -87,7 +90,7 @@ export function useFileUpload(options: UseFileUploadOptions = {}): UseFileUpload
         // Generate worker-proxied upload URL
         const urlResult = await storage.generateUploadUrl({
           fileName: file.name,
-          contentType: file.type,
+          contentType,
           fileSize: file.size,
           folder,
           entityType,
@@ -109,6 +112,7 @@ export function useFileUpload(options: UseFileUploadOptions = {}): UseFileUpload
         const etag = await uploadToPresignedUrl(
           urlResult.uploadUrl,
           file,
+          contentType,
           (uploadProgress) => {
             // Map 20-90% of progress to the actual upload
             const mappedProgress = 20 + Math.round(uploadProgress * 0.7);
@@ -185,6 +189,7 @@ export function useFileUpload(options: UseFileUploadOptions = {}): UseFileUpload
 async function uploadToPresignedUrl(
   url: string,
   file: File,
+  contentType: string,
   onProgress?: (progress: number) => void
 ): Promise<string | undefined> {
   return new Promise((resolve, reject) => {
@@ -216,7 +221,7 @@ async function uploadToPresignedUrl(
     });
 
     xhr.open('PUT', url);
-    xhr.setRequestHeader('Content-Type', file.type);
+    xhr.setRequestHeader('Content-Type', contentType);
     xhr.send(file);
   });
 }

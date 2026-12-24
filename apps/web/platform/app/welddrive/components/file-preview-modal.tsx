@@ -192,6 +192,8 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, read
   const openInSlides = useOpenInWeldSlides();
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
+  // The file this browser turned out not to show (a HEIC photo, a MOV film, a recording that is gone).
+  const [unplayableId, setUnplayableId] = useState<string | null>(null);
 
   // Reset state when file changes
   useEffect(() => {
@@ -242,9 +244,11 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, read
   const Icon = typeConfig.icon;
   const badgeClass = sourceBadgeStyles[driveSourceKey(file)] || sourceBadgeStyles.drive;
 
-  const isImage = file.fileType === 'image' && file.url;
-  const isVideo = (file.fileType === 'video' || (file.fileType === 'recording' && file.mimeType?.startsWith('video/'))) && file.url;
-  const isAudio = (file.fileType === 'audio' || (file.fileType === 'recording' && !file.mimeType?.startsWith('video/'))) && file.url;
+  const playable = file.url && unplayableId !== file.id;
+  const onUnplayable = () => setUnplayableId(file.id);
+  const isImage = file.fileType === 'image' && playable;
+  const isVideo = (file.fileType === 'video' || (file.fileType === 'recording' && file.mimeType?.startsWith('video/'))) && playable;
+  const isAudio = (file.fileType === 'audio' || (file.fileType === 'recording' && !file.mimeType?.startsWith('video/'))) && playable;
   const isPdf = file.fileType === 'pdf' && file.url;
   const isText = !isImage && !isVideo && !isAudio && !isPdf
     && isTextPreviewable(file) && (file.fileSize ?? 0) <= TEXT_PREVIEW_MAX_FILE_SIZE;
@@ -252,12 +256,13 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, read
   const zoomPercent = Math.round(zoom * 100);
 
   const unsupportedPreview = (
-    <div className="pointer-events-auto flex flex-col items-center gap-4 text-center">
+    // On a phone a long name keeps clear of the arrows at both sides.
+    <div className="pointer-events-auto flex min-w-0 flex-col items-center gap-4 text-center max-md:px-8">
       <div className="w-24 h-24 rounded-2xl bg-white/10 flex items-center justify-center">
         <Icon className={cn('h-12 w-12', typeConfig.color)} />
       </div>
       <div>
-        <p className="text-sm font-medium text-white">{file.name}</p>
+        <p className="text-sm font-medium text-white [overflow-wrap:anywhere]">{file.name}</p>
         <p className="text-xs text-white/50 mt-1">{fileKindLabel(file, t)}</p>
         {file.fileSize !== null && (
           <p className="text-xs text-white/50 mt-0.5">{formatFileSize(file.fileSize)}</p>
@@ -355,7 +360,7 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, read
                     <Info className="size-5" />
                   </Button>
                 </PopoverTrigger>
-              <PopoverContent align="end" className="w-56 p-1" sideOffset={6}>
+              <PopoverContent align="end" className="w-64 p-1" sideOffset={6}>
                 {isImage && file.thumbnailUrl && (
                   <div className="mx-1 mb-1 rounded-md overflow-hidden bg-muted">
                     <img src={file.thumbnailUrl} alt="" className="w-full object-cover" />
@@ -392,7 +397,7 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, read
                     <div className="h-px bg-border mx-1 my-1" />
                     <div className="flex items-center justify-between px-2 py-1.5 text-sm">
                       <span className="text-muted-foreground">{t.welddrive.filePreview.details.mime}</span>
-                      <span className="text-xs text-muted-foreground font-mono truncate ml-2">{file.mimeType}</span>
+                      <span className="ml-4 text-right font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]">{file.mimeType}</span>
                     </div>
                   </>
                 )}
@@ -415,7 +420,7 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, read
                   <MoreVertical className="size-5" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52" sideOffset={6}>
+              <DropdownMenuContent align="end" className="min-w-52" sideOffset={6}>
                 {file.url && (
                   <DropdownMenuItem asChild>
                     <a href={file.url} target="_blank" rel="noopener noreferrer">
@@ -503,11 +508,8 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, read
                 {canChange && (
                   <>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950"
-                      onClick={() => onDelete?.(file)}
-                    >
-                      <Trash2 className="h-4 w-4 mr-0.5 text-red-600" />
+                    <DropdownMenuItem variant="destructive" onClick={() => onDelete?.(file)}>
+                      <Trash2 className="h-4 w-4 mr-0.5" />
                       {t.welddrive.page.actions.moveToTrash}
                     </DropdownMenuItem>
                   </>
@@ -547,7 +549,7 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, read
         )}
 
         {/* Preview Area */}
-        {isImage && <ImagePreview key={file.id} src={file.url!} alt={file.name} zoom={zoom} rotation={rotation} onClose={onClose} />}
+        {isImage && <ImagePreview key={file.id} src={file.url!} alt={file.name} zoom={zoom} rotation={rotation} onClose={onClose} onError={onUnplayable} />}
         <div className={cn('min-w-0 flex-1 overflow-auto', isImage && 'hidden')}>
           <div className="relative h-full w-full">
             {/* Backdrop: clicking the empty area closes the preview. The content sits above it and
@@ -564,18 +566,19 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, read
                 <video
                   src={file.url!}
                   controls
+                  onError={onUnplayable}
                   poster={file.thumbnailUrl || undefined}
                   className="max-w-full max-h-full rounded-lg shadow-[0_8px_36px_rgba(0,0,0,0.14)]"
                 />
               )}
 
               {isAudio && (
-                <div className="pointer-events-auto flex flex-col items-center gap-6">
+                <div className="pointer-events-auto flex w-full max-w-md flex-col items-center gap-6">
                   <div className="w-32 h-32 rounded-2xl bg-white/10 flex items-center justify-center">
                     <Icon className={cn('h-16 w-16', typeConfig.color)} />
                   </div>
-                  <p className="text-sm text-white/80 font-medium">{file.name}</p>
-                  <audio src={file.url!} controls className="w-full max-w-md" />
+                  <p className="text-center text-sm font-medium text-white/80 [overflow-wrap:anywhere] max-md:px-8">{file.name}</p>
+                  <audio src={file.url!} controls onError={onUnplayable} className="w-full" />
                 </div>
               )}
 

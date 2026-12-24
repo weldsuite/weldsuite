@@ -17,7 +17,7 @@ Upload what you need, sort it into folders, and open most files right in the bro
 
 {% figure src="/images/help/welddrive-new-menu.png" alt="The New menu in My Drive with New Folder, File upload, Folder upload and New document" caption="The New menu uploads files or a whole folder, and makes a folder or a document." /%}
 
-You can also drag files from your computer onto the page. They land in the folder you have open, or in **My Drive** when no folder is open. Drop them on a folder to put them in that folder.
+You can also drag files from your computer onto the page. They land in the folder you have open, or in **My Drive** when no folder is open. Drop them on a folder to put them in that folder. A folder you can only view takes no files, so it has no **New** button.
 
 One file can be up to 100 MB. If an uploaded file's name holds a character WeldDrive doesn't allow, that character becomes `_`.
 
@@ -36,16 +36,16 @@ File and folder names can't contain `/ \ : * ? " < > |`, and two files in one fo
 
 ## Open and preview
 
-Double-click a file to open it. Images, PDFs, video, audio and text files open in a preview:
+Double-click a file to open it, or tap it on a phone or tablet. Images, PDFs, video, audio and text files open in a preview:
 
 - Images can be zoomed and rotated.
 - Text files show their start; download a large one to see everything.
-- Other files show a **Download** button.
+- Other files, and pictures or videos your browser can't show, have a **Download** button.
 - Press the left and right arrow keys to move to the previous or next file.
 
 Documents open in the document editor, and spreadsheets, documents, whiteboards and presentations have an **Open in WeldSheets**, **Open in WeldDocs**, **Open in WeldBoard** or **Open in WeldSlides** action where they can be opened there. A file that belongs to another app opens in that app.
 
-In the list, double-click a folder to show what's inside, or choose **Open** in its menu to go into it. In the grid, a double-click goes into the folder. **Back** goes up one folder.
+In the list, double-click a folder to show what's inside, or choose **Open** in its menu to go into it. In the grid, a double-click goes into the folder. **Back** goes up one folder, and so does the Back button of your browser.
 
 ---
 
@@ -67,15 +67,16 @@ Right-click a file or folder, or use its three-dot menu, for its actions:
 | **Share** | Opens the share dialog, see [Share files](/welddrive/share-files) |
 | **Move to trash** | Moves the item to the trash |
 
-You can also drag a file onto a folder to move it there. Renaming, moving and deleting need the **Editor** role on the item; see [Share files](/welddrive/share-files).
+You can also drag a file onto a folder to move it there. Drag one of several selected files to move them all. Renaming, moving and deleting need the **Editor** role on the item; see [Share files](/welddrive/share-files).
 
 ### Work with several items
 
-Click an item to select it. Ctrl+click (Cmd+click on a Mac) adds or removes items, and Shift+click selects a range. A bar appears with what you can do with the selection:
+Click an item to select it. Ctrl+click (Cmd+click on a Mac) adds or removes items, and Shift+click selects a range. On a touch screen, hold an item to select it, then tap others to add them. With the keyboard, Tab goes from item to item, Space selects one and Enter opens it. A bar appears with what you can do with the selection:
 
 - For one file: **Rename**, **Details**, **Share**, **Download**, **Star**, **Move** and **Delete**.
 - For several files: **Download**, **Star** and **Delete**. **Star** adds the files that have no star yet. When all of them have one, the button says **Remove from starred**.
-- For folders, alone or with files: **Delete**.
+- For one folder: **Rename**, **Share**, **Move** and **Delete**.
+- For several folders, or folders and files together: **Delete**.
 
 The bar leaves out what you may not do with an item. **Clear selection** ends it.
 
