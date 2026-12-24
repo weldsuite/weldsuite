@@ -412,12 +412,7 @@ fn mail_inbound_handler(
         &inbound.mail,
         client.clone(),
     )?);
-    let storage: Option<Arc<dyn DynFileStore>> = match &inbound.public {
-        Some(options) => Some(Arc::new(weldsuite_adapters_oss::S3FileStore::new(
-            options, client,
-        )?)),
-        None => None,
-    };
+    let storage = inbound.file_store(&client)?;
     let bus: Arc<dyn weldsuite_ports::DynEventBus> = Arc::new(services.bus.clone());
     let http = weldsuite_adapters_oss::ReqwestOutbound::new(Duration::from_secs(15))
         .ok()

@@ -37,7 +37,9 @@ mod trash_purge;
 mod understanding;
 
 pub use links::{LinkWorkspace, LinkWorkspaces, PublicLinksState, public_links_router};
-pub use storage::{StorageState, storage_public_router, storage_router};
+pub use storage::{
+    FileLinkSigner, StorageState, sign_file_links, storage_public_router, storage_router,
+};
 pub use trash_purge::{
     TRASH_PURGE_JOB, TRASH_RETENTION, TenantDatabases, TrashPurge, TrashPurgeJob,
 };

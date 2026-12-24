@@ -16,7 +16,9 @@ import { getAppApiUrl } from '@/lib/api/public-env';
 
 const REFRESH_BEFORE_SECONDS = 10 * 60;
 const RETRY_SECONDS = 60;
-const storageKey = (orgId: string) => `ws-files-access:${orgId}`;
+// v2: the cookie also covers inbound mail, which is keyed by another id. A new
+// name asks for it now instead of when the one from before lapses.
+const storageKey = (orgId: string) => `ws-files-access:v2:${orgId}`;
 
 function readExpiry(orgId: string): number {
   try {

@@ -116,7 +116,12 @@ pub(crate) fn clip_key(url: &str, public_url: &str, org: &str) -> Option<String>
     if base.is_empty() || org.is_empty() {
         return None;
     }
-    let key = url.strip_prefix(base)?.strip_prefix('/')?;
+    // A native app posts back the signed link its upload was answered with,
+    // on whichever origin it reached. Only the key in it is used.
+    let key = match url.split_once("/api/storage/private/") {
+        Some((_, signed)) => signed.split('?').next()?,
+        None => url.strip_prefix(base)?.strip_prefix('/')?,
+    };
     let safe = key
         .chars()
         .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '/'));
@@ -484,6 +489,15 @@ mod tests {
         assert_eq!(
             clip_key(&url, &format!("{PUBLIC}/"), "org_1").as_deref(),
             Some("workspaces/org_1/chat/ch_1/files/abc/voice-1.webm")
+        );
+        assert_eq!(
+            clip_key(
+                "https://app.example/api/storage/private/workspaces/org_1/chat/ch/files/a/v.webm?exp=1&sig=x",
+                PUBLIC,
+                "org_1"
+            )
+            .as_deref(),
+            Some("workspaces/org_1/chat/ch/files/a/v.webm")
         );
         // Another workspace's upload, another host, a traversal, odd bytes.
         for url in [

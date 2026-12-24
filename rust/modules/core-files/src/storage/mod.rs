@@ -17,6 +17,7 @@
 //! ten minutes, as the same JSON. Uploads go to the private bucket unless
 //! they are public (avatars and logos always are).
 
+mod links_layer;
 mod migrate;
 mod signing;
 mod upload;
@@ -36,6 +37,7 @@ use http::header::{
 use http::request::Parts;
 use http::{HeaderMap, HeaderValue, StatusCode};
 use http_body_util::BodyExt;
+use sea_orm::{ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter};
 use serde_json::{Map, Value, json};
 use weldsuite_auth::SessionVerifier;
 use weldsuite_catalogs::entity_events::FILE_UPDATED;
@@ -43,9 +45,12 @@ use weldsuite_kit::validation::{Number, Presence, Text};
 use weldsuite_kit::{ApiError, RequestEnv, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_ports::{
-    ByteRange, CacheExt, DynCache, DynFileStore, DynJobs, FileStores, ObjectInfo, PutOptions,
-    RequestCache, StorageBuckets,
+    ByteRange, CacheExt, DynCache, DynFileStore, DynJobs, FileStores, KeyAccess, ObjectInfo,
+    PutOptions, RequestCache, SplitStore, StorageBuckets, key_access,
 };
+use weldsuite_schema::master::workspaces;
+
+pub use links_layer::{FileLinkSigner, sign_file_links};
 
 use crate::files::resolve_stored_content;
 use crate::{
@@ -664,6 +669,13 @@ fn files_cookie_header(origin: &str, workspace_id: &str, value: &str, max_age: i
     )
 }
 
+/// The ids the workspace's keys may carry: its organization id (uploads),
+/// and `workspaces.id` (inbound mail) when that is another one.
+fn key_workspaces<'a>(caller: &'a Caller, org_id: &'a str) -> impl Iterator<Item = &'a str> {
+    let id = caller.workspace_id.as_str();
+    std::iter::once(org_id).chain((!id.is_empty() && id != org_id).then_some(id))
+}
+
 async fn grant_access(State(state): State<CoreFilesState>, caller: Caller) -> Response {
     if caller.user_id.is_none() {
         return ApiError::unauthorized().into_response();
@@ -674,14 +686,19 @@ async fn grant_access(State(state): State<CoreFilesState>, caller: Caller) -> Re
     let Some(secret) = caller.storage.signing_key(&state) else {
         return ApiError::unavailable("File access signing is not configured").into_response();
     };
-    let (value, expires_at) = sign_files_cookie(&secret, &org_id, now_seconds());
-    let cookie = files_cookie_header(&caller.origin, &org_id, &value, expires_at - now_seconds());
+    let now = now_seconds();
+    let expires_at = now + signing::FILES_COOKIE_TTL_SECONDS;
     let mut response =
         weldsuite_kit::Data(json!({ "workspaceId": org_id, "expiresAt": expires_at }))
             .into_response();
-    response
-        .headers_mut()
-        .insert(SET_COOKIE, header_value(&cookie));
+    // A cookie per id the workspace's keys may carry, each on its own path.
+    for id in key_workspaces(&caller, &org_id) {
+        let (value, _) = sign_files_cookie(&secret, id, now);
+        let cookie = files_cookie_header(&caller.origin, id, &value, expires_at - now);
+        response
+            .headers_mut()
+            .append(SET_COOKIE, header_value(&cookie));
+    }
     response
         .headers_mut()
         .insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
@@ -692,11 +709,13 @@ async fn revoke_access(caller: Caller) -> Response {
     let Some(org_id) = caller.clerk_org_id.clone() else {
         return ApiError::org_required().into_response();
     };
-    let cookie = files_cookie_header(&caller.origin, &org_id, "", 0);
     let mut response = StatusCode::NO_CONTENT.into_response();
-    response
-        .headers_mut()
-        .insert(SET_COOKIE, header_value(&cookie));
+    for id in key_workspaces(&caller, &org_id) {
+        let cookie = files_cookie_header(&caller.origin, id, "", 0);
+        response
+            .headers_mut()
+            .append(SET_COOKIE, header_value(&cookie));
+    }
     response
 }
 
@@ -752,7 +771,11 @@ async fn sign(
     for reference in files {
         let key = key_from_private_object_url(&reference)
             .or_else(|| weldsuite_ports::is_safe_key(&reference).then(|| reference.clone()));
-        let Some(key) = key.filter(|key| workspace_of_key(key) == Some(org_id.as_str())) else {
+        let own = |key: &String| {
+            workspace_of_key(key)
+                .is_some_and(|id| key_workspaces(&caller, &org_id).any(|w| w == id))
+        };
+        let Some(key) = key.filter(own) else {
             continue;
         };
         let (url, expires_at) = sign_private_object_url(&secret, &caller.origin, &key, ttl, now);
@@ -915,8 +938,30 @@ async fn authorize_private_read(
         .verify(token, u64::try_from(now).unwrap_or_default())
         .await
     {
-        Ok(auth) => !auth.user_id.is_empty() && auth.org_id.as_deref() == Some(workspace_id),
-        Err(_) => false,
+        Ok(auth) if !auth.user_id.is_empty() => match auth.org_id.as_deref() {
+            Some(org) => org == workspace_id || is_same_workspace(state, org, workspace_id).await,
+            None => false,
+        },
+        _ => false,
+    }
+}
+
+/// Whether `workspace_id` (a key's) is `workspaces.id` of the organization
+/// `org` (a session's): inbound mail is keyed by it (ADR SEC-011).
+async fn is_same_workspace(state: &CoreFilesState, org: &str, workspace_id: &str) -> bool {
+    let Some(master) = &state.master else {
+        return false;
+    };
+    let found = workspaces::Entity::find_by_id(workspace_id)
+        .filter(workspaces::Column::ClerkOrgId.eq(org))
+        .count(&weldsuite_db::orm(master))
+        .await;
+    match found {
+        Ok(count) => count > 0,
+        Err(error) => {
+            tracing::error!(%error, "storage: looking up a key's workspace failed");
+            false
+        }
     }
 }
 
@@ -1028,7 +1073,9 @@ async fn private_object(
     headers: HeaderMap,
 ) -> Response {
     let overrides = &visitor.overrides;
-    let key = key_from_private_path(&normalised_path(&uri));
+    // A file only the server reads is no file here, whoever asks.
+    let key = key_from_private_path(&normalised_path(&uri))
+        .filter(|key| key_access(key) != KeyAccess::Server);
     let Some((key, workspace_id)) = key.and_then(|key| {
         let workspace = workspace_of_key(&key)?.to_owned();
         Some((key, workspace))
@@ -1054,7 +1101,17 @@ async fn private_object(
             .into_response()
         };
     }
-    let Some(bucket) = overrides.buckets(&state).private else {
+    let buckets = overrides.buckets(&state);
+    // Mail attachments and chat files from before they went to the private
+    // bucket are still in the public one.
+    let bucket = match (buckets.private, buckets.public) {
+        (Some(private), Some(public)) if key_access(&key) == KeyAccess::Members => {
+            Some(Arc::new(SplitStore::new(private, public)) as Arc<dyn DynFileStore>)
+        }
+        (None, public) if key_access(&key) == KeyAccess::Members => public,
+        (private, _) => private,
+    };
+    let Some(bucket) = bucket else {
         return ApiError::internal()
             .with_message("Private storage is not configured")
             .into_response();
@@ -1106,14 +1163,26 @@ async fn private_object(
     response
 }
 
+/// A redirect to `key` on the private route, with the request's own query (a
+/// signature). Never cached, so the answer follows the reader.
+fn to_private_object(key: &str, query: Option<&str>) -> Response {
+    let query = query.map(|query| format!("?{query}")).unwrap_or_default();
+    let location = format!("{}{query}", private_object_url("", key));
+    let mut response = StatusCode::FOUND.into_response();
+    let headers = response.headers_mut();
+    headers.insert(http::header::LOCATION, header_value(&location));
+    headers.insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    response
+}
+
 // ── GET /api/storage/public/* (local development only) ─────────────────────
 
 /// Streams a public object back for local development, where the bucket's
 /// public domain does not serve what was just uploaded. Fails closed: only
 /// with `ENVIRONMENT=development` and only for requests to localhost, so it
 /// never becomes an open proxy for the bucket; or, on an install that turned
-/// it on (`StorageState::serve_public_objects`), for anyone, since the public
-/// bucket holds only what is published anyway.
+/// it on (`StorageState::serve_public_objects`), for anyone. A key that is
+/// not public by its kind (`key_access`) is never served here.
 async fn public_object(
     State(state): State<CoreFilesState>,
     visitor: Visitor,
@@ -1138,6 +1207,14 @@ async fn public_object(
     let key = decode_uri_component(encoded).unwrap_or_default();
     if key.is_empty() || key.starts_with('/') || key.split('/').any(|s| s == "..") {
         return plain_error(StatusCode::BAD_REQUEST, "Missing or invalid file key");
+    }
+    // The bucket still holds private files from before they had their own,
+    // and stored links to them point here: those open where the reader is
+    // checked.
+    match key_access(&key) {
+        KeyAccess::Public => {}
+        KeyAccess::Members => return to_private_object(&key, uri.query()),
+        KeyAccess::Server => return plain_error(StatusCode::NOT_FOUND, "File not found"),
     }
     let object = match bucket.get_boxed(&key).await {
         Ok(Some(object)) => object,
@@ -1275,6 +1352,98 @@ mod tests {
         assert_eq!(
             headers[CONTENT_DISPOSITION],
             "attachment; filename=\"index.html\""
+        );
+    }
+
+    /// Private files stored before they went to the private bucket: their old
+    /// public links lead to the private route, which asks who reads.
+    #[tokio::test]
+    async fn old_public_links_to_private_files_need_a_sign_in() {
+        use tower::ServiceExt as _;
+        use weldsuite_ports::{FileStore as _, MemoryFileStore, PutOptions};
+        const SECRET: &str = "key";
+        let mail = "workspaces/ws_1/mail/attachments/msg_1/1_a b.png";
+        let slip = "workspaces/org_1/hr/payslips/2026/slip.pdf";
+        let drive = "workspaces/org_1/drive/general/1_a/x.png";
+        let public = Arc::new(MemoryFileStore::default());
+        for key in [mail, slip, drive, "port-orders/org_1/o/loa.pdf"] {
+            let options = PutOptions::content_type("image/png");
+            public
+                .put(key, b"bytes".to_vec(), &options)
+                .await
+                .expect("put");
+        }
+        let state = CoreFilesState {
+            events: weldsuite_events::EntityEventPublisher::new(
+                None,
+                weldsuite_events::TaskTracker::new(),
+            ),
+            files: Some(FileStores {
+                private: Arc::new(MemoryFileStore::default()),
+                public: Some(public),
+            }),
+            public_files_url: None,
+            storage: StorageState {
+                environment: Arc::from("production"),
+                signing_key: Some(Arc::from(SECRET)),
+                serve_public_objects: true,
+                ..StorageState::default()
+            },
+            ai: None,
+            master: None,
+            notifier: weldsuite_notifications::Notifier::default(),
+        };
+        let get = |path: String, cookie: Option<String>| {
+            let router = storage_public_router::<()>(state.clone());
+            async move {
+                let mut request = axum::http::Request::get(path).header("host", "app.example");
+                if let Some(cookie) = cookie {
+                    request = request.header("cookie", format!("{FILES_COOKIE}={cookie}"));
+                }
+                let request = request.body(axum::body::Body::empty()).expect("request");
+                router.oneshot(request).await.expect("response")
+            }
+        };
+        let old = "/api/storage/public/workspaces/ws_1/mail/attachments/msg_1/1_a%20b.png";
+        let moved = "/api/storage/private/workspaces/ws_1/mail/attachments/msg_1/1_a%20b.png";
+        // Written another way, the key is the same one.
+        for path in [old.to_owned(), old.replace("/mail/", "%2Fmail%2F")] {
+            let response = get(path, None).await;
+            assert_eq!(response.status(), StatusCode::FOUND);
+            assert_eq!(response.headers()[http::header::LOCATION], moved);
+            assert_eq!(response.headers()[CACHE_CONTROL], "no-store");
+        }
+        let status = |path: String, cookie| async { get(path, cookie).await.status() };
+        assert_eq!(
+            status(moved.to_owned(), None).await,
+            StatusCode::UNAUTHORIZED
+        );
+        let cookie = |workspace: &str| Some(sign_files_cookie(SECRET, workspace, now_seconds()).0);
+        assert_eq!(
+            status(moved.to_owned(), cookie("ws_1")).await,
+            StatusCode::OK
+        );
+        assert_eq!(
+            status(moved.to_owned(), cookie("ws_2")).await,
+            StatusCode::NOT_FOUND
+        );
+        let (signed, _) = sign_private_object_url(SECRET, "", mail, None, now_seconds());
+        assert_eq!(status(signed, None).await, StatusCode::OK);
+        // Only the server reads these, whoever asks.
+        for key in [slip, "port-orders/org_1/o/loa.pdf"] {
+            for route in ["public", "private"] {
+                let path = format!("/api/storage/{route}/{key}");
+                assert_eq!(
+                    status(path.clone(), cookie("org_1")).await,
+                    StatusCode::NOT_FOUND,
+                    "{path}"
+                );
+            }
+        }
+        // A private file of another kind is never read from the public bucket.
+        assert_eq!(
+            status(format!("/api/storage/private/{drive}"), cookie("org_1")).await,
+            StatusCode::NOT_FOUND
         );
     }
 

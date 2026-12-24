@@ -1140,8 +1140,8 @@ async fn mail_attachment_scan(config: Config) -> Result<(), Box<dyn std::error::
     let Some(inbound) = inbound else {
         return skipped("S3_BUCKET_MAIL is not set");
     };
-    let (Some(clamd), Some(public)) = (&inbound.clamd, &inbound.public) else {
-        return skipped("CLAMD_ADDRESS or S3_BUCKET_PUBLIC is not set");
+    let Some(clamd) = &inbound.clamd else {
+        return skipped("CLAMD_ADDRESS is not set");
     };
     let master =
         weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
@@ -1154,6 +1154,9 @@ async fn mail_attachment_scan(config: Config) -> Result<(), Box<dyn std::error::
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(120))
         .build()?;
+    let Some(storage) = inbound.file_store(&client)? else {
+        return skipped("S3_BUCKET_PUBLIC is not set");
+    };
     let ctx = weldsuite_mail_inbound::rescan::RescanContext {
         master,
         tenants: Arc::new(weldsuite_mail_inbound::WorkspaceDbs(workspaces)),
@@ -1162,7 +1165,7 @@ async fn mail_attachment_scan(config: Config) -> Result<(), Box<dyn std::error::
             &inbound.mail,
             client.clone(),
         )?),
-        storage: Arc::new(weldsuite_adapters_oss::S3FileStore::new(public, client)?),
+        storage,
         public_url: inbound.public_url.clone(),
     };
     let started = std::time::Instant::now();

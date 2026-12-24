@@ -19,7 +19,7 @@
 //! | `WEBHOOK_RETRY_SWEEP` | `false` stops this role from retrying failed webhook deliveries every ten minutes |
 //! | `CONSUME_DRAIN_SECONDS` | how long batches in hand, and the audit log stream flushes behind them (about 6 s), may take to finish after SIGTERM (default 25) |
 //! | `S3_BUCKET_MAIL` (+ `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE`) | the mail bucket Haraka spools inbound mail to; set, the `mail-inbound` subscriber runs (MAIL-010) |
-//! | `S3_BUCKET_PUBLIC`, `R2_PUBLIC_URL` (else `S3_PUBLIC_URL`) | where inbound attachments and contact avatars go, and their public URL (optional; without them a message keeps no attachments, as the worker without `STORAGE`) |
+//! | `S3_BUCKET_PUBLIC`, `R2_PUBLIC_URL` (else `S3_PUBLIC_URL`) | where contact avatars go, the public URL, and the older inbound attachments; new attachments go to `S3_BUCKET_PRIVATE` (optional; without them a message keeps no attachments, as the worker without `STORAGE`) |
 //! | `NATS_MAIL_INBOUND_STREAM`, `NATS_MAIL_INBOUND_SUBJECT`, `NATS_MAIL_INBOUND_DLQ_STREAM` | the inbound mail stream (default `MAIL_INBOUND` on `mail.inbound`) and its dead letters (`MAIL_INBOUND_DLQ`, `mail-inbound-dlq.>`) |
 //! | `NATS_MAIL_SENDING_EVENTS_STREAM`, `NATS_MAIL_SENDING_EVENTS_SUBJECT`, `NATS_MAIL_SENDING_EVENTS_DLQ_STREAM` | the delivery events the MTA publishes (default `MAIL_SENDING_EVENTS` on `mail.sending-events`) and their dead letters (`MAIL_SENDING_EVENTS_DLQ`, `mail-sending-events-dlq`); the `mail-sending-events` subscriber runs by default when WeldMail is served by Rust (MAIL-011) |
 //! | `VALKEY_LEDGER_PREFIX` | with `VALKEY_URL`: the outbound ledgers' keys (default `weldsuite:outbound:`, as for `serve`), where delivery events count bounces and complaints; without Valkey they only reach the tenant databases |
@@ -37,9 +37,11 @@
 
 use std::fmt;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::sync::Arc;
 use std::time::Duration;
 
 use weldsuite_db::{Keyring, WorkspaceConfig};
+use weldsuite_ports::DynFileStore;
 
 use crate::config::LogFormat;
 
@@ -167,6 +169,8 @@ pub(crate) struct MailInboundConfig {
     pub(crate) mail: weldsuite_adapters_oss::S3Options,
     /// `STORAGE`: attachments and avatars.
     pub(crate) public: Option<weldsuite_adapters_oss::S3Options>,
+    /// `S3_BUCKET_PRIVATE`: where attachments go (private keys, `SplitStore`).
+    pub(crate) private: Option<weldsuite_adapters_oss::S3Options>,
     /// `R2_PUBLIC_URL`.
     pub(crate) public_url: Option<String>,
     pub(crate) stream: String,
@@ -258,6 +262,28 @@ impl ClamdConfig {
 }
 
 impl MailInboundConfig {
+    /// The store attachments and contact avatars go to: the public bucket,
+    /// with private keys in the private one. `None` without a public bucket.
+    pub(crate) fn file_store(
+        &self,
+        client: &reqwest::Client,
+    ) -> Result<Option<Arc<dyn DynFileStore>>, weldsuite_ports::PortError> {
+        let open = |options: &Option<weldsuite_adapters_oss::S3Options>| {
+            options
+                .as_ref()
+                .map(|options| {
+                    weldsuite_adapters_oss::S3FileStore::new(options, client.clone())
+                        .map(|store| Arc::new(store) as Arc<dyn DynFileStore>)
+                })
+                .transpose()
+        };
+        let (private, public) = (open(&self.private)?, open(&self.public)?);
+        Ok(crate::infra::split_public(
+            private.as_ref(),
+            public.as_ref(),
+        ))
+    }
+
     /// `S3_BUCKET_MAIL` set, the subscriber's settings (the S3 ones then
     /// required). The `mail-attachment-scan` cron reads the same.
     pub(crate) fn from_lookup(
@@ -283,12 +309,17 @@ impl MailInboundConfig {
             secret_access_key,
             path_style,
         };
+        let private = lookup("S3_BUCKET_PRIVATE").map(|bucket| weldsuite_adapters_oss::S3Options {
+            bucket,
+            ..mail.clone()
+        });
         let public = lookup("S3_BUCKET_PUBLIC").map(|bucket| weldsuite_adapters_oss::S3Options {
             bucket,
             ..mail.clone()
         });
         Some(Self {
             public,
+            private,
             public_url: lookup("R2_PUBLIC_URL").or_else(|| lookup("S3_PUBLIC_URL")),
             stream: lookup("NATS_MAIL_INBOUND_STREAM")
                 .unwrap_or_else(|| weldsuite_mail_inbound::consumer::DEFAULT_STREAM.to_owned()),

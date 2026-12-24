@@ -312,9 +312,9 @@ config:
     region: us-east-1
     # Everything a member or signer must be authorised to read.
     privateBucket: weldsuite-private
-    # Public objects: avatars, logos, product images, social media, chat
-    # attachments and published documents (the workers' STORAGE bucket), and
-    # objects stored before the private bucket. Without one, those uploads
+    # Public objects: avatars, logos, product images, social media and
+    # published documents (the workers' STORAGE bucket), and objects stored
+    # before the private bucket. Without one, those uploads
     # answer 500 "Storage is not configured". It may stay private at the
     # store: without publicUrl this server serves it (S3_PUBLIC_VIA_SERVER) at
     # <config.publicUrl>/api/storage/public.

@@ -17,7 +17,7 @@ use weldsuite_db::{Keyring, PgPool};
 use weldsuite_events::{EntityEventPublisher, TaskTracker};
 use weldsuite_ports::{
     DatabaseProvisioner, DefaultFlags, DynCache, DynEventBus, DynFileStore, DynFlagSource, DynJobs,
-    DynRealtimePublisher, DynSystemMail, Identity, InProcessJobs, JobRegistry, NoopJob,
+    DynRealtimePublisher, DynSystemMail, Identity, InProcessJobs, JobRegistry, NoopJob, SplitStore,
     SsoDirectory, WorkspaceSelections,
 };
 
@@ -39,7 +39,11 @@ pub(crate) struct Infra {
     pub(crate) files: Option<Arc<dyn DynFileStore>>,
     /// The public bucket (`STORAGE`): public uploads (avatars, logos), and
     /// objects stored before the private one existed (`get_stored`).
+    /// A private key written here goes to the private bucket (`SplitStore`).
     pub(crate) public_files: Option<Arc<dyn DynFileStore>>,
+    /// The public bucket itself, for the file routes: moving a file out of
+    /// it deletes only its public copy.
+    pub(crate) public_bucket: Option<Arc<dyn DynFileStore>>,
     /// Starts durable jobs (the workers' Workflows): Restate, or in process.
     pub(crate) jobs: Arc<dyn DynJobs>,
     /// The jobs this process runs; modules register theirs once their state
@@ -103,6 +107,7 @@ impl Infra {
             cache: None,
             files: None,
             public_files: None,
+            public_bucket: None,
             mail: None,
             flags: Arc::new(DefaultFlags),
             identity: None,
@@ -227,6 +232,18 @@ pub(crate) async fn file_stores(config: &InfraConfig) -> Result<FileStores, Erro
         Some(Arc::new(private) as Arc<dyn DynFileStore>),
         public.map(|store| Arc::new(store) as Arc<dyn DynFileStore>),
     ))
+}
+
+/// The public store the modules get: private keys go to the private bucket.
+pub(crate) fn split_public(
+    private: Option<&Arc<dyn DynFileStore>>,
+    public: Option<&Arc<dyn DynFileStore>>,
+) -> Option<Arc<dyn DynFileStore>> {
+    let public = public?;
+    Some(match private {
+        Some(private) => Arc::new(SplitStore::new(Arc::clone(private), Arc::clone(public))),
+        None => Arc::clone(public),
+    })
 }
 
 /// The registry every process starts with.
@@ -440,7 +457,8 @@ pub(crate) async fn connect(
         )),
     };
     let (cache, realtime) = valkey.map_or((None, None), |v| (Some(v.cache), Some(v.realtime)));
-    let (files, public_files) = file_stores(config).await?;
+    let (files, public_bucket) = file_stores(config).await?;
+    let public_files = split_public(files.as_ref(), public_bucket.as_ref());
     let job_registry = job_registry();
     let jobs = jobs(config, &job_registry, &tracker)?;
     let mail = system_mail(config)?;
@@ -461,6 +479,7 @@ pub(crate) async fn connect(
         flags,
         files,
         public_files,
+        public_bucket,
         mail,
         identity,
         oidc_identity,

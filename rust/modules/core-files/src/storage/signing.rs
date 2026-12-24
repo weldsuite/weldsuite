@@ -114,11 +114,18 @@ pub(crate) fn sign_private_object_url(
         .unwrap_or(SIGNED_URL_TTL_SECONDS)
         .clamp(1, SIGNED_URL_MAX_TTL_SECONDS);
     let exp = now + ttl;
+    (sign_private_object_url_until(secret, origin, key, exp), exp)
+}
+
+/// A URL reading one private object until `exp`.
+pub(crate) fn sign_private_object_url_until(
+    secret: &str,
+    origin: &str,
+    key: &str,
+    exp: i64,
+) -> String {
     let sig = hmac_text(secret, &url_message(key, exp));
-    (
-        format!("{}?exp={exp}&sig={sig}", private_object_url(origin, key)),
-        exp,
-    )
+    format!("{}?exp={exp}&sig={sig}", private_object_url(origin, key))
 }
 
 /// `verifyPrivateObjectSignature`: `exp`/`sig` sign `key` and have not

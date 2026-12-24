@@ -54,6 +54,7 @@ pub mod ledger_store;
 pub mod mail;
 pub mod outbound;
 pub mod presence;
+pub mod private_files;
 pub mod realtime;
 pub mod sign_in;
 pub mod sso;
@@ -104,6 +105,7 @@ pub use outbound::{
     body_from_bytes, is_public_ip,
 };
 pub use presence::{DynPresence, PresenceReader};
+pub use private_files::{FileLink, KeyAccess, SplitStore, key_access, map_file_links};
 pub use realtime::{
     DynRealtimePublisher, LivePresence, RealtimeMessage, RealtimePublisher, RecordingRealtime, Room,
 };
