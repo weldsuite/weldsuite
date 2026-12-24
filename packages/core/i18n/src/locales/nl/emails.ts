@@ -117,6 +117,18 @@ export const emails: Strings<typeof en> = {
     button: 'Team openen',
     footer: 'Je krijgt deze e-mail omdat je een kind hebt uitgenodigd voor je werkruimte. Was jij dit niet? Verwijder het lid en wijzig je wachtwoord.',
   },
+  workspaceUnused: {
+    subject: '{workspace} wordt verwijderd op {date}',
+    lastSubject: 'Laatste herinnering: {workspace} wordt verwijderd op {date}',
+    preview: 'Log in vóór {date} om de werkruimte te houden.',
+    kicker: 'Ongebruikte werkruimte',
+    lastKicker: 'Ongebruikte werkruimte, laatste herinnering',
+    heading: '{workspace} wordt verwijderd op {date}',
+    body: 'Niemand heeft {workspace} de afgelopen maanden gebruikt. Een Free-werkruimte die een jaar niet wordt gebruikt, verwijderen we met alle mail, bestanden en andere gegevens die erin staan. Dat kan niet ongedaan worden gemaakt.',
+    keep: 'Wil je de werkruimte houden? Log dan één keer in vóór {date}. Meer hoef je niet te doen.',
+    button: 'Inloggen en houden',
+    footer: 'Je krijgt deze e-mail omdat je lid bent van {workspace}.',
+  },
   workspaceExport: {
     readySubject: 'Je export van {workspace} staat klaar',
     failedSubject: 'Je export van {workspace} is niet gelukt',

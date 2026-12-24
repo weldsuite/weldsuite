@@ -2,7 +2,7 @@
 //! workspace has no plan and `paid_plan_required` set (onboarding), and the
 //! platform shows nothing but its trial screen until a billing manager
 //! starts a [`TRIAL_DAYS`]-day trial of a paid plan with a payment method.
-//! There is no Free plan to start on.
+//! There is no Free plan to start on, except for private people (`free`).
 //!
 //! - **Starting it** (`POST /api/billing/trial`, [`checkout`]): a first
 //!   payment of [`VERIFICATION_CENTS`] by card, iDEAL or Bancontact

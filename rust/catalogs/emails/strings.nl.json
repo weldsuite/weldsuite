@@ -1011,5 +1011,17 @@
     "intro": "{inviter} heeft je uitgenodigd voor",
     "preview": "Word lid van {workspace} op WeldSuite.",
     "subject": "{inviter} heeft je uitgenodigd voor {workspace} op WeldSuite"
+  },
+  "workspaceUnused": {
+    "body": "Niemand heeft {workspace} de afgelopen maanden gebruikt. Een Free-werkruimte die een jaar niet wordt gebruikt, verwijderen we met alle mail, bestanden en andere gegevens die erin staan. Dat kan niet ongedaan worden gemaakt.",
+    "button": "Inloggen en houden",
+    "footer": "Je krijgt deze e-mail omdat je lid bent van {workspace}.",
+    "heading": "{workspace} wordt verwijderd op {date}",
+    "keep": "Wil je de werkruimte houden? Log dan één keer in vóór {date}. Meer hoef je niet te doen.",
+    "kicker": "Ongebruikte werkruimte",
+    "lastKicker": "Ongebruikte werkruimte, laatste herinnering",
+    "lastSubject": "Laatste herinnering: {workspace} wordt verwijderd op {date}",
+    "preview": "Log in vóór {date} om de werkruimte te houden.",
+    "subject": "{workspace} wordt verwijderd op {date}"
   }
 }

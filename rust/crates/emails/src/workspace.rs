@@ -1,7 +1,9 @@
 //! The invitation to a workspace
 //! (`packages/core/emails/src/templates/workspace/invitation.tsx`), and the
 //! owner's data export being ready or failed
-//! (`packages/core/emails/src/templates/workspace/export.tsx`).
+//! (`packages/core/emails/src/templates/workspace/export.tsx`), and the
+//! warnings before an unused free workspace is deleted
+//! (`packages/core/emails/src/templates/workspace/unused.tsx`).
 //!
 //! The identity adapter hands the invitation over
 //! ([`SystemInvitationMailer`]) instead of letting Zitadel mail its own.
@@ -98,6 +100,36 @@ pub fn guardian_consent(
         values.insert(key.to_owned(), Value::from(value.as_str()));
     }
     render("workspace.guardian-consent", locale, brand, &[], values)
+}
+
+/// `WorkspaceUnusedEmailProps`: nobody has used a workspace on the free plan
+/// of private people for months, and it is deleted on `date` unless somebody
+/// signs in.
+#[derive(Debug, Clone, Default)]
+pub struct WorkspaceUnused {
+    pub workspace_name: String,
+    /// The day of the deletion, formatted (`24 december 2026`).
+    pub date: String,
+    /// The last warning before it.
+    pub last: bool,
+    pub url: String,
+}
+
+pub fn unused(
+    locale: EmailLocale,
+    brand: &EmailBrand,
+    props: &WorkspaceUnused,
+) -> Result<RenderedEmail, EmailError> {
+    let mut values = BTreeMap::new();
+    for (key, value) in [
+        ("workspace_name", &props.workspace_name),
+        ("date", &props.date),
+        ("url", &props.url),
+    ] {
+        values.insert(key.to_owned(), Value::from(value.as_str()));
+    }
+    let flags: &[&str] = if props.last { &["last"] } else { &[] };
+    render("workspace.unused", locale, brand, flags, values)
 }
 
 /// A provider role key as the invitee reads it (`mapClerkRoleToDisplay`).

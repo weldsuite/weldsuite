@@ -277,6 +277,22 @@ async fn ownership_policies_and_cases() {
     assert_eq!(policy.policy.mode, GuardMode::Shadow);
     assert_eq!(policy.policy.trust_level, TrustLevel::New);
     assert_eq!(policy.policy.limits.sender_per_hour, 30);
+    assert_eq!(policy.policy.plan_per_day, None);
+
+    // The daily limit of its plan.
+    sqlx::raw_sql(
+        r#"insert into plans (id, name, slug, features)
+               values ('plan_obt', 'Obt', 'obt-daily', '{"limits": {"emailsPerDay": 50}}')
+               on conflict do nothing;
+           update workspaces set plan_id = 'plan_obt' where id = 'ws_obt';"#,
+    )
+    .execute(&master)
+    .await
+    .expect("plan");
+    let policy = load_ledger_policy(&master, None, &subject, DeliveryRates::default(), now_ms())
+        .await
+        .expect("policy");
+    assert_eq!(policy.policy.plan_per_day, Some(50));
 
     // A score worth showing creates the row; staff overrides apply.
     save_risk_score(&master, &subject, 42, now_ms())

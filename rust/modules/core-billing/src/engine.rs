@@ -1311,7 +1311,7 @@ async fn start_deletion_window(
 
 /// A private person's workspace no longer needs a paid plan: it has Free to
 /// go to. Clears the trial paywall with it; a deletion someone asked for stays.
-async fn release_from_paid_plan(
+pub(crate) async fn release_from_paid_plan(
     tx: &impl ConnectionTrait,
     workspace_id: &str,
 ) -> Result<(), DbErr> {
@@ -1356,7 +1356,7 @@ pub async fn end_subscription(
     }
     let ending = end_in(state, &OrmConn::new(&mut tx), &workspace, now).await?;
     tx.commit().await?;
-    after_end(state, &workspace, &ending).await;
+    after_end(state, master, &workspace, &ending, now).await;
     Ok(ending.ended)
 }
 
@@ -1449,9 +1449,19 @@ pub(crate) async fn end_in(
 
 /// What follows once [`end_in`] is committed: the deletion notice, or Free's
 /// seat cap at the identity provider.
-pub(crate) async fn after_end(state: &BillingState, workspace: &Workspace, ending: &Ending) {
+pub(crate) async fn after_end(
+    state: &BillingState,
+    master: &PgPool,
+    workspace: &Workspace,
+    ending: &Ending,
+    now: OffsetDateTime,
+) {
     if let Some(deletion) = ending.deletion {
         crate::trial::mail_deletion(state, workspace, deletion, workspace.is_trialing()).await;
+    }
+    if ending.deletion.is_none() && workspace.is_personal() {
+        // Its time without use starts now: unused for a year, it is cleaned up.
+        weldsuite_db::unused_free::track(master, &workspace.id, now).await;
     }
     if let Some(free) = &ending.free {
         seats::write_cap(

@@ -139,6 +139,10 @@ pub struct PlanLimits {
     pub counts: BTreeMap<String, Stated<i64>>,
     /// Requests a minute on the public API and MCP together (ADR API-019).
     pub api_requests_per_minute: Stated<i64>,
+    /// The most recipients a workspace may email in 24 hours, whatever the
+    /// outbound guard's mode (`weldsuite_mail_domain::outbound`). Unstated,
+    /// only the guard's own limits apply.
+    pub emails_per_day: Option<i64>,
     /// The storefront transaction fee in hundredths of a percent (ADR COM-015).
     pub storefront_fee_basis_points: Option<i64>,
     pub file_storage_gb_per_seat: Stated<i64>,
@@ -312,6 +316,10 @@ impl PlanLimits {
                 "apiRequestsPerMinute" => match limit(value) {
                     Some(stated) => limits.api_requests_per_minute = stated,
                     None => issues.push(format!("{key} is not a limit")),
+                },
+                "emailsPerDay" => match whole(value) {
+                    Some(emails) => limits.emails_per_day = Some(emails),
+                    None => issues.push(format!("{key} is not a whole number")),
                 },
                 "storefrontFeeBasisPoints" => match whole(value).filter(|n| *n <= 10_000) {
                     Some(fee) => limits.storefront_fee_basis_points = Some(fee),
@@ -621,6 +629,17 @@ mod tests {
             })
         );
         assert_eq!(starter.counts["help_centers"], Stated::Unlimited);
+    }
+
+    #[test]
+    fn a_row_may_limit_the_emails_a_day() {
+        assert_eq!(
+            limits(&json!({ "emailsPerDay": 40 })).emails_per_day,
+            Some(40)
+        );
+        assert_eq!(limits(&json!({})).emails_per_day, None);
+        let (_, issues) = PlanLimits::parse(&json!({ "limits": { "emailsPerDay": null } }));
+        assert_eq!(issues, ["emailsPerDay is not a whole number"]);
     }
 
     #[test]

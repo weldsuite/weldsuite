@@ -58,6 +58,7 @@ import taskAssigned from './task/assigned';
 import workspaceExport from './workspace/export';
 import workspaceGuardianConsent from './workspace/guardian-consent';
 import workspaceInvitation from './workspace/invitation';
+import workspaceUnused from './workspace/unused';
 
 export const templates = {
   'calendar.event': calendarEvent,
@@ -66,6 +67,7 @@ export const templates = {
   'workspace.invitation': workspaceInvitation,
   'workspace.export': workspaceExport,
   'workspace.guardian-consent': workspaceGuardianConsent,
+  'workspace.unused': workspaceUnused,
   'auth.verify-email': authVerifyEmail,
   'auth.sign-in-code': authSignInCode,
   'auth.password-reset': authPasswordReset,
@@ -176,4 +178,5 @@ export type { SignVoidedEmailProps } from './sign/voided';
 export type { TaskAssignedEmailProps } from './task/assigned';
 export type { WorkspaceExportEmailProps } from './workspace/export';
 export type { WorkspaceGuardianConsentEmailProps } from './workspace/guardian-consent';
+export type { WorkspaceUnusedEmailProps } from './workspace/unused';
 export type { WorkspaceInvitationEmailProps } from './workspace/invitation';

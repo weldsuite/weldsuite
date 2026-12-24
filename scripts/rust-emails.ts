@@ -478,6 +478,17 @@ const SPECS: Spec[] = [
     }),
   },
   {
+    id: 'workspace.unused',
+    flags: ['last'],
+    fields: ['workspace_name', 'date', 'url'],
+    props: (f) => ({
+      workspaceName: S('workspace_name'),
+      date: S('date'),
+      last: f.has('last'),
+      url: S('url'),
+    }),
+  },
+  {
     id: 'hr.payslip-ready',
     flags: ['name', 'url'],
     fields: ['recipient_name', 'employer_name', 'pay_date', 'url'],

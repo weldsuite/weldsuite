@@ -6,6 +6,7 @@ import { ApiError } from '@weldsuite/api-client';
 const mocks = vi.hoisted(() => ({
   plans: vi.fn(),
   startTrial: vi.fn(),
+  startFree: vi.fn(),
   toastError: vi.fn(),
   toastInfo: vi.fn(),
   saveSettings: vi.fn(),
@@ -21,6 +22,7 @@ vi.mock('@/lib/auth', () => ({
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useBillingPlans: () => mocks.plans(),
   useBillingVat: (enabled: boolean, question: unknown) => mocks.vat(enabled, question),
+  useStartFreePlan: () => ({ mutateAsync: mocks.startFree, isPending: false, isSuccess: false }),
   useStartTrial: () => ({ mutateAsync: mocks.startTrial, isPending: false, isSuccess: false }),
 }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
@@ -421,6 +423,46 @@ describe('StartTrialGate', () => {
     expect(screen.getByRole('heading', { name: 'Your trial has not started' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onTryAgain).toHaveBeenCalled();
+  });
+
+  describe('starting on Free', () => {
+    const personalPlans = () =>
+      mocks.plans.mockReturnValue({
+        isLoading: false,
+        isError: false,
+        data: { plans: [plan('personal-free', 'Free', 0, 0), plan('personal-plus', 'Plus', 500, 1)] },
+      });
+
+    it('starts a private person on Free without billing details or a payment method', async () => {
+      personalPlans();
+      mocks.settings.mockReturnValue({});
+      mocks.startFree.mockResolvedValue({ planId: 'plan_personal-free' });
+      renderGate('choose', 'personal');
+      const button = screen.getByRole('button', { name: 'Continue with Free' });
+      expect(button).toHaveAccessibleDescription(/no payment method/);
+      expect(screen.getByText(/If you don't choose a plan, this workspace is deleted on/)).toBeInTheDocument();
+
+      await userEvent.click(button);
+      expect(mocks.startFree).toHaveBeenCalledOnce();
+      expect(mocks.startTrial).not.toHaveBeenCalled();
+      expect(mocks.saveSettings).not.toHaveBeenCalled();
+    });
+
+    it('says why when the person already has a Free workspace', async () => {
+      personalPlans();
+      const message = 'You already have a workspace on the Free plan. Choose another plan for this one.';
+      mocks.startFree.mockRejectedValue(new ApiError(message, 409, 'FREE_ALREADY_USED'));
+      renderGate('choose', 'personal');
+      await userEvent.click(screen.getByRole('button', { name: 'Continue with Free' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    });
+
+    it('is not offered to a company, nor while the plan is not listed', () => {
+      renderGate();
+      expect(screen.queryByRole('button', { name: 'Continue with Free' })).not.toBeInTheDocument();
+      renderGate('choose', 'personal');
+      expect(screen.queryByRole('button', { name: 'Continue with Free' })).not.toBeInTheDocument();
+    });
   });
 
   describe('one price including VAT', () => {

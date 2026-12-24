@@ -117,6 +117,18 @@ export const emails: Strings<typeof en> = {
     button: 'Abrir equipo',
     footer: 'Recibes este correo porque invitaste a un menor a tu espacio de trabajo. ¿No has sido tú? Elimina al miembro y cambia tu contraseña.',
   },
+  workspaceUnused: {
+    subject: '{workspace} se eliminará el {date}',
+    lastSubject: 'Último aviso: {workspace} se eliminará el {date}',
+    preview: 'Inicia sesión antes del {date} para conservarlo.',
+    kicker: 'Espacio de trabajo sin uso',
+    lastKicker: 'Espacio de trabajo sin uso, último aviso',
+    heading: '{workspace} se eliminará el {date}',
+    body: 'Nadie ha usado {workspace} desde hace meses. Un espacio de trabajo Free que pasa un año sin uso se elimina, con todo el correo, los archivos y los demás datos que contiene. Esto no se puede deshacer.',
+    keep: '¿Quieres conservarlo? Inicia sesión una vez antes del {date}. No tienes que hacer nada más.',
+    button: 'Iniciar sesión y conservarlo',
+    footer: 'Recibes este correo porque eres miembro de {workspace}.',
+  },
   workspaceExport: {
     readySubject: 'Tu exportación de {workspace} está lista',
     failedSubject: 'No se ha podido hacer tu exportación de {workspace}',

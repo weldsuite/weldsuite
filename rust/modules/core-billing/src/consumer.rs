@@ -544,7 +544,7 @@ async fn leave(
     }
     let ending = engine::end_in(state, &conn, &workspace, now).await?;
     tx.commit().await?;
-    engine::after_end(state, &workspace, &ending).await;
+    engine::after_end(state, master, &workspace, &ending, now).await;
 
     for item in &owed {
         send_refund(state, &item.row.id).await;

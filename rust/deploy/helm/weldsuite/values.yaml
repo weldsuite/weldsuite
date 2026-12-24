@@ -555,6 +555,11 @@ config:
     # comma-separated list of meter keys (emails,sign_requests). Load the
     # plans' meters (scripts/pricing/2026-12-eu-meters.sql) first.
     metersEnforce: ""
+    # UNUSED_FREE_DELETION: warn the members of a private person's Free
+    # workspace that nobody has used for ten months, twice, and delete it after
+    # a year, in the workspace-deletion job. It deletes customer data for good:
+    # false only counts the ones that are due.
+    unusedFreeDeletion: false
     # STOREFRONT_FEE (ADR COM-015): WeldSuite's transaction fee on storefront
     # payments, the plan's storefrontFeeBasisPoints of the order excluding
     # VAT. shadow records on each paid payment what the fee would have been
