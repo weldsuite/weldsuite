@@ -8,6 +8,7 @@ use sea_orm::{
 };
 use serde_json::{Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
+use weldsuite_core_domain::plan_terms::{Audience, workspace_audience};
 use weldsuite_db::{PgPool, orm, utc_timestamp};
 use weldsuite_schema::master::enums::MembershipStatus;
 use weldsuite_schema::master::{user_workspaces, workspaces};
@@ -200,6 +201,13 @@ impl Workspace {
             && !self.is_partner()
     }
 
+    /// Whose plans it is offered: a private person's own, else its plan's
+    /// (`plan`), else business.
+    pub(crate) fn audience(&self, plan: Option<&crate::plans::Plan>) -> Audience {
+        let stated = self.is_personal().then_some(Audience::Personal);
+        workspace_audience(stated, plan.map(|plan| plan.terms().audience))
+    }
+
     /// A private person's workspace, a duo's or a family's.
     pub(crate) fn is_personal(&self) -> bool {
         self.audience.as_deref() == Some(PERSONAL_AUDIENCE)
@@ -222,11 +230,14 @@ impl Workspace {
         plan: Option<&crate::plans::Plan>,
         used_seats: i64,
     ) -> Value {
+        let terms = plan.map(crate::plans::Plan::terms).unwrap_or_default();
         json!({
             "id": self.id,
             "planId": plan.map(|p| p.id.clone()),
             "planName": plan.map_or("Free", |p| p.name.as_str()),
             "planSlug": plan.map_or("free", |p| p.slug.as_str()),
+            "flatPrice": terms.flat_price,
+            "priceIncludesVat": terms.price_includes_vat,
             "status": self.subscription_status.clone().unwrap_or_else(|| {
                 if self.is_active { "active" } else { "canceled" }.to_owned()
             }),
@@ -241,10 +252,10 @@ impl Workspace {
             "paidPlanRequired": self.paid_plan_required,
             "trialExpiredAt": self.trial_expired_at,
             "scheduledDeletionAt": self.scheduled_deletion_at,
-            // Waiting for its trial, a workspace shows the trial screen, not
-            // the lock screen, though its deletion is scheduled already.
             // `personal` for private people, null for work.
             "audience": self.audience,
+            // Waiting for its trial, a workspace shows the trial screen, not
+            // the lock screen, though its deletion is scheduled already.
             "isLocked": self.scheduled_deletion_at.is_some() && !self.trial_available(),
             "trialAvailable": self.trial_available(),
             "trialEndsAt": self.period_end.as_ref().filter(|_| self.is_trialing()),

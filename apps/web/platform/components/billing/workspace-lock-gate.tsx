@@ -19,7 +19,7 @@
  *
  * Owners/admins get a primary CTA that starts the exact same Stripe Checkout
  * flow as the Plans settings page (`billing-settings-section.tsx`):
- * `POST /billing/checkout` with the Business plan's id, then redirect to the
+ * `POST /billing/checkout` with the plan `lockoutPlan` picks (Business where it is offered), then redirect to the
  * returned `url`. Regular members see a message to ask an owner/admin.
  */
 
@@ -45,11 +45,9 @@ import { BillingDetailsDialog } from '@/app/settings/billing/billing-details-dia
 import { billingDetailsFromSettings, type WorkspaceBillingSettings } from '@/app/settings/billing/billing-details';
 import type { BillingSubscriptionResponse } from '@/lib/api/domains/billing';
 import { StartTrialGate } from './start-trial-gate';
-import { resolveTrialGateView } from './trial-gate';
+import { billedSeats } from '@/components/settings/plan-pricing';
+import { lockoutPlan, resolveTrialGateView } from './trial-gate';
 import { useTrialReturn } from './use-trial-return';
-
-/** Plan the lockout checkout offers — mirrors the Business-plan checkout CTA on the Plans page. */
-const LOCKOUT_TARGET_PLAN_SLUG = 'business';
 
 interface LockoutCopy {
   deletionWarningWithDays: string;
@@ -140,7 +138,7 @@ export function WorkspaceLockGate({ children }: Readonly<WorkspaceLockGateProps>
   );
 }
 
-/** The post-trial paywall: pay (Business, through Mollie) or the workspace is deleted. */
+/** The post-trial paywall: pay (through Mollie) or the workspace is deleted. */
 function LockedWorkspace({
   subscription,
   workspaceName,
@@ -157,9 +155,10 @@ function LockedWorkspace({
   );
   const detailsGate = useBillingDetailsGate(t.settings.billing.mollie.billingDetailsRequired);
 
+  const usedSeats = Math.max(subscription?.usedSeats ?? 1, 1);
   const targetPlan = useMemo(
-    () => plansData?.plans.find((plan) => plan.slug === LOCKOUT_TARGET_PLAN_SLUG) ?? null,
-    [plansData],
+    () => lockoutPlan(plansData?.plans, subscription?.planId, usedSeats),
+    [plansData, subscription?.planId, usedSeats],
   );
 
   const scheduledDeletionAt = subscription?.scheduledDeletionAt;
@@ -176,10 +175,9 @@ function LockedWorkspace({
       return;
     }
     try {
-      const seats = Math.max(subscription?.usedSeats ?? 1, 1);
       const result = await changePlanMutation.mutateAsync({
         planId: targetPlan.id,
-        seats,
+        seats: billedSeats(targetPlan, usedSeats),
         cycle: 'monthly',
       });
       if (result?.url) {

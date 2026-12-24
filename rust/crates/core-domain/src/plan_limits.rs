@@ -8,8 +8,10 @@ use sea_orm::prelude::BigDecimal;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, FromQueryResult, QueryFilter, QuerySelect, Select};
 use serde_json::Value;
 use time::{Date, Month, OffsetDateTime, Time};
-use weldsuite_db::{PgPool, orm, plan_is_personal};
+use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::master::{plans, workspaces};
+
+use crate::plan_terms::{Audience, PlanTerms, workspace_audience};
 
 /// `plans.slug` of the free plan of private people. A row of its own, so that
 /// Free for work keeps its own allowances.
@@ -140,9 +142,9 @@ pub async fn load_workspace_plan(
     Ok(fallback.map_or_else(WorkspacePlan::none, to_plan))
 }
 
-/// Whether a workspace (`workspaces.id`) is one of private people: its plan
-/// says so ([`plan_is_personal`]), or it has none yet and signed up for
-/// private use (`workspaces.audience`). Any other workspace is for work.
+/// Whether a workspace (`workspaces.id`) is one of private people: it signed
+/// up for private use, or its plan is for private people
+/// ([`workspace_audience`]). Any other workspace is for work.
 pub async fn is_private_workspace(master: &PgPool, workspace_id: &str) -> Result<bool, DbErr> {
     let db = orm(master);
     let row: Option<(Option<String>, Option<String>)> = workspaces::Entity::find()
@@ -152,20 +154,24 @@ pub async fn is_private_workspace(master: &PgPool, workspace_id: &str) -> Result
         .into_tuple()
         .one(&db)
         .await?;
-    let Some((plan_id, audience)) = row else {
+    let Some((plan_id, stated)) = row else {
         return Ok(false);
     };
-    if let Some(plan_id) = plan_id {
-        let own = plan_rows()
-            .filter(plans::Column::Id.eq(plan_id))
-            .into_model::<PlanRow>()
-            .one(&db)
-            .await?;
-        if let Some(own) = own {
-            return Ok(plan_is_personal(own.features.as_ref()));
+    let plan = match plan_id {
+        Some(plan_id) => {
+            plan_rows()
+                .filter(plans::Column::Id.eq(plan_id))
+                .into_model::<PlanRow>()
+                .one(&db)
+                .await?
         }
-    }
-    Ok(audience.as_deref() == Some("personal"))
+        None => None,
+    };
+    let audience = workspace_audience(
+        stated.as_deref().and_then(Audience::parse),
+        plan.map(|plan| PlanTerms::from_features(plan.features.as_ref()).audience),
+    );
+    Ok(audience == Audience::Personal)
 }
 
 /// `planLimit(table, plan)`: a slug in the table wins; a plan the table does

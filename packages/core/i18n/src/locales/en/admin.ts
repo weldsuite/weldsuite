@@ -2063,6 +2063,8 @@ export const admin = {
       seats: 'Seats',
       seatsHint: 'At least {min}, one for each member.',
       seatsHintMax: 'From {min}, one for each member, to {max}, the most this plan allows.',
+      flatPrice: 'One price for the whole workspace: only one seat is billed.',
+      priceIncludesVat: 'The price includes VAT.',
       price: 'Price per seat per {interval} (EUR, excl. VAT)',
       onRequest: 'This plan has no list price.',
       listPrice: 'List price: {amount}.',

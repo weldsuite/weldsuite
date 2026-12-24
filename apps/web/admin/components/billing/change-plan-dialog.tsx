@@ -322,7 +322,12 @@ function PriceField({
           </Button>
         )}
       </div>
-      {total !== null && (
+      {(state.plan?.flatPrice || state.plan?.priceIncludesVat) && (
+        <p className="text-xs text-muted-foreground">
+          {[state.plan.flatPrice && d.flatPrice, state.plan.priceIncludesVat && d.priceIncludesVat].filter(Boolean).join(' ')}
+        </p>
+      )}
+      {total !== null && !state.plan?.flatPrice && !state.plan?.priceIncludesVat && (
         <p className="text-xs text-muted-foreground">
           {fill(c.seatPriceDialog.total, {
             seats: seats ?? 0,

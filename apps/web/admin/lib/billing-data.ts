@@ -97,6 +97,7 @@ export async function getMollieBillingAccount(workspaceId: string): Promise<Moll
 }
 
 function toPlanOption(p: typeof plans.$inferSelect): PlanOption {
+  const features = (p.features ?? {}) as Record<string, unknown>;
   return {
     id: p.id,
     name: p.name,
@@ -106,6 +107,8 @@ function toPlanOption(p: typeof plans.$inferSelect): PlanOption {
     currency: p.currency,
     maxUsers: p.maxUsers,
     isActive: p.isActive,
+    flatPrice: features.flatPrice === true,
+    priceIncludesVat: features.priceIncludesVat === true,
   };
 }
 

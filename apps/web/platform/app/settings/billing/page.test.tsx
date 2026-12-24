@@ -317,6 +317,14 @@ describe('BillingSettingsPage seats', () => {
     expect(await screen.findByRole('button', { name: 'sweep.settings.billing.manageSeatsButton' })).toBeInTheDocument();
   });
 
+  it('offers no seats on a flat price', async () => {
+    mocks.subscription.mockReturnValue({ ...PAID, planName: 'Family', flatPrice: true, purchasedSeats: 1, usedSeats: 4 });
+    renderPage();
+    expect(await screen.findByRole('button', { name: en.settings.actions.upgrade })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'sweep.settings.billing.manageSeatsButton' })).not.toBeInTheDocument();
+    expect(screen.queryByText('4 / 1')).not.toBeInTheDocument();
+  });
+
   it('offers an upgrade on Mollie when no paid period runs (a comp, a trial, a grace period)', async () => {
     const { pricePerCycle: _price, ...comp } = PAID;
     mocks.subscription.mockReturnValue(comp);
