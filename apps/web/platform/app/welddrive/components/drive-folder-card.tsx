@@ -12,7 +12,9 @@ interface DriveFolderCardProps {
   onPress: (e: React.MouseEvent) => void;
   /** Space on the focused card. */
   onSelect: (e: React.KeyboardEvent) => void;
-  /** A double-click, or Enter on the focused card. */
+  /** A double-click. */
+  onDoublePress: () => void;
+  /** Enter on the focused card. */
   onOpen: () => void;
   /** Holding a finger on the card (`useTouchItems`). */
   touch?: React.DOMAttributes<HTMLElement>;
@@ -23,7 +25,7 @@ interface DriveFolderCardProps {
   note?: React.ReactNode;
 }
 
-export function DriveFolderCard({ folder, isSelected, onPress, onSelect, onOpen, touch, onContextMenu, menu, note }: Readonly<DriveFolderCardProps>) {
+export function DriveFolderCard({ folder, isSelected, onPress, onSelect, onDoublePress, onOpen, touch, onContextMenu, menu, note }: Readonly<DriveFolderCardProps>) {
   const { t } = useI18n();
   return (
     // A div acting as a button, not a <button>: the ⋮ menu inside it is a button of its own.
@@ -38,7 +40,7 @@ export function DriveFolderCard({ folder, isSelected, onPress, onSelect, onOpen,
         if (e.currentTarget.contains(e.target as Node)) onPress(e);
       }}
       onDoubleClick={(e) => {
-        if (e.currentTarget.contains(e.target as Node)) onOpen();
+        if (e.currentTarget.contains(e.target as Node)) onDoublePress();
       }}
       onContextMenu={onContextMenu}
       onKeyDown={(e) => onCardKeyDown(e, { select: onSelect, open: onOpen })}

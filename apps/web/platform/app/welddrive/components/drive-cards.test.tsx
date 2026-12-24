@@ -17,36 +17,39 @@ describe('DriveFileCard', () => {
   const setup = () => {
     const onPress = vi.fn();
     const onSelect = vi.fn();
+    const onDoublePress = vi.fn();
     const onOpen = vi.fn();
-    render(<DriveFileCard file={file} onPress={onPress} onSelect={onSelect} onOpen={onOpen} menu={null} />);
-    return { onPress, onSelect, onOpen, card: screen.getByRole('button', { name: 'Offer.pdf' }) };
+    render(<DriveFileCard file={file} onPress={onPress} onSelect={onSelect} onDoublePress={onDoublePress} onOpen={onOpen} menu={null} />);
+    return { onPress, onSelect, onDoublePress, onOpen, card: screen.getByRole('button', { name: 'Offer.pdf' }) };
   };
 
   it('is pressed with a click, selected with Space, opened with a double-click or Enter', () => {
-    const { onPress, onSelect, onOpen, card } = setup();
+    const { onPress, onSelect, onDoublePress, onOpen, card } = setup();
     fireEvent.click(card);
     expect(onPress).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(card, { key: ' ' });
     expect(onSelect).toHaveBeenCalledTimes(1);
-    expect(onOpen).not.toHaveBeenCalled();
     fireEvent.doubleClick(card);
+    expect(onDoublePress).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
     fireEvent.keyDown(card, { key: 'Enter' });
-    expect(onOpen).toHaveBeenCalledTimes(2);
+    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
   it('leaves the card alone when its menu button is used', () => {
-    const { onPress, onOpen } = setup();
+    const { onPress, onDoublePress, onOpen } = setup();
     const menu = screen.getByRole('button', { name: 'Open menu' });
     fireEvent.click(menu);
     fireEvent.keyDown(menu, { key: 'Enter' });
     fireEvent.doubleClick(menu);
     expect(onPress).not.toHaveBeenCalled();
+    expect(onDoublePress).not.toHaveBeenCalled();
     expect(onOpen).not.toHaveBeenCalled();
   });
 
   it('shows the icon for a picture the browser cannot show', () => {
     const photo = { ...file, name: 'IMG_2041.heic', fileType: 'image', url: 'https://files.example/f1' } as UnifiedFile;
-    const { container } = render(<DriveFileCard file={photo} onPress={vi.fn()} onSelect={vi.fn()} onOpen={vi.fn()} menu={null} />);
+    const { container } = render(<DriveFileCard file={photo} onPress={vi.fn()} onSelect={vi.fn()} onDoublePress={vi.fn()} onOpen={vi.fn()} menu={null} />);
     fireEvent.error(container.querySelector('img')!);
     expect(container.querySelector('img')).toBeNull();
   });

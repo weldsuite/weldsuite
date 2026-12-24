@@ -233,6 +233,19 @@ describe('a finger on the list', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it.each(['list', 'grid'])('takes two quick taps in the %s as two taps, not as a double-click', async (viewMode) => {
+    window.localStorage.setItem('welddrive:view', viewMode);
+    show();
+    const item = (name: string) => screen.findByRole('button', { name });
+    hold(await item('Offer.pdf'));
+    const plan = await item('Plan.png');
+    tap(plan);
+    tap(plan);
+    fireEvent.doubleClick(plan);
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('selects nothing while it scrolls', async () => {
     show();
     const offer = await row('Offer.pdf');

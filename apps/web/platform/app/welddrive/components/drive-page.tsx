@@ -1440,6 +1440,11 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     else handleItemOpen(item);
   };
 
+  // Two quick taps are two taps, each handled above; the browser reports a double-click for them as well.
+  const handleItemDoublePress = (item: DriveItem) => {
+    if (!isTouchRef.current) handleItemOpen(item);
+  };
+
   const itemMenu = (item: DriveItem) => (
     <DriveRowMenuContent item={item} isTrashView={isTrashView} actions={rowMenuActions} />
   );
@@ -1450,6 +1455,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
       isSelected: selectedIds.has(item.id),
       onPress: (e: React.MouseEvent) => handleItemPress(item, e),
       onSelect: (e: React.KeyboardEvent) => handleItemClick(item, e),
+      onDoublePress: () => handleItemDoublePress(item),
       onOpen: () => handleItemOpen(item),
       touch: touchProps(() => toggleSelected(item)),
       onContextMenu: (e: React.MouseEvent) => handleRowContextMenu(item, e),
@@ -1511,8 +1517,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
           handleItemPress(item, e);
         }}
         onDoubleClick={(e) => {
-          // Two quick taps are two taps: the first one already opened it.
-          if (!isTouchRef.current && e.currentTarget.contains(e.target as Node)) handleItemOpen(item);
+          if (e.currentTarget.contains(e.target as Node)) handleItemDoublePress(item);
         }}
         onContextMenu={(e) => handleRowContextMenu(item, e)}
         draggable={!isTrashView && !!item._file && canChangeDriveFile(item._file)}

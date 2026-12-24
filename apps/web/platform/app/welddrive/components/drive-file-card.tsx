@@ -182,7 +182,9 @@ interface DriveFileCardProps {
   onPress: (e: React.MouseEvent) => void;
   /** Space on the focused card. */
   onSelect: (e: React.KeyboardEvent) => void;
-  /** A double-click, or Enter on the focused card. */
+  /** A double-click. */
+  onDoublePress: () => void;
+  /** Enter on the focused card. */
   onOpen: () => void;
   /** Holding a finger on the card (`useTouchItems`). */
   touch?: React.DOMAttributes<HTMLElement>;
@@ -290,7 +292,7 @@ export function DriveRestrictedIcon() {
   );
 }
 
-export function DriveFileCard({ file, isSelected, onPress, onSelect, onOpen, touch, onContextMenu, menu, note }: Readonly<DriveFileCardProps>) {
+export function DriveFileCard({ file, isSelected, onPress, onSelect, onDoublePress, onOpen, touch, onContextMenu, menu, note }: Readonly<DriveFileCardProps>) {
   const typeConfig = fileTypeIcons[file.fileType] || fileTypeIcons.file;
   const Icon = typeConfig.icon;
   // The address of a picture this browser can't show (a HEIC photo): the card falls back to the icon.
@@ -311,7 +313,7 @@ export function DriveFileCard({ file, isSelected, onPress, onSelect, onOpen, tou
         if (e.currentTarget.contains(e.target as Node)) onPress(e);
       }}
       onDoubleClick={(e) => {
-        if (e.currentTarget.contains(e.target as Node)) onOpen();
+        if (e.currentTarget.contains(e.target as Node)) onDoublePress();
       }}
       onContextMenu={onContextMenu}
       onKeyDown={(e) => onCardKeyDown(e, { select: onSelect, open: onOpen })}
