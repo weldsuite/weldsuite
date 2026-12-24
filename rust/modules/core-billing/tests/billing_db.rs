@@ -3037,7 +3037,7 @@ async fn private_people_pay_the_domain_prices_they_were_shown() {
     let issuer = Arc::new(CountingIssuer::default());
     let inboxes = Arc::new(FakeInboxes::default());
     let mailer = Arc::new(RecordingMailer::default());
-    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    let mut state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
     exec(
         &master,
         "update workspaces set plan_id = $2 where id = $1",
@@ -3052,7 +3052,8 @@ async fn private_people_pay_the_domain_prices_they_were_shown() {
     set_features(&master, Some(&json!({ "audience": "business" }))).await;
     assert_eq!(shown(&state, &nets).await, None);
 
-    // Private people in the Netherlands, then in Germany: 21% and 19%.
+    // Private people in the Netherlands, then in Germany: 21%, and 19% once
+    // the seller is registered for the One-Stop Shop.
     set_features(&master, Some(&json!({ "audience": "personal" }))).await;
     assert_eq!(shown(&state, &nets).await, Some(vec![303, 1331, 1]));
     assert_eq!(
@@ -3060,6 +3061,10 @@ async fn private_people_pay_the_domain_prices_they_were_shown() {
         "16.35"
     );
     exec(&tenant, "update workspace_settings set country = 'DE'", &[]).await;
+    assert_eq!(shown(&state, &nets).await, Some(vec![303, 1331, 1]));
+    let mut settings = (*state.settings).clone();
+    settings.seller.oss_registered = true;
+    state.settings = Arc::new(settings);
     assert_eq!(shown(&state, &nets).await, Some(vec![298, 1309, 1]));
     assert_eq!(
         domains_charged(&state, &mollie, "dcode", &nets).await,

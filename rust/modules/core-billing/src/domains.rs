@@ -235,13 +235,17 @@ pub async fn consumer_domain_prices(
         .as_ref()
         .ok_or_else(|| failed("no tenant databases".to_owned()))?;
     let tenant = tenants(workspace.id.clone()).await.map_err(failed)?;
-    let seller = &state.settings.seller_country;
+    let seller = &state.settings.seller;
     let vat = if let Ok(details) = buyer::load(&tenant, &workspace.name).await? {
         let http = http_of(state, http)?;
         buyer::vat_for(Some(&http), seller, &details).await
     } else {
         let country = buyer::saved_country(&tenant).await?;
-        decide(seller, country.as_deref().unwrap_or(seller), VatCheck::None)
+        decide(
+            seller,
+            country.as_deref().unwrap_or(&seller.country),
+            VatCheck::None,
+        )
     };
     Ok(Some(
         nets.iter()
