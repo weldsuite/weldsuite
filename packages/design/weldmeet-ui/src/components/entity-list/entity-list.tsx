@@ -335,6 +335,8 @@ export function EntityList<T extends { id: string }>({
     setActiveFilters([]);
   };
 
+  const hasColumnHeadings = !!(headerColumns || columns);
+
   // Render group header
   const renderGroupHeader = (
     label: string,
@@ -343,7 +345,14 @@ export function EntityList<T extends { id: string }>({
     leadingContent?: React.ReactNode,
     fold?: { collapsed: boolean; onToggle: () => void },
   ) => (
-    <div className="relative flex items-center gap-2 px-3 md:px-4 h-8 bg-background border-b border-border/70 sticky z-[9]" style={{ top: 35 + stickyOffset }}>
+    <div
+      className={cn(
+        'flex items-center gap-2 px-3 md:px-4 h-8 bg-background border-b border-border/70 sticky top-(--list-top) z-[9]',
+        // Under the column headings, which phones and lists without columns don't have.
+        hasColumnHeadings && 'md:top-[calc(35px+var(--list-top))]',
+      )}
+      style={{ '--list-top': `${stickyOffset}px` } as React.CSSProperties}
+    >
       <div className="absolute inset-0 bg-muted/50 pointer-events-none" />
       {leadingContent && <div className="relative flex items-center">{leadingContent}</div>}
       {fold ? (
@@ -565,7 +574,7 @@ export function EntityList<T extends { id: string }>({
 
       <ListFrame className={listClassName}>
         {/* Table Header - hidden on mobile */}
-        {(headerColumns || columns) && (
+        {hasColumnHeadings && (
           <div className={cn("hidden md:flex items-center px-4 h-[35px] border-b border-border/70 sticky bg-background z-10", columnGap ?? 'gap-4')} style={{ top: stickyOffset }}>
             {(headerColumns || columns || []).map((column) => {
               const isSortable = 'sortable' in column && column.sortable && onSort;

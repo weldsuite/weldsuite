@@ -120,7 +120,7 @@ function RoleSelect({ role, name, isSelf, editable, large, disabled, onRoleChang
           <SelectItem value={role}>{t.welddrive.share.roles[role]}</SelectItem>
         )}
         <SelectSeparator />
-        <SelectItem value={REMOVE} className="text-red-600 focus:text-red-600">
+        <SelectItem value={REMOVE} className="text-destructive focus:text-destructive">
           {isSelf ? t.welddrive.share.leave : t.welddrive.share.removeAccess}
         </SelectItem>
       </SelectContent>

@@ -29,9 +29,10 @@ export function MiniCalendar({ selectedDate: externalSelectedDate, onDateSelect 
   const today = new Date();
   const [viewMonth, setViewMonth] = useState(today.getMonth());
   const [viewYear, setViewYear] = useState(today.getFullYear());
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(externalSelectedDate);
+  // The calendar opens on today.
+  const [selectedDate, setSelectedDate] = useState<Date>(externalSelectedDate ?? today);
 
-  // Listen for main calendar navigation
+  // Follows the main calendar: a date picked elsewhere, or its toolbar's arrows and Today.
   useEffect(() => {
     const handler = (e: Event) => {
       const date = new Date((e as CustomEvent).detail.date);
@@ -40,18 +41,11 @@ export function MiniCalendar({ selectedDate: externalSelectedDate, onDateSelect 
       setViewYear(date.getFullYear());
     };
     window.addEventListener('weldcalendar:navigate-to-date', handler);
-    return () => window.removeEventListener('weldcalendar:navigate-to-date', handler);
-  }, []);
-
-  // Listen for main view date changes (when user navigates via toolbar)
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const date = new Date((e as CustomEvent).detail.date);
-      setViewMonth(date.getMonth());
-      setViewYear(date.getFullYear());
-    };
     window.addEventListener('weldcalendar:view-date-changed', handler);
-    return () => window.removeEventListener('weldcalendar:view-date-changed', handler);
+    return () => {
+      window.removeEventListener('weldcalendar:navigate-to-date', handler);
+      window.removeEventListener('weldcalendar:view-date-changed', handler);
+    };
   }, []);
 
   const monthLabel = new Date(viewYear, viewMonth).toLocaleString(getIntlLocale(getLocale()), { month: 'long', year: 'numeric' });
@@ -88,7 +82,7 @@ export function MiniCalendar({ selectedDate: externalSelectedDate, onDateSelect 
     date.getFullYear() === today.getFullYear();
 
   const isSelected = (date: Date) =>
-    date.getDate() === selectedDate?.getDate() &&
+    date.getDate() === selectedDate.getDate() &&
     date.getMonth() === selectedDate.getMonth() &&
     date.getFullYear() === selectedDate.getFullYear();
 
@@ -126,43 +120,50 @@ export function MiniCalendar({ selectedDate: externalSelectedDate, onDateSelect 
         ))}
       </div>
 
-      {/* Calendar grid — same date-cell pattern as YearMonth in calendar-view.tsx:
-          outer button is the click/hover hit area, inner span is the visual badge
-          (w-7 h-7, leading-7, tabular-nums, rounded-[9px]). Today gets the filled
-          foreground/background pill; non-today in-month rows show the hover ring;
-          selected day uses bg-accent so it doesn't compete with today. */}
-      <div className="grid grid-cols-7 gap-0">
-        {weeks.flat().map((date) => {
-          const current = isCurrentMonth(date);
-          const todayDate = isToday(date);
-          const selected = isSelected(date);
+      {/* One row per week. The selected day is a filled square, in a band over its whole week. */}
+      <div>
+        {weeks.map((week) => {
+          const selectedWeek = week.some(isSelected);
 
           return (
-            <Button
-              key={date.getTime()}
-              variant="ghost"
-              onClick={() => handleDateClick(date)}
-              className={cn(
-                // No padding and no hover fill of its own: the button's default 14px
-                // side padding squeezed the badge out of square, and only the badge
-                // shows the hover.
-                'relative text-[12px] font-medium h-8 w-full p-0 flex items-center justify-center transition-colors hover:bg-transparent dark:hover:bg-transparent',
-                !current && 'text-muted-foreground/50',
-                current && !todayDate && !selected && 'text-foreground',
-              )}
+            <div
+              key={week[0]?.getTime()}
+              className={cn('grid grid-cols-7 rounded-md', selectedWeek && 'bg-black/[0.05] dark:bg-white/[0.06]')}
             >
-              <span
-                className={cn(
-                  'inline-block text-center tabular-nums rounded-[9px] transition-colors',
-                  'size-7 shrink-0 leading-7',
-                  todayDate && 'text-[#2563eb] font-semibold',
-                  selected && !todayDate && 'bg-zinc-200/70 dark:bg-zinc-700/70 text-foreground font-semibold',
-                  !todayDate && !selected && current && 'hover:bg-black/[0.05] dark:hover:bg-black/20',
-                )}
-              >
-                {date.getDate()}
-              </span>
-            </Button>
+              {week.map((date) => {
+                const current = isCurrentMonth(date);
+                const todayDate = isToday(date);
+                const selected = isSelected(date);
+
+                return (
+                  <Button
+                    key={date.getTime()}
+                    variant="ghost"
+                    aria-pressed={selected}
+                    aria-current={todayDate ? 'date' : undefined}
+                    onClick={() => handleDateClick(date)}
+                    className={cn(
+                      // No padding and no hover fill of its own: the button's default 14px
+                      // side padding squeezed the badge out of square, and only the badge
+                      // shows the hover.
+                      'relative text-[12px] font-medium h-8 w-full p-0 flex items-center justify-center transition-colors hover:bg-transparent dark:hover:bg-transparent',
+                      current ? 'text-foreground' : 'text-muted-foreground/50',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'inline-block size-8 shrink-0 rounded-[4px] text-center leading-8 tabular-nums transition-colors',
+                        todayDate && !selected && 'text-[#2563eb] font-semibold',
+                        selected && 'bg-blue-400 text-zinc-950 font-semibold',
+                        !selected && current && 'hover:bg-black/[0.05] dark:hover:bg-white/[0.06]',
+                      )}
+                    >
+                      {date.getDate()}
+                    </span>
+                  </Button>
+                );
+              })}
+            </div>
           );
         })}
       </div>

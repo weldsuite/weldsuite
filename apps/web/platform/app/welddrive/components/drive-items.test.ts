@@ -3,10 +3,13 @@ import type { ActiveFilter } from '@/components/entity-list';
 import type { DriveFolder, UnifiedFile } from '@/lib/api/domains/welddrive';
 import {
   buildDriveTree,
+  canAddTo,
   canChangeDriveFile,
   driveLevel,
   filterDriveItems,
+  newFolderParentId,
   opensInPreview,
+  parentFolderId,
   sortDriveItems,
   toDriveItems,
 } from './drive-items';
@@ -167,5 +170,22 @@ describe('what a file allows', () => {
     expect(opensInPreview(file('1', 'a', { isWeldDoc: true }))).toBe(false);
     expect(opensInPreview(file('1', 'a', { navigateTo: '/weldflow/project/p' }))).toBe(false);
     expect(opensInPreview(file('1', 'a.docx', { fileType: 'document' }))).toBe(false);
+  });
+});
+
+describe('the open folder', () => {
+  const finance = { ...folder('a', 'Finance'), accessRole: 'viewer' } as DriveFolder;
+  const invoices = { ...folder('a1', 'Invoices', 'a'), accessRole: 'editor' } as DriveFolder;
+
+  it('takes files and folders unless it is only shared to look at', () => {
+    expect([undefined, finance, invoices].map(canAddTo)).toEqual([true, false, true]);
+    expect(newFolderParentId('a1', invoices)).toBe('a1');
+    expect(newFolderParentId('a', finance)).toBeNull();
+  });
+
+  it('goes back to the folder around it, or to My Drive when that is not listed', () => {
+    expect(parentFolderId(invoices, [finance, invoices])).toBe('a');
+    expect(parentFolderId(invoices, [invoices])).toBeNull();
+    expect(parentFolderId(finance, [finance, invoices])).toBeNull();
   });
 });

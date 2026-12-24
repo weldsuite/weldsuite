@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Image,
   FileVideo,
@@ -177,10 +178,16 @@ export async function downloadFile(
 interface DriveFileCardProps {
   file: UnifiedFile;
   isSelected?: boolean;
-  /** A click, or Space on the focused card. */
-  onSelect: (e: React.MouseEvent | React.KeyboardEvent) => void;
-  /** A double-click, or Enter on the focused card. */
+  /** A click or a tap. */
+  onPress: (e: React.MouseEvent) => void;
+  /** Space on the focused card. */
+  onSelect: (e: React.KeyboardEvent) => void;
+  /** A double-click. */
+  onDoublePress: () => void;
+  /** Enter on the focused card. */
   onOpen: () => void;
+  /** Holding a finger on the card (`useTouchItems`). */
+  touch?: React.DOMAttributes<HTMLElement>;
   onContextMenu?: (e: React.MouseEvent) => void;
   /** The content of the card's ⋮ menu, the same one the list row has. */
   menu: React.ReactNode;
@@ -285,10 +292,13 @@ export function DriveRestrictedIcon() {
   );
 }
 
-export function DriveFileCard({ file, isSelected, onSelect, onOpen, onContextMenu, menu, note }: Readonly<DriveFileCardProps>) {
+export function DriveFileCard({ file, isSelected, onPress, onSelect, onDoublePress, onOpen, touch, onContextMenu, menu, note }: Readonly<DriveFileCardProps>) {
   const typeConfig = fileTypeIcons[file.fileType] || fileTypeIcons.file;
   const Icon = typeConfig.icon;
-  const imageUrl = file.fileType === 'image' ? (file.url || file.thumbnailUrl) : null;
+  // The address of a picture this browser can't show (a HEIC photo): the card falls back to the icon.
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
+  const ownUrl = file.fileType === 'image' ? (file.url || file.thumbnailUrl) : null;
+  const imageUrl = ownUrl === brokenUrl ? null : ownUrl;
 
   return (
     // A div acting as a button, not a <button>: the ⋮ menu inside it is a button of its own.
@@ -297,12 +307,13 @@ export function DriveFileCard({ file, isSelected, onSelect, onOpen, onContextMen
       tabIndex={0}
       aria-label={file.name}
       aria-pressed={!!isSelected}
+      {...touch}
       onClick={(e) => {
         // Menu content is portaled but still bubbles through the React tree: ignore it.
-        if (e.currentTarget.contains(e.target as Node)) onSelect(e);
+        if (e.currentTarget.contains(e.target as Node)) onPress(e);
       }}
       onDoubleClick={(e) => {
-        if (e.currentTarget.contains(e.target as Node)) onOpen();
+        if (e.currentTarget.contains(e.target as Node)) onDoublePress();
       }}
       onContextMenu={onContextMenu}
       onKeyDown={(e) => onCardKeyDown(e, { select: onSelect, open: onOpen })}
@@ -320,6 +331,7 @@ export function DriveFileCard({ file, isSelected, onSelect, onOpen, onContextMen
             src={imageUrl}
             alt=""
             draggable={false}
+            onError={() => setBrokenUrl(imageUrl)}
             className="w-full h-full object-cover object-top rounded-[6px]"
           />
         ) : (

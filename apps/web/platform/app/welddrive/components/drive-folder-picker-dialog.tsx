@@ -7,6 +7,7 @@
 import { useMemo, useState } from 'react';
 import { Folder, FolderOpen, Loader2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { useAllDriveFolders } from '@/hooks/queries/use-drive-queries';
 import type { DriveFolder } from '@/lib/api/domains/welddrive';
@@ -72,7 +73,7 @@ export function DriveFolderPickerDialog({
               {tp.loading}
             </p>
           )}
-          {query.isError && <p className="px-3 py-6 text-center text-sm text-destructive">{tp.loadFailed}</p>}
+          {query.isError && <ErrorState message={tp.loadFailed} onRetry={() => void query.refetch()} className="border-0" />}
           {!query.isLoading && !query.isError && options.length === 0 && (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">{tp.empty}</p>
           )}

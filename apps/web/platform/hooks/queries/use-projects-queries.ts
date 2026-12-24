@@ -14,6 +14,7 @@ import type {
 } from '@/app/weldflow/lib/api-client';
 import type { AnalyticsReport as AnalyticsReportSummary } from '@/app/weldflow/analytics/_components/analytics-list-client';
 import type { AnalyticsReport, AnalyticsChart } from '@/app/weldflow/analytics/[id]/_components/report-view-client';
+import type { StoredChartLayout } from '@/app/weldflow/analytics/lib/chart-layout';
 import type { Projects } from '@/lib/api/types/apps/projects.types';
 import type { ProjectGoals } from '@/lib/api/domains/weldflow';
 import { asText } from '@weldsuite/text';
@@ -449,6 +450,51 @@ export function useDeleteProjectAnalyticsReport() {
     },
   });
 }
+/** Saves where a report's charts sit. Resolves once the saved positions are back in the cache. */
+export function useUpdateProjectAnalyticsChartLayouts() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ reportId, layouts }: { reportId: string; layouts: { chartId: string; layout: StoredChartLayout }[] }) => {
+      const client = await getClient();
+      return client.patch<{ data: { updated: number } }>(`/project-analytics/reports/${reportId}/charts/layouts`, { layouts });
+    },
+    onSuccess: (_data, { reportId }) =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: projectKeys.analyticsCharts(reportId), exact: true }),
+        qc.invalidateQueries({ queryKey: projectKeys.analyticsReport(reportId), exact: true }),
+      ]),
+  });
+}
+
+/** Copies a chart within its report. Resolves with the copy's id, before the report has refetched. */
+export function useDuplicateProjectAnalyticsChart() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ reportId, chartId }: { reportId: string; chartId: string }) => {
+      const client = await getClient();
+      return client.post<{ data: { id: string } }>(`/project-analytics/reports/${reportId}/charts/${chartId}/duplicate`, {});
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: projectKeys.analyticsReports() });
+    },
+  });
+}
+
+export function useDeleteProjectAnalyticsChart() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ reportId, chartId }: { reportId: string; chartId: string }) => {
+      const client = await getClient();
+      await client.delete(`/project-analytics/reports/${reportId}/charts/${chartId}`);
+    },
+    // The chart is gone from the page by the time this resolves.
+    onSuccess: () => qc.invalidateQueries({ queryKey: projectKeys.analyticsReports() }),
+  });
+}
+
 export function useCreateProjectAnalyticsChart() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();
