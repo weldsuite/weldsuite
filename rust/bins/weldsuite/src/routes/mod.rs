@@ -211,9 +211,9 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
                 state: mail_state(state),
                 tenants: mail_tenants(state),
             });
-        router.merge(weldsuite_mail::router(
-            mail_state(state),
-            &state.permissions,
+        router.merge(with_file_links(
+            state,
+            weldsuite_mail::router(mail_state(state), &state.permissions),
         ))
     } else {
         router
@@ -348,9 +348,12 @@ pub(crate) fn record_chat_binding(state: &AppState) -> Option<weldsuite_crm::Ser
     if !mounts("chat") {
         return None;
     }
-    let chats: Router = Router::new().nest(
-        "/api/chat-entity-channels",
-        weldsuite_chat::record_chats(chat_state(state), &state.permissions),
+    let chats: Router = with_file_links(
+        state,
+        Router::new().nest(
+            "/api/chat-entity-channels",
+            weldsuite_chat::record_chats(chat_state(state), &state.permissions),
+        ),
     );
     Some(Arc::new(move |request| {
         use tower::ServiceExt;
@@ -2253,7 +2256,10 @@ fn core_files(router: Router<AppState>, state: &AppState) -> Router<AppState> {
         )
         .nest(
             "/drive",
-            weldsuite_core_files::drive_router(files.clone(), gate),
+            with_file_links(
+                state,
+                weldsuite_core_files::drive_router(files.clone(), gate),
+            ),
         )
         .nest("/search", weldsuite_core_files::search_router(files, gate))
 }
@@ -2424,11 +2430,42 @@ fn sign_in_public(state: &AppState) -> Router<AppState> {
     }
 }
 
+/// Signs the links to chat files and inline mail images in an answer, for
+/// clients that load them without a credential
+/// (`weldsuite_core_files::sign_file_links`).
+fn file_link_signer(
+    state: &AppState,
+    native_apps_only: bool,
+) -> weldsuite_core_files::FileLinkSigner {
+    weldsuite_core_files::FileLinkSigner {
+        signing_key: state.storage_signing_key.clone(),
+        public_files_url: state.files_public_url.clone(),
+        native_apps_only,
+    }
+}
+
+/// `router`, whose answers show chat files or mail attachments, with their
+/// links made to open for whoever asks.
+fn with_file_links<S: Clone + Send + Sync + 'static>(
+    state: &AppState,
+    router: Router<S>,
+) -> Router<S> {
+    router.layer(axum::middleware::from_fn_with_state(
+        file_link_signer(state, true),
+        weldsuite_core_files::sign_file_links,
+    ))
+}
+
 /// The core files state, shared by the authenticated and the public routes.
 fn core_files_state(state: &AppState) -> weldsuite_core_files::CoreFilesState {
     weldsuite_core_files::CoreFilesState {
         events: state.infra.events.clone(),
-        files: file_stores(state),
+        // The public bucket itself, not the modules' split store: moving a
+        // file to the private bucket deletes only the public copy.
+        files: file_stores(state).map(|stores| weldsuite_ports::FileStores {
+            public: state.infra.public_bucket.clone(),
+            ..stores
+        }),
         public_files_url: state.files_public_url.clone(),
         storage: weldsuite_core_files::StorageState {
             cache: Some(upload_token_cache(state)),
@@ -3159,7 +3196,7 @@ fn chat(router: Router<AppState>, state: &AppState) -> Router<AppState> {
             });
     }
     let gate = &state.permissions;
-    router
+    let chat = Router::new()
         .nest("/chat-calls", weldsuite_chat::calls(chat.clone(), gate))
         .nest(
             "/channel-members",
@@ -3194,7 +3231,8 @@ fn chat(router: Router<AppState>, state: &AppState) -> Router<AppState> {
             "/chat-sections",
             weldsuite_chat::sections(chat.clone(), gate),
         )
-        .nest("/chat-status", weldsuite_chat::status(chat, gate))
+        .nest("/chat-status", weldsuite_chat::status(chat, gate));
+    router.merge(with_file_links(state, chat))
 }
 
 /// Live presence (`RealtimePublisher#getPresence`): the realtime gateway's
@@ -3354,6 +3392,11 @@ pub(crate) fn external_api(state: &AppState) -> Router {
         .layer(axum::middleware::from_fn_with_state(
             Arc::clone(&state.flags),
             weldsuite_pipeline::feature_flags,
+        ))
+        // An integration has no session to open a file link with.
+        .layer(axum::middleware::from_fn_with_state(
+            file_link_signer(state, false),
+            weldsuite_core_files::sign_file_links,
         ))
         .layer(axum::middleware::from_fn_with_state(
             external.clone(),

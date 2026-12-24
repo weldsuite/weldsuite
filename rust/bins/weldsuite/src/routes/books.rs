@@ -74,7 +74,10 @@ pub(crate) fn api(router: Router<AppState>, state: &AppState) -> Router<AppState
     // at the books prefix.
     routers.push((
         "/accounting-questions",
-        weldsuite_chat::accounting_questions(super::chat_state(state), gate),
+        super::with_file_links(
+            state,
+            weldsuite_chat::accounting_questions(super::chat_state(state), gate),
+        ),
     ));
     // Every books request marks its workspace for the daily sweep (books-api's
     // `registerBooksWorkspace` middleware).

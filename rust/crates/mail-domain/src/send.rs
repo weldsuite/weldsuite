@@ -13,13 +13,16 @@ use std::sync::Arc;
 
 use sea_orm::sea_query::{Expr, OnConflict};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect,
+    ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, JoinType, QueryFilter,
+    QuerySelect,
 };
 use serde_json::{Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::generate_id;
-use weldsuite_ports::{FileStores, MailTransport, get_stored};
+use weldsuite_ports::{
+    FileStores, KeyAccess, MailTransport, get_stored, key_access, map_file_links,
+};
 use weldsuite_schema::tenant::{mail_accounts, mail_attachments, mail_messages};
 
 use crate::access::{MailPrincipal, principal_has_access, principal_is_admin};
@@ -729,6 +732,103 @@ async fn resolve_attachments(
     Ok(resolved)
 }
 
+/// The body without signatures on its file links. A native app composes from
+/// what its answers carried, signed links included; those never leave.
+fn without_signed_links(data: &SendInput, public_url: Option<&str>) -> SendInput {
+    let plain = |body: &Option<String>| {
+        body.as_deref().map(|text| {
+            map_file_links(text, public_url, |link| Some(link.url.to_owned()))
+                .unwrap_or_else(|| text.to_owned())
+        })
+    };
+    SendInput {
+        body: plain(&data.body),
+        html_body: plain(&data.html_body),
+        ..data.clone()
+    }
+}
+
+/// The mailbox's own images a quoted message shows, as inline parts, and the
+/// HTML that names them by `cid:`. Their links open for signed-in members
+/// only, so a recipient would see a broken image.
+///
+/// Only an image of a message in this mailbox, and for a reply in the thread
+/// it answers: a link someone else planted in a mail must not make a reply
+/// carry another conversation's file. Those keep their link.
+async fn embed_own_images(
+    deps: &SendDeps<'_>,
+    account_id: &str,
+    thread_id: Option<&str>,
+    html: &str,
+    budget: usize,
+) -> Result<Option<(String, Vec<MimeAttachment>)>, SendError> {
+    let Some(files) = deps.files else {
+        return Ok(None);
+    };
+    let mut keys: Vec<String> = Vec::new();
+    map_file_links(html, deps.public_url, |link| {
+        if key_access(&link.key) == KeyAccess::Members
+            && link.key.contains("/mail/attachments/")
+            && !keys.contains(&link.key)
+        {
+            keys.push(link.key.clone());
+        }
+        None
+    });
+    if keys.is_empty() {
+        return Ok(None);
+    }
+    let mut query = mail_attachments::Entity::find()
+        .join(
+            JoinType::InnerJoin,
+            mail_attachments::Entity::belongs_to(mail_messages::Entity)
+                .from(mail_attachments::Column::MessageId)
+                .to(mail_messages::Column::Id)
+                .into(),
+        )
+        .filter(mail_attachments::Column::StoragePath.is_in(keys))
+        .filter(mail_attachments::Column::DeletedAt.is_null())
+        .filter(mail_messages::Column::AccountId.eq(account_id));
+    if let Some(thread_id) = thread_id {
+        query = query.filter(mail_messages::Column::ThreadId.eq(thread_id));
+    }
+    let rows = query.all(&orm(deps.db)).await?;
+    let mut parts: Vec<(String, MimeAttachment)> = Vec::new();
+    let mut left = budget;
+    for row in rows {
+        let (Some(key), Some(content_type)) = (row.storage_path, row.content_type) else {
+            continue;
+        };
+        if !content_type.to_ascii_lowercase().starts_with("image/")
+            || parts.iter().any(|(known, _)| *known == key)
+        {
+            continue;
+        }
+        let object = get_stored(files.private.as_ref(), files.public.as_deref(), &key)
+            .await
+            .map_err(|error| SendError::Internal(error.to_string()))?;
+        let Some(object) = object.filter(|object| object.bytes.len() <= left) else {
+            continue;
+        };
+        left -= object.bytes.len();
+        let part = MimeAttachment {
+            filename: row.file_name,
+            content_type: Some(content_type),
+            content: object.bytes,
+            cid: Some(format!("{}@inline", row.id)),
+        };
+        parts.push((key, part));
+    }
+    let html = map_file_links(html, deps.public_url, |link| {
+        parts
+            .iter()
+            .find(|(key, _)| *key == link.key)
+            .and_then(|(_, part)| part.cid.as_ref())
+            .map(|cid| format!("cid:{cid}"))
+    });
+    Ok(html.map(|html| (html, parts.into_iter().map(|(_, part)| part).collect())))
+}
+
 /// `transmitFailure(env, err)`: the relay's named refusals as send errors.
 async fn transmit_failure(guard: &OutboundGuard, error: TransmitError) -> SendError {
     match error {
@@ -928,6 +1028,7 @@ pub async fn send_and_persist(
             "Outbound mail is not configured for this environment (SEND_EMAIL binding missing).",
         ));
     };
+    let data = &without_signed_links(data, deps.public_url);
     let account = load_sendable_account(deps.db, user_id, account_id, opts.as_workspace).await?;
     let account = apply_send_as(deps.db, account, data.from_address.as_deref()).await?;
     if let Some(key) = data.idempotency_key.as_deref()
@@ -950,6 +1051,34 @@ pub async fn send_and_persist(
     let extra_bytes: usize = opts.extra_attachments.iter().map(|a| a.content.len()).sum();
     let resolved = match resolve_attachments(deps.files, org, data, extra_bytes).await {
         Ok(resolved) => resolved,
+        Err(error) => {
+            release_outbound(deps.guard, &reservation).await;
+            return Err(error);
+        }
+    };
+
+    let used = extra_bytes
+        + data.html_body.as_ref().map_or(0, String::len)
+        + data.body.as_ref().map_or(0, String::len)
+        + resolved.iter().map(|a| a.content.len()).sum::<usize>();
+    let embedded = async {
+        let Some(html) = body.0.as_deref() else {
+            return Ok(None);
+        };
+        let answers = data.in_reply_to.as_deref().is_some_and(|v| !v.is_empty());
+        let thread = if answers {
+            Some(resolve_thread_id(deps.db, account_id, data, "").await?)
+        } else {
+            None
+        };
+        let budget = MAX_EMAIL_SIZE_BYTES.saturating_sub(used);
+        embed_own_images(deps, account_id, thread.as_deref(), html, budget).await
+    }
+    .await;
+    // What is sent; the SENT copy keeps the links, which its readers can open.
+    let (sent_html, inline_images) = match embedded {
+        Ok(Some((html, images))) => (Some(html), images),
+        Ok(None) => (body.0.clone(), Vec::new()),
         Err(error) => {
             release_outbound(deps.guard, &reservation).await;
             return Err(error);
@@ -979,7 +1108,7 @@ pub async fn send_and_persist(
         bcc: bcc.clone(),
         subject: subject.clone(),
         text: body.1.clone(),
-        html: body.0.clone(),
+        html: sent_html,
         reply_to: data.reply_to.clone(),
         headers,
         attachments: resolved
@@ -996,6 +1125,7 @@ pub async fn send_and_persist(
                 content: a.content.clone(),
                 cid: None,
             }))
+            .chain(inline_images)
             .collect(),
     };
     let (sent, partial) = match send_email(transport, &params).await {
