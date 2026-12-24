@@ -13,7 +13,7 @@ use time::{Duration, OffsetDateTime};
 use weldsuite_db::due_index::{
     insert_due, list_due, mark_due, read_due, run_sweep, set_due, settle,
 };
-use weldsuite_db::unused_free;
+use weldsuite_db::{Keyring, WorkspaceConfig, Workspaces, unused_free};
 
 #[tokio::test]
 async fn marks_only_pull_earlier_and_settles_respect_concurrent_writes() {
@@ -210,6 +210,22 @@ async fn a_use_moves_only_a_tracked_workspace_on() {
             .await
             .expect("settle")
     );
+
+    // A request in the app counts by the workspace's id alone: here there is no
+    // workspace or plan to look at, and a use must never be missed over one.
+    unused_free::track(&pool, &tracked, start - Duration::days(200)).await;
+    let before = row().await;
+    let workspaces = Workspaces::new(pool.clone(), Keyring::default(), WorkspaceConfig::default());
+    workspaces.note_use(&tracked);
+    let mut now = row().await;
+    for _ in 0..100 {
+        if now != before {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        now = row().await;
+    }
+    assert!(now.next_due_at >= start + Duration::days(305), "{now:?}");
 
     // A workspace that isn't tracked stays that way.
     assert!(

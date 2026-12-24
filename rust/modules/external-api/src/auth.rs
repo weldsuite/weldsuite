@@ -290,7 +290,7 @@ async fn workspace(state: &ExternalApiState, workspace_id: &str) -> Option<(Tena
             return None;
         }
     };
-    state.workspaces.note_use(workspace_id);
+    state.workspaces.note_use(&tenant.workspace_id);
     let rate = plan_rate(&state.master, state.cache.as_ref(), workspace_id).await;
     Some((tenant, rate))
 }

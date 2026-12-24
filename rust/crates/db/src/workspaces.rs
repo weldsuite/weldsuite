@@ -420,19 +420,19 @@ impl Workspaces {
         })
     }
 
-    /// Somebody's request reached the workspace `reference` names, which
-    /// [`Self::tenant`] resolved just before. For private people's
-    /// workspaces it is written to the master database, in the background
-    /// and at most every [`USE_NOTED_EVERY`]: an unused free one is cleaned
-    /// up ([`crate::unused_free`]). Not for jobs, which nobody asked for.
-    pub fn note_use(&self, reference: &str) {
-        let Some(resolved) = self.cached(reference).filter(|found| found.personal) else {
-            return;
-        };
+    /// Somebody's request reached the workspace (its [`Tenant::workspace_id`]).
+    /// Written to the master database, in the background and at most every
+    /// [`USE_NOTED_EVERY`]: an unused free workspace of a private person is
+    /// deleted ([`crate::unused_free`]). For every workspace, whatever its
+    /// plan says: the write finds nothing where none is tracked, and a use
+    /// left out here would count towards a deletion. Not for jobs, which
+    /// nobody asked for.
+    pub fn note_use(&self, workspace_id: &str) {
+        let workspace_id = workspace_id.to_owned();
         {
             let mut uses = self.uses.lock().unwrap_or_else(PoisonError::into_inner);
             if uses
-                .get(&resolved.id)
+                .get(&workspace_id)
                 .is_some_and(|at| at.elapsed() < USE_NOTED_EVERY)
             {
                 return;
@@ -440,18 +440,18 @@ impl Workspaces {
             if uses.len() >= MAX_CACHED {
                 uses.clear();
             }
-            uses.insert(resolved.id.clone(), Instant::now());
+            uses.insert(workspace_id.clone(), Instant::now());
         }
         let master = self.master.clone();
         let uses = Arc::clone(&self.uses);
         tokio::spawn(async move {
             let now = time::OffsetDateTime::now_utc();
-            if let Err(error) = crate::unused_free::note_use(&master, &resolved.id, now).await {
-                tracing::warn!(%error, workspace = %resolved.id, "the workspace's use was not noted");
+            if let Err(error) = crate::unused_free::note_use(&master, &workspace_id, now).await {
+                tracing::warn!(%error, workspace = workspace_id, "the workspace's use was not noted");
                 // The next request tries again: one visit has to be enough.
                 uses.lock()
                     .unwrap_or_else(PoisonError::into_inner)
-                    .remove(&resolved.id);
+                    .remove(&workspace_id);
             }
         });
     }
