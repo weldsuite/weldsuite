@@ -17,7 +17,7 @@ Upload what you need, sort it into folders, and open most files right in the bro
 
 {% figure src="/images/help/welddrive-new-menu.png" alt="The New menu in My Drive with New Folder, File upload, Folder upload and New document" caption="The New menu uploads files or a whole folder, and makes a folder or a document." /%}
 
-You can also drag files from your computer onto the page. They land in the folder you have open, or in **My Drive** when no folder is open.
+You can also drag files from your computer onto the page. They land in the folder you have open, or in **My Drive** when no folder is open. Drop them on a folder to put them in that folder.
 
 One file can be up to 100 MB. If an uploaded file's name holds a character WeldDrive doesn't allow, that character becomes `_`.
 
@@ -45,7 +45,7 @@ Double-click a file to open it. Images, PDFs, video, audio and text files open i
 
 Documents open in the document editor, and spreadsheets, documents, whiteboards and presentations have an **Open in WeldSheets**, **Open in WeldDocs**, **Open in WeldBoard** or **Open in WeldSlides** action where they can be opened there. A file that belongs to another app opens in that app.
 
-In the list, double-click a folder to show what's inside.
+In the list, double-click a folder to show what's inside, or choose **Open** in its menu to go into it. In the grid, a double-click goes into the folder. **Back** goes up one folder.
 
 ---
 
@@ -55,6 +55,7 @@ Right-click a file or folder, or use its three-dot menu, for its actions:
 
 | Action | What it does |
 | --- | --- |
+| **Open** | Opens the file, or goes into the folder |
 | **Open in new tab** | Opens the file in a new browser tab |
 | **Download** | Saves a copy to your computer |
 | **Details** | Opens the details panel, see below |
@@ -70,7 +71,13 @@ You can also drag a file onto a folder to move it there. Renaming, moving and de
 
 ### Work with several items
 
-Click an item to select it. Ctrl+click (Cmd+click on a Mac) adds or removes items, and Shift+click selects a range. A bar appears with **Download**, **Star**, **Move**, **Share** and **Delete** for the whole selection. **Clear selection** ends it.
+Click an item to select it. Ctrl+click (Cmd+click on a Mac) adds or removes items, and Shift+click selects a range. A bar appears with what you can do with the selection:
+
+- For one file: **Rename**, **Details**, **Share**, **Download**, **Star**, **Move** and **Delete**.
+- For several files: **Download**, **Star** and **Delete**. **Star** adds the files that have no star yet. When all of them have one, the button says **Remove from starred**.
+- For folders, alone or with files: **Delete**.
+
+The bar leaves out what you may not do with an item. **Clear selection** ends it.
 
 ### The details panel
 

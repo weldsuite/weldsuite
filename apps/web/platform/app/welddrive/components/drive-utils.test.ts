@@ -17,6 +17,7 @@ import { folderTreeOptions } from './move-to-folder-dialog';
 const t = {
   welddrive: {
     common: { file: 'File' },
+    types: { pdf: 'PDF', image: 'Image', richDocument: 'Rich document' },
     filePreview: { unsupported: { fileLabel: '{fileType} file' } },
     page: {
       filters: {
@@ -76,22 +77,20 @@ describe('splitExtension', () => {
 describe('driveListParams', () => {
   it('gives the Recent view the same params all day, so its query key holds still', () => {
     // A key that changed every millisecond refetched /api/drive/all on every render (TASK-1431).
-    const morning = driveListParams('recent', { page: 1 }, new Date(2026, 10, 17, 9, 0, 0, 123));
-    const later = driveListParams('recent', { page: 1 }, new Date(2026, 10, 17, 23, 59, 59, 999));
+    const morning = driveListParams('recent', {}, new Date(2026, 10, 17, 9, 0, 0, 123));
+    const later = driveListParams('recent', {}, new Date(2026, 10, 17, 23, 59, 59, 999));
     expect(later).toEqual(morning);
     expect(morning.dateFrom).toBe(new Date(2026, 9, 18).toISOString());
     expect(recentDateFrom(new Date(2026, 10, 17, 12))).toBe(morning.dateFrom);
   });
 
   it('only limits the Recent view by date, and passes the filters through', () => {
-    expect(driveListParams('all-files', { page: 2, type: 'image', source: 'all' })).toEqual({
-      page: 2,
-      pageSize: 50,
+    expect(driveListParams('all-files', { type: 'image', source: 'all' })).toEqual({
       sortBy: 'createdAt',
       sortOrder: 'desc',
       type: 'image',
     });
-    expect(driveListParams('my-drive', { page: 1, source: 'social' }).source).toBe('social');
+    expect(driveListParams('my-drive', { source: 'social' }).source).toBe('social');
   });
 });
 
@@ -173,7 +172,12 @@ describe('fileKindLabel', () => {
   it('names a generic file after its extension instead of "File File"', () => {
     expect(fileKindLabel(file(), t)).toBe('TXT file');
     expect(fileKindLabel(file({ name: 'README' }), t)).toBe('File');
-    expect(fileKindLabel(file({ fileType: 'rich-document', name: 'Plan' }), t)).toBe('Rich document file');
+    expect(fileKindLabel(file({ fileType: 'rich-document', name: 'Plan' }), t)).toBe('Rich document');
+  });
+
+  it('gives a known type its name, not the stored value', () => {
+    expect(fileKindLabel(file({ fileType: 'pdf', name: 'Offer.pdf' }), t)).toBe('PDF');
+    expect(fileKindLabel(file({ fileType: 'image', name: 'Photo.png' }), t)).toBe('Image');
   });
 });
 

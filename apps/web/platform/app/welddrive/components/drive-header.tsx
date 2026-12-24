@@ -11,6 +11,16 @@ interface DriveHeaderProps {
 export function DriveHeader({ onWeldAgentToggle, onCalendarToggle, onNotificationsToggle }: Readonly<DriveHeaderProps>) {
   const pathname = usePathname();
   const t = getTranslations('welddrive');
+  // Each view reads as its sidebar entry does.
+  const views = getTranslations('navigation').moduleSidebar.welddrive;
+  const viewNames: Record<string, string> = {
+    shared: views.sharedWithMe,
+    'all-files': views.allFiles,
+    recent: views.recent,
+    starred: views.starred,
+    uploads: views.uploads,
+    trash: views.trash,
+  };
 
   const segments: BreadcrumbSegment[] = [
     { label: t.header.drive, href: '/welddrive' }
@@ -20,7 +30,7 @@ export function DriveHeader({ onWeldAgentToggle, onCalendarToggle, onNotificatio
   if (pathParts.length > 1) {
     for (let i = 1; i < pathParts.length; i++) {
       const part = pathParts[i];
-      const label = part.charAt(0).toUpperCase() + part.slice(1).replace(/-/g, ' ');
+      const label = viewNames[part] ?? part.charAt(0).toUpperCase() + part.slice(1).replace(/-/g, ' ');
       const href = '/' + pathParts.slice(0, i + 1).join('/');
       segments.push({ label, href });
     }

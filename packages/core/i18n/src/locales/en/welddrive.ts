@@ -34,6 +34,22 @@ export const welddrive = {
     next: 'Next',
   },
 
+  /** One file's type, for the Type column and the details. */
+  types: {
+    image: 'Image',
+    video: 'Video',
+    audio: 'Audio',
+    pdf: 'PDF',
+    document: 'Document',
+    richDocument: 'Rich document',
+    spreadsheet: 'Spreadsheet',
+    presentation: 'Presentation',
+    recording: 'Recording',
+    whiteboard: 'Whiteboard',
+    archive: 'Archive',
+    code: 'Code',
+  },
+
   header: {
     drive: 'WeldDrive',
     searchPlaceholder: 'Search files, documents...',
@@ -166,6 +182,7 @@ export const welddrive = {
     },
 
     actions: {
+      open: 'Open',
       openInNewTab: 'Open in new tab',
       openInWeldSheets: 'Open in WeldSheets',
       openInWeldDocs: 'Open in WeldDocs',
@@ -313,7 +330,6 @@ export const welddrive = {
       removeFromStarred: 'Remove from starred',
       rename: 'Rename',
       moveToFolder: 'Move to folder',
-      duplicate: 'Duplicate',
       delete: 'Delete',
       close: 'Close',
       share: 'Share',
@@ -559,8 +575,14 @@ export const welddrive = {
     trashEmptied: 'Trash emptied',
     failedToEmptyTrash: 'Failed to empty trash',
     onlyDriveItemsDeleted: 'Only Drive items can be deleted',
-    itemsMovedToTrash: '{count} item{plural} moved to trash',
-    filesStarred: '{count} file{plural} starred',
+    itemMovedToTrash: '1 item moved to trash',
+    itemsMovedToTrash: '{count} items moved to trash',
+    fileStarred: '1 file starred',
+    filesStarred: '{count} files starred',
+    fileUnstarred: '1 file removed from starred',
+    filesUnstarred: '{count} files removed from starred',
+    itemFailed: "1 item couldn't be updated. Try again.",
+    itemsFailed: "{count} items couldn't be updated. Try again.",
     fileMoved: 'File moved',
     failedToMoveFileMutation: 'Failed to move file',
     folderRenamed: 'Folder renamed',

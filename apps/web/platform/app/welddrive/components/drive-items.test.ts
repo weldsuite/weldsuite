@@ -1,0 +1,141 @@
+import { describe, expect, it } from 'vitest';
+import type { ActiveFilter } from '@/components/entity-list';
+import type { DriveFolder, UnifiedFile } from '@/lib/api/domains/welddrive';
+import {
+  buildDriveTree,
+  canChangeDriveFile,
+  driveLevel,
+  filterDriveItems,
+  opensInPreview,
+  sortDriveItems,
+  toDriveItems,
+} from './drive-items';
+
+const t = {
+  welddrive: {
+    common: { file: 'File', folder: 'Folder' },
+    types: { pdf: 'PDF', image: 'Image' },
+    filePreview: { unsupported: { fileLabel: '{fileType} file' } },
+    page: { filters: { sources: { myDrive: 'My Drive', mail: 'WeldMail' } } },
+  },
+} as unknown as Parameters<typeof toDriveItems>[2];
+
+const folder = (id: string, name: string, parentId: string | null = null) =>
+  ({ id, name, parentId, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-02-01T00:00:00Z' }) as DriveFolder;
+
+const file = (id: string, name: string, over: Partial<UnifiedFile> = {}) =>
+  ({
+    id,
+    name,
+    fileType: 'pdf',
+    fileSize: 100,
+    source: 'drive',
+    folderId: null,
+    isStarred: false,
+    createdAt: '2026-01-01T00:00:00Z',
+    updatedAt: null,
+    ...over,
+  }) as UnifiedFile;
+
+const filter = (field: string, operator: string, value: string): ActiveFilter => ({ id: field, field, operator, value });
+const names = (items: { name: string }[]) => items.map((i) => i.name);
+
+describe('buildDriveTree', () => {
+  const folders = [folder('b', 'Beta'), folder('a', 'Alpha'), folder('a1', 'Alpha one', 'a')];
+  const files = [file('1', 'Zebra.pdf'), file('2', 'Apple.pdf'), file('3', 'In alpha.pdf', { folderId: 'a' })];
+  const tree = (expanded: string[], direction?: 'asc' | 'desc') =>
+    buildDriveTree(
+      { folders, files, expanded: new Set(expanded) },
+      t,
+      direction ? { columnId: 'name', direction } : null,
+    );
+
+  it('keeps the contents of an open folder under it when a column is sorted', () => {
+    expect(tree(['a'], 'asc').map((i) => [i.name, i.depth])).toEqual([
+      ['Alpha', 0],
+      ['Alpha one', 1],
+      ['In alpha.pdf', 1],
+      ['Beta', 0],
+      ['Apple.pdf', 0],
+      ['Zebra.pdf', 0],
+    ]);
+    expect(names(tree(['a'], 'desc'))).toEqual(['Beta', 'Alpha', 'Alpha one', 'In alpha.pdf', 'Zebra.pdf', 'Apple.pdf']);
+  });
+
+  it('puts the "empty" line right under the empty folder', () => {
+    expect(tree(['b'], 'asc').map((i) => i.id)).toEqual(['folder-a', 'folder-b', 'empty-b', 'drive-2', 'drive-1']);
+  });
+
+  it('shows an item in My Drive when its own folder is not listed', () => {
+    const level = driveLevel(folders, [file('9', 'Orphan.pdf', { folderId: 'hidden' })], null);
+    expect(names(level.files)).toEqual(['Orphan.pdf']);
+  });
+});
+
+describe('sortDriveItems', () => {
+  it('orders names with numbers as people count, folders first', () => {
+    const items = toDriveItems([folder('z', 'Zoo')], [file('1', 'Scan 10'), file('2', 'Scan 2')], t);
+    expect(names(sortDriveItems(items, { columnId: 'name', direction: 'asc' }))).toEqual(['Zoo', 'Scan 2', 'Scan 10']);
+  });
+
+  it('sorts the date column by the last change, and by the deletion in the trash', () => {
+    const items = toDriveItems(
+      [],
+      [
+        file('old', 'Old, edited today', { updatedAt: '2026-12-01T00:00:00Z' }),
+        file('new', 'New', { createdAt: '2026-11-01T00:00:00Z' }),
+        file('bin', 'Deleted', { deletedAt: '2026-12-20T00:00:00Z' }),
+      ],
+      t,
+    );
+    expect(names(sortDriveItems(items, { columnId: 'date', direction: 'desc' }))).toEqual([
+      'Deleted',
+      'Old, edited today',
+      'New',
+    ]);
+  });
+});
+
+describe('filterDriveItems', () => {
+  const items = toDriveItems(
+    [folder('a', 'Alpha')],
+    [
+      file('1', 'Offer.pdf', { isStarred: true }),
+      file('2', 'Photo.png', { fileType: 'image', fileSize: 5 * 1024 * 1024 }),
+      file('3', 'Invoice.pdf', { source: 'mail' }),
+    ],
+    t,
+  );
+
+  it('applies every filter the list offers', () => {
+    expect(names(filterDriveItems(items, [filter('kind', 'is', 'folder')]))).toEqual(['Alpha']);
+    expect(names(filterDriveItems(items, [filter('source', 'is', 'mail')]))).toEqual(['Invoice.pdf']);
+    expect(names(filterDriveItems(items, [filter('isStarred', 'is', 'true')]))).toEqual(['Offer.pdf']);
+    expect(names(filterDriveItems(items, [filter('name', 'contains', 'O')]))).toEqual(['Offer.pdf', 'Photo.png', 'Invoice.pdf']);
+    expect(names(filterDriveItems(items, [filter('fileType', 'is not', 'pdf')]))).toEqual(['Alpha', 'Photo.png']);
+  });
+
+  it('leaves folders out of a size filter: they have no size', () => {
+    expect(names(filterDriveItems(items, [filter('fileSize', 'is', 'small')]))).toEqual(['Offer.pdf', 'Invoice.pdf']);
+    expect(names(filterDriveItems(items, [filter('fileSize', 'is not', 'small')]))).toEqual(['Photo.png']);
+  });
+
+  it('ignores a filter that is still being filled in', () => {
+    expect(filterDriveItems(items, [filter('kind', '', '')])).toHaveLength(4);
+  });
+});
+
+describe('what a file allows', () => {
+  it('is changed only from Drive, by an editor or owner', () => {
+    expect(canChangeDriveFile({ source: 'drive', accessRole: 'owner' })).toBe(true);
+    expect(canChangeDriveFile({ source: 'drive', accessRole: 'viewer' })).toBe(false);
+    expect(canChangeDriveFile({ source: 'mail', accessRole: undefined })).toBe(false);
+  });
+
+  it('previews what has no page of its own', () => {
+    expect(opensInPreview(file('1', 'a.pdf'))).toBe(true);
+    expect(opensInPreview(file('1', 'a', { isWeldDoc: true }))).toBe(false);
+    expect(opensInPreview(file('1', 'a', { navigateTo: '/weldflow/project/p' }))).toBe(false);
+    expect(opensInPreview(file('1', 'a.docx', { fileType: 'document' }))).toBe(false);
+  });
+});
