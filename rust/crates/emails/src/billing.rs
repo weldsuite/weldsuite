@@ -151,6 +151,92 @@ pub fn trial(
     render("billing.trial", locale, brand, flags, values)
 }
 
+/// `BillingOrderKind`: a private person's order of a plan.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum OrderKind {
+    /// They ordered a plan and its trial runs.
+    #[default]
+    TrialStarted,
+    /// They ordered and paid a plan.
+    Subscribed,
+    /// Their withdrawal was received.
+    Withdrawn,
+    /// They stopped a yearly plan after its first year.
+    Stopped,
+    /// Their yearly plan renews in a month.
+    Renewal,
+}
+
+/// `BillingOrderEmailProps`. Sent to the workspace's billing owners.
+#[derive(Debug, Clone, Default)]
+pub struct Order {
+    pub kind: OrderKind,
+    pub workspace_name: String,
+    pub plan_name: String,
+    /// Billed yearly, else monthly.
+    pub yearly: bool,
+    /// The price of a period, VAT included, or what goes back, formatted.
+    pub amount: String,
+    /// [`OrderKind::Withdrawn`], [`OrderKind::Stopped`]: `amount` goes back;
+    /// otherwise nothing was paid.
+    pub refund: bool,
+    pub ordered_on: String,
+    /// The first payment, the renewal, or the day the plan ended, formatted.
+    pub date: String,
+    /// The last day to withdraw from a new order, formatted.
+    pub withdraw_until: String,
+    /// Settings › Billing.
+    pub url: String,
+    /// Where a withdrawal can be emailed to.
+    pub contact: String,
+    /// The page of the terms, when there is one.
+    pub terms_url: Option<String>,
+}
+
+/// Renders `billing.order`.
+///
+/// # Errors
+///
+/// [`EmailError`] when the exported template cannot be rendered.
+pub fn order(
+    locale: EmailLocale,
+    brand: &EmailBrand,
+    props: &Order,
+) -> Result<RenderedEmail, EmailError> {
+    let mut flags: Vec<&str> = match props.kind {
+        OrderKind::TrialStarted => vec![],
+        OrderKind::Subscribed => vec!["subscribed"],
+        OrderKind::Withdrawn => vec!["withdrawn"],
+        OrderKind::Stopped => vec!["stopped"],
+        OrderKind::Renewal => vec!["renewal"],
+    };
+    let left = matches!(props.kind, OrderKind::Withdrawn | OrderKind::Stopped);
+    if props.yearly && !left {
+        flags.push("yearly");
+    }
+    if props.refund && left {
+        flags.push("refund");
+    }
+    if props.terms_url.is_some() && !left && props.kind != OrderKind::Renewal {
+        flags.push("terms");
+    }
+    let mut values = BTreeMap::new();
+    for (key, value) in [
+        ("workspace_name", props.workspace_name.as_str()),
+        ("plan_name", props.plan_name.as_str()),
+        ("amount", props.amount.as_str()),
+        ("ordered_on", props.ordered_on.as_str()),
+        ("date", props.date.as_str()),
+        ("withdraw_until", props.withdraw_until.as_str()),
+        ("url", props.url.as_str()),
+        ("contact", props.contact.as_str()),
+        ("terms_url", props.terms_url.as_deref().unwrap_or_default()),
+    ] {
+        values.insert(key.to_owned(), Value::from(value));
+    }
+    render("billing.order", locale, brand, &flags, values)
+}
+
 /// `BillingWalletKind`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum WalletKind {

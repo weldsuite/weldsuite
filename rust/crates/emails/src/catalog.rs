@@ -42,6 +42,10 @@ const TEMPLATE_FILES: &[(&str, &str)] = &[
         include_str!("../../../catalogs/emails/templates/billing.invoice.json"),
     ),
     (
+        "billing.order",
+        include_str!("../../../catalogs/emails/templates/billing.order.json"),
+    ),
+    (
         "billing.trial",
         include_str!("../../../catalogs/emails/templates/billing.trial.json"),
     ),
@@ -228,6 +232,10 @@ const TEMPLATE_FILES: &[(&str, &str)] = &[
     (
         "workspace.export",
         include_str!("../../../catalogs/emails/templates/workspace.export.json"),
+    ),
+    (
+        "workspace.guardian-consent",
+        include_str!("../../../catalogs/emails/templates/workspace.guardian-consent.json"),
     ),
     (
         "workspace.invitation",

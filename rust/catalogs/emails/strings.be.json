@@ -156,6 +156,61 @@
     "vatReverse": "Зваротнае абкладанне",
     "workspace": "Працоўная прастора"
   },
+  "billingOrder": {
+    "button": "Адкрыць аплату",
+    "cancelMonthly": "You can cancel at any time in Settings › Billing. The plan then ends at the end of the month you paid.",
+    "cancelYearly": "You can cancel at any time in Settings › Billing. In the first year the plan then ends at the end of the year you paid. After the first year you can also stop on any day, and you get the unused days back.",
+    "footer": "You get this email because you manage billing for this workspace. Keep it with your records.",
+    "form": "I withdraw from my contract for this service: {plan} on WeldSuite\nOrdered on: {ordered}\nName:\nAddress:\nDate:",
+    "formLabel": "Withdrawal form, for {seller} ({contact})",
+    "kicker": "Your order",
+    "noRefund": "You had not paid anything yet, so there is nothing to pay back.",
+    "orderedOn": "Ordered on",
+    "plan": "Тарыфны план",
+    "pricePerMonth": "Price per month, incl. VAT",
+    "pricePerYear": "Price per year, incl. VAT",
+    "refund": "You get {amount} back within 14 days, with the payment method you used. You don't have to do anything for it.",
+    "renewal": {
+      "body": "The yearly {plan} plan of {workspace} renews on {date}. We then charge {amount} to your payment method for the next year. If you don't want that, cancel before {date} and nothing is charged.",
+      "dateLabel": "Аднаўляецца",
+      "heading": "Your plan renews on {date}",
+      "preview": "We charge {amount} on {date}, unless you cancel before then.",
+      "subject": "Your {plan} plan renews on {date}"
+    },
+    "seller": "Sold by",
+    "stopped": {
+      "body": "You stopped the yearly {plan} plan of {workspace} on {date}. The workspace is now on Free. Your files and members are still there.",
+      "dateLabel": "Stopped on",
+      "heading": "Your plan has stopped",
+      "preview": "Your plan stopped on {date}.",
+      "subject": "Your {plan} plan has stopped"
+    },
+    "subscribed": {
+      "body": "You ordered {plan} for {workspace} and paid {amount}. The plan renews on {date} at the same price, and keeps doing so until you cancel.",
+      "dateLabel": "Аднаўляецца",
+      "heading": "Your plan has started",
+      "preview": "Your plan has started and is paid until {date}.",
+      "subject": "Your order: {plan} on WeldSuite"
+    },
+    "terms": "Read the terms you ordered under",
+    "trialStarted": {
+      "body": "You ordered {plan} for {workspace}. The trial is free. On {date} we charge {amount} to your payment method, and the plan then renews at the same price until you cancel.",
+      "dateLabel": "First payment",
+      "heading": "Your trial has started",
+      "preview": "Your trial has started. The first payment is on {date}.",
+      "subject": "Your order: {plan} on WeldSuite"
+    },
+    "withdrawBody": "You can withdraw from this contract without giving a reason until the end of {until}. Go to Settings › Billing and choose \"Withdraw from the contract here\", or send the form below to {contact}. Within 14 days you get back everything you paid for it, with the payment method you used.",
+    "withdrawTitle": "Your right of withdrawal",
+    "withdrawn": {
+      "body": "We received your withdrawal on {date}. Your contract for {plan} has ended, and {workspace} is now on Free. Your files and members are still there.",
+      "dateLabel": "Атрыманы",
+      "heading": "You withdrew from your order",
+      "preview": "Your contract for {plan} has ended.",
+      "subject": "We received your withdrawal"
+    },
+    "workspace": "Працоўная прастора"
+  },
   "billingTrial": {
     "amount": "Amount incl. VAT",
     "chargedOn": "Charged on",
@@ -565,6 +620,20 @@
       "preview": "Хтосьці адказаў на «{title}».",
       "subject": "Новы адказ на «{title}»"
     }
+  },
+  "guardianConsent": {
+    "body": "You invited {child} to {workspace}. You said that {child} is younger than 16, that you are their parent or guardian, and that you agree to them using WeldSuite in your workspace.",
+    "button": "Open team",
+    "child": "Child",
+    "email": "Адрас электроннай пошты",
+    "footer": "You get this email because you invited a child to your workspace. Not you? Remove the member and change your password.",
+    "heading": "You agreed that {child} joins",
+    "kicker": "Permission of a parent or guardian",
+    "preview": "Keep this email: it records what you confirmed.",
+    "privateFiles": "What {child} keeps private stays private: you can't open their private files.",
+    "subject": "You agreed that {child} joins {workspace}",
+    "takeBack": "You can take your permission back at any time: remove {child} under Settings › Team Members. They can then no longer use the workspace.",
+    "workspace": "Працоўная прастора"
   },
   "hrBank": {
     "byHr": "Банкаўскія рэквізіты, на якія {employer} выплачвае вашу зарплату, змяніў аддзел кадраў {when}.",

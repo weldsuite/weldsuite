@@ -14,6 +14,9 @@ const mocks = vi.hoisted(() => ({
   toastInfo: vi.fn(),
   subscription: vi.fn(),
   updateSeats: vi.fn(),
+  cancel: vi.fn(),
+  withdraw: vi.fn(),
+  endNow: vi.fn(),
 }));
 
 // Stable references: the page memoizes on them and the details dialog resets on change.
@@ -66,7 +69,9 @@ vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useInvoices: () => ({ data: fixtures.invoices, isLoading: false }),
   usePlanLimits: () => ({ data: fixtures.limits, isLoading: false }),
   usePhoneSubscription: () => ({ data: undefined }),
-  useCancelSubscription: () => ({ mutateAsync: vi.fn() }),
+  useCancelSubscription: () => ({ mutateAsync: mocks.cancel }),
+  useWithdrawFromPlan: () => ({ mutateAsync: mocks.withdraw, isPending: false }),
+  useEndPlanNow: () => ({ mutateAsync: mocks.endNow, isPending: false }),
   useReactivateSubscription: () => ({ mutateAsync: vi.fn() }),
   useCreditsBalance: () => ({ data: fixtures.balance, isLoading: false }),
   useBuyCredits: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
@@ -340,5 +345,71 @@ describe('BillingSettingsPage seats', () => {
 
     expect(await screen.findByText(ts.title)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'sweep.settings.billing.manageSeatsButton' })).not.toBeInTheDocument();
+  });
+});
+
+describe("a private person's plan", () => {
+  const tc = ts.consumer;
+  const order = { withdrawUntil: '2027-01-07T11:00:00Z', trialEndsAt: '2027-01-08T07:00:00Z' };
+  const personal = (consumer: object, more: object = {}) =>
+    mocks.subscription.mockReturnValue({
+      ...fixtures.subscription,
+      planName: 'Family',
+      provider: 'mollie',
+      stripeSubscriptionId: 'sub_1',
+      pricePerCycle: 1000,
+      consumer: { order, withdraw: null, endNow: null, ...consumer },
+      ...more,
+    });
+
+  beforeEach(() => {
+    for (const mock of Object.values(mocks)) mock.mockReset();
+    mocks.get.mockResolvedValue({ data: [] });
+    mocks.cancel.mockResolvedValue({ success: true });
+    mocks.withdraw.mockResolvedValue({ success: true, refund: 1000 });
+    mocks.endNow.mockResolvedValue({ success: true, refund: 5000 });
+  });
+
+  it('withdraws from the contract after a second step, apart from cancelling', async () => {
+    personal({ withdraw: { until: order.withdrawUntil, refund: 1000, currency: 'EUR' } });
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(screen.getByText(/until the end of Jan 7, 2027/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: tc.withdrawButton }));
+    const dialog = await screen.findByRole('alertdialog', { name: tc.withdrawConfirmTitle });
+    expect(within(dialog).getByText(/You get €10 back/)).toBeInTheDocument();
+    expect(mocks.withdraw).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole('button', { name: tc.withdrawConfirm }));
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledWith(tc.withdrawDone));
+    expect(mocks.withdraw).toHaveBeenCalledOnce();
+    expect(mocks.cancel).not.toHaveBeenCalled();
+  });
+
+  it('stops a yearly plan past its first year today, or at the end of the year', async () => {
+    personal({ endNow: { refund: 5000, currency: 'EUR' } }, { cycle: 'yearly' });
+    const user = userEvent.setup();
+    renderPage();
+    expect(screen.queryByRole('button', { name: tc.withdrawButton })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: ts.cancelSubscription }));
+    let dialog = await screen.findByRole('dialog', { name: tc.stopTitle });
+    expect(within(dialog).getByText(/You get €50 back/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('radio', { name: /Stop on/ }));
+    await user.click(within(dialog).getByRole('button', { name: tc.stopConfirm }));
+    await waitFor(() => expect(mocks.cancel).toHaveBeenCalledOnce());
+    expect(mocks.endNow).not.toHaveBeenCalled();
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: ts.cancelSubscription }));
+    dialog = await screen.findByRole('dialog', { name: tc.stopTitle });
+    await user.click(within(dialog).getByRole('radio', { name: /Stop today/ }));
+    await user.click(within(dialog).getByRole('button', { name: tc.stopConfirm }));
+    await waitFor(() => expect(mocks.endNow).toHaveBeenCalledOnce());
+  });
+
+  it('shows a business none of it', () => {
+    renderPage();
+    expect(screen.queryByText(tc.withdrawTitle)).not.toBeInTheDocument();
   });
 });

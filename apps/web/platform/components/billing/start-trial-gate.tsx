@@ -69,6 +69,7 @@ import {
 } from '@/app/settings/billing/billing-details';
 import type { BillingSubscriptionResponse, BillingVatPreview, BillingVatQuestion } from '@/lib/api/domains/billing';
 import type { Billing } from '@/lib/api/types/apps/billing.types';
+import { ConsumerOrderTerms, useOrderButtonText } from './consumer-order';
 import {
   DEFAULT_TRIAL_DAYS,
   defaultTrialPlan,
@@ -350,7 +351,10 @@ function ChooseTrialScreen({
   const seats = flat ? 1 : chosenSeats;
   const seatsValid = typeof seats === 'number' && seats >= 1 && (!maxSeats || seats <= maxSeats);
   const saving = annualSavingSummary(options);
-  const chargeDate = trialChargeDate(new Date(), trialDays);
+  // A private person's order: the first payment waits until their right of withdrawal has ended.
+  const order = subscription.consumer?.order ?? null;
+  const orderButtonText = useOrderButtonText();
+  const chargeDate = order ? new Date(order.trialEndsAt) : trialChargeDate(new Date(), trialDays);
   const charge = plan ? trialFirstCharge(plan, seats ?? 0, cycle) : null;
   // What the first payment is, said the same in both columns: with VAT once it is known.
   const chargeAmount = firstPaymentText(plan, charge, vat?.vat?.rateBps, (amount) => format(ts.amountPlusVat, { amount }));
@@ -448,6 +452,7 @@ function ChooseTrialScreen({
             chargeDate={chargeDate}
             cycle={cycle}
             chargeAmount={chargeAmount}
+            freeUntilCharge={order !== null}
           />
 
           <div className="p-6 @3xl:p-8">
@@ -542,6 +547,7 @@ function ChooseTrialScreen({
                     cycle={cycle}
                     charge={charge ?? 0}
                     trialDays={trialDays}
+                    freeUntil={order ? chargeDate : null}
                     vat={vat}
                     vatLoading={vatLoading}
                   />
@@ -549,14 +555,22 @@ function ChooseTrialScreen({
                   {unavailable && <InfoBanner variant="warning">{ts.unavailable}</InfoBanner>}
 
                   <div className="space-y-3">
-                    <Button type="submit" size="lg" className="w-full" disabled={!seatsValid || redirecting}>
+                    {order && chargeAmount && (
+                      <ConsumerOrderTerms order={order} cycle={cycle} amount={chargeAmount} firstPayment="after-trial" />
+                    )}
+                    {/* A private person's button says that ordering means paying; long, so it may wrap. */}
+                    <Button type="submit" size="lg" className="h-auto min-h-10 w-full whitespace-normal" disabled={!seatsValid || redirecting}>
                       {redirecting ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                           {ts.redirecting}
                         </>
                       ) : (
-                        format(ts.startTrial, { days: trialDays })
+                        <>
+                          {order && chargeAmount
+                            ? orderButtonText(order, cycle, chargeAmount, 'after-trial')
+                            : format(ts.startTrial, { days: trialDays })}
+                        </>
                       )}
                     </Button>
                     <DeletionNote subscription={subscription} />
@@ -714,6 +728,7 @@ function TrialSummary({
   cycle,
   charge,
   trialDays,
+  freeUntil,
   vat,
   vatLoading,
 }: Readonly<{
@@ -723,6 +738,8 @@ function TrialSummary({
   /** In cents: before VAT, unless the plan's price includes it. */
   charge: number;
   trialDays: number;
+  /** The day of the first payment, when the trial is longer than its days (a private person's). */
+  freeUntil: Date | null;
   /** `GET /billing/vat` for the details in the form; null when it failed, has not answered or is out of date. */
   vat: BillingVatPreview | null;
   vatLoading: boolean;
@@ -777,7 +794,9 @@ function TrialSummary({
         <dt className="flex items-center gap-2 font-medium">
           {ts.dueToday}
           <Badge variant="outline" className="bg-card font-normal text-muted-foreground">
-            {format(ts.trialBadge, { days: trialDays })}
+            {freeUntil
+              ? format(t.settings.billing.consumer.freeUntil, { date: formatDayMonth(freeUntil) })
+              : format(ts.trialBadge, { days: trialDays })}
           </Badge>
         </dt>
         <dd className="text-lg leading-6 font-semibold tabular-nums">{money(0)}</dd>
@@ -797,6 +816,7 @@ function TrialPanel({
   chargeDate,
   cycle,
   chargeAmount,
+  freeUntilCharge,
 }: Readonly<{
   headingRef: RefObject<HTMLHeadingElement | null>;
   trialDays: number;
@@ -804,6 +824,8 @@ function TrialPanel({
   cycle: TrialCycle;
   /** The first payment, formatted; `null` while the plans load. */
   chargeAmount: string | null;
+  /** The trial runs until the first payment, not a number of days (a private person's). */
+  freeUntilCharge: boolean;
 }>) {
   const { t, format } = useI18n();
   const { organization } = useOrganization();
@@ -823,7 +845,9 @@ function TrialPanel({
           tabIndex={-1}
           className="mt-2 text-[28px] leading-8 font-semibold tracking-tight text-balance outline-none first:mt-0"
         >
-          {format(ts.panelTitle, { days: trialDays })}
+          {freeUntilCharge
+            ? format(t.settings.billing.consumer.freeUntil, { date: formatDayMonth(chargeDate) })
+            : format(ts.panelTitle, { days: trialDays })}
         </h1>
         {/* One sentence per line: the price, then until when it can be cancelled. */}
         <p className="mt-2 text-sm text-muted-foreground">

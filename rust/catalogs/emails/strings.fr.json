@@ -156,6 +156,61 @@
     "vatReverse": "Autoliquidation",
     "workspace": "Espace de travail"
   },
+  "billingOrder": {
+    "button": "Ouvrir la facturation",
+    "cancelMonthly": "Vous pouvez résilier à tout moment dans Paramètres › Facturation. L’offre prend alors fin au terme du mois payé.",
+    "cancelYearly": "Vous pouvez résilier à tout moment dans Paramètres › Facturation. La première année, l’offre prend alors fin au terme de l’année payée. Après la première année, vous pouvez aussi arrêter n’importe quel jour, et les jours non utilisés vous sont remboursés.",
+    "footer": "Vous recevez cet e-mail parce que vous gérez la facturation de cet espace de travail. Conservez-le.",
+    "form": "Je me rétracte de mon contrat portant sur ce service : {plan} sur WeldSuite\nCommandé le : {ordered}\nNom :\nAdresse :\nDate :",
+    "formLabel": "Formulaire de rétractation, pour {seller} ({contact})",
+    "kicker": "Votre commande",
+    "noRefund": "Vous n’aviez encore rien payé, il n’y a donc rien à rembourser.",
+    "orderedOn": "Commandé le",
+    "plan": "Offre",
+    "pricePerMonth": "Prix par mois, TTC",
+    "pricePerYear": "Prix par an, TTC",
+    "refund": "Nous vous remboursons {amount} sous 14 jours, avec le moyen de paiement que vous avez utilisé. Vous n’avez rien à faire.",
+    "renewal": {
+      "body": "L’offre annuelle {plan} de {workspace} est renouvelée le {date}. Nous prélèverons alors {amount} via votre moyen de paiement pour l’année suivante. Si vous ne le souhaitez pas, résiliez avant le {date} et rien ne sera prélevé.",
+      "dateLabel": "Renouvelée le",
+      "heading": "Votre offre est renouvelée le {date}",
+      "preview": "Nous prélèverons {amount} le {date}, sauf si vous résiliez avant.",
+      "subject": "Votre offre {plan} est renouvelée le {date}"
+    },
+    "seller": "Vendu par",
+    "stopped": {
+      "body": "Vous avez arrêté l’offre annuelle {plan} de {workspace} le {date}. L’espace de travail est maintenant sur Free. Vos fichiers et vos membres sont toujours là.",
+      "dateLabel": "Arrêtée le",
+      "heading": "Votre offre est arrêtée",
+      "preview": "Votre offre a été arrêtée le {date}.",
+      "subject": "Votre offre {plan} est arrêtée"
+    },
+    "subscribed": {
+      "body": "Vous avez commandé {plan} pour {workspace} et payé {amount}. L’offre est renouvelée le {date} au même prix, et ainsi de suite jusqu’à ce que vous résiliiez.",
+      "dateLabel": "Renouvelée le",
+      "heading": "Votre offre a commencé",
+      "preview": "Votre offre a commencé et est payée jusqu’au {date}.",
+      "subject": "Votre commande : {plan} sur WeldSuite"
+    },
+    "terms": "Lire les conditions de votre commande",
+    "trialStarted": {
+      "body": "Vous avez commandé {plan} pour {workspace}. L’essai est gratuit. Le {date}, nous prélèverons {amount} via votre moyen de paiement, puis l’offre est renouvelée au même prix jusqu’à ce que vous résiliiez.",
+      "dateLabel": "Premier paiement",
+      "heading": "Votre essai a commencé",
+      "preview": "Votre essai a commencé. Le premier paiement a lieu le {date}.",
+      "subject": "Votre commande : {plan} sur WeldSuite"
+    },
+    "withdrawBody": "Vous pouvez vous rétracter de ce contrat sans donner de motif jusqu’à la fin du {until}. Allez dans Paramètres › Facturation et choisissez « Se rétracter du contrat ici », ou envoyez le formulaire ci-dessous à {contact}. Sous 14 jours, nous vous remboursons tout ce que vous avez payé, avec le moyen de paiement que vous avez utilisé.",
+    "withdrawTitle": "Votre droit de rétractation",
+    "withdrawn": {
+      "body": "Nous avons reçu votre rétractation le {date}. Votre contrat pour {plan} a pris fin et {workspace} est maintenant sur Free. Vos fichiers et vos membres sont toujours là.",
+      "dateLabel": "Reçue le",
+      "heading": "Vous vous êtes rétracté de votre commande",
+      "preview": "Votre contrat pour {plan} a pris fin.",
+      "subject": "Nous avons reçu votre rétractation"
+    },
+    "workspace": "Espace de travail"
+  },
   "billingTrial": {
     "amount": "Montant TTC",
     "chargedOn": "Prélevé le",
@@ -565,6 +620,20 @@
       "preview": "Quelqu'un a répondu à \"{title}\".",
       "subject": "Nouvelle réponse à \"{title}\""
     }
+  },
+  "guardianConsent": {
+    "body": "Vous avez invité {child} dans {workspace}. Vous avez indiqué que {child} a moins de 16 ans, que vous êtes son parent ou tuteur, et que vous acceptez que {child} utilise WeldSuite dans votre espace de travail.",
+    "button": "Ouvrir l’équipe",
+    "child": "Enfant",
+    "email": "Adresse e-mail",
+    "footer": "Vous recevez cet e-mail parce que vous avez invité un enfant dans votre espace de travail. Ce n’était pas vous ? Retirez le membre et changez votre mot de passe.",
+    "heading": "Vous avez autorisé {child} à rejoindre",
+    "kicker": "Autorisation d’un parent ou tuteur",
+    "preview": "Conservez cet e-mail : il garde la trace de ce que vous avez confirmé.",
+    "privateFiles": "Ce que {child} garde privé reste privé : vous ne pouvez pas ouvrir ses fichiers privés.",
+    "subject": "Vous avez autorisé {child} à rejoindre {workspace}",
+    "takeBack": "Vous pouvez retirer votre autorisation à tout moment : retirez {child} dans Paramètres › Membres de l’équipe. {child} ne pourra alors plus utiliser l’espace de travail.",
+    "workspace": "Espace de travail"
   },
   "hrBank": {
     "byHr": "Les coordonnées bancaires sur lesquelles {employer} verse votre salaire ont été modifiées par les RH, le {when}.",

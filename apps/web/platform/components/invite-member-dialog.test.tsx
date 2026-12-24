@@ -2,17 +2,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { en } from '@weldsuite/i18n/locales/en';
+import { toast } from 'sonner';
 import { InviteMemberDialog } from './invite-member-dialog';
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   get: vi.fn(),
+  invite: vi.fn(),
   planMaxMembers: 10 as number | null,
   planLoaded: true,
 }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: mocks.push }) }));
+// Radix's hidden native select clears the role in jsdom, before its options are there.
+vi.mock('@weldsuite/ui/components/select', async () => {
+  const { createElement, Fragment } = await import('react');
+  const Pass = ({ children }: { children?: React.ReactNode }) => createElement(Fragment, null, children);
+  return {
+    Select: Pass,
+    SelectContent: Pass,
+    SelectItem: Pass,
+    SelectTrigger: Pass,
+    SelectValue: () => null,
+  };
+});
 vi.mock('@/lib/edition', () => ({ isFeatureAvailable: () => true }));
 vi.mock('@/hooks/use-installed-apps', () => ({ useInstalledApps: () => ({ data: [] }) }));
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
@@ -26,16 +40,17 @@ vi.mock('@/lib/api/use-app-api', () => {
   const getClient = () => Promise.resolve(client);
   return {
     useAppApiClient: () => ({ getClient }),
-    useAppApi: () => ({ teamMembers: { inviteMember: vi.fn() } }),
+    useAppApi: () => ({ teamMembers: { inviteMember: mocks.invite } }),
   };
 });
 
 const ti = en.common.inviteMember;
 
-function respond(limits: { limit: number | null; current: number; atLimit: boolean; planName: string }) {
+function respond(limits: { limit: number | null; current: number; atLimit: boolean; planName: string; asksAge?: boolean }) {
   mocks.get.mockImplementation((path: string) => {
     if (path === '/member-limits') return Promise.resolve({ data: limits });
     if (path === '/prepaid-seats') return Promise.resolve({ data: { prepaidSeats: 1, usedSeats: 1, availableSeats: 0, canAddMore: false } });
+    if (path === '/roles') return Promise.resolve({ data: [{ id: 'role_member', name: 'Member', isSystemRole: true }] });
     return Promise.resolve({ data: [] });
   });
 }
@@ -100,5 +115,54 @@ describe('InviteMemberDialog member limit states', () => {
     renderDialog();
 
     expect(await screen.findByText(ti.memberLimitReached)).toBeTruthy();
+  });
+});
+
+describe('InviteMemberDialog in a private workspace', () => {
+  const tg = ti.guardian;
+  const send = () => fireEvent.click(screen.getByRole('button', { name: 'Send 1 Invite' }));
+  const fill = async () => {
+    // The role is chosen once the roles have loaded; typing waits for it.
+    await waitFor(() => expect(screen.getByText('Member')).toBeTruthy());
+    fireEvent.change(screen.getByPlaceholderText(en.common.labels.email), { target: { value: 'noor@example.test' } });
+    fireEvent.change(screen.getByPlaceholderText(en.common.labels.name), { target: { value: 'Noor' } });
+  };
+
+  it('invites a child only once a parent or guardian agrees', async () => {
+    mocks.invite.mockResolvedValue({});
+    respond({ limit: 6, current: 1, atLimit: false, planName: 'Family', asksAge: true });
+    renderDialog();
+    await fill();
+
+    send();
+    expect(toast.error).toHaveBeenCalledWith(tg.ageMissing);
+    fireEvent.click(await screen.findByRole('radio', { name: tg.child }));
+    send();
+    expect(toast.error).toHaveBeenCalledWith(tg.consentMissing);
+    expect(mocks.invite).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /I am the parent or guardian of Noor/ }));
+    send();
+    await waitFor(() =>
+      expect(mocks.invite).toHaveBeenCalledWith({
+        email: 'noor@example.test',
+        name: 'Noor',
+        roleId: 'role_member',
+        underAge: true,
+        guardianConsent: true,
+      }),
+    );
+  });
+
+  it('asks a business nothing', async () => {
+    mocks.invite.mockResolvedValue({});
+    respond({ limit: 6, current: 1, atLimit: false, planName: 'Starter' });
+    renderDialog();
+    await fill();
+    expect(screen.queryByRole('radio')).toBeNull();
+    send();
+    await waitFor(() =>
+      expect(mocks.invite).toHaveBeenCalledWith({ email: 'noor@example.test', name: 'Noor', roleId: 'role_member' }),
+    );
   });
 });

@@ -35,6 +35,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use time::OffsetDateTime;
 use time::macros::datetime;
+use weldsuite_core_billing::consumer;
 use weldsuite_core_billing::engine::{self, Actor, CheckoutAnswer, CheckoutInput};
 use weldsuite_core_billing::moved::open_account;
 use weldsuite_core_billing::numbers::stranded_numbers;
@@ -44,11 +45,11 @@ use weldsuite_core_billing::staff::{Applied, PlanChange, Refusal, change_plan};
 use weldsuite_core_billing::trial;
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
-    BillingState, InboxCharge, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice, Language,
-    Line, LineKind, MovedAccount, NumberAdded, NumberCharge, NumberPayer, Settled, TopUpRequest,
-    Treatment, TrialMail, TrialMailKind, UsageMail, WalletMail, WalletMailKind, charge_inbox_added,
-    charge_number_added, inbox_line, number_billing, number_delivered, plan_pays_numbers,
-    quote_top_up, refund_number, settle_payment,
+    BillingState, ConsumerMail, ConsumerMailKind, InboxCharge, InvoiceIssuer, InvoiceMail,
+    IssueRequest, IssuedInvoice, Language, Line, LineKind, MovedAccount, NumberAdded, NumberCharge,
+    NumberPayer, Settled, TopUpRequest, Treatment, TrialMail, TrialMailKind, UsageMail, WalletMail,
+    WalletMailKind, charge_inbox_added, charge_number_added, inbox_line, number_billing,
+    number_delivered, plan_pays_numbers, quote_top_up, refund_number, settle_payment,
 };
 use weldsuite_db::OrmConn;
 use weldsuite_ports::{
@@ -291,6 +292,7 @@ struct RecordingMailer {
     wallet: Mutex<Vec<WalletMail>>,
     usage: Mutex<Vec<UsageMail>>,
     trial: Mutex<Vec<TrialMail>>,
+    consumer: Mutex<Vec<ConsumerMail>>,
     refuse: AtomicBool,
 }
 
@@ -334,6 +336,16 @@ impl BillingMailer for RecordingMailer {
     fn send_trial<'a>(&'a self, mail: &'a TrialMail) -> BoxFuture<'a, Result<(), String>> {
         self.trial.lock().expect("lock").push(mail.clone());
         Box::pin(std::future::ready(Ok(())))
+    }
+
+    fn send_consumer<'a>(&'a self, mail: &'a ConsumerMail) -> BoxFuture<'a, Result<(), String>> {
+        let result = if self.refuse.load(Ordering::SeqCst) {
+            Err("relay down".to_owned())
+        } else {
+            self.consumer.lock().expect("lock").push(mail.clone());
+            Ok(())
+        };
+        Box::pin(std::future::ready(result))
     }
 }
 
@@ -561,7 +573,7 @@ async fn a_subscription_from_checkout_to_free() {
     reset(&master, &tenant).await;
     seed(&master, &tenant).await;
     let mollie = Arc::new(FakeMollie::default());
-    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
     let issuer = Arc::new(CountingIssuer::default());
     let inboxes = Arc::new(FakeInboxes::default());
     let mailer = Arc::new(RecordingMailer::default());
@@ -717,7 +729,7 @@ async fn a_subscription_from_checkout_to_free() {
         charge_inbox_added(&state, WS, None, "rmbx_x", 2, t1).await,
         Err(BillingError::Api(_))
     ));
-    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
     assert!(matches!(
         charge_inbox_added(&state, WS, None, "rmbx_y", 2, t1).await,
         Ok(InboxCharge::Charged { .. })
@@ -973,7 +985,7 @@ async fn a_workspace_moved_from_global_adds_a_payment_method() {
     assert_eq!(acc["customer_id"], Value::Null);
     assert_eq!(acc["mandate_id"], Value::Null);
     let mollie = Arc::new(FakeMollie::default());
-    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
     let issuer = Arc::new(CountingIssuer::default());
     let inboxes = Arc::new(FakeInboxes::default());
     let mailer = Arc::new(RecordingMailer::default());
@@ -1600,7 +1612,7 @@ async fn a_new_workspace_trial_from_card_to_first_charge() {
     )
     .await;
     let mollie = Arc::new(FakeMollie::default());
-    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
     let issuer = Arc::new(CountingIssuer::default());
     let inboxes = Arc::new(FakeInboxes::default());
     let mailer = Arc::new(RecordingMailer::default());
@@ -1816,7 +1828,7 @@ async fn a_trial_started_with_ideal_is_charged_by_direct_debit() {
     )
     .await;
     let mollie = Arc::new(FakeMollie::default());
-    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
     let issuer = Arc::new(CountingIssuer::default());
     let inboxes = Arc::new(FakeInboxes::default());
     let mailer = Arc::new(RecordingMailer::default());
@@ -1898,7 +1910,7 @@ async fn a_cancelled_trial_ends_with_a_deletion_notice() {
     )
     .await;
     let mollie = Arc::new(FakeMollie::default());
-    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
     let issuer = Arc::new(CountingIssuer::default());
     let inboxes = Arc::new(FakeInboxes::default());
     let mailer = Arc::new(RecordingMailer::default());
@@ -2004,7 +2016,7 @@ async fn staff_move_a_paying_workspace_to_their_own_price() {
     )
     .await;
     let mollie = Arc::new(FakeMollie::default());
-    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
     let issuer = Arc::new(CountingIssuer::default());
     let inboxes = Arc::new(FakeInboxes::default());
     let mailer = Arc::new(RecordingMailer::default());
@@ -2275,7 +2287,7 @@ async fn a_phone_number_is_charged_when_bought_and_invoiced_when_delivered() {
     reset(&master, &tenant).await;
     seed(&master, &tenant).await;
     let mollie = Arc::new(FakeMollie::default());
-    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
     let issuer = Arc::new(CountingIssuer::default());
     let inboxes = Arc::new(FakeInboxes::default());
     let mailer = Arc::new(RecordingMailer::default());
@@ -2408,7 +2420,7 @@ async fn phone_numbers_renew_with_the_plan_and_stop_with_it() {
     reset(&master, &tenant).await;
     seed(&master, &tenant).await;
     let mollie = Arc::new(FakeMollie::default());
-    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
     let issuer = Arc::new(CountingIssuer::default());
     let inboxes = Arc::new(FakeInboxes::default());
     let mailer = Arc::new(RecordingMailer::default());
@@ -2738,7 +2750,7 @@ async fn a_family_pays_one_price_including_vat() {
     .await;
     seed_members(&master, 1).await;
     let mollie = Arc::new(FakeMollie::default());
-    *mollie.recurring_status.lock().expect("lock") = "paid".to_owned();
+    "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
     let issuer = Arc::new(CountingIssuer::default());
     let inboxes = Arc::new(FakeInboxes::default());
     let mailer = Arc::new(RecordingMailer::default());
@@ -2973,5 +2985,314 @@ async fn a_company_takes_no_personal_plan() {
     trial::checkout(&state, &master, None, &actor, &family)
         .await
         .expect("a private person's trial of Family");
+    reset(&master, &tenant).await;
+}
+
+const FLAT_YEAR: &str = "plan_billingdb_flat_year";
+
+/// A private person's workspace with a yearly plan of one euro a day.
+struct Private {
+    master: PgPool,
+    mollie: Arc<FakeMollie>,
+    issuer: Arc<CountingIssuer>,
+    mailer: Arc<RecordingMailer>,
+    state: BillingState,
+    actor: Actor,
+}
+
+impl Private {
+    async fn new(master: &PgPool, tenant: &PgPool) -> Self {
+        reset(master, tenant).await;
+        seed_personal_plans(master).await;
+        seed_details(tenant).await;
+        exec(
+            master,
+            "insert into plans (id, name, slug, price_monthly, price_yearly, currency, included_users,
+                 max_users, monthly_credits, sort_order, is_active, features)
+             values ($1, 'Family', 'billingdb-flat-year', 40, 365, 'EUR', 0, 6, 0, 9, true,
+                 '{\"flatPrice\": true, \"priceIncludesVat\": true, \"audience\": \"personal\"}')
+             on conflict (id) do nothing",
+            &[FLAT_YEAR],
+        )
+        .await;
+        exec(
+            master,
+            "insert into workspaces (id, clerk_org_id, name, slug, plan_id, is_active,
+                 paid_plan_required, audience)
+             values ($1, $2, 'Billing DB', 'billing-db-test', null, true, true, 'personal')",
+            &[WS, ORG],
+        )
+        .await;
+        let mollie = Arc::new(FakeMollie::default());
+        "paid".clone_into(&mut mollie.recurring_status.lock().expect("lock"));
+        let issuer = Arc::new(CountingIssuer::default());
+        let mailer = Arc::new(RecordingMailer::default());
+        let inboxes = Arc::new(FakeInboxes::default());
+        Self {
+            state: state(master, tenant, &mollie, &issuer, &inboxes, &mailer),
+            master: master.clone(),
+            mollie,
+            issuer,
+            mailer,
+            actor: Actor {
+                workspace_id: WS.to_owned(),
+                user_id: Some("user_billingdb".to_owned()),
+                tenant: Some(tenant.clone()),
+            },
+        }
+    }
+
+    fn input() -> CheckoutInput {
+        CheckoutInput {
+            plan_id: FLAT_YEAR.to_owned(),
+            seats: 1,
+            cycle: Cycle::Yearly,
+            success_url: None,
+            cancel_url: None,
+        }
+    }
+
+    /// The id of the payment Mollie made last.
+    fn last_payment(&self) -> String {
+        format!(
+            "tr_billingdb{}",
+            self.mollie.created.lock().expect("lock").len()
+        )
+    }
+
+    /// Buys the plan at the checkout and pays it at `now`; the payment.
+    async fn buy(&self, now: OffsetDateTime) -> String {
+        engine::checkout(
+            &self.state,
+            &self.master,
+            None,
+            &self.actor,
+            &Self::input(),
+            now,
+        )
+        .await
+        .expect("checkout");
+        let id = self.last_payment();
+        assert_eq!(
+            pay(&self.state, &self.mollie, &id, now).await,
+            Settled::Activated
+        );
+        id
+    }
+
+    async fn withdraw(&self, now: OffsetDateTime) -> Result<consumer::Left, BillingError> {
+        consumer::withdraw(&self.state, &self.master, WS, Some("user_billingdb"), now).await
+    }
+
+    async fn end_now(&self, now: OffsetDateTime) -> Result<consumer::Left, BillingError> {
+        consumer::end_now(&self.state, &self.master, WS, Some("user_billingdb"), now).await
+    }
+
+    fn mails(&self) -> Vec<ConsumerMail> {
+        self.mailer.consumer.lock().expect("lock").clone()
+    }
+
+    fn last_mail(&self) -> ConsumerMail {
+        self.mails().last().cloned().expect("an email")
+    }
+
+    /// What was refunded of payment `id`, in order.
+    fn refunded(&self, id: &str) -> Vec<String> {
+        self.mollie
+            .refunds_of(id)
+            .iter()
+            .map(|refund| {
+                refund["amount"]["value"]
+                    .as_str()
+                    .expect("amount")
+                    .to_owned()
+            })
+            .collect()
+    }
+
+    async fn on_free(&self) -> bool {
+        let ws = workspace(&self.master).await;
+        let next = account(&self.master).await["next_charge_at"].clone();
+        ws["status"] == "canceled" && ws["end"].is_null() && next.is_null()
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_private_person_withdraws_from_a_trial_and_from_a_paid_plan() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    let home = Private::new(&master, &tenant).await;
+
+    // The trial runs until the withdrawal period is over: ordered on Tuesday
+    // 2 February, the last day is the 16th, the first charge the 17th.
+    trial::checkout(&home.state, &master, None, &home.actor, &Private::input())
+        .await
+        .expect("trial checkout");
+    let ordered = datetime!(2027-02-02 09:30:00 UTC);
+    assert_eq!(
+        pay(&home.state, &home.mollie, &home.last_payment(), ordered).await,
+        Settled::TrialStarted
+    );
+    assert_eq!(workspace(&master).await["end"], "2027-02-17T07:00:00");
+    let mail = home.last_mail();
+    assert_eq!(mail.kind, ConsumerMailKind::TrialStarted);
+    assert_eq!(mail.amount.as_deref(), Some("€ 365,00"));
+    assert_eq!(mail.date, "17 februari 2027");
+    assert_eq!(mail.withdraw_until.as_deref(), Some("16 februari 2027"));
+    assert!(mail.yearly);
+
+    // Nothing is charged before it, and nothing was paid yet to give back.
+    let last_minute = datetime!(2027-02-16 22:59:00 UTC);
+    assert_eq!(run_renewals(&home.state, last_minute).await.charged, 0);
+    let (code, _) = api_error(home.withdraw(datetime!(2027-02-16 23:00:00 UTC)).await);
+    assert_eq!(code, "WITHDRAWAL_CLOSED");
+    let (code, _) = api_error(home.end_now(last_minute).await);
+    assert_eq!(code, "END_NOW_UNAVAILABLE");
+    assert_eq!(home.withdraw(last_minute).await.expect("left").refund, 0);
+    assert!(home.on_free().await);
+    let mail = home.last_mail();
+    assert_eq!(mail.kind, ConsumerMailKind::Withdrawn);
+    assert_eq!(mail.amount, None);
+
+    // Bought at the checkout: paid at once, and given back in full.
+    let bought = datetime!(2027-03-01 09:00:00 UTC);
+    let payment = home.buy(bought).await;
+    let mail = home.last_mail();
+    assert_eq!(mail.kind, ConsumerMailKind::Subscribed);
+    assert_eq!(mail.amount.as_deref(), Some("€ 365,00"));
+    assert_eq!(mail.date, "1 maart 2028", "when it renews");
+    // Nobody takes the email: it waits for the renewal job.
+    home.mailer.refuse.store(true, Ordering::SeqCst);
+    let day_two = datetime!(2027-03-03 09:00:00 UTC);
+    let sent = home.mails().len();
+    assert_eq!(home.withdraw(day_two).await.expect("left").refund, 36_500);
+    assert_eq!(home.refunded(&payment), ["365.00"]);
+    assert!(home.on_free().await);
+    let (code, _) = api_error(home.withdraw(day_two).await);
+    assert_eq!(code, "WITHDRAWAL_CLOSED", "once");
+    assert_eq!(home.mails().len(), sent);
+    home.mailer.refuse.store(false, Ordering::SeqCst);
+    let report = run_renewals(&home.state, day_two).await;
+    assert_eq!((report.consumer_mails, report.consumer_refunds), (1, 0));
+    let mail = home.last_mail();
+    assert_eq!(mail.kind, ConsumerMailKind::Withdrawn);
+    assert_eq!(mail.amount.as_deref(), Some("€ 365,00"));
+    assert_eq!(
+        run_renewals(&home.state, day_two).await.consumer_mails,
+        0,
+        "once"
+    );
+    // Mollie calls about the refund, or the bank takes the money back.
+    home.mollie.set(
+        &payment,
+        &json!({ "amountChargedBack": { "currency": "EUR", "value": "365.00" } }),
+    );
+    let http = home.state.http.clone().expect("http");
+    let read = home
+        .state
+        .mollie
+        .payment(&http, &payment)
+        .await
+        .expect("payment");
+    assert!(matches!(
+        settle_payment(&home.state, &read, day_two)
+            .await
+            .expect("settled"),
+        Settled::Recorded(_)
+    ));
+    assert!(home.on_free().await, "not past due");
+    assert_eq!(home.refunded(&payment).len(), 1);
+    reset(&master, &tenant).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_private_yearly_plan_is_announced_and_can_be_stopped_after_its_first_year() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    let home = Private::new(&master, &tenant).await;
+    let bought = datetime!(2027-03-01 09:00:00 UTC);
+    let first = home.buy(bought).await;
+    let (code, _) = api_error(home.end_now(datetime!(2027-06-01 09:00:00 UTC)).await);
+    assert_eq!(code, "END_NOW_UNAVAILABLE", "its first year");
+
+    // The reminder: once, a month before the renewal.
+    let early = run_renewals(&home.state, datetime!(2028-01-30 08:00:00 UTC)).await;
+    assert_eq!(early.yearly_reminders, 0);
+    let window = datetime!(2028-01-31 10:00:00 UTC);
+    assert_eq!(run_renewals(&home.state, window).await.yearly_reminders, 1);
+    let mail = home.last_mail();
+    assert_eq!(mail.kind, ConsumerMailKind::Renewal);
+    assert_eq!(mail.amount.as_deref(), Some("€ 365,00"));
+    assert_eq!(mail.date, "1 maart 2028");
+    let again = run_renewals(&home.state, window + time::Duration::days(3)).await;
+    assert_eq!(again.yearly_reminders, 0);
+
+    // The second year is collected by direct debit, and still under way when
+    // it is stopped: refunded once paid, invoiced as charged.
+    *home.mollie.recurring_status.lock().expect("lock") = "pending".to_owned();
+    let mut now = datetime!(2028-03-01 10:00:00 UTC);
+    assert_eq!(run_renewals(&home.state, now).await.charged, 1);
+    let second = home.last_payment();
+    now += time::Duration::days(1);
+    assert_eq!(workspace(&master).await["end"], "2029-03-01T09:00:00");
+    // Two days used of 365.
+    assert_eq!(home.end_now(now).await.expect("left").refund, 36_300);
+    assert!(home.on_free().await);
+    let mail = home.last_mail();
+    assert_eq!(mail.kind, ConsumerMailKind::Stopped);
+    assert_eq!(mail.amount.as_deref(), Some("€ 363,00"));
+    assert!(home.refunded(&second).is_empty(), "not paid yet");
+    let invoices = home.issuer.issued.lock().expect("lock").len();
+    pay(
+        &home.state,
+        &home.mollie,
+        &second,
+        now + time::Duration::days(3),
+    )
+    .await;
+    assert_eq!(home.refunded(&second), ["363.00"]);
+    assert!(home.refunded(&first).is_empty(), "the first year is used");
+    assert_eq!(home.issuer.issued.lock().expect("lock").len(), invoices + 1);
+    assert!(home.on_free().await);
+    reset(&master, &tenant).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_charge_that_fails_after_a_private_person_left_is_not_owed() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    let home = Private::new(&master, &tenant).await;
+    home.buy(datetime!(2027-03-01 09:00:00 UTC)).await;
+    *home.mollie.recurring_status.lock().expect("lock") = "pending".to_owned();
+    let now = datetime!(2028-03-01 10:00:00 UTC);
+    assert_eq!(run_renewals(&home.state, now).await.charged, 1);
+    let second = home.last_payment();
+    assert_eq!(home.end_now(now).await.expect("left").refund, 36_400);
+    home.mollie.set(&second, &json!({ "status": "failed" }));
+    let http = home.state.http.clone().expect("http");
+    let read = home
+        .state
+        .mollie
+        .payment(&http, &second)
+        .await
+        .expect("payment");
+    assert_eq!(
+        settle_payment(&home.state, &read, now)
+            .await
+            .expect("settled"),
+        Settled::Recorded("not paid")
+    );
+    assert!(home.on_free().await);
+    assert!(account(&master).await["past_due_since"].is_null());
+    assert_eq!(home.refunded(&second).len(), 0);
     reset(&master, &tenant).await;
 }

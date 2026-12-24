@@ -1042,6 +1042,7 @@ mod tests {
                 weldsuite_db::WorkspaceConfig::default(),
             )),
             identity: None,
+            mail: None,
             plan_seat_limits: true,
         }
     }

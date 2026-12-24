@@ -538,6 +538,11 @@ config:
     renewalNoticeDays: 14
     # Where checkouts return (empty: <publicUrl>/settings/billing).
     returnUrl: ""
+    # Private people's plans: where a withdrawal can be emailed to (empty:
+    # support@weldsuite.eu), and the page of the terms their order emails
+    # link to (empty: no link).
+    consumerContact: ""
+    consumerTermsUrl: ""
     # WALLET_RULES (ADR BILL-018): shadow keeps a paid plan's flat monthly
     # credits and expires nothing, recording what the live rules would have
     # done; live grants included tokens per seat, expires the plan tokens

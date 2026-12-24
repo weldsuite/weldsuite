@@ -34,6 +34,7 @@ import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import {
   billedSeats,
   formatPlanPrice,
+  hasRunningPlan,
   markInclVat,
   planCharge,
   planPeopleText,
@@ -41,6 +42,7 @@ import {
   plansVatNote,
   vatHint,
 } from './plan-pricing';
+import { ConsumerOrderTerms, useOrderButtonText } from '@/components/billing/consumer-order';
 import { ManageSeatsDialog } from '@/components/billing/manage-seats';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import {
@@ -351,6 +353,9 @@ const CheckoutDialog = memo(function CheckoutDialog({
   const { t: i18n, format: fillText } = useI18n();
   // During the free trial a change applies at once and costs nothing until the trial ends.
   const { data: liveSubscription } = useSubscription();
+  // A private person's order: a button that mentions paying, and its terms above it.
+  const order = liveSubscription?.consumer?.order ?? null;
+  const orderButtonText = useOrderButtonText();
   const trialChangeEnds = liveSubscription?.status === 'trialing' ? liveSubscription.trialEndsAt : null;
 
   // Reset state when plan changes
@@ -384,6 +389,8 @@ const CheckoutDialog = memo(function CheckoutDialog({
   const seats = billedSeats(selectedPlan, seatCount);
   const seatsTotal = pricePerSeat * seats;
   const subtotal = seatsTotal + (creditsPrice ?? 0);
+  const orderCycle = isBillingAnnual ? 'yearly' : 'monthly';
+  const orderAmount = formatPlanPrice(subtotal, currency);
   let creditsPriceMonthlyLabel = t('sweep.settings.billing.checkout.included');
   if (creditsPriceMonthly === null) creditsPriceMonthlyLabel = t('sweep.settings.billing.checkout.pricedSeparately');
   else if (creditsPriceMonthly > 0) creditsPriceMonthlyLabel = `${formatPlanPrice(creditsPriceMonthly, currency)}/${t('sweep.settings.billing.month')}`;
@@ -562,9 +569,20 @@ const CheckoutDialog = memo(function CheckoutDialog({
               </Alert>
             )}
 
+            {order && (
+              <ConsumerOrderTerms
+                className="mt-4"
+                order={order}
+                cycle={orderCycle}
+                amount={orderAmount}
+                firstPayment="now"
+                isChange={hasRunningPlan(liveSubscription)}
+              />
+            )}
+
             {/* Checkout button */}
             <Button
-              className="w-full mt-6"
+              className="w-full mt-6 h-auto min-h-10 whitespace-normal"
               size="lg"
               onClick={() => onConfirmCheckout(selectedPlan, seats, checkoutBillingCycle)}
               disabled={processing || exceedsMaxMembers}
@@ -572,7 +590,11 @@ const CheckoutDialog = memo(function CheckoutDialog({
               {processing ? (
                 <><Loader2 className="h-4 w-4 mr-2 animate-spin" />{t('sweep.settings.billing.checkout.redirecting')}</>
               ) : (
-                t('sweep.settings.billing.checkout.continueToCheckout')
+                <>
+                  {order
+                    ? orderButtonText(order, orderCycle, orderAmount, 'now')
+                    : t('sweep.settings.billing.checkout.continueToCheckout')}
+                </>
               )}
             </Button>
           </div>

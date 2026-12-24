@@ -11,6 +11,8 @@
 //! | `BILLING_SELLER_COUNTRY` | The issuer entity's country, for VAT (default `NL`: WeldSuite B.V.). |
 //! | `BILLING_GRACE_DAYS` | How long a past-due plan keeps working before it ends on Free (default 14). |
 //! | `BILLING_RENEWAL_NOTICE_DAYS` | How many days before its renewal a paid plan without a payment method is warned (default 14). |
+//! | `BILLING_CONSUMER_TERMS_URL` | The terms a private person's order confirmation links to (default: none, no link). |
+//! | `BILLING_CONSUMER_CONTACT` | Where a private person can send a withdrawal by email (default `support@weldsuite.eu`). |
 //! | `WALLET_RULES` | `shadow` (default) or `live`: how the monthly grant runs (ADR BILL-018, `weldsuite_core_domain::wallet`). Read where the wallet is used, so it is not part of these settings. |
 //!
 //! `BILLING_PROVIDER=mollie` with anything missing is a start problem, so a
@@ -27,6 +29,9 @@ pub const DEFAULT_GRACE_DAYS: i64 = 14;
 /// The default notice before the renewal of a plan without a payment method
 /// (workspaces that moved from Global arrive without one: ADR BILL-014).
 pub const DEFAULT_RENEWAL_NOTICE_DAYS: i64 = 14;
+
+/// Where private people reach us about their order by default.
+pub const DEFAULT_CONSUMER_CONTACT: &str = "support@weldsuite.eu";
 
 /// Plan billing's settings.
 #[derive(Clone)]
@@ -47,6 +52,10 @@ pub struct BillingSettings {
     pub renewal_notice_days: i64,
     /// The seller's country (ISO alpha-2), which decides domestic VAT.
     pub seller_country: String,
+    /// The terms private people order under ([`crate::consumer`]).
+    pub consumer_terms_url: Option<String>,
+    /// The address they can email a withdrawal to.
+    pub consumer_contact: String,
 }
 
 impl std::fmt::Debug for BillingSettings {
@@ -70,6 +79,42 @@ fn first(lookup: &impl Fn(&str) -> Option<String>, names: &[&str]) -> Option<Str
         .find(|value| !value.is_empty())
 }
 
+/// Whether `BILLING_PROVIDER` is `mollie`; `Err` for another provider.
+fn mollie_chosen(lookup: &impl Fn(&str) -> Option<String>) -> Result<bool, String> {
+    match first(lookup, &["BILLING_PROVIDER"]).as_deref() {
+        None => Ok(false),
+        Some("mollie") => Ok(true),
+        Some(other) => Err(format!(
+            "BILLING_PROVIDER={other} is not supported (only mollie)"
+        )),
+    }
+}
+
+/// The seller's country, the Netherlands when unset; `None` when it is no
+/// ISO alpha-2 code.
+fn seller_country(lookup: &impl Fn(&str) -> Option<String>) -> Option<String> {
+    let country = first(lookup, &["BILLING_SELLER_COUNTRY"])
+        .map_or_else(|| "NL".to_owned(), |country| country.to_ascii_uppercase());
+    (country.len() == 2 && country.bytes().all(|b| b.is_ascii_uppercase())).then_some(country)
+}
+
+/// A number of days from 1 to `max`, `default` when unset; `None` when it is
+/// something else.
+fn days(
+    lookup: &impl Fn(&str) -> Option<String>,
+    name: &str,
+    max: i64,
+    default: i64,
+) -> Option<i64> {
+    match first(lookup, &[name]) {
+        None => Some(default),
+        Some(text) => text
+            .parse::<i64>()
+            .ok()
+            .filter(|days| (1..=max).contains(days)),
+    }
+}
+
 fn is_web_url(text: &str) -> bool {
     url::Url::parse(text).is_ok_and(|url| matches!(url.scheme(), "http" | "https"))
 }
@@ -78,14 +123,8 @@ impl BillingSettings {
     /// `Ok(None)` without `BILLING_PROVIDER=mollie`; `Err` (a start problem)
     /// when it is set but something it needs is missing.
     pub fn from_lookup(lookup: &impl Fn(&str) -> Option<String>) -> Result<Option<Self>, String> {
-        match first(lookup, &["BILLING_PROVIDER"]).as_deref() {
-            None => return Ok(None),
-            Some("mollie") => {}
-            Some(other) => {
-                return Err(format!(
-                    "BILLING_PROVIDER={other} is not supported (only mollie)"
-                ));
-            }
+        if !mollie_chosen(lookup)? {
+            return Ok(None);
         }
         let mut problems = Vec::new();
         let api_key = first(lookup, &["MOLLIE_API_KEY"]).unwrap_or_else(|| {
@@ -112,30 +151,31 @@ impl BillingSettings {
         let pay_links = first(lookup, &["BILLING_PAY_LINK_KEY"])
             .as_deref()
             .and_then(PayLinks::new);
-        let grace_days = match first(lookup, &["BILLING_GRACE_DAYS"]) {
-            None => DEFAULT_GRACE_DAYS,
-            Some(text) => match text.parse::<i64>() {
-                Ok(days) if (1..=90).contains(&days) => days,
-                _ => {
-                    problems.push("BILLING_GRACE_DAYS (1 to 90)");
-                    DEFAULT_GRACE_DAYS
-                }
-            },
+        let mut days = |name, needs, max, default| {
+            days(lookup, name, max, default).unwrap_or_else(|| {
+                problems.push(needs);
+                default
+            })
         };
-        let renewal_notice_days = match first(lookup, &["BILLING_RENEWAL_NOTICE_DAYS"]) {
-            None => DEFAULT_RENEWAL_NOTICE_DAYS,
-            Some(text) => match text.parse::<i64>() {
-                Ok(days) if (1..=60).contains(&days) => days,
-                _ => {
-                    problems.push("BILLING_RENEWAL_NOTICE_DAYS (1 to 60)");
-                    DEFAULT_RENEWAL_NOTICE_DAYS
-                }
-            },
-        };
-        let seller_country = first(lookup, &["BILLING_SELLER_COUNTRY"])
-            .map_or_else(|| "NL".to_owned(), |c| c.to_ascii_uppercase());
-        if seller_country.len() != 2 || !seller_country.bytes().all(|b| b.is_ascii_uppercase()) {
+        let grace_days = days(
+            "BILLING_GRACE_DAYS",
+            "BILLING_GRACE_DAYS (1 to 90)",
+            90,
+            DEFAULT_GRACE_DAYS,
+        );
+        let renewal_notice_days = days(
+            "BILLING_RENEWAL_NOTICE_DAYS",
+            "BILLING_RENEWAL_NOTICE_DAYS (1 to 60)",
+            60,
+            DEFAULT_RENEWAL_NOTICE_DAYS,
+        );
+        let seller_country = seller_country(lookup).unwrap_or_else(|| {
             problems.push("BILLING_SELLER_COUNTRY (ISO alpha-2)");
+            String::new()
+        });
+        let consumer_terms_url = first(lookup, &["BILLING_CONSUMER_TERMS_URL"]);
+        if !consumer_terms_url.as_deref().is_none_or(is_web_url) {
+            problems.push("BILLING_CONSUMER_TERMS_URL (an absolute URL)");
         }
         let urls_ok = [&webhook_url, &return_url, &public_url]
             .iter()
@@ -175,6 +215,9 @@ impl BillingSettings {
                 grace_days,
                 renewal_notice_days,
                 seller_country,
+                consumer_terms_url,
+                consumer_contact: first(lookup, &["BILLING_CONSUMER_CONTACT"])
+                    .unwrap_or_else(|| DEFAULT_CONSUMER_CONTACT.to_owned()),
             })),
             _ => Err("BILLING_PROVIDER=mollie is not fully configured".to_owned()),
         }

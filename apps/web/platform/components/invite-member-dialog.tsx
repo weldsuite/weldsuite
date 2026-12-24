@@ -25,6 +25,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useAppApiClient, useAppApi } from '@/lib/api/use-app-api';
 import type { Role } from '@/lib/api/types/rbac.types';
 import { useRouter } from '@/lib/router';
+import { InviteeAge, NO_AGE_ANSWER, ageFields, missingAgeAnswer, type InviteeAgeAnswer } from '@/components/invitee-age';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
 import { usePlanLimits } from '@/hooks/queries/use-billing-queries';
@@ -46,6 +47,8 @@ interface InviteEntry {
   email: string;
   name: string;
   roleId: string;
+  /** Asked in a private workspace only. */
+  age: InviteeAgeAnswer;
 }
 
 interface MemberLimitsInfo {
@@ -53,6 +56,8 @@ interface MemberLimitsInfo {
   current: number;
   atLimit: boolean;
   planName: string;
+  /** A private workspace: say of everyone whether they are younger than 16. */
+  asksAge?: boolean;
 }
 
 /**
@@ -67,6 +72,7 @@ const newBlankInvite = (roleId = ''): InviteEntry => ({
   email: '',
   name: '',
   roleId,
+  age: NO_AGE_ANSWER,
 });
 
 const findRoleByName = (roles: Role[], target: string) =>
@@ -198,68 +204,80 @@ interface InviteRowProps {
   employeeLabel?: string;
   isLoading: boolean;
   canRemove: boolean;
+  asksAge: boolean;
   onUpdate: (id: string, field: 'email' | 'name' | 'roleId', value: string) => void;
+  onAgeChange: (id: string, age: InviteeAgeAnswer) => void;
   onRemove: (id: string) => void;
 }
 
-function InviteRow({ invite, roles, employeeLabel, isLoading, canRemove, onUpdate, onRemove }: Readonly<InviteRowProps>) {
+function InviteRow({ invite, roles, employeeLabel, isLoading, canRemove, asksAge, onUpdate, onAgeChange, onRemove }: Readonly<InviteRowProps>) {
   const { t } = useI18n();
   const ti = t.common.inviteMember;
   return (
-    <div className="flex gap-2 items-start">
-      <div className="flex-1 grid grid-cols-[1fr_1fr_120px] gap-2">
-        <Input
-          type="email"
-          placeholder={t.common.labels.email}
-          value={invite.email}
-          onChange={(e) => onUpdate(invite.id, 'email', e.target.value)}
-          disabled={isLoading}
-          className="focus-visible:ring-0 focus-visible:ring-offset-0"
-        />
-        <Input
-          type="text"
-          placeholder={t.common.labels.name}
-          value={invite.name}
-          onChange={(e) => onUpdate(invite.id, 'name', e.target.value)}
-          disabled={isLoading}
-          className="focus-visible:ring-0 focus-visible:ring-offset-0"
-        />
-        <Select
-          value={invite.roleId}
-          onValueChange={(value) => onUpdate(invite.id, 'roleId', value)}
-          disabled={isLoading || roles.length === 0}
-        >
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder={ti.rolePlaceholder} />
-          </SelectTrigger>
-          <SelectContent>
-            {roles.map((role) => (
-              <SelectItem key={role.id} value={role.id}>
-                {getRoleLabel(role.name, ti.roles)}
-                {!role.isSystemRole && (
-                  <span className="ml-1 text-xs text-muted-foreground">
-                    {ti.customRole}
-                  </span>
-                )}
-              </SelectItem>
-            ))}
-            {employeeLabel && (
-              <SelectItem value={EMPLOYEE_ROLE_VALUE}>{employeeLabel}</SelectItem>
-            )}
-          </SelectContent>
-        </Select>
+    <div className="space-y-2">
+      <div className="flex gap-2 items-start">
+        <div className="flex-1 grid grid-cols-[1fr_1fr_120px] gap-2">
+          <Input
+            type="email"
+            placeholder={t.common.labels.email}
+            value={invite.email}
+            onChange={(e) => onUpdate(invite.id, 'email', e.target.value)}
+            disabled={isLoading}
+            className="focus-visible:ring-0 focus-visible:ring-offset-0"
+          />
+          <Input
+            type="text"
+            placeholder={t.common.labels.name}
+            value={invite.name}
+            onChange={(e) => onUpdate(invite.id, 'name', e.target.value)}
+            disabled={isLoading}
+            className="focus-visible:ring-0 focus-visible:ring-offset-0"
+          />
+          <Select
+            value={invite.roleId}
+            onValueChange={(value) => onUpdate(invite.id, 'roleId', value)}
+            disabled={isLoading || roles.length === 0}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder={ti.rolePlaceholder} />
+            </SelectTrigger>
+            <SelectContent>
+              {roles.map((role) => (
+                <SelectItem key={role.id} value={role.id}>
+                  {getRoleLabel(role.name, ti.roles)}
+                  {!role.isSystemRole && (
+                    <span className="ml-1 text-xs text-muted-foreground">
+                      {ti.customRole}
+                    </span>
+                  )}
+                </SelectItem>
+              ))}
+              {employeeLabel && (
+                <SelectItem value={EMPLOYEE_ROLE_VALUE}>{employeeLabel}</SelectItem>
+              )}
+            </SelectContent>
+          </Select>
+        </div>
+        {canRemove && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 shrink-0"
+            onClick={() => onRemove(invite.id)}
+            disabled={isLoading}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        )}
       </div>
-      {canRemove && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="h-9 w-9 shrink-0"
-          onClick={() => onRemove(invite.id)}
+      {asksAge && (
+        <InviteeAge
+          name={invite.name}
+          value={invite.age}
+          onChange={(age) => onAgeChange(invite.id, age)}
           disabled={isLoading}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        />
       )}
     </div>
   );
@@ -362,6 +380,12 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
     ));
   };
 
+  const updateAge = (id: string, age: InviteeAgeAnswer) => {
+    setInvites(invites.map((invite) => (invite.id === id ? { ...invite, age } : invite)));
+  };
+
+  const asksAge = memberLimits?.asksAge === true;
+
   const getValidInvites = () => invites.filter(invite => invite.email.trim() && invite.name.trim() && invite.roleId);
 
   // Toast one result per invite: a summary for the successes, one error per failure.
@@ -397,6 +421,13 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
       return;
     }
 
+    // A private workspace: everyone's age, and a parent's or guardian's permission for a child.
+    const unanswered = asksAge ? validInvites.map((invite) => missingAgeAnswer(invite.age)).find(Boolean) : null;
+    if (unanswered) {
+      toast.error(unanswered === 'age' ? ti.guardian.ageMissing : ti.guardian.consentMissing);
+      return;
+    }
+
     // Check if we have enough prepaid seats for paid plans
     if (isPaidPlan && prepaidSeats && validInvites.length > prepaidSeats.availableSeats) {
       toast.error(ti.notEnoughSeats, {
@@ -413,11 +444,14 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
     try {
       const results = await Promise.allSettled(
         validInvites.map(invite =>
-          teamMembers.inviteMember(
-            invite.roleId === EMPLOYEE_ROLE_VALUE
-              ? { email: invite.email.trim(), name: invite.name.trim(), memberType: 'EMPLOYEE' }
-              : { email: invite.email.trim(), name: invite.name.trim(), roleId: invite.roleId || undefined },
-          )
+          teamMembers.inviteMember({
+            email: invite.email.trim(),
+            name: invite.name.trim(),
+            ...(invite.roleId === EMPLOYEE_ROLE_VALUE
+              ? { memberType: 'EMPLOYEE' as const }
+              : { roleId: invite.roleId || undefined }),
+            ...(asksAge ? ageFields(invite.age) : {}),
+          })
         )
       );
       reportInviteResults(results, validInvites);
@@ -515,6 +549,8 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
                 employeeLabel={employeeLabel}
                 isLoading={isLoading}
                 canRemove={invites.length > 1}
+                asksAge={asksAge}
+                onAgeChange={updateAge}
                 onUpdate={updateInvite}
                 onRemove={removeInvite}
               />

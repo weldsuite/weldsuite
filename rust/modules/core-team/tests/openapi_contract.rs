@@ -65,6 +65,7 @@ fn state(master: &PgPool) -> CoreTeamState {
             WorkspaceConfig::default(),
         )),
         identity: None,
+        mail: None,
         plan_seat_limits: false,
     }
 }
