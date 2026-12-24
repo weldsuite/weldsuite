@@ -21,7 +21,7 @@
 -- EU (from a machine that reaches the cluster):
 --   POD=$(kubectl -n postgres get pod -l cnpg.io/cluster=master,cnpg.io/instanceRole=primary -o name)
 --   Dry run (the same, but it rolls back):
---   sed 's/^COMMIT;$/ROLLBACK;/' scripts/pricing/2026-12-eu-plan-packages.sql | kubectl -n postgres exec -i "$POD" -c postgres -- psql -v ON_ERROR_STOP=1 -d weldsuite_master
+--   sed 's/^COMMIT;.*/ROLLBACK;/' scripts/pricing/2026-12-eu-plan-packages.sql | kubectl -n postgres exec -i "$POD" -c postgres -- psql -v ON_ERROR_STOP=1 -d weldsuite_master
 --   For real:
 --   kubectl -n postgres exec -i "$POD" -c postgres -- psql -v ON_ERROR_STOP=1 -d weldsuite_master < scripts/pricing/2026-12-eu-plan-packages.sql
 -- ============================================================================
