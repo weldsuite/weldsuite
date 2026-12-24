@@ -39,6 +39,8 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::{StoreApp, app_store, store_app};
+use weldsuite_core_domain::plan_limits::load_workspace_plan;
+use weldsuite_core_domain::plan_terms::PlanTerms;
 use weldsuite_db::{PgPool, includes_app, orm, plan_stated_apps, utc_now, workspace_plan_apps};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::validation::Format;
@@ -164,7 +166,10 @@ impl PlanOffer {
         if apps.is_none() {
             return Ok(Self::default());
         }
-        // Free is no longer offered (ADR BILL-020).
+        let own = load_workspace_plan(master, workspace).await?;
+        let own = PlanTerms::from_features(Some(&own.features)).audience;
+        // Free is no longer offered (ADR BILL-020), and a plan sold to private
+        // people isn't named to a company, nor the other way round.
         let rows: Vec<(String, String, Option<Value>)> = plans::Entity::find()
             .select_only()
             .columns([
@@ -181,6 +186,7 @@ impl PlanOffer {
             .await?;
         let plans = rows
             .into_iter()
+            .filter(|(_, _, features)| PlanTerms::from_features(features.as_ref()).audience == own)
             .map(|(slug, name, features)| OfferedPlan {
                 slug,
                 name,

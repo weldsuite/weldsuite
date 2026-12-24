@@ -393,4 +393,45 @@ describe('StartTrialGate', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onTryAgain).toHaveBeenCalled();
   });
+
+  describe('one price including VAT', () => {
+    beforeEach(() => {
+      const terms = { flatPrice: true, priceIncludesVat: true, isPerSeatPricing: false, audience: 'personal' };
+      mocks.plans.mockReturnValue({
+        isLoading: false,
+        isError: false,
+        data: {
+          plans: [
+            { ...plan('personal', 'Personal', 900, 1), ...terms, maxMembers: 1 },
+            { ...plan('family', 'Family', 2400, 2), ...terms, yearlyPrice: 24000, maxMembers: 6 },
+          ],
+        },
+      });
+    });
+
+    it('asks for no seats and takes the VAT out of the price', async () => {
+      mocks.startTrial.mockResolvedValue({ url: 'https://www.mollie.com/checkout/card' });
+      const user = userEvent.setup();
+      renderGate();
+      await user.click(screen.getByRole('radio', { name: /Family/ }));
+
+      expect(screen.getByRole('radio', { name: /Family/ }).closest('label')).toHaveTextContent('€24 / month incl. VAT');
+      expect(screen.queryByLabelText('Seats')).not.toBeInTheDocument();
+      expect(screen.getByText('Then €24 per month.')).toBeInTheDocument();
+      expect(screen.getByText('VAT 21% included in the price').nextElementSibling).toHaveTextContent('€4.17');
+      expect(screen.getByText('Total per month').nextElementSibling).toHaveTextContent('€24.00');
+
+      await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
+      await waitFor(() => expect(mocks.startTrial).toHaveBeenCalledWith({ planId: 'plan_family', seats: 1, cycle: 'monthly' }));
+    });
+
+    it('never says VAT comes on top, also before the country is known', () => {
+      mocks.settings.mockReturnValue({});
+      mocks.vat.mockReturnValue({ data: undefined, isLoading: false, isFetching: false, isPlaceholderData: false });
+      renderGate();
+      expect(screen.getByText('Then €9 per month.')).toBeInTheDocument();
+      expect(screen.getByText('Total per month').nextElementSibling).toHaveTextContent('€9.00');
+      expect(screen.queryByText(/\+ VAT|excl\. VAT/)).not.toBeInTheDocument();
+    });
+  });
 });

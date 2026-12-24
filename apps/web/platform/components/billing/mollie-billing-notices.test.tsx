@@ -89,4 +89,10 @@ describe('MollieBillingNotices', () => {
     render(<MollieBillingNotices scheduledChange={{ ...scheduledChange, cycle: 'monthly' }} canPay />);
     expect(document.body.textContent).toContain(ts.cycleMonthly);
   });
+
+  it('names no seats when the new plan has one price', () => {
+    render(<MollieBillingNotices scheduledChange={{ ...scheduledChange, seats: 1, flatPrice: true }} canPay />);
+    expect(document.body.textContent).toContain('your plan changes to Team, billed');
+    expect(document.body.textContent).not.toMatch(/seat/);
+  });
 });

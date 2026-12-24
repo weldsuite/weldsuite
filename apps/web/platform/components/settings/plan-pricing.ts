@@ -7,6 +7,7 @@
 import { getLocale } from '@weldsuite/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import type { BillingVatPreview } from '@/lib/api/domains/billing';
+import type { Billing } from '@/lib/api/types/apps/billing.types';
 
 /** What `hasRunningPlan` reads: Global's and Mollie's subscription both fit. */
 export interface PlanOfSubscription {
@@ -16,7 +17,8 @@ export interface PlanOfSubscription {
   /** `mollie` on a subscription billed through Mollie (the EU edition). */
   provider?: string | null;
   /**
-   * Mollie only: cents per cycle, before VAT, while a paid period runs; 0
+   * Mollie only: cents per cycle, before VAT unless the plan's price includes
+   * it, while a paid period runs; 0
    * when staff made the seats free.
    */
   pricePerCycle?: number;
@@ -77,6 +79,73 @@ export function formatPlanAmount(cents: number, currency: string = 'USD'): strin
 export function vatOfCents(net: number, rateBps: number): number {
   if (net <= 0 || rateBps <= 0) return 0;
   return Math.floor((net * rateBps + 5000) / 10000);
+}
+
+/**
+ * What is left of `gross` cents once the VAT in it at `rateBps` is taken out,
+ * rounded half up: `net_of` in rust/modules/core-billing/src/vat.rs. The VAT
+ * is the rest, so the two always add up to `gross`.
+ */
+export function netOfCents(gross: number, rateBps: number): number {
+  if (gross <= 0 || rateBps <= 0) return gross;
+  const divisor = 10000 + rateBps;
+  return Math.floor((gross * 10000 + Math.floor(divisor / 2)) / divisor);
+}
+
+/** What a plan's price is for, and whether VAT is in it. */
+export type PlanPriceTerms = Pick<Billing.BillingPlan, 'flatPrice' | 'priceIncludesVat'>;
+
+/** The seats the plan's price is multiplied by: one when it is a flat price. */
+export function billedSeats(plan: Pick<PlanPriceTerms, 'flatPrice'>, seats: number): number {
+  return plan.flatPrice ? 1 : seats;
+}
+
+/**
+ * The VAT and the total of `amount` cents of the plan at `rateBps`: added on
+ * top, or already in it. While the rate is unknown the VAT is `null` and the
+ * total is the amount.
+ */
+export function planCharge(
+  plan: Pick<PlanPriceTerms, 'priceIncludesVat'>,
+  amount: number,
+  rateBps: number | null | undefined,
+): { tax: number | null; total: number } {
+  if (rateBps === null || rateBps === undefined) return { tax: null, total: amount };
+  if (plan.priceIncludesVat) return { tax: amount - netOfCents(amount, rateBps), total: amount };
+  const tax = vatOfCents(amount, rateBps);
+  return { tax, total: amount + tax };
+}
+
+/** `text`, marked "incl. VAT" when the plan's price includes it. */
+export function markInclVat(plan: Pick<PlanPriceTerms, 'priceIncludesVat'>, text: string, copy: { inclVat: string }): string {
+  return plan.priceIncludesVat ? `${text} ${copy.inclVat}` : text;
+}
+
+/** The copy of `planPeopleText` (`settings.billing.planPrice`). */
+export interface PlanPeopleCopy {
+  peopleOne: string;
+  peopleUpTo: string;
+  peopleUnlimited: string;
+}
+
+/** Who a flat price is for: "Up to 6 people for one price". */
+export function planPeopleText(plan: Pick<Billing.BillingPlan, 'maxMembers'>, copy: PlanPeopleCopy): string {
+  const max = plan.maxMembers;
+  if (!max || max <= 0) return copy.peopleUnlimited;
+  return max === 1 ? copy.peopleOne : copy.peopleUpTo.replace('{count}', String(max));
+}
+
+/** The copy of `plansVatNote`. */
+export interface PlansVatNoteCopy {
+  mollie: { excludingVat: string };
+  planPrice: { includingVat: string; excludingVatUnlessMarked: string };
+}
+
+/** The line under a list of plans on whether their prices include VAT. */
+export function plansVatNote(plans: readonly Pick<PlanPriceTerms, 'priceIncludesVat'>[], copy: PlansVatNoteCopy): string {
+  const including = plans.filter((plan) => plan.priceIncludesVat).length;
+  if (including === 0) return copy.mollie.excludingVat;
+  return including === plans.length ? copy.planPrice.includingVat : copy.planPrice.excludingVatUnlessMarked;
 }
 
 /** `21`, `25.5` (`25,5` in Dutch): a rate in basis points as a percentage. */

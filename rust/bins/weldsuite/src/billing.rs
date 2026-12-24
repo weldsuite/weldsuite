@@ -952,6 +952,38 @@ fn decimal(cents: i64) -> f64 {
     value
 }
 
+/// A charge's line as a WeldBooks invoice line. A price including VAT names
+/// the VAT taken out of it, so the invoice is the amount charged to the cent.
+fn invoice_item(line: &Line, rate_bps: u32, tax_rate_id: &str) -> Value {
+    let (quantity, unit) = match line.kind {
+        LineKind::Plan | LineKind::Addon if line.quantity > 0 && line.gross.is_none() => {
+            (line.quantity, line.unit_amount)
+        }
+        _ => (1, line.amount),
+    };
+    let period = match (&line.period_start, &line.period_end) {
+        (Some(start), Some(end)) => {
+            format!(
+                " ({} – {})",
+                &start[..10.min(start.len())],
+                &end[..10.min(end.len())]
+            )
+        }
+        _ => String::new(),
+    };
+    let mut item = json!({
+        "description": format!("{}{period}", line.description),
+        "quantity": quantity,
+        "unitPrice": decimal(unit),
+        "taxRateId": tax_rate_id,
+    });
+    if line.gross.is_some() {
+        let tax = line.tax(rate_bps);
+        item["chargedTax"] = json!(format!("{}.{:02}", tax / 100, tax % 100));
+    }
+    item
+}
+
 impl WeldBooksIssuer {
     async fn entity(&self, db: &PgPool) -> Result<(String, String), String> {
         let query = entities::Entity::find()
@@ -1190,30 +1222,7 @@ impl WeldBooksIssuer {
                 .charge
                 .lines
                 .iter()
-                .map(|line| {
-                    let (quantity, unit) = match line.kind {
-                        LineKind::Plan | LineKind::Addon if line.quantity > 0 => {
-                            (line.quantity, line.unit_amount)
-                        }
-                        _ => (1, line.amount),
-                    };
-                    let period = match (&line.period_start, &line.period_end) {
-                        (Some(start), Some(end)) => {
-                            format!(
-                                " ({} – {})",
-                                &start[..10.min(start.len())],
-                                &end[..10.min(end.len())]
-                            )
-                        }
-                        _ => String::new(),
-                    };
-                    json!({
-                        "description": format!("{}{period}", line.description),
-                        "quantity": quantity,
-                        "unitPrice": decimal(unit),
-                        "taxRateId": tax_rate_id,
-                    })
-                })
+                .map(|line| invoice_item(line, request.charge.vat.rate_bps, &tax_rate_id))
                 .collect();
             let notes = weldsuite_i18n::tf(
                 request.language.locale(),
@@ -1415,4 +1424,47 @@ impl WeldBooksIssuer {
 
 fn rate_label(rate_bps: u32) -> String {
     weldsuite_core_billing::vat::rate_text(rate_bps)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn line(quantity: i64, unit_amount: i64) -> Line {
+        Line {
+            kind: LineKind::Plan,
+            description: "Business, 3 seats, monthly".to_owned(),
+            quantity,
+            unit_amount,
+            amount: quantity * unit_amount,
+            gross: None,
+            period_start: Some("2026-12-14T10:00:00.000Z".to_owned()),
+            period_end: Some("2027-01-14T10:00:00.000Z".to_owned()),
+            plan_id: None,
+            addon: None,
+        }
+    }
+
+    #[test]
+    fn a_seat_plan_is_invoiced_by_the_seat_before_vat() {
+        assert_eq!(
+            invoice_item(&line(3, 2500), 2100, "txr_21"),
+            json!({
+                "description": "Business, 3 seats, monthly (2026-12-14 – 2027-01-14)",
+                "quantity": 3,
+                "unitPrice": 25.0,
+                "taxRateId": "txr_21",
+            })
+        );
+    }
+
+    #[test]
+    fn a_price_including_vat_is_invoiced_with_the_vat_taken_out() {
+        let mut family = line(1, 1983);
+        family.gross = Some(2400);
+        let item = invoice_item(&family, 2100, "txr_21");
+        assert_eq!(item["quantity"], 1);
+        assert_eq!(item["unitPrice"], 19.83);
+        assert_eq!(item["chargedTax"], "4.17");
+    }
 }

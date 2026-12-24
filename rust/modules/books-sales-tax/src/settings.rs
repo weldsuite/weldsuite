@@ -633,6 +633,7 @@ fn read_preview(issues: &mut Issues, body: &Map<String, Value>) -> Preview {
                 ncm: ncm.into_option(),
                 cfop: cfop.into_option(),
                 fiscal_data: fiscal.into_option(),
+                charged_tax: None,
             })
         },
     );

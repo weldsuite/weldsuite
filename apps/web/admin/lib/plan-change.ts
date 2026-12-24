@@ -92,7 +92,7 @@ export interface PaidFormState {
   cents: number | null;
   /** The plan's list price per seat for the workspace's cycle, in cents. */
   listPrice: number | null;
-  /** seats × price, in cents, when both are read. */
+  /** seats × price, or the price itself on a flat price, in cents, when both are read. */
   total: number | null;
   /** The cap on the chosen plan's seats, if any. */
   maxSeats: number | null;
@@ -118,7 +118,8 @@ export function paidFormState(
   const listPrice = listSeatPrice(plan, context.billing.subscriptionCycle);
   const maxSeats = plan?.maxUsers && plan.maxUsers > 0 ? plan.maxUsers : null;
   const minSeats = Math.max(1, input.inUse);
-  const total = seats !== null && cents !== null ? seats * cents : null;
+  // A flat price bills one seat, whatever number of people it lets in.
+  const total = seats !== null && cents !== null ? (plan?.flatPrice ? 1 : seats) * cents : null;
 
   let problem: PaidFormProblem | null = null;
   if (!plan || plan.slug === 'free') problem = 'plan';

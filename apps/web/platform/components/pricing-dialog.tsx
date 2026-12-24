@@ -44,6 +44,7 @@ import { getLocale } from '@/lib/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useLockedAppsConfirm } from '@/components/billing/use-locked-apps-confirm';
 import { offeredPlans, planCardFeatures } from '@/components/settings/plan-features';
+import { billedSeats, markInclVat, planPeopleText } from '@/components/settings/plan-pricing';
 
 // Monthly email options (values in emails)
 const EMAIL_CREDIT_OPTIONS = [
@@ -155,7 +156,7 @@ const computeCheckoutPrices = (
   let creditsPrice = creditsPriceMonthly;
   if (creditsPriceMonthly !== null && isAnnual) creditsPrice = creditsPriceMonthly * 12;
 
-  const seatsTotal = pricePerSeat * seatCount;
+  const seatsTotal = pricePerSeat * billedSeats(plan, seatCount);
   const subtotal = seatsTotal + (creditsPrice ?? 0);
 
   return {
@@ -236,6 +237,7 @@ function CheckoutView({
             </div>
 
             <CheckoutBillingPeriod
+              plan={plan}
               prices={prices}
               billingCycle={billingCycle}
               onBillingCycleChange={onBillingCycleChange}
@@ -264,12 +266,14 @@ function CheckoutView({
 }
 
 function CheckoutBillingPeriod({
+  plan,
   prices,
   billingCycle,
   onBillingCycleChange,
-}: Readonly<Pick<CheckoutViewProps, 'prices' | 'billingCycle' | 'onBillingCycleChange'>>) {
+}: Readonly<Pick<CheckoutViewProps, 'plan' | 'prices' | 'billingCycle' | 'onBillingCycleChange'>>) {
   const { t, format } = useI18n();
   const tp = t.common.pricingDialog;
+  const options = plan.flatPrice ? t.settings.billing.planPrice : tp;
   return (
     <div className="space-y-2">
       <Label className="text-sm text-muted-foreground">{tp.billingPeriod}</Label>
@@ -280,14 +284,14 @@ function CheckoutBillingPeriod({
         <SelectContent>
           <SelectItem value="annually">
             <div className="flex items-center gap-2">
-              <span>{format(tp.annuallyOption, { price: formatCurrency(prices.annualPricePerSeat / 12, prices.currency) })}</span>
+              <span>{format(options.annuallyOption, { price: formatCurrency(prices.annualPricePerSeat / 12, prices.currency) })}</span>
               {prices.annualSaving > 0 && (
                 <Badge variant="secondary" className="bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-400 text-xs rounded-sm">{format(tp.save, { percent: prices.annualSaving })}</Badge>
               )}
             </div>
           </SelectItem>
           <SelectItem value="monthly">
-            {format(tp.monthlyOption, { price: formatCurrency(prices.monthlyPricePerSeat, prices.currency) })}
+            {format(options.monthlyOption, { price: formatCurrency(prices.monthlyPricePerSeat, prices.currency) })}
           </SelectItem>
         </SelectContent>
       </Select>
@@ -302,6 +306,15 @@ function CheckoutSeats({
 }: Readonly<Pick<CheckoutViewProps, 'plan' | 'seatCount' | 'onSeatCountChange'>>) {
   const { t, format } = useI18n();
   const tp = t.common.pricingDialog;
+  if (plan.flatPrice) {
+    const planPrice = t.settings.billing.planPrice;
+    return (
+      <div className="space-y-2">
+        <Label className="text-sm text-muted-foreground">{planPrice.people}</Label>
+        <p className="px-4 py-3 border rounded-lg text-sm">{planPeopleText(plan, planPrice)}</p>
+      </div>
+    );
+  }
   return (
     <div className="space-y-2">
       <Label className="text-sm text-muted-foreground">{tp.seats}</Label>
@@ -436,13 +449,16 @@ function CheckoutSummary({
 >>) {
   const { t, format, plural } = useI18n();
   const tp = t.common.pricingDialog;
+  const planPrice = t.settings.billing.planPrice;
+  let totalLabel = prices.isAnnual ? tp.subtotalPerYear : tp.subtotalPerMonth;
+  if (plan.priceIncludesVat) totalLabel = t.settings.billing.mollie.totalInclVat;
   return (
     <div className="w-[344px] border-l bg-muted/30 p-6 flex flex-col">
       <div className="flex-1 space-y-4">
         {/* Seats line item */}
         <div className="flex justify-between text-sm">
           <div>
-            <p>{format(plural(seatCount, tp.seatLine), { plan: plan.name })}</p>
+            <p>{plan.flatPrice ? plan.name : format(plural(seatCount, tp.seatLine), { plan: plan.name })}</p>
             <p className="text-muted-foreground text-xs">
               {format(prices.isAnnual ? tp.atPricePerYear : tp.atPricePerMonth, { price: formatCurrency(prices.pricePerSeat, prices.currency) })}
             </p>
@@ -475,15 +491,15 @@ function CheckoutSummary({
         </div>
 
         <div className="flex justify-between text-sm">
-          <span>{tp.tax}</span>
-          <span className="text-muted-foreground text-xs">{tp.calculatedAtCheckout}</span>
+          <span>{plan.priceIncludesVat ? planPrice.vatIncluded : tp.tax}</span>
+          {!plan.priceIncludesVat && <span className="text-muted-foreground text-xs">{tp.calculatedAtCheckout}</span>}
         </div>
 
         <Separator />
 
         <div className="flex justify-between text-sm">
           <div className="flex items-center gap-1">
-            <span>{prices.isAnnual ? tp.subtotalPerYear : tp.subtotalPerMonth}</span>
+            <span>{totalLabel}</span>
             <TooltipProvider delayDuration={0}>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -640,11 +656,14 @@ function PlanCard({
 }: Readonly<PlanCardProps>) {
   const { t } = useI18n();
   const tp = t.common.pricingDialog;
+  const planPrice = t.settings.billing.planPrice;
   let priceSubtitle = tp.perUserMonth;
   if (isContact) {
     priceSubtitle = tp.billedAnnually;
-  } else if (isAnnual) {
-    priceSubtitle = tp.perUserMonthBilledAnnually;
+  } else {
+    if (plan.flatPrice) priceSubtitle = isAnnual ? planPrice.flatMonthBilledAnnually : planPrice.flatMonth;
+    else if (isAnnual) priceSubtitle = tp.perUserMonthBilledAnnually;
+    priceSubtitle = markInclVat(plan, priceSubtitle, planPrice);
   }
 
   return (
@@ -956,7 +975,7 @@ function PricingDialogInner({ open, onOpenChange, onPlanChanged, excludePlans = 
         const cycle = checkoutBillingCycle === 'annually' ? 'yearly' : 'monthly';
         const result = await changePlanMutation.mutateAsync({
           planId: selectedPlanForCheckout.id,
-          seats: checkoutSeatCount,
+          seats: billedSeats(selectedPlanForCheckout, checkoutSeatCount),
           cycle,
         });
 

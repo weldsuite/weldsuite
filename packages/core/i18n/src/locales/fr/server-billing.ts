@@ -19,6 +19,7 @@ export const serverStrings = {
   },
   plan: {
     description: '{plan}, {seats}, {cycle}',
+    flatDescription: '{plan}, {cycle}',
     seats: {
       one: '{count} siège',
       other: '{count} sièges',
@@ -31,6 +32,7 @@ export const serverStrings = {
   proration: {
     seatChange: '{plan} : de {from} à {to} sièges, reste de la période',
     upgrade: 'Passage à {plan} ({seats} sièges), reste de la période',
+    flatUpgrade: 'Passage à {plan}, reste de la période',
   },
   invoiceNote: 'Payé via Mollie ({payment}). Espace de travail : {workspace}.',
   storefrontFees: {

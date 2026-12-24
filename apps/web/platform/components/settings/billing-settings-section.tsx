@@ -31,7 +31,16 @@ import {
   useSubscription,
 } from '@/hooks/queries/use-billing-queries';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { formatPlanPrice, vatHint, vatOfCents, vatRateText } from './plan-pricing';
+import {
+  billedSeats,
+  formatPlanPrice,
+  markInclVat,
+  planCharge,
+  planPeopleText,
+  plansVatNote,
+  vatHint,
+  vatRateText,
+} from './plan-pricing';
 import { ManageSeatsDialog } from '@/components/billing/manage-seats';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import {
@@ -125,12 +134,14 @@ const getEmailPrice = (_planName: string, creditCount: number, currency: string)
  */
 function MollieVatSummary({
   subtotal,
+  priceIncludesVat,
   currency,
   cycleLabel,
   onEditBillingDetails,
 }: Readonly<{
-  /** Before VAT, in cents. */
+  /** In cents: before VAT, unless `priceIncludesVat`. */
   subtotal: number;
+  priceIncludesVat: boolean;
   currency: string;
   cycleLabel: string;
   onEditBillingDetails: () => void;
@@ -138,10 +149,16 @@ function MollieVatSummary({
   const t = useTranslations();
   const { t: i18n, language, format: fill } = useI18n();
   const m = i18n.settings.billing.mollie;
+  const planPrice = i18n.settings.billing.planPrice;
   const { data: preview, isLoading, isError } = useBillingVat(true);
   const vat = preview?.vat ?? null;
-  const tax = vat ? vatOfCents(subtotal, vat.rateBps) : null;
+  const { tax, total } = planCharge({ priceIncludesVat }, subtotal, vat?.rateBps);
   const hint = preview ? vatHint(preview, language, m, fill) : null;
+
+  let vatLabel = priceIncludesVat ? planPrice.vatIncluded : m.vat;
+  if (vat) {
+    vatLabel = fill(priceIncludesVat ? planPrice.vatRateIncluded : m.vatRate, { rate: vatRateText(vat.rateBps, language) });
+  }
 
   let vatValue: ReactNode;
   if (isLoading) {
@@ -174,7 +191,7 @@ function MollieVatSummary({
 
       <div className="space-y-1">
         <div className="flex justify-between text-sm">
-          <span>{vat ? fill(m.vatRate, { rate: vatRateText(vat.rateBps, language) }) : m.vat}</span>
+          <span>{vatLabel}</span>
           {vatValue}
         </div>
         {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
@@ -184,9 +201,9 @@ function MollieVatSummary({
 
       <div className="flex justify-between text-sm">
         <span>
-          {tax === null ? t('sweep.settings.billing.subtotal') : m.totalInclVat} / {cycleLabel}
+          {tax === null && !priceIncludesVat ? t('sweep.settings.billing.subtotal') : m.totalInclVat} / {cycleLabel}
         </span>
-        <span className="font-semibold">{formatPlanPrice(subtotal + (tax ?? 0), currency)}</span>
+        <span className="font-semibold">{formatPlanPrice(total, currency)}</span>
       </div>
     </>
   );
@@ -198,11 +215,13 @@ function MollieVatSummary({
  */
 function CheckoutTotals({
   subtotal,
+  priceIncludesVat,
   currency,
   cycleLabel,
   onEditBillingDetails,
 }: Readonly<{
   subtotal: number;
+  priceIncludesVat: boolean;
   currency: string;
   cycleLabel: string;
   onEditBillingDetails: () => void;
@@ -212,6 +231,7 @@ function CheckoutTotals({
     return (
       <MollieVatSummary
         subtotal={subtotal}
+        priceIncludesVat={priceIncludesVat}
         currency={currency}
         cycleLabel={cycleLabel}
         onEditBillingDetails={onEditBillingDetails}
@@ -287,6 +307,9 @@ const CheckoutDialog = memo(function CheckoutDialog({
 
   if (!selectedPlan) return null;
 
+  const cycleOption = (price: string, flatOption: string, perUserKey: string) =>
+    selectedPlan.flatPrice ? fillText(flatOption, { price }) : t(perUserKey, { price });
+
   const exceedsMaxMembers = selectedPlan.maxMembers != null && minSeats > selectedPlan.maxMembers;
 
   const isBillingAnnual = checkoutBillingCycle === 'annually';
@@ -298,7 +321,10 @@ const CheckoutDialog = memo(function CheckoutDialog({
   const creditsPriceMonthly = getEmailPrice(selectedPlan.name, emailCredits, currency);
   let creditsPrice = creditsPriceMonthly;
   if (creditsPriceMonthly !== null && isBillingAnnual) creditsPrice = creditsPriceMonthly * 12;
-  const seatsTotal = pricePerSeat * seatCount;
+  const flat = !!selectedPlan.flatPrice;
+  const planPrice = i18n.settings.billing.planPrice;
+  const seats = billedSeats(selectedPlan, seatCount);
+  const seatsTotal = pricePerSeat * seats;
   const subtotal = seatsTotal + (creditsPrice ?? 0);
   let creditsPriceMonthlyLabel = t('sweep.settings.billing.checkout.included');
   if (creditsPriceMonthly === null) creditsPriceMonthlyLabel = t('sweep.settings.billing.checkout.pricedSeparately');
@@ -341,11 +367,11 @@ const CheckoutDialog = memo(function CheckoutDialog({
                   </SelectTrigger>
                   <SelectContent position="popper" sideOffset={4}>
                     <SelectItem value="monthly">
-                      {t('sweep.settings.billing.checkout.monthlyPrice', { price: formatPlanPrice(monthlyPricePerSeat, currency) })}
+                      {cycleOption(formatPlanPrice(monthlyPricePerSeat, currency), planPrice.monthlyOption, 'sweep.settings.billing.checkout.monthlyPrice')}
                     </SelectItem>
                     <SelectItem value="annually">
                       <div className="flex items-center gap-2">
-                        <span>{t('sweep.settings.billing.checkout.annuallyPrice', { price: formatPlanPrice(Math.round(annualPricePerSeat / 12), currency) })}</span>
+                        <span>{cycleOption(formatPlanPrice(Math.round(annualPricePerSeat / 12), currency), planPrice.annuallyOption, 'sweep.settings.billing.checkout.annuallyPrice')}</span>
                         {annualSaving > 0 && (
                           <Badge variant="secondary" className="bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-400 text-xs rounded-sm">{t('sweep.settings.billing.savePercent', { percent: annualSaving })}</Badge>
                         )}
@@ -355,43 +381,50 @@ const CheckoutDialog = memo(function CheckoutDialog({
                 </Select>
               </div>
 
-              {/* Seats */}
-              <div className="space-y-2">
-                <Label className="text-sm text-muted-foreground">{t('sweep.settings.billing.seats')}</Label>
-                <div className="flex items-center justify-between px-4 py-3 border rounded-lg">
-                  <div>
-                    <p className="text-sm font-medium">{t('sweep.settings.billing.seats')}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {selectedPlan.maxMembers != null
-                        ? t('sweep.settings.billing.checkout.upToSeatsOnPlan', { max: selectedPlan.maxMembers, name: selectedPlan.name })
-                        : t('sweep.settings.billing.checkout.purchaseAdditionalSeats')}
-                    </p>
-                  </div>
-                  <div className="flex items-center border rounded-md overflow-hidden">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
-                      onClick={() => setSeatCount(Math.max(minSeats, seatCount - 1))}
-                      disabled={seatCount <= minSeats}
-                    >
-                      <Minus className="h-4 w-4" />
-                    </Button>
-                    <span className="w-8 text-center text-sm font-medium">{seatCount}</span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
-                      onClick={() => setSeatCount(selectedPlan.maxMembers != null ? Math.min(selectedPlan.maxMembers, seatCount + 1) : seatCount + 1)}
-                      disabled={selectedPlan.maxMembers != null && seatCount >= selectedPlan.maxMembers}
-                    >
-                      <Plus className="h-4 w-4" />
-                    </Button>
+              {/* Seats: a flat price has none to choose, only the people it covers. */}
+              {flat ? (
+                <div className="space-y-2">
+                  <Label className="text-sm text-muted-foreground">{planPrice.people}</Label>
+                  <p className="px-4 py-3 border rounded-lg text-sm">{planPeopleText(selectedPlan, planPrice)}</p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <Label className="text-sm text-muted-foreground">{t('sweep.settings.billing.seats')}</Label>
+                  <div className="flex items-center justify-between px-4 py-3 border rounded-lg">
+                    <div>
+                      <p className="text-sm font-medium">{t('sweep.settings.billing.seats')}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {selectedPlan.maxMembers != null
+                          ? t('sweep.settings.billing.checkout.upToSeatsOnPlan', { max: selectedPlan.maxMembers, name: selectedPlan.name })
+                          : t('sweep.settings.billing.checkout.purchaseAdditionalSeats')}
+                      </p>
+                    </div>
+                    <div className="flex items-center border rounded-md overflow-hidden">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
+                        onClick={() => setSeatCount(Math.max(minSeats, seatCount - 1))}
+                        disabled={seatCount <= minSeats}
+                      >
+                        <Minus className="h-4 w-4" />
+                      </Button>
+                      <span className="w-8 text-center text-sm font-medium">{seatCount}</span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
+                        onClick={() => setSeatCount(selectedPlan.maxMembers != null ? Math.min(selectedPlan.maxMembers, seatCount + 1) : seatCount + 1)}
+                        disabled={selectedPlan.maxMembers != null && seatCount >= selectedPlan.maxMembers}
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               {/* Monthly Emails */}
               <div className="space-y-2">
@@ -457,7 +490,7 @@ const CheckoutDialog = memo(function CheckoutDialog({
               {/* Seats line item */}
               <div className="flex justify-between text-sm">
                 <div>
-                  <p>{t('sweep.settings.billing.checkout.seatsLine', { count: seatCount, name: selectedPlan.name })}</p>
+                  <p>{flat ? selectedPlan.name : t('sweep.settings.billing.checkout.seatsLine', { count: seatCount, name: selectedPlan.name })}</p>
                   <p className="text-muted-foreground text-xs">
                     ({t('sweep.settings.billing.checkout.atPricePerCycle', { price: formatPlanPrice(pricePerSeat, currency), cycle: isBillingAnnual ? t('sweep.settings.billing.year') : t('sweep.settings.billing.month') })})
                   </p>
@@ -491,6 +524,7 @@ const CheckoutDialog = memo(function CheckoutDialog({
 
               <CheckoutTotals
                 subtotal={subtotal}
+                priceIncludesVat={!!selectedPlan.priceIncludesVat}
                 currency={currency}
                 cycleLabel={isBillingAnnual ? t('sweep.settings.billing.year') : t('sweep.settings.billing.month')}
                 onEditBillingDetails={onEditBillingDetails}
@@ -517,7 +551,7 @@ const CheckoutDialog = memo(function CheckoutDialog({
             <Button
               className="w-full mt-6"
               size="lg"
-              onClick={() => onConfirmCheckout(selectedPlan, seatCount, checkoutBillingCycle)}
+              onClick={() => onConfirmCheckout(selectedPlan, seats, checkoutBillingCycle)}
               disabled={processing || exceedsMaxMembers}
             >
               {processing ? (
@@ -818,6 +852,17 @@ function PlanCardCta({
   );
 }
 
+/** What the price on a plan card is per: a user or the whole workspace, a month. */
+function planPeriodText(
+  plan: Billing.BillingPlan,
+  isAnnual: boolean,
+  t: ReturnType<typeof useTranslations>,
+  copy: { flatMonth: string; flatMonthBilledAnnually: string },
+): string {
+  if (plan.flatPrice) return isAnnual ? copy.flatMonthBilledAnnually : copy.flatMonth;
+  return t(isAnnual ? 'sweep.settings.billing.perUserMonthBilledAnnually' : 'sweep.settings.billing.perUserMonth');
+}
+
 function PlanPricingCard({
   plan,
   isAnnual,
@@ -841,8 +886,7 @@ function PlanPricingCard({
   if (isFreePlan(plan)) priceSubtitle = ' ';
   else if (plan.slug === 'enterprise') priceSubtitle = t('sweep.settings.billing.billedAnnually');
   else if (hasNoPublicPrice(plan)) priceSubtitle = t('sweep.settings.billing.perUserMonth');
-  else if (isAnnual) priceSubtitle = t('sweep.settings.billing.perUserMonthBilledAnnually');
-  else priceSubtitle = t('sweep.settings.billing.perUserMonth');
+  else priceSubtitle = markInclVat(plan, planPeriodText(plan, isAnnual, t, i18n.settings.billing.planPrice), i18n.settings.billing.planPrice);
 
   return (
     <div
@@ -911,6 +955,7 @@ function ComparisonPlanColumn({
 }>) {
   const t = useTranslations();
   const { t: i18n } = useI18n();
+  const planPrice = i18n.settings.billing.planPrice;
   return (
     <div className={isLast ? 'pl-4 pr-0' : 'px-4'}>
       <div className="flex items-center gap-2">
@@ -931,8 +976,12 @@ function ComparisonPlanColumn({
         {isFreePlan(plan) && i18n.settings.billingComparison.planCard.free}
         {!isFreePlan(plan) && !hasNoPublicPrice(plan) && (
           <>
-            {formatPlanPrice(isAnnual ? Math.round(yearlyPriceOf(plan) / 12) : plan.monthlyPrice, planCurrency(plan))} {t('sweep.settings.billing.perUserMonthComma')}<br />
-            {isAnnual ? t('sweep.settings.billing.billedAnnuallyLower') : t('sweep.settings.billing.billedMonthlyLower')}
+            {formatPlanPrice(isAnnual ? Math.round(yearlyPriceOf(plan) / 12) : plan.monthlyPrice, planCurrency(plan))} {plan.flatPrice ? planPrice.flatMonthComma : t('sweep.settings.billing.perUserMonthComma')}<br />
+            {markInclVat(
+              plan,
+              isAnnual ? t('sweep.settings.billing.billedAnnuallyLower') : t('sweep.settings.billing.billedMonthlyLower'),
+              planPrice,
+            )}
           </>
         )}
       </p>
@@ -1106,7 +1155,7 @@ function PlansView({
       {/* Pricing Header Bar */}
       <PlansHeaderBar plans={plans} isAnnual={isAnnual} onToggleAnnual={onToggleAnnual} annualSavingText={annualSavingText} />
       {billingProvider() === 'mollie' && (
-        <p className="text-xs text-muted-foreground -mt-4">{i18n.settings.billing.mollie.excludingVat}</p>
+        <p className="text-xs text-muted-foreground -mt-4">{plansVatNote(plans, i18n.settings.billing)}</p>
       )}
 
       {/* Pricing Cards with decorative lines */}
@@ -1324,6 +1373,7 @@ function PlanSubtitle({
   trialEndsAt: TrialEndsAt;
 }>) {
   const t = useTranslations();
+  const { t: i18n } = useI18n();
   if (isTrialing) {
     return trialEndsAt
       ? <>{t('sweep.settings.billing.trialEndsOn', { date: formatDate(trialEndsAt) })}</>
@@ -1342,6 +1392,7 @@ function PlanSubtitle({
   return (
     <>
       {formatCurrency(subscription.pricePerCycle)}/{subscription.cycle === Billing.BillingCycle.Monthly ? t('sweep.settings.billing.month') : t('sweep.settings.billing.year')}
+      {subscription.priceIncludesVat && <> {i18n.settings.billing.planPrice.inclVat}</>}
       {subscription.currentPeriodEnd && (
         <span> &bull; {t('settings.billing.renews', { date: formatDate(subscription.currentPeriodEnd) })}</span>
       )}
@@ -1433,7 +1484,7 @@ function TeamMembersSection({
               </p>
             </div>
           </div>
-          {subscription && subscription.pricePerCycle > 0 && (
+          {subscription && subscription.pricePerCycle > 0 && !subscription.flatPrice && (
             <Button variant="outline" size="sm" onClick={onOpenManageSeats}>
               {t('sweep.settings.billing.manageSeatsButton')}
             </Button>

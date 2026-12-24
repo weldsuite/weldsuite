@@ -342,7 +342,10 @@ function computeBillingUsage(
   planLimits: Billing.PlanLimits | null,
 ) {
   const membersUsed = subscription?.usedSeats || planLimits?.currentUsage?.memberCount || 1;
-  const membersTotal = subscription?.purchasedSeats || planLimits?.maxMembers || planLimits?.purchasedSeats;
+  // On a flat price one seat is billed, and the plan's maximum says how many people fit.
+  const membersTotal = subscription?.flatPrice
+    ? planLimits?.maxMembers
+    : subscription?.purchasedSeats || planLimits?.maxMembers || planLimits?.purchasedSeats;
   const membersPercentage = membersTotal ? (membersUsed / membersTotal) * 100 : 0;
 
   const creditsUsed = planLimits?.currentUsage?.aiCreditsUsedThisMonth || 0;
@@ -626,7 +629,7 @@ function DirectBillingSettings() {
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium">{ts.seats}</span>
               {/* On a running plan (free seats too), seats change in place; the plans page can't pick the current plan again. */}
-              {canManageBilling && hasRunningPlan(subscription) ? (
+              {canManageBilling && hasRunningPlan(subscription) && !subscription?.flatPrice ? (
                 <ManageSeatsAction subscription={subscription} planLimits={planLimits} className="h-7 text-xs" openOnMount={searchParams.get('action') === 'buy-seats'} />
               ) : (
                 <Button variant="outline" size="sm" className="h-7 text-xs" onClick={handleManagePlan}>{t.settings.actions.upgrade}</Button>

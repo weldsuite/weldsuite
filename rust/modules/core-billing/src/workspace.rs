@@ -8,6 +8,7 @@ use sea_orm::{
 };
 use serde_json::{Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
+use weldsuite_core_domain::plan_terms::{Audience, workspace_audience};
 use weldsuite_db::{PgPool, orm, utc_timestamp};
 use weldsuite_schema::master::enums::MembershipStatus;
 use weldsuite_schema::master::{user_workspaces, workspaces};
@@ -192,6 +193,11 @@ impl Workspace {
             && !self.is_partner()
     }
 
+    /// Whose plans it is offered: its plan's (`plan`), business without one.
+    pub(crate) fn audience(&self, plan: Option<&crate::plans::Plan>) -> Audience {
+        workspace_audience(plan.map(|plan| plan.terms().audience), None)
+    }
+
     /// The organization the identity provider knows it by.
     pub(crate) fn organization(&self) -> &str {
         self.clerk_org_id.as_deref().unwrap_or(&self.id)
@@ -203,11 +209,15 @@ impl Workspace {
         plan: Option<&crate::plans::Plan>,
         used_seats: i64,
     ) -> Value {
+        let terms = plan.map(crate::plans::Plan::terms).unwrap_or_default();
         json!({
             "id": self.id,
             "planId": plan.map(|p| p.id.clone()),
             "planName": plan.map_or("Free", |p| p.name.as_str()),
             "planSlug": plan.map_or("free", |p| p.slug.as_str()),
+            "flatPrice": terms.flat_price,
+            "priceIncludesVat": terms.price_includes_vat,
+            "audience": self.audience(plan).as_str(),
             "status": self.subscription_status.clone().unwrap_or_else(|| {
                 if self.is_active { "active" } else { "canceled" }.to_owned()
             }),
