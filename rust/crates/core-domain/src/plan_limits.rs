@@ -11,6 +11,8 @@ use time::{Date, Month, OffsetDateTime, Time};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::master::{plans, workspaces};
 
+use crate::plan_terms::{Audience, PlanTerms, workspace_audience};
+
 /// `plans.slug` of the free plan of private people. A row of its own, so that
 /// Free for work keeps its own allowances.
 pub const PERSONAL_FREE_SLUG: &str = "personal-free";
@@ -138,6 +140,38 @@ pub async fn load_workspace_plan(
         .one(&db)
         .await?;
     Ok(fallback.map_or_else(WorkspacePlan::none, to_plan))
+}
+
+/// Whether a workspace (`workspaces.id`) is one of private people: it signed
+/// up for private use, or its plan is for private people
+/// ([`workspace_audience`]). Any other workspace is for work.
+pub async fn is_private_workspace(master: &PgPool, workspace_id: &str) -> Result<bool, DbErr> {
+    let db = orm(master);
+    let row: Option<(Option<String>, Option<String>)> = workspaces::Entity::find()
+        .select_only()
+        .columns([workspaces::Column::PlanId, workspaces::Column::Audience])
+        .filter(workspaces::Column::Id.eq(workspace_id))
+        .into_tuple()
+        .one(&db)
+        .await?;
+    let Some((plan_id, stated)) = row else {
+        return Ok(false);
+    };
+    let plan = match plan_id {
+        Some(plan_id) => {
+            plan_rows()
+                .filter(plans::Column::Id.eq(plan_id))
+                .into_model::<PlanRow>()
+                .one(&db)
+                .await?
+        }
+        None => None,
+    };
+    let audience = workspace_audience(
+        stated.as_deref().and_then(Audience::parse),
+        plan.map(|plan| PlanTerms::from_features(plan.features.as_ref()).audience),
+    );
+    Ok(audience == Audience::Personal)
 }
 
 /// `planLimit(table, plan)`: a slug in the table wins; a plan the table does

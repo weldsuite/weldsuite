@@ -34,7 +34,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::permission_keys::{ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ};
-use weldsuite_core_domain::plan_limits::FREE_SLUGS;
+use weldsuite_core_domain::plan_limits::{FREE_SLUGS, is_private_workspace};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Issues, Presence};
 use weldsuite_kit::{ApiError, Created, Data, generate_id};
@@ -293,7 +293,15 @@ async fn domain(State(state): State<MailState>, caller: Caller) -> Response {
     let result = async {
         let apex = free_apex(&state, &caller)?;
         let (_, slug) = workspace(&state, &caller).await?;
-        Ok(Data(json!({ "domain": domain_for(&slug, &apex) })).into_response())
+        let master = master_db(&state, &caller)?;
+        let private = is_private_workspace(&master, &caller.workspace_id).await?;
+        Ok(Data(json!({
+            "domain": domain_for(&slug, &apex),
+            // Private people's addresses are here only
+            // (`refuse_own_domain_on_private_plan`).
+            "ownDomains": !private,
+        }))
+        .into_response())
     }
     .await;
     answer(result, "Failed to fetch WeldMail domain")
@@ -717,6 +725,7 @@ mod db_tests {
 
         let (_, body) = read(domain(State(state.clone()), caller(&tenant)).await).await;
         assert_eq!(body["data"]["domain"], "acme-mwt.weldmail.eu");
+        assert_eq!(body["data"]["ownDomains"], true);
 
         let (headers, bytes) = post(json!({ "address": "Anna" }));
         let (_, body) =

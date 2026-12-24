@@ -33,6 +33,11 @@ export interface WeldMailListResult {
 
 export interface WeldMailDomainResult {
   domain: string;
+  /**
+   * Whether addresses may also be on a domain of the workspace's own. False on
+   * plans for private people. Absent from an older server.
+   */
+  ownDomains?: boolean;
 }
 
 export function createMailWeldMailApi(api: ClientApi) {

@@ -7,6 +7,7 @@ import { useMailAccounts ,
   useCreateMailAccount,
   useCheckWeldMailAvailability,
   useReserveWeldMailAddress,
+  useOwnMailDomainsAllowed,
   useWeldMailDomain,
   useMailDomains,
 } from '@/hooks/queries/use-mail-queries';
@@ -81,6 +82,7 @@ function ChooseMethodContent({
 }>) {
   const { t } = useI18n();
   const methods = setupMethodsAvailable();
+  const ownDomainsAllowed = useOwnMailDomainsAllowed();
 
   return (
     <div className="space-y-6">
@@ -102,7 +104,7 @@ function ChooseMethodContent({
           </Button>
         )}
 
-        {methods.customDomain && (
+        {methods.customDomain && ownDomainsAllowed && (
           <Button
             variant="outline"
             className="w-full h-14 px-3 justify-start gap-3 text-left font-normal rounded-lg"

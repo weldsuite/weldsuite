@@ -35,6 +35,8 @@ interface DomainAvailabilityCheckerProps {
   initialSearchTerm?: string;
   /** Content to render between search input and results on mobile only */
   mobileSlot?: React.ReactNode;
+  /** Raise it to search again: the prices shown are no longer right. */
+  priceVersion?: number;
 }
 
 export function DomainAvailabilityChecker({
@@ -44,6 +46,7 @@ export function DomainAvailabilityChecker({
   className,
   initialSearchTerm = '',
   mobileSlot,
+  priceVersion = 0,
 }: Readonly<DomainAvailabilityCheckerProps>) {
   const { t, language } = useI18n();
   const ta = t.host.availability;
@@ -123,6 +126,13 @@ export function DomainAvailabilityChecker({
     // Only run on mount — runSearch is stable thanks to useCallback + useMemo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const pricedVersion = useRef(priceVersion);
+  useEffect(() => {
+    if (pricedVersion.current === priceVersion) return;
+    pricedVersion.current = priceVersion;
+    if (searchTerm.length >= 2) void runSearch(searchTerm);
+  }, [priceVersion, runSearch, searchTerm]);
 
   // Clean up debounce on unmount
   useEffect(() => {
@@ -267,6 +277,11 @@ export function DomainAvailabilityChecker({
                             >
                               {priceLabel ?? (
                                 <span className="text-muted-foreground text-xs md:text-sm">{ta.unavailable}</span>
+                              )}
+                              {hasPrice && result.priceIncludesVat && (
+                                <span className="block text-xs font-normal text-muted-foreground">
+                                  {t.host.registration.inclVat}
+                                </span>
                               )}
                             </p>
                           )}

@@ -113,6 +113,11 @@ export function checkoutErrorMessage(error: unknown, fallback: string): string {
   return message || fallback;
 }
 
+/** Whether a checkout stopped because its total is no longer the one shown. */
+export function isPriceChanged(error: unknown): boolean {
+  return apiErrorCode(error) === 'PRICE_CHANGED';
+}
+
 /**
  * Map a domain renewal failure (`POST /domains/:id/renew`) to a toast.
  * 402 `PAYMENT_REQUIRED` (the mandate refused the charge) and 503

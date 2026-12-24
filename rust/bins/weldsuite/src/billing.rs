@@ -274,6 +274,19 @@ fn domain_lines(
 }
 
 impl weldsuite_host::DomainBilling for DomainInvoicing {
+    fn consumer_prices<'a>(
+        &'a self,
+        http: Option<OutboundHttp>,
+        workspace_id: &'a str,
+        nets: &'a [i64],
+    ) -> BoxFuture<'a, Result<Option<Vec<i64>>, weldsuite_host::BillingRefusal>> {
+        Box::pin(async move {
+            weldsuite_core_billing::consumer_domain_prices(&self.billing, http, workspace_id, nets)
+                .await
+                .map_err(|error| Box::new(error.respond()))
+        })
+    }
+
     fn checkout<'a>(
         &'a self,
         http: Option<OutboundHttp>,

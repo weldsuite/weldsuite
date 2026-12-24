@@ -201,6 +201,22 @@ describe('StartTrialGate', () => {
     expect(screen.getByText('Per month, excl. VAT')).toBeInTheDocument();
   });
 
+  it('names the country whose VAT a customer abroad pays', () => {
+    mocks.settings.mockReturnValue({ ...SAVED_DETAILS, country: 'HU', vatNumber: '' });
+    mocks.vat.mockReturnValue(
+      vatAnswer({
+        ...DUTCH_VAT,
+        country: 'HU',
+        vatNumber: null,
+        vatNumberStatus: 'none',
+        vat: { treatment: 'domestic', rateBps: 2100, country: 'HU', rateCountry: 'NL' },
+      }),
+    );
+    renderGate();
+    expect(screen.getByText('VAT 21%')).toBeInTheDocument();
+    expect(screen.getByText('VAT of Netherlands.')).toBeInTheDocument();
+  });
+
   it('explains a reverse-charged VAT of 0%', () => {
     mocks.settings.mockReturnValue({ ...SAVED_DETAILS, country: 'BE', vatNumber: 'BE0123456789' });
     mocks.vat.mockReturnValue(

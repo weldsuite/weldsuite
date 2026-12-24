@@ -1,13 +1,14 @@
 import { useMemo } from 'react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
-import { useRenewDomain } from '@/hooks/queries/use-host-queries';
+import { useDomainRenewalPrice, useRenewDomain } from '@/hooks/queries/use-host-queries';
 import { useBillingDetailsGate } from '@/hooks/use-billing-details-gate';
 import { useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
 import { BillingDetailsDialog } from '@/app/settings/billing/billing-details-dialog';
 import { billingDetailsFromSettings, type WorkspaceBillingSettings } from '@/app/settings/billing/billing-details';
 import { redirectToCheckout, renewErrorMessage } from '@/lib/host/domain-purchase-client';
 import { useI18n } from '@/lib/i18n/provider';
+import { formatDomainPrice } from '../lib/format-domain-price';
 
 interface RenewDomainDialogProps {
   /** The domain to renew; the dialog is open while this is set. */
@@ -20,9 +21,10 @@ interface RenewDomainDialogProps {
  * workspace without one is sent to a Mollie checkout instead.
  */
 export function RenewDomainDialog({ domain, onOpenChange }: Readonly<RenewDomainDialogProps>) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const td = t.host.domainDetail;
   const renew = useRenewDomain();
+  const renewal = useDomainRenewalPrice(domain?.id ?? null);
   const { data: settingsData } = useWorkspaceSettings();
   const billingDetails = useMemo(
     () => billingDetailsFromSettings(settingsData?.data as WorkspaceBillingSettings | null | undefined),
@@ -30,6 +32,14 @@ export function RenewDomainDialog({ domain, onOpenChange }: Readonly<RenewDomain
   );
   const detailsGate = useBillingDetailsGate(t.host.registration.billingDetailsRequired);
   const domainName = domain ? domain.fullDomain || domain.name || '' : '';
+
+  // Private people see what they pay, VAT included, before they confirm.
+  const price = renewal.data?.priceIncludesVat
+    ? formatDomainPrice(renewal.data.price, renewal.data.currency, language)
+    : null;
+  const description = price
+    ? td.renewDescriptionInclVat.replace('{price}', price)
+    : td.renewDescription;
 
   const confirm = async () => {
     if (!domain) return;
@@ -66,9 +76,9 @@ export function RenewDomainDialog({ domain, onOpenChange }: Readonly<RenewDomain
         open={domain !== null}
         onOpenChange={onOpenChange}
         title={td.renewTitle.replace('{domain}', domainName)}
-        description={td.renewDescription.replace('{domain}', domainName)}
+        description={description.replace('{domain}', domainName)}
         confirmLabel={td.renewConfirm}
-        loading={renew.isPending}
+        loading={renew.isPending || (domain !== null && renewal.isLoading)}
         onConfirm={confirm}
       />
       <BillingDetailsDialog {...detailsGate.dialogProps} details={billingDetails} />

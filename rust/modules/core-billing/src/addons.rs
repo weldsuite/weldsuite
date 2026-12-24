@@ -261,7 +261,7 @@ pub async fn charge_inbox_added(
         .into());
     };
     let http = http_of(state, None)?;
-    let vat = buyer::vat_for(Some(&http), &state.settings.seller_country, &details).await;
+    let vat = buyer::vat_for(Some(&http), &state.settings.seller, &details).await;
     let language = details.language();
     let description = weldsuite_i18n::t(language.locale(), "billing.inboxRestOfMonth");
     let charge = Charge::new(

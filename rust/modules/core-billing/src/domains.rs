@@ -20,6 +20,7 @@ use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use time::OffsetDateTime;
+use weldsuite_core_domain::plan_limits::is_private_workspace;
 use weldsuite_db::orm;
 use weldsuite_kit::ApiError;
 use weldsuite_mollie::{
@@ -33,6 +34,7 @@ use crate::buyer::{self, BillingDetails};
 use crate::engine::{BRAND, http_of, recurring_payment_with, refuse_partner, unreachable};
 use crate::lines::{Charge, Line, LineKind};
 use crate::store::{ChargeMeta, ChargeRow, Purpose};
+use crate::vat::{VatCheck, decide, vat_of};
 use crate::workspace::Workspace;
 use crate::{BillingError, BillingResult, BillingState, Language};
 
@@ -206,6 +208,52 @@ async fn details_of(
         .ok_or_else(all_details_required)
 }
 
+/// What private people pay for each of `nets` (cents before VAT): the price
+/// including VAT, which is what they must be shown. `None` for a workspace
+/// for work.
+///
+/// The VAT is the one [`write_charge`] adds a moment later: same details, same
+/// decision, rounded per domain as [`Charge::new`] rounds each line, so the
+/// prices add up to the amount charged. Until the billing details are complete
+/// it is that of the country saved so far, else of the seller's; the checkout
+/// asks for the rest first, and refuses a total that is no longer right.
+pub async fn consumer_domain_prices(
+    state: &BillingState,
+    http: Option<OutboundHttp>,
+    workspace_id: &str,
+    nets: &[i64],
+) -> BillingResult<Option<Vec<i64>>> {
+    if !is_private_workspace(&state.master, workspace_id).await? {
+        return Ok(None);
+    }
+    let failed = |error: String| BillingError::internal("Failed to price the domains", error);
+    let Some(workspace) = Workspace::load(&state.master, workspace_id).await? else {
+        return Err(ApiError::not_found("Workspace", None).into());
+    };
+    let tenants = state
+        .tenants
+        .as_ref()
+        .ok_or_else(|| failed("no tenant databases".to_owned()))?;
+    let tenant = tenants(workspace.id.clone()).await.map_err(failed)?;
+    let seller = &state.settings.seller;
+    let vat = if let Ok(details) = buyer::load(&tenant, &workspace.name).await? {
+        let http = http_of(state, http)?;
+        buyer::vat_for(Some(&http), seller, &details).await
+    } else {
+        let country = buyer::saved_country(&tenant).await?;
+        decide(
+            seller,
+            country.as_deref().unwrap_or(&seller.country),
+            VatCheck::None,
+        )
+    };
+    Ok(Some(
+        nets.iter()
+            .map(|net| net + vat_of(*net, vat.rate_bps))
+            .collect(),
+    ))
+}
+
 /// Prices the order for the buyer and writes its charge row (or returns the
 /// one an earlier call for the same order wrote). 400
 /// `BILLING_DETAILS_REQUIRED` until the billing details are complete: the
@@ -227,7 +275,7 @@ async fn write_charge(
     };
     refuse_partner(&workspace)?;
     let details = details_of(state, &workspace, request.user_id.is_some()).await?;
-    let vat = buyer::vat_for(Some(http), &state.settings.seller_country, &details).await;
+    let vat = buyer::vat_for(Some(http), &state.settings.seller, &details).await;
     let language = details.language();
     let lines = request
         .lines

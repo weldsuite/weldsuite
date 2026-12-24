@@ -78,6 +78,10 @@ function useGroupDomains(open: boolean, currentDomain: string): string[] {
 
   return useMemo(() => {
     const free = weldMailDomain.data?.data?.domain;
+    // A plan for private people has addresses on the WeldMail domain only.
+    if (weldMailDomain.data?.data?.ownDomains === false) {
+      return [...new Set([...(currentDomain ? [currentDomain] : []), ...(free ? [free] : [])])];
+    }
     const verified = (mailDomains.data?.data ?? [])
       .filter((d) => d.dnsStatus === 'verified' && d.isActive && !isSharedWeldMailDomain(d.domainName))
       .map((d) => d.domainName);

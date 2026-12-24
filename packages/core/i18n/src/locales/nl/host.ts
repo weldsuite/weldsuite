@@ -420,6 +420,9 @@ export const host = {
       cartLimit: 'U kunt maximaal {max} domeinen tegelijk registreren',
       exclVat: 'excl. btw',
       vatNote: 'Prijzen zijn exclusief btw. De btw komt er bij het betalen bij.',
+      inclVat: "incl. btw",
+      vatNoteIncluded: "Prijzen zijn inclusief btw.",
+      priceChanged: "De prijs is gewijzigd. Controleer het nieuwe totaal voordat u betaalt.",
       billingDetailsRequired: 'Vul uw factuurgegevens in om een domein te betalen.',
     },
 
@@ -575,6 +578,7 @@ export const host = {
       renewNow: 'Nu verlengen',
       renewTitle: '{domain} verlengen?',
       renewDescription: 'Hiermee wordt uw opgeslagen betaalmethode belast voor nog een jaar {domain}. Btw komt bovenop de prijs. Zonder opgeslagen betaalmethode betaalt u via een beveiligde betaalpagina.',
+      renewDescriptionInclVat: "Hiermee wordt {price} inclusief btw van uw opgeslagen betaalmethode afgeschreven voor nog een jaar {domain}. Zonder opgeslagen betaalmethode betaalt u hetzelfde bedrag via een beveiligde betaalpagina.",
       renewConfirm: 'Verlengen voor 1 jaar',
       renewRedirecting: 'Doorsturen naar de betaalpagina...',
       renewPending: 'De verlenging is betaald en wordt afgerond zodra de betaling is verwerkt.',

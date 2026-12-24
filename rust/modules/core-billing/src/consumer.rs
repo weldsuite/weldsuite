@@ -1140,7 +1140,11 @@ mod tests {
                 // Not started yet.
                 line(36_500, datetime!(2028-12-01 10:00:00 UTC)),
             ],
-            crate::vat::decide("NL", "NL", crate::vat::VatCheck::None),
+            crate::vat::decide(
+                &crate::vat::Seller::new("NL", false),
+                "NL",
+                crate::vat::VatCheck::None,
+            ),
         );
         // 365 days in all; on the first of them, 364 are unused.
         assert_eq!(

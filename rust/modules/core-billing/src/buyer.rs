@@ -16,7 +16,9 @@ use weldsuite_ports::OutboundHttp;
 use weldsuite_schema::tenant::workspace_settings;
 
 use crate::Language;
-use crate::vat::{VatCheck, VatDecision, decide, normalize_vat_number, vat_number_matches_country};
+use crate::vat::{
+    Seller, VatCheck, VatDecision, decide, normalize_vat_number, vat_number_matches_country,
+};
 
 /// What an invoice needs to know about the customer.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -63,6 +65,13 @@ struct Row {
 
 fn filled(value: Option<String>) -> Option<String> {
     value.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty())
+}
+
+/// ISO 3166-1 alpha-2, upper case; `None` for anything else.
+fn country_code(value: Option<String>) -> Option<String> {
+    filled(value)
+        .map(|c| c.to_ascii_uppercase())
+        .filter(|c| c.len() == 2 && c.bytes().all(|b| b.is_ascii_uppercase()))
 }
 
 /// The details, or the fields still missing (`legalName`, `addressLine1`,
@@ -120,9 +129,7 @@ pub(crate) async fn load(
     if city.is_none() {
         missing.push("city");
     }
-    let country = filled(row.country)
-        .map(|c| c.to_ascii_uppercase())
-        .filter(|c| c.len() == 2 && c.bytes().all(|b| b.is_ascii_uppercase()));
+    let country = country_code(row.country);
     if country.is_none() {
         missing.push("country");
     }
@@ -146,6 +153,20 @@ pub(crate) async fn load(
         }
         _ => Ok(Err(missing)),
     }
+}
+
+/// The billing country as saved, also while other details are missing.
+pub(crate) async fn saved_country(tenant: &PgPool) -> Result<Option<String>, DbErr> {
+    use workspace_settings::Column as S;
+    let country: Option<Option<String>> = workspace_settings::Entity::find()
+        .select_only()
+        .column(S::Country)
+        .filter(S::DeletedAt.is_null())
+        .order_by_asc(S::CreatedAt)
+        .into_tuple()
+        .one(&orm(tenant))
+        .await?;
+    Ok(country_code(country.flatten()))
 }
 
 /// The 400 that opens the billing-details dialog.
@@ -194,14 +215,14 @@ pub(crate) async fn check_vat_number(
     }
 }
 
-/// The VAT decision for `details`, sold by an entity in `seller_country`.
+/// The VAT decision for `details`, sold by `seller`.
 pub(crate) async fn vat_for(
     http: Option<&OutboundHttp>,
-    seller_country: &str,
+    seller: &Seller,
     details: &BillingDetails,
 ) -> VatDecision {
     let check = check_vat(http, details).await;
-    decide(seller_country, &details.country, check)
+    decide(seller, &details.country, check)
 }
 
 /// `GET /vat`: the billing details the next charge would use and the VAT
@@ -278,12 +299,12 @@ fn status_of(check: VatCheck) -> &'static str {
 pub(crate) fn preview_for(
     saved: &Result<BillingDetails, Vec<&'static str>>,
     question: VatQuestion,
-    seller_country: &str,
+    seller: &Seller,
     check: VatCheck,
 ) -> VatPreview {
     VatPreview {
         missing: saved.as_ref().err().cloned().unwrap_or_default(),
-        vat: Some(decide(seller_country, &question.country, check)),
+        vat: Some(decide(seller, &question.country, check)),
         vat_number_status: status_of(check),
         vat_number: question
             .vat_number
@@ -296,7 +317,7 @@ pub(crate) fn preview_for(
 /// The preview for loaded details (`load`) and what VIES said (`check_vat`).
 pub(crate) fn preview(
     details: Result<BillingDetails, Vec<&'static str>>,
-    seller_country: &str,
+    seller: &Seller,
     check: VatCheck,
 ) -> VatPreview {
     match details {
@@ -309,7 +330,7 @@ pub(crate) fn preview(
         },
         Ok(details) => VatPreview {
             missing: Vec::new(),
-            vat: Some(decide(seller_country, &details.country, check)),
+            vat: Some(decide(seller, &details.country, check)),
             vat_number_status: status_of(check),
             country: Some(details.country),
             vat_number: details.vat_number,
@@ -338,7 +359,7 @@ mod tests {
     fn an_eu_business_with_a_number_vies_accepts_is_reverse_charged() {
         let preview = preview(
             Ok(details("BE", Some("BE0123456789"))),
-            "NL",
+            &Seller::new("NL", true),
             VatCheck::Valid,
         );
         assert_eq!(preview.vat_number_status, "valid");
@@ -352,7 +373,7 @@ mod tests {
     fn a_dutch_business_pays_dutch_vat_with_or_without_a_number() {
         let preview = preview(
             Ok(details("NL", Some("NL123456789B01"))),
-            "NL",
+            &Seller::new("NL", true),
             VatCheck::Valid,
         );
         let vat = preview.vat.expect("a decision");
@@ -364,7 +385,7 @@ mod tests {
     fn a_number_vies_rejects_pays_the_customer_country_rate() {
         let preview = preview(
             Ok(details("DE", Some("DE123456789"))),
-            "NL",
+            &Seller::new("NL", true),
             VatCheck::Invalid,
         );
         assert_eq!(preview.vat_number_status, "invalid");
@@ -406,7 +427,7 @@ mod tests {
             country: "BE".to_owned(),
             vat_number: Some("be 0123.456.789".to_owned()),
         };
-        let preview = preview_for(&saved, question, "NL", VatCheck::Valid);
+        let preview = preview_for(&saved, question, &Seller::new("NL", true), VatCheck::Valid);
         assert_eq!(preview.missing, vec!["addressLine1", "country"]);
         assert_eq!(preview.country.as_deref(), Some("BE"));
         assert_eq!(preview.vat_number.as_deref(), Some("BE0123456789"));
@@ -422,7 +443,12 @@ mod tests {
             country: "NL".to_owned(),
             vat_number: None,
         };
-        let preview = preview_for(&Ok(details("BE", None)), question, "NL", VatCheck::None);
+        let preview = preview_for(
+            &Ok(details("BE", None)),
+            question,
+            &Seller::new("NL", true),
+            VatCheck::None,
+        );
         assert_eq!(preview.missing, Vec::<&str>::new());
         assert_eq!(preview.vat_number_status, "none");
         let vat = preview.vat.expect("a decision");
@@ -432,7 +458,11 @@ mod tests {
 
     #[test]
     fn missing_details_have_no_vat_yet() {
-        let preview = preview(Err(vec!["addressLine1", "country"]), "NL", VatCheck::None);
+        let preview = preview(
+            Err(vec!["addressLine1", "country"]),
+            &Seller::new("NL", true),
+            VatCheck::None,
+        );
         assert_eq!(preview.missing, vec!["addressLine1", "country"]);
         assert_eq!(preview.vat, None);
         assert_eq!(preview.vat_number_status, "none");
@@ -442,7 +472,7 @@ mod tests {
     fn the_answer_is_camel_case_with_snake_case_treatments() {
         let value = serde_json::to_value(preview(
             Ok(details("BE", Some("BE0123456789"))),
-            "NL",
+            &Seller::new("NL", true),
             VatCheck::Valid,
         ))
         .expect("serializes");

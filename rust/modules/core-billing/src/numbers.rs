@@ -335,7 +335,7 @@ pub async fn charge_number_added(
         .into());
     };
     let http = http_of(state, None)?;
-    let vat = buyer::vat_for(Some(&http), &state.settings.seller_country, &details).await;
+    let vat = buyer::vat_for(Some(&http), &state.settings.seller, &details).await;
     let language = details.language();
     let mut lines = Vec::new();
     let month = prorate(number.monthly, start, end, now);
@@ -832,12 +832,7 @@ async fn charge_workspace(
         tracing::error!(workspace = %workspace_id, "billing-renewals: no billing details to invoice phone numbers");
         return Ok(None);
     };
-    let vat = buyer::vat_for(
-        state.http.as_ref(),
-        &state.settings.seller_country,
-        &details,
-    )
-    .await;
+    let vat = buyer::vat_for(state.http.as_ref(), &state.settings.seller, &details).await;
     let charge = Charge::new(CURRENCY, lines(&owed, end, details.language()), vat);
     let meta = meta_of(
         Purpose::Renewal,
