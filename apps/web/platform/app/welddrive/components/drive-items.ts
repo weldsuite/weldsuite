@@ -222,6 +222,21 @@ export function canChangeDriveFolder(folder: Pick<DriveFolder, 'accessRole'>): b
   return folder.accessRole !== 'viewer';
 }
 
+/** May the caller add files and folders here: in My Drive (no folder), and in a folder they may change. */
+export function canAddTo(folder: Pick<DriveFolder, 'accessRole'> | undefined): boolean {
+  return !folder || canChangeDriveFolder(folder);
+}
+
+/** Where a new folder goes: into the open folder, or into My Drive (null) when that one is only shared to look at. */
+export function newFolderParentId(openFolderId: string | null, openFolder: DriveFolder | undefined): string | null {
+  return canAddTo(openFolder) ? openFolderId : null;
+}
+
+/** The folder Back goes to: the one around `folder`, or My Drive (null) when that isn't listed. */
+export function parentFolderId(folder: DriveFolder | undefined, folders: DriveFolder[]): string | null {
+  return folders.find((f) => f.id === folder?.parentId)?.id ?? null;
+}
+
 /** Does opening the file show the preview? Documents and other apps' records open in their own page. */
 export function opensInPreview(file: Pick<UnifiedFile, 'isWeldDoc' | 'navigateTo' | 'fileType'>): boolean {
   return !file.isWeldDoc && !file.navigateTo && file.fileType !== 'document';

@@ -28,6 +28,7 @@ function DrivePageWrapper() {
       view="my-drive"
       folderId={folderId}
       fileId={file}
+      onFolderChange={(next) => navigate({ to: '/welddrive', search: { folderId: next ?? undefined } })}
       onFileLinkClosed={() => navigate({ to: '/welddrive', search: { folderId }, replace: true })}
     />
   );

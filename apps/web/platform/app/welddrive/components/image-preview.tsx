@@ -10,6 +10,8 @@ interface ImagePreviewProps {
   rotation: number;
   /** Clicking next to the image closes the preview. */
   onClose: () => void;
+  /** The browser can't show the image. */
+  onError: () => void;
 }
 
 /** Room left around an image that fits. */
@@ -37,7 +39,7 @@ export function fitImage(
  * around its middle, and what then sticks out at the top and left can't be
  * scrolled to.)
  */
-export function ImagePreview({ src, alt, zoom, rotation, onClose }: Readonly<ImagePreviewProps>) {
+export function ImagePreview({ src, alt, zoom, rotation, onClose, onError }: Readonly<ImagePreviewProps>) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<{ width: number; height: number } | null>(null);
   const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
@@ -90,6 +92,7 @@ export function ImagePreview({ src, alt, zoom, rotation, onClose }: Readonly<Ima
           src={src}
           alt={alt}
           draggable={false}
+          onError={onError}
           onLoad={(e) => {
             const { naturalWidth, naturalHeight } = e.currentTarget;
             // An SVG without a size of its own reports none: give it the window's.

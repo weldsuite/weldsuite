@@ -8,10 +8,14 @@ import { folderColorClass } from './drive-utils';
 interface DriveFolderCardProps {
   folder: DriveFolder;
   isSelected?: boolean;
-  /** A click, or Space on the focused card. */
-  onSelect: (e: React.MouseEvent | React.KeyboardEvent) => void;
+  /** A click or a tap. */
+  onPress: (e: React.MouseEvent) => void;
+  /** Space on the focused card. */
+  onSelect: (e: React.KeyboardEvent) => void;
   /** A double-click, or Enter on the focused card. */
   onOpen: () => void;
+  /** Holding a finger on the card (`useTouchItems`). */
+  touch?: React.DOMAttributes<HTMLElement>;
   onContextMenu?: (e: React.MouseEvent) => void;
   /** The content of the card's ⋮ menu, the same one the list row has. */
   menu: React.ReactNode;
@@ -19,7 +23,7 @@ interface DriveFolderCardProps {
   note?: React.ReactNode;
 }
 
-export function DriveFolderCard({ folder, isSelected, onSelect, onOpen, onContextMenu, menu, note }: Readonly<DriveFolderCardProps>) {
+export function DriveFolderCard({ folder, isSelected, onPress, onSelect, onOpen, touch, onContextMenu, menu, note }: Readonly<DriveFolderCardProps>) {
   const { t } = useI18n();
   return (
     // A div acting as a button, not a <button>: the ⋮ menu inside it is a button of its own.
@@ -28,9 +32,10 @@ export function DriveFolderCard({ folder, isSelected, onSelect, onOpen, onContex
       tabIndex={0}
       aria-label={folder.name}
       aria-pressed={!!isSelected}
+      {...touch}
       onClick={(e) => {
         // Menu content is portaled but still bubbles through the React tree: ignore it.
-        if (e.currentTarget.contains(e.target as Node)) onSelect(e);
+        if (e.currentTarget.contains(e.target as Node)) onPress(e);
       }}
       onDoubleClick={(e) => {
         if (e.currentTarget.contains(e.target as Node)) onOpen();

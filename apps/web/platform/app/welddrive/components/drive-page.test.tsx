@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from '@weldsuite/api-client';
@@ -33,8 +33,8 @@ const file = (id: string, name: string, extra: Partial<UnifiedFile> = {}): Unifi
     ...extra,
   }) as UnifiedFile;
 
-const folder = (id: string, name: string, parentId: string | null = null): DriveFolder =>
-  ({ id, name, parentId, color: null, accessRole: 'owner', createdAt: '2026-11-01T10:00:00Z', updatedAt: '2026-11-02T10:00:00Z' }) as DriveFolder;
+const folder = (id: string, name: string, parentId: string | null = null, accessRole: DriveFolder['accessRole'] = 'owner'): DriveFolder =>
+  ({ id, name, parentId, color: null, accessRole, createdAt: '2026-11-01T10:00:00Z', updatedAt: '2026-11-02T10:00:00Z' }) as DriveFolder;
 
 const server = vi.hoisted(() => ({
   files: [] as unknown[],
@@ -115,10 +115,10 @@ const show = (props: DrivePageProps = {}) =>
       <DrivePage {...props} />
     </QueryClientProvider>,
   );
-const row = async (name: string) => (await screen.findByText(name)).closest<HTMLElement>('[role="presentation"].group')!;
+const row = async (name: string) => (await screen.findByText(name)).closest<HTMLElement>('[role="button"].group')!;
 const names = () => {
   const known = [...server.folders, ...server.files].map((i) => (i as { name: string }).name);
-  return [...document.querySelectorAll('[role="presentation"].group')].map((e) => known.find((n) => e.textContent?.startsWith(n)));
+  return [...document.querySelectorAll('[role="button"].group')].map((e) => known.find((n) => e.textContent?.startsWith(n)));
 };
 const called = (name: string) => server.calls.filter(([n]) => n === name).map(([, ...args]) => args);
 const openGrid = () => userEvent.click(screen.getByRole('button', { name: words.page.gridView }));
@@ -176,6 +176,130 @@ describe('the list', () => {
     expect(screen.getByText('4 selected')).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByText('4 selected')).not.toBeInTheDocument();
+  });
+});
+
+describe('the list with the keyboard', () => {
+  it('selects a row with Space and opens it with Enter', async () => {
+    show();
+    const contracts = await row('Contracts');
+    contracts.focus();
+    expect(contracts).toHaveFocus();
+    await userEvent.keyboard('[Space]');
+    expect(contracts).toHaveAttribute('aria-pressed', 'true');
+    expect(contracts).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{Enter}');
+    expect(contracts).toHaveAttribute('aria-expanded', 'true');
+    expect(names()).toContain('Lease.pdf');
+  });
+});
+
+describe('a finger on the list', () => {
+  /** jsdom has no PointerEvent: a mouse event that says it came from a finger. */
+  const finger = (type: string, el: HTMLElement, clientY = 0) =>
+    fireEvent(el, Object.assign(new MouseEvent(type, { bubbles: true, clientY }), { pointerType: 'touch' }));
+  const down = (el: HTMLElement) => finger('pointerdown', el);
+  const tap = (el: HTMLElement) => {
+    down(el);
+    finger('pointerup', el);
+    fireEvent.click(el);
+  };
+  const hold = (el: HTMLElement) => {
+    vi.useFakeTimers();
+    down(el);
+    act(() => vi.advanceTimersByTime(600));
+    vi.useRealTimers();
+    finger('pointerup', el);
+    fireEvent.click(el);
+  };
+
+  it('opens with a tap', async () => {
+    show();
+    tap(await row('Contracts'));
+    expect(await screen.findByText('Lease.pdf')).toBeInTheDocument();
+    tap(await row('Offer.pdf'));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Offer.pdf');
+  });
+
+  it('selects by holding, and then more with a tap', async () => {
+    show();
+    hold(await row('Offer.pdf'));
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
+    tap(await row('Plan.png'));
+    expect(screen.getByText('2 selected')).toBeInTheDocument();
+    tap(await row('Offer.pdf'));
+    tap(await row('Plan.png'));
+    expect(screen.queryByText(/ selected$/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('selects nothing while it scrolls', async () => {
+    show();
+    const offer = await row('Offer.pdf');
+    vi.useFakeTimers();
+    down(offer);
+    finger('pointermove', offer, 40);
+    act(() => vi.advanceTimersByTime(600));
+    vi.useRealTimers();
+    expect(screen.queryByText('1 selected')).not.toBeInTheDocument();
+  });
+
+  it('selects once when the browser turns holding into a right-click, and never drags', async () => {
+    show();
+    const offer = await row('Offer.pdf');
+    down(offer);
+    fireEvent.contextMenu(offer);
+    fireEvent.contextMenu(offer);
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(fireEvent.dragStart(offer, { dataTransfer: { setData: vi.fn() } })).toBe(false);
+  });
+
+  it('selects in the trash, where a folder cannot be opened', async () => {
+    server.trash = { files: [], folders: [folder('t2', 'Archive')] };
+    show({ view: 'trash' });
+    tap(await row('Archive'));
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
+  });
+});
+
+describe('the open folder', () => {
+  it('is told to the page, and follows the address', async () => {
+    const onFolderChange = vi.fn();
+    const page = (folderId?: string) => (
+      <QueryClientProvider client={client}>
+        <DrivePage folderId={folderId} onFolderChange={onFolderChange} />
+      </QueryClientProvider>
+    );
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { rerender } = render(page());
+    fireEvent.contextMenu(await row('Contracts'));
+    await userEvent.click(await screen.findByRole('menuitem', { name: words.page.actions.open }));
+    expect(onFolderChange).toHaveBeenLastCalledWith('d1');
+    rerender(page('d1'));
+    expect(await screen.findByText('Lease.pdf')).toBeInTheDocument();
+    // The browser's Back
+    rerender(page());
+    expect(await screen.findByText('Offer.pdf')).toBeInTheDocument();
+    rerender(page('d3'));
+    await userEvent.click(await screen.findByRole('button', { name: words.toolbar.back }));
+    expect(onFolderChange).toHaveBeenLastCalledWith('d1');
+  });
+
+  it('takes nothing in when it is only shared to look at', async () => {
+    server.folders = [folder('d1', 'Finance', null, 'viewer')];
+    server.files = [];
+    show({ folderId: 'd1' });
+    const text = await screen.findByText(words.page.emptyState.viewOnlyFolder);
+    expect(screen.queryByTestId('welddrive-new-btn')).not.toBeInTheDocument();
+    const files = [new File(['x'], 'Quote.pdf', { type: 'application/pdf' })];
+    fireEvent.dragEnter(text, { dataTransfer: { types: ['Files'], files } });
+    expect(screen.queryByText(words.page.dragAndDrop.dropFilesToUpload)).not.toBeInTheDocument();
+    fireEvent.drop(text, { dataTransfer: { types: ['Files'], files, getData: () => '' } });
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(words.page.emptyState.viewOnlyFolder));
+    fireEvent.drop(text, { dataTransfer: { types: [], files: [], getData: () => 'f1' } });
+    expect(called('files.create')).toEqual([]);
+    expect(called('files.move')).toEqual([]);
   });
 });
 
@@ -268,6 +392,33 @@ describe('what a selection offers', () => {
     for (const action of ['rename', 'move', 'delete', 'star'] as const) expect(bar(words.page.selection[action])).not.toBeInTheDocument();
   });
 
+  it('offers for one folder what its own menu does', async () => {
+    server.folders = [folder('d1', 'Contracts'), folder('d2', 'Finance', null, 'viewer')];
+    show();
+    fireEvent.click(await row('Contracts'));
+    for (const action of ['rename', 'share', 'move', 'delete'] as const) expect(bar(words.page.selection[action])).toBeInTheDocument();
+    await userEvent.click(bar(words.page.selection.share)!);
+    expect(screen.getByText('Sharing a folder')).toBeInTheDocument();
+    await userEvent.click(bar(words.page.selection.rename)!);
+    expect(await screen.findByText(words.confirmDialog.renameFolder.title)).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    fireEvent.click(await row('Finance'));
+    expect(bar(words.page.selection.share)).toBeInTheDocument();
+    for (const action of ['rename', 'move', 'delete'] as const) expect(bar(words.page.selection[action])).not.toBeInTheDocument();
+  });
+
+  it('takes no clicks until a double-click is over', async () => {
+    show();
+    const offer = await row('Offer.pdf');
+    vi.useFakeTimers();
+    fireEvent.click(offer);
+    const buttons = () => bar(words.page.selection.delete)!.closest('.pointer-events-auto');
+    expect(buttons()).toBeNull();
+    act(() => vi.advanceTimersByTime(500));
+    expect(buttons()).not.toBeNull();
+    vi.useRealTimers();
+  });
+
   it('stars what has no star yet, and takes stars away only when all have one', async () => {
     show();
     fireEvent.click(await row('Offer.pdf'));
@@ -317,6 +468,40 @@ describe('dropping', () => {
     fireEvent.drop(target, event);
     await waitFor(() => expect(called('files.create')).toEqual([[expect.objectContaining({ originalName: 'Quote.pdf', fileType: 'pdf', folderId: 'd2' })]]));
     expect(screen.queryByText(words.page.dragAndDrop.dropFilesToUpload)).not.toBeInTheDocument();
+  });
+
+  it('leaves out a file that is too large, and says so', async () => {
+    show();
+    const film = new File(['x'], 'Film.mov', { type: 'video/quicktime' });
+    Object.defineProperty(film, 'size', { value: 101 * 1024 * 1024 });
+    fireEvent.drop(await row('Marketing'), dropped({ files: [film] }));
+    expect(toast.error).toHaveBeenCalledWith('Film.mov is too large. A file can be up to 100 MB.');
+    expect(toast.loading).not.toHaveBeenCalled();
+    fireEvent.drop(await row('Marketing'), dropped({ files: [film, new File(['x'], 'Quote.pdf', { type: 'application/pdf' })] }));
+    await waitFor(() => expect(called('files.create')).toEqual([[expect.objectContaining({ originalName: 'Quote.pdf' })]]));
+  });
+
+  it('drags the whole selection, without what a viewer selected', async () => {
+    show();
+    fireEvent.click(await row('Offer.pdf'));
+    for (const name of ['Plan.png', 'Budget.pdf']) fireEvent.click(await row(name), { ctrlKey: true });
+    const setData = vi.fn();
+    fireEvent.dragStart(await row('Offer.pdf'), { dataTransfer: { setData, setDragImage: vi.fn() } });
+    expect(setData).toHaveBeenCalledWith('application/x-drive-file-id', 'f1,f2');
+    fireEvent.drop(await row('Marketing'), dropped({ id: 'f1,f2' }));
+    fireEvent.dragEnd(await row('Offer.pdf'));
+    await waitFor(() => expect(called('files.move')).toEqual([['f1', { folderId: 'd2' }], ['f2', { folderId: 'd2' }]]));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(words.toasts.movedToFolder.replace('{folderName}', 'Marketing')));
+  });
+
+  it('says when dragged files could not be moved', async () => {
+    server.fails = { 'files.move': new Error('boom') };
+    show();
+    fireEvent.drop(await row('Marketing'), dropped({ id: 'f1' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(words.toasts.failedToMoveFile));
+    fireEvent.drop(await row('Marketing'), dropped({ id: 'f1,f2' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(words.toasts.itemsFailed.replace('{count}', '2')));
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it('moves a dragged file into the folder', async () => {
@@ -402,6 +587,20 @@ describe('the preview', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     fireEvent.click(picture.parentElement!);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it.each([
+    ['image', 'image/heic', 'img[alt="Holiday"]'],
+    ['video', 'video/quicktime', 'video'],
+    ['audio', 'audio/ogg', 'audio'],
+  ])('offers the download when this browser cannot show the %s', async (fileType, mimeType, element) => {
+    server.files = [file('f2', 'Holiday', { fileType, mimeType })];
+    show();
+    await userEvent.dblClick(await row('Holiday'));
+    const shown = within(await preview());
+    fireEvent.error(screen.getByRole('dialog').querySelector(element)!);
+    expect(screen.getByRole('dialog').querySelector(element)).toBeNull();
+    expect(shown.getAllByRole('button', { name: words.page.actions.download }).length).toBeGreaterThan(0);
   });
 
   it('opens the file a link names', async () => {
