@@ -6,6 +6,7 @@ import { useWorkspaceUrl } from '@/hooks/use-workspace-url';
 import type {
   BillingCheckoutResult,
   BillingCheckoutStatusResponse,
+  BillingFreeResult,
   BillingTrialRequest,
   BillingTrialResult,
   BillingPaymentMethodResponse,
@@ -282,6 +283,25 @@ export function useStartTrial() {
       const res = await client.post<{ data: BillingTrialResult }>('/billing/trial', body);
       return res.data;
     },
+  });
+}
+
+/**
+ * `POST /billing/free`: puts a private person's new workspace on their free
+ * plan, without a payment method. 409 `FREE_UNAVAILABLE` and
+ * `FREE_ALREADY_USED` arrive as errors. It is done once the subscription is
+ * read again, which takes the trial screen away.
+ */
+export function useStartFreePlan() {
+  const { getClient } = useAppApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const client = await getClient();
+      const res = await client.post<{ data: BillingFreeResult }>('/billing/free', {});
+      return res.data;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: billingKeys.all }),
   });
 }
 

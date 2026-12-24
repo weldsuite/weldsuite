@@ -11156,6 +11156,7 @@ dependencies = [
  "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-dump",
+ "weldsuite-emails",
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-ports",

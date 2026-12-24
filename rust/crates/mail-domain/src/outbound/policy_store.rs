@@ -9,6 +9,7 @@ use sea_orm::{
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::flags::WELDMAIL_OUTBOUND_GUARD;
+use weldsuite_core_domain::plan_catalogue::PlanLimits;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::generate_id;
 use weldsuite_ports::{DynFlagSource, FlagContext, FlagSourceExt};
@@ -85,6 +86,7 @@ pub fn fallback_policy() -> LoadedPolicy {
             state_set_at: None,
             allow_replies_when_suspended: false,
             limits: super::limits::STANDARD_LIMITS,
+            plan_per_day: None,
         },
         risk_score: 0,
     }
@@ -121,13 +123,14 @@ async fn policy_row(
 }
 
 /// `(created_at, subscription_status, comp_granted_at, billing_mode,
-/// price_monthly::float8)`.
+/// price_monthly::float8, plan features)`.
 type WorkspaceRow = (
     PrimitiveDateTime,
     Option<String>,
     Option<PrimitiveDateTime>,
     String,
     Option<f64>,
+    Option<Value>,
 );
 
 /// `leftJoin(plans, eq(plans.id, workspaces.planId))`.
@@ -154,6 +157,7 @@ async fn workspace_row(db: &PgPool, workspace_id: &str) -> Result<Option<Workspa
             ),
             "price_monthly",
         )
+        .column_as(plans::Column::Features, "plan_features")
         .join(JoinType::LeftJoin, workspace_plan())
         .filter(workspaces::Column::Id.eq(workspace_id))
         .into_tuple()
@@ -180,7 +184,7 @@ pub async fn load_ledger_policy(
         .and_then(|r| r.trust_override.as_deref())
         .and_then(TrustLevel::parse);
     let overrides = row.as_ref().map(|r| r.limits.clone());
-    let (trust_level, limits) = match subject {
+    let (trust_level, limits, plan_per_day) = match subject {
         LedgerSubject::Personal { plan, .. } => {
             let trust = trust_override.unwrap_or(if plan == "pro" {
                 TrustLevel::Standard
@@ -188,32 +192,40 @@ pub async fn load_ledger_policy(
                 TrustLevel::New
             });
             if state == OutboundState::Restricted {
-                (trust, RESTRICTED_LIMITS)
+                (trust, RESTRICTED_LIMITS, None)
             } else {
                 (
                     trust,
                     apply_overrides(personal_limits(plan == "pro"), overrides.as_ref()),
+                    None,
                 )
             }
         }
         LedgerSubject::Workspace { workspace_id, .. } => {
             let workspace = workspace_row(db, workspace_id).await?;
+            let plan_per_day = workspace
+                .as_ref()
+                .and_then(|row| row.5.as_ref())
+                .and_then(|features| PlanLimits::from_features(features).emails_per_day);
             let trust = match workspace {
-                Some((created, status, comp, billing, price)) => compute_trust_level(&TrustInput {
-                    created_at_ms: epoch_ms(created),
-                    subscription_status: status,
-                    plan_price_monthly: price,
-                    comp_granted: comp.is_some() || billing == "partner",
-                    trust_override,
-                    hard_bounce_rate_7d: rates.hard_bounce_rate_7d,
-                    complaint_rate_7d: rates.complaint_rate_7d,
-                    now_ms,
-                }),
+                Some((created, status, comp, billing, price, _)) => {
+                    compute_trust_level(&TrustInput {
+                        created_at_ms: epoch_ms(created),
+                        subscription_status: status,
+                        plan_price_monthly: price,
+                        comp_granted: comp.is_some() || billing == "partner",
+                        trust_override,
+                        hard_bounce_rate_7d: rates.hard_bounce_rate_7d,
+                        complaint_rate_7d: rates.complaint_rate_7d,
+                        now_ms,
+                    })
+                }
                 None => trust_override.unwrap_or(TrustLevel::New),
             };
             (
                 trust,
                 resolve_outbound_limits(trust, state, overrides.as_ref()),
+                plan_per_day,
             )
         }
     };
@@ -229,6 +241,7 @@ pub async fn load_ledger_policy(
                 .as_ref()
                 .is_some_and(|r| r.allow_replies_when_suspended),
             limits,
+            plan_per_day,
         },
         risk_score: row.as_ref().map_or(0, |r| i64::from(r.risk_score)),
     })

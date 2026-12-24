@@ -1245,7 +1245,8 @@ which the chart sets with `consume.enabled`, else sent by the job itself),
 `REACH_WARMUP_QUEUE=nats`, which the chart sets with `consume.enabled`, else
 sends and engages itself), `identity-sync` every minute (the identity provider's
 changes into the databases),
-`workspace-deletion` daily, `workspace-teardown` hourly,
+`workspace-deletion` daily (with `UNUSED_FREE_DELETION`, the unused Free
+workspaces of private people too), `workspace-teardown` hourly,
 `domain-auto-renew` daily (off: WeldHost's renewals charge through Stripe,
 which stays with Global), `workflow-schedules` every minute (WeldConnect's
 scheduled runs, started on Restate; skipped without `RESTATE_INGRESS_URL`) and
@@ -1909,6 +1910,15 @@ that spends prepays each block of use from the wallet (plan tokens first),
 and one that stops refuses with 402 `USAGE_LIMIT_REACHED`. The renewal job
 emails the billing owners at 80% and 100% of an enforced allowance, once a
 month. A meter that can't read master or Valkey lets the use through.
+`UNUSED_FREE_DELETION` (chart `config.billing.unusedFreeDeletion`, default
+`false`) turns on the clean-up of unused workspaces on the free plan of
+private people (`personal-free`, `modules/core-onboarding/src/unused_free.rs`)
+in the daily `workspace-deletion` job: nobody used one for a year, and its
+members were emailed 60 and 14 days before, so it is deleted for good. One
+visit calls it off. When a workspace was last used is kept in master's
+`workspace_due_index` (kind `free_unused`), written whether the switch is on
+or not; off, the job reports how many are due (`unusedFree.due`) and does
+nothing else.
 `STOREFRONT_FEE` (`off`, `shadow`, the default, or `live`; chart
 `config.billing.storefrontFee`) is WeldCommerce's storefront transaction fee
 (ADR COM-015, `crates/core-domain/src/storefront_fee.rs`): the plan's

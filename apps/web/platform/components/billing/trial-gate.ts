@@ -13,6 +13,9 @@ export type TrialCycle = 'monthly' | 'yearly';
 /** Plan preselected in the gate. */
 export const DEFAULT_TRIAL_PLAN_SLUG = 'business';
 
+/** The free plan of private people. */
+const PERSONAL_FREE_SLUG = 'personal-free';
+
 /** The trial lasts this long when the server does not say. */
 export const DEFAULT_TRIAL_DAYS = 14;
 
@@ -35,6 +38,21 @@ export function trialPlanOptions(plans: readonly Billing.BillingPlan[] | undefin
         plan.monthlyPrice > 0,
     )
     .sort((a, b) => a.displayOrder - b.displayOrder);
+}
+
+/**
+ * Whether the gate offers to start on Free instead of a trial: only a private
+ * person's, and only while the server lists their free plan (it does so for a
+ * workspace that can start on it).
+ */
+export function canStartFree(
+  subscription: Pick<BillingSubscriptionResponse, 'audience'>,
+  plans: readonly Billing.BillingPlan[] | undefined,
+): boolean {
+  return (
+    subscription.audience === 'personal' &&
+    (plans ?? []).some((plan) => plan.slug === PERSONAL_FREE_SLUG && plan.isActive !== false)
+  );
 }
 
 /** Business when offered, else the first option. */

@@ -103,6 +103,18 @@ export const emails: Strings<typeof en> = {
     accept: 'Accepter l’invitation',
     footer: 'Cette invitation a été envoyée à {email}. Si vous ne l’attendiez pas, vous pouvez ignorer cet e-mail.',
   },
+  workspaceUnused: {
+    subject: '{workspace} sera supprimé le {date}',
+    lastSubject: 'Dernier rappel : {workspace} sera supprimé le {date}',
+    preview: 'Connectez-vous avant le {date} pour le conserver.',
+    kicker: 'Espace de travail inutilisé',
+    lastKicker: 'Espace de travail inutilisé, dernier rappel',
+    heading: '{workspace} sera supprimé le {date}',
+    body: 'Personne n\'a utilisé {workspace} depuis des mois. Un espace de travail Free resté inutilisé pendant un an est supprimé, avec tous les e-mails, fichiers et autres données qu\'il contient. Cette suppression est définitive.',
+    keep: 'Vous voulez le conserver ? Connectez-vous une fois avant le {date}. Vous n\'avez rien d\'autre à faire.',
+    button: 'Se connecter et le conserver',
+    footer: 'Vous recevez cet e-mail parce que vous êtes membre de {workspace}.',
+  },
   workspaceExport: {
     readySubject: 'Votre export de {workspace} est prêt',
     failedSubject: 'Votre export de {workspace} n\'a pas pu être créé',

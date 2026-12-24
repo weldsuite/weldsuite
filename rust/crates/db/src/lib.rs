@@ -28,6 +28,7 @@ pub mod record;
 mod restrictions;
 mod rows;
 pub mod sso_settings;
+pub mod unused_free;
 mod workspaces;
 
 pub use account_pictures::{AccountPictures, load_account_picture, overlay_account_pictures};

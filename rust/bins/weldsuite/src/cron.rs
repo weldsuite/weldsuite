@@ -112,7 +112,11 @@
 //!   `weldsuite_core_onboarding::IdentitySync`): Zitadel's event store by
 //!   time, or WeldID's outbox after its own watermark (`run_feed`).
 //! - `workspace-deletion` (daily): workspaces past their scheduled deletion
-//!   (`workspace-worker/src/services/deletion-sweep.ts`).
+//!   (`workspace-worker/src/services/deletion-sweep.ts`), then the unused
+//!   workspaces on the free plan of private people, warned by email and
+//!   deleted after a year (`weldsuite_core_onboarding::UnusedFreeSweep`, the
+//!   master's due index only). The second is off, and only counts them,
+//!   until `UNUSED_FREE_DELETION` is `true`.
 //! - `workspace-teardown` (hourly): deleted workspaces whose database
 //!   teardown never finished (`services/teardown-sweep.ts`), then the
 //!   objects of deleted workspaces in the file buckets, WeldMail's bucket
@@ -2753,6 +2757,7 @@ async fn connectors(config: Config, job: &str) -> Result<(), Box<dyn std::error:
 /// The master pool and the identity provider and provisioner, for the
 /// workspace jobs.
 struct WorkspaceInfra {
+    mail: Option<Arc<dyn weldsuite_ports::DynSystemMail>>,
     master: weldsuite_db::PgPool,
     workspaces: Arc<Workspaces>,
     identity: Option<Arc<dyn weldsuite_ports::Identity>>,
@@ -2771,6 +2776,7 @@ fn workspace_infra(config: &Config) -> Result<WorkspaceInfra, Box<dyn std::error
     let identity = crate::infra::identity(&config.infra, &master, mail.as_ref())?.identity;
     let provisioner = crate::infra::provisioner(&config.infra, &master, &config.keyring)?;
     Ok(WorkspaceInfra {
+        mail,
         master,
         workspaces,
         identity,
@@ -2842,11 +2848,41 @@ async fn workspace_deletion(config: Config) -> Result<(), Box<dyn std::error::Er
     };
     let result =
         weldsuite_core_onboarding::sweep_scheduled_deletions(&infra.master, &identity).await?;
+    let unused_free = weldsuite_core_onboarding::UnusedFreeSweep {
+        tenants: tenant_databases(&infra.workspaces),
+        master: infra.master,
+        identity,
+        mail: infra.mail,
+        app_url: config.public_app_url.clone(),
+        enabled: unused_free_deletion(std::env::var("UNUSED_FREE_DELETION").ok().as_deref())?,
+    }
+    .run(time::OffsetDateTime::now_utc())
+    .await;
     println!(
         "{}",
-        serde_json::json!({ "job": "workspace-deletion", "result": result })
+        serde_json::json!({
+            "job": "workspace-deletion",
+            "result": result,
+            "unusedFree": match &unused_free {
+                Ok(report) => serde_json::json!(report),
+                Err(error) => serde_json::json!({ "failed": error.to_string() }),
+            },
+        })
     );
+    unused_free?;
     Ok(())
+}
+
+/// `UNUSED_FREE_DELETION`: whether unused workspaces on the free plan of
+/// private people are warned and deleted. Only `true` turns it on.
+fn unused_free_deletion(value: Option<&str>) -> Result<bool, String> {
+    match value.map(str::trim) {
+        None | Some("" | "false") => Ok(false),
+        Some("true") => Ok(true),
+        Some(other) => Err(format!(
+            "UNUSED_FREE_DELETION must be true or false, got {other:?}"
+        )),
+    }
 }
 
 /// The database teardown's retries, then the purge of deleted workspaces'
@@ -2974,6 +3010,15 @@ mod tests {
             .filter_map(|line| line.split_once("=>").map(|(pattern, _)| pattern))
             .flat_map(|pattern| pattern.split('"').skip(1).step_by(2))
             .collect()
+    }
+
+    #[test]
+    fn unused_free_workspaces_are_deleted_only_when_told_to() {
+        for off in [None, Some(""), Some("false")] {
+            assert_eq!(super::unused_free_deletion(off), Ok(false), "{off:?}");
+        }
+        assert_eq!(super::unused_free_deletion(Some("true")), Ok(true));
+        assert!(super::unused_free_deletion(Some("1")).is_err());
     }
 
     #[test]
