@@ -437,6 +437,21 @@ async fn a_reservation_ends_with_its_upload() {
     assert!(ws.upload("three", 11).await.is_err());
     assert!(ws.upload("three", 10).await.is_ok());
 
+    // Sent in a chat message: counted with the message, not twice.
+    exec(&ws.tenant, "delete from files; delete from pending_uploads").await;
+    ws.upload("chat", GB / 2).await.expect("fits");
+    exec(
+        &ws.tenant,
+        &format!(
+            r#"insert into chat_messages (id, channel_id, author_id, author_name, content, has_attachments, attachments)
+               values ('cm_e', 'c', 'u', 'U', '', true, '[{{"fileKey": "chat", "fileSize": {}}}]')"#,
+            GB / 2
+        ),
+    )
+    .await;
+    assert!(ws.upload("beside", GB / 2).await.is_ok());
+    exec(&ws.tenant, "delete from chat_messages").await;
+
     // Never finished: gone when its time is over.
     exec(&ws.tenant, "delete from files; update pending_uploads set expires_at = now() at time zone 'utc' - interval '1 second'").await;
     assert!(ws.upload("four", GB).await.is_ok());

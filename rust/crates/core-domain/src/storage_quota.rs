@@ -318,7 +318,7 @@ async fn count(sum: &Sum, conn: &mut PgConnection, now: PrimitiveDateTime) -> Re
 /// their time, cancelled, or with a file's row that counts by itself now.
 #[allow(
     clippy::disallowed_methods,
-    reason = "a delete by what the three tables a file's row can be in hold"
+    reason = "a delete by what the tables a file's row can be in hold, one of them a JSON array"
 )]
 async fn drop_finished(
     sum: &Sum,
@@ -332,7 +332,15 @@ async fn drop_finished(
               or p.file_key in (select storage_path from files)
               or p.file_key in (select file_key from project_files)
               or p.file_key in (select storage_path from project_files)
-              or p.file_key in (select storage_path from mail_attachments)",
+              or p.file_key in (select storage_path from mail_attachments)
+              or p.file_key in (
+                 select item ->> 'fileKey'
+                   from chat_messages c
+                  cross join lateral jsonb_array_elements(
+                        case when jsonb_typeof(c.attachments) = 'array'
+                             then c.attachments else '[]'::jsonb end
+                        ) as list (item)
+                  where c.has_attachments)",
     )
     .bind(now)
     .execute(&mut *conn)
