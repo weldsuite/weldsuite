@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   isLoading: false,
   isError: false,
   hasMore: false,
+  refetch: vi.fn(),
   calls: [] as Record<string, unknown>[],
 }));
 
@@ -28,14 +29,16 @@ vi.mock('@/hooks/queries/use-drive-queries', () => ({
       data: state.isLoading || state.isError ? undefined : { success: true, data: files, pagination: { hasMore: state.hasMore } },
       isLoading: state.isLoading,
       isError: state.isError,
+      refetch: state.refetch,
     };
   },
   useDriveFolders: (parentId: string | null, enabled: boolean) => ({
     data: enabled ? { success: true, data: parentId ? [] : state.folders } : undefined,
     isLoading: false,
-    isError: false,
+    isError: state.isError,
+    refetch: state.refetch,
   }),
-  useSharedWithMe: (enabled: boolean) => ({ data: enabled ? state.shared : undefined, isLoading: false, isError: false }),
+  useSharedWithMe: (enabled: boolean) => ({ data: enabled ? state.shared : undefined, isLoading: false, isError: state.isError, refetch: state.refetch }),
 }));
 
 import { DriveFilePickerDialog } from './drive-file-picker-dialog';
@@ -100,6 +103,7 @@ beforeEach(() => {
   state.isError = false;
   state.hasMore = false;
   state.calls = [];
+  state.refetch.mockReset();
   onClose.mockReset();
   onConfirm.mockReset();
   onConfirm.mockResolvedValue(undefined);
@@ -166,16 +170,28 @@ describe('Drive file picker', () => {
 
   it('stops at the number of files that fit', async () => {
     const user = userEvent.setup();
-    renderPicker({ maxSelect: 1 });
-    expect(screen.getByText('0 of 1 selected')).toBeInTheDocument();
+    renderPicker({ maxSelect: 2 });
+    expect(screen.getByText('0 of 2 selected')).toBeInTheDocument();
 
     await user.click(screen.getByRole('checkbox', { name: 'NDA.pdf' }));
-    expect(screen.getByText('1 of 1 selected')).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: 'Service agreement.pdf' }));
+    expect(screen.getByText('2 of 2 selected')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Offer.pdf' })).toBeDisabled();
     // The chosen one can still be taken back.
     expect(screen.getByRole('checkbox', { name: 'NDA.pdf' })).toBeEnabled();
     await user.click(screen.getByRole('checkbox', { name: 'NDA.pdf' }));
     expect(screen.getByRole('checkbox', { name: 'Offer.pdf' })).toBeEnabled();
+  });
+
+  it('takes the other file when there is room for one', async () => {
+    const user = userEvent.setup();
+    renderPicker({ maxSelect: 1 });
+    await user.click(screen.getByRole('checkbox', { name: 'NDA.pdf' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Offer.pdf' }));
+    expect(screen.getByText('1 of 1 selected')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'NDA.pdf' })).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Add' }));
+    expect(onConfirm).toHaveBeenCalledWith([expect.objectContaining({ id: 'fil_3' })]);
   });
 
   it('cancels, or closes with the X', async () => {
@@ -249,10 +265,21 @@ describe('Drive file picker', () => {
     expect(screen.getByText(tp.loading)).toBeInTheDocument();
   });
 
-  it('says when the files could not be loaded', () => {
+  it('says when the files could not be loaded, and tries again', async () => {
+    const user = userEvent.setup();
     state.isError = true;
     renderPicker();
     expect(screen.getByText(tp.loadFailed)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(state.refetch).toHaveBeenCalledTimes(1);
+
+    // My Drive asks for its files and its folders, Shared with me for one list.
+    await user.click(screen.getByRole('tab', { name: tp.tabs.myDrive }));
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(state.refetch).toHaveBeenCalledTimes(3);
+    await user.click(screen.getByRole('tab', { name: tp.tabs.shared }));
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(state.refetch).toHaveBeenCalledTimes(4);
   });
 
   it('says when there are no files', () => {

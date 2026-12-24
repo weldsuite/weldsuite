@@ -49,6 +49,7 @@ describe('useFileUpload with resumeScope', () => {
   };
   const big = () => new File([new Uint8Array(9 * MIB)], 'big.bin', { lastModified: 1 });
   const sent: string[] = [];
+  const headers: string[][] = [];
   let answer: () => number | null;
 
   /** Answers each PUT with `answer`; null is a request that is cut off. */
@@ -58,7 +59,7 @@ describe('useFileUpload with resumeScope', () => {
     responseText = '';
     private url = '';
     open(_method: string, url: string) { this.url = url; }
-    setRequestHeader() { /* not looked at */ }
+    setRequestHeader(name: string, value: string) { headers.push([name, value]); }
     getResponseHeader() { return null; }
     abort() { this.dispatchEvent(new Event('abort')); this.dispatchEvent(new Event('loadend')); }
     send() {
@@ -76,6 +77,7 @@ describe('useFileUpload with resumeScope', () => {
   beforeEach(() => {
     localStorage.clear();
     sent.length = 0;
+    headers.length = 0;
     answer = () => 204;
     vi.stubGlobal('XMLHttpRequest', FakeXhr);
     storage.generateUploadUrl.mockReset().mockResolvedValue(started);
@@ -143,5 +145,15 @@ describe('useFileUpload with resumeScope', () => {
     await act(async () => { await current.uploadFile(new File(['a'], 'a.txt')); });
     expect(storage.generateUploadUrl).toHaveBeenCalledWith(expect.not.objectContaining({ resumable: true }));
     expect(sent).toEqual([started.uploadUrl]);
+  });
+
+  it.each([
+    ['sends the type of the file', new File(['x'], 'Offer.pdf', { type: 'application/pdf' }), 'application/pdf'],
+    ['names a type for a file the browser knows no type for', new File(['x'], 'Logo.sketch'), 'application/octet-stream'],
+  ])('%s', async (_name, file, contentType) => {
+    const { current } = hook();
+    await act(async () => { expect(await current.uploadFile(file)).toEqual(confirmed.file); });
+    expect(storage.generateUploadUrl).toHaveBeenCalledWith(expect.objectContaining({ contentType }));
+    expect(headers).toEqual([['Content-Type', contentType]]);
   });
 });

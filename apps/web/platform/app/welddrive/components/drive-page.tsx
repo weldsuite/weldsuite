@@ -45,20 +45,24 @@ import { MoveToFolderDialog } from './move-to-folder-dialog';
 import { SendFileForSignatureItem } from '@/app/weldsign/start/send-for-signature-item';
 import { FileDetailPanel } from './file-detail-panel';
 import { ShareDialog, type DriveShareTarget } from './share-dialog';
-import { DriveFileCard, DriveRestrictedIcon, HOVER_MENU_BUTTON_CLASS, canOpenInWeldSheets, downloadFile, fileTypeIcons, sourceBadgeStyles, driveLabelClass, formatFileSize, formatDate } from './drive-file-card';
+import { DriveFileCard, DriveRestrictedIcon, HOVER_MENU_BUTTON_CLASS, canOpenInWeldSheets, downloadFile, onCardKeyDown, fileTypeIcons, sourceBadgeStyles, driveLabelClass, formatFileSize, formatDate } from './drive-file-card';
 import { useOpenInWeldSheets } from '@/app/weldsheets/use-sheet-files';
 import { canOpenInWeldDocs, useOpenInWeldDocs } from '@/app/welddocs/use-doc-files';
 import { canOpenInWeldBoard, useOpenInWeldBoard } from '@/app/weldboard/use-board-open';
 import { canOpenInWeldSlides, useOpenInWeldSlides } from '@/app/weldslides/use-slide-files';
 import { driveFileToUnified, driveItemLink, driveListParams, folderColorClass, hasOpenOverlay, isUploadedFile } from './drive-utils';
+import { useTouchItems } from './use-touch-items';
 import {
   buildDriveTree,
+  canAddTo,
   canChangeDriveFile,
   canChangeDriveFolder,
   driveLevel,
   filledFilters,
   filterDriveItems,
+  newFolderParentId,
   opensInPreview,
+  parentFolderId,
   sortDriveItems,
   toDriveItems,
   type DriveItem,
@@ -108,7 +112,7 @@ const COLUMN = {
   type: 'w-[150px] shrink-0 max-md:hidden @max-[720px]:hidden',
   source: 'w-[130px] shrink-0 max-md:hidden @max-[880px]:hidden',
   size: 'w-[90px] shrink-0 max-md:hidden @max-[560px]:hidden',
-  date: 'w-[130px] shrink-0 max-md:hidden',
+  date: 'w-[150px] shrink-0 max-md:hidden',
 };
 
 export type DriveView = 'my-drive' | 'all-files' | 'recent' | 'starred' | 'shared' | 'uploads' | 'trash';
@@ -122,6 +126,8 @@ export interface DrivePageProps {
   fileId?: string;
   /** Called when the linked file's preview closes, to drop the link from the URL. */
   onFileLinkClosed?: () => void;
+  /** Called when another folder opens (null: My Drive), to put it in the URL: the browser's Back then goes up again. */
+  onFolderChange?: (folderId: string | null) => void;
 }
 
 /** Width the file Details panel takes on the right (FileDetailPanel's default). */
@@ -194,17 +200,17 @@ function TrashRowMenuContent({ item, actions, align = 'end' }: Readonly<Omit<Dri
   const handleDeletePermanently = () => actions.onDeletePermanently(item);
 
   return (
-    <DropdownMenuContent align={align} className="w-48" sideOffset={4}>
+    <DropdownMenuContent align={align} className="min-w-48" sideOffset={4}>
       <DropdownMenuItem onClick={handleRestore}>
         <RotateCcw className="h-4 w-4 mr-0.5" />
         {t.welddrive.page.actions.restore}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem
-        className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950"
+        variant="destructive"
         onClick={handleDeletePermanently}
       >
-        <Trash2 className="h-4 w-4 mr-0.5 text-red-600" />
+        <Trash2 className="h-4 w-4 mr-0.5" />
         {t.welddrive.page.actions.deletePermanently}
       </DropdownMenuItem>
     </DropdownMenuContent>
@@ -228,7 +234,7 @@ function FileRowMenuContent({ file, isStarred, actions, align }: Readonly<{
   const openInBoard = useOpenInWeldBoard();
   const openInSlides = useOpenInWeldSlides();
   return (
-    <DropdownMenuContent align={align} className="w-52" sideOffset={4}>
+    <DropdownMenuContent align={align} className="min-w-52" sideOffset={4}>
       {!file.isWeldDoc && (
         <DropdownMenuItem onClick={() => actions.onOpenFile(file)}>
           <Eye className="h-4 w-4 mr-0.5" />
@@ -315,10 +321,10 @@ function FileRowMenuContent({ file, isStarred, actions, align }: Readonly<{
         <>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950"
+            variant="destructive"
             onClick={() => actions.onDeleteFile(file)}
           >
-            <Trash2 className="h-4 w-4 mr-0.5 text-red-600" />
+            <Trash2 className="h-4 w-4 mr-0.5" />
             {t.welddrive.page.actions.moveToTrash}
           </DropdownMenuItem>
         </>
@@ -336,7 +342,7 @@ function FolderRowMenuContent({ folder, actions, align }: Readonly<{
   // A viewer opens the folder; changing it is for its owner and editors.
   const canChange = canChangeDriveFolder(folder);
   return (
-    <DropdownMenuContent align={align} className="w-48" sideOffset={4}>
+    <DropdownMenuContent align={align} className="min-w-48" sideOffset={4}>
       <DropdownMenuItem onClick={() => actions.onOpenFolder(folder)}>
         <FolderOpen className="h-4 w-4 mr-0.5" />
         {t.welddrive.page.actions.open}
@@ -363,10 +369,10 @@ function FolderRowMenuContent({ folder, actions, align }: Readonly<{
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950"
+            variant="destructive"
             onClick={() => actions.onDeleteFolder(folder)}
           >
-            <Trash2 className="h-4 w-4 mr-0.5 text-red-600" />
+            <Trash2 className="h-4 w-4 mr-0.5" />
             {t.welddrive.page.actions.moveToTrash}
           </DropdownMenuItem>
         </>
@@ -416,9 +422,19 @@ function DriveModifiedCell({ item, isTrashView, compact = false }: Readonly<{ it
   const { t } = useI18n();
   if (isTrashView) {
     const daysLeft = Math.max(0, 30 - Math.floor((Date.now() - new Date(item.date).getTime()) / 86400000));
-    return <span className={cn(compact ? 'text-[11px]' : 'text-sm', 'font-mono text-orange-500')}>{daysLeft === 0 ? t.welddrive.page.trash.deletingSoon : t.welddrive.page.trash.deletesIn.replace('{days}', String(daysLeft))}</span>;
+    return <span className={cn(compact ? 'text-[11px]' : 'text-sm', 'whitespace-nowrap tabular-nums text-orange-500')}>{daysLeft === 0 ? t.welddrive.page.trash.deletingSoon : t.welddrive.page.trash.deletesIn.replace('{days}', String(daysLeft))}</span>;
   }
   return <span className={cn(compact ? 'text-[11px]' : 'text-sm', 'tabular-nums')}>{formatDate(item.date)}</span>;
+}
+
+/** What a dragged row carries: the ids of the Drive files, joined by commas. */
+const DRAGGED_FILES_TYPE = 'application/x-drive-file-id';
+
+const NOTHING_DRAGGED: ReadonlySet<string> = new Set();
+
+/** The Drive files being dragged; none when files come from the computer. */
+function draggedFileIds(data: DataTransfer): string[] {
+  return data.getData(DRAGGED_FILES_TYPE).split(',').filter(Boolean);
 }
 
 type DragGhost = { name: string; iconHtml: string; x: number; y: number };
@@ -464,7 +480,7 @@ function getDriveEmptyState(
   t: DriveTranslations,
   view: DriveView,
   onUploadClick: () => void,
-  inFolder: boolean,
+  { inFolder, canAdd }: { inFolder: boolean; canAdd: boolean },
 ) {
   const illustration = (Icon: typeof Trash) => (
     <EmptyStateIllustration>
@@ -491,6 +507,13 @@ function getDriveEmptyState(
       icon: illustration(UserPlus),
       title: t.welddrive.page.emptyState.nothingShared,
       description: t.welddrive.page.emptyState.nothingSharedDescription,
+    };
+  }
+  if (!canAdd) {
+    return {
+      icon: illustration(Folder),
+      title: t.welddrive.page.emptyState.thisFolderIsEmpty,
+      description: t.welddrive.page.emptyState.viewOnlyFolder,
     };
   }
   return {
@@ -656,7 +679,7 @@ function useDriveViewData(view: DriveView, typeFilter: string, sourceFilter: str
   return { isTrashView, showFolders, allFolders, folders, files, rawFiles, isLoading, failedQueries };
 }
 
-export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderId: initialFolderId, fileId: linkedFileId, onFileLinkClosed }: Readonly<DrivePageProps>) {
+export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderId: initialFolderId, fileId: linkedFileId, onFileLinkClosed, onFolderChange }: Readonly<DrivePageProps>) {
   const navigate = useNavigate();
   const { t } = useI18n();
 
@@ -698,6 +721,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const lastSelectedIdRef = useRef<string | null>(null);
+  const { isTouchRef, heldRef, hold, touchProps } = useTouchItems();
   // The current lists, for the handlers that outlive a render (a drag, a shift-click)
   const sortedItemsRef = useRef<DriveItem[]>([]);
   const rawFilesRef = useRef<UnifiedFile[]>([]);
@@ -729,7 +753,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   }, [clearSelection, previewOpen]);
   const [dragOverFolderId, setDragOverFolderId] = useState<string | null>(null);
   const [dragGhost, setDragGhost] = useState<DragGhost | null>(null);
-  const [draggingFileId, setDraggingFileId] = useState<string | null>(null);
+  const [draggingIds, setDraggingIds] = useState<ReadonlySet<string>>(NOTHING_DRAGGED);
   const emptyImg = useRef<HTMLImageElement | null>(null);
 
   // Create a 1x1 transparent image to hide native drag ghost
@@ -758,10 +782,15 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   rawFilesRef.current = rawFiles;
   allFoldersRef.current = allFolders;
 
-  // Sync folder from URL
+  // Sync folder from URL, also when the browser's Back or Forward changed it
   useEffect(() => {
     setCurrentFolderId(initialFolderId || null);
-  }, [initialFolderId]);
+    clearSelection();
+  }, [initialFolderId, clearSelection]);
+
+  const currentFolder = allFolders.find(f => f.id === currentFolderId);
+  // A folder someone shared to look at takes no files, folders or documents from here.
+  const canAddHere = canAddTo(currentFolder);
 
   // Page-level drag-and-drop
   const [isDraggingOver, setIsDraggingOver] = useState(false);
@@ -770,10 +799,10 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   const handlePageDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     dragCounter.current++;
-    if (!isTrashView && e.dataTransfer.types.includes('Files')) {
+    if (!isTrashView && canAddHere && e.dataTransfer.types.includes('Files')) {
       setIsDraggingOver(true);
     }
-  }, [isTrashView]);
+  }, [isTrashView, canAddHere]);
 
   const handlePageDragLeave = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -804,17 +833,23 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     void uploadFiles(files);
   }, [uploadFiles]);
 
-  const moveDraggedFile = useCallback((fileId: string, folderId: string | null) => {
-    const file = rawFilesRef.current.find(f => f.id === fileId && f.source === 'drive');
+  const moveDraggedFiles = useCallback(async (fileIds: string[], folderId: string | null) => {
     // Dropped where it already is: nothing to move, nothing to announce.
-    if (file && (file.folderId ?? null) === folderId) return;
-    const folder = allFoldersRef.current.find(f => f.id === folderId);
-    moveMutation.mutate({ id: fileId, folderId }, {
-      onSuccess: () => toast.success(
-        folder ? t.welddrive.toasts.movedToFolder.replace('{folderName}', folder.name) : t.welddrive.toasts.movedToMyDrive,
-      ),
-      onError: () => toast.error(t.welddrive.toasts.failedToMoveFile),
+    const ids = fileIds.filter(id => {
+      const file = rawFilesRef.current.find(f => f.id === id && f.source === 'drive');
+      return !file || (file.folderId ?? null) !== folderId;
     });
+    if (ids.length === 0) return;
+    const folder = allFoldersRef.current.find(f => f.id === folderId);
+    const toasts = t.welddrive.toasts;
+    const results = await Promise.allSettled(ids.map(id => moveMutation.mutateAsync({ id, folderId })));
+    const failed = results.filter(r => r.status === 'rejected').length;
+    if (failed < ids.length) {
+      toast.success(folder ? toasts.movedToFolder.replace('{folderName}', folder.name) : toasts.movedToMyDrive);
+    }
+    if (failed > 0) {
+      toast.error(ids.length === 1 ? toasts.failedToMoveFile : countLabel(failed, toasts.itemFailed, toasts.itemsFailed));
+    }
   }, [moveMutation, t]);
 
   const handlePageDrop = useCallback(async (e: React.DragEvent) => {
@@ -823,15 +858,19 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     setIsDraggingOver(false);
     if (isTrashView) return;
 
-    // A file dragged out of a folder lands in the folder the page shows
-    const fileId = e.dataTransfer.getData('application/x-drive-file-id');
-    if (fileId) {
-      if (showFolders) moveDraggedFile(fileId, currentFolderId);
+    // Files dragged out of a folder land in the folder the page shows
+    const fileIds = draggedFileIds(e.dataTransfer);
+    if (fileIds.length > 0) {
+      if (showFolders && canAddHere) void moveDraggedFiles(fileIds, currentFolderId);
+      return;
+    }
+    if (!canAddHere) {
+      toast.error(t.welddrive.page.emptyState.viewOnlyFolder);
       return;
     }
 
     await uploadFiles(Array.from(e.dataTransfer.files));
-  }, [isTrashView, showFolders, currentFolderId, uploadFiles, moveDraggedFile]);
+  }, [isTrashView, canAddHere, showFolders, currentFolderId, uploadFiles, moveDraggedFiles, t]);
 
   // Listen for create-folder event from sidebar
   useEffect(() => {
@@ -870,17 +909,17 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
       return;
     }
     setCurrentFolderId(folderId);
+    onFolderChange?.(folderId);
     // The folder opens from a search too: show what is in it, not the matches.
     setSearchQuery('');
     setActiveFilters([]);
     clearSelection();
-  }, [sidebarView, navigate, clearSelection]);
-
-  const currentFolder = allFolders.find(f => f.id === currentFolderId);
+  }, [sidebarView, navigate, onFolderChange, clearSelection]);
 
   const handleNavigateUp = () => {
-    const parentId = currentFolder?.parentId ?? null;
-    setCurrentFolderId(allFolders.some(f => f.id === parentId) ? parentId : null);
+    const folderId = parentFolderId(currentFolder, allFolders);
+    setCurrentFolderId(folderId);
+    onFolderChange?.(folderId);
     clearSelection();
   };
 
@@ -956,19 +995,22 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   }, []);
 
 
+  const toggleSelected = useCallback((item: DriveItem) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(item.id)) {
+        next.delete(item.id);
+      } else {
+        next.add(item.id);
+      }
+      return next;
+    });
+    lastSelectedIdRef.current = item.id;
+  }, []);
+
   const handleItemClick = useCallback((item: DriveItem, e: React.MouseEvent | React.KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey) {
-      // Toggle individual item
-      setSelectedIds(prev => {
-        const next = new Set(prev);
-        if (next.has(item.id)) {
-          next.delete(item.id);
-        } else {
-          next.add(item.id);
-        }
-        return next;
-      });
-      lastSelectedIdRef.current = item.id;
+      toggleSelected(item);
     } else if (e.shiftKey && lastSelectedIdRef.current) {
       // Range select
       const list = sortedItemsRef.current;
@@ -989,19 +1031,24 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
       setSelectedIds(new Set([item.id]));
       lastSelectedIdRef.current = item.id;
     }
-  }, []);
+  }, [toggleSelected]);
+
+  /** What is in the trash can be put back, not opened; its files can still be looked at. */
+  const canOpen = useCallback(
+    (item: DriveItem) => !isTrashView || (!!item._file && opensInPreview(item._file)),
+    [isTrashView],
+  );
 
   const handleItemOpen = useCallback((item: DriveItem) => {
+    if (!canOpen(item)) return;
     if (item._folder) {
-      // What is in the trash can be put back, not opened.
-      if (isTrashView) return;
       // The list unfolds a folder in place; the grid, and a shared folder, go into it.
       if (viewMode === 'list' && showFolders && !isNarrowed) toggleFolderExpanded(item._folder.id);
       else handleFolderOpen(item._folder.id);
-    } else if (item._file && (!isTrashView || opensInPreview(item._file))) {
+    } else if (item._file) {
       handleFileClick(item._file);
     }
-  }, [isTrashView, viewMode, showFolders, isNarrowed, toggleFolderExpanded, handleFolderOpen, handleFileClick]);
+  }, [canOpen, viewMode, showFolders, isNarrowed, toggleFolderExpanded, handleFolderOpen, handleFileClick]);
 
   // Filter configs
   const filterConfigs: FilterConfig[] = useMemo(() => [
@@ -1266,8 +1313,17 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   // Start dragging a drive file row: hide the native ghost and show the custom one
   const handleRowDragStart = useCallback((item: DriveItem, e: React.DragEvent<HTMLDivElement>) => {
     if (item.kind === 'folder' || !item._file) return;
+    // Holding a finger on a row selects it; it doesn't pick the row up.
+    if (isTouchRef.current) {
+      e.preventDefault();
+      return;
+    }
 
-    e.dataTransfer.setData('application/x-drive-file-id', item._file.id);
+    // Dragging one of the selected files takes the others along.
+    const selected = selectedIds.has(item.id)
+      ? sortedItemsRef.current.filter(i => selectedIds.has(i.id) && i._file && canChangeDriveFile(i._file))
+      : [item];
+    e.dataTransfer.setData(DRAGGED_FILES_TYPE, selected.map(i => i._file!.id).join(','));
     e.dataTransfer.effectAllowed = 'move';
 
     // Hide native drag ghost
@@ -1279,9 +1335,12 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     const row = e.currentTarget as HTMLElement;
     const iconEl = row.querySelector('[data-drag-handle] svg:not([data-drag-exclude])');
     const iconHtml = iconEl ? iconEl.outerHTML : '';
-    setDragGhost({ name: item.name, iconHtml, x: e.clientX, y: e.clientY });
-    setDraggingFileId(item._file.id);
-  }, []);
+    const name = selected.length > 1
+      ? t.welddrive.page.selection.selected.replace('{count}', String(selected.length))
+      : item.name;
+    setDragGhost({ name, iconHtml, x: e.clientX, y: e.clientY });
+    setDraggingIds(new Set(selected.map(i => i.id)));
+  }, [selectedIds, isTouchRef, t]);
 
   /** Can the dragged thing be dropped on this row: a folder the caller may add to. */
   const isDropTarget = (item: DriveItem) => !isTrashView && !!item._folder && canChangeDriveFolder(item._folder);
@@ -1297,8 +1356,8 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     // The page under the row doesn't see this drop: put its overlay away here.
     dragCounter.current = 0;
     setIsDraggingOver(false);
-    const fileId = e.dataTransfer.getData('application/x-drive-file-id');
-    if (fileId) moveDraggedFile(fileId, folder.id);
+    const fileIds = draggedFileIds(e.dataTransfer);
+    if (fileIds.length > 0) void moveDraggedFiles(fileIds, folder.id);
     else void uploadFiles(Array.from(e.dataTransfer.files), folder.id);
   };
 
@@ -1306,12 +1365,30 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   // open its menu at the pointer.
   const handleRowContextMenu = useCallback((item: DriveItem, e: React.MouseEvent) => {
     e.preventDefault();
+    // Android sends a right-click for a finger that is held down, and then stops reporting the finger.
+    if (isTouchRef.current) {
+      hold(() => toggleSelected(item));
+      return;
+    }
     if (!selectedIds.has(item.id)) {
       setSelectedIds(new Set([item.id]));
       lastSelectedIdRef.current = item.id;
     }
     setContextMenu({ item, x: e.clientX, y: e.clientY });
-  }, [selectedIds]);
+  }, [selectedIds, isTouchRef, hold, toggleSelected]);
+
+  // A click selects; a tap opens, or changes the selection while there is one.
+  const handleItemPress = (item: DriveItem, e: React.MouseEvent) => {
+    if (!isTouchRef.current) handleItemClick(item, e);
+    else if (heldRef.current) heldRef.current = false;
+    else if (selectedIds.size > 0 || !canOpen(item)) toggleSelected(item);
+    else handleItemOpen(item);
+  };
+
+  // Two quick taps are two taps, each handled above; the browser reports a double-click for them as well.
+  const handleItemDoublePress = (item: DriveItem) => {
+    if (!isTouchRef.current) handleItemOpen(item);
+  };
 
   const itemMenu = (item: DriveItem) => (
     <DriveRowMenuContent item={item} isTrashView={isTrashView} actions={rowMenuActions} />
@@ -1321,8 +1398,11 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   const renderCard = (item: DriveItem) => {
     const card = {
       isSelected: selectedIds.has(item.id),
-      onSelect: (e: React.MouseEvent | React.KeyboardEvent) => handleItemClick(item, e),
+      onPress: (e: React.MouseEvent) => handleItemPress(item, e),
+      onSelect: (e: React.KeyboardEvent) => handleItemClick(item, e),
+      onDoublePress: () => handleItemDoublePress(item),
       onOpen: () => handleItemOpen(item),
+      touch: touchProps(() => toggleSelected(item)),
       onContextMenu: (e: React.MouseEvent) => handleRowContextMenu(item, e),
       menu: itemMenu(item),
       note: isTrashView ? <DriveModifiedCell item={item} isTrashView compact /> : undefined,
@@ -1357,7 +1437,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     const badgeClass = sourceBadgeStyles[item.source] || sourceBadgeStyles.drive;
 
     const isDragOver = isFolder && item._folder && dragOverFolderId === item._folder.id;
-    const isBeingDragged = !isFolder && item._file && draggingFileId === item._file.id;
+    const isBeingDragged = draggingIds.has(item.id);
 
     const isSelected = selectedIds.has(item.id);
 
@@ -1366,16 +1446,23 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     else if (isSelected) rowStateClass = 'bg-primary/8 dark:bg-primary/15';
 
     return (
+      // A div acting as a button, not a <button>: the ⋮ menu inside it is a button of its own.
       <div
-        role="presentation"
+        role="button"
+        tabIndex={0}
+        aria-label={item.name}
+        aria-pressed={isSelected}
+        aria-expanded={canExpand ? isExpanded : undefined}
         key={item.id}
+        {...touchProps(() => toggleSelected(item))}
+        onKeyDown={(e) => onCardKeyDown(e, { select: (key) => handleItemClick(item, key), open: () => handleItemOpen(item) })}
         onClick={(e) => {
           // Menu content is portaled but still bubbles through the React tree: ignore it.
           if (!e.currentTarget.contains(e.target as Node)) return;
-          handleItemClick(item, e);
+          handleItemPress(item, e);
         }}
         onDoubleClick={(e) => {
-          if (e.currentTarget.contains(e.target as Node)) handleItemOpen(item);
+          if (e.currentTarget.contains(e.target as Node)) handleItemDoublePress(item);
         }}
         onContextMenu={(e) => handleRowContextMenu(item, e)}
         draggable={!isTrashView && !!item._file && canChangeDriveFile(item._file)}
@@ -1387,7 +1474,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
         }}
         onDragEnd={() => {
           setDragGhost(null);
-          setDraggingFileId(null);
+          setDraggingIds(NOTHING_DRAGGED);
         }}
         onDragOver={(e) => {
           if (item._folder && isDropTarget(item)) {
@@ -1407,6 +1494,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
         className={cn(
           // select-none: a double-click opens the item instead of selecting a word
           'flex items-center gap-4 px-4 cursor-pointer select-none border-b border-gray-200/70 dark:border-border group transition-all duration-200',
+          'outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
           rowStateClass,
           isBeingDragged && 'opacity-40 bg-muted/30',
         )}
@@ -1467,7 +1555,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
         </div>
 
         {/* Modified / Auto-delete countdown */}
-        <div className={COLUMN.date}>
+        <div className={cn(COLUMN.date, 'text-sm text-muted-foreground')}>
           <DriveModifiedCell item={item} isTrashView={isTrashView} />
         </div>
 
@@ -1509,7 +1597,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
           <span className="hidden md:inline">{t.welddrive.page.newButton}</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="min-w-56">
         {showFolders && (
           <>
             <DropdownMenuItem onClick={() => setShowCreateFolder(true)} data-testid="welddrive-new-folder-btn">
@@ -1554,7 +1642,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
       <span className="hidden md:inline">{t.welddrive.page.emptyTrash}</span>
     </Button>
   );
-  const actionButtons = isTrashView ? emptyTrashButton : newMenu;
+  const actionButtons = isTrashView ? emptyTrashButton : canAddHere && newMenu;
 
   // Resolve selected items to their underlying files (for the action bar)
   const selectedFiles = useMemo(() => {
@@ -1725,7 +1813,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
           />
         }
         actionButtons={actionButtons}
-        emptyState={getDriveEmptyState(t, sidebarView, handleUploadClick, !!currentFolderId)}
+        emptyState={getDriveEmptyState(t, sidebarView, handleUploadClick, { inFolder: !!currentFolderId, canAdd: canAddHere })}
         noResultsState={noResultsState}
       />
     );
@@ -1936,7 +2024,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
       <CreateFolderDialog
         open={showCreateFolder}
         onOpenChange={setShowCreateFolder}
-        parentId={currentFolderId}
+        parentId={newFolderParentId(currentFolderId, currentFolder)}
       />
 
       <input
@@ -1967,12 +2055,9 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
         isTrashView={isTrashView}
         previewOpen={!!previewFile}
         detailPanelOpen={!!detailFile}
-        onRename={handleRename}
-        onDetails={setDetailFile}
-        onShare={handleShareFile}
+        actions={rowMenuActions}
         onDownload={handleBulkDownload}
         onStar={handleBulkStar}
-        onMove={handleMoveToFolder}
         onDelete={handleBulkDelete}
         onRestore={handleBulkRestore}
         onDeletePermanently={() => setConfirmPurgeSelection(true)}
@@ -1980,6 +2065,27 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
       />
     </div>
   );
+}
+
+/** A second click within this time makes a double-click. */
+const DOUBLE_CLICK_MS = 500;
+
+/**
+ * False for the length of a double-click after the selection bar appeared. The
+ * bar comes up over the rows at the bottom of the list on the first click of a
+ * double-click on one of them, and the second click then hit one of its buttons.
+ */
+function useTakesClicks(shown: boolean): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!shown) return;
+    const timer = setTimeout(() => setReady(true), DOUBLE_CLICK_MS);
+    return () => {
+      clearTimeout(timer);
+      setReady(false);
+    };
+  }, [shown]);
+  return ready;
 }
 
 // Floating action bar shown while one or more items are selected
@@ -1990,12 +2096,9 @@ function DriveSelectionBar({
   isTrashView,
   previewOpen,
   detailPanelOpen,
-  onRename,
-  onDetails,
-  onShare,
+  actions,
   onDownload,
   onStar,
-  onMove,
   onDelete,
   onRestore,
   onDeletePermanently,
@@ -2009,65 +2112,61 @@ function DriveSelectionBar({
   previewOpen: boolean;
   /** The bar centres in the space left of the Details panel while it is open. */
   detailPanelOpen: boolean;
-  onRename: (file: UnifiedFile) => void;
-  onDetails: (file: UnifiedFile) => void;
-  onShare: (file: UnifiedFile) => void;
+  /** What the item's own menu does, for one selected file or folder. */
+  actions: DriveRowMenuActions;
   onDownload: () => void;
   onStar: () => void;
-  onMove: (file: UnifiedFile) => void;
   onDelete: () => void;
   onRestore: () => void;
   onDeletePermanently: () => void;
   onClear: () => void;
 }>) {
   const { t } = useI18n();
-  if (selectedCount === 0 || previewOpen) return null;
-  const reservedRight = detailPanelOpen ? DETAIL_PANEL_WIDTH : 0;
-  // Next to the Details panel the labelled buttons don't fit: the ones past
-  // the edge scrolled out of sight under the panel. Icons only, then.
-  const compact = detailPanelOpen;
+  const shown = selectedCount > 0 && !previewOpen;
+  const takesClicks = useTakesClicks(shown);
+  if (!shown) return null;
 
   return (
     <div
       className={cn(
-        'absolute bottom-6 -translate-x-1/2 z-40 w-max animate-in slide-in-from-bottom-4 fade-in duration-200',
-        // On phones the Details panel covers the page: no bar on top of it.
-        detailPanelOpen && 'max-md:hidden',
+        // A container, so the buttons drop their labels when the bar is short of room.
+        '@container pointer-events-none absolute bottom-6 left-0 z-40 flex justify-center px-2',
+        // Below xl the Details panel lies over the list and leaves no room for the bar.
+        detailPanelOpen && 'max-xl:hidden',
       )}
-      style={{
-        left: reservedRight > 0 ? `calc((100% - ${reservedRight}px) / 2)` : '50%',
-        maxWidth: `calc(100% - ${reservedRight}px - 1rem)`,
-      }}
+      style={{ right: detailPanelOpen ? DETAIL_PANEL_WIDTH : 0 }}
     >
-      <div className="flex items-center gap-1 overflow-x-auto rounded-xl border border-border bg-background px-2 py-1.5 shadow-lg [&>*]:shrink-0">
+      <div
+        className={cn(
+          'flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-border bg-background px-2 py-1.5 shadow-lg [&>*]:shrink-0',
+          'animate-in slide-in-from-bottom-4 fade-in duration-200',
+          takesClicks && 'pointer-events-auto',
+        )}
+      >
         <span className="text-sm font-medium text-foreground px-2 tabular-nums whitespace-nowrap">
-          <span aria-hidden="true" className="md:hidden">{selectedCount}</span>
-          <span className="max-md:sr-only">
+          <span aria-hidden="true" className="@min-[480px]:hidden">{selectedCount}</span>
+          <span className="@max-[480px]:sr-only">
             {t.welddrive.page.selection.selected.replace('{count}', String(selectedCount))}
           </span>
         </span>
         <div className="w-px h-5 bg-border mx-1" />
         {isTrashView ? (
           <>
-            <SelectionBarButton icon={RotateCcw} label={t.welddrive.page.actions.restore} compact={compact} onClick={onRestore} />
-            <SelectionBarButton icon={Trash2} label={t.welddrive.page.actions.deletePermanently} compact={compact} danger onClick={onDeletePermanently} />
+            <SelectionBarButton icon={RotateCcw} label={t.welddrive.page.actions.restore} onClick={onRestore} />
+            <SelectionBarButton icon={Trash2} label={t.welddrive.page.actions.deletePermanently} danger onClick={onDeletePermanently} />
           </>
         ) : (
           <DriveSelectionFileActions
             selectedFiles={selectedFiles}
             selectedFolders={selectedFolders}
-            compact={compact}
-            onRename={onRename}
-            onDetails={onDetails}
-            onShare={onShare}
+            actions={actions}
             onDownload={onDownload}
             onStar={onStar}
-            onMove={onMove}
             onDelete={onDelete}
           />
         )}
         <div className="w-px h-5 bg-border mx-1" />
-        <Button variant="ghost" size="sm" className="h-8 px-2.5 max-md:w-8 max-md:px-0 text-muted-foreground" onClick={onClear} aria-label={t.welddrive.page.clearSelection}>
+        <Button variant="ghost" size="sm" className="h-8 w-8 px-0 text-muted-foreground" onClick={onClear} aria-label={t.welddrive.page.clearSelection}>
           <X className="h-4 w-4" />
         </Button>
       </div>
@@ -2075,11 +2174,10 @@ function DriveSelectionBar({
   );
 }
 
-/** One button of the selection bar. `compact`, and a phone, show its icon only; the label then names it for tooltips and screen readers. */
-function SelectionBarButton({ icon: Icon, label, compact, danger, onClick }: Readonly<{
+/** One button of the selection bar. Short of room it shows its icon only; the label then names it for tooltips and screen readers. */
+function SelectionBarButton({ icon: Icon, label, danger, onClick }: Readonly<{
   icon: LucideIcon;
   label: string;
-  compact: boolean;
   danger?: boolean;
   onClick: () => void;
 }>) {
@@ -2087,13 +2185,16 @@ function SelectionBarButton({ icon: Icon, label, compact, danger, onClick }: Rea
     <Button
       variant="ghost"
       size="sm"
-      className={cn('h-8 px-2.5 max-md:w-8 max-md:px-0 text-muted-foreground', danger && 'hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40')}
+      className={cn(
+        'h-8 w-8 px-0 text-muted-foreground @min-[980px]:w-auto @min-[980px]:px-2.5',
+        danger && 'hover:text-destructive hover:bg-destructive/10',
+      )}
       onClick={onClick}
       aria-label={label}
       title={label}
     >
-      <Icon className={cn('h-4 w-4', !compact && 'md:mr-0.5')} />
-      {!compact && <span className="max-md:hidden">{label}</span>}
+      <Icon className="h-4 w-4 @min-[980px]:mr-0.5" />
+      <span className="@max-[980px]:hidden">{label}</span>
     </Button>
   );
 }
@@ -2102,61 +2203,56 @@ function SelectionBarButton({ icon: Icon, label, compact, danger, onClick }: Rea
 function DriveSelectionFileActions({
   selectedFiles,
   selectedFolders,
-  compact,
-  onRename,
-  onDetails,
-  onShare,
+  actions,
   onDownload,
   onStar,
-  onMove,
   onDelete,
 }: Readonly<{
   selectedFiles: UnifiedFile[];
   selectedFolders: DriveFolder[];
-  compact: boolean;
-  onRename: (file: UnifiedFile) => void;
-  onDetails: (file: UnifiedFile) => void;
-  onShare: (file: UnifiedFile) => void;
+  actions: DriveRowMenuActions;
   onDownload: () => void;
   onStar: () => void;
-  onMove: (file: UnifiedFile) => void;
   onDelete: () => void;
 }>) {
   const { t } = useI18n();
   const labels = t.welddrive.page.selection;
-  const single = selectedFiles.length === 1 && selectedFolders.length === 0 ? selectedFiles[0] : null;
+  const onlyOne = selectedFiles.length + selectedFolders.length === 1;
+  const file = onlyOne ? selectedFiles[0] : undefined;
+  const folder = onlyOne ? selectedFolders[0] : undefined;
   const driveFiles = selectedFiles.filter(f => f.source === 'drive');
   // What a viewer selected, or a file of another module, can't be renamed or
   // moved from here; the bar only offers what the item's own menu does.
   const canChangeAll = driveFiles.every(canChangeDriveFile) && selectedFolders.every(canChangeDriveFolder);
   const canDelete = canChangeAll && driveFiles.length + selectedFolders.length > 0;
+  const canChangeOne = canDelete && onlyOne;
   const allStarred = driveFiles.length > 0 && driveFiles.every(f => f.isStarred);
+  /** One action for the selected file or folder, whichever it is. */
+  const forOne = (onFile: (file: UnifiedFile) => void, onFolder: (folder: DriveFolder) => void) => () => {
+    if (file) onFile(file);
+    else if (folder) onFolder(folder);
+  };
   return (
     <>
-      {single && (
-        <>
-          {canChangeDriveFile(single) && (
-            <SelectionBarButton icon={Pencil} label={labels.rename} compact={compact} onClick={() => onRename(single)} />
-          )}
-          <SelectionBarButton icon={Info} label={labels.details} compact={compact} onClick={() => onDetails(single)} />
-          <SelectionBarButton icon={UserPlus} label={labels.share} compact={compact} onClick={() => onShare(single)} />
-        </>
+      {canChangeOne && (
+        <SelectionBarButton icon={Pencil} label={labels.rename} onClick={forOne(actions.onRename, actions.onRenameFolder)} />
       )}
+      {file && <SelectionBarButton icon={Info} label={labels.details} onClick={() => actions.onDetails(file)} />}
+      {onlyOne && <SelectionBarButton icon={UserPlus} label={labels.share} onClick={forOne(actions.onShare, actions.onShareFolder)} />}
       {selectedFiles.length > 0 && selectedFolders.length === 0 && (
-        <SelectionBarButton icon={Download} label={labels.download} compact={compact} onClick={onDownload} />
+        <SelectionBarButton icon={Download} label={labels.download} onClick={onDownload} />
       )}
       {driveFiles.length > 0 && selectedFolders.length === 0 && (
         <SelectionBarButton
           icon={Star}
           label={allStarred ? t.welddrive.page.actions.removeFromStarred : labels.star}
-          compact={compact}
           onClick={onStar}
         />
       )}
-      {single && canChangeDriveFile(single) && (
-        <SelectionBarButton icon={FolderInput} label={labels.move} compact={compact} onClick={() => onMove(single)} />
+      {canChangeOne && (
+        <SelectionBarButton icon={FolderInput} label={labels.move} onClick={forOne(actions.onMoveToFolder, actions.onMoveFolder)} />
       )}
-      {canDelete && <SelectionBarButton icon={Trash2} label={labels.delete} compact={compact} danger onClick={onDelete} />}
+      {canDelete && <SelectionBarButton icon={Trash2} label={labels.delete} danger onClick={onDelete} />}
     </>
   );
 }

@@ -171,7 +171,13 @@ describe('documents step: add from WeldDrive', () => {
     await user.click(fromDriveButton()!);
     await user.click(screen.getByRole('checkbox', { name: 'Service agreement.pdf' }));
 
-    expect(screen.getByRole('checkbox', { name: 'NDA.pdf' })).toBeDisabled();
+    // Room for one: the next pick takes the place of the first.
+    await user.click(screen.getByRole('checkbox', { name: 'NDA.pdf' }));
+    expect(screen.getByRole('checkbox', { name: 'Service agreement.pdf' })).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: td.drive.confirm }));
+
+    await waitFor(() => expect(calls.envelope.addDocumentFromDrive).toHaveBeenCalledTimes(1));
+    expect(calls.envelope.addDocumentFromDrive).toHaveBeenCalledWith('sgn_1', { fileId: 'fil_2' });
   });
 
   it('copies into a template through the template API', async () => {
