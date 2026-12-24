@@ -59,7 +59,7 @@ interface ChartParts {
   formatValue: (value: unknown) => string;
 }
 
-function AreaVariant({ props, formatValue, isAnimationActive }: Readonly<ChartParts>) {
+function areaChart({ props, formatValue, isAnimationActive }: Readonly<ChartParts>) {
   const { points, color, smoothCurve = true, fillArea = true, showDataLabels = false } = props;
   return (
     <AreaChart data={points} margin={{ left: 12, right: 12 }}>
@@ -81,7 +81,7 @@ function AreaVariant({ props, formatValue, isAnimationActive }: Readonly<ChartPa
   );
 }
 
-function PieVariant({ props, type, formatValue, isAnimationActive }: Readonly<ChartParts>) {
+function pieChart({ props, type, formatValue, isAnimationActive }: Readonly<ChartParts>) {
   const { points, showLegend = false, showDataLabels = false } = props;
   return (
     <PieChart>
@@ -104,7 +104,7 @@ function PieVariant({ props, type, formatValue, isAnimationActive }: Readonly<Ch
   );
 }
 
-function RadarVariant({ props, formatValue, isAnimationActive }: Readonly<ChartParts>) {
+function radarChart({ props, formatValue, isAnimationActive }: Readonly<ChartParts>) {
   const { points, color } = props;
   return (
     <RadarChart data={points}>
@@ -116,7 +116,7 @@ function RadarVariant({ props, formatValue, isAnimationActive }: Readonly<ChartP
   );
 }
 
-function RadialVariant({ props, formatValue, isAnimationActive }: Readonly<ChartParts>) {
+function radialChart({ props, formatValue, isAnimationActive }: Readonly<ChartParts>) {
   const { points, showLegend = false, showDataLabels = false } = props;
   return (
     <RadialBarChart
@@ -137,7 +137,7 @@ function RadialVariant({ props, formatValue, isAnimationActive }: Readonly<Chart
   );
 }
 
-function BarVariant({ props, type, formatValue, isAnimationActive }: Readonly<ChartParts>) {
+function barChart({ props, type, formatValue, isAnimationActive }: Readonly<ChartParts>) {
   const { points, color } = props;
   const horizontalBars = type.includes('mixed');
   return (
@@ -184,14 +184,17 @@ function ChartBox({ className, children }: Readonly<{ className: string; childre
   );
 }
 
-/** The chart variant a builder chart type id selects (bar is the fallback). */
+/**
+ * The chart a builder chart type id selects (bar is the fallback). The recharts element itself, not a
+ * component around it: ChartContainer has a recharts of its own, which gives the size to its child as props.
+ */
 function chartFor(parts: ChartParts): ReactElement {
   const { type } = parts;
-  if (type.startsWith('area')) return <AreaVariant {...parts} />;
-  if (type.startsWith('pie')) return <PieVariant {...parts} />;
-  if (type.startsWith('radar')) return <RadarVariant {...parts} />;
-  if (type.startsWith('radial')) return <RadialVariant {...parts} />;
-  return <BarVariant {...parts} />;
+  if (type.startsWith('area')) return areaChart(parts);
+  if (type.startsWith('pie')) return pieChart(parts);
+  if (type.startsWith('radar')) return radarChart(parts);
+  if (type.startsWith('radial')) return radialChart(parts);
+  return barChart(parts);
 }
 
 /**
