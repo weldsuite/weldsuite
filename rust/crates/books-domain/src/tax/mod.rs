@@ -142,6 +142,10 @@ pub struct DocumentTaxItem {
     pub tax_override_reason: Option<String>,
     pub accrue_use_tax: Option<bool>,
     pub original_line_id: Option<String>,
+    /// The line's tax in the rate-table calculation, when the customer paid it
+    /// already: taken out of a price that includes it, it can be a cent off
+    /// the rate over the net (€24.00 at 21% is €19.83 and €4.17).
+    pub charged_tax: Option<String>,
     // Brazil: read by the document tax hook.
     pub ncm: Option<String>,
     pub cfop: Option<String>,
@@ -588,6 +592,7 @@ async fn calculate_rate_table_tax(
                 jurisdiction_metadata: rate_row
                     .and_then(|r| r.jurisdiction_metadata.clone())
                     .filter(|m| !m.is_null()),
+                charged_tax: item.charged_tax.clone(),
                 fiscal_data: line_fiscal_data(item),
             }
         })

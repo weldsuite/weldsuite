@@ -25,12 +25,15 @@ export const serverStrings = {
   },
   plan: {
     description: '{plan}, {seats}, {cycle}',
+    /** A plan at one price for the whole workspace. */
+    flatDescription: '{plan}, {cycle}',
     seats: { one: '{count} seat', other: '{count} seats' },
     cycle: { monthly: 'monthly', yearly: 'yearly' },
   },
   proration: {
     seatChange: '{plan}: {from} to {to} seats, rest of the period',
     upgrade: 'Upgrade to {plan} ({seats} seats), rest of the period',
+    flatUpgrade: 'Upgrade to {plan}, rest of the period',
   },
   invoiceNote: 'Paid through Mollie ({payment}). Workspace: {workspace}.',
   /** The monthly invoice of the storefront fees Mollie collected (ADR COM-015). */

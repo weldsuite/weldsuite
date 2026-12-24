@@ -94,6 +94,7 @@ pub(crate) fn line_tax_item(item: &LineInput, id: &str, index: usize) -> Documen
         ncm: item.ncm.clone(),
         cfop: item.cfop.clone(),
         fiscal_data: item.fiscal_data.clone(),
+        charged_tax: None,
     }
 }
 

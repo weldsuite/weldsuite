@@ -4,6 +4,7 @@ import {
   checkoutEndedWithoutTrial,
   defaultTrialPlan,
   defaultTrialSeats,
+  lockoutPlan,
   resolveTrialGateView,
   trialChargeDate,
   trialFirstCharge,
@@ -177,5 +178,35 @@ describe('resolveTrialGateView', () => {
   it('renders the app as soon as the trial has started, whatever the return says', () => {
     const input = { ...base, trialReturn: { checkoutId: 'bpy_1' }, checkoutStatus: 'paid' as const };
     expect(resolveTrialGateView({ ...input, subscription: { trialAvailable: false } })).toBe('none');
+  });
+});
+
+describe('a flat price', () => {
+  const family = plan({ slug: 'family', monthlyPrice: 2400, yearlyPrice: 24000, flatPrice: true, maxMembers: 6 });
+
+  it('charges the same for one person and for six', () => {
+    expect(trialFirstCharge(family, 1, 'monthly')).toBe(2400);
+    expect(trialFirstCharge(family, 6, 'monthly')).toBe(2400);
+    expect(trialFirstCharge(family, 6, 'yearly')).toBe(24000);
+  });
+});
+
+describe('lockoutPlan', () => {
+  const personal = plan({ slug: 'personal', maxMembers: 1, displayOrder: 5 });
+  const family = plan({ slug: 'family', maxMembers: 6, displayOrder: 6 });
+
+  it('is Business where it is offered', () => {
+    expect(lockoutPlan([starter, business], starter.id, 3)?.slug).toBe('business');
+  });
+
+  it('is the plan the workspace was on where Business is not offered', () => {
+    expect(lockoutPlan([personal, family], family.id, 1)?.slug).toBe('family');
+  });
+
+  it('is else the first plan with room for the members', () => {
+    expect(lockoutPlan([personal, family], null, 4)?.slug).toBe('family');
+    expect(lockoutPlan([personal, family], null, 1)?.slug).toBe('personal');
+    expect(lockoutPlan([], null, 1)).toBeNull();
+    expect(lockoutPlan(undefined, null, 1)).toBeNull();
   });
 });

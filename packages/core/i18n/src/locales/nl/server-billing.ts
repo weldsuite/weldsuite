@@ -19,12 +19,14 @@ export const serverStrings = {
   },
   plan: {
     description: '{plan}, {seats}, {cycle}',
+    flatDescription: '{plan}, {cycle}',
     seats: { one: '{count} gebruiker', other: '{count} gebruikers' },
     cycle: { monthly: 'maandelijks', yearly: 'jaarlijks' },
   },
   proration: {
     seatChange: '{plan}: van {from} naar {to} gebruikers, rest van de periode',
     upgrade: 'Overstap naar {plan} ({seats} gebruikers), rest van de periode',
+    flatUpgrade: 'Overstap naar {plan}, rest van de periode',
   },
   invoiceNote: 'Betaald via Mollie ({payment}). Werkruimte: {workspace}.',
   storefrontFees: {

@@ -36,6 +36,10 @@ export interface PlanOption {
   currency: string;
   maxUsers: number | null;
   isActive: boolean;
+  /** One price for the whole workspace: one seat is billed, `maxUsers` people fit. */
+  flatPrice?: boolean;
+  /** The prices include VAT; otherwise it is added on top. */
+  priceIncludesVat?: boolean;
 }
 
 /** Full plan row for the catalog screens. */
