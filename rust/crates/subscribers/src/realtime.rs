@@ -32,17 +32,6 @@ pub fn realtime_message(event: &HubEvent, hub_key: &str) -> RealtimeMessage {
     message_with(event, hub_key, event.data_value())
 }
 
-/// `data` without anything but its ids (`id`, `folderId`, …).
-fn ids_only(data: Value) -> Value {
-    let Value::Object(mut map) = data else {
-        return Value::Object(Map::new());
-    };
-    map.retain(|key, value| {
-        (key == "id" || key.ends_with("Id")) && (value.is_string() || value.is_null())
-    });
-    Value::Object(map)
-}
-
 /// [`realtime_message`] with `data` in place of the event's.
 fn message_with(event: &HubEvent, hub_key: &str, data: Value) -> RealtimeMessage {
     let data = match &event.access_user_ids {
@@ -142,7 +131,7 @@ impl RealtimeSubscriber {
             }
         };
         let message = if self.names_may_be_private(&event).await {
-            message_with(&event, &hub_key, ids_only(event.data_value()))
+            message_with(&event, &hub_key, event.data_ids())
         } else {
             realtime_message(&event, &hub_key)
         };
