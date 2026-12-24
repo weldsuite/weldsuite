@@ -98,6 +98,25 @@ describe('DomainRegistrationClient', () => {
     );
   });
 
+  it('drops a domain that was taken meanwhile, and says why when the new prices do not arrive', async () => {
+    env.domains.search.mockResolvedValue({ data: [privateRow(1331)] });
+    env.domains.checkout.mockRejectedValue(
+      new ApiError('changed', 409, { error: { code: 'PRICE_CHANGED', message: 'changed' } }),
+    );
+    env.domains.check.mockRejectedValueOnce(new Error('offline'));
+    const user = await pickDomain();
+    await user.click(pay());
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('changed'));
+    expect(toast.info).not.toHaveBeenCalled();
+
+    env.domains.check.mockResolvedValueOnce({ data: [{ ...privateRow(1331), available: false, price: null }] });
+    await user.click(pay());
+    await waitFor(() => expect(toast.info).toHaveBeenCalledWith(tr.priceChanged));
+    // Nothing left to pay for.
+    expect(pay()).toBeDisabled();
+    expect(env.redirect).not.toHaveBeenCalled();
+  });
+
   it('keeps prices before VAT for a workspace for work', async () => {
     env.domains.search.mockResolvedValue({ data: [result(1100)] });
     const user = await pickDomain();
