@@ -2812,6 +2812,7 @@ export const settings = {
         add: 'Domein toevoegen',
         invalidDomain: 'Voer een domeinnaam in, zoals voorbeeld.nl',
         weldmailDomain: 'De eigen domeinen van WeldMail kunnen hier niet worden toegevoegd. Voeg een domein toe dat u bezit.',
+        notInPlan: "E-mail op uw eigen domein zit niet in de abonnementen voor privégebruik. Uw adressen staan op uw WeldMail-domein.",
         statusVerified: 'Geverifieerd',
         statusPending: 'Wacht op DNS',
         recordsHint:

@@ -67,6 +67,13 @@ fn filled(value: Option<String>) -> Option<String> {
     value.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty())
 }
 
+/// ISO 3166-1 alpha-2, upper case; `None` for anything else.
+fn country_code(value: Option<String>) -> Option<String> {
+    filled(value)
+        .map(|c| c.to_ascii_uppercase())
+        .filter(|c| c.len() == 2 && c.bytes().all(|b| b.is_ascii_uppercase()))
+}
+
 /// The details, or the fields still missing (`legalName`, `addressLine1`,
 /// `postalCode`, `city`, `country`).
 pub(crate) async fn load(
@@ -122,9 +129,7 @@ pub(crate) async fn load(
     if city.is_none() {
         missing.push("city");
     }
-    let country = filled(row.country)
-        .map(|c| c.to_ascii_uppercase())
-        .filter(|c| c.len() == 2 && c.bytes().all(|b| b.is_ascii_uppercase()));
+    let country = country_code(row.country);
     if country.is_none() {
         missing.push("country");
     }
@@ -148,6 +153,20 @@ pub(crate) async fn load(
         }
         _ => Ok(Err(missing)),
     }
+}
+
+/// The billing country as saved, also while other details are missing.
+pub(crate) async fn saved_country(tenant: &PgPool) -> Result<Option<String>, DbErr> {
+    use workspace_settings::Column as S;
+    let country: Option<Option<String>> = workspace_settings::Entity::find()
+        .select_only()
+        .column(S::Country)
+        .filter(S::DeletedAt.is_null())
+        .order_by_asc(S::CreatedAt)
+        .into_tuple()
+        .one(&orm(tenant))
+        .await?;
+    Ok(country_code(country.flatten()))
 }
 
 /// The 400 that opens the billing-details dialog.

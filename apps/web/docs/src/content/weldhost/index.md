@@ -22,7 +22,7 @@ With WeldHost you can:
 Once the domain's nameservers point at WeldHost, you manage its records here instead of at your old DNS provider.
 
 {% callout title="Buying domains" %}
-Search a name under **Register Domain** and pay for it with Mollie. The prices in the search are before VAT. Mollie's payment page shows the total with VAT. See [Register a domain](/weldhost/register-domain).
+Search a name under **Register Domain** and pay for it with Mollie. The prices in the search are before VAT, or including VAT on a plan for private use. Mollie's payment page shows the total with VAT. See [Register a domain](/weldhost/register-domain).
 {% /callout %}
 
 ---

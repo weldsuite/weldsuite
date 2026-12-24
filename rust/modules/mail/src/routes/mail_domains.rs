@@ -65,6 +65,7 @@ use weldsuite_catalogs::entity_events::{
 use weldsuite_catalogs::permission_keys::{
     ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ, ACCOUNTS_UPDATE,
 };
+use weldsuite_core_domain::plan_limits::is_private_workspace;
 use weldsuite_db::{PgPool, orm, utc_timestamp};
 use weldsuite_events::iso_timestamp;
 use weldsuite_host_domain::mail_records::ZoneState;
@@ -441,6 +442,32 @@ fn weldmail_domain_refused(domain: &str) -> MailError {
 fn refuse_weldmail_domain(state: &MailState, caller: &Caller, domain: &str) -> MailResult<()> {
     if is_weldmail_domain(state, caller, domain) {
         return Err(weldmail_domain_refused(domain));
+    }
+    Ok(())
+}
+
+/// The refusal of an own domain on a plan for private people (Free, Personal,
+/// Duo, Family): their addresses are WeldMail's, and mail on a domain of one's
+/// own is what the plans for work are for. Every way to an address on one asks
+/// here: adding the domain, and a mailbox or group on it, WeldHost's domains
+/// included. WeldMail's own domains pass.
+pub(crate) async fn refuse_own_domain_on_private_plan(
+    state: &MailState,
+    caller: &Caller,
+    domain: &str,
+) -> MailResult<()> {
+    if is_weldmail_domain(state, caller, domain) {
+        return Ok(());
+    }
+    let Some(master) = caller.bindings.master(state) else {
+        return Ok(());
+    };
+    if is_private_workspace(&master, &caller.workspace_id).await? {
+        return Err(MailError::api(ApiError::new(
+            StatusCode::FORBIDDEN,
+            "OWN_MAIL_DOMAIN_NOT_IN_PLAN",
+            "Email on your own domain isn't included in plans for private use. Use a WeldMail address instead.",
+        )));
     }
     Ok(())
 }
@@ -1042,6 +1069,7 @@ async fn create(
     let result = async {
         let domain = domain.trim().to_lowercase();
         refuse_weldmail_domain(&state, &caller, &domain)?;
+        refuse_own_domain_on_private_plan(&state, &caller, &domain).await?;
         if live_domain_id(&caller.db, &domain).await?.is_some() {
             return Err(MailError::conflict(format!(
                 "Domain {domain} is already registered"
