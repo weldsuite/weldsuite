@@ -478,6 +478,37 @@ meetPortal:
         hosts:
           - meet.${DOMAIN}
 
+# WeldCalendar's public booking page at book.${DOMAIN}: people outside the
+# workspace book a time on a booking page without an account, and cancel or
+# reschedule from the link in the email. Its image is the `booking-portal`
+# target of rust/Dockerfile, released with the server's. It calls the server's
+# /public/booking/* and holds no secret. While it is on, the server's booking
+# emails (BOOKING_PORTAL_URL) and the platform's booking page links
+# (VITE_BOOKING_PORTAL_URL) point at it; off, the platform hands out no
+# booking links. Off until book.${DOMAIN} resolves (BOOKING_PORTAL_ENABLED,
+# cluster settings).
+bookingPortal:
+  enabled: ${BOOKING_PORTAL_ENABLED:=false}
+  image:
+    repository: ghcr.io/weldsuite/weldsuite-booking-portal
+    tag: ${WELDSUITE_IMAGE_TAG}
+  publicUrl: https://book.${DOMAIN}
+  appUrl: https://app.${DOMAIN}
+  ingress:
+    enabled: true
+    className: traefik
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt
+    hosts:
+      - host: book.${DOMAIN}
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: weldsuite-book-tls
+        hosts:
+          - book.${DOMAIN}
+
 # WeldBound's recipient pages on the link domain (apps/web/bound-portal):
 # unsubscribe, email preferences and the double opt-in confirmation, and the
 # pass-through of /public/bound/* (clicks, opens, one-click unsubscribe, the
