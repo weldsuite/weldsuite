@@ -28,8 +28,9 @@ use weldsuite_catalogs::entity_events::{
     FILE_CREATED, FILE_DELETED, FILE_UPDATED, FOLDER_CREATED, FOLDER_DELETED, FOLDER_UPDATED,
 };
 use weldsuite_core_domain::drive_access::{
-    DriveAccessIndex, DriveFile, DriveRole, can_edit, container_role, file_role, folder_role,
-    is_module_file, load_drive_access_for_user, visible_files, visible_folder_ids,
+    DriveAccessIndex, DriveFile, DriveFileRef, DriveFolderRef, DriveRole, can_edit, container_role,
+    file_role, folder_role, is_module_file, load_drive_access_for_user, moved_item_access,
+    new_item_access, visible_files, visible_folder_ids,
 };
 use weldsuite_core_domain::folders::check_folder_parent;
 use weldsuite_db::orm;
@@ -488,6 +489,12 @@ async fn create_file(
     values.insert("id".into(), json!(id));
     values.insert("bucket".into(), json!(located));
     values.insert("uploadedById".into(), json!(caller.session.user_id));
+    if !is_module_file(body.get("entityType").and_then(Value::as_str))
+        && let Some(access) =
+            new_item_access(&caller.db, body.get("folderId").and_then(Value::as_str))
+    {
+        values.insert("generalAccess".into(), json!(access.as_str()));
+    }
     values.insert("createdAt".into(), json!(stamp));
     values.insert("updatedAt".into(), json!(stamp));
     let row = FILES
@@ -521,11 +528,21 @@ async fn update_file(
     {
         check_destination(&index, folder.as_str())?;
     }
+    let mut values = with_updated(&parsed.body, &now());
+    if let Some(folder) = parsed.body.get("folderId") {
+        let file = DriveFileRef::from_row(&row);
+        let from = file.folder_id.as_deref();
+        if let Some(access) =
+            moved_item_access(&caller.db, file.general_access, from, folder.as_str()).await?
+        {
+            values.insert("generalAccess".into(), json!(access.as_str()));
+        }
+    }
     let row = FILES
         .patch(
             &caller.db,
             &id,
-            &with_updated(&parsed.body, &now()),
+            &values,
             true,
             &dates(&parsed, &["updatedAt"]),
         )
@@ -640,6 +657,10 @@ async fn create_folder(State(state): S, caller: Caller, headers: HeaderMap, body
     let mut values = body.clone();
     values.insert("id".into(), json!(id));
     values.insert("createdById".into(), json!(caller.session.user_id));
+    if let Some(access) = new_item_access(&caller.db, body.get("parentId").and_then(Value::as_str))
+    {
+        values.insert("generalAccess".into(), json!(access.as_str()));
+    }
     values.insert("createdAt".into(), json!(stamp));
     values.insert("updatedAt".into(), json!(stamp));
     let row = FOLDERS
@@ -674,11 +695,21 @@ async fn update_folder(
     {
         check_destination(&index, parent.as_str())?;
     }
+    let mut values = with_updated(&parsed.body, &now());
+    if let Some(parent) = parsed.body.get("parentId") {
+        let folder = DriveFolderRef::from_row(&row);
+        let from = folder.parent_id.as_deref();
+        if let Some(access) =
+            moved_item_access(&caller.db, folder.general_access, from, parent.as_str()).await?
+        {
+            values.insert("generalAccess".into(), json!(access.as_str()));
+        }
+    }
     let row = FOLDERS
         .patch(
             &caller.db,
             &id,
-            &with_updated(&parsed.body, &now()),
+            &values,
             true,
             &dates(&parsed, &["updatedAt"]),
         )
