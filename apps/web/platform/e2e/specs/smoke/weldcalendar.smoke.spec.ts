@@ -1,17 +1,17 @@
 import { test } from '../../fixtures';
-import { smokeRoute } from '../../helpers/smoke';
+import { smokeRoute, type SmokeRoute } from '../../helpers/smoke';
 
-const routes = [
-  '/weldcalendar',
-  '/weldcalendar/events',
-  '/weldcalendar/scheduling',
-  '/weldcalendar/scheduling/new',
+const routes: SmokeRoute[] = [
+  { path: '/weldcalendar' },
+  { path: '/weldcalendar/events', expectedUrl: /\/weldcalendar$/ },
+  { path: '/weldcalendar/scheduling' },
+  { path: '/weldcalendar/scheduling/new' },
 ];
 
 test.describe('WeldCalendar · smoke', () => {
-  for (const path of routes) {
-    test(`${path} loads with no console errors`, async ({ page }) => {
-      await smokeRoute(page, { path });
+  for (const route of routes) {
+    test(`${route.path} loads with no console errors`, async ({ page }) => {
+      await smokeRoute(page, route);
     });
   }
 });

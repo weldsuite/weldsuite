@@ -5,47 +5,47 @@
  */
 
 import { test } from '../../fixtures';
-import { smokeRoute } from '../../helpers/smoke';
+import { smokeRoute, type SmokeRoute } from '../../helpers/smoke';
 
-const routes = [
-  '/weldbooks',
-  '/weldbooks/dashboard',
-  '/weldbooks/accounts',
-  '/weldbooks/accounts/add',
-  '/weldbooks/banking',
-  '/weldbooks/banking/import',
-  '/weldbooks/banking/reconciliation',
-  '/weldbooks/banking/rules',
-  '/weldbooks/banking/transactions',
-  '/weldbooks/bills',
-  '/weldbooks/bills/add',
-  '/weldbooks/contacts',
-  '/weldbooks/credit-notes',
-  '/weldbooks/customers',
-  '/weldbooks/customers/add',
-  '/weldbooks/documents',
-  '/weldbooks/invoices',
-  '/weldbooks/invoices/add',
-  '/weldbooks/journal',
-  '/weldbooks/journal/add',
-  '/weldbooks/recurring',
-  '/weldbooks/recurring/add',
-  '/weldbooks/reports',
-  '/weldbooks/reports/aged-payables',
-  '/weldbooks/reports/aged-receivables',
-  '/weldbooks/reports/balance-sheet',
-  '/weldbooks/reports/cash-flow',
-  '/weldbooks/reports/general-ledger',
-  '/weldbooks/reports/profit-loss',
-  '/weldbooks/reports/trial-balance',
-  '/weldbooks/suppliers',
-  '/weldbooks/vat',
+const routes: SmokeRoute[] = [
+  { path: '/weldbooks' },
+  { path: '/weldbooks/dashboard' },
+  { path: '/weldbooks/accounts' },
+  { path: '/weldbooks/accounts/add' },
+  { path: '/weldbooks/banking' },
+  { path: '/weldbooks/banking/import' },
+  { path: '/weldbooks/banking/reconciliation' },
+  { path: '/weldbooks/banking/rules' },
+  { path: '/weldbooks/banking/transactions' },
+  { path: '/weldbooks/bills' },
+  { path: '/weldbooks/bills/add' },
+  { path: '/weldbooks/contacts' },
+  { path: '/weldbooks/credit-notes' },
+  { path: '/weldbooks/customers', expectedUrl: /\/weldbooks\/contacts\?role=customer/ },
+  { path: '/weldbooks/customers/add' },
+  { path: '/weldbooks/documents' },
+  { path: '/weldbooks/invoices' },
+  { path: '/weldbooks/invoices/add' },
+  { path: '/weldbooks/journal' },
+  { path: '/weldbooks/journal/add' },
+  { path: '/weldbooks/recurring' },
+  { path: '/weldbooks/recurring/add' },
+  { path: '/weldbooks/reports' },
+  { path: '/weldbooks/reports/aged-payables' },
+  { path: '/weldbooks/reports/aged-receivables' },
+  { path: '/weldbooks/reports/balance-sheet' },
+  { path: '/weldbooks/reports/cash-flow' },
+  { path: '/weldbooks/reports/general-ledger' },
+  { path: '/weldbooks/reports/profit-loss' },
+  { path: '/weldbooks/reports/trial-balance' },
+  { path: '/weldbooks/suppliers', expectedUrl: /\/weldbooks\/contacts\?role=supplier/ },
+  { path: '/weldbooks/vat' },
 ];
 
 test.describe('WeldBooks · smoke', () => {
-  for (const path of routes) {
-    test(`${path} loads with no console errors`, async ({ page }) => {
-      await smokeRoute(page, { path });
+  for (const route of routes) {
+    test(`${route.path} loads with no console errors`, async ({ page }) => {
+      await smokeRoute(page, route);
     });
   }
 });

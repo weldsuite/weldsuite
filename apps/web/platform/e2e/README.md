@@ -1,103 +1,49 @@
 # E2E test suite
 
-Playwright suite of ~56 spec files (~475 test cases after parameterized route loops expand) covering every route, every primary action button, and the seed-driven CRUD flows. To make the suite fully operational against a real environment you need to wire three secrets, one for the worker, three for GitHub Actions, and provision one test workspace. The whole thing is ~5 minutes once you have the credentials.
+Playwright specs for the platform: every route loads (`specs/smoke/`), and each module's own flows (`specs/<module>/`).
 
-## Architecture
+Test data goes through the platform's own API, as the signed-in test user (`helpers/workspace-api.ts`). There is no test-only route in the backend.
 
-```
-┌─────────────────┐   storageState   ┌──────────────────┐
-│ auth.setup.ts   │ ───────────────► │  chromium        │
-│ (OIDC login)    │                  │  (auth'd specs)  │
-└─────────────────┘                  └──────────────────┘
-                                              │
-                                              │ X-Test-Token
-                                              ▼
-                          ┌──────────────────────────────┐
-                          │ apps/workers/app-api /test-fixtures  │
-                          │ • POST /reset                │
-                          │ • POST /seed/<entity>        │
-                          │ • DELETE /entity/:type/:id   │
-                          └──────────────────────────────┘
-                                              │
-                                              ▼
-                                      ┌────────────────┐
-                                      │ Neon tenant DB │
-                                      │ (test env)     │
-                                      └────────────────┘
-```
+## What runs today
 
-The two-layer guard on `/test-fixtures/*` (`ENVIRONMENT` is exactly `development` or `test` **AND** `X-Test-Token` matches, compared in constant time) means production deploys are never at risk: the route 404s in production, or with a missing or misspelled `ENVIRONMENT`, even with a stolen token.
+- **Smoke and WeldFlow** run against a local backend.
+- **Specs of other modules that need test data skip.** Their helpers in `helpers/test-fixtures-client.ts` still call the `/test-fixtures` router of the deleted TypeScript backend, and `isTestFixturesConfigured()` is false. To bring one back, add its create and delete calls to `workspace-api.ts` and gate its spec on `canSeed()`.
+- **No workflow runs the suite**, so a red run blocks nothing.
 
-## Setup checklist
+## Run it against the local stack
 
-### 1. Provision a dedicated test workspace
-
-You need a workspace that exists only for E2E. Don't reuse a human workspace, `/reset` wipes rows by marker, but a stray manual delete can poison the suite.
-
-- On the **test install**, create a user for `TEST_USER_EMAIL` (e.g. `e2e@example.com`).
-- Have the platform sign in once with it and create the workspace via the onboarding flow.
-- Grab the workspace's id (`ws_…`, or its organization id `org_…`).
-
-### 2. Set the worker secret
+Needs Docker and Node. `rust/deploy/local/README.md` has the images to pull or build (`WELDSUITE_IMAGE`, `PORTAL_IMAGE`).
 
 ```bash
-cd apps/workers/app-api
+cd rust/deploy/local
+node mint-token.mjs
+docker compose -f compose.yaml -f compose.e2e.yaml up -d
 
-# Generate a random token (or use openssl rand -hex 32)
-TOKEN=$(node -e "console.log(crypto.randomBytes(32).toString('hex'))")
-echo "$TOKEN"   # save this, you'll paste it into GitHub Actions too
-
-wrangler secret put TEST_FIXTURES_TOKEN --env test     # paste $TOKEN
-wrangler secret put TEST_FIXTURES_TOKEN --env preview  # paste $TOKEN
+cd ../../../apps/web/platform
+cat > .env.test <<EOF   # replaces an existing .env.test
+BASE_URL=http://localhost:8080
+TEST_API_URL=http://localhost:8080
+TEST_FIXTURES_TOKEN=local-e2e-token
+TEST_ACCESS_TOKEN=$(cat ../../../rust/deploy/local/.local/admin-token.txt)
+EOF
+pnpm exec playwright test --project=chromium specs/smoke specs/weldflow
 ```
 
-The `production` env intentionally does NOT get this secret. The router's `ENVIRONMENT` allowlist (`development`, `test`) is the belt; the missing secret is the braces.
+This tests the platform inside the image. `auth.setup.ts` stores the minted token as the browser's session, so the sign-in screens are not covered. It then installs the workspace's apps and makes a WeldBooks company, which are left in place; specs delete the projects and tasks they make.
 
-### 3. Set the GitHub Actions secrets
+The whiteboard spec skips here: boards need the collab-rooms service, which the stack doesn't run.
 
-In `Settings → Secrets → Actions` on the repo, add:
+## Run it against another install
 
-| Secret | Value |
-|---|---|
-| `TEST_FIXTURES_TOKEN` | the `$TOKEN` from step 2 |
-| `TEST_API_URL` | `https://app.test.weldsuite.eu` |
-| `TEST_WORKSPACE_ID` | the `org_…` id from step 1 |
+Leave out `TEST_ACCESS_TOKEN` and set `TEST_USER_EMAIL` and `TEST_USER_PASSWORD`: `auth.setup.ts` then signs in through the login form. `.env.test.example` lists every variable. With `TEST_API_URL` set, the setup installs every app and may make a company there, so use a workspace that exists only for tests.
 
-No workflow reads these today: the suite runs from the Playwright commands below, not in CI or the deploy.
-
-### 4. Wire the local `.env.test`
+With `BASE_URL` unset or `http://localhost:3000`, Playwright starts `pnpm dev` itself.
 
 ```bash
-# apps/web/platform/.env.test
-TEST_API_URL=http://localhost:8789       # or https://app.test.weldsuite.eu
-TEST_FIXTURES_TOKEN=<same as above>
-TEST_WORKSPACE_ID=<same as above>
-```
-
-## Running the suite
-
-### Locally
-
-```bash
-# Terminal 1: Vite SPA on :3000
-cd apps/web/platform && pnpm dev
-
-# Terminal 2 (optional, only for fully-local mode): wrangler dev on :8789
-cd apps/workers/app-api && pnpm dev
-
-# Terminal 3: the actual tests
-cd apps/web/platform
 pnpm test:e2e           # full suite
-pnpm test:e2e:ui        # Playwright UI mode (recommended for dev)
+pnpm test:e2e:ui        # Playwright UI mode
 pnpm test:e2e:headed    # visible browser
-pnpm exec playwright test e2e/specs/weldcrm/companies-crud.spec.ts  # one file
 ```
-
-The `webServer` block in `playwright.config.ts` starts `pnpm dev` automatically when no server is on `:3000`, so the Terminal 1 step is optional, `pnpm test:e2e` works standalone.
-
-### In CI
-
-No workflow runs the suite: neither `ci.yml` nor the deploy (`weldsuite-deploy`) does, so a red Playwright run blocks nothing. Run it with the Playwright commands above, locally or against test. If any of the three values above is unset, the seed-driven specs `test.skip()` themselves with a clear message and the rest of the suite still runs.
 
 ## Email addresses in specs
 
@@ -109,7 +55,7 @@ Sign-in goes through the install's OIDC provider (WeldID or Zitadel). A spec tha
 |---|---:|---|
 | `specs/smoke/` | 15 | Every authenticated URL the platform serves (219 routes) loads, sidebar renders, no console errors. |
 | `specs/<module>/*.spec.ts` | 21 | Per-module interaction specs: sub-page loads, action buttons trigger navigation, primary CTAs visible. |
-| `specs/<module>/<entity>-crud.spec.ts` | 7 | Seed → assert → reset CRUD specs for companies, people, leads, lists, pipelines, projects, tasks. |
+| `specs/<module>/<entity>-crud.spec.ts` | 7 | Seed → assert → delete CRUD specs for companies, people, leads, lists, pipelines, projects, tasks. |
 | `specs/<module>/*-form.spec.ts` | 4 | Form field contracts (stable `id="..."` selectors pinned) for announcements, news, customers, settings/business. |
 | `specs/navigation.spec.ts`, `header-toggles.spec.ts`, `drawers.spec.ts`, `breadcrumbs.spec.ts`, `command-palette.spec.ts`, `redirects.spec.ts` | 6 | Cross-cutting interactions: sidebar nav, notifications drawer, calendar/agent toggles, cmdk, legacy URL backwards-compat. |
 | `specs/unauth/*` | 2 | Runs in the `chromium-unauth` Playwright project (no saved session); covers `/auth/*` pages + the full new-user signup → onboarding wizard → workspace provisioning → dashboard flow (`onboarding.spec.ts`). |
