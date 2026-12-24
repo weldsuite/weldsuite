@@ -187,14 +187,14 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
   },
-  // WeldInsights. Icon-only logo like WeldSheets: a filled square with three
-  // rising bars and a trend line cut out. `?v=2` as for WeldPanel.
+  // WeldInsights. Icon-only logo like WeldSheets: a filled square with Lucide's
+  // chart-column cut out. `?v=3` as for WeldPanel (redrawn twice).
   weldinsights: {
     lucideIcon: ChartNoAxesCombined,
-    icon: '/assets/images/weldinsights/icon.svg?v=2',
+    icon: '/assets/images/weldinsights/icon.svg?v=3',
     logo: {
-      iconLight: '/assets/images/weldinsights/logo-light.svg?v=2',
-      iconDark: '/assets/images/weldinsights/logo-dark.svg?v=2',
+      iconLight: '/assets/images/weldinsights/logo-light.svg?v=3',
+      iconDark: '/assets/images/weldinsights/logo-dark.svg?v=3',
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
   },

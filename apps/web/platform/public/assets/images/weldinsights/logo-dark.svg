@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- WeldInsights: a filled square with three rising bars and a trend line cut out. Padded to draw at 23px in a 24px slot, same as WeldSheets. -->
+<!-- WeldInsights: a filled square with Lucide "chart-column" cut out, at two thirds of its size with a 1.8 stroke. Padded to draw at 23px in a 24px slot, same as WeldSheets. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="1.565 1.565 20.87 20.87">
   <defs>
     <mask id="weldinsights-dark-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
       <rect width="24" height="24" fill="#fff"/>
-      <path d="M7.5 17v-3M12 17V9.5M16.5 17v-6" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M6.5 8.5 10 6l3 1.5 4.5-3" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M6.06 6.06v10.56a1.32 1.32 0 0 0 1.32 1.32h10.56M15.96 15.3v-5.28M12.66 15.3V7.38M9.36 15.3v-1.98" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </mask>
   </defs>
   <path fill="#2dd4bf" mask="url(#weldinsights-dark-cut)" d="M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z"/>
