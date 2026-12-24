@@ -76,7 +76,8 @@ fn state() -> ChatState {
     }
 }
 
-/// The messages router for `user`, who posts messages.
+/// The channels and messages routers for `user`, a member: the role holds
+/// `channels:read` and `channels:create`, and no `channels:update`.
 fn app(db: &PgPool, user: &str) -> Router {
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {
@@ -89,6 +90,7 @@ fn app(db: &PgPool, user: &str) -> Router {
     let db = db.clone();
     let user = user.to_owned();
     Router::new()
+        .nest("/api/channels", weldsuite_chat::channels(state(), &gate))
         .nest(
             "/api/chat-messages",
             weldsuite_chat::messages(state(), &gate),
@@ -306,5 +308,58 @@ async fn posting_honours_mute_and_level() {
         ] {
             sqlx::query(sql).bind(&id).execute(&db).await.unwrap();
         }
+    }
+}
+
+/// Muting a channel changes the caller's own membership, so a member may, and
+/// only their own row changes.
+#[tokio::test]
+async fn a_member_mutes_a_channel_for_themselves() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL is not set; skipping");
+        return;
+    };
+    let db = master_pool(&url, 2).unwrap();
+    let caller = generate_id("u_nl");
+    let app = app(&db, &caller);
+    let people = People::new();
+    let id = channel(&db, "public", &caller, &people).await;
+    let me = format!("/api/channels/{id}/me");
+
+    for muted in [true, false] {
+        let (status, answer) = call(&app, "PATCH", &me, Some(&json!({ "isMuted": muted }))).await;
+        assert_eq!(status, StatusCode::OK, "{answer}");
+        for (user, expected) in [
+            (&caller, muted),
+            (&people.all, false),
+            (&people.muted, true),
+        ] {
+            let stored: bool = sqlx::query_scalar(
+                "select is_muted from chat_channel_members where channel_id = $1 and user_id = $2",
+            )
+            .bind(&id)
+            .bind(user)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+            assert_eq!(stored, expected);
+        }
+    }
+
+    // The channel itself still needs `channels:update`, and someone who is
+    // not in it has no membership to change.
+    let channel_path = format!("/api/channels/{id}");
+    let rename = json!({ "name": "renamed" });
+    let (status, _) = call(&app, "PATCH", &channel_path, Some(&rename)).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    let outsider = self::app(&db, &generate_id("u_nl"));
+    let (status, _) = call(&outsider, "PATCH", &me, Some(&json!({ "isMuted": true }))).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    for sql in [
+        "delete from chat_channel_members where channel_id = $1",
+        "delete from chat_channels where id = $1",
+    ] {
+        sqlx::query(sql).bind(&id).execute(&db).await.unwrap();
     }
 }

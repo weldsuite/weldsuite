@@ -89,7 +89,8 @@ where
             post(forward).route_layer(gate.require(["messages:create"])),
         )
         .route("/{id}/read", post(mark_read).route_layer(read()))
-        .route("/{id}/me", patch(update_me).route_layer(update()))
+        // The caller's own mute, not the channel's settings.
+        .route("/{id}/me", patch(update_me).route_layer(read()))
 }
 
 const CHANNEL_TYPES: [&str; 4] = ["public", "private", "dm", "entity"];
