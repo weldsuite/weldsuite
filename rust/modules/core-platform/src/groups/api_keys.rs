@@ -299,6 +299,28 @@ pub(crate) async fn require_api_keys_in_plan(
     ))
 }
 
+/// The same on an update that gives a key a scope it does not have: `weld
+/// login` still mints a key with the CLI's own scopes on such a plan, and it
+/// must not grow into a full one.
+pub(crate) async fn require_wider_scopes_in_plan(
+    master: &PgPool,
+    workspace_id: &str,
+    key: &Value,
+    scopes: Option<&[String]>,
+    failed: &'static str,
+) -> PlatformResult<()> {
+    let held = key["scopes"].as_array().map_or(&[][..], Vec::as_slice);
+    let wider = scopes.unwrap_or_default().iter().any(|scope| {
+        !held
+            .iter()
+            .any(|have| have.as_str() == Some(scope.as_str()))
+    });
+    if wider {
+        require_api_keys_in_plan(master, workspace_id, failed).await?;
+    }
+    Ok(())
+}
+
 // ── the personal keys ───────────────────────────────────────────────────────
 
 const RESOURCE: &str = "API key";
@@ -428,6 +450,7 @@ async fn insert_key(
 
 /// `PATCH /:id`: rename or re-scope; the key material never changes.
 async fn update(
+    State(state): State<CorePlatformState>,
     caller: Caller,
     step_up: StepUpGuard,
     Path(id): Path<String>,
@@ -439,9 +462,17 @@ async fn update(
             let data = validate(&headers, &body, read_update)?;
             org_of(&caller)?;
             let failed = |e: DbErr| PlatformError::internal(UPDATE_FAILED, e);
-            if own_key(&caller, &id).await.map_err(failed)?.is_none() {
+            let Some(key) = own_key(&caller, &id).await.map_err(failed)? else {
                 return Err(ApiError::not_found(RESOURCE, Some(&id)).into());
-            }
+            };
+            require_wider_scopes_in_plan(
+                &caller.master(&state),
+                &caller.workspace_id,
+                &key,
+                data.scopes.as_deref(),
+                UPDATE_FAILED,
+            )
+            .await?;
             step_up.require(StepUp::Recent)?;
             let db = orm(&caller.db);
             let mut update = api_keys::Entity::update_many().col_expr(

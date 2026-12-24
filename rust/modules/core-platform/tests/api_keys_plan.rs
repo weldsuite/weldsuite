@@ -1,9 +1,9 @@
 //! `POST /api/api-keys` and `/api/workspace-api-keys` per plan, on the real
 //! master and tenant schema (built by `scripts/rust-test-db.ts`) when
 //! `WELDSUITE_TEST_MASTER_URL` and `WELDSUITE_TEST_TENANT_URL` are set, and
-//! returning early otherwise: a plan for private people mints no key and
-//! leaves nothing behind, a plan for work without `has_api_access` still
-//! does.
+//! returning early otherwise: a plan for private people mints no key, leaves
+//! nothing behind and gives an existing key no more scopes; a plan for work
+//! without `has_api_access` still does both.
 
 #![allow(
     clippy::disallowed_methods,
@@ -98,7 +98,7 @@ fn app(tenant: &PgPool, master: &PgPool, workspace: &str) -> Router {
         factor_verification_age: None,
     };
     let resolved = ResolvedPermissions {
-        permissions: vec!["apikeys:create".to_owned()],
+        permissions: vec!["apikeys:create".to_owned(), "apikeys:update".to_owned()],
         ..ResolvedPermissions::default()
     };
     Router::new()
@@ -121,12 +121,12 @@ fn app(tenant: &PgPool, master: &PgPool, workspace: &str) -> Router {
         ))
 }
 
-async fn mint(app: &Router, path: &str) -> (StatusCode, Value) {
-    let request = Request::post(path)
+async fn call(app: &Router, method: &str, path: &str, body: &Value) -> (StatusCode, Value) {
+    let request = Request::builder()
+        .method(method)
+        .uri(path)
         .header("content-type", "application/json")
-        .body(Body::from(
-            json!({ "name": "Plan test", "scopes": ["contacts:read"] }).to_string(),
-        ))
+        .body(Body::from(body.to_string()))
         .expect("request");
     let response = app.clone().oneshot(request).await.expect("response");
     let status = response.status();
@@ -134,6 +134,11 @@ async fn mint(app: &Router, path: &str) -> (StatusCode, Value) {
         .await
         .expect("body");
     (status, serde_json::from_slice(&bytes).unwrap_or_default())
+}
+
+async fn mint(app: &Router, path: &str) -> (StatusCode, Value) {
+    let body = json!({ "name": "Plan test", "scopes": ["contacts:read"] });
+    call(app, "POST", path, &body).await
 }
 
 /// A workspace on a plan of its own without `has_api_access`.
@@ -208,9 +213,22 @@ async fn private_plans_mint_no_api_keys() {
     assert_eq!(stored(&tenant).await, 0);
 
     let work = app(&tenant, &master, "ws_keys_work");
-    for path in ["/personal", "/workspace"] {
+    for (path, method) in [("/personal", "PATCH"), ("/workspace", "PUT")] {
         let (status, body) = mint(&work, path).await;
         assert_eq!(status, StatusCode::CREATED, "{path}: {body}");
+        let key = format!("{path}/{}", body["data"]["id"].as_str().expect("id"));
+
+        // On the private plan the key can be renamed, with the scopes it
+        // has, and can't gain one; on the plan for work it can.
+        let same = json!({ "name": "Renamed", "scopes": ["contacts:read"] });
+        let (status, body) = call(&private, method, &key, &same).await;
+        assert_eq!(status, StatusCode::OK, "{path}: {body}");
+        let wider = json!({ "scopes": ["contacts:read", "contacts:write"] });
+        let (status, body) = call(&private, method, &key, &wider).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{path}: {body}");
+        assert_eq!(body["error"]["code"], "PLAN_LIMIT_REACHED", "{path}");
+        let (status, body) = call(&work, method, &key, &wider).await;
+        assert_eq!(status, StatusCode::OK, "{path}: {body}");
     }
     assert_eq!(stored(&tenant).await, 2);
 }

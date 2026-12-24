@@ -27,8 +27,8 @@ use weldsuite_schema::tenant::workspace_api_keys;
 
 use super::api_keys::{
     CreateKey, GeneratedKey, created_key, expires_at, generate_api_key, key_json, org_of,
-    read_create, read_update, register_api_key, require_api_keys_in_plan, safe_key, scopes_json,
-    unregister_api_key,
+    read_create, read_update, register_api_key, require_api_keys_in_plan,
+    require_wider_scopes_in_plan, safe_key, scopes_json, unregister_api_key,
 };
 use crate::{Caller, CorePlatformState, PlatformError, answer, validate};
 
@@ -170,6 +170,7 @@ async fn create(
 
 /// `PUT /:id`: rename or re-scope (PUT, as the settings UI calls it).
 async fn update(
+    State(state): State<CorePlatformState>,
     caller: Caller,
     step_up: StepUpGuard,
     Path(id): Path<String>,
@@ -181,9 +182,17 @@ async fn update(
             let data = validate(&headers, &body, read_update)?;
             org_of(&caller)?;
             let failed = |e: DbErr| PlatformError::internal(UPDATE_FAILED, e);
-            if live_key(&caller, &id).await.map_err(failed)?.is_none() {
+            let Some(key) = live_key(&caller, &id).await.map_err(failed)? else {
                 return Err(ApiError::not_found(RESOURCE, Some(&id)).into());
-            }
+            };
+            require_wider_scopes_in_plan(
+                &caller.master(&state),
+                &caller.workspace_id,
+                &key,
+                data.scopes.as_deref(),
+                UPDATE_FAILED,
+            )
+            .await?;
             step_up.require(StepUp::Recent)?;
             let db = orm(&caller.db);
             let mut update = workspace_api_keys::Entity::update_many().col_expr(
