@@ -5,6 +5,9 @@
 //! they take up space and show in no listing, so an upload nobody finishes has
 //! to be aborted ([`MultipartStore::unfinished`]).
 
+use std::time::Duration;
+
+use bytes::Bytes;
 use futures_util::TryStreamExt;
 
 use crate::files::{ByteStream, DynFileStore, PutOptions, byte_stream};
@@ -99,6 +102,10 @@ pub trait MultipartStore: Send + Sync {
 /// more than [`MAX_PARTS`] that way.
 const STREAMED_PART_BYTES: u64 = 16 * 1024 * 1024;
 
+/// How often [`put_streamed`] sends a part before it gives up: a store that is
+/// busy for a moment must not cost a copy of gigabytes.
+const PART_TRIES: u32 = 5;
+
 /// Store the `length` bytes of a stream at `key`, in parts when they are more
 /// than one part's worth: for copying objects too large to hold. A stream of
 /// another length is an error, and leaves nothing.
@@ -136,6 +143,26 @@ fn wrong_length(length: u64) -> PortError {
     PortError::backend(format!("the stream did not carry its {length} bytes"))
 }
 
+/// Sends a part that is held here, again when that fails.
+async fn send_part(
+    multipart: &dyn MultipartStore,
+    part: PartUpload<'_>,
+    bytes: Bytes,
+) -> Result<bool, PortError> {
+    let mut wait = Duration::from_secs(1);
+    for _ in 1..PART_TRIES {
+        match multipart.put_part(part, byte_stream(bytes.clone())).await {
+            Ok(stored) => return Ok(stored),
+            Err(error) => {
+                tracing::warn!(%error, number = part.number, "sending a part again");
+                tokio::time::sleep(wait).await;
+                wait *= 2;
+            }
+        }
+    }
+    multipart.put_part(part, byte_stream(bytes)).await
+}
+
 async fn send_parts(
     multipart: &dyn MultipartStore,
     key: &str,
@@ -171,7 +198,7 @@ async fn send_parts(
             number,
             length: size,
         };
-        if !multipart.put_part(upload, byte_stream(part)).await? {
+        if !send_part(multipart, upload, part.into()).await? {
             return Err(gone());
         }
     }
@@ -188,6 +215,8 @@ async fn send_parts(
 
 #[cfg(test)]
 mod tests {
+    use std::sync::atomic::{AtomicU32, Ordering};
+
     use super::*;
     use crate::{FileStore, MemoryFileStore};
 
@@ -233,5 +262,80 @@ mod tests {
         assert!(store.head("a/other.mp4").await.expect("head").is_none());
         let left = MultipartStore::unfinished(&store, "a/").await;
         assert_eq!(left.expect("list"), []);
+    }
+
+    /// The memory store, whose first `failures` parts don't arrive.
+    struct Busy {
+        store: MemoryFileStore,
+        failures: AtomicU32,
+    }
+
+    impl MultipartStore for Busy {
+        fn create<'a>(
+            &'a self,
+            key: &'a str,
+            options: &'a PutOptions,
+        ) -> BoxFuture<'a, Result<String, PortError>> {
+            MultipartStore::create(&self.store, key, options)
+        }
+
+        fn put_part<'a>(
+            &'a self,
+            part: PartUpload<'a>,
+            bytes: ByteStream,
+        ) -> BoxFuture<'a, Result<bool, PortError>> {
+            let left = self.failures.load(Ordering::Relaxed);
+            if left > 0 {
+                self.failures.store(left - 1, Ordering::Relaxed);
+                return Box::pin(std::future::ready(Err(PortError::backend("503"))));
+            }
+            self.store.put_part(part, bytes)
+        }
+
+        fn parts<'a>(
+            &'a self,
+            key: &'a str,
+            upload_id: &'a str,
+        ) -> BoxFuture<'a, Result<Option<Vec<UploadedPart>>, PortError>> {
+            self.store.parts(key, upload_id)
+        }
+
+        fn complete<'a>(
+            &'a self,
+            key: &'a str,
+            upload_id: &'a str,
+            parts: &'a [UploadedPart],
+        ) -> BoxFuture<'a, Result<bool, PortError>> {
+            self.store.complete(key, upload_id, parts)
+        }
+
+        fn abort<'a>(
+            &'a self,
+            key: &'a str,
+            upload_id: &'a str,
+        ) -> BoxFuture<'a, Result<(), PortError>> {
+            self.store.abort(key, upload_id)
+        }
+
+        fn unfinished<'a>(
+            &'a self,
+            prefix: &'a str,
+        ) -> BoxFuture<'a, Result<Vec<UnfinishedUpload>, PortError>> {
+            self.store.unfinished(prefix)
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_part_a_busy_store_refuses_is_sent_again() {
+        for (failures, arrives) in [(PART_TRIES - 1, true), (PART_TRIES, false)] {
+            let busy = Busy {
+                store: MemoryFileStore::default(),
+                failures: AtomicU32::new(failures),
+            };
+            let options = PutOptions::default();
+            let id = busy.create("a.bin", &options).await.expect("started");
+            let sent = send_parts(&busy, "a.bin", &id, (30, 10), chunks(30, 7)).await;
+            assert_eq!(sent.is_ok(), arrives, "{failures} failures");
+        }
     }
 }

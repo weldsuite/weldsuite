@@ -42,6 +42,14 @@ const STREAM_TIMEOUT: Duration = Duration::from_hours(24);
 /// long it may pause in one.
 const STALL_TIMEOUT: Duration = Duration::from_mins(1);
 
+/// How often a request is sent in all while the store answers 503, S3's "slow
+/// down": it did nothing with the request, so any may be sent again. Hetzner
+/// answers it above its limits on requests and upload speed.
+const BUSY_TRIES: u32 = 4;
+
+/// The wait before the second try; it doubles with every one after.
+const BUSY_WAIT: Duration = Duration::from_millis(500);
+
 const META_PREFIX: &str = "x-amz-meta-";
 
 /// Where one bucket is and how to sign for it.
@@ -187,7 +195,7 @@ impl S3FileStore {
             // S3 needs a length even for an empty body (reqwest leaves it out).
             request = request.header(CONTENT_LENGTH, body.len()).body(body);
         }
-        request.send().await.map_err(PortError::backend)
+        send_patiently(request).await
     }
 
     async fn refused(response: reqwest::Response, what: &str) -> PortError {
@@ -196,6 +204,28 @@ impl S3FileStore {
         let detail: String = body.chars().take(300).collect();
         PortError::backend(format!("S3 {what}: {status}: {detail}"))
     }
+}
+
+/// Sends `request`, again while the store is too busy for it. A streamed body
+/// can't be sent twice: such a request gets one try, and whoever has the bytes
+/// repeats it.
+async fn send_patiently(
+    mut request: reqwest::RequestBuilder,
+) -> Result<reqwest::Response, PortError> {
+    let mut wait = BUSY_WAIT;
+    for _ in 1..BUSY_TRIES {
+        let Some(again) = request.try_clone() else {
+            break;
+        };
+        let response = request.send().await.map_err(PortError::backend)?;
+        if response.status() != StatusCode::SERVICE_UNAVAILABLE {
+            return Ok(response);
+        }
+        tokio::time::sleep(wait).await;
+        wait *= 2;
+        request = again;
+    }
+    request.send().await.map_err(PortError::backend)
 }
 
 fn header_map(pairs: impl Iterator<Item = (String, String)>) -> Result<HeaderMap, PortError> {
@@ -394,10 +424,9 @@ impl FileStore for S3FileStore {
             if let Some(range) = range {
                 request = request.header(RANGE, range.header());
             }
-            let response = tokio::time::timeout(STALL_TIMEOUT, request.send())
+            let response = tokio::time::timeout(STALL_TIMEOUT, send_patiently(request))
                 .await
-                .map_err(|_| PortError::backend(format!("S3 get {key}: no answer")))?
-                .map_err(PortError::backend)?;
+                .map_err(|_| PortError::backend(format!("S3 get {key}: no answer")))??;
             let (size, served) = match response.status() {
                 StatusCode::NOT_FOUND => return Ok(None),
                 // Past the end: the whole object, as `get_range` does.
@@ -581,6 +610,53 @@ mod tests {
             Client::new(),
         )
         .expect("a valid endpoint")
+    }
+
+    /// A store that is busy twice and then takes the request, and one that
+    /// stays busy.
+    #[tokio::test]
+    async fn a_busy_store_is_asked_again() {
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicU32, Ordering};
+
+        use axum::body::Bytes;
+
+        let asked = Arc::new(AtomicU32::new(0));
+        let seen = Arc::clone(&asked);
+        let answer = move |method: axum::http::Method, body: Bytes| {
+            let before = seen.fetch_add(1, Ordering::Relaxed);
+            async move {
+                if method == Method::DELETE || before < 2 {
+                    return (StatusCode::SERVICE_UNAVAILABLE, Bytes::new());
+                }
+                assert_eq!(body, "all of it", "the body is sent again");
+                (StatusCode::OK, Bytes::new())
+            }
+        };
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("a port");
+        let address = listener.local_addr().expect("address");
+        let app = axum::Router::new().fallback(answer);
+        tokio::spawn(async move { axum::serve(listener, app).await });
+
+        let options = S3Options {
+            endpoint: format!("http://{address}"),
+            region: "us-east-1".to_owned(),
+            bucket: "b".to_owned(),
+            access_key_id: "key".to_owned(),
+            secret_access_key: "secret".to_owned(),
+            path_style: true,
+        };
+        let store = S3FileStore::new(&options, Client::new()).expect("a valid endpoint");
+        let options = PutOptions::default();
+        let put = store.put("a.txt", b"all of it".to_vec(), &options);
+        assert!(put.await.expect("stored in the end").is_some());
+        assert_eq!(asked.swap(0, Ordering::Relaxed), 3);
+
+        let error = store.delete("a.txt").await.expect_err("still busy");
+        assert!(error.to_string().contains("503"), "{error}");
+        assert_eq!(asked.load(Ordering::Relaxed), BUSY_TRIES);
     }
 
     #[test]

@@ -17,7 +17,7 @@ use weldsuite_ports::{
     UploadedPart,
 };
 
-use super::{S3FileStore, SIGNED_FOR, header_map, modified_ms, object_headers};
+use super::{S3FileStore, SIGNED_FOR, header_map, modified_ms, object_headers, send_patiently};
 
 /// How long one part, or putting the parts together, may take: a part moves
 /// at the pace of the person's own connection.
@@ -189,15 +189,13 @@ impl S3FileStore {
         );
         let url = action.sign(SIGNED_FOR);
         let body = action.body();
-        let response = self
+        let request = self
             .client
             .post(url)
             .timeout(PART_TIMEOUT)
             .header(CONTENT_LENGTH, body.len())
-            .body(body)
-            .send()
-            .await
-            .map_err(PortError::backend)?;
+            .body(body);
+        let response = send_patiently(request).await?;
         if response.status() == StatusCode::NOT_FOUND {
             return Ok(false);
         }

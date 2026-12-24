@@ -18,14 +18,13 @@
 //! counted that the store doesn't have. As with the single PUT, the token is
 //! the credential of a piece; confirming needs the person who started it.
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use axum::body::Body;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
-use futures_util::{StreamExt, TryStreamExt};
+use futures_util::StreamExt;
 use http::header::CONTENT_LENGTH;
 use http::{HeaderMap, StatusCode};
 use serde::{Deserialize, Serialize};
@@ -218,56 +217,72 @@ pub(super) async fn put_piece(
         Ok(multipart) => multipart,
         Err(response) => return *response,
     };
-    let received = Arc::new(AtomicU64::new(0));
+    let (bytes, fault) = exactly(body, length);
     let part = PartUpload {
         key: &pending.file_key,
         upload_id: &opened.pieces.upload_id,
         number,
         length,
     };
-    let sent = multipart
-        .put_part(part, exactly(body, length, Arc::clone(&received)))
-        .await;
-    match sent {
+    match multipart.put_part(part, bytes).await {
         Ok(true) => StatusCode::NO_CONTENT.into_response(),
         // Swept, dropped or already put together.
         Ok(false) => unknown_token(),
-        Err(error) => match received.load(Ordering::Relaxed) {
-            got if got > length => too_large(),
-            // The client went away or sent too little.
-            got if got < length => {
-                tracing::debug!(%error, got, length, "storage: a piece broke off");
+        // Whose fault it was decides what the client does: a 400 ends the
+        // upload, a 500 has it send the piece again. A busy store refuses a
+        // piece before all of it came, so how much came says nothing.
+        Err(error) => match fault.get() {
+            Some(BodyFault::TooLong) => too_large(),
+            Some(BodyFault::BrokeOff) => {
+                tracing::debug!(%error, length, "storage: a piece broke off");
                 mismatch()
             }
-            _ => failed(&error, "storing a piece"),
+            None => failed(&error, "storing a piece"),
         },
     }
 }
 
+/// What was wrong with the bytes a client sent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum BodyFault {
+    TooLong,
+    /// The client went away or sent too little.
+    BrokeOff,
+}
+
 /// `body` as a stream that fails unless it carries exactly `length` bytes, so
-/// the store never takes a piece that is cut short or runs on.
-fn exactly(body: Body, length: u64, received: Arc<AtomicU64>) -> ByteStream {
-    let counted = Arc::clone(&received);
-    let chunks = body
-        .into_data_stream()
-        .map_err(PortError::backend)
-        .and_then(move |chunk| {
-            let size = u64::try_from(chunk.len()).unwrap_or(u64::MAX);
-            let total = counted.fetch_add(size, Ordering::Relaxed) + size;
-            std::future::ready(if total > length {
-                Err(PortError::backend("the piece is too long"))
-            } else {
-                Ok(chunk)
-            })
-        });
-    let end = futures_util::stream::once(async move {
-        if received.load(Ordering::Relaxed) < length {
-            Err(PortError::backend("the piece is too short"))
-        } else {
-            Ok(axum::body::Bytes::new())
+/// the store never takes a piece that is cut short or runs on; and what was
+/// wrong with it, once it failed.
+fn exactly(body: Body, length: u64) -> (ByteStream, Arc<OnceLock<BodyFault>>) {
+    let fault = Arc::new(OnceLock::new());
+    let noted = Arc::clone(&fault);
+    let start = (body.into_data_stream(), 0_u64);
+    let bytes = futures_util::stream::try_unfold(start, move |(mut chunks, got)| {
+        let noted = Arc::clone(&noted);
+        async move {
+            let (fault, error) = match chunks.next().await {
+                None if got == length => return Ok(None),
+                None => (
+                    BodyFault::BrokeOff,
+                    PortError::backend("the piece is too short"),
+                ),
+                Some(Err(error)) => (BodyFault::BrokeOff, PortError::backend(error)),
+                Some(Ok(chunk)) => {
+                    let got = got + u64::try_from(chunk.len()).unwrap_or(u64::MAX);
+                    if got <= length {
+                        return Ok(Some((chunk, (chunks, got))));
+                    }
+                    (
+                        BodyFault::TooLong,
+                        PortError::backend("the piece is too long"),
+                    )
+                }
+            };
+            let _ = noted.set(fault);
+            Err(error)
         }
     });
-    Box::pin(chunks.chain(end))
+    (Box::pin(bytes), fault)
 }
 
 /// `GET /api/storage/upload/:token`: the pieces that arrived, so the client

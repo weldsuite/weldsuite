@@ -18,6 +18,7 @@ use crate::{StorageState, storage_public_router, storage_router};
 
 const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 
+mod busy_store;
 mod large_file;
 
 struct App {
