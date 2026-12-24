@@ -74,6 +74,7 @@ import {
 import { DriveFolderCard } from './drive-folder-card';
 import { useAllFiles, useDriveFile, useEveryDriveFile, useAllDriveFolders, useStarDriveFile, useUpdateDriveFile, useDeleteDriveFile, useMoveDriveFile, useCreateDriveFile, useCreateDriveFolder, useUpdateDriveFolder, useDeleteDriveFolder, useDriveTrash, useRestoreDriveFile, useRestoreDriveFolder, usePermanentDeleteDriveFile, usePermanentDeleteDriveFolder, useEmptyDriveTrash, useSharedWithMe } from '@/hooks/queries/use-drive-queries';
 import { useFileUpload } from '@/hooks/use-file-upload';
+import { isApiError } from '@weldsuite/api-client';
 import { toast } from 'sonner';
 import type { UnifiedFile, DriveFolder } from '@/lib/api/domains/welddrive';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
@@ -503,13 +504,177 @@ function getDriveEmptyState(
   };
 }
 
+// Back and the open folder's name, and the list/grid switch
+function DriveViewControls({
+  inFolder,
+  folderName,
+  onBack,
+  viewMode,
+  onViewModeChange,
+}: Readonly<{
+  inFolder: boolean;
+  folderName?: string;
+  onBack: () => void;
+  viewMode: ViewMode;
+  onViewModeChange: (mode: ViewMode) => void;
+}>) {
+  const { t } = useI18n();
+  return (
+    <div className="flex items-center gap-1">
+      {inFolder && (
+        <>
+          <Button
+            variant="outline"
+            className="h-8 text-sm px-3 shadow-none text-muted-foreground mr-1"
+            onClick={onBack}
+          >
+            <ChevronLeft className="h-4 w-4 -ml-0.5 mr-0.5" />
+            {t.welddrive.toolbar.back}
+          </Button>
+          {folderName && (
+            <span className="mr-2 max-w-40 truncate text-sm font-medium text-foreground" title={folderName}>
+              {folderName}
+            </span>
+          )}
+        </>
+      )}
+      <div className="flex items-center border bg-background dark:bg-input/30 dark:border-input rounded-md overflow-hidden shadow-none">
+        <Button
+          variant="ghost"
+          onClick={() => onViewModeChange('list')}
+          className={cn(
+            "h-[30px] w-8 flex items-center justify-center transition-colors",
+            viewMode === 'list'
+              ? "bg-accent text-accent-foreground dark:bg-input/50"
+              : "text-muted-foreground hover:bg-accent hover:text-accent-foreground dark:hover:bg-input/50"
+          )}
+          title={t.welddrive.page.listView}
+          aria-label={t.welddrive.page.listView}
+          aria-pressed={viewMode === 'list'}
+        >
+          <List className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => onViewModeChange('grid')}
+          className={cn(
+            "h-[30px] w-8 flex items-center justify-center transition-colors",
+            viewMode === 'grid'
+              ? "bg-accent text-accent-foreground dark:bg-input/50"
+              : "text-muted-foreground hover:bg-accent hover:text-accent-foreground dark:hover:bg-input/50"
+          )}
+          title={t.welddrive.page.gridView}
+          aria-label={t.welddrive.page.gridView}
+          aria-pressed={viewMode === 'grid'}
+        >
+          <LayoutGrid className="h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function guessFileType(mimeType: string) {
+  if (mimeType.startsWith('image/')) return 'image';
+  if (mimeType.startsWith('video/')) return 'video';
+  if (mimeType.startsWith('audio/')) return 'audio';
+  if (mimeType === 'application/pdf') return 'pdf';
+  if (mimeType.includes('spreadsheet') || mimeType.includes('excel') || mimeType.includes('csv')) return 'spreadsheet';
+  if (mimeType.includes('presentation') || mimeType.includes('powerpoint')) return 'presentation';
+  if (mimeType.includes('document') || mimeType.includes('word')) return 'document';
+  if (mimeType.includes('zip') || mimeType.includes('rar') || mimeType.includes('tar')) return 'archive';
+  return 'file';
+}
+
+/** The files before and after this one, for the preview's arrows. */
+function neighbours(files: UnifiedFile[], file: UnifiedFile | null) {
+  const index = files.findIndex(f => f.id === file?.id && f.source === file?.source);
+  if (index < 0) return { previous: undefined, next: undefined };
+  return { previous: files[index - 1], next: files[index + 1] };
+}
+
+/** What the open view shows: its files and folders, and how loading them goes. */
+function useDriveViewData(view: DriveView, typeFilter: string, sourceFilter: string) {
+  const isTrashView = view === 'trash';
+  const showFolders = view === 'my-drive' && !sourceFilter;
+  const trashQuery = useDriveTrash(isTrashView);
+  const trashData = trashQuery.data;
+
+  // Determine which data source to use based on view
+  const useAggregated = view === 'all-files' || view === 'recent' || !!sourceFilter;
+  // Trash and Shared with me each have a list of their own.
+  const useDriveList = !useAggregated && !isTrashView && view !== 'shared';
+
+  // Query params for the active view. They go into the query key, so they
+  // must stay the same object from render to render (Recent's start date is
+  // rounded to the day for that reason).
+  const listParams = useMemo(
+    () => driveListParams(view, { type: typeFilter, source: sourceFilter }),
+    [typeFilter, sourceFilter, view],
+  );
+
+  const allFilesQuery = useAllFiles(useAggregated ? listParams : undefined);
+  const driveFilesQuery = useEveryDriveFile(useDriveList ? listParams : undefined);
+  const allFoldersQuery = useAllDriveFolders();
+  // Shared with me: what teammates shared with the current user (drive_shares).
+  const sharedQuery = useSharedWithMe(view === 'shared');
+  const allFolders = useMemo(() => allFoldersQuery.data?.data || [], [allFoldersQuery.data]);
+
+  const activeQuery = useAggregated ? allFilesQuery : driveFilesQuery;
+  const rawFiles = useMemo(() => activeQuery.data?.data || [], [activeQuery.data]);
+  const folders = useMemo(() => {
+    if (isTrashView) return trashData?.folders || [];
+    if (view === 'shared') return sharedQuery.data?.folders || [];
+    return showFolders ? allFolders : [];
+  }, [isTrashView, trashData, view, sharedQuery.data, showFolders, allFolders]);
+
+  // What the open view shows comes from these requests: it is loading until each
+  // has answered, and has failed when one did and there is nothing to show instead.
+  // A role may read files but not folders: that refusal leaves the files on the page.
+  const ownLists: Partial<Record<DriveView, typeof trashQuery | typeof sharedQuery>> = { trash: trashQuery, shared: sharedQuery };
+  const viewQueries = [ownLists[view] ?? activeQuery, ...(showFolders ? [allFoldersQuery] : [])];
+  const isLoading = viewQueries.some(q => q.isLoading);
+  const foldersRefused = isApiError(allFoldersQuery.error) && allFoldersQuery.error.status === 403;
+  const failedQueries = viewQueries.filter(q => q.isError && !q.data && !(q === allFoldersQuery && foldersRefused));
+
+  // Apply client-side view filters
+  const files = useMemo(() => {
+    let result = rawFiles;
+
+    if (view === 'starred') {
+      result = result.filter(f => f.isStarred);
+    }
+
+    if (view === 'uploads') {
+      // Files uploaded to Drive itself, newest first: not the documents,
+      // sheets and boards the apps keep in Drive, nor a module's records.
+      result = result.filter(isUploadedFile);
+      result = [...result].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }
+
+    if (view === 'shared') {
+      // Newest share first, as the API orders them.
+      return sharedQuery.data?.files || [];
+    }
+
+    if (view === 'trash') {
+      // Trash returns raw rows; map them to the list shape (field names differ)
+      return (trashData?.files || []).map(driveFileToUnified);
+    }
+
+    return result;
+  }, [rawFiles, view, trashData, sharedQuery.data]);
+
+  return { isTrashView, showFolders, allFolders, folders, files, rawFiles, isLoading, failedQueries };
+}
+
 export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderId: initialFolderId, fileId: linkedFileId, onFileLinkClosed }: Readonly<DrivePageProps>) {
   const navigate = useNavigate();
   const { t } = useI18n();
 
-  const [viewMode, setViewModeState] = useState<ViewMode>(storedViewMode);
-  const setViewMode = useCallback((mode: ViewMode) => {
-    setViewModeState(mode);
+  const [viewMode, setViewMode] = useState<ViewMode>(storedViewMode);
+  const chooseViewMode = useCallback((mode: ViewMode) => {
+    setViewMode(mode);
     try {
       window.localStorage.setItem(VIEW_MODE_KEY, mode);
     } catch {
@@ -600,10 +765,10 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   const permanentDeleteFolderMutation = usePermanentDeleteDriveFolder();
   const emptyTrashMutation = useEmptyDriveTrash();
 
-  const isTrashView = sidebarView === 'trash';
-  const showFolders = sidebarView === 'my-drive' && !activeSourceFilter;
-  const trashQuery = useDriveTrash(isTrashView);
-  const trashData = trashQuery.data;
+  const { isTrashView, showFolders, allFolders, folders, files, rawFiles, isLoading, failedQueries } =
+    useDriveViewData(sidebarView, activeTypeFilter, activeSourceFilter);
+  rawFilesRef.current = rawFiles;
+  allFoldersRef.current = allFolders;
 
   // Sync folder from URL
   useEffect(() => {
@@ -636,18 +801,6 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   const handlePageDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
   }, []);
-
-  const guessFileType = (mimeType: string) => {
-    if (mimeType.startsWith('image/')) return 'image';
-    if (mimeType.startsWith('video/')) return 'video';
-    if (mimeType.startsWith('audio/')) return 'audio';
-    if (mimeType === 'application/pdf') return 'pdf';
-    if (mimeType.includes('spreadsheet') || mimeType.includes('excel') || mimeType.includes('csv')) return 'spreadsheet';
-    if (mimeType.includes('presentation') || mimeType.includes('powerpoint')) return 'presentation';
-    if (mimeType.includes('document') || mimeType.includes('word')) return 'document';
-    if (mimeType.includes('zip') || mimeType.includes('rar') || mimeType.includes('tar')) return 'archive';
-    return 'file';
-  };
 
   const uploadFiles = useCallback(async (files: File[], folderId: string | null = currentFolderId) => {
     if (files.length === 0) return;
@@ -736,74 +889,6 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     return () => window.removeEventListener('welddrive:create-folder', handler);
   }, []);
   useCreateIntent(() => setShowCreateFolder(true), { kind: 'folder' });
-
-  // Determine which data source to use based on view
-  const useAggregated = sidebarView === 'all-files' || sidebarView === 'recent' || !!activeSourceFilter;
-  // Trash and Shared with me each have a list of their own.
-  const useDriveList = !useAggregated && !isTrashView && sidebarView !== 'shared';
-
-  // Query params for the active view. They go into the query key, so they
-  // must stay the same object from render to render (Recent's start date is
-  // rounded to the day for that reason).
-  const listParams = useMemo(
-    () => driveListParams(sidebarView, { type: activeTypeFilter, source: activeSourceFilter }),
-    [activeTypeFilter, activeSourceFilter, sidebarView],
-  );
-
-  const allFilesQuery = useAllFiles(useAggregated ? listParams : undefined);
-  const driveFilesQuery = useEveryDriveFile(useDriveList ? listParams : undefined);
-  const allFoldersQuery = useAllDriveFolders();
-  // Shared with me: what teammates shared with the current user (drive_shares).
-  const sharedQuery = useSharedWithMe(sidebarView === 'shared');
-  const allFolders = useMemo(() => allFoldersQuery.data?.data || [], [allFoldersQuery.data]);
-
-  const activeQuery = useAggregated ? allFilesQuery : driveFilesQuery;
-  const rawFiles = useMemo(() => activeQuery.data?.data || [], [activeQuery.data]);
-  rawFilesRef.current = rawFiles;
-  allFoldersRef.current = allFolders;
-  const folders = useMemo(() => {
-    if (isTrashView) return trashData?.folders || [];
-    if (sidebarView === 'shared') return sharedQuery.data?.folders || [];
-    return showFolders ? allFolders : [];
-  }, [isTrashView, trashData, sidebarView, sharedQuery.data, showFolders, allFolders]);
-
-  // What the open view shows comes from these requests: it is loading until each
-  // has answered, and has failed when one did and there is nothing to show instead.
-  const viewQueries = [];
-  if (isTrashView) viewQueries.push(trashQuery);
-  else if (sidebarView === 'shared') viewQueries.push(sharedQuery);
-  else viewQueries.push(activeQuery);
-  if (showFolders) viewQueries.push(allFoldersQuery);
-  const isLoading = viewQueries.some(q => q.isLoading);
-  const failedQueries = viewQueries.filter(q => q.isError && !q.data);
-
-  // Apply client-side view filters
-  const files = useMemo(() => {
-    let result = rawFiles;
-
-    if (sidebarView === 'starred') {
-      result = result.filter(f => f.isStarred);
-    }
-
-    if (sidebarView === 'uploads') {
-      // Files uploaded to Drive itself, newest first: not the documents,
-      // sheets and boards the apps keep in Drive, nor a module's records.
-      result = result.filter(isUploadedFile);
-      result = [...result].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    }
-
-    if (sidebarView === 'shared') {
-      // Newest share first, as the API orders them.
-      return sharedQuery.data?.files || [];
-    }
-
-    if (sidebarView === 'trash') {
-      // Trash returns raw rows; map them to the list shape (field names differ)
-      return (trashData?.files || []).map(driveFileToUnified);
-    }
-
-    return result;
-  }, [rawFiles, sidebarView, trashData, sharedQuery.data]);
 
   const query = searchQuery.trim().toLowerCase();
   // A search or a filter looks through the whole of WeldDrive, not only the open folder.
@@ -1069,61 +1154,6 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     { id: 'fileSize', header: t.welddrive.page.columns.size, width: COLUMN.size, sortable: true },
     { id: 'date', header: isTrashView ? t.welddrive.page.columns.deletesIn : t.welddrive.page.columns.modified, width: COLUMN.date, sortable: true },
   ], [t, isTrashView]);
-
-  // View toggle (same pattern as My Tasks list/pipeline toggle)
-  const viewToggle = (
-    <div className="flex items-center gap-1">
-      {currentFolderId && (
-        <>
-          <Button
-            variant="outline"
-            className="h-8 text-sm px-3 shadow-none text-muted-foreground mr-1"
-            onClick={handleNavigateUp}
-          >
-            <ChevronLeft className="h-4 w-4 -ml-0.5 mr-0.5" />
-            {t.welddrive.toolbar.back}
-          </Button>
-          {currentFolder && (
-            <span className="mr-2 max-w-40 truncate text-sm font-medium text-foreground" title={currentFolder.name}>
-              {currentFolder.name}
-            </span>
-          )}
-        </>
-      )}
-      <div className="flex items-center border bg-background dark:bg-input/30 dark:border-input rounded-md overflow-hidden shadow-none">
-        <Button
-          variant="ghost"
-          onClick={() => setViewMode('list')}
-          className={cn(
-            "h-[30px] w-8 flex items-center justify-center transition-colors",
-            viewMode === 'list'
-              ? "bg-accent text-accent-foreground dark:bg-input/50"
-              : "text-muted-foreground hover:bg-accent hover:text-accent-foreground dark:hover:bg-input/50"
-          )}
-          title={t.welddrive.page.listView}
-          aria-label={t.welddrive.page.listView}
-          aria-pressed={viewMode === 'list'}
-        >
-          <List className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => setViewMode('grid')}
-          className={cn(
-            "h-[30px] w-8 flex items-center justify-center transition-colors",
-            viewMode === 'grid'
-              ? "bg-accent text-accent-foreground dark:bg-input/50"
-              : "text-muted-foreground hover:bg-accent hover:text-accent-foreground dark:hover:bg-input/50"
-          )}
-          title={t.welddrive.page.gridView}
-          aria-label={t.welddrive.page.gridView}
-          aria-pressed={viewMode === 'grid'}
-        >
-          <LayoutGrid className="h-4 w-4" />
-        </Button>
-      </div>
-    </div>
-  );
 
   // File action handlers for preview modal
   const handleToggleStar = useCallback((file: UnifiedFile) => {
@@ -1560,7 +1590,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     description: t.welddrive.page.emptyState.noFilesFoundDescription,
   };
 
-  const trashHasItems = !!trashData && trashData.files.length + trashData.folders.length > 0;
+  const trashHasItems = isTrashView && files.length + folders.length > 0;
   const emptyTrashButton = trashHasItems && (
     <Button
       variant="outline"
@@ -1665,9 +1695,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     () => items.flatMap(i => (i._file && opensInPreview(i._file) ? [i._file] : [])),
     [items],
   );
-  const previewIndex = previewFiles.findIndex(f => f.id === previewFile?.id && f.source === previewFile?.source);
-  const previousFile = previewIndex > 0 ? previewFiles[previewIndex - 1] : undefined;
-  const nextFile = previewIndex >= 0 ? previewFiles[previewIndex + 1] : undefined;
+  const { previous: previousFile, next: nextFile } = neighbours(previewFiles, previewFile);
 
   // The grid is the same list with cards for rows, so both have one toolbar,
   // search, filters and empty states.
@@ -1724,13 +1752,11 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
         items={items}
         isLoading={isLoading}
         error={null}
-        headerColumns={viewMode === 'list' ? headerColumns : undefined}
-        groups={viewMode === 'grid' ? gridGroups : undefined}
+        {...(viewMode === 'grid' ? { groups: gridGroups, renderRow: renderCard } : { headerColumns, renderRow })}
         filters={filterConfigs}
         maxFilters={5}
         activeFilters={activeFilters}
         onFiltersChange={setActiveFilters}
-        renderRow={viewMode === 'list' ? renderRow : renderCard}
         searchPlaceholder={t.welddrive.page.searchPlaceholder}
         searchFields={['name']}
         searchQuery={searchQuery}
@@ -1738,7 +1764,15 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
         sortState={sortState}
         onSort={handleSort}
         topBarClassName="pt-2 pb-2"
-        leftActionButtons={viewToggle}
+        leftActionButtons={
+          <DriveViewControls
+            inFolder={!!currentFolderId}
+            folderName={currentFolder?.name}
+            onBack={handleNavigateUp}
+            viewMode={viewMode}
+            onViewModeChange={chooseViewMode}
+          />
+        }
         actionButtons={actionButtons}
         emptyState={getDriveEmptyState(t, sidebarView, handleUploadClick, !!currentFolderId)}
         noResultsState={noResultsState}

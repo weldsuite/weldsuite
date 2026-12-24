@@ -96,6 +96,36 @@ describe('sortDriveItems', () => {
   });
 });
 
+describe('every column and filter', () => {
+  const small = file('f1', 'Alpha.zip', { fileType: 'image', fileSize: 10, source: 'mail' as UnifiedFile['source'], sourceLabel: 'WeldMail' });
+  const big = file('f2', 'Beta.pdf', { fileType: 'pdf', fileSize: 200 * 1024 * 1024 });
+  const rows = toDriveItems([], [big, small], t);
+
+  it.each([
+    ['name', ['Alpha.zip', 'Beta.pdf']],
+    ['fileType', ['Alpha.zip', 'Beta.pdf']],
+    ['fileSize', ['Alpha.zip', 'Beta.pdf']],
+  ])('sorts by %s', (columnId, expected) => {
+    expect(names(sortDriveItems(rows, { columnId, direction: 'asc' }))).toEqual(expected);
+    expect(names(sortDriveItems(rows, { columnId, direction: 'desc' }))).toEqual([...expected].reverse());
+  });
+
+  it.each([
+    ['name', 'contains', 'alp', ['Alpha.zip']],
+    ['name', 'not contains', 'alp', ['Beta.pdf']],
+    ['name', 'is', 'beta.pdf', ['Beta.pdf']],
+    ['name', 'is not', 'beta.pdf', ['Alpha.zip']],
+    ['source', 'is', 'mail', ['Alpha.zip']],
+    ['fileSize', 'is', 'small', ['Alpha.zip']],
+    ['fileSize', 'is', 'medium', []],
+    ['fileSize', 'is', 'large', []],
+    ['fileSize', 'is', 'huge', ['Beta.pdf']],
+    ['fileSize', 'is not', 'huge', ['Alpha.zip']],
+  ])('filters %s %s %s', (field, operator, value, expected) => {
+    expect(names(filterDriveItems(rows, [filter(field, operator, value)]))).toEqual(expected);
+  });
+});
+
 describe('filterDriveItems', () => {
   const items = toDriveItems(
     [folder('a', 'Alpha')],
