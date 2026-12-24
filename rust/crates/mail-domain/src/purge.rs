@@ -596,7 +596,7 @@ pub async fn next_due_at(
             .one(&orm(db))
             .await?;
         if let Some(due) = earliest.flatten().map(due_at) {
-            next = Some(next.map_or(due, |at| at.min(due)));
+            next = Some(next.map_or(due, |at| Ord::min(at, due)));
         }
     }
     Ok(next)
