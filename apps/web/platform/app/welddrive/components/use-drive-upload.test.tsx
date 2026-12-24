@@ -91,7 +91,7 @@ describe('useDriveUpload', () => {
     Object.defineProperty(huge, 'size', { value: DRIVE_MAX_FILE_BYTES + 1 });
     const uploadFiles = setup();
     await act(() => uploadFiles([huge]));
-    expect(await screen.findByText('film.mp4 is larger than 10.0 GB')).toBeInTheDocument();
+    expect(await screen.findByText('film.mp4 is too large. A file can be up to 10 GB.')).toBeInTheDocument();
     expect(upload.uploadFile).not.toHaveBeenCalled();
   });
 });

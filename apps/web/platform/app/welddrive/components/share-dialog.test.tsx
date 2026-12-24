@@ -22,6 +22,7 @@ const state = vi.hoisted(() => ({
   share: vi.fn(),
   unshare: vi.fn(),
   access: vi.fn(),
+  refetch: vi.fn(),
 }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -34,7 +35,7 @@ vi.mock('@/lib/i18n/provider', async () => {
 vi.mock('@/components/member-avatar', () => ({ MemberAvatar: () => <span data-testid="avatar" /> }));
 vi.mock('./public-link-section', () => ({ PublicLinkSection: ({ fileId }: { fileId: string }) => <p>Public link of {fileId}</p> }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
-  useWorkspaceMembers: () => ({
+  useWorkspaceMemberDirectory: () => ({
     data: {
       data: [
         { userId: 'me', name: 'Mia Me', email: 'mia@example.com', status: 'active' },
@@ -61,7 +62,7 @@ vi.mock('@/hooks/queries/use-drive-queries', () => {
   return {
     useDriveItemSharing: (item: unknown) => {
       state.asked.push(item);
-      return { data: item ? state.sharing : undefined, isLoading: state.isLoading, isError: state.isError };
+      return { data: item ? state.sharing : undefined, isLoading: state.isLoading, isError: state.isError, refetch: state.refetch };
     },
     useDrivePublicLink: (fileId: string | null) => ({ data: fileId ? { linkable: state.linkable } : undefined }),
     useShareDriveItem: () => change(state.share),
@@ -154,13 +155,15 @@ describe('what the share dialog shares', () => {
     expect(state.asked.at(-1)).toEqual({ kind: 'file', id: 'fil_3' });
   });
 
-  it('says so while it loads and when that fails', () => {
+  it('says so while it loads and when that fails', async () => {
     Object.assign(state, { sharing: undefined, isLoading: true });
     const { rerender } = open();
     expect(dialog().queryByText(ts.peopleWithAccess)).not.toBeInTheDocument();
     Object.assign(state, { isLoading: false, isError: true });
     rerender(<ShareDialog target={{ ...DOC }} onOpenChange={onOpenChange} />);
-    expect(dialog().getByText(toasts.failedToUpdateAccess)).toBeInTheDocument();
+    expect(dialog().getByText(ts.loadFailed)).toBeInTheDocument();
+    await userEvent.click(button('Try again'));
+    expect(state.refetch).toHaveBeenCalledTimes(1);
   });
 
   it('is closed without a target', () => {

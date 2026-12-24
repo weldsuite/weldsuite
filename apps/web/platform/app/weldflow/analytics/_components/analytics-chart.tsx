@@ -1,4 +1,5 @@
-import type { ReactElement } from 'react';
+import { memo, useEffect, useReducer, useRef, type ReactElement } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Area,
   AreaChart,
@@ -40,6 +41,8 @@ export interface AnalyticsChartViewProps {
   smoothCurve?: boolean;
   fillArea?: boolean;
   showDataLabels?: boolean;
+  /** Off while the chart is being resized: it would replay its animation at every size. */
+  animated?: boolean;
   /** Sizing of the chart container. */
   className?: string;
 }
@@ -52,10 +55,11 @@ function pieLabel(props: PieLabelRenderProps): string {
 interface ChartParts {
   props: AnalyticsChartViewProps;
   type: string;
+  isAnimationActive: 'auto' | false;
   formatValue: (value: unknown) => string;
 }
 
-function AreaVariant({ props, formatValue }: Readonly<ChartParts>) {
+function areaChart({ props, formatValue, isAnimationActive }: Readonly<ChartParts>) {
   const { points, color, smoothCurve = true, fillArea = true, showDataLabels = false } = props;
   return (
     <AreaChart data={points} margin={{ left: 12, right: 12 }}>
@@ -71,12 +75,13 @@ function AreaVariant({ props, formatValue }: Readonly<ChartParts>) {
         fill={fillArea ? color : 'transparent'}
         fillOpacity={fillArea ? 0.2 : 0}
         dot={showDataLabels}
+        isAnimationActive={isAnimationActive}
       />
     </AreaChart>
   );
 }
 
-function PieVariant({ props, type, formatValue }: Readonly<ChartParts>) {
+function pieChart({ props, type, formatValue, isAnimationActive }: Readonly<ChartParts>) {
   const { points, showLegend = false, showDataLabels = false } = props;
   return (
     <PieChart>
@@ -84,9 +89,10 @@ function PieVariant({ props, type, formatValue }: Readonly<ChartParts>) {
         data={points}
         dataKey="value"
         nameKey="label"
-        innerRadius={type.includes('donut') ? 50 : 0}
-        outerRadius={90}
+        innerRadius={type.includes('donut') ? '36%' : 0}
+        outerRadius="64%"
         label={showDataLabels ? pieLabel : false}
+        isAnimationActive={isAnimationActive}
       >
         {points.map((point, index) => (
           <Cell key={point.label} fill={point.fill || PALETTE[index % PALETTE.length]} />
@@ -98,19 +104,19 @@ function PieVariant({ props, type, formatValue }: Readonly<ChartParts>) {
   );
 }
 
-function RadarVariant({ props, formatValue }: Readonly<ChartParts>) {
+function radarChart({ props, formatValue, isAnimationActive }: Readonly<ChartParts>) {
   const { points, color } = props;
   return (
     <RadarChart data={points}>
       <PolarGrid />
       <PolarAngleAxis dataKey="label" tick={{ fontSize: 12 }} />
       <Tooltip formatter={formatValue} />
-      <Radar dataKey="value" stroke={color} fill={color} fillOpacity={0.3} />
+      <Radar dataKey="value" stroke={color} fill={color} fillOpacity={0.3} isAnimationActive={isAnimationActive} />
     </RadarChart>
   );
 }
 
-function RadialVariant({ props, formatValue }: Readonly<ChartParts>) {
+function radialChart({ props, formatValue, isAnimationActive }: Readonly<ChartParts>) {
   const { points, showLegend = false, showDataLabels = false } = props;
   return (
     <RadialBarChart
@@ -119,14 +125,19 @@ function RadialVariant({ props, formatValue }: Readonly<ChartParts>) {
       innerRadius="20%"
       outerRadius="90%"
     >
-      <RadialBar dataKey="value" background label={showDataLabels ? { position: 'insideStart', fill: '#fff' } : false} />
+      <RadialBar
+        dataKey="value"
+        background
+        label={showDataLabels ? { position: 'insideStart', fill: '#fff' } : false}
+        isAnimationActive={isAnimationActive}
+      />
       <Tooltip formatter={formatValue} />
       {showLegend && <Legend />}
     </RadialBarChart>
   );
 }
 
-function BarVariant({ props, type, formatValue }: Readonly<ChartParts>) {
+function barChart({ props, type, formatValue, isAnimationActive }: Readonly<ChartParts>) {
   const { points, color } = props;
   const horizontalBars = type.includes('mixed');
   return (
@@ -145,40 +156,62 @@ function BarVariant({ props, type, formatValue }: Readonly<ChartParts>) {
         </>
       )}
       <Tooltip formatter={formatValue} />
-      <Bar dataKey="value" fill={color} radius={4} />
+      <Bar dataKey="value" fill={color} radius={4} isAnimationActive={isAnimationActive} />
     </BarChart>
   );
 }
 
-/** The chart variant a builder chart type id selects (bar is the fallback). */
+/**
+ * The chart's box. recharts draws a new size a frame or more after the box got
+ * it, so the chart would shake while it is resized. This draws it in that frame.
+ */
+function ChartBox({ className, children }: Readonly<{ className: string; children: ReactElement }>) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [, redraw] = useReducer((count: number) => count + 1, 0);
+  useEffect(() => {
+    if (!ref.current) return;
+    // Observers run in the order they were made: recharts' own one just set the new size, and this renders it.
+    const observer = new ResizeObserver(() => flushSync(redraw));
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  // ChartContainer gives the grid, axis text, radial ring tracks and hover cursor the
+  // theme's border and muted colours instead of recharts' light-grey defaults.
+  return (
+    <ChartContainer ref={ref} config={CHART_CONFIG} className={`aspect-auto ${className}`}>
+      {children}
+    </ChartContainer>
+  );
+}
+
+/**
+ * The chart a builder chart type id selects (bar is the fallback). The recharts element itself, not a
+ * component around it: ChartContainer has a recharts of its own, which gives the size to its child as props.
+ */
 function chartFor(parts: ChartParts): ReactElement {
   const { type } = parts;
-  if (type.startsWith('area')) return <AreaVariant {...parts} />;
-  if (type.startsWith('pie')) return <PieVariant {...parts} />;
-  if (type.startsWith('radar')) return <RadarVariant {...parts} />;
-  if (type.startsWith('radial')) return <RadialVariant {...parts} />;
-  return <BarVariant {...parts} />;
+  if (type.startsWith('area')) return areaChart(parts);
+  if (type.startsWith('pie')) return pieChart(parts);
+  if (type.startsWith('radar')) return radarChart(parts);
+  if (type.startsWith('radial')) return radialChart(parts);
+  return barChart(parts);
 }
 
 /**
  * The one place that turns chart data into a recharts chart. The builder preview, the
  * workspace report page and the project report page all render through it, so a chart
- * looks the same in the builder as on the report it is saved to.
+ * looks the same in the builder as on the report it is saved to. Drawing one takes a
+ * while, so it only happens for a change to the chart itself.
  */
-export function AnalyticsChartView(props: Readonly<AnalyticsChartViewProps>) {
-  const { chartType, metric, className = 'h-72 w-full' } = props;
+export const AnalyticsChartView = memo(function AnalyticsChartView(props: Readonly<AnalyticsChartViewProps>) {
+  const { chartType, metric, animated = true, className = 'h-72 w-full' } = props;
   const unit = metricUnit(metric);
   const chart = chartFor({
     props,
     type: chartType.toLowerCase(),
     formatValue: (value: unknown) => formatMetricValue(value, unit),
+    isAnimationActive: animated && 'auto',
   });
 
-  // ChartContainer gives the grid, axis text, radial ring tracks and hover cursor the
-  // theme's border and muted colours instead of recharts' light-grey defaults.
-  return (
-    <ChartContainer config={CHART_CONFIG} className={`aspect-auto ${className}`}>
-      {chart}
-    </ChartContainer>
-  );
-}
+  return <ChartBox className={className}>{chart}</ChartBox>;
+});

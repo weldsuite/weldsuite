@@ -96,6 +96,9 @@ export function useFileUpload(options: UseFileUploadOptions = {}): UseFileUpload
       setIsUploading(true);
       setProgress(0);
       setCurrentFileName(file.name);
+      // The browser knows no type for some files (`.sketch`, `.heic`, no extension at all) and says '',
+      // which the server refuses. The upload itself must send the type it was announced with.
+      const contentType = file.type || 'application/octet-stream';
 
       try {
         // Validate file type if restrictions specified
@@ -120,7 +123,7 @@ export function useFileUpload(options: UseFileUploadOptions = {}): UseFileUpload
         const start = async (resumable: boolean) => {
           const started = await storage.generateUploadUrl({
             fileName: file.name,
-            contentType: file.type || 'application/octet-stream',
+            contentType,
             fileSize: file.size,
             folder,
             entityType,
@@ -143,7 +146,7 @@ export function useFileUpload(options: UseFileUploadOptions = {}): UseFileUpload
           call.onSent?.(share);
         };
         const sendWhole = async (started: GenerateUploadUrlResponse) => {
-          const etag = await uploadToPresignedUrl(started.uploadUrl, file, sending, call.signal);
+          const etag = await uploadToPresignedUrl(started.uploadUrl, file, contentType, sending, call.signal);
           setProgress(90);
           onProgress?.(90, file.name);
           return storage.confirmUpload({ uploadToken: started.uploadToken, fileKey: started.fileKey, etag });
@@ -301,6 +304,7 @@ function uploadResumable(
 async function uploadToPresignedUrl(
   url: string,
   file: File,
+  contentType: string,
   onProgress?: (share: number) => void,
   signal?: AbortSignal
 ): Promise<string | undefined> {
@@ -334,7 +338,7 @@ async function uploadToPresignedUrl(
     signal?.throwIfAborted();
     signal?.addEventListener('abort', () => xhr.abort(), { once: true });
     xhr.open('PUT', url);
-    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    xhr.setRequestHeader('Content-Type', contentType);
     xhr.send(file);
   });
 }

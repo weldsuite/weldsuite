@@ -9,9 +9,9 @@
  * credential, the access token the password gives the second one.
  */
 
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useParams } from '@tanstack/react-router';
-import { Download, ExternalLink, FileText, Link2Off, Lock } from 'lucide-react';
+import { Download, ExternalLink, FileArchive, FileAudio, FileImage, FileText, FileVideo, Link2Off, Lock, type LucideIcon } from 'lucide-react';
 import { DrivePublicLinkError } from '@weldsuite/core-api-client/domains/drive-public-links';
 import type { DrivePublicFile } from '@weldsuite/core-api-client/schemas/drive-links';
 import { Button } from '@weldsuite/ui/components/button';
@@ -40,6 +40,19 @@ export function previewKind(file: Pick<DrivePublicFile, 'mimeType' | 'fileType'>
   if (mime.startsWith('video/')) return 'video';
   if (mime.startsWith('audio/')) return 'audio';
   return null;
+}
+
+const KIND_ICONS: Record<NonNullable<PreviewKind>, LucideIcon> = {
+  image: FileImage,
+  pdf: FileText,
+  video: FileVideo,
+  audio: FileAudio,
+};
+
+function fileIcon(file: DrivePublicFile): LucideIcon {
+  const kind = previewKind(file);
+  if (kind) return KIND_ICONS[kind];
+  return file.fileType === 'archive' ? FileArchive : FileText;
 }
 
 /** The access token lasts for the tab, so a reload does not ask for the password again. */
@@ -76,6 +89,12 @@ function PasswordForm({ token, onUnlocked }: Readonly<{ token: string; onUnlocke
   const unlock = useUnlockDrivePublicLink(token);
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // The field is disabled while the password is checked, which takes the focus away: give it back for the next try.
+  useEffect(() => {
+    if (error && !unlock.isPending) inputRef.current?.focus();
+  }, [error, unlock.isPending]);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -104,6 +123,7 @@ function PasswordForm({ token, onUnlocked }: Readonly<{ token: string; onUnlocke
         <div className="space-y-1.5">
           <Label htmlFor="drive-link-password">{tp.passwordLabel}</Label>
           <PasswordInput
+            ref={inputRef}
             id="drive-link-password"
             name="password"
             autoComplete="current-password"
@@ -134,9 +154,15 @@ function PasswordForm({ token, onUnlocked }: Readonly<{ token: string; onUnlocke
 function Preview({ kind, file, src, allowDownload }: Readonly<{ kind: PreviewKind; file: DrivePublicFile; src: string; allowDownload: boolean }>) {
   const { t } = useI18n();
   const tp = t.welddrive.publicPage;
-  switch (kind) {
+  const Icon = fileIcon(file);
+  // The type says "image" or "video", but this browser can't show it (a HEIC photo, a MOV film).
+  const [unplayable, setUnplayable] = useState(false);
+  const onError = () => setUnplayable(true);
+  switch (unplayable ? null : kind) {
     case 'image':
-      return <img src={src} alt={file.name} referrerPolicy="no-referrer" className="max-h-full max-w-full rounded-lg object-contain shadow-sm" />;
+      return (
+        <img src={src} alt={file.name} referrerPolicy="no-referrer" onError={onError} className="max-h-full max-w-full rounded-lg object-contain shadow-sm" />
+      );
     case 'pdf':
       return (
         <iframe
@@ -148,19 +174,19 @@ function Preview({ kind, file, src, allowDownload }: Readonly<{ kind: PreviewKin
       );
     case 'video':
       return (
-        <video src={src} controls controlsList={allowDownload ? undefined : 'nodownload'} className="max-h-full max-w-full rounded-lg shadow-sm" />
+        <video src={src} controls onError={onError} controlsList={allowDownload ? undefined : 'nodownload'} className="max-h-full max-w-full rounded-lg shadow-sm" />
       );
     case 'audio':
       return (
         <div className="flex w-full max-w-md flex-col items-center gap-4">
-          <FileText className="size-12 text-muted-foreground" aria-hidden />
-          <audio src={src} controls controlsList={allowDownload ? undefined : 'nodownload'} className="w-full" />
+          <Icon className="size-12 text-muted-foreground" aria-hidden />
+          <audio src={src} controls onError={onError} controlsList={allowDownload ? undefined : 'nodownload'} className="w-full" />
         </div>
       );
     default:
       return (
         <EmptyState
-          icon={FileText}
+          icon={Icon}
           title={tp.noPreviewTitle}
           description={allowDownload ? tp.noPreviewDownload : tp.noPreviewNoDownload}
         />
@@ -180,6 +206,7 @@ function FileView({ token, access, file, allowDownload, expiresAt }: Readonly<{
   const { formatMedium } = useDateLocale();
   const api = useDrivePublicLinkApi();
   const kind = previewKind(file);
+  const Icon = fileIcon(file);
   const details = [file.size != null ? formatFileSize(file.size) : null, expiresAt ? tp.expiresOn.replace('{date}', formatMedium(expiresAt)) : null]
     .filter(Boolean)
     .join(' · ');
@@ -187,7 +214,7 @@ function FileView({ token, access, file, allowDownload, expiresAt }: Readonly<{
   return (
     <div className="flex h-dvh flex-col bg-muted/30">
       <header className="flex items-center gap-3 border-b border-border/60 bg-background px-4 py-3">
-        <FileText className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+        <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-sm font-medium" title={file.name}>
             {file.name}

@@ -7,10 +7,10 @@ import { Progress } from '@weldsuite/ui/components/progress';
 import { useCreateDriveFile } from '@/hooks/queries/use-drive-queries';
 import { useFileUpload } from '@/hooks/use-file-upload';
 import { useAuth } from '@/lib/auth';
-import { formatFileSize } from '@/lib/format-file-size';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { plural } from '@/lib/i18n/plural';
+import { formatFileSize } from './drive-file-card';
 
 function guessFileType(mimeType: string): string {
   if (mimeType.startsWith('image/')) return 'image';
@@ -72,9 +72,16 @@ export function useDriveUpload(
   });
 
   return useCallback(
-    async (files: File[], folderId: string | null = openFolderId) => {
-      if (files.length === 0) return;
+    async (chosen: File[], folderId: string | null = openFolderId) => {
       const texts = t.welddrive.toasts;
+      const files = chosen.filter((file) => file.size <= DRIVE_MAX_FILE_BYTES);
+      for (const file of chosen) {
+        if (files.includes(file)) continue;
+        toast.error(
+          texts.fileTooLarge.replace('{name}', file.name).replace('{size}', formatFileSize(DRIVE_MAX_FILE_BYTES)),
+        );
+      }
+      if (files.length === 0) return;
       const count = (n: number, one: string, other: string) => plural(n, { one, other }, getLocale());
       const cancelling = new AbortController();
       const { signal } = cancelling;
@@ -96,12 +103,6 @@ export function useDriveUpload(
       };
 
       const upload = async (file: File): Promise<boolean> => {
-        if (file.size > DRIVE_MAX_FILE_BYTES) {
-          toast.error(
-            texts.uploadTooLarge.replace('{name}', file.name).replace('{size}', formatFileSize(DRIVE_MAX_FILE_BYTES)),
-          );
-          return false;
-        }
         let percent = 0;
         show(file, percent);
         const result = await uploadFile(file, {

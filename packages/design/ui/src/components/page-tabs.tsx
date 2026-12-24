@@ -67,6 +67,8 @@ function TabInner({
       <span
         className={cn(
           'flex items-center gap-2 text-sm font-medium transition-colors px-2 py-1',
+          // Inside the label: the scrolling row cuts off what sticks out of a tab.
+          'rounded-md group-focus-visible/tab:ring-2 group-focus-visible/tab:ring-inset group-focus-visible/tab:ring-ring',
           isFirst && '-ml-2',
           isActive
             ? 'text-foreground'
@@ -119,7 +121,7 @@ function TabButton({
     return (
       <LinkComponent
         href={tab.href}
-        className="group/tab relative pb-2 flex items-center flex-shrink-0"
+        className="group/tab relative pb-2 flex items-center flex-shrink-0 outline-none"
       >
         <TabInner tab={tab} isActive={isActive} isFirst={isFirst} />
       </LinkComponent>
@@ -131,7 +133,7 @@ function TabButton({
       role="tab"
       aria-selected={isActive}
       onClick={() => onTabChange?.(tab.id)}
-      className="group/tab relative pb-2 flex items-center flex-shrink-0"
+      className="group/tab relative pb-2 flex items-center flex-shrink-0 outline-none"
     >
       <TabInner tab={tab} isActive={isActive} isFirst={isFirst} />
     </button>
