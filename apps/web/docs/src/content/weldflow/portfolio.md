@@ -83,7 +83,16 @@ Click **Analytics** in the WeldFlow sidebar to build reports with charts about y
 6. Under **Time & Grouping**, choose the **Period**, how to **Group By** and the **Calculation** (total, average, count, maximum or minimum).
 7. Set the colors and options, check the **Preview** and click **Add Chart**.
 
-Click **Edit** on a report to drag charts into another order and resize them, then click **Save Layout**.
+### Arrange the charts
+
+1. Open the report and click **Edit Layout**.
+2. Drag a chart by its title to another place. Charts always line up in rows, side by side.
+3. Drag one of a chart's bottom corners to make it wider, narrower, taller or shorter. It snaps to a few set sizes.
+4. Click **Save Layout**, or **Cancel** to go back to how it was.
+
+You can also use the menu with the three dots on a chart. It moves and resizes the chart without dragging, and has **Duplicate Chart** and **Delete Chart**. Those two are saved right away.
+
+Only the report's owner or an admin can change it.
 
 In an agile project, the project's **Analytics** tab also has **Sprints**, with velocity and burndown. See [Sprints, backlog and epics](/weldflow/agile#sprint-reports).
 
