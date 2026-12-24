@@ -13004,6 +13004,7 @@ dependencies = [
  "weldsuite-adapters-oss",
  "weldsuite-ai",
  "weldsuite-catalogs",
+ "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",
