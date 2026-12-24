@@ -22,7 +22,7 @@ import { ComposeSurface } from '@/app/weldmail/components/compose-surface';
 import type { ComposeAiOptions } from '@/app/weldmail/components/compose-ai-island';
 import {
   MAX_EMAIL_SIZE_BYTES,
-  MailAttachmentUploadError,
+  mailUploadFailureText,
   emailSizeExceedsLimit,
   uploadMailAttachments,
   type MailAttachmentRef,
@@ -356,8 +356,7 @@ function useComposeSend({
       const client = await resolveClient();
       return await uploadMailAttachments(client, accountId, form.attachedFiles);
     } catch (err) {
-      const filename = err instanceof MailAttachmentUploadError ? err.filename : 'file';
-      toast.error(cp.failedToUpload.replace('{filename}', filename));
+      toast.error(mailUploadFailureText(err, cp.failedToUpload));
       return null;
     }
   };

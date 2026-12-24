@@ -2047,6 +2047,7 @@
     "This workspace is suspended",
     "This workspace scans as many repositories as it may",
     "This workspace's member limit prevents adding this guest. Upgrade your plan or remove a member or pending invitation, then try again.",
+    "This workspace's storage is full. Delete files or mail for good, or choose a plan with more storage, to upload again.",
     "Thread for message",
     "Thread parent message not found in this channel",
     "Threads are disabled in this channel",

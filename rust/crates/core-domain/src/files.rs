@@ -18,7 +18,7 @@ use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::tenant::{
-    board_versions, doc_versions, docs, document_versions, files as files_table,
+    board_versions, doc_versions, docs, document_versions, files as files_table, pending_uploads,
     presentation_publications, presentation_shows, presentation_versions, presentations,
     sheet_versions, sheets, whiteboards,
 };
@@ -934,6 +934,14 @@ pub async fn purge_file(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
         .filter(files_table::Column::Id.eq(id))
         .exec(&db)
         .await?;
+    // A file deleted right after its upload gives its room back at once
+    // (`storage_quota`).
+    if let Some(key) = storage_key(&existing) {
+        pending_uploads::Entity::delete_many()
+            .filter(pending_uploads::Column::FileKey.eq(key))
+            .exec(&db)
+            .await?;
+    }
     Ok(Some(existing))
 }
 

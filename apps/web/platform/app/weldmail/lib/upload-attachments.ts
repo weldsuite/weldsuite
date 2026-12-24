@@ -6,6 +6,8 @@
  * reply/forward box so the three surfaces stay in lockstep.
  */
 
+import { storageFullMessage } from '@/lib/storage/storage-full';
+
 export const MAX_EMAIL_SIZE_BYTES = 5 * 1024 * 1024;
 
 export interface MailAttachmentRef {
@@ -20,10 +22,19 @@ export type MailUploadClient = {
 };
 
 export class MailAttachmentUploadError extends Error {
-  constructor(public readonly filename: string) {
-    super(`Failed to upload ${filename}`);
+  constructor(
+    public readonly filename: string,
+    cause?: unknown,
+  ) {
+    super(`Failed to upload ${filename}`, { cause });
     this.name = 'MailAttachmentUploadError';
   }
+}
+
+/** What to tell the user about a failed upload; `failed` is the text with `{filename}` for any reason but full storage. */
+export function mailUploadFailureText(error: unknown, failed: string): string {
+  if (!(error instanceof MailAttachmentUploadError)) return failed.replace('{filename}', 'file');
+  return storageFullMessage(error.cause) ?? failed.replace('{filename}', error.filename);
 }
 
 export function emailSizeExceedsLimit(body: string, htmlBody: string, files: File[]): boolean {
@@ -70,8 +81,8 @@ export async function uploadMailAttachments(
           size: file.size,
           fileKey: genResp.fileKey,
         };
-      } catch {
-        throw new MailAttachmentUploadError(file.name);
+      } catch (error) {
+        throw new MailAttachmentUploadError(file.name, error);
       }
     }),
   );

@@ -103,6 +103,7 @@ export function useDriveUpload(
           return false;
         }
         let percent = 0;
+        let storageFull: string | undefined;
         show(file, percent);
         const result = await uploadFile(file, {
           signal,
@@ -112,9 +113,17 @@ export function useDriveUpload(
             percent = next;
             show(file, percent);
           },
+          onStorageFull: (message) => {
+            storageFull = message;
+          },
           onWaiting: (waiting) => show(file, percent, waiting ? texts.uploadWaiting : undefined),
         });
         if (signal.aborted) return false;
+        if (storageFull) {
+          // One notice, however many files don't fit.
+          toast.error(storageFull, { id: 'storage-full' });
+          return false;
+        }
         if (!result) {
           const text = canResume(file) ? texts.uploadInterrupted : texts.uploadFailed;
           toast.error(text.replace('{name}', file.name));

@@ -465,7 +465,11 @@ impl MeterPlan {
 
 /// The seats a workspace's per-seat allowances pool over, as
 /// `GET /api/billing/limits` counts them.
-async fn workspace_seats(master: &PgPool, workspace_id: &str, paid: bool) -> Result<i64, DbErr> {
+pub(crate) async fn workspace_seats(
+    master: &PgPool,
+    workspace_id: &str,
+    paid: bool,
+) -> Result<i64, DbErr> {
     let db = orm(master);
     if !paid {
         return Ok(pooled_seats(

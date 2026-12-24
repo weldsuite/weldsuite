@@ -86,6 +86,11 @@ describe('planLimitsSchema', () => {
 });
 
 describe('planAllowancesSchema', () => {
+  it("takes a trial's storage as a whole number of GB", () => {
+    expect(planLimitsSchema.safeParse({ fileStorageGbPerSeat: 250, trialFileStorageGb: 50 }).success).toBe(true);
+    expect(planLimitsSchema.safeParse({ trialFileStorageGb: null }).success).toBe(false);
+  });
+
   it('accepts what GET /api/billing/limits answers', () => {
     const answer = {
       seats: 3,

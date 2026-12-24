@@ -113,6 +113,11 @@ export const planLimitsSchema = z.object({
   /** The storefront transaction fee in hundredths of a percent (ADR COM-015). */
   storefrontFeeBasisPoints: z.number().int().min(0).max(10_000).optional(),
   fileStorageGbPerSeat: limit.optional(),
+  /**
+   * The most storage the whole workspace gets until the plan's first payment.
+   * Left out, a trial has the plan's full storage.
+   */
+  trialFileStorageGb: z.number().int().min(0).optional(),
   analytics: planAnalyticsLimitsSchema.strict().optional(),
   /**
    * The apps the plan includes (`weldcrm`, `weldmail`, …). Left out, the plan

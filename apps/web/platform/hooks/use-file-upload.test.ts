@@ -25,6 +25,18 @@ describe('uploadErrorMessage', () => {
   });
 });
 
+describe('useFileUpload', () => {
+  it('says when the storage of the workspace is full', async () => {
+    const full = { error: { code: 'STORAGE_FULL', message: 'The storage is full' } };
+    storage.generateUploadUrl.mockRejectedValueOnce(new ApiError('The storage is full', 402, full));
+    const { result } = renderHook(() => useFileUpload());
+    const onStorageFull = vi.fn();
+    const uploaded = await act(() => result.current.uploadFile(new File(['x'], 'a.txt'), { onStorageFull }));
+    expect(uploaded).toBeNull();
+    expect(onStorageFull).toHaveBeenCalledExactlyOnceWith('The storage is full');
+  });
+});
+
 describe('useFileUpload with resumeScope', () => {
   const MIB = 1024 * 1024;
   const confirmed = {

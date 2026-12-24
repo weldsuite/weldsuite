@@ -23,6 +23,7 @@ use weldsuite_catalogs::entity_events::{
 };
 use weldsuite_chat_domain::send::live_message_channel;
 use weldsuite_chat_domain::{can_access_channel, can_access_message, is_channel_moderator};
+use weldsuite_core_domain::storage_quota::{NewUpload, StorageContext, reserve};
 use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Presence, js_date_iso};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
@@ -948,6 +949,26 @@ async fn upload(State(state): State<ChatState>, caller: Caller, request: Request
             kind.clone()
         };
         let size = bytes.len();
+        if let Some(master) = caller.master() {
+            let cache = caller.cache(&state);
+            let storage = StorageContext {
+                master,
+                tenant: &caller.db,
+                cache: cache.as_ref(),
+                workspace_id: &caller.workspace_id,
+            };
+            let upload = NewUpload {
+                key: &key,
+                file_name: &name,
+                content_type: &mime,
+                user_id: &caller.user_id,
+                bytes: u64::try_from(size).unwrap_or(u64::MAX),
+                valid_for: Duration::from_mins(10),
+            };
+            reserve(storage, upload)
+                .await
+                .map_err(|full| ChatError::api(full.error()))?;
+        }
         store
             .put_boxed(&key, bytes, &PutOptions::content_type(mime.clone()))
             .await

@@ -2425,6 +2425,7 @@
   "This workspace scans as many repositories as it may": "Este espacio de trabajo ya analiza el máximo de repositorios permitido",
   "This workspace's member limit prevents adding this guest. Upgrade your plan or remove a member or pending invitation, then try again.": "El límite de miembros de este espacio de trabajo impide añadir a este invitado. Mejora tu plan o quita a un miembro o una invitación pendiente, y vuelve a intentarlo.",
   "This workspace's plan does not include {0}.": "El plan de este espacio de trabajo no incluye {0}.",
+  "This workspace's storage is full. Delete files or mail for good, or choose a plan with more storage, to upload again.": "El almacenamiento de este espacio de trabajo está lleno. Elimina definitivamente archivos o correos, o elige un plan con más almacenamiento, para volver a subir archivos.",
   "This zone is not managed by {0}.": "{0} no gestiona esta zona.",
   "Thread": "Hilo",
   "Thread for message": "Hilo del mensaje",

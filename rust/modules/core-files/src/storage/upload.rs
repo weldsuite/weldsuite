@@ -31,6 +31,10 @@ const MAX_FOLDER_SEGMENTS: usize = 3;
 pub(crate) const UPLOAD_TOKEN_PREFIX: &str = "upload:";
 pub(crate) const UPLOAD_TOKEN_TTL: Duration = Duration::from_secs(600);
 
+/// How long a single PUT keeps its room in the workspace's storage: its token
+/// lives [`UPLOAD_TOKEN_TTL`], and as long again once the bytes are in.
+pub(crate) const UPLOAD_RESERVED_FOR: Duration = Duration::from_mins(20);
+
 /// Fixed-key public images: always the public bucket, whatever `isPublic`
 /// says.
 const ALWAYS_PUBLIC_ENTITY_TYPES: [&str; 3] =
@@ -352,6 +356,10 @@ pub(crate) struct PendingUpload {
     /// Uploaded in pieces: only on such a token.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) multipart: Option<super::resumable::Pieces>,
+    /// The room it took of the workspace's storage (`storage_quota`), when
+    /// the plan limits that.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) reservation: Option<String>,
 }
 
 impl PendingUpload {

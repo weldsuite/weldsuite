@@ -78,7 +78,7 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import { IsolatedHtmlContent } from './isolated-html-content';
 import {
   MAX_EMAIL_SIZE_BYTES,
-  MailAttachmentUploadError,
+  mailUploadFailureText,
   emailSizeExceedsLimit,
   uploadMailAttachments,
 } from '@/app/weldmail/lib/upload-attachments';
@@ -1613,8 +1613,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       const client = await getClient();
       return await uploadMailAttachments(client, accountId, attachedFiles);
     } catch (err) {
-      const filename = err instanceof MailAttachmentUploadError ? err.filename : 'file';
-      toast.error(t.mail.composePage.failedToUpload.replace('{filename}', filename));
+      toast.error(mailUploadFailureText(err, t.mail.composePage.failedToUpload));
       return null;
     }
   };

@@ -86,6 +86,18 @@ describe('useDriveUpload', () => {
     expect(await screen.findByText(/Upload the same file again within 7 days/)).toBeInTheDocument();
   });
 
+  it('says once that the storage is full, whatever number of files', async () => {
+    upload.uploadFile.mockImplementation(async (_file: File, call: UploadCallOptions) => {
+      call.onStorageFull?.('The storage is full');
+      return null;
+    });
+    const uploadFiles = setup();
+    await act(() => uploadFiles([film(), film()]));
+    expect(await screen.findAllByText('The storage is full')).toHaveLength(1);
+    expect(screen.queryByText(/Failed to upload/)).not.toBeInTheDocument();
+    expect(upload.createFile).not.toHaveBeenCalled();
+  });
+
   it('refuses a file over the limit before sending it', async () => {
     const huge = film();
     Object.defineProperty(huge, 'size', { value: DRIVE_MAX_FILE_BYTES + 1 });

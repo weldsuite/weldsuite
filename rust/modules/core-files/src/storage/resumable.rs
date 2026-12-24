@@ -29,6 +29,7 @@ use http::header::CONTENT_LENGTH;
 use http::{HeaderMap, StatusCode};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use weldsuite_core_domain::storage_quota;
 use weldsuite_kit::ApiError;
 use weldsuite_ports::{
     ByteStream, DynCache, DynFileStore, FileStores, MultipartStore, PartUpload, PortError,
@@ -363,6 +364,11 @@ pub(super) async fn cancel(
             .await
     {
         return failed(&error, "dropping an upload");
+    }
+    if opened.pending.uploaded != Some(true)
+        && let Some(reservation) = &opened.pending.reservation
+    {
+        storage_quota::release(Some(&opened.cache), reservation).await;
     }
     let forgotten = opened
         .cache

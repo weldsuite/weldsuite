@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { ApiError } from '@weldsuite/api-client/client';
 import {
   emailSizeExceedsLimit,
   MAX_EMAIL_SIZE_BYTES,
   MailAttachmentUploadError,
+  mailUploadFailureText,
   uploadMailAttachments,
 } from './upload-attachments';
 
@@ -75,5 +77,18 @@ describe('uploadMailAttachments', () => {
       }),
     );
     expect(MailAttachmentUploadError).toBeDefined();
+  });
+
+  it('tells a full storage from any other failure', async () => {
+    const failure = async (reason: unknown) => {
+      const client = { post: vi.fn().mockRejectedValue(reason) };
+      const file = new File(['x'], 'broken.pdf', { type: 'application/pdf' });
+      const error = await uploadMailAttachments(client, 'acc_1', [file]).catch((e: unknown) => e);
+      return mailUploadFailureText(error, 'Failed to upload {filename}');
+    };
+    const full = { error: { code: 'STORAGE_FULL', message: 'The storage is full' } };
+    expect(await failure(new ApiError('The storage is full', 402, full))).toBe('The storage is full');
+    expect(await failure(new ApiError('No credits', 402, { error: { code: 'OTHER' } }))).toBe('Failed to upload broken.pdf');
+    expect(await failure(new Error('nope'))).toBe('Failed to upload broken.pdf');
   });
 });
