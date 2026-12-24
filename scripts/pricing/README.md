@@ -40,6 +40,10 @@ workspace's exceptions are its approved rows in `workspace_app_access`.
    the old values. It stops and changes nothing when a plan isn't as
    expected. It puts Business+ on sale when it commits.
 
+4. **Run `2026-12-eu-remove-branding.sql`** (commands in its header): Business+
+   and Enterprise may remove WeldSuite's branding from the helpdesk widget and
+   from forms.
+
 **Rollback.** Take the lists away and Business+ off sale; every workspace has
 every app again within 15 seconds, nothing was uninstalled. A workspace that
 bought Business+ keeps it. Put `max_users` of Business back by hand from the
