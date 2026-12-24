@@ -11,9 +11,11 @@
 //! seat or at one price, with or without VAT, to companies or private people.
 //! And the meter engine ([`meters`]), which counts every monthly allowance a
 //! plan grants in master and decides each use. And how long trash is kept
-//! ([`retention`]) and WeldDrive's timed purge ([`drive_trash`]).
+//! ([`retention`]) and WeldDrive's timed purge ([`drive_trash`]). And what the
+//! audit log may say about private Drive items ([`audit_privacy`]).
 
 pub mod api_rate_limit;
+pub mod audit_privacy;
 pub mod credits;
 pub mod custom_field_query;
 pub mod custom_field_values;
