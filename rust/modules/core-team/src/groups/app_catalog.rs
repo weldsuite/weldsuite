@@ -39,6 +39,7 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::{StoreApp, app_store, store_app};
+use weldsuite_core_domain::plan_limits::FREE_SLUGS;
 use weldsuite_db::{PgPool, includes_app, orm, plan_stated_apps, utc_now, workspace_plan_apps};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::validation::Format;
@@ -174,7 +175,7 @@ impl PlanOffer {
             ])
             .filter(plans::Column::IsActive.eq(true))
             .filter(plans::Column::DeletedAt.is_null())
-            .filter(plans::Column::Slug.ne("free"))
+            .filter(plans::Column::Slug.is_not_in(FREE_SLUGS))
             .order_by_asc(plans::Column::SortOrder)
             .into_tuple()
             .all(&orm(master))

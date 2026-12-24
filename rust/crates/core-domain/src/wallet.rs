@@ -613,7 +613,8 @@ pub async fn grant_unpaid_month(
             return Ok(Renewed::default());
         }
         let (start, end) = calendar_month(now);
-        let seats = pooled_seats(false, 0, active_members(&conn, workspace_id).await?);
+        let members = active_members(&conn, workspace_id).await?;
+        let seats = pooled_seats(false, 0, plan.pooled_members(members));
         let tokens = allowances.included_tokens_per_seat.max(0) * seats;
         let month = iso_timestamp(start);
         let renewed = renew_plan_tokens(

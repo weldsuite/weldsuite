@@ -40,6 +40,8 @@ pub(crate) struct Workspace {
     pub(crate) scheduled_deletion_at: Option<String>,
     pub(crate) comp_granted_at: Option<String>,
     pub(crate) comp_ends_at: Option<String>,
+    /// `personal` for private people; `None` for work.
+    pub(crate) audience: Option<String>,
 }
 
 /// Those columns as stored.
@@ -62,6 +64,7 @@ struct Row {
     scheduled_deletion_at: Option<PrimitiveDateTime>,
     comp_granted_at: Option<PrimitiveDateTime>,
     comp_ends_at: Option<PrimitiveDateTime>,
+    audience: Option<String>,
 }
 
 impl From<Row> for Workspace {
@@ -84,6 +87,7 @@ impl From<Row> for Workspace {
             scheduled_deletion_at: row.scheduled_deletion_at.map(iso_text),
             comp_granted_at: row.comp_granted_at.map(iso_text),
             comp_ends_at: row.comp_ends_at.map(iso_text),
+            audience: row.audience,
         }
     }
 }
@@ -109,8 +113,12 @@ fn select() -> sea_orm::Select<workspaces::Entity> {
         W::ScheduledDeletionAt,
         W::CompGrantedAt,
         W::CompEndsAt,
+        W::Audience,
     ])
 }
+
+/// `workspaces.audience` of private people's workspaces.
+pub(crate) const PERSONAL_AUDIENCE: &str = "personal";
 
 /// Statuses in which a plan subscription still runs and bills.
 pub(crate) const RUNNING_STATUSES: &[&str] = &["active", "trialing", "past_due"];
@@ -192,6 +200,17 @@ impl Workspace {
             && !self.is_partner()
     }
 
+    /// A private person's workspace, a duo's or a family's.
+    pub(crate) fn is_personal(&self) -> bool {
+        self.audience.as_deref() == Some(PERSONAL_AUDIENCE)
+    }
+
+    /// Whether the workspace is locked and deleted when its plan ends (ADR
+    /// BILL-020). A private person's never is: it moves to their free plan.
+    pub(crate) fn ends_in_deletion(&self) -> bool {
+        self.paid_plan_required && !self.is_personal()
+    }
+
     /// The organization the identity provider knows it by.
     pub(crate) fn organization(&self) -> &str {
         self.clerk_org_id.as_deref().unwrap_or(&self.id)
@@ -224,6 +243,8 @@ impl Workspace {
             "scheduledDeletionAt": self.scheduled_deletion_at,
             // Waiting for its trial, a workspace shows the trial screen, not
             // the lock screen, though its deletion is scheduled already.
+            // `personal` for private people, null for work.
+            "audience": self.audience,
             "isLocked": self.scheduled_deletion_at.is_some() && !self.trial_available(),
             "trialAvailable": self.trial_available(),
             "trialEndsAt": self.period_end.as_ref().filter(|_| self.is_trialing()),

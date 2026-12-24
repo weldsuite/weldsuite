@@ -12,6 +12,7 @@
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder};
 use serde_json::{Value, json};
 use weldsuite_core_domain::plan_catalogue::PlanLimits;
+use weldsuite_core_domain::plan_limits::{FREE_SLUGS, PERSONAL_FREE_SLUG};
 use weldsuite_core_domain::storefront_fee::storefront_fee_mode;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_mollie::Money;
@@ -96,6 +97,22 @@ impl Plan {
         Ok(row.map(Self::from))
     }
 
+    /// The free plan of private people ([`PERSONAL_FREE_SLUG`]), which their
+    /// workspace moves to when its paid plan ends. Read whether or not it is
+    /// on sale: Free can open to new people later than the paid plans do.
+    /// Without that row, the Free plan of workspaces for work.
+    pub(crate) async fn personal_free(master: &PgPool) -> Result<Option<Self>, DbErr> {
+        let row = plans::Entity::find()
+            .filter(plans::Column::Slug.eq(PERSONAL_FREE_SLUG))
+            .filter(plans::Column::DeletedAt.is_null())
+            .one(&orm(master))
+            .await?;
+        match row {
+            Some(row) => Ok(Some(Self::from(row))),
+            None => Self::free(master).await,
+        }
+    }
+
     /// Active plans in ladder order (Free included).
     pub(crate) async fn active(master: &PgPool) -> Result<Vec<Self>, DbErr> {
         let rows = plans::Entity::find()
@@ -108,7 +125,7 @@ impl Plan {
     }
 
     pub(crate) fn is_free(&self) -> bool {
-        self.slug == "free"
+        FREE_SLUGS.contains(&self.slug.as_str())
     }
 
     /// Whether `GET /plans-page` lists this plan to a workspace on
@@ -323,6 +340,17 @@ mod tests {
         let business = plan("business", "25.00", "0", "EUR");
         assert!(business.offered_to(Some("plan_free")));
         assert!(business.offered_to(None));
+    }
+
+    #[test]
+    fn the_free_plan_of_private_people_is_free_too() {
+        let free = plan("personal-free", "0", "0", "EUR");
+        assert!(free.is_free());
+        assert!(!free.on_request(), "not \"price on request\"");
+        assert_eq!(free.unit_amount(Cycle::Monthly), None);
+        assert!(free.offered_to(Some("plan_personal-free")));
+        assert!(!free.offered_to(None));
+        assert!(!plan("personal", "10.00", "100.00", "EUR").is_free());
     }
 
     #[test]

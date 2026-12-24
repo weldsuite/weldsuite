@@ -34,6 +34,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_catalogs::permission_keys::{ACCOUNTS_CREATE, ACCOUNTS_DELETE, ACCOUNTS_READ};
+use weldsuite_core_domain::plan_limits::FREE_SLUGS;
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Issues, Presence};
 use weldsuite_kit::{ApiError, Created, Data, generate_id};
@@ -218,7 +219,10 @@ async fn limits(master: &PgPool, org: &str) -> (bool, Option<i64>) {
     let defaults = (true, Some(DEFAULT_MAX_ADDRESSES));
     match row {
         Ok(Some((Some(_), Some(features), is_default, slug))) => {
-            let free = is_default == Some(true) || slug.as_deref() == Some("free");
+            let free = is_default == Some(true)
+                || slug
+                    .as_deref()
+                    .is_some_and(|slug| FREE_SLUGS.contains(&slug));
             let enabled = features["weldMailEnabled"].as_bool().unwrap_or(true);
             let max = features["maxWeldMailAddresses"]
                 .as_i64()

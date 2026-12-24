@@ -20,6 +20,7 @@ const state = vi.hoisted(() => ({
   setActive: vi.fn(),
   provisioned: false,
   requestCountry: { data: null as string | null, isLoading: false },
+  signUpOptions: { data: undefined as { personal: object | null } | undefined, isLoading: false },
 }));
 
 vi.mock('@/lib/auth', () => ({
@@ -37,14 +38,26 @@ vi.mock('@/hooks/use-onboarding', () => ({
   useUserAndOrgInfo: () => ({ data: undefined }),
   useAvailableApps: () => ({ data: [] }),
   useRequestCountry: () => state.requestCountry,
+  useSignUpOptions: () => state.signUpOptions,
 }));
 vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
 vi.mock('./skeletons', () => ({ OnboardingSkeleton: () => <p>Loading</p> }));
 vi.mock('./components/onboarding-wizard', () => ({
-  OnboardingWizard: ({ detectedCountry, defaultRegion }: { detectedCountry: string; defaultRegion: string }) => (
-    <p>
-      Wizard in {detectedCountry} ({defaultRegion})
-    </p>
+  OnboardingWizard: ({
+    detectedCountry,
+    defaultRegion,
+    personalOffer,
+  }: {
+    detectedCountry: string;
+    defaultRegion: string;
+    personalOffer: object | null;
+  }) => (
+    <div>
+      <p>
+        Wizard in {detectedCountry} ({defaultRegion})
+      </p>
+      {personalOffer && <p>For work or for myself</p>}
+    </div>
   ),
 }));
 vi.mock('./components/provisioning-screen', () => ({
@@ -62,6 +75,7 @@ beforeEach(() => {
   state.memberships = [];
   state.provisioned = false;
   state.requestCountry = { data: null, isLoading: false };
+  state.signUpOptions = { data: undefined, isLoading: false };
   // The activation redirects (OIDC) or reloads: never settles in a test.
   state.setActive.mockReset().mockReturnValue(new Promise(() => {}));
 });
@@ -120,5 +134,28 @@ describe('the wizard country picker', () => {
     render(<OnboardingPageClient browserCountry="NL" />);
     expect(screen.getByText('Loading')).toBeInTheDocument();
     expect(screen.queryByText(/Wizard/)).not.toBeInTheDocument();
+  });
+});
+
+describe('signing up for private use', () => {
+  it('is offered once the server says a plan for it is on sale', () => {
+    state.signUpOptions = { data: { personal: { apps: null, defaultApps: null } }, isLoading: false };
+    render(<OnboardingPageClient browserCountry="NL" />);
+    expect(screen.getByText('For work or for myself')).toBeInTheDocument();
+  });
+
+  it("isn't offered when the server says no, or can't say", () => {
+    const { rerender } = render(<OnboardingPageClient browserCountry="NL" />);
+    expect(screen.getByText(/Wizard in/)).toBeInTheDocument();
+    expect(screen.queryByText('For work or for myself')).not.toBeInTheDocument();
+    state.signUpOptions = { data: { personal: null }, isLoading: false };
+    rerender(<OnboardingPageClient browserCountry="NL" />);
+    expect(screen.queryByText('For work or for myself')).not.toBeInTheDocument();
+  });
+
+  it('waits for the answer, so the first question never changes under the person', () => {
+    state.signUpOptions = { data: undefined, isLoading: true };
+    render(<OnboardingPageClient browserCountry="NL" />);
+    expect(screen.getByText('Loading')).toBeInTheDocument();
   });
 });

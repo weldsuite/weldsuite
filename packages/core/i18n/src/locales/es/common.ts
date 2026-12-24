@@ -651,6 +651,14 @@ export const common = {
       nextProfile: 'Personaliza tu perfil cuando quieras.',
       nextTeam: 'Gestiona tu equipo y tu espacio de trabajo desde Configuración.',
     },
+    audienceStep: {
+      title: '¿Para qué vas a usar WeldSuite?',
+      work: 'Para el trabajo',
+      workDescription: 'Para tu empresa, tu equipo o tu propio negocio.',
+      personal: 'Para mí',
+      personalDescription: 'Para ti, para los dos o para tu familia.',
+      continue: 'Continuar',
+    },
     profileStep: {
       title: 'Configura tu perfil',
       profilePictureLabel: 'Foto de perfil',
@@ -677,6 +685,9 @@ export const common = {
       selectSize: 'Seleccionar tamaño',
       referralSourceLabel: '¿Cómo nos encontraste?',
       referralSourcePlaceholder: 'Google, un amigo, redes sociales...',
+      personalNameLabel: 'Nombre del espacio de trabajo',
+      personalNameHint: 'Las personas que invites verán este nombre. Déjalo vacío para usar el tuyo.',
+      referralSourceOptionalLabel: '¿Cómo nos encontraste? (opcional)',
       continue: 'Continuar',
     },
     roleStep: {

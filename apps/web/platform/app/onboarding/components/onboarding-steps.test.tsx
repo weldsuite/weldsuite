@@ -1,5 +1,6 @@
 /**
- * The four-step workspace setup: profile, workspace, role and apps. What the
+ * The workspace setup: profile, workspace, role and apps, after who it is
+ * for where private people can sign up. What the
  * wizard does with the answers is tested in onboarding-wizard.test.tsx.
  */
 
@@ -186,5 +187,101 @@ describe("OnboardingSteps", () => {
     await user.click(screen.getByRole("checkbox", { name: /WeldCRM/ }));
 
     expect(screen.getByRole("button", { name: copy.appsStep.getStarted })).toBeDisabled();
+  });
+
+  describe("where private people can sign up", () => {
+    const personalOffer = { apps: ["weldmail", "weldflow"], defaultApps: ["weldmail"] };
+    const catalogue = [
+      { code: "weldflow", name: "WeldFlow", description: "", category: "", icon: "Kanban", path: "/weldflow" },
+      { code: "weldcrm", name: "WeldCRM", description: "", category: "", icon: "Users", path: "/weldcrm" },
+      { code: "weldmail", name: "WeldMail", description: "", category: "", icon: "Mail", path: "/weldmail" },
+    ];
+    const alex = { firstName: "Alex", lastName: "Morgan", email: "alex@example.com" };
+
+    it("asks first whether it is for work or for yourself", async () => {
+      const user = userEvent.setup();
+      renderSteps({ personalOffer });
+
+      const next = screen.getByRole("button", { name: copy.audienceStep.continue });
+      expect(next).toBeDisabled();
+      expect(screen.getByRole("group", { name: copy.audienceStep.title })).toBeInTheDocument();
+      await user.click(screen.getByRole("radio", { name: copy.audienceStep.work }));
+      expect(screen.getByText("1/5")).toBeInTheDocument();
+      await user.click(next);
+
+      expect(screen.getByRole("heading", { name: copy.profileStep.title })).toHaveFocus();
+      await user.click(screen.getByRole("button", { name: common.actions.back }));
+      expect(screen.getByRole("radio", { name: copy.audienceStep.work })).toBeChecked();
+    });
+
+    it("asks a private person nothing about a company or a role, and offers the apps of their plans", async () => {
+      const user = userEvent.setup();
+      const { onSubmit } = renderSteps({ personalOffer, initialUserInfo: alex, availableApps: catalogue });
+
+      await user.click(screen.getByRole("radio", { name: copy.audienceStep.personal }));
+      await user.click(screen.getByRole("button", { name: copy.audienceStep.continue }));
+      await user.click(screen.getByRole("button", { name: copy.profileStep.continue }));
+
+      expect(screen.getByText("3/4")).toBeInTheDocument();
+      expect(screen.queryByLabelText(copy.workspaceStep.organizationNameLabel)).not.toBeInTheDocument();
+      expect(screen.queryByText(copy.workspaceStep.organizationSizeLabel)).not.toBeInTheDocument();
+      expect(screen.getByLabelText(copy.workspaceStep.personalNameLabel)).toHaveValue("");
+      await user.click(screen.getByRole("button", { name: copy.workspaceStep.continue }));
+
+      expect(screen.queryByRole("checkbox", { name: /WeldCRM/ })).not.toBeInTheDocument();
+      expect(screen.getByRole("checkbox", { name: /WeldMail/ })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /WeldFlow/ })).not.toBeChecked();
+      await user.click(screen.getByRole("button", { name: copy.appsStep.getStarted }));
+
+      const sent = onSubmit.mock.calls[0][0];
+      expect(sent).toMatchObject({ audience: "personal", organizationName: "Alex Morgan", selectedApps: ["weldmail"] });
+      expect(sent).not.toHaveProperty("organizationSize");
+      expect(sent).not.toHaveProperty("role");
+    });
+
+    it("keeps asking a company everything, and says it is for work", async () => {
+      const user = userEvent.setup();
+      const { onSubmit } = renderSteps({
+        personalOffer,
+        initialStep: 1,
+        availableApps: catalogue,
+        initialAnswers: {
+          ...alex,
+          picture: null,
+          productUpdates: true,
+          organizationName: "Acme",
+          country: "NL",
+          organizationSize: "2-10",
+          referralSource: "A friend",
+          role: "sales",
+          selectedApps: ["weldcrm"],
+          audience: "work",
+        },
+      });
+
+      expect(screen.getByLabelText(copy.workspaceStep.organizationNameLabel)).toHaveValue("Acme");
+      await user.click(screen.getByRole("button", { name: copy.workspaceStep.continue }));
+      await user.click(screen.getByRole("button", { name: copy.roleStep.continue }));
+      await user.click(screen.getByRole("button", { name: copy.appsStep.getStarted }));
+
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          audience: "work",
+          organizationSize: "2-10",
+          role: "sales",
+          selectedApps: ["weldcrm"],
+        }),
+      );
+    });
+
+    it("doesn't ask while no plan for private people is on sale", async () => {
+      const user = userEvent.setup();
+      const { onSubmit } = renderSteps({ initialStep: 3, initialUserInfo: alex });
+
+      expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+      expect(screen.getByText("4/4")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: copy.appsStep.getStarted }));
+      expect(onSubmit.mock.calls[0][0]).not.toHaveProperty("audience");
+    });
   });
 });

@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { isAppOffered, offeredModules } from '@/lib/edition';
 import { getAppName } from '@/lib/apps/app-registry';
+import type { OnboardingSignUpOptions } from '@weldsuite/app-api-client/schemas/onboarding';
 
 const onboardingKeys = {
   all: ['onboarding'] as const,
@@ -10,6 +11,7 @@ const onboardingKeys = {
   databaseStatus: () => [...onboardingKeys.all, 'database-status'] as const,
   userInfo: () => [...onboardingKeys.all, 'user-info'] as const,
   country: () => [...onboardingKeys.all, 'country'] as const,
+  signUpOptions: () => [...onboardingKeys.all, 'sign-up-options'] as const,
   availableApps: () => [...onboardingKeys.all, 'available-apps'] as const,
 };
 
@@ -107,6 +109,26 @@ export function useRequestCountry(enabled = true) {
       const client = await getClient();
       const result = await client.get<{ data: { country: string | null } }>('/onboarding/country');
       return result.data.country;
+    },
+    enabled,
+    retry: false,
+    staleTime: Infinity,
+  });
+}
+
+/**
+ * What sign-up offers besides a workspace for work: `personal` is null until
+ * a plan for private people is on sale. Not retried: without an answer the
+ * setup goes on as one for work.
+ */
+export function useSignUpOptions(enabled = true) {
+  const { getClient } = useAppApiClient();
+  return useQuery({
+    queryKey: onboardingKeys.signUpOptions(),
+    queryFn: async () => {
+      const client = await getClient();
+      const result = await client.get<{ data: OnboardingSignUpOptions }>('/onboarding/sign-up-options');
+      return result.data;
     },
     enabled,
     retry: false,

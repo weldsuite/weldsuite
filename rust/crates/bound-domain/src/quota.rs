@@ -75,7 +75,7 @@ pub async fn allowance(master: &PgPool, workspace_id: &str) -> Result<Allowance,
     let seats = pooled_seats(
         plan.paid,
         i64::from(purchased.unwrap_or(0)),
-        i64::try_from(members).unwrap_or(i64::MAX),
+        plan.pooled_members(i64::try_from(members).unwrap_or(i64::MAX)),
     );
     Ok(Allowance {
         monthly: Some(meter.pooled(seats)),
