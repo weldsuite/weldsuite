@@ -183,7 +183,8 @@ async fn trash(
     let refs = refs(workspace_id, tenant);
     // Counted first either way: a deletion doesn't know the sizes.
     let drive = purge_trash(&tenant.db, Some(master), &objects.files, options).await?;
-    let nobody = |_: Vec<ExpiredMessage>| -> weldsuite_ports::BoxFuture<'static, ()> { Box::pin(async {}) };
+    let nobody =
+        |_: Vec<ExpiredMessage>| -> weldsuite_ports::BoxFuture<'static, ()> { Box::pin(async {}) };
     let mail =
         weldsuite_mail_domain::purge::purge_mail(&tenant.db, objects, &refs, options, &nobody)
             .await?;
