@@ -27,18 +27,19 @@
  */
 
 import { test, expect } from '../../fixtures';
-import { isTestFixturesConfigured, type SeedEntityType } from '../../helpers/test-fixtures-client';
+import { canSeed, type SeedEntityType } from '../../helpers/test-fixtures-client';
 
 test.describe('WeldFlow · move task to project', () => {
   let seeded: { type: SeedEntityType; id: string }[] = [];
 
   test.beforeAll(() => {
-    // Skipped: Seeds and cleans up through app-api /test-fixtures, so it needs TEST_API_URL, TEST_FIXTURES_TOKEN and TEST_WORKSPACE_ID.
-    test.skip(!isTestFixturesConfigured(), 'test-fixtures env vars not set');
+    // Seeds and cleans up through the API, and forces a flag, so it needs TEST_API_URL and TEST_FIXTURES_TOKEN.
+    test.skip(!canSeed() || !process.env.TEST_FIXTURES_TOKEN, 'TEST_API_URL or TEST_FIXTURES_TOKEN is not set');
   });
 
   test.afterEach(async ({ api }) => {
-    for (const s of seeded) {
+    // The task first: its project's deletion takes away write access to it.
+    for (const s of [...seeded].reverse()) {
       await api.deleteEntity(s.type, s.id);
     }
     seeded = [];
