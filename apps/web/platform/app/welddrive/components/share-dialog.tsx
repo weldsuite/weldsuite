@@ -25,7 +25,7 @@ import {
   useComboboxAnchor,
 } from '@weldsuite/ui/components/combobox';
 import { CopyButton } from '@weldsuite/ui/components/copy-button';
-import { InlineError } from '@weldsuite/ui/components/error-banner';
+import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet, FieldTitle } from '@weldsuite/ui/components/field';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
@@ -47,7 +47,7 @@ import { DRIVE_GENERAL_ACCESS, DRIVE_SHARE_MESSAGE_MAX } from '@weldsuite/core-a
 import type { DriveFolder, UnifiedFile } from '@/lib/api/domains/welddrive';
 import { useI18n } from '@/lib/i18n/provider';
 import { publicLink } from '@/lib/workspace-url-rewrite';
-import { useWorkspaceMembers, type WorkspaceMember } from '@/hooks/queries/use-settings-queries';
+import { useWorkspaceMemberDirectory, type WorkspaceMember } from '@/hooks/queries/use-settings-queries';
 import {
   useDriveItemSharing,
   useDrivePublicLink,
@@ -127,7 +127,7 @@ const memberLabel = (member: WorkspaceMember) => personLabel(memberPerson(member
 /** Workspace members who can be added: active, and not already on the list. */
 function useShareCandidates(sharing: DriveItemSharing | undefined): WorkspaceMember[] {
   const { user } = useUser();
-  const { data } = useWorkspaceMembers(undefined, 100);
+  const { data } = useWorkspaceMemberDirectory();
   return useMemo(() => {
     const present = new Set<string>([
       ...(sharing?.owner ? [sharing.owner.userId] : []),
@@ -313,6 +313,7 @@ function MainView({
   sharing,
   loading,
   failed,
+  onRetry,
   container,
   onPickerOpenChange,
   onInvite,
@@ -327,6 +328,7 @@ function MainView({
   sharing: DriveItemSharing | undefined;
   loading: boolean;
   failed: boolean;
+  onRetry: () => void;
   container: HTMLElement | null;
   onPickerOpenChange: (open: boolean) => void;
   onInvite: (people: WorkspaceMember[]) => void;
@@ -397,7 +399,7 @@ function MainView({
       <div className="flex flex-col gap-7">
         {!item && <p className="text-sm text-muted-foreground">{ts.moduleFile}</p>}
         {item && loading && <InlineSpinner />}
-        {item && failed && <InlineError>{t.welddrive.toasts.failedToUpdateAccess}</InlineError>}
+        {item && failed && <ErrorState message={ts.loadFailed} onRetry={onRetry} />}
         {sharing && canManage && (
           <PeopleField
             candidates={candidates}
@@ -411,14 +413,18 @@ function MainView({
         {sharing && (
           <FieldSet>
             <FieldLegend>{ts.peopleWithAccess}</FieldLegend>
-            <DriveAccessList
-              sharing={sharing}
-              size="lg"
-              editable={canManage}
-              onRoleChange={handleRoleChange}
-              onRemove={handleRemove}
-              disabled={busy}
-            />
+            {/* A long list scrolls by itself, so the title and Done stay on screen. The margins and
+                padding leave room for the focus ring of the role menus, which the scroll box would cut. */}
+            <div className="-m-1 max-h-[max(9rem,calc(100dvh-30rem))] overflow-y-auto p-1">
+              <DriveAccessList
+                sharing={sharing}
+                size="lg"
+                editable={canManage}
+                onRoleChange={handleRoleChange}
+                onRemove={handleRemove}
+                disabled={busy}
+              />
+            </div>
           </FieldSet>
         )}
         {sharing && (
@@ -667,7 +673,7 @@ export function ShareDialog({ target: openTarget, onOpenChange, downloads }: Rea
   }
   const target = openTarget ?? lastTarget;
   const item = sharingItem(target);
-  const { data: sharing, isLoading, isError } = useDriveItemSharing(item);
+  const { data: sharing, isLoading, isError, refetch } = useDriveItemSharing(item);
   const link = targetLink(target);
   const title = target?.kind === 'folder' ? t.welddrive.share.titleFolder : t.welddrive.share.title;
   const canManage = !!sharing && sharing.accessRole !== 'viewer';
@@ -728,6 +734,7 @@ export function ShareDialog({ target: openTarget, onOpenChange, downloads }: Rea
         sharing={sharing}
         loading={isLoading}
         failed={isError}
+        onRetry={() => void refetch()}
         container={content}
         onPickerOpenChange={setPickerOpen}
         onInvite={(people) => invite(people, 'main')}
@@ -744,7 +751,8 @@ export function ShareDialog({ target: openTarget, onOpenChange, downloads }: Rea
       <DialogContent
         ref={setContent}
         showCloseButton={false}
-        className="outline-none"
+        // A window too short for the dialog (a phone on its side) scrolls it as a whole.
+        className="outline-none [@media(max-height:560px)]:max-h-[calc(100dvh-1rem)] [@media(max-height:560px)]:overflow-y-auto"
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           (e.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
