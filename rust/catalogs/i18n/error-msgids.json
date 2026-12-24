@@ -2039,6 +2039,7 @@
     "This workspace can't start a trial. Choose a plan to subscribe to instead.",
     "This workspace can't take deployments now",
     "This workspace has been suspended and is scheduled for deletion.",
+    "This workspace has private files of other members, so its data cannot be exported as a whole.",
     "This workspace has used this month's allowance of its plan and has no credits left to pay for more. Top up to continue.",
     "This workspace has used this month's allowance of its plan. Upgrade the plan to continue.",
     "This workspace has used today's company lookups. Fill in the details by hand, or try again tomorrow.",

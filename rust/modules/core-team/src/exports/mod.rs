@@ -15,7 +15,9 @@
 //!   credential; the browser follows it without the session.
 //!
 //! Only the workspace's owner (the tenant `workspace_members` role) may do
-//! any of it: the export holds every member's data. The job ([`job`]) dumps
+//! any of it: the export holds every member's data. In a workspace of
+//! private people (Duo, Family) the owner may not read the others' private
+//! files, so there an export only starts while nobody else has been a member. The job ([`job`]) dumps
 //! the tenant database and the workspace's master rows into the private
 //! bucket under `workspace-exports/<workspace id>/<export id>/` and lists the
 //! workspace's files without copying them. The owner gets an email when it
@@ -45,7 +47,7 @@ use weldsuite_catalogs::entity_events::{
     WORKSPACE_EXPORT_CREATED, WORKSPACE_EXPORT_DELETED, WORKSPACE_EXPORT_DOWNLOADED,
 };
 use weldsuite_catalogs::permission_keys::GENERAL_READ;
-use weldsuite_db::{PgPool, Workspaces, orm, utc_now};
+use weldsuite_db::{PgPool, Workspaces, is_personal_workspace, orm, utc_now};
 use weldsuite_dump::manifest::WrittenBy;
 use weldsuite_dump::workspace::{Buckets, OWNER_EXPORTS_ROOT};
 use weldsuite_dump::{Store, archive, backup::read_manifest};
@@ -207,6 +209,28 @@ async fn require_owner(caller: &Caller) -> TeamResult<()> {
     } else {
         Err(owner_only())
     }
+}
+
+/// In a workspace of private people: nobody but the caller is or was a member.
+/// The export holds everyone's files, and their private ones are not the
+/// owner's to read (`weldsuite_core_domain::drive_access`).
+async fn require_only_own_data(db: &PgPool, user_id: &str) -> TeamResult<()> {
+    if !is_personal_workspace(db) {
+        return Ok(());
+    }
+    let other: Option<String> = members::Entity::find()
+        .select_only()
+        .column(members::Column::Id)
+        .filter(members::Column::UserId.ne(user_id))
+        .into_tuple()
+        .one(&orm(db))
+        .await?;
+    if other.is_none() {
+        return Ok(());
+    }
+    Err(TeamError::api(ApiError::forbidden().with_message(
+        "This workspace has private files of other members, so its data cannot be exported as a whole.",
+    )))
 }
 
 fn no_storage() -> TeamError {
@@ -425,6 +449,7 @@ async fn run_create(
     if state.files.is_none() {
         return Err(no_storage());
     }
+    require_only_own_data(&caller.db, &caller.user_id).await?;
     // Every member's data leaves with it: a fresh confirmation (ADR SEC-022).
     step_up.require(StepUp::Recent)?;
     fail_stale(state, &caller.db).await?;
@@ -719,6 +744,45 @@ mod tests {
             file_name(Some("../"), at),
             "weldsuite-workspace-2026-12-19.zip"
         );
+    }
+
+    /// A family's owner may not take the others' private files out in an
+    /// export; a business owner exports everything, as before.
+    #[tokio::test]
+    async fn a_family_with_other_members_is_not_exported() {
+        use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
+
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let options: PgConnectOptions = url.parse().expect("url");
+        let pool = |options| PgPoolOptions::new().connect_lazy_with(options);
+        let family = options
+            .clone()
+            .application_name(weldsuite_db::PERSONAL_APPLICATION_NAME);
+        let (business, family) = (pool(options), pool(family));
+        let (owner, other) = ("u_wsexp_owner", "u_wsexp_other");
+        let conn = orm(&business);
+        let clean = || {
+            members::Entity::delete_many()
+                .filter(members::Column::UserId.is_in([owner, other]))
+                .exec(&conn)
+        };
+        clean().await.expect("clean");
+        members::Entity::insert(members::ActiveModel {
+            id: Set("wm_wsexp_other".to_owned()),
+            user_id: Set(other.to_owned()),
+            // Left, but their files are still there.
+            deleted_at: Set(Some(OffsetDateTime::now_utc())),
+            ..Default::default()
+        })
+        .exec_without_returning(&conn)
+        .await
+        .expect("member");
+        assert!(require_only_own_data(&business, owner).await.is_ok());
+        assert!(require_only_own_data(&family, owner).await.is_err());
+        clean().await.expect("clean");
     }
 
     #[test]

@@ -23,4 +23,6 @@ export const apiErrors: Record<string, string> = {
     "Esta exportación sigue en curso. Elimínala cuando haya terminado.",
   "This install has no object storage, so the workspace's data cannot be exported.":
     "Esta instalación no tiene almacenamiento de objetos, así que no se pueden exportar los datos del espacio de trabajo.",
+  'This workspace has private files of other members, so its data cannot be exported as a whole.':
+    'Este espacio de trabajo tiene archivos privados de otros miembros, así que sus datos no se pueden exportar en conjunto.',
 };

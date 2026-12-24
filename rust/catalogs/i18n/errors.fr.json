@@ -2414,6 +2414,7 @@
   "This workspace can't take deployments now": "Cet espace de travail ne peut pas recevoir de déploiements pour le moment",
   "This workspace has been suspended and is scheduled for deletion.": "Cet espace de travail a été suspendu et sa suppression est programmée.",
   "This workspace has no approved access to {0}.": "Cet espace de travail n'a pas d'accès approuvé à {0}.",
+  "This workspace has private files of other members, so its data cannot be exported as a whole.": "Cet espace de travail contient des fichiers privés d'autres membres : ses données ne peuvent donc pas être exportées en bloc.",
   "This workspace has used this month's allowance of its plan and has no credits left to pay for more. Top up to continue.": "Cet espace de travail a épuisé l'allocation mensuelle de son forfait et n'a plus de crédits pour payer davantage. Rechargez pour continuer.",
   "This workspace has used this month's allowance of its plan. Upgrade the plan to continue.": "Cet espace de travail a épuisé l'allocation mensuelle de son forfait. Passez à un forfait supérieur pour continuer.",
   "This workspace has used today's company lookups. Fill in the details by hand, or try again tomorrow.": "Cet espace de travail a utilisé les recherches d'entreprises du jour. Saisissez les informations à la main ou réessayez demain.",

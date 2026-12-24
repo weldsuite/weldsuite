@@ -21,6 +21,7 @@ mod membership;
 mod middleware;
 mod orm;
 mod permissions;
+mod personal;
 pub mod pg_errors;
 mod plan_apps;
 pub mod record;
@@ -44,6 +45,7 @@ pub use membership::{
 pub use middleware::workspace_db;
 pub use orm::{OrmConn, db_error_text, orm, orm_error, utc_minutes_ago, utc_now, utc_timestamp};
 pub use permissions::TenantPermissionQueries;
+pub use personal::{PERSONAL_APPLICATION_NAME, is_personal_workspace, plan_is_personal};
 pub use pg_errors::{
     MovedDatabaseFailure, classify_moved_database_error, database_error, has_pg_error_code,
     is_foreign_key_violation, is_missing_table, is_password_auth_failure, is_read_only_transaction,

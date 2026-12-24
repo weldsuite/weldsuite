@@ -13,7 +13,7 @@
 
 use weldsuite_db::{
     Keyring, ReadOnlyReason, TenantPermissionQueries, WorkspaceConfig, WorkspaceError, Workspaces,
-    includes_app, master_pool, workspace_plan_apps,
+    includes_app, is_personal_workspace, master_pool, workspace_plan_apps,
 };
 use weldsuite_permissions::resolve_effective_permissions;
 
@@ -87,11 +87,13 @@ async fn setup() -> Option<Workspaces> {
          insert into workspaces (id, clerk_org_id) values ('ws_nodb', 'org_nodb');
          insert into plans values
              ('plan_free', '{"limits": {"includedTokensPerSeat": 100}}'),
-             ('plan_starter', '{"limits": {"apps": ["weldmail", "weldchat"]}}');
+             ('plan_starter', '{"limits": {"apps": ["weldmail", "weldchat"]}}'),
+             ('plan_family', '{"audience": "personal", "limits": {"apps": ["weldmail"]}}');
          insert into workspaces (id, clerk_org_id, database_url, plan_id) values
              ('ws_free', 'org_free', 'TENANT_URL', 'plan_free'),
              ('ws_starter', 'org_starter', 'TENANT_URL', 'plan_starter'),
-             ('ws_kept', 'org_kept', 'TENANT_URL', 'plan_starter');
+             ('ws_kept', 'org_kept', 'TENANT_URL', 'plan_starter'),
+             ('ws_family', 'org_family', 'TENANT_URL', 'plan_family');
          insert into workspaces (id, clerk_org_id, database_url, billing_mode, plan_id)
              values ('ws_licensed', 'org_licensed', 'TENANT_URL', 'partner', 'plan_starter');
          insert into workspace_licences values ('ws_licensed', '["weldcrm"]', 'active');
@@ -184,6 +186,20 @@ async fn resolution_and_permissions() {
     let licensed = workspaces.tenant("ws_licensed").await.expect("licensed");
     assert_eq!(licensed.licensed_apps(), Some(&["weldcrm".to_owned()][..]));
     assert!(!licensed.restrictions.plan_limited);
+    // Only a plan for private people marks its workspaces' pools, and a move
+    // to a business plan takes the mark off.
+    let family = workspaces.tenant("ws_family").await.expect("family");
+    assert!(is_personal_workspace(&family.db));
+    for business in [&free, &starter, &licensed] {
+        assert!(!is_personal_workspace(&business.db));
+    }
+    sqlx::query("update workspaces set plan_id = 'plan_starter' where id = 'ws_family'")
+        .execute(workspaces.master())
+        .await
+        .expect("new plan");
+    workspaces.forget(&["ws_family"]);
+    let moved = workspaces.tenant("ws_family").await.expect("moved");
+    assert!(!is_personal_workspace(&moved.db));
     // The fresh read an install makes agrees.
     let fresh = |reference: &'static str| workspace_plan_apps(workspaces.master(), reference);
     assert_eq!(fresh("org_free").await.expect("free"), None);
