@@ -21,7 +21,7 @@ use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use http::HeaderMap;
+use http::{HeaderMap, StatusCode};
 use sea_orm::sea_query::{Expr, Func, Query};
 use sea_orm::{
     ActiveValue::Set, ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, QueryFilter,
@@ -29,6 +29,7 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use weldsuite_auth::{StepUp, StepUpGuard};
+use weldsuite_core_domain::plan_limits::load_workspace_plan;
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::validation::{Field, Format, Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
@@ -274,6 +275,30 @@ pub(crate) fn org_of(caller: &Caller) -> PlatformResult<String> {
         .ok_or_else(|| PlatformError::api(ApiError::org_required()))
 }
 
+/// Plans for private people come without API keys: 403 `PLAN_LIMIT_REACHED`
+/// before one is minted. Keys made on an earlier plan keep working. A plan
+/// for work isn't held to its `has_api_access` yet.
+pub(crate) async fn require_api_keys_in_plan(
+    master: &PgPool,
+    workspace_id: &str,
+    failed: &'static str,
+) -> PlatformResult<()> {
+    let plan = load_workspace_plan(master, workspace_id)
+        .await
+        .map_err(|e| PlatformError::internal(failed, e))?;
+    if !plan.is_private() {
+        return Ok(());
+    }
+    Err(PlatformError::api(
+        ApiError::new(
+            StatusCode::FORBIDDEN,
+            "PLAN_LIMIT_REACHED",
+            "API keys aren't included in your plan.",
+        )
+        .with_details(json!({ "count": "api_keys", "limit": 0 })),
+    ))
+}
+
 // ── the personal keys ───────────────────────────────────────────────────────
 
 const RESOURCE: &str = "API key";
@@ -343,6 +368,8 @@ async fn create(
         async {
             let data = validate(&headers, &body, read_create)?;
             let org = org_of(&caller)?;
+            let master = caller.master(&state);
+            require_api_keys_in_plan(&master, &caller.workspace_id, CREATE_FAILED).await?;
             step_up.require(StepUp::Recent)?;
             let minted = generate_api_key()
                 .ok_or_else(|| PlatformError::internal(CREATE_FAILED, "no random"))?;
@@ -350,7 +377,7 @@ async fn create(
             insert_key(&caller, &id, &data, &minted)
                 .await
                 .map_err(|e| PlatformError::internal(CREATE_FAILED, e))?;
-            register_api_key(&caller.master(&state), &org, &minted.hash, "personal", &id).await;
+            register_api_key(&master, &org, &minted.hash, "personal", &id).await;
             Ok(created_key(&id, &data, &minted))
         }
         .await,

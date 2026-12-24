@@ -11,6 +11,8 @@ use time::{Date, Month, OffsetDateTime, Time};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::master::{plans, workspaces};
 
+use crate::plan_terms::{Audience, PlanTerms};
+
 /// `plans.slug` of the free plan of private people. A row of its own, so that
 /// Free for work keeps its own allowances.
 pub const PERSONAL_FREE_SLUG: &str = "personal-free";
@@ -49,6 +51,13 @@ impl WorkspacePlan {
 }
 
 impl WorkspacePlan {
+    /// A plan for private people (`audience: personal`): its allowances and
+    /// counts are enforced whatever the install does for plans for work.
+    pub fn is_private(&self) -> bool {
+        self.slug.as_deref() == Some(PERSONAL_FREE_SLUG)
+            || PlanTerms::from_features(Some(&self.features)).audience == Audience::Personal
+    }
+
     /// The active members an unpaid plan's per-seat values are pooled over.
     /// One on the free plan of private people: a duo or a family that ended
     /// up there keeps its members, who share one person's allowance.
@@ -200,6 +209,17 @@ mod tests {
     fn a_family_on_free_shares_one_persons_allowance() {
         assert_eq!(plan(Some(PERSONAL_FREE_SLUG), false).pooled_members(6), 1);
         assert_eq!(plan(Some("free"), false).pooled_members(2), 2);
+    }
+
+    #[test]
+    fn a_plan_is_private_by_its_audience() {
+        let mut family = plan(Some("family"), true);
+        assert!(!family.is_private());
+        family.features = serde_json::json!({ "audience": "personal" });
+        assert!(family.is_private());
+        assert!(plan(Some(PERSONAL_FREE_SLUG), false).is_private());
+        assert!(!plan(Some("free"), false).is_private());
+        assert!(!plan(None, false).is_private());
     }
 
     fn utc(year: i32, month: Month, day: u8, hour: u8) -> OffsetDateTime {

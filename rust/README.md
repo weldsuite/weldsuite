@@ -1910,6 +1910,10 @@ that spends prepays each block of use from the wallet (plan tokens first),
 and one that stops refuses with 402 `USAGE_LIMIT_REACHED`. The renewal job
 emails the billing owners at 80% and 100% of an enforced allowance, once a
 month. A meter that can't read master or Valkey lets the use through.
+A plan for private people (`audience: personal`) doesn't wait for this switch:
+its meters are always enforced, and so are its `counts` of mail addresses and
+shared mailboxes (`modules/mail/src/routes/mail_limits.rs`, 403
+`PLAN_LIMIT_REACHED`).
 `UNUSED_FREE_DELETION` (chart `config.billing.unusedFreeDeletion`, default
 `false`) turns on the clean-up of unused workspaces on the free plan of
 private people (`personal-free`, `modules/core-onboarding/src/unused_free.rs`)

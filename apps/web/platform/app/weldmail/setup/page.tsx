@@ -48,6 +48,7 @@ import {
   useMailAccessSelection,
 } from '@/app/weldmail/components/mail-access-picker';
 import { toast } from 'sonner';
+import { planLimitMessage } from '@/lib/api/plan-limit';
 import { toPublicPath } from '@/lib/workspace-url-rewrite';
 import { isFeatureAvailable } from '@/lib/edition';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
@@ -221,8 +222,8 @@ function WeldMailContent({ onSuccess }: Readonly<{ onSuccess: () => void }>) {
       toast.success(t.mail.setupPage.emailCreatedSuccessfully.replace('{email}', result.data.email || address));
       window.dispatchEvent(new CustomEvent('mail-accounts-changed'));
       onSuccess();
-    } catch {
-      toast.error(t.mail.setupPage.unexpectedError);
+    } catch (err) {
+      toast.error(planLimitMessage(err) ?? t.mail.setupPage.unexpectedError);
     } finally {
       setLoading(false);
     }
@@ -356,8 +357,8 @@ function CustomDomainContent({ onSuccess }: Readonly<{ onSuccess: () => void }>)
       toast.success(t.mail.setupPage.emailAccountCreatedSuccessfully);
       window.dispatchEvent(new CustomEvent('mail-accounts-changed'));
       onSuccess();
-    } catch {
-      toast.error(t.mail.setupPage.unexpectedError);
+    } catch (err) {
+      toast.error(planLimitMessage(err) ?? t.mail.setupPage.unexpectedError);
     } finally {
       setLoading(false);
     }

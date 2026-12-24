@@ -563,6 +563,17 @@ pub async fn load_plan_allowances(
     Ok((plan, allowances))
 }
 
+/// What a workspace's plan allows when it is one for private people, whose
+/// counts (mail addresses, shared mailboxes) are checked when something is
+/// created. `None` on a plan for work: its counts aren't enforced yet.
+pub async fn load_private_allowances(
+    master: &PgPool,
+    workspace_id: &str,
+) -> Result<Option<PlanAllowances>, DbErr> {
+    let (plan, allowances) = load_plan_allowances(master, workspace_id).await?;
+    Ok(plan.is_private().then_some(allowances))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

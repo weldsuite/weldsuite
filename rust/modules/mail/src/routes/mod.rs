@@ -12,6 +12,7 @@ pub(crate) mod mail_drafts;
 pub(crate) mod mail_folders;
 pub(crate) mod mail_groups;
 pub(crate) mod mail_labels;
+pub(crate) mod mail_limits;
 pub(crate) mod mail_link_check;
 pub(crate) mod mail_messages;
 pub(crate) mod mail_rules;
