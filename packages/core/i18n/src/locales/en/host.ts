@@ -420,6 +420,9 @@ export const host = {
       cartLimit: 'You can register up to {max} domains at a time',
       exclVat: 'excl. VAT',
       vatNote: 'Prices exclude VAT. VAT is added at payment.',
+      inclVat: "incl. VAT",
+      vatNoteIncluded: "Prices include VAT.",
+      priceChanged: "The price has changed. Check the new total before you pay.",
       billingDetailsRequired: 'Add your billing details to pay for a domain.',
     },
 
@@ -575,6 +578,7 @@ export const host = {
       renewNow: 'Renew now',
       renewTitle: 'Renew {domain}?',
       renewDescription: 'This charges your saved payment method for one more year of {domain}. VAT is added to the price. Without a saved payment method you pay through a secure checkout.',
+      renewDescriptionInclVat: "This charges {price} including VAT to your saved payment method for one more year of {domain}. Without a saved payment method you pay the same amount through a secure checkout.",
       renewConfirm: 'Renew for 1 year',
       renewRedirecting: 'Redirecting to checkout...',
       renewPending: 'The renewal is paid and completes once the payment clears.',

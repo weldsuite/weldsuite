@@ -2705,6 +2705,7 @@ export const settings = {
       add: 'Ajouter un domaine',
       invalidDomain: 'Saisissez un nom de domaine tel que example.com',
       weldmailDomain: 'Les domaines propres à WeldMail ne peuvent pas être ajoutés ici. Ajoutez un domaine qui vous appartient.',
+      notInPlan: "Les e-mails sur votre propre domaine ne sont pas inclus dans les offres pour un usage privé. Vos adresses sont sur votre domaine WeldMail.",
       statusVerified: 'Vérifié',
       statusPending: 'En attente du DNS',
       recordsHint: 'Publiez ces enregistrements chez le fournisseur DNS de votre domaine, puis vérifiez à nouveau. Les nouveaux enregistrements peuvent mettre jusqu’à une heure à apparaître.',

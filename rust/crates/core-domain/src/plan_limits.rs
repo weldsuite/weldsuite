@@ -39,6 +39,12 @@ impl WorkspacePlan {
             remove_branding: false,
         }
     }
+
+    /// A plan for private people (Free, Personal, Duo, Family): its features
+    /// say `"audience": "personal"`. Any other plan is for work.
+    pub fn is_personal(&self) -> bool {
+        self.features.get("audience").and_then(Value::as_str) == Some("personal")
+    }
 }
 
 /// A module's limit per plan slug; `None` = unlimited.
@@ -174,6 +180,23 @@ mod tests {
         assert_eq!(plan_limit(QUOTAS, &plan(Some("custom"), true)), None);
         assert_eq!(plan_limit(QUOTAS, &plan(Some("custom"), false)), Some(100));
         assert_eq!(plan_limit(QUOTAS, &plan(None, false)), Some(100));
+    }
+
+    #[test]
+    fn only_a_plan_that_says_so_is_for_private_people() {
+        let with = |features: Value| WorkspacePlan {
+            features,
+            ..plan(Some("personal"), true)
+        };
+        assert!(with(serde_json::json!({ "audience": "personal" })).is_personal());
+        for features in [
+            serde_json::json!({}),
+            serde_json::json!({ "audience": "business" }),
+            serde_json::json!({ "audience": true }),
+        ] {
+            assert!(!with(features.clone()).is_personal(), "{features}");
+        }
+        assert!(!WorkspacePlan::none().is_personal());
     }
 
     fn utc(year: i32, month: Month, day: u8, hour: u8) -> OffsetDateTime {

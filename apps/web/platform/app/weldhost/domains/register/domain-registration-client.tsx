@@ -4,7 +4,7 @@ import { HostEntityFormLayout, type HostFormSection, type HostSummaryField } fro
 import { DomainAvailabilityChecker, type TransformedDomainResult } from '../../components/domain-availability-checker';
 import { Search, ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
-import { checkoutErrorMessage, redirectToCheckout } from '@/lib/host/domain-purchase-client';
+import { checkoutErrorMessage, isPriceChanged, redirectToCheckout } from '@/lib/host/domain-purchase-client';
 import { toast } from 'sonner';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { cn } from '@/lib/utils';
@@ -48,11 +48,16 @@ export function DomainRegistrationClient() {
   const [selectedDomains, setSelectedDomains] = useState<TransformedDomainResult[]>([]);
   const [autoRenew] = useState(true);
   const [isPending, setIsPending] = useState(false);
+  const [priceVersion, setPriceVersion] = useState(0);
   const [expandedDomains, setExpandedDomains] = useState<Set<string>>(new Set());
   const [hasSearched, setHasSearched] = useState(false);
   const [initialSearchQuery, setInitialSearchQuery] = useState('');
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+
+  const totalCents = selectedDomains.reduce((sum, domain) => sum + (domain.price ?? 0), 0);
+  const inclVat = selectedDomains.some((d) => d.priceIncludesVat);
+  const vatLabel = inclVat ? tr.inclVat : tr.exclVat;
 
   // Rotate phrases
   useEffect(() => {
@@ -102,6 +107,21 @@ export function DomainRegistrationClient() {
     });
   };
 
+  // The total is no longer what would be charged (the registry's price moved,
+  // or the billing details led to other VAT): show the new one first.
+  const refreshPrices = async () => {
+    const { data } = await domainsApi.check({ domains: selectedDomains.map((d) => d.domain_name) });
+    const fresh = new Map(data.map((d) => [d.domain_name.toLowerCase(), d]));
+    setSelectedDomains((prev) =>
+      prev.flatMap((d) => {
+        const now = fresh.get(d.domain_name.toLowerCase());
+        if (!now) return [d];
+        return now.available && now.price !== null ? [now] : [];
+      }),
+    );
+    setPriceVersion((version) => version + 1);
+  };
+
   const startCheckout = async () => {
     if (selectedDomains.length === 0) {
       toast.error(tr.selectAtLeastOne);
@@ -110,12 +130,15 @@ export function DomainRegistrationClient() {
 
     setIsPending(true);
     try {
-      // Mollie's hosted checkout; it adds VAT to the catalogue prices.
+      // Mollie's hosted checkout; it adds VAT to the catalogue prices. For
+      // private people the VAT is in the prices shown, so it charges exactly
+      // the total they saw, or nothing.
       const response = await domainsApi.checkout({
         domains: selectedDomains.map((d) => d.domain_name),
         autoRenew,
         years: 1,
         privacyProtection: true,
+        ...(inclVat && { expectedTotal: totalCents }),
       });
       const checkoutUrl = response.data.checkoutUrl;
       if (!checkoutUrl) {
@@ -133,6 +156,15 @@ export function DomainRegistrationClient() {
       setIsPending(false);
       // Missing billing details: collect them, then run the checkout again.
       if (detailsGate.intercept(error, () => void startCheckout())) return;
+      if (isPriceChanged(error)) {
+        try {
+          await refreshPrices();
+          toast.info(tr.priceChanged);
+          return;
+        } catch {
+          // The checkout's own message says it.
+        }
+      }
       toast.error(checkoutErrorMessage(error, t.host.purchase.checkoutFailed));
     }
   };
@@ -248,7 +280,6 @@ export function DomainRegistrationClient() {
   const formatPrice = (cents: number | null | undefined, currency?: string | null) =>
     formatDomainPrice(cents, currency ?? cartCurrency, language) ?? tr.priceUnavailable;
 
-  const totalCents = selectedDomains.reduce((sum, domain) => sum + (domain.price ?? 0), 0);
   const totalFormatted = formatPrice(totalCents);
 
   // Mobile summary content (shown under search on mobile)
@@ -259,16 +290,23 @@ export function DomainRegistrationClient() {
         const priceFormatted = formatPrice(domain.price, domain.currency);
         return (
           <div key={domain.domain_name} className={`flex items-center justify-between ${index > 0 ? 'pt-2 border-t border-input' : ''}`}>
-            <span className="text-sm truncate mr-2">{domain.domain_name}</span>
+            <span className="min-w-0 mr-2">
+              <span className="block text-sm truncate">{domain.domain_name}</span>
+              {inclVat && domain.renewalPrice != null && (
+                <span className="block text-xs text-muted-foreground">
+                  {tr.renewsAt.replace('{price}', formatPrice(domain.renewalPrice, domain.currency))}
+                </span>
+              )}
+            </span>
             <span className="text-sm font-medium flex-shrink-0">{priceFormatted}</span>
           </div>
         );
       })}
       <div className="flex items-center justify-between pt-2 border-t border-input">
-        <span className="text-sm font-semibold">{tr.total} <span className="text-xs font-normal text-muted-foreground">({tr.exclVat})</span></span>
+        <span className="text-sm font-semibold">{tr.total} <span className="text-xs font-normal text-muted-foreground">({vatLabel})</span></span>
         <span className="text-sm font-semibold">{totalFormatted}</span>
       </div>
-      <p className="text-xs text-muted-foreground">{tr.vatNote}</p>
+      <p className="text-xs text-muted-foreground">{inclVat ? tr.vatNoteIncluded : tr.vatNote}</p>
       <Button
         onClick={handleSubmit}
         disabled={isPending || selectedDomains.length === 0}
@@ -294,6 +332,7 @@ export function DomainRegistrationClient() {
           selectedDomainNames={selectedDomains.map(d => d.domain_name)}
           initialSearchTerm={initialSearchQuery}
           mobileSlot={mobileSummaryContent}
+          priceVersion={priceVersion}
         />
       ),
     },
@@ -305,7 +344,7 @@ export function DomainRegistrationClient() {
     {
       label: (
         <span className="text-base">
-          {tr.total} <span className="text-xs font-normal text-muted-foreground">({tr.exclVat})</span>
+          {tr.total} <span className="text-xs font-normal text-muted-foreground">({vatLabel})</span>
         </span>
       ),
       value: <span className="text-base font-semibold">{totalFormatted}</span>,
@@ -375,9 +414,14 @@ export function DomainRegistrationClient() {
               >
                 {tr.remove}
               </Button>
-              <span className="text-xs text-muted-foreground">
-                {tr.renewsAt.replace('{price}', priceFormatted)}
-              </span>
+              {(!inclVat || domain.renewalPrice != null) && (
+                <span className="text-xs text-muted-foreground">
+                  {tr.renewsAt.replace(
+                    '{price}',
+                    inclVat ? formatPrice(domain.renewalPrice, domain.currency) : priceFormatted,
+                  )}
+                </span>
+              )}
             </div>
           </div>
         );

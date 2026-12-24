@@ -10,6 +10,7 @@ const state = vi.hoisted(() => ({
   verify: vi.fn(),
   publish: vi.fn(),
   denied: [] as string[],
+  ownDomains: true,
   remove: vi.fn(),
   update: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() },
@@ -28,6 +29,7 @@ vi.mock('@/hooks/queries/use-app-settings-queries', () => ({
 }));
 
 vi.mock('@/hooks/queries/use-mail-queries', () => ({
+  useOwnMailDomainsAllowed: () => state.ownDomains,
   useCreateMailDomain: () => ({ mutateAsync: state.create, isPending: false }),
   useVerifyMailDomain: () => ({ mutateAsync: state.verify, isPending: false }),
   usePublishMailDomainDns: () => ({ mutateAsync: state.publish, isPending: false }),
@@ -160,6 +162,7 @@ function withSummary(data: DmarcSummary) {
 
 beforeEach(() => {
   state.denied = [];
+  state.ownDomains = true;
   state.dmarcAvailable = true;
   state.dmarc = { data: undefined, isLoading: false, isError: false };
   state.mark.mockReset();
@@ -192,6 +195,14 @@ describe('MailDomainsSettingsPage', () => {
     expect(within(row).getByText(td.recordFound)).toBeInTheDocument();
     // Catch-all waits for a verified domain.
     expect(within(row).queryByText(td.catchAll)).not.toBeInTheDocument();
+  });
+
+  it('says that own domains are not in a plan for private people, and keeps the ones there', () => {
+    state.ownDomains = false;
+    render(<MailDomainsSettingsPage />);
+    expect(screen.getByText(td.notInPlan)).toBeInTheDocument();
+    expect(screen.queryByLabelText(td.addLabel)).not.toBeInTheDocument();
+    expect(screen.getByTestId('mail-domain-acme.nl')).toBeInTheDocument();
   });
 
   it('asks for the ownership record first while it is the only one', () => {

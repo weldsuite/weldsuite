@@ -44,11 +44,12 @@ use weldsuite_core_billing::staff::{Applied, PlanChange, Refusal, change_plan};
 use weldsuite_core_billing::trial;
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
-    BillingState, InboxCharge, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice, Language,
-    Line, LineKind, MovedAccount, NumberAdded, NumberCharge, NumberPayer, Settled, TopUpRequest,
-    Treatment, TrialMail, TrialMailKind, UsageMail, WalletMail, WalletMailKind, charge_inbox_added,
-    charge_number_added, inbox_line, number_billing, number_delivered, plan_pays_numbers,
-    quote_top_up, refund_number, settle_payment,
+    BillingState, DomainChargeRequest, DomainLineInput, DomainPaymentKind, DomainReturn,
+    InboxCharge, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice, Language, Line, LineKind,
+    MovedAccount, NumberAdded, NumberCharge, NumberPayer, Settled, TopUpRequest, Treatment,
+    TrialMail, TrialMailKind, UsageMail, WalletMail, WalletMailKind, charge_inbox_added,
+    charge_number_added, consumer_domain_prices, domain_checkout, inbox_line, number_billing,
+    number_delivered, plan_pays_numbers, quote_top_up, refund_number, settle_payment,
 };
 use weldsuite_db::OrmConn;
 use weldsuite_ports::{
@@ -2508,5 +2509,105 @@ async fn phone_numbers_renew_with_the_plan_and_stop_with_it() {
         assert_eq!(paid_until(&master, id).await, "2027-01-29T11:00:00", "{id}");
     }
     assert!(!plan_pays_numbers(&master, ORG, t3).await.expect("ended"));
+    reset(&master, &tenant).await;
+}
+
+/// What private people are shown for `nets`.
+async fn shown(state: &BillingState, nets: &[i64]) -> Option<Vec<i64>> {
+    consumer_domain_prices(state, None, WS, nets)
+        .await
+        .expect("prices")
+}
+
+/// Buys a domain at each of `nets`: what Mollie is asked to collect.
+async fn domains_charged(
+    state: &BillingState,
+    mollie: &FakeMollie,
+    order: &str,
+    nets: &[i64],
+) -> String {
+    let lines: Vec<DomainLineInput> = nets
+        .iter()
+        .enumerate()
+        .map(|(n, net)| DomainLineInput {
+            domain: format!("d{n}.billingdb.test"),
+            net: *net,
+        })
+        .collect();
+    let ids: Vec<String> = (0..nets.len()).map(|n| format!("dom_{order}{n}")).collect();
+    let request = DomainChargeRequest {
+        workspace_id: WS,
+        user_id: None,
+        kind: DomainPaymentKind::Registration,
+        order_id: order,
+        domain_ids: &ids,
+        lines: &lines,
+        currency: "EUR",
+    };
+    let back = DomainReturn {
+        success_path: "/w/x/success",
+        cancel_path: None,
+    };
+    domain_checkout(state, None, &request, &back)
+        .await
+        .expect("checkout");
+    mollie.last_created()["amount"]["value"]
+        .as_str()
+        .expect("amount")
+        .to_owned()
+}
+
+/// Private people see domain prices including VAT, and those add up to what
+/// is charged; a workspace for work is told nothing about VAT.
+#[tokio::test(flavor = "multi_thread")]
+async fn private_people_pay_the_domain_prices_they_were_shown() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    reset(&master, &tenant).await;
+    seed(&master, &tenant).await;
+    let mollie = Arc::new(FakeMollie::default());
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    exec(
+        &master,
+        "update workspaces set plan_id = $2 where id = $1",
+        &[WS, PLAN],
+    )
+    .await;
+    // VAT on each is 0.525, 2.31 and 0.0021 of a euro: rounded per domain.
+    let nets = [250, 1100, 1];
+
+    // A plan for work, with and without other features.
+    assert_eq!(shown(&state, &nets).await, None);
+    set_features(&master, Some(&json!({ "audience": "business" }))).await;
+    assert_eq!(shown(&state, &nets).await, None);
+
+    // Private people in the Netherlands, then in Germany: 21% and 19%.
+    set_features(&master, Some(&json!({ "audience": "personal" }))).await;
+    assert_eq!(shown(&state, &nets).await, Some(vec![303, 1331, 1]));
+    assert_eq!(
+        domains_charged(&state, &mollie, "dconl", &nets).await,
+        "16.35"
+    );
+    exec(&tenant, "update workspace_settings set country = 'DE'", &[]).await;
+    assert_eq!(shown(&state, &nets).await, Some(vec![298, 1309, 1]));
+    assert_eq!(
+        domains_charged(&state, &mollie, "dcode", &nets).await,
+        "16.08"
+    );
+
+    // Before the billing details are complete: the saved country's VAT, then
+    // the seller's.
+    exec(&tenant, "update workspace_settings set city = null", &[]).await;
+    assert_eq!(shown(&state, &[1100]).await, Some(vec![1309]));
+    exec(&tenant, "delete from workspace_settings", &[]).await;
+    assert_eq!(shown(&state, &[1100]).await, Some(vec![1331]));
+
+    set_features(&master, None).await;
     reset(&master, &tenant).await;
 }

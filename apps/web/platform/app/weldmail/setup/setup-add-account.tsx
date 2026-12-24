@@ -44,6 +44,7 @@ import {
   useCheckWeldMailAvailability,
   useMailDomains,
   useReserveWeldMailAddress,
+  useOwnMailDomainsAllowed,
   useWeldMailDomain,
 } from '@/hooks/queries/use-mail-queries';
 import { isSharedWeldMailDomain } from '@weldsuite/app-api-client/schemas/outbound-mail';
@@ -148,6 +149,7 @@ export function SetupAddAccount({ label: labelProp, disabled = false }: Readonly
   const checkAvailabilityMutation = useCheckWeldMailAvailability();
   const reserveAddressMutation = useReserveWeldMailAddress();
   const weldMailDomainQuery = useWeldMailDomain();
+  const ownDomainsAllowed = useOwnMailDomainsAllowed();
   // Domains come straight from WeldHost — anything the workspace owns and
   // that's reached "active" status can host an email account.
   const hostDomainsQuery = useDomains({ status: 'active', pageSize: 100 });
@@ -319,7 +321,7 @@ export function SetupAddAccount({ label: labelProp, disabled = false }: Readonly
   // editions lack (`mail-free-addresses`, `mail-domains`): an unavailable
   // method is not offered, and with neither there is nothing to add.
   const weldmailAvailable = isFeatureAvailable('mail-free-addresses');
-  const customDomainAvailable = isFeatureAvailable('mail-domains');
+  const customDomainAvailable = isFeatureAvailable('mail-domains') && ownDomainsAllowed;
 
   // Hide the entire "Add Email" entry point for members without create rights.
   if (!canCreateAccount || (!weldmailAvailable && !customDomainAvailable)) {
