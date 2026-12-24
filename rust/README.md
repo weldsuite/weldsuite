@@ -1820,9 +1820,9 @@ install leaves it off: its seats and modules come from its licence.
 - **VAT** per customer, from the issuer's country (`BILLING_SELLER_COUNTRY`,
   NL): the domestic rate; 0% reverse charge for an EU business whose VAT
   number VIES accepts (while VIES can't be reached, VAT is charged);
-  the customer country's rate through OSS for other EU customers; none
-  outside the EU. Rates: `modules/core-billing/src/vat.rs`. `GET
-  /api/billing/vat` (Rust only, `billing:read`) answers the same decision
+  for other EU customers the issuer country's rate, or their own country's
+  through OSS once `BILLING_OSS_REGISTERED=true`; none outside the EU.
+  Rates: `modules/core-billing/src/vat.rs`. `GET /api/billing/vat` (Rust only, `billing:read`) answers the same decision
   before a checkout: the billing country, the VAT number and what VIES said
   of it, the treatment and the rate, or the details still missing. The
   platform's checkout summary shows it with the VAT and the total including
@@ -1881,8 +1881,8 @@ install leaves it off: its seats and modules come from its licence.
 Settings: `BILLING_PROVIDER`, `MOLLIE_API_KEY` (and the top-up's
 `MOLLIE_WEBHOOK_URL`, `MOLLIE_API_URL`), `BILLING_ISSUER_WORKSPACE_ID`,
 `BILLING_ISSUER_ENTITY_ID`, `BILLING_PAY_LINK_KEY`, `BILLING_SELLER_COUNTRY`,
-`BILLING_GRACE_DAYS`, `BILLING_RENEWAL_NOTICE_DAYS`, `BILLING_RETURN_URL`, and
-`PUBLIC_URL` for the links. `WALLET_RULES` (`shadow`, the default, or
+`BILLING_OSS_REGISTERED`, `BILLING_GRACE_DAYS`,
+`BILLING_RENEWAL_NOTICE_DAYS`, `BILLING_RETURN_URL`, and `PUBLIC_URL` for the links. `WALLET_RULES` (`shadow`, the default, or
 `live`; chart `config.billing.walletRules`) runs the wallet rules of ADR
 BILL-018 (`crates/core-domain/src/wallet.rs`). The wallet holds plan tokens
 (`workspace_credits.plan_tokens`, spent first) and bought tokens (the rest of

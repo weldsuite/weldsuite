@@ -91,12 +91,7 @@ async fn invoice_workspace(
         );
         return Ok(None);
     };
-    let vat = buyer::vat_for(
-        state.http.as_ref(),
-        &state.settings.seller_country,
-        &details,
-    )
-    .await;
+    let vat = buyer::vat_for(state.http.as_ref(), &state.settings.seller, &details).await;
     let language = details.language();
 
     let mut tx = state.master.begin().await?;
@@ -245,7 +240,7 @@ fn next_month(at: OffsetDateTime) -> Option<OffsetDateTime> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::vat::{Treatment, VatCheck, decide};
+    use crate::vat::{Seller, Treatment, VatCheck, decide};
 
     #[test]
     fn the_collected_fees_include_the_vat() {
@@ -270,8 +265,12 @@ mod tests {
             first_period: Some("2026-10"),
             last_period: Some("2026-11"),
         };
-        let charge =
-            fee_charge(found, decide("NL", "NL", VatCheck::None), Language::EN).expect("a charge");
+        let charge = fee_charge(
+            found,
+            decide(&Seller::new("NL", true), "NL", VatCheck::None),
+            Language::EN,
+        )
+        .expect("a charge");
         assert_eq!((charge.net, charge.tax, charge.gross), (1_000, 210, 1_210));
         let line = &charge.lines[0];
         assert_eq!(line.kind, LineKind::StorefrontFees);
@@ -281,8 +280,12 @@ mod tests {
         );
         assert_eq!(line.period_end.as_deref(), Some("2026-12-01T00:00:00.000Z"));
         // A Belgian business with a VAT number: reverse charge, no VAT in it.
-        let reverse =
-            fee_charge(found, decide("NL", "BE", VatCheck::Valid), Language::EN).expect("a charge");
+        let reverse = fee_charge(
+            found,
+            decide(&Seller::new("NL", true), "BE", VatCheck::Valid),
+            Language::EN,
+        )
+        .expect("a charge");
         assert_eq!(reverse.vat.treatment, Treatment::ReverseCharge);
         assert_eq!(reverse.gross, 1_210);
         // Give-backs that outweigh the fees wait for more fees.
@@ -292,7 +295,14 @@ mod tests {
             first_period: Some("2026-11"),
             last_period: Some("2026-11"),
         };
-        assert!(fee_charge(nothing, decide("NL", "NL", VatCheck::None), Language::EN).is_none());
+        assert!(
+            fee_charge(
+                nothing,
+                decide(&Seller::new("NL", true), "NL", VatCheck::None),
+                Language::EN
+            )
+            .is_none()
+        );
     }
 
     #[test]

@@ -227,7 +227,7 @@ async fn write_charge(
     };
     refuse_partner(&workspace)?;
     let details = details_of(state, &workspace, request.user_id.is_some()).await?;
-    let vat = buyer::vat_for(Some(http), &state.settings.seller_country, &details).await;
+    let vat = buyer::vat_for(Some(http), &state.settings.seller, &details).await;
     let language = details.language();
     let lines = request
         .lines

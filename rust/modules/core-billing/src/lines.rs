@@ -167,7 +167,7 @@ pub fn plan_description(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::vat::{Treatment, VatCheck, decide};
+    use crate::vat::{Seller, Treatment, VatCheck, decide};
 
     fn line(amount: i64) -> Line {
         Line {
@@ -189,7 +189,7 @@ mod tests {
         let charge = Charge::new(
             "EUR",
             vec![line(7500), line(3333)],
-            decide("NL", "NL", VatCheck::None),
+            decide(&Seller::new("NL", true), "NL", VatCheck::None),
         );
         assert_eq!(charge.net, 10_833);
         assert_eq!(charge.tax, 2275);
@@ -198,15 +198,30 @@ mod tests {
             charge.description("WeldSuite"),
             "WeldSuite: Business, 3 seats, monthly (+1 more)"
         );
-        let reverse = Charge::new("EUR", vec![line(7500)], decide("NL", "BE", VatCheck::Valid));
+        let reverse = Charge::new(
+            "EUR",
+            vec![line(7500)],
+            decide(&Seller::new("NL", true), "BE", VatCheck::Valid),
+        );
         assert_eq!(reverse.vat.treatment, Treatment::ReverseCharge);
         assert_eq!(reverse.gross, 7500);
-        assert!(Charge::new("EUR", Vec::new(), decide("NL", "NL", VatCheck::None)).is_empty());
+        assert!(
+            Charge::new(
+                "EUR",
+                Vec::new(),
+                decide(&Seller::new("NL", true), "NL", VatCheck::None)
+            )
+            .is_empty()
+        );
     }
 
     #[test]
     fn line_json_round_trips() {
-        let charge = Charge::new("EUR", vec![line(7500)], decide("NL", "DE", VatCheck::None));
+        let charge = Charge::new(
+            "EUR",
+            vec![line(7500)],
+            decide(&Seller::new("NL", true), "DE", VatCheck::None),
+        );
         let json = serde_json::to_value(&charge).expect("json");
         assert_eq!(json["vat"]["treatment"], "oss");
         assert_eq!(json["lines"][0]["kind"], "plan");
@@ -239,8 +254,13 @@ mod tests {
 
     #[test]
     fn a_price_including_vat_is_what_the_customer_pays() {
-        let charge =
-            |buyer: &str, check| Charge::new("EUR", vec![family(2400)], decide("NL", buyer, check));
+        let charge = |buyer: &str, check| {
+            Charge::new(
+                "EUR",
+                vec![family(2400)],
+                decide(&Seller::new("NL", true), buyer, check),
+            )
+        };
         let dutch = charge("NL", VatCheck::None);
         assert_eq!((dutch.net, dutch.tax, dutch.gross), (1983, 417, 2400));
         assert_eq!(dutch.lines[0].unit_amount, 1983);
@@ -253,7 +273,7 @@ mod tests {
         // Every price in every rate adds up to the cent.
         for gross in 1..3000 {
             for country in ["NL", "DE", "FI", "HU", "LU"] {
-                let vat = decide("NL", country, VatCheck::None);
+                let vat = decide(&Seller::new("NL", true), country, VatCheck::None);
                 assert_eq!(Charge::new("EUR", vec![family(gross)], vat).gross, gross);
             }
         }
@@ -268,7 +288,7 @@ mod tests {
         let charge = Charge::new(
             "EUR",
             vec![family(2400), line(300)],
-            decide("NL", "NL", VatCheck::None),
+            decide(&Seller::new("NL", true), "NL", VatCheck::None),
         );
         assert_eq!(charge.gross, 2400 + 363);
         assert_eq!(charge.net, 1983 + 300);
