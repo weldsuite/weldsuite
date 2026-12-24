@@ -176,11 +176,11 @@ pnpm --filter platform test:e2e        # all specs; also :ui, :headed, :debug, :
 pnpm --filter platform exec playwright test e2e/specs/<area>/<file>.spec.ts
 ```
 
-Needs the platform on 3000, the backend (`weldsuite serve`, `rust/README.md`
-"Running it") and `.env.test` (copy `.env.test.example`; `TEST_USER_EMAIL`,
-`TEST_USER_PASSWORD`, …). Chromium only. The seed helpers in
+Smoke and WeldFlow run against `rust/deploy/local` with a minted token; the
+steps are in `e2e/README.md`. Specs seed through the platform's own API
+(`e2e/helpers/workspace-api.ts`). Modules whose helpers in
 `e2e/helpers/test-fixtures-client.ts` still call the deleted app-api's
-`/test-fixtures` router, which the Rust server doesn't have.
+`/test-fixtures` router skip until they are moved over.
 
 The sign-in page is a custom React Hook Form (`#email`, `#password`).
 `page.fill()` does not update the form state, so the submit

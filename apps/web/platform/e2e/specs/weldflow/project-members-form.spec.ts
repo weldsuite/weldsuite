@@ -33,14 +33,14 @@
  */
 
 import { test, expect } from '../../fixtures';
-import { isTestFixturesConfigured, type SeedEntityType } from '../../helpers/test-fixtures-client';
+import { canSeed, type SeedEntityType } from '../../helpers/test-fixtures-client';
 
 test.describe('WeldFlow · project members form', () => {
   let seeded: { type: SeedEntityType; id: string } | null = null;
 
   test.beforeAll(() => {
-    // Skipped: Seeds and cleans up through app-api /test-fixtures, so it needs TEST_API_URL, TEST_FIXTURES_TOKEN and TEST_WORKSPACE_ID.
-    test.skip(!isTestFixturesConfigured(), 'test-fixtures env vars not set');
+    // Seeds and cleans up through the API, so it needs TEST_API_URL.
+    test.skip(!canSeed(), 'TEST_API_URL is not set');
   });
 
   test.afterEach(async ({ api }) => {
@@ -89,7 +89,7 @@ test.describe('WeldFlow · project members form', () => {
     // The dialog contains a user-picker (shadcn Command / combobox).
     // Verify the dialog title and the search input are present.
     await expect(
-      dialog.getByRole('heading', { name: /add member/i }),
+      dialog.getByRole('heading', { name: /add team members/i }),
     ).toBeVisible({ timeout: 5_000 });
   });
 

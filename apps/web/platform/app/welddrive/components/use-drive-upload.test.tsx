@@ -48,6 +48,12 @@ describe('useDriveUpload', () => {
     expect(await screen.findByText('1 file uploaded')).toBeInTheDocument();
   });
 
+  it('puts it in another folder when one is given', async () => {
+    const uploadFiles = setup();
+    await act(() => uploadFiles([film()], 'dfo_2'));
+    expect(upload.createFile).toHaveBeenCalledWith(expect.objectContaining({ folderId: 'dfo_2' }));
+  });
+
   it('shows how far it is, waits for the connection and can be cancelled', async () => {
     let call: UploadCallOptions = {};
     let finish: (result: null) => void = () => undefined;

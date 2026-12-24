@@ -3,7 +3,7 @@
  * in the module.
  */
 
-import { test } from '../../fixtures';
+import { expect, test } from '../../fixtures';
 import { smokeRoute } from '../../helpers/smoke';
 
 const routes = [
@@ -16,13 +16,25 @@ const routes = [
   '/weldmail/scheduled',
   '/weldmail/search',
   '/weldmail/setup',
-  '/weldmail/snoozed',
+];
+
+/** Routes that send you on to another page. */
+const redirects = [
+  // To the last mailbox, or to setup when there is none.
+  { path: '/weldmail/snoozed', to: /\/weldmail\/(setup|[^/]+\/snoozed)$/ },
 ];
 
 test.describe('WeldMail · smoke', () => {
   for (const path of routes) {
     test(`${path} loads with no console errors`, async ({ page }) => {
       await smokeRoute(page, { path });
+    });
+  }
+
+  for (const { path, to } of redirects) {
+    test(`${path} redirects with no console errors`, async ({ page }) => {
+      await smokeRoute(page, { path, expectedUrl: to });
+      await expect(page).toHaveURL(to);
     });
   }
 });

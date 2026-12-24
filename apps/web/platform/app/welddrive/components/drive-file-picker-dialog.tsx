@@ -23,6 +23,7 @@ import { getAppIcon } from '@/lib/apps/app-registry';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { fileTypeIcons, formatDate, formatFileSize } from './drive-file-card';
+import { folderColorClass } from './drive-utils';
 
 /** Files asked for at once; a search narrows the rest down. */
 const PAGE_SIZE = 100;
@@ -421,8 +422,6 @@ function FileRow({ file, chosen, full, disabled, onToggle }: Readonly<FileRowPro
   );
 }
 
-const folderColor = (folder: DriveFolder) => (folder.color ? `text-${folder.color}-500` : 'text-blue-500');
-
 /** A folder: a click opens it in place. */
 function FolderRow({ folder, onOpen }: Readonly<{ folder: DriveFolder; onOpen: () => void }>) {
   return (
@@ -430,7 +429,7 @@ function FolderRow({ folder, onOpen }: Readonly<{ folder: DriveFolder; onOpen: (
       <div className={cn(COLUMN.name, 'flex items-center gap-3')}>
         {/* The width of a checkbox, so folder and file names line up. */}
         <span className="size-4 shrink-0" />
-        <Folder className={cn('size-4 shrink-0', folderColor(folder))} fill="currentColor" strokeWidth={1} />
+        <Folder className={cn('size-4 shrink-0', folderColorClass(folder.color))} fill="currentColor" strokeWidth={1} />
         <span className="truncate text-sm font-medium text-foreground" title={folder.name}>
           {folder.name}
         </span>

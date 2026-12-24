@@ -12,23 +12,9 @@ import {
   Presentation,
   Star,
   MoreVertical,
-  ExternalLink,
-  Download,
-  Pencil,
-  FolderInput,
-  Link,
-  Trash2,
-  Info,
-  UserPlus,
   Lock,
 } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@weldsuite/ui/components/dropdown-menu';
+import { DropdownMenu, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { UnifiedFile } from '@/lib/api/domains/welddrive';
@@ -39,14 +25,8 @@ import type { SignedObjectUrls } from '@weldsuite/core-api-client/schemas/storag
 import { WELDSHEET_MIME_TYPE, sheetFileLocaleSchema } from '@weldsuite/app-api-client/schemas/sheets';
 import { WELDBOARD_MIME_TYPE } from '@weldsuite/app-api-client/schemas/boards';
 import { isImportable } from '@/app/weldsheets/files';
-import { useOpenInWeldSheets } from '@/app/weldsheets/use-sheet-files';
-import { canOpenInWeldDocs, useOpenInWeldDocs } from '@/app/welddocs/use-doc-files';
-import { canOpenInWeldBoard, useOpenInWeldBoard } from '@/app/weldboard/use-board-open';
-import { canOpenInWeldSlides, useOpenInWeldSlides } from '@/app/weldslides/use-slide-files';
-import { SendFileForSignatureItem } from '@/app/weldsign/start/send-for-signature-item';
 import { apiUrl } from '@/lib/api/public-env';
 import { isPrivateStorageUrl } from '@/lib/storage/private-url';
-import { copyText } from '@/lib/clipboard';
 import { getAuthToken } from '@/lib/auth';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 
@@ -237,16 +217,15 @@ export async function downloadFile(
 interface DriveFileCardProps {
   file: UnifiedFile;
   isSelected?: boolean;
-  /** A click, or Enter / Space on the focused card. */
-  onClick: (e: React.MouseEvent | React.KeyboardEvent) => void;
-  onDoubleClick?: () => void;
-  onToggleStar?: (file: UnifiedFile) => void;
-  onRename?: (file: UnifiedFile) => void;
-  onMoveToFolder?: (file: UnifiedFile) => void;
-  onCopyLink?: (file: UnifiedFile) => void;
-  onDelete?: (file: UnifiedFile) => void;
-  onDetails?: (file: UnifiedFile) => void;
-  onShare?: (file: UnifiedFile) => void;
+  /** A click, or Space on the focused card. */
+  onSelect: (e: React.MouseEvent | React.KeyboardEvent) => void;
+  /** A double-click, or Enter on the focused card. */
+  onOpen: () => void;
+  onContextMenu?: (e: React.MouseEvent) => void;
+  /** The content of the card's ⋮ menu, the same one the list row has. */
+  menu: React.ReactNode;
+  /** A second line under the name: when a file in the trash is deleted for good. */
+  note?: React.ReactNode;
 }
 
 const fileTypeIcons: Record<string, { icon: React.ComponentType<{ className?: string }>; color: string }> = {
@@ -282,8 +261,8 @@ function formatFileSize(bytes: number | null): string {
   if (bytes === null || bytes === undefined) return '';
   if (bytes === 0) return '0 B';
   const k = 1024;
-  const sizes = ['B', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1);
   return `${Number.parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 }
 
@@ -293,13 +272,47 @@ function formatDate(dateStr: string): string {
 }
 
 /**
- * Enter or Space on a focused grid card acts as a click, as on a button. A key
- * pressed on a control inside the card (its ⋮ menu) is left to that control.
+ * On a focused grid card Space selects, as a click does, and Enter opens, as a
+ * double-click does. A key pressed on a control inside the card (its ⋮ menu) is
+ * left to that control.
  */
-export function onCardKeyDown(e: React.KeyboardEvent<HTMLElement>, activate: (e: React.KeyboardEvent) => void) {
+export function onCardKeyDown(
+  e: React.KeyboardEvent<HTMLElement>,
+  actions: { select: (e: React.KeyboardEvent) => void; open: () => void },
+) {
   if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
   e.preventDefault();
-  activate(e);
+  if (e.key === 'Enter') actions.open();
+  else actions.select(e);
+}
+
+/**
+ * A row's or card's ⋮ button shows on hover, and also while it has the keyboard
+ * focus, while its menu is open, and always on touch screens, which can't hover.
+ */
+export const HOVER_MENU_BUTTON_CLASS =
+  'opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100';
+
+/** The ⋮ button in a grid card's corner, with the item's menu. */
+export function DriveCardMenu({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { t } = useI18n();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          className={cn(
+            'ml-auto shrink-0 cursor-pointer rounded-md p-1 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
+            HOVER_MENU_BUTTON_CLASS,
+          )}
+          aria-label={t.common.actions.openMenu}
+        >
+          <MoreVertical className="h-4 w-4 text-muted-foreground" />
+        </button>
+      </DropdownMenuTrigger>
+      {children}
+    </DropdownMenu>
+  );
 }
 
 /** Marks an item only its owner and the people it is shared with can open. */
@@ -312,42 +325,41 @@ export function DriveRestrictedIcon() {
   );
 }
 
-export function DriveFileCard({ file, isSelected, onClick, onDoubleClick, onToggleStar, onRename, onMoveToFolder, onCopyLink, onDelete, onDetails, onShare }: Readonly<DriveFileCardProps>) {
-  const { t } = useI18n();
+export function DriveFileCard({ file, isSelected, onSelect, onOpen, onContextMenu, menu, note }: Readonly<DriveFileCardProps>) {
   const typeConfig = fileTypeIcons[file.fileType] || fileTypeIcons.file;
   const Icon = typeConfig.icon;
-  const isImage = file.fileType === 'image' && (file.thumbnailUrl || file.url);
-  // A file from another module (Social, Mail, …) is starred, renamed, moved
-  // and deleted there, not in Drive.
-  const isDriveFile = file.source === 'drive';
-  // A viewer opens and downloads; changing the file is for its owner and editors.
-  const canChange = isDriveFile && file.accessRole !== 'viewer';
-  const openInSheets = useOpenInWeldSheets();
-  const openInDocs = useOpenInWeldDocs();
-  const openInBoard = useOpenInWeldBoard();
-  const openInSlides = useOpenInWeldSlides();
+  const imageUrl = file.fileType === 'image' ? (file.url || file.thumbnailUrl) : null;
 
   return (
     // A div acting as a button, not a <button>: the ⋮ menu inside it is a button of its own.
     <div
       role="button"
       tabIndex={0}
-      onClick={onClick}
-      onDoubleClick={onDoubleClick}
-      onKeyDown={(e) => onCardKeyDown(e, onClick)}
+      aria-label={file.name}
+      aria-pressed={!!isSelected}
+      onClick={(e) => {
+        // Menu content is portaled but still bubbles through the React tree: ignore it.
+        if (e.currentTarget.contains(e.target as Node)) onSelect(e);
+      }}
+      onDoubleClick={(e) => {
+        if (e.currentTarget.contains(e.target as Node)) onOpen();
+      }}
+      onContextMenu={onContextMenu}
+      onKeyDown={(e) => onCardKeyDown(e, { select: onSelect, open: onOpen })}
       className={cn(
-        "group relative flex flex-col rounded-xl border bg-card text-card-foreground transition-colors text-left w-[241px] h-[241px] overflow-hidden cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "group relative flex flex-col rounded-xl border bg-card text-card-foreground transition-colors text-left w-full aspect-square overflow-hidden cursor-pointer select-none outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         isSelected
           ? 'border-primary bg-primary/5 dark:bg-primary/10'
           : 'border-border/60 hover:border-border',
       )}
     >
       {/* Thumbnail / Preview area */}
-      <div className="relative flex-1 min-h-0 bg-card flex items-center justify-center p-2 overflow-hidden">
-        {isImage ? (
+      <div className="relative flex-1 min-h-0 flex items-center justify-center p-2 overflow-hidden">
+        {imageUrl ? (
           <img
-            src={file.url || file.thumbnailUrl!}
-            alt={file.name}
+            src={imageUrl}
+            alt=""
+            draggable={false}
             className="w-full h-full object-cover object-top rounded-[6px]"
           />
         ) : (
@@ -361,111 +373,14 @@ export function DriveFileCard({ file, isSelected, onClick, onDoubleClick, onTogg
       </div>
 
       {/* Footer */}
-      <div className="flex items-center gap-1.5 px-3 pt-1 pb-3">
+      <div className="flex items-center gap-1.5 pl-3 pr-2 pt-1 pb-2.5">
         <Icon className={cn('h-3.5 w-3.5 shrink-0', typeConfig.color)} />
-        <span className="text-[13px] font-medium text-foreground truncate min-w-0" title={file.name}>{file.name}</span>
-        {file.effectiveAccess === 'restricted' && <DriveRestrictedIcon />}
-        <div className="shrink-0 ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-              <button type="button" className="p-0.5 rounded-md hover:bg-muted cursor-pointer" aria-label={t.common.actions.openMenu}>
-                <MoreVertical className="h-4 w-4 text-muted-foreground" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-52" sideOffset={4} onClick={(e) => e.stopPropagation()}>
-              {file.url && (
-                <DropdownMenuItem asChild>
-                  <a href={file.url} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="h-4 w-4 mr-0.5" />
-                    {t.welddrive.page.actions.openInNewTab}
-                  </a>
-                </DropdownMenuItem>
-              )}
-              {openInSheets && canOpenInWeldSheets(file) && (
-                <DropdownMenuItem onClick={() => void openInSheets(file)}>
-                  <FileSpreadsheet className="h-4 w-4 mr-0.5" />
-                  {t.welddrive.page.actions.openInWeldSheets}
-                </DropdownMenuItem>
-              )}
-              {openInDocs && canOpenInWeldDocs(file) && (
-                <DropdownMenuItem onClick={() => void openInDocs(file)}>
-                  <FileText className="h-4 w-4 mr-0.5" />
-                  {t.welddrive.page.actions.openInWeldDocs}
-                </DropdownMenuItem>
-              )}
-              {openInBoard && canOpenInWeldBoard(file) && (
-                <DropdownMenuItem onClick={() => void openInBoard(file)}>
-                  <PenTool className="h-4 w-4 mr-0.5" />
-                  {t.welddrive.page.actions.openInWeldBoard}
-                </DropdownMenuItem>
-              )}
-              {openInSlides && canOpenInWeldSlides(file) && (
-                <DropdownMenuItem onClick={() => void openInSlides(file)}>
-                  <Presentation className="h-4 w-4 mr-0.5" />
-                  {t.welddrive.page.actions.openInWeldSlides}
-                </DropdownMenuItem>
-              )}
-              {(file.source === 'drive' || file.url) && (
-                <DropdownMenuItem onClick={() => downloadFile(file)}>
-                  <Download className="h-4 w-4 mr-0.5" />
-                  {t.welddrive.page.actions.download}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={() => onDetails?.(file)}>
-                <Info className="h-4 w-4 mr-0.5" />
-                {t.welddrive.page.actions.details}
-              </DropdownMenuItem>
-              {onShare && (
-                <DropdownMenuItem onClick={() => onShare(file)}>
-                  <UserPlus className="h-4 w-4 mr-0.5" />
-                  {t.welddrive.page.actions.share}
-                </DropdownMenuItem>
-              )}
-              <SendFileForSignatureItem file={file} iconClassName="h-4 w-4 mr-0.5" />
-              <DropdownMenuSeparator />
-              {isDriveFile && (
-                <DropdownMenuItem onClick={() => onToggleStar?.(file)}>
-                  <Star className={cn("h-4 w-4 mr-0.5", file.isStarred && "fill-yellow-400 text-yellow-400")} />
-                  {file.isStarred ? t.welddrive.page.actions.removeFromStarred : t.welddrive.page.actions.addToStarred}
-                </DropdownMenuItem>
-              )}
-              {canChange && (
-                <DropdownMenuItem onClick={() => onRename?.(file)}>
-                  <Pencil className="h-4 w-4 mr-0.5" />
-                  {t.welddrive.page.actions.rename}
-                </DropdownMenuItem>
-              )}
-              {canChange && (
-                <DropdownMenuItem onClick={() => onMoveToFolder?.(file)}>
-                  <FolderInput className="h-4 w-4 mr-0.5" />
-                  {t.welddrive.page.actions.moveToFolder}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={() => {
-                if (onCopyLink) {
-                  onCopyLink(file);
-                } else if (file.url) {
-                  copyText(file.url);
-                }
-              }}>
-                <Link className="h-4 w-4 mr-0.5" />
-                {t.welddrive.page.actions.copyLink}
-              </DropdownMenuItem>
-              {canChange && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950"
-                    onClick={() => onDelete?.(file)}
-                  >
-                    <Trash2 className="h-4 w-4 mr-0.5 text-red-600" />
-                    {t.welddrive.page.actions.moveToTrash}
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <div className="min-w-0">
+          <p className="text-[13px] font-medium text-foreground truncate" title={file.name}>{file.name}</p>
+          {note && <p className="truncate">{note}</p>}
         </div>
+        {file.effectiveAccess === 'restricted' && <DriveRestrictedIcon />}
+        <DriveCardMenu>{menu}</DriveCardMenu>
       </div>
     </div>
   );

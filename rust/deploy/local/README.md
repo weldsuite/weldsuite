@@ -197,6 +197,11 @@ access token in `token` (the snippet under "Your access token", run on
 http://localhost:3000 or on EU test). It lasts as long as Zitadel's access
 tokens do (12 hours by default), and the member's token has no counterpart.
 
+## Browser tests
+
+`compose.e2e.yaml` adds what the platform's Playwright suite needs; the steps are
+in [`apps/web/platform/e2e/README.md`](../../../apps/web/platform/e2e/README.md).
+
 ## Looking inside
 
 ```bash

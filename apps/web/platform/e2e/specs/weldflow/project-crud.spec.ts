@@ -9,8 +9,7 @@
  *   - "New Project" button: getByRole('button', { name: /new project/i })
  *   - Name input: locator('#project-name') — htmlFor="project-name" in Dialog
  *   - "Create Project" submit: getByRole('button', { name: /create project/i })
- *   - Row dropdown trigger: within the row, getByRole('button') that wraps
- *     EllipsisVertical — forced visible via the row hover; we use force:true.
+ *   - Row dropdown trigger: getByRole('button', { name: 'Actions for <project>' })
  *   - "Delete" menu item: getByRole('menuitem', { name: /^delete$/i })
  *
  * Cross-cutting recommendation (not applied here): add
@@ -25,14 +24,14 @@
  */
 
 import { test, expect } from '../../fixtures';
-import { isTestFixturesConfigured, type SeedEntityType } from '../../helpers/test-fixtures-client';
+import { canSeed, type SeedEntityType } from '../../helpers/test-fixtures-client';
 
 test.describe('WeldFlow · Project CRUD', () => {
   let seeded: { type: SeedEntityType; id: string } | null = null;
 
   test.beforeAll(() => {
-    // Skipped: Seeds and cleans up through app-api /test-fixtures, so it needs TEST_API_URL, TEST_FIXTURES_TOKEN and TEST_WORKSPACE_ID.
-    test.skip(!isTestFixturesConfigured(), 'test-fixtures env vars not set');
+    // Seeds and cleans up through the API, so it needs TEST_API_URL.
+    test.skip(!canSeed(), 'TEST_API_URL is not set');
   });
 
   test.afterEach(async ({ api }) => {
@@ -95,25 +94,18 @@ test.describe('WeldFlow · Project CRUD', () => {
     await expect(page.getByTestId('app-sidebar')).toBeVisible({ timeout: 15_000 });
 
     // Wait for the project row to render.
-    const projectName = page.getByText(project.name, { exact: false }).first();
+    const projectName = page.getByRole('main').getByText(project.name, { exact: false }).first();
     await expect(projectName).toBeVisible({ timeout: 10_000 });
 
     // Hover the row to reveal the ellipsis button, then open its dropdown.
     await projectName.hover();
-    // The dropdown trigger is an EllipsisVertical button inside the same row.
-    // We scope to the row area by finding the nearest ancestor row container.
-    const rowContainer = page
-      .locator('div.group')
-      .filter({ hasText: project.name })
-      .first();
-    await rowContainer.hover();
-    const trigger = rowContainer.getByRole('button').last();
-    await trigger.click({ force: true });
+    await page.getByRole('main').getByRole('button', { name: `Actions for ${project.name}`, exact: true }).click();
 
     // Click the "Delete" menu item.
     await page.getByRole('menuitem', { name: /^delete$/i }).click();
 
-    // The row should disappear from the list.
+    // Confirm in the dialog; the row should then disappear from the list.
+    await page.getByRole('dialog').or(page.getByRole('alertdialog')).getByRole('button', { name: /delete/i }).last().click();
     await expect(projectName).toBeHidden({ timeout: 10_000 });
 
     // Project was deleted via UI; no api cleanup needed.

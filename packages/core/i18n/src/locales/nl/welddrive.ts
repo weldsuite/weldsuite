@@ -34,6 +34,22 @@ export const welddrive = {
     next: 'Volgende',
   },
 
+  /** One file's type, for the Type column and the details. */
+  types: {
+    image: 'Afbeelding',
+    video: 'Video',
+    audio: 'Audio',
+    pdf: 'PDF',
+    document: 'Document',
+    richDocument: 'Uitgebreid document',
+    spreadsheet: 'Spreadsheet',
+    presentation: 'Presentatie',
+    recording: 'Opname',
+    whiteboard: 'Whiteboard',
+    archive: 'Archief',
+    code: 'Code',
+  },
+
   header: {
     drive: 'WeldDrive',
     searchPlaceholder: 'Zoek bestanden, documenten...',
@@ -166,6 +182,7 @@ export const welddrive = {
     },
 
     actions: {
+      open: 'Openen',
       openInNewTab: 'Openen in nieuw tabblad',
       openInWeldSheets: 'Openen in WeldSheets',
       openInWeldDocs: 'Openen in WeldDocs',
@@ -313,7 +330,6 @@ export const welddrive = {
       removeFromStarred: 'Uit favorieten verwijderen',
       rename: 'Hernoemen',
       moveToFolder: 'Naar map verplaatsen',
-      duplicate: 'Dupliceren',
       delete: 'Verwijderen',
       close: 'Sluiten',
       share: 'Delen',
@@ -559,8 +575,14 @@ export const welddrive = {
     trashEmptied: 'Prullenbak geleegd',
     failedToEmptyTrash: 'Leegmaken van prullenbak mislukt',
     onlyDriveItemsDeleted: 'Alleen Drive-items kunnen worden verwijderd',
-    itemsMovedToTrash: '{count} item{plural} naar prullenbak verplaatst',
-    filesStarred: '{count} bestand{plural} gemarkeerd',
+    itemMovedToTrash: '1 item naar prullenbak verplaatst',
+    itemsMovedToTrash: '{count} items naar prullenbak verplaatst',
+    fileStarred: '1 bestand aan favorieten toegevoegd',
+    filesStarred: '{count} bestanden aan favorieten toegevoegd',
+    fileUnstarred: '1 bestand uit favorieten verwijderd',
+    filesUnstarred: '{count} bestanden uit favorieten verwijderd',
+    itemFailed: '1 item kon niet worden bijgewerkt. Probeer het opnieuw.',
+    itemsFailed: '{count} items konden niet worden bijgewerkt. Probeer het opnieuw.',
     fileMoved: 'Bestand verplaatst',
     failedToMoveFileMutation: 'Verplaatsen van bestand mislukt',
     folderRenamed: 'Map hernoemd',

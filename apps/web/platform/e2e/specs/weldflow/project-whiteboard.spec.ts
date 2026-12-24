@@ -11,14 +11,14 @@
  */
 
 import { test, expect } from '../../fixtures';
-import { isTestFixturesConfigured, type SeedEntityType } from '../../helpers/test-fixtures-client';
+import { canSeed, type SeedEntityType } from '../../helpers/test-fixtures-client';
 
 test.describe('WeldFlow · project whiteboard', () => {
   let seeded: { type: SeedEntityType; id: string } | null = null;
 
   test.beforeAll(() => {
-    // Skipped: seeds and cleans up through app-api /test-fixtures (TEST_API_URL, TEST_FIXTURES_TOKEN, TEST_WORKSPACE_ID).
-    test.skip(!isTestFixturesConfigured(), 'test-fixtures env vars not set');
+    // Seeds and cleans up through the API, so it needs TEST_API_URL.
+    test.skip(!canSeed(), 'TEST_API_URL is not set');
   });
 
   test.afterEach(async ({ api }) => {
@@ -28,7 +28,11 @@ test.describe('WeldFlow · project whiteboard', () => {
     }
   });
 
-  test('creates a whiteboard in the project and opens it in the board editor', async ({ page, api }) => {
+  test('creates a whiteboard in the project and opens it in the board editor', async ({ page, api, request }) => {
+    const config = (await (await request.get('/config.json')).json()) as { unavailableFeatures?: string[] };
+    // Skipped: boards need the collab-rooms service, which rust/deploy/local doesn't run.
+    test.skip(config.unavailableFeatures?.includes('collab-rooms') ?? false, 'this backend runs no collab-rooms service');
+
     const stamp = Date.now().toString(36);
     const project = await api.seedProject({ name: `E2E Board ${stamp}` });
     seeded = { type: 'project', id: project.id };

@@ -55,11 +55,14 @@ function UploadProgress({ name, percent, label, notice }: Readonly<UploadProgres
 }
 
 /**
- * Uploads files into a Drive folder, one after another, under one toast that
- * shows how far they are and can cancel them. A file that was interrupted goes
- * on where it stopped when it is chosen again within a week.
+ * Uploads files into the open Drive folder, or the one given, one after
+ * another, under one toast that shows how far they are and can cancel them. A
+ * file that was interrupted goes on where it stopped when it is chosen again
+ * within a week.
  */
-export function useDriveUpload(folderId: string | null): (files: File[]) => Promise<void> {
+export function useDriveUpload(
+  openFolderId: string | null,
+): (files: File[], folderId?: string | null) => Promise<void> {
   const { t } = useI18n();
   const { userId, orgId } = useAuth();
   const { mutateAsync: createFile } = useCreateDriveFile();
@@ -69,7 +72,7 @@ export function useDriveUpload(folderId: string | null): (files: File[]) => Prom
   });
 
   return useCallback(
-    async (files: File[]) => {
+    async (files: File[], folderId: string | null = openFolderId) => {
       if (files.length === 0) return;
       const texts = t.welddrive.toasts;
       const count = (n: number, one: string, other: string) => plural(n, { one, other }, getLocale());
@@ -161,6 +164,6 @@ export function useDriveUpload(folderId: string | null): (files: File[]) => Prom
         toast.dismiss(toastId);
       }
     },
-    [uploadFile, forgetUpload, canResume, createFile, folderId, t],
+    [uploadFile, forgetUpload, canResume, createFile, openFolderId, t],
   );
 }

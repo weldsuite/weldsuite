@@ -4,7 +4,7 @@
  * leave no unexpected console errors.
  */
 
-import { test } from '../../fixtures';
+import { expect, test } from '../../fixtures';
 import { smokeRoute } from '../../helpers/smoke';
 
 const routes = [
@@ -21,7 +21,6 @@ const routes = [
   '/weldbooks/bills/add',
   '/weldbooks/contacts',
   '/weldbooks/credit-notes',
-  '/weldbooks/customers',
   '/weldbooks/customers/add',
   '/weldbooks/documents',
   '/weldbooks/invoices',
@@ -38,14 +37,26 @@ const routes = [
   '/weldbooks/reports/general-ledger',
   '/weldbooks/reports/profit-loss',
   '/weldbooks/reports/trial-balance',
-  '/weldbooks/suppliers',
   '/weldbooks/vat',
+];
+
+/** Routes that send you on to another page. */
+const redirects = [
+  { path: '/weldbooks/customers', to: /\/weldbooks\/contacts\?role=customer/ },
+  { path: '/weldbooks/suppliers', to: /\/weldbooks\/contacts\?role=supplier/ },
 ];
 
 test.describe('WeldBooks · smoke', () => {
   for (const path of routes) {
     test(`${path} loads with no console errors`, async ({ page }) => {
       await smokeRoute(page, { path });
+    });
+  }
+
+  for (const { path, to } of redirects) {
+    test(`${path} redirects with no console errors`, async ({ page }) => {
+      await smokeRoute(page, { path, expectedUrl: to });
+      await expect(page).toHaveURL(to);
     });
   }
 });
