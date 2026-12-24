@@ -286,7 +286,12 @@ pub(super) async fn bulk(
         }
         if ["trash", "delete"].contains(&action.as_str()) {
             let now = OffsetDateTime::now_utc();
-            mark_mail_purge_due(caller.bindings.master(&state).as_ref(), &caller.workspace_id, now).await;
+            mark_mail_purge_due(
+                caller.bindings.master(&state).as_ref(),
+                &caller.workspace_id,
+                now,
+            )
+            .await;
         }
         let anchor = &ids[0];
         let anchor_account = located
