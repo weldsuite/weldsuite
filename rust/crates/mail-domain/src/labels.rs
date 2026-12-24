@@ -38,6 +38,22 @@ pub(crate) fn carries(label: &str) -> Expr {
     )
 }
 
+/// Mail written in the mailbox rather than received by it: a sent copy
+/// (`source = 'sent'`), one of the [`OUTGOING_LABELS`], or a draft. Never
+/// null, so it can stand under a `not`.
+pub(crate) fn outgoing() -> Condition {
+    use mail_messages::Column;
+    let source = Func::coalesce([msg(Column::Source), Expr::val("")]);
+    let draft = Func::coalesce([msg(Column::IsDraft), Expr::val(false)]);
+    let mut outgoing = Condition::any()
+        .add(sea_orm::ExprTrait::eq(Expr::from(source), "sent"))
+        .add(Expr::from(draft));
+    for label in OUTGOING_LABELS {
+        outgoing = outgoing.add(carries(label));
+    }
+    outgoing
+}
+
 /// `lower(column)`.
 pub(crate) fn lower(column: Expr) -> Expr {
     Func::lower(column).into()
@@ -256,6 +272,14 @@ pub fn labels_for_flag_patch(existing: &[String], data: FlagPatchInput) -> Optio
 /// archived mail.
 pub fn label_folder_hides_archived(slug: &str) -> bool {
     slug.to_lowercase() != "all" && to_system_label(slug).is_none()
+}
+
+/// Whether a folder lists outgoing mail (Sent, Drafts, Scheduled, All mail).
+/// Its threads sort by their newest message; every other folder's by the
+/// newest one received, so a reply sent from it doesn't move the thread up.
+pub(crate) fn label_folder_lists_outgoing(slug: &str) -> bool {
+    slug.to_lowercase() == "all"
+        || to_system_label(slug).is_some_and(|label| OUTGOING_LABELS.contains(&label))
 }
 
 /// A JSON labels column as a list of strings (non-strings dropped, as no

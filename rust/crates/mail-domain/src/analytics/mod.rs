@@ -61,7 +61,7 @@ use weldsuite_schema::tenant::mail_accounts;
 use weldsuite_schema::tenant::mail_messages::{Column, Entity};
 
 use crate::access::{MailPrincipal, principal_account_ids};
-use crate::labels::{INBOX, OUTGOING_LABELS, PROMOTIONS, SENT, SPAM, TRASH, carries, msg};
+use crate::labels::{INBOX, PROMOTIONS, SENT, SPAM, TRASH, carries, msg, outgoing};
 
 /// WeldMail as an analytics app: `weldmail:analytics:read`, metrics `mail.*`.
 pub const APP: AnalyticsApp = AnalyticsApp::new("weldmail", "mail");
@@ -229,13 +229,8 @@ pub(crate) fn sent() -> Condition {
 /// A message that arrived and isn't spam: not a sent copy, draft or
 /// scheduled message, not marked spam.
 pub(crate) fn received() -> Condition {
-    let mut outgoing = sent_copy();
-    for label in OUTGOING_LABELS {
-        outgoing = outgoing.add(carries(label));
-    }
     Condition::all()
-        .add(outgoing.not())
-        .add(sea_orm::ExprTrait::eq(flag(Column::IsDraft), false))
+        .add(outgoing().not())
         .add(lacks(SPAM))
         .add(sea_orm::ExprTrait::eq(flag(Column::IsSpam), false))
 }

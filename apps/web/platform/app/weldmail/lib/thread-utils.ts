@@ -37,7 +37,7 @@ export interface ThreadSummary {
    * UI falls back to the deterministic-initials renderer.
    */
   latestSenderAvatarUrl?: string | null;
-  latestDate: Date; // Date of most recent message
+  latestDate: Date; // The date the server lists it under: the newest received message, or in Sent and All mail the newest one
   preview: string; // Preview from latest message
   messageCount: number; // Total messages in thread
   unreadCount: number; // Number of unread messages
