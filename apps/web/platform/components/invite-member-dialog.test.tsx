@@ -15,18 +15,6 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: mocks.push }) }));
-// Radix's hidden native select clears the role in jsdom, before its options are there.
-vi.mock('@weldsuite/ui/components/select', async () => {
-  const { createElement, Fragment } = await import('react');
-  const Pass = ({ children }: { children?: React.ReactNode }) => createElement(Fragment, null, children);
-  return {
-    Select: Pass,
-    SelectContent: Pass,
-    SelectItem: Pass,
-    SelectTrigger: Pass,
-    SelectValue: () => null,
-  };
-});
 vi.mock('@/lib/edition', () => ({ isFeatureAvailable: () => true }));
 vi.mock('@/hooks/use-installed-apps', () => ({ useInstalledApps: () => ({ data: [] }) }));
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
@@ -123,7 +111,7 @@ describe('InviteMemberDialog in a private workspace', () => {
   const send = () => fireEvent.click(screen.getByRole('button', { name: 'Send 1 Invite' }));
   const fill = async () => {
     // The role is chosen once the roles have loaded; typing waits for it.
-    await waitFor(() => expect(screen.getByText('Member')).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('combobox').textContent).toContain('Member'));
     fireEvent.change(screen.getByPlaceholderText(en.common.labels.email), { target: { value: 'noor@example.test' } });
     fireEvent.change(screen.getByPlaceholderText(en.common.labels.name), { target: { value: 'Noor' } });
   };

@@ -235,7 +235,10 @@ function InviteRow({ invite, roles, employeeLabel, isLoading, canRemove, asksAge
           />
           <Select
             value={invite.roleId}
-            onValueChange={(value) => onUpdate(invite.id, 'roleId', value)}
+            // Radix reports '' when the value arrives together with its options: not a choice.
+            onValueChange={(value) => {
+              if (value) onUpdate(invite.id, 'roleId', value);
+            }}
             disabled={isLoading || roles.length === 0}
           >
             <SelectTrigger className="w-full">
