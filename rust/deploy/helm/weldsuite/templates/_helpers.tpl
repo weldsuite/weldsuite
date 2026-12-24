@@ -436,7 +436,7 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: METERS_ENFORCE
   value: {{ . | toString | quote }}
 {{- end }}
-{{- if not (kindIs "bool" .unusedFreeDeletion) }}
+{{- if not (kindIs "bool" (.unusedFreeDeletion | default false)) }}
 {{- fail "config.billing.unusedFreeDeletion must be true or false" }}
 {{- end }}
 {{- if .unusedFreeDeletion }}

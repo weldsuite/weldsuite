@@ -180,7 +180,7 @@ async fn an_unused_free_workspace_is_warned_twice_and_then_deleted() {
             ..UnusedFreeReport::default()
         }
     );
-    assert!(test.mail.sent().is_empty());
+    assert_eq!(test.mail.sent(), []);
 
     // Nobody can be told: tried again the next day, however long that takes.
     let silent = test.sweep(true, false).run(first).await.expect("run");

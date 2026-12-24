@@ -2726,10 +2726,10 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
             r#"update plans set is_active = $1, features = '{"audience": "personal"}'
                 where slug = 'personal-free'"#,
         )
-            .bind(yes)
-            .execute(&master)
-            .await
-            .expect("on sale");
+        .bind(yes)
+        .execute(&master)
+        .await
+        .expect("on sale");
     };
 
     // Not while the plan isn't on sale.
