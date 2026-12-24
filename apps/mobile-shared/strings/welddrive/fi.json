@@ -36,6 +36,7 @@
     "files": "Tiedostot",
     "searchPlaceholder": "Hae WeldDrivesta",
     "clearSearch": "Tyhjennä haku",
+    "back": "Takaisin",
     "moreOptions": "Lisää vaihtoehtoja",
     "sortBy": "Lajitteluperuste",
     "sortName": "Nimi",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Tiimiläisten kanssasi jakamat tiedostot ja kansiot näkyvät täällä.",
     "noResults": "Tiedostoja ei löytynyt",
     "noResultsDescription": "Kokeile toista nimeä",
-    "starredLabel": "Tähdellä merkityt",
-    "sharedLabel": "Jaettu"
+    "starredLabel": "Tähdellä merkityt"
   },
   "add": {
     "title": "Uusi",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Avaa",
     "share": "Jaa",
     "rename": "Nimeä uudelleen",
     "details": "Tiedot",
@@ -95,7 +94,8 @@
     "copyLink": "Kopioi linkki",
     "moveToTrash": "Siirrä roskakoriin",
     "restore": "Palauta",
-    "deletePermanently": "Poista pysyvästi"
+    "deletePermanently": "Poista pysyvästi",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Vain tämän tiedoston alku näytetään. Lataa se nähdäksesi kaiken.",
     "page": "Sivu {page}/{pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Tiedot",
@@ -178,7 +178,6 @@
     "title": "Jaa",
     "addPeople": "Add people by name or email",
     "noTeammates": "Tiimiläisiä ei löytynyt",
-    "role": "Rooli",
     "notify": "Notify people",
     "message": "Viesti",
     "peopleWithAccess": "Henkilöt, joilla on pääsy",

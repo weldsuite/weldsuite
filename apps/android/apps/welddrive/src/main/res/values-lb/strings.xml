@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Eroflueden</string>
     <string name="welddrive_actions_move_to_folder">An en Dossier réckelen</string>
     <string name="welddrive_actions_move_to_trash">An de Pabeierkuerf réckelen</string>
-    <string name="welddrive_actions_open">Opmaachen</string>
     <string name="welddrive_actions_remove_from_starred">Aus de Favoritte ewechhuelen</string>
     <string name="welddrive_actions_rename">Ëmbenennen</string>
     <string name="welddrive_actions_restore">Restauréieren</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Deelen</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Erstellen</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Zréck</string>
     <string name="welddrive_browser_clear_search">Sich läschen</string>
     <string name="welddrive_browser_empty">Nach keng Dateien</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Nach näischt mat Iech gedeelt</string>
     <string name="welddrive_browser_nothing_shared_description">Dateien an Dossieren, déi Är Kolleegen mat Iech deelen, erschéngen hei.</string>
     <string name="welddrive_browser_search_placeholder">A WeldDrive sichen</string>
-    <string name="welddrive_browser_shared_label">Gedeelt</string>
     <string name="welddrive_browser_shared_with_me">Mat mir gedeelt</string>
     <string name="welddrive_browser_sort_by">Sortéieren no</string>
     <string name="welddrive_browser_sort_modified">Ännerungsdatum</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">\"%1$s\" réckelen</string>
     <string name="welddrive_move_view_only">Nëmme liesen</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">D\'Datei konnt net erofgelueden ginn</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Beschränkt</string>
     <string name="welddrive_share_restricted_by_folder">En Dossier driwwer begrenzt, wien et däerf opmaachen, egal wat hei agestallt ass.</string>
     <string name="welddrive_share_restricted_hint">Nëmmen de Proprietaire an déi hei derbäigesate Leit kënnen et opmaachen.</string>
-    <string name="welddrive_share_role">Roll</string>
     <string name="welddrive_share_shared_with">Mat %1$s gedeelt</string>
     <string name="welddrive_share_title">Deelen</string>
     <string name="welddrive_share_update_failed">Den Zougrëff konnt net aktualiséiert ginn. Probéiert et nach eng Kéier.</string>

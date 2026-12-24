@@ -36,6 +36,7 @@
     "files": "Файлы",
     "searchPlaceholder": "Поиск в WeldDrive",
     "clearSearch": "Очистить поиск",
+    "back": "Назад",
     "moreOptions": "Дополнительные параметры",
     "sortBy": "Сортировать по",
     "sortName": "Название",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Файлы и папки, которыми с вами делятся коллеги, появятся здесь.",
     "noResults": "Файлы не найдены",
     "noResultsDescription": "Попробуйте другое название",
-    "starredLabel": "Помеченные",
-    "sharedLabel": "Общий"
+    "starredLabel": "Помеченные"
   },
   "add": {
     "title": "Новый",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Открыть",
     "share": "Поделиться",
     "rename": "Переименовать",
     "details": "Подробности",
@@ -95,7 +94,8 @@
     "copyLink": "Копировать ссылку",
     "moveToTrash": "Переместить в корзину",
     "restore": "Восстановить",
-    "deletePermanently": "Удалить навсегда"
+    "deletePermanently": "Удалить навсегда",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Показано только начало файла. Скачайте его, чтобы увидеть всё.",
     "page": "Страница {page} из {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Подробности",
@@ -178,7 +178,6 @@
     "title": "Поделиться",
     "addPeople": "Add people by name or email",
     "noTeammates": "Коллеги не найдены",
-    "role": "Роль",
     "notify": "Notify people",
     "message": "Сообщение",
     "peopleWithAccess": "Люди с доступом",

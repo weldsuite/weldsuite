@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Letöltés</string>
     <string name="welddrive_actions_move_to_folder">Áthelyezés mappába</string>
     <string name="welddrive_actions_move_to_trash">Áthelyezés a Kukába</string>
-    <string name="welddrive_actions_open">Megnyitás</string>
     <string name="welddrive_actions_remove_from_starred">Eltávolítás a csillagozottak közül</string>
     <string name="welddrive_actions_rename">Átnevezés</string>
     <string name="welddrive_actions_restore">Visszaállítás</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Megosztás</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Létrehozás</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Vissza</string>
     <string name="welddrive_browser_clear_search">Keresés törlése</string>
     <string name="welddrive_browser_empty">Még nincsenek fájlok</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Még nincs Önnel megosztott elem</string>
     <string name="welddrive_browser_nothing_shared_description">A munkatársak által Önnel megosztott fájlok és mappák itt jelennek meg.</string>
     <string name="welddrive_browser_search_placeholder">Keresés a WeldDrive-ban</string>
-    <string name="welddrive_browser_shared_label">Megosztva</string>
     <string name="welddrive_browser_shared_with_me">Velem megosztva</string>
     <string name="welddrive_browser_sort_by">Rendezés:</string>
     <string name="welddrive_browser_sort_modified">Módosítás dátuma</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">„%1$s” áthelyezése</string>
     <string name="welddrive_move_view_only">Csak megtekintés</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">A fájl letöltése sikertelen</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Korlátozott</string>
     <string name="welddrive_share_restricted_by_folder">Egy fölötte lévő mappa korlátozza, ki nyithatja meg, bármi is van itt beállítva.</string>
     <string name="welddrive_share_restricted_hint">Csak a tulajdonos és az itt hozzáadott személyek nyithatják meg.</string>
-    <string name="welddrive_share_role">Szerepkör</string>
     <string name="welddrive_share_shared_with">Megosztva vele: %1$s</string>
     <string name="welddrive_share_title">Megosztás</string>
     <string name="welddrive_share_update_failed">A hozzáférés frissítése sikertelen. Próbálja újra.</string>

@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Download</string>
     <string name="welddrive_actions_move_to_folder">Flyt til mappe</string>
     <string name="welddrive_actions_move_to_trash">Flyt til papirkurv</string>
-    <string name="welddrive_actions_open">Åbn</string>
     <string name="welddrive_actions_remove_from_starred">Fjern fra stjernemarkerede</string>
     <string name="welddrive_actions_rename">Omdøb</string>
     <string name="welddrive_actions_restore">Gendan</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Del</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Opret</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Tilbage</string>
     <string name="welddrive_browser_clear_search">Ryd søgning</string>
     <string name="welddrive_browser_empty">Ingen filer endnu</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Intet delt med dig endnu</string>
     <string name="welddrive_browser_nothing_shared_description">Filer og mapper, dine teammedlemmer deler med dig, vises her.</string>
     <string name="welddrive_browser_search_placeholder">Søg i WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Delt</string>
     <string name="welddrive_browser_shared_with_me">Delt med mig</string>
     <string name="welddrive_browser_sort_by">Sortér efter</string>
     <string name="welddrive_browser_sort_modified">Ændringsdato</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Flyt \"%1$s\"</string>
     <string name="welddrive_move_view_only">Kun visning</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Kunne ikke downloade filen</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Begrænset</string>
     <string name="welddrive_share_restricted_by_folder">En mappe over denne begrænser, hvem der kan åbne den, uanset hvad der er angivet her.</string>
     <string name="welddrive_share_restricted_hint">Kun ejeren og de personer, der er tilføjet her, kan åbne den.</string>
-    <string name="welddrive_share_role">Rolle</string>
     <string name="welddrive_share_shared_with">Delt med %1$s</string>
     <string name="welddrive_share_title">Del</string>
     <string name="welddrive_share_update_failed">Kunne ikke opdatere adgang. Prøv igen.</string>

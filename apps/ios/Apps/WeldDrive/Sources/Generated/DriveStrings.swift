@@ -17,14 +17,14 @@ enum DriveStrings {
     static var actionsMoveToFolder: String { tr("actions.moveToFolder") }
     /// Move to trash
     static var actionsMoveToTrash: String { tr("actions.moveToTrash") }
-    /// Open
-    static var actionsOpen: String { tr("actions.open") }
     /// Remove from starred
     static var actionsRemoveFromStarred: String { tr("actions.removeFromStarred") }
     /// Rename
     static var actionsRename: String { tr("actions.rename") }
     /// Restore
     static var actionsRestore: String { tr("actions.restore") }
+    /// Send a copy
+    static var actionsSendCopy: String { tr("actions.sendCopy") }
     /// Share
     static var actionsShare: String { tr("actions.share") }
     /// WeldDrive can’t use the camera. Allow it in your phone’s settings.
@@ -53,6 +53,8 @@ enum DriveStrings {
     static var appName: String { tr("appName") }
     /// Your files, wherever you are
     static var authSubtitle: String { tr("auth.subtitle") }
+    /// Back
+    static var browserBack: String { tr("browser.back") }
     /// Clear search
     static var browserClearSearch: String { tr("browser.clearSearch") }
     /// No files yet
@@ -91,8 +93,6 @@ enum DriveStrings {
     static var browserNothingSharedDescription: String { tr("browser.nothingSharedDescription") }
     /// Search in WeldDrive
     static var browserSearchPlaceholder: String { tr("browser.searchPlaceholder") }
-    /// Shared
-    static var browserSharedLabel: String { tr("browser.sharedLabel") }
     /// Shared with me
     static var browserSharedWithMe: String { tr("browser.sharedWithMe") }
     /// Sort by
@@ -149,7 +149,7 @@ enum DriveStrings {
     static var moveViewOnly: String { tr("move.viewOnly") }
     /// Shared files
     static var notificationsChannel: String { tr("notifications.channel") }
-    /// Saved to Downloads
+    /// File saved
     static var previewDownloaded: String { tr("preview.downloaded") }
     /// Failed to download file
     static var previewFailed: String { tr("preview.failed") }
@@ -289,8 +289,6 @@ enum DriveStrings {
     static var shareRestrictedByFolder: String { tr("share.restrictedByFolder") }
     /// Only the owner and the people added here can open it.
     static var shareRestrictedHint: String { tr("share.restrictedHint") }
-    /// Role
-    static var shareRole: String { tr("share.role") }
     /// Shared with {name}
     static func shareSharedWith(name: String) -> String { tr("share.sharedWith", name) }
     /// Share

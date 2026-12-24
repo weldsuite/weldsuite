@@ -70,6 +70,7 @@ class Uploader(private val env: AppEnvironment, private val repository: DriveRep
     suspend fun upload(files: List<LocalFile>, folderId: String?): UploadResult {
         if (files.isEmpty()) return UploadResult(0, emptyList())
         val bytes = files.sumOf { it.size }
+        val workspace = env.session?.activeWorkspaceId
         progressFlow.update { current ->
             current?.let { it.copy(total = it.total + files.size, bytes = it.bytes + bytes) } ?: UploadProgress(files.size, 0, 0, bytes)
         }
@@ -78,7 +79,9 @@ class Uploader(private val env: AppEnvironment, private val repository: DriveRep
             files.forEach { file ->
                 val before = progressFlow.value?.sent ?: 0
                 try {
+                    requireWorkspace(workspace)
                     val stored = store(file) { sent -> progressFlow.update { it?.copy(sent = before + sent) } }
+                    requireWorkspace(workspace)
                     repository.addUploaded(file, stored, folderId)
                 } catch (exception: CancellationException) {
                     progressFlow.value = null
@@ -95,6 +98,11 @@ class Uploader(private val env: AppEnvironment, private val repository: DriveRep
             }
         }
         return UploadResult(files.size - failed.size, failed)
+    }
+
+    /** Every call goes to the active workspace: after a switch, the rest must not end up in another one. */
+    private fun requireWorkspace(id: String?) {
+        if (env.session?.activeWorkspaceId != id) throw ApiException(status = null, code = null, message = "Another workspace is active")
     }
 
     private suspend fun store(file: LocalFile, onSent: (Long) -> Unit): StoredFile {

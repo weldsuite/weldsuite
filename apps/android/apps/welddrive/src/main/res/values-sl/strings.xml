@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Prenesi</string>
     <string name="welddrive_actions_move_to_folder">Premakni v mapo</string>
     <string name="welddrive_actions_move_to_trash">Premakni v koš</string>
-    <string name="welddrive_actions_open">Odpri</string>
     <string name="welddrive_actions_remove_from_starred">Odstrani izmed označenih z zvezdico</string>
     <string name="welddrive_actions_rename">Preimenuj</string>
     <string name="welddrive_actions_restore">Obnovi</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Deli</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Ustvari</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Nazaj</string>
     <string name="welddrive_browser_clear_search">Počisti iskanje</string>
     <string name="welddrive_browser_empty">Še ni datotek</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Z vami še ni nič deljenega</string>
     <string name="welddrive_browser_nothing_shared_description">Datoteke in mape, ki jih z vami delijo sodelavci, se prikažejo tukaj.</string>
     <string name="welddrive_browser_search_placeholder">Išči v WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Deljeno</string>
     <string name="welddrive_browser_shared_with_me">Deljeno z mano</string>
     <string name="welddrive_browser_sort_by">Razvrsti po</string>
     <string name="welddrive_browser_sort_modified">Datum spremembe</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Premakni »%1$s«</string>
     <string name="welddrive_move_view_only">Samo ogled</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Datoteke ni bilo mogoče prenesti</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Omejeno</string>
     <string name="welddrive_share_restricted_by_folder">Mapa nad to omejuje, kdo jo lahko odpre, ne glede na tukajšnjo nastavitev.</string>
     <string name="welddrive_share_restricted_hint">Odpreta jo lahko samo lastnik in tukaj dodane osebe.</string>
-    <string name="welddrive_share_role">Vloga</string>
     <string name="welddrive_share_shared_with">Deljeno z: %1$s</string>
     <string name="welddrive_share_title">Deli</string>
     <string name="welddrive_share_update_failed">Dostopa ni bilo mogoče posodobiti. Poskusite znova.</string>

@@ -36,6 +36,7 @@
     "files": "Αρχεία",
     "searchPlaceholder": "Αναζήτηση στο WeldDrive",
     "clearSearch": "Εκκαθάριση αναζήτησης",
+    "back": "Πίσω",
     "moreOptions": "Περισσότερες επιλογές",
     "sortBy": "Ταξινόμηση κατά",
     "sortName": "Όνομα",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Τα αρχεία και οι φάκελοι που κοινοποιούν σε εσάς οι συνάδελφοί σας εμφανίζονται εδώ.",
     "noResults": "Δεν βρέθηκαν αρχεία",
     "noResultsDescription": "Δοκιμάστε άλλο όνομα",
-    "starredLabel": "Με αστέρι",
-    "sharedLabel": "Κοινόχρηστο"
+    "starredLabel": "Με αστέρι"
   },
   "add": {
     "title": "Νέο",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Άνοιγμα",
     "share": "Κοινοποίηση",
     "rename": "Μετονομασία",
     "details": "Λεπτομέρειες",
@@ -95,7 +94,8 @@
     "copyLink": "Αντιγραφή συνδέσμου",
     "moveToTrash": "Μετακίνηση στα απορρίμματα",
     "restore": "Επαναφορά",
-    "deletePermanently": "Οριστική διαγραφή"
+    "deletePermanently": "Οριστική διαγραφή",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Εμφανίζεται μόνο η αρχή αυτού του αρχείου. Κάντε λήψη για να δείτε τα πάντα.",
     "page": "Σελίδα {page} από {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Λεπτομέρειες",
@@ -178,7 +178,6 @@
     "title": "Κοινοποίηση",
     "addPeople": "Add people by name or email",
     "noTeammates": "Δεν βρέθηκαν συνάδελφοι",
-    "role": "Ρόλος",
     "notify": "Notify people",
     "message": "Μήνυμα",
     "peopleWithAccess": "Άτομα με πρόσβαση",

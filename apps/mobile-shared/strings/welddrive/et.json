@@ -36,6 +36,7 @@
     "files": "Failid",
     "searchPlaceholder": "Otsi rakenduses WeldDrive",
     "clearSearch": "Tühjenda otsing",
+    "back": "Tagasi",
     "moreOptions": "Rohkem valikuid",
     "sortBy": "Sorteeri",
     "sortName": "Nimi",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Meeskonnakaaslaste sinuga jagatud failid ja kaustad kuvatakse siin.",
     "noResults": "Faile ei leitud",
     "noResultsDescription": "Proovi teist nime",
-    "starredLabel": "Tähistatud",
-    "sharedLabel": "Jagatud"
+    "starredLabel": "Tähistatud"
   },
   "add": {
     "title": "Uus",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Ava",
     "share": "Jaga",
     "rename": "Nimeta ümber",
     "details": "Üksikasjad",
@@ -95,7 +94,8 @@
     "copyLink": "Kopeeri link",
     "moveToTrash": "Vii prügikasti",
     "restore": "Taasta",
-    "deletePermanently": "Kustuta jäädavalt"
+    "deletePermanently": "Kustuta jäädavalt",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Kuvatakse ainult selle faili algus. Kõige nägemiseks laadi see alla.",
     "page": "Leht {page} / {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Üksikasjad",
@@ -178,7 +178,6 @@
     "title": "Jaga",
     "addPeople": "Add people by name or email",
     "noTeammates": "Meeskonnakaaslasi ei leitud",
-    "role": "Roll",
     "notify": "Notify people",
     "message": "Sõnum",
     "peopleWithAccess": "Juurdepääsuga inimesed",

@@ -36,6 +36,7 @@
     "files": "Fitxers",
     "searchPlaceholder": "Cerca a WeldDrive",
     "clearSearch": "Esborra la cerca",
+    "back": "Enrere",
     "moreOptions": "Més opcions",
     "sortBy": "Ordena per",
     "sortName": "Nom",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Els fitxers i les carpetes que els companys comparteixin amb tu apareixen aquí.",
     "noResults": "No s'ha trobat cap fitxer",
     "noResultsDescription": "Prova amb un altre nom",
-    "starredLabel": "Destacats",
-    "sharedLabel": "Compartit"
+    "starredLabel": "Destacats"
   },
   "add": {
     "title": "Nou",
@@ -86,7 +86,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Obre",
     "share": "Comparteix",
     "rename": "Canvia el nom",
     "details": "Detalls",
@@ -97,7 +96,8 @@
     "copyLink": "Copia l'enllaç",
     "moveToTrash": "Mou a la paperera",
     "restore": "Restaura",
-    "deletePermanently": "Suprimeix definitivament"
+    "deletePermanently": "Suprimeix definitivament",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -109,7 +109,7 @@
     "textTruncated": "Només es mostra l'inici d'aquest fitxer. Baixa'l per veure-ho tot.",
     "page": "Pàgina {page} de {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Detalls",
@@ -180,7 +180,6 @@
     "title": "Comparteix",
     "addPeople": "Add people by name or email",
     "noTeammates": "No s'ha trobat cap company",
-    "role": "Rol",
     "notify": "Notify people",
     "message": "Missatge",
     "peopleWithAccess": "Persones amb accés",

@@ -36,6 +36,7 @@
     "files": "Bestanden",
     "searchPlaceholder": "Zoeken in WeldDrive",
     "clearSearch": "Zoekopdracht wissen",
+    "back": "Terug",
     "moreOptions": "Meer opties",
     "sortBy": "Sorteren op",
     "sortName": "Naam",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Bestanden en mappen die teamgenoten met je delen, verschijnen hier.",
     "noResults": "Geen bestanden gevonden",
     "noResultsDescription": "Probeer een andere naam",
-    "starredLabel": "Met ster",
-    "sharedLabel": "Gedeeld"
+    "starredLabel": "Met ster"
   },
   "add": {
     "title": "Nieuw",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is te groot. Een bestand mag maximaal {size} zijn."
   },
   "actions": {
-    "open": "Openen",
     "share": "Delen",
     "rename": "Hernoemen",
     "details": "Details",
@@ -179,7 +178,6 @@
     "title": "Delen",
     "addPeople": "Voeg mensen toe op naam of e-mail",
     "noTeammates": "Geen teamgenoten gevonden",
-    "role": "Rol",
     "notify": "Personen informeren",
     "message": "Bericht",
     "peopleWithAccess": "Personen met toegang",

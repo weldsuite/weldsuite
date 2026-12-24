@@ -36,6 +36,7 @@
     "files": "Skrár",
     "searchPlaceholder": "Leita í WeldDrive",
     "clearSearch": "Hreinsa leit",
+    "back": "Til baka",
     "moreOptions": "Fleiri valkostir",
     "sortBy": "Raða eftir",
     "sortName": "Nafn",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Skrár og möppur sem samstarfsfólk deilir með þér birtast hér.",
     "noResults": "Engar skrár fundust",
     "noResultsDescription": "Prófaðu annað nafn",
-    "starredLabel": "Stjörnumerkt",
-    "sharedLabel": "Deilt"
+    "starredLabel": "Stjörnumerkt"
   },
   "add": {
     "title": "Nýtt",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Opna",
     "share": "Deila",
     "rename": "Endurnefna",
     "details": "Nánar",
@@ -95,7 +94,8 @@
     "copyLink": "Afrita hlekk",
     "moveToTrash": "Færa í ruslið",
     "restore": "Endurheimta",
-    "deletePermanently": "Eyða varanlega"
+    "deletePermanently": "Eyða varanlega",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Aðeins upphaf þessarar skrár er sýnt. Sæktu hana til að sjá allt.",
     "page": "Síða {page} af {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Nánar",
@@ -178,7 +178,6 @@
     "title": "Deila",
     "addPeople": "Add people by name or email",
     "noTeammates": "Ekkert samstarfsfólk fannst",
-    "role": "Hlutverk",
     "notify": "Notify people",
     "message": "Skilaboð",
     "peopleWithAccess": "Fólk með aðgang",

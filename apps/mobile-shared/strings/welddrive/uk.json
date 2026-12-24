@@ -36,6 +36,7 @@
     "files": "Файли",
     "searchPlaceholder": "Пошук у WeldDrive",
     "clearSearch": "Очистити пошук",
+    "back": "Назад",
     "moreOptions": "Більше параметрів",
     "sortBy": "Сортувати за",
     "sortName": "Назва",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Файли та папки, якими з вами діляться колеги, з'являтимуться тут.",
     "noResults": "Файлів не знайдено",
     "noResultsDescription": "Спробуйте іншу назву",
-    "starredLabel": "Із зірочкою",
-    "sharedLabel": "Спільний"
+    "starredLabel": "Із зірочкою"
   },
   "add": {
     "title": "Новий",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Відкрити",
     "share": "Поділитися",
     "rename": "Перейменувати",
     "details": "Деталі",
@@ -95,7 +94,8 @@
     "copyLink": "Копіювати посилання",
     "moveToTrash": "Перемістити до кошика",
     "restore": "Відновити",
-    "deletePermanently": "Видалити назавжди"
+    "deletePermanently": "Видалити назавжди",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Показано лише початок цього файлу. Завантажте його, щоб побачити все.",
     "page": "Сторінка {page} з {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Деталі",
@@ -178,7 +178,6 @@
     "title": "Поділитися",
     "addPeople": "Add people by name or email",
     "noTeammates": "Колег не знайдено",
-    "role": "Роль",
     "notify": "Notify people",
     "message": "Повідомлення",
     "peopleWithAccess": "Люди з доступом",

@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Спампаваць</string>
     <string name="welddrive_actions_move_to_folder">Перамясціць у папку</string>
     <string name="welddrive_actions_move_to_trash">Перамясціць у кошык</string>
-    <string name="welddrive_actions_open">Адкрыць</string>
     <string name="welddrive_actions_remove_from_starred">Прыбраць з пазначаных</string>
     <string name="welddrive_actions_rename">Перайменаваць</string>
     <string name="welddrive_actions_restore">Аднавіць</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Падзяліцца</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Стварыць</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Назад</string>
     <string name="welddrive_browser_clear_search">Ачысціць пошук</string>
     <string name="welddrive_browser_empty">Файлаў пакуль няма</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Вам яшчэ нічым не падзяліліся</string>
     <string name="welddrive_browser_nothing_shared_description">Файлы і папкі, якімі з вамі дзеляцца калегі, з’яўляюцца тут.</string>
     <string name="welddrive_browser_search_placeholder">Пошук у WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Агульны</string>
     <string name="welddrive_browser_shared_with_me">Падзеленыя са мной</string>
     <string name="welddrive_browser_sort_by">Сартаваць па</string>
     <string name="welddrive_browser_sort_modified">Дата змены</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Перамясціць «%1$s»</string>
     <string name="welddrive_move_view_only">Толькі прагляд</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Не ўдалося спампаваць файл</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Абмежавана</string>
     <string name="welddrive_share_restricted_by_folder">Папка вышэй абмяжоўвае, хто можа гэта адкрыць, незалежна ад таго, што заданы тут.</string>
     <string name="welddrive_share_restricted_hint">Адкрыць могуць толькі ўладальнік і людзі, дададзеныя тут.</string>
-    <string name="welddrive_share_role">Роля</string>
     <string name="welddrive_share_shared_with">Абагулена з %1$s</string>
     <string name="welddrive_share_title">Падзяліцца</string>
     <string name="welddrive_share_update_failed">Не ўдалося абнавіць доступ. Паспрабуйце яшчэ раз.</string>

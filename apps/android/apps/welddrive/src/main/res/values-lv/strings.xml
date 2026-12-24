@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Lejupielādēt</string>
     <string name="welddrive_actions_move_to_folder">Pārvietot uz mapi</string>
     <string name="welddrive_actions_move_to_trash">Pārvietot uz atkritni</string>
-    <string name="welddrive_actions_open">Atvērt</string>
     <string name="welddrive_actions_remove_from_starred">Noņemt no atzīmētajiem ar zvaigznīti</string>
     <string name="welddrive_actions_rename">Pārdēvēt</string>
     <string name="welddrive_actions_restore">Atjaunot</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Kopīgot</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Izveidot</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Atpakaļ</string>
     <string name="welddrive_browser_clear_search">Notīrīt meklēšanu</string>
     <string name="welddrive_browser_empty">Failu vēl nav</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Ar jums vēl nekas nav kopīgots</string>
     <string name="welddrive_browser_nothing_shared_description">Šeit parādīsies faili un mapes, ko ar jums kopīgo komandas biedri.</string>
     <string name="welddrive_browser_search_placeholder">Meklēt WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Kopīgots</string>
     <string name="welddrive_browser_shared_with_me">Man kopīgotie</string>
     <string name="welddrive_browser_sort_by">Kārtot pēc</string>
     <string name="welddrive_browser_sort_modified">Izmaiņu datums</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Pārvietot \"%1$s\"</string>
     <string name="welddrive_move_view_only">Tikai skatīšana</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Neizdevās lejupielādēt failu</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Ierobežots</string>
     <string name="welddrive_share_restricted_by_folder">Augstāk esoša mape ierobežo, kas to var atvērt, neatkarīgi no šeit iestatītā.</string>
     <string name="welddrive_share_restricted_hint">To var atvērt tikai īpašnieks un šeit pievienotie cilvēki.</string>
-    <string name="welddrive_share_role">Loma</string>
     <string name="welddrive_share_shared_with">Kopīgots ar: %1$s</string>
     <string name="welddrive_share_title">Kopīgot</string>
     <string name="welddrive_share_update_failed">Neizdevās atjaunināt piekļuvi. Mēģiniet vēlreiz.</string>

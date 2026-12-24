@@ -36,6 +36,7 @@
     "files": "Failai",
     "searchPlaceholder": "Ieškoti WeldDrive",
     "clearSearch": "Išvalyti paiešką",
+    "back": "Atgal",
     "moreOptions": "Daugiau parinkčių",
     "sortBy": "Rikiuoti pagal",
     "sortName": "Pavadinimas",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Čia rodomi failai ir aplankai, kuriais su jumis dalijasi komandos nariai.",
     "noResults": "Failų nerasta",
     "noResultsDescription": "Išbandykite kitą pavadinimą",
-    "starredLabel": "Pažymėti žvaigždute",
-    "sharedLabel": "Bendrinama"
+    "starredLabel": "Pažymėti žvaigždute"
   },
   "add": {
     "title": "Naujas",
@@ -86,7 +86,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Atidaryti",
     "share": "Bendrinti",
     "rename": "Pervadinti",
     "details": "Išsami informacija",
@@ -97,7 +96,8 @@
     "copyLink": "Kopijuoti nuorodą",
     "moveToTrash": "Perkelti į šiukšlinę",
     "restore": "Atkurti",
-    "deletePermanently": "Ištrinti visam laikui"
+    "deletePermanently": "Ištrinti visam laikui",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -109,7 +109,7 @@
     "textTruncated": "Rodoma tik šio failo pradžia. Atsisiųskite, kad pamatytumėte viską.",
     "page": "{page} puslapis iš {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Išsami informacija",
@@ -180,7 +180,6 @@
     "title": "Bendrinti",
     "addPeople": "Add people by name or email",
     "noTeammates": "Komandos narių nerasta",
-    "role": "Vaidmuo",
     "notify": "Notify people",
     "message": "Pranešimas",
     "peopleWithAccess": "Žmonės, turintys prieigą",

@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Viežža</string>
     <string name="welddrive_actions_move_to_folder">Sirre máhppii</string>
     <string name="welddrive_actions_move_to_trash">Sirre láiddabohkkii</string>
-    <string name="welddrive_actions_open">Raba</string>
     <string name="welddrive_actions_remove_from_starred">Sihko merkejuvvon</string>
     <string name="welddrive_actions_rename">Rievdat nama</string>
     <string name="welddrive_actions_restore">Máhcat</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Juogat</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Ráhkat</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Ruovttoluotta</string>
     <string name="welddrive_browser_clear_search">Čorge ohcama</string>
     <string name="welddrive_browser_empty">Ii leat fiillat vel</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Ii mihkkege juhkkojuvvon dutnje vel</string>
     <string name="welddrive_browser_nothing_shared_description">Fiillat ja máhpat maid joavku juogada dutnje čájehuvvojit dáppe.</string>
     <string name="welddrive_browser_search_placeholder">Ohcca: WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Juogaduvvon</string>
     <string name="welddrive_browser_shared_with_me">Munnje juogaduvvon</string>
     <string name="welddrive_browser_sort_by">Čilge</string>
     <string name="welddrive_browser_sort_modified">Rievdaduvvon</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Sirre \"%1$s\"</string>
     <string name="welddrive_move_view_only">Dušše geahčadit</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Fiilla viežžan ii lihkostuvvan</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Ráddjejuvvon</string>
     <string name="welddrive_share_restricted_by_folder">Dan bajábealde máhppa gáržu gii sáhttá rahpat dan, ii mátta maid dáppe mearrá.</string>
     <string name="welddrive_share_restricted_hint">Dušše eaiggát ja olbmot geat leat dáppe lasihuvvon sáhttet rahpat dan.</string>
-    <string name="welddrive_share_role">Rolla</string>
     <string name="welddrive_share_shared_with">Juogaduvvon %1$s:in</string>
     <string name="welddrive_share_title">Juogat</string>
     <string name="welddrive_share_update_failed">Beassama ođasmahttin ii lihkostuvvan. Geahččal fas.</string>

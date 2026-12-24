@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Stáhnout</string>
     <string name="welddrive_actions_move_to_folder">Přesunout do složky</string>
     <string name="welddrive_actions_move_to_trash">Přesunout do koše</string>
-    <string name="welddrive_actions_open">Otevřít</string>
     <string name="welddrive_actions_remove_from_starred">Odebrat z označených</string>
     <string name="welddrive_actions_rename">Přejmenovat</string>
     <string name="welddrive_actions_restore">Obnovit</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Sdílet</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Vytvořit</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Zpět</string>
     <string name="welddrive_browser_clear_search">Vymazat hledání</string>
     <string name="welddrive_browser_empty">Zatím žádné soubory</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Zatím s vámi nic nesdíleno</string>
     <string name="welddrive_browser_nothing_shared_description">Zde se zobrazí soubory a složky, které s vámi sdílí kolegové.</string>
     <string name="welddrive_browser_search_placeholder">Hledat ve WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Sdíleno</string>
     <string name="welddrive_browser_shared_with_me">Sdíleno se mnou</string>
     <string name="welddrive_browser_sort_by">Řadit podle</string>
     <string name="welddrive_browser_sort_modified">Datum změny</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Přesunout „%1$s“</string>
     <string name="welddrive_move_view_only">Pouze pro čtení</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Soubor se nepodařilo stáhnout</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Omezeno</string>
     <string name="welddrive_share_restricted_by_folder">Nadřazená složka omezuje, kdo jej může otevřít, bez ohledu na to, co je nastaveno zde.</string>
     <string name="welddrive_share_restricted_hint">Otevřít jej mohou jen vlastník a zde přidané osoby.</string>
-    <string name="welddrive_share_role">Role</string>
     <string name="welddrive_share_shared_with">Sdíleno s %1$s</string>
     <string name="welddrive_share_title">Sdílet</string>
     <string name="welddrive_share_update_failed">Přístup se nepodařilo aktualizovat. Zkuste to znovu.</string>

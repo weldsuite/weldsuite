@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Onerare</string>
     <string name="welddrive_actions_move_to_folder">In fasciculum movere</string>
     <string name="welddrive_actions_move_to_trash">In purgamenta movere</string>
-    <string name="welddrive_actions_open">Aperire</string>
     <string name="welddrive_actions_remove_from_starred">Ex stellatis removere</string>
     <string name="welddrive_actions_rename">Renomina</string>
     <string name="welddrive_actions_restore">Restituere</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Communica</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Crea</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Retro</string>
     <string name="welddrive_browser_clear_search">Purga quaestionem</string>
     <string name="welddrive_browser_empty">Nulli fasciculi adhuc</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Nihil tecum communicatum adhuc</string>
     <string name="welddrive_browser_nothing_shared_description">Fasciculi et plicae quas collegae tecum communicant hic apparent.</string>
     <string name="welddrive_browser_search_placeholder">Quaerere in WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Communicatum</string>
     <string name="welddrive_browser_shared_with_me">Mecum communicata</string>
     <string name="welddrive_browser_sort_by">Ordinare per</string>
     <string name="welddrive_browser_sort_modified">Dies mutationis</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Movere \"%1$s\"</string>
     <string name="welddrive_move_view_only">Spectare tantum</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Fasciculus deponi non potuit</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Restricta</string>
     <string name="welddrive_share_restricted_by_folder">Plica supra hanc limitat quis aperire possit, quidquid hic constitutum est.</string>
     <string name="welddrive_share_restricted_hint">Solus dominus et homines hic additi aperire possunt.</string>
-    <string name="welddrive_share_role">Munus</string>
     <string name="welddrive_share_shared_with">Communicatum cum %1$s</string>
     <string name="welddrive_share_title">Communica</string>
     <string name="welddrive_share_update_failed">Accessus renovari non potuit. Iterum conare.</string>

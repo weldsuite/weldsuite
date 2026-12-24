@@ -36,6 +36,7 @@
     "files": "Datoteke",
     "searchPlaceholder": "Pretraži u WeldDriveu",
     "clearSearch": "Očisti pretragu",
+    "back": "Natrag",
     "moreOptions": "Više opcija",
     "sortBy": "Sortiraj prema",
     "sortName": "Naziv",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Datoteke i mape koje kolege podijele s vama pojavljuju se ovdje.",
     "noResults": "Nema pronađenih datoteka",
     "noResultsDescription": "Pokušajte s drugim nazivom",
-    "starredLabel": "Označeno zvjezdicom",
-    "sharedLabel": "Podijeljeno"
+    "starredLabel": "Označeno zvjezdicom"
   },
   "add": {
     "title": "Novo",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Otvori",
     "share": "Dijeli",
     "rename": "Preimenuj",
     "details": "Pojedinosti",
@@ -95,7 +94,8 @@
     "copyLink": "Kopiraj poveznicu",
     "moveToTrash": "Premjesti u smeće",
     "restore": "Vrati",
-    "deletePermanently": "Izbriši trajno"
+    "deletePermanently": "Izbriši trajno",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Prikazan je samo početak ove datoteke. Preuzmite je da vidite sve.",
     "page": "Stranica {page} od {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Pojedinosti",
@@ -178,7 +178,6 @@
     "title": "Dijeli",
     "addPeople": "Add people by name or email",
     "noTeammates": "Nema pronađenih kolega",
-    "role": "Uloga",
     "notify": "Notify people",
     "message": "Poruka",
     "peopleWithAccess": "Osobe s pristupom",

@@ -36,6 +36,7 @@
     "files": "Filer",
     "searchPlaceholder": "Sök i WeldDrive",
     "clearSearch": "Rensa sökningen",
+    "back": "Tillbaka",
     "moreOptions": "Fler alternativ",
     "sortBy": "Sortera efter",
     "sortName": "Namn",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Filer och mappar som teammedlemmar delar med dig visas här.",
     "noResults": "Inga filer hittades",
     "noResultsDescription": "Prova ett annat namn",
-    "starredLabel": "Stjärnmärkta",
-    "sharedLabel": "Delad"
+    "starredLabel": "Stjärnmärkta"
   },
   "add": {
     "title": "Ny",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Öppna",
     "share": "Dela",
     "rename": "Byt namn",
     "details": "Detaljer",
@@ -95,7 +94,8 @@
     "copyLink": "Kopiera länk",
     "moveToTrash": "Flytta till papperskorgen",
     "restore": "Återställ",
-    "deletePermanently": "Ta bort permanent"
+    "deletePermanently": "Ta bort permanent",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Endast början av filen visas. Hämta den för att se allt.",
     "page": "Sida {page} av {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Detaljer",
@@ -178,7 +178,6 @@
     "title": "Dela",
     "addPeople": "Add people by name or email",
     "noTeammates": "Inga teammedlemmar hittades",
-    "role": "Roll",
     "notify": "Notify people",
     "message": "Meddelande",
     "peopleWithAccess": "Personer med åtkomst",

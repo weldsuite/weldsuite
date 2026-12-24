@@ -36,6 +36,7 @@
     "files": "Fiillat",
     "searchPlaceholder": "Ohcca: WeldDrive",
     "clearSearch": "Čorge ohcama",
+    "back": "Ruovttoluotta",
     "moreOptions": "Eanet válljejumit",
     "sortBy": "Čilge",
     "sortName": "Namma",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Fiillat ja máhpat maid joavku juogada dutnje čájehuvvojit dáppe.",
     "noResults": "Ii gávdnan fiillaid",
     "noResultsDescription": "Geahččal eará nama",
-    "starredLabel": "Merkejuvvon",
-    "sharedLabel": "Juogaduvvon"
+    "starredLabel": "Merkejuvvon"
   },
   "add": {
     "title": "Ođđa",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Raba",
     "share": "Juogat",
     "rename": "Rievdat nama",
     "details": "Dieđut",
@@ -95,7 +94,8 @@
     "copyLink": "Kopieara liŋka",
     "moveToTrash": "Sirre láiddabohkkii",
     "restore": "Máhcat",
-    "deletePermanently": "Sihkkut agibeaivái"
+    "deletePermanently": "Sihkkut agibeaivái",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Dušše fiilla álgu čájehuvvo. Viečča dan vai oainnát buot.",
     "page": "Siidu {page} {pages}:s",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Dieđut",
@@ -178,7 +178,6 @@
     "title": "Juogat",
     "addPeople": "Add people by name or email",
     "noTeammates": "Eai gávdnan joavkolahtuid",
-    "role": "Rolla",
     "notify": "Notify people",
     "message": "Dieđáhus",
     "peopleWithAccess": "Olbmot geat besset",

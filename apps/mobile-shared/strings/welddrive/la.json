@@ -36,6 +36,7 @@
     "files": "Fasciculi",
     "searchPlaceholder": "Quaerere in WeldDrive",
     "clearSearch": "Purga quaestionem",
+    "back": "Retro",
     "moreOptions": "Plures optiones",
     "sortBy": "Ordinare per",
     "sortName": "Nomen",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Fasciculi et plicae quas collegae tecum communicant hic apparent.",
     "noResults": "Nulli fasciculi inventi",
     "noResultsDescription": "Conare aliud nomen",
-    "starredLabel": "Stellatae",
-    "sharedLabel": "Communicatum"
+    "starredLabel": "Stellatae"
   },
   "add": {
     "title": "Novum",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Aperire",
     "share": "Communica",
     "rename": "Renomina",
     "details": "Singula",
@@ -95,7 +94,8 @@
     "copyLink": "Nexum exscribere",
     "moveToTrash": "In purgamenta movere",
     "restore": "Restituere",
-    "deletePermanently": "In perpetuum delere"
+    "deletePermanently": "In perpetuum delere",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Solum initium huius fasciculi ostenditur. Depone eum ut omnia videas.",
     "page": "Pagina {page} ex {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Singula",
@@ -178,7 +178,6 @@
     "title": "Communica",
     "addPeople": "Add people by name or email",
     "noTeammates": "Nulli collegae inventi",
-    "role": "Munus",
     "notify": "Notify people",
     "message": "Nuntius",
     "peopleWithAccess": "Homines cum accessu",

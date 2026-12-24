@@ -36,6 +36,7 @@
     "files": "Soubory",
     "searchPlaceholder": "Hledat ve WeldDrive",
     "clearSearch": "Vymazat hledání",
+    "back": "Zpět",
     "moreOptions": "Další možnosti",
     "sortBy": "Řadit podle",
     "sortName": "Název",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Zde se zobrazí soubory a složky, které s vámi sdílí kolegové.",
     "noResults": "Nebyly nalezeny žádné soubory",
     "noResultsDescription": "Zkuste jiný název",
-    "starredLabel": "Oblíbené",
-    "sharedLabel": "Sdíleno"
+    "starredLabel": "Oblíbené"
   },
   "add": {
     "title": "Nový",
@@ -86,7 +86,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Otevřít",
     "share": "Sdílet",
     "rename": "Přejmenovat",
     "details": "Podrobnosti",
@@ -97,7 +96,8 @@
     "copyLink": "Kopírovat odkaz",
     "moveToTrash": "Přesunout do koše",
     "restore": "Obnovit",
-    "deletePermanently": "Trvale smazat"
+    "deletePermanently": "Trvale smazat",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -109,7 +109,7 @@
     "textTruncated": "Zobrazen je jen začátek tohoto souboru. Stáhněte jej a uvidíte celý obsah.",
     "page": "Stránka {page} z {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Podrobnosti",
@@ -180,7 +180,6 @@
     "title": "Sdílet",
     "addPeople": "Add people by name or email",
     "noTeammates": "Nebyli nalezeni žádní kolegové",
-    "role": "Role",
     "notify": "Notify people",
     "message": "Zpráva",
     "peopleWithAccess": "Lidé s přístupem",

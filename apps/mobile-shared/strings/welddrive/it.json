@@ -36,6 +36,7 @@
     "files": "File",
     "searchPlaceholder": "Cerca in WeldDrive",
     "clearSearch": "Cancella ricerca",
+    "back": "Indietro",
     "moreOptions": "Altre opzioni",
     "sortBy": "Ordina per",
     "sortName": "Nome",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "I file e le cartelle che i colleghi condividono con te compaiono qui.",
     "noResults": "Nessun file trovato",
     "noResultsDescription": "Prova un altro nome",
-    "starredLabel": "Speciali",
-    "sharedLabel": "Condiviso"
+    "starredLabel": "Speciali"
   },
   "add": {
     "title": "Nuovo",
@@ -86,7 +86,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Apri",
     "share": "Condividi",
     "rename": "Rinomina",
     "details": "Dettagli",
@@ -97,7 +96,8 @@
     "copyLink": "Copia link",
     "moveToTrash": "Sposta nel cestino",
     "restore": "Ripristina",
-    "deletePermanently": "Elimina definitivamente"
+    "deletePermanently": "Elimina definitivamente",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -109,7 +109,7 @@
     "textTruncated": "Viene mostrato solo l'inizio di questo file. Scaricalo per vedere tutto.",
     "page": "Pagina {page} di {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Dettagli",
@@ -180,7 +180,6 @@
     "title": "Condividi",
     "addPeople": "Add people by name or email",
     "noTeammates": "Nessun collega trovato",
-    "role": "Ruolo",
     "notify": "Notify people",
     "message": "Messaggio",
     "peopleWithAccess": "Persone con accesso",

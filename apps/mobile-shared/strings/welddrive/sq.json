@@ -36,6 +36,7 @@
     "files": "Skedarët",
     "searchPlaceholder": "Kërko në WeldDrive",
     "clearSearch": "Pastro kërkimin",
+    "back": "Prapa",
     "moreOptions": "Më shumë opsione",
     "sortBy": "Rendit sipas",
     "sortName": "Emri",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Skedarët dhe dosjet që ndajnë me ju kolegët shfaqen këtu.",
     "noResults": "Nuk u gjetën skedarë",
     "noResultsDescription": "Provoni një emër tjetër",
-    "starredLabel": "Me yll",
-    "sharedLabel": "Ndarë"
+    "starredLabel": "Me yll"
   },
   "add": {
     "title": "E re",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Hap",
     "share": "Ndaj",
     "rename": "Riemërto",
     "details": "Detajet",
@@ -95,7 +94,8 @@
     "copyLink": "Kopjo lidhjen",
     "moveToTrash": "Zhvendos te koshi",
     "restore": "Rikthe",
-    "deletePermanently": "Fshi përgjithmonë"
+    "deletePermanently": "Fshi përgjithmonë",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Shfaqet vetëm fillimi i këtij skedari. Shkarkojeni për të parë gjithçka.",
     "page": "Faqja {page} nga {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Detajet",
@@ -178,7 +178,6 @@
     "title": "Ndaj",
     "addPeople": "Add people by name or email",
     "noTeammates": "Nuk u gjetën kolegë",
-    "role": "Roli",
     "notify": "Notify people",
     "message": "Mesazhi",
     "peopleWithAccess": "Njerëzit me qasje",

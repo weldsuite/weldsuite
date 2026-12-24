@@ -36,6 +36,7 @@
     "files": "Faili",
     "searchPlaceholder": "Meklēt WeldDrive",
     "clearSearch": "Notīrīt meklēšanu",
+    "back": "Atpakaļ",
     "moreOptions": "Vairāk opciju",
     "sortBy": "Kārtot pēc",
     "sortName": "Nosaukums",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Šeit parādīsies faili un mapes, ko ar jums kopīgo komandas biedri.",
     "noResults": "Faili nav atrasti",
     "noResultsDescription": "Izmēģiniet citu nosaukumu",
-    "starredLabel": "Ar zvaigznīti",
-    "sharedLabel": "Kopīgots"
+    "starredLabel": "Ar zvaigznīti"
   },
   "add": {
     "title": "Jauns",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Atvērt",
     "share": "Kopīgot",
     "rename": "Pārdēvēt",
     "details": "Informācija",
@@ -95,7 +94,8 @@
     "copyLink": "Kopēt saiti",
     "moveToTrash": "Pārvietot uz atkritni",
     "restore": "Atjaunot",
-    "deletePermanently": "Dzēst neatgriezeniski"
+    "deletePermanently": "Dzēst neatgriezeniski",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Tiek rādīts tikai šī faila sākums. Lejupielādējiet to, lai redzētu visu.",
     "page": "{page}. lapa no {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Informācija",
@@ -178,7 +178,6 @@
     "title": "Kopīgot",
     "addPeople": "Add people by name or email",
     "noTeammates": "Komandas biedri nav atrasti",
-    "role": "Loma",
     "notify": "Notify people",
     "message": "Ziņojums",
     "peopleWithAccess": "Cilvēki ar piekļuvi",

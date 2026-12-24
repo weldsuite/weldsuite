@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">İndir</string>
     <string name="welddrive_actions_move_to_folder">Klasöre taşı</string>
     <string name="welddrive_actions_move_to_trash">Çöp kutusuna taşı</string>
-    <string name="welddrive_actions_open">Aç</string>
     <string name="welddrive_actions_remove_from_starred">Yıldızlılardan kaldır</string>
     <string name="welddrive_actions_rename">Yeniden adlandır</string>
     <string name="welddrive_actions_restore">Geri yükle</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Paylaş</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Oluştur</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Geri</string>
     <string name="welddrive_browser_clear_search">Aramayı temizle</string>
     <string name="welddrive_browser_empty">Henüz dosya yok</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Henüz sizinle paylaşılan bir şey yok</string>
     <string name="welddrive_browser_nothing_shared_description">Ekip arkadaşlarınızın sizinle paylaştığı dosya ve klasörler burada görünür.</string>
     <string name="welddrive_browser_search_placeholder">WeldDrive\'da ara</string>
-    <string name="welddrive_browser_shared_label">Paylaşıldı</string>
     <string name="welddrive_browser_shared_with_me">Benimle paylaşılan</string>
     <string name="welddrive_browser_sort_by">Sırala</string>
     <string name="welddrive_browser_sort_modified">Değiştirilme tarihi</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">\"%1$s\" öğesini taşı</string>
     <string name="welddrive_move_view_only">Yalnızca görüntüleme</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Dosya indirilemedi</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Kısıtlı</string>
     <string name="welddrive_share_restricted_by_folder">Bu klasörün üstündeki bir klasör, burada ne ayarlanmış olursa olsun kimlerin açabileceğini sınırlar.</string>
     <string name="welddrive_share_restricted_hint">Yalnızca sahibi ve buraya eklenen kişiler açabilir.</string>
-    <string name="welddrive_share_role">Rol</string>
     <string name="welddrive_share_shared_with">%1$s ile paylaşıldı</string>
     <string name="welddrive_share_title">Paylaş</string>
     <string name="welddrive_share_update_failed">Erişim güncellenemedi. Tekrar deneyin.</string>

@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Niżżel</string>
     <string name="welddrive_actions_move_to_folder">Mexxi fil-folder</string>
     <string name="welddrive_actions_move_to_trash">Mexxi fl-iskart</string>
-    <string name="welddrive_actions_open">Iftaħ</string>
     <string name="welddrive_actions_remove_from_starred">Neħħi mill-favoriti</string>
     <string name="welddrive_actions_rename">Semmi mill-ġdid</string>
     <string name="welddrive_actions_restore">Irrestawra</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Aqsam</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Oħloq</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Lura</string>
     <string name="welddrive_browser_clear_search">Neħħi t-tfittxija</string>
     <string name="welddrive_browser_empty">Għad m\'hemm ebda fajl</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Għad m\'hemm xejn maqsum miegħek</string>
     <string name="welddrive_browser_nothing_shared_description">Il-fajls u l-folders li l-kollegi jaqsmu miegħek jidhru hawn.</string>
     <string name="welddrive_browser_search_placeholder">Fittex f\'WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Maqsum</string>
     <string name="welddrive_browser_shared_with_me">Maqsuma miegħi</string>
     <string name="welddrive_browser_sort_by">Ordna skont</string>
     <string name="welddrive_browser_sort_modified">Data tal-modifika</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Mexxi \"%1$s\"</string>
     <string name="welddrive_move_view_only">Għall-qari biss</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">It-tniżżil tal-fajl falla</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Ristretta</string>
     <string name="welddrive_share_restricted_by_folder">Folder \'il fuq minn dan jillimita min jista\' jiftaħu, minkejja dak li hu ssettjat hawn.</string>
     <string name="welddrive_share_restricted_hint">Is-sid u n-nies miżjuda hawn biss jistgħu jiftħuh.</string>
-    <string name="welddrive_share_role">Rwol</string>
     <string name="welddrive_share_shared_with">Maqsum ma\' %1$s</string>
     <string name="welddrive_share_title">Aqsam</string>
     <string name="welddrive_share_update_failed">Ma setax jiġi aġġornat l-aċċess. Erġa\' pprova.</string>

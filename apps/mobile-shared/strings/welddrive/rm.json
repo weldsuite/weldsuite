@@ -36,6 +36,7 @@
     "files": "Datotecas",
     "searchPlaceholder": "Tschertgar en WeldDrive",
     "clearSearch": "Stizzar la tschertga",
+    "back": "Enavos",
     "moreOptions": "Dapli opziuns",
     "sortBy": "Zavrar tenor",
     "sortName": "Num",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Datotecas e cartellas che collegas cundividan cun Vus cumparan qua.",
     "noResults": "Nagins fiers chattads",
     "noResultsDescription": "Empruvai in auter num",
-    "starredLabel": "Cun stailla",
-    "sharedLabel": "Cundividì"
+    "starredLabel": "Cun stailla"
   },
   "add": {
     "title": "Nov",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Avrir",
     "share": "Cundivider",
     "rename": "Renominar",
     "details": "Detagls",
@@ -95,7 +94,8 @@
     "copyLink": "Copiar la colliaziun",
     "moveToTrash": "Spustar en il curtgin",
     "restore": "Restaurar",
-    "deletePermanently": "Stizzar definitivamain"
+    "deletePermanently": "Stizzar definitivamain",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Be l'entschatta da questa datoteca vegn mussada. Telechargiai ella per vesair tut.",
     "page": "Pagina {page} da {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Detagls",
@@ -178,7 +178,6 @@
     "title": "Cundivider",
     "addPeople": "Add people by name or email",
     "noTeammates": "Nagins collegas chattads",
-    "role": "Rolla",
     "notify": "Notify people",
     "message": "Missiva",
     "peopleWithAccess": "Persunas cun access",

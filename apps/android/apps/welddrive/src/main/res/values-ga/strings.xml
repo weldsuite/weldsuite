@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Íoslódáil</string>
     <string name="welddrive_actions_move_to_folder">Aistrigh go fillteán</string>
     <string name="welddrive_actions_move_to_trash">Aistrigh go dtí an bruscar</string>
-    <string name="welddrive_actions_open">Oscail</string>
     <string name="welddrive_actions_remove_from_starred">Bain de na réaltóga</string>
     <string name="welddrive_actions_rename">Athainmnigh</string>
     <string name="welddrive_actions_restore">Athchóirigh</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Comhroinn</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Cruthaigh</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Ar ais</string>
     <string name="welddrive_browser_clear_search">Glan an cuardach</string>
     <string name="welddrive_browser_empty">Gan aon chomhad go fóill</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Níor roinneadh aon rud leat go fóill</string>
     <string name="welddrive_browser_nothing_shared_description">Taispeántar anseo na comhaid agus na fillteáin a roinneann do chomhghleacaithe leat.</string>
     <string name="welddrive_browser_search_placeholder">Cuardaigh i WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Roinnte</string>
     <string name="welddrive_browser_shared_with_me">Roinnte liom</string>
     <string name="welddrive_browser_sort_by">Sórtáil de réir</string>
     <string name="welddrive_browser_sort_modified">Dáta an athraithe</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Aistrigh \"%1$s\"</string>
     <string name="welddrive_move_view_only">Léamh amháin</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Theip ar an gcomhad a íoslódáil</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Srianta</string>
     <string name="welddrive_share_restricted_by_folder">Cuireann fillteán os cionn an cheann seo srian le cé a fhéadann é a oscailt, pé rud atá socraithe anseo.</string>
     <string name="welddrive_share_restricted_hint">Ní féidir ach leis an úinéir agus leis na daoine a cuireadh leis anseo é a oscailt.</string>
-    <string name="welddrive_share_role">Ról</string>
     <string name="welddrive_share_shared_with">Roinnte le %1$s</string>
     <string name="welddrive_share_title">Comhroinn</string>
     <string name="welddrive_share_update_failed">Níorbh fhéidir rochtain a nuashonrú. Bain triail eile as.</string>

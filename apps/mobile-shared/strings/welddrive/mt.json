@@ -36,6 +36,7 @@
     "files": "Fajls",
     "searchPlaceholder": "Fittex f'WeldDrive",
     "clearSearch": "Neħħi t-tfittxija",
+    "back": "Lura",
     "moreOptions": "Aktar għażliet",
     "sortBy": "Ordna skont",
     "sortName": "Isem",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Il-fajls u l-folders li l-kollegi jaqsmu miegħek jidhru hawn.",
     "noResults": "Ma nstab l-ebda fajl",
     "noResultsDescription": "Pprova isem ieħor",
-    "starredLabel": "Bi stilla",
-    "sharedLabel": "Maqsum"
+    "starredLabel": "Bi stilla"
   },
   "add": {
     "title": "Ġdid",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Iftaħ",
     "share": "Aqsam",
     "rename": "Semmi mill-ġdid",
     "details": "Dettalji",
@@ -95,7 +94,8 @@
     "copyLink": "Ikkopja l-link",
     "moveToTrash": "Mexxi fl-iskart",
     "restore": "Irrestawra",
-    "deletePermanently": "Ħassar għal kollox"
+    "deletePermanently": "Ħassar għal kollox",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Jintwera biss il-bidu ta' dan il-fajl. Niżżlu biex tara kollox.",
     "page": "Paġna {page} minn {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Dettalji",
@@ -178,7 +178,6 @@
     "title": "Aqsam",
     "addPeople": "Add people by name or email",
     "noTeammates": "Ma nstabu ebda kollegi",
-    "role": "Rwol",
     "notify": "Notify people",
     "message": "Messaġġ",
     "peopleWithAccess": "Nies b'aċċess",

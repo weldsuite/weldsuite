@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Lataa</string>
     <string name="welddrive_actions_move_to_folder">Siirrä kansioon</string>
     <string name="welddrive_actions_move_to_trash">Siirrä roskakoriin</string>
-    <string name="welddrive_actions_open">Avaa</string>
     <string name="welddrive_actions_remove_from_starred">Poista tähdellä merkityistä</string>
     <string name="welddrive_actions_rename">Nimeä uudelleen</string>
     <string name="welddrive_actions_restore">Palauta</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Jaa</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Luo</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Takaisin</string>
     <string name="welddrive_browser_clear_search">Tyhjennä haku</string>
     <string name="welddrive_browser_empty">Ei vielä tiedostoja</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Kanssasi ei ole vielä jaettu mitään</string>
     <string name="welddrive_browser_nothing_shared_description">Tiimiläisten kanssasi jakamat tiedostot ja kansiot näkyvät täällä.</string>
     <string name="welddrive_browser_search_placeholder">Hae WeldDrivesta</string>
-    <string name="welddrive_browser_shared_label">Jaettu</string>
     <string name="welddrive_browser_shared_with_me">Jaettu minulle</string>
     <string name="welddrive_browser_sort_by">Lajitteluperuste</string>
     <string name="welddrive_browser_sort_modified">Muokkauspäivä</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Siirrä \"%1$s\"</string>
     <string name="welddrive_move_view_only">Vain katselu</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Tiedoston lataus epäonnistui</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Rajoitettu</string>
     <string name="welddrive_share_restricted_by_folder">Tämän yläpuolella oleva kansio rajoittaa, kuka voi avata sen, riippumatta täällä tehdyistä asetuksista.</string>
     <string name="welddrive_share_restricted_hint">Vain omistaja ja tähän lisätyt henkilöt voivat avata sen.</string>
-    <string name="welddrive_share_role">Rooli</string>
     <string name="welddrive_share_shared_with">Jaettu käyttäjälle %1$s</string>
     <string name="welddrive_share_title">Jaa</string>
     <string name="welddrive_share_update_failed">Pääsyn päivitys ei onnistunut. Yritä uudelleen.</string>

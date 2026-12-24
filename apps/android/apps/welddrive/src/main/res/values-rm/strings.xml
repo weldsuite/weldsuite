@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Telechargiar</string>
     <string name="welddrive_actions_move_to_folder">Spustar en in ordinatur</string>
     <string name="welddrive_actions_move_to_trash">Spustar en il curtgin</string>
-    <string name="welddrive_actions_open">Avrir</string>
     <string name="welddrive_actions_remove_from_starred">Allontanar da las stailas</string>
     <string name="welddrive_actions_rename">Renominar</string>
     <string name="welddrive_actions_restore">Restaurar</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Cundivider</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Crear</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Enavos</string>
     <string name="welddrive_browser_clear_search">Stizzar la tschertga</string>
     <string name="welddrive_browser_empty">Anc naginas datotecas</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Anc nagut cundividì cun Vus</string>
     <string name="welddrive_browser_nothing_shared_description">Datotecas e cartellas che collegas cundividan cun Vus cumparan qua.</string>
     <string name="welddrive_browser_search_placeholder">Tschertgar en WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Cundividì</string>
     <string name="welddrive_browser_shared_with_me">Cundividì cun mai</string>
     <string name="welddrive_browser_sort_by">Zavrar tenor</string>
     <string name="welddrive_browser_sort_modified">Data da midada</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Spustar «%1$s»</string>
     <string name="welddrive_move_view_only">Be visualisar</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Impussibel da telechargiar il fie</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Restrenschì</string>
     <string name="welddrive_share_restricted_by_folder">Ina cartella survart questa limitescha tgi che po avrir quai, tge che Vus definis qua.</string>
     <string name="welddrive_share_restricted_hint">Be il proprietari e las persunas agiuntadas qua pon avrir quai.</string>
-    <string name="welddrive_share_role">Rolla</string>
     <string name="welddrive_share_shared_with">Cundivid cun %1$s</string>
     <string name="welddrive_share_title">Cundivider</string>
     <string name="welddrive_share_update_failed">Impussibel d\'actualisar l\'access. Empruvai danovamain.</string>

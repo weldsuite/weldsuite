@@ -36,6 +36,7 @@
     "files": "Files",
     "searchPlaceholder": "Search in WeldDrive",
     "clearSearch": "Clear search",
+    "back": "Back",
     "moreOptions": "More options",
     "sortBy": "Sort by",
     "sortName": "Name",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Files and folders teammates share with you show up here.",
     "noResults": "No files found",
     "noResultsDescription": "Try another name",
-    "starredLabel": "Starred",
-    "sharedLabel": "Shared"
+    "starredLabel": "Starred"
   },
   "add": {
     "title": "New",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Open",
     "share": "Share",
     "rename": "Rename",
     "details": "Details",
@@ -179,7 +178,6 @@
     "title": "Share",
     "addPeople": "Add people by name or email",
     "noTeammates": "No teammates found",
-    "role": "Role",
     "notify": "Notify people",
     "message": "Message",
     "peopleWithAccess": "People with access",

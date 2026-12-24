@@ -36,6 +36,7 @@
     "files": "Comhaid",
     "searchPlaceholder": "Cuardaigh i WeldDrive",
     "clearSearch": "Glan an cuardach",
+    "back": "Ar ais",
     "moreOptions": "Tuilleadh roghanna",
     "sortBy": "Sórtáil de réir",
     "sortName": "Ainm",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Taispeántar anseo na comhaid agus na fillteáin a roinneann do chomhghleacaithe leat.",
     "noResults": "Níor aimsíodh aon chomhad",
     "noResultsDescription": "Bain triail as ainm eile",
-    "starredLabel": "Réaltaithe",
-    "sharedLabel": "Roinnte"
+    "starredLabel": "Réaltaithe"
   },
   "add": {
     "title": "Nua",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Oscail",
     "share": "Comhroinn",
     "rename": "Athainmnigh",
     "details": "Sonraí",
@@ -95,7 +94,8 @@
     "copyLink": "Cóipeáil an nasc",
     "moveToTrash": "Aistrigh go dtí an bruscar",
     "restore": "Athchóirigh",
-    "deletePermanently": "Scrios go buan"
+    "deletePermanently": "Scrios go buan",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Ní thaispeántar ach tús an chomhaid seo. Íoslódáil é chun gach rud a fheiceáil.",
     "page": "Leathanach {page} as {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Sonraí",
@@ -178,7 +178,6 @@
     "title": "Comhroinn",
     "addPeople": "Add people by name or email",
     "noTeammates": "Níor aimsíodh aon chomhghleacaí",
-    "role": "Ról",
     "notify": "Notify people",
     "message": "Teachtaireacht",
     "peopleWithAccess": "Daoine a bhfuil rochtain acu",

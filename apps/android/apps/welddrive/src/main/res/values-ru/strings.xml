@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Скачать</string>
     <string name="welddrive_actions_move_to_folder">Переместить в папку</string>
     <string name="welddrive_actions_move_to_trash">Переместить в корзину</string>
-    <string name="welddrive_actions_open">Открыть</string>
     <string name="welddrive_actions_remove_from_starred">Убрать из избранного</string>
     <string name="welddrive_actions_rename">Переименовать</string>
     <string name="welddrive_actions_restore">Восстановить</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Поделиться</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Создать</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Назад</string>
     <string name="welddrive_browser_clear_search">Очистить поиск</string>
     <string name="welddrive_browser_empty">Файлов пока нет</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Вам пока ничем не поделились</string>
     <string name="welddrive_browser_nothing_shared_description">Файлы и папки, которыми с вами делятся коллеги, появятся здесь.</string>
     <string name="welddrive_browser_search_placeholder">Поиск в WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Общий</string>
     <string name="welddrive_browser_shared_with_me">Доступные мне</string>
     <string name="welddrive_browser_sort_by">Сортировать по</string>
     <string name="welddrive_browser_sort_modified">Дата изменения</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Переместить \"%1$s\"</string>
     <string name="welddrive_move_view_only">Только просмотр</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Не удалось скачать файл</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Ограниченный доступ</string>
     <string name="welddrive_share_restricted_by_folder">Папка выше ограничивает, кто может это открыть, независимо от настроек здесь.</string>
     <string name="welddrive_share_restricted_hint">Открыть его могут только владелец и добавленные здесь люди.</string>
-    <string name="welddrive_share_role">Роль</string>
     <string name="welddrive_share_shared_with">Доступ открыт для: %1$s</string>
     <string name="welddrive_share_title">Поделиться</string>
     <string name="welddrive_share_update_failed">Не удалось обновить доступ. Повторите попытку.</string>

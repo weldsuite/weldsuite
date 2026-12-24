@@ -36,6 +36,7 @@
     "files": "Filer",
     "searchPlaceholder": "Søg i WeldDrive",
     "clearSearch": "Ryd søgning",
+    "back": "Tilbage",
     "moreOptions": "Flere valgmuligheder",
     "sortBy": "Sortér efter",
     "sortName": "Navn",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Filer og mapper, dine teammedlemmer deler med dig, vises her.",
     "noResults": "Ingen filer fundet",
     "noResultsDescription": "Prøv et andet navn",
-    "starredLabel": "Med stjerne",
-    "sharedLabel": "Delt"
+    "starredLabel": "Med stjerne"
   },
   "add": {
     "title": "Ny",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Åbn",
     "share": "Del",
     "rename": "Omdøb",
     "details": "Detaljer",
@@ -95,7 +94,8 @@
     "copyLink": "Kopiér link",
     "moveToTrash": "Flyt til papirkurv",
     "restore": "Gendan",
-    "deletePermanently": "Slet permanent"
+    "deletePermanently": "Slet permanent",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Kun begyndelsen af denne fil vises. Hent den for at se alt.",
     "page": "Side {page} af {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Detaljer",
@@ -178,7 +178,6 @@
     "title": "Del",
     "addPeople": "Add people by name or email",
     "noTeammates": "Ingen teammedlemmer fundet",
-    "role": "Rolle",
     "notify": "Notify people",
     "message": "Besked",
     "peopleWithAccess": "Personer med adgang",

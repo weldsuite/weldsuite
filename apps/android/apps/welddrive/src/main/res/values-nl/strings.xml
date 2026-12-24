@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Downloaden</string>
     <string name="welddrive_actions_move_to_folder">Naar map verplaatsen</string>
     <string name="welddrive_actions_move_to_trash">Naar prullenbak</string>
-    <string name="welddrive_actions_open">Openen</string>
     <string name="welddrive_actions_remove_from_starred">Ster verwijderen</string>
     <string name="welddrive_actions_rename">Hernoemen</string>
     <string name="welddrive_actions_restore">Herstellen</string>
+    <string name="welddrive_actions_send_copy">Kopie versturen</string>
     <string name="welddrive_actions_share">Delen</string>
     <string name="welddrive_add_camera_denied">WeldDrive kan de camera niet gebruiken. Sta dit toe in de instellingen van je telefoon.</string>
     <string name="welddrive_add_create">Aanmaken</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Foto’s uploaden</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Je bestanden, waar je ook bent</string>
+    <string name="welddrive_browser_back">Terug</string>
     <string name="welddrive_browser_clear_search">Zoekopdracht wissen</string>
     <string name="welddrive_browser_empty">Nog geen bestanden</string>
     <string name="welddrive_browser_empty_description">Tik op + om je eerste bestand of map toe te voegen.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Nog niets met je gedeeld</string>
     <string name="welddrive_browser_nothing_shared_description">Bestanden en mappen die teamgenoten met je delen, verschijnen hier.</string>
     <string name="welddrive_browser_search_placeholder">Zoeken in WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Gedeeld</string>
     <string name="welddrive_browser_shared_with_me">Gedeeld met mij</string>
     <string name="welddrive_browser_sort_by">Sorteren op</string>
     <string name="welddrive_browser_sort_modified">Datum gewijzigd</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">\"%1$s\" verplaatsen</string>
     <string name="welddrive_move_view_only">Alleen bekijken</string>
     <string name="welddrive_notifications_channel">Gedeelde bestanden</string>
-    <string name="welddrive_preview_downloaded">Opgeslagen in Downloads</string>
+    <string name="welddrive_preview_downloaded">Bestand opgeslagen</string>
     <string name="welddrive_preview_failed">Downloaden van bestand mislukt</string>
     <string name="welddrive_preview_loading">Bestand openen...</string>
     <string name="welddrive_preview_no_app">Geen app op deze telefoon opent dit soort bestand.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Beperkt</string>
     <string name="welddrive_share_restricted_by_folder">Een map hierboven beperkt wie dit kan openen, wat hier ook is ingesteld.</string>
     <string name="welddrive_share_restricted_hint">Alleen de eigenaar en de personen die hier zijn toegevoegd, kunnen het openen.</string>
-    <string name="welddrive_share_role">Rol</string>
     <string name="welddrive_share_shared_with">Gedeeld met %1$s</string>
     <string name="welddrive_share_title">Delen</string>
     <string name="welddrive_share_update_failed">Bijwerken van toegang is mislukt. Probeer het opnieuw.</string>

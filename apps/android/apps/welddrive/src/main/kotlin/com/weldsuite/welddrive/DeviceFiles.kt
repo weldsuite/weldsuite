@@ -100,6 +100,7 @@ class FileCache(context: Context, private val repository: DriveRepository) {
     private val root = File(context.applicationContext.cacheDir, "files")
     private val uploads = File(context.applicationContext.cacheDir, "uploads")
     private val camera = File(context.applicationContext.cacheDir, "camera")
+    private val marker = File(context.applicationContext.cacheDir, "files-owner")
 
     /** Thumbnails wait for each other, a preview doesn't. */
     private val thumbnails = Semaphore(4)
@@ -161,8 +162,16 @@ class FileCache(context: Context, private val repository: DriveRepository) {
         }
     }
 
+    /** Makes the cache [owner]'s (a person in a workspace): another one's files go first. */
+    suspend fun claim(owner: String) = withContext(Dispatchers.IO) {
+        if (runCatching { marker.readText() }.getOrNull() == owner) return@withContext
+        clear()
+        runCatching { marker.writeText(owner) }
+        Unit
+    }
+
     suspend fun clear() = withContext(Dispatchers.IO) {
-        listOf(root, uploads, camera).forEach { it.deleteRecursively() }
+        listOf(root, uploads, camera, marker).forEach { it.deleteRecursively() }
     }
 
     private companion object {

@@ -36,6 +36,7 @@
     "files": "Файлы",
     "searchPlaceholder": "Пошук у WeldDrive",
     "clearSearch": "Ачысціць пошук",
+    "back": "Назад",
     "moreOptions": "Іншыя параметры",
     "sortBy": "Сартаваць па",
     "sortName": "Назва",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Файлы і папкі, якімі з вамі дзеляцца калегі, з’яўляюцца тут.",
     "noResults": "Файлы не знойдзены",
     "noResultsDescription": "Паспрабуйце іншую назву",
-    "starredLabel": "З зорачкай",
-    "sharedLabel": "Агульны"
+    "starredLabel": "З зорачкай"
   },
   "add": {
     "title": "Новы",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Адкрыць",
     "share": "Падзяліцца",
     "rename": "Перайменаваць",
     "details": "Дэталі",
@@ -95,7 +94,8 @@
     "copyLink": "Капіяваць спасылку",
     "moveToTrash": "Перамясціць у кошык",
     "restore": "Аднавіць",
-    "deletePermanently": "Выдаліць назаўсёды"
+    "deletePermanently": "Выдаліць назаўсёды",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Паказаны толькі пачатак гэтага файла. Спампуйце яго, каб убачыць усё.",
     "page": "Старонка {page} з {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Дэталі",
@@ -178,7 +178,6 @@
     "title": "Падзяліцца",
     "addPeople": "Add people by name or email",
     "noTeammates": "Калег не знойдзена",
-    "role": "Роля",
     "notify": "Notify people",
     "message": "Паведамленне",
     "peopleWithAccess": "Людзі з доступам",

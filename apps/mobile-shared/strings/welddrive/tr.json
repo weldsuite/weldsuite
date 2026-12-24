@@ -36,6 +36,7 @@
     "files": "Dosyalar",
     "searchPlaceholder": "WeldDrive'da ara",
     "clearSearch": "Aramayı temizle",
+    "back": "Geri",
     "moreOptions": "Diğer seçenekler",
     "sortBy": "Sırala",
     "sortName": "Ad",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Ekip arkadaşlarınızın sizinle paylaştığı dosya ve klasörler burada görünür.",
     "noResults": "Dosya bulunamadı",
     "noResultsDescription": "Başka bir ad deneyin",
-    "starredLabel": "Yıldızlı",
-    "sharedLabel": "Paylaşıldı"
+    "starredLabel": "Yıldızlı"
   },
   "add": {
     "title": "Yeni",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Aç",
     "share": "Paylaş",
     "rename": "Yeniden adlandır",
     "details": "Ayrıntılar",
@@ -95,7 +94,8 @@
     "copyLink": "Bağlantıyı kopyala",
     "moveToTrash": "Çöp kutusuna taşı",
     "restore": "Geri yükle",
-    "deletePermanently": "Kalıcı olarak sil"
+    "deletePermanently": "Kalıcı olarak sil",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Bu dosyanın yalnızca başlangıcı gösteriliyor. Her şeyi görmek için indirin.",
     "page": "Sayfa {page} / {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Ayrıntılar",
@@ -178,7 +178,6 @@
     "title": "Paylaş",
     "addPeople": "Add people by name or email",
     "noTeammates": "Ekip arkadaşı bulunamadı",
-    "role": "Rol",
     "notify": "Notify people",
     "message": "Mesaj",
     "peopleWithAccess": "Erişimi olan kişiler",

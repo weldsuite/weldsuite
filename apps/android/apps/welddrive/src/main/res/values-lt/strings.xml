@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Atsisiųsti</string>
     <string name="welddrive_actions_move_to_folder">Perkelti į aplanką</string>
     <string name="welddrive_actions_move_to_trash">Perkelti į šiukšlinę</string>
-    <string name="welddrive_actions_open">Atidaryti</string>
     <string name="welddrive_actions_remove_from_starred">Pašalinti iš pažymėtų</string>
     <string name="welddrive_actions_rename">Pervadinti</string>
     <string name="welddrive_actions_restore">Atkurti</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Bendrinti</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Sukurti</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Atgal</string>
     <string name="welddrive_browser_clear_search">Išvalyti paiešką</string>
     <string name="welddrive_browser_empty">Failų dar nėra</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Su jumis dar niekas nebendrinta</string>
     <string name="welddrive_browser_nothing_shared_description">Čia rodomi failai ir aplankai, kuriais su jumis dalijasi komandos nariai.</string>
     <string name="welddrive_browser_search_placeholder">Ieškoti WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Bendrinama</string>
     <string name="welddrive_browser_shared_with_me">Bendrinama su manimi</string>
     <string name="welddrive_browser_sort_by">Rikiuoti pagal</string>
     <string name="welddrive_browser_sort_modified">Keitimo data</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Perkelti „%1$s“</string>
     <string name="welddrive_move_view_only">Tik peržiūra</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Nepavyko atsisiųsti failo</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Ribota</string>
     <string name="welddrive_share_restricted_by_folder">Aukščiau esantis aplankas riboja, kas gali tai atidaryti, nesvarbu, kas čia nustatyta.</string>
     <string name="welddrive_share_restricted_hint">Atidaryti gali tik savininkas ir čia pridėti žmonės.</string>
-    <string name="welddrive_share_role">Vaidmuo</string>
     <string name="welddrive_share_shared_with">Bendrinta su %1$s</string>
     <string name="welddrive_share_title">Bendrinti</string>
     <string name="welddrive_share_update_failed">Nepavyko atnaujinti prieigos. Bandykite dar kartą.</string>

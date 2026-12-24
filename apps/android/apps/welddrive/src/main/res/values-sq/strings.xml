@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Shkarko</string>
     <string name="welddrive_actions_move_to_folder">Zhvendos te dosja</string>
     <string name="welddrive_actions_move_to_trash">Zhvendos te koshi</string>
-    <string name="welddrive_actions_open">Hap</string>
     <string name="welddrive_actions_remove_from_starred">Hiq nga me yll</string>
     <string name="welddrive_actions_rename">Riemërto</string>
     <string name="welddrive_actions_restore">Rikthe</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Ndaj</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Krijo</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Prapa</string>
     <string name="welddrive_browser_clear_search">Pastro kërkimin</string>
     <string name="welddrive_browser_empty">Ende pa skedarë</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Ende asgjë e ndarë me ju</string>
     <string name="welddrive_browser_nothing_shared_description">Skedarët dhe dosjet që ndajnë me ju kolegët shfaqen këtu.</string>
     <string name="welddrive_browser_search_placeholder">Kërko në WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Ndarë</string>
     <string name="welddrive_browser_shared_with_me">Të ndara me mua</string>
     <string name="welddrive_browser_sort_by">Rendit sipas</string>
     <string name="welddrive_browser_sort_modified">Data e ndryshimit</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Zhvendos \"%1$s\"</string>
     <string name="welddrive_move_view_only">Vetëm shikim</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Skedari nuk u shkarkua</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">I kufizuar</string>
     <string name="welddrive_share_restricted_by_folder">Një dosje mbi këtë kufizon kush mund ta hapë, pavarësisht çfarë është vendosur këtu.</string>
     <string name="welddrive_share_restricted_hint">Vetëm pronari dhe personat e shtuar këtu mund ta hapin.</string>
-    <string name="welddrive_share_role">Roli</string>
     <string name="welddrive_share_shared_with">U nda me %1$s</string>
     <string name="welddrive_share_title">Ndaj</string>
     <string name="welddrive_share_update_failed">Qasja nuk u përditësua dot. Provoni përsëri.</string>

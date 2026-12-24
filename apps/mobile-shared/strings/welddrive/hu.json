@@ -36,6 +36,7 @@
     "files": "Fájlok",
     "searchPlaceholder": "Keresés a WeldDrive-ban",
     "clearSearch": "Keresés törlése",
+    "back": "Vissza",
     "moreOptions": "További lehetőségek",
     "sortBy": "Rendezés:",
     "sortName": "Név",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "A munkatársak által Önnel megosztott fájlok és mappák itt jelennek meg.",
     "noResults": "Nem található fájl",
     "noResultsDescription": "Próbáljon másik nevet",
-    "starredLabel": "Csillagozott",
-    "sharedLabel": "Megosztva"
+    "starredLabel": "Csillagozott"
   },
   "add": {
     "title": "Új",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Megnyitás",
     "share": "Megosztás",
     "rename": "Átnevezés",
     "details": "Részletek",
@@ -95,7 +94,8 @@
     "copyLink": "Hivatkozás másolása",
     "moveToTrash": "Áthelyezés a Kukába",
     "restore": "Visszaállítás",
-    "deletePermanently": "Végleges törlés"
+    "deletePermanently": "Végleges törlés",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "A fájlnak csak az eleje látható. Töltse le a teljes tartalom megtekintéséhez.",
     "page": "{page}. oldal / {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Részletek",
@@ -178,7 +178,6 @@
     "title": "Megosztás",
     "addPeople": "Add people by name or email",
     "noTeammates": "Nem találhatók munkatársak",
-    "role": "Szerepkör",
     "notify": "Notify people",
     "message": "Üzenet",
     "peopleWithAccess": "Hozzáféréssel rendelkezők",

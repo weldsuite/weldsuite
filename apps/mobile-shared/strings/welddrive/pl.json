@@ -36,6 +36,7 @@
     "files": "Pliki",
     "searchPlaceholder": "Szukaj w WeldDrive",
     "clearSearch": "Wyczyść wyszukiwanie",
+    "back": "Wstecz",
     "moreOptions": "Więcej opcji",
     "sortBy": "Sortuj według",
     "sortName": "Nazwa",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Pliki i foldery udostępnione Ci przez współpracowników pojawią się tutaj.",
     "noResults": "Nie znaleziono plików",
     "noResultsDescription": "Spróbuj innej nazwy",
-    "starredLabel": "Oznaczone gwiazdką",
-    "sharedLabel": "Udostępnione"
+    "starredLabel": "Oznaczone gwiazdką"
   },
   "add": {
     "title": "Nowy",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Otwórz",
     "share": "Udostępnij",
     "rename": "Zmień nazwę",
     "details": "Szczegóły",
@@ -95,7 +94,8 @@
     "copyLink": "Kopiuj link",
     "moveToTrash": "Przenieś do kosza",
     "restore": "Przywróć",
-    "deletePermanently": "Usuń trwale"
+    "deletePermanently": "Usuń trwale",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Wyświetlono tylko początek tego pliku. Pobierz go, aby zobaczyć całość.",
     "page": "Strona {page} z {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Szczegóły",
@@ -178,7 +178,6 @@
     "title": "Udostępnij",
     "addPeople": "Add people by name or email",
     "noTeammates": "Nie znaleziono współpracowników",
-    "role": "Rola",
     "notify": "Notify people",
     "message": "Wiadomość",
     "peopleWithAccess": "Osoby z dostępem",

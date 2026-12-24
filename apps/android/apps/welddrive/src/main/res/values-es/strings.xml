@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Download</string>
     <string name="welddrive_actions_move_to_folder">Move to folder</string>
     <string name="welddrive_actions_move_to_trash">Move to trash</string>
-    <string name="welddrive_actions_open">Abierto</string>
     <string name="welddrive_actions_remove_from_starred">Remove from starred</string>
     <string name="welddrive_actions_rename">Renombrar</string>
     <string name="welddrive_actions_restore">Restore</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Share</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Crear</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Atrás</string>
     <string name="welddrive_browser_clear_search">Borrar búsqueda</string>
     <string name="welddrive_browser_empty">Aún no hay archivos</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Nothing shared with you yet</string>
     <string name="welddrive_browser_nothing_shared_description">Files and folders teammates share with you show up here.</string>
     <string name="welddrive_browser_search_placeholder">Search in WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Compartida</string>
     <string name="welddrive_browser_shared_with_me">Shared with me</string>
     <string name="welddrive_browser_sort_by">Sort by</string>
     <string name="welddrive_browser_sort_modified">Date Modified</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Move \"%1$s\"</string>
     <string name="welddrive_move_view_only">Solo lectura</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Failed to download file</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Restricted</string>
     <string name="welddrive_share_restricted_by_folder">A folder above this one limits who can open it, whatever is set here.</string>
     <string name="welddrive_share_restricted_hint">Only the owner and the people added here can open it.</string>
-    <string name="welddrive_share_role">Cargo</string>
     <string name="welddrive_share_shared_with">Shared with %1$s</string>
     <string name="welddrive_share_title">Share</string>
     <string name="welddrive_share_update_failed">Couldn\'t update access. Try again.</string>

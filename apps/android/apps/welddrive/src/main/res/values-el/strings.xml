@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Λήψη</string>
     <string name="welddrive_actions_move_to_folder">Μετακίνηση σε φάκελο</string>
     <string name="welddrive_actions_move_to_trash">Μετακίνηση στα απορρίμματα</string>
-    <string name="welddrive_actions_open">Άνοιγμα</string>
     <string name="welddrive_actions_remove_from_starred">Αφαίρεση από τα αγαπημένα</string>
     <string name="welddrive_actions_rename">Μετονομασία</string>
     <string name="welddrive_actions_restore">Επαναφορά</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Κοινοποίηση</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Δημιουργία</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Πίσω</string>
     <string name="welddrive_browser_clear_search">Εκκαθάριση αναζήτησης</string>
     <string name="welddrive_browser_empty">Δεν υπάρχουν ακόμη αρχεία</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Δεν έχει κοινοποιηθεί ακόμη τίποτα σε εσάς</string>
     <string name="welddrive_browser_nothing_shared_description">Τα αρχεία και οι φάκελοι που κοινοποιούν σε εσάς οι συνάδελφοί σας εμφανίζονται εδώ.</string>
     <string name="welddrive_browser_search_placeholder">Αναζήτηση στο WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Κοινόχρηστο</string>
     <string name="welddrive_browser_shared_with_me">Κοινόχρηστα με εμένα</string>
     <string name="welddrive_browser_sort_by">Ταξινόμηση κατά</string>
     <string name="welddrive_browser_sort_modified">Ημερομηνία τροποποίησης</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Μετακίνηση του «%1$s»</string>
     <string name="welddrive_move_view_only">Μόνο προβολή</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Αποτυχία λήψης αρχείου</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Περιορισμένη</string>
     <string name="welddrive_share_restricted_by_folder">Ένας φάκελος πάνω από αυτόν περιορίζει ποιος μπορεί να τον ανοίξει, ό,τι κι αν έχει οριστεί εδώ.</string>
     <string name="welddrive_share_restricted_hint">Μόνο ο κάτοχος και τα άτομα που προστέθηκαν εδώ μπορούν να το ανοίξουν.</string>
-    <string name="welddrive_share_role">Ρόλος</string>
     <string name="welddrive_share_shared_with">Κοινοποιήθηκε στον/στην %1$s</string>
     <string name="welddrive_share_title">Κοινοποίηση</string>
     <string name="welddrive_share_update_failed">Δεν ήταν δυνατή η ενημέρωση της πρόσβασης. Δοκιμάστε ξανά.</string>

@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Pobierz</string>
     <string name="welddrive_actions_move_to_folder">Przenieś do folderu</string>
     <string name="welddrive_actions_move_to_trash">Przenieś do kosza</string>
-    <string name="welddrive_actions_open">Otwórz</string>
     <string name="welddrive_actions_remove_from_starred">Usuń z oznaczonych gwiazdką</string>
     <string name="welddrive_actions_rename">Zmień nazwę</string>
     <string name="welddrive_actions_restore">Przywróć</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Udostępnij</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Utwórz</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Wstecz</string>
     <string name="welddrive_browser_clear_search">Wyczyść wyszukiwanie</string>
     <string name="welddrive_browser_empty">Brak plików</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Nic jeszcze Ci nie udostępniono</string>
     <string name="welddrive_browser_nothing_shared_description">Pliki i foldery udostępnione Ci przez współpracowników pojawią się tutaj.</string>
     <string name="welddrive_browser_search_placeholder">Szukaj w WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Udostępnione</string>
     <string name="welddrive_browser_shared_with_me">Udostępnione mi</string>
     <string name="welddrive_browser_sort_by">Sortuj według</string>
     <string name="welddrive_browser_sort_modified">Data modyfikacji</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Przenieś \"%1$s\"</string>
     <string name="welddrive_move_view_only">Tylko podgląd</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Nie udało się pobrać pliku</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Ograniczony</string>
     <string name="welddrive_share_restricted_by_folder">Folder nadrzędny ogranicza, kto może to otworzyć, niezależnie od ustawień tutaj.</string>
     <string name="welddrive_share_restricted_hint">Otworzyć to mogą tylko właściciel i dodane tutaj osoby.</string>
-    <string name="welddrive_share_role">Rola</string>
     <string name="welddrive_share_shared_with">Udostępniono: %1$s</string>
     <string name="welddrive_share_title">Udostępnij</string>
     <string name="welddrive_share_update_failed">Nie udało się zaktualizować dostępu. Spróbuj ponownie.</string>

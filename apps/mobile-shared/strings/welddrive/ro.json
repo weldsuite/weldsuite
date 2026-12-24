@@ -36,6 +36,7 @@
     "files": "Fișiere",
     "searchPlaceholder": "Căutați în WeldDrive",
     "clearSearch": "Ștergeți căutarea",
+    "back": "Înapoi",
     "moreOptions": "Mai multe opțiuni",
     "sortBy": "Sortare după",
     "sortName": "Nume",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Fișierele și dosarele partajate cu dumneavoastră de colegi apar aici.",
     "noResults": "Nu s-a găsit niciun fișier",
     "noResultsDescription": "Încercați un alt nume",
-    "starredLabel": "Cu stea",
-    "sharedLabel": "Partajat"
+    "starredLabel": "Cu stea"
   },
   "add": {
     "title": "Nou",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Deschideți",
     "share": "Partajați",
     "rename": "Redenumiți",
     "details": "Detalii",
@@ -95,7 +94,8 @@
     "copyLink": "Copiați linkul",
     "moveToTrash": "Mutați în coș",
     "restore": "Restaurați",
-    "deletePermanently": "Ștergeți definitiv"
+    "deletePermanently": "Ștergeți definitiv",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Se afișează doar începutul acestui fișier. Descărcați-l pentru a vedea tot.",
     "page": "Pagina {page} din {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Detalii",
@@ -178,7 +178,6 @@
     "title": "Partajați",
     "addPeople": "Add people by name or email",
     "noTeammates": "Nu s-au găsit colegi",
-    "role": "Rol",
     "notify": "Notify people",
     "message": "Mesaj",
     "peopleWithAccess": "Persoane cu acces",

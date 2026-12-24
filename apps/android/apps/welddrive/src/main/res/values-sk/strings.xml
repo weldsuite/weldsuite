@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Stiahnuť</string>
     <string name="welddrive_actions_move_to_folder">Presunúť do priečinka</string>
     <string name="welddrive_actions_move_to_trash">Presunúť do koša</string>
-    <string name="welddrive_actions_open">Otvoriť</string>
     <string name="welddrive_actions_remove_from_starred">Odstrániť spomedzi označených hviezdičkou</string>
     <string name="welddrive_actions_rename">Premenovať</string>
     <string name="welddrive_actions_restore">Obnoviť</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Zdieľať</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Vytvoriť</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Späť</string>
     <string name="welddrive_browser_clear_search">Vymazať hľadanie</string>
     <string name="welddrive_browser_empty">Zatiaľ žiadne súbory</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Zatiaľ vám nikto nič nezdieľal</string>
     <string name="welddrive_browser_nothing_shared_description">Súbory a priečinky, ktoré s vami zdieľajú kolegovia, sa zobrazia tu.</string>
     <string name="welddrive_browser_search_placeholder">Hľadať vo WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Zdieľané</string>
     <string name="welddrive_browser_shared_with_me">Zdieľané so mnou</string>
     <string name="welddrive_browser_sort_by">Zoradiť podľa</string>
     <string name="welddrive_browser_sort_modified">Dátum úpravy</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Presunúť „%1$s“</string>
     <string name="welddrive_move_view_only">Iba na zobrazenie</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Súbor sa nepodarilo stiahnuť</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Obmedzené</string>
     <string name="welddrive_share_restricted_by_folder">Nadradený priečinok obmedzuje, kto môže tento otvoriť, bez ohľadu na to, čo je nastavené tu.</string>
     <string name="welddrive_share_restricted_hint">Otvoriť ho môže iba vlastník a tu pridané osoby.</string>
-    <string name="welddrive_share_role">Rola</string>
     <string name="welddrive_share_shared_with">Zdieľané s: %1$s</string>
     <string name="welddrive_share_title">Zdieľať</string>
     <string name="welddrive_share_update_failed">Prístup sa nepodarilo aktualizovať. Skúste to znova.</string>

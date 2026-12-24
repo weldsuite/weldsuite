@@ -36,6 +36,7 @@
     "files": "Dateien",
     "searchPlaceholder": "A WeldDrive sichen",
     "clearSearch": "Sich läschen",
+    "back": "Zréck",
     "moreOptions": "Méi Optiounen",
     "sortBy": "Sortéieren no",
     "sortName": "Numm",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Dateien an Dossieren, déi Är Kolleegen mat Iech deelen, erschéngen hei.",
     "noResults": "Keng Dateie fonnt",
     "noResultsDescription": "Probéiert en anere Numm",
-    "starredLabel": "Mat Stär",
-    "sharedLabel": "Gedeelt"
+    "starredLabel": "Mat Stär"
   },
   "add": {
     "title": "Nei",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Opmaachen",
     "share": "Deelen",
     "rename": "Ëmbenennen",
     "details": "Detailer",
@@ -95,7 +94,8 @@
     "copyLink": "Link kopéieren",
     "moveToTrash": "An de Pabeierkuerf réckelen",
     "restore": "Restauréieren",
-    "deletePermanently": "Endgülteg läschen"
+    "deletePermanently": "Endgülteg läschen",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Nëmmen den Ufank vun dëser Datei gëtt gewisen. Luet se erof, fir alles ze gesinn.",
     "page": "Säit {page} vun {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Detailer",
@@ -178,7 +178,6 @@
     "title": "Deelen",
     "addPeople": "Add people by name or email",
     "noTeammates": "Keng Kolleege fonnt",
-    "role": "Roll",
     "notify": "Notify people",
     "message": "Message",
     "peopleWithAccess": "Leit mat Zougrëff",

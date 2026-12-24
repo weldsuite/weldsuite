@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Преземи</string>
     <string name="welddrive_actions_move_to_folder">Премести во папка</string>
     <string name="welddrive_actions_move_to_trash">Премести во ѓубре</string>
-    <string name="welddrive_actions_open">Отвори</string>
     <string name="welddrive_actions_remove_from_starred">Отстрани од означени со ѕвезда</string>
     <string name="welddrive_actions_rename">Преименувај</string>
     <string name="welddrive_actions_restore">Врати</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Сподели</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Создај</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Назад</string>
     <string name="welddrive_browser_clear_search">Исчисти пребарување</string>
     <string name="welddrive_browser_empty">Сè уште нема датотеки</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Сè уште ништо не е споделено со вас</string>
     <string name="welddrive_browser_nothing_shared_description">Датотеките и папките што колегите ги споделуваат со вас се појавуваат тука.</string>
     <string name="welddrive_browser_search_placeholder">Пребарај во WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Споделено</string>
     <string name="welddrive_browser_shared_with_me">Споделено со мене</string>
     <string name="welddrive_browser_sort_by">Подреди по</string>
     <string name="welddrive_browser_sort_modified">Датум на измена</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Премести „%1$s“</string>
     <string name="welddrive_move_view_only">Само преглед</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Преземањето на датотеката не успеа</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Ограничено</string>
     <string name="welddrive_share_restricted_by_folder">Папка над оваа ограничува кој може да ја отвори, без разлика што е поставено тука.</string>
     <string name="welddrive_share_restricted_hint">Само сопственикот и лицата додадени тука можат да ја отворат.</string>
-    <string name="welddrive_share_role">Улога</string>
     <string name="welddrive_share_shared_with">Споделено со %1$s</string>
     <string name="welddrive_share_title">Сподели</string>
     <string name="welddrive_share_update_failed">Пристапот не можеше да се ажурира. Обидете се повторно.</string>

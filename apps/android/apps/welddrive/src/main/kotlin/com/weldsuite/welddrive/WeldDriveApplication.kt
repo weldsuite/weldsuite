@@ -1,8 +1,10 @@
 package com.weldsuite.welddrive
 
 import android.app.Application
+import kotlinx.coroutines.launch
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.AppIdentity
+import org.weldsuite.core.SessionState
 import org.weldsuite.push.FcmOptions
 import org.weldsuite.push.PushChannel
 import org.weldsuite.push.WeldPush
@@ -50,6 +52,15 @@ class WeldDriveApplication : Application() {
         repository = DriveRepository(env)
         files = FileCache(this, repository)
         uploader = Uploader(env, repository)
+        // Signed out: nothing the person opened stays on the phone.
+        env.scope.launch {
+            env.state.collect { state ->
+                if (state == SessionState.SignedOut) {
+                    repository.clear()
+                    files.clear()
+                }
+            }
+        }
         WeldPush.init(
             context = this,
             env = env,

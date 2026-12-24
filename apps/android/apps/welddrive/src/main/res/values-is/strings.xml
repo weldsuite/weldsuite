@@ -8,10 +8,10 @@
     <string name="welddrive_actions_download">Sækja</string>
     <string name="welddrive_actions_move_to_folder">Færa í möppu</string>
     <string name="welddrive_actions_move_to_trash">Færa í ruslið</string>
-    <string name="welddrive_actions_open">Opna</string>
     <string name="welddrive_actions_remove_from_starred">Fjarlægja úr stjörnumerktum</string>
     <string name="welddrive_actions_rename">Endurnefna</string>
     <string name="welddrive_actions_restore">Endurheimta</string>
+    <string name="welddrive_actions_send_copy">Send a copy</string>
     <string name="welddrive_actions_share">Deila</string>
     <string name="welddrive_add_camera_denied">WeldDrive can’t use the camera. Allow it in your phone’s settings.</string>
     <string name="welddrive_add_create">Búa til</string>
@@ -26,6 +26,7 @@
     <string name="welddrive_add_upload_photos">Upload photos</string>
     <string name="welddrive_app_name">WeldDrive</string>
     <string name="welddrive_auth_subtitle">Your files, wherever you are</string>
+    <string name="welddrive_browser_back">Til baka</string>
     <string name="welddrive_browser_clear_search">Hreinsa leit</string>
     <string name="welddrive_browser_empty">Engar skrár enn</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
@@ -45,7 +46,6 @@
     <string name="welddrive_browser_nothing_shared">Enn hefur engu verið deilt með þér</string>
     <string name="welddrive_browser_nothing_shared_description">Skrár og möppur sem samstarfsfólk deilir með þér birtast hér.</string>
     <string name="welddrive_browser_search_placeholder">Leita í WeldDrive</string>
-    <string name="welddrive_browser_shared_label">Deilt</string>
     <string name="welddrive_browser_shared_with_me">Deilt með mér</string>
     <string name="welddrive_browser_sort_by">Raða eftir</string>
     <string name="welddrive_browser_sort_modified">Breytingardagur</string>
@@ -74,7 +74,7 @@
     <string name="welddrive_move_title">Færa „%1$s“</string>
     <string name="welddrive_move_view_only">Aðeins skoða</string>
     <string name="welddrive_notifications_channel">Shared files</string>
-    <string name="welddrive_preview_downloaded">Saved to Downloads</string>
+    <string name="welddrive_preview_downloaded">File saved</string>
     <string name="welddrive_preview_failed">Ekki tókst að sækja skrána</string>
     <string name="welddrive_preview_loading">Opening the file...</string>
     <string name="welddrive_preview_no_app">No app on this phone opens this kind of file.</string>
@@ -144,7 +144,6 @@
     <string name="welddrive_share_restricted">Takmarkað</string>
     <string name="welddrive_share_restricted_by_folder">Mappa fyrir ofan þessa takmarkar hverjir geta opnað hana, sama hvað er stillt hér.</string>
     <string name="welddrive_share_restricted_hint">Aðeins eigandinn og fólkið sem er bætt við hér getur opnað það.</string>
-    <string name="welddrive_share_role">Hlutverk</string>
     <string name="welddrive_share_shared_with">Deilt með %1$s</string>
     <string name="welddrive_share_title">Deila</string>
     <string name="welddrive_share_update_failed">Ekki tókst að uppfæra aðgang. Reyndu aftur.</string>

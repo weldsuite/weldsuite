@@ -36,6 +36,7 @@
     "files": "Файлове",
     "searchPlaceholder": "Търсене в WeldDrive",
     "clearSearch": "Изчистване на търсенето",
+    "back": "Назад",
     "moreOptions": "Още опции",
     "sortBy": "Сортиране по",
     "sortName": "Име",
@@ -55,8 +56,7 @@
     "nothingSharedDescription": "Файловете и папките, които колегите споделят с вас, се показват тук.",
     "noResults": "Няма намерени файлове",
     "noResultsDescription": "Опитайте с друго име",
-    "starredLabel": "С звезда",
-    "sharedLabel": "Споделено"
+    "starredLabel": "С звезда"
   },
   "add": {
     "title": "Ново",
@@ -84,7 +84,6 @@
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
   "actions": {
-    "open": "Отваряне",
     "share": "Споделяне",
     "rename": "Преименуване",
     "details": "Подробности",
@@ -95,7 +94,8 @@
     "copyLink": "Копиране на връзката",
     "moveToTrash": "Преместване в кошчето",
     "restore": "Възстановяване",
-    "deletePermanently": "Изтриване завинаги"
+    "deletePermanently": "Изтриване завинаги",
+    "sendCopy": "Send a copy"
   },
   "preview": {
     "loading": "Opening the file...",
@@ -107,7 +107,7 @@
     "textTruncated": "Показва се само началото на този файл. Изтеглете го, за да видите всичко.",
     "page": "Страница {page} от {pages}",
     "openOnWeb": "Open on the web",
-    "downloaded": "Saved to Downloads"
+    "downloaded": "File saved"
   },
   "details": {
     "title": "Подробности",
@@ -178,7 +178,6 @@
     "title": "Споделяне",
     "addPeople": "Add people by name or email",
     "noTeammates": "Не са намерени колеги",
-    "role": "Роля",
     "notify": "Notify people",
     "message": "Текст",
     "peopleWithAccess": "Хора с достъп",
