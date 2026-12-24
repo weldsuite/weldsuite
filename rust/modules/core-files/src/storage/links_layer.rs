@@ -4,7 +4,9 @@
 //! link, which opens for a signed-in member only (`KeyAccess::Members`). The
 //! platform's browser session carries the files cookie. The native apps and
 //! the public API's callers load an image with a bare GET, so their JSON
-//! answers get each such link signed on the way out. Rows are not changed.
+//! answers get each such link signed on the way out. Where stored links lead
+//! to the public bucket's own address, a browser gets them on the private
+//! route instead, unsigned. Rows are not changed.
 
 use std::sync::Arc;
 
@@ -20,7 +22,7 @@ use weldsuite_permissions::APP_CONTEXT_HEADER;
 use weldsuite_ports::{KeyAccess, key_access, map_file_links};
 
 use super::signing::{now_seconds, sign_private_object_url_until};
-use crate::{request_origin, workspace_of_key};
+use crate::{private_object_url, request_origin, workspace_of_key};
 
 /// Links are signed to the end of the next such period, so for 12 to 24
 /// hours, and a link stays the same (and its image cached) within one.
@@ -33,8 +35,8 @@ pub struct FileLinkSigner {
     pub signing_key: Option<Arc<str>>,
     /// `R2_PUBLIC_URL`: what stored links start with.
     pub public_files_url: Option<Arc<str>>,
-    /// Only for the native apps (`X-Weld-App`): a browser has its cookie,
-    /// and a link copied there should ask for a sign-in.
+    /// Sign only for the native apps: a browser has its cookie, and a link
+    /// copied there should ask for a sign-in.
     pub native_apps_only: bool,
 }
 
@@ -47,10 +49,22 @@ impl std::fmt::Debug for FileLinkSigner {
     }
 }
 
-/// `text` with the links to files of the workspace `ids` signed.
-fn sign_links(
+impl FileLinkSigner {
+    /// Whether stored links lead to the object store itself (`S3_PUBLIC_URL`
+    /// names the bucket's own address) and not to this server's public
+    /// route, which sends a private file's reader to the private one.
+    fn stored_links_bypass_server(&self) -> bool {
+        self.public_files_url
+            .as_deref()
+            .is_some_and(|url| !url.trim_end_matches('/').ends_with("/api/storage/public"))
+    }
+}
+
+/// `text` with the links to files of the workspace `ids` on the private
+/// route: signed with `secret`, or plain without one.
+fn private_links(
     signer: &FileLinkSigner,
-    secret: &str,
+    secret: Option<&str>,
     origin: &str,
     ids: &[&str],
     now: i64,
@@ -60,7 +74,10 @@ fn sign_links(
     map_file_links(text, signer.public_files_url.as_deref(), |link| {
         (key_access(&link.key) == KeyAccess::Members
             && workspace_of_key(&link.key).is_some_and(|id| ids.contains(&id)))
-        .then(|| sign_private_object_url_until(secret, origin, &link.key, expires_at))
+        .then(|| match secret {
+            Some(secret) => sign_private_object_url_until(secret, origin, &link.key, expires_at),
+            None => private_object_url(origin, &link.key),
+        })
     })
 }
 
@@ -69,6 +86,12 @@ fn is_json(headers: &HeaderMap) -> bool {
         .get(CONTENT_TYPE)
         .and_then(|value| value.to_str().ok())
         .is_some_and(|value| value.starts_with("application/json"))
+}
+
+/// Whether a native app asks. The platform names its app in `X-Weld-App` too,
+/// but a browser also sends `Sec-Fetch-Site`, which a page can't leave out.
+fn is_native_app(headers: &HeaderMap) -> bool {
+    headers.contains_key(APP_CONTEXT_HEADER) && !headers.contains_key("sec-fetch-site")
 }
 
 /// Middleware, inside the tenant layer:
@@ -81,7 +104,8 @@ pub async fn sign_file_links(
     let secret = signer.signing_key.clone().filter(|key| !key.is_empty());
     let tenant = request.extensions().get::<Tenant>();
     let ids = tenant.map(|tenant| (tenant.workspace_id.clone(), tenant.clerk_org_id.clone()));
-    let wanted = !signer.native_apps_only || request.headers().contains_key(APP_CONTEXT_HEADER);
+    let add_signature = !signer.native_apps_only || is_native_app(request.headers());
+    let wanted = add_signature || signer.stored_links_bypass_server();
     let (true, Some(secret), Some((workspace_id, org_id))) = (wanted, secret, ids) else {
         return next.run(request).await;
     };
@@ -101,9 +125,10 @@ pub async fn sign_file_links(
     let ids: Vec<&str> = std::iter::once(workspace_id.as_str())
         .chain(org_id.as_deref())
         .collect();
-    let rewritten = std::str::from_utf8(&bytes)
-        .ok()
-        .and_then(|text| sign_links(&signer, &secret, &origin, &ids, now_seconds(), text));
+    let rewritten = std::str::from_utf8(&bytes).ok().and_then(|text| {
+        let secret = add_signature.then_some(&*secret);
+        private_links(&signer, secret, &origin, &ids, now_seconds(), text)
+    });
     let bytes = match rewritten {
         Some(text) => {
             parts.headers.remove(CONTENT_LENGTH);
@@ -128,11 +153,30 @@ mod tests {
     }
 
     #[test]
+    fn a_browser_is_no_native_app() {
+        let headers = |names: &[&'static str]| -> HeaderMap {
+            let value = http::HeaderValue::from_static("weldmail");
+            let named = |name: &&'static str| (http::HeaderName::from_static(name), value.clone());
+            names.iter().map(named).collect()
+        };
+        assert!(is_native_app(&headers(&["x-weld-app"])));
+        assert!(!is_native_app(&headers(&["x-weld-app", "sec-fetch-site"])));
+        assert!(!is_native_app(&headers(&[])));
+    }
+
+    #[test]
     fn only_the_workspaces_own_member_files_are_signed() {
         const NOW: i64 = 1_793_271_652;
         let ids = ["ws_1", "org_1"];
         let sign = |now: i64, text: &str| {
-            sign_links(&signer(), "key", "https://app.example", &ids, now, text)
+            private_links(
+                &signer(),
+                Some("key"),
+                "https://app.example",
+                &ids,
+                now,
+                text,
+            )
         };
         let key = "workspaces/org_1/chat/ch_1/files/x/a.png";
         let stored = format!(r#"{{"url":"https://app.example/api/storage/public/{key}"}}"#);
@@ -166,5 +210,28 @@ mod tests {
             let text = format!("https://app.example/api/storage/public/{other}");
             assert_eq!(sign(NOW, &text), None, "{other}");
         }
+    }
+
+    /// A bucket with an address of its own: the new files aren't in it, so a
+    /// browser is sent to the private route.
+    #[test]
+    fn links_to_the_buckets_own_address_lead_to_the_private_route() {
+        let own = FileLinkSigner {
+            public_files_url: Some(Arc::from("https://files.example/")),
+            ..signer()
+        };
+        assert!(own.stored_links_bypass_server());
+        assert!(!signer().stored_links_bypass_server());
+        let plain =
+            |text: &str| private_links(&own, None, "https://app.example", &["org_1"], 0, text);
+        let key = "workspaces/org_1/chat/ch_1/files/x/a.png";
+        assert_eq!(
+            plain(&format!(r#"{{"url":"https://files.example/{key}"}}"#)),
+            Some(format!(
+                r#"{{"url":"https://app.example/api/storage/private/{key}"}}"#
+            ))
+        );
+        let avatar = "https://files.example/workspaces/org_1/avatars/a.png";
+        assert_eq!(plain(avatar), None);
     }
 }
