@@ -59,8 +59,8 @@ async fn announce(
                     false
                 }
             };
-            shared.insert(message.account_id.clone(), is_shared);
-            is_shared
+            shared.insert(message.account_id.clone(), found);
+            found
         };
         let data = json!({
             "id": message.id,
