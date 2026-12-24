@@ -1927,6 +1927,8 @@ export const admin = {
       seats: 'Usuarios',
       seatsHint: 'Al menos {min}, uno por miembro.',
       seatsHintMax: 'De {min}, uno por miembro, a {max}, el máximo que permite este plan.',
+      flatPrice: 'Un solo precio para todo el espacio de trabajo: solo se factura un puesto.',
+      priceIncludesVat: 'El precio incluye el IVA.',
       price: 'Precio por usuario y {interval} (EUR, sin IVA)',
       onRequest: 'Este plan no tiene precio de lista.',
       listPrice: 'Precio de lista: {amount}.',

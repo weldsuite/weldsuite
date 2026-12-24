@@ -191,6 +191,7 @@ fn fee_charge(found: Billed<'_>, vat: VatDecision, language: Language) -> Option
             quantity: 1,
             unit_amount: net,
             amount: net,
+            gross: None,
             period_start: start.map(iso),
             period_end: end.map(iso),
             plan_id: None,

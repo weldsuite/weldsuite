@@ -45,6 +45,10 @@ export namespace Billing {
     status: SubscriptionStatus;
     cycle: BillingCycle;
     pricePerCycle: number; // In cents
+    /** See `BillingPlan.flatPrice`. */
+    flatPrice?: boolean;
+    /** Whether `pricePerCycle` includes VAT. */
+    priceIncludesVat?: boolean;
     purchasedSeats: number;
     usedSeats: number;
     startDate: Date;
@@ -101,6 +105,12 @@ export namespace Billing {
     priceOnRequest?: boolean;
     maxMembers?: number; // null = unlimited
     isPerSeatPricing: boolean;
+    /** One price for the whole workspace: a single seat is billed and `maxMembers` people fit. */
+    flatPrice?: boolean;
+    /** The prices include VAT; otherwise it is added on top. */
+    priceIncludesVat?: boolean;
+    /** Whom the plan is for; the server only sends a workspace the plans of its own kind. */
+    audience?: 'business' | 'personal';
     pricePerSeat?: number; // In cents
     emailsPerMonth: number;
     aiCreditsPerMonth: number;
@@ -144,6 +154,8 @@ export namespace Billing {
     planId: string;
     planName: string;
     maxMembers?: number; // null = unlimited
+    /** One price for the whole workspace: there are no seats to buy. */
+    flatPrice?: boolean;
     purchasedSeats: number;
     emailsPerMonth: number;
     aiCreditsPerMonth: number;

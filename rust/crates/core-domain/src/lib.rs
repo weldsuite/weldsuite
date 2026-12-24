@@ -7,7 +7,8 @@
 //! (WeldForms' monthly response quota). And the prepaid credits wallet
 //! ([`credits`], `@weldsuite/credits`) every metered feature charges. And the
 //! public API and MCP rate limits ([`api_rate_limit`]), read from the plan
-//! catalogue ([`plan_catalogue`]). And the meter engine ([`meters`]), which counts
+//! catalogue ([`plan_catalogue`]). And how a plan is sold ([`plan_terms`]): per
+//! seat or at one price, with or without VAT, to companies or private people. And the meter engine ([`meters`]), which counts
 //! every monthly allowance a plan grants in master and decides each use.
 
 pub mod api_rate_limit;
@@ -22,6 +23,7 @@ pub mod js;
 pub mod meters;
 pub mod plan_catalogue;
 pub mod plan_limits;
+pub mod plan_terms;
 pub mod storefront_fee;
 pub mod wallet;
 pub mod workspace_deletion;
