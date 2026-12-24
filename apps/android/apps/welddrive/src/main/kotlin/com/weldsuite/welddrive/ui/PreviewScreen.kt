@@ -51,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.graphics.createBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -274,7 +275,7 @@ private class PdfPages(file: File) {
         if (closed) return null
         return renderer.openPage(index).use { page ->
             val height = (width.toFloat() * page.height / page.width.coerceAtLeast(1)).roundToInt().coerceIn(1, MAX_BITMAP)
-            Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+            createBitmap(width, height).also {
                 it.eraseColor(android.graphics.Color.WHITE)
                 page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
             }

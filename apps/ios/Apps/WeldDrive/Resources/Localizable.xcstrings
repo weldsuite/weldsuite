@@ -61,7 +61,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add to starred"
+            "value": "Añadir a destacados"
           }
         },
         "et": {
@@ -79,7 +79,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add to starred"
+            "value": "Ajouter aux favoris"
           }
         },
         "ga": {
@@ -539,7 +539,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete permanently"
+            "value": "Eliminar permanentemente"
           }
         },
         "et": {
@@ -557,7 +557,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete permanently"
+            "value": "Supprimer définitivement"
           }
         },
         "ga": {
@@ -1017,7 +1017,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Download"
+            "value": "Descargar"
           }
         },
         "et": {
@@ -1035,7 +1035,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Download"
+            "value": "Télécharger"
           }
         },
         "ga": {
@@ -1256,7 +1256,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move to folder"
+            "value": "Mover a carpeta"
           }
         },
         "et": {
@@ -1274,7 +1274,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move to folder"
+            "value": "Déplacer vers un dossier"
           }
         },
         "ga": {
@@ -1495,7 +1495,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move to trash"
+            "value": "Mover a la papelera"
           }
         },
         "et": {
@@ -1513,7 +1513,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move to trash"
+            "value": "Mettre à la corbeille"
           }
         },
         "ga": {
@@ -1734,7 +1734,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove from starred"
+            "value": "Quitar de destacados"
           }
         },
         "et": {
@@ -1752,7 +1752,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove from starred"
+            "value": "Retirer des favoris"
           }
         },
         "ga": {
@@ -2212,7 +2212,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restore"
+            "value": "Restaurar"
           }
         },
         "et": {
@@ -2230,7 +2230,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restore"
+            "value": "Restaurer"
           }
         },
         "ga": {
@@ -2439,7 +2439,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send a copy"
+            "value": "Kopie senden"
           }
         },
         "el": {
@@ -2451,7 +2451,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send a copy"
+            "value": "Enviar una copia"
           }
         },
         "et": {
@@ -2469,7 +2469,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send a copy"
+            "value": "Envoyer une copie"
           }
         },
         "ga": {
@@ -2499,7 +2499,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send a copy"
+            "value": "Invia una copia"
           }
         },
         "la": {
@@ -2553,13 +2553,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send a copy"
+            "value": "Wyślij kopię"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send a copy"
+            "value": "Enviar uma cópia"
           }
         },
         "rm": {
@@ -2917,7 +2917,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "WeldDrive can’t use the camera. Allow it in your phone’s settings."
+            "value": "WeldDrive kann die Kamera nicht verwenden. Erlauben Sie es in den Einstellungen Ihres Telefons."
           }
         },
         "el": {
@@ -2929,7 +2929,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "WeldDrive can’t use the camera. Allow it in your phone’s settings."
+            "value": "WeldDrive no puede usar la cámara. Permítelo en los ajustes del teléfono."
           }
         },
         "et": {
@@ -2947,7 +2947,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "WeldDrive can’t use the camera. Allow it in your phone’s settings."
+            "value": "WeldDrive ne peut pas utiliser l’appareil photo. Autorisez-le dans les réglages du téléphone."
           }
         },
         "ga": {
@@ -2977,7 +2977,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "WeldDrive can’t use the camera. Allow it in your phone’s settings."
+            "value": "WeldDrive non può usare la fotocamera. Consentilo nelle impostazioni del telefono."
           }
         },
         "la": {
@@ -3031,13 +3031,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "WeldDrive can’t use the camera. Allow it in your phone’s settings."
+            "value": "WeldDrive nie może używać aparatu. Zezwól na to w ustawieniach telefonu."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "WeldDrive can’t use the camera. Allow it in your phone’s settings."
+            "value": "O WeldDrive não pode usar a câmara. Permita-o nas definições do telefone."
           }
         },
         "rm": {
@@ -3407,7 +3407,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't create the folder. Try again."
+            "value": "No se pudo crear la carpeta. Inténtalo de nuevo."
           }
         },
         "et": {
@@ -3425,7 +3425,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't create the folder. Try again."
+            "value": "Impossible de créer le dossier. Réessayez."
           }
         },
         "ga": {
@@ -3646,7 +3646,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folder name"
+            "value": "Nombre de carpeta"
           }
         },
         "et": {
@@ -3664,7 +3664,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folder name"
+            "value": "Nom du dossier"
           }
         },
         "ga": {
@@ -3885,7 +3885,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Untitled folder"
+            "value": "Carpeta sin título"
           }
         },
         "et": {
@@ -3903,7 +3903,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Untitled folder"
+            "value": "Dossier sans titre"
           }
         },
         "ga": {
@@ -4124,7 +4124,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "New Folder"
+            "value": "Nueva Carpeta"
           }
         },
         "et": {
@@ -4142,7 +4142,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "New Folder"
+            "value": "Nouveau dossier"
           }
         },
         "ga": {
@@ -4351,7 +4351,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Photo %@"
+            "value": "Foto %@"
           }
         },
         "el": {
@@ -4363,7 +4363,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Photo %@"
+            "value": "Foto %@"
           }
         },
         "et": {
@@ -4381,7 +4381,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Photo %@"
+            "value": "Photo du %@"
           }
         },
         "ga": {
@@ -4411,7 +4411,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Photo %@"
+            "value": "Foto %@"
           }
         },
         "la": {
@@ -4465,13 +4465,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Photo %@"
+            "value": "Zdjęcie %@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Photo %@"
+            "value": "Foto %@"
           }
         },
         "rm": {
@@ -5080,7 +5080,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upload Files"
+            "value": "Subir Archivos"
           }
         },
         "et": {
@@ -5098,7 +5098,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upload Files"
+            "value": "Importer des fichiers"
           }
         },
         "ga": {
@@ -5307,7 +5307,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upload photos"
+            "value": "Fotos hochladen"
           }
         },
         "el": {
@@ -5319,7 +5319,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upload photos"
+            "value": "Subir fotos"
           }
         },
         "et": {
@@ -5337,7 +5337,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upload photos"
+            "value": "Importer des photos"
           }
         },
         "ga": {
@@ -5367,7 +5367,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upload photos"
+            "value": "Carica foto"
           }
         },
         "la": {
@@ -5421,13 +5421,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upload photos"
+            "value": "Prześlij zdjęcia"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upload photos"
+            "value": "Carregar fotos"
           }
         },
         "rm": {
@@ -5785,7 +5785,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your files, wherever you are"
+            "value": "Ihre Dateien, wo immer Sie sind"
           }
         },
         "el": {
@@ -5797,7 +5797,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your files, wherever you are"
+            "value": "Tus archivos, estés donde estés"
           }
         },
         "et": {
@@ -5815,7 +5815,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your files, wherever you are"
+            "value": "Vos fichiers, où que vous soyez"
           }
         },
         "ga": {
@@ -5845,7 +5845,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your files, wherever you are"
+            "value": "I tuoi file, ovunque tu sia"
           }
         },
         "la": {
@@ -5899,13 +5899,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your files, wherever you are"
+            "value": "Twoje pliki, gdziekolwiek jesteś"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your files, wherever you are"
+            "value": "Os seus ficheiros, onde quer que esteja"
           }
         },
         "rm": {
@@ -6741,7 +6741,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap + to add your first file or folder."
+            "value": "Tippen Sie auf +, um Ihre erste Datei oder Ihren ersten Ordner hinzuzufügen."
           }
         },
         "el": {
@@ -6753,7 +6753,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap + to add your first file or folder."
+            "value": "Toca + para añadir tu primer archivo o carpeta."
           }
         },
         "et": {
@@ -6771,7 +6771,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap + to add your first file or folder."
+            "value": "Touchez + pour ajouter votre premier fichier ou dossier."
           }
         },
         "ga": {
@@ -6801,7 +6801,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap + to add your first file or folder."
+            "value": "Tocca + per aggiungere il primo file o la prima cartella."
           }
         },
         "la": {
@@ -6855,13 +6855,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap + to add your first file or folder."
+            "value": "Dotknij +, aby dodać pierwszy plik lub folder."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap + to add your first file or folder."
+            "value": "Toque em + para adicionar o primeiro ficheiro ou pasta."
           }
         },
         "rm": {
@@ -7231,7 +7231,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "This folder is empty"
+            "value": "Esta carpeta está vacía"
           }
         },
         "et": {
@@ -7249,7 +7249,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "This folder is empty"
+            "value": "Ce dossier est vide"
           }
         },
         "ga": {
@@ -7470,7 +7470,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folders"
+            "value": "Carpetas"
           }
         },
         "et": {
@@ -7488,7 +7488,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folders"
+            "value": "Dossiers"
           }
         },
         "ga": {
@@ -7709,7 +7709,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grid view"
+            "value": "Vista de cuadrícula"
           }
         },
         "et": {
@@ -7727,7 +7727,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grid view"
+            "value": "Vue en grille"
           }
         },
         "ga": {
@@ -7948,7 +7948,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "List view"
+            "value": "Vista de lista"
           }
         },
         "et": {
@@ -7966,7 +7966,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "List view"
+            "value": "Vue en liste"
           }
         },
         "ga": {
@@ -8426,7 +8426,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "My Drive"
+            "value": "Mi Drive"
           }
         },
         "et": {
@@ -8444,7 +8444,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "My Drive"
+            "value": "Mon Drive"
           }
         },
         "ga": {
@@ -8653,7 +8653,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "No recent files"
+            "value": "Keine zuletzt geänderten Dateien"
           }
         },
         "el": {
@@ -8665,7 +8665,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No recent files"
+            "value": "No hay archivos recientes"
           }
         },
         "et": {
@@ -8683,7 +8683,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "No recent files"
+            "value": "Aucun fichier récent"
           }
         },
         "ga": {
@@ -8713,7 +8713,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "No recent files"
+            "value": "Nessun file recente"
           }
         },
         "la": {
@@ -8767,13 +8767,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "No recent files"
+            "value": "Brak ostatnich plików"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "No recent files"
+            "value": "Sem ficheiros recentes"
           }
         },
         "rm": {
@@ -8892,7 +8892,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Files changed in the last 30 days show up here."
+            "value": "Hier erscheinen Dateien, die in den letzten 30 Tagen geändert wurden."
           }
         },
         "el": {
@@ -8904,7 +8904,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Files changed in the last 30 days show up here."
+            "value": "Aquí aparecen los archivos modificados en los últimos 30 días."
           }
         },
         "et": {
@@ -8922,7 +8922,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Files changed in the last 30 days show up here."
+            "value": "Les fichiers modifiés au cours des 30 derniers jours apparaissent ici."
           }
         },
         "ga": {
@@ -8952,7 +8952,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Files changed in the last 30 days show up here."
+            "value": "Qui compaiono i file modificati negli ultimi 30 giorni."
           }
         },
         "la": {
@@ -9006,13 +9006,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Files changed in the last 30 days show up here."
+            "value": "Tutaj pojawiają się pliki zmienione w ciągu ostatnich 30 dni."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Files changed in the last 30 days show up here."
+            "value": "Os ficheiros alterados nos últimos 30 dias aparecem aqui."
           }
         },
         "rm": {
@@ -9143,7 +9143,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No files found"
+            "value": "No se encontraron archivos"
           }
         },
         "et": {
@@ -9161,7 +9161,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "No files found"
+            "value": "Aucun fichier trouvé"
           }
         },
         "ga": {
@@ -9382,7 +9382,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Try another name"
+            "value": "Prueba con otro nombre"
           }
         },
         "et": {
@@ -9400,7 +9400,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Try another name"
+            "value": "Essayez un autre nom"
           }
         },
         "ga": {
@@ -9621,7 +9621,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No starred files"
+            "value": "No hay archivos destacados"
           }
         },
         "et": {
@@ -9639,7 +9639,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "No starred files"
+            "value": "Aucun fichier favori"
           }
         },
         "ga": {
@@ -9860,7 +9860,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Star files to find them quickly here"
+            "value": "Destaca archivos para encontrarlos rápidamente aquí"
           }
         },
         "et": {
@@ -9878,7 +9878,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Star files to find them quickly here"
+            "value": "Ajoutez des fichiers aux favoris pour les retrouver rapidement ici"
           }
         },
         "ga": {
@@ -10099,7 +10099,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing shared with you yet"
+            "value": "Aún no se ha compartido nada contigo"
           }
         },
         "et": {
@@ -10117,7 +10117,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing shared with you yet"
+            "value": "Rien n’a encore été partagé avec vous"
           }
         },
         "ga": {
@@ -10338,7 +10338,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Files and folders teammates share with you show up here."
+            "value": "Los archivos y carpetas que tus compañeros compartan contigo aparecerán aquí."
           }
         },
         "et": {
@@ -10356,7 +10356,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Files and folders teammates share with you show up here."
+            "value": "Les fichiers et dossiers que vos collègues partagent avec vous apparaissent ici."
           }
         },
         "ga": {
@@ -10577,7 +10577,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search in WeldDrive"
+            "value": "Buscar en WeldDrive"
           }
         },
         "et": {
@@ -10595,7 +10595,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search in WeldDrive"
+            "value": "Rechercher dans WeldDrive"
           }
         },
         "ga": {
@@ -10816,7 +10816,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shared with me"
+            "value": "Compartidos conmigo"
           }
         },
         "et": {
@@ -10834,7 +10834,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shared with me"
+            "value": "Partagés avec moi"
           }
         },
         "ga": {
@@ -11055,7 +11055,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sort by"
+            "value": "Ordenar por"
           }
         },
         "et": {
@@ -11073,7 +11073,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sort by"
+            "value": "Trier par"
           }
         },
         "ga": {
@@ -11294,7 +11294,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Date Modified"
+            "value": "Fecha de modificación"
           }
         },
         "et": {
@@ -11312,7 +11312,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Date Modified"
+            "value": "Date de modification"
           }
         },
         "ga": {
@@ -11772,7 +11772,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Size"
+            "value": "Tamaño"
           }
         },
         "et": {
@@ -11790,7 +11790,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Size"
+            "value": "Taille"
           }
         },
         "ga": {
@@ -12250,7 +12250,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can only view this folder, not add files to it"
+            "value": "Solo puedes ver esta carpeta, no añadirle archivos"
           }
         },
         "et": {
@@ -12268,7 +12268,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can only view this folder, not add files to it"
+            "value": "Vous pouvez seulement consulter ce dossier, pas y ajouter de fichiers"
           }
         },
         "ga": {
@@ -12489,7 +12489,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add a description"
+            "value": "Añadir una descripción"
           }
         },
         "et": {
@@ -12507,7 +12507,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add a description"
+            "value": "Ajouter une description"
           }
         },
         "ga": {
@@ -13206,7 +13206,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to save the description"
+            "value": "No se pudo guardar la descripción"
           }
         },
         "et": {
@@ -13224,7 +13224,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to save the description"
+            "value": "Échec de l’enregistrement de la description"
           }
         },
         "ga": {
@@ -13684,7 +13684,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Size"
+            "value": "Tamaño"
           }
         },
         "et": {
@@ -13702,7 +13702,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Size"
+            "value": "Taille"
           }
         },
         "ga": {
@@ -14640,7 +14640,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Who has access"
+            "value": "Quién tiene acceso"
           }
         },
         "et": {
@@ -14658,7 +14658,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Who has access"
+            "value": "Qui a accès"
           }
         },
         "ga": {
@@ -14879,7 +14879,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Link copied to clipboard"
+            "value": "Enlace copiado al portapapeles"
           }
         },
         "et": {
@@ -14897,7 +14897,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Link copied to clipboard"
+            "value": "Lien copié dans le presse-papiers"
           }
         },
         "ga": {
@@ -15118,7 +15118,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Current"
+            "value": "Actual"
           }
         },
         "et": {
@@ -15136,7 +15136,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Current"
+            "value": "Actuel"
           }
         },
         "ga": {
@@ -15357,7 +15357,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to move file"
+            "value": "No se pudo mover el archivo"
           }
         },
         "et": {
@@ -15375,7 +15375,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to move file"
+            "value": "Échec du déplacement du fichier"
           }
         },
         "ga": {
@@ -15596,7 +15596,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to move folder"
+            "value": "No se pudo mover la carpeta"
           }
         },
         "et": {
@@ -15614,7 +15614,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to move folder"
+            "value": "Échec du déplacement du dossier"
           }
         },
         "ga": {
@@ -15835,7 +15835,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move here"
+            "value": "Mover aquí"
           }
         },
         "et": {
@@ -15853,7 +15853,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move here"
+            "value": "Déplacer ici"
           }
         },
         "ga": {
@@ -16074,7 +16074,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moved to %@"
+            "value": "Movido a %@"
           }
         },
         "et": {
@@ -16092,7 +16092,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moved to %@"
+            "value": "Déplacé vers %@"
           }
         },
         "ga": {
@@ -16313,7 +16313,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moved to My Drive"
+            "value": "Movido a Mi Drive"
           }
         },
         "et": {
@@ -16331,7 +16331,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moved to My Drive"
+            "value": "Déplacé vers Mon Drive"
           }
         },
         "ga": {
@@ -16540,7 +16540,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "No folders here"
+            "value": "Keine Ordner vorhanden"
           }
         },
         "el": {
@@ -16552,7 +16552,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No folders here"
+            "value": "No hay carpetas aquí"
           }
         },
         "et": {
@@ -16570,7 +16570,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "No folders here"
+            "value": "Aucun dossier ici"
           }
         },
         "ga": {
@@ -16600,7 +16600,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "No folders here"
+            "value": "Nessuna cartella qui"
           }
         },
         "la": {
@@ -16654,13 +16654,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "No folders here"
+            "value": "Brak folderów"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "No folders here"
+            "value": "Sem pastas aqui"
           }
         },
         "rm": {
@@ -16791,7 +16791,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move \"%@\""
+            "value": "Mover «%@»"
           }
         },
         "et": {
@@ -16809,7 +16809,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move \"%@\""
+            "value": "Déplacer « %@ »"
           }
         },
         "ga": {
@@ -17257,7 +17257,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shared files"
+            "value": "Geteilte Dateien"
           }
         },
         "el": {
@@ -17269,7 +17269,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shared files"
+            "value": "Archivos compartidos"
           }
         },
         "et": {
@@ -17287,7 +17287,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shared files"
+            "value": "Fichiers partagés"
           }
         },
         "ga": {
@@ -17317,7 +17317,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shared files"
+            "value": "File condivisi"
           }
         },
         "la": {
@@ -17371,13 +17371,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shared files"
+            "value": "Udostępnione pliki"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shared files"
+            "value": "Ficheiros partilhados"
           }
         },
         "rm": {
@@ -17496,7 +17496,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "File saved"
+            "value": "Datei gespeichert"
           }
         },
         "el": {
@@ -17508,7 +17508,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "File saved"
+            "value": "Archivo guardado"
           }
         },
         "et": {
@@ -17526,7 +17526,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "File saved"
+            "value": "Fichier enregistré"
           }
         },
         "ga": {
@@ -17556,7 +17556,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "File saved"
+            "value": "File salvato"
           }
         },
         "la": {
@@ -17610,13 +17610,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "File saved"
+            "value": "Plik zapisany"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "File saved"
+            "value": "Ficheiro guardado"
           }
         },
         "rm": {
@@ -17747,7 +17747,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to download file"
+            "value": "No se pudo descargar el archivo"
           }
         },
         "et": {
@@ -17765,7 +17765,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to download file"
+            "value": "Échec du téléchargement du fichier"
           }
         },
         "ga": {
@@ -17974,7 +17974,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening the file..."
+            "value": "Datei wird geöffnet..."
           }
         },
         "el": {
@@ -17986,7 +17986,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening the file..."
+            "value": "Abriendo el archivo..."
           }
         },
         "et": {
@@ -18004,7 +18004,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening the file..."
+            "value": "Ouverture du fichier..."
           }
         },
         "ga": {
@@ -18034,7 +18034,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening the file..."
+            "value": "Apertura del file..."
           }
         },
         "la": {
@@ -18088,13 +18088,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening the file..."
+            "value": "Otwieranie pliku..."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening the file..."
+            "value": "A abrir o ficheiro..."
           }
         },
         "rm": {
@@ -18213,7 +18213,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "No app on this phone opens this kind of file."
+            "value": "Keine App auf diesem Telefon öffnet diese Art von Datei."
           }
         },
         "el": {
@@ -18225,7 +18225,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No app on this phone opens this kind of file."
+            "value": "Ninguna app de este teléfono abre este tipo de archivo."
           }
         },
         "et": {
@@ -18243,7 +18243,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "No app on this phone opens this kind of file."
+            "value": "Aucune application de ce téléphone n’ouvre ce type de fichier."
           }
         },
         "ga": {
@@ -18273,7 +18273,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "No app on this phone opens this kind of file."
+            "value": "Nessuna app su questo telefono apre questo tipo di file."
           }
         },
         "la": {
@@ -18327,13 +18327,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "No app on this phone opens this kind of file."
+            "value": "Żadna aplikacja na tym telefonie nie otwiera tego rodzaju plików."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "No app on this phone opens this kind of file."
+            "value": "Nenhuma aplicação deste telefone abre este tipo de ficheiro."
           }
         },
         "rm": {
@@ -18452,7 +18452,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open on the web"
+            "value": "Im Web öffnen"
           }
         },
         "el": {
@@ -18464,7 +18464,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open on the web"
+            "value": "Abrir en la web"
           }
         },
         "et": {
@@ -18482,7 +18482,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open on the web"
+            "value": "Ouvrir sur le web"
           }
         },
         "ga": {
@@ -18512,7 +18512,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open on the web"
+            "value": "Apri sul web"
           }
         },
         "la": {
@@ -18566,13 +18566,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open on the web"
+            "value": "Otwórz w przeglądarce"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open on the web"
+            "value": "Abrir na web"
           }
         },
         "rm": {
@@ -18691,7 +18691,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open with"
+            "value": "Öffnen mit"
           }
         },
         "el": {
@@ -18703,7 +18703,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open with"
+            "value": "Abrir con"
           }
         },
         "et": {
@@ -18721,7 +18721,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open with"
+            "value": "Ouvrir avec"
           }
         },
         "ga": {
@@ -18751,7 +18751,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open with"
+            "value": "Apri con"
           }
         },
         "la": {
@@ -18805,13 +18805,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open with"
+            "value": "Otwórz za pomocą"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open with"
+            "value": "Abrir com"
           }
         },
         "rm": {
@@ -18942,7 +18942,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Page %1$@ of %2$@"
+            "value": "Página %1$@ de %2$@"
           }
         },
         "et": {
@@ -18960,7 +18960,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Page %1$@ of %2$@"
+            "value": "Page %1$@ sur %2$@"
           }
         },
         "ga": {
@@ -19181,7 +19181,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only the start of this file is shown. Download it to see everything."
+            "value": "Solo se muestra el principio de este archivo. Descárgalo para verlo entero."
           }
         },
         "et": {
@@ -19199,7 +19199,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only the start of this file is shown. Download it to see everything."
+            "value": "Seul le début de ce fichier est affiché. Téléchargez-le pour tout voir."
           }
         },
         "ga": {
@@ -19408,7 +19408,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "This file can’t be shown here"
+            "value": "Diese Datei kann hier nicht angezeigt werden"
           }
         },
         "el": {
@@ -19420,7 +19420,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "This file can’t be shown here"
+            "value": "Este archivo no se puede mostrar aquí"
           }
         },
         "et": {
@@ -19438,7 +19438,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "This file can’t be shown here"
+            "value": "Ce fichier ne peut pas être affiché ici"
           }
         },
         "ga": {
@@ -19468,7 +19468,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "This file can’t be shown here"
+            "value": "Questo file non può essere mostrato qui"
           }
         },
         "la": {
@@ -19522,13 +19522,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "This file can’t be shown here"
+            "value": "Tego pliku nie można tu wyświetlić"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "This file can’t be shown here"
+            "value": "Este ficheiro não pode ser mostrado aqui"
           }
         },
         "rm": {
@@ -19647,7 +19647,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open it in another app on your phone, or download it."
+            "value": "Öffnen Sie sie in einer anderen App auf Ihrem Telefon oder laden Sie sie herunter."
           }
         },
         "el": {
@@ -19659,7 +19659,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open it in another app on your phone, or download it."
+            "value": "Ábrelo en otra app del teléfono o descárgalo."
           }
         },
         "et": {
@@ -19677,7 +19677,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open it in another app on your phone, or download it."
+            "value": "Ouvrez-le dans une autre application du téléphone ou téléchargez-le."
           }
         },
         "ga": {
@@ -19707,7 +19707,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open it in another app on your phone, or download it."
+            "value": "Aprilo in un’altra app del telefono oppure scaricalo."
           }
         },
         "la": {
@@ -19761,13 +19761,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open it in another app on your phone, or download it."
+            "value": "Otwórz go w innej aplikacji na telefonie lub pobierz."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open it in another app on your phone, or download it."
+            "value": "Abra-o noutra aplicação do telefone ou transfira-o."
           }
         },
         "rm": {
@@ -19898,7 +19898,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add password"
+            "value": "Añadir contraseña"
           }
         },
         "et": {
@@ -19916,7 +19916,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add password"
+            "value": "Ajouter un mot de passe"
           }
         },
         "ga": {
@@ -20137,7 +20137,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow download"
+            "value": "Permitir descarga"
           }
         },
         "et": {
@@ -20155,7 +20155,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow download"
+            "value": "Autoriser le téléchargement"
           }
         },
         "ga": {
@@ -20376,7 +20376,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "When off, images, PDFs, video and audio can only be viewed in the browser, and other files can't be opened. What a browser shows can still be saved."
+            "value": "Si está desactivado, las imágenes, los PDF, los vídeos y el audio solo se pueden ver en el navegador, y los demás archivos no se pueden abrir. Lo que muestra un navegador aún se puede guardar."
           }
         },
         "et": {
@@ -20394,7 +20394,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "When off, images, PDFs, video and audio can only be viewed in the browser, and other files can't be opened. What a browser shows can still be saved."
+            "value": "Désactivé : les images, PDF, vidéos et fichiers audio ne peuvent être consultés que dans le navigateur, et les autres fichiers ne peuvent pas être ouverts. Ce qu’affiche un navigateur peut toujours être enregistré."
           }
         },
         "ga": {
@@ -20615,7 +20615,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Change"
+            "value": "Cambiar"
           }
         },
         "et": {
@@ -20633,7 +20633,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Change"
+            "value": "Modifier"
           }
         },
         "ga": {
@@ -20854,7 +20854,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copy public link"
+            "value": "Copiar enlace público"
           }
         },
         "et": {
@@ -20872,7 +20872,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copy public link"
+            "value": "Copier le lien public"
           }
         },
         "ga": {
@@ -21093,7 +21093,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public link created"
+            "value": "Enlace público creado"
           }
         },
         "et": {
@@ -21111,7 +21111,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public link created"
+            "value": "Lien public créé"
           }
         },
         "ga": {
@@ -21332,7 +21332,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Share this file with anyone, without them signing in."
+            "value": "Comparte este archivo con cualquiera, sin que tenga que iniciar sesión."
           }
         },
         "et": {
@@ -21350,7 +21350,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Share this file with anyone, without them signing in."
+            "value": "Partagez ce fichier avec n’importe qui, sans connexion."
           }
         },
         "ga": {
@@ -21571,7 +21571,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone with the link can open this file without signing in."
+            "value": "Cualquiera con el enlace puede abrir este archivo sin iniciar sesión."
           }
         },
         "et": {
@@ -21589,7 +21589,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone with the link can open this file without signing in."
+            "value": "Toute personne disposant du lien peut ouvrir ce fichier sans se connecter."
           }
         },
         "ga": {
@@ -21810,7 +21810,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Downloads"
+            "value": "Descargas"
           }
         },
         "et": {
@@ -21828,7 +21828,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Downloads"
+            "value": "Téléchargements"
           }
         },
         "ga": {
@@ -22049,7 +22049,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "This link expired on %@. Pick a later date or remove the date to open it again."
+            "value": "Este enlace caducó el %@. Elige una fecha posterior o quita la fecha para volver a abrirlo."
           }
         },
         "et": {
@@ -22067,7 +22067,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "This link expired on %@. Pick a later date or remove the date to open it again."
+            "value": "Ce lien a expiré le %@. Choisissez une date ultérieure ou supprimez la date pour le rouvrir."
           }
         },
         "ga": {
@@ -22527,7 +22527,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "The link stops working at the end of this day."
+            "value": "El enlace deja de funcionar al final de este día."
           }
         },
         "et": {
@@ -22545,7 +22545,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "The link stops working at the end of this day."
+            "value": "Le lien cesse de fonctionner à la fin de ce jour."
           }
         },
         "ga": {
@@ -22766,7 +22766,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't update the public link. Try again."
+            "value": "No se pudo actualizar el enlace público. Inténtalo de nuevo."
           }
         },
         "et": {
@@ -22784,7 +22784,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't update the public link. Try again."
+            "value": "Impossible de mettre à jour le lien public. Réessayez."
           }
         },
         "ga": {
@@ -23005,7 +23005,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last opened"
+            "value": "Última apertura"
           }
         },
         "et": {
@@ -23023,7 +23023,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last opened"
+            "value": "Dernière ouverture"
           }
         },
         "ga": {
@@ -23483,7 +23483,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "The link works until you turn it off."
+            "value": "El enlace funciona hasta que lo desactives."
           }
         },
         "et": {
@@ -23501,7 +23501,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "The link works until you turn it off."
+            "value": "Le lien fonctionne jusqu’à ce que vous le désactiviez."
           }
         },
         "ga": {
@@ -23961,7 +23961,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public links are turned off for this workspace. An admin can turn them on in Settings → Apps → WeldDrive."
+            "value": "Los enlaces públicos están desactivados en este espacio de trabajo. Un administrador puede activarlos en Configuración → Apps → WeldDrive."
           }
         },
         "et": {
@@ -23979,7 +23979,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public links are turned off for this workspace. An admin can turn them on in Settings → Apps → WeldDrive."
+            "value": "Les liens publics sont désactivés pour cet espace de travail. Un administrateur peut les activer dans Paramètres → Apps → WeldDrive."
           }
         },
         "ga": {
@@ -24200,7 +24200,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public links aren't set up on this server yet."
+            "value": "Los enlaces públicos aún no están configurados en este servidor."
           }
         },
         "et": {
@@ -24218,7 +24218,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public links aren't set up on this server yet."
+            "value": "Les liens publics ne sont pas encore configurés sur ce serveur."
           }
         },
         "ga": {
@@ -24439,7 +24439,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not yet"
+            "value": "Todavía no"
           }
         },
         "et": {
@@ -24457,7 +24457,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not yet"
+            "value": "Pas encore"
           }
         },
         "ga": {
@@ -24917,7 +24917,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "At least %@ characters. Send it separately from the link."
+            "value": "Al menos %@ caracteres. Envíala por separado del enlace."
           }
         },
         "et": {
@@ -24935,7 +24935,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "At least %@ characters. Send it separately from the link."
+            "value": "Au moins %@ caractères. Envoyez-le séparément du lien."
           }
         },
         "ga": {
@@ -25156,7 +25156,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No password: the link alone opens the file."
+            "value": "Sin contraseña: basta con el enlace para abrir el archivo."
           }
         },
         "et": {
@@ -25174,7 +25174,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "No password: the link alone opens the file."
+            "value": "Pas de mot de passe : le lien suffit pour ouvrir le fichier."
           }
         },
         "ga": {
@@ -25395,7 +25395,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "People need the password to open the file."
+            "value": "Hace falta la contraseña para abrir el archivo."
           }
         },
         "et": {
@@ -25413,7 +25413,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "People need the password to open the file."
+            "value": "Il faut le mot de passe pour ouvrir le fichier."
           }
         },
         "ga": {
@@ -25634,7 +25634,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use at least %@ characters."
+            "value": "Usa al menos %@ caracteres."
           }
         },
         "et": {
@@ -25652,7 +25652,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use at least %@ characters."
+            "value": "Utilisez au moins %@ caractères."
           }
         },
         "ga": {
@@ -25873,7 +25873,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove date"
+            "value": "Quitar fecha"
           }
         },
         "et": {
@@ -25891,7 +25891,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove date"
+            "value": "Supprimer la date"
           }
         },
         "ga": {
@@ -26351,7 +26351,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public link turned off"
+            "value": "Enlace público desactivado"
           }
         },
         "et": {
@@ -26369,7 +26369,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public link turned off"
+            "value": "Lien public désactivé"
           }
         },
         "ga": {
@@ -26590,7 +26590,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public link"
+            "value": "Enlace público"
           }
         },
         "et": {
@@ -26608,7 +26608,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public link"
+            "value": "Lien public"
           }
         },
         "ga": {
@@ -26829,7 +26829,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public link updated"
+            "value": "Enlace público actualizado"
           }
         },
         "et": {
@@ -26847,7 +26847,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public link updated"
+            "value": "Lien public mis à jour"
           }
         },
         "ga": {
@@ -27068,7 +27068,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Views"
+            "value": "Visitas"
           }
         },
         "et": {
@@ -27086,7 +27086,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Views"
+            "value": "Vues"
           }
         },
         "ga": {
@@ -27546,7 +27546,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't rename. Try again."
+            "value": "No se pudo cambiar el nombre. Inténtalo de nuevo."
           }
         },
         "et": {
@@ -27564,7 +27564,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't rename. Try again."
+            "value": "Impossible de renommer. Réessayez."
           }
         },
         "ga": {
@@ -27785,7 +27785,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "File renamed"
+            "value": "Archivo renombrado"
           }
         },
         "et": {
@@ -27803,7 +27803,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "File renamed"
+            "value": "Fichier renommé"
           }
         },
         "ga": {
@@ -28012,7 +28012,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "A folder with this name already exists here"
+            "value": "Hier gibt es bereits einen Ordner mit diesem Namen"
           }
         },
         "el": {
@@ -28024,7 +28024,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "A folder with this name already exists here"
+            "value": "Ya existe aquí una carpeta con este nombre"
           }
         },
         "et": {
@@ -28042,7 +28042,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "A folder with this name already exists here"
+            "value": "Un dossier portant ce nom existe déjà ici"
           }
         },
         "ga": {
@@ -28072,7 +28072,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "A folder with this name already exists here"
+            "value": "Qui esiste già una cartella con questo nome"
           }
         },
         "la": {
@@ -28126,13 +28126,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "A folder with this name already exists here"
+            "value": "Folder o tej nazwie już tu istnieje"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A folder with this name already exists here"
+            "value": "Já existe aqui uma pasta com este nome"
           }
         },
         "rm": {
@@ -28263,7 +28263,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folder renamed"
+            "value": "Carpeta renombrada"
           }
         },
         "et": {
@@ -28281,7 +28281,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folder renamed"
+            "value": "Dossier renommé"
           }
         },
         "ga": {
@@ -28502,7 +28502,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "A name can't contain %@"
+            "value": "Un nombre no puede contener %@"
           }
         },
         "et": {
@@ -28520,7 +28520,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "A name can't contain %@"
+            "value": "Un nom ne peut pas contenir %@"
           }
         },
         "ga": {
@@ -28980,7 +28980,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "A file with this name already exists in this folder"
+            "value": "Ya existe un archivo con este nombre en esta carpeta"
           }
         },
         "et": {
@@ -28998,7 +28998,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "A file with this name already exists in this folder"
+            "value": "Un fichier portant ce nom existe déjà dans ce dossier"
           }
         },
         "ga": {
@@ -29219,7 +29219,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rename file"
+            "value": "Renombrar archivo"
           }
         },
         "et": {
@@ -29237,7 +29237,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rename file"
+            "value": "Renommer le fichier"
           }
         },
         "ga": {
@@ -29458,7 +29458,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rename folder"
+            "value": "Renombrar carpeta"
           }
         },
         "et": {
@@ -29476,7 +29476,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rename folder"
+            "value": "Renommer le dossier"
           }
         },
         "ga": {
@@ -29697,7 +29697,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ no longer has access"
+            "value": "%@ ya no tiene acceso"
           }
         },
         "et": {
@@ -29715,7 +29715,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ no longer has access"
+            "value": "%@ n’a plus accès"
           }
         },
         "ga": {
@@ -29936,7 +29936,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Access updated"
+            "value": "Acceso actualizado"
           }
         },
         "et": {
@@ -29954,7 +29954,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Access updated"
+            "value": "Accès mis à jour"
           }
         },
         "ga": {
@@ -30175,7 +30175,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add people by name or email"
+            "value": "Añade personas por nombre o correo"
           }
         },
         "et": {
@@ -30193,7 +30193,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add people by name or email"
+            "value": "Ajoutez des personnes par nom ou e-mail"
           }
         },
         "ga": {
@@ -30653,7 +30653,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can change, move, delete and share"
+            "value": "Puede cambiar, mover, eliminar y compartir"
           }
         },
         "et": {
@@ -30671,7 +30671,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can change, move, delete and share"
+            "value": "Peut modifier, déplacer, supprimer et partager"
           }
         },
         "ga": {
@@ -30892,7 +30892,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't share. Try again."
+            "value": "No se pudo compartir. Inténtalo de nuevo."
           }
         },
         "et": {
@@ -30910,7 +30910,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't share. Try again."
+            "value": "Impossible de partager. Réessayez."
           }
         },
         "ga": {
@@ -31131,7 +31131,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "General access"
+            "value": "Acceso general"
           }
         },
         "et": {
@@ -31149,7 +31149,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "General access"
+            "value": "Accès général"
           }
         },
         "ga": {
@@ -31370,7 +31370,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove me"
+            "value": "Quitarme"
           }
         },
         "et": {
@@ -31388,7 +31388,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove me"
+            "value": "Me retirer"
           }
         },
         "ga": {
@@ -31609,7 +31609,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Removed from Shared with me"
+            "value": "Quitado de Compartido conmigo"
           }
         },
         "et": {
@@ -31627,7 +31627,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Removed from Shared with me"
+            "value": "Retiré de Partagés avec moi"
           }
         },
         "ga": {
@@ -32087,7 +32087,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "This file belongs to a record in another module, which decides who can open it. You can still copy its link."
+            "value": "Este archivo pertenece a un registro de otro módulo, que decide quién puede abrirlo. Aún puedes copiar su enlace."
           }
         },
         "et": {
@@ -32105,7 +32105,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "This file belongs to a record in another module, which decides who can open it. You can still copy its link."
+            "value": "Ce fichier appartient à une fiche d’un autre module, qui décide de qui peut l’ouvrir. Vous pouvez quand même copier son lien."
           }
         },
         "ga": {
@@ -32326,7 +32326,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No teammates found"
+            "value": "No se encontraron compañeros"
           }
         },
         "et": {
@@ -32344,7 +32344,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "No teammates found"
+            "value": "Aucun collègue trouvé"
           }
         },
         "ga": {
@@ -32565,7 +32565,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notify people"
+            "value": "Notificar a las personas"
           }
         },
         "et": {
@@ -32583,7 +32583,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notify people"
+            "value": "Avertir les personnes"
           }
         },
         "ga": {
@@ -33043,7 +33043,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "People with access"
+            "value": "Personas con acceso"
           }
         },
         "et": {
@@ -33061,7 +33061,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "People with access"
+            "value": "Personnes ayant accès"
           }
         },
         "ga": {
@@ -33282,7 +33282,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove access"
+            "value": "Quitar acceso"
           }
         },
         "et": {
@@ -33300,7 +33300,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove access"
+            "value": "Retirer l’accès"
           }
         },
         "ga": {
@@ -33521,7 +33521,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restricted"
+            "value": "Restringido"
           }
         },
         "et": {
@@ -33539,7 +33539,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restricted"
+            "value": "Restreint"
           }
         },
         "ga": {
@@ -33760,7 +33760,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "A folder above this one limits who can open it, whatever is set here."
+            "value": "Una carpeta superior limita quién puede abrirlo, independientemente de lo que se configure aquí."
           }
         },
         "et": {
@@ -33778,7 +33778,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "A folder above this one limits who can open it, whatever is set here."
+            "value": "Un dossier parent limite qui peut l’ouvrir, quel que soit le réglage ici."
           }
         },
         "ga": {
@@ -33999,7 +33999,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only the owner and the people added here can open it."
+            "value": "Solo el propietario y las personas añadidas aquí pueden abrirlo."
           }
         },
         "et": {
@@ -34017,7 +34017,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only the owner and the people added here can open it."
+            "value": "Seuls le propriétaire et les personnes ajoutées ici peuvent l’ouvrir."
           }
         },
         "ga": {
@@ -34238,7 +34238,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shared with %@"
+            "value": "Compartido con %@"
           }
         },
         "et": {
@@ -34256,7 +34256,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shared with %@"
+            "value": "Partagé avec %@"
           }
         },
         "ga": {
@@ -34716,7 +34716,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't update access. Try again."
+            "value": "No se pudo actualizar el acceso. Inténtalo de nuevo."
           }
         },
         "et": {
@@ -34734,7 +34734,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't update access. Try again."
+            "value": "Impossible de mettre à jour l’accès. Réessayez."
           }
         },
         "ga": {
@@ -34955,7 +34955,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Via %@"
+            "value": "A través de %@"
           }
         },
         "et": {
@@ -35433,7 +35433,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can open and download"
+            "value": "Puede abrir y descargar"
           }
         },
         "et": {
@@ -35451,7 +35451,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can open and download"
+            "value": "Peut ouvrir et télécharger"
           }
         },
         "ga": {
@@ -35672,7 +35672,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the workspace can edit"
+            "value": "Todos en el espacio de trabajo pueden editar"
           }
         },
         "et": {
@@ -35690,7 +35690,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the workspace can edit"
+            "value": "Tous les membres de l’espace de travail peuvent modifier"
           }
         },
         "ga": {
@@ -35911,7 +35911,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone with WeldDrive access can open and change it."
+            "value": "Cualquiera con acceso a WeldDrive puede abrirlo y cambiarlo."
           }
         },
         "et": {
@@ -35929,7 +35929,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone with WeldDrive access can open and change it."
+            "value": "Toute personne ayant accès à WeldDrive peut l’ouvrir et le modifier."
           }
         },
         "ga": {
@@ -36150,7 +36150,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the workspace can view"
+            "value": "Todos en el espacio de trabajo pueden ver"
           }
         },
         "et": {
@@ -36168,7 +36168,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the workspace can view"
+            "value": "Tous les membres de l’espace de travail peuvent consulter"
           }
         },
         "ga": {
@@ -36389,7 +36389,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone with WeldDrive access can open it. Only the owner and editors can change it."
+            "value": "Cualquiera con acceso a WeldDrive puede abrirlo. Solo el propietario y los editores pueden cambiarlo."
           }
         },
         "et": {
@@ -36407,7 +36407,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone with WeldDrive access can open it. Only the owner and editors can change it."
+            "value": "Toute personne ayant accès à WeldDrive peut l’ouvrir. Seuls le propriétaire et les éditeurs peuvent le modifier."
           }
         },
         "ga": {
@@ -36628,7 +36628,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "(you)"
+            "value": "(tú)"
           }
         },
         "et": {
@@ -36646,7 +36646,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "(you)"
+            "value": "(vous)"
           }
         },
         "ga": {
@@ -36867,7 +36867,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Added to starred"
+            "value": "Añadido a destacados"
           }
         },
         "et": {
@@ -36885,7 +36885,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Added to starred"
+            "value": "Ajouté aux favoris"
           }
         },
         "ga": {
@@ -37106,7 +37106,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to update star"
+            "value": "No se pudo actualizar el destacado"
           }
         },
         "et": {
@@ -37124,7 +37124,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to update star"
+            "value": "Échec de la mise à jour du favori"
           }
         },
         "ga": {
@@ -37345,7 +37345,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Removed from starred"
+            "value": "Quitado de destacados"
           }
         },
         "et": {
@@ -37363,7 +37363,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Removed from starred"
+            "value": "Retiré des favoris"
           }
         },
         "ga": {
@@ -38540,7 +38540,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "The selected item will be deleted for good. This cannot be undone."
+            "value": "El elemento seleccionado se eliminará para siempre. No se puede deshacer."
           }
         },
         "et": {
@@ -38558,7 +38558,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "The selected item will be deleted for good. This cannot be undone."
+            "value": "L’élément sélectionné sera définitivement supprimé. Cette action est irréversible."
           }
         },
         "ga": {
@@ -38767,7 +38767,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t delete. Try again."
+            "value": "Löschen fehlgeschlagen. Versuchen Sie es erneut."
           }
         },
         "el": {
@@ -38779,7 +38779,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t delete. Try again."
+            "value": "No se pudo eliminar. Inténtalo de nuevo."
           }
         },
         "et": {
@@ -38797,7 +38797,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t delete. Try again."
+            "value": "Échec de la suppression. Réessayez."
           }
         },
         "ga": {
@@ -38827,7 +38827,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t delete. Try again."
+            "value": "Eliminazione non riuscita. Riprova."
           }
         },
         "la": {
@@ -38881,13 +38881,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t delete. Try again."
+            "value": "Nie udało się usunąć. Spróbuj ponownie."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t delete. Try again."
+            "value": "Não foi possível eliminar. Tente novamente."
           }
         },
         "rm": {
@@ -39018,7 +39018,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deletes in %@d"
+            "value": "Se elimina en %@d"
           }
         },
         "et": {
@@ -39036,7 +39036,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deletes in %@d"
+            "value": "Suppression dans %@ j"
           }
         },
         "ga": {
@@ -39257,7 +39257,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deleting soon"
+            "value": "Eliminando pronto"
           }
         },
         "et": {
@@ -39275,7 +39275,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deleting soon"
+            "value": "Bientôt supprimé"
           }
         },
         "ga": {
@@ -39496,7 +39496,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trash emptied"
+            "value": "Papelera vaciada"
           }
         },
         "et": {
@@ -39514,7 +39514,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trash emptied"
+            "value": "Corbeille vidée"
           }
         },
         "ga": {
@@ -39974,7 +39974,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Are you sure you want to permanently delete all items in trash? This cannot be undone."
+            "value": "¿Estás seguro de que quieres eliminar permanentemente todos los elementos de la papelera? Esta acción no se puede deshacer."
           }
         },
         "et": {
@@ -39992,7 +39992,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Are you sure you want to permanently delete all items in trash? This cannot be undone."
+            "value": "Voulez-vous vraiment supprimer définitivement tous les éléments de la corbeille ? Cette action est irréversible."
           }
         },
         "ga": {
@@ -40213,7 +40213,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Items you delete will appear here"
+            "value": "Los elementos que elimines aparecerán aquí"
           }
         },
         "et": {
@@ -40231,7 +40231,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Items you delete will appear here"
+            "value": "Les éléments que vous supprimez apparaîtront ici"
           }
         },
         "ga": {
@@ -40452,7 +40452,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to empty trash"
+            "value": "No se pudo vaciar la papelera"
           }
         },
         "et": {
@@ -40470,7 +40470,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to empty trash"
+            "value": "Échec du vidage de la corbeille"
           }
         },
         "ga": {
@@ -40691,7 +40691,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empty trash"
+            "value": "Vaciar papelera"
           }
         },
         "et": {
@@ -40709,7 +40709,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empty trash"
+            "value": "Vider la corbeille"
           }
         },
         "ga": {
@@ -40930,7 +40930,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "File permanently deleted"
+            "value": "Archivo eliminado permanentemente"
           }
         },
         "et": {
@@ -40948,7 +40948,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "File permanently deleted"
+            "value": "Fichier supprimé définitivement"
           }
         },
         "ga": {
@@ -41169,7 +41169,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "File restored"
+            "value": "Archivo restaurado"
           }
         },
         "et": {
@@ -41187,7 +41187,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "File restored"
+            "value": "Fichier restauré"
           }
         },
         "ga": {
@@ -41408,7 +41408,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folder permanently deleted"
+            "value": "Carpeta eliminada permanentemente"
           }
         },
         "et": {
@@ -41426,7 +41426,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folder permanently deleted"
+            "value": "Dossier supprimé définitivement"
           }
         },
         "ga": {
@@ -41647,7 +41647,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folder restored"
+            "value": "Carpeta restaurada"
           }
         },
         "et": {
@@ -41665,7 +41665,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folder restored"
+            "value": "Dossier restauré"
           }
         },
         "ga": {
@@ -41874,7 +41874,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Items in the trash are deleted for good after 30 days."
+            "value": "Elemente im Papierkorb werden nach 30 Tagen endgültig gelöscht."
           }
         },
         "el": {
@@ -41886,7 +41886,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Items in the trash are deleted for good after 30 days."
+            "value": "Los elementos de la papelera se eliminan definitivamente a los 30 días."
           }
         },
         "et": {
@@ -41904,7 +41904,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Items in the trash are deleted for good after 30 days."
+            "value": "Les éléments de la corbeille sont définitivement supprimés après 30 jours."
           }
         },
         "ga": {
@@ -41934,7 +41934,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Items in the trash are deleted for good after 30 days."
+            "value": "Gli elementi nel cestino vengono eliminati definitivamente dopo 30 giorni."
           }
         },
         "la": {
@@ -41988,13 +41988,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Items in the trash are deleted for good after 30 days."
+            "value": "Elementy w koszu są trwale usuwane po 30 dniach."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Items in the trash are deleted for good after 30 days."
+            "value": "Os itens no lixo são eliminados definitivamente após 30 dias."
           }
         },
         "rm": {
@@ -42125,7 +42125,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "\"%@\" will be moved to trash. You can restore it later from the trash."
+            "value": "\"%@\" se moverá a la papelera. Puedes restaurarlo más tarde desde la papelera."
           }
         },
         "et": {
@@ -42143,7 +42143,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "\"%@\" will be moved to trash. You can restore it later from the trash."
+            "value": "« %@ » sera mis à la corbeille. Vous pourrez le restaurer plus tard depuis la corbeille."
           }
         },
         "ga": {
@@ -42364,7 +42364,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to move to trash"
+            "value": "No se pudo mover a la papelera"
           }
         },
         "et": {
@@ -42382,7 +42382,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Failed to move to trash"
+            "value": "Échec du déplacement vers la corbeille"
           }
         },
         "ga": {
@@ -42603,7 +42603,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moved to trash"
+            "value": "Movido a la papelera"
           }
         },
         "et": {
@@ -42621,7 +42621,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moved to trash"
+            "value": "Mis à la corbeille"
           }
         },
         "ga": {
@@ -42830,7 +42830,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t restore. Try again."
+            "value": "Wiederherstellen fehlgeschlagen. Versuchen Sie es erneut."
           }
         },
         "el": {
@@ -42842,7 +42842,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t restore. Try again."
+            "value": "No se pudo restaurar. Inténtalo de nuevo."
           }
         },
         "et": {
@@ -42860,7 +42860,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t restore. Try again."
+            "value": "Échec de la restauration. Réessayez."
           }
         },
         "ga": {
@@ -42890,7 +42890,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t restore. Try again."
+            "value": "Ripristino non riuscito. Riprova."
           }
         },
         "la": {
@@ -42944,13 +42944,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t restore. Try again."
+            "value": "Nie udało się przywrócić. Spróbuj ponownie."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t restore. Try again."
+            "value": "Não foi possível restaurar. Tente novamente."
           }
         },
         "rm": {
@@ -44515,7 +44515,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folder"
+            "value": "Carpeta"
           }
         },
         "et": {
@@ -44533,7 +44533,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folder"
+            "value": "Dossier"
           }
         },
         "ga": {
@@ -44754,7 +44754,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Image"
+            "value": "Imagen"
           }
         },
         "et": {
@@ -44993,7 +44993,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ file"
+            "value": "Archivo %@"
           }
         },
         "et": {
@@ -45011,7 +45011,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ file"
+            "value": "Fichier %@"
           }
         },
         "ga": {
@@ -45949,7 +45949,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rich document"
+            "value": "Documento enriquecido"
           }
         },
         "et": {
@@ -45967,7 +45967,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rich document"
+            "value": "Document enrichi"
           }
         },
         "ga": {
@@ -46666,7 +46666,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Whiteboard"
+            "value": "Pizarra"
           }
         },
         "et": {
@@ -46684,7 +46684,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Whiteboard"
+            "value": "Tableau blanc"
           }
         },
         "ga": {
@@ -47144,7 +47144,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ is too large. A file can be up to %2$@."
+            "value": "%1$@ es demasiado grande. Un archivo puede tener hasta %2$@."
           }
         },
         "et": {
@@ -47162,7 +47162,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ is too large. A file can be up to %2$@."
+            "value": "%1$@ est trop volumineux. Un fichier peut faire jusqu’à %2$@."
           }
         },
         "ga": {
@@ -47327,753 +47327,237 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploaded"
           }
         },
         "be": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загружана"
           }
         },
         "bg": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Качено"
           }
         },
         "bs": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslano"
           }
         },
         "ca": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pujat"
           }
         },
         "cs": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nahráno"
           }
         },
         "da": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploadet"
           }
         },
         "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hochgeladen"
           }
         },
         "el": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανέβηκε"
           }
         },
         "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subido"
           }
         },
         "et": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üles laaditud"
           }
         },
         "fi": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ladattu"
           }
         },
         "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importé"
           }
         },
         "ga": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uaslódáilte"
           }
         },
         "hr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Učitano"
           }
         },
         "hu": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feltöltve"
           }
         },
         "is": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlaðið upp"
           }
         },
         "it": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caricato"
           }
         },
         "la": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oneratum"
           }
         },
         "lb": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eropgelueden"
           }
         },
         "lt": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Įkelta"
           }
         },
         "lv": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Augšupielādēts"
           }
         },
         "mk": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Качено"
           }
         },
         "mt": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mgħabbi"
           }
         },
         "nl": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 bestand geüpload"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld bestanden geüpload"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geüpload"
           }
         },
         "nb": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lastet opp"
           }
         },
         "pl": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przesłano"
           }
         },
         "pt": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado"
           }
         },
         "rm": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargià si"
           }
         },
         "ro": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Încărcat"
           }
         },
         "ru": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загружено"
           }
         },
         "se": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viežžojuvvon"
           }
         },
         "sk": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nahrané"
           }
         },
         "sl": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naloženo"
           }
         },
         "sq": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngarkuar"
           }
         },
         "sr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отпремљено"
           }
         },
         "sv": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppladdad"
           }
         },
         "tr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yüklendi"
           }
         },
         "uk": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 file uploaded"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld files uploaded"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажено"
           }
         }
       }
@@ -48082,753 +47566,237 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploading..."
           }
         },
         "be": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузка…"
           }
         },
         "bg": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Качване..."
           }
         },
         "bs": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Učitavanje..."
           }
         },
         "ca": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pujant..."
           }
         },
         "cs": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nahrávání..."
           }
         },
         "da": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploader..."
           }
         },
         "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird hochgeladen..."
           }
         },
         "el": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μεταφόρτωση..."
           }
         },
         "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subiendo..."
           }
         },
         "et": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üleslaadimine…"
           }
         },
         "fi": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ladataan..."
           }
         },
         "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importation..."
           }
         },
         "ga": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ag uaslódáil..."
           }
         },
         "hr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Učitavanje..."
           }
         },
         "hu": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feltöltés…"
           }
         },
         "is": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hleð upp..."
           }
         },
         "it": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caricamento..."
           }
         },
         "la": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oneratur…"
           }
         },
         "lb": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gëtt eropgelueden..."
           }
         },
         "lt": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Įkeliama..."
           }
         },
         "lv": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiek augšupielāde..."
           }
         },
         "mk": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Се подига..."
           }
         },
         "mt": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qed jittella'..."
           }
         },
         "nl": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "1 bestand uploaden..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld bestanden uploaden..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploaden..."
           }
         },
         "nb": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laster opp …"
           }
         },
         "pl": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przesyłanie..."
           }
         },
         "pt": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando..."
           }
         },
         "rm": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargiar si..."
           }
         },
         "ro": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se încarcă..."
           }
         },
         "ru": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузка..."
           }
         },
         "se": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viečcamin..."
           }
         },
         "sk": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nahráva sa..."
           }
         },
         "sl": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nalaganje ..."
           }
         },
         "sq": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po ngarkohet..."
           }
         },
         "sr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отпремање..."
           }
         },
         "sv": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laddar upp..."
           }
         },
         "tr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yükleniyor..."
           }
         },
         "uk": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading 1 file..."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Uploading %lld files..."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантаження..."
           }
         }
       }

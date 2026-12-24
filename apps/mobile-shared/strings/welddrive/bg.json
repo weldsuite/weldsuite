@@ -72,14 +72,8 @@
     "cameraDenied": "WeldDrive can’t use the camera. Allow it in your phone’s settings."
   },
   "upload": {
-    "uploading": {
-      "one": "Uploading 1 file...",
-      "other": "Uploading {count} files..."
-    },
-    "uploaded": {
-      "one": "1 file uploaded",
-      "other": "{count} files uploaded"
-    },
+    "uploading": "Качване...",
+    "uploaded": "Качено",
     "failed": "Качването на {name} не бе успешно",
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },

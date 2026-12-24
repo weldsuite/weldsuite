@@ -199,12 +199,6 @@
     <string name="welddrive_types_whiteboard">Whiteboard</string>
     <string name="welddrive_upload_failed">Uploaden van %1$s mislukt</string>
     <string name="welddrive_upload_too_large">%1$s is te groot. Een bestand mag maximaal %2$s zijn.</string>
-    <plurals name="welddrive_upload_uploaded">
-        <item quantity="one">1 bestand geüpload</item>
-        <item quantity="other">%1$d bestanden geüpload</item>
-    </plurals>
-    <plurals name="welddrive_upload_uploading">
-        <item quantity="one">1 bestand uploaden...</item>
-        <item quantity="other">%1$d bestanden uploaden...</item>
-    </plurals>
+    <string name="welddrive_upload_uploaded">Geüpload</string>
+    <string name="welddrive_upload_uploading">Uploaden...</string>
 </resources>

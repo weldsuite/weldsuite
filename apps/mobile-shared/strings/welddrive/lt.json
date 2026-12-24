@@ -72,16 +72,8 @@
     "cameraDenied": "WeldDrive can’t use the camera. Allow it in your phone’s settings."
   },
   "upload": {
-    "uploading": {
-      "one": "Uploading 1 file...",
-      "other": "Uploading {count} files...",
-      "many": "Uploading {count} files..."
-    },
-    "uploaded": {
-      "one": "1 file uploaded",
-      "other": "{count} files uploaded",
-      "many": "{count} files uploaded"
-    },
+    "uploading": "Įkeliama...",
+    "uploaded": "Įkelta",
     "failed": "Nepavyko įkelti: {name}",
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },

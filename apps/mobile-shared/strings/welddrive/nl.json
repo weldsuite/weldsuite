@@ -72,14 +72,8 @@
     "cameraDenied": "WeldDrive kan de camera niet gebruiken. Sta dit toe in de instellingen van je telefoon."
   },
   "upload": {
-    "uploading": {
-      "one": "1 bestand uploaden...",
-      "other": "{count} bestanden uploaden..."
-    },
-    "uploaded": {
-      "one": "1 bestand geüpload",
-      "other": "{count} bestanden geüpload"
-    },
+    "uploading": "Uploaden...",
+    "uploaded": "Geüpload",
     "failed": "Uploaden van {name} mislukt",
     "tooLarge": "{name} is te groot. Een bestand mag maximaal {size} zijn."
   },

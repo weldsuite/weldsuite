@@ -482,7 +482,7 @@ private suspend fun upload(drive: Drive, picked: List<PickResult>, folderId: Str
     when {
         failed != null -> drive.say(R.string.welddrive_upload_failed, failed)
         tooLarge != null -> drive.say(R.string.welddrive_upload_too_large, tooLarge.name, DriveLogic.formatSize(DriveLogic.MAX_UPLOAD_BYTES))
-        result.uploaded > 0 -> drive.notify(drive.context.resources.getQuantityString(R.plurals.welddrive_upload_uploaded, result.uploaded, result.uploaded))
+        result.uploaded > 0 -> drive.say(R.string.welddrive_upload_uploaded)
     }
 }
 

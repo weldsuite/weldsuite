@@ -199,14 +199,6 @@
     <string name="welddrive_types_whiteboard">Tauler blanc</string>
     <string name="welddrive_upload_failed">No s\'ha pogut pujar %1$s</string>
     <string name="welddrive_upload_too_large">%1$s is too large. A file can be up to %2$s.</string>
-    <plurals name="welddrive_upload_uploaded">
-        <item quantity="one">1 file uploaded</item>
-        <item quantity="other">%1$d files uploaded</item>
-        <item quantity="many">%1$d files uploaded</item>
-    </plurals>
-    <plurals name="welddrive_upload_uploading">
-        <item quantity="one">Uploading 1 file...</item>
-        <item quantity="other">Uploading %1$d files...</item>
-        <item quantity="many">Uploading %1$d files...</item>
-    </plurals>
+    <string name="welddrive_upload_uploaded">Pujat</string>
+    <string name="welddrive_upload_uploading">Pujant...</string>
 </resources>

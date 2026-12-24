@@ -1,6 +1,7 @@
 package com.weldsuite.welddrive
 
 import android.content.Context
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,6 +19,6 @@ class ViewPreference(context: Context) {
 
     fun set(options: ViewOptions) {
         flow.value = options
-        preferences.edit().putString("sort", options.sort.name).putBoolean("grid", options.grid).apply()
+        preferences.edit { putString("sort", options.sort.name).putBoolean("grid", options.grid) }
     }
 }

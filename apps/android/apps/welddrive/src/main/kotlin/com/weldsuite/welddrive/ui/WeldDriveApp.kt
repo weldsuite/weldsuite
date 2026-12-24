@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -268,7 +267,7 @@ private fun UploadBar(drive: Drive) {
     val shown = progress ?: return
     Column(Modifier.fillMaxWidth().tagged("upload-progress")) {
         Text(
-            pluralStringResource(R.plurals.welddrive_upload_uploading, shown.total, shown.total),
+            stringResource(R.string.welddrive_upload_uploading) + if (shown.total > 1) " ${shown.done + 1} / ${shown.total}" else "",
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.s),
         )

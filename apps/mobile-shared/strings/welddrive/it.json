@@ -1,10 +1,10 @@
 {
   "appName": "WeldDrive",
   "auth": {
-    "subtitle": "Your files, wherever you are"
+    "subtitle": "I tuoi file, ovunque tu sia"
   },
   "notifications": {
-    "channel": "Shared files"
+    "channel": "File condivisi"
   },
   "tabs": {
     "files": "File",
@@ -45,11 +45,11 @@
     "listView": "Vista elenco",
     "gridView": "Vista a griglia",
     "empty": "Nessun file per ora",
-    "emptyDescription": "Tap + to add your first file or folder.",
+    "emptyDescription": "Tocca + per aggiungere il primo file o la prima cartella.",
     "folderEmpty": "Questa cartella è vuota",
     "viewOnlyFolder": "You can only view this folder, not add files to it",
-    "noRecent": "No recent files",
-    "noRecentDescription": "Files changed in the last 30 days show up here.",
+    "noRecent": "Nessun file recente",
+    "noRecentDescription": "Qui compaiono i file modificati negli ultimi 30 giorni.",
     "noStarred": "Nessun file preferito",
     "noStarredDescription": "Metti un file tra i preferiti per trovarlo qui rapidamente",
     "nothingShared": "Nulla condiviso con te ancora",
@@ -62,26 +62,18 @@
     "title": "Nuovo",
     "newFolder": "Nuova cartella",
     "uploadFiles": "Carica file",
-    "uploadPhotos": "Upload photos",
+    "uploadPhotos": "Carica foto",
     "takePhoto": "Scatta foto",
     "folderName": "Nome cartella",
     "folderPlaceholder": "Cartella senza nome",
     "create": "Crea",
     "folderFailed": "Impossibile creare la cartella. Riprova.",
-    "photoName": "Photo {date}",
-    "cameraDenied": "WeldDrive can’t use the camera. Allow it in your phone’s settings."
+    "photoName": "Foto {date}",
+    "cameraDenied": "WeldDrive non può usare la fotocamera. Consentilo nelle impostazioni del telefono."
   },
   "upload": {
-    "uploading": {
-      "one": "Uploading 1 file...",
-      "other": "Uploading {count} files...",
-      "many": "Uploading {count} files..."
-    },
-    "uploaded": {
-      "one": "1 file uploaded",
-      "other": "{count} files uploaded",
-      "many": "{count} files uploaded"
-    },
+    "uploading": "Caricamento...",
+    "uploaded": "Caricato",
     "failed": "Caricamento di {name} non riuscito",
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
@@ -97,19 +89,19 @@
     "moveToTrash": "Sposta nel cestino",
     "restore": "Ripristina",
     "deletePermanently": "Elimina definitivamente",
-    "sendCopy": "Send a copy"
+    "sendCopy": "Invia una copia"
   },
   "preview": {
-    "loading": "Opening the file...",
-    "unavailable": "This file can’t be shown here",
-    "unavailableDescription": "Open it in another app on your phone, or download it.",
-    "openWith": "Open with",
-    "noApp": "No app on this phone opens this kind of file.",
+    "loading": "Apertura del file...",
+    "unavailable": "Questo file non può essere mostrato qui",
+    "unavailableDescription": "Aprilo in un’altra app del telefono oppure scaricalo.",
+    "openWith": "Apri con",
+    "noApp": "Nessuna app su questo telefono apre questo tipo di file.",
     "failed": "Impossibile scaricare il file",
     "textTruncated": "Viene mostrato solo l'inizio di questo file. Scaricalo per vedere tutto.",
     "page": "Pagina {page} di {pages}",
-    "openOnWeb": "Open on the web",
-    "downloaded": "File saved"
+    "openOnWeb": "Apri sul web",
+    "downloaded": "File salvato"
   },
   "details": {
     "title": "Dettagli",
@@ -130,7 +122,7 @@
     "confirm": "Rinomina",
     "invalidCharacters": "Un nome non può contenere {chars}",
     "nameTaken": "Esiste già un file con questo nome in questa cartella",
-    "folderNameTaken": "A folder with this name already exists here",
+    "folderNameTaken": "Qui esiste già una cartella con questo nome",
     "failed": "Impossibile rinominare. Riprova.",
     "fileRenamed": "File rinominato",
     "folderRenamed": "Cartella rinominata"
@@ -139,7 +131,7 @@
     "title": "Sposta \"{name}\"",
     "moveHere": "Sposta qui",
     "current": "Correnti",
-    "noFolders": "No folders here",
+    "noFolders": "Nessuna cartella qui",
     "viewOnly": "Solo visualizzazione",
     "movedToMyDrive": "Spostato in Il mio Drive",
     "movedToFolder": "Spostato in {folderName}",
@@ -160,7 +152,7 @@
     "emptyDescription": "Gli elementi che elimini compariranno qui",
     "emptyTrash": "Svuota cestino",
     "emptyConfirm": "Eliminare definitivamente tutti gli elementi nel cestino? Non si può annullare.",
-    "hint": "Items in the trash are deleted for good after 30 days.",
+    "hint": "Gli elementi nel cestino vengono eliminati definitivamente dopo 30 giorni.",
     "deletingSoon": "Eliminazione imminente",
     "deletesIn": "Elimina tra {days}g",
     "moveConfirm": "\"{name}\" verrà spostato nel cestino. Potrai ripristinarlo in seguito dal cestino.",
@@ -169,10 +161,10 @@
     "deleteConfirm": "L'elemento selezionato verrà eliminato definitivamente. Non è possibile annullare l'operazione.",
     "fileRestored": "File ripristinato",
     "folderRestored": "Cartella ripristinata",
-    "restoreFailed": "Couldn’t restore. Try again.",
+    "restoreFailed": "Ripristino non riuscito. Riprova.",
     "fileDeleted": "File eliminato definitivamente",
     "folderDeleted": "Cartella eliminata definitivamente",
-    "deleteFailed": "Couldn’t delete. Try again.",
+    "deleteFailed": "Eliminazione non riuscita. Riprova.",
     "emptied": "Cestino svuotato",
     "emptyFailed": "Impossibile svuotare il cestino"
   },

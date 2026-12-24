@@ -1,10 +1,10 @@
 {
   "appName": "WeldDrive",
   "auth": {
-    "subtitle": "Your files, wherever you are"
+    "subtitle": "Twoje pliki, gdziekolwiek jesteś"
   },
   "notifications": {
-    "channel": "Shared files"
+    "channel": "Udostępnione pliki"
   },
   "tabs": {
     "files": "Pliki",
@@ -45,11 +45,11 @@
     "listView": "Widok listy",
     "gridView": "Widok siatki",
     "empty": "Brak plików",
-    "emptyDescription": "Tap + to add your first file or folder.",
+    "emptyDescription": "Dotknij +, aby dodać pierwszy plik lub folder.",
     "folderEmpty": "Ten folder jest pusty",
     "viewOnlyFolder": "You can only view this folder, not add files to it",
-    "noRecent": "No recent files",
-    "noRecentDescription": "Files changed in the last 30 days show up here.",
+    "noRecent": "Brak ostatnich plików",
+    "noRecentDescription": "Tutaj pojawiają się pliki zmienione w ciągu ostatnich 30 dni.",
     "noStarred": "Brak plików z gwiazdką",
     "noStarredDescription": "Oznacz pliki gwiazdką, aby szybko je tutaj znaleźć",
     "nothingShared": "Nic jeszcze Ci nie udostępniono",
@@ -62,24 +62,18 @@
     "title": "Nowy",
     "newFolder": "Nowy folder",
     "uploadFiles": "Prześlij pliki",
-    "uploadPhotos": "Upload photos",
+    "uploadPhotos": "Prześlij zdjęcia",
     "takePhoto": "Zrób zdjęcie",
     "folderName": "Nazwa folderu",
     "folderPlaceholder": "Folder bez nazwy",
     "create": "Utwórz",
     "folderFailed": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
-    "photoName": "Photo {date}",
-    "cameraDenied": "WeldDrive can’t use the camera. Allow it in your phone’s settings."
+    "photoName": "Zdjęcie {date}",
+    "cameraDenied": "WeldDrive nie może używać aparatu. Zezwól na to w ustawieniach telefonu."
   },
   "upload": {
-    "uploading": {
-      "one": "Uploading 1 file...",
-      "other": "Uploading {count} files..."
-    },
-    "uploaded": {
-      "one": "1 file uploaded",
-      "other": "{count} files uploaded"
-    },
+    "uploading": "Przesyłanie...",
+    "uploaded": "Przesłano",
     "failed": "Nie udało się przesłać: {name}",
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
@@ -95,19 +89,19 @@
     "moveToTrash": "Przenieś do kosza",
     "restore": "Przywróć",
     "deletePermanently": "Usuń trwale",
-    "sendCopy": "Send a copy"
+    "sendCopy": "Wyślij kopię"
   },
   "preview": {
-    "loading": "Opening the file...",
-    "unavailable": "This file can’t be shown here",
-    "unavailableDescription": "Open it in another app on your phone, or download it.",
-    "openWith": "Open with",
-    "noApp": "No app on this phone opens this kind of file.",
+    "loading": "Otwieranie pliku...",
+    "unavailable": "Tego pliku nie można tu wyświetlić",
+    "unavailableDescription": "Otwórz go w innej aplikacji na telefonie lub pobierz.",
+    "openWith": "Otwórz za pomocą",
+    "noApp": "Żadna aplikacja na tym telefonie nie otwiera tego rodzaju plików.",
     "failed": "Nie udało się pobrać pliku",
     "textTruncated": "Wyświetlono tylko początek tego pliku. Pobierz go, aby zobaczyć całość.",
     "page": "Strona {page} z {pages}",
-    "openOnWeb": "Open on the web",
-    "downloaded": "File saved"
+    "openOnWeb": "Otwórz w przeglądarce",
+    "downloaded": "Plik zapisany"
   },
   "details": {
     "title": "Szczegóły",
@@ -128,7 +122,7 @@
     "confirm": "Zmień nazwę",
     "invalidCharacters": "Nazwa nie może zawierać znaków: {chars}",
     "nameTaken": "Plik o tej nazwie już istnieje w tym folderze",
-    "folderNameTaken": "A folder with this name already exists here",
+    "folderNameTaken": "Folder o tej nazwie już tu istnieje",
     "failed": "Nie udało się zmienić nazwy. Spróbuj ponownie.",
     "fileRenamed": "Zmieniono nazwę pliku",
     "folderRenamed": "Zmieniono nazwę folderu"
@@ -137,7 +131,7 @@
     "title": "Przenieś \"{name}\"",
     "moveHere": "Przenieś tutaj",
     "current": "Bieżące",
-    "noFolders": "No folders here",
+    "noFolders": "Brak folderów",
     "viewOnly": "Tylko podgląd",
     "movedToMyDrive": "Przeniesiono do Mojego dysku",
     "movedToFolder": "Przeniesiono do: {folderName}",
@@ -158,7 +152,7 @@
     "emptyDescription": "Usunięte elementy pojawią się tutaj",
     "emptyTrash": "Opróżnij kosz",
     "emptyConfirm": "Czy na pewno chcesz trwale usunąć wszystkie elementy z kosza? Tej operacji nie można cofnąć.",
-    "hint": "Items in the trash are deleted for good after 30 days.",
+    "hint": "Elementy w koszu są trwale usuwane po 30 dniach.",
     "deletingSoon": "Wkrótce zostanie usunięte",
     "deletesIn": "Usunięcie za {days} d",
     "moveConfirm": "„{name}” zostanie przeniesiony do kosza. Możesz go później przywrócić z kosza.",
@@ -167,10 +161,10 @@
     "deleteConfirm": "Zaznaczony element zostanie usunięty bezpowrotnie. Tej operacji nie można cofnąć.",
     "fileRestored": "Przywrócono plik",
     "folderRestored": "Przywrócono folder",
-    "restoreFailed": "Couldn’t restore. Try again.",
+    "restoreFailed": "Nie udało się przywrócić. Spróbuj ponownie.",
     "fileDeleted": "Plik został trwale usunięty",
     "folderDeleted": "Folder został trwale usunięty",
-    "deleteFailed": "Couldn’t delete. Try again.",
+    "deleteFailed": "Nie udało się usunąć. Spróbuj ponownie.",
     "emptied": "Opróżniono kosz",
     "emptyFailed": "Nie udało się opróżnić kosza"
   },

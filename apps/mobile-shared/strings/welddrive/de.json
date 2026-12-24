@@ -1,10 +1,10 @@
 {
   "appName": "WeldDrive",
   "auth": {
-    "subtitle": "Your files, wherever you are"
+    "subtitle": "Ihre Dateien, wo immer Sie sind"
   },
   "notifications": {
-    "channel": "Shared files"
+    "channel": "Geteilte Dateien"
   },
   "tabs": {
     "files": "Dateien",
@@ -45,11 +45,11 @@
     "listView": "Listenansicht",
     "gridView": "Rasteransicht",
     "empty": "Noch keine Dateien",
-    "emptyDescription": "Tap + to add your first file or folder.",
+    "emptyDescription": "Tippen Sie auf +, um Ihre erste Datei oder Ihren ersten Ordner hinzuzufügen.",
     "folderEmpty": "Dieser Ordner ist leer",
     "viewOnlyFolder": "You can only view this folder, not add files to it",
-    "noRecent": "No recent files",
-    "noRecentDescription": "Files changed in the last 30 days show up here.",
+    "noRecent": "Keine zuletzt geänderten Dateien",
+    "noRecentDescription": "Hier erscheinen Dateien, die in den letzten 30 Tagen geändert wurden.",
     "noStarred": "Keine markierten Dateien",
     "noStarredDescription": "Markieren Sie Dateien, um sie hier schnell zu finden",
     "nothingShared": "Noch nichts mit Ihnen geteilt",
@@ -62,24 +62,18 @@
     "title": "Neu",
     "newFolder": "Neuer Ordner",
     "uploadFiles": "Dateien hochladen",
-    "uploadPhotos": "Upload photos",
+    "uploadPhotos": "Fotos hochladen",
     "takePhoto": "Foto aufnehmen",
     "folderName": "Ordnername",
     "folderPlaceholder": "Unbenannter Ordner",
     "create": "Erstellen",
     "folderFailed": "Der Ordner konnte nicht erstellt werden. Versuchen Sie es erneut.",
-    "photoName": "Photo {date}",
-    "cameraDenied": "WeldDrive can’t use the camera. Allow it in your phone’s settings."
+    "photoName": "Foto {date}",
+    "cameraDenied": "WeldDrive kann die Kamera nicht verwenden. Erlauben Sie es in den Einstellungen Ihres Telefons."
   },
   "upload": {
-    "uploading": {
-      "one": "Uploading 1 file...",
-      "other": "Uploading {count} files..."
-    },
-    "uploaded": {
-      "one": "1 file uploaded",
-      "other": "{count} files uploaded"
-    },
+    "uploading": "Wird hochgeladen...",
+    "uploaded": "Hochgeladen",
     "failed": "{name} konnte nicht hochgeladen werden",
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
@@ -95,19 +89,19 @@
     "moveToTrash": "In den Papierkorb verschieben",
     "restore": "Wiederherstellen",
     "deletePermanently": "Endgültig löschen",
-    "sendCopy": "Send a copy"
+    "sendCopy": "Kopie senden"
   },
   "preview": {
-    "loading": "Opening the file...",
-    "unavailable": "This file can’t be shown here",
-    "unavailableDescription": "Open it in another app on your phone, or download it.",
-    "openWith": "Open with",
-    "noApp": "No app on this phone opens this kind of file.",
+    "loading": "Datei wird geöffnet...",
+    "unavailable": "Diese Datei kann hier nicht angezeigt werden",
+    "unavailableDescription": "Öffnen Sie sie in einer anderen App auf Ihrem Telefon oder laden Sie sie herunter.",
+    "openWith": "Öffnen mit",
+    "noApp": "Keine App auf diesem Telefon öffnet diese Art von Datei.",
     "failed": "Datei konnte nicht heruntergeladen werden",
     "textTruncated": "Es wird nur der Anfang dieser Datei angezeigt. Laden Sie sie herunter, um alles zu sehen.",
     "page": "Seite {page} von {pages}",
-    "openOnWeb": "Open on the web",
-    "downloaded": "File saved"
+    "openOnWeb": "Im Web öffnen",
+    "downloaded": "Datei gespeichert"
   },
   "details": {
     "title": "Details",
@@ -128,7 +122,7 @@
     "confirm": "Umbenennen",
     "invalidCharacters": "Ein Name darf {chars} nicht enthalten",
     "nameTaken": "In diesem Ordner gibt es bereits eine Datei mit diesem Namen",
-    "folderNameTaken": "A folder with this name already exists here",
+    "folderNameTaken": "Hier gibt es bereits einen Ordner mit diesem Namen",
     "failed": "Umbenennen nicht möglich. Versuchen Sie es erneut.",
     "fileRenamed": "Datei umbenannt",
     "folderRenamed": "Ordner umbenannt"
@@ -137,7 +131,7 @@
     "title": "„{name}“ verschieben",
     "moveHere": "Hierher verschieben",
     "current": "Aktuell",
-    "noFolders": "No folders here",
+    "noFolders": "Keine Ordner vorhanden",
     "viewOnly": "Nur Ansicht",
     "movedToMyDrive": "In Meine Dateien verschoben",
     "movedToFolder": "In {folderName} verschoben",
@@ -158,7 +152,7 @@
     "emptyDescription": "Gelöschte Elemente erscheinen hier",
     "emptyTrash": "Papierkorb leeren",
     "emptyConfirm": "Möchten Sie wirklich alle Elemente im Papierkorb dauerhaft löschen? Dies kann nicht rückgängig gemacht werden.",
-    "hint": "Items in the trash are deleted for good after 30 days.",
+    "hint": "Elemente im Papierkorb werden nach 30 Tagen endgültig gelöscht.",
     "deletingSoon": "Wird bald gelöscht",
     "deletesIn": "Wird in {days} Tagen gelöscht",
     "moveConfirm": "„{name}“ wird in den Papierkorb verschoben. Sie können es später aus dem Papierkorb wiederherstellen.",
@@ -167,10 +161,10 @@
     "deleteConfirm": "Das ausgewählte Element wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
     "fileRestored": "Datei wiederhergestellt",
     "folderRestored": "Ordner wiederhergestellt",
-    "restoreFailed": "Couldn’t restore. Try again.",
+    "restoreFailed": "Wiederherstellen fehlgeschlagen. Versuchen Sie es erneut.",
     "fileDeleted": "Datei dauerhaft gelöscht",
     "folderDeleted": "Ordner dauerhaft gelöscht",
-    "deleteFailed": "Couldn’t delete. Try again.",
+    "deleteFailed": "Löschen fehlgeschlagen. Versuchen Sie es erneut.",
     "emptied": "Papierkorb geleert",
     "emptyFailed": "Papierkorb konnte nicht geleert werden"
   },

@@ -399,10 +399,10 @@ enum DriveStrings {
     static func uploadFailed(name: String) -> String { tr("upload.failed", name) }
     /// {name} is too large. A file can be up to {size}.
     static func uploadTooLarge(name: String, size: String) -> String { tr("upload.tooLarge", name, size) }
-    /// {count} files uploaded
-    static func uploadUploaded(_ count: Int) -> String { tr("upload.uploaded", count) }
-    /// Uploading {count} files...
-    static func uploadUploading(_ count: Int) -> String { tr("upload.uploading", count) }
+    /// Uploaded
+    static var uploadUploaded: String { tr("upload.uploaded") }
+    /// Uploading...
+    static var uploadUploading: String { tr("upload.uploading") }
 
     private static func tr(_ key: String, _ args: CVarArg...) -> String {
         let format = NSLocalizedString(key, bundle: Bundle.main, comment: "")

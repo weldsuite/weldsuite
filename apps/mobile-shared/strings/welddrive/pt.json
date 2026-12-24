@@ -1,10 +1,10 @@
 {
   "appName": "WeldDrive",
   "auth": {
-    "subtitle": "Your files, wherever you are"
+    "subtitle": "Os seus ficheiros, onde quer que esteja"
   },
   "notifications": {
-    "channel": "Shared files"
+    "channel": "Ficheiros partilhados"
   },
   "tabs": {
     "files": "Arquivos",
@@ -45,11 +45,11 @@
     "listView": "Visualização em lista",
     "gridView": "Visualização em grade",
     "empty": "Nenhum arquivo ainda",
-    "emptyDescription": "Tap + to add your first file or folder.",
+    "emptyDescription": "Toque em + para adicionar o primeiro ficheiro ou pasta.",
     "folderEmpty": "Esta pasta está vazia",
     "viewOnlyFolder": "You can only view this folder, not add files to it",
-    "noRecent": "No recent files",
-    "noRecentDescription": "Files changed in the last 30 days show up here.",
+    "noRecent": "Sem ficheiros recentes",
+    "noRecentDescription": "Os ficheiros alterados nos últimos 30 dias aparecem aqui.",
     "noStarred": "Nenhum arquivo favorito",
     "noStarredDescription": "Favorite arquivos para encontrá-los rapidamente aqui",
     "nothingShared": "Nada compartilhado com você ainda",
@@ -62,26 +62,18 @@
     "title": "Novo",
     "newFolder": "Nova pasta",
     "uploadFiles": "Enviar arquivos",
-    "uploadPhotos": "Upload photos",
+    "uploadPhotos": "Carregar fotos",
     "takePhoto": "Tirar foto",
     "folderName": "Nome da pasta",
     "folderPlaceholder": "Pasta sem título",
     "create": "Criar",
     "folderFailed": "Não foi possível criar a pasta. Tente novamente.",
-    "photoName": "Photo {date}",
-    "cameraDenied": "WeldDrive can’t use the camera. Allow it in your phone’s settings."
+    "photoName": "Foto {date}",
+    "cameraDenied": "O WeldDrive não pode usar a câmara. Permita-o nas definições do telefone."
   },
   "upload": {
-    "uploading": {
-      "one": "Uploading 1 file...",
-      "other": "Uploading {count} files...",
-      "many": "Uploading {count} files..."
-    },
-    "uploaded": {
-      "one": "1 file uploaded",
-      "other": "{count} files uploaded",
-      "many": "{count} files uploaded"
-    },
+    "uploading": "Enviando...",
+    "uploaded": "Enviado",
     "failed": "Falha ao enviar {name}",
     "tooLarge": "{name} is too large. A file can be up to {size}."
   },
@@ -97,19 +89,19 @@
     "moveToTrash": "Mover para a lixeira",
     "restore": "Restaurar",
     "deletePermanently": "Excluir permanentemente",
-    "sendCopy": "Send a copy"
+    "sendCopy": "Enviar uma cópia"
   },
   "preview": {
-    "loading": "Opening the file...",
-    "unavailable": "This file can’t be shown here",
-    "unavailableDescription": "Open it in another app on your phone, or download it.",
-    "openWith": "Open with",
-    "noApp": "No app on this phone opens this kind of file.",
+    "loading": "A abrir o ficheiro...",
+    "unavailable": "Este ficheiro não pode ser mostrado aqui",
+    "unavailableDescription": "Abra-o noutra aplicação do telefone ou transfira-o.",
+    "openWith": "Abrir com",
+    "noApp": "Nenhuma aplicação deste telefone abre este tipo de ficheiro.",
     "failed": "Falha ao baixar o arquivo",
     "textTruncated": "Somente o início deste arquivo é exibido. Baixe-o para ver tudo.",
     "page": "Página {page} de {pages}",
-    "openOnWeb": "Open on the web",
-    "downloaded": "File saved"
+    "openOnWeb": "Abrir na web",
+    "downloaded": "Ficheiro guardado"
   },
   "details": {
     "title": "Detalhes",
@@ -130,7 +122,7 @@
     "confirm": "Renomear",
     "invalidCharacters": "Um nome não pode conter {chars}",
     "nameTaken": "Já existe um arquivo com este nome nesta pasta",
-    "folderNameTaken": "A folder with this name already exists here",
+    "folderNameTaken": "Já existe aqui uma pasta com este nome",
     "failed": "Não foi possível renomear. Tente novamente.",
     "fileRenamed": "Arquivo renomeado",
     "folderRenamed": "Pasta renomeada"
@@ -139,7 +131,7 @@
     "title": "Mover \"{name}\"",
     "moveHere": "Mover para cá",
     "current": "A vencer",
-    "noFolders": "No folders here",
+    "noFolders": "Sem pastas aqui",
     "viewOnly": "Somente visualização",
     "movedToMyDrive": "Movido para Meu Drive",
     "movedToFolder": "Movido para {folderName}",
@@ -160,7 +152,7 @@
     "emptyDescription": "Os itens que você excluir aparecerão aqui",
     "emptyTrash": "Esvaziar lixeira",
     "emptyConfirm": "Tem certeza de que deseja excluir permanentemente todos os itens da lixeira? Esta ação não pode ser desfeita.",
-    "hint": "Items in the trash are deleted for good after 30 days.",
+    "hint": "Os itens no lixo são eliminados definitivamente após 30 dias.",
     "deletingSoon": "Exclusão em breve",
     "deletesIn": "Exclui em {days}d",
     "moveConfirm": "\"{name}\" será movido para a lixeira. Você pode restaurá-lo depois a partir da lixeira.",
@@ -169,10 +161,10 @@
     "deleteConfirm": "O item selecionado será excluído definitivamente. Esta ação não pode ser desfeita.",
     "fileRestored": "Arquivo restaurado",
     "folderRestored": "Pasta restaurada",
-    "restoreFailed": "Couldn’t restore. Try again.",
+    "restoreFailed": "Não foi possível restaurar. Tente novamente.",
     "fileDeleted": "Arquivo excluído permanentemente",
     "folderDeleted": "Pasta excluída permanentemente",
-    "deleteFailed": "Couldn’t delete. Try again.",
+    "deleteFailed": "Não foi possível eliminar. Tente novamente.",
     "emptied": "Lixeira esvaziada",
     "emptyFailed": "Falha ao esvaziar a lixeira"
   },
