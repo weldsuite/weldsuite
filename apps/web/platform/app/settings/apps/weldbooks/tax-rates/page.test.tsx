@@ -7,7 +7,8 @@ const mocks = vi.hoisted(() => ({
   remove: vi.fn(),
   refetch: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn() },
-  can: true,
+  // What the Admin role holds of the settings keys.
+  can: ['settings:read', 'settings:update'],
   isError: false,
 }));
 const rates = [
@@ -15,7 +16,7 @@ const rates = [
   { id: 'txr_2', name: 'BTW Oud 19%', rate: '19.0000', type: 'sales', isActive: false, isDefault: false },
 ];
 
-vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => mocks.can }));
+vi.mock('@weldsuite/permissions/react', () => ({ useCan: (key: string) => mocks.can.includes(key) }));
 vi.mock('sonner', () => ({ toast: mocks.toast }));
 vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({
   useCurrentJurisdiction: () => ({ entity: { id: 'ent_1' }, code: 'NL' }),
@@ -41,7 +42,7 @@ describe('tax rates settings', () => {
   });
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.can = true;
+    mocks.can = ['settings:read', 'settings:update'];
     mocks.isError = false;
   });
 
@@ -110,8 +111,17 @@ describe('tax rates settings', () => {
     expect(screen.queryByRole('button', { name: 'Deactivate instead' })).toBeNull();
   });
 
+  it('lets an admin add and delete a rate', async () => {
+    const user = userEvent.setup();
+    render(<TaxRatesPage />);
+    expect(screen.getByRole('button', { name: 'Add tax rate' })).toBeTruthy();
+    await rowAction(user, 'Delete');
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+    expect(mocks.remove).toHaveBeenCalledWith('txr_1');
+  });
+
   it('shows the rates without actions to someone who may not change settings', () => {
-    mocks.can = false;
+    mocks.can = ['settings:read'];
     render(<TaxRatesPage />);
     expect(screen.getByText('BTW Hoog 21%')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Add tax rate' })).toBeNull();

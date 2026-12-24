@@ -42,9 +42,11 @@ where
     Q: PermissionQueries + 'static,
 {
     let need = |key: &str| gate.require([key.to_owned()]);
+    // `settings:update` for every write: no system role but the owner holds
+    // `settings:create` or `settings:delete`.
     Router::new()
         .route("/", get(list).route_layer(need("settings:read")))
-        .route("/", post(create).route_layer(need("settings:create")))
+        .route("/", post(create).route_layer(need("settings:update")))
         .route("/{id}", get(detail).route_layer(need("settings:read")))
         .route(
             "/{id}",
@@ -54,7 +56,7 @@ where
         )
         .route(
             "/{id}",
-            axum::routing::delete(remove).route_layer(need("settings:delete")),
+            axum::routing::delete(remove).route_layer(need("settings:update")),
         )
         .with_state(state)
 }
