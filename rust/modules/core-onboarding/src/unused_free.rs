@@ -41,7 +41,7 @@ use serde::Serialize;
 use time::format_description::well_known::Rfc3339;
 use time::{Duration, OffsetDateTime};
 use weldsuite_core_domain::plan_limits::PERSONAL_FREE_SLUG;
-use weldsuite_db::due_index::{DueRow, insert_due, list_due, read_due, set_due, settle};
+use weldsuite_db::due_index::{DueRow, list_due, read_due, set_due, settle};
 use weldsuite_db::unused_free::{DELETE_KIND, FIRST_WARNING_DAYS, KIND, LAST_WARNING_DAYS};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_emails::workspace::{WorkspaceUnused, unused};
@@ -215,7 +215,10 @@ impl UnusedFreeSweep {
         now: OffsetDateTime,
     ) -> Result<Step, SweepError> {
         // Claimed first: a use since the row was listed keeps the workspace.
-        if !settle(&self.master, KIND, row, None).await? {
+        // The row stays until the workspace is gone, a day on, so a use while
+        // the deletion fails is still noted and calls it off.
+        let again = now + RETRY_AFTER;
+        if !settle(&self.master, KIND, row, Some(again)).await? {
             return Ok(Step::Skipped);
         }
         let org = workspace
@@ -224,7 +227,7 @@ impl UnusedFreeSweep {
             .filter(|org| !org.is_empty());
         match delete_one(&self.master, &self.identity, &workspace.id, org).await {
             Ok(true) => {
-                self.forget_deletion(&workspace.id).await?;
+                self.forget(&workspace.id).await?;
                 tracing::info!(workspace_id = workspace.id, "unused free workspace deleted");
                 return Ok(Step::Deleted);
             }
@@ -234,10 +237,8 @@ impl UnusedFreeSweep {
                 tracing::error!(%error, workspace_id = workspace.id, "unused free workspaces: not deleted");
             }
         }
-        // Its two rows on the same moment again, a day on.
-        let again = now + RETRY_AFTER;
+        // The two rows meet again then, unless a use moved the other one.
         set_due(&self.master, DELETE_KIND, &workspace.id, again).await;
-        insert_due(&self.master, KIND, &workspace.id, again).await?;
         Ok(Step::Postponed)
     }
 
@@ -335,6 +336,16 @@ impl UnusedFreeSweep {
         if let Err(error) = again.await {
             tracing::warn!(%error, workspace_id = row.workspace_id, "unused free workspaces: could not postpone");
         }
+    }
+
+    /// Drops both rows of a workspace that is gone.
+    async fn forget(&self, workspace_id: &str) -> Result<(), DbErr> {
+        workspace_due_index::Entity::delete_many()
+            .filter(workspace_due_index::Column::Kind.is_in([KIND, DELETE_KIND]))
+            .filter(workspace_due_index::Column::WorkspaceId.eq(workspace_id))
+            .exec(&orm(&self.master))
+            .await
+            .map(drop)
     }
 
     async fn forget_deletion(&self, workspace_id: &str) -> Result<(), DbErr> {
