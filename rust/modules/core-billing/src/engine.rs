@@ -1067,6 +1067,7 @@ pub(crate) fn empty_charge(country: &str) -> Charge {
             treatment: Treatment::OutsideEu,
             rate_bps: 0,
             country: country.to_owned(),
+            rate_country: None,
         },
     )
 }

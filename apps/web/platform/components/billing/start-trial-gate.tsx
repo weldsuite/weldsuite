@@ -735,7 +735,8 @@ function TrialSummary({
   const rate = vat?.vat?.rateBps;
   const { tax, total } = planCharge(plan, charge, rate);
   // Home-country VAT needs no explaining; reverse charge, another country's VAT or none does.
-  const hint = vat && vat.vat?.treatment !== 'domestic' ? vatHint(vat, language, m, format) : null;
+  const ownCountrysVat = vat?.vat?.treatment === 'domestic' && !vat.vat.rateCountry;
+  const hint = vat && !ownCountrysVat ? vatHint(vat, language, m, format) : null;
   const yearly = cycle === 'yearly';
 
   let vatValue: string;

@@ -105,6 +105,10 @@ pub struct VatDecision {
     pub rate_bps: u32,
     /// The customer's country (ISO alpha-2).
     pub country: String,
+    /// Whose VAT is charged, when it isn't the customer's country's: the
+    /// seller's, until it is registered for the One-Stop Shop.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rate_country: Option<String>,
 }
 
 /// Who sells: the entity that issues the invoices.
@@ -139,6 +143,7 @@ pub fn decide_on(seller: &Seller, buyer_country: &str, vat: VatCheck, date: &str
         treatment,
         rate_bps,
         country: buyer_country.to_owned(),
+        rate_country: None,
     };
     let domestic = || {
         decision(
@@ -153,7 +158,10 @@ pub fn decide_on(seller: &Seller, buyer_country: &str, vat: VatCheck, date: &str
         None => decision(Treatment::OutsideEu, 0),
         Some(_) if vat == VatCheck::Valid => decision(Treatment::ReverseCharge, 0),
         Some(rate) if seller.oss_registered => decision(Treatment::Oss, rate),
-        Some(_) => domestic(),
+        Some(_) => VatDecision {
+            rate_country: Some(seller.country.clone()),
+            ..domestic()
+        },
     }
 }
 
@@ -211,6 +219,7 @@ mod tests {
             assert_eq!(consumer.treatment, Treatment::Domestic);
             assert_eq!(consumer.rate_bps, 2100);
             assert_eq!(consumer.country, "HU", "the customer's country is kept");
+            assert_eq!(consumer.rate_country.as_deref(), Some("NL"));
         }
         assert_eq!(
             decide(&seller, "HU", VatCheck::Valid).treatment,
