@@ -29,8 +29,8 @@ test.describe('WeldFlow · project whiteboard', () => {
   });
 
   test('creates a whiteboard in the project and opens it in the board editor', async ({ page, api, request }) => {
-    // Boards need the collab-rooms service, which rust/deploy/local doesn't run.
     const config = (await (await request.get('/config.json')).json()) as { unavailableFeatures?: string[] };
+    // Skipped: boards need the collab-rooms service, which rust/deploy/local doesn't run.
     test.skip(config.unavailableFeatures?.includes('collab-rooms') ?? false, 'this backend runs no collab-rooms service');
 
     const stamp = Date.now().toString(36);

@@ -3,27 +3,38 @@
  * in the module.
  */
 
-import { test } from '../../fixtures';
-import { smokeRoute, type SmokeRoute } from '../../helpers/smoke';
+import { expect, test } from '../../fixtures';
+import { smokeRoute } from '../../helpers/smoke';
 
-const routes: SmokeRoute[] = [
-  { path: '/weldmail' },
-  { path: '/weldmail/ai/smart-reply' },
-  { path: '/weldmail/ai/summary' },
-  { path: '/weldmail/domains' },
-  { path: '/weldmail/inbox' },
-  { path: '/weldmail/inbox/compose' },
-  { path: '/weldmail/scheduled' },
-  { path: '/weldmail/search' },
-  { path: '/weldmail/setup' },
-  // Forwards to the last mailbox, or to setup when there is none.
-  { path: '/weldmail/snoozed', expectedUrl: /\/weldmail\/(setup|[^/]+\/snoozed)$/ },
+const routes = [
+  '/weldmail',
+  '/weldmail/ai/smart-reply',
+  '/weldmail/ai/summary',
+  '/weldmail/domains',
+  '/weldmail/inbox',
+  '/weldmail/inbox/compose',
+  '/weldmail/scheduled',
+  '/weldmail/search',
+  '/weldmail/setup',
+];
+
+/** Routes that send you on to another page. */
+const redirects = [
+  // To the last mailbox, or to setup when there is none.
+  { path: '/weldmail/snoozed', to: /\/weldmail\/(setup|[^/]+\/snoozed)$/ },
 ];
 
 test.describe('WeldMail · smoke', () => {
-  for (const route of routes) {
-    test(`${route.path} loads with no console errors`, async ({ page }) => {
-      await smokeRoute(page, route);
+  for (const path of routes) {
+    test(`${path} loads with no console errors`, async ({ page }) => {
+      await smokeRoute(page, { path });
+    });
+  }
+
+  for (const { path, to } of redirects) {
+    test(`${path} redirects with no console errors`, async ({ page }) => {
+      await smokeRoute(page, { path, expectedUrl: to });
+      await expect(page).toHaveURL(to);
     });
   }
 });
