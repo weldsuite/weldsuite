@@ -107,12 +107,10 @@ export function recentDateFrom(now: Date = new Date()): string {
 /** The list params (`/api/drive/all`, `/api/files`) for a Drive view, newest first. */
 export function driveListParams(
   view: string,
-  filters: { page: number; type?: string; source?: string },
+  filters: { type?: string; source?: string },
   now: Date = new Date(),
 ): DriveFilesParams {
   const params: DriveFilesParams = {
-    page: filters.page,
-    pageSize: 50,
     sortBy: 'createdAt',
     sortOrder: 'desc',
   };
@@ -146,17 +144,59 @@ export function isTextPreviewable(file: Pick<UnifiedFile, 'source' | 'mimeType' 
   return TEXT_EXTENSIONS.has(ext);
 }
 
+/** `fileType` to its key in the `welddrive.types` strings. */
+const TYPE_LABEL_KEYS = {
+  image: 'image',
+  video: 'video',
+  audio: 'audio',
+  pdf: 'pdf',
+  document: 'document',
+  'rich-document': 'richDocument',
+  spreadsheet: 'spreadsheet',
+  presentation: 'presentation',
+  recording: 'recording',
+  whiteboard: 'whiteboard',
+  archive: 'archive',
+  code: 'code',
+} as const;
+
 /**
- * "PNG file", "TXT file", "Image file": the kind of file, for the preview's
- * fallback. A generic `file` type is named after its extension rather than
- * reading "File file".
+ * "PDF", "Image", "Rich document": the kind of file in the person's language,
+ * the same in every view. A generic `file` is named after its extension
+ * ("TXT file") rather than reading "File".
  */
 export function fileKindLabel(file: Pick<UnifiedFile, 'name' | 'fileType'>, t: DriveTranslations): string {
-  const template = t.welddrive.filePreview.unsupported.fileLabel;
-  if (file.fileType !== 'file') {
-    const type = file.fileType.replaceAll('-', ' ');
-    return template.replace('{fileType}', type.charAt(0).toUpperCase() + type.slice(1));
-  }
+  const key = TYPE_LABEL_KEYS[file.fileType as keyof typeof TYPE_LABEL_KEYS];
+  if (key) return t.welddrive.types[key];
   const ext = splitExtension(file.name)[1].slice(1);
-  return ext ? template.replace('{fileType}', ext.toUpperCase()) : t.welddrive.common.file;
+  return ext
+    ? t.welddrive.filePreview.unsupported.fileLabel.replace('{fileType}', ext.toUpperCase())
+    : t.welddrive.common.file;
+}
+
+/** Spelled out in full: Tailwind only makes the classes it can read in the source. */
+const FOLDER_COLOR_CLASSES: Record<string, string> = {
+  gray: 'text-gray-500',
+  red: 'text-red-500',
+  orange: 'text-orange-500',
+  amber: 'text-amber-500',
+  yellow: 'text-yellow-500',
+  green: 'text-green-500',
+  teal: 'text-teal-500',
+  blue: 'text-blue-500',
+  indigo: 'text-indigo-500',
+  violet: 'text-violet-500',
+  purple: 'text-purple-500',
+  pink: 'text-pink-500',
+};
+
+export function folderColorClass(color: string | null | undefined): string {
+  return FOLDER_COLOR_CLASSES[color ?? 'blue'] ?? FOLDER_COLOR_CLASSES.blue;
+}
+
+/** Is a dialog or a menu open? Keys pressed then are meant for it, not for the page or preview under it. */
+export function hasOpenOverlay(): boolean {
+  return !!document.querySelector(
+    '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="menu"][data-state="open"]',
+  );
 }

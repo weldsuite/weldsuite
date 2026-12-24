@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -24,6 +24,14 @@ export function CreateFolderDialog({ open, onOpenChange, parentId }: Readonly<Cr
   const [failed, setFailed] = useState(false);
   const createFolder = useCreateDriveFolder();
   const { t } = useI18n();
+  // Every folder starts with an empty name, also after one that was cancelled.
+  useEffect(() => {
+    if (open) {
+      setName('');
+      setFailed(false);
+    }
+  }, [open]);
+
   const trimmed = name.trim();
   const invalid = trimmed !== '' && !isValidDriveName(trimmed);
 
@@ -36,8 +44,6 @@ export function CreateFolderDialog({ open, onOpenChange, parentId }: Readonly<Cr
         name: trimmed,
         parentId: parentId || undefined,
       });
-      setName('');
-      setFailed(false);
       onOpenChange(false);
     } catch {
       setFailed(true);
@@ -55,7 +61,7 @@ export function CreateFolderDialog({ open, onOpenChange, parentId }: Readonly<Cr
           <DialogHeader>
             <DialogTitle>{t.welddrive.createFolder.title}</DialogTitle>
           </DialogHeader>
-          <div className="py-4">
+          <div className="space-y-2 py-4">
             <Label htmlFor="folder-name">{t.welddrive.createFolder.folderName}</Label>
             <Input
               id="folder-name"
@@ -67,9 +73,8 @@ export function CreateFolderDialog({ open, onOpenChange, parentId }: Readonly<Cr
               placeholder={t.welddrive.createFolder.placeholder}
               autoFocus
               aria-invalid={!!error}
-              className="mt-1.5"
             />
-            {error && <p className="mt-1.5 text-xs text-destructive">{error}</p>}
+            {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
