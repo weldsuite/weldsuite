@@ -12,14 +12,17 @@ import type { BillingDetails } from './billing-details';
 type I18n = ReturnType<typeof useI18n>;
 type FieldProps = ControllerRenderProps<BillingDetails, keyof BillingDetails>;
 
-/** Fields marked * are required; email and VAT must be well-formed. */
-export function getBillingDetailsSchema({ t, format }: Pick<I18n, 't' | 'format'>) {
+/**
+ * Fields marked * are required; email and VAT must be well-formed. `personal`
+ * asks a private person for their own name instead of a company's.
+ */
+export function getBillingDetailsSchema({ t, format }: Pick<I18n, 't' | 'format'>, personal = false) {
   const v = t.settings.generalSettings.validation;
   const required = (message: string) => z.string().trim().min(1, message);
   return z
     .object({
       email: z.string().trim().min(1, v.emailRequired).pipe(z.email(v.emailRequired)),
-      company: required(v.companyNameRequired),
+      company: required(personal ? t.settings.billing.trialGate.nameRequired : v.companyNameRequired),
       addressLine1: required(v.addressRequired),
       addressLine2: z.string(),
       country: required(v.countryRequired),
@@ -60,6 +63,8 @@ interface BillingDetailsFieldsProps {
    */
   optionalLabel?: string;
   className?: string;
+  /** For a private person: their own name instead of a company's, and no VAT number. */
+  personal?: boolean;
 }
 
 /**
@@ -67,7 +72,13 @@ interface BillingDetailsFieldsProps {
  * the billing details dialog and the trial screen. Two or three to a row once
  * there is room (24rem); below that one, with postal code and city side by side.
  */
-export function BillingDetailsFields({ form, labels, optionalLabel, className }: Readonly<BillingDetailsFieldsProps>) {
+export function BillingDetailsFields({
+  form,
+  labels,
+  optionalLabel,
+  className,
+  personal = false,
+}: Readonly<BillingDetailsFieldsProps>) {
   const { t } = useI18n();
   const ts = t.settings.billing;
   const gs = t.settings.generalSettings;
@@ -75,7 +86,7 @@ export function BillingDetailsFields({ form, labels, optionalLabel, className }:
 
   const text: Record<keyof BillingDetails, string> = {
     email: ts.billingEmail,
-    company: ts.companyName,
+    company: personal ? ts.trialGate.fieldName : ts.companyName,
     addressLine1: ts.addressLine1,
     addressLine2: ts.addressLine2,
     country: ts.country,
@@ -123,7 +134,7 @@ export function BillingDetailsFields({ form, labels, optionalLabel, className }:
       {/* Six tracks: narrow, only postal code and city share a row; from 24rem two
           or three fields do. */}
       <div className="grid grid-cols-6 gap-x-4 gap-y-3">
-        {field('company', 'col-span-6 @sm:col-span-3', textInput('organization'))}
+        {field('company', 'col-span-6 @sm:col-span-3', textInput(personal ? 'name' : 'organization'))}
         {field('email', 'col-span-6 @sm:col-span-3', textInput('email', 'email', 'email@example.com'))}
         {field('addressLine1', 'col-span-6 @sm:col-span-3', textInput('address-line1'))}
         {field('addressLine2', 'col-span-6 @sm:col-span-3', textInput('address-line2'))}
@@ -138,7 +149,13 @@ export function BillingDetailsFields({ form, labels, optionalLabel, className }:
             placeholder={gs.selectCountry}
           />
         ))}
-        {field('vatNumber', 'col-span-6 @sm:col-span-3', textInput('off', 'text', vatPlaceholderForCountry(country)))}
+        {personal
+          ? null
+          : field(
+              'vatNumber',
+              'col-span-6 @sm:col-span-3',
+              textInput('off', 'text', vatPlaceholderForCountry(country)),
+            )}
       </div>
     </div>
   );

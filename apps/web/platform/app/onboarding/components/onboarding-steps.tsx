@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Check, ChevronLeft, ChevronsUpDown, Info, Loader2, Plus } from "lucide-react";
 import { Button } from "@weldsuite/ui/components/button";
@@ -37,7 +37,7 @@ import { isFeatureAvailable } from "@/lib/edition";
 import { cn } from "@/lib/utils";
 import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from "@/lib/constants/legal";
 import { COUNTRIES, localizedCountries } from "@/lib/constants/countries";
-import { isHiddenFromOnboarding } from "@/lib/apps/app-registry";
+import { isHiddenFromOnboarding, resolveAppCode } from "@/lib/apps/app-registry";
 import {
   NEON_REGIONS,
   ORGANIZATION_SIZES,
@@ -48,27 +48,43 @@ import {
   pickDefaultApps,
   type AppDefinition,
   type OnboardingSetupProps,
+  type PersonalOffer,
   type WorkspaceSetupData,
 } from "./onboarding-setup";
 import { shrinkPicture } from "../profile-picture";
 import { AppLogo, AppPicker } from "./onboarding-app-picker";
 
-/** What the four steps collect, on top of the workspace itself. */
+/** Who the workspace is for. */
+export type OnboardingAudience = "work" | "personal";
+
+/** What the steps collect, on top of the workspace itself. */
 export interface OnboardingStepsData extends WorkspaceSetupData {
   firstName: string;
   lastName: string;
   /** A new profile picture as a data URL, or null to keep the account's. */
   picture: string | null;
   productUpdates: boolean;
-  organizationSize: string;
+  /** Not asked, and left out, for private use. */
+  organizationSize?: string;
   referralSource: string;
-  role: string;
+  /** Not asked, and left out, for private use. */
+  role?: string;
+  /** Left out where only work is offered. */
+  audience?: OnboardingAudience;
 }
 
 export interface OnboardingStepsProps
   extends Omit<OnboardingSetupProps, "onSubmit"> {
   onSubmit: (data: OnboardingStepsData) => void;
-  /** The step to open on (0–3); the design previews show each one. */
+  /**
+   * What private people can sign up for. Given, the setup first asks "For
+   * work" or "For myself"; without it, it is for work.
+   */
+  personalOffer?: PersonalOffer | null;
+  /**
+   * The step to open on: 0 profile, 1 workspace, 2 role, 3 apps; the design
+   * previews show each one. Without it, the first step.
+   */
   initialStep?: number;
   /**
    * Answers to start from instead of the account's, e.g. after the partner
@@ -77,14 +93,22 @@ export interface OnboardingStepsProps
   initialAnswers?: OnboardingStepsData;
 }
 
-const TOTAL_STEPS = 4;
+type StepId = "audience" | "profile" | "workspace" | "role" | "apps";
+const WORK_STEPS: StepId[] = ["profile", "workspace", "role", "apps"];
+const PERSONAL_STEPS: StepId[] = ["profile", "workspace", "apps"];
+
+/** Where the shown step is in the steps, for its "2/4". */
+const StepPosition = createContext({ index: 0, total: WORK_STEPS.length });
+
 /** Each step's heading, focused when the form moves to that step. */
 const STEP_TITLE_ID = "onboarding-step-title";
 
 /**
- * The four-step workspace setup: profile, workspace, role and apps, with a
+ * The workspace setup: profile, workspace, role and apps, with a
  * drawing of the workspace on the right that fills in as you go. Shared by
- * signup and the design preview; this view never calls live APIs.
+ * signup and the design preview; this view never calls live APIs. Where plans
+ * for private people are on sale it starts with who the workspace is for, and
+ * asks a private person nothing about a company or a role.
  */
 export function OnboardingSteps({
   initialUserInfo,
@@ -95,19 +119,24 @@ export function OnboardingSteps({
   onSubmit,
   isSubmitting = false,
   error,
-  initialStep = 0,
+  initialStep,
   initialAnswers,
+  personalOffer = null,
 }: Readonly<OnboardingStepsProps>) {
   const t = getTranslations("common");
-  const [step, setStep] = useState(initialStep);
+  const [audience, setAudience] = useState<OnboardingAudience | null>(initialAnswers?.audience ?? null);
+  const isPersonal = personalOffer !== null && audience === "personal";
+  const flow = isPersonal ? PERSONAL_STEPS : WORK_STEPS;
+  const steps: StepId[] = personalOffer ? ["audience", ...flow] : flow;
+  const [step, setStep] = useState<StepId>(() =>
+    initialStep === undefined ? steps[0] : (WORK_STEPS[initialStep] ?? steps[0]),
+  );
 
   // Profile
   const [firstName, setFirstName] = useState(initialAnswers?.firstName ?? initialUserInfo.firstName);
   const [lastName, setLastName] = useState(initialAnswers?.lastName ?? initialUserInfo.lastName);
   const [productUpdates, setProductUpdates] = useState(initialAnswers?.productUpdates ?? true);
-  const [picture, setPicture] = useState<string | null>(
-    initialAnswers?.picture || initialUserInfo.imageUrl || null,
-  );
+  const [picture, setPicture] = useState<string | null>(initialAnswers?.picture || initialUserInfo.imageUrl || null);
   const [hasCustomPicture, setHasCustomPicture] = useState(Boolean(initialAnswers?.picture));
 
   // Workspace
@@ -131,15 +160,26 @@ export function OnboardingSteps({
 
   // Apps: `null` until the user touches the picker, because the catalog
   // arrives from a query and a default frozen in state would select nothing.
-  const visibleApps = availableApps.filter((app) => !isHiddenFromOnboarding(app.code));
+  // A private person picks from the apps their plans include.
+  const inPersonalPlans = (code: string) => personalOffer?.apps?.includes(resolveAppCode(code)) ?? true;
+  const visibleApps = availableApps.filter(
+    (app) => !isHiddenFromOnboarding(app.code) && (!isPersonal || inPersonalPlans(app.code)),
+  );
   const [appSelection, setAppSelection] = useState<string[] | null>(initialAnswers?.selectedApps ?? null);
-  const selectedApps = appSelection ?? pickDefaultApps(visibleApps);
+  const startingApps = isPersonal
+    ? visibleApps
+        .filter((app) => personalOffer.defaultApps?.includes(resolveAppCode(app.code)) ?? true)
+        .map((app) => app.code)
+    : pickDefaultApps(visibleApps);
+  const selectedApps = appSelection ?? startingApps;
 
   // A Kubernetes edition (EU, self-hosted) has one location: only the country is asked.
   const regionsOffered = isFeatureAvailable("data-regions");
 
-  const next = () => setStep((current) => Math.min(current + 1, TOTAL_STEPS - 1));
-  const back = () => setStep((current) => Math.max(current - 1, 0));
+  const index = steps.indexOf(step);
+  const next = () => setStep(steps[Math.min(index + 1, steps.length - 1)]);
+  const back = () => setStep(steps[Math.max(index - 1, 0)]);
+  const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
 
   // The steps swap in place, so take keyboard and screen reader users to the
   // new step's heading (not on first load: nothing moved yet).
@@ -157,24 +197,21 @@ export function OnboardingSteps({
       lastName: lastName.trim(),
       picture: hasCustomPicture ? picture : null,
       productUpdates,
-      organizationName: organizationName.trim(),
+      // A private person needn't name anything: the workspace gets their own name.
+      organizationName: organizationName.trim() || (isPersonal ? fullName : ""),
       country,
       ...(regionsOffered ? { region } : {}),
-      organizationSize,
+      ...(isPersonal ? {} : { organizationSize, role }),
       referralSource: referralSource.trim(),
-      role,
       selectedApps,
+      ...(personalOffer ? { audience: isPersonal ? ("personal" as const) : ("work" as const) } : {}),
     });
   }
 
   return (
     <section className="flex min-h-screen flex-col">
       <div className="flex justify-center py-6">
-        <img
-          src="/assets/images/weldsuite/logo-horizontal-light.png"
-          alt="WeldSuite"
-          className="h-8 dark:hidden"
-        />
+        <img src="/assets/images/weldsuite/logo-horizontal-light.png" alt="WeldSuite" className="h-8 dark:hidden" />
         <img
           src="/assets/images/weldsuite/logo-horizontal-dark.png"
           alt="WeldSuite"
@@ -194,83 +231,96 @@ export function OnboardingSteps({
           )}
 
           <div className="flex w-full max-w-6xl flex-col-reverse gap-10 sm:rounded-2xl sm:border md:min-h-[40dvh] md:flex-row md:gap-0 lg:rounded-3xl">
-            {step === 0 && (
-              <ProfileStep
-                firstName={firstName}
-                lastName={lastName}
-                email={initialUserInfo.email}
-                productUpdates={productUpdates}
-                picture={picture}
-                canRemovePicture={hasCustomPicture}
-                onFirstName={setFirstName}
-                onLastName={setLastName}
-                onProductUpdates={setProductUpdates}
-                onPicture={(file) => {
-                  // Shrunk now: it is what gets uploaded once the workspace exists.
-                  shrinkPicture(file)
-                    .then((dataUrl) => {
-                      setPicture(dataUrl);
-                      setHasCustomPicture(true);
-                    })
-                    .catch(() => {
-                      // Not an image the browser can read: keep the current picture.
-                    });
-                }}
-                onRemovePicture={() => {
-                  setPicture(initialUserInfo.imageUrl || null);
-                  setHasCustomPicture(false);
-                }}
-                onNext={next}
-              />
-            )}
-            {step === 1 && (
-              <WorkspaceStep
-                organizationName={organizationName}
-                country={country}
-                region={region}
-                regionsOffered={regionsOffered}
-                organizationSize={organizationSize}
-                referralSource={referralSource}
-                onOrganizationName={setOrganizationName}
-                onCountry={(code) => {
-                  setCountry(code);
-                  if (!hasCustomRegion) setRegion(getDefaultRegionForCountry(code));
-                }}
-                onRegion={(id) => {
-                  setRegion(id);
-                  setHasCustomRegion(true);
-                }}
-                onOrganizationSize={setOrganizationSize}
-                onReferralSource={setReferralSource}
-                onNext={next}
-                onBack={back}
-              />
-            )}
-            {step === 2 && (
-              <RoleStep role={role} onRole={setRole} onNext={next} onBack={back} />
-            )}
-            {step === 3 && (
-              <AppsStep
-                apps={visibleApps}
-                selectedApps={selectedApps}
-                onToggle={(code) =>
-                  setAppSelection(
-                    selectedApps.includes(code)
-                      ? selectedApps.filter((item) => item !== code)
-                      : [...selectedApps, code],
-                  )
-                }
-                onSubmit={submit}
-                onBack={back}
-                isSubmitting={isSubmitting}
-              />
-            )}
+            <StepPosition.Provider value={{ index, total: steps.length }}>
+              {step === "audience" && (
+                <AudienceStep
+                  audience={audience}
+                  onAudience={(chosen) => {
+                    setAudience(chosen);
+                    // The other kind of workspace offers other apps.
+                    if (chosen !== audience) setAppSelection(null);
+                  }}
+                  onNext={next}
+                />
+              )}
+              {step === "profile" && (
+                <ProfileStep
+                  firstName={firstName}
+                  lastName={lastName}
+                  email={initialUserInfo.email}
+                  productUpdates={productUpdates}
+                  picture={picture}
+                  canRemovePicture={hasCustomPicture}
+                  onFirstName={setFirstName}
+                  onLastName={setLastName}
+                  onProductUpdates={setProductUpdates}
+                  onPicture={(file) => {
+                    // Shrunk now: it is what gets uploaded once the workspace exists.
+                    shrinkPicture(file)
+                      .then((dataUrl) => {
+                        setPicture(dataUrl);
+                        setHasCustomPicture(true);
+                      })
+                      .catch(() => {
+                        // Not an image the browser can read: keep the current picture.
+                      });
+                  }}
+                  onRemovePicture={() => {
+                    setPicture(initialUserInfo.imageUrl || null);
+                    setHasCustomPicture(false);
+                  }}
+                  onNext={next}
+                  onBack={personalOffer ? back : undefined}
+                />
+              )}
+              {step === "workspace" && (
+                <WorkspaceStep
+                  personalName={isPersonal ? fullName : null}
+                  organizationName={organizationName}
+                  country={country}
+                  region={region}
+                  regionsOffered={regionsOffered}
+                  organizationSize={organizationSize}
+                  referralSource={referralSource}
+                  onOrganizationName={setOrganizationName}
+                  onCountry={(code) => {
+                    setCountry(code);
+                    if (!hasCustomRegion) setRegion(getDefaultRegionForCountry(code));
+                  }}
+                  onRegion={(id) => {
+                    setRegion(id);
+                    setHasCustomRegion(true);
+                  }}
+                  onOrganizationSize={setOrganizationSize}
+                  onReferralSource={setReferralSource}
+                  onNext={next}
+                  onBack={back}
+                />
+              )}
+              {step === "role" && <RoleStep role={role} onRole={setRole} onNext={next} onBack={back} />}
+              {step === "apps" && (
+                <AppsStep
+                  apps={visibleApps}
+                  selectedApps={selectedApps}
+                  onToggle={(code) =>
+                    setAppSelection(
+                      selectedApps.includes(code)
+                        ? selectedApps.filter((item) => item !== code)
+                        : [...selectedApps, code],
+                    )
+                  }
+                  onSubmit={submit}
+                  onBack={back}
+                  isSubmitting={isSubmitting}
+                />
+              )}
+            </StepPosition.Provider>
 
             {/* One drawing for every step, so it can zoom between them. */}
             <div className="hidden w-1/2 items-center justify-end overflow-hidden border-l bg-muted/50 py-8 pl-20 sm:rounded-r-2xl md:py-12 lg:flex lg:rounded-r-3xl">
               <WorkspaceDrawing
-                zoomedIn={step === 1}
-                title={organizationName}
+                zoomedIn={step === "workspace"}
+                title={organizationName || (isPersonal ? fullName : "")}
                 userName={[firstName, lastName].filter(Boolean).join(" ")}
                 userEmail={initialUserInfo.email}
                 userImage={picture}
@@ -285,11 +335,15 @@ export function OnboardingSteps({
 
       <footer className="flex items-center justify-center gap-4 py-6 text-xs text-muted-foreground">
         <span>&copy; {new Date().getFullYear()} WeldSuite</span>
-        <span aria-hidden="true" className="text-muted-foreground/50">|</span>
+        <span aria-hidden="true" className="text-muted-foreground/50">
+          |
+        </span>
         <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">
           {t.onboarding.footer.privacyPolicy}
         </a>
-        <span aria-hidden="true" className="text-muted-foreground/50">|</span>
+        <span aria-hidden="true" className="text-muted-foreground/50">
+          |
+        </span>
         <a href={TERMS_OF_SERVICE_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">
           {t.onboarding.footer.termsOfService}
         </a>
@@ -304,16 +358,16 @@ export function OnboardingSteps({
 
 function StepColumn({
   title,
-  step,
   onBack,
   children,
-}: Readonly<{ title: string; step: number; onBack?: () => void; children: ReactNode }>) {
+}: Readonly<{ title: string; onBack?: () => void; children: ReactNode }>) {
   const t = getTranslations("common");
+  const { index, total } = useContext(StepPosition);
   return (
     <div className="flex w-full justify-center px-6 py-8 sm:px-10 md:w-1/2 md:py-12 lg:px-16">
       <div className="flex h-full w-full max-w-md shrink-0 flex-col gap-6 md:min-h-[520px]">
         <div className="relative">
-          {onBack && step > 0 && (
+          {onBack && (
             <Button
               variant="ghost"
               size="icon"
@@ -325,7 +379,7 @@ function StepColumn({
             </Button>
           )}
           <p className="text-sm font-medium text-muted-foreground">
-            {step + 1}/{TOTAL_STEPS}
+            {index + 1}/{total}
           </p>
           <h1
             id={STEP_TITLE_ID}
@@ -365,17 +419,79 @@ function ChoiceChip({
         selected ? "border-primary bg-primary/5" : "hover:bg-muted/50",
       )}
     >
-      <input
-        type="radio"
-        name={name}
-        value={value}
-        checked={selected}
-        onChange={onSelect}
-        className="sr-only"
-      />
+      <input type="radio" name={name} value={value} checked={selected} onChange={onSelect} className="sr-only" />
       {children}
       {selected && <Check aria-hidden="true" className="size-3.5" />}
     </label>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// First, where private people can sign up: who it is for
+// ---------------------------------------------------------------------------
+
+function AudienceStep({
+  audience,
+  onAudience,
+  onNext,
+}: Readonly<{
+  audience: OnboardingAudience | null;
+  onAudience: (audience: OnboardingAudience) => void;
+  onNext: () => void;
+}>) {
+  const copy = getTranslations("common").onboarding.audienceStep;
+  const choices = [
+    { id: "work", name: copy.work, description: copy.workDescription },
+    { id: "personal", name: copy.personal, description: copy.personalDescription },
+  ] as const;
+
+  return (
+    <StepColumn title={copy.title}>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (audience) onNext();
+        }}
+        className="flex h-full flex-col justify-between gap-8 py-4"
+      >
+        <fieldset className="space-y-3" aria-labelledby={STEP_TITLE_ID}>
+          {choices.map((choice) => (
+            <label
+              key={choice.id}
+              data-testid={`onboarding-audience-${choice.id}`}
+              className={cn(
+                "flex cursor-pointer items-center justify-between gap-4 rounded-xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                audience === choice.id ? "border-primary bg-primary/5" : "hover:bg-muted/50",
+              )}
+            >
+              <input
+                type="radio"
+                name="audience"
+                value={choice.id}
+                checked={audience === choice.id}
+                onChange={() => onAudience(choice.id)}
+                aria-describedby={`audience-${choice.id}`}
+                aria-label={choice.name}
+                className="sr-only"
+              />
+              <span>
+                <span className="block text-sm font-medium">{choice.name}</span>
+                <span id={`audience-${choice.id}`} className="mt-1 block text-sm text-muted-foreground">
+                  {choice.description}
+                </span>
+              </span>
+              <Check
+                aria-hidden="true"
+                className={cn("size-4 shrink-0", audience === choice.id ? "opacity-100" : "opacity-0")}
+              />
+            </label>
+          ))}
+        </fieldset>
+        <Button type="submit" disabled={!audience} className="w-full" data-testid="onboarding-continue-btn">
+          {copy.continue}
+        </Button>
+      </form>
+    </StepColumn>
   );
 }
 
@@ -396,6 +512,7 @@ function ProfileStep({
   onPicture,
   onRemovePicture,
   onNext,
+  onBack,
 }: Readonly<{
   firstName: string;
   lastName: string;
@@ -409,6 +526,7 @@ function ProfileStep({
   onPicture: (file: File) => void;
   onRemovePicture: () => void;
   onNext: () => void;
+  onBack?: () => void;
 }>) {
   const copy = getTranslations("common").onboarding.profileStep;
   const fileInput = useRef<HTMLInputElement>(null);
@@ -421,7 +539,7 @@ function ProfileStep({
   };
 
   return (
-    <StepColumn title={copy.title} step={0}>
+    <StepColumn title={copy.title} onBack={onBack}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -527,6 +645,7 @@ function ProfileStep({
 // ---------------------------------------------------------------------------
 
 function WorkspaceStep({
+  personalName,
   organizationName,
   country,
   region,
@@ -541,6 +660,8 @@ function WorkspaceStep({
   onNext,
   onBack,
 }: Readonly<{
+  /** For private use: the person's own name, which the workspace gets unless they type one. */
+  personalName: string | null;
   organizationName: string;
   country: string;
   region: string;
@@ -564,16 +685,12 @@ function WorkspaceStep({
   const countries = localizedCountries(getLocale());
   const [countryOpen, setCountryOpen] = useState(false);
   const selectedCountry = countries.find((item) => item.code === country);
-  const canContinue = Boolean(
-    organizationName.trim() &&
-      country &&
-      organizationSize &&
-      referralSource.trim() &&
-      (!regionsOffered || region),
-  );
+  const isPersonal = personalName !== null;
+  const companyKnown = Boolean(organizationName.trim() && organizationSize && referralSource.trim());
+  const canContinue = Boolean((isPersonal || companyKnown) && country && (!regionsOffered || region));
 
   return (
-    <StepColumn title={copy.title} step={1} onBack={onBack}>
+    <StepColumn title={copy.title} onBack={onBack}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -583,15 +700,21 @@ function WorkspaceStep({
       >
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="organizationName">{copy.organizationNameLabel}</Label>
+            <Label htmlFor="organizationName">{isPersonal ? copy.personalNameLabel : copy.organizationNameLabel}</Label>
             <Input
               id="organizationName"
               value={organizationName}
               maxLength={255}
-              autoComplete="organization"
-              placeholder={t.onboarding.quickStart.namePlaceholder}
+              autoComplete={isPersonal ? "off" : "organization"}
+              placeholder={personalName ?? t.onboarding.quickStart.namePlaceholder}
+              aria-describedby={isPersonal ? "organizationName-hint" : undefined}
               onChange={(event) => onOrganizationName(event.target.value)}
             />
+            {isPersonal && (
+              <p id="organizationName-hint" className="text-xs text-muted-foreground">
+                {copy.personalNameHint}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -630,9 +753,7 @@ function WorkspaceStep({
                           className="flex justify-between"
                         >
                           {item.name}
-                          <Check
-                            className={cn("size-4", country === item.code ? "opacity-100" : "opacity-0")}
-                          />
+                          <Check className={cn("size-4", country === item.code ? "opacity-100" : "opacity-0")} />
                         </CommandItem>
                       ))}
                     </CommandGroup>
@@ -660,24 +781,28 @@ function WorkspaceStep({
             </div>
           )}
 
-          <div className="space-y-2">
-            <Label htmlFor="organizationSize">{copy.organizationSizeLabel}</Label>
-            <Select value={organizationSize} onValueChange={onOrganizationSize}>
-              <SelectTrigger id="organizationSize" className="w-full">
-                <SelectValue placeholder={copy.selectSize} />
-              </SelectTrigger>
-              <SelectContent>
-                {ORGANIZATION_SIZES.map((id) => (
-                  <SelectItem key={id} value={id}>
-                    {names.sizes?.[id] ?? id}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {!isPersonal && (
+            <div className="space-y-2">
+              <Label htmlFor="organizationSize">{copy.organizationSizeLabel}</Label>
+              <Select value={organizationSize} onValueChange={onOrganizationSize}>
+                <SelectTrigger id="organizationSize" className="w-full">
+                  <SelectValue placeholder={copy.selectSize} />
+                </SelectTrigger>
+                <SelectContent>
+                  {ORGANIZATION_SIZES.map((id) => (
+                    <SelectItem key={id} value={id}>
+                      {names.sizes?.[id] ?? id}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           <div className="space-y-2">
-            <Label htmlFor="referralSource">{copy.referralSourceLabel}</Label>
+            <Label htmlFor="referralSource">
+              {isPersonal ? copy.referralSourceOptionalLabel : copy.referralSourceLabel}
+            </Label>
             <Input
               id="referralSource"
               value={referralSource}
@@ -706,11 +831,10 @@ function RoleStep({
   onBack,
 }: Readonly<{ role: string; onRole: (id: string) => void; onNext: () => void; onBack: () => void }>) {
   const copy = getTranslations("common").onboarding.roleStep;
-  const roleNames =
-    (getTranslations("onboarding") as unknown as { roles?: Record<string, string> }).roles ?? {};
+  const roleNames = (getTranslations("onboarding") as unknown as { roles?: Record<string, string> }).roles ?? {};
 
   return (
-    <StepColumn title={copy.title} step={2} onBack={onBack}>
+    <StepColumn title={copy.title} onBack={onBack}>
       <div className="flex h-full flex-col justify-between pb-4">
         <div className="space-y-6">
           <div className="-mt-2 space-y-2 text-sm">
@@ -769,7 +893,7 @@ function AppsStep({
   const countTemplate = selectedApps.length === 1 ? copy.appsSelected : copy.appsSelectedPlural;
 
   return (
-    <StepColumn title={copy.title} step={3} onBack={onBack}>
+    <StepColumn title={copy.title} onBack={onBack}>
       <div className="flex h-full flex-col justify-between pb-4">
         <div className="space-y-6">
           <p className="-mt-2 text-sm">{copy.description}</p>

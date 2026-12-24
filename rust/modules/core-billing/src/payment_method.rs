@@ -131,6 +131,7 @@ mod tests {
             scheduled_deletion_at: None,
             comp_granted_at: None,
             comp_ends_at: None,
+            audience: None,
         };
         let account = Account {
             id: "bac_moved".to_owned(),

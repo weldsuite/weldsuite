@@ -11,6 +11,13 @@ use time::{Date, Month, OffsetDateTime, Time};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::master::{plans, workspaces};
 
+/// `plans.slug` of the free plan of private people. A row of its own, so that
+/// Free for work keeps its own allowances.
+pub const PERSONAL_FREE_SLUG: &str = "personal-free";
+
+/// The plans that cost nothing and are never checked out.
+pub const FREE_SLUGS: [&str; 2] = ["free", PERSONAL_FREE_SLUG];
+
 /// The plan a workspace is on (`WorkspacePlan`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct WorkspacePlan {
@@ -37,6 +44,19 @@ impl WorkspacePlan {
             features: Value::Object(serde_json::Map::new()),
             paid: false,
             remove_branding: false,
+        }
+    }
+}
+
+impl WorkspacePlan {
+    /// The active members an unpaid plan's per-seat values are pooled over.
+    /// One on the free plan of private people: a duo or a family that ended
+    /// up there keeps its members, who share one person's allowance.
+    pub fn pooled_members(&self, active_members: i64) -> i64 {
+        if self.slug.as_deref() == Some(PERSONAL_FREE_SLUG) {
+            1
+        } else {
+            active_members
         }
     }
 }
@@ -174,6 +194,12 @@ mod tests {
         assert_eq!(plan_limit(QUOTAS, &plan(Some("custom"), true)), None);
         assert_eq!(plan_limit(QUOTAS, &plan(Some("custom"), false)), Some(100));
         assert_eq!(plan_limit(QUOTAS, &plan(None, false)), Some(100));
+    }
+
+    #[test]
+    fn a_family_on_free_shares_one_persons_allowance() {
+        assert_eq!(plan(Some(PERSONAL_FREE_SLUG), false).pooled_members(6), 1);
+        assert_eq!(plan(Some("free"), false).pooled_members(2), 2);
     }
 
     fn utc(year: i32, month: Month, day: u8, hour: u8) -> OffsetDateTime {
