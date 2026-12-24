@@ -779,58 +779,58 @@
   ],
   "mail": [
     {
-      "contentType": "message/rfc822",
-      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml",
+      "contentType": "application/gzip",
+      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml.gz",
       "size": 171
     },
     {
-      "contentType": "message/rfc822",
-      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml",
+      "contentType": "application/gzip",
+      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml.gz",
       "size": 194
     },
     {
-      "contentType": "message/rfc822",
-      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml",
+      "contentType": "application/gzip",
+      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml.gz",
       "size": 164
     },
     {
-      "contentType": "message/rfc822",
-      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml",
+      "contentType": "application/gzip",
+      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml.gz",
       "size": 148
     },
     {
-      "contentType": "message/rfc822",
-      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml",
+      "contentType": "application/gzip",
+      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml.gz",
       "size": 182
     },
     {
-      "contentType": "message/rfc822",
-      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml",
+      "contentType": "application/gzip",
+      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml.gz",
       "size": 341
     },
     {
-      "contentType": "message/rfc822",
-      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml",
+      "contentType": "application/gzip",
+      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml.gz",
       "size": 260
     },
     {
-      "contentType": "message/rfc822",
-      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml",
+      "contentType": "application/gzip",
+      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml.gz",
       "size": 376
     },
     {
-      "contentType": "message/rfc822",
-      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml",
+      "contentType": "application/gzip",
+      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml.gz",
       "size": 254
     },
     {
-      "contentType": "message/rfc822",
-      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml",
-      "size": 731
+      "contentType": "application/gzip",
+      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml.gz",
+      "size": 703
     },
     {
-      "contentType": "message/rfc822",
-      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml",
+      "contentType": "application/gzip",
+      "key": "mail/ws_fx/mbx_fx/<msg>/raw.eml.gz",
       "size": 226
     }
   ]

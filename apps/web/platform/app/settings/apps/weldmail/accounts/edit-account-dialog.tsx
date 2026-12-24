@@ -21,6 +21,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@weldsuite/ui/components/form';
+import { Switch } from '@weldsuite/ui/components/switch';
 import { Loader2 } from 'lucide-react';
 import { useUpdateMailAccount } from '@/hooks/queries/use-mail-queries';
 import { toast } from 'sonner';
@@ -28,6 +29,7 @@ import { getTranslations } from '@/lib/i18n';
 
 const editAccountSchema = z.object({
   displayName: z.string().max(255).optional(),
+  keepTrash: z.boolean(),
 });
 
 type EditAccountFormValues = z.infer<typeof editAccountSchema>;
@@ -39,6 +41,7 @@ interface EditAccountDialogProps {
   accountEmail: string;
   defaultValues: {
     displayName?: string;
+    keepTrash?: boolean;
   };
 }
 
@@ -57,6 +60,7 @@ export function EditAccountDialog({
     resolver: zodResolver(editAccountSchema),
     defaultValues: {
       displayName: defaultValues.displayName ?? '',
+      keepTrash: defaultValues.keepTrash ?? false,
     },
   });
 
@@ -64,21 +68,25 @@ export function EditAccountDialog({
     if (open) {
       form.reset({
         displayName: defaultValues.displayName ?? '',
+        keepTrash: defaultValues.keepTrash ?? false,
       });
     }
   }, [open, defaultValues, form]);
 
   const onSubmit = async (values: EditAccountFormValues) => {
-    // An empty name would save nothing while saying it did: ask for one.
+    // An empty name would save nothing while saying it did: ask for one,
+    // unless the mailbox had none and something else changed.
     const displayName = values.displayName?.trim() ?? '';
-    if (!displayName) {
+    const keepTrashChanged = values.keepTrash !== (defaultValues.keepTrash ?? false);
+    if (!displayName && (defaultValues.displayName || !keepTrashChanged)) {
       form.setError('displayName', { message: tea.displayNameRequired });
       return;
     }
     try {
       await updateAccount.mutateAsync({
         id: accountId,
-        displayName,
+        ...(displayName ? { displayName } : {}),
+        ...(keepTrashChanged ? { keepTrash: values.keepTrash } : {}),
       });
       toast.success(tea.messages.updated);
       onOpenChange(false);
@@ -109,6 +117,22 @@ export function EditAccountDialog({
                     {tea.displayNameDescription}
                   </FormDescription>
                   <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="keepTrash"
+              render={({ field }) => (
+                <FormItem className="flex items-start justify-between gap-4">
+                  <div className="space-y-1">
+                    <FormLabel>{tea.keepTrash}</FormLabel>
+                    <FormDescription>{tea.keepTrashDescription}</FormDescription>
+                  </div>
+                  <FormControl>
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
                 </FormItem>
               )}
             />

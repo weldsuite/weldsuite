@@ -64,6 +64,9 @@ spec:
                 {{- if eq $name "mail-attachment-scan" }}
                 {{- with include "weldsuite.mailInbound.rescanEnv" $ }}{{ . | trim | nindent 16 }}{{- end }}
                 {{- end }}
+                {{- if eq $name "mail-trash-purge" }}
+                {{- with include "weldsuite.mailInbound.bucketEnv" $ }}{{ . | trim | nindent 16 }}{{- end }}
+                {{- end }}
                 {{- if eq $name "mail-threat-feeds" }}
                 {{- with include "weldsuite.mailInbound.threatFeedsEnv" $ }}{{ . | trim | nindent 16 }}{{- end }}
                 {{- end }}

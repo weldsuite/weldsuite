@@ -28,6 +28,7 @@ use weldsuite_core_domain::drive_sharing::{
     DriveItem, NewShare, SharingTarget, describe_sharing, remove_share, upsert_share,
     with_file_access,
 };
+use weldsuite_core_domain::drive_trash::mark_drive_trash_due;
 use weldsuite_core_domain::files::{
     self as files_db, Change, FileUpdate, ListFiles, MovedFile, NewFile, UpdatedFile,
 };
@@ -521,6 +522,12 @@ pub(crate) async fn remove(
                 return Err(not_found("File", &id));
             };
             schedule_trash_purge(&state, &org_id, &id, &row, deleted_at).await;
+            mark_drive_trash_due(
+                caller.master(&state).as_ref(),
+                &caller.workspace_id,
+                deleted_at,
+            )
+            .await;
             caller.publish(
                 &state,
                 FILE_DELETED,
@@ -540,7 +547,8 @@ pub(crate) async fn remove(
 /// Start the 30-day purge (`TRASH_CLEANUP.create(...)`): keyed by the file
 /// and the moment it was trashed, so a restore and a second trash start a
 /// new one and the old one finds `deleted_at` changed. A failure to start is
-/// logged; the file stays in the trash until it is emptied.
+/// logged; the daily sweep (`weldsuite_core_domain::drive_trash`) takes the
+/// file then.
 async fn schedule_trash_purge(
     state: &CoreFilesState,
     org_id: &str,

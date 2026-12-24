@@ -212,6 +212,22 @@ pub async fn run_rules_with(
         Err(error) => tracing::error!(%error, message_id, "[Rules] Rule execution failed"),
     }
     finalize_inbound(&db, account_id, message_id, initial, &state).await?;
+    let gone = |state: &RuleState| {
+        state.deleted
+            || state
+                .labels
+                .iter()
+                .any(|label| weldsuite_mail_domain::purge::starts_term(label))
+    };
+    if gone(&state) && !gone(initial) {
+        // A rule put it in Trash or Spam, or deleted it.
+        weldsuite_mail_domain::purge::mark_mail_purge_due(
+            Some(&ctx.master),
+            &account.workspace_id,
+            time::OffsetDateTime::now_utc(),
+        )
+        .await;
+    }
     Ok(marked_spam)
 }
 

@@ -77,6 +77,15 @@ URL that carries a key belongs there). */}}
 {{- end }}
 {{- end }}
 
+{{/* The mail-trash-purge cron's environment: the mail bucket, where raw
+messages and quarantined attachments are. */}}
+{{- define "weldsuite.mailInbound.bucketEnv" -}}
+{{- if .Values.mailInbound.enabled }}
+- name: S3_BUCKET_MAIL
+  value: {{ .Values.mailInbound.bucket | quote }}
+{{- end }}
+{{- end }}
+
 {{/* The mail-attachment-scan cron's environment: the mail bucket, where
 pending files wait, and clamd. */}}
 {{- define "weldsuite.mailInbound.rescanEnv" -}}

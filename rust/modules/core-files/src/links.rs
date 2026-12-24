@@ -468,24 +468,7 @@ async fn register(master: &PgPool, workspace_id: &str, link: &links::Model) -> R
     Ok(())
 }
 
-/// Forgets the registry rows of purged files. File ids are generated and
-/// unique across workspaces. A failure is logged: the tenant row went with
-/// the file, so the link is dead either way.
-pub(crate) async fn forget_purged_links(master: Option<&PgPool>, file_ids: &[String]) {
-    let Some(master) = master else {
-        return;
-    };
-    if file_ids.is_empty() {
-        return;
-    }
-    let deleted = registry::Entity::delete_many()
-        .filter(registry::Column::FileId.is_in(file_ids.iter().map(String::as_str)))
-        .exec(&orm(master))
-        .await;
-    if let Err(error) = deleted {
-        tracing::warn!(%error, "drive: forgetting the public links of purged files failed");
-    }
-}
+pub(crate) use weldsuite_core_domain::drive_trash::forget_purged_links;
 
 /// `GET /api/files/:id/public-link`: the file's owner or an editor.
 pub(crate) async fn get_link(

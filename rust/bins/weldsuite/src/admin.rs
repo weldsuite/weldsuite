@@ -149,6 +149,22 @@ without writing.
         Throttled: pages of 500 records (--page-size), 100 ms apart
         (--pause-ms). --dry-run counts the rows. Needs S3_BUCKET_PANEL and
         the S3 settings, as weldsuite consume has them
+  storage trash [<workspace>] [--delete --reason <text>]
+        what WeldDrive's trash and WeldMail's Trash, Spam and deleted mail
+        hold from before the daily purges (drive-trash-purge,
+        mail-trash-purge), 30 days old or more: how many and how many bytes,
+        per workspace. Counts only; --delete deletes it for good. Mailboxes
+        that keep their Trash and Spam are passed by
+  storage raw-mail [<workspace>] [--delete --reason <text>]
+        raw messages stored whole, their attachments in them a second time.
+        --delete writes each again compressed and without the attachments
+        that are stored on their own with the same bytes, then deletes the
+        old copy. Reads every one of them, also to count
+  storage deleted-workspaces [--delete --reason <text>]
+        what is left of workspaces deleted before workspace-teardown purged
+        their objects; --delete hands them to its next runs
+        The storage commands need the mail bucket (S3_BUCKET_MAIL), so run
+        them in a consume pod: kubectl exec deploy/weldsuite-consume
   merge-vulndb status [--json]
   merge-vulndb import <file>
         WeldMerge security scanning's vulnerability mirror: its snapshot and
@@ -226,6 +242,8 @@ enum Command {
     Platform(crate::admin_platform::PlatformCommand),
     /// `analytics …` (`crate::admin_analytics`).
     Analytics(crate::admin_analytics::AnalyticsCommand),
+    /// `storage …` (`crate::admin_storage`).
+    Storage(crate::admin_storage::StorageCommand),
 }
 
 /// [`LimitsPatch`] with `PartialEq`, for the parser's tests.
@@ -269,6 +287,7 @@ impl Options {
             Command::Weldpass(weldpass) => weldpass.writes(),
             Command::Platform(platform) => platform.writes(),
             Command::Analytics(analytics) => analytics.writes(),
+            Command::Storage(storage) => storage.writes(),
             command => !matches!(
                 command,
                 Command::AccessList { .. } | Command::AccessShow { .. } | Command::StaffList
@@ -337,7 +356,7 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
             "--dry-run" => dry_run = true,
             "--json" => json = true,
             // A switch; kept with the flags, so a command without it refuses it.
-            "--cancel-deletion" | "--default" | "--again" if inline.is_none() => {
+            "--cancel-deletion" | "--default" | "--again" | "--delete" if inline.is_none() => {
                 if !flags.iter().any(|(f, _)| f == name) {
                     flags.push((name.to_owned(), String::new()));
                 }
@@ -494,11 +513,16 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
                 &mut take,
             )?)
         }
+        (Some("storage"), action) => Command::Storage(crate::admin_storage::StorageCommand::parse(
+            action,
+            words.get(2).map(String::as_str),
+            &mut take,
+        )?),
         (Some(area @ ("access" | "staff")), None) => return Err(format!("{area} needs an action")),
         (Some(area), _) => return Err(format!("unknown area {area}")),
         (None, _) => {
             return Err(
-                "name an area: access, staff, billing, outside-eu, bound, phone-numbers, weldpass, flags, apps, workspaces, analytics or merge-vulndb"
+                "name an area: access, staff, billing, outside-eu, bound, phone-numbers, weldpass, flags, apps, workspaces, analytics, storage or merge-vulndb"
                     .to_owned(),
             );
         }
@@ -712,6 +736,17 @@ async fn execute(options: &Options, master_url: &str) -> StaffResult<String> {
             crate::admin_analytics::execute(
                 &master,
                 analytics,
+                options.actor.as_deref(),
+                &options.reason,
+                options.dry_run,
+                options.json,
+            )
+            .await
+        }
+        Command::Storage(storage) => {
+            crate::admin_storage::execute(
+                &master,
+                storage,
                 options.actor.as_deref(),
                 &options.reason,
                 options.dry_run,
@@ -1383,6 +1418,35 @@ mod tests {
         );
         assert!(parse(&args("workspaces list --again"), None).is_err());
         assert!(parse(&args("analytics snapshot acme --cancel-deletion"), None).is_err());
+    }
+
+    #[test]
+    fn storage_only_counts_without_delete() {
+        use crate::admin_storage::{StorageCommand, What};
+        let count = run_options("storage trash");
+        assert_eq!(
+            count.command,
+            Command::Storage(StorageCommand {
+                what: What::Trash,
+                workspace: None,
+                delete: false,
+            })
+        );
+        assert!(!count.writes());
+        let delete = run_options("storage raw-mail acme --delete --reason cleanup");
+        assert_eq!(
+            delete.command,
+            Command::Storage(StorageCommand {
+                what: What::RawMail,
+                workspace: Some("acme".to_owned()),
+                delete: true,
+            })
+        );
+        assert!(delete.writes());
+        assert!(parse(&args("storage"), None).is_err());
+        assert!(parse(&args("storage bin"), None).is_err());
+        assert!(parse(&args("storage deleted-workspaces acme"), None).is_err());
+        assert!(parse(&args("workspaces list --delete"), None).is_err());
     }
 
     #[test]

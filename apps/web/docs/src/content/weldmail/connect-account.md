@@ -69,7 +69,7 @@ On the **Accounts** tab, open a mailbox's menu:
 
 | Action | What it does |
 | --- | --- |
-| **Edit account** | Change the **Display name** shown on outgoing mail |
+| **Edit account** | Change the **Display name** shown on outgoing mail, or keep mail in Trash and Spam [longer than 30 days](/weldmail/organize-mail#when-mail-is-deleted-for-good) |
 | **Manage Access** | Choose who can open the mailbox, see [Shared mailboxes and groups](/weldmail/shared-mailboxes) |
 | **AI Settings** | Set the instructions, tone and length WeldMail AI uses for this mailbox, see [WeldMail AI](/weldmail/ai) |
 | **Delete account** | Remove the mailbox and all its mail. This cannot be undone. |

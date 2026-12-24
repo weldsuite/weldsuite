@@ -29,6 +29,15 @@
 //!   (`apps/workers/flow-api/src/cron/approval-reminders.ts`).
 //! - `flow-file-purge` (daily, 03:30 UTC): WeldFlow's purge of files deleted
 //!   more than 30 days ago (`apps/workers/flow-api/src/cron/purge-deleted-files.ts`).
+//! - `drive-trash-purge` (daily, 03:40 UTC): `WeldDrive` files and folders
+//!   that have been in the trash for more than 30 days, however they got
+//!   there, for the workspaces the `drive_trash_purge` due index lists
+//!   (`weldsuite_core_domain::drive_trash`).
+//! - `mail-trash-purge` (daily, 03:50 UTC): `WeldMail`'s messages that have
+//!   been in Trash or Spam, or deleted, for more than 30 days, with their
+//!   attachments and raw copies, for the workspaces the `mail_purge` due
+//!   index lists (`weldsuite_mail_domain::purge`). A mailbox can keep its
+//!   Trash and Spam. Nothing without `S3_BUCKET_MAIL`.
 //! - `forms-reminders` and `forms-digest` (every 15 minutes): WeldForms'
 //!   automatic invitation reminders and the daily response digest, for the
 //!   workspaces the `forms_reminders` / `forms_digest` due index lists
@@ -250,6 +259,8 @@ const JOBS: &[&str] = &[
     "mail-outbound-ledgers",
     "calendar-replan",
     "flow-file-purge",
+    "drive-trash-purge",
+    "mail-trash-purge",
     "flow-approval-due",
     "flow-benefit-measure",
     "flow-status-reports",
@@ -327,6 +338,8 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "mail-outbound-ledgers" => mail_outbound_ledgers(config).await,
             "calendar-replan" => calendar_replan(config).await,
             "flow-file-purge" => flow_file_purge(config).await,
+            "drive-trash-purge" => drive_trash_purge(config).await,
+            "mail-trash-purge" => Box::pin(mail_trash_purge(config)).await,
             "flow-approval-due" => flow_approval_due(config).await,
             "flow-benefit-measure" => flow_benefit_measure(config).await,
             "flow-status-reports" => flow_status_reports(config).await,
@@ -1673,6 +1686,140 @@ async fn flow_file_purge(config: Config) -> Result<(), Box<dyn std::error::Error
     Ok(())
 }
 
+/// `drive-trash-purge`: the due workspaces' `WeldDrive` trash of more than 30
+/// days.
+async fn drive_trash_purge(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    // Purged objects may sit in either bucket: delete from both.
+    let (private, public) = crate::infra::file_stores(&config.infra).await?;
+    let stores: Vec<_> = [public, private].into_iter().flatten().collect();
+    let tenants: weldsuite_core_domain::drive_trash::TenantDatabases =
+        Arc::new(move |reference: String| {
+            let workspaces = Arc::clone(&workspaces);
+            Box::pin(async move {
+                workspaces
+                    .tenant(&reference)
+                    .await
+                    .map(|tenant| tenant.db)
+                    .map_err(|error| error.to_string())
+            })
+        });
+    let now = time::OffsetDateTime::now_utc();
+    let tick =
+        weldsuite_core_domain::drive_trash::run_drive_trash_purge(&master, &tenants, &stores, now)
+            .await;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "drive-trash-purge",
+            "result": {
+                "due": tick.sweep.due,
+                "processed": tick.sweep.processed,
+                "failed": tick.sweep.failed,
+                "files": tick.purged.files,
+                "folders": tick.purged.folders,
+                "objects": tick.purged.objects,
+            },
+        })
+    );
+    Ok(())
+}
+
+/// Where mailboxes keep their objects: the file buckets and WeldMail's own.
+/// `None` while the mail bucket is not set: without it the raw messages
+/// would stay behind.
+pub(crate) async fn mail_objects(
+    config: &Config,
+) -> Result<Option<weldsuite_mail_domain::purge::MailObjects>, Box<dyn std::error::Error>> {
+    let mut problems = Vec::new();
+    let inbound = crate::consume::MailInboundConfig::from_lookup(
+        &|name| std::env::var(name).ok().filter(|v| !v.trim().is_empty()),
+        &mut problems,
+    );
+    if !problems.is_empty() {
+        return Err(problems.join("; ").into());
+    }
+    let Some(inbound) = inbound else {
+        return Ok(None);
+    };
+    let client = reqwest::Client::builder()
+        .connect_timeout(Duration::from_secs(10))
+        .timeout(Duration::from_secs(120))
+        .build()?;
+    let (private, public) = crate::infra::file_stores(&config.infra).await?;
+    Ok(Some(weldsuite_mail_domain::purge::MailObjects {
+        files: [private, public].into_iter().flatten().collect(),
+        mail: Arc::new(weldsuite_adapters_oss::S3FileStore::new(
+            &inbound.mail,
+            client,
+        )?),
+    }))
+}
+
+/// `mail-trash-purge`: the due workspaces' mail that has been in Trash or
+/// Spam, or deleted, for more than 30 days.
+async fn mail_trash_purge(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let Some(objects) = mail_objects(&config).await? else {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "mail-trash-purge", "result": { "skipped": "S3_BUCKET_MAIL is not set" } })
+        );
+        return Ok(());
+    };
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let tenants: weldsuite_mail::cron::purge::SweepTenants = Arc::new(move |reference: String| {
+        let workspaces = Arc::clone(&workspaces);
+        Box::pin(async move {
+            let tenant = workspaces
+                .tenant(&reference)
+                .await
+                .map_err(|error| error.to_string())?;
+            let org = tenant.clerk_org_id.clone().unwrap_or(reference);
+            Ok((tenant.db, org))
+        })
+    });
+    let now = time::OffsetDateTime::now_utc();
+    let tick = weldsuite_mail::cron::purge::run_mail_purge(
+        &master,
+        &tenants,
+        &objects,
+        &infra.events,
+        now,
+    )
+    .await;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "mail-trash-purge",
+            "result": {
+                "due": tick.sweep.due,
+                "processed": tick.sweep.processed,
+                "failed": tick.sweep.failed,
+                "messages": tick.purged.messages,
+                "expired": tick.purged.expired,
+                "objects": tick.purged.objects,
+            },
+        })
+    );
+    tracker.close();
+    Ok(())
+}
+
 /// `flow-benefit-measure`: the due workspaces' benefits, measured for the month
 /// that just ended.
 async fn flow_benefit_measure(config: Config) -> Result<(), Box<dyn std::error::Error>> {
@@ -2893,7 +3040,7 @@ async fn workspace_teardown(config: Config) -> Result<(), Box<dyn std::error::Er
 /// `workspaces/<ref>/` and the modules' own roots, WeldMail's bucket (raw MIME and quarantined
 /// attachments, `mail/<ref>/`) and WeldPanel's recordings and heatmap
 /// snapshots in the panel bucket (`<tier>/<ref>/`, `snapshots/<ref>/`).
-async fn purge_buckets(
+pub(crate) async fn purge_buckets(
     config: &Config,
 ) -> Result<Vec<weldsuite_core_onboarding::PurgeBucket>, Box<dyn std::error::Error>> {
     use weldsuite_core_onboarding::PurgeBucket;

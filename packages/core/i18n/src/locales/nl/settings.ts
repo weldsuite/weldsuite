@@ -3040,6 +3040,9 @@ export const settings = {
         displayNamePlaceholder: 'bijv. Ondersteuningsteam',
         displayNameDescription: 'Wordt weergegeven als de afzendernaam bij uitgaande e-mails.',
         displayNameRequired: 'Vul een weergavenaam in',
+        keepTrash: 'Mail in Prullenbak en Spam bewaren',
+        keepTrashDescription:
+          'Uit: mail wordt na 30 dagen in Prullenbak of Spam definitief verwijderd. Zet dit aan als je alle mail moet bewaren. Zet je het later weer uit, dan wordt mail die er langer dan 30 dagen staat die nacht verwijderd.',
         cancel: 'Annuleren',
         save: 'Opslaan',
         messages: {

@@ -1886,8 +1886,9 @@ consume:
 mailInbound:
   enabled: false
   # The mail bucket: Haraka's spool (inbound/…) and each stored message's
-  # raw MIME (mail/<workspace>/<mailbox>/<message>/raw.eml). An EU bucket on
-  # the EU edition.
+  # raw MIME, gzipped and without the attachments that have their own object
+  # (mail/<workspace>/<mailbox>/<message>/raw.eml.gz). An EU bucket on the EU
+  # edition.
   bucket: weldsuite-mail
   # Inbound attachments and new contacts' avatars go to config.files'
   # publicBucket, served at this URL (the workers' R2_PUBLIC_URL). Ignored
@@ -2557,6 +2558,20 @@ cron:
     flow-file-purge:
       enabled: true
       schedule: "30 3 * * *"
+      activeDeadlineSeconds: 3000
+    # WeldDrive: hard-delete files and folders trashed more than 30 days ago,
+    # for the workspaces the drive_trash_purge due index lists.
+    drive-trash-purge:
+      enabled: true
+      schedule: "40 3 * * *"
+      activeDeadlineSeconds: 3000
+    # WeldMail: hard-delete mail that has been in Trash or Spam, or deleted,
+    # for more than 30 days, for the workspaces the mail_purge due index
+    # lists. A mailbox can keep its Trash and Spam (Settings, Apps,
+    # WeldMail). Nothing without mailInbound.
+    mail-trash-purge:
+      enabled: true
+      schedule: "50 3 * * *"
       activeDeadlineSeconds: 3000
     # WeldFlow: approval reminders and overdue notices, for the workspaces
     # the approval_due due index lists.

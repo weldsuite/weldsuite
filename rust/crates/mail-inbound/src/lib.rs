@@ -37,6 +37,7 @@
 
 pub mod auto_label;
 pub mod catch_all;
+pub mod compact;
 pub mod consumer;
 pub mod context;
 pub mod crm;

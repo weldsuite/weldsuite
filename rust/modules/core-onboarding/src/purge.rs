@@ -41,7 +41,9 @@
 //! being moved waits, as the teardown does.
 //!
 //! Workspaces deleted before the window (before this step existed) get a
-//! row by hand, once: the next runs purge them twice and drop their rows.
+//! row by hand, once (`weldsuite admin storage deleted-workspaces`, which
+//! first says what they still have): the next run purges them and drops
+//! their rows.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -353,7 +355,17 @@ async fn purge_one(
         );
         return Ok(Outcome::Deferred(now + RETRY_AFTER));
     }
-    let candidates = workspace_refs(&id, org.as_deref());
+    let owner = owner_of(master, &id, org.as_deref()).await?;
+    let objects = purge_objects(buckets, &owner).await?;
+    Ok(Outcome::Purged {
+        objects,
+        next: after_purge(deleted_at, margin, now),
+    })
+}
+
+/// Whose objects a deleted workspace's purge deletes.
+async fn owner_of(master: &PgPool, id: &str, org: Option<&str>) -> Result<Owner, DbErr> {
+    let candidates = workspace_refs(id, org);
     let shared = refs_in_use(master, &candidates).await?;
     for reference in &shared {
         tracing::warn!(
@@ -366,12 +378,59 @@ async fn purge_one(
         .into_iter()
         .filter(|reference| !shared.contains(reference))
         .collect();
-    let apps = private_apps(master, &id).await?;
-    let objects = purge_objects(buckets, &Owner { refs, apps }).await?;
-    Ok(Outcome::Purged {
-        objects,
-        next: after_purge(deleted_at, margin, now),
-    })
+    let apps = private_apps(master, id).await?;
+    Ok(Owner { refs, apps })
+}
+
+/// What a deleted workspace still has in the buckets.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LeftBehind {
+    pub workspace_id: String,
+    pub objects: usize,
+    pub bytes: u64,
+}
+
+/// The workspaces no run enqueues, deleted before the window, that still
+/// have objects: `weldsuite admin storage deleted-workspaces`, which gives
+/// them their row.
+pub async fn objects_left_behind(
+    master: &PgPool,
+    buckets: &[PurgeBucket],
+    margin: Duration,
+    now: OffsetDateTime,
+) -> Result<Vec<LeftBehind>, Box<dyn std::error::Error + Send + Sync>> {
+    let (_, oldest) = enqueue_bounds(now, margin);
+    let deleted: Vec<(String, Option<String>)> = workspaces::Entity::find()
+        .select_only()
+        .columns([workspaces::Column::Id, workspaces::Column::ClerkOrgId])
+        .filter(workspaces::Column::DeletedAt.lte(oldest))
+        .order_by_asc(workspaces::Column::DeletedAt)
+        .into_tuple()
+        .all(&orm(master))
+        .await?;
+    let mut left = Vec::new();
+    for (workspace_id, org) in deleted {
+        let owner = owner_of(master, &workspace_id, org.as_deref()).await?;
+        let (mut objects, mut bytes) = (0, 0);
+        for bucket in buckets {
+            for prefix in bucket.prefixes(&owner) {
+                for listed in bucket.store.list_boxed(&prefix).await? {
+                    if listed.key.starts_with(&prefix) {
+                        objects += 1;
+                        bytes += listed.size;
+                    }
+                }
+            }
+        }
+        if objects > 0 {
+            left.push(LeftBehind {
+                workspace_id,
+                objects,
+                bytes,
+            });
+        }
+    }
+    Ok(left)
 }
 
 /// The refs a workspace's keys are under: its id, and its organization id

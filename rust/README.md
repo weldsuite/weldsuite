@@ -1265,6 +1265,10 @@ collector, as the `PanelUsage` objects' alarms do on Global, and the usage
 notices mailed to the owners; skipped without `VALKEY_URL`),
 `calendar-replan` daily at 04:00 UTC, `flow-file-purge`, `flow-approval-due`
 and `flow-benefit-measure` daily at 03:30 UTC, as on Global,
+`drive-trash-purge` daily at 03:40 UTC and `mail-trash-purge` daily at 03:50 UTC
+(WeldDrive's trash, and WeldMail's Trash, Spam and deleted mail, after 30 days,
+over the `drive_trash_purge` and `mail_purge` due index; the mail one is skipped
+without `S3_BUCKET_MAIL`),
 `flow-digest-sweep` hourly (WeldFlow's daily task digest at each workspace's
 send hour, from the master `digest_schedules` and the `flow_digest` due index;
 skipped without `SMTP_URL`),
@@ -1955,7 +1959,9 @@ On Global, Cloudflare Email Routing hands each message to
 4. `consume`'s `mail-inbound` subscriber (`crates/mail-inbound`) runs the
    worker's pipeline: parse (postal-mime's port), recipients, per mailbox
    the store (`resolveInbound`, spam and promotions, attachments, the
-   Postgres store's ingest, the raw MIME to `mail/<ws>/<mailbox>/<msg>/raw.eml`),
+   Postgres store's ingest, the raw MIME to
+   `mail/<ws>/<mailbox>/<msg>/raw.eml.gz`, without the attachments that have
+   their own object),
    rules, contacts, `email:created`, each member's realtime `mail:new`,
    bell and push; it removes the spooled object, then runs the WeldDesk
    inbox fan-out (and WeldBooks', once books is in `RUST_PORTED_MODULES`;

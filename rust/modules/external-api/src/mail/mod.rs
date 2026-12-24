@@ -207,7 +207,7 @@ impl Bindings {
 
     /// The master database: only what the test shares in conformance
     /// builds, else the app's.
-    fn master(&self, state: &ExternalApiState) -> Option<PgPool> {
+    pub(crate) fn master(&self, state: &ExternalApiState) -> Option<PgPool> {
         if self.env.is_some() {
             return self.master.clone();
         }

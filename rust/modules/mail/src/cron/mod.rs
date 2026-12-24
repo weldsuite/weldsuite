@@ -3,8 +3,11 @@
 //! - `mail-outbound-ledgers` (every 5 minutes): the ledgers' alarm (risk
 //!   score, automatic actions, the platform push, pruning), which a Durable
 //!   Object ran on its own alarm (`StoreLedger::sweep`).
+//! - `mail-trash-purge` (daily): [`purge`].
 //!
 //! The snooze sweep on the same trigger belongs to the mailbox workstream.
+
+pub mod purge;
 
 use weldsuite_mail_domain::outbound::{LedgerResult, StoreLedger};
 

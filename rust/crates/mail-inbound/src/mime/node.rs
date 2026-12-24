@@ -1,6 +1,8 @@
 //! postal-mime's `mime-node.js`: one MIME part, its headers and its decoded
 //! body.
 
+use std::ops::Range;
+
 use super::decode::{
     ContentDecoder, decode_text, decode_uri_component_with_charset, decoder, is_js_space, js_trim,
 };
@@ -248,6 +250,10 @@ pub(crate) struct Node {
     pub(crate) headers: Vec<(String, String)>,
     decoder: Option<ContentDecoder>,
     pub(crate) content: Option<Vec<u8>>,
+    /// Where the body is in the message, as written.
+    pub(crate) body: Range<usize>,
+    /// The body is not encoded: its lines are the content's.
+    pub(crate) passes_through: bool,
 }
 
 impl Node {
@@ -274,6 +280,8 @@ impl Node {
             headers: Vec::new(),
             decoder: None,
             content: None,
+            body: 0..0,
+            passes_through: false,
         }
     }
 
@@ -335,10 +343,10 @@ impl Node {
             .chars()
             .take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
             .collect();
-        self.decoder = Some(ContentDecoder::for_encoding(
-            &encoding,
-            self.content_type.parsed.param("charset"),
-        ));
+        let decoder =
+            ContentDecoder::for_encoding(&encoding, self.content_type.parsed.param("charset"));
+        self.passes_through = matches!(decoder, ContentDecoder::PassThrough(_));
+        self.decoder = Some(decoder);
         boundary
     }
 
