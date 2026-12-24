@@ -73,9 +73,7 @@ function taxRateColumns(tr: TaxRateTexts): ListTableColumn<TaxRate>[] {
 export default function TaxRatesPage() {
   const { t } = useI18n();
   const tr = t.weldbooksUs.setup.taxRates;
-  const canCreate = useCan('settings:create');
-  const canUpdate = useCan('settings:update');
-  const canDelete = useCan('settings:delete');
+  const canEdit = useCan('settings:update');
 
   const [search, setSearch] = useState('');
   const [showInactive, setShowInactive] = useState(false);
@@ -126,21 +124,20 @@ export default function TaxRatesPage() {
       id: 'edit',
       label: tr.edit,
       icon: Pencil,
-      hidden: () => !canUpdate,
       onClick: (rate) => setForm({ taxRate: rate }),
     },
     {
       id: 'deactivate',
       label: tr.deactivate,
       icon: Power,
-      hidden: (rate) => !canUpdate || rate.isActive === false,
+      hidden: (rate) => rate.isActive === false,
       onClick: (rate) => void setActive(rate, false),
     },
     {
       id: 'activate',
       label: tr.activate,
       icon: Power,
-      hidden: (rate) => !canUpdate || rate.isActive !== false,
+      hidden: (rate) => rate.isActive !== false,
       onClick: (rate) => void setActive(rate, true),
     },
     {
@@ -148,8 +145,7 @@ export default function TaxRatesPage() {
       label: tr.delete,
       icon: Trash2,
       variant: 'destructive',
-      separatorAbove: canUpdate,
-      hidden: () => !canDelete,
+      separatorAbove: true,
       onClick: (rate) => setToDelete(rate),
     },
   ];
@@ -171,7 +167,7 @@ export default function TaxRatesPage() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">{tr.intro}</p>
-      {!canCreate && !canUpdate ? (
+      {!canEdit ? (
         <p className="rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">{tr.noPermission}</p>
       ) : null}
 
@@ -182,7 +178,7 @@ export default function TaxRatesPage() {
         </label>
         <div className="flex items-center gap-2">
           <ExpandingSearchInput value={search} onChange={setSearch} placeholder={tr.search} />
-          {canCreate ? (
+          {canEdit ? (
             <Button size="sm" disabled={!entity || !code || query.isLoading} onClick={() => setForm({ taxRate: null })}>
               <Plus />
               {tr.add}
@@ -200,8 +196,8 @@ export default function TaxRatesPage() {
           className="overflow-clip rounded-lg border [&>*:last-child]:border-b-0"
           rowKey={(rate) => rate.id}
           rowLabel={(rate) => rate.name}
-          onRowClick={canUpdate ? (rate) => setForm({ taxRate: rate }) : undefined}
-          actions={canUpdate || canDelete ? actions : undefined}
+          onRowClick={canEdit ? (rate) => setForm({ taxRate: rate }) : undefined}
+          actions={canEdit ? actions : undefined}
           emptyMessage={<span className="text-sm">{rates.length > 0 ? tr.noMatches : tr.empty}</span>}
           headerWhenEmpty
         />
@@ -241,14 +237,14 @@ export default function TaxRatesPage() {
         }}
         title={tr.inUseTitle.replace('{name}', inUse?.name ?? '')}
         description={inUseInactive ? tr.inUseInactiveDescription : tr.inUseDescription}
-        confirmLabel={inUseInactive || !canUpdate ? tr.close : tr.deactivateInstead}
+        confirmLabel={inUseInactive ? tr.close : tr.deactivateInstead}
         cancelLabel={tr.cancel}
         loading={updateRate.isPending}
         onConfirm={async () => {
           if (!inUse) return;
           const target = inUse;
           setInUse(null);
-          if (target.isActive !== false && canUpdate) await setActive(target, false);
+          if (target.isActive !== false) await setActive(target, false);
         }}
       />
     </div>

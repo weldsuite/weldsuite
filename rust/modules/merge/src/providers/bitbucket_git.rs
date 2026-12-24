@@ -544,12 +544,20 @@ mod tests {
     #[tokio::test]
     async fn a_snapshot_over_the_limit_fails_while_streaming() {
         let root = TempDir::new().expect("temp dir");
-        let Some((bare, _, second)) = bare_repository(root.path()) else {
+        let Some((bare, _, _)) = bare_repository(root.path()) else {
             eprintln!("no git binary; skipping");
             return;
         };
+        // 4 MiB that packs to a few KB: the tree is over the limit, while the
+        // fetched folder stays under the cap `fetch_capped` interrupts at.
+        let work = root.path().join("work");
+        std::fs::write(work.join("big.txt"), vec![b'a'; 4 << 20]).expect("a big file");
+        assert!(git(&work, &["add", "."]));
+        assert!(git(&work, &["commit", "-q", "-m", "three"]));
+        let third = git_out(&work, &["rev-parse", "HEAD"]);
         let url = bare.to_string_lossy().into_owned();
-        let snapshot = snapshot("token", &url, &second, None, 1024)
+        assert!(git(&work, &["push", "-q", &url, "main"]));
+        let snapshot = snapshot("token", &url, &third, None, 1 << 20)
             .await
             .expect("the fetch itself works");
         assert!(collect(snapshot).await.is_err());

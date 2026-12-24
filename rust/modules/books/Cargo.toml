@@ -30,6 +30,7 @@ weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }
+tower = { workspace = true }
 weldsuite-auth = { workspace = true }
 weldsuite-kit = { workspace = true, features = ["openapi-contract"] }
 
