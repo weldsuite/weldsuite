@@ -180,7 +180,7 @@ export function sameLayout(a: readonly ChartBox[], b: readonly ChartBox[]): bool
   const byId = new Map(b.map((box) => [box.id, box]));
   return a.every((box) => {
     const other = byId.get(box.id);
-    return other !== undefined && other.x === box.x && other.y === box.y && other.w === box.w && other.h === box.h;
+    return other?.x === box.x && other.y === box.y && other.w === box.w && other.h === box.h;
   });
 }
 

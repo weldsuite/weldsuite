@@ -307,9 +307,9 @@ export function ReportViewClient({ report, charts }: Readonly<ReportViewClientPr
           variant="destructive"
           onConfirm={confirmDelete}
         />
-        <p role="status" className="sr-only">
+        <output className="sr-only">
           <span key={announcement.count}>{announcement.text}</span>
-        </p>
+        </output>
       </PageColumn>
     </div>
   );

@@ -236,7 +236,7 @@ export function ReportChartGrid({ boxes, editing, onChange, renderChart }: Reado
       const y = top + from.height / 2;
       const distance = (option: { x: number; y: number }) => Math.hypot(option.x - x, option.y - y);
       follow({ ...from, kind: 'move', id, left, top });
-      change(options.reduce((best, option) => (distance(option) < distance(best) ? option : best)).option);
+      change(options.reduce((best, option) => (distance(option) < distance(best) ? option : best), options[0]!).option);
     };
     const scroll = () => {
       scrollFrame = requestAnimationFrame(scroll);
