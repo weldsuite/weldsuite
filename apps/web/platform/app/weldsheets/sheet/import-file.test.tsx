@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import '@/lib/__tests__/blob-array-buffer';
 import { SHEET_IMPORT_MAX_BYTES } from '@weldsuite/app-api-client/schemas/sheets';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { applyOp, EN_LOCALE, Engine, Sheet, Workbook, writeXlsx } from '@weldsuite/sheets-engine';

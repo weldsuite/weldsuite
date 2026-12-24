@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '@/lib/__tests__/blob-array-buffer';
 import { ApiError } from '@weldsuite/api-client/client';
 import {
   UploadGoneError,

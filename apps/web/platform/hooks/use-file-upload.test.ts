@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '@/lib/__tests__/blob-array-buffer';
 import { ApiError } from '@weldsuite/api-client/client';
 import { uploadErrorMessage, useFileUpload } from './use-file-upload';
 
