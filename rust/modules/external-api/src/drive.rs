@@ -31,7 +31,7 @@ use weldsuite_core_domain::drive_access::{
     DriveAccessIndex, DriveFile, DriveRole, can_edit, container_role, file_role, folder_role,
     is_module_file, load_drive_access_for_user, visible_files, visible_folder_ids,
 };
-use weldsuite_core_domain::files::{capped_file_size, with_exact_size};
+use weldsuite_core_domain::files::{capped_file_size, large_file_size, with_exact_size};
 use weldsuite_core_domain::folders::check_folder_parent;
 use weldsuite_db::orm;
 use weldsuite_kit::id::generate_id;
@@ -503,7 +503,7 @@ async fn create_file(
     values.insert("uploadedById".into(), json!(caller.session.user_id));
     if let Some(size) = body.get("fileSize").and_then(whole) {
         values.insert("fileSize".into(), json!(capped_file_size(size)));
-        values.insert("sizeBytes".into(), json!(size));
+        values.insert("sizeBytes".into(), json!(large_file_size(size)));
     }
     values.insert("createdAt".into(), json!(stamp));
     values.insert("updatedAt".into(), json!(stamp));

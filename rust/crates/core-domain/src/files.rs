@@ -220,9 +220,16 @@ fn truthy(value: Option<&String>) -> Option<&str> {
 }
 
 /// `size` as the `file_size` column holds it: at most its largest value, next
-/// to the exact `size_bytes`.
+/// to the exact `size_bytes` ([`large_file_size`]).
 pub fn capped_file_size(size: i64) -> i32 {
     i32::try_from(size).unwrap_or(if size < 0 { 0 } else { i32::MAX })
+}
+
+/// `size` as the `size_bytes` column holds it: only one that `file_size`
+/// can't. A row of an ordinary file keeps it empty, so code that writes
+/// `file_size` alone leaves no stale size behind.
+pub fn large_file_size(size: i64) -> Option<i64> {
+    (size > i64::from(i32::MAX)).then_some(size)
 }
 
 /// Insert a file under a name free in its folder (`createFile`).
@@ -243,7 +250,7 @@ pub async fn create_file(db: &PgPool, file: &NewFile, now: &str) -> Result<Value
         )),
         mime_type: Set(file.mime_type.clone()),
         file_size: Set(capped_file_size(file.file_size)),
-        size_bytes: Set(Some(file.file_size)),
+        size_bytes: Set(large_file_size(file.file_size)),
         file_type: Set(truthy(file.file_type.as_ref()).unwrap_or("file").to_owned()),
         storage_path: Set(file.storage_path.clone()),
         file_key: Set(text(file.file_key.as_ref())),
@@ -413,7 +420,10 @@ pub async fn touch_file_size(
             files_table::Column::FileSize,
             Expr::value(capped_file_size(file_size)),
         )
-        .col_expr(files_table::Column::SizeBytes, Expr::value(file_size))
+        .col_expr(
+            files_table::Column::SizeBytes,
+            Expr::value(large_file_size(file_size)),
+        )
         .col_expr(
             files_table::Column::UpdatedAt,
             Expr::value(timestamp_of(now)?),
@@ -945,12 +955,14 @@ mod tests {
     fn sizes_past_two_gigabytes() {
         assert_eq!(capped_file_size(5), 5);
         assert_eq!(capped_file_size(3_000_000_000), i32::MAX);
+        assert_eq!(large_file_size(i64::from(i32::MAX)), None);
+        assert_eq!(large_file_size(3_000_000_000), Some(3_000_000_000));
         let shown = |row| with_exact_size(row)["fileSize"].clone();
         assert_eq!(
             shown(json!({ "fileSize": i32::MAX, "sizeBytes": 3_000_000_000_u64 })),
             json!(3_000_000_000_u64)
         );
-        // A row from before large files.
+        // An ordinary file.
         let old = with_exact_size(json!({ "fileSize": 7, "sizeBytes": null }));
         assert_eq!(old, json!({ "fileSize": 7 }));
     }
