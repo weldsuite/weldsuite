@@ -363,6 +363,7 @@ function useBilledTo(isPersonal: boolean): { name: string; email: string } {
 /** The billing details form, filled from what is saved or known already. */
 function useDetailsForm(isPersonal: boolean) {
   const { t, format } = useI18n();
+  const ts = t.settings.billing.trialGate;
   const { name: billedName, email: userEmail } = useBilledTo(isPersonal);
   const { data: settingsData } = useWorkspaceSettings();
   // Keyed on the values, not the settings object: an equal copy must not reset the form below.
@@ -387,7 +388,43 @@ function useDetailsForm(isPersonal: boolean) {
   useEffect(() => {
     if (!detailsForm.formState.isDirty) detailsForm.reset(startingDetails);
   }, [startingDetails, detailsForm]);
-  return { detailsForm, savedDetails };
+
+  /** The server still missed billing details: mark those fields. */
+  const markMissingDetails = (err: unknown) => {
+    const missing = apiErrorDetails<{ missing?: string[] }>(err)?.missing ?? [];
+    const v = t.settings.generalSettings.validation;
+    const fields: Partial<Record<string, [keyof BillingDetails, string]>> = {
+      legalName: ['company', isPersonal ? ts.nameRequired : v.companyNameRequired],
+      addressLine1: ['addressLine1', v.addressRequired],
+      postalCode: ['postalCode', v.postalCodeRequired],
+      city: ['city', v.cityRequired],
+      country: ['country', v.countryRequired],
+    };
+    let first = true;
+    for (const key of missing) {
+      const field = fields[key];
+      if (!field) continue;
+      detailsForm.setError(field[0], { message: field[1] }, { shouldFocus: first });
+      first = false;
+    }
+    toast.error(t.settings.billing.mollie.billingDetailsRequired);
+  };
+  return { detailsForm, savedDetails, markMissingDetails };
+}
+
+/** The seats the trial is for. Until the person edits them they follow the plan. */
+function seatsToBill(
+  plan: ReturnType<typeof defaultTrialPlan>,
+  edit: { value: number | undefined } | null,
+  usedSeats: number,
+) {
+  const maxSeats = plan?.maxMembers || undefined;
+  const flat = plan?.flatPrice === true;
+  // A flat price has no seats to choose: one is billed, whoever is in the workspace.
+  const chosenSeats = edit ? edit.value : defaultTrialSeats(usedSeats, plan);
+  const seats = flat ? 1 : chosenSeats;
+  const seatsValid = typeof seats === 'number' && seats >= 1 && (!maxSeats || seats <= maxSeats);
+  return { flat, maxSeats, seats, seatsValid };
 }
 
 function ChooseTrialScreen({
@@ -406,7 +443,7 @@ function ChooseTrialScreen({
   const free = useStartFree();
   const saveDetails = useUpdateWorkspaceSettings();
   const isPersonal = subscription.audience === 'personal';
-  const { detailsForm, savedDetails } = useDetailsForm(isPersonal);
+  const { detailsForm, savedDetails, markMissingDetails } = useDetailsForm(isPersonal);
   const [country, vatNumber] = detailsForm.watch(['country', 'vatNumber']);
   const { vat, loading: vatLoading } = useTypedVat(country, vatNumber);
 
@@ -421,12 +458,7 @@ function ChooseTrialScreen({
   const [seatLimitOpen, setSeatLimitOpen] = useState(false);
 
   const plan = options.find((option) => option.id === planId) ?? defaultTrialPlan(options);
-  const maxSeats = plan?.maxMembers || undefined;
-  const flat = plan?.flatPrice === true;
-  // A flat price has no seats to choose: one is billed, whoever is in the workspace.
-  const chosenSeats = seatsEdit ? seatsEdit.value : defaultTrialSeats(subscription.usedSeats, plan);
-  const seats = flat ? 1 : chosenSeats;
-  const seatsValid = typeof seats === 'number' && seats >= 1 && (!maxSeats || seats <= maxSeats);
+  const { flat, maxSeats, seats, seatsValid } = seatsToBill(plan, seatsEdit, subscription.usedSeats);
   const saving = annualSavingSummary(options);
   // A private person's order: the first payment waits until their right of withdrawal has ended.
   const order = subscription.consumer?.order ?? null;
@@ -460,27 +492,6 @@ function ChooseTrialScreen({
     setSeatsEdit((current) =>
       current && next?.maxMembers && current.value && current.value > next.maxMembers ? { value: next.maxMembers } : current,
     );
-  };
-
-  /** The server still missed billing details: mark those fields. */
-  const markMissingDetails = (err: unknown) => {
-    const missing = apiErrorDetails<{ missing?: string[] }>(err)?.missing ?? [];
-    const v = t.settings.generalSettings.validation;
-    const fields: Partial<Record<string, [keyof BillingDetails, string]>> = {
-      legalName: ['company', isPersonal ? ts.nameRequired : v.companyNameRequired],
-      addressLine1: ['addressLine1', v.addressRequired],
-      postalCode: ['postalCode', v.postalCodeRequired],
-      city: ['city', v.cityRequired],
-      country: ['country', v.countryRequired],
-    };
-    let first = true;
-    for (const key of missing) {
-      const field = fields[key];
-      if (!field) continue;
-      detailsForm.setError(field[0], { message: field[1] }, { shouldFocus: first });
-      first = false;
-    }
-    toast.error(t.settings.billing.mollie.billingDetailsRequired);
   };
 
   const submit = detailsForm.handleSubmit(async (details) => {
