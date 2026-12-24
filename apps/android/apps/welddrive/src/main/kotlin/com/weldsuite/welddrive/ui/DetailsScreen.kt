@@ -94,7 +94,7 @@ private fun DetailsContent(drive: Drive, details: ItemDetails) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         DetailRow(stringResource(R.string.welddrive_details_type), kindLabel(item))
         if (file != null && DriveLogic.webPath(file) == null) {
-            file.size?.let { DetailRow(stringResource(R.string.welddrive_details_size), DriveLogic.formatSize(it)) }
+            file.size?.takeIf { DriveLogic.webPath(file) == null }?.let { DetailRow(stringResource(R.string.welddrive_details_size), DriveLogic.formatSize(it)) }
         }
         val myDrive = stringResource(R.string.welddrive_browser_my_drive)
         DetailRow(stringResource(R.string.welddrive_details_location), (listOf(myDrive) + details.location).joinToString(" / "))

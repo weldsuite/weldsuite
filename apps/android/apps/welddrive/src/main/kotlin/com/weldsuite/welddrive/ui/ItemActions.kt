@@ -231,7 +231,6 @@ private fun NameDialog(
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
     val invalid = if (DriveLogic.hasInvalidCharacters(text.text)) {
         stringResource(R.string.welddrive_rename_invalid_characters, DriveLogic.invalidCharactersLabel)
     } else {
@@ -250,6 +249,8 @@ private fun NameDialog(
     }
     DriveDialog(title, confirm, onDismiss = onClose, onConfirm = { submit() }, enabled = ready) {
         val message = invalid ?: problem
+        // In the dialog, whose content comes after the screen's: the field must be there.
+        LaunchedEffect(Unit) { focus.requestFocus() }
         OutlinedTextField(
             value = text,
             onValueChange = {
