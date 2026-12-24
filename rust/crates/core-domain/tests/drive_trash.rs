@@ -114,7 +114,7 @@ async fn a_file_trashed_with_its_folder_goes_when_its_term_is_over() {
             "workspaces/ws_dt/drive/young.pdf"
         ]
     );
-    assert!(public.keys().is_empty());
+    assert_eq!(public.keys(), Vec::<String>::new());
     assert_eq!(
         ids(
             &db,

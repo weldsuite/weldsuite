@@ -160,7 +160,7 @@ async fn the_purge_takes_what_is_over_and_nothing_else() {
     let counted = run(PurgeMode::Count).await.expect("counted");
     assert_eq!(files.keys(), before);
     assert_eq!(mail.keys().len(), 6);
-    assert!(told.lock().expect("told").is_empty());
+    assert_eq!(told.lock().expect("told").len(), 0);
     assert_eq!((counted.messages, counted.expired), (7, 5));
     // Four files, the logo only its own message shows, three raw copies and
     // the quarantined file: three bytes each.
