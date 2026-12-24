@@ -161,6 +161,36 @@ async function downloadSpreadsheet(sheetId: string, name: string): Promise<void>
   }
 }
 
+/** A file in WeldDrive itself: a large one through a signed link, any other through its own route. */
+async function downloadDriveFile(
+  file: Pick<UnifiedFile, 'id' | 'name' | 'url'> & Partial<Pick<UnifiedFile, 'fileSize'>>,
+): Promise<void> {
+  const t = getTranslations('welddrive');
+  try {
+    const isLarge = (file.fileSize ?? 0) > DIRECT_DOWNLOAD_FROM_BYTES;
+    const link = file.url && isLarge ? await directDownloadUrl(file.url, file.name) : null;
+    if (link) {
+      triggerAnchorDownload(link, file.name, false);
+      return;
+    }
+    const token = await getAuthToken();
+    const res = await fetch(apiUrl(`/api/files/${file.id}/content?download=1`), {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (res.status === 404) {
+      toast.error(t.toasts.noSavedContent);
+      return;
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blobUrl = URL.createObjectURL(await res.blob());
+    triggerAnchorDownload(blobUrl, file.name, false);
+    URL.revokeObjectURL(blobUrl);
+  } catch (err) {
+    console.error('[downloadFile] drive download failed', err);
+    toast.error(t.toasts.failedToDownloadFile);
+  }
+}
+
 /**
  * Download a UnifiedFile. Drive-source files (rows in the `files` table —
  * including WeldFlow documents/sheets stored as .docx/.xlsx in R2) stream
@@ -183,35 +213,7 @@ export async function downloadFile(
   if (sheetId) return downloadSpreadsheet(sheetId, file.name);
   const boardId = weldboardIdOf(file);
   if (boardId) return downloadBoard(boardId, file.name);
-  if (file.source === 'drive') {
-    try {
-      if (file.url && (file.fileSize ?? 0) > DIRECT_DOWNLOAD_FROM_BYTES) {
-        const link = await directDownloadUrl(file.url, file.name);
-        if (link) {
-          triggerAnchorDownload(link, file.name, false);
-          return;
-        }
-      }
-      const token = await getAuthToken();
-      const res = await fetch(apiUrl(`/api/files/${file.id}/content?download=1`), {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (res.status === 404) {
-        toast.error(t.toasts.noSavedContent);
-        return;
-      }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const blob = await res.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      triggerAnchorDownload(blobUrl, file.name, false);
-      URL.revokeObjectURL(blobUrl);
-      return;
-    } catch (err) {
-      console.error('[downloadFile] drive download failed', err);
-      toast.error(t.toasts.failedToDownloadFile);
-      return;
-    }
-  }
+  if (file.source === 'drive') return downloadDriveFile(file);
 
   // Non-drive sources have a direct URL on the file row.
   if (!file.url) {
