@@ -33,8 +33,8 @@ import {
 import { defineTemplate } from '../../define';
 import { emailStrings, fill } from '../../i18n';
 
-/** The company that sells the plans to private people. */
-const SELLER = 'WeldReach B.V.';
+/** The company that sells the plans to private people, with its postal address. */
+const SELLER = 'WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL';
 
 export type BillingOrderKind = 'trialStarted' | 'subscribed' | 'withdrawn' | 'stopped' | 'renewal';
 

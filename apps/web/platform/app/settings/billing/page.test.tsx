@@ -356,7 +356,8 @@ describe("a private person's plan", () => {
       ...fixtures.subscription,
       planName: 'Family',
       provider: 'mollie',
-      stripeSubscriptionId: 'sub_1',
+      // What the server sends: Mollie has no Stripe subscription.
+      stripeSubscriptionId: null,
       pricePerCycle: 1000,
       consumer: { order, withdraw: null, endNow: null, ...consumer },
       ...more,

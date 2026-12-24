@@ -413,8 +413,100 @@ function describePlanStatus(
   return subscription?.status ? subscriptionStatusLabel(subscription.status, ts) : ts.accessDeniedPlans;
 }
 
+/**
+ * The ways to end the plan: cancel it for the period end (or keep it after all),
+ * and what only private people have, stopping a yearly plan today and their
+ * right of withdrawal.
+ */
+function EndPlan({ subscription }: Readonly<{ subscription: BillingSubscriptionResponse }>) {
+  const { t, format } = useI18n();
+  const ts = t.settings.billing;
+  const cancelMutation = useCancelSubscription();
+  const reactivateMutation = useReactivateSubscription();
+  // A private person's yearly plan past its first year can also stop today, with money back.
+  const endNow = subscription.consumer?.endNow ?? null;
+  const withdraw = subscription.consumer?.withdraw ?? null;
+  const [stopDialogOpen, setStopDialogOpen] = useState(false);
+  // Private people pay through Mollie, which has no Stripe subscription to go by.
+  const canCancel = subscription.consumer ? hasRunningPlan(subscription) : hasPaidSubscription(subscription);
+
+  const cancelSubscription = async () => {
+    try {
+      const result = await cancelMutation.mutateAsync();
+      if (result.success) {
+        toast.success(ts.messages.cancelSuccess);
+      } else {
+        toast.error(ts.messages.cancelFailed);
+      }
+    } catch {
+      toast.error(ts.messages.cancelFailed);
+    }
+  };
+
+  const handleCancelSubscription = async () => {
+    if (endNow) {
+      setStopDialogOpen(true);
+      return;
+    }
+    if (!confirm(ts.cancelConfirm)) return;
+    await cancelSubscription();
+  };
+
+  const handleReactivateSubscription = async () => {
+    try {
+      const result = await reactivateMutation.mutateAsync();
+      if (result.success) {
+        toast.success(ts.messages.reactivateSuccess);
+      } else {
+        toast.error(ts.messages.reactivateFailed);
+      }
+    } catch {
+      toast.error(ts.messages.reactivateFailed);
+    }
+  };
+
+  return (
+    <>
+      {canCancel && (
+        <div className="flex flex-wrap gap-2">
+          {subscription.cancelAtPeriodEnd ? (
+            <>
+              <Button variant="outline" onClick={handleReactivateSubscription}>
+                {ts.reactivateSubscription}
+              </Button>
+              {endNow && (
+                <Button variant="outline" onClick={() => setStopDialogOpen(true)}>
+                  {format(ts.consumer.stopNowButton, { amount: formatPlanPrice(endNow.refund, endNow.currency) })}
+                </Button>
+              )}
+            </>
+          ) : (
+            <Button variant="outline" onClick={handleCancelSubscription}>
+              {ts.cancelSubscription}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {endNow && (
+        <StopYearlyPlanDialog
+          open={stopDialogOpen}
+          onOpenChange={setStopDialogOpen}
+          planName={subscription.planName}
+          periodEnd={subscription.currentPeriodEnd}
+          endNow={endNow}
+          onStopLater={subscription.cancelAtPeriodEnd ? undefined : cancelSubscription}
+        />
+      )}
+
+      {/* The right of withdrawal, while it runs: its own button, apart from cancelling. */}
+      {withdraw && <WithdrawFromContract planName={subscription.planName} withdraw={withdraw} />}
+    </>
+  );
+}
+
 function DirectBillingSettings() {
-  const { t, format, language } = useI18n();
+  const { t, language } = useI18n();
   const st = useTranslations();
   const ts = t.settings.billing;
   const router = useRouter();
@@ -430,8 +522,6 @@ function DirectBillingSettings() {
   const { data: phoneSubData } = usePhoneSubscription();
   const { data: settingsData } = useWorkspaceSettings();
   const { data: creditsBalanceData } = useCreditsBalance();
-  const cancelMutation = useCancelSubscription();
-  const reactivateMutation = useReactivateSubscription();
   const buyCreditsMutation = useBuyCredits();
   const onInvoiceLinkClick = useInvoiceLinkClick();
 
@@ -517,45 +607,6 @@ function DirectBillingSettings() {
         return;
       }
       toast.error(ts.creditsWallet.purchaseFailed);
-    }
-  };
-
-  // A private person's yearly plan past its first year can also stop today, with money back.
-  const endNow = subscription?.consumer?.endNow ?? null;
-  const [stopDialogOpen, setStopDialogOpen] = useState(false);
-
-  const handleCancelSubscription = async () => {
-    if (endNow) {
-      setStopDialogOpen(true);
-      return;
-    }
-    if (!confirm(ts.cancelConfirm)) return;
-    await cancelSubscription();
-  };
-
-  const cancelSubscription = async () => {
-    try {
-      const result = await cancelMutation.mutateAsync();
-      if (result.success) {
-        toast.success(ts.messages.cancelSuccess);
-      } else {
-        toast.error(ts.messages.cancelFailed);
-      }
-    } catch {
-      toast.error(ts.messages.cancelFailed);
-    }
-  };
-
-  const handleReactivateSubscription = async () => {
-    try {
-      const result = await reactivateMutation.mutateAsync();
-      if (result.success) {
-        toast.success(ts.messages.reactivateSuccess);
-      } else {
-        toast.error(ts.messages.reactivateFailed);
-      }
-    } catch {
-      toast.error(ts.messages.reactivateFailed);
     }
   };
 
@@ -874,43 +925,7 @@ function DirectBillingSettings() {
         </div>
       </div>
 
-      {/* Cancel / Reactivate Subscription — only a paid Stripe subscription has anything to cancel. */}
-      {canManageBilling && subscription && hasPaidSubscription(subscription) && (
-        <div className="flex flex-wrap gap-2">
-          {subscription.cancelAtPeriodEnd ? (
-            <>
-              <Button variant="outline" onClick={handleReactivateSubscription}>
-                {ts.reactivateSubscription}
-              </Button>
-              {endNow && (
-                <Button variant="outline" onClick={() => setStopDialogOpen(true)}>
-                  {format(ts.consumer.stopNowButton, { amount: formatPlanPrice(endNow.refund, endNow.currency) })}
-                </Button>
-              )}
-            </>
-          ) : (
-            <Button variant="outline" onClick={handleCancelSubscription}>
-              {ts.cancelSubscription}
-            </Button>
-          )}
-        </div>
-      )}
-
-      {canManageBilling && endNow && subscription && (
-        <StopYearlyPlanDialog
-          open={stopDialogOpen}
-          onOpenChange={setStopDialogOpen}
-          planName={subscription.planName}
-          periodEnd={subscription.currentPeriodEnd}
-          endNow={endNow}
-          onStopLater={subscription.cancelAtPeriodEnd ? undefined : cancelSubscription}
-        />
-      )}
-
-      {/* A private person's right of withdrawal, while it runs: its own button, apart from cancelling. */}
-      {canManageBilling && subscription?.consumer?.withdraw && (
-        <WithdrawFromContract planName={subscription.planName} withdraw={subscription.consumer.withdraw} />
-      )}
+      {canManageBilling && subscription && <EndPlan subscription={subscription} />}
 
       {/* Update Billing Details Dialog — edits its own copy of the saved details. */}
       <BillingDetailsDialog

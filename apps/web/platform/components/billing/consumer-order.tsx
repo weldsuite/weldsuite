@@ -14,6 +14,10 @@ import type { BillingConsumerOrder } from '@/lib/api/domains/billing';
 
 export type OrderCycle = 'monthly' | 'yearly';
 
+export function orderCycleOf(yearly: boolean): OrderCycle {
+  return yearly ? 'yearly' : 'monthly';
+}
+
 /** When the first payment is: at once at a checkout, or when the trial ends. */
 type FirstPayment = 'now' | 'after-trial';
 
@@ -28,6 +32,13 @@ export function useOrderButtonText() {
       date: formatDayMonth(order.trialEndsAt),
     });
   };
+}
+
+/** The text of a checkout's button: `fallback`, unless a private person orders there. */
+export function useCheckoutButtonText() {
+  const orderButtonText = useOrderButtonText();
+  return (order: BillingConsumerOrder | null, cycle: OrderCycle, amount: string, fallback: string): string =>
+    order ? orderButtonText(order, cycle, amount, 'now') : fallback;
 }
 
 /** The terms of the order, above its button. */

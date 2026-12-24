@@ -331,28 +331,39 @@ function StartFree({
   );
 }
 
-function ChooseTrialScreen({
-  subscription,
-  trialDays,
-  headingRef,
-}: Readonly<{
-  subscription: BillingSubscriptionResponse;
-  trialDays: number;
-  headingRef: RefObject<HTMLHeadingElement | null>;
-}>) {
-  const { t, format } = useI18n();
-  const ts = t.settings.billing.trialGate;
-  const { data: plansData, isLoading: plansLoading, isError: plansError } = useBillingPlans(true);
-  const startTrial = useStartTrial();
+/** Starts the free plan of private people, from its button below the trial. */
+function useStartFree() {
+  const { t } = useI18n();
+  const failed = t.settings.billing.trialGate.startFreeFailed;
   const startFree = useStartFreePlan();
-  const saveDetails = useUpdateWorkspaceSettings();
+  const [error, setError] = useState<string | null>(null);
+  const start = async () => {
+    setError(null);
+    try {
+      await startFree.mutateAsync();
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : failed);
+    }
+  };
+  // Stays true once it worked, until the subscription read again takes this screen away.
+  return { start, starting: startFree.isPending || startFree.isSuccess, error };
+}
+
+/** Whom the invoice is for, until someone fills it in: a private person themselves, else the workspace. */
+function useBilledTo(isPersonal: boolean): { name: string; email: string } {
   const workspaceName = useOrganization().organization?.name ?? '';
   const { user } = useUser();
-  const userEmail = user?.primaryEmailAddress?.emailAddress ?? '';
-  // A private person's invoice is in their own name, whatever the workspace is called.
-  const isPersonal = subscription.audience === 'personal';
   const ownName = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
-  const billedName = (isPersonal && ownName) || workspaceName;
+  return {
+    name: (isPersonal && ownName) || workspaceName,
+    email: user?.primaryEmailAddress?.emailAddress ?? '',
+  };
+}
+
+/** The billing details form, filled from what is saved or known already. */
+function useDetailsForm(isPersonal: boolean) {
+  const { t, format } = useI18n();
+  const { name: billedName, email: userEmail } = useBilledTo(isPersonal);
   const { data: settingsData } = useWorkspaceSettings();
   // Keyed on the values, not the settings object: an equal copy must not reset the form below.
   const savedKey = JSON.stringify(
@@ -376,12 +387,31 @@ function ChooseTrialScreen({
   useEffect(() => {
     if (!detailsForm.formState.isDirty) detailsForm.reset(startingDetails);
   }, [startingDetails, detailsForm]);
+  return { detailsForm, savedDetails };
+}
+
+function ChooseTrialScreen({
+  subscription,
+  trialDays,
+  headingRef,
+}: Readonly<{
+  subscription: BillingSubscriptionResponse;
+  trialDays: number;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+}>) {
+  const { t, format } = useI18n();
+  const ts = t.settings.billing.trialGate;
+  const { data: plansData, isLoading: plansLoading, isError: plansError } = useBillingPlans(true);
+  const startTrial = useStartTrial();
+  const free = useStartFree();
+  const saveDetails = useUpdateWorkspaceSettings();
+  const isPersonal = subscription.audience === 'personal';
+  const { detailsForm, savedDetails } = useDetailsForm(isPersonal);
   const [country, vatNumber] = detailsForm.watch(['country', 'vatNumber']);
   const { vat, loading: vatLoading } = useTypedVat(country, vatNumber);
 
   const options = useMemo(() => trialPlanOptions(plansData?.plans), [plansData]);
   const freeOffered = canStartFree(subscription, plansData?.plans);
-  const [freeError, setFreeError] = useState<string | null>(null);
   const [planId, setPlanId] = useState<string | null>(null);
   const [cycle, setCycle] = useState<TrialCycle>('monthly');
   // Until the person edits the seats they follow the plan: the members so far, within its maximum.
@@ -487,17 +517,6 @@ function ChooseTrialScreen({
     }
   });
 
-  const handleStartFree = async () => {
-    setFreeError(null);
-    try {
-      await startFree.mutateAsync();
-    } catch (err) {
-      setFreeError(err instanceof Error && err.message ? err.message : ts.startFreeFailed);
-    }
-  };
-
-  // Stays true once it worked, until the subscription read again takes this screen away.
-  const startingFree = startFree.isPending || startFree.isSuccess;
   const redirecting = saveDetails.isPending || startTrial.isPending || startTrial.isSuccess;
 
   return (
@@ -617,7 +636,7 @@ function ChooseTrialScreen({
                       <ConsumerOrderTerms order={order} cycle={cycle} amount={chargeAmount} firstPayment="after-trial" />
                     )}
                     {/* A private person's button says that ordering means paying; long, so it may wrap. */}
-                    <Button type="submit" size="lg" className="h-auto min-h-10 w-full whitespace-normal" disabled={!seatsValid || redirecting || startingFree}>
+                    <Button type="submit" size="lg" className="h-auto min-h-10 w-full whitespace-normal" disabled={!seatsValid || redirecting || free.starting}>
                       {redirecting ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
@@ -633,10 +652,10 @@ function ChooseTrialScreen({
                     </Button>
                     {freeOffered && (
                       <StartFree
-                        disabled={redirecting || startingFree}
-                        starting={startingFree}
-                        error={freeError}
-                        onStart={() => void handleStartFree()}
+                        disabled={redirecting || free.starting}
+                        starting={free.starting}
+                        error={free.error}
+                        onStart={() => void free.start()}
                       />
                     )}
                     <DeletionNote subscription={subscription} freeOffered={freeOffered} />
