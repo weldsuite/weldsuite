@@ -89,6 +89,8 @@ async fn caller_for(scope: &AgentScope<'_>) -> Result<Caller, String> {
         collab: None,
         // Agent tools return no avatars, so no account pictures to look up.
         master: None,
+        // The due index isn't written without `master`; no tool deletes a sheet.
+        workspace_id: String::new(),
     })
 }
 

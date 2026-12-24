@@ -665,7 +665,7 @@ async fn cancel(
         )
         .await?;
         weldsuite_mail_domain::purge::mark_mail_purge_due(
-            caller.master(&state).as_ref(),
+            caller.bindings.master(&state).as_ref(),
             &caller.workspace_id,
             time::OffsetDateTime::now_utc(),
         )

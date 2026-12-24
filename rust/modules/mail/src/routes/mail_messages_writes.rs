@@ -121,7 +121,12 @@ pub(super) async fn update(
             || patch.is_spam == Some(true)
             || labels.iter().flatten().any(|label| starts_term(label))
         {
-            mark_mail_purge_due(caller.master(&state).as_ref(), &caller.workspace_id, now).await;
+            mark_mail_purge_due(
+                caller.bindings.master(&state).as_ref(),
+                &caller.workspace_id,
+                now,
+            )
+            .await;
         }
         remember_not_spam(&state, &caller, &account, &senders).await;
         let after = live_messages_by_ids(&caller.db, &account, std::slice::from_ref(&id), false)
@@ -281,7 +286,7 @@ pub(super) async fn bulk(
         }
         if ["trash", "delete"].contains(&action.as_str()) {
             let now = OffsetDateTime::now_utc();
-            mark_mail_purge_due(caller.master(&state).as_ref(), &caller.workspace_id, now).await;
+            mark_mail_purge_due(caller.bindings.master(&state).as_ref(), &caller.workspace_id, now).await;
         }
         let anchor = &ids[0];
         let anchor_account = located
@@ -321,7 +326,12 @@ pub(super) async fn remove(
         if !soft_delete_message(&caller.db, &id, now).await? {
             return Err(MailError::not_found("Message", Some(&id)));
         }
-        mark_mail_purge_due(caller.master(&state).as_ref(), &caller.workspace_id, now).await;
+        mark_mail_purge_due(
+            caller.bindings.master(&state).as_ref(),
+            &caller.workspace_id,
+            now,
+        )
+        .await;
         let subject = before
             .as_ref()
             .map_or(Value::Null, |row| row["subject"].clone());
@@ -378,7 +388,12 @@ async fn change_labels(
             return Err(MailError::not_found("Message", Some(id)));
         };
         if add && labels.iter().any(|label| starts_term(label)) {
-            mark_mail_purge_due(caller.master(state).as_ref(), &caller.workspace_id, now).await;
+            mark_mail_purge_due(
+                caller.bindings.master(state).as_ref(),
+                &caller.workspace_id,
+                now,
+            )
+            .await;
         }
         remember_not_spam(state, caller, &account, &senders).await;
         caller.publish(

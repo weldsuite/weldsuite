@@ -310,7 +310,7 @@ async fn bulk_label(
             affected += live.len();
         }
         if add && starts_term(&label) {
-            mark_mail_purge_due(caller.master(state).as_ref(), &caller.workspace_id, now).await;
+            mark_mail_purge_due(caller.bindings.master(state).as_ref(), &caller.workspace_id, now).await;
         }
         let anchor = &ids[0];
         let anchor_account = located
@@ -399,7 +399,7 @@ async fn apply_to_thread(
         )
         .await?;
         if action == "add" && starts_term(&label) {
-            mark_mail_purge_due(caller.master(&state).as_ref(), &caller.workspace_id, now).await;
+            mark_mail_purge_due(caller.bindings.master(&state).as_ref(), &caller.workspace_id, now).await;
         }
         remember_not_spam(&state, &caller, &account, &senders).await;
         caller.publish(

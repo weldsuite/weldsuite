@@ -1220,7 +1220,7 @@ async fn update_account(
         }
         write_update(&caller, &id, &data).await?;
         if data.flag("keepTrash") == Some(false)
-            && let Some(master) = caller.master(&state)
+            && let Some(master) = caller.bindings.master(&state)
         {
             // What is older than the term goes with the next sweep.
             weldsuite_db::due_index::mark_due(

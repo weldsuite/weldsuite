@@ -206,7 +206,12 @@ fn publish_id_only(
 /// Mail went to Trash or Spam, or was deleted: the purge looks at the
 /// workspace when its term is over.
 pub(super) async fn purge_later(state: &ExternalApiState, mail: &MailCaller, now: OffsetDateTime) {
-    mark_mail_purge_due(mail.master(state).as_ref(), &mail.caller.workspace_id, now).await;
+    mark_mail_purge_due(
+        mail.bindings.master(state).as_ref(),
+        &mail.caller.session.workspace_id,
+        now,
+    )
+    .await;
 }
 
 /// `POST /bulk`: every id must be a live message in a mailbox the caller
