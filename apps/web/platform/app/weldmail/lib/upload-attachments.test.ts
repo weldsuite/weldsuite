@@ -90,5 +90,6 @@ describe('uploadMailAttachments', () => {
     expect(await failure(new ApiError('The storage is full', 402, full))).toBe('The storage is full');
     expect(await failure(new ApiError('No credits', 402, { error: { code: 'OTHER' } }))).toBe('Failed to upload broken.pdf');
     expect(await failure(new Error('nope'))).toBe('Failed to upload broken.pdf');
+    expect(mailUploadFailureText(new Error('nope'), 'Failed to upload {filename}')).toBe('Failed to upload file');
   });
 });
