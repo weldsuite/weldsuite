@@ -216,6 +216,17 @@ export const common = {
       loadMore: 'Meer laden',
     },
     inviteMember: {
+      guardian: {
+        ageLabel: 'Leeftijd van {name}',
+        ageUnnamed: 'Leeftijd',
+        adult: '16 jaar of ouder',
+        child: 'Jonger dan 16',
+        consent: 'Ik ben de ouder of voogd van {name} en vind het goed dat mijn kind WeldSuite gebruikt in mijn werkruimte.',
+        unnamed: 'dit kind',
+        note: 'We mailen je een kopie van deze toestemming. Wat je kind privé houdt, blijft privé, ook voor jou. Wil je de toestemming intrekken, verwijder je kind dan uit de werkruimte.',
+        ageMissing: 'Geef van iedereen die je uitnodigt aan of die 16 jaar of ouder is.',
+        consentMissing: 'Alleen een ouder of voogd kan iemand jonger dan 16 uitnodigen. Vink het vakje aan om toestemming te geven.',
+      },
       inviteMembers: 'Leden uitnodigen',
       title: 'Teamleden uitnodigen',
       memberLimitReached: 'Ledenlimiet bereikt',

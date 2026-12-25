@@ -27,7 +27,8 @@ use weldsuite_schema::tenant::workspace_api_keys;
 
 use super::api_keys::{
     CreateKey, GeneratedKey, created_key, expires_at, generate_api_key, key_json, org_of,
-    read_create, read_update, register_api_key, safe_key, scopes_json, unregister_api_key,
+    read_create, read_update, register_api_key, require_api_keys_in_plan,
+    require_wider_scopes_in_plan, safe_key, scopes_json, unregister_api_key,
 };
 use crate::{Caller, CorePlatformState, PlatformError, answer, validate};
 
@@ -151,6 +152,8 @@ async fn create(
         async {
             let data = validate(&headers, &body, read_create)?;
             let org = org_of(&caller)?;
+            let master = caller.master(&state);
+            require_api_keys_in_plan(&master, &caller.workspace_id, CREATE_FAILED).await?;
             step_up.require(StepUp::Recent)?;
             let minted = generate_api_key()
                 .ok_or_else(|| PlatformError::internal(CREATE_FAILED, "no random"))?;
@@ -158,7 +161,7 @@ async fn create(
             insert_key(&caller, &id, &data, &minted)
                 .await
                 .map_err(|e| PlatformError::internal(CREATE_FAILED, e))?;
-            register_api_key(&caller.master(&state), &org, &minted.hash, "workspace", &id).await;
+            register_api_key(&master, &org, &minted.hash, "workspace", &id).await;
             Ok(created_key(&id, &data, &minted))
         }
         .await,
@@ -167,6 +170,7 @@ async fn create(
 
 /// `PUT /:id`: rename or re-scope (PUT, as the settings UI calls it).
 async fn update(
+    State(state): State<CorePlatformState>,
     caller: Caller,
     step_up: StepUpGuard,
     Path(id): Path<String>,
@@ -178,9 +182,17 @@ async fn update(
             let data = validate(&headers, &body, read_update)?;
             org_of(&caller)?;
             let failed = |e: DbErr| PlatformError::internal(UPDATE_FAILED, e);
-            if live_key(&caller, &id).await.map_err(failed)?.is_none() {
+            let Some(key) = live_key(&caller, &id).await.map_err(failed)? else {
                 return Err(ApiError::not_found(RESOURCE, Some(&id)).into());
-            }
+            };
+            require_wider_scopes_in_plan(
+                &caller.master(&state),
+                &caller.workspace_id,
+                &key,
+                data.scopes.as_deref(),
+                UPDATE_FAILED,
+            )
+            .await?;
             step_up.require(StepUp::Recent)?;
             let db = orm(&caller.db);
             let mut update = workspace_api_keys::Entity::update_many().col_expr(

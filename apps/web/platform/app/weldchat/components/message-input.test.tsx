@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { toast } from 'sonner';
+import { ApiError } from '@weldsuite/api-client/client';
 
 const mocks = vi.hoisted(() => ({
   send: vi.fn(),
@@ -539,6 +540,21 @@ describe('MessageInput: images pasted into the text', () => {
     expect(editor.querySelector('.inline-image')).toBeNull();
     fireEvent.keyDown(editor, { key: 'Enter' });
     expect(mocks.send.mock.calls[0][0]).toMatchObject({ content: 'look', attachments: undefined });
+  });
+
+  it('says that the storage is full when that is why an upload failed', async () => {
+    const toastError = vi.spyOn(toast, 'error');
+    mocks.upload.mockRejectedValue(new ApiError('The storage is full', 402, { error: { code: 'STORAGE_FULL', message: 'The storage is full' } }));
+    const { container } = render(<MessageInput channelId="ch_1" />);
+    const editor = editorOf(container);
+    type(editor, 'look');
+    pasteImage(editor);
+    await act(async () => {});
+    expect(editor.querySelector('.inline-image')).toBeNull();
+    fireEvent.keyDown(editor, { key: 'Enter' });
+    expect(mocks.send.mock.calls[0][0]).toMatchObject({ content: 'look', attachments: undefined });
+    expect(toastError).toHaveBeenCalledWith('The storage is full');
+    toastError.mockRestore();
   });
 
   it('an image deleted from the text is not sent', async () => {

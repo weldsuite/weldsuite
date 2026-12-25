@@ -35,6 +35,10 @@ pub struct Model {
     pub mime_type: String,
     #[serde(rename = "fileSize")]
     pub file_size: i32,
+    /// The exact size of a file over 2 GiB, where `file_size` stops
+    /// (`i32::MAX`). Empty on any other row, whose `file_size` is exact.
+    #[serde(rename = "sizeBytes")]
+    pub size_bytes: Option<i64>,
     #[sea_orm(column_type = "String(StringLen::N(50))")]
     #[serde(rename = "fileType")]
     pub file_type: String,

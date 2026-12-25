@@ -6,19 +6,21 @@
 //!
 //! - [`storage_router`], behind the session and tenant database like every
 //!   `/api` route: `POST /generate-upload-url`, `POST /confirm-upload`,
-//!   `POST|DELETE /access`, `POST /sign`, `POST /migrate-private`.
+//!   `GET /usage`, `POST|DELETE /access`, `POST /sign`, `POST /migrate-private`.
 //! - [`storage_public_router`], before any authentication, at its full
 //!   paths: `PUT /api/storage/upload/:token` (the token is the credential),
+//!   the pieces, status and cancelling of a resumable upload ([`resumable`]),
 //!   `GET /api/storage/private/*` (a files cookie, a session token or a
 //!   signed URL for the key's workspace) and the local-dev-only
 //!   `GET /api/storage/public/*`.
 //!
 //! Upload tokens live in the cache port (`WORKSPACE_CACHE` in TypeScript),
-//! ten minutes, as the same JSON. Uploads go to the private bucket unless
+//! ten minutes (a resumable one seven days), as the same JSON. Uploads go to the private bucket unless
 //! they are public (avatars and logos always are).
 
 mod links_layer;
 mod migrate;
+mod resumable;
 mod signing;
 mod upload;
 
@@ -31,8 +33,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
 use http::header::{
     ACCEPT_RANGES, AUTHORIZATION, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_LENGTH,
-    CONTENT_RANGE, CONTENT_SECURITY_POLICY, CONTENT_TYPE, COOKIE, ETAG, RANGE, SET_COOKIE,
-    X_CONTENT_TYPE_OPTIONS,
+    CONTENT_SECURITY_POLICY, CONTENT_TYPE, COOKIE, ETAG, SET_COOKIE, X_CONTENT_TYPE_OPTIONS,
 };
 use http::request::Parts;
 use http::{HeaderMap, HeaderValue, StatusCode};
@@ -41,16 +42,19 @@ use sea_orm::{ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter};
 use serde_json::{Map, Value, json};
 use weldsuite_auth::SessionVerifier;
 use weldsuite_catalogs::entity_events::FILE_UPDATED;
+use weldsuite_catalogs::permission_keys::FILES_READ;
+use weldsuite_core_domain::storage_quota::{self, NewUpload};
 use weldsuite_kit::validation::{Number, Presence, Text};
-use weldsuite_kit::{ApiError, RequestEnv, generate_id};
+use weldsuite_kit::{ApiError, RequestEnv, generate_id, object_response, requested_range};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_ports::{
-    ByteRange, CacheExt, DynCache, DynFileStore, DynJobs, FileStores, KeyAccess, ObjectInfo,
-    PutOptions, RequestCache, SplitStore, StorageBuckets, key_access,
+    CacheExt, DynCache, DynFileStore, DynJobs, FileStores, KeyAccess, ObjectInfo, PutOptions,
+    RequestCache, SplitStore, StorageBuckets, key_access, open_requested,
 };
 use weldsuite_schema::master::workspaces;
 
 pub use links_layer::{FileLinkSigner, sign_file_links};
+pub use resumable::{UploadSweep, sweep_unfinished_uploads};
 
 use crate::files::resolve_stored_content;
 use crate::{
@@ -62,8 +66,8 @@ use signing::{
     sign_private_object_url, verify_files_cookie, verify_private_object_signature,
 };
 use upload::{
-    ALWAYS_PUBLIC_ENTITY_TYPES, MAX_UPLOAD_BYTES, PendingUpload, UPLOAD_TOKEN_PREFIX,
-    UPLOAD_TOKEN_TTL, build_upload_key, generate_upload_token, now_millis, read_upload_request,
+    MAX_UPLOAD_BYTES, PendingUpload, UPLOAD_RESERVED_FOR, UPLOAD_TOKEN_PREFIX, UPLOAD_TOKEN_TTL,
+    build_upload_key, generate_upload_token, is_always_public, now_millis, read_upload_request,
 };
 
 /// `PRIVATE_OBJECT_PATH`: where private objects are served.
@@ -117,6 +121,10 @@ where
     Router::new()
         .route("/generate-upload-url", post(generate_upload_url))
         .route("/confirm-upload", post(confirm_upload))
+        .route(
+            "/usage",
+            get(usage).route_layer(gate.require([FILES_READ.to_owned()])),
+        )
         .route("/access", post(grant_access).delete(revoke_access))
         .route("/sign", post(sign))
         .route(
@@ -136,7 +144,14 @@ where
     Router::new()
         .route(
             "/api/storage/upload/{token}",
-            put(upload_object).layer(DefaultBodyLimit::disable()),
+            put(upload_object)
+                .get(resumable::status)
+                .delete(resumable::cancel)
+                .layer(DefaultBodyLimit::disable()),
+        )
+        .route(
+            "/api/storage/upload/{token}/parts/{number}",
+            put(resumable::put_piece).layer(DefaultBodyLimit::disable()),
         )
         .route("/api/storage/private/", get(private_object))
         .route("/api/storage/private/{*key}", get(private_object))
@@ -286,13 +301,10 @@ async fn write_pending(
     cache: &Arc<dyn DynCache>,
     token: &str,
     pending: &PendingUpload,
+    ttl: std::time::Duration,
 ) -> Result<(), weldsuite_ports::PortError> {
     cache
-        .put_json(
-            &format!("{UPLOAD_TOKEN_PREFIX}{token}"),
-            pending,
-            Some(UPLOAD_TOKEN_TTL),
-        )
+        .put_json(&format!("{UPLOAD_TOKEN_PREFIX}{token}"), pending, Some(ttl))
         .await
 }
 
@@ -327,6 +339,24 @@ async fn generate_upload_url(
     };
     let token = generate_upload_token();
     let (file_key, create_only) = build_upload_key(&org_id, &input);
+    // The size is declared here and can't change, so this is where a full
+    // workspace is told, before a byte is sent.
+    let upload = NewUpload {
+        key: &file_key,
+        file_name: &input.file_name,
+        content_type: &input.content_type,
+        user_id: &user_id,
+        bytes: input.file_size,
+        valid_for: if input.resumable {
+            resumable::RESUMABLE_TTL
+        } else {
+            UPLOAD_RESERVED_FOR
+        },
+    };
+    let reservation = match caller.reserve_storage(&state, upload).await {
+        Ok(reservation) => reservation,
+        Err(full) => return full.error().into_response(),
+    };
     let pending = PendingUpload {
         file_key: file_key.clone(),
         content_type: input.content_type.clone(),
@@ -339,23 +369,45 @@ async fn generate_upload_url(
         create_only: Some(create_only),
         uploaded: Some(false),
         uploaded_at: None,
+        multipart: None,
+        reservation: reservation.clone(),
     };
-    if let Err(error) = write_pending(&cache, &token, &pending).await {
-        tracing::error!(%error, "storage: generate-upload-url failed");
-        return ApiError::internal()
-            .with_message("Failed to generate upload URL")
-            .into_response();
+    let mut answer = json!({
+        "success": true,
+        "uploadUrl": format!("{}/api/storage/upload/{token}", caller.origin),
+        "uploadToken": token,
+        "fileKey": file_key,
+        "bucket": bucket,
+    });
+    let begun = if input.resumable {
+        match overrides.bucket(&state, bucket) {
+            Some(store) => resumable::begin(&*store, &cache, &token, pending).await,
+            None => Err(weldsuite_ports::PortError::backend(
+                "storage is not configured",
+            )),
+        }
+    } else {
+        write_pending(&cache, &token, &pending, UPLOAD_TOKEN_TTL)
+            .await
+            .map(|()| None)
+    };
+    match begun {
+        Ok(Some((chunk_size, expires_at))) => {
+            answer["chunkSize"] = json!(chunk_size);
+            answer["expiresAt"] = json!(expires_at);
+        }
+        Ok(None) => {}
+        Err(error) => {
+            tracing::error!(%error, "storage: generate-upload-url failed");
+            if let Some(reservation) = &reservation {
+                storage_quota::release(Some(&cache), reservation).await;
+            }
+            return ApiError::internal()
+                .with_message("Failed to generate upload URL")
+                .into_response();
+        }
     }
-    json_response(
-        StatusCode::OK,
-        json!({
-            "success": true,
-            "uploadUrl": format!("{}/api/storage/upload/{token}", caller.origin),
-            "uploadToken": token,
-            "fileKey": file_key,
-            "bucket": bucket,
-        }),
-    )
+    json_response(StatusCode::OK, answer)
 }
 
 /// `chooseUploadBucket`: public uploads (and avatars, logos) to the public
@@ -366,10 +418,7 @@ fn choose_upload_bucket(
     state: &CoreFilesState,
     input: &upload::UploadRequest,
 ) -> Option<&'static str> {
-    let always_public = input
-        .entity_type
-        .as_deref()
-        .is_some_and(|kind| ALWAYS_PUBLIC_ENTITY_TYPES.contains(&kind));
+    let always_public = input.entity_type.as_deref().is_some_and(is_always_public);
     if input.is_public || always_public {
         return Some("public");
     }
@@ -381,6 +430,25 @@ fn choose_upload_bucket(
     }
     tracing::warn!("storage: no private bucket; a private upload goes to the public bucket");
     Some("public")
+}
+
+// ── GET /usage ─────────────────────────────────────────────────────────────
+
+/// What the workspace uses of its storage, mail and files together, and what
+/// its plan gives it (`limitBytes` null: no limit).
+async fn usage(State(state): State<CoreFilesState>, caller: Caller) -> Response {
+    let Some(master) = caller.master(&state) else {
+        tracing::error!("storage: no master database to read the plan from");
+        return ApiError::internal().into_response();
+    };
+    let cache = caller.cache(&state);
+    match storage_quota::storage_usage(caller.storage_context(&master, cache.as_ref())).await {
+        Ok(usage) => weldsuite_kit::Data(usage.json()).into_response(),
+        Err(error) => {
+            tracing::error!(%error, "storage: adding up the used storage failed");
+            ApiError::internal().into_response()
+        }
+    }
 }
 
 // ── PUT /api/storage/upload/:token ─────────────────────────────────────────
@@ -455,6 +523,10 @@ async fn upload_object(
         Ok(None) => return plain_error(StatusCode::BAD_REQUEST, "Invalid or expired upload token"),
         Err(response) => return *response,
     };
+    // This one goes up in pieces, which `/parts/:number` takes.
+    if pending.multipart.is_some() {
+        return plain_error(StatusCode::BAD_REQUEST, "Upload this file in parts");
+    }
     // One token, one write. The cache flag is the fast path; keys with a
     // random segment are also written create-only, which is atomic.
     if pending.uploaded == Some(true) {
@@ -513,7 +585,7 @@ async fn upload_object(
         uploaded_at: Some(now_millis()),
         ..pending
     };
-    if let Err(error) = write_pending(&cache, &token, &done).await {
+    if let Err(error) = write_pending(&cache, &token, &done, UPLOAD_TOKEN_TTL).await {
         tracing::error!(%error, "storage: upload failed");
         return plain_error(StatusCode::INTERNAL_SERVER_ERROR, "Upload failed");
     }
@@ -575,29 +647,41 @@ async fn confirm_upload(
     if requested_key != file_key {
         return ApiError::bad_request("File key does not match the upload token").into_response();
     }
-    if let Err(error) = cache
-        .delete_boxed(&format!("{UPLOAD_TOKEN_PREFIX}{token}"))
-        .await
-    {
-        tracing::error!(%error, "storage: deleting an upload token failed");
-        return ApiError::internal().into_response();
-    }
     let bucket_name = pending.bucket();
     let Some(bucket) = overrides.bucket(&state, bucket_name) else {
         return ApiError::internal()
             .with_message("Storage is not configured")
             .into_response();
     };
-    let head = match bucket.head_boxed(&file_key).await {
-        Ok(Some(head)) => head,
-        Ok(None) => return unsuccessful(StatusCode::BAD_REQUEST, "File not found in storage"),
-        Err(error) => {
-            tracing::error!(%error, "storage: confirm-upload failed");
-            return unsuccessful(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "Failed to confirm upload",
-            );
+    if let Some(pieces) = &pending.multipart {
+        // The token stays for a few minutes: putting a large file together
+        // takes a while, and an answer that got lost is asked for again.
+        match resumable::finish(&*bucket, &cache, &token, &pending, pieces).await {
+            Ok(resumable::Finish::Stored) => {}
+            Ok(resumable::Finish::Incomplete) => {
+                return unsuccessful(StatusCode::CONFLICT, "The upload is not complete");
+            }
+            Ok(resumable::Finish::Gone) => {
+                return unsuccessful(StatusCode::BAD_REQUEST, "Invalid or expired upload token");
+            }
+            Err(error) => {
+                tracing::error!(%error, "storage: putting an upload together failed");
+                return unsuccessful(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Failed to confirm upload",
+                );
+            }
         }
+    } else if let Err(error) = cache
+        .delete_boxed(&format!("{UPLOAD_TOKEN_PREFIX}{token}"))
+        .await
+    {
+        tracing::error!(%error, "storage: deleting an upload token failed");
+        return ApiError::internal().into_response();
+    }
+    let file_size = match arrived(&*bucket, &caller, &pending).await {
+        Ok(size) => size,
+        Err(response) => return *response,
     };
     let url = if bucket_name == "private" {
         private_object_url(&caller.origin, &file_key)
@@ -617,7 +701,7 @@ async fn confirm_upload(
                 "id": generate_id("file"),
                 "fileName": pending.file_name,
                 "fileKey": file_key,
-                "fileSize": head.size,
+                "fileSize": file_size,
                 "mimeType": mime_type,
                 "url": url,
                 "isPublic": bucket_name == "public",
@@ -625,6 +709,35 @@ async fn confirm_upload(
             },
         }),
     )
+}
+
+/// The size of the object an upload left in the store. Its room in the
+/// workspace's storage then stays only until the file has its row.
+async fn arrived(
+    bucket: &dyn DynFileStore,
+    caller: &Caller,
+    pending: &PendingUpload,
+) -> Result<u64, Box<Response>> {
+    let head = match bucket.head_boxed(&pending.file_key).await {
+        Ok(Some(head)) => head,
+        Ok(None) => {
+            return Err(Box::new(unsuccessful(
+                StatusCode::BAD_REQUEST,
+                "File not found in storage",
+            )));
+        }
+        Err(error) => {
+            tracing::error!(%error, "storage: confirm-upload failed");
+            return Err(Box::new(unsuccessful(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Failed to confirm upload",
+            )));
+        }
+    };
+    if let Some(reservation) = &pending.reservation {
+        storage_quota::settle(&caller.db, reservation).await;
+    }
+    Ok(head.size)
 }
 
 /// `^https?://(localhost|127\.0\.0\.1)(:\d+)?$`, case-insensitive.
@@ -1116,22 +1229,8 @@ async fn private_object(
             .with_message("Private storage is not configured")
             .into_response();
     };
-    let range = headers
-        .get(RANGE)
-        .and_then(|v| v.to_str().ok())
-        .filter(|v| !v.is_empty())
-        .and_then(ByteRange::parse);
-    let object = match range {
-        Some(range) => bucket.get_range_boxed(&key, range).await,
-        None => bucket.get_boxed(&key).await.map(|object| {
-            object.map(|object| weldsuite_ports::RangedObject {
-                info: object.info,
-                bytes: object.bytes,
-                range: None,
-            })
-        }),
-    };
-    let object = match object {
+    let (range, if_range) = requested_range(&headers);
+    let object = match open_requested(&*bucket, &key, range, if_range).await {
         Ok(Some(object)) => object,
         Ok(None) => return file_not_found(),
         Err(error) => {
@@ -1140,27 +1239,30 @@ async fn private_object(
         }
     };
     let mut response_headers = private_object_headers(&object.info, &key);
-    let length = object.bytes.len();
+    if query_param(query, "download").as_deref() == Some("1") {
+        let name = query_param(query, "name")
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| object_file_name(&object.info, &key));
+        response_headers.insert(
+            CONTENT_DISPOSITION,
+            header_value(&attachment_disposition(&name)),
+        );
+    }
     // A 206 only when a sub-range was served. (TypeScript answers a suffix
     // range, `bytes=-n`, as a 200 with the whole size; this answers 206.)
-    let status = match object.range {
-        Some((offset, served)) => {
-            response_headers.insert(
-                CONTENT_RANGE,
-                header_value(&format!(
-                    "bytes {offset}-{}/{}",
-                    offset + served - 1,
-                    object.info.size
-                )),
-            );
-            StatusCode::PARTIAL_CONTENT
-        }
-        None => StatusCode::OK,
-    };
-    response_headers.insert(CONTENT_LENGTH, HeaderValue::from(length));
-    let mut response = (status, object.bytes).into_response();
+    let mut response = object_response(object);
     response.headers_mut().extend(response_headers);
     response
+}
+
+/// Saves the file as `name`, whatever its type and whatever is in the name.
+fn attachment_disposition(name: &str) -> String {
+    let name: String = name.chars().filter(|c| !c.is_control()).take(255).collect();
+    let plain = name.replace(|c: char| !c.is_ascii() || matches!(c, '"' | '\\'), "_");
+    format!(
+        "attachment; filename=\"{plain}\"; filename*=UTF-8''{}",
+        crate::encode_uri_component(&name)
+    )
 }
 
 /// A redirect to `key` on the private route, with the request's own query (a
@@ -1187,6 +1289,7 @@ async fn public_object(
     State(state): State<CoreFilesState>,
     visitor: Visitor,
     OriginalUri(uri): OriginalUri,
+    request_headers: HeaderMap,
 ) -> Response {
     let overrides = &visitor.overrides;
     let local_development =
@@ -1216,7 +1319,8 @@ async fn public_object(
         KeyAccess::Members => return to_private_object(&key, uri.query()),
         KeyAccess::Server => return plain_error(StatusCode::NOT_FOUND, "File not found"),
     }
-    let object = match bucket.get_boxed(&key).await {
+    let (range, if_range) = requested_range(&request_headers);
+    let object = match open_requested(&*bucket, &key, range, if_range).await {
         Ok(Some(object)) => object,
         Ok(None) => return plain_error(StatusCode::NOT_FOUND, "File not found"),
         Err(error) => {
@@ -1224,16 +1328,14 @@ async fn public_object(
             return ApiError::internal().into_response();
         }
     };
-    let mut response = (StatusCode::OK, object.bytes).into_response();
+    let info = object.info.clone();
+    let mut response = object_response(object);
     let headers = response.headers_mut();
-    if let Some(content_type) = &object.info.content_type {
+    if let Some(content_type) = &info.content_type {
         headers.insert(CONTENT_TYPE, header_value(content_type));
     }
-    if let Some(disposition) = &object.info.content_disposition {
+    if let Some(disposition) = &info.content_disposition {
         headers.insert(CONTENT_DISPOSITION, header_value(disposition));
-    }
-    if let Some(etag) = &object.info.etag {
-        headers.insert(ETAG, header_value(&format!("\"{etag}\"")));
     }
     headers.insert(
         CACHE_CONTROL,
@@ -1248,14 +1350,14 @@ async fn public_object(
         // public bucket (a WeldApps bundle's index.html, say) may run as the
         // platform: no sniffing, no script, and a download for anything a
         // browser shouldn't render inline, as private objects get.
-        let content_type = object.info.content_type.clone().unwrap_or_default();
+        let content_type = info.content_type.clone().unwrap_or_default();
         insert_no_script_headers(headers, &content_type);
         if !is_inline_safe(&content_type) {
             headers.insert(
                 CONTENT_DISPOSITION,
                 header_value(&format!(
                     "attachment; filename=\"{}\"",
-                    object_file_name(&object.info, &key)
+                    object_file_name(&info, &key)
                 )),
             );
         }
@@ -1581,6 +1683,14 @@ mod tests {
         assert!(!headers.contains_key(CONTENT_SECURITY_POLICY));
         assert!(is_inline_safe("video/webm;codecs=vp9"));
         assert!(!is_inline_safe("image/svg+xml"));
+    }
+
+    #[test]
+    fn downloads_are_saved_under_a_harmless_name() {
+        assert_eq!(
+            attachment_disposition("plan \"é\".pdf\r\nX: 1"),
+            "attachment; filename=\"plan ___.pdfX: 1\"; filename*=UTF-8''plan%20%22%C3%A9%22.pdfX%3A%201"
+        );
     }
 
     #[test]

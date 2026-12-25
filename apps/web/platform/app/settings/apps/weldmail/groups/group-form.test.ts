@@ -1,3 +1,4 @@
+import { ApiError } from '@weldsuite/api-client';
 import { describe, expect, it } from 'vitest';
 import { en } from '@weldsuite/i18n/locales/en';
 import { nl } from '@weldsuite/i18n/locales/nl';
@@ -137,6 +138,11 @@ describe('describeGroupError', () => {
     const body = { error: { code: 'VALIDATION_ERROR', message: 'The domain is not available for this workspace' } };
     expect(describeGroupError({ status: 400, body }, errors)).toBe('The domain is not available for this workspace');
     expect(describeGroupError({ status: 400 }, errors)).toBe(errors.generic);
+  });
+
+  it('says when the plan has no room for another address', () => {
+    const body = { error: { code: 'PLAN_LIMIT_REACHED', message: "Your plan's limit is 3." } };
+    expect(describeGroupError(new ApiError('failed', 403, body), errors)).toBe("Your plan's limit is 3.");
   });
 
   it('is generic for anything else', () => {

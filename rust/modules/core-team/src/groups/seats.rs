@@ -43,6 +43,9 @@ pub(crate) struct SeatLimit {
     pub(crate) plan_name: String,
     /// The partner whose licence sets the limit.
     pub(crate) managed_by: Option<String>,
+    /// A private workspace: an invitation says whether the invitee is a
+    /// child (`team_members/guardian.rs`).
+    pub(crate) asks_age: bool,
 }
 
 impl SeatLimit {
@@ -55,6 +58,9 @@ impl SeatLimit {
         });
         if let Some(partner) = &self.managed_by {
             body["managedBy"] = json!(partner);
+        }
+        if self.asks_age {
+            body["asksAge"] = json!(true);
         }
         body
     }
@@ -214,7 +220,14 @@ fn parse_float(text: &str) -> f64 {
 }
 
 /// `workspaces`: id, plan, purchased seats, billing mode, partner.
-type WorkspaceRow = (String, Option<String>, i32, String, Option<String>);
+type WorkspaceRow = (
+    String,
+    Option<String>,
+    i32,
+    String,
+    Option<String>,
+    Option<String>,
+);
 /// `plans`: name, max users, price per user, included users, features.
 type PlanRow = (
     String,
@@ -240,6 +253,7 @@ pub(crate) async fn workspace_seat_limit(
             workspaces::Column::PurchasedSeats,
             workspaces::Column::BillingMode,
             workspaces::Column::PartnerId,
+            workspaces::Column::Audience,
         ])
         .filter(
             Condition::any()
@@ -249,7 +263,9 @@ pub(crate) async fn workspace_seat_limit(
         .into_tuple()
         .one(&master)
         .await?;
-    let Some((workspace_id, plan_id, purchased_seats, billing_mode, partner_id)) = workspace else {
+    let Some((workspace_id, plan_id, purchased_seats, billing_mode, partner_id, audience)) =
+        workspace
+    else {
         return Ok(None);
     };
 
@@ -328,6 +344,7 @@ pub(crate) async fn workspace_seat_limit(
         at_limit: limit.is_some_and(|limit| current >= limit),
         plan_name,
         managed_by: managed_by.filter(|name: &String| !name.is_empty()),
+        asks_age: audience.as_deref() == Some("personal"),
     }))
 }
 

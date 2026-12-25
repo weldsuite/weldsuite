@@ -20,6 +20,8 @@ base64 = { workspace = true }
 hex = { workspace = true }
 bytes = { workspace = true }
 futures-util = { workspace = true, features = ["std"] }
+# S3's ListMultipartUploads, which rusty-s3 (on the same crate) has no action for.
+instant-xml = { workspace = true }
 jiff = { workspace = true }
 lettre = { workspace = true }
 metrics = { workspace = true }

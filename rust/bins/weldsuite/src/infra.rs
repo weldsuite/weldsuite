@@ -196,6 +196,12 @@ fn panel_files(config: &InfraConfig) -> Result<Option<Arc<dyn DynFileStore>>, Er
         .map(|store| Arc::new(store) as Arc<dyn DynFileStore>))
 }
 
+/// The largest object the server reads into memory whole: more than anything
+/// but a WeldDrive file (at most 10 GiB) is. A large file is streamed; what
+/// needs all of it at once (a mail attachment, OCR, an import) is refused one,
+/// instead of taking the pod down.
+pub(crate) const WHOLE_READ_LIMIT: u64 = 256 * 1024 * 1024;
+
 /// The private and public file buckets (`S3_BUCKET_PRIVATE`,
 /// `S3_BUCKET_PUBLIC`), when configured.
 pub(crate) async fn file_stores(config: &InfraConfig) -> Result<FileStores, Error> {
@@ -207,11 +213,13 @@ pub(crate) async fn file_stores(config: &InfraConfig) -> Result<FileStores, Erro
         .connect_timeout(std::time::Duration::from_secs(10))
         .timeout(std::time::Duration::from_secs(120))
         .build()?;
-    let private = S3FileStore::new(&files.private, client.clone())?;
+    let private =
+        S3FileStore::new(&files.private, client.clone())?.with_read_limit(WHOLE_READ_LIMIT);
     let public = files
         .public()
         .map(|options| S3FileStore::new(&options, client))
-        .transpose()?;
+        .transpose()?
+        .map(|store| store.with_read_limit(WHOLE_READ_LIMIT));
     if files.ensure_buckets {
         // WeldPanel's bucket too, on the same store (the bundled RustFS).
         let panel = config

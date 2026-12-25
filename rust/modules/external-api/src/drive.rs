@@ -14,13 +14,13 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 
 use axum::Router;
-use axum::body::{Body, Bytes};
+use axum::body::Bytes;
 use axum::extract::{Extension, Path, RawQuery, State};
 use axum::http::{HeaderValue, StatusCode};
-use axum::response::{IntoResponse, Response};
+use axum::response::IntoResponse;
 use axum::routing::{get, patch, post};
 use http::HeaderMap;
-use http::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_LENGTH, CONTENT_TYPE};
+use http::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE};
 use sea_orm::sea_query::{Asterisk, Expr, Func};
 use sea_orm::{ColumnTrait, Condition, EntityTrait, PaginatorTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
@@ -32,10 +32,11 @@ use weldsuite_core_domain::drive_access::{
     file_role, folder_role, is_module_file, load_drive_access_for_user, moved_item_access,
     new_item_access, visible_files, visible_folder_ids,
 };
+use weldsuite_core_domain::files::{capped_file_size, large_file_size, with_exact_size};
 use weldsuite_core_domain::folders::check_folder_parent;
 use weldsuite_db::orm;
 use weldsuite_kit::id::generate_id;
-use weldsuite_ports::{DynFileStore, StorageBuckets, StoredObject};
+use weldsuite_ports::{DynFileStore, OpenedObject, StorageBuckets};
 use weldsuite_record_access::Can;
 use weldsuite_record_access::files::{FileReader, ReadableRecordFiles, is_record_file};
 use weldsuite_schema::tenant::{files, folders};
@@ -242,7 +243,7 @@ async fn open_file(
         return Err(not_found("File", id).into());
     };
     let index = access(caller).await?;
-    let file = DriveFile::from_row(row);
+    let file = DriveFile::from_row(with_exact_size(row));
     let mut role = file_role(&index, &file.r#ref);
     let entity = |key: &str| file.row[key].as_str();
     if role.is_some() && is_record_file(entity("entityType")) {
@@ -299,7 +300,7 @@ async fn list_files(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
         &FILES.entity,
         files_list(visibility(&caller, &index).await?, &filters),
         &query,
-        |row| FILES.js(row),
+        |row| with_exact_size(FILES.js(row)),
     )
     .await?)
 }
@@ -341,14 +342,17 @@ fn encode_uri_component(text: &str) -> String {
     out
 }
 
-/// `getStoredObject(env, key)`: the private bucket first.
-async fn get_stored(
+/// `getStoredObject(env, key)`: the private bucket first. Streamed, and the
+/// part the request asks for.
+async fn open_stored(
     private: Option<&Arc<dyn DynFileStore>>,
     public: Option<&Arc<dyn DynFileStore>>,
     key: &str,
-) -> Result<Option<StoredObject>, Fail> {
+    headers: &HeaderMap,
+) -> Result<Option<OpenedObject>, Fail> {
+    let (range, if_range) = weldsuite_kit::requested_range(headers);
     for store in [private, public].into_iter().flatten() {
-        match store.get_boxed(key).await {
+        match weldsuite_ports::open_requested(&**store, key, range, if_range).await {
             Ok(Some(object)) => return Ok(Some(object)),
             Ok(None) => {}
             Err(error) => {
@@ -383,6 +387,7 @@ async fn file_content(
     caller: Caller,
     Path(id): Path<String>,
     request_buckets: Buckets,
+    request_headers: HeaderMap,
 ) -> Answer {
     let (row, _) = open_file(&caller, &id, false).await?;
     let key = [row["fileKey"].as_str(), row["storagePath"].as_str()]
@@ -403,7 +408,8 @@ async fn file_content(
         )
             .into_response());
     }
-    let Some(object) = get_stored(private.as_ref(), public.as_ref(), &key).await? else {
+    let object = open_stored(private.as_ref(), public.as_ref(), &key, &request_headers).await?;
+    let Some(object) = object else {
         return Err(not_found("File content", &id).into());
     };
     let content_type = row["mimeType"]
@@ -418,10 +424,9 @@ async fn file_content(
         .map_or_else(|| format!("file-{id}"), str::to_owned);
     let header =
         |value: &str| HeaderValue::from_str(value).unwrap_or_else(|_| HeaderValue::from_static(""));
-    let mut response = Response::new(Body::from(object.bytes));
+    let mut response = weldsuite_kit::object_response(object);
     let headers = response.headers_mut();
     headers.insert(CONTENT_TYPE, header(&content_type));
-    headers.insert(CONTENT_LENGTH, header(&object.info.size.to_string()));
     headers.insert(
         CONTENT_DISPOSITION,
         header(&content_disposition(&file_name)),
@@ -432,6 +437,14 @@ async fn file_content(
         HeaderValue::from_static("nosniff"),
     );
     Ok(response)
+}
+
+/// A whole number of the body, whether JSON or a transform holds it as an
+/// integer or as a float.
+fn whole(value: &Value) -> Option<i64> {
+    // Checked as an integer of at most 2^53 by the schema.
+    #[allow(clippy::cast_possible_truncation)]
+    value.as_i64().or_else(|| value.as_f64().map(|n| n as i64))
 }
 
 async fn create_file(
@@ -489,6 +502,10 @@ async fn create_file(
     values.insert("id".into(), json!(id));
     values.insert("bucket".into(), json!(located));
     values.insert("uploadedById".into(), json!(caller.session.user_id));
+    if let Some(size) = body.get("fileSize").and_then(whole) {
+        values.insert("fileSize".into(), json!(capped_file_size(size)));
+        values.insert("sizeBytes".into(), json!(large_file_size(size)));
+    }
     if !is_module_file(body.get("entityType").and_then(Value::as_str))
         && let Some(access) =
             new_item_access(&caller.db, body.get("folderId").and_then(Value::as_str))
@@ -510,7 +527,7 @@ async fn create_file(
         &id,
         json!({ "id": id, "name": field(&row, "fileName"), "folderId": field(&row, "folderId") }),
     );
-    created(row)
+    created(with_exact_size(row))
 }
 
 async fn update_file(
@@ -554,7 +571,7 @@ async fn update_file(
         &id,
         json!({ "id": id, "name": field(&row, "fileName"), "folderId": field(&row, "folderId") }),
     );
-    ok(row)
+    ok(with_exact_size(row))
 }
 
 async fn delete_file(State(state): S, caller: Caller, Path(id): Path<String>) -> Answer {
@@ -755,7 +772,7 @@ async fn drive_all(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
                 &FILES.entity,
                 files_list(visibility(&caller, &index).await?, &filters),
                 &crate::crud::list_query(&q),
-                |row| FILES.js(row),
+                |row| with_exact_size(FILES.js(row)),
             )
             .await?,
         )

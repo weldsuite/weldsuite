@@ -1012,6 +1012,22 @@ pub async fn is_workspace_admin(master: &PgPool, user_id: &str, org: &str) -> Re
         .all(|workspace| administered.contains(workspace)))
 }
 
+/// Whether the workspace is a private person's.
+async fn is_personal(master: &PgPool, org: &str) -> Result<bool, DbErr> {
+    let audiences: Vec<Option<String>> = workspaces::Entity::find()
+        .select_only()
+        .column(workspaces::Column::Audience)
+        .filter(
+            Condition::any()
+                .add(workspaces::Column::Id.eq(org))
+                .add(workspaces::Column::ClerkOrgId.eq(org)),
+        )
+        .into_tuple()
+        .all(&orm(master))
+        .await?;
+    Ok(audiences.iter().flatten().any(|it| it == "personal"))
+}
+
 /// The master membership role of a workspace's owners and admins.
 const ADMIN_MASTER_ROLE: &str = "org:admin";
 
@@ -1068,6 +1084,19 @@ async fn invitations(
         }
         Err(error) => {
             tracing::error!(%error, "onboarding: could not check the inviter's membership");
+            return internal("Failed to send invitations");
+        }
+    }
+    // A private workspace's invitations say whether the invitee is a child
+    // (`POST /api/team-members/invite`); this route has no such question.
+    match is_personal(&caller.master(&state), &org).await {
+        Ok(false) => {}
+        Ok(true) => {
+            return ApiError::bad_request("Invite people from Settings › Team Members.")
+                .into_response();
+        }
+        Err(error) => {
+            tracing::error!(%error, "onboarding: could not read the workspace's audience");
             return internal("Failed to send invitations");
         }
     }

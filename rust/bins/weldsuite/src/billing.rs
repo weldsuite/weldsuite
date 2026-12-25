@@ -23,15 +23,15 @@ use serde_json::{Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
-    BillingState, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice, Language, Line,
-    LineKind, NumberAdded, NumberCharge, NumberPayer, TopUpRequest, Treatment, TrialMail,
-    TrialMailKind, UsageMail, WEBHOOK_PATH, WalletMail, WalletMailKind,
+    BillingState, ConsumerMail, ConsumerMailKind, InvoiceIssuer, InvoiceMail, IssueRequest,
+    IssuedInvoice, Language, Line, LineKind, NumberAdded, NumberCharge, NumberPayer, TopUpRequest,
+    Treatment, TrialMail, TrialMailKind, UsageMail, WEBHOOK_PATH, WalletMail, WalletMailKind,
 };
 use weldsuite_core_platform::{TopUpBilling, TopUpPrice, TopUpQuote};
 use weldsuite_db::{Keyring, OrmConn, PgPool, Workspaces, orm, orm_error, utc_timestamp};
 use weldsuite_emails::billing::{
-    Dunning, DunningKind, Invoice, InvoiceVat, Trial, TrialKind, Usage, Wallet, WalletKind,
-    dunning, invoice, trial, usage, usage_meter_name, wallet,
+    Dunning, DunningKind, Invoice, InvoiceVat, Order as OrderMail, OrderKind, Trial, TrialKind,
+    Usage, Wallet, WalletKind, dunning, invoice, order, trial, usage, usage_meter_name, wallet,
 };
 use weldsuite_emails::{EmailBrand, EmailLocale, RenderedEmail, SystemEmail, send_system_email};
 use weldsuite_kit::{ApiError, generate_id};
@@ -791,6 +791,10 @@ impl BillingMailer for SystemMailer {
         Box::pin(self.send_usage_mail(message))
     }
 
+    fn send_consumer<'a>(&'a self, message: &'a ConsumerMail) -> BoxFuture<'a, Result<(), String>> {
+        Box::pin(self.send_consumer_mail(message))
+    }
+
     fn send_trial<'a>(&'a self, message: &'a TrialMail) -> BoxFuture<'a, Result<(), String>> {
         Box::pin(self.send_trial_mail(message))
     }
@@ -861,6 +865,47 @@ impl SystemMailer {
         } else {
             Err(failures.join("; "))
         }
+    }
+
+    /// An order email of a private person's plan: sent when one billing owner
+    /// took it.
+    async fn send_consumer_mail(&self, message: &ConsumerMail) -> Result<(), String> {
+        let props = OrderMail {
+            kind: match message.kind {
+                ConsumerMailKind::TrialStarted => OrderKind::TrialStarted,
+                ConsumerMailKind::Subscribed => OrderKind::Subscribed,
+                ConsumerMailKind::Withdrawn => OrderKind::Withdrawn,
+                ConsumerMailKind::Stopped => OrderKind::Stopped,
+                ConsumerMailKind::Renewal => OrderKind::Renewal,
+            },
+            workspace_name: message.workspace_name.clone(),
+            plan_name: message.plan_name.clone(),
+            yearly: message.yearly,
+            amount: message.amount.clone().unwrap_or_default(),
+            refund: message.amount.is_some(),
+            ordered_on: message.ordered_on.clone(),
+            date: message.date.clone(),
+            withdraw_until: message.withdraw_until.clone().unwrap_or_default(),
+            url: message.billing_url.clone(),
+            contact: message.contact.clone(),
+            terms_url: message.terms_url.clone(),
+        };
+        let brand = EmailBrand::weldsuite("WeldSuite");
+        let rendered = order(email_locale(message.language), &brand, &props)
+            .map_err(|error| error.to_string())?;
+        let failures = self.each(&message.recipients, &rendered, &brand).await;
+        if failures.len() == message.recipients.len() {
+            return Err(failures.join("; "));
+        }
+        if !failures.is_empty() {
+            tracing::warn!(
+                failures = failures.join("; "),
+                workspace = %message.workspace_id,
+                kind = message.kind.as_str(),
+                "billing: order email refused for some billing owners"
+            );
+        }
+        Ok(())
     }
 
     /// A trial's reminder before its first charge, or the notice that a

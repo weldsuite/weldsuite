@@ -33,6 +33,11 @@ export const inviteMemberSchema = z.object({
   // EMPLOYEE → paid seat, My HR + WeldChat only (fixed permission set; the
   // roleId is ignored). Requires `team:create`.
   memberType: z.enum(['INTERNAL', 'EXTERNAL_GUEST', 'EMPLOYEE']).optional(),
+  // Private workspaces only, where `underAge` is required: whether the invitee
+  // is younger than 16, and, if so, that the inviter is their parent or
+  // guardian and agrees.
+  underAge: z.boolean().optional(),
+  guardianConsent: z.boolean().optional(),
 });
 
 export type InviteMemberInput = z.infer<typeof inviteMemberSchema>;

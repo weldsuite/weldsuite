@@ -49,6 +49,7 @@ use weldsuite_schema::tenant::{
 
 use crate::routes::mail_domains::PendingDns;
 use crate::routes::mail_drafts::to_millis;
+use crate::routes::mail_limits::{MailLimits, is_shared_mailbox};
 use crate::send::{
     EMAIL, RequestDoh, SendContext, attachments, emails, optional_text, send_error_response,
 };
@@ -891,7 +892,10 @@ async fn create(
 
         let id = generate_id("mail");
         let at = OffsetDateTime::now_utc();
-        let is_shared = data.flag("isShared").unwrap_or(true);
+        // A plan for private people limits shared mailboxes, so there a new
+        // one is shared only when asked.
+        let private = MailLimits::load(&state, &caller).await?;
+        let is_shared = data.flag("isShared").unwrap_or(private.is_none());
         let chosen: Option<Vec<String>> = data.json("assignedUserIds").map(|v| strings(&v));
         let assigned = if is_shared || caller.user_id.is_empty() {
             chosen
@@ -908,6 +912,15 @@ async fn create(
                 Some(ids)
             }
         };
+
+        if let Some(private) = &private {
+            private.room_for_address(&caller).await?;
+            let access = AccountAccess {
+                is_shared,
+                assigned_user_ids: assigned.clone().unwrap_or_default(),
+            };
+            private.room_for_access(&caller, None, &access).await?;
+        }
 
         let dns = ensure_managed_domain(&state, &caller, &domain, at).await?;
 
@@ -1080,9 +1093,11 @@ async fn write_update(caller: &Caller, id: &str, data: &AccountInput) -> Result<
 
 /// Refuses a change that opens the mailbox to someone who can't open it now,
 /// until the caller has confirmed with a second factor (ADR SEC-022): an
-/// admin's stolen session must not reach a colleague's mail. `None` leaves
-/// that field as it is.
+/// admin's stolen session must not reach a colleague's mail. Refuses a
+/// shared mailbox too many on a plan for private people. `None` leaves that
+/// field as it is.
 async fn confirm_wider_access(
+    state: &MailState,
     caller: &Caller,
     step_up: &StepUpGuard,
     id: &str,
@@ -1103,6 +1118,11 @@ async fn confirm_wider_access(
         step_up
             .require(StepUp::SecondFactor)
             .map_err(MailError::api)?;
+    }
+    if !is_shared_mailbox(&before)
+        && let Some(private) = MailLimits::load(state, caller).await?
+    {
+        private.room_for_access(caller, Some(id), &after).await?;
     }
     Ok(())
 }
@@ -1197,6 +1217,7 @@ async fn update_account(
             confirm_new_address(&state, &caller, &step_up, &id, email).await?;
         }
         confirm_wider_access(
+            &state,
             &caller,
             &step_up,
             &id,
@@ -1326,7 +1347,15 @@ async fn assign_users(
                 )));
             }
         }
-        confirm_wider_access(&caller, &step_up, &id, Some(is_shared), Some(ids.clone())).await?;
+        confirm_wider_access(
+            &state,
+            &caller,
+            &step_up,
+            &id,
+            Some(is_shared),
+            Some(ids.clone()),
+        )
+        .await?;
         let assigned = if is_shared { None } else { Some(json!(ids)) };
         mail_accounts::Entity::update_many()
             .col_expr(mail_accounts::Column::IsShared, Expr::value(is_shared))

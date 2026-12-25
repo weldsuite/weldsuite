@@ -146,6 +146,10 @@ pub struct PlanLimits {
     /// The storefront transaction fee in hundredths of a percent (ADR COM-015).
     pub storefront_fee_basis_points: Option<i64>,
     pub file_storage_gb_per_seat: Stated<i64>,
+    /// The most storage a workspace gets until the plan's first payment, in
+    /// GB for the whole workspace. Unstated, a trial has the plan's full
+    /// storage.
+    pub trial_file_storage_gb: Option<i64>,
     /// `analytics`: history and the Business-only analytics features.
     pub analytics: AnalyticsLimits,
     /// The apps the plan includes, in canonical codes; `None` is every app.
@@ -329,6 +333,10 @@ impl PlanLimits {
                     Some(stated) => limits.file_storage_gb_per_seat = stated,
                     None => issues.push(format!("{key} is not a limit")),
                 },
+                "trialFileStorageGb" => match whole(value) {
+                    Some(gb) => limits.trial_file_storage_gb = Some(gb),
+                    None => issues.push(format!("{key} is not a whole number")),
+                },
                 "meters" => {
                     limits.meters = Self::keyed(key, value, meter_keys(), issues, |v| match v {
                         Value::Null => Some(Stated::Unlimited),
@@ -448,6 +456,7 @@ impl PlanLimits {
                 self.file_storage_gb_per_seat,
                 fallback.map(|free| free.file_storage_gb_per_seat),
             ),
+            trial_file_storage_gb: self.trial_file_storage_gb,
             analytics: self
                 .analytics
                 .resolve(paid, fallback.map(|free| free.analytics)),
@@ -469,6 +478,8 @@ pub struct PlanAllowances {
     pub storefront_fee_basis_points: i64,
     /// `None` is unlimited.
     pub file_storage_gb_per_seat: Option<i64>,
+    /// The plan row's own value; `None` is no separate limit for a trial.
+    pub trial_file_storage_gb: Option<i64>,
     pub analytics: AnalyticsAllowances,
 }
 
@@ -563,6 +574,17 @@ pub async fn load_plan_allowances(
     Ok((plan, allowances))
 }
 
+/// What a workspace's plan allows when it is one for private people, whose
+/// counts (mail addresses, shared mailboxes) are checked when something is
+/// created. `None` on a plan for work: its counts aren't enforced yet.
+pub async fn load_private_allowances(
+    master: &PgPool,
+    workspace_id: &str,
+) -> Result<Option<PlanAllowances>, DbErr> {
+    let (plan, allowances) = load_plan_allowances(master, workspace_id).await?;
+    Ok(plan.is_private().then_some(allowances))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -640,6 +662,19 @@ mod tests {
         assert_eq!(limits(&json!({})).emails_per_day, None);
         let (_, issues) = PlanLimits::parse(&json!({ "limits": { "emailsPerDay": null } }));
         assert_eq!(issues, ["emailsPerDay is not a whole number"]);
+    }
+
+    #[test]
+    fn a_trials_storage_is_the_rows_own() {
+        let mut free = free();
+        free.trial_file_storage_gb = Some(5);
+        let stated = limits(&json!({ "fileStorageGbPerSeat": 250, "trialFileStorageGb": 50 }));
+        assert_eq!(stated.resolve(true, &free).trial_file_storage_gb, Some(50));
+        let unstated = limits(&json!({ "fileStorageGbPerSeat": 250 }));
+        assert_eq!(unstated.resolve(true, &free).trial_file_storage_gb, None);
+        assert_eq!(unstated.resolve(false, &free).trial_file_storage_gb, None);
+        let (_, issues) = PlanLimits::parse(&json!({ "limits": { "trialFileStorageGb": null } }));
+        assert_eq!(issues, ["trialFileStorageGb is not a whole number"]);
     }
 
     #[test]

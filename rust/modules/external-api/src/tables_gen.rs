@@ -2298,6 +2298,7 @@ pub(crate) const FILES: Table = Table {
         Column { prop: "originalName", name: "original_name", kind: Kind::Text, default_fn: false, on_update: false },
         Column { prop: "mimeType", name: "mime_type", kind: Kind::Text, default_fn: false, on_update: false },
         Column { prop: "fileSize", name: "file_size", kind: Kind::Number, default_fn: false, on_update: false },
+        Column { prop: "sizeBytes", name: "size_bytes", kind: Kind::Number, default_fn: false, on_update: false },
         Column { prop: "fileType", name: "file_type", kind: Kind::Text, default_fn: false, on_update: false },
         Column { prop: "storagePath", name: "storage_path", kind: Kind::Text, default_fn: false, on_update: false },
         Column { prop: "fileKey", name: "file_key", kind: Kind::Text, default_fn: false, on_update: false },

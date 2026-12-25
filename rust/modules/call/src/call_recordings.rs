@@ -604,11 +604,9 @@ pub(crate) async fn serve(
                 offset,
                 length: Some(length),
             };
-            match store.get_range_boxed(key, range).await {
+            match store.open_boxed(key, Some(range)).await {
                 Ok(Some(object)) => {
-                    let (offset, length) = object
-                        .range
-                        .unwrap_or((0, u64::try_from(object.bytes.len()).unwrap_or(u64::MAX)));
+                    let (offset, length) = object.range.unwrap_or((0, object.info.size));
                     set(
                         &mut headers,
                         header::CONTENT_RANGE,
@@ -621,12 +619,12 @@ pub(crate) async fn serve(
                     set(
                         &mut headers,
                         header::CONTENT_LENGTH,
-                        &object.bytes.len().to_string(),
+                        &object.length().to_string(),
                     );
                     (
                         StatusCode::PARTIAL_CONTENT,
                         headers,
-                        Body::from(object.bytes),
+                        Body::from_stream(object.bytes),
                     )
                         .into_response()
                 }
@@ -634,14 +632,14 @@ pub(crate) async fn serve(
                 Err(error) => internal(&error, "Failed to read recording"),
             }
         }
-        Serve::Whole => match store.get_boxed(key).await {
+        Serve::Whole => match store.open_boxed(key, None).await {
             Ok(Some(object)) => {
                 set(
                     &mut headers,
                     header::CONTENT_LENGTH,
-                    &object.bytes.len().to_string(),
+                    &object.length().to_string(),
                 );
-                (StatusCode::OK, headers, Body::from(object.bytes)).into_response()
+                (StatusCode::OK, headers, Body::from_stream(object.bytes)).into_response()
             }
             Ok(None) => not_found(),
             Err(error) => internal(&error, "Failed to read recording"),

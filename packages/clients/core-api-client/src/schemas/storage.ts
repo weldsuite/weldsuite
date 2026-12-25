@@ -5,9 +5,16 @@
  *   1. POST /generate-upload-url  -> { uploadUrl, uploadToken, fileKey }
  *   2. PUT  {uploadUrl}            -> raw body, returns ETag (token-authenticated, not Clerk)
  *   3. POST /confirm-upload        -> { file }
+ *
+ * With `resumable: true` (WeldDrive only) step 2 is one PUT per piece,
+ * `{uploadUrl}/parts/{number}` (from 1), each `chunkSize` bytes but the last.
+ * GET {uploadUrl} tells which pieces arrived, DELETE drops the upload.
  */
 
 import { z } from 'zod';
+
+/** The largest file WeldDrive takes, uploaded in pieces. Kept in step with `MAX_DRIVE_UPLOAD_BYTES` in `rust/modules/core-files`. */
+export const DRIVE_MAX_FILE_BYTES = 10 * 1024 * 1024 * 1024;
 
 export const generateUploadUrlSchema = z.object({
   fileName: z.string().min(1),
@@ -19,6 +26,8 @@ export const generateUploadUrlSchema = z.object({
   /** false (default): the private bucket, readable by workspace members only.
    *  true: the public bucket, for anything shown outside the workspace. */
   isPublic: z.boolean().optional().default(false),
+  /** Upload in pieces, so it can go on after an interruption (folder `drive`, at least 1 byte). */
+  resumable: z.boolean().optional(),
 });
 
 export const confirmUploadSchema = z.object({
@@ -41,8 +50,22 @@ export const generateUploadUrlResponseSchema = z.object({
   uploadToken: z.string(),
   fileKey: z.string(),
   bucket: storageBucketSchema,
+  /** Resumable uploads: the size of a piece, in bytes. */
+  chunkSize: z.number().int().positive().optional(),
+  /** Resumable uploads: until when it can go on (Unix milliseconds). */
+  expiresAt: z.number().int().optional(),
 });
 export type GenerateUploadUrlResponse = z.infer<typeof generateUploadUrlResponseSchema>;
+
+/** `GET /upload/:token` (not enveloped): how far a resumable upload is. */
+export const uploadStatusSchema = z.object({
+  fileSize: z.number().int(),
+  chunkSize: z.number().int().positive(),
+  /** The numbers (from 1) of the pieces that arrived whole. */
+  uploadedParts: z.array(z.number().int()),
+  expiresAt: z.number().int(),
+});
+export type UploadStatus = z.infer<typeof uploadStatusSchema>;
 
 /** `POST /confirm-upload` (not enveloped). */
 export const confirmUploadResponseSchema = z.object({

@@ -34,6 +34,7 @@ import {
   useUpdateWorkspaceApiKey,
 } from "@/hooks/queries/use-settings-queries"
 import { ExpandingSearchInput } from "@/components/settings/expanding-search-input"
+import { planLimitMessage } from '@/lib/api/plan-limit'
 import { publicEnv } from '@/lib/runtime-config'
 
 // Entity-based permissions grouped by module.
@@ -529,7 +530,10 @@ export function ApiKeysSection() {
       }
     } catch (err) {
       console.error("Failed to create API key:", err)
-      setError(err instanceof Error ? err.message : t('sweep.settings.apiKeys.errors.createFailed'))
+      setError(
+        planLimitMessage(err) ??
+          (err instanceof Error ? err.message : t('sweep.settings.apiKeys.errors.createFailed')),
+      )
     }
   }
 
@@ -575,7 +579,10 @@ export function ApiKeysSection() {
       }
     } catch (err) {
       console.error("Failed to update API key:", err)
-      setError(err instanceof Error ? err.message : t('sweep.settings.apiKeys.errors.updateFailed'))
+      setError(
+        planLimitMessage(err) ??
+          (err instanceof Error ? err.message : t('sweep.settings.apiKeys.errors.updateFailed')),
+      )
     }
   }
 

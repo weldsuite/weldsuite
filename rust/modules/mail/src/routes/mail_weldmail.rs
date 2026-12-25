@@ -14,7 +14,8 @@
 //! <apex> --pool customer`), which signs every `{slug}.{apex}` with the apex's
 //! key, and a wildcard MX and SPF record cover every workspace. Plan limits
 //! (`weldMailEnabled`, `maxWeldMailAddresses`) apply as in TypeScript; a
-//! workspace without a plan gets two addresses. Unlike the worker, a reserved
+//! workspace without a plan gets two addresses, and a plan for private people
+//! has its own limit (`mail_limits`). Unlike the worker, a reserved
 //! mailbox gets its system labels, as any other new mailbox does here.
 
 use std::sync::Arc;
@@ -45,6 +46,7 @@ use weldsuite_schema::tenant::enums::{MailAccountStatus, MailAuthType, MailProvi
 use weldsuite_schema::tenant::mail_accounts;
 
 use super::mail_accounts::seed_system_labels;
+use super::mail_limits::MailLimits;
 use crate::util::{MailError, MailResult, answer, bump_mailbox_directory, validate};
 use crate::{Caller, MailState};
 
@@ -335,6 +337,21 @@ async fn check(
     answer(result, "Failed to check address")
 }
 
+/// The address to reserve, with its mailbox's `name` and `displayName`.
+fn read_reserve(
+    issues: &mut Issues,
+    body: &serde_json::Map<String, Value>,
+) -> (String, Option<String>, Option<String>) {
+    let address = read_address(issues, body);
+    let name = issues
+        .text(body, "name", Presence::Optional, Some(1), Some(255))
+        .into_option();
+    let display_name = issues
+        .text(body, "displayName", Presence::Optional, None, Some(255))
+        .into_option();
+    (address, name, display_name)
+}
+
 /// `POST /reserve` (`reserveAddress`).
 async fn reserve(
     State(state): State<MailState>,
@@ -342,16 +359,7 @@ async fn reserve(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let input = validate(&headers, &body, |issues, body| {
-        let address = read_address(issues, body);
-        let name = issues
-            .text(body, "name", Presence::Optional, Some(1), Some(255))
-            .into_option();
-        let display_name = issues
-            .text(body, "displayName", Presence::Optional, None, Some(255))
-            .into_option();
-        (address, name, display_name)
-    });
+    let input = validate(&headers, &body, read_reserve);
     let (address, name, display_name) = match input {
         Ok(input) => input,
         Err(error) => return error.respond(""),
@@ -366,6 +374,7 @@ async fn reserve(
         let email = format!("{address}@{domain}");
         let master = master_db(&state, &caller)?;
         let (enabled, max) = limits(&master, caller.org()?).await;
+        let private = MailLimits::load(&state, &caller).await?;
         if !enabled {
             return Err(MailError::forbidden(
                 "WeldMail is not available on your current plan. Upgrade to enable shared email addresses.",
@@ -380,7 +389,9 @@ async fn reserve(
             .count(&orm(&caller.db))
             .await?;
         let existing = i64::try_from(existing).unwrap_or(i64::MAX);
-        if let Some(max) = max
+        if let Some(private) = &private {
+            private.room_for_address(&caller).await?;
+        } else if let Some(max) = max
             && existing >= max
         {
             return Err(MailError::bad_request(format!(
@@ -404,6 +415,12 @@ async fn reserve(
             status: Set(MailAccountStatus::Active),
             sync_enabled: Set(false),
             is_default: Set(Some(is_default)),
+            // In a duo or a family an address is its maker's: unassigned, only
+            // the admins could open it.
+            assigned_user_ids: Set(private
+                .as_ref()
+                .filter(|_| !caller.user_id.is_empty())
+                .map(|_| json!([caller.user_id]))),
             created_at: Set(at),
             updated_at: Set(at),
             ..Default::default()
@@ -472,6 +489,10 @@ async fn list(State(state): State<MailState>, caller: Caller) -> Response {
         let (_, slug) = workspace(&state, &caller).await?;
         let domain = domain_for(&slug, &apex);
         let (enabled, max) = limits(&master_db(&state, &caller)?, caller.org()?).await;
+        let max = match MailLimits::load(&state, &caller).await? {
+            Some(private) => private.addresses,
+            None => max,
+        };
         let rows: Vec<Address> = mail_accounts::Entity::find()
             .select_only()
             .columns([

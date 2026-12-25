@@ -54,6 +54,7 @@ import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { toPublicPath } from '@/lib/workspace-url-rewrite';
+import { planLimitMessage } from '@/lib/api/plan-limit';
 import { isFeatureAvailable } from '@/lib/edition';
 
 type AccountType = 'select' | 'resend' | 'weldmail';
@@ -267,7 +268,7 @@ export function SetupAddAccount({ label: labelProp, disabled = false }: Readonly
       toast.error(
         code === 'DOMAIN_HAS_EXISTING_MX'
           ? t.mail.addAccount.domainHasExistingMx.replace('{domain}', selectedDomain)
-          : t.mail.addAccount.failedToCreateEmailAccount,
+          : (planLimitMessage(err) ?? t.mail.addAccount.failedToCreateEmailAccount),
       );
     } finally {
       setLoading(false);
@@ -296,8 +297,8 @@ export function SetupAddAccount({ label: labelProp, disabled = false }: Readonly
       toast.success(t.mail.addAccount.emailCreatedSuccessfully.replace('{email}', result.data.email || weldmailAddress));
       setOpen(false);
       window.dispatchEvent(new CustomEvent('mail-accounts-changed'));
-    } catch {
-      toast.error(t.mail.addAccount.unexpectedError);
+    } catch (err) {
+      toast.error(planLimitMessage(err) ?? t.mail.addAccount.unexpectedError);
     } finally {
       setLoading(false);
     }

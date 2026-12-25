@@ -123,6 +123,14 @@
 //!   and WeldPanel's recordings, past the same 48-hour margin
 //!   (`weldsuite_core_onboarding::sweep_deleted_workspace_objects`, the
 //!   master's due index only; `panel-maintenance` drops their table rows).
+//! - `storage-upload-sweep` (daily, 02:15 UTC): the pieces of large uploads
+//!   nobody finished within the seven days they can be resumed
+//!   (`weldsuite_core_files::sweep_unfinished_uploads`). Lists the file
+//!   buckets' unfinished multipart uploads; opens no database.
+//! - `storage-notices` (hourly, at :40): the storage of the workspaces on a
+//!   plan for private people: tells their members at 80% and 95%, and has new
+//!   mail deferred while one is too full (`weldsuite_core_files::StorageNotices`;
+//!   the due index, kind `storage_look`).
 //! - `panel-usage` (every 5 minutes): settles what WeldPanel's collector
 //!   counted in Valkey into `panel_usage_monthly`, with the overage charged
 //!   where plans are billed, the quota state the collector reads and the
@@ -296,6 +304,8 @@ const JOBS: &[&str] = &[
     "forms-domains",
     "mail-attachment-scan",
     "mail-threat-feeds",
+    "storage-upload-sweep",
+    "storage-notices",
 ];
 
 /// `weldsuite cron <job>`.
@@ -372,6 +382,8 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "mail-attachment-scan" => mail_attachment_scan(config).await,
             "mail-threat-feeds" => mail_threat_feeds(config).await,
             "sign-lifecycle" => sign_lifecycle(config).await,
+            "storage-upload-sweep" => storage_upload_sweep(config).await,
+            "storage-notices" => storage_notices(config).await,
             // JOBS names a job no arm runs; the tests catch it first.
             other => Err(format!("cron job {other} has no handler").into()),
         }
@@ -1054,6 +1066,79 @@ async fn weldagent_routines(config: Config) -> Result<(), Box<dyn std::error::Er
             "result": { "due": result.due, "processed": result.processed, "failed": result.failed },
         })
     );
+    Ok(())
+}
+
+/// `weldsuite cron storage-upload-sweep`: deletes the pieces of `WeldDrive`
+/// uploads nobody finished. Asks only the file buckets.
+async fn storage_upload_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let (Some(private), public) = crate::infra::file_stores(&config.infra).await? else {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "storage-upload-sweep", "result": { "skipped": "no file storage" } })
+        );
+        return Ok(());
+    };
+    let files = weldsuite_ports::FileStores { private, public };
+    let sweep = weldsuite_core_files::sweep_unfinished_uploads(&files).await?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "storage-upload-sweep",
+            "result": { "dropped": sweep.dropped, "kept": sweep.kept, "failed": sweep.failed },
+        })
+    );
+    if sweep.failed > 0 {
+        return Err(format!("{} unfinished uploads could not be deleted", sweep.failed).into());
+    }
+    Ok(())
+}
+
+/// `weldsuite cron storage-notices`: tells the members of private people's
+/// workspaces that their storage fills up.
+async fn storage_notices(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let report = weldsuite_core_files::StorageNotices {
+        master,
+        tenants: Arc::new(move |reference: String| {
+            let workspaces = Arc::clone(&workspaces);
+            Box::pin(async move {
+                workspaces
+                    .tenant(&reference)
+                    .await
+                    .map(|tenant| tenant.db)
+                    .map_err(|error| error.to_string())
+            })
+        }),
+        notifier: weldsuite_notifications::Notifier {
+            realtime: infra.realtime.clone(),
+            ..weldsuite_notifications::Notifier::default()
+        },
+        mail: infra.mail.clone(),
+        app_url: config.public_app_url.clone(),
+    }
+    .run(time::OffsetDateTime::now_utc())
+    .await?;
+    println!(
+        "{}",
+        serde_json::json!({ "job": "storage-notices", "result": report })
+    );
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with work still in flight");
+    }
     Ok(())
 }
 

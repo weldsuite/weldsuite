@@ -24,6 +24,10 @@ export const inviteMemberInput = z.object({
   name: z.string().min(1),
   roleId: z.string().nullish(),
   memberType: z.enum(['INTERNAL', 'EXTERNAL_GUEST', 'EMPLOYEE']).optional(),
+  /** Private workspaces only, where it is required: the invitee is younger than 16. */
+  underAge: z.boolean().optional(),
+  /** With `underAge`: the inviter is their parent or guardian, and agrees. */
+  guardianConsent: z.boolean().optional(),
 });
 
 export const updateMemberRoleInput = z.object({
