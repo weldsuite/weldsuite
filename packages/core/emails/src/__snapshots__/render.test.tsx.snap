@@ -1832,6 +1832,286 @@ Of open deze link: https://app.weldsuite.eu/settings/billing
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'billing.order' / 'extraOrdered' / 'en' > matches the text snapshot 1`] = `
+"Your order: 100 GB extra opslag on WeldSuite
+
+Your order
+
+You added 100 GB extra opslag
+
+You ordered 100 GB extra opslag for Familie de Vries and paid € 1,35 for the rest of this month. From 8 januari 2027 it costs € 2,00 a month, billed with your plan, until you end it.
+
+Workspace: Familie de Vries
+
+Extra: 100 GB extra opslag
+
+Sold by: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Ordered on: 24 december 2026
+
+Price per month, incl. VAT: € 2,00
+
+Next payment: 8 januari 2027
+
+It runs along with your plan. You can end it at any time in Settings › Billing. It then ends at the end of the month you paid.
+
+Your right of withdrawal
+
+You can withdraw from this order without giving a reason until the end of 7 januari 2027. Go to Settings › Billing and lower the number under "Extras", or send the form below to support@weldsuite.eu. Within 14 days you get back everything you paid for it, with the payment method you used.
+
+Withdrawal form, for WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+I withdraw from my contract for this service: 100 GB extra opslag on WeldSuite
+Ordered on: 24 december 2026
+Name:
+Address:
+Date:
+
+Open billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+You get this email because you manage billing for this workspace. Keep it with your records.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'extraOrdered' / 'es' > matches the text snapshot 1`] = `
+"Tu pedido: 100 GB extra opslag en WeldSuite
+
+Tu pedido
+
+Has añadido 100 GB extra opslag
+
+Has pedido 100 GB extra opslag para Familie de Vries y has pagado € 1,35 por el resto de este mes. Desde el 8 januari 2027 cuesta € 2,00 al mes, junto con tu plan, hasta que lo termines.
+
+Espacio de trabajo: Familie de Vries
+
+Extra: 100 GB extra opslag
+
+Vendido por: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Pedido el: 24 december 2026
+
+Precio por mes, con IVA: € 2,00
+
+Próximo pago: 8 januari 2027
+
+El extra acompaña a tu plan. Puedes terminarlo en cualquier momento en Configuración › Facturación. Termina entonces al final del mes pagado.
+
+Tu derecho de desistimiento
+
+Puedes desistir de este pedido sin dar ningún motivo hasta el final del 7 januari 2027. Ve a Configuración › Facturación y reduce la cantidad en "Extras", o envía el formulario de abajo a support@weldsuite.eu. En un plazo de 14 días te devolvemos todo lo que pagaste, con el método de pago que usaste.
+
+Formulario de desistimiento, para WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+Desisto de mi contrato para este servicio: 100 GB extra opslag en WeldSuite
+Pedido el: 24 december 2026
+Nombre:
+Dirección:
+Fecha:
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+Recibes este correo porque gestionas la facturación de este espacio de trabajo. Guárdalo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'extraOrdered' / 'fr' > matches the text snapshot 1`] = `
+"Votre commande : 100 GB extra opslag sur WeldSuite
+
+Votre commande
+
+Vous avez ajouté 100 GB extra opslag
+
+Vous avez commandé 100 GB extra opslag pour Familie de Vries et payé € 1,35 pour le reste de ce mois. À partir du 8 januari 2027, cela coûte € 2,00 par mois, avec votre offre, jusqu’à ce que vous l’arrêtiez.
+
+Espace de travail: Familie de Vries
+
+Option: 100 GB extra opslag
+
+Vendu par: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Commandé le: 24 december 2026
+
+Prix par mois, TTC: € 2,00
+
+Prochain paiement: 8 januari 2027
+
+L’option accompagne votre offre. Vous pouvez l’arrêter à tout moment dans Paramètres › Facturation. Elle prend alors fin au terme du mois payé.
+
+Votre droit de rétractation
+
+Vous pouvez vous rétracter de cette commande sans donner de motif jusqu’à la fin du 7 januari 2027. Allez dans Paramètres › Facturation et réduisez la quantité sous « Options », ou envoyez le formulaire ci-dessous à support@weldsuite.eu. Sous 14 jours, nous vous remboursons tout ce que vous avez payé, avec le moyen de paiement que vous avez utilisé.
+
+Formulaire de rétractation, pour WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+Je me rétracte de mon contrat portant sur ce service : 100 GB extra opslag sur WeldSuite
+Commandé le : 24 december 2026
+Nom :
+Adresse :
+Date :
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+Vous recevez cet e-mail parce que vous gérez la facturation de cet espace de travail. Conservez-le.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'extraOrdered' / 'nl' > matches the text snapshot 1`] = `
+"Je bestelling: 100 GB extra opslag op WeldSuite
+
+Je bestelling
+
+Je hebt 100 GB extra opslag toegevoegd
+
+Je hebt 100 GB extra opslag besteld voor Familie de Vries en € 1,35 betaald voor de rest van deze maand. Vanaf 8 januari 2027 kost dit € 2,00 per maand, samen met je abonnement, tot je het stopt.
+
+Werkruimte: Familie de Vries
+
+Extra: 100 GB extra opslag
+
+Verkocht door: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Besteld op: 24 december 2026
+
+Prijs per maand, incl. btw: € 2,00
+
+Volgende betaling: 8 januari 2027
+
+De extra loopt mee met je abonnement. Je kunt hem op elk moment stoppen in Instellingen › Facturering. Hij stopt dan aan het einde van de betaalde maand.
+
+Je herroepingsrecht
+
+Je kunt deze bestelling zonder opgave van redenen herroepen tot het einde van 7 januari 2027. Ga naar Instellingen › Facturering en verlaag het aantal onder "Extra's", of stuur het formulier hieronder naar support@weldsuite.eu. Binnen 14 dagen krijg je alles terug wat je ervoor hebt betaald, via de betaalmethode die je hebt gebruikt.
+
+Herroepingsformulier, voor WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+Ik herroep mijn overeenkomst voor deze dienst: 100 GB extra opslag op WeldSuite
+Besteld op: 24 december 2026
+Naam:
+Adres:
+Datum:
+
+Facturering openen https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+Je krijgt deze e-mail omdat je de facturering van deze werkruimte beheert. Bewaar hem goed.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'extraWithdrawn' / 'en' > matches the text snapshot 1`] = `
+"We received your withdrawal
+
+Your order
+
+You withdrew from 100 GB extra opslag
+
+We received your withdrawal on 8 januari 2027. 100 GB extra opslag of Familie de Vries has ended. Your plan continues, and your files and members are still there.
+
+You get € 1,35 back within 14 days, with the payment method you used. You don't have to do anything for it.
+
+Workspace: Familie de Vries
+
+Extra: 100 GB extra opslag
+
+Received on: 8 januari 2027
+
+Open billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+You get this email because you manage billing for this workspace. Keep it with your records.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'extraWithdrawn' / 'es' > matches the text snapshot 1`] = `
+"Hemos recibido tu desistimiento
+
+Tu pedido
+
+Has desistido de 100 GB extra opslag
+
+Recibimos tu desistimiento el 8 januari 2027. 100 GB extra opslag de Familie de Vries ha terminado. Tu plan continúa, y tus archivos y miembros siguen ahí.
+
+Te devolvemos € 1,35 en un plazo de 14 días, con el método de pago que usaste. No tienes que hacer nada.
+
+Espacio de trabajo: Familie de Vries
+
+Extra: 100 GB extra opslag
+
+Recibido el: 8 januari 2027
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+Recibes este correo porque gestionas la facturación de este espacio de trabajo. Guárdalo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'extraWithdrawn' / 'fr' > matches the text snapshot 1`] = `
+"Nous avons reçu votre rétractation
+
+Votre commande
+
+Vous vous êtes rétracté : 100 GB extra opslag
+
+Nous avons reçu votre rétractation le 8 januari 2027. 100 GB extra opslag de Familie de Vries a pris fin. Votre offre continue, et vos fichiers et membres sont toujours là.
+
+Nous vous remboursons € 1,35 sous 14 jours, avec le moyen de paiement que vous avez utilisé. Vous n’avez rien à faire.
+
+Espace de travail: Familie de Vries
+
+Option: 100 GB extra opslag
+
+Reçue le: 8 januari 2027
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+Vous recevez cet e-mail parce que vous gérez la facturation de cet espace de travail. Conservez-le.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'extraWithdrawn' / 'nl' > matches the text snapshot 1`] = `
+"We hebben je herroeping ontvangen
+
+Je bestelling
+
+Je hebt 100 GB extra opslag herroepen
+
+We hebben je herroeping ontvangen op 8 januari 2027. 100 GB extra opslag van Familie de Vries is gestopt. Je abonnement loopt door, en je bestanden en leden staan er nog.
+
+Je krijgt € 1,35 binnen 14 dagen terug, via de betaalmethode die je hebt gebruikt. Je hoeft er niets voor te doen.
+
+Werkruimte: Familie de Vries
+
+Extra: 100 GB extra opslag
+
+Ontvangen op: 8 januari 2027
+
+Facturering openen https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+Je krijgt deze e-mail omdat je de facturering van deze werkruimte beheert. Bewaar hem goed.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'billing.order' / 'renewal' / 'en' > matches the text snapshot 1`] = `
 "Your Family plan renews on 8 januari 2028
 
