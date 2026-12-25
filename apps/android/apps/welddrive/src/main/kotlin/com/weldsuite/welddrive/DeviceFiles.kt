@@ -133,7 +133,7 @@ class FileCache(context: Context, private val repository: DriveRepository) {
                     }
                 }
                 if (!partial.renameTo(target)) throw IOException("Couldn't keep the file")
-                trim()
+                trim(keep = target)
                 target
             } catch (exception: IOException) {
                 partial.delete()
@@ -146,19 +146,16 @@ class FileCache(context: Context, private val repository: DriveRepository) {
         location(file).takeIf { it.isFile }?.also { it.setLastModified(System.currentTimeMillis()) }
     }
 
-    /** A folder per version of the file, so a changed file is downloaded again, under its own name. */
-    private fun location(file: DriveFile): File {
-        val version = (file.updatedAt ?: file.createdAt)?.toEpochMilli() ?: 0
-        return File(File(root, "${file.id}-$version"), DriveLogic.diskName(file.name))
-    }
+    /** A folder per file, for its own name: an upload's bytes never change, only what is said about it. */
+    private fun location(file: DriveFile): File = File(File(root, file.id), DriveLogic.diskName(file.name))
 
-    /** Keeps the newest files up to [MAX_BYTES]. */
-    private fun trim() {
+    /** Keeps the newest files up to [MAX_BYTES], and [keep] whatever its size: it is about to be opened. */
+    private fun trim(keep: File) {
         val files = root.walkBottomUp().filter { it.isFile && it.extension != "part" }.sortedByDescending { it.lastModified() }.toList()
         var total = 0L
         files.forEach { file ->
             total += file.length()
-            if (total > MAX_BYTES) file.parentFile?.deleteRecursively()
+            if (total > MAX_BYTES && file != keep) file.delete()
         }
     }
 

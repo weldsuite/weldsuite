@@ -100,6 +100,16 @@ final class DriveLogicTests: XCTestCase {
         XCTAssertEqual(DriveLogic.kind(mimeType: nil, name: "thing"), .other)
     }
 
+    func testOnlySmallImagesOutsideTheTrashGetAThumbnail() {
+        func shows(_ mime: String, size: Int64, deleted: Date? = nil) -> Bool {
+            DriveLogic.hasThumbnail(DriveFile(id: "a", name: "a", mimeType: mime, size: size, deletedAt: deleted))
+        }
+        XCTAssertTrue(shows("image/png", size: 1000))
+        XCTAssertFalse(shows("image/png", size: 1000, deleted: now))
+        XCTAssertFalse(shows("image/png", size: 11 * 1024 * 1024))
+        XCTAssertFalse(shows("application/pdf", size: 1000))
+    }
+
     func testASizeReadsInThePhonesLanguage() {
         XCTAssertEqual(DriveLogic.formatSize(512, locale: Locale(identifier: "en_US")), "512 B")
         XCTAssertEqual(DriveLogic.formatSize(1536, locale: Locale(identifier: "en_US")), "1.5 KB")

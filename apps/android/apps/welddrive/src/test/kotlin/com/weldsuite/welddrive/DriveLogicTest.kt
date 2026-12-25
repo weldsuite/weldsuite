@@ -114,6 +114,15 @@ class DriveLogicTest {
     }
 
     @Test
+    fun onlySmallImagesOutsideTheTrashGetAThumbnail() {
+        val image = DriveFile("a", "a.png", mimeType = "image/png", size = 1_000)
+        assertTrue(DriveLogic.hasThumbnail(image))
+        assertFalse(DriveLogic.hasThumbnail(image.copy(deletedAt = now)))
+        assertFalse(DriveLogic.hasThumbnail(image.copy(size = 11L * 1024 * 1024)))
+        assertFalse(DriveLogic.hasThumbnail(image.copy(mimeType = "application/pdf")))
+    }
+
+    @Test
     fun aSizeReadsInThePhonesLanguage() {
         assertEquals("512 B", DriveLogic.formatSize(512, Locale.ENGLISH))
         assertEquals("1.5 KB", DriveLogic.formatSize(1_536, Locale.ENGLISH))
