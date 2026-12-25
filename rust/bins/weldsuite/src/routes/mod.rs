@@ -2518,6 +2518,7 @@ fn core_files_state(state: &AppState) -> weldsuite_core_files::CoreFilesState {
             environment: Arc::from(state.environment.as_str()),
             jobs: Some(Arc::clone(&state.infra.jobs)),
             serve_public_objects: state.files_public_via_server,
+            workspaces: Some(link_workspaces(state)),
         },
         // Search query understanding and the reindex (ADR AI-012), metered on
         // the master database's wallet.
@@ -2533,12 +2534,11 @@ fn core_files_state(state: &AppState) -> weldsuite_core_files::CoreFilesState {
     }
 }
 
-/// WeldDrive's public file links (`/public/drive`): the files state, the
-/// workspaces a link opens by `workspaces.id`, and where the visitor's
-/// address is for the rate limits.
-fn drive_links_state(state: &AppState) -> weldsuite_core_files::PublicLinksState {
+/// The workspace a link to a file is of, by `workspaces.id` or the
+/// organization's id.
+fn link_workspaces(state: &AppState) -> weldsuite_core_files::LinkWorkspaces {
     let workspaces = Arc::clone(&state.workspaces);
-    let open: weldsuite_core_files::LinkWorkspaces = Arc::new(move |id: String| {
+    Arc::new(move |id: String| {
         let workspaces = Arc::clone(&workspaces);
         Box::pin(async move {
             match workspaces.tenant(&id).await {
@@ -2554,10 +2554,16 @@ fn drive_links_state(state: &AppState) -> weldsuite_core_files::PublicLinksState
                 Err(error) => Err(error.to_string()),
             }
         })
-    });
+    })
+}
+
+/// WeldDrive's public file links (`/public/drive`): the files state, the
+/// workspaces a link opens by `workspaces.id`, and where the visitor's
+/// address is for the rate limits.
+fn drive_links_state(state: &AppState) -> weldsuite_core_files::PublicLinksState {
     weldsuite_core_files::PublicLinksState {
         files: core_files_state(state),
-        workspaces: open,
+        workspaces: link_workspaces(state),
         trusted_proxies: state.trusted_proxies,
     }
 }

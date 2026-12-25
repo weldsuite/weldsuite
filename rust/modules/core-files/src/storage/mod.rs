@@ -11,8 +11,8 @@
 //!   paths: `PUT /api/storage/upload/:token` (the token is the credential),
 //!   the pieces, status and cancelling of a resumable upload ([`resumable`]),
 //!   `GET /api/storage/private/*` (a files cookie, a session token or a
-//!   signed URL for the key's workspace) and the local-dev-only
-//!   `GET /api/storage/public/*`.
+//!   signed URL for the key's workspace, whose holder may open the photo or
+//!   Drive file) and the local-dev-only `GET /api/storage/public/*`.
 //!
 //! Upload tokens live in the cache port (`WORKSPACE_CACHE` in TypeScript),
 //! ten minutes (a resumable one seven days), as the same JSON. Uploads go to the private bucket unless
@@ -33,7 +33,8 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
 use http::header::{
     ACCEPT_RANGES, AUTHORIZATION, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_LENGTH,
-    CONTENT_SECURITY_POLICY, CONTENT_TYPE, COOKIE, ETAG, SET_COOKIE, X_CONTENT_TYPE_OPTIONS,
+    CONTENT_SECURITY_POLICY, CONTENT_TYPE, COOKIE, ETAG, IF_NONE_MATCH, SET_COOKIE,
+    X_CONTENT_TYPE_OPTIONS,
 };
 use http::request::Parts;
 use http::{HeaderMap, HeaderValue, StatusCode};
@@ -51,6 +52,7 @@ use weldsuite_ports::{
     CacheExt, DynCache, DynFileStore, DynJobs, FileStores, KeyAccess, ObjectInfo, PutOptions,
     RequestCache, SplitStore, StorageBuckets, key_access, open_requested,
 };
+use weldsuite_record_access::stored::StoredObjects;
 use weldsuite_schema::master::workspaces;
 
 pub use links_layer::{FileLinkSigner, sign_file_links};
@@ -58,11 +60,11 @@ pub use resumable::{UploadSweep, sweep_unfinished_uploads};
 
 use crate::files::resolve_stored_content;
 use crate::{
-    Caller, CoreFilesState, json_response, private_object_url, query_param, request_origin,
-    validate, workspace_of_key,
+    Caller, CoreFilesState, LinkWorkspaces, json_response, private_object_url, query_param,
+    request_origin, validate, workspace_of_key,
 };
 use signing::{
-    FILES_COOKIE, cookie_values, files_cookie_path, now_seconds, sign_files_cookie,
+    FILES_COOKIE, Holder, cookie_values, files_cookie_path, now_seconds, sign_files_cookie,
     sign_private_object_url, verify_files_cookie, verify_private_object_signature,
 };
 use upload::{
@@ -94,6 +96,9 @@ pub struct StorageState {
     /// public endpoint of its own (the one a self-hosted chart bundles).
     /// Off, that route answers only local development, as in TypeScript.
     pub serve_public_objects: bool,
+    /// Opens the workspace of a key, to check who may read its photos and
+    /// Drive files by link. Without it no such link opens.
+    pub workspaces: Option<LinkWorkspaces>,
 }
 
 impl std::fmt::Debug for StorageState {
@@ -105,6 +110,7 @@ impl std::fmt::Debug for StorageState {
             .field("environment", &self.environment)
             .field("jobs", &self.jobs.is_some())
             .field("serve_public_objects", &self.serve_public_objects)
+            .field("workspaces", &self.workspaces.is_some())
             .finish()
     }
 }
@@ -790,9 +796,9 @@ fn key_workspaces<'a>(caller: &'a Caller, org_id: &'a str) -> impl Iterator<Item
 }
 
 async fn grant_access(State(state): State<CoreFilesState>, caller: Caller) -> Response {
-    if caller.user_id.is_none() {
+    let Some(user_id) = caller.user_id.as_deref() else {
         return ApiError::unauthorized().into_response();
-    }
+    };
     let Some(org_id) = caller.clerk_org_id.clone() else {
         return ApiError::org_required().into_response();
     };
@@ -806,7 +812,7 @@ async fn grant_access(State(state): State<CoreFilesState>, caller: Caller) -> Re
             .into_response();
     // A cookie per id the workspace's keys may carry, each on its own path.
     for id in key_workspaces(&caller, &org_id) {
-        let (value, _) = sign_files_cookie(&secret, id, now);
+        let (value, _) = sign_files_cookie(&secret, id, user_id, now);
         let cookie = files_cookie_header(&caller.origin, id, &value, expires_at - now);
         response
             .headers_mut()
@@ -881,6 +887,7 @@ async fn sign(
     };
     let now = now_seconds();
     let mut urls = Map::new();
+    let mut objects = StoredObjects::new(&caller.db, caller.user_id.as_deref());
     for reference in files {
         let key = key_from_private_object_url(&reference)
             .or_else(|| weldsuite_ports::is_safe_key(&reference).then(|| reference.clone()));
@@ -891,7 +898,21 @@ async fn sign(
         let Some(key) = key.filter(own) else {
             continue;
         };
-        let (url, expires_at) = sign_private_object_url(&secret, &caller.origin, &key, ttl, now);
+        // Checked again when the link is opened; here so that a link nobody
+        // could use isn't handed out.
+        if checked_by_file(&key) {
+            match objects.may_open(&key).await {
+                Ok(true) => {}
+                Ok(false) => continue,
+                Err(error) => {
+                    tracing::error!(%error, "storage: checking a file to sign failed");
+                    return ApiError::internal().into_response();
+                }
+            }
+        }
+        let user_id = caller.user_id.as_deref();
+        let (url, expires_at) =
+            sign_private_object_url(&secret, &caller.origin, &key, user_id, ttl, now);
         urls.insert(reference, json!({ "url": url, "expiresAt": expires_at }));
     }
     weldsuite_kit::Data(Value::Object(urls)).into_response()
@@ -1011,52 +1032,79 @@ fn normalised_path(uri: &http::Uri) -> String {
         .map_or_else(|_| uri.path().to_owned(), |url| url.path().to_owned())
 }
 
-/// `authorizePrivateRead`: a signed URL for the key, a files cookie for the
-/// workspace, or a session token whose active organisation is it.
-async fn authorize_private_read(
+/// `authorizePrivateRead`: whom a signed URL for the key, a files cookie for
+/// the workspace, or a session token whose active organisation is it was made
+/// for. `None` without a valid one.
+async fn private_reader(
     state: &CoreFilesState,
     overrides: &Overrides,
     headers: &HeaderMap,
     query: Option<&str>,
     key: &str,
     workspace_id: &str,
-) -> bool {
+) -> Option<Holder> {
     let now = now_seconds();
     if let Some(secret) = overrides.signing_key(state) {
         let exp = query_param(query, "exp");
         let sig = query_param(query, "sig");
-        if verify_private_object_signature(&secret, key, exp.as_deref(), sig.as_deref(), now) {
-            return true;
+        let signed =
+            verify_private_object_signature(&secret, key, exp.as_deref(), sig.as_deref(), now);
+        if signed.is_some() {
+            return signed;
         }
         let cookie = headers.get(COOKIE).and_then(|v| v.to_str().ok());
-        if cookie_values(cookie, FILES_COOKIE)
+        let holder = cookie_values(cookie, FILES_COOKIE)
             .iter()
-            .any(|value| verify_files_cookie(&secret, value, workspace_id, now))
-        {
-            return true;
+            .find_map(|value| verify_files_cookie(&secret, value, workspace_id, now));
+        if holder.is_some() {
+            return holder;
         }
     }
-    let Some(token) = headers
+    let token = headers
         .get(AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.strip_prefix("Bearer "))
-    else {
-        return false;
-    };
-    let Some(verifier) = overrides.verifier(state) else {
-        return false;
-    };
+        .and_then(|v| v.strip_prefix("Bearer "))?;
     // `verify` checks the signature, the times, `sub` and the `azp` rule.
-    match verifier
+    let auth = overrides
+        .verifier(state)?
         .verify(token, u64::try_from(now).unwrap_or_default())
         .await
-    {
-        Ok(auth) if !auth.user_id.is_empty() => match auth.org_id.as_deref() {
-            Some(org) => org == workspace_id || is_same_workspace(state, org, workspace_id).await,
-            None => false,
-        },
-        _ => false,
+        .ok()
+        .filter(|auth| !auth.user_id.is_empty())?;
+    let org = auth.org_id.as_deref()?;
+    (org == workspace_id || is_same_workspace(state, org, workspace_id).await).then_some(Holder {
+        user_id: Some(auth.user_id),
+    })
+}
+
+/// Whether the object's photo or Drive file says who may open it. The other
+/// kinds are a module's own (mail, chat, `WeldBooks`' inbox), which no file
+/// in Drive is made of.
+fn checked_by_file(key: &str) -> bool {
+    key_access(key) != KeyAccess::Members || key.split('/').nth(2) == Some("photos")
+}
+
+/// Whether `reader`, someone of the key's workspace, may open the object now:
+/// a link they saved doesn't outlive their access to the photo or file.
+async fn may_open_object(
+    state: &CoreFilesState,
+    reader: &Holder,
+    key: &str,
+    workspace_id: &str,
+) -> Result<bool, String> {
+    if !checked_by_file(key) {
+        return Ok(true);
     }
+    let Some(open) = &state.storage.workspaces else {
+        return Err("no workspaces to check the reader in".to_owned());
+    };
+    let Some(workspace) = open(workspace_id.to_owned()).await? else {
+        return Ok(false);
+    };
+    StoredObjects::new(&workspace.db, reader.user_id.as_deref())
+        .may_open(key)
+        .await
+        .map_err(|error| error.to_string())
 }
 
 /// Whether `workspace_id` (a key's) is `workspaces.id` of the organization
@@ -1123,14 +1171,12 @@ fn private_object_headers(info: &ObjectInfo, key: &str) -> HeaderMap {
     if let Some(etag) = &info.etag {
         headers.insert(ETAG, header_value(&format!("\"{etag}\"")));
     }
-    // A photo's small pictures have a new key when they change, and a timeline
-    // shows hundreds: the browser needn't ask for them again.
-    let cache = if key.contains("/photos/pictures/") {
-        "private, max-age=604800, immutable"
-    } else {
-        "private, max-age=300"
-    };
-    headers.insert(CACHE_CONTROL, HeaderValue::from_static(cache));
+    // Not for long: whoever loses access to the file loses this copy too.
+    // After that the browser asks again with the `ETag`.
+    headers.insert(
+        CACHE_CONTROL,
+        HeaderValue::from_static("private, max-age=300"),
+    );
     insert_no_script_headers(&mut headers, &content_type);
     headers.insert(ACCEPT_RANGES, HeaderValue::from_static("bytes"));
     let disposition = if is_inline_safe(&content_type) {
@@ -1200,7 +1246,8 @@ async fn private_object(
         return file_not_found();
     };
     let query = uri.query();
-    if !authorize_private_read(&state, overrides, &headers, query, &key, &workspace_id).await {
+    let reader = private_reader(&state, overrides, &headers, query, &key, &workspace_id).await;
+    let Some(reader) = reader else {
         let cookie = headers.get(COOKIE).and_then(|v| v.to_str().ok());
         let has_credential = query_param(query, "sig").is_some_and(|sig| !sig.is_empty())
             || headers
@@ -1217,6 +1264,14 @@ async fn private_object(
             )
             .into_response()
         };
+    };
+    match may_open_object(&state, &reader, &key, &workspace_id).await {
+        Ok(true) => {}
+        Ok(false) => return file_not_found(),
+        Err(error) => {
+            tracing::error!(%error, "storage: checking who may open an object failed");
+            return ApiError::internal().into_response();
+        }
     }
     let buckets = overrides.buckets(&state);
     // Mail attachments and chat files from before they went to the private
@@ -1243,6 +1298,9 @@ async fn private_object(
         }
     };
     let mut response_headers = private_object_headers(&object.info, &key);
+    if is_unchanged(&headers, &response_headers) {
+        return (StatusCode::NOT_MODIFIED, response_headers).into_response();
+    }
     if query_param(query, "download").as_deref() == Some("1") {
         let name = query_param(query, "name")
             .filter(|name| !name.is_empty())
@@ -1257,6 +1315,19 @@ async fn private_object(
     let mut response = object_response(object);
     response.headers_mut().extend(response_headers);
     response
+}
+
+/// Whether the browser's copy (`If-None-Match`) is the object as it is.
+fn is_unchanged(request: &HeaderMap, response: &HeaderMap) -> bool {
+    let Some(etag) = response.get(ETAG).and_then(|etag| etag.to_str().ok()) else {
+        return false;
+    };
+    request
+        .get_all(IF_NONE_MATCH)
+        .iter()
+        .filter_map(|value| value.to_str().ok())
+        .flat_map(|value| value.split(','))
+        .any(|tag| tag.trim().trim_start_matches("W/") == etag)
 }
 
 /// Saves the file as `name`, whatever its type and whatever is in the name.
@@ -1524,7 +1595,8 @@ mod tests {
             status(moved.to_owned(), None).await,
             StatusCode::UNAUTHORIZED
         );
-        let cookie = |workspace: &str| Some(sign_files_cookie(SECRET, workspace, now_seconds()).0);
+        let cookie =
+            |workspace: &str| Some(sign_files_cookie(SECRET, workspace, "u_1", now_seconds()).0);
         assert_eq!(
             status(moved.to_owned(), cookie("ws_1")).await,
             StatusCode::OK
@@ -1533,7 +1605,8 @@ mod tests {
             status(moved.to_owned(), cookie("ws_2")).await,
             StatusCode::NOT_FOUND
         );
-        let (signed, _) = sign_private_object_url(SECRET, "", mail, None, now_seconds());
+        let (signed, _) =
+            sign_private_object_url(SECRET, "", mail, Some("u_1"), None, now_seconds());
         assert_eq!(status(signed, None).await, StatusCode::OK);
         // Only the server reads these, whoever asks.
         for key in [slip, "port-orders/org_1/o/loa.pdf"] {
@@ -1546,10 +1619,10 @@ mod tests {
                 );
             }
         }
-        // A private file of another kind is never read from the public bucket.
+        // With nowhere to check who may open a Drive file, it opens to nobody.
         assert_eq!(
             status(format!("/api/storage/private/{drive}"), cookie("org_1")).await,
-            StatusCode::NOT_FOUND
+            StatusCode::INTERNAL_SERVER_ERROR
         );
     }
 

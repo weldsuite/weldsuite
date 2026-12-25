@@ -1,9 +1,11 @@
 //! Read credentials for private objects, HMAC-SHA256 under
-//! `STORAGE_SIGNING_KEY` (`packages/core/worker-kit/src/storage.ts`): the
-//! per-workspace files cookie and the short-lived signed URL. Each signs its
-//! own purpose string, so a cookie value never verifies as a URL signature
-//! or the other way round. Values are byte for byte the TypeScript ones, so
-//! a cookie or URL from either backend opens objects on the other.
+//! `STORAGE_SIGNING_KEY`: the per-workspace files cookie and the short-lived
+//! signed URL. Each signs its own purpose string, so a cookie value never
+//! verifies as a URL signature or the other way round.
+//!
+//! Both name the person they were made for ([`Holder`]). They prove who asks,
+//! not what that person may open: whoever serves the object checks that when
+//! it is opened, so a link stops working with the access it was made under.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -44,13 +46,40 @@ fn safe_equal(a: &str, b: &str) -> bool {
     constant_time::verify_slices_are_equal(a.as_bytes(), b.as_bytes()).is_ok()
 }
 
-fn cookie_message(workspace_id: &str, exp: i64) -> String {
-    format!("ws-files-cookie:v1:{workspace_id}:{exp}")
+fn cookie_message(workspace_id: &str, exp: i64, user: &str) -> String {
+    format!("ws-files-cookie:v2:{workspace_id}:{exp}:{user}")
 }
 
-fn url_message(key: &str, exp: i64) -> String {
-    format!("ws-files-url:v1:{key}:{exp}")
+/// `user` is encoded, so it holds no `:`.
+fn url_message(key: &str, exp: i64, user: &str) -> String {
+    if user.is_empty() {
+        return format!("ws-files-url:v1:{key}:{exp}");
+    }
+    format!("ws-files-url:v2:{user}:{key}:{exp}")
 }
+
+/// Who a cookie or signed URL was made for.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Holder {
+    /// `None` for no person: a workspace API key, or a cookie or URL from
+    /// before they named one.
+    pub(crate) user_id: Option<String>,
+}
+
+/// A user id as cookies and URLs carry it; empty for nobody.
+fn encode_user(user_id: Option<&str>) -> String {
+    URL_SAFE_NO_PAD.encode(user_id.unwrap_or_default())
+}
+
+fn decode_user(text: &str) -> Option<Holder> {
+    let user = String::from_utf8(URL_SAFE_NO_PAD.decode(text).ok()?).ok()?;
+    Some(Holder {
+        user_id: Some(user).filter(|user| !user.is_empty()),
+    })
+}
+
+/// How long an HMAC-SHA256 is in base64.
+const MAC_LENGTH: usize = 43;
 
 /// `Number(text)` when it is an integer JavaScript prints as plain digits;
 /// `None` otherwise (`Number.isInteger` fails, or it is too large for the
@@ -65,36 +94,46 @@ fn js_integer(text: &str) -> Option<i64> {
     Some(number as i64)
 }
 
-/// `signFilesCookie`: a cookie value granting read access to one
+/// `signFilesCookie`: a cookie value for `user_id`'s reads of one
 /// workspace's private objects, and when it lapses.
-pub(crate) fn sign_files_cookie(secret: &str, workspace_id: &str, now: i64) -> (String, i64) {
+pub(crate) fn sign_files_cookie(
+    secret: &str,
+    workspace_id: &str,
+    user_id: &str,
+    now: i64,
+) -> (String, i64) {
     let exp = now + FILES_COOKIE_TTL_SECONDS;
-    let sig = hmac_text(secret, &cookie_message(workspace_id, exp));
-    (format!("v1.{workspace_id}.{exp}.{sig}"), exp)
+    let user = encode_user(Some(user_id));
+    let sig = hmac_text(secret, &cookie_message(workspace_id, exp, &user));
+    (format!("v2.{workspace_id}.{exp}.{user}.{sig}"), exp)
 }
 
-/// `verifyFilesCookie`: an unexpired files cookie for `workspace_id`.
-pub(crate) fn verify_files_cookie(secret: &str, value: &str, workspace_id: &str, now: i64) -> bool {
-    let mut parts = value.split('.');
-    let (Some(version), Some(ws), exp_raw, sig) =
-        (parts.next(), parts.next(), parts.next(), parts.next())
-    else {
-        return false;
+/// `verifyFilesCookie`: whose unexpired files cookie for `workspace_id` it
+/// is. One from before cookies named a person (`v1`) lapses within the hour;
+/// until then it is nobody's in particular.
+pub(crate) fn verify_files_cookie(
+    secret: &str,
+    value: &str,
+    workspace_id: &str,
+    now: i64,
+) -> Option<Holder> {
+    let parts: Vec<&str> = value.split('.').collect();
+    let (ws, exp_raw, user, sig) = match parts.as_slice() {
+        ["v2", ws, exp, user, sig] => (*ws, *exp, Some(*user), *sig),
+        ["v1", ws, exp, sig] => (*ws, *exp, None, *sig),
+        _ => return None,
     };
-    let Some(sig) = sig.filter(|sig| !sig.is_empty()) else {
-        return false;
-    };
-    if version != "v1" || ws != workspace_id {
-        return false;
+    let exp = js_integer(exp_raw)?;
+    if ws != workspace_id || exp < now {
+        return None;
     }
-    // `Number(undefined)` is NaN.
-    let Some(exp) = exp_raw.and_then(js_integer) else {
-        return false;
+    let message = match user {
+        Some(user) => cookie_message(ws, exp, user),
+        None => format!("ws-files-cookie:v1:{ws}:{exp}"),
     };
-    if exp < now {
-        return false;
-    }
-    safe_equal(sig, &hmac_text(secret, &cookie_message(ws, exp)))
+    safe_equal(sig, &hmac_text(secret, &message))
+        .then(|| decode_user(user.unwrap_or_default()))
+        .flatten()
 }
 
 /// `filesCookiePath`: the Path a workspace's files cookie is scoped to.
@@ -102,11 +141,13 @@ pub(crate) fn files_cookie_path(workspace_id: &str) -> String {
     format!("{PRIVATE_OBJECT_PATH}workspaces/{workspace_id}/")
 }
 
-/// `signPrivateObjectUrl`: a short-lived URL reading one private object.
+/// `signPrivateObjectUrl`: a short-lived URL with which `user_id` reads one
+/// private object.
 pub(crate) fn sign_private_object_url(
     secret: &str,
     origin: &str,
     key: &str,
+    user_id: Option<&str>,
     ttl_seconds: Option<i64>,
     now: i64,
 ) -> (String, i64) {
@@ -114,42 +155,47 @@ pub(crate) fn sign_private_object_url(
         .unwrap_or(SIGNED_URL_TTL_SECONDS)
         .clamp(1, SIGNED_URL_MAX_TTL_SECONDS);
     let exp = now + ttl;
-    (sign_private_object_url_until(secret, origin, key, exp), exp)
+    (
+        sign_private_object_url_until(secret, origin, key, user_id, exp),
+        exp,
+    )
 }
 
-/// A URL reading one private object until `exp`.
+/// The same until `exp`. Whom it is for follows the signature, in the same
+/// parameter.
 pub(crate) fn sign_private_object_url_until(
     secret: &str,
     origin: &str,
     key: &str,
+    user_id: Option<&str>,
     exp: i64,
 ) -> String {
-    let sig = hmac_text(secret, &url_message(key, exp));
-    format!("{}?exp={exp}&sig={sig}", private_object_url(origin, key))
+    let user = encode_user(user_id);
+    let sig = hmac_text(secret, &url_message(key, exp, &user));
+    format!(
+        "{}?exp={exp}&sig={sig}{user}",
+        private_object_url(origin, key)
+    )
 }
 
-/// `verifyPrivateObjectSignature`: `exp`/`sig` sign `key` and have not
-/// lapsed (nor reach further than the longest lifetime).
+/// `verifyPrivateObjectSignature`: whom `exp`/`sig` were made for, when they
+/// sign `key` and have not lapsed (nor reach further than the longest
+/// lifetime).
 pub(crate) fn verify_private_object_signature(
     secret: &str,
     key: &str,
     exp_raw: Option<&str>,
     sig: Option<&str>,
     now: i64,
-) -> bool {
-    let (Some(exp_raw), Some(sig)) = (
-        exp_raw.filter(|v| !v.is_empty()),
-        sig.filter(|v| !v.is_empty()),
-    ) else {
-        return false;
-    };
-    let Some(exp) = js_integer(exp_raw) else {
-        return false;
-    };
+) -> Option<Holder> {
+    let exp = js_integer(exp_raw.filter(|v| !v.is_empty())?)?;
     if exp < now || exp > now + SIGNED_URL_MAX_TTL_SECONDS {
-        return false;
+        return None;
     }
-    safe_equal(sig, &hmac_text(secret, &url_message(key, exp)))
+    let (sig, user) = sig?.split_at_checked(MAC_LENGTH)?;
+    safe_equal(sig, &hmac_text(secret, &url_message(key, exp, user)))
+        .then(|| decode_user(user))
+        .flatten()
 }
 
 /// `cookieValues`: every value of cookie `name` in a `Cookie` header
@@ -178,18 +224,32 @@ mod tests {
     const SECRET: &str = "test-signing-key";
     const NOW: i64 = 1_793_271_652;
 
+    fn holder(user_id: Option<&str>) -> Holder {
+        Holder {
+            user_id: user_id.map(str::to_owned),
+        }
+    }
+
     #[test]
     fn cookies_verify_for_their_workspace_until_they_lapse() {
-        let (value, exp) = sign_files_cookie(SECRET, "org_a", NOW);
+        let (value, exp) = sign_files_cookie(SECRET, "org_a", "u.1", NOW);
         assert_eq!(exp, NOW + 3600);
-        assert!(value.starts_with(&format!("v1.org_a.{exp}.")));
-        assert!(verify_files_cookie(SECRET, &value, "org_a", NOW));
-        assert!(verify_files_cookie(SECRET, &value, "org_a", exp));
-        assert!(!verify_files_cookie(SECRET, &value, "org_a", exp + 1));
-        assert!(!verify_files_cookie(SECRET, &value, "org_b", NOW));
-        assert!(!verify_files_cookie("other-key", &value, "org_a", NOW));
+        assert!(value.starts_with(&format!("v2.org_a.{exp}.")));
+        assert_eq!(
+            verify_files_cookie(SECRET, &value, "org_a", NOW),
+            Some(holder(Some("u.1")))
+        );
+        assert_eq!(
+            verify_files_cookie(SECRET, &value, "org_a", exp),
+            Some(holder(Some("u.1")))
+        );
+        assert_eq!(verify_files_cookie(SECRET, &value, "org_a", exp + 1), None);
+        assert_eq!(verify_files_cookie(SECRET, &value, "org_b", NOW), None);
+        assert_eq!(verify_files_cookie("other-key", &value, "org_a", NOW), None);
+        let kim = value.replace(&encode_user(Some("u.1")), &encode_user(Some("u.2")));
+        assert_eq!(verify_files_cookie(SECRET, &kim, "org_a", NOW), None);
         let forged = value.replace(&exp.to_string(), &(exp + 100).to_string());
-        assert!(!verify_files_cookie(SECRET, &forged, "org_a", NOW));
+        assert_eq!(verify_files_cookie(SECRET, &forged, "org_a", NOW), None);
         for bad in [
             "",
             "v1.org_a",
@@ -197,25 +257,41 @@ mod tests {
             "v2.org_a.9999999999.x",
             "v1.org_a.1.5.x",
         ] {
-            assert!(!verify_files_cookie(SECRET, bad, "org_a", NOW), "{bad}");
+            assert_eq!(
+                verify_files_cookie(SECRET, bad, "org_a", NOW),
+                None,
+                "{bad}"
+            );
         }
     }
 
-    /// The signature `signFilesCookie('test-signing-key', 'org_a')` gives at
-    /// exp 1793275252 (Node's `crypto.subtle`, base64url without padding).
+    /// Until they lapse, those from before they named a person.
     #[test]
-    fn signatures_match_the_typescript_ones() {
-        let (value, _) = sign_files_cookie(SECRET, "org_a", 1_793_271_652);
+    fn older_cookies_and_urls_are_nobodys() {
+        let cookie = "v1.org_a.1793275252.QkEhIc2FKG1dCjNSGjuymyfqkv16kGkv8mDghK46E-w";
         assert_eq!(
-            value,
-            "v1.org_a.1793275252.QkEhIc2FKG1dCjNSGjuymyfqkv16kGkv8mDghK46E-w"
+            verify_files_cookie(SECRET, cookie, "org_a", NOW),
+            Some(holder(None))
+        );
+        let sig = hmac_text(SECRET, &format!("ws-files-url:v1:a/b:{NOW}"));
+        let exp = NOW.to_string();
+        assert_eq!(
+            verify_private_object_signature(SECRET, "a/b", Some(&exp), Some(&sig), NOW),
+            Some(holder(None))
+        );
+        // Naming someone on it takes a signature of its own.
+        let named = format!("{sig}{}", encode_user(Some("u_1")));
+        assert_eq!(
+            verify_private_object_signature(SECRET, "a/b", Some(&exp), Some(&named), NOW),
+            None
         );
     }
 
     #[test]
     fn signed_urls_verify_for_their_key_only() {
         let key = "workspaces/org_a/drive/a b.pdf";
-        let (url, exp) = sign_private_object_url(SECRET, "https://api.example", key, None, NOW);
+        let (url, exp) =
+            sign_private_object_url(SECRET, "https://api.example", key, Some("u_1"), None, NOW);
         assert_eq!(exp, NOW + 900);
         let (base, query) = url.split_once('?').expect("a query");
         assert_eq!(
@@ -224,65 +300,63 @@ mod tests {
         );
         let sig = query.split_once("&sig=").expect("sig").1;
         let exp_text = exp.to_string();
-        assert!(verify_private_object_signature(
-            SECRET,
-            key,
-            Some(&exp_text),
-            Some(sig),
-            NOW
-        ));
-        assert!(!verify_private_object_signature(
-            SECRET,
-            "workspaces/org_a/other.pdf",
-            Some(&exp_text),
-            Some(sig),
-            NOW
-        ));
-        assert!(!verify_private_object_signature(
-            SECRET,
-            key,
-            Some(&exp_text),
-            Some(sig),
-            exp + 1
-        ));
-        assert!(!verify_private_object_signature(
-            SECRET,
-            key,
-            None,
-            Some(sig),
-            NOW
-        ));
-        assert!(!verify_private_object_signature(
-            SECRET,
-            key,
-            Some(&exp_text),
-            Some(""),
-            NOW
-        ));
+        assert_eq!(
+            verify_private_object_signature(SECRET, key, Some(&exp_text), Some(sig), NOW),
+            Some(holder(Some("u_1")))
+        );
+        assert_eq!(
+            verify_private_object_signature(
+                SECRET,
+                "workspaces/org_a/other.pdf",
+                Some(&exp_text),
+                Some(sig),
+                NOW
+            ),
+            None
+        );
+        assert_eq!(
+            verify_private_object_signature(SECRET, key, Some(&exp_text), Some(sig), exp + 1),
+            None
+        );
+        assert_eq!(
+            verify_private_object_signature(SECRET, key, None, Some(sig), NOW),
+            None
+        );
+        assert_eq!(
+            verify_private_object_signature(SECRET, key, Some(&exp_text), Some(""), NOW),
+            None
+        );
         // A lifetime beyond the maximum is refused even when signed.
-        let (far, far_exp) = sign_private_object_url(SECRET, "http://x", key, Some(86_400), NOW);
+        let (far, far_exp) =
+            sign_private_object_url(SECRET, "http://x", key, Some("u_1"), Some(86_400), NOW);
         let far_sig = far.split_once("&sig=").expect("sig").1;
-        assert!(verify_private_object_signature(
-            SECRET,
-            key,
-            Some(&far_exp.to_string()),
-            Some(far_sig),
-            NOW
-        ));
-        assert!(!verify_private_object_signature(
-            SECRET,
-            key,
-            Some(&far_exp.to_string()),
-            Some(far_sig),
-            NOW - 1
-        ));
+        assert_eq!(
+            verify_private_object_signature(
+                SECRET,
+                key,
+                Some(&far_exp.to_string()),
+                Some(far_sig),
+                NOW
+            ),
+            Some(holder(Some("u_1")))
+        );
+        assert_eq!(
+            verify_private_object_signature(
+                SECRET,
+                key,
+                Some(&far_exp.to_string()),
+                Some(far_sig),
+                NOW - 1
+            ),
+            None
+        );
         // Clamped like `Math.min(Math.max(1, ttl), max)`.
         assert_eq!(
-            sign_private_object_url(SECRET, "http://x", key, Some(0), NOW).1,
+            sign_private_object_url(SECRET, "http://x", key, Some("u_1"), Some(0), NOW).1,
             NOW + 1
         );
         assert_eq!(
-            sign_private_object_url(SECRET, "http://x", key, Some(10 * 86_400), NOW).1,
+            sign_private_object_url(SECRET, "http://x", key, Some("u_1"), Some(10 * 86_400), NOW).1,
             NOW + 86_400
         );
     }
