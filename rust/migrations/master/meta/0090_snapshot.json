@@ -1,6 +1,6 @@
 {
-  "id": "2d1884f4-c874-4eae-861d-0b1c6b68c957",
-  "prevId": "beef3958-56e1-4b94-9641-920bc2c3e8e1",
+  "id": "8f9e3a9b-5e10-4874-9fa4-c1aa64b6aa61",
+  "prevId": "ec8360fa-b951-4a3e-a5b0-f7192631c6aa",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -3535,6 +3535,75 @@
           ]
         }
       },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.drive_link_registry": {
+      "name": "drive_link_registry",
+      "schema": "",
+      "columns": {
+        "link_id": {
+          "name": "link_id",
+          "type": "varchar(30)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "file_id": {
+          "name": "file_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "drive_link_registry_workspace_idx": {
+          "name": "drive_link_registry_workspace_idx",
+          "columns": [
+            {
+              "expression": "workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "drive_link_registry_file_idx": {
+          "name": "drive_link_registry_file_idx",
+          "columns": [
+            {
+              "expression": "file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -8101,6 +8170,71 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.personal_addresses": {
+      "name": "personal_addresses",
+      "schema": "",
+      "columns": {
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "same_as": {
+          "name": "same_as",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recovery_code_hash": {
+          "name": "recovery_code_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "held_until": {
+          "name": "held_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "personal_addresses_same_as_unique": {
+          "name": "personal_addresses_same_as_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "same_as"
+          ]
+        },
+        "personal_addresses_user_id_unique": {
+          "name": "personal_addresses_user_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.phone_number_registry": {
       "name": "phone_number_registry",
       "schema": "",
@@ -10685,6 +10819,12 @@
           "notNull": false,
           "default": "'[]'::jsonb"
         },
+        "acting_user_id": {
+          "name": "acting_user_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "expires_at": {
           "name": "expires_at",
           "type": "timestamp with time zone",
@@ -10872,6 +11012,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "git_commit": {
+          "name": "git_commit",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -11139,6 +11285,42 @@
         },
         "deleted_at": {
           "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "git_repository": {
+          "name": "git_repository",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "git_branch": {
+          "name": "git_branch",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "git_workflow": {
+          "name": "git_workflow",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "git_repository_id": {
+          "name": "git_repository_id",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "git_connected_by": {
+          "name": "git_connected_by",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "git_connected_at": {
+          "name": "git_connected_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
@@ -13612,6 +13794,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'direct'"
+        },
+        "audience": {
+          "name": "audience",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
         },
         "is_active": {
           "name": "is_active",

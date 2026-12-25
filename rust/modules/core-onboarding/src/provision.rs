@@ -8,6 +8,7 @@
 //! | `load-partner-context` | a partner-managed workspace's licence: its apps, its credits |
 //! | `provision-database` | the `DatabaseProvisioner` port: database, role, sealed URL, tenant migrations |
 //! | `insert-initial-member` | the OWNER member |
+//! | `create-mailbox` | the mailbox of an owner who signed up with one of our own addresses |
 //! | `install-apps` | the selected (or licensed) apps |
 //! | `mark-provisioned` | `database_provisioned_at`, `provisioning_status = 'ready'`: the user can enter |
 //! | `invite-owner` | partner-managed only: the customer's owner, from the organization's private metadata |
@@ -33,6 +34,7 @@ use serde_json::{Value, json};
 use sqlx::postgres::PgConnection;
 use time::OffsetDateTime;
 use weldsuite_db::{OrmConn, PgPool, orm, orm_error};
+use weldsuite_mail_domain::personal_mailbox;
 use weldsuite_ports::{
     BoxFuture, DatabaseProvisioner, Identity, Job, JobContext, JobError, ListPage, NewInvitation,
     ProvisionRequest, StepRetry, step,
@@ -179,6 +181,26 @@ impl ProvisionJob {
             .map_err(db)
         })
         .await?;
+
+        // The one mailbox the owner has: a workspace isn't ready without it.
+        let mailbox: Option<String> = step(ctx, "create-mailbox", retries(), || async {
+            let tenant = self.tenant(ws).await?;
+            let name = job.initial_member.as_ref().and_then(|m| m.name.as_deref());
+            personal_mailbox::create(
+                &self.master,
+                &tenant,
+                ws,
+                &job.initial_member_user_id,
+                name,
+                OffsetDateTime::now_utc(),
+            )
+            .await
+            .map_err(db)
+        })
+        .await?;
+        if mailbox.is_some() {
+            tracing::info!(workspace_id = ws, "provision: made the owner's own mailbox");
+        }
 
         if !apps.is_empty() {
             let _: usize = step(ctx, "install-apps", retries(), || async {

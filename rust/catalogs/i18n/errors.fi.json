@@ -2144,6 +2144,7 @@
   "This address is already on the suppression list": "Tämä osoite on jo estolistalla",
   "This address is already taken": "Tämä osoite on jo varattu",
   "This address is in use by another shop": "Tämä osoite on toisen kaupan käytössä",
+  "This address is not available": "Tämä osoite ei ole saatavilla",
   "This address is on the suppression list and cannot be subscribed": "Tämä osoite on estolistalla, eikä sitä voi tilata",
   "This address is reserved": "Tämä osoite on varattu",
   "This address is reserved; choose another": "Tämä osoite on varattu; valitse toinen",

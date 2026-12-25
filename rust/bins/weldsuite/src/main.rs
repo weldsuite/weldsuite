@@ -253,7 +253,13 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         sites = sites.with_host_build(&config.helpdesk_widget_hosts, &widget);
     }
 
-    let sign_in = sign_in_screens(&config, infra.cache.clone(), infra.mail.clone())?;
+    let sign_in = sign_in_screens(
+        &config,
+        infra.cache.clone(),
+        infra.mail.clone(),
+        workspaces.master(),
+    )?;
+    let address_book = address_book(&config, workspaces.master())?;
     let ai = ai::for_app(&config.ai, infra.cache.clone())?;
     let sandboxes = sandbox::build(config.sandbox.as_ref())?;
     let merge_security = merge_security::build(
@@ -306,6 +312,7 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         storage_signing_key: config.storage_signing_key.as_deref().map(Arc::from),
         public_auth: Some(public_auth),
         sign_in,
+        address_book,
         realtime: realtime::PublicRealtime::from_config(&config),
         helpdesk_widget_host: config
             .helpdesk_widget_dir
@@ -446,6 +453,7 @@ fn sign_in_screens(
     config: &Config,
     cache: Option<Arc<dyn weldsuite_ports::DynCache>>,
     mail: Option<Arc<dyn weldsuite_ports::DynSystemMail>>,
+    master: &sqlx::PgPool,
 ) -> Result<Option<weldsuite_core_signin::SignInState>, Box<dyn std::error::Error>> {
     if !config.auth.platform_sign_in {
         return Ok(None);
@@ -485,8 +493,65 @@ fn sign_in_screens(
             config.platform_url.as_deref(),
             config.trusted_proxies,
         )
-        .with_mail(mail),
+        .with_mail(mail)
+        .with_new_addresses(new_addresses(master)?),
     ))
+}
+
+/// The addresses people without one can choose at sign-up: on
+/// `WELDMAIL_PERSONAL_DOMAIN`, none without it. `ALTCHA_HMAC_KEY` signs the
+/// proof of work each sign-up does, so the domain needs it.
+fn new_addresses(
+    master: &sqlx::PgPool,
+) -> Result<Option<weldsuite_core_signin::NewAddresses>, Box<dyn std::error::Error>> {
+    let Some(domain) = personal_domain()? else {
+        return Ok(None);
+    };
+    let key = setting("ALTCHA_HMAC_KEY")
+        .ok_or("WELDMAIL_PERSONAL_DOMAIN needs ALTCHA_HMAC_KEY, which signs the sign-up check")?;
+    tracing::info!(%domain, "sign-in screens: people without an email address can choose one");
+    Ok(Some(weldsuite_core_signin::NewAddresses::new(
+        master.clone(),
+        &domain,
+        &key,
+    )))
+}
+
+/// The same addresses on an install that signs in with WeldID, whose own
+/// pages do the sign-up and ask here (`/api/weldid/new-addresses`).
+fn address_book(
+    config: &Config,
+    master: &sqlx::PgPool,
+) -> Result<Option<weldsuite_core_signin::AddressBook>, Box<dyn std::error::Error>> {
+    if config.infra.weldid.is_none() {
+        return Ok(None);
+    }
+    let Some(domain) = personal_domain()? else {
+        return Ok(None);
+    };
+    tracing::info!(%domain, "new addresses: WeldID may hand them out");
+    Ok(Some(weldsuite_core_signin::AddressBook::new(
+        master.clone(),
+        &domain,
+        &config.auth.settings,
+    )?))
+}
+
+/// An environment variable that isn't blank.
+fn setting(name: &str) -> Option<String> {
+    std::env::var(name)
+        .ok()
+        .filter(|value| !value.trim().is_empty())
+}
+
+/// `WELDMAIL_PERSONAL_DOMAIN`: the domain private people's addresses are on.
+fn personal_domain() -> Result<Option<String>, &'static str> {
+    setting("WELDMAIL_PERSONAL_DOMAIN")
+        .map(|value| {
+            weldsuite_core_domain::personal_addresses::domain(&value)
+                .ok_or("WELDMAIL_PERSONAL_DOMAIN: not a domain name")
+        })
+        .transpose()
 }
 
 /// With Restate configured: serve the jobs service on `JOBS_PORT` until

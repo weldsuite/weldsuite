@@ -9,6 +9,9 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+weldsuite-auth = { workspace = true }
+weldsuite-core-domain = { workspace = true }
+weldsuite-db = { workspace = true }
 weldsuite-emails = { workspace = true }
 weldsuite-kit = { workspace = true }
 weldsuite-ports = { workspace = true }
@@ -18,10 +21,14 @@ hex = { workspace = true }
 http = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
+time = { workspace = true }
 tokio = { workspace = true, features = ["rt", "time"] }
 tracing = { workspace = true }
 
 [dev-dependencies]
+aws-lc-rs = { workspace = true }
+jsonwebtoken = { workspace = true }
+sqlx = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt", "time", "test-util"] }
 tower = { workspace = true }
 http-body-util = { workspace = true }

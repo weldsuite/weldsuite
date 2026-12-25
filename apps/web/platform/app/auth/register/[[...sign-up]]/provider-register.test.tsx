@@ -27,6 +27,9 @@ const api = vi.hoisted(() => {
     SignInError,
     loadPasswordPolicy: vi.fn(),
     signUp: vi.fn(),
+    loadNewAddressOffer: vi.fn(),
+    checkNewAddress: vi.fn(),
+    signUpWithNewAddress: vi.fn(),
     verifyEmailAddress: vi.fn(),
     resendEmailVerification: vi.fn(),
   };
@@ -65,6 +68,7 @@ beforeEach(() => {
   router.search = `authRequest=${REQUEST}`;
   // Zitadel's default rules: a symbol on top of Global's four.
   api.loadPasswordPolicy.mockResolvedValue({ minLength: 8, uppercase: true, lowercase: true, number: true, symbol: true });
+  api.loadNewAddressOffer.mockResolvedValue({ available: false, domain: null, challenge: null });
   window.sessionStorage.clear();
   replace = vi.fn();
   Object.defineProperty(window, 'location', {
@@ -174,5 +178,69 @@ describe('ProviderRegisterPage', () => {
     await user.click(screen.getByRole('button', { name: new RegExp(t.register.verify.resend) }));
 
     await waitFor(() => expect(api.resendEmailVerification).toHaveBeenCalledWith(REQUEST));
+  });
+});
+
+describe('signing up without an email address', () => {
+  const offer = { available: true, domain: 'weldmail.test', challenge: null };
+  const redirectUrl = 'https://app.test/auth/sso-callback?code=1';
+
+  async function chooseAddress(user: ReturnType<typeof userEvent.setup>, name: string) {
+    await user.click(await screen.findByRole('button', { name: t.register.newAddress.noEmail }));
+    await user.type(screen.getByLabelText(t.register.newAddress.addressLabel), name);
+    await user.type(screen.getByLabelText(t.register.passwordLabel), 'Secret123!');
+    await user.type(screen.getByLabelText(t.register.confirmPasswordLabel), 'Secret123!');
+  }
+
+  it('is not offered where no new addresses are handed out', async () => {
+    render(<ProviderRegisterPage />);
+    await waitFor(() => expect(api.loadNewAddressOffer).toHaveBeenCalled());
+    expect(screen.queryByRole('button', { name: t.register.newAddress.noEmail })).not.toBeInTheDocument();
+  });
+
+  it('chooses a new address and goes on once the recovery code is saved', async () => {
+    api.loadNewAddressOffer.mockResolvedValue(offer);
+    api.checkNewAddress.mockResolvedValue({ available: true, email: 'jane.doe@weldmail.test', reason: null });
+    api.signUpWithNewAddress.mockResolvedValue({
+      status: 'complete',
+      redirectUrl,
+      email: 'jane.doe@weldmail.test',
+      recoveryCode: 'AAAAA-BBBBB-CCCCC-DDDDD-EEEEE',
+    });
+    const user = userEvent.setup();
+    render(<ProviderRegisterPage />);
+    await chooseAddress(user, 'jane.doe');
+    expect(screen.queryByLabelText(t.register.emailLabel)).not.toBeInTheDocument();
+    expect(
+      await screen.findByText(t.register.newAddress.available.replace('{email}', 'jane.doe@weldmail.test')),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: t.register.createAccount }));
+
+    expect(await screen.findByText('AAAAA-BBBBB-CCCCC-DDDDD-EEEEE')).toBeInTheDocument();
+    expect(api.signUpWithNewAddress).toHaveBeenCalledWith(REQUEST, {
+      firstName: '',
+      lastName: '',
+      name: 'jane.doe',
+      password: 'Secret123!',
+    });
+    expect(replace).not.toHaveBeenCalled();
+    const goOn = screen.getByRole('button', { name: t.recoveryCode.continue });
+    expect(goOn).toBeDisabled();
+    await user.click(screen.getByRole('checkbox', { name: t.recoveryCode.saved }));
+    await user.click(goOn);
+    expect(replace).toHaveBeenCalledWith(redirectUrl);
+  });
+
+  it('says why a name is refused, while typing and on sign-up', async () => {
+    api.loadNewAddressOffer.mockResolvedValue(offer);
+    api.checkNewAddress.mockResolvedValue({ available: false, email: null, reason: 'reserved' });
+    api.signUpWithNewAddress.mockRejectedValue(new api.SignInError('ADDRESS_TAKEN'));
+    const user = userEvent.setup();
+    render(<ProviderRegisterPage />);
+    await chooseAddress(user, 'support');
+    expect(await screen.findByText(t.register.newAddress.reserved)).toBeInTheDocument();
+    expect(screen.getByLabelText(t.register.newAddress.addressLabel)).toHaveAttribute('aria-invalid', 'true');
+    await user.click(screen.getByRole('button', { name: t.register.createAccount }));
+    expect(await screen.findByText(t.register.newAddress.taken)).toBeInTheDocument();
   });
 });

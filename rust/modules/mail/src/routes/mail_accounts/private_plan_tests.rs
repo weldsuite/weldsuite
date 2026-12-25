@@ -39,6 +39,7 @@ async fn clean(master: &PgPool, tenant: &PgPool) {
     run_sql(
         master,
         "delete from mail_account_registry where email like '%mpriv.test' or email like '%acme-mpriv.weldmail.eu';
+         delete from personal_addresses where user_id = 'user_mpriv';
          delete from workspaces where id = 'ws_mpriv';
          delete from plans where id = 'plan_mpriv';",
     )
@@ -80,7 +81,7 @@ fn app(master: &PgPool, tenant: &PgPool) -> Router {
         Err::<TenantPermissionQueries, _>(ApiError::internal())
     }));
     let resolved = ResolvedPermissions {
-        permissions: ["read", "create", "update"]
+        permissions: ["read", "create", "update", "delete"]
             .map(|action| format!("accounts:{action}"))
             .to_vec(),
         ..ResolvedPermissions::default()
@@ -132,6 +133,26 @@ async fn call(app: &Router, method: &str, path: &str, body: &Value) -> (StatusCo
         status,
         serde_json::from_slice(&bytes).unwrap_or(Value::Null),
     )
+}
+
+/// An address somebody signs in with keeps its mailbox.
+async fn login_address_keeps_its_mailbox(app: &Router, master: &PgPool) {
+    run_sql(
+        master,
+        "insert into personal_addresses (email, same_as, user_id)
+           values ('anna2@acme-mpriv.weldmail.eu', 'anna2@acme-mpriv.weldmail.eu', 'user_mpriv')",
+    )
+    .await;
+    let moved = json!({ "email": "anna3@acme-mpriv.weldmail.eu" });
+    for (method, body) in [("PATCH", &moved), ("DELETE", &Value::Null)] {
+        let (status, answer) = call(app, method, "/mail-accounts/mail_mpriv", body).await;
+        assert_eq!(status, StatusCode::CONFLICT, "{method}: {answer}");
+    }
+    run_sql(
+        master,
+        "delete from personal_addresses where user_id = 'user_mpriv'",
+    )
+    .await;
 }
 
 #[tokio::test]
@@ -211,6 +232,8 @@ async fn private_people_have_no_addresses_on_a_domain_of_their_own() {
     let renamed = json!({ "displayName": "Anna", "email": "anna2@acme-mpriv.weldmail.eu" });
     let (status, answer) = call(&app, "PATCH", "/mail-accounts/mail_mpriv", &renamed).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
+
+    login_address_keeps_its_mailbox(&app, &master).await;
 
     // The same workspace on a plan for work: every way is open.
     run_sql(

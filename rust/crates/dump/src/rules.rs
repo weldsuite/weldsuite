@@ -180,6 +180,10 @@ pub(crate) const MASTER: &[MasterTable] = &[
     skip("partners", PARTNERS),
     rows("payroll_usage_events", Workspace),
     skip("personal_accounts", "the consumer product is retired"),
+    skip(
+        "personal_addresses",
+        "logins of accounts at the install's own identity provider",
+    ),
     rows("phone_number_registry", Org),
     skip(
         "plans",

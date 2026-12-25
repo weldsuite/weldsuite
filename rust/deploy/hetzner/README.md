@@ -1815,6 +1815,13 @@ $M domains add <free domain> --pool customer   # prints the TXT record to publis
 Never `weldmail.com` or `weldmail.org`: they are Global's, and the server
 refuses to start with them.
 
+**Addresses for people without one** (`config.mail.personalAddressDomain`)
+are `<name>@<personal domain>`, chosen at sign-up. Register that domain for
+the `customer` pool the same way, and publish the records on the domain
+itself instead of on `*.`: its MX, SPF, DKIM and DMARC. On WeldID, set the
+same domain and `https://app.<domain>/api/weldid/new-addresses` as
+`newAddresses` in WeldID's chart, after the server runs with the setting.
+
 Check with a message to a Gmail and an Outlook address ("Show original":
 SPF, DKIM and DMARC `pass`, the PTR name in the first `Received`) and with
 mail-tester.com.

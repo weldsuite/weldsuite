@@ -20,7 +20,7 @@ type OnboardingWizardProps = Pick<
   | "availableApps"
   | "detectedCountry"
   | "defaultRegion"
-> & { personalOffer?: PersonalOffer | null };
+> & { personalOffer?: PersonalOffer | null; onlyPersonal?: boolean };
 
 export function OnboardingWizard(props: Readonly<OnboardingWizardProps>) {
   const { setActive } = useOrganizationList();

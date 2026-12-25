@@ -2145,6 +2145,7 @@
   "This address is already on the suppression list": "Ця адреса вже є у списку блокування",
   "This address is already taken": "Ця адреса вже зайнята",
   "This address is in use by another shop": "Цю адресу використовує інший магазин",
+  "This address is not available": "Ця адреса недоступна",
   "This address is on the suppression list and cannot be subscribed": "Ця адреса є у списку блокування, тому на неї не можна підписатися",
   "This address is reserved": "Цю адресу зарезервовано",
   "This address is reserved; choose another": "Цю адресу зарезервовано; виберіть іншу",

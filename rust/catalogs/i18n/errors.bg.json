@@ -2146,6 +2146,7 @@
   "This address is already on the suppression list": "Този адрес вече е в списъка за потискане",
   "This address is already taken": "Този адрес вече е зает",
   "This address is in use by another shop": "Този адрес се използва от друг магазин",
+  "This address is not available": "Този адрес не е свободен",
   "This address is on the suppression list and cannot be subscribed": "Този адрес е в списъка за потискане и не може да бъде абониран",
   "This address is reserved": "Този адрес е запазен",
   "This address is reserved; choose another": "Този адрес е запазен; изберете друг",

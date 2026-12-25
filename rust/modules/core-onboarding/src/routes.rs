@@ -22,6 +22,7 @@ use weldsuite_core_domain::plan_limits::FREE_SLUGS;
 use weldsuite_db::{PgPool, orm, plan_stated_apps};
 use weldsuite_kit::validation::{Issues, Presence, Text, js_trim, json_body};
 use weldsuite_kit::{ApiError, Created, Data};
+use weldsuite_mail_domain::personal_mailbox;
 use weldsuite_ports::{
     Identity, IdentityError, IdentityResult, NewInvitation, UserChanges, UserProfile, with_identity,
 };
@@ -650,18 +651,25 @@ async fn personal_refusal(master: &PgPool, service: &Arc<WorkspaceService>) -> O
     }
 }
 
-/// `{ personal }`: whether sign-up asks "For work" or "For myself", and the
-/// apps to offer then; `null` leaves the question out.
+/// `{ personal, onlyPersonal }`: whether sign-up asks "For work" or "For
+/// myself", and the apps to offer then; `null` leaves the question out. It is
+/// not asked either of somebody whose login is one of our own addresses and
+/// has no mailbox yet (`onlyPersonal`): that workspace is their own.
 async fn sign_up_options(
     State(state): State<OnboardingState>,
     caller: OnboardingCaller,
 ) -> Response {
-    if caller.user_id.is_none() {
+    let Some(user_id) = &caller.user_id else {
         return not_authenticated();
-    }
+    };
     let master = caller.master(&state);
-    match load_personal_offer(&master, state.workspace_service.as_ref()).await {
-        Ok(personal) => ok(json!({ "personal": personal })),
+    let options = async {
+        let personal = load_personal_offer(&master, state.workspace_service.as_ref()).await?;
+        let waiting = personal_mailbox::waiting_address(&master, user_id).await?;
+        Ok::<_, DbErr>(json!({ "personal": personal, "onlyPersonal": waiting.is_some() }))
+    };
+    match options.await {
+        Ok(options) => ok(options),
         Err(error) => {
             tracing::error!(%error, "onboarding: error reading the sign-up options");
             ApiError::internal().into_response()
@@ -1257,7 +1265,12 @@ async fn complete(
     let Some(service) = state.workspace_service.clone() else {
         return no_workspace_service();
     };
-    let personal = data.get("audience").and_then(Value::as_str) == Some(PERSONAL_AUDIENCE);
+    let waiting = match personal_mailbox::waiting_address(&caller.master(&state), &user_id).await {
+        Ok(address) => address.is_some(),
+        Err(error) => return failed(&error),
+    };
+    let personal =
+        waiting || data.get("audience").and_then(Value::as_str) == Some(PERSONAL_AUDIENCE);
     if personal && let Some(refusal) = personal_refusal(&caller.master(&state), &service).await {
         return refusal;
     }
