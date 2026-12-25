@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyWindowOpen, isAppPage, isExternalUrl, tabForLink } from './links';
+import { classifyWindowOpen, isAppPage, isExternalUrl, linkFromPage, linkInPage, tabForLink } from './links';
 
 const SERVER = 'https://app.weldsuite.eu';
 const open = (url: string, disposition = 'foreground-tab', features = '') => classifyWindowOpen({ url, disposition, features }, SERVER);
@@ -38,10 +38,31 @@ describe('tabForLink', () => {
     expect(tabForLink('/w/acme/weldchat/room/1', [crm, chat], SERVER)).toBe(chat);
   });
 
+  it('never picks a tab of another workspace', () => {
+    const other = { url: `${SERVER}/w/other/weldchat`, pinned: true };
+    expect(tabForLink('/w/acme/weldchat/room/1', [other, chat], SERVER)).toBe(chat);
+    expect(tabForLink('/w/acme/weldchat/room/1', [other], SERVER)).toBeNull();
+  });
+
   it('is null when no tab is in it, or the link isn’t a path', () => {
     expect(tabForLink('/weldmail', [crm, chat], SERVER)).toBeNull();
     expect(tabForLink('//evil.example/weldchat', [chat], SERVER)).toBeNull();
     expect(tabForLink('https://evil.example', [chat], SERVER)).toBeNull();
     expect(tabForLink('/', [chat], SERVER)).toBeNull();
+  });
+});
+
+describe('linkFromPage and linkInPage', () => {
+  it('name the workspace of the page a link came from, and take it off again', () => {
+    const link = linkFromPage('/weldchat/room/1?m=2', `${SERVER}/w/acme/weldcrm`);
+    expect(link).toBe('/w/acme/weldchat/room/1?m=2');
+    expect(linkInPage(link)).toBe('/weldchat/room/1?m=2');
+  });
+
+  it('leave a link alone that has one, or that is no path of the app', () => {
+    expect(linkFromPage('/w/other/weldchat', `${SERVER}/w/acme/weldcrm`)).toBe('/w/other/weldchat');
+    expect(linkFromPage('https://example.com', `${SERVER}/w/acme/weldcrm`)).toBe('https://example.com');
+    expect(linkFromPage('/weldchat', `${SERVER}/weldcrm`)).toBe('/weldchat');
+    expect(linkFromPage('/weldchat', undefined)).toBe('/weldchat');
   });
 });

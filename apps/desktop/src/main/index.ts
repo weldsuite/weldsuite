@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadSettings, saveSettings, loadSettingsSync, getSettings, applySettings, DEFAULT_SETTINGS, type DesktopSettings } from './settings';
 import type { TitlebarTheme } from '../shared/shell-state';
 import type { ShellCommand } from '../shared/shortcuts';
-import { isAppPage, tabForLink } from './links';
+import { isAppPage, linkFromPage, linkInPage, tabForLink } from './links';
 import {
   LoopbackSignIn,
   checkAuthorizationRequest,
@@ -668,13 +668,15 @@ function registerIpc() {
     if (!Notification.isSupported()) return false;
     if (!getSettings().notificationsEnabled) return false;
     const from = tabOf(event);
+    // Its workspace is the one the page has open now, not at the click.
+    const link = typeof opts.actionUrl === 'string' ? linkFromPage(opts.actionUrl, from?.url) : undefined;
     const n = new Notification({
       title: opts.title,
       body: opts.body ?? '',
       silent: opts.silent ?? false,
     });
     n.on('click', () => {
-      openNotification(typeof opts.actionUrl === 'string' ? opts.actionUrl : undefined, from);
+      openNotification(link, from);
     });
     n.show();
     return true;
@@ -964,7 +966,7 @@ function openNotification(actionUrl: string | undefined, from: Tab | null) {
     if (!loaded && actionUrl) target.url = new URL(actionUrl, appUrl()).toString();
     target.window.activate(target.id);
     target.window.focus();
-    if (loaded && actionUrl) target.view?.webContents.send('weldsuite:notification-click', { actionUrl });
+    if (loaded && actionUrl) target.view?.webContents.send('weldsuite:notification-click', { actionUrl: linkInPage(actionUrl) });
     return;
   }
   const window = currentWindow();

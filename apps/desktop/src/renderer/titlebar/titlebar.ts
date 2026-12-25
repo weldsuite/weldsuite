@@ -218,12 +218,14 @@ function indexBefore(tab: HTMLElement, sibling: Element | null): number {
   return sibling ? others.indexOf(sibling) : others.length;
 }
 
+const ARROW_STEP: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 };
+
 strip.addEventListener('keydown', (event) => {
   const tab = tabAt(event.target);
   if (!tab) return;
   const tabs = [...strip.children] as HTMLElement[];
   const at = tabs.indexOf(tab);
-  const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+  const step = ARROW_STEP[event.key] ?? 0;
   if (step && event.ctrlKey && event.shiftKey) {
     // Keyboard's own way to reorder.
     if (tabs[at + step]) api.move(idOf(tab), at + step);

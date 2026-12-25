@@ -39,46 +39,58 @@ function tabByNumber(key: string): ShellCommand | null {
   return /^[1-8]$/.test(key) ? (`tab-${key}` as ShellCommand) : null;
 }
 
-export function reservedCommand(press: KeyPress, mac: boolean): ShellCommand | null {
-  if (press.alt) return null;
-  const key = press.key.toLowerCase();
-  if (mac) return press.meta && !press.ctrl && !press.shift ? tabByNumber(key) : null;
-  if (press.meta) return null;
-  if (key === 'f11' && !press.ctrl && !press.shift) return 'full-screen';
-  if (!press.ctrl) return null;
-  switch (key) {
-    case 'tab':
-      return press.shift ? 'previous-tab' : 'next-tab';
-    case 'pagedown':
-      return press.shift ? null : 'next-tab';
-    case 'pageup':
-      return press.shift ? null : 'previous-tab';
-    case 't':
-      return press.shift ? 'reopen-tab' : 'new-tab';
-    case 'n':
-      return press.shift ? null : 'new-window';
-    case 'w':
-      return press.shift ? 'close-window' : 'close-tab';
-    case 'f4':
-      return press.shift ? null : 'close-tab';
-    default:
-      return press.shift ? null : tabByNumber(key);
-  }
+/** Windows and Linux; keys as `combo` writes them. */
+const RESERVED: Readonly<Record<string, ShellCommand>> = {
+  f11: 'full-screen',
+  'ctrl+tab': 'next-tab',
+  'ctrl+shift+tab': 'previous-tab',
+  'ctrl+pagedown': 'next-tab',
+  'ctrl+pageup': 'previous-tab',
+  'ctrl+t': 'new-tab',
+  'ctrl+shift+t': 'reopen-tab',
+  'ctrl+n': 'new-window',
+  'ctrl+w': 'close-tab',
+  'ctrl+shift+w': 'close-window',
+  'ctrl+f4': 'close-tab',
+};
+
+const PAGE: Readonly<Record<string, ShellCommand>> = {
+  'alt+arrowleft': 'back',
+  'alt+arrowright': 'forward',
+  f5: 'reload',
+  'ctrl+f5': 'hard-reload',
+  'shift+f5': 'hard-reload',
+  'ctrl+shift+f5': 'hard-reload',
+  'ctrl+r': 'reload',
+  'ctrl+shift+r': 'hard-reload',
+  // Which of these a key gives, with Shift or without, depends on the keyboard.
+  'ctrl+=': 'zoom-in',
+  'ctrl+shift+=': 'zoom-in',
+  'ctrl++': 'zoom-in',
+  'ctrl+shift++': 'zoom-in',
+  'ctrl+-': 'zoom-out',
+  'ctrl+shift+-': 'zoom-out',
+  'ctrl+_': 'zoom-out',
+  'ctrl+shift+_': 'zoom-out',
+  'ctrl+0': 'zoom-reset',
+};
+
+/** `ctrl+shift+t`: the modifiers in this order, then the key in lower case. */
+function combo({ key, ctrl, alt, shift, meta }: KeyPress): string {
+  const modifiers = [meta && 'meta', ctrl && 'ctrl', alt && 'alt', shift && 'shift'].filter(Boolean);
+  return [...modifiers, key.toLowerCase()].join('+');
 }
 
-export function pageCommand(press: KeyPress, mac: boolean): ShellCommand | null {
-  // The menu bar has these on macOS; ⌘[ and ⌘] too.
-  if (mac || press.meta) return null;
-  const key = press.key.toLowerCase();
-  if (press.alt) {
-    if (press.ctrl || press.shift) return null;
-    if (key === 'arrowleft') return 'back';
-    return key === 'arrowright' ? 'forward' : null;
+export function reservedCommand(press: KeyPress, mac: boolean): ShellCommand | null {
+  const pressed = combo(press);
+  if (pressed === `${mac ? 'meta' : 'ctrl'}+${press.key}`) {
+    const tab = tabByNumber(press.key);
+    if (tab) return tab;
   }
-  if (key === 'f5') return press.ctrl || press.shift ? 'hard-reload' : 'reload';
-  if (!press.ctrl) return null;
-  if (key === 'r') return press.shift ? 'hard-reload' : 'reload';
-  if (key === '=' || key === '+') return 'zoom-in';
-  if (key === '-' || key === '_') return 'zoom-out';
-  return key === '0' && !press.shift ? 'zoom-reset' : null;
+  return mac ? null : (RESERVED[pressed] ?? null);
+}
+
+/** The menu bar has these on macOS; ⌘[ and ⌘] too. */
+export function pageCommand(press: KeyPress, mac: boolean): ShellCommand | null {
+  return mac ? null : (PAGE[combo(press)] ?? null);
 }
