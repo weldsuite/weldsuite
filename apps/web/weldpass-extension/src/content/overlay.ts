@@ -12,7 +12,7 @@
  * learns nothing about the logins inside.
  */
 
-import { logoSvg } from '../lib/logo';
+import { LOGO_COLOR, logoSvg } from '../lib/logo';
 import type { FieldKind, PasskeyMode } from '../lib/protocol';
 
 const HOST_STYLE = [
@@ -93,14 +93,14 @@ export class FieldIcon extends Layer {
   constructor(label: string, onActivate: (keyboard: boolean) => void) {
     super('icon');
     const style = document.createElement('style');
-    // The platform's primary (near-black) and ring, as in the extension's pages.
+    // The logo's own indigo, as on the toolbar icon, and the extension pages' ring.
     style.textContent = `
       button {
         all: initial; box-sizing: border-box; width: ${ICON_SIZE}px; height: ${ICON_SIZE}px;
         display: grid; place-items: center; border-radius: 6px; cursor: pointer;
-        color: #fff; background: oklch(0.205 0 0); box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+        color: #fff; background: ${LOGO_COLOR}; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
       }
-      button:hover { background: oklch(0.3 0 0); }
+      button:hover { background: #4338ca; }
       button:focus-visible { outline: 2px solid oklch(0.708 0 0); outline-offset: 2px; }
     `;
     this.button = document.createElement('button');
