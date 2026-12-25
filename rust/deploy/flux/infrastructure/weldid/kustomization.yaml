@@ -12,6 +12,7 @@ kind: Kustomization
 resources:
   - source.yaml
   - database.yaml
+  - metrics-grant.yaml
   - certificate.yaml
   - release.yaml
   - monitoring.yaml

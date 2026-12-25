@@ -44,7 +44,7 @@ defaultRules:
     KubeMemoryOvercommit: true
     KubeCPUQuotaOvercommit: true
     KubeMemoryQuotaOvercommit: true
-    # Replaced by NodeNotReady, DiskFillingUp and DiskUsageHigh (../rules/nodes.yaml).
+    # Replaced by NodeNotReady, DiskFillingUp, DiskFullWithinADay and DiskUsageHigh (../rules/nodes.yaml).
     KubeNodeNotReady: true
     NodeFilesystemSpaceFillingUp: true
     NodeFilesystemAlmostOutOfSpace: true
