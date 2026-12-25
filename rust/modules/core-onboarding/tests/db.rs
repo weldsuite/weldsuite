@@ -15,13 +15,20 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use axum::Router;
+use axum::body::{Body, to_bytes};
+use http::{Request, StatusCode};
 use serde_json::{Value, json};
+use tokio_util::task::TaskTracker;
+use tower::ServiceExt as _;
+use weldsuite_auth::AuthContext;
 use weldsuite_core_onboarding::{
-    FEED_WATERMARK_KEY, IdentitySync, PROVISION_JOB, ProvisionJob, ProvisionPayload, SyncReport,
-    TenantDatabases, WATERMARK_KEY, WorkspaceService, sweep_scheduled_deletions,
-    sweep_unfinished_teardowns,
+    FEED_WATERMARK_KEY, IdentitySync, OnboardingState, PROVISION_JOB, ProvisionJob,
+    ProvisionPayload, SyncReport, TenantDatabases, WATERMARK_KEY, WorkspaceService,
+    sweep_scheduled_deletions, sweep_unfinished_teardowns,
 };
 use weldsuite_db::{PgPool, master_pool};
+use weldsuite_events::EntityEventPublisher;
 use weldsuite_ports::{
     BoxFuture, DatabaseProvisioner, DatabaseUrl, DynJobs, Identity, IdentityCall, IdentityChange,
     Job, JobContext, JobError, JobRequest, Jobs, MemberUser, Membership, MemoryIdentity,
@@ -324,6 +331,94 @@ async fn signup_creates_the_organization_the_workspace_and_starts_provisioning()
     assert_eq!(row["audience"], json!("personal"));
     assert_eq!(row["plan_id"], Value::Null);
     assert_eq!(row["paid_plan_required"], json!(true));
+
+    // The same person adds workspaces under one login ("Create Workspace").
+    additional_workspaces(&master, &identity, trial_service, &trial_user, &trial_ws).await;
+}
+
+/// `POST /create-workspace` by `user`, who has the workspace `first` for work.
+async fn additional_workspaces(
+    master: &PgPool,
+    identity: &Arc<MemoryIdentity>,
+    service: WorkspaceService,
+    user: &str,
+    first: &str,
+) {
+    let app: Router = weldsuite_core_onboarding::router(OnboardingState {
+        events: EntityEventPublisher::new(None, TaskTracker::new()),
+        master: master.clone(),
+        tenants: Arc::new(|_| Box::pin(async { Err("not used".to_owned()) })),
+        identity: Some(Arc::clone(identity) as Arc<dyn Identity>),
+        mail: None,
+        workspace_service: Some(Arc::new(service)),
+        board_offered: false,
+        slides_offered: false,
+        geoip: None,
+        trusted_proxies: 0,
+    })
+    .layer(axum::Extension(AuthContext {
+        user_id: user.to_owned(),
+        org_id: None,
+        session_id: String::new(),
+        factor_verification_age: None,
+    }));
+    let create = |name: &str, audience: Option<&str>| {
+        let mut body = json!({ "name": format!("{name} {}", std::process::id()) });
+        if let Some(audience) = audience {
+            body["audience"] = json!(audience);
+        }
+        let request = Request::post("/create-workspace")
+            .header("content-type", "application/json")
+            .body(Body::from(body.to_string()))
+            .expect("request");
+        let app = app.clone();
+        async move {
+            let response = app.oneshot(request).await.expect("response");
+            let status = response.status();
+            let bytes = to_bytes(response.into_body(), usize::MAX)
+                .await
+                .expect("body");
+            let body: Value = serde_json::from_slice(&bytes).expect("json");
+            (status, body)
+        }
+    };
+
+    sqlx::query("delete from plans where id = 'plan_onb_family'")
+        .execute(master)
+        .await
+        .expect("clean");
+    let (status, _) = create("Acme Early", Some("personal")).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "no such plan on sale");
+    let (status, _) = create("Acme Odd", Some("family")).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "work or personal");
+
+    sqlx::query(
+        r#"insert into plans (id, name, slug, is_active, features)
+           values ('plan_onb_family', 'Family', 'onb-family', true, '{"audience": "personal"}')"#,
+    )
+    .execute(master)
+    .await
+    .expect("plan");
+    for (name, audience, stored) in [
+        ("Acme Home", Some("personal"), json!("personal")),
+        ("Acme Second", Some("work"), Value::Null),
+        ("Acme Third", None, Value::Null),
+    ] {
+        let (status, body) = create(name, audience).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let id = body["data"]["workspaceId"].as_str().expect("workspace");
+        assert_ne!(id, first, "a workspace of its own");
+        let row = workspace_row(master, id).await;
+        assert_eq!(row["audience"], stored, "{name}");
+        assert_eq!(row["plan_id"], Value::Null, "its own plan is still to pick");
+        assert_eq!(row["paid_plan_required"], json!(true));
+    }
+    let row = workspace_row(master, first).await;
+    assert_eq!(row["audience"], Value::Null, "the first one is untouched");
+    sqlx::query("delete from plans where id = 'plan_onb_family'")
+        .execute(master)
+        .await
+        .expect("clean");
 }
 
 #[tokio::test(flavor = "multi_thread")]
