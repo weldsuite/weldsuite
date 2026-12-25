@@ -259,7 +259,7 @@ fn month_line(
 }
 
 /// What a charge for numbers is kept with.
-fn meta_of(
+pub(crate) fn meta_of(
     purpose: Purpose,
     charge: Charge,
     period: (OffsetDateTime, OffsetDateTime),
@@ -288,6 +288,8 @@ fn meta_of(
         domain: None,
         hold: None,
         numbers,
+        extra: None,
+        extra_refunds: Vec::new(),
     }
 }
 

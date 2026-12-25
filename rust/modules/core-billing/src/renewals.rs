@@ -37,6 +37,7 @@ use sea_orm::{
 };
 use serde_json::{Value, json};
 use time::OffsetDateTime;
+use weldsuite_core_domain::plan_extras::{ExtraKind, Extras};
 use weldsuite_core_domain::plan_limits::FREE_SLUGS;
 use weldsuite_db::{OrmConn, PgPool, orm, utc_timestamp};
 use weldsuite_kit::generate_id;
@@ -46,6 +47,7 @@ use weldsuite_schema::master::{billing_accounts, billing_payments, plans, worksp
 use crate::account::{self, Account};
 use crate::buyer::{self, BillingDetails};
 use crate::engine::{self, plan_line, recurring_payment};
+use crate::extras;
 use crate::lines::Charge;
 use crate::notify::{self, BillingMail, BillingMailKind};
 use crate::payment_method::payment_method_needed;
@@ -879,6 +881,24 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
         }
     }
 
+    // Extras on the plan: what was to end on this anchor has ended.
+    let extras = extras::on_anchor(&account, &plan.extras());
+    lines.append(&mut extras::renewal_lines(
+        &plan,
+        &extras,
+        (due, next_anchor),
+        language,
+    ));
+    if extras != account.extras || account.scheduled_extras != Extras::default() {
+        account::set_extras(
+            &OrmConn::new(&mut tx),
+            &workspace_id,
+            &extras,
+            &Extras::default(),
+        )
+        .await?;
+    }
+
     // The month on the grid, so a number paid past the anchor pays from there.
     let owed = numbers::owed(&OrmConn::new(&mut tx), &workspace, (due, next_anchor), due).await?;
     lines.append(&mut numbers::lines(&owed, next_anchor, language));
@@ -938,6 +958,8 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
         domain: None,
         hold: None,
         numbers: numbers::paid_by(&owed),
+        extra: None,
+        extra_refunds: Vec::new(),
     };
     // The charge row commits with the period it pays for: if Mollie can't
     // be reached, or this run stops before the call, `resend_unsent` sends it.
@@ -952,7 +974,7 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
         seats::write_cap(
             state.identity.as_ref(),
             workspace.organization(),
-            seats::seat_cap(&plan, seats_count),
+            seats::seat_cap(&plan, seats_count, extras.quantity(ExtraKind::Member)),
         )
         .await;
     }

@@ -165,6 +165,10 @@ pub enum OrderKind {
     Stopped,
     /// Their yearly plan renews in a month.
     Renewal,
+    /// They ordered an extra on their plan.
+    ExtraOrdered,
+    /// Their withdrawal from an extra was received.
+    ExtraWithdrawn,
 }
 
 /// `BillingOrderEmailProps`. Sent to the workspace's billing owners.
@@ -172,13 +176,18 @@ pub enum OrderKind {
 pub struct Order {
     pub kind: OrderKind,
     pub workspace_name: String,
+    /// The plan, or the extra.
     pub plan_name: String,
     /// Billed yearly, else monthly.
     pub yearly: bool,
     /// The price of a period, VAT included, or what goes back, formatted.
     pub amount: String,
-    /// [`OrderKind::Withdrawn`], [`OrderKind::Stopped`]: `amount` goes back;
-    /// otherwise nothing was paid.
+    /// [`OrderKind::ExtraOrdered`]: what was paid for the rest of the month,
+    /// formatted.
+    pub paid: String,
+    /// [`OrderKind::Withdrawn`], [`OrderKind::Stopped`],
+    /// [`OrderKind::ExtraWithdrawn`]: `amount` goes back; otherwise nothing
+    /// was paid.
     pub refund: bool,
     pub ordered_on: String,
     /// The first payment, the renewal, or the day the plan ended, formatted.
@@ -209,8 +218,13 @@ pub fn order(
         OrderKind::Withdrawn => vec!["withdrawn"],
         OrderKind::Stopped => vec!["stopped"],
         OrderKind::Renewal => vec!["renewal"],
+        OrderKind::ExtraOrdered => vec!["extra_ordered"],
+        OrderKind::ExtraWithdrawn => vec!["extra_withdrawn"],
     };
-    let left = matches!(props.kind, OrderKind::Withdrawn | OrderKind::Stopped);
+    let left = matches!(
+        props.kind,
+        OrderKind::Withdrawn | OrderKind::Stopped | OrderKind::ExtraWithdrawn
+    );
     if props.yearly && !left {
         flags.push("yearly");
     }
@@ -225,6 +239,7 @@ pub fn order(
         ("workspace_name", props.workspace_name.as_str()),
         ("plan_name", props.plan_name.as_str()),
         ("amount", props.amount.as_str()),
+        ("paid", props.paid.as_str()),
         ("ordered_on", props.ordered_on.as_str()),
         ("date", props.date.as_str()),
         ("withdraw_until", props.withdraw_until.as_str()),

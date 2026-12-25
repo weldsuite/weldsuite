@@ -35,6 +35,14 @@ export const serverStrings = {
     upgrade: 'Upgrade to {plan} ({seats} seats), rest of the period',
     flatUpgrade: 'Upgrade to {plan}, rest of the period',
   },
+  /** What a private person adds to a plan by the month. */
+  extras: {
+    member: 'Extra member',
+    storage100: '100 GB extra storage',
+    storage500: '500 GB extra storage',
+    several: '{count} × {extra}',
+    restOfMonth: '{extra}, rest of the month',
+  },
   invoiceNote: 'Paid through Mollie ({payment}). Workspace: {workspace}.',
   /** The monthly invoice of the storefront fees Mollie collected (ADR COM-015). */
   storefrontFees: {

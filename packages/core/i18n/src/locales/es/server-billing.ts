@@ -34,6 +34,13 @@ export const serverStrings = {
     upgrade: 'Cambio a {plan} ({seats} puestos), resto del período',
     flatUpgrade: 'Cambio a {plan}, resto del período',
   },
+  extras: {
+    member: 'Miembro adicional',
+    storage100: '100 GB de almacenamiento adicional',
+    storage500: '500 GB de almacenamiento adicional',
+    several: '{count} × {extra}',
+    restOfMonth: '{extra}, resto del mes',
+  },
   invoiceNote: 'Pagado con Mollie ({payment}). Espacio de trabajo: {workspace}.',
   storefrontFees: {
     line: 'Comisiones por transacción de la tienda online',

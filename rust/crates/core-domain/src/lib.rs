@@ -9,6 +9,7 @@
 //! public API and MCP rate limits ([`api_rate_limit`]), read from the plan
 //! catalogue ([`plan_catalogue`]). And how a plan is sold ([`plan_terms`]): per
 //! seat or at one price, with or without VAT, to companies or private people.
+//! And what can be added to a plan by the month ([`plan_extras`]).
 //! And the meter engine ([`meters`]), which counts every monthly allowance a
 //! plan grants in master and decides each use. And how long trash is kept
 //! ([`retention`]) and WeldDrive's timed purge ([`drive_trash`]). And what the
@@ -29,6 +30,7 @@ pub mod js;
 pub mod meters;
 pub mod personal_addresses;
 pub mod plan_catalogue;
+pub mod plan_extras;
 pub mod plan_limits;
 pub mod plan_terms;
 pub mod retention;

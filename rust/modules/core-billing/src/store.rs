@@ -47,9 +47,9 @@ pub(crate) enum Purpose {
     /// A credit package (BILL-013's top-up), its VAT on top: the payment is
     /// the top-up's, this row prices and invoices it ([`crate::top_up`]).
     Credits,
-    /// An add-on added between anchors (a WeldReach inbox, a phone number),
-    /// for the rest of the month, on the mandate ([`crate::addons`],
-    /// [`crate::numbers`]).
+    /// An add-on added between anchors (a WeldReach inbox, a phone number,
+    /// extra storage), for the rest of the month, on the mandate
+    /// ([`crate::addons`], [`crate::numbers`], [`crate::extras`]).
     Addon,
     /// The storefront fees Mollie collected as application fees (ADR
     /// COM-015): paid already, never sent to Mollie, billed once a month
@@ -136,6 +136,12 @@ pub(crate) struct ChargeMeta {
     /// paid, that is where their paid time ends ([`crate::numbers::stop`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) numbers: Vec<NumberPaid>,
+    /// The extra it orders, for the rest of the month ([`crate::extras`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) extra: Option<crate::extras::ExtraOrder>,
+    /// What goes back of it to a private person who withdrew from an extra.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) extra_refunds: Vec<crate::extras::ExtraRefund>,
 }
 
 /// A phone number in a charge (`ChargeMeta.numbers`).

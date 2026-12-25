@@ -48,6 +48,7 @@ use weldsuite_schema::master::{billing_accounts, billing_payments, workspaces};
 use crate::account::Account;
 use crate::buyer::BillingDetails;
 use crate::engine::{self, BRAND};
+use crate::extras;
 use crate::lines::{Charge, LineKind};
 use crate::notify::{self, ConsumerMail, ConsumerMailKind};
 use crate::period::{Cycle, iso, parse_iso, prorate};
@@ -191,10 +192,10 @@ fn refund_mark(metadata: Option<&Value>) -> Option<RefundMark> {
         .and_then(|mark| serde_json::from_value(mark.clone()).ok())
 }
 
-/// Whether the customer left the plan `row` pays for: it is refunded, and
+/// Whether the customer left the plan or the extras `row` pays for: it is refunded, and
 /// never owed when it fails or is charged back.
 pub(crate) fn gives_back(row: &ChargeRow) -> bool {
-    refund_mark(row.metadata.as_ref()).is_some()
+    refund_mark(row.metadata.as_ref()).is_some() || extras::all_given_back(row)
 }
 
 /// One charge and the cents of it that go back.
@@ -203,9 +204,12 @@ struct Owed {
     cents: i64,
 }
 
-/// What is left of a paid charge after its refunds.
-fn open_cents(row: &billing_payments::Model) -> i64 {
-    i64::from(row.amount) - i64::from(row.refunded_amount)
+/// What is left of a paid charge after its refunds, those of its extras that
+/// are still to be sent included.
+pub(crate) fn open_cents(row: &billing_payments::Model) -> i64 {
+    i64::from(row.amount)
+        - i64::from(row.refunded_amount)
+        - extras::due_cents(row.metadata.as_ref())
 }
 
 fn charge_of(row: &billing_payments::Model) -> Option<Charge> {
@@ -271,20 +275,27 @@ async fn order_of(
     }))
 }
 
-/// The unused part of `charge` on `now`, a day that counts as used.
-fn unused_cents(charge: &Charge, now: OffsetDateTime) -> i64 {
+/// The unused part of the plan and its extras on `charge` on `now`, a day that
+/// counts as used. `metadata` says what of an extra went back before.
+fn unused_cents(charge: &Charge, metadata: Option<&Value>, now: OffsetDateTime) -> i64 {
     let tomorrow = now + time::Duration::days(1);
     charge
         .lines
         .iter()
-        .filter(|line| matches!(line.kind, LineKind::Plan | LineKind::Proration))
         .filter_map(|line| {
+            let returned = match (line.kind, line.addon.as_deref()) {
+                (LineKind::Plan | LineKind::Proration, _) => 0,
+                (LineKind::Addon, Some(addon)) if extras::is_extra(addon) => {
+                    extras::returned_cents(metadata, addon)
+                }
+                _ => return None,
+            };
             let start = parse_iso(line.period_start.as_deref()?)?;
             let end = parse_iso(line.period_end.as_deref()?)?;
             let gross = line
                 .gross
                 .unwrap_or_else(|| line.amount + line.tax(charge.vat.rate_bps));
-            (start <= now && now < end).then(|| prorate(gross, start, end, tomorrow))
+            (start <= now && now < end).then(|| prorate(gross - returned, start, end, tomorrow))
         })
         .sum()
 }
@@ -327,7 +338,7 @@ async fn unused_year(
         charges
             .into_iter()
             .filter_map(|row| {
-                let unused = unused_cents(&charge_of(&row)?, now);
+                let unused = unused_cents(&charge_of(&row)?, row.metadata.as_ref(), now);
                 let cents = Ord::min(unused, open_cents(&row));
                 (cents > 0).then_some(Owed { row, cents })
             })
@@ -714,13 +725,13 @@ async fn record_refund(
 // ── the emails ──────────────────────────────────────────────────────────────
 
 /// Everything one of the emails says but its amount and date.
-struct MailBase {
+pub(crate) struct MailBase {
     recipients: Vec<String>,
-    language: Language,
-    plan_name: String,
+    pub(crate) language: Language,
+    pub(crate) plan_name: String,
 }
 
-async fn mail_base(
+pub(crate) async fn mail_base(
     master: &PgPool,
     workspace: &Workspace,
     details: Option<&BillingDetails>,
@@ -741,7 +752,7 @@ async fn mail_base(
     })
 }
 
-fn mail_of(
+pub(crate) fn mail_of(
     state: &BillingState,
     workspace: &Workspace,
     base: MailBase,
@@ -757,6 +768,7 @@ fn mail_of(
         plan_name: base.plan_name,
         yearly: workspace.cycle() == Cycle::Yearly,
         amount: None,
+        paid: None,
         ordered_on: notify::date_text(now, base.language),
         date: notify::date_text(now, base.language),
         withdraw_until: None,
@@ -847,7 +859,7 @@ async fn try_mail_order(
 }
 
 /// Writes `mail` on a charge until someone took it.
-async fn keep_mail(
+pub(crate) async fn keep_mail(
     db: &impl ConnectionTrait,
     row_id: &str,
     mail: &ConsumerMail,
@@ -867,7 +879,11 @@ async fn keep_mail(
 
 /// Sends `mail`, and takes it off the charge that keeps it. Whether someone
 /// took it.
-async fn deliver(state: &BillingState, row_id: Option<&str>, mail: &ConsumerMail) -> bool {
+pub(crate) async fn deliver(
+    state: &BillingState,
+    row_id: Option<&str>,
+    mail: &ConsumerMail,
+) -> bool {
     if !notify::send_consumer(state.mailer.as_ref(), mail).await {
         return false;
     }
@@ -918,6 +934,9 @@ pub(crate) async fn retry(
         if send_refund(state, &row_id).await {
             report.consumer_refunds += 1;
         }
+    }
+    for row_id in extras::unsent_refunds(&state.master, limit).await? {
+        report.consumer_refunds += extras::send_refunds(state, &row_id).await;
     }
     let unsent: Vec<(String, Value)> = billing_payments::Entity::find()
         .select_only()
@@ -1148,9 +1167,12 @@ mod tests {
         );
         // 365 days in all; on the first of them, 364 are unused.
         assert_eq!(
-            unused_cents(&charge, datetime!(2028-01-02 12:00:00 UTC)),
+            unused_cents(&charge, None, datetime!(2028-01-02 12:00:00 UTC)),
             36_400
         );
-        assert_eq!(unused_cents(&charge, datetime!(2029-01-01 11:00:00 UTC)), 0);
+        assert_eq!(
+            unused_cents(&charge, None, datetime!(2029-01-01 11:00:00 UTC)),
+            0
+        );
     }
 }

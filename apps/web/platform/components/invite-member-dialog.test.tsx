@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   invite: vi.fn(),
   planMaxMembers: 10 as number | null,
+  extraMembersLeft: 0,
   planLoaded: true,
 }));
 
@@ -19,7 +20,7 @@ vi.mock('@/lib/edition', () => ({ isFeatureAvailable: () => true }));
 vi.mock('@/hooks/use-installed-apps', () => ({ useInstalledApps: () => ({ data: [] }) }));
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
   usePlanLimits: () => ({
-    data: mocks.planLoaded ? { data: { maxMembers: mocks.planMaxMembers } } : undefined,
+    data: mocks.planLoaded ? { data: { maxMembers: mocks.planMaxMembers, extraMembersLeft: mocks.extraMembersLeft } } : undefined,
     isSuccess: mocks.planLoaded,
   }),
 }));
@@ -55,6 +56,7 @@ function renderDialog() {
 
 beforeEach(() => {
   mocks.planMaxMembers = 10;
+  mocks.extraMembersLeft = 0;
   mocks.planLoaded = true;
 });
 
@@ -95,6 +97,17 @@ describe('InviteMemberDialog member limit states', () => {
 
     fireEvent.click(screen.getByRole('button', { name: ti.upgradePlan }));
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/settings/plans'));
+  });
+
+  it('sends a full family to the extra members on the billing page', async () => {
+    mocks.planMaxMembers = 6;
+    mocks.extraMembersLeft = 4;
+    respond({ limit: 6, current: 6, atLimit: true, planName: 'Family' });
+    renderDialog();
+
+    expect(await screen.findByText(new RegExp(ti.addExtraMember))).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: ti.addExtraMemberButton }));
+    expect(mocks.push).toHaveBeenCalledWith('/settings/billing?action=extra-member');
   });
 
   it('keeps the plan wording while the plan limits are not loaded', async () => {

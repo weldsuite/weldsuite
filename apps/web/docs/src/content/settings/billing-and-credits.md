@@ -39,6 +39,21 @@ When all seats are in use, you can't invite anyone until you add a seat or remov
 
 ---
 
+## Extra members and storage
+
+A plan for private use can offer extras, which you pay for every month: extra members on Family, and 100 GB or 500 GB of extra storage. If your plan has them, they are on the **Billing** page.
+
+1. Open **Settings** → **Billing**.
+2. Under **Extras**, click **Add** or **Change** next to the extra.
+3. Set the number. The dialog shows what you pay today and what it costs a month, including VAT.
+4. Click the button with the price.
+
+You pay for the rest of the month at once, and then every month with your plan. If you have a yearly plan, extras are still billed every month. You can add extras once your free trial is over and the first payment is made.
+
+To end an extra, lower the number. It ends at the end of the month you paid. If you ordered it less than 14 days ago, it ends at once and you get your money back. Nothing is deleted. If you use more storage than you have left, you can't add files until you make room. Remove the people who use an extra place before you end it.
+
+---
+
 ## Credits
 
 Your credit balance pays for AI features, calls and social posting. It's one balance for all of them. One credit is €0.01, before VAT, and the **Billing** page shows what your balance is worth next to the number of credits.

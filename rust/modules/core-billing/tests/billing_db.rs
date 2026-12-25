@@ -37,6 +37,7 @@ use time::OffsetDateTime;
 use time::macros::datetime;
 use weldsuite_core_billing::consumer;
 use weldsuite_core_billing::engine::{self, Actor, CheckoutAnswer, CheckoutInput};
+use weldsuite_core_billing::extras::{self, ExtraSet};
 use weldsuite_core_billing::free;
 use weldsuite_core_billing::moved::open_account;
 use weldsuite_core_billing::numbers::stranded_numbers;
@@ -54,6 +55,8 @@ use weldsuite_core_billing::{
     domain_checkout, inbox_line, number_billing, number_delivered, plan_pays_numbers, quote_top_up,
     refund_number, settle_payment,
 };
+use weldsuite_core_domain::plan_extras::ExtraKind;
+use weldsuite_core_domain::storage_quota::storage_limit;
 use weldsuite_db::OrmConn;
 use weldsuite_ports::{
     BoxFuture, DynOutboundHttp, HttpRequest, HttpResponse, OutboundHttp, PortError,
@@ -3565,5 +3568,277 @@ async fn private_people_pay_the_domain_prices_they_were_shown() {
     .await;
     assert_eq!(shown(&state, &[1100]).await, Some(vec![1331]));
 
+    reset(&master, &tenant).await;
+}
+
+impl Private {
+    /// [`Private::new`], on a family plan that sells extras.
+    async fn with_extras(master: &PgPool, tenant: &PgPool) -> Self {
+        let home = Self::new(master, tenant).await;
+        exec(
+            master,
+            "update plans set features = features || '{
+                 \"limits\": { \"fileStorageGbPerSeat\": 2048, \"trialFileStorageGb\": 50 },
+                 \"extras\": { \"member\": { \"price\": 200, \"max\": 4 },
+                                \"storage100\": { \"price\": 200, \"max\": 5 } }
+             }'::jsonb where id = $1",
+            &[FLAT_YEAR],
+        )
+        .await;
+        home
+    }
+
+    async fn buy_for(&self, cycle: Cycle, now: OffsetDateTime) -> String {
+        let input = CheckoutInput {
+            cycle,
+            ..Self::input()
+        };
+        engine::checkout(&self.state, &self.master, None, &self.actor, &input, now)
+            .await
+            .expect("checkout");
+        let id = self.last_payment();
+        assert_eq!(
+            pay(&self.state, &self.mollie, &id, now).await,
+            Settled::Activated
+        );
+        id
+    }
+
+    async fn extra(
+        &self,
+        kind: ExtraKind,
+        quantity: i64,
+        now: OffsetDateTime,
+    ) -> Result<ExtraSet, BillingError> {
+        extras::set(
+            &self.state,
+            &self.master,
+            None,
+            &self.actor,
+            kind,
+            quantity,
+            now,
+        )
+        .await
+    }
+
+    /// `billing_accounts`: the extras now, and those planned.
+    async fn extras(&self) -> (Value, Value) {
+        let account = account(&self.master).await;
+        (
+            account["extras"].clone(),
+            account["scheduled_extras"].clone(),
+        )
+    }
+
+    /// The amounts Mollie was asked for so far.
+    fn amounts(&self) -> Vec<String> {
+        let created = self.mollie.created.lock().expect("lock");
+        created
+            .iter()
+            .map(|p| p["amount"]["value"].as_str().unwrap_or_default().to_owned())
+            .collect()
+    }
+
+    async fn storage_gb(&self) -> i64 {
+        storage_limit(&self.master, WS)
+            .await
+            .expect("limit")
+            .expect("a limit")
+            / (1024 * 1024 * 1024)
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::too_many_lines)] // one family, from its trial on
+async fn a_family_orders_lowers_and_withdraws_from_extras() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    let home = Private::with_extras(&master, &tenant).await;
+    let (member, storage) = (ExtraKind::Member, ExtraKind::Storage100);
+
+    // Not during the trial, and nothing the plan doesn't offer.
+    let (code, _) = api_error(
+        home.extra(storage, 1, datetime!(2027-02-02 09:00 UTC))
+            .await,
+    );
+    assert_eq!(code, "BAD_REQUEST", "no plan yet");
+    trial::checkout(&home.state, &master, None, &home.actor, &Private::input())
+        .await
+        .expect("trial checkout");
+    let ordered = datetime!(2027-02-02 09:30:00 UTC);
+    pay(&home.state, &home.mollie, &home.last_payment(), ordered).await;
+    assert_eq!(home.storage_gb().await, 50);
+    let (code, _) = api_error(
+        home.extra(storage, 1, datetime!(2027-02-03 09:00 UTC))
+            .await,
+    );
+    assert_eq!(code, "EXTRAS_AFTER_TRIAL");
+    home.withdraw(datetime!(2027-02-04 09:00 UTC))
+        .await
+        .expect("left");
+
+    // A month at €40, to 1 April. 100 GB on the 11th: 21 of 31 days, €1.35.
+    home.buy_for(Cycle::Monthly, datetime!(2027-03-01 09:00:00 UTC))
+        .await;
+    assert_eq!(home.storage_gb().await, 2048);
+    let day = datetime!(2027-03-11 09:00:00 UTC);
+    let (code, _) = api_error(home.extra(ExtraKind::Storage500, 1, day).await);
+    assert_eq!(code, "BAD_REQUEST", "not offered");
+    let (code, _) = api_error(home.extra(member, 5, day).await);
+    assert_eq!(code, "BAD_REQUEST", "ten people at most");
+    let set = home.extra(storage, 1, day).await.expect("ordered");
+    assert_eq!((set.quantity, set.charged), (1, 135));
+    assert_eq!(home.amounts().last().map(String::as_str), Some("1.35"));
+    assert_eq!(home.storage_gb().await, 2148);
+    let issued = home.issuer.issued.lock().expect("lock").last().cloned();
+    let line = issued.expect("an invoice").charge.lines[0].clone();
+    assert_eq!(line.description, "100 GB extra opslag, rest van de maand");
+    let mail = home.last_mail();
+    assert_eq!(mail.kind, ConsumerMailKind::ExtraOrdered);
+    assert_eq!(mail.plan_name, "100 GB extra opslag");
+    assert_eq!(mail.paid.as_deref(), Some("€ 1,35"));
+    assert_eq!(mail.amount.as_deref(), Some("€ 2,00"));
+    assert_eq!(mail.date, "1 april 2027");
+    assert_eq!(mail.withdraw_until.as_deref(), Some("25 maart 2027"));
+    // Asked again, it is there already.
+    let (payments, mails) = (home.amounts().len(), home.mails().len());
+    assert_eq!(home.extra(storage, 1, day).await.expect("same").charged, 0);
+    assert_eq!(
+        (home.amounts().len(), home.mails().len()),
+        (payments, mails)
+    );
+
+    // Past its withdrawal period it ends on the anchor, until taken back.
+    let late = datetime!(2027-03-28 09:00:00 UTC);
+    let set = home.extra(storage, 0, late).await.expect("lowered");
+    assert_eq!((set.quantity, set.refund), (1, 0));
+    assert_eq!(
+        set.scheduled,
+        Some((0, "2027-04-01T09:00:00.000Z".to_owned()))
+    );
+    assert_eq!(home.storage_gb().await, 2148, "paid until then");
+    home.extra(storage, 1, late).await.expect("kept");
+    assert_eq!(
+        home.extras().await,
+        (json!({ "storage100": 1 }), Value::Null)
+    );
+    home.extra(storage, 0, late).await.expect("lowered again");
+
+    // A seventh person: 4 of 31 days, €0.26.
+    let set = home.extra(member, 1, late).await.expect("a place");
+    assert_eq!(set.charged, 26);
+    let place = home.last_payment();
+
+    // The anchor: the plan and the place; the storage has ended.
+    let report = run_renewals(&home.state, datetime!(2027-04-01 10:00:00 UTC)).await;
+    assert_eq!((report.charged, report.failed), (1, 0));
+    assert_eq!(home.amounts().last().map(String::as_str), Some("42.00"));
+    assert_eq!(home.extras().await, (json!({ "member": 1 }), Value::Null));
+    assert_eq!(home.storage_gb().await, 2048);
+    let renewal = home.last_payment();
+
+    // Withdrawn from within its 14 days, once the place is free: all that was
+    // paid for it goes back, its part of the renewal too.
+    let april = datetime!(2027-04-02 09:00:00 UTC);
+    seed_members(&master, 7).await;
+    let (code, _) = api_error(home.extra(member, 0, april).await);
+    assert_eq!(code, "BAD_REQUEST", "seven people");
+    seed_members(&master, 6).await;
+    let set = home.extra(member, 0, april).await.expect("withdrawn");
+    assert_eq!((set.quantity, set.refund, set.scheduled), (0, 226, None));
+    assert_eq!(home.refunded(&place), ["0.26"]);
+    assert_eq!(home.refunded(&renewal), ["2.00"]);
+    let mail = home.last_mail();
+    assert_eq!(mail.kind, ConsumerMailKind::ExtraWithdrawn);
+    assert_eq!(mail.plan_name, "Extra lid");
+    assert_eq!(mail.amount.as_deref(), Some("€ 2,26"));
+    assert_eq!(workspace(&master).await["status"], "active");
+    let report = run_renewals(&home.state, april).await;
+    assert_eq!((report.consumer_refunds, report.consumer_mails), (0, 0));
+
+    // The same step again is a new order: refused by the bank, then paid.
+    "failed".clone_into(&mut home.mollie.recurring_status.lock().expect("lock"));
+    let (code, _) = api_error(home.extra(member, 1, april).await);
+    assert_eq!(code, "PAYMENT_FAILED");
+    assert!(home.extras().await.0.is_null());
+    // By direct debit: there at once, and owed when it fails later.
+    "pending".clone_into(&mut home.mollie.recurring_status.lock().expect("lock"));
+    home.extra(member, 1, april).await.expect("accepted");
+    assert_eq!(home.extras().await.0, json!({ "member": 1 }));
+    let debit = home.last_payment();
+    home.mollie.set(&debit, &json!({ "status": "failed" }));
+    let http = home.state.http.clone().expect("http");
+    let read = home.state.mollie.payment(&http, &debit).await;
+    assert_eq!(
+        settle_payment(&home.state, &read.expect("payment"), april)
+            .await
+            .expect("settled"),
+        Settled::PastDue
+    );
+    let (code, _) = api_error(home.extra(storage, 1, april).await);
+    assert_eq!(code, "PAYMENT_OUTSTANDING");
+
+    // The plan ends: so do its extras.
+    engine::end_subscription(&home.state, &master, WS, april)
+        .await
+        .expect("ended");
+    assert_eq!(home.extras().await, (Value::Null, Value::Null));
+    reset(&master, &tenant).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn extras_on_a_yearly_plan_are_billed_every_month() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    let home = Private::with_extras(&master, &tenant).await;
+    let storage = ExtraKind::Storage100;
+    home.buy_for(Cycle::Yearly, datetime!(2027-03-01 09:00:00 UTC))
+        .await;
+
+    // Mollie's answer is lost and the payment stands: its webhook grants it.
+    "pending".clone_into(&mut home.mollie.recurring_status.lock().expect("lock"));
+    let day = datetime!(2027-03-11 09:00:00 UTC);
+    home.extra(storage, 2, day).await.expect("ordered");
+    let debit = home.last_payment();
+    exec(
+        &master,
+        "update billing_accounts set extras = null where workspace_id = $1",
+        &[WS],
+    )
+    .await;
+    exec(
+        &master,
+        "update billing_payments set metadata = metadata - 'applied' where provider_payment_id = $1",
+        &[&debit],
+    )
+    .await;
+    // The same order again takes no second payment row.
+    let paid = pay(&home.state, &home.mollie, &debit, day).await;
+    assert_eq!(paid, Settled::AddonPaid);
+    assert_eq!(home.extras().await.0, json!({ "storage100": 2 }));
+
+    // One of the two withdrawn from while the next month is being collected.
+    let report = run_renewals(&home.state, datetime!(2027-04-01 10:00:00 UTC)).await;
+    assert_eq!(report.charged, 1);
+    assert_eq!(home.amounts().last().map(String::as_str), Some("4.00"));
+    assert_eq!(workspace(&master).await["end"], "2028-03-01T09:00:00");
+
+    // Withdrawing from the plan is over; a new pack's own period is not.
+    let april = datetime!(2027-04-05 09:00:00 UTC);
+    "paid".clone_into(&mut home.mollie.recurring_status.lock().expect("lock"));
+    home.extra(storage, 4, april).await.expect("two more");
+    let two = home.last_payment();
+    let set = home.extra(storage, 1, april).await.expect("lowered");
+    assert_eq!(set.quantity, 2, "the first two stay until the anchor");
+    assert_eq!(set.scheduled.map(|(quantity, _)| quantity), Some(1));
+    assert_eq!(home.refunded(&two).len(), 1);
+    assert_eq!(set.refund, 346, "26 of 30 days, twice");
     reset(&master, &tenant).await;
 }

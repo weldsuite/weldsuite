@@ -57,6 +57,7 @@ import { AutoTopUpSettings } from './auto-top-up-settings';
 import { useCreditCheckoutReturn, type BillingCheckoutReturnStrings } from './credit-checkout-return';
 import { MollieBillingNotices } from '@/components/billing/mollie-billing-notices';
 import { StopYearlyPlanDialog, WithdrawFromContract } from '@/components/billing/consumer-contract';
+import { PlanExtras } from '@/components/billing/plan-extras';
 import { ManageSeatsAction } from '@/components/billing/manage-seats';
 import { formatPlanPrice, hasRunningPlan } from '@/components/settings/plan-pricing';
 import { isFreeSlug } from '@/components/settings/plan-features';
@@ -734,6 +735,17 @@ function DirectBillingSettings() {
 
         </div>
       </div>
+
+      {/* Extra members and storage by the month, where the plan offers them */}
+      {subscription?.extras && (
+        <PlanExtras
+          extras={subscription.extras}
+          withdrawUntil={subscription.consumer?.order.withdrawUntil ?? null}
+          canManage={canManageBilling}
+          billingDetails={billingDetails}
+          openOnMount={searchParams.get('action') === 'extra-member' ? 'member' : undefined}
+        />
+      )}
 
       {/* This month's use of each metered feature (ADR BILL-017) */}
       <UsageMetersSection

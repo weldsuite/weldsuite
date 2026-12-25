@@ -158,8 +158,24 @@
   },
   "billingOrder": {
     "button": "Abrir facturación",
+    "cancelExtra": "El extra acompaña a tu plan. Puedes terminarlo en cualquier momento en Configuración › Facturación. Termina entonces al final del mes pagado.",
     "cancelMonthly": "Puedes cancelar en cualquier momento en Configuración › Facturación. El plan termina entonces al final del mes pagado.",
     "cancelYearly": "Puedes cancelar en cualquier momento en Configuración › Facturación. Durante el primer año, el plan termina entonces al final del año pagado. Después del primer año también puedes detenerlo cualquier día y te devolvemos los días no usados.",
+    "extra": "Extra",
+    "extraOrdered": {
+      "body": "Has pedido {plan} para {workspace} y has pagado {paid} por el resto de este mes. Desde el {date} cuesta {amount} al mes, junto con tu plan, hasta que lo termines.",
+      "dateLabel": "Próximo pago",
+      "heading": "Has añadido {plan}",
+      "preview": "{plan} ya está disponible. Has pagado {paid} por el resto de este mes.",
+      "subject": "Tu pedido: {plan} en WeldSuite"
+    },
+    "extraWithdrawn": {
+      "body": "Recibimos tu desistimiento el {date}. {plan} de {workspace} ha terminado. Tu plan continúa, y tus archivos y miembros siguen ahí.",
+      "dateLabel": "Recibido el",
+      "heading": "Has desistido de {plan}",
+      "preview": "{plan} ha terminado. Tu plan continúa.",
+      "subject": "Hemos recibido tu desistimiento"
+    },
     "footer": "Recibes este correo porque gestionas la facturación de este espacio de trabajo. Guárdalo.",
     "form": "Desisto de mi contrato para este servicio: {plan} en WeldSuite\nPedido el: {ordered}\nNombre:\nDirección:\nFecha:",
     "formLabel": "Formulario de desistimiento, para {seller} ({contact})",
@@ -201,6 +217,7 @@
       "subject": "Tu pedido: {plan} en WeldSuite"
     },
     "withdrawBody": "Puedes desistir de este contrato sin dar ningún motivo hasta el final del {until}. Ve a Configuración › Facturación y elige \"Desistir del contrato aquí\", o envía el formulario de abajo a {contact}. En un plazo de 14 días te devolvemos todo lo que pagaste, con el método de pago que usaste.",
+    "withdrawExtraBody": "Puedes desistir de este pedido sin dar ningún motivo hasta el final del {until}. Ve a Configuración › Facturación y reduce la cantidad en \"Extras\", o envía el formulario de abajo a {contact}. En un plazo de 14 días te devolvemos todo lo que pagaste, con el método de pago que usaste.",
     "withdrawTitle": "Tu derecho de desistimiento",
     "withdrawn": {
       "body": "Recibimos tu desistimiento el {date}. Tu contrato de {plan} ha terminado y {workspace} está ahora en Free. Tus archivos y miembros siguen ahí.",

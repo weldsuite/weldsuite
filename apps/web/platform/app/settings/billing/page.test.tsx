@@ -72,6 +72,7 @@ vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useCancelSubscription: () => ({ mutateAsync: mocks.cancel }),
   useWithdrawFromPlan: () => ({ mutateAsync: mocks.withdraw, isPending: false }),
   useEndPlanNow: () => ({ mutateAsync: mocks.endNow, isPending: false }),
+  useUpdateExtras: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useReactivateSubscription: () => ({ mutateAsync: vi.fn() }),
   useCreditsBalance: () => ({ data: fixtures.balance, isLoading: false }),
   useBuyCredits: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
@@ -409,8 +410,28 @@ describe("a private person's plan", () => {
     await waitFor(() => expect(mocks.endNow).toHaveBeenCalledOnce());
   });
 
+  it('lists the extras of the plan', () => {
+    personal(
+      {},
+      {
+        extras: {
+          currency: 'EUR',
+          nextChargeAt: '2027-01-15T00:00:00Z',
+          unavailable: null,
+          items: [
+            { kind: 'member', price: 200, max: 4, quantity: 0, scheduledQuantity: null, chargeNow: 100, lower: [] },
+          ],
+        },
+      },
+    );
+    renderPage();
+    const section = screen.getByRole('region', { name: ts.extras.title });
+    expect(within(section).getByText(ts.extras.member)).toBeInTheDocument();
+  });
+
   it('shows a business none of it', () => {
     renderPage();
+    expect(screen.queryByText(ts.extras.title)).not.toBeInTheDocument();
     expect(screen.queryByText(tc.withdrawTitle)).not.toBeInTheDocument();
   });
 });

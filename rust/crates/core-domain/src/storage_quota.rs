@@ -19,6 +19,8 @@
 //!   come here.
 //! - **Trial.** A plan that states `trialFileStorageGb` gives a workspace at
 //!   most that until its first payment, whatever its seats.
+//! - **Extra storage** bought on top ([`crate::plan_extras`]) counts from the
+//!   plan's first payment.
 //! - **No limit, no work.** A plan that states no storage limit is never
 //!   counted for an upload.
 //! - **Failure.** When the plan or the sum can't be read, the upload is
@@ -42,6 +44,7 @@ use weldsuite_schema::tenant::pending_uploads::{self, Column as P};
 
 use crate::meters::workspace_seats;
 use crate::plan_catalogue::load_plan_allowances;
+use crate::plan_extras::load_extra_room;
 use crate::storage_notice::look_soon;
 
 /// How long a sum is reused before the rows are added up again.
@@ -162,7 +165,10 @@ pub async fn storage_limit(master: &PgPool, workspace_id: &str) -> Result<Option
         return Ok(trial_gb.map(|gb| gb.saturating_mul(BYTES_PER_GB)));
     };
     let seats = workspace_seats(master, workspace_id, &plan).await?;
-    let plan_gb = per_seat.saturating_mul(seats);
+    let extra = load_extra_room(master, workspace_id, Some(&plan.features)).await?;
+    let plan_gb = per_seat
+        .saturating_mul(seats)
+        .saturating_add(extra.storage_gb);
     let gb = trial_gb.map_or(plan_gb, |trial| trial.min(plan_gb));
     Ok(Some(gb.saturating_mul(BYTES_PER_GB)))
 }
