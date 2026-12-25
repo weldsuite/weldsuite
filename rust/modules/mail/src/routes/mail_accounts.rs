@@ -757,6 +757,7 @@ pub(crate) async fn ensure_managed_domain(
     domain: &str,
     at: OffsetDateTime,
 ) -> MailResult<Option<PendingDns>> {
+    super::mail_domains::refuse_own_domain_on_private_plan(state, caller, domain).await?;
     if let Some(adapter) = &state.domains {
         return super::mail_domains::ensure_provisioned(
             state,
@@ -1148,8 +1149,10 @@ async fn assert_address_free(caller: &Caller, email: &str) -> MailResult<()> {
 /// can't open it takes a second factor, as deleting it does (ADR SEC-022):
 /// the old address is free afterwards, and a new mailbox on it gets the mail.
 /// An address another mailbox has is refused: a mailbox connected to the
-/// helpdesk would take in the other one's mail.
+/// helpdesk would take in the other one's mail. On a plan for private people
+/// it stays off a domain of their own.
 async fn confirm_new_address(
+    state: &MailState,
     caller: &Caller,
     step_up: &StepUpGuard,
     id: &str,
@@ -1161,6 +1164,9 @@ async fn confirm_new_address(
     };
     if current == email {
         return Ok(());
+    }
+    if let Some((_, domain)) = email.rsplit_once('@') {
+        super::mail_domains::refuse_own_domain_on_private_plan(state, caller, domain).await?;
     }
     let account = AccountAccess {
         is_shared: is_shared.unwrap_or(false),
@@ -1208,7 +1214,7 @@ async fn update_account(
             )));
         }
         if let Some(email) = data.text("email") {
-            confirm_new_address(&caller, &step_up, &id, email).await?;
+            confirm_new_address(&state, &caller, &step_up, &id, email).await?;
         }
         confirm_wider_access(
             &state,
@@ -1716,3 +1722,5 @@ async fn send(
 
 #[cfg(test)]
 mod access_tests;
+#[cfg(test)]
+mod private_plan_tests;

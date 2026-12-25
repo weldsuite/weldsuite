@@ -409,6 +409,10 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: BILLING_SELLER_COUNTRY
   value: {{ . | quote }}
 {{- end }}
+{{- with .ossRegistered }}
+- name: BILLING_OSS_REGISTERED
+  value: {{ . | quote }}
+{{- end }}
 {{- with .graceDays }}
 - name: BILLING_GRACE_DAYS
   value: {{ . | quote }}

@@ -19,4 +19,7 @@ export const apiErrors: Record<string, string> = {
   "This order was already sent to checkout": "Este pedido ya se envió al pago",
   "WeldHost doesn't manage the DNS of {0}. Add the records where its DNS is managed.": "WeldHost no gestiona el DNS de {0}. Añade los registros donde se gestiona su DNS.",
   "You can register up to {0} domains at a time": "Puedes registrar hasta {0} dominios a la vez",
+  "The price has changed. Check the new total before you pay.": "El precio ha cambiado. Revisa el nuevo total antes de pagar.",
+  "Failed to fetch the renewal price": "No se pudo obtener el precio de renovación",
+  "Email on your own domain isn't included in plans for private use. Use a WeldMail address instead.": "El correo en tu propio dominio no está incluido en los planes para uso privado. Usa una dirección de WeldMail en su lugar.",
 };

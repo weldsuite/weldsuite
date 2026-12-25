@@ -57,7 +57,7 @@ const MAX_CHECKOUT_DOMAINS: usize = 10;
 /// What a registration or a renewal buys, in months.
 const PERIOD_MONTHS: i64 = 12;
 /// Plan billing's currency: domains are priced in it.
-const CURRENCY: &str = "EUR";
+pub(super) const CURRENCY: &str = "EUR";
 /// `registrar` of the domains WeldHost registers.
 const REALTIME_REGISTER: &str = "realtimeregister";
 /// How long the registrar's webhook may finish a process.
@@ -78,6 +78,16 @@ fn purchase_unavailable() -> Response {
         StatusCode::SERVICE_UNAVAILABLE,
         "DOMAIN_PURCHASE_UNAVAILABLE",
         "Buying domains is not available on this install",
+    )
+}
+
+/// The 409 of a checkout whose total is no longer the one that was shown:
+/// the registry's price moved, or the billing details led to other VAT.
+fn price_changed() -> Response {
+    error_response(
+        StatusCode::CONFLICT,
+        "PRICE_CHANGED",
+        "The price has changed. Check the new total before you pay.",
     )
 }
 
@@ -163,6 +173,8 @@ pub(super) struct CheckoutInput {
     pub(super) names: Vec<String>,
     auto_renew: bool,
     contact: Option<Value>,
+    /// The total private people were shown, in cents including VAT.
+    expected_total: Option<i64>,
 }
 
 /// `domainsFromCheckoutInput` and the options.
@@ -188,6 +200,7 @@ pub(super) fn checkout_input(body: &Map<String, Value>) -> CheckoutInput {
             .and_then(Value::as_bool)
             .unwrap_or(true),
         contact: body.get("contact").filter(|c| c.is_object()).cloned(),
+        expected_total: body.get("expectedTotal").and_then(Value::as_i64),
     }
 }
 
@@ -354,6 +367,27 @@ fn set_metadata_key(key: &str, value: &str) -> Expr {
     )
 }
 
+/// Refuses ([`price_changed`]) a checkout that would charge private people
+/// another total than the one they were shown.
+async fn check_total(
+    billing: &dyn crate::DomainBilling,
+    caller: &Caller,
+    input: &CheckoutInput,
+    lines: &[DomainLine],
+) -> Result<(), Box<Response>> {
+    let Some(expected) = input.expected_total else {
+        return Ok(());
+    };
+    let nets: Vec<i64> = lines.iter().map(|line| line.net).collect();
+    let prices = billing
+        .consumer_prices(caller.http.clone(), &caller.workspace_id, &nets)
+        .await?;
+    if prices.is_some_and(|prices| prices.iter().sum::<i64>() != expected) {
+        return Err(Box::new(price_changed()));
+    }
+    Ok(())
+}
+
 /// `POST /domains/checkout`: the hosted checkout of the domains' first year.
 pub(super) async fn start_checkout(
     state: &HostState,
@@ -391,6 +425,9 @@ pub(super) async fn start_checkout(
         Ok(lines) => lines,
         Err(refusal) => return *refusal,
     };
+    if let Err(refusal) = check_total(billing.as_ref(), caller, &input, &lines).await {
+        return *refusal;
+    }
     let order_id = generate_id("dco");
     let ids = match write_pending_rows(&caller.db, &input, &order_id).await {
         Ok(ids) => ids,
@@ -1242,10 +1279,25 @@ impl std::fmt::Display for RenewError {
     }
 }
 
-/// A year's renewal of `tld` in cents before VAT: the catalogue's renewal
-/// price with its markup (`applyMarkup(…, 'renewal')`), in euros only.
-#[allow(clippy::type_complexity)]
+/// A year's renewal of `tld` in cents before VAT.
 async fn renewal_price(master: &PgPool, tld: &str) -> Result<Option<i64>, DbErr> {
+    Ok(renewal_of(&renewal_prices(master).await?, tld))
+}
+
+/// `tld`'s price in [`renewal_prices`]: a later row for the same TLD wins.
+pub(super) fn renewal_of(prices: &[(String, Option<i64>)], tld: &str) -> Option<i64> {
+    prices
+        .iter()
+        .rev()
+        .find(|(row_tld, _)| row_tld.eq_ignore_ascii_case(tld))
+        .and_then(|(_, price)| *price)
+}
+
+/// Every active TLD (without its dot) with a year's renewal in cents before
+/// VAT: the catalogue's renewal price with its markup (`applyMarkup(…,
+/// 'renewal')`), `None` when it isn't in euros.
+#[allow(clippy::type_complexity)]
+pub(super) async fn renewal_prices(master: &PgPool) -> Result<Vec<(String, Option<i64>)>, DbErr> {
     let rows: Vec<(String, String, BigDecimal, Option<i32>, Option<BigDecimal>)> =
         domain_pricing::Entity::find()
             .select_only()
@@ -1260,30 +1312,83 @@ async fn renewal_price(master: &PgPool, tld: &str) -> Result<Option<i64>, DbErr>
             .into_tuple()
             .all(&orm(master))
             .await?;
-    let found = rows.into_iter().rev().find(|(row_tld, ..)| {
-        row_tld
-            .strip_prefix('.')
-            .unwrap_or(row_tld)
-            .eq_ignore_ascii_case(tld)
-    });
-    let Some((_, currency, price, markup_amount, markup_percent)) = found else {
-        return Ok(None);
-    };
+    Ok(rows
+        .into_iter()
+        .map(|(tld, currency, price, markup_amount, markup_percent)| {
+            let tld = tld.strip_prefix('.').unwrap_or(&tld).to_owned();
+            let cents = renewal_cents(currency, &price, markup_amount, markup_percent.as_ref());
+            (tld, cents)
+        })
+        .collect())
+}
+
+/// A catalogue row's renewal price with its markup, in cents.
+fn renewal_cents(
+    currency: String,
+    price: &BigDecimal,
+    markup_amount: Option<i32>,
+    markup_percent: Option<&BigDecimal>,
+) -> Option<i64> {
     if !currency.eq_ignore_ascii_case(CURRENCY) {
-        return Ok(None);
+        return None;
     }
     let pricing = Pricing {
         currency: Some(currency),
         registration_price: None,
         markup_amount,
-        markup_percent: markup_percent.as_ref().map(numeric_text),
+        markup_percent: markup_percent.map(numeric_text),
     };
-    let Some(major) = parse_float(&json!(numeric_text(&price))).filter(|m| m.is_finite()) else {
-        return Ok(None);
-    };
+    let major = parse_float(&json!(numeric_text(price))).filter(|m| m.is_finite())?;
     let cents = catalog_markup(round(major * 100.0), Some(&pricing));
     #[allow(clippy::cast_possible_truncation)]
-    Ok((cents.is_finite() && cents >= 1.0).then(|| cents.round() as i64))
+    (cents.is_finite() && cents >= 1.0).then(|| cents.round() as i64)
+}
+
+/// `GET /domains/:id/renewal-price`: what "Renew now" would charge for one
+/// more year, `{ price, currency, priceIncludesVat }`: including VAT for
+/// private people, before VAT for a workspace for work. `price` is `null`
+/// for a domain WeldHost doesn't renew, or a TLD without a price.
+pub(super) async fn renewal_quote(state: &HostState, caller: &Caller, id: &str) -> Response {
+    let row = match domains::Entity::find_by_id(id.to_owned())
+        .filter(domains::Column::DeletedAt.is_null())
+        .one(&orm(&caller.db))
+        .await
+    {
+        Ok(Some(row)) => row,
+        Ok(None) => return ApiError::not_found("Domain", Some(id)).into_response(),
+        Err(error) => return app_error(&error),
+    };
+    let Some(master) = caller.master(state) else {
+        return internal(&"no master database", "Failed to fetch the renewal price");
+    };
+    let net = if row.registrar.as_deref() == Some(REALTIME_REGISTER) {
+        match renewal_price(&master, &row.tld).await {
+            Ok(net) => net,
+            Err(error) => return internal(&error, "Failed to fetch the renewal price"),
+        }
+    } else {
+        None
+    };
+    let nets: Vec<i64> = net.into_iter().collect();
+    let consumer = match &state.billing {
+        Some(billing) => {
+            match billing
+                .consumer_prices(caller.http.clone(), &caller.workspace_id, &nets)
+                .await
+            {
+                Ok(consumer) => consumer,
+                Err(refusal) => return *refusal,
+            }
+        }
+        None => None,
+    };
+    let includes_vat = consumer.is_some();
+    Data(json!({
+        "price": consumer.unwrap_or(nets).first(),
+        "currency": CURRENCY,
+        "priceIncludesVat": includes_vat,
+    }))
+    .into_response()
 }
 
 /// `metadata || patch` on the domain.

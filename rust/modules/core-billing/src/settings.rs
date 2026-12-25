@@ -4,11 +4,12 @@
 //! |---|---|
 //! | `BILLING_PROVIDER=mollie` | Turns plan billing on. Without it nothing here runs and `billing` stays in `/config.json`'s `unavailableFeatures`. |
 //! | `MOLLIE_API_KEY`, `MOLLIE_API_URL`, `MOLLIE_WEBHOOK_URL` | BILL-013's: one key and one webhook for every Mollie payment. The webhook defaults to `<PUBLIC_API_URL or PUBLIC_URL>/api/webhooks/mollie`. |
-//! | `BILLING_ISSUER_WORKSPACE_ID` | The workspace whose WeldBooks issues the invoices (WeldSuite B.V.'s own). |
+//! | `BILLING_ISSUER_WORKSPACE_ID` | The workspace whose WeldBooks issues the invoices (WeldReach B.V.'s). |
 //! | `BILLING_ISSUER_ENTITY_ID` | Its accounting entity; default: the workspace's first. |
 //! | `BILLING_PAY_LINK_KEY` | Signs pay links (32 characters or more). |
 //! | `BILLING_RETURN_URL` | Where checkouts return; default `<PUBLIC_APP_URL or PUBLIC_URL>/settings/billing`. |
-//! | `BILLING_SELLER_COUNTRY` | The issuer entity's country, for VAT (default `NL`: WeldSuite B.V.). |
+//! | `BILLING_SELLER_COUNTRY` | The issuer entity's country, for VAT (default `NL`: WeldReach B.V.). |
+//! | `BILLING_OSS_REGISTERED` | `true` once the issuer is registered for the One-Stop Shop: EU customers in another country without a valid VAT number then pay their own country's VAT. Default `false`: they pay the seller country's. |
 //! | `BILLING_GRACE_DAYS` | How long a past-due plan keeps working before it ends on Free (default 14). |
 //! | `BILLING_RENEWAL_NOTICE_DAYS` | How many days before its renewal a paid plan without a payment method is warned (default 14). |
 //! | `WALLET_RULES` | `shadow` (default) or `live`: how the monthly grant runs (ADR BILL-018, `weldsuite_core_domain::wallet`). Read where the wallet is used, so it is not part of these settings. |
@@ -17,6 +18,7 @@
 //! deployment never takes payments it can't confirm or invoice.
 
 use crate::paylink::PayLinks;
+use crate::vat::Seller;
 
 /// Where the webhook is served (shared with BILL-013's top-up).
 pub const WEBHOOK_PATH: &str = "/api/webhooks/mollie";
@@ -45,8 +47,8 @@ pub struct BillingSettings {
     /// How many days before its renewal a paid plan without a payment method
     /// is warned: one email, and the platform's banner from then on.
     pub renewal_notice_days: i64,
-    /// The seller's country (ISO alpha-2), which decides domestic VAT.
-    pub seller_country: String,
+    /// Who sells, which decides the VAT.
+    pub seller: Seller,
 }
 
 impl std::fmt::Debug for BillingSettings {
@@ -72,6 +74,27 @@ fn first(lookup: &impl Fn(&str) -> Option<String>, names: &[&str]) -> Option<Str
 
 fn is_web_url(text: &str) -> bool {
     url::Url::parse(text).is_ok_and(|url| matches!(url.scheme(), "http" | "https"))
+}
+
+/// Who sells (`BILLING_SELLER_COUNTRY`, `BILLING_OSS_REGISTERED`).
+fn seller(lookup: &impl Fn(&str) -> Option<String>, problems: &mut Vec<&'static str>) -> Seller {
+    let country = first(lookup, &["BILLING_SELLER_COUNTRY"])
+        .map_or_else(|| "NL".to_owned(), |c| c.to_ascii_uppercase());
+    if country.len() != 2 || !country.bytes().all(|b| b.is_ascii_uppercase()) {
+        problems.push("BILLING_SELLER_COUNTRY (ISO alpha-2)");
+    }
+    let oss_registered = match first(lookup, &["BILLING_OSS_REGISTERED"]).as_deref() {
+        None | Some("false") => false,
+        Some("true") => true,
+        Some(_) => {
+            problems.push("BILLING_OSS_REGISTERED (true or false)");
+            false
+        }
+    };
+    Seller {
+        country,
+        oss_registered,
+    }
 }
 
 impl BillingSettings {
@@ -132,11 +155,7 @@ impl BillingSettings {
                 }
             },
         };
-        let seller_country = first(lookup, &["BILLING_SELLER_COUNTRY"])
-            .map_or_else(|| "NL".to_owned(), |c| c.to_ascii_uppercase());
-        if seller_country.len() != 2 || !seller_country.bytes().all(|b| b.is_ascii_uppercase()) {
-            problems.push("BILLING_SELLER_COUNTRY (ISO alpha-2)");
-        }
+        let seller = seller(lookup, &mut problems);
         let urls_ok = [&webhook_url, &return_url, &public_url]
             .iter()
             .all(|url| url.as_deref().is_some_and(is_web_url))
@@ -174,7 +193,7 @@ impl BillingSettings {
                 pay_links,
                 grace_days,
                 renewal_notice_days,
-                seller_country,
+                seller,
             })),
             _ => Err("BILLING_PROVIDER=mollie is not fully configured".to_owned()),
         }
@@ -241,6 +260,16 @@ mod tests {
                 .renewal_notice_days,
             21
         );
+        assert_eq!(settings.seller, Seller::new("NL", false));
+        let mut oss = FULL.to_vec();
+        oss.push(("BILLING_OSS_REGISTERED", "true"));
+        assert_eq!(
+            BillingSettings::from_lookup(&lookup(&oss))
+                .expect("valid")
+                .expect("on")
+                .seller,
+            Seller::new("NL", true)
+        );
         assert!(
             !format!("{settings:?}").contains("test_abc"),
             "no key in logs"
@@ -262,6 +291,9 @@ mod tests {
         let mut grace = FULL.to_vec();
         grace.push(("BILLING_GRACE_DAYS", "0"));
         assert!(BillingSettings::from_lookup(&lookup(&grace)).is_err());
+        let mut oss = FULL.to_vec();
+        oss.push(("BILLING_OSS_REGISTERED", "yes"));
+        assert!(BillingSettings::from_lookup(&lookup(&oss)).is_err());
         let mut notice = FULL.to_vec();
         notice.push(("BILLING_RENEWAL_NOTICE_DAYS", "61"));
         assert!(BillingSettings::from_lookup(&lookup(&notice)).is_err());

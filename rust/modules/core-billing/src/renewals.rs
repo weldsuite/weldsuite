@@ -892,7 +892,7 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
         return Ok(Some(Outcome::CreditedOnly));
     }
     let http = state.http.clone();
-    let vat = buyer::vat_for(http.as_ref(), &state.settings.seller_country, &details).await;
+    let vat = buyer::vat_for(http.as_ref(), &state.settings.seller, &details).await;
     let charge = Charge::new(CURRENCY, lines, vat);
     let meta = ChargeMeta {
         purpose: Purpose::Renewal,

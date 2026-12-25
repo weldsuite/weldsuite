@@ -183,7 +183,8 @@ export interface BillingVatPreview {
   /** `invalid`: VIES rejected it, it is of another country, or VIES could not be asked. */
   vatNumberStatus: 'none' | 'valid' | 'invalid';
   /** Null until the billing details are complete. */
-  vat: { treatment: BillingVatTreatment; rateBps: number; country: string } | null;
+  /** `rateCountry`: whose VAT is charged, when it isn't that of the customer's `country`. */
+  vat: { treatment: BillingVatTreatment; rateBps: number; country: string; rateCountry?: string } | null;
 }
 
 /** `GET /billing/vat?country=&vatNumber=`: the VAT of billing details not saved yet. */

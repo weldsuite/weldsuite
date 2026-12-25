@@ -373,6 +373,9 @@ export const host = {
     cartLimit: "Vous pouvez enregistrer jusqu'à {max} domaines à la fois",
     exclVat: 'HT',
     vatNote: 'Les prix sont hors TVA. La TVA est ajoutée au paiement.',
+    inclVat: "TTC",
+    vatNoteIncluded: "Les prix sont TTC.",
+    priceChanged: "Le prix a changé. Vérifiez le nouveau total avant de payer.",
     billingDetailsRequired: 'Ajoutez vos informations de facturation pour payer un domaine.',
   },
   purchase: {
@@ -521,6 +524,7 @@ export const host = {
     renewNow: 'Renouveler maintenant',
     renewTitle: 'Renouveler {domain} ?',
     renewDescription: "Votre moyen de paiement enregistré sera débité pour une année de plus de {domain}. La TVA s'ajoute au prix. Sans moyen de paiement enregistré, vous payez via une page de paiement sécurisée.",
+    renewDescriptionInclVat: "{price} TTC seront débités de votre moyen de paiement enregistré pour une année de plus de {domain}. Sans moyen de paiement enregistré, vous payez le même montant via une page de paiement sécurisée.",
     renewConfirm: 'Renouveler pour 1 an',
     renewRedirecting: 'Redirection vers le paiement...',
     renewPending: 'Le renouvellement est payé et se termine dès que le paiement est traité.',

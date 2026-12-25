@@ -5,6 +5,10 @@ description: Add your domain to WeldMail, publish its DNS records, catch mail to
 
 Send and receive WeldMail on your own domain, such as `you@yourcompany.com`. You add the domain, publish a few DNS records at your DNS provider, and create mailboxes on it once WeldMail has found them. If WeldHost manages the domain's DNS, WeldMail adds the records for you. {% .lead %}
 
+{% callout title="Not in plans for private use" %}
+Plans for private use have addresses on your workspace's WeldMail domain only. You can still register or connect a domain in WeldHost, for example for a website.
+{% /callout %}
+
 {% callout title="WeldMail becomes the domain's mail provider" type="warning" %}
 Receiving a domain's mail in WeldMail means pointing its MX record at WeldMail. From then on, all mail for that domain arrives in WeldMail, and mailboxes at your previous provider stop receiving. Create the WeldMail mailboxes you need before you switch.
 {% /callout %}

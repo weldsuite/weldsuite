@@ -2823,6 +2823,7 @@ export const settings = {
         add: 'Add domain',
         invalidDomain: 'Enter a domain name such as example.com',
         weldmailDomain: 'WeldMail\'s own domains can\'t be added here. Add a domain you own.',
+        notInPlan: "Email on your own domain isn't included in plans for private use. Your addresses are on your WeldMail domain.",
         statusVerified: 'Verified',
         statusPending: 'Waiting for DNS',
         recordsHint:

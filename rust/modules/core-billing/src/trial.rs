@@ -554,7 +554,7 @@ async fn first_charge(
     }
     let owed = numbers::owed(&orm(&state.master), workspace, (due, next_anchor), due).await?;
     lines.append(&mut numbers::lines(&owed, next_anchor, language));
-    let vat = buyer::vat_for(state.http.as_ref(), &state.settings.seller_country, details).await;
+    let vat = buyer::vat_for(state.http.as_ref(), &state.settings.seller, details).await;
     Ok(Some(FirstCharge {
         plan_name: plan.name.clone(),
         seats: plan
