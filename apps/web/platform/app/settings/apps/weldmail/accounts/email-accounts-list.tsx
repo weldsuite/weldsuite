@@ -58,6 +58,8 @@ export interface EmailAccount {
   isActive?: boolean;
   lastSyncAt?: string;
   status?: 'active' | 'inactive' | 'error' | 'suspended' | 'quota_exceeded';
+  /** Trash and Spam keep their mail instead of deleting it after 30 days. */
+  keepTrash?: boolean;
   aiSettings?: {
     customInstructions?: string;
     defaultTone?: 'professional' | 'friendly' | 'casual';
@@ -484,6 +486,7 @@ export function EmailAccountsList({ accounts, emptyMessage }: Readonly<EmailAcco
           accountEmail={editAccount.email}
           defaultValues={{
             displayName: editAccount.displayName,
+            keepTrash: editAccount.keepTrash,
           }}
         />
       )}

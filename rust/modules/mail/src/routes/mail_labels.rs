@@ -28,6 +28,7 @@ use weldsuite_mail_domain::labels::{
     self, CreateMailLabel, MailLabelError, UpdateMailLabel, apply_label_to_thread,
 };
 use weldsuite_mail_domain::messages::{existing_ids, locate_messages};
+use weldsuite_mail_domain::purge::{mark_mail_purge_due, starts_term};
 use weldsuite_mail_domain::sender_rules::{spam_senders, spam_senders_in_thread};
 use weldsuite_mail_domain::threads::{
     ThreadQuery, decode_thread_cursor, encode_thread_cursor, list_threads,
@@ -308,6 +309,14 @@ async fn bulk_label(
             }
             affected += live.len();
         }
+        if add && starts_term(&label) {
+            mark_mail_purge_due(
+                caller.bindings.master(state).as_ref(),
+                &caller.workspace_id,
+                now,
+            )
+            .await;
+        }
         let anchor = &ids[0];
         let anchor_account = located
             .iter()
@@ -384,15 +393,24 @@ async fn apply_to_thread(
         } else {
             Vec::new()
         };
+        let now = OffsetDateTime::now_utc();
         let ids = apply_label_to_thread(
             &caller.db,
             &account,
             &thread,
             &label,
             action == "add",
-            OffsetDateTime::now_utc(),
+            now,
         )
         .await?;
+        if action == "add" && starts_term(&label) {
+            mark_mail_purge_due(
+                caller.bindings.master(&state).as_ref(),
+                &caller.workspace_id,
+                now,
+            )
+            .await;
+        }
         remember_not_spam(&state, &caller, &account, &senders).await;
         caller.publish(
             &state,

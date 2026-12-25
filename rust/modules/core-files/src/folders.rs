@@ -9,6 +9,7 @@ use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
 use http::HeaderMap;
 use serde_json::{Map, Value, json};
+use time::OffsetDateTime;
 use weldsuite_catalogs::entity_events::{
     FOLDER_CREATED, FOLDER_DELETED, FOLDER_SHARED, FOLDER_UNSHARED, FOLDER_UPDATED,
 };
@@ -21,6 +22,7 @@ use weldsuite_core_domain::drive_sharing::{
     DriveItem, NewShare, SharingTarget, describe_sharing, remove_share, upsert_share,
     with_folder_access,
 };
+use weldsuite_core_domain::drive_trash::mark_drive_trash_due;
 use weldsuite_core_domain::files::Change;
 use weldsuite_core_domain::folders::{self as folders_db, FolderUpdate, NewFolder};
 use weldsuite_kit::ApiError;
@@ -261,6 +263,12 @@ pub(crate) async fn remove(
             else {
                 return Err(not_found("Folder", &id));
             };
+            mark_drive_trash_due(
+                caller.master(&state).as_ref(),
+                &caller.workspace_id,
+                OffsetDateTime::now_utc(),
+            )
+            .await;
             caller.publish(
                 &state,
                 FOLDER_DELETED,

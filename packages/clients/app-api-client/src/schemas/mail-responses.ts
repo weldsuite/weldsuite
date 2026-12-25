@@ -58,6 +58,8 @@ export const mailAccountRowSchema = z
     smtpSecure: nullableBoolean,
     signature: nullableString,
     aiSettings: nullableRecord,
+    /** Trash and Spam keep their mail instead of deleting it after 30 days. */
+    keepTrash: z.boolean().optional(),
     /** Left out of the answer: it can carry the provider's credentials. */
     providerConfig: nullableRecord.optional(),
     ...timestamps,

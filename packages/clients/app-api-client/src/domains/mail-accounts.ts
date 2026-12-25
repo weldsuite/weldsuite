@@ -39,6 +39,8 @@ export interface MailAccountRow {
   smtpPort: number | null;
   smtpSecure: boolean | null;
   aiSettings: Record<string, unknown> | null;
+  /** Trash and Spam keep their mail instead of deleting it after 30 days. */
+  keepTrash?: boolean;
   providerConfig: Record<string, unknown> | null;
   createdAt: string;
   updatedAt: string;

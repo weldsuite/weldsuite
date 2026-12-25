@@ -186,6 +186,12 @@ async fn rescan_one(
         report.infected += 1;
         tracing::warn!(attachment = %attachment.id, signature, "[Rescan] infected");
         mark_message_dangerous(db, &attachment, signature).await?;
+        weldsuite_mail_domain::purge::mark_mail_purge_due(
+            Some(&ctx.master),
+            workspace_id,
+            time::OffsetDateTime::now_utc(),
+        )
+        .await;
         if let Err(error) = ctx.mail_storage.delete_boxed(&key).await {
             tracing::warn!(%error, "[Rescan] could not delete the quarantined copy");
         }

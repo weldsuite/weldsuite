@@ -2990,6 +2990,9 @@ export const settings = {
       displayNamePlaceholder: 'p. ej., Equipo de Soporte',
       displayNameDescription: 'Se muestra como el nombre del remitente en los correos salientes.',
       displayNameRequired: 'Introduce un nombre para mostrar',
+      keepTrash: 'Conservar el correo de Papelera y Spam',
+      keepTrashDescription:
+        'Desactivado: el correo se elimina definitivamente tras 30 días en Papelera o Spam. Actívalo si debes conservar todo el correo. Si lo desactivas más adelante, el correo que lleve allí más de 30 días se elimina esa noche.',
       cancel: 'Cancelar',
       save: 'Guardar',
       messages: {

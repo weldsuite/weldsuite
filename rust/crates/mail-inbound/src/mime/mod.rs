@@ -11,6 +11,7 @@ mod entities;
 mod node;
 mod text;
 
+use std::ops::Range;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 pub use address::{MailAddress, parse_addresses};
@@ -114,22 +115,27 @@ impl Parser {
         }
     }
 
-    fn feed(&mut self, line: &[u8]) -> Result<(), ParseError> {
+    fn feed(&mut self, line: &[u8], next: usize) -> Result<(), ParseError> {
         let index = self.current;
         match self.nodes[index].state {
             NodeState::Header => {
                 if self.nodes[index].feed_header(line).map_err(ParseError)? {
                     self.process_headers(index);
+                    self.nodes[index].body = next..next;
                 }
             }
-            NodeState::Body => self.nodes[index].feed_body(line),
+            NodeState::Body => {
+                self.nodes[index].feed_body(line);
+                self.nodes[index].body.end = next;
+            }
             NodeState::Finished => {}
         }
         Ok(())
     }
 
-    /// `processLine(line, isFinal)`.
-    fn process_line(&mut self, line: &[u8], is_final: bool) -> Result<(), ParseError> {
+    /// `processLine(line, isFinal)`; `next` is where the line after it
+    /// starts in the message.
+    fn process_line(&mut self, line: &[u8], next: usize, is_final: bool) -> Result<(), ParseError> {
         if !self.boundaries.is_empty() && line.len() > 2 && line[0] == b'-' && line[1] == b'-' {
             for i in (0..self.boundaries.len()).rev() {
                 let (boundary, node) = &self.boundaries[i];
@@ -171,7 +177,7 @@ impl Parser {
                 return Ok(());
             }
         }
-        self.feed(line)?;
+        self.feed(line, next)?;
         if is_final {
             self.finalize(0);
         }
@@ -197,6 +203,10 @@ struct Tree {
     plain: bool,
     html: bool,
     attachments: Vec<Attachment>,
+    /// Where each attachment's body is in the message, in the attachments'
+    /// order; `None` for one inside an encoded part. Only filled when asked
+    /// for ([`without_attachments`]).
+    bodies: Vec<Option<Range<usize>>>,
 }
 
 impl Tree {
@@ -222,12 +232,14 @@ fn force_rfc822_attachments(parser: &Parser) -> bool {
     })
 }
 
+/// `raw` is the message when its attachments' places in it are wanted.
 fn walk(
     parser: &Parser,
     tree: &mut Tree,
     index: usize,
     mut alternative: Option<usize>,
     force_rfc822: bool,
+    raw: Option<&[u8]>,
 ) -> Result<(), ParseError> {
     let node = &parser.nodes[index];
     let value = node.content_type.parsed.value.as_str();
@@ -240,7 +252,23 @@ fn walk(
                 disposition
             }) == "inline";
         if inline_rfc822 && !force_rfc822 {
-            let (sub, sub_tree) = parse_tree(node.content.as_deref().unwrap_or_default())?;
+            // The forwarded message as it stands in `raw`, unless it is
+            // encoded: places in the decoded text say nothing about `raw`.
+            let written = raw
+                .filter(|_| node.passes_through)
+                .and_then(|raw| raw.get(node.body.clone()));
+            let (sub, sub_tree) = match written {
+                Some(written) => parse_tree(written, true)?,
+                None => parse_tree(node.content.as_deref().unwrap_or_default(), false)?,
+            };
+            if raw.is_some() {
+                let start = node.body.start;
+                let mut inner = sub_tree.bodies.into_iter();
+                tree.bodies.extend(sub.attachments.iter().map(|_| {
+                    let at = inner.next().flatten()?;
+                    Some(start + at.start..start + at.end)
+                }));
+            }
             let key = parser.keys[index];
             let has_text = sub.text.is_some();
             let has_html = sub.html.is_some();
@@ -293,12 +321,15 @@ fn walk(
                 content_id: node.content_id.clone().filter(|id| !id.is_empty()),
                 content,
             });
+            if raw.is_some() {
+                tree.bodies.push(Some(node.body.clone()));
+            }
         }
     } else if node.content_type.multipart.as_deref() == Some("alternative") {
         alternative = Some(index);
     }
     for child in node.children.clone() {
-        walk(parser, tree, child, alternative, force_rfc822)?;
+        walk(parser, tree, child, alternative, force_rfc822, raw)?;
     }
     Ok(())
 }
@@ -323,8 +354,8 @@ fn addresses_of(headers: &[(String, String)], key: &str) -> Vec<MailAddress> {
 }
 
 /// The lines of a message as `readLine()` cuts them: at `\n`, without the
-/// trailing `\r`s and `\n`; whether it is the last.
-fn lines(raw: &[u8]) -> Vec<(&[u8], bool)> {
+/// trailing `\r`s and `\n`; where the next one starts.
+fn lines(raw: &[u8]) -> Vec<(&[u8], usize)> {
     let mut out = Vec::new();
     let mut at = 0;
     while at < raw.len() {
@@ -339,15 +370,15 @@ fn lines(raw: &[u8]) -> Vec<(&[u8], bool)> {
                 break;
             }
         }
-        out.push((&raw[start..end], at >= raw.len()));
+        out.push((&raw[start..end], at));
     }
     out
 }
 
-fn parse_tree(raw: &[u8]) -> Result<(Email, Tree), ParseError> {
+fn parse_tree(raw: &[u8], bodies: bool) -> Result<(Email, Tree), ParseError> {
     let mut parser = Parser::new();
-    for (line, is_final) in lines(raw) {
-        parser.process_line(line, is_final)?;
+    for (line, next) in lines(raw) {
+        parser.process_line(line, next, next >= raw.len())?;
     }
     let force = force_rfc822_attachments(&parser);
     let mut tree = Tree {
@@ -355,8 +386,9 @@ fn parse_tree(raw: &[u8]) -> Result<(Email, Tree), ParseError> {
         plain: false,
         html: false,
         attachments: Vec::new(),
+        bodies: Vec::new(),
     };
-    walk(&parser, &mut tree, 0, None, force)?;
+    walk(&parser, &mut tree, 0, None, force, bodies.then_some(raw))?;
 
     let mut plain_parts: Vec<String> = Vec::new();
     let mut html_parts: Vec<String> = Vec::new();
@@ -436,7 +468,27 @@ fn parse_tree(raw: &[u8]) -> Result<(Email, Tree), ParseError> {
 
 /// `PostalMime.parse(raw)`.
 pub fn parse(raw: &[u8]) -> Result<Email, ParseError> {
-    parse_tree(raw).map(|(email, _)| email)
+    parse_tree(raw, false).map(|(email, _)| email)
+}
+
+/// `raw` with the bodies of its attachments cut out: every header, the text
+/// parts and the parts' own headers stay as written. `cut` says, by the
+/// attachment's place in [`Email::attachments`], whether its bytes may go;
+/// one inside an encoded forwarded message stays with that message.
+pub fn without_attachments(raw: &[u8], cut: impl Fn(usize) -> bool) -> Result<Vec<u8>, ParseError> {
+    let (_, tree) = parse_tree(raw, true)?;
+    let mut out = Vec::new();
+    let mut at = 0;
+    // In the message's order, and never overlapping: attachments are leaves.
+    for (index, body) in tree.bodies.iter().enumerate() {
+        let Some(body) = body.as_ref().filter(|b| b.start >= at && cut(index)) else {
+            continue;
+        };
+        out.extend_from_slice(&raw[at..body.start]);
+        at = body.end;
+    }
+    out.extend_from_slice(&raw[at..]);
+    Ok(out)
 }
 
 #[cfg(test)]
@@ -468,5 +520,63 @@ mod tests {
         assert_eq!(email.attachments.len(), 1);
         assert_eq!(email.attachments[0].filename.as_deref(), Some("a.pdf"));
         assert_eq!(email.attachments[0].content, b"hello");
+    }
+
+    const TWO_FILES: &str = "Subject: Files\r\nContent-Type: multipart/mixed; boundary=\"b\"\r\n\r\n--b\r\nContent-Type: text/plain\r\n\r\nSee both.\r\n--b\r\nContent-Type: application/pdf; name=\"a.pdf\"\r\nContent-Transfer-Encoding: base64\r\n\r\naGVsbG8=\r\naGVsbG8=\r\n--b\r\nContent-Type: image/png; name=\"b.png\"\r\nContent-Transfer-Encoding: base64\r\n\r\nd29ybGQ=\r\n--b--\r\n";
+
+    fn cut(raw: &str, which: impl Fn(usize) -> bool) -> String {
+        String::from_utf8(without_attachments(raw.as_bytes(), which).expect("parses"))
+            .expect("text")
+    }
+
+    #[test]
+    fn cuts_attachment_bodies_and_nothing_else() {
+        let left = cut(TWO_FILES, |_| true);
+        assert_eq!(
+            left,
+            TWO_FILES
+                .replace("aGVsbG8=\r\naGVsbG8=\r\n", "")
+                .replace("d29ybGQ=\r\n", "")
+        );
+        // What is left reads as the same message with empty files.
+        let before = parse(TWO_FILES.as_bytes()).expect("parses");
+        let after = parse(left.as_bytes()).expect("parses");
+        assert_eq!(after.headers, before.headers);
+        assert_eq!(after.text, before.text);
+        assert_eq!(after.attachments.len(), 2);
+        for (after, before) in after.attachments.iter().zip(&before.attachments) {
+            assert_eq!(after.filename, before.filename);
+            assert_eq!(after.content, b"");
+        }
+    }
+
+    #[test]
+    fn keeps_the_attachments_it_is_told_to() {
+        assert_eq!(
+            cut(TWO_FILES, |i| i == 1),
+            TWO_FILES.replace("d29ybGQ=\r\n", "")
+        );
+        assert_eq!(cut(TWO_FILES, |_| false), TWO_FILES);
+        let plain = "Subject: Hi\r\n\r\nNo files.\r\n";
+        assert_eq!(cut(plain, |_| true), plain);
+    }
+
+    #[test]
+    fn cuts_inside_a_forwarded_message() {
+        let raw = format!(
+            "Subject: Fwd\r\nContent-Type: multipart/mixed; boundary=\"o\"\r\n\r\n--o\r\nContent-Type: message/rfc822\r\n\r\n{TWO_FILES}--o\r\nContent-Type: application/zip; name=\"c.zip\"\r\nContent-Transfer-Encoding: base64\r\n\r\nemlw\r\n--o--\r\n"
+        );
+        assert_eq!(parse(raw.as_bytes()).expect("parses").attachments.len(), 3);
+        // The second is the forwarded message's own.
+        assert_eq!(cut(&raw, |i| i == 1), raw.replace("d29ybGQ=\r\n", ""));
+        assert_eq!(cut(&raw, |i| i == 2), raw.replace("emlw\r\n", ""));
+    }
+
+    #[test]
+    fn an_encoded_forwarded_message_stays_whole() {
+        // The base64 is a message with one file, a.pdf.
+        let raw = "Content-Type: multipart/mixed; boundary=\"o\"\r\n\r\n--o\r\nContent-Type: message/rfc822\r\nContent-Transfer-Encoding: base64\r\n\r\nQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9wZGY7IG5hbWU9YS5wZGYNCg0KaGVsbG8NCg==\r\n--o\r\nContent-Type: application/zip; name=\"c.zip\"\r\n\r\nzipped\r\n--o--\r\n";
+        assert_eq!(parse(raw.as_bytes()).expect("parses").attachments.len(), 2);
+        assert_eq!(cut(raw, |_| true), raw.replace("zipped\r\n", ""));
     }
 }

@@ -16,6 +16,7 @@ use weldsuite_catalogs::entity_events::{
 use weldsuite_core_domain::drive_access::{
     DriveRole, can_edit, container_role, file_role, load_drive_access_for_user, visible_files,
 };
+use weldsuite_core_domain::drive_trash::mark_drive_trash_due;
 use weldsuite_core_domain::files::{
     Change, FileUpdate, NewFile, UpdatedFile, create_file, soft_delete_file, update_file,
 };
@@ -709,6 +710,12 @@ pub(crate) async fn remove(
             {
                 return Err(Refusal::not_found("Presentation", &deck.id));
             }
+            mark_drive_trash_due(
+                caller.master(&state).as_ref(),
+                &caller.workspace_id,
+                OffsetDateTime::now_utc(),
+            )
+            .await;
             caller.publish(
                 &state,
                 FILE_DELETED,

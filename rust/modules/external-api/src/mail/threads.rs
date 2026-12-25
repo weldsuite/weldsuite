@@ -13,12 +13,13 @@ use time::OffsetDateTime;
 use weldsuite_catalogs::entity_events::EMAIL_UPDATED;
 use weldsuite_mail_domain::access::can_open_account;
 use weldsuite_mail_domain::labels::{apply_label_to_thread, is_location_label, normalize_label};
+use weldsuite_mail_domain::purge::starts_term;
 use weldsuite_mail_domain::threads::{
     ThreadCursor, ThreadQuery, decode_thread_cursor, encode_thread_cursor, list_threads,
     mark_thread_read, thread_by_key,
 };
 
-use super::messages::{empty_page, list_accounts};
+use super::messages::{empty_page, list_accounts, purge_later};
 use super::schemas::{ACCOUNT_QUERY, LIST_THREADS, THREAD_LABELS, THREAD_READ};
 use super::{MailCaller, public_message, strings};
 use crate::ExternalApiState;
@@ -229,6 +230,9 @@ pub(super) async fn labels(
     }
     if affected == 0 {
         return Err(not_found("MailThread", &thread_key).into());
+    }
+    if changes.iter().any(|(name, add)| *add && starts_term(name)) {
+        purge_later(&state, &mail, now).await;
     }
     publish_thread(&state, &mail, &thread_key, &account);
     ok(json!({ "threadId": thread_key, "accountId": account, "affected": affected }))

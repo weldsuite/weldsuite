@@ -10053,6 +10053,7 @@ dependencies = [
  "weldsuite-connect",
  "weldsuite-core-apps",
  "weldsuite-core-billing",
+ "weldsuite-core-domain",
  "weldsuite-core-files",
  "weldsuite-core-integrations",
  "weldsuite-core-objects",
@@ -11029,6 +11030,7 @@ dependencies = [
 name = "weldsuite-core-domain"
 version = "0.0.0"
 dependencies = [
+ "futures-util",
  "http",
  "sea-orm",
  "serde",
@@ -12183,6 +12185,7 @@ dependencies = [
  "url",
  "weldsuite-ai",
  "weldsuite-catalogs",
+ "weldsuite-core-domain",
  "weldsuite-crm-domain",
  "weldsuite-db",
  "weldsuite-desk-domain",

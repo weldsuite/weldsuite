@@ -20,7 +20,7 @@ Keep your inbox to what still needs you: archive what is done, label what belong
 | **Important** | Conversations you marked as important |
 | **All Mail** | All your mail in one list |
 | **Archive** | Conversations you archived or marked as done |
-| **Spam** and **Trash** | Unwanted and deleted mail |
+| **Spam** and **Trash** | Unwanted and deleted mail, [deleted for good after 30 days](#when-mail-is-deleted-for-good) |
 
 The less-used folders are under **More** in the sidebar.
 
@@ -123,7 +123,11 @@ WeldMail moves likely spam and phishing to **Spam** on its own (see [Phishing an
 - **Block sender** sends all future mail from that address straight to **Spam**.
 - **Report spam and unsubscribe** marks it as spam and asks the sender to stop, for newsletters that offer an unsubscribe.
 
-In **Trash**, **Delete permanently** removes a message for good. This cannot be undone.
+### When mail is deleted for good
+
+Mail that has been in **Trash** or **Spam** for 30 days is deleted for good, with its attachments. Moving a conversation out in time keeps it. In **Trash**, **Delete permanently** removes a message right away. Neither can be undone.
+
+Many companies must keep business email for years for the tax office. If yours does, turn this off for a mailbox: go to **Settings → Apps → WeldMail**, open the mailbox's menu, choose **Edit account** and turn on **Keep mail in Trash and Spam**. **Delete permanently** still deletes. When you turn the setting off again, mail that has been there longer than 30 days is deleted that night.
 
 ---
 

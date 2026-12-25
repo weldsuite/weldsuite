@@ -153,6 +153,8 @@ where
 /// Who is asking, in which workspace, with what permissions.
 pub(crate) struct Caller {
     pub(crate) db: PgPool,
+    /// `workspaces.id`.
+    pub(crate) workspace_id: String,
     pub(crate) user_id: String,
     pub(crate) permissions: Permissions,
     pub(crate) events: EventContext,
@@ -162,7 +164,8 @@ pub(crate) struct Caller {
     pub(crate) clerk_org_id: Option<String>,
     files: Option<FileStores>,
     collab: Option<RequestCollab>,
-    /// The master database (account pictures), when the request has one.
+    /// The master database (account pictures, the due index), when the
+    /// request has one.
     pub(crate) master: Option<PgPool>,
 }
 
@@ -294,6 +297,7 @@ impl<S: Send + Sync> FromRequestParts<S> for Caller {
             if let (Some(auth), Some(tenant), Some(permissions)) = (auth, tenant, permissions) {
                 Ok(Self {
                     db: tenant.db.clone(),
+                    workspace_id: tenant.workspace_id.clone(),
                     user_id: auth.user_id.clone(),
                     permissions: permissions.clone(),
                     events: EventContext::for_request(auth, tenant),

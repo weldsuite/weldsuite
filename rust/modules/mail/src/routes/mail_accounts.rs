@@ -131,6 +131,9 @@ fn public_account(account: mail_accounts::Model) -> Result<Value, DbErr> {
         ] {
             fields.remove(key);
         }
+        // Whether its Trash and Spam are kept, not purged after 30 days.
+        let keep = weldsuite_mail_domain::purge::keeps_trash(fields.get("metadata"));
+        fields.insert("keepTrash".to_owned(), Value::Bool(keep));
     }
     Ok(row)
 }
@@ -570,6 +573,9 @@ fn read_account(issues: &mut Issues, body: &Map<String, Value>, partial: bool) -
     );
     put("isDefault", flag(issues, "isDefault"));
     put("isShared", flag(issues, "isShared"));
+    if partial {
+        put("keepTrash", flag(issues, "keepTrash"));
+    }
     put(
         "assignedUserIds",
         issues
@@ -1075,6 +1081,17 @@ async fn write_update(caller: &Caller, id: &str, data: &AccountInput) -> Result<
             update = update.col_expr(column, Expr::value(value));
         }
     }
+    if let Some(keep) = data.flag("keepTrash") {
+        let metadata: Option<Option<Value>> = mail_accounts::Entity::find_by_id(id)
+            .select_only()
+            .column(mail_accounts::Column::Metadata)
+            .into_tuple()
+            .one(&orm(&caller.db))
+            .await?;
+        let metadata =
+            weldsuite_mail_domain::purge::with_keep_trash(metadata.flatten().as_ref(), keep);
+        update = update.col_expr(mail_accounts::Column::Metadata, Expr::value(metadata));
+    }
     for (key, column) in [
         ("assignedUserIds", mail_accounts::Column::AssignedUserIds),
         ("aiSettings", mail_accounts::Column::AiSettings),
@@ -1229,6 +1246,18 @@ async fn update_account(
             clear_default(&caller).await?;
         }
         write_update(&caller, &id, &data).await?;
+        if data.flag("keepTrash") == Some(false)
+            && let Some(master) = caller.bindings.master(&state)
+        {
+            // What is older than the term goes with the next sweep.
+            weldsuite_db::due_index::mark_due(
+                &master,
+                weldsuite_mail_domain::purge::MAIL_PURGE_KIND,
+                &caller.workspace_id,
+                OffsetDateTime::now_utc(),
+            )
+            .await;
+        }
         let (_, _, email, provider, status) = account_identity(&caller, &id, false)
             .await?
             .ok_or_else(|| DbErr::RecordNotFound(format!("mail account {id}")))?;

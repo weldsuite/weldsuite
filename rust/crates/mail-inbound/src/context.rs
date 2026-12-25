@@ -89,7 +89,8 @@ pub struct InboundContext {
     pub storage: Option<Arc<dyn DynFileStore>>,
     /// `R2_PUBLIC_URL`.
     pub public_url: Option<String>,
-    /// `MAIL_STORAGE`: raw MIME (`mail/<ws>/<account>/<message>/raw.eml`).
+    /// `MAIL_STORAGE`: raw MIME without its attachments, gzipped
+    /// (`mail/<ws>/<account>/<message>/raw.eml.gz`), and the quarantine.
     pub mail_storage: Option<Arc<dyn DynFileStore>>,
     /// `REALTIME`; `None` publishes nothing (the worker throws and logs).
     pub realtime: Option<Arc<dyn DynRealtimePublisher>>,

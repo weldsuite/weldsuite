@@ -12,6 +12,7 @@ publish.workspace = true
 weldsuite-ai = { workspace = true }
 weldsuite-catalogs = { workspace = true }
 weldsuite-crm-domain = { workspace = true }
+weldsuite-core-domain = { workspace = true }
 weldsuite-db = { workspace = true }
 weldsuite-desk-domain = { workspace = true }
 weldsuite-events = { workspace = true }
@@ -24,6 +25,7 @@ weldsuite-ports = { workspace = true }
 weldsuite-schema = { workspace = true }
 axum = { workspace = true, features = ["json", "tokio"] }
 encoding_rs = { workspace = true }
+flate2 = { workspace = true }
 metrics = { workspace = true }
 regex = { workspace = true, features = ["unicode"] }
 sea-orm = { workspace = true }
@@ -38,7 +40,6 @@ url = { workspace = true }
 
 [dev-dependencies]
 base64 = { workspace = true }
-flate2 = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread", "time"] }
 tokio-util = { workspace = true, features = ["rt"] }
 tower = { workspace = true, features = ["util"] }

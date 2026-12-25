@@ -14,6 +14,7 @@ mod admin_merge_vulndb;
 mod admin_outside_eu;
 mod admin_phone_numbers;
 mod admin_platform;
+mod admin_storage;
 mod admin_weldpass;
 mod ai;
 mod billing;

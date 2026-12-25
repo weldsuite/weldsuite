@@ -22,6 +22,7 @@ use weldsuite_mail_domain::messages::{
     live_messages_by_ids, locate_messages, mailbox_message, soft_delete_message,
     update_message_flags,
 };
+use weldsuite_mail_domain::purge::{mark_mail_purge_due, starts_term};
 use weldsuite_mail_domain::text::js_trim;
 
 use super::schemas::{BULK, GET_MESSAGE, LIST_MESSAGES, MESSAGE_LABELS, MOVE, UPDATE_MESSAGE};
@@ -202,6 +203,22 @@ fn publish_id_only(
     mail.caller.publish(&state.events, event, id, data);
 }
 
+/// Mail went to Trash or Spam, or was deleted: the purge looks at the
+/// workspace when its term is over.
+pub(super) async fn purge_later(state: &ExternalApiState, mail: &MailCaller, now: OffsetDateTime) {
+    mark_mail_purge_due(
+        mail.bindings.master(state).as_ref(),
+        &mail.caller.session.workspace_id,
+        now,
+    )
+    .await;
+}
+
+/// Whether a bulk action starts the term a message is kept for.
+fn discards(action: &str) -> bool {
+    action == "delete" || starts_term(location_label(action))
+}
+
 /// `POST /bulk`: every id must be a live message in a mailbox the caller
 /// opens; one that isn't fails the whole request.
 pub(super) async fn bulk(
@@ -239,6 +256,9 @@ pub(super) async fn bulk(
     let now = OffsetDateTime::now_utc();
     for (_, ids) in &by_account {
         apply_bulk(&mail, &action, ids, now).await?;
+    }
+    if discards(&action) {
+        purge_later(&state, &mail, now).await;
     }
     for id in &unique {
         let account = account_of(id).unwrap_or_default();
@@ -465,15 +485,14 @@ pub(super) async fn move_to(
     let parsed = zod::json(&MOVE, &headers, &body)?;
     let account = reachable_or_404(&mail, &id).await?;
     let location = parsed.text("location").unwrap_or("inbox").to_owned();
+    let label = location_label(&location);
+    let now = OffsetDateTime::now_utc();
     let live = existing_ids(mail.db(), std::slice::from_ref(&id)).await?;
     if !live.is_empty() {
-        labels::move_messages_to_location(
-            mail.db(),
-            &live,
-            location_label(&location),
-            OffsetDateTime::now_utc(),
-        )
-        .await?;
+        labels::move_messages_to_location(mail.db(), &live, label, now).await?;
+    }
+    if starts_term(label) {
+        purge_later(&state, &mail, now).await;
     }
     publish_id_only(&state, &mail, &id, &account, false);
     ok(json!({ "id": id, "location": location }))
@@ -484,9 +503,11 @@ pub(super) async fn remove(State(state): S, mail: MailCaller, Path(id): Path<Str
     let account = reachable_or_404(&mail, &id).await?;
     let before =
         live_messages_by_ids(mail.db(), &account, std::slice::from_ref(&id), false).await?;
-    if !soft_delete_message(mail.db(), &id, OffsetDateTime::now_utc()).await? {
+    let now = OffsetDateTime::now_utc();
+    if !soft_delete_message(mail.db(), &id, now).await? {
         return Err(not_found("Message", &id).into());
     }
+    purge_later(&state, &mail, now).await;
     let subject = before
         .first()
         .map_or(Value::Null, |row| row["subject"].clone());
@@ -497,4 +518,19 @@ pub(super) async fn remove(State(state): S, mail: MailCaller, Path(id): Path<Str
     .await;
     mail.caller.publish(&state.events, EMAIL_DELETED, &id, data);
     no_content()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::schemas::BULK_ACTIONS;
+    use super::*;
+
+    #[test]
+    fn a_bulk_move_to_trash_or_spam_starts_the_term_as_a_delete_does() {
+        let discarding: Vec<&str> = BULK_ACTIONS
+            .into_iter()
+            .filter(|action| discards(action))
+            .collect();
+        assert_eq!(discarding, ["trash", "spam", "delete"]);
+    }
 }

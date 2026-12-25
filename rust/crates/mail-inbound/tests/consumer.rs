@@ -178,7 +178,7 @@ async fn a_spooled_message_is_stored_once() {
     assert!(
         keys.iter()
             .any(|k| k.starts_with("mail/ws_mailin_e2e/mbx_e2e_hello/msg_")
-                && k.ends_with("/raw.eml")),
+                && k.ends_with("/raw.eml.gz")),
         "{keys:?}"
     );
     // The member heard about it on their mail topic.

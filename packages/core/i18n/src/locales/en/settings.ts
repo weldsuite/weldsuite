@@ -3105,6 +3105,9 @@ export const settings = {
         displayNamePlaceholder: 'e.g. Support Team',
         displayNameDescription: 'Shown as the sender name on outgoing email.',
         displayNameRequired: 'Enter a display name',
+        keepTrash: 'Keep mail in Trash and Spam',
+        keepTrashDescription:
+          'Off: mail is deleted for good after 30 days in Trash or Spam. Turn this on if you must keep all mail. When you turn it off again, mail that has been there longer than 30 days is deleted that night.',
         cancel: 'Cancel',
         save: 'Save',
         messages: {

@@ -103,7 +103,7 @@ async fn classify_and_run_rules(
             master: Some(&ctx.master),
             workspace_id: &account.workspace_id,
         });
-    run_rules_with(
+    let run = run_rules_with(
         &db,
         &account.account_id,
         message_id,
@@ -111,7 +111,16 @@ async fn classify_and_run_rules(
         initial,
         labeller,
     )
-    .await
+    .await?;
+    if run.discarded {
+        weldsuite_mail_domain::purge::mark_mail_purge_due(
+            Some(&ctx.master),
+            &account.workspace_id,
+            time::OffsetDateTime::now_utc(),
+        )
+        .await;
+    }
+    Ok(run.marked_spam)
 }
 
 /// [`classify_and_run_rules`] on the mailbox's database, without AI (only the
@@ -123,7 +132,16 @@ pub async fn run_rules(
     email: &ParsedEmail,
     initial: &RuleState,
 ) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
-    run_rules_with(db, account_id, message_id, email, initial, None).await
+    let run = run_rules_with(db, account_id, message_id, email, initial, None).await?;
+    Ok(run.marked_spam)
+}
+
+/// What the rules did with a message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RulesRun {
+    pub marked_spam: bool,
+    /// They put it in Trash or Spam, or deleted it: its term starts.
+    pub discarded: bool,
 }
 
 /// [`classify_and_run_rules`] on the mailbox's database, with the AI
@@ -135,7 +153,7 @@ pub async fn run_rules_with(
     email: &ParsedEmail,
     initial: &RuleState,
     labeller: Option<AutoLabel<'_>>,
-) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
+) -> Result<RulesRun, Box<dyn std::error::Error + Send + Sync>> {
     let db = db.clone();
     let conn = orm(&db);
     let auto_labels: Vec<AutoLabelRow> = mail_labels::Entity::find()
@@ -212,7 +230,17 @@ pub async fn run_rules_with(
         Err(error) => tracing::error!(%error, message_id, "[Rules] Rule execution failed"),
     }
     finalize_inbound(&db, account_id, message_id, initial, &state).await?;
-    Ok(marked_spam)
+    let gone = |state: &RuleState| {
+        state.deleted
+            || state
+                .labels
+                .iter()
+                .any(|label| weldsuite_mail_domain::purge::starts_term(label))
+    };
+    Ok(RulesRun {
+        marked_spam,
+        discarded: gone(&state) && !gone(initial),
+    })
 }
 
 /// `buildInboundPayload(account, email, result, preview)`.

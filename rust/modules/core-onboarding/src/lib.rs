@@ -44,8 +44,9 @@ pub use caller::OnboardingCaller;
 pub use onboard::{InitialMember, OnboardOutcome, WorkspaceService};
 pub use provision::{PROVISION_JOB, ProvisionJob, ProvisionPayload};
 pub use purge::{
-    APP_ROOTS, FILE_ROOTS, MAIL_ROOTS, OBJECT_PURGE_KIND, ObjectPurgeResult, Owner,
-    PURGE_BATCH_LIMIT, PURGE_WINDOW, PurgeBucket, purge_objects, sweep_deleted_workspace_objects,
+    APP_ROOTS, FILE_ROOTS, LeftBehind, MAIL_ROOTS, OBJECT_PURGE_KIND, ObjectPurgeResult, Owner,
+    PURGE_BATCH_LIMIT, PURGE_WINDOW, PurgeBucket, objects_left_behind, purge_objects,
+    sweep_deleted_workspace_objects,
 };
 pub use routes::is_workspace_admin;
 pub use slug::{slugify_workspace_name, with_random_suffix};

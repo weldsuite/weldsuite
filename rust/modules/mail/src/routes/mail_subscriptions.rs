@@ -111,9 +111,10 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
 /// `POST /scan` (`scanSubscriptions`): the mailbox's inbound mail of the
 /// last 180 days, grouped by sender where a List-Unsubscribe header says
 /// how to leave. The headers come from the raw MIME (`MAIL_STORAGE`), which
-/// the Kubernetes editions do not keep yet, so no message qualifies there:
-/// the scan counts what it read and records nothing, as mail-api does
-/// without `MAIL_STORAGE`.
+/// the API has no access to on Kubernetes (only `consume` and the mail crons
+/// have the mail bucket), so no message qualifies there: the scan counts
+/// what it read and records nothing, as mail-api does without
+/// `MAIL_STORAGE`.
 async fn scan(caller: Caller, headers: HeaderMap, body: Bytes) -> Response {
     let account = match validate(&headers, &body, |issues, body| {
         issues

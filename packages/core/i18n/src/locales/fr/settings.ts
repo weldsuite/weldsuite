@@ -2990,6 +2990,9 @@ export const settings = {
       displayNamePlaceholder: 'par ex. Équipe support',
       displayNameDescription: 'Affiché comme nom d’expéditeur sur les e-mails sortants.',
       displayNameRequired: 'Saisissez un nom d’affichage',
+      keepTrash: 'Conserver les e-mails de la corbeille et du spam',
+      keepTrashDescription:
+        'Désactivé : les e-mails sont supprimés définitivement après 30 jours dans la corbeille ou le spam. Activez cette option si vous devez conserver tous vos e-mails. Si vous la désactivez ensuite, les e-mails qui s’y trouvent depuis plus de 30 jours sont supprimés la nuit même.',
       cancel: 'Annuler',
       save: 'Enregistrer',
       messages: {

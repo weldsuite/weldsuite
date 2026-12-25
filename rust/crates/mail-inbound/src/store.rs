@@ -404,6 +404,30 @@ async fn build_attachment_inputs(
     (inputs, cids)
 }
 
+/// The raw message as it is kept: gzipped, without the attachments that have
+/// their own object (or, infected, may have none). One that could not be
+/// stored stays in, so its bytes are not lost.
+fn raw_copy(raw: &[u8], attachments: &[AttachmentInput]) -> std::io::Result<Vec<u8>> {
+    let settled = |index: usize| {
+        attachments.iter().any(|att| {
+            att.index == index
+                && (att.storage_path.is_some()
+                    || matches!(att.scan, AttachmentScan::Infected { .. }))
+        })
+    };
+    compressed(raw, settled)
+}
+
+/// `raw` gzipped, without the attachments `settled` names by their place;
+/// whole when it doesn't parse.
+pub(crate) fn compressed(raw: &[u8], settled: impl Fn(usize) -> bool) -> std::io::Result<Vec<u8>> {
+    use std::io::Write as _;
+    let stripped = crate::mime::without_attachments(raw, settled).ok();
+    let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    encoder.write_all(stripped.as_deref().unwrap_or(raw))?;
+    encoder.finish()
+}
+
 /// `rewriteCidReferences(htmlBody, cidMap)`: `None` when nothing changed.
 pub(crate) fn rewrite_cid_references(
     html: Option<&str>,
@@ -801,6 +825,14 @@ async fn store(
     )
     .await?;
     tracing::info!(message_id, thread_id, account = %account.account_id, "[Store] Saved email");
+    if is_spam {
+        weldsuite_mail_domain::purge::mark_mail_purge_due(
+            Some(&ctx.master),
+            &account.workspace_id,
+            time::OffsetDateTime::now_utc(),
+        )
+        .await;
+    }
     if inputs.iter().any(|i| i.scan == AttachmentScan::Pending) {
         // The rescan picks the pending files up once the scanner is back.
         let due = time::OffsetDateTime::now_utc() + crate::rescan::FIRST_RETRY;
@@ -817,17 +849,18 @@ async fn store(
         && !email.raw.is_empty()
     {
         let key = format!(
-            "mail/{}/{}/{message_id}/raw.eml",
+            "mail/{}/{}/{message_id}/raw.eml.gz",
             account.workspace_id, account.account_id
         );
-        if let Err(error) = bucket
-            .put_boxed(
-                &key,
-                email.raw.clone(),
-                &PutOptions::content_type("message/rfc822"),
-            )
-            .await
-        {
+        let written = match raw_copy(&email.raw, &inputs) {
+            Ok(copy) => bucket
+                .put_boxed(&key, copy, &PutOptions::content_type("application/gzip"))
+                .await
+                .map(|_| ())
+                .map_err(|error| error.to_string()),
+            Err(error) => Err(error.to_string()),
+        };
+        if let Err(error) = written {
             tracing::warn!(%error, message_id, "[Store] Failed to write raw MIME");
         }
     }
@@ -842,6 +875,50 @@ async fn store(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn input(index: usize, stored: bool, scan: AttachmentScan) -> AttachmentInput {
+        AttachmentInput {
+            index,
+            id: format!("attach_{index}"),
+            file_name: "f".to_owned(),
+            content_type: "application/pdf".to_owned(),
+            size: 3,
+            storage_path: stored.then(|| format!("workspaces/ws/mail/attachments/m/{index}_f")),
+            download_url: None,
+            scan,
+        }
+    }
+
+    #[test]
+    fn the_raw_copy_holds_only_what_is_stored_nowhere_else() {
+        use std::io::Read as _;
+        let raw = "Content-Type: multipart/mixed; boundary=b\r\n\r\n--b\r\n\r\ntext\r\n--b\r\nContent-Type: application/pdf\r\n\r\nstored\r\n--b\r\nContent-Type: application/pdf\r\n\r\nfailed\r\n--b\r\nContent-Type: application/pdf\r\n\r\ninfected\r\n--b\r\nContent-Type: application/pdf\r\n\r\nunquarantined\r\n--b--\r\n";
+        let read = |copy: Vec<u8>| {
+            let mut text = String::new();
+            flate2::read::GzDecoder::new(copy.as_slice())
+                .read_to_string(&mut text)
+                .expect("gzip");
+            text
+        };
+        // The second (index 1) could not be stored and has no row.
+        let inputs = [
+            input(0, true, AttachmentScan::NotScanned),
+            input(
+                2,
+                false,
+                AttachmentScan::Infected {
+                    signature: "Eicar".to_owned(),
+                },
+            ),
+            input(3, false, AttachmentScan::Pending),
+        ];
+        assert_eq!(
+            read(raw_copy(raw.as_bytes(), &inputs).expect("written")),
+            raw.replace("stored\r\n", "").replace("infected\r\n", "")
+        );
+        // Nothing stored (no file bucket): the message stays whole.
+        assert_eq!(read(raw_copy(raw.as_bytes(), &[]).expect("written")), raw);
+    }
 
     #[test]
     fn file_names_and_cids() {

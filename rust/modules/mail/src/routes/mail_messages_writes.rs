@@ -19,6 +19,7 @@ use weldsuite_mail_domain::messages::{
     FlagPatch, change_message_labels, existing_ids, live_messages_by_ids, set_labels,
     set_thread_id, soft_delete_message, update_message_flags,
 };
+use weldsuite_mail_domain::purge::{mark_mail_purge_due, starts_term};
 use weldsuite_mail_domain::sender_rules::spam_senders;
 use weldsuite_schema::tenant::mail_messages;
 
@@ -115,6 +116,17 @@ pub(super) async fn update(
         }
         if missing {
             return Err(MailError::not_found("Message", Some(&id)));
+        }
+        if patch.is_trash == Some(true)
+            || patch.is_spam == Some(true)
+            || labels.iter().flatten().any(|label| starts_term(label))
+        {
+            mark_mail_purge_due(
+                caller.bindings.master(&state).as_ref(),
+                &caller.workspace_id,
+                now,
+            )
+            .await;
         }
         remember_not_spam(&state, &caller, &account, &senders).await;
         let after = live_messages_by_ids(&caller.db, &account, std::slice::from_ref(&id), false)
@@ -272,6 +284,15 @@ pub(super) async fn bulk(
         for (_, group) in &groups {
             apply_bulk(&caller, &action, group).await?;
         }
+        if ["trash", "delete"].contains(&action.as_str()) {
+            let now = OffsetDateTime::now_utc();
+            mark_mail_purge_due(
+                caller.bindings.master(&state).as_ref(),
+                &caller.workspace_id,
+                now,
+            )
+            .await;
+        }
         let anchor = &ids[0];
         let anchor_account = located
             .iter()
@@ -306,9 +327,16 @@ pub(super) async fn remove(
             .await?
             .into_iter()
             .next();
-        if !soft_delete_message(&caller.db, &id, OffsetDateTime::now_utc()).await? {
+        let now = OffsetDateTime::now_utc();
+        if !soft_delete_message(&caller.db, &id, now).await? {
             return Err(MailError::not_found("Message", Some(&id)));
         }
+        mark_mail_purge_due(
+            caller.bindings.master(&state).as_ref(),
+            &caller.workspace_id,
+            now,
+        )
+        .await;
         let subject = before
             .as_ref()
             .map_or(Value::Null, |row| row["subject"].clone());
@@ -359,11 +387,19 @@ async fn change_labels(
         } else {
             Vec::new()
         };
-        let next =
-            change_message_labels(&caller.db, id, &labels, add, OffsetDateTime::now_utc()).await?;
+        let now = OffsetDateTime::now_utc();
+        let next = change_message_labels(&caller.db, id, &labels, add, now).await?;
         let Some(next) = next else {
             return Err(MailError::not_found("Message", Some(id)));
         };
+        if add && labels.iter().any(|label| starts_term(label)) {
+            mark_mail_purge_due(
+                caller.bindings.master(state).as_ref(),
+                &caller.workspace_id,
+                now,
+            )
+            .await;
+        }
         remember_not_spam(state, caller, &account, &senders).await;
         caller.publish(
             state,

@@ -47,6 +47,7 @@ pub mod labels;
 pub mod messages;
 pub mod mta_domains;
 pub mod outbound;
+pub mod purge;
 pub mod recipients;
 pub mod send;
 pub mod sender_rules;

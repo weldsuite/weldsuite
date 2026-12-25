@@ -43,7 +43,14 @@ export const createMailAccountSchema = z.object({
     .optional(),
 });
 
-export const updateMailAccountSchema = createMailAccountSchema.partial();
+export const updateMailAccountSchema = createMailAccountSchema.partial().extend({
+  /**
+   * Keep mail in Trash and Spam instead of deleting it for good after 30
+   * days, for who must keep all mail. Turning it off deletes what is over 30
+   * days old the next night.
+   */
+  keepTrash: z.boolean().optional(),
+});
 
 export const listMailAccountsQuery = z.object({
   cursor: z.string().optional(),

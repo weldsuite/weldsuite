@@ -605,10 +605,25 @@ impl FileStore for Recording {
         bytes: Vec<u8>,
         options: &PutOptions,
     ) -> Result<Option<Stored>, PortError> {
+        // A gzipped object by what it holds: its own size is the
+        // compressor's.
+        let size = if std::path::Path::new(key)
+            .extension()
+            .is_some_and(|e| e == "gz")
+        {
+            let mut content = Vec::new();
+            std::io::Read::read_to_end(
+                &mut flate2::read::GzDecoder::new(bytes.as_slice()),
+                &mut content,
+            )
+            .expect("gzip")
+        } else {
+            bytes.len()
+        };
         self.0
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .push(json!({ "key": key, "contentType": options.content_type, "size": bytes.len() }));
+            .push(json!({ "key": key, "contentType": options.content_type, "size": size }));
         Ok(Some(Stored::default()))
     }
 
