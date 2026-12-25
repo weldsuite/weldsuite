@@ -51,6 +51,7 @@ impl Fixture {
     async fn clear(&self) {
         for sql in [
             "delete from workspace_due_index where kind like $1 || '%'",
+            "delete from workspace_database_moves where workspace_id like 'ws_' || $1 || '%'",
             "delete from user_workspaces where workspace_id like 'ws_' || $1 || '%'",
             "delete from workspaces where id like 'ws_' || $1 || '%'",
         ] {
@@ -124,11 +125,15 @@ impl Fixture {
             .expect("workspace")
     }
 
-    async fn tracked(&self, workspace: &str) -> bool {
+    async fn next_look(&self, workspace: &str) -> Option<OffsetDateTime> {
         read_due(&self.master, unused_free::KIND, workspace)
             .await
             .expect("due index")
-            .is_some()
+            .map(|row| row.next_due_at)
+    }
+
+    async fn tracked(&self, workspace: &str) -> bool {
+        self.next_look(workspace).await.is_some()
     }
 }
 
@@ -239,6 +244,52 @@ async fn an_unused_free_workspace_is_warned_twice_and_then_deleted() {
     assert_eq!((report.warned, report.deleted), (1, 0), "{report:?}");
     assert_eq!(test.subjects(&back).len(), 2);
     assert!(!test.subjects(&back)[1].starts_with("Last"));
+
+    // A visit while its deletion is under way, which then doesn't go through
+    // (its database is being moved), still counts.
+    let last = again + Duration::days(46);
+    assert_eq!(test.run(last).await.warned_last, 1);
+    let date = last + Duration::days(14);
+    let listed = test.next_look(&back).await;
+    // The deletion waits here, to ask for moves.
+    let mut held = test.master.begin().await.expect("begin");
+    sqlx::query("lock table workspace_database_moves in access exclusive mode")
+        .execute(&mut *held)
+        .await
+        .expect("lock");
+    sqlx::query(
+        "insert into workspace_database_moves (id, workspace_id, status, kind,
+             requested_target, source_neon_project_id, source_neon_branch_id,
+             source_database_name, source_role_name, started_by)
+         values ('move_unused', $1, 'copying', 'manual', '', '', '', '', '', '')",
+    )
+    .bind(&back)
+    .execute(&mut *held)
+    .await
+    .expect("move");
+    let visit = async {
+        for _ in 0..200 {
+            if test.next_look(&back).await != listed {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        let noted = unused_free::note_use(&test.master, &back, date)
+            .await
+            .expect("noted");
+        held.commit().await.expect("commit");
+        noted
+    };
+    let (report, noted) = tokio::join!(test.run(date), visit);
+    assert_eq!((report.deleted, report.postponed), (0, 1), "{report:?}");
+    assert!(noted);
+    test.exec(
+        "delete from workspace_database_moves where workspace_id = $1",
+        &back,
+    )
+    .await;
+    assert_eq!(test.run(date + Duration::days(2)).await.deleted, 0);
+    assert!(!test.deleted(&back).await);
 
     test.clear().await;
 }
