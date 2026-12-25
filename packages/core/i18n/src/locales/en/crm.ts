@@ -1984,6 +1984,12 @@ export const crm = {
       lookupVatUnavailable: "VIES can't be reached, so the number wasn't checked",
       lookupFilled: 'Filled in from {source}',
       lookupFailed: "Couldn't fetch the details. Fill them in by hand.",
+      refreshFromKvk: 'Refresh from KvK',
+      refreshDescription: 'Tick what to take over from the Dutch trade register.',
+      refreshUpToDate: 'This company already matches KvK',
+      refreshUpdated: 'Updated from KvK',
+      refreshApply: 'Update company',
+      refreshEmpty: 'Empty',
     },
 
     bulkActions: {

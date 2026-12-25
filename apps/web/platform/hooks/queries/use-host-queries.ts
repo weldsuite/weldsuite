@@ -154,6 +154,20 @@ export function useRenewDomain() {
   });
 }
 
+/**
+ * What "Renew now" charges for the domain. Asked again each time the dialog
+ * opens: the VAT in it follows the billing details.
+ */
+export function useDomainRenewalPrice(domainId: string | null) {
+  const { domains } = useAppApi();
+  return useQuery({
+    queryKey: [...hostKeys.domain(domainId ?? ''), 'renewal-price'],
+    queryFn: async () => (await domains.renewalPrice(domainId!)).data,
+    enabled: domainId !== null,
+    staleTime: 0,
+  });
+}
+
 /** Remove a domain from the workspace (the backend refuses one a WeldReach mailbox still uses). */
 export function useDeleteDomain() {
   const { domains } = useAppApi();

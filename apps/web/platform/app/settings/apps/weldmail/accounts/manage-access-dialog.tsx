@@ -9,6 +9,7 @@ import {
 } from '@weldsuite/ui/components/dialog';
 import { Button } from '@weldsuite/ui/components/button';
 import { Loader2 } from 'lucide-react';
+import { planLimitMessage } from '@/lib/api/plan-limit';
 import { useAssignMailAccountUsers } from '@/hooks/queries/use-mail-queries';
 import {
   MailAccessPicker,
@@ -52,8 +53,8 @@ export function ManageAccessDialog({
       await assignMutation.mutateAsync({ id: accountId, ...access.resolve() });
       toast.success(tma.messages.updated);
       onOpenChange(false);
-    } catch {
-      toast.error(tma.messages.updateFailed);
+    } catch (err) {
+      toast.error(planLimitMessage(err) ?? tma.messages.updateFailed);
     }
   };
 

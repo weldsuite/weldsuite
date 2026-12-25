@@ -1,0 +1,37 @@
+appId: ${APP_ID || "com.weldsuite.welddrive.dev"}
+name: Sign in, go through the tabs and search
+tags: [smoke]
+---
+- runFlow: ../subflows/login.yaml
+- tapOn: "Recent"
+- extendedWaitUntil:
+    visible:
+      id: file-list
+    timeout: 15000
+- tapOn: "Starred"
+- extendedWaitUntil:
+    visible:
+      id: file-list
+    timeout: 15000
+- tapOn: "Shared"
+- extendedWaitUntil:
+    visible:
+      id: file-list
+    timeout: 15000
+- tapOn: "Files"
+# A search nothing matches says so.
+- tapOn:
+    id: search-open
+- extendedWaitUntil:
+    visible:
+      id: search-field
+    timeout: 15000
+- tapOn:
+    id: search-field
+- inputText: "zz-maestro-no-such-file"
+- extendedWaitUntil:
+    visible:
+      id: list-empty
+    timeout: 15000
+- tapOn:
+    id: search-field-clear

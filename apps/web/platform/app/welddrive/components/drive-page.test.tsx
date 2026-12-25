@@ -61,7 +61,11 @@ vi.mock('@tanstack/react-router', async (original) => ({
 }));
 vi.mock('@/hooks/use-create-intent', () => ({ useCreateIntent: () => undefined }));
 vi.mock('@/hooks/use-file-upload', () => ({
-  useFileUpload: () => ({ uploadFile: async (f: File) => ({ fileName: f.name, fileKey: 'key', fileSize: f.size, mimeType: f.type, url: null }) }),
+  useFileUpload: () => ({
+    forgetUpload: () => undefined,
+    canResume: () => false,
+    uploadFile: async (f: File) => ({ fileName: f.name, fileKey: 'key', fileSize: f.size, mimeType: f.type, url: null }),
+  }),
 }));
 vi.mock('@/app/weldsign/start/send-for-signature-item', () => ({ SendFileForSignatureItem: () => null }));
 vi.mock('./share-dialog', () => ({
@@ -486,9 +490,9 @@ describe('dropping', () => {
   it('leaves out a file that is too large, and says so', async () => {
     show();
     const film = new File(['x'], 'Film.mov', { type: 'video/quicktime' });
-    Object.defineProperty(film, 'size', { value: 101 * 1024 * 1024 });
+    Object.defineProperty(film, 'size', { value: 11 * 1024 ** 3 });
     fireEvent.drop(await row('Marketing'), dropped({ files: [film] }));
-    expect(toast.error).toHaveBeenCalledWith('Film.mov is too large. A file can be up to 100 MB.');
+    expect(toast.error).toHaveBeenCalledWith('Film.mov is too large. A file can be up to 10 GB.');
     expect(toast.loading).not.toHaveBeenCalled();
     fireEvent.drop(await row('Marketing'), dropped({ files: [film, new File(['x'], 'Quote.pdf', { type: 'application/pdf' })] }));
     await waitFor(() => expect(called('files.create')).toEqual([[expect.objectContaining({ originalName: 'Quote.pdf' })]]));

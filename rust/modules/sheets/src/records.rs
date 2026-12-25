@@ -457,6 +457,7 @@ pub(crate) async fn adopt_file_as_sheet(
         .col_expr(Column::MimeType, Expr::value(WELDSHEET_MIME_TYPE))
         // Bound as the `bigint` it was; Postgres narrows it to the column.
         .col_expr(Column::FileSize, Expr::value(params.snapshot_size))
+        .col_expr(Column::SizeBytes, Expr::value(Option::<i64>::None))
         .col_expr(Column::StoragePath, Expr::value(params.snapshot_key))
         .col_expr(Column::FileKey, Expr::value(params.snapshot_key))
         .col_expr(Column::Bucket, Expr::value("private"))

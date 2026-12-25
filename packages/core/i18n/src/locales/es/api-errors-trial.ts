@@ -11,4 +11,14 @@ export const apiErrors: Record<string, string> = {
     'Indica el país con su código ISO de dos letras, como NL.',
   "Plans for private use are not available yet.":
     'Los planes para uso privado aún no están disponibles.',
+  "The withdrawal period of this plan is over. You can still cancel the plan.":
+    'El plazo de desistimiento de este plan ha terminado. Todavía puedes cancelar el plan.',
+  "This plan can't be stopped before the period you paid for ends. Cancel it to stop it from renewing.":
+    'Este plan no se puede detener antes de que termine el período pagado. Cancélalo para que no se renueve.',
+  "Say whether the person you invite is 16 or older.":
+    'Indica si la persona que invitas tiene 16 años o más.',
+  "Only their parent or guardian can invite someone younger than 16.":
+    'Solo su padre, madre o tutor puede invitar a alguien menor de 16 años.',
+  "Invite people from Settings › Team Members.":
+    'Invita a personas desde Configuración › Miembros del Equipo.',
 };

@@ -270,6 +270,10 @@ let nativeApps: [NativeApp] = [
     NativeApp(name: "WeldDesk", code: "welddesk", version: "3.1.0", api: "WeldDeskAPI", usage: [
         "NSCameraUsageDescription": "WeldDesk uses the camera to take a photo to attach to a reply.",
     ]),
+    // New in the stores: no Expo app came before it, so it starts at 1.
+    NativeApp(name: "WeldDrive", code: "welddrive", version: "1.0.0", api: "WeldDriveAPI", usage: [
+        "NSCameraUsageDescription": "WeldDrive uses the camera to take a photo and keep it in your files.",
+    ]),
     NativeApp(
         name: "WeldHR",
         code: "weldhr",

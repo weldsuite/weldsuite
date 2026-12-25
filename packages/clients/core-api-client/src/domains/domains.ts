@@ -23,6 +23,7 @@ import type {
   DomainSearchResult,
   CheckoutResponse,
   RenewDomainResponse,
+  DomainRenewalPrice,
   DashboardStats,
   ChartDataPoint,
   DomainListResponse,
@@ -103,6 +104,9 @@ export function createDomainsApi(api: ClientApi) {
     },
     renew(id: string): Promise<DataResponse<RenewDomainResponse>> {
       return api.post<DataResponse<RenewDomainResponse>>(`/domains/${id}/renew`);
+    },
+    renewalPrice(id: string): Promise<DataResponse<DomainRenewalPrice>> {
+      return api.get<DataResponse<DomainRenewalPrice>>(`/domains/${id}/renewal-price`);
     },
     togglePrivacy(id: string, enabled: boolean): Promise<DataResponse<Domain>> {
       return api.post<DataResponse<Domain>>(`/domains/${id}/toggle-privacy`, { enabled });

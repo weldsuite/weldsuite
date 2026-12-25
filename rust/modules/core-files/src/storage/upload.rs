@@ -13,6 +13,17 @@ use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 /// Hard cap on one brokered upload (`MAX_UPLOAD_BYTES`).
 pub(crate) const MAX_UPLOAD_BYTES: u64 = 100 * 1024 * 1024;
 
+/// The largest WeldDrive file: only the `drive` folder's uploads in pieces
+/// may pass [`MAX_UPLOAD_BYTES`], as other modules read their files whole.
+pub(crate) const MAX_DRIVE_UPLOAD_BYTES: u64 = 10 * 1024 * 1024 * 1024;
+
+const DRIVE_FOLDER: &str = "drive";
+
+/// How long a piece of a resumable upload is: small enough to arrive on a
+/// slow line within the 60 seconds the ingress waits for a request, and at
+/// [`MAX_DRIVE_UPLOAD_BYTES`] well under the 10,000 parts S3 takes.
+pub(crate) const PIECE_BYTES: u64 = 8 * 1024 * 1024;
+
 const MAX_FILE_NAME_LENGTH: usize = 255;
 const MAX_FOLDER_SEGMENTS: usize = 3;
 
@@ -20,15 +31,20 @@ const MAX_FOLDER_SEGMENTS: usize = 3;
 pub(crate) const UPLOAD_TOKEN_PREFIX: &str = "upload:";
 pub(crate) const UPLOAD_TOKEN_TTL: Duration = Duration::from_secs(600);
 
+/// How long a single PUT keeps its room in the workspace's storage: its token
+/// lives [`UPLOAD_TOKEN_TTL`], and as long again once the bytes are in.
+pub(crate) const UPLOAD_RESERVED_FOR: Duration = Duration::from_mins(20);
+
 /// Fixed-key public images: always the public bucket, whatever `isPublic`
 /// says.
-pub(crate) const ALWAYS_PUBLIC_ENTITY_TYPES: [&str; 3] =
+const ALWAYS_PUBLIC_ENTITY_TYPES: [&str; 3] =
     ["customer-avatar", "contact-avatar", "user-app-logo"];
 
 const FOLDER_MESSAGE: &str =
     "folder must be 1-3 segments of lowercase letters, digits, '-' or '_', separated by '/'";
 const ENTITY_TYPE_MESSAGE: &str =
     "entityType must be lowercase letters, digits, '-' or '_' (max 48 characters)";
+const RESUMABLE_MESSAGE: &str = "a public file cannot be uploaded in parts";
 const ENTITY_ID_MESSAGE: &str = "entityId must be letters, digits, '-' or '_' (max 64 characters)";
 
 /// The upload token is the only credential on the unauthenticated PUT: 32
@@ -81,6 +97,8 @@ pub(crate) struct UploadRequest {
     pub(crate) entity_type: Option<String>,
     pub(crate) entity_id: Option<String>,
     pub(crate) is_public: bool,
+    /// In pieces, to be taken up again after a lost connection.
+    pub(crate) resumable: bool,
 }
 
 /// `generateUploadUrlRequestSchema`, with Zod's issue order under
@@ -100,11 +118,13 @@ pub(crate) fn read_upload_request(issues: &mut Issues, body: &Map<String, Value>
     let content_type = issues
         .text(body, "contentType", Presence::Required, Some(1), None)
         .into_option();
-    let file_size = file_size(issues, body);
+    let resumable = body.get("resumable") == Some(&Value::Bool(true));
+    let file_size = file_size(issues, body, resumable);
     let is_public = issues
         .boolean(body, "isPublic", Presence::Optional)
         .into_option()
         .unwrap_or(false);
+    issues.boolean(body, "resumable", Presence::Optional);
 
     // `z.preprocess(emptyToUndefined, …)`: '' is absent.
     let present = |key: &str| -> Map<String, Value> {
@@ -154,6 +174,9 @@ pub(crate) fn read_upload_request(issues: &mut Issues, body: &Map<String, Value>
         is_safe_entity_id,
         ENTITY_ID_MESSAGE,
     );
+    if resumable && (is_public || entity_type.as_deref().is_some_and(is_always_public)) {
+        issues.custom("resumable", RESUMABLE_MESSAGE);
+    }
 
     UploadRequest {
         file_name: file_name.unwrap_or_default(),
@@ -163,7 +186,14 @@ pub(crate) fn read_upload_request(issues: &mut Issues, body: &Map<String, Value>
         entity_type,
         entity_id,
         is_public,
+        resumable,
     }
+}
+
+/// Whether this kind of file goes to the public bucket whatever `isPublic`
+/// says.
+pub(crate) fn is_always_public(entity_type: &str) -> bool {
+    ALWAYS_PUBLIC_ENTITY_TYPES.contains(&entity_type)
 }
 
 /// `.refine(check, { message })` on a string that passed its type check.
@@ -184,25 +214,33 @@ fn refine(
     }
 }
 
-/// `z.number().int().min(0).max(MAX_UPLOAD_BYTES, message)`.
-fn file_size(issues: &mut Issues, body: &Map<String, Value>) -> Option<u64> {
+/// `z.number().int().min(0).max(MAX_UPLOAD_BYTES, message)`. In pieces, at
+/// least one byte (a multipart upload has at least one part), and for a Drive
+/// file up to [`MAX_DRIVE_UPLOAD_BYTES`].
+fn file_size(issues: &mut Issues, body: &Map<String, Value>, resumable: bool) -> Option<u64> {
+    let drive = body.get("folder").and_then(Value::as_str) == Some(DRIVE_FOLDER);
+    let max = if resumable && drive {
+        MAX_DRIVE_UPLOAD_BYTES
+    } else {
+        MAX_UPLOAD_BYTES
+    };
     // The cap's own message replaces Zod's: read the number without a max,
     // then check it.
     let rules = Number {
         int: true,
-        min: Some(0.0),
+        min: Some(if resumable { 1.0 } else { 0.0 }),
         ..Number::default()
     };
     let size = issues
         .whole_number(body, "fileSize", Presence::Required, rules)
         .into_option()?;
     let size = u64::try_from(size).ok()?;
-    if size > MAX_UPLOAD_BYTES {
-        #[allow(clippy::cast_precision_loss)] // 100 MiB is exact in an f64
+    if size > max {
+        #[allow(clippy::cast_precision_loss)] // whole MiB are exact in an f64
         issues.number_too_big(
             "fileSize",
-            MAX_UPLOAD_BYTES as f64,
-            &format!("fileSize must not exceed {MAX_UPLOAD_BYTES} bytes"),
+            max as f64,
+            &format!("fileSize must not exceed {max} bytes"),
         );
         return None;
     }
@@ -315,6 +353,13 @@ pub(crate) struct PendingUpload {
     pub(crate) uploaded: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) uploaded_at: Option<u64>,
+    /// Uploaded in pieces: only on such a token.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) multipart: Option<super::resumable::Pieces>,
+    /// The room it took of the workspace's storage (`storage_quota`), when
+    /// the plan limits that.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) reservation: Option<String>,
 }
 
 impl PendingUpload {
@@ -453,6 +498,49 @@ mod tests {
             read(&json!({ "fileName": "a", "contentType": "x", "fileSize": 1, "entityId": null }))
                 .is_ok()
         );
+    }
+
+    /// Only a private file goes up in pieces, and only a Drive file may be
+    /// larger than one request takes.
+    #[test]
+    fn uploads_in_pieces() {
+        let body = |size: u64, folder: &str| {
+            json!({ "fileName": "a.mp4", "contentType": "video/mp4", "fileSize": size,
+                "folder": folder, "resumable": true })
+        };
+        assert!(
+            read(&body(MAX_DRIVE_UPLOAD_BYTES, "drive"))
+                .expect("valid")
+                .resumable
+        );
+        assert!(read(&body(MAX_UPLOAD_BYTES, "projects")).is_ok());
+        let refused = |body: &Value| {
+            let issues = read(body).expect_err("refused");
+            (issues[0]["path"][0].clone(), issues[0]["message"].clone())
+        };
+        assert_eq!(
+            refused(&body(MAX_DRIVE_UPLOAD_BYTES + 1, "drive")),
+            (
+                json!("fileSize"),
+                json!("fileSize must not exceed 10737418240 bytes")
+            )
+        );
+        assert_eq!(
+            refused(&body(MAX_UPLOAD_BYTES + 1, "projects")).0,
+            "fileSize"
+        );
+        assert_eq!(refused(&body(0, "drive")).0, "fileSize");
+        let mut classic = body(MAX_UPLOAD_BYTES + 1, "drive");
+        classic["resumable"] = json!(false);
+        assert_eq!(refused(&classic).0, "fileSize");
+        for (key, value) in [
+            ("isPublic", json!(true)),
+            ("entityType", json!("customer-avatar")),
+        ] {
+            let mut public = body(5, "drive");
+            public[key] = value;
+            assert_eq!(refused(&public).0, "resumable", "{key}");
+        }
     }
 
     #[test]

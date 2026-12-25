@@ -14,6 +14,7 @@ vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({ getClient: async () => ({ get: mocks.get, post: mocks.post }) }),
 }));
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
+  useSubscription: () => ({ data: undefined }),
   useChangePlan: () => ({ mutateAsync: mocks.changePlan }),
 }));
 vi.mock('@/hooks/queries/use-partner-queries', () => ({ useManagedBilling: () => ({ data: null }) }));

@@ -11,4 +11,14 @@ export const apiErrors: Record<string, string> = {
     'Geef het land op als tweeletterige ISO-code, zoals NL.',
   "Plans for private use are not available yet.":
     'Abonnementen voor privégebruik zijn nog niet beschikbaar.',
+  "The withdrawal period of this plan is over. You can still cancel the plan.":
+    'De herroepingstermijn van dit abonnement is voorbij. U kunt het abonnement nog wel opzeggen.',
+  "This plan can't be stopped before the period you paid for ends. Cancel it to stop it from renewing.":
+    'Dit abonnement kan niet eerder stoppen dan aan het einde van de betaalde periode. Zeg het op, dan wordt het niet verlengd.',
+  "Say whether the person you invite is 16 or older.":
+    'Geef aan of de persoon die je uitnodigt 16 jaar of ouder is.',
+  "Only their parent or guardian can invite someone younger than 16.":
+    'Alleen de ouder of voogd kan iemand jonger dan 16 uitnodigen.',
+  "Invite people from Settings › Team Members.":
+    'Nodig mensen uit via Instellingen › Teamleden.',
 };

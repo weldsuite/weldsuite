@@ -128,12 +128,7 @@ pub(crate) async fn write_charge(
     details: BillingDetails,
     top_up: &TopUpCharge<'_>,
 ) -> BillingResult<ChargeRow> {
-    let vat = buyer::vat_for(
-        state.http.as_ref(),
-        &state.settings.seller_country,
-        &details,
-    )
-    .await;
+    let vat = buyer::vat_for(state.http.as_ref(), &state.settings.seller, &details).await;
     let language = details.language();
     let charge = Charge::new(
         top_up.currency,
@@ -179,7 +174,7 @@ pub(crate) async fn write_charge(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::vat::{Treatment, VatCheck, decide};
+    use crate::vat::{Seller, Treatment, VatCheck, decide};
 
     fn credits_charge(net: i64, vat: crate::vat::VatDecision) -> Charge {
         Charge::new(
@@ -203,23 +198,26 @@ mod tests {
     #[test]
     fn a_top_up_price_gets_vat_on_top() {
         // €10.00 excl. VAT to a Dutch customer: €12.10.
-        let domestic = credits_charge(1000, decide("NL", "NL", VatCheck::None));
+        let domestic = credits_charge(1000, decide(&Seller::new("NL", true), "NL", VatCheck::None));
         assert_eq!(
             (domestic.net, domestic.tax, domestic.gross),
             (1000, 210, 1210)
         );
         assert_eq!(domestic.lines[0].description, "1000 credits");
         // A Belgian company with a valid VAT number: reverse charge, €10.00.
-        let reverse = credits_charge(1000, decide("NL", "BE", VatCheck::Valid));
+        let reverse = credits_charge(
+            1000,
+            decide(&Seller::new("NL", true), "BE", VatCheck::Valid),
+        );
         assert_eq!(reverse.vat.treatment, Treatment::ReverseCharge);
         assert_eq!(reverse.gross, 1000);
         // A German consumer: German VAT through OSS, 19%.
-        let oss = credits_charge(1000, decide("NL", "DE", VatCheck::None));
+        let oss = credits_charge(1000, decide(&Seller::new("NL", true), "DE", VatCheck::None));
         assert_eq!(oss.vat.treatment, Treatment::Oss);
         assert_eq!(oss.gross, 1190);
         // Outside the EU: no VAT.
         assert_eq!(
-            credits_charge(1000, decide("NL", "US", VatCheck::None)).gross,
+            credits_charge(1000, decide(&Seller::new("NL", true), "US", VatCheck::None)).gross,
             1000
         );
         let json = serde_json::to_value(&domestic).expect("json");

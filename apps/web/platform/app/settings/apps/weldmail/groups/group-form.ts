@@ -9,6 +9,7 @@ import { getLocale } from '@weldsuite/i18n';
 import { plural } from '@weldsuite/i18n/plural';
 import type { CreateMailGroupInput } from '@weldsuite/app-api-client';
 import type { MailGroupRow } from '@weldsuite/app-api-client/domains/mail-groups';
+import { planLimitMessage } from '@/lib/api/plan-limit';
 
 /** `t.settings.weldmail.groups.validation`. */
 export interface GroupValidationLabels {
@@ -119,14 +120,15 @@ function serverMessage(failure: ApiFailure): string | undefined {
 /**
  * Why a save failed, in words for the dialog: 409 is an address that is taken;
  * a 400 carries the API's own reason (a domain this workspace may not use, a
- * mailbox that is gone); anything else is the generic text.
+ * mailbox that is gone), and so does a plan with no room for another address;
+ * anything else is the generic text.
  */
 export function describeGroupError(err: unknown, labels: GroupErrorLabels): string {
   const failure: ApiFailure =
     typeof err === 'object' && err !== null ? (err as ApiFailure) : {};
   if (failure.status === 409) return labels.addressTaken;
   if (failure.status === 400) return serverMessage(failure) ?? labels.generic;
-  return labels.generic;
+  return planLimitMessage(err) ?? labels.generic;
 }
 
 /** "{count} members", with the singular for one. */

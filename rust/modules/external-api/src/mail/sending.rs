@@ -17,12 +17,15 @@
 //! (`replayed: true`) without sending again.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::extract::{FromRequest, Path, Request, State};
 use axum::response::{IntoResponse, Response};
 use http::{HeaderMap, HeaderValue, StatusCode, header};
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::{EMAIL_EMAIL_SENT, EMAIL_REPLY_SENT, MAIL_DRAFT_DELETED};
+use weldsuite_core_domain::storage_quota::{NewUpload, StorageContext, reserve};
+use weldsuite_kit::generate_id;
 use weldsuite_mail_domain::access::{MailPrincipal, can_open_account, email_event_data};
 use weldsuite_mail_domain::drafts::draft_account;
 use weldsuite_mail_domain::forward::{ForwardInput, forward_and_persist};
@@ -43,10 +46,10 @@ use weldsuite_ports::{FileStores, MailTransport};
 
 use super::schemas::{DRAFT_SEND, FORWARD, REPLY, SEND};
 use super::{MailCaller, opt_strings, opt_text, strings};
-use crate::ExternalApiState;
 use crate::crud::{Answer, Fail, created, ok};
 use crate::session::{bad_request, internal, internal_with, not_found};
 use crate::zod::{self, Parsed};
+use crate::{ExternalApiState, master_db_of};
 
 type S = State<ExternalApiState>;
 
@@ -334,6 +337,39 @@ fn upload_error(error: &MailUploadError) -> Fail {
     }
 }
 
+/// Takes the upload's size from the workspace's storage, or answers that it
+/// is full.
+async fn reserve_upload(
+    state: &ExternalApiState,
+    mail: &MailCaller,
+    filename: &str,
+    file_type: Option<&str>,
+    bytes: usize,
+) -> Result<(), Fail> {
+    let master = master_db_of(state, &mail.caller);
+    let storage = StorageContext {
+        master: &master,
+        tenant: mail.db(),
+        cache: state.cache.as_ref(),
+        workspace_id: &mail.caller.session.workspace_id,
+    };
+    // Its own key is only made as it is stored; until the mail is sent this
+    // one stands for it.
+    let placeholder = format!("mail-uploads/{}", generate_id("mupl"));
+    let room = NewUpload {
+        key: &placeholder,
+        file_name: filename,
+        content_type: file_type.unwrap_or("application/octet-stream"),
+        user_id: mail.caller.session.user_id.as_deref().unwrap_or_default(),
+        bytes: u64::try_from(bytes).unwrap_or(u64::MAX),
+        valid_for: Duration::from_mins(10),
+    };
+    reserve(storage, room)
+        .await
+        .map_err(|full| Fail(full.error().into_response()))?;
+    Ok(())
+}
+
 /// `POST /v1/mail-attachments`: a file for a new message, as
 /// `multipart/form-data` (field `file`) or as the raw body named with
 /// `?filename=`.
@@ -411,6 +447,14 @@ pub(super) async fn upload(State(state): S, mail: MailCaller, request: Request) 
         )
     };
     let org = org_or_503(&state, &mail).await?;
+    reserve_upload(
+        &state,
+        &mail,
+        &filename,
+        file_type.as_deref(),
+        content.len(),
+    )
+    .await?;
     let public = mail.bindings.buckets(&state).public;
     let stored = store_mail_upload(
         public.as_deref(),

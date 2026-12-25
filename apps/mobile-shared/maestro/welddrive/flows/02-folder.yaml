@@ -1,0 +1,86 @@
+appId: ${APP_ID || "com.weldsuite.welddrive.dev"}
+name: Make a folder, rename it, throw it away and delete it for good
+# Writes to the workspace: a folder of its own, gone again at the end.
+tags: [writes]
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: add
+- tapOn:
+    id: add-folder
+- extendedWaitUntil:
+    visible:
+      id: name-field
+    timeout: 15000
+- tapOn:
+    id: name-field
+- inputText: "Maestro folder"
+- tapOn:
+    id: dialog-confirm
+# A new folder is empty.
+- scrollUntilVisible:
+    element: "Maestro folder"
+    direction: DOWN
+- tapOn: "Maestro folder"
+- extendedWaitUntil:
+    visible:
+      id: list-empty
+    timeout: 15000
+# Its own menu, at the top.
+- tapOn:
+    id: folder-more
+- tapOn:
+    id: action-rename
+- extendedWaitUntil:
+    visible:
+      id: name-field
+    timeout: 15000
+- tapOn:
+    id: name-field
+- eraseText
+- inputText: "Maestro renamed"
+- tapOn:
+    id: dialog-confirm
+- extendedWaitUntil:
+    visible: "Maestro renamed"
+    timeout: 15000
+# Into the trash, which leaves the folder.
+- tapOn:
+    id: folder-more
+- tapOn:
+    id: action-trash
+- tapOn:
+    id: dialog-confirm
+- extendedWaitUntil:
+    visible:
+      id: search-open
+    timeout: 15000
+# The trash: a button over the list on Android, the account menu on iOS.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: open-trash
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: open-account
+      - tapOn:
+          id: open-trash
+- extendedWaitUntil:
+    visible: "Maestro renamed"
+    timeout: 15000
+# The last thing thrown away is on top.
+- tapOn:
+    id: item-more
+    index: 0
+- tapOn:
+    id: action-purge
+- tapOn:
+    id: dialog-confirm
+- extendedWaitUntil:
+    notVisible: "Maestro renamed"
+    timeout: 15000

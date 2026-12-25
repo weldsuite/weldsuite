@@ -409,12 +409,24 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: BILLING_SELLER_COUNTRY
   value: {{ . | quote }}
 {{- end }}
+{{- with .ossRegistered }}
+- name: BILLING_OSS_REGISTERED
+  value: {{ . | quote }}
+{{- end }}
 {{- with .graceDays }}
 - name: BILLING_GRACE_DAYS
   value: {{ . | quote }}
 {{- end }}
 {{- with .renewalNoticeDays }}
 - name: BILLING_RENEWAL_NOTICE_DAYS
+  value: {{ . | quote }}
+{{- end }}
+{{- with .consumerContact }}
+- name: BILLING_CONSUMER_CONTACT
+  value: {{ . | quote }}
+{{- end }}
+{{- with .consumerTermsUrl }}
+- name: BILLING_CONSUMER_TERMS_URL
   value: {{ . | quote }}
 {{- end }}
 {{- with .returnUrl }}

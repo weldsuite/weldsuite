@@ -12,6 +12,7 @@ import billingUsage from './billing/usage';
 import billingWallet from './billing/wallet';
 import billingInvoice from './billing/invoice';
 import billingTrial from './billing/trial';
+import billingOrder from './billing/order';
 import authPasswordReset from './auth/password-reset';
 import authSignInCode from './auth/sign-in-code';
 import authVerifyEmail from './auth/verify-email';
@@ -55,8 +56,10 @@ import signRequest from './sign/request';
 import signVoided from './sign/voided';
 import taskAssigned from './task/assigned';
 import workspaceExport from './workspace/export';
+import workspaceGuardianConsent from './workspace/guardian-consent';
 import workspaceInvitation from './workspace/invitation';
 import workspaceUnused from './workspace/unused';
+import workspaceStorage from './workspace/storage';
 
 export const templates = {
   'calendar.event': calendarEvent,
@@ -64,7 +67,9 @@ export const templates = {
   booking,
   'workspace.invitation': workspaceInvitation,
   'workspace.export': workspaceExport,
+  'workspace.guardian-consent': workspaceGuardianConsent,
   'workspace.unused': workspaceUnused,
+  'workspace.storage': workspaceStorage,
   'auth.verify-email': authVerifyEmail,
   'auth.sign-in-code': authSignInCode,
   'auth.password-reset': authPasswordReset,
@@ -111,6 +116,7 @@ export const templates = {
   'billing.usage': billingUsage,
   'billing.invoice': billingInvoice,
   'billing.trial': billingTrial,
+  'billing.order': billingOrder,
 };
 
 export type TemplateId = keyof typeof templates;
@@ -123,6 +129,7 @@ export type { WorkspaceDeletionEmailProps } from './admin/workspace-deletion';
 export type { AiProviderEnabledEmailProps } from './ai/provider-enabled';
 export type { BillingDunningEmailProps, BillingDunningKind } from './billing/dunning';
 export type { BillingTrialEmailProps, BillingTrialKind } from './billing/trial';
+export type { BillingOrderEmailProps, BillingOrderKind } from './billing/order';
 export type { BillingUsageEmailProps } from './billing/usage';
 export type { BillingWalletEmailProps, BillingWalletKind } from './billing/wallet';
 export type { BillingInvoiceEmailProps, BillingInvoiceVat } from './billing/invoice';
@@ -172,5 +179,7 @@ export type { SignRequestEmailProps } from './sign/request';
 export type { SignVoidedEmailProps } from './sign/voided';
 export type { TaskAssignedEmailProps } from './task/assigned';
 export type { WorkspaceExportEmailProps } from './workspace/export';
+export type { WorkspaceGuardianConsentEmailProps } from './workspace/guardian-consent';
 export type { WorkspaceUnusedEmailProps } from './workspace/unused';
 export type { WorkspaceInvitationEmailProps } from './workspace/invitation';
+export type { WorkspaceStorageEmailProps } from './workspace/storage';

@@ -27,9 +27,6 @@ export function driveSourceLabel(
   return (sources as Record<string, string>)[key] ?? file.sourceLabel;
 }
 
-/** The most one uploaded file may be: the server's cap (`MAX_UPLOAD_BYTES`, `rust/modules/core-files/src/storage/upload.rs`). */
-export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
-
 /** A file someone uploaded to Drive itself, as opposed to one a module keeps for a record. */
 export function isDriveUpload(file: Pick<UnifiedFile, 'source' | 'entityType'>): boolean {
   return file.source === 'drive' && !file.entityType;

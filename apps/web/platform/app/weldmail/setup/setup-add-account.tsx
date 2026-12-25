@@ -44,6 +44,7 @@ import {
   useCheckWeldMailAvailability,
   useMailDomains,
   useReserveWeldMailAddress,
+  useOwnMailDomainsAllowed,
   useWeldMailDomain,
 } from '@/hooks/queries/use-mail-queries';
 import { isSharedWeldMailDomain } from '@weldsuite/app-api-client/schemas/outbound-mail';
@@ -53,6 +54,7 @@ import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { toPublicPath } from '@/lib/workspace-url-rewrite';
+import { planLimitMessage } from '@/lib/api/plan-limit';
 import { isFeatureAvailable } from '@/lib/edition';
 
 type AccountType = 'select' | 'resend' | 'weldmail';
@@ -148,6 +150,7 @@ export function SetupAddAccount({ label: labelProp, disabled = false }: Readonly
   const checkAvailabilityMutation = useCheckWeldMailAvailability();
   const reserveAddressMutation = useReserveWeldMailAddress();
   const weldMailDomainQuery = useWeldMailDomain();
+  const ownDomainsAllowed = useOwnMailDomainsAllowed();
   // Domains come straight from WeldHost — anything the workspace owns and
   // that's reached "active" status can host an email account.
   const hostDomainsQuery = useDomains({ status: 'active', pageSize: 100 });
@@ -265,7 +268,7 @@ export function SetupAddAccount({ label: labelProp, disabled = false }: Readonly
       toast.error(
         code === 'DOMAIN_HAS_EXISTING_MX'
           ? t.mail.addAccount.domainHasExistingMx.replace('{domain}', selectedDomain)
-          : t.mail.addAccount.failedToCreateEmailAccount,
+          : (planLimitMessage(err) ?? t.mail.addAccount.failedToCreateEmailAccount),
       );
     } finally {
       setLoading(false);
@@ -294,8 +297,8 @@ export function SetupAddAccount({ label: labelProp, disabled = false }: Readonly
       toast.success(t.mail.addAccount.emailCreatedSuccessfully.replace('{email}', result.data.email || weldmailAddress));
       setOpen(false);
       window.dispatchEvent(new CustomEvent('mail-accounts-changed'));
-    } catch {
-      toast.error(t.mail.addAccount.unexpectedError);
+    } catch (err) {
+      toast.error(planLimitMessage(err) ?? t.mail.addAccount.unexpectedError);
     } finally {
       setLoading(false);
     }
@@ -319,7 +322,7 @@ export function SetupAddAccount({ label: labelProp, disabled = false }: Readonly
   // editions lack (`mail-free-addresses`, `mail-domains`): an unavailable
   // method is not offered, and with neither there is nothing to add.
   const weldmailAvailable = isFeatureAvailable('mail-free-addresses');
-  const customDomainAvailable = isFeatureAvailable('mail-domains');
+  const customDomainAvailable = isFeatureAvailable('mail-domains') && ownDomainsAllowed;
 
   // Hide the entire "Add Email" entry point for members without create rights.
   if (!canCreateAccount || (!weldmailAvailable && !customDomainAvailable)) {

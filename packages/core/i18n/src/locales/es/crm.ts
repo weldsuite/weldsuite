@@ -1897,6 +1897,12 @@ export const crm = {
     lookupVatUnavailable: 'No se puede acceder a VIES, así que el número no se ha comprobado',
     lookupFilled: 'Rellenado desde {source}',
     lookupFailed: 'No se han podido obtener los datos. Rellénalos a mano.',
+    refreshFromKvk: 'Actualizar desde KvK',
+    refreshDescription: 'Marca lo que quieres tomar del registro mercantil neerlandés.',
+    refreshUpToDate: 'Esta empresa ya coincide con KvK',
+    refreshUpdated: 'Actualizado desde KvK',
+    refreshApply: 'Actualizar empresa',
+    refreshEmpty: 'Vacío',
   },
   bulkActions: {
     addedToList: 'Añadidos {count} a {listName}',

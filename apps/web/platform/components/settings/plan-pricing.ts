@@ -203,7 +203,10 @@ export function vatHint(
   const country = countryName(vat.country, language);
   switch (vat.treatment) {
     case 'domestic':
-      return fill(m.vatDomestic, { country });
+      if (!vat.rateCountry) return fill(m.vatDomestic, { country });
+      return preview.vatNumberStatus === 'invalid'
+        ? m.vatNumberNotConfirmed
+        : fill(m.vatDomestic, { country: countryName(vat.rateCountry, language) });
     case 'reverse_charge':
       return fill(m.vatReverseCharge, { country });
     case 'oss':

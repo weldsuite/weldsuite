@@ -1,0 +1,1174 @@
+openapi: 3.0.3
+info:
+  title: WeldDrive API (native apps)
+  version: 1.0.0
+  description: |
+    What the native WeldDrive apps call (`rust/modules/core-files`): the
+    files and folders of WeldDrive, who they are shared with, a file's
+    public link, "Shared with me", the trash and the upload broker, and the
+    workspace's members to share with (`rust/modules/core-team`).
+
+    Hand-written; the Rust server is the source of truth: change both
+    together, and see "Changing the contract" in apps/mobile-shared/README.md
+    for what apps already on phones can read.
+
+    Checked against the server in
+    rust/modules/core-files/tests/welddrive_openapi_contract.rs and
+    rust/modules/core-team/tests/openapi_contract_welddrive.rs.
+
+    Every request carries `Authorization: Bearer <WeldID access token>` and
+    names its workspace in `X-Weld-Workspace`.
+
+    Not in this file, because they don't carry JSON or can't be described
+    here; both apps call them directly:
+
+    - `GET /api/files/{id}/content[?download=1]`: the file's bytes, with the
+      headers of every other call. 404 when nothing is stored for it.
+    - `POST /api/storage/generate-upload-url` (`fileName`, `contentType`,
+      `fileSize`, `folder: drive` → `uploadUrl`, `uploadToken`, `fileKey`),
+      then `PUT <uploadUrl>` with the bytes (at most 100 MiB), then
+      `POST /api/storage/confirm-upload` (`uploadToken`, `fileKey` →
+      `file`). `createFile` puts the stored file in Drive.
+    - `POST /api/files/{id}/move` and `PATCH /api/folders/{id}` with an
+      explicit `null` folder (My Drive), and `PUT
+      /api/files/{id}/public-link` with an explicit `null` expiry (never):
+      the generated clients leave a null out.
+
+    File types, sources and roles are plain strings: the apps map the values
+    they know and show the rest as they come.
+servers:
+  - url: https://app.weldsuite.eu
+paths:
+  /api/files:
+    get:
+      operationId: listFiles
+      summary: The Drive files the caller can open, a page at a time.
+      parameters:
+        - name: folderId
+          in: query
+          required: false
+          description: A folder, or empty for the files outside every folder; leave out for every file.
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: false
+          description: A `fileType`.
+          schema:
+            type: string
+        - name: sortBy
+          in: query
+          required: false
+          description: '`name`, `createdAt`, `updatedAt` or `fileSize`.'
+          schema:
+            type: string
+        - name: sortOrder
+          in: query
+          required: false
+          description: '`asc` or `desc` (the default).'
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: pageSize
+          in: query
+          required: false
+          description: At most 200.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: A page of files.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriveFileList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createFile
+      summary: Put an uploaded file in Drive. A name taken in the folder gets a number.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFileInput'
+      responses:
+        '201':
+          description: The new file.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileRecordResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/files/{id}:
+    get:
+      operationId: getFile
+      summary: One file, with what the caller may do with it.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The file.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileRecordResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateFile
+      summary: Rename a file, describe it, or set its general access. 409 when the folder already has a file with that name.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateFileInput'
+      responses:
+        '200':
+          description: The changed file.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileRecordResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteFile
+      summary: Move a file to the trash, where it stays for 30 days.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: It is in the trash.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/files/{id}/star:
+    post:
+      operationId: starFile
+      summary: Star a file, or take its star away.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Whether it is starred now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StarResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/files/{id}/move:
+    post:
+      operationId: moveFile
+      summary: Move a file into a folder. 409 when the folder already has a file with that name.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveFileInput'
+      responses:
+        '200':
+          description: Where it is now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoveResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/files/{id}/shares:
+    get:
+      operationId: getFileSharing
+      summary: Who can open a file. 400 for a file that belongs to a record in another module.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The owner, the people added and the general access.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharingResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/files/{id}/shares/{userId}:
+    put:
+      operationId: shareFile
+      summary: Give a member access, or change their role.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShareInput'
+      responses:
+        '200':
+          description: Who can open it now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharingResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: unshareFile
+      summary: Take a member's access away, or leave a file shared with the caller (`data` is null when they can no longer open it).
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Who can open it now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharingResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/files/{id}/public-link:
+    get:
+      operationId: getPublicLink
+      summary: The file's public link, for its owner and editors.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The link, and whether the workspace allows one.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicLinkResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: savePublicLink
+      summary: Create the public link, or change it; what is left out stays as it is.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicLinkInput'
+      responses:
+        '200':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedPublicLinkResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deletePublicLink
+      summary: Turn the public link off.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: The link no longer works.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/folders:
+    get:
+      operationId: listFolders
+      summary: The folders the caller can open.
+      parameters:
+        - name: parentId
+          in: query
+          required: false
+          description: Only the folders in this one.
+          schema:
+            type: string
+        - name: all
+          in: query
+          required: false
+          description: '`true` for the whole tree; without it and `parentId`, the folders outside every folder.'
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Folders.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FolderList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createFolder
+      summary: Create a folder.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFolderInput'
+      responses:
+        '201':
+          description: The new folder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FolderResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/folders/{id}:
+    get:
+      operationId: getFolder
+      summary: One folder, with what the caller may do with it.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The folder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FolderResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateFolder
+      summary: Rename a folder, move it into another one, or set its general access.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateFolderInput'
+      responses:
+        '200':
+          description: The changed folder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FolderResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteFolder
+      summary: Move a folder and everything in it to the trash.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: It is in the trash.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/folders/{id}/shares:
+    get:
+      operationId: getFolderSharing
+      summary: Who can open a folder and what is in it.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The owner, the people added and the general access.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharingResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/folders/{id}/shares/{userId}:
+    put:
+      operationId: shareFolder
+      summary: Give a member access, or change their role.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShareInput'
+      responses:
+        '200':
+          description: Who can open it now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharingResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: unshareFolder
+      summary: Take a member's access away, or leave a folder shared with the caller (`data` is null when they can no longer open it).
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Who can open it now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharingResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/drive/shared:
+    get:
+      operationId: listSharedWithMe
+      summary: What teammates shared with the caller by name.
+      responses:
+        '200':
+          description: Files and folders.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedWithMeResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/drive/trash:
+    get:
+      operationId: listTrash
+      summary: 'The trash: what was deleted in the last 30 days.'
+      responses:
+        '200':
+          description: Files and folders.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrashResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/drive/trash/restore/file/{id}:
+    post:
+      operationId: restoreFile
+      summary: Put a file back.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: It is back.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/drive/trash/restore/folder/{id}:
+    post:
+      operationId: restoreFolder
+      summary: Put a folder back, with what was deleted with it.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: It is back.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/drive/trash/file/{id}:
+    delete:
+      operationId: purgeFile
+      summary: Delete a file in the trash for good.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: It is gone.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/drive/trash/folder/{id}:
+    delete:
+      operationId: purgeFolder
+      summary: Delete a folder in the trash for good, with everything in it.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: It is gone.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/drive/trash/empty:
+    delete:
+      operationId: emptyTrash
+      summary: Delete everything in the trash the caller may change for good.
+      responses:
+        '200':
+          description: It is gone.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/team-members:
+    get:
+      operationId: listTeamMembers
+      summary: The members of the workspace, to share with.
+      parameters:
+        - name: memberType
+          in: query
+          required: false
+          description: '`INTERNAL` leaves out guests.'
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          description: '`ACTIVE` leaves out invited and removed members.'
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          description: At most 100.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: A page of members.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamMemberList'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    Error:
+      description: An error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+    ErrorBody:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    PagePagination:
+      type: object
+      required: [page, pageSize, totalCount, totalPages, hasMore]
+      properties:
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalCount:
+          type: integer
+        totalPages:
+          type: integer
+        hasMore:
+          type: boolean
+    Pagination:
+      type: object
+      required: [totalCount, hasMore, cursor]
+      properties:
+        totalCount:
+          type: integer
+        hasMore:
+          type: boolean
+        cursor:
+          type: string
+          nullable: true
+    DriveFile:
+      type: object
+      description: A file as the lists show it.
+      required: [id, name, fileType, source, isStarred, isWeldDoc, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        fileType:
+          type: string
+          description: image, video, audio, pdf, document, rich-document, spreadsheet, presentation, recording, whiteboard, archive, code or file.
+        mimeType:
+          type: string
+          nullable: true
+        fileSize:
+          type: integer
+          format: int64
+          nullable: true
+          description: In bytes.
+        source:
+          type: string
+          description: '`drive`, or the module that keeps the file.'
+        navigateTo:
+          type: string
+          nullable: true
+          description: The path of the web page a Weld document or a module's file opens in, without the workspace.
+        folderId:
+          type: string
+          nullable: true
+        isStarred:
+          type: boolean
+        isWeldDoc:
+          type: boolean
+          description: A rich document, which opens on the web at `/documents/<id>`.
+        entityType:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+          nullable: true
+        uploadedById:
+          type: string
+          nullable: true
+        accessRole:
+          type: string
+          nullable: true
+          description: 'What the caller is to the file: `owner`, `editor` or `viewer`.'
+        effectiveAccess:
+          type: string
+          nullable: true
+          description: 'Who else can open it: `workspace_edit`, `workspace_view` or `restricted`, folders above included.'
+    DriveFileList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/DriveFile'
+        pagination:
+          $ref: '#/components/schemas/PagePagination'
+    FileRecord:
+      type: object
+      description: A file as it is stored.
+      required: [id, fileName, isStarred, createdAt]
+      properties:
+        id:
+          type: string
+        fileName:
+          type: string
+        mimeType:
+          type: string
+          nullable: true
+        fileSize:
+          type: integer
+          format: int64
+          nullable: true
+        fileType:
+          type: string
+          nullable: true
+        folderId:
+          type: string
+          nullable: true
+        isStarred:
+          type: boolean
+        entityType:
+          type: string
+          nullable: true
+        entityId:
+          type: string
+          nullable: true
+        generalAccess:
+          type: string
+          nullable: true
+        metadata:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/FileMetadata'
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+          nullable: true
+        deletedAt:
+          type: string
+          nullable: true
+        uploadedById:
+          type: string
+          nullable: true
+        accessRole:
+          type: string
+          nullable: true
+        effectiveAccess:
+          type: string
+          nullable: true
+    FileMetadata:
+      type: object
+      description: What the server keeps with a file; only the keys the apps read.
+      properties:
+        description:
+          type: string
+          nullable: true
+        welddoc:
+          type: boolean
+          nullable: true
+          description: A rich document.
+        weldsheetId:
+          type: string
+          nullable: true
+        weldDocId:
+          type: string
+          nullable: true
+        weldBoardId:
+          type: string
+          nullable: true
+        weldPresentationId:
+          type: string
+          nullable: true
+    FileRecordResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/FileRecord'
+    CreateFileInput:
+      type: object
+      required: [fileName, mimeType, fileSize, storagePath]
+      properties:
+        fileName:
+          type: string
+        originalName:
+          type: string
+        mimeType:
+          type: string
+        fileSize:
+          type: integer
+          format: int64
+        fileType:
+          type: string
+        storagePath:
+          type: string
+        fileKey:
+          type: string
+        url:
+          type: string
+        folderId:
+          type: string
+    UpdateFileInput:
+      type: object
+      description: What is left out stays as it is.
+      properties:
+        fileName:
+          type: string
+        description:
+          type: string
+        generalAccess:
+          type: string
+          description: '`workspace_edit`, `workspace_view` or `restricted`.'
+    MoveFileInput:
+      type: object
+      required: [folderId]
+      properties:
+        folderId:
+          type: string
+          nullable: true
+          description: Null for My Drive; the apps write that null themselves.
+    MoveResult:
+      type: object
+      required: [moved]
+      properties:
+        moved:
+          type: boolean
+        folderId:
+          type: string
+          nullable: true
+    MoveResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/MoveResult'
+    StarResult:
+      type: object
+      required: [isStarred]
+      properties:
+        isStarred:
+          type: boolean
+    StarResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/StarResult'
+    ActionResult:
+      type: object
+      description: Which one was done.
+      properties:
+        deleted:
+          type: boolean
+        restored:
+          type: boolean
+        emptied:
+          type: boolean
+    ActionResponse:
+      type: object
+      description: It was done; the apps load the lists again for the rest.
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/ActionResult'
+    Folder:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        parentId:
+          type: string
+          nullable: true
+        color:
+          type: string
+          nullable: true
+          description: gray, red, orange, amber, yellow, green, teal, blue, indigo, violet, purple or pink; blue without one.
+        createdById:
+          type: string
+          nullable: true
+        generalAccess:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+          nullable: true
+        deletedAt:
+          type: string
+          nullable: true
+        accessRole:
+          type: string
+          nullable: true
+        effectiveAccess:
+          type: string
+          nullable: true
+    FolderList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Folder'
+    FolderResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Folder'
+    CreateFolderInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        parentId:
+          type: string
+    UpdateFolderInput:
+      type: object
+      description: What is left out stays as it is.
+      properties:
+        name:
+          type: string
+        parentId:
+          type: string
+          nullable: true
+          description: Null for My Drive; the apps write that null themselves.
+        generalAccess:
+          type: string
+    SharedWithMe:
+      type: object
+      required: [files, folders]
+      properties:
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/DriveFile'
+        folders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Folder'
+    SharedWithMeResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/SharedWithMe'
+    Trash:
+      type: object
+      required: [files, folders]
+      properties:
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/FileRecord'
+        folders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Folder'
+    TrashResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Trash'
+    SharePerson:
+      type: object
+      required: [userId]
+      properties:
+        userId:
+          type: string
+        name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        picture:
+          type: string
+          nullable: true
+    Share:
+      type: object
+      required: [userId, role]
+      properties:
+        userId:
+          type: string
+        name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        picture:
+          type: string
+          nullable: true
+        role:
+          type: string
+          description: '`editor` or `viewer`.'
+        folderId:
+          type: string
+          nullable: true
+          description: 'For access that comes from a folder above: that folder.'
+        folderName:
+          type: string
+          nullable: true
+    Sharing:
+      type: object
+      required: [generalAccess, effectiveGeneralAccess, accessRole, shares, inherited]
+      properties:
+        owner:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/SharePerson'
+        generalAccess:
+          type: string
+        effectiveGeneralAccess:
+          type: string
+          description: What applies once the folders above are counted.
+        accessRole:
+          type: string
+        shares:
+          type: array
+          items:
+            $ref: '#/components/schemas/Share'
+        inherited:
+          type: array
+          items:
+            $ref: '#/components/schemas/Share'
+    SharingResponse:
+      type: object
+      properties:
+        data:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Sharing'
+    ShareInput:
+      type: object
+      required: [role]
+      properties:
+        role:
+          type: string
+          enum: [viewer, editor]
+        notify:
+          type: boolean
+          description: Tell them, in the app and with a push.
+        message:
+          type: string
+          description: A note that goes with it, at most 2000 characters.
+    PublicLink:
+      type: object
+      required: [id, hasPassword, allowDownload, expired, viewCount, downloadCount, createdAt]
+      properties:
+        id:
+          type: string
+        token:
+          type: string
+          nullable: true
+          description: The end of its address, `<server>/s/drive/<token>`.
+        hasPassword:
+          type: boolean
+        allowDownload:
+          type: boolean
+        expiresAt:
+          type: string
+          nullable: true
+        expired:
+          type: boolean
+        viewCount:
+          type: integer
+        downloadCount:
+          type: integer
+        lastViewedAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+    PublicLinkState:
+      type: object
+      required: [allowed, linkable, configured]
+      properties:
+        allowed:
+          type: boolean
+          description: The workspace allows public links.
+        linkable:
+          type: boolean
+          description: This file can have one (a Weld document or a module's file can't).
+        configured:
+          type: boolean
+          description: The server is set up for them.
+        link:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PublicLink'
+    PublicLinkResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/PublicLinkState'
+    SavedPublicLinkResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/PublicLink'
+    PublicLinkInput:
+      type: object
+      properties:
+        password:
+          type: string
+          description: 6 to 128 characters; empty removes it.
+        expiresAt:
+          type: string
+          nullable: true
+          description: An ISO timestamp in the future, or null for never; the apps write that null themselves.
+        allowDownload:
+          type: boolean
+    TeamMember:
+      type: object
+      description: A workspace member. `email` only reaches admins and the member themselves.
+      required: [id, userId, role, status, memberType]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        picture:
+          type: string
+          nullable: true
+        role:
+          type: string
+        status:
+          type: string
+        memberType:
+          type: string
+    TeamMemberList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamMember'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+security:
+  - bearer: []

@@ -254,6 +254,17 @@ export const common = {
     loadMore: 'Charger plus',
   },
   inviteMember: {
+    guardian: {
+      ageLabel: 'Âge de {name}',
+      ageUnnamed: 'Âge',
+      adult: '16 ans ou plus',
+      child: 'Moins de 16 ans',
+      consent: 'Je suis le parent ou tuteur de {name} et j’accepte que mon enfant utilise WeldSuite dans mon espace de travail.',
+      unnamed: 'cet enfant',
+      note: 'Nous vous envoyons une copie de cette autorisation par e-mail. Ce que votre enfant garde privé reste privé, même pour vous. Pour retirer votre autorisation, retirez-le de l’espace de travail.',
+      ageMissing: 'Indiquez pour chaque personne invitée si elle a 16 ans ou plus.',
+      consentMissing: 'Seul un parent ou tuteur peut inviter une personne de moins de 16 ans. Cochez la case pour accepter.',
+    },
     inviteMembers: 'Inviter des membres',
     title: 'Inviter des membres de l’équipe',
     memberLimitReached: 'Limite de membres atteinte',

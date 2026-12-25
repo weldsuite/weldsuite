@@ -110,6 +110,20 @@
     "accept": "Acceptar l'invit",
     "footer": "Quest invit è vegnì trametti a {email}. Sche Vus n'al avais betg spetgà, pudais Vus ignorar quest e-mail."
   },
+  "guardianConsent": {
+    "subject": "You agreed that {child} joins {workspace}",
+    "preview": "Keep this email: it records what you confirmed.",
+    "kicker": "Permission of a parent or guardian",
+    "heading": "You agreed that {child} joins",
+    "body": "You invited {child} to {workspace}. You said that {child} is younger than 16, that you are their parent or guardian, and that you agree to them using WeldSuite in your workspace.",
+    "child": "Child",
+    "email": "Adressa e-mail",
+    "workspace": "Spazi da lavur",
+    "privateFiles": "What {child} keeps private stays private: you can't open their private files.",
+    "takeBack": "You can take your permission back at any time: remove {child} under Settings › Team Members. They can then no longer use the workspace.",
+    "button": "Open team",
+    "footer": "You get this email because you invited a child to your workspace. Not you? Remove the member and change your password."
+  },
   "workspaceUnused": {
     "subject": "{workspace} will be deleted on {date}",
     "lastSubject": "Last reminder: {workspace} will be deleted on {date}",
@@ -120,6 +134,30 @@
     "body": "Nobody has used {workspace} for months. A Free workspace that stays unused for a year is deleted, with all the mail, files and other data in it. That can't be undone.",
     "keep": "Do you want to keep it? Sign in once before {date}. You don't have to do anything else.",
     "button": "Sign in and keep it",
+    "footer": "You get this email because you are a member of {workspace}."
+  },
+  "workspaceStorage": {
+    "kicker": "Memoria",
+    "preview": "{used} of {limit} used.",
+    "filling": {
+      "subject": "Your storage is filling up: {used} of {limit} used",
+      "heading": "Your storage is filling up",
+      "body": "{workspace} uses {used} of its {limit} of storage. Nothing changes until it is full."
+    },
+    "almostFull": {
+      "subject": "Your storage is almost full: {used} of {limit} used",
+      "heading": "Your storage is almost full",
+      "body": "{workspace} uses {used} of its {limit} of storage. Once it is full, you can't upload new files. You can still open, download and delete everything you have, and nothing is deleted for you. This is what takes up the most space:"
+    },
+    "makeSpace": "To make space, delete mail or files you no longer need, and empty the trash too.",
+    "mail": "New mail keeps arriving when your storage is full. Only if it stays full for 30 days, or gets 10% over, is new mail turned away for a while. Senders' mail servers then keep trying, and mail arrives again as soon as there is space.",
+    "kinds": {
+      "mail": "Mail and attachments",
+      "photos": "Fotos",
+      "videos": "Videos",
+      "other": "Other files"
+    },
+    "button": "Open WeldDrive",
     "footer": "You get this email because you are a member of {workspace}."
   },
   "workspaceExport": {
@@ -402,6 +440,61 @@
       "body": "The {plan} trial of {workspace} has ended without a paid plan. A workspace needs one, so it will be deleted on {date}, with everything in it, unless you choose a plan before then.",
       "note": "Until you choose a plan, the workspace is locked. You get this email because you manage billing for the workspace.",
       "button": "Tscherner in plan"
+    }
+  },
+  "billingOrder": {
+    "kicker": "Your order",
+    "workspace": "Spazi da lavur",
+    "plan": "Plan",
+    "seller": "Sold by",
+    "orderedOn": "Ordered on",
+    "pricePerMonth": "Price per month, incl. VAT",
+    "pricePerYear": "Price per year, incl. VAT",
+    "cancelMonthly": "You can cancel at any time in Settings › Billing. The plan then ends at the end of the month you paid.",
+    "cancelYearly": "You can cancel at any time in Settings › Billing. In the first year the plan then ends at the end of the year you paid. After the first year you can also stop on any day, and you get the unused days back.",
+    "withdrawTitle": "Your right of withdrawal",
+    "withdrawBody": "You can withdraw from this contract without giving a reason until the end of {until}. Go to Settings › Billing and choose \"Withdraw from the contract here\", or send the form below to {contact}. Within 14 days you get back everything you paid for it, with the payment method you used.",
+    "formLabel": "Withdrawal form, for {seller} ({contact})",
+    "form": "I withdraw from my contract for this service: {plan} on WeldSuite\nOrdered on: {ordered}\nName:\nAddress:\nDate:",
+    "terms": "Read the terms you ordered under",
+    "button": "Avrir la facturaziun",
+    "refund": "You get {amount} back within 14 days, with the payment method you used. You don't have to do anything for it.",
+    "noRefund": "You had not paid anything yet, so there is nothing to pay back.",
+    "footer": "You get this email because you manage billing for this workspace. Keep it with your records.",
+    "trialStarted": {
+      "subject": "Your order: {plan} on WeldSuite",
+      "preview": "Your trial has started. The first payment is on {date}.",
+      "heading": "Your trial has started",
+      "body": "You ordered {plan} for {workspace}. The trial is free. On {date} we charge {amount} to your payment method, and the plan then renews at the same price until you cancel.",
+      "dateLabel": "First payment"
+    },
+    "subscribed": {
+      "subject": "Your order: {plan} on WeldSuite",
+      "preview": "Your plan has started and is paid until {date}.",
+      "heading": "Your plan has started",
+      "body": "You ordered {plan} for {workspace} and paid {amount}. The plan renews on {date} at the same price, and keeps doing so until you cancel.",
+      "dateLabel": "Vegn renovà ils"
+    },
+    "withdrawn": {
+      "subject": "We received your withdrawal",
+      "preview": "Your contract for {plan} has ended.",
+      "heading": "You withdrew from your order",
+      "body": "We received your withdrawal on {date}. Your contract for {plan} has ended, and {workspace} is now on Free. Your files and members are still there.",
+      "dateLabel": "Retschavì ils"
+    },
+    "stopped": {
+      "subject": "Your {plan} plan has stopped",
+      "preview": "Your plan stopped on {date}.",
+      "heading": "Your plan has stopped",
+      "body": "You stopped the yearly {plan} plan of {workspace} on {date}. The workspace is now on Free. Your files and members are still there.",
+      "dateLabel": "Stopped on"
+    },
+    "renewal": {
+      "subject": "Your {plan} plan renews on {date}",
+      "preview": "We charge {amount} on {date}, unless you cancel before then.",
+      "heading": "Your plan renews on {date}",
+      "body": "The yearly {plan} plan of {workspace} renews on {date}. We then charge {amount} to your payment method for the next year. If you don't want that, cancel before {date} and nothing is charged.",
+      "dateLabel": "Vegn renovà ils"
     }
   },
   "billingWallet": {

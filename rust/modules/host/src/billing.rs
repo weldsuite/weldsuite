@@ -165,6 +165,17 @@ pub type BillingRefusal = Box<Response>;
 
 /// Plan billing, as WeldHost uses it.
 pub trait DomainBilling: Send + Sync {
+    /// What private people pay for each of `nets` (a year of a domain, in
+    /// cents before VAT): the price with the VAT a charge would add now, to
+    /// the cent. `None` for a workspace for work, which sees prices before
+    /// VAT.
+    fn consumer_prices<'a>(
+        &'a self,
+        http: Option<OutboundHttp>,
+        workspace_id: &'a str,
+        nets: &'a [i64],
+    ) -> BoxFuture<'a, Result<Option<Vec<i64>>, BillingRefusal>>;
+
     /// The charge on Mollie's hosted checkout.
     fn checkout<'a>(
         &'a self,

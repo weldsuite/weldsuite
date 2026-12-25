@@ -373,6 +373,9 @@ export const host = {
     cartLimit: 'Puedes registrar hasta {max} dominios a la vez',
     exclVat: 'sin IVA',
     vatNote: 'Los precios no incluyen IVA. El IVA se añade al pagar.',
+    inclVat: "IVA incluido",
+    vatNoteIncluded: "Los precios incluyen el IVA.",
+    priceChanged: "El precio ha cambiado. Revisa el nuevo total antes de pagar.",
     billingDetailsRequired: 'Añade tus datos de facturación para pagar un dominio.',
   },
   purchase: {
@@ -521,6 +524,7 @@ export const host = {
     renewNow: 'Renovar ahora',
     renewTitle: '¿Renovar {domain}?',
     renewDescription: 'Se cobrará a tu método de pago guardado un año más de {domain}. El IVA se añade al precio. Sin un método de pago guardado, pagas en una página de pago segura.',
+    renewDescriptionInclVat: "Se cobrarán {price}, IVA incluido, a tu método de pago guardado por un año más de {domain}. Sin un método de pago guardado, pagas el mismo importe en una página de pago segura.",
     renewConfirm: 'Renovar por 1 año',
     renewRedirecting: 'Redirigiendo al pago...',
     renewPending: 'La renovación está pagada y se completa cuando se procese el pago.',

@@ -8,10 +8,12 @@
 //! Entity events: `file:created | updated | deleted | moved | starred |
 //! pinned | shared | unshared`.
 
+use std::time::Duration;
+
 use axum::body::Bytes;
 use axum::extract::{Path, RawQuery, State};
 use axum::response::{IntoResponse, Response};
-use http::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_LENGTH, CONTENT_TYPE};
+use http::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE};
 use http::{HeaderMap, HeaderValue, StatusCode};
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
@@ -31,9 +33,10 @@ use weldsuite_core_domain::drive_sharing::{
 use weldsuite_core_domain::files::{
     self as files_db, Change, FileUpdate, ListFiles, MovedFile, NewFile, UpdatedFile,
 };
+use weldsuite_core_domain::storage_quota::NewUpload;
 use weldsuite_events::iso_timestamp;
-use weldsuite_kit::ApiError;
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
+use weldsuite_kit::{ApiError, object_response, requested_range};
 use weldsuite_ports::{JobRequest, PutOptions};
 
 use crate::notify::{Shared, notify_shared};
@@ -372,7 +375,12 @@ pub(crate) async fn create(
                 .file_key
                 .clone()
                 .unwrap_or_else(|| file.storage_path.clone());
-            file.bucket = locate(&caller, &state, &key).await?.map(str::to_owned);
+            if let Some((bucket, size)) = locate(&caller, &state, &key).await? {
+                file.bucket = Some(bucket.to_owned());
+                // What is stored, not what the client says: this row is what
+                // the workspace's storage is added up from.
+                file.file_size = i64::try_from(size).unwrap_or(i64::MAX);
+            }
             file.uploaded_by_id = user_id;
             let row = files_db::create_file(&caller.db, &file, &now()).await?;
             caller.publish(
@@ -392,22 +400,23 @@ pub(crate) async fn create(
     )
 }
 
-/// `locateStoredObject`: which bucket holds `key`, private first.
+/// `locateStoredObject`: which bucket holds `key`, private first, and how
+/// large the object is.
 async fn locate(
     caller: &Caller,
     state: &CoreFilesState,
     key: &str,
-) -> Result<Option<&'static str>, Fail> {
+) -> Result<Option<(&'static str, u64)>, Fail> {
     let Some(stores) = caller.files(state) else {
         return Ok(None);
     };
-    if stores.private.head_boxed(key).await?.is_some() {
-        return Ok(Some("private"));
+    if let Some(object) = stores.private.head_boxed(key).await? {
+        return Ok(Some(("private", object.size)));
     }
     if let Some(public) = &stores.public
-        && public.head_boxed(key).await?.is_some()
+        && let Some(object) = public.head_boxed(key).await?
     {
-        return Ok(Some("public"));
+        return Ok(Some(("public", object.size)));
     }
     Ok(None)
 }
@@ -726,6 +735,7 @@ pub(crate) async fn content(
     caller: Caller,
     Path(id): Path<String>,
     RawQuery(query): RawQuery,
+    request_headers: HeaderMap,
 ) -> Response {
     let wants_download = query_param(query.as_deref(), "download").as_deref() == Some("1");
     answer(
@@ -744,8 +754,10 @@ pub(crate) async fn content(
             if !caller.owns_key(key) {
                 return Err(not_found("File content", &id));
             }
+            let (range, if_range) = requested_range(&request_headers);
+            let public = stores.public.as_deref();
             let Some(object) =
-                weldsuite_ports::get_stored(&*stores.private, stores.public.as_deref(), key)
+                weldsuite_ports::open_stored(&*stores.private, public, key, range, if_range)
                     .await?
             else {
                 return Err(not_found("File content", &id));
@@ -759,11 +771,9 @@ pub(crate) async fn content(
                     .filter(|m| !m.is_empty()))
                 .unwrap_or("application/octet-stream");
             let (content_type, attachment) = resolve_stored_content(declared);
-            let size = object.bytes.len();
-            let mut response = (StatusCode::OK, object.bytes).into_response();
+            let mut response = object_response(object);
             let headers = response.headers_mut();
             headers.insert(CONTENT_TYPE, header(&content_type));
-            headers.insert(CONTENT_LENGTH, HeaderValue::from(size));
             headers.insert(CACHE_CONTROL, HeaderValue::from_static("private, no-cache"));
             headers.insert(
                 http::header::X_CONTENT_TYPE_OPTIONS,
@@ -789,6 +799,9 @@ pub(crate) async fn content(
         "Failed to read file content",
     )
 }
+
+/// How much one edit may add to a file in a workspace whose storage is full.
+const MAX_EDIT_GROWTH_BYTES: u64 = 1024 * 1024;
 
 pub(crate) async fn write_content(
     State(state): State<CoreFilesState>,
@@ -835,6 +848,25 @@ pub(crate) async fn write_content(
                 _ => stores.private.clone(),
             };
             let size = body.len();
+            // Editing goes on when the storage is full; only an edit that
+            // adds as much as an upload would needs room for it.
+            let before = row["fileSize"].as_u64().unwrap_or(0);
+            let grows = u64::try_from(size)
+                .unwrap_or(u64::MAX)
+                .saturating_sub(before);
+            if grows > MAX_EDIT_GROWTH_BYTES {
+                let upload = NewUpload {
+                    key: &key,
+                    file_name: text(row, "fileName").unwrap_or_default(),
+                    content_type: text(row, "mimeType").unwrap_or_default(),
+                    user_id: caller.user_id.as_deref().unwrap_or_default(),
+                    bytes: grows,
+                    valid_for: Duration::from_mins(10),
+                };
+                if let Err(full) = caller.reserve_storage(&state, upload).await {
+                    return Err(full.error().into());
+                }
+            }
             target
                 .put_boxed(&key, body.to_vec(), &PutOptions::content_type(content_type))
                 .await?;

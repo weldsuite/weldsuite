@@ -41,6 +41,7 @@ use weldsuite_schema::tenant::{mail_accounts, mail_groups};
 
 use crate::routes::mail_accounts::{assert_weldmail_domain_allowed, ensure_managed_domain};
 use crate::routes::mail_domains::PendingDns;
+use crate::routes::mail_limits::MailLimits;
 use crate::routes::mail_weldmail::is_reserved;
 use crate::util::{MailError, MailResult, answer, validate, validate_query};
 use crate::{Caller, MailState};
@@ -418,6 +419,9 @@ async fn create(
         let email = data.email.clone().unwrap_or_default();
         let members = data.member_account_ids.clone().unwrap_or_default();
         assert_members_exist(&caller, &members).await?;
+        if let Some(private) = MailLimits::load(&state, &caller).await? {
+            private.room_for_address(&caller).await?;
+        }
         let master = master_db(&state, &caller)?;
         let dns = assert_address_usable(&state, &caller, &master, &email, None).await?;
 

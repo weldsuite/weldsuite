@@ -2,7 +2,8 @@
 // registry (MAIL-002) has the address, live, so an address created a second
 // ago already receives mail.
 //
-//   200 → 250, 404 → 550 5.1.1, anything else (or no answer) → 451
+//   200 → 250, 404 → 550 5.1.1, 507 (storage full for too long) → 452 4.2.2,
+//   anything else (or no answer) → 451
 //
 // Local plugins run in Haraka's sandbox: no AbortSignal, URL or import().
 //
@@ -58,6 +59,10 @@ exports.check_recipient = async function (next, connection, params) {
     if (res.status === 404) {
       connection.transaction?.results.add(this, { fail: address })
       return next(DENY, DSN.no_such_user())
+    }
+    if (res.status === 507) {
+      connection.transaction?.results.add(this, { msg: `mailbox full: ${address}` })
+      return next(DENYSOFT, DSN.mbox_full('Mailbox full, try again later', 452))
     }
     connection.logwarn(this, `recipient check for ${address} answered ${res.status}`)
   } catch (err) {

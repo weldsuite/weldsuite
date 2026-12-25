@@ -27,6 +27,8 @@ pub mod meters;
 pub mod plan_catalogue;
 pub mod plan_limits;
 pub mod plan_terms;
+pub mod storage_notice;
+pub mod storage_quota;
 pub mod storefront_fee;
 pub mod wallet;
 pub mod workspace_deletion;

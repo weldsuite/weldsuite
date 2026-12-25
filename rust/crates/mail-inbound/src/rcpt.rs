@@ -6,10 +6,15 @@
 //! |---|---|
 //! | 200 `{ "accept": true, "match": "exact" \| "catch-all" \| "extra" }` | 250 |
 //! | 404 `{ "accept": false }` | 550 5.1.1 |
+//! | 507 `{ "accept": false, "reason": "MAILBOX_FULL" }` | 452 4.2.2 |
 //! | 503 (lookup failed, or no secret configured), 401 | 451 |
 //!
 //! `extra` is an address another module receives through this MX and the
 //! registry does not hold ([`ExtraRecipients`]): WeldReach's reply domain.
+//!
+//! 507 is a mailbox whose storage has been full for too long
+//! ([`MailboxFull`]). Like every other answer it defers the message: the
+//! sender's server tries again, and tells the sender when it gives up.
 
 use std::sync::Arc;
 
@@ -30,11 +35,39 @@ use crate::recipients::lookup_recipient;
 pub type ExtraRecipients =
     Arc<dyn Fn(String) -> weldsuite_ports::BoxFuture<'static, Result<bool, String>> + Send + Sync>;
 
+/// Whether new mail for a workspace (`workspaces.id`) is deferred because its
+/// storage is full. An error accepts the message: a check that fails never
+/// holds up mail.
+pub type MailboxFull =
+    Arc<dyn Fn(String) -> weldsuite_ports::BoxFuture<'static, Result<bool, String>> + Send + Sync>;
+
 #[derive(Clone)]
 struct RcptState {
     master: PgPool,
     secret: Option<Arc<str>>,
     extra: Option<ExtraRecipients>,
+    full: Option<MailboxFull>,
+}
+
+impl RcptState {
+    /// Whether every workspace the address delivers to is full: as long as
+    /// one of them has room, the message is taken.
+    async fn mailbox_full(&self, workspaces: Vec<String>) -> bool {
+        let Some(full) = &self.full else {
+            return false;
+        };
+        for workspace in workspaces {
+            match full(workspace).await {
+                Ok(true) => {}
+                Ok(false) => return false,
+                Err(error) => {
+                    tracing::error!(error, "[MailInbound] storage check failed, accepting");
+                    return false;
+                }
+            }
+        }
+        true
+    }
 }
 
 fn not_found() -> Response {
@@ -98,8 +131,16 @@ async fn recipients(State(state): State<RcptState>, headers: HeaderMap, body: By
         );
     };
     match lookup_recipient(&state.master, &address).await {
-        Ok(Some(matched)) => {
-            axum::Json(json!({ "accept": true, "match": matched.as_str() })).into_response()
+        Ok(Some(recipient)) => {
+            if state.mailbox_full(recipient.workspaces).await {
+                return (
+                    StatusCode::INSUFFICIENT_STORAGE,
+                    axum::Json(json!({ "accept": false, "reason": "MAILBOX_FULL" })),
+                )
+                    .into_response();
+            }
+            let matched = recipient.matched.as_str();
+            axum::Json(json!({ "accept": true, "match": matched })).into_response()
         }
         Ok(None) => match &state.extra {
             Some(extra) => match extra(address).await {
@@ -119,14 +160,16 @@ pub fn router<S>(master: PgPool, secret: Option<String>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
 {
-    router_with(master, secret, None)
+    router_with(master, secret, None, None)
 }
 
-/// [`router`], also accepting the `extra` addresses.
+/// [`router`], also accepting the `extra` addresses and deferring mail for
+/// the workspaces that are `full`.
 pub fn router_with<S>(
     master: PgPool,
     secret: Option<String>,
     extra: Option<ExtraRecipients>,
+    full: Option<MailboxFull>,
 ) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -137,6 +180,7 @@ where
             master,
             secret: secret.filter(|s| !s.is_empty()).map(Arc::from),
             extra,
+            full,
         })
 }
 
