@@ -15,13 +15,12 @@ import { Alert, AlertDescription, AlertTitle } from '@weldsuite/ui/components/al
 import { Button } from '@weldsuite/ui/components/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
-import { useWorkspaceId } from '@/contexts/workspace-context';
 import { useWeldPanelProject } from '@/hooks/queries/use-weldpanel-queries';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import { ProjectKindBadge, ProjectStatusBadge } from '../components/project-badges';
-import { writeLastProjectId } from '../lib/last-project';
+import { useCurrentProject } from '../lib/use-current-project';
 import { DangerTab } from './danger-tab';
 import { GeneralTab } from './general-tab';
 import { InstallTab } from './install-tab';
@@ -39,7 +38,7 @@ export default function WeldPanelProjectPage() {
 function ProjectView({ projectId }: Readonly<{ projectId: string }>) {
   const { t, format, language } = useI18n();
   const tp = t.weldpanel.project;
-  const workspaceId = useWorkspaceId();
+  const { select } = useCurrentProject();
   const { data: project, isLoading, error, refetch } = useWeldPanelProject(projectId);
   const canUpdate = useCan('panel_projects:update');
   const canManage = useCan('panel_projects:manage');
@@ -55,10 +54,13 @@ function ProjectView({ projectId }: Readonly<{ projectId: string }>) {
     { enabled: !!project },
   );
 
-  // The Overview opens on the project last looked at.
+  // Opening a project makes it the current one, so the sidebar's switcher and the analytics pages agree.
+  const loadedId = project?.id;
   useEffect(() => {
-    if (project) writeLastProjectId(workspaceId, project.id);
-  }, [workspaceId, project]);
+    if (loadedId) select(loadedId);
+    // Once per project: a later refetch must not undo a switch made in the sidebar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadedId]);
 
   if (isLoading) return <PanelProjectSkeleton />;
 

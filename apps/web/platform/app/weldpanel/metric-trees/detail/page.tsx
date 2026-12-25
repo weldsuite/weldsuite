@@ -4,7 +4,7 @@
  * its daily values follow the parent's. Owners can edit it.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from '@tanstack/react-router';
 import { Pencil } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
@@ -27,6 +27,7 @@ import { csvFilename } from '../../lib/csv';
 import { browserTimezone, useDateRange } from '../../lib/date-range';
 import { metricTreeCsvRows } from '../../lib/explore-csv';
 import { formatNumber, formatSignedPercent } from '../../lib/format';
+import { useCurrentProject } from '../../lib/use-current-project';
 import { MetricTreeEditor } from '../editor';
 import { treeOrder } from '../tree-draft';
 import { PanelMetricTreeSkeleton } from '../../skeletons';
@@ -78,6 +79,15 @@ function TreeView({ treeId }: Readonly<{ treeId: string }>) {
   const [editing, setEditing] = useState(false);
   const { data: tree, isLoading, error, refetch } = useWeldPanelMetricTree(treeId);
   const values = useWeldPanelMetricTreeValues(treeId, { dateRange: range, timezone: browserTimezone() }, tree !== undefined);
+  const { select } = useCurrentProject();
+  const projectId = tree?.projectId;
+
+  // A link to a tree of another project switches to that project, like a dashboard does.
+  useEffect(() => {
+    if (projectId) select(projectId);
+    // `select` only sets state; run once per tree.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId]);
 
   if (isLoading) return <PanelMetricTreeSkeleton />;
   if (error && isNotFoundError(error)) return <EmptyState title={tx.view.notFound} />;

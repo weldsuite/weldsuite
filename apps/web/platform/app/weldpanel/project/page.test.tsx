@@ -7,6 +7,7 @@ import { en } from '@weldsuite/i18n/locales/en';
 import { nl } from '@weldsuite/i18n/locales/nl';
 import type { PanelInstallInfo, PanelProjectDto } from '@weldsuite/app-api-client/schemas/weldpanel';
 import { setRuntimeConfig } from '@/lib/runtime-config';
+import { resetCurrentProjectChoice, useCurrentProject } from '../lib/use-current-project';
 import { makeInstall, makeProject } from '../test-fixtures';
 import WeldPanelProjectPage from './page';
 
@@ -14,6 +15,7 @@ const state = vi.hoisted(() => ({
   locale: 'en' as 'en' | 'nl',
   perms: new Set<string>(),
   project: undefined as unknown,
+  projects: [] as unknown[],
   isLoading: false,
   error: null as unknown,
   refetch: vi.fn(),
@@ -44,6 +46,7 @@ vi.mock('@/lib/router', () => ({
 }));
 vi.mock('sonner', () => ({ toast: state.toast }));
 vi.mock('@/hooks/queries/use-weldpanel-queries', () => ({
+  useWeldPanelProjects: () => ({ data: state.projects, isLoading: false, isError: false, refetch: vi.fn() }),
   useWeldPanelProject: () => ({ data: state.project, isLoading: state.isLoading, error: state.error, refetch: state.refetch }),
   useWeldPanelInstall: () => ({ data: state.install, isLoading: false, isFetching: false, isError: false, refetch: vi.fn() }),
   useUpdateWeldPanelProject: () => ({ mutateAsync: state.update, isPending: false }),
@@ -73,11 +76,35 @@ describe('WeldPanel project page', () => {
     state.locale = 'en';
     state.perms = new Set([READ]);
     state.project = undefined;
+    state.projects = [];
+    resetCurrentProjectChoice();
     state.isLoading = false;
     state.error = null;
     state.install = undefined;
     for (const fn of [state.refetch, state.update, state.updateSettings, state.rotate, state.remove, state.push, state.toast.success, state.toast.error]) fn.mockReset();
     window.localStorage.clear();
+  });
+
+  it('makes the opened project the current one, and leaves a later switch alone', async () => {
+    const other = makeProject({ id: 'wpp_2', name: 'Docs' });
+    state.projects = [other, makeProject()];
+    state.project = makeProject();
+    state.install = makeInstall();
+    function Current() {
+      const { project, select } = useCurrentProject();
+      return <button onClick={() => select('wpp_2')}>current: {project?.id}</button>;
+    }
+    const ui = () => (
+      <>
+        <Current />
+        <WeldPanelProjectPage />
+      </>
+    );
+    const { rerender } = render(ui());
+    await userEvent.click(await screen.findByRole('button', { name: 'current: wpp_1' }));
+    state.project = makeProject(); // a refetch
+    rerender(ui());
+    expect(screen.getByRole('button', { name: 'current: wpp_2' })).toBeTruthy();
   });
 
   describe('header', () => {
