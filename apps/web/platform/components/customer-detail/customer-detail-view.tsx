@@ -780,7 +780,7 @@ function CustomerDetailPanelLayout({
           'fixed bg-background z-50 flex flex-col',
           !isExpanded && 'border-l border-border',
           'inset-0',
-          'md:inset-auto md:right-0 md:top-[60px] md:bottom-0',
+          'md:inset-auto md:right-0 md:top-[var(--app-header-height,60px)] md:bottom-0',
           // While the width is animating, clip any content that would otherwise
           // bleed past the shrinking/growing panel edge. Lifted again at rest so
           // popovers, dropdowns and tooltips that anchor to the panel edge don't

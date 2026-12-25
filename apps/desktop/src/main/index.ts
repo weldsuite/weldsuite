@@ -1,9 +1,12 @@
-import { app, BrowserWindow, WebContentsView, Tray, Menu, ipcMain, shell, nativeImage, nativeTheme, desktopCapturer, session, Notification, net } from 'electron';
+import { app, BrowserWindow, Tray, Menu, ipcMain, screen, shell, nativeImage, nativeTheme, desktopCapturer, session, webContents, Notification, net } from 'electron';
 import electronUpdater from 'electron-updater';
 const { autoUpdater } = electronUpdater;
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadSettings, saveSettings, loadSettingsSync, getSettings, applySettings, DEFAULT_SETTINGS, type DesktopSettings } from './settings';
+import type { TitlebarTheme } from '../shared/shell-state';
+import type { ShellCommand } from '../shared/shortcuts';
+import { isAppPage, tabForLink } from './links';
 import {
   LoopbackSignIn,
   checkAuthorizationRequest,
@@ -22,7 +25,21 @@ import {
   type FetchLike,
   type ServerChoice,
 } from './server';
+import { menuBar } from './menus';
+import { ShellWindow, TITLEBAR_HEIGHT, type ClosedTab, type ShellHost, type Tab } from './shell-window';
 import { shellText, type ShellString } from './strings';
+import {
+  readAppCode,
+  readIcon,
+  readSavedTab,
+  readSession,
+  sessionFilePath,
+  visibleBounds,
+  writeSession,
+  type SavedWindow,
+} from './tab-session';
+import { ClosedTabs } from './tabs';
+import { CHROME_THEMES, readPageTheme, sameTheme } from './theme';
 import { scheduleUpdateChecks } from './update-checks';
 
 process.on('uncaughtException', (err) => {
@@ -77,7 +94,7 @@ function text(key: ShellString, values?: Record<string, string>): string {
 }
 
 const DEEP_LINK_SCHEME = 'weldsuite';
-const TITLEBAR_HEIGHT = 32;
+const HELP_URL = 'https://help.weldsuite.eu';
 
 /**
  * Installed from the Microsoft Store (an MSIX package, ADR FE-023). The Store
@@ -116,66 +133,30 @@ function shouldOpenExternally(targetUrl: string): boolean {
   }
 }
 
-// Titlebar chrome follows the app's page background in light and dark mode, so
-// the strip flows into the content below, with a line along its bottom in the
-// page's divider colour. The app view reports its real colours once it loads
-// (`weldsuite:page-theme`); these are the platform's `--background` and
-// `--border` (apps/web/platform/app/globals.css) and only cover the moment
-// before that, picked from the OS appearance.
-interface ChromeTheme {
-  background: string;
-  dark: boolean;
-  /** The line under the strip: the page's `--border`, the colour of its dividers. */
-  border: string | null;
-}
+// The title bar follows the page's colours (theme.ts), whichever tab reported
+// them last: the tabs share one light or dark setting.
+let chromeTheme: TitlebarTheme | null = null;
 
-const CHROME_THEMES: Record<'light' | 'dark', ChromeTheme> = {
-  light: { background: '#ffffff', dark: false, border: '#e5e5e5' },
-  dark: { background: '#1c1d1f', dark: true, border: '#2e3238' },
-};
-const CHROME_FG_LIGHT = '#0a0a0a';
-const CHROME_FG_DARK = '#ffffff';
-const HEX_COLOR = /^#[0-9a-f]{6}$/i;
-
-let chromeTheme: ChromeTheme | null = null;
-
-function currentChromeTheme(): ChromeTheme {
+function currentTheme(): TitlebarTheme {
   chromeTheme ??= nativeTheme.shouldUseDarkColors ? CHROME_THEMES.dark : CHROME_THEMES.light;
   return chromeTheme;
 }
 
-function applyChromeTheme(theme: ChromeTheme) {
-  chromeTheme = theme;
-  if (!mainWindow || mainWindow.isDestroyed()) return;
-  mainWindow.setBackgroundColor(theme.background);
-  appView?.setBackgroundColor(theme.background);
-  if (process.platform === 'win32') {
-    mainWindow.setTitleBarOverlay({
-      color: theme.background,
-      symbolColor: theme.dark ? CHROME_FG_DARK : CHROME_FG_LIGHT,
-      height: TITLEBAR_HEIGHT,
-    });
-  }
-  mainWindow.webContents.send('weldsuite:chrome-theme', theme);
-}
-
-let mainWindow: BrowserWindow | null = null;
-let appView: WebContentsView | null = null;
+const windows = new Set<ShellWindow>();
+/** The window shortcuts from outside (the tray, a notification, a link) act on. */
+let lastFocused: ShellWindow | null = null;
 let tray: Tray | null = null;
 let serverWindow: BrowserWindow | null = null;
 let isQuitting = false;
 
-// Screen-share source picker state. `rendererPickerReady` tracks whether the
-// loaded app has a picker mounted; without one we deny capture rather than
-// choose a screen on the user's behalf.
-let rendererPickerReady = false;
 let pickerRequestSeq = 0;
-const pendingSourcePicks = new Map<number, (sourceId: string | null) => void>();
 
 // The sign-in waiting in the system browser (OIDC editions; one at a time),
 // with the issuer origin the app's /config.json named when it started.
 let browserSignIn: LoopbackSignIn | null = null;
 let browserSignInIssuer: string | null = null;
+/** The tab that started it. */
+let browserSignInTab: Tab | null = null;
 
 /**
  * The OIDC issuer's origin, read by this process from the app's own
@@ -191,27 +172,35 @@ async function readIssuerOrigin(): Promise<string | null> {
   }
 }
 
-function appWebContents(): Electron.WebContents | null {
-  return appView?.webContents ?? null;
+function currentWindow(): ShellWindow | null {
+  if (lastFocused && windows.has(lastFocused)) return lastFocused;
+  return [...windows][0] ?? null;
+}
+
+function allTabs(): Tab[] {
+  return [...windows].flatMap((window) => [...window.tabs.all]);
+}
+
+type IpcEvent = Electron.IpcMainInvokeEvent | Electron.IpcMainEvent;
+
+/** The tab a message came from: its main frame, whatever it shows (the app, or the can't-reach page). */
+function tabOf(event: IpcEvent): Tab | null {
+  if (event.senderFrame !== event.sender.mainFrame) return null;
+  return allTabs().find((tab) => tab.view?.webContents === event.sender) ?? null;
 }
 
 /**
- * The app's own page: the app view's main frame, on the server's origin. A
- * link that took the view to another site keeps the preload, so the bridge
- * alone proves nothing; sign-in answers only this page.
+ * The tab a message came from, when it shows the app's own page: its main
+ * frame, on the server's origin. A link that took the tab to another site
+ * keeps the preload, so the bridge alone proves nothing.
  */
-function fromAppPage(event: Electron.IpcMainInvokeEvent): boolean {
-  const wc = appWebContents();
-  if (!wc || event.sender !== wc) return false;
-  const frame = event.senderFrame;
-  if (!frame || frame !== wc.mainFrame) return false;
-  return isServerUrl(frame.url);
+function appTabOf(event: IpcEvent): Tab | null {
+  return isServerUrl(event.senderFrame?.url ?? '') ? tabOf(event) : null;
 }
 
-/** From the app view's main frame, whatever it shows: the app, or the can't-reach page. */
-function fromAppView(event: Electron.IpcMainInvokeEvent): boolean {
-  const wc = appWebContents();
-  return !!wc && event.sender === wc && event.senderFrame === wc.mainFrame;
+/** The window whose title bar a message came from. */
+function titlebarOf(event: IpcEvent): ShellWindow | null {
+  return [...windows].find((window) => window.titlebar === event.sender) ?? null;
 }
 
 /**
@@ -258,6 +247,7 @@ function cancelBrowserSignIn() {
   browserSignIn?.cancel();
   browserSignIn = null;
   browserSignInIssuer = null;
+  browserSignInTab = null;
 }
 
 console.log('[weldsuite-desktop] main starting, pid=', process.pid);
@@ -290,246 +280,234 @@ app.on('open-url', (event, url) => {
 });
 
 function routeDeepLink(url: string) {
-  const wc = appWebContents();
-  if (!wc) return;
-  focusMainWindow();
-  wc.send('weldsuite:deep-link', url);
+  const window = currentWindow();
+  if (!window) return;
+  window.focus();
+  window.activeContents?.send('weldsuite:deep-link', url);
 }
 
 function focusMainWindow() {
-  if (!mainWindow) return;
-  if (mainWindow.isMinimized()) mainWindow.restore();
-  if (!mainWindow.isVisible()) mainWindow.show();
-  mainWindow.focus();
+  currentWindow()?.focus();
 }
 
-function createMainWindow() {
-  const theme = currentChromeTheme();
-  mainWindow = new BrowserWindow({
-    width: 1440,
-    height: 900,
-    minWidth: 960,
-    minHeight: 600,
-    show: false,
-    backgroundColor: theme.background,
-    icon: getTrayIcon(),
-    // BrowserWindow's own webContents renders our titlebar HTML at the top;
-    // the app renders below in a WebContentsView shifted down by TITLEBAR_HEIGHT.
-    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
-    ...(process.platform === 'win32' ? {
-      titleBarOverlay: {
-        color: theme.background,
-        symbolColor: theme.dark ? CHROME_FG_DARK : CHROME_FG_LIGHT,
-        height: TITLEBAR_HEIGHT,
-      },
-    } : {}),
-    trafficLightPosition: process.platform === 'darwin' ? { x: 10, y: 8 } : undefined,
-    webPreferences: {
-      preload: path.join(__dirname, '../preload/titlebar.cjs'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: false,
-    },
-  });
+// ---------------------------------------------------------------------------
+// Windows and tabs
+// ---------------------------------------------------------------------------
 
-  mainWindow.once('ready-to-show', () => {
-    resizeAppView();
-    if (!getSettings().startMinimized) {
-      mainWindow?.show();
-    }
-  });
-  mainWindow.setMenuBarVisibility(false);
-  mainWindow.setAutoHideMenuBar(true);
+const closedTabs = new ClosedTabs<ClosedTab>();
+/** The platform's "new tab" page, once a signed-in page has named it. */
+let newTabUrl: string | null = null;
+/** Whether the first-run pins were offered (tab-session.ts). */
+let defaultsPinned = false;
+let saveTimer: NodeJS.Timeout | undefined;
+/** What the last window held, so quitting by closing it, or reopening from the Dock, brings it back. */
+let lastWindows: SavedWindow[] = [];
 
-  // Dev only: diagnostics for titlebar webContents load.
-  if (process.env.NODE_ENV === 'development') {
-    mainWindow.webContents.on('did-fail-load', (_e, code, desc, url) => {
-      console.error(`[titlebar] did-fail-load ${url}: ${desc} (${code})`);
-    });
-    mainWindow.webContents.on('did-finish-load', () => {
-      console.log(`[titlebar] loaded ${mainWindow?.webContents.getURL()}`);
-    });
-    // Electron 35+ carries the details on the event object, with `level` as a
-    // string union. The legacy positional form — `(event, level: number, …)`,
-    // where level is 0-3 — still fires as of 39 but is deprecated.
-    mainWindow.webContents.on('console-message', ({ level, message }) => {
-      if (level === 'warning' || level === 'error') {
-        console.log(`[titlebar-renderer] ${level}: ${message}`);
-      }
-    });
+function saveTabsNow() {
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  if (windows.size > 0) lastWindows = [...windows].map((window) => window.save()).filter((saved) => saved.tabs.length > 0);
+  try {
+    writeSession(sessionFilePath(app.getPath('userData')), { server: appUrl(), defaultsPinned, windows: lastWindows });
+  } catch (err) {
+    console.error('[weldsuite-desktop] failed to save the tabs:', err);
   }
-
-  // Titlebar HTML → BrowserWindow's own webContents.
-  mainWindow.loadURL(shellPageUrl('titlebar')).catch((err) => {
-    console.error('[weldsuite-desktop] failed to load titlebar:', err);
-  });
-
-  // App view — positioned below the titlebar, fills the remaining area.
-  appView = new WebContentsView({
-    webPreferences: {
-      preload: path.join(__dirname, '../preload/index.cjs'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: false,
-      webSecurity: true,
-      spellcheck: true,
-    },
-  });
-  mainWindow.contentView.addChildView(appView);
-  appView.setBackgroundColor(theme.background);
-  resizeAppView();
-
-  mainWindow.on('resize', resizeAppView);
-  mainWindow.on('maximize', resizeAppView);
-  mainWindow.on('unmaximize', resizeAppView);
-  mainWindow.on('enter-full-screen', resizeAppView);
-  mainWindow.on('leave-full-screen', resizeAppView);
-
-  appView.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
-    return { action: 'deny' };
-  });
-
-  appView.webContents.on('will-navigate', (event, targetUrl) => {
-    if (shouldOpenExternally(targetUrl)) {
-      event.preventDefault();
-      shell.openExternal(targetUrl);
-    }
-  });
-
-  appView.webContents.on('will-redirect', (event, targetUrl) => {
-    if (shouldOpenExternally(targetUrl)) {
-      event.preventDefault();
-      shell.openExternal(targetUrl);
-    }
-  });
-
-  const pushNavState = () => {
-    if (!appView || !mainWindow) return;
-    mainWindow.webContents.send('weldsuite:nav-state', readNavState());
-  };
-
-  // A main-frame navigation replaces the document, taking the mounted picker
-  // with it. Fires before the new document's scripts run, so the fresh app
-  // re-registers after this.
-  appView.webContents.on('did-navigate', resetSourcePicker);
-  // So does a sign-in it was waiting for: nothing is left to redeem the code.
-  appView.webContents.on('did-navigate', cancelBrowserSignIn);
-
-  appView.webContents.on('did-navigate', pushNavState);
-  appView.webContents.on('did-navigate-in-page', pushNavState);
-  appView.webContents.on('did-finish-load', pushNavState);
-
-  appView.webContents.on('page-title-updated', (_e, title) => {
-    mainWindow?.webContents.send('weldsuite:page-title', title);
-  });
-
-  appView.webContents.on('did-fail-load', (_e, errorCode, errorDescription, validatedURL, isMainFrame) => {
-    // -3 (ERR_ABORTED): another navigation replaced this one.
-    if (errorCode === -3) return;
-    console.warn(`[weldsuite-desktop] failed to load ${validatedURL}: ${errorDescription} (${errorCode})`);
-    // The server didn't answer (offline, DNS, refused, a certificate error):
-    // say so, with a way to try again or pick another server, instead of an
-    // empty window. Only for the server's own pages: a link elsewhere that
-    // fails (mailto:, another site) leaves the app as it is.
-    if (isMainFrame && isServerUrl(validatedURL)) showOfflinePage(errorDescription);
-  });
-
-  mainWindow.on('close', (event) => {
-    if (!isQuitting && getSettings().closeToTray && process.platform !== 'linux') {
-      event.preventDefault();
-      mainWindow?.hide();
-    }
-  });
-
-  mainWindow.on('closed', () => {
-    resetSourcePicker();
-    cancelBrowserSignIn();
-    mainWindow = null;
-    appView = null;
-  });
-
-  loadAppUrl();
 }
+
+function saveTabsSoon() {
+  if (isQuitting) return;
+  saveTimer ??= setTimeout(saveTabsNow, 1_000);
+}
+
+/** The last window is closing for good: keep what it holds before its tabs go. */
+function keepLastWindow(window: ShellWindow) {
+  if (windows.size > 1) return;
+  saveTabsNow();
+  windows.delete(window);
+}
+
+const host: ShellHost = {
+  text,
+  appUrl,
+  newTabUrl: () => newTabUrl,
+  preload: (name) => path.join(__dirname, `../preload/${name}.cjs`),
+  shellPageUrl,
+  isOfflinePage,
+  shouldOpenExternally,
+  icon: getTrayIcon,
+  theme: currentTheme,
+  closedTabs,
+  run: runCommand,
+  openWindow,
+  windowAt: (point) =>
+    [...windows].find((window) => {
+      if (!window.browserWindow.isVisible()) return false;
+      const { x, y, width } = window.browserWindow.getBounds();
+      return point.x >= x && point.x < x + width && point.y >= y && point.y < y + TITLEBAR_HEIGHT;
+    }) ?? null,
+  // Only the last window on screen: closing one of several closes it.
+  hidesOnClose: (window) =>
+    getSettings().closeToTray &&
+    process.platform !== 'linux' &&
+    ![...windows].some((other) => other !== window && other.browserWindow.isVisible()),
+  isQuitting: () => isQuitting,
+  changed: saveTabsSoon,
+  focused: (window) => {
+    lastFocused = window;
+  },
+  closing: keepLastWindow,
+  // Someone chose to stay on a page after all.
+  keptOpen: (window) => {
+    windows.add(window);
+    saveTabsSoon();
+  },
+  closed: (window) => {
+    windows.delete(window);
+    if (lastFocused === window) lastFocused = null;
+    if (windows.size > 0) saveTabsSoon();
+  },
+  // Its picker, and a sign-in it waited for, went with the document: nothing
+  // is left to answer, or to redeem the code.
+  documentGone: (tab) => {
+    resetSourcePicker(tab);
+    if (browserSignInTab === tab) cancelBrowserSignIn();
+  },
+};
+
+function createWindow(opts: ConstructorParameters<typeof ShellWindow>[1]): ShellWindow {
+  const window = new ShellWindow(host, opts);
+  windows.add(window);
+  lastFocused ??= window;
+  return window;
+}
+
+/** Another window, a little down from the one it came from, or under the pointer. */
+function openWindow(opts: { near?: ShellWindow; at?: Electron.Point } = {}): ShellWindow {
+  const from = (opts.near ?? currentWindow())?.browserWindow.getNormalBounds();
+  let bounds = from ? { ...from, x: from.x + 28, y: from.y + 28 } : null;
+  if (bounds && opts.at) bounds = { ...bounds, x: opts.at.x - 120, y: opts.at.y - TITLEBAR_HEIGHT / 2 };
+  const window = createWindow({ bounds, show: true });
+  lastFocused = window;
+  return window;
+}
+
+/** The windows and tabs as they were left, or one window with the app in it. */
+function openSavedWindows(show: boolean) {
+  const session = readSession(sessionFilePath(app.getPath('userData')), appUrl());
+  defaultsPinned = session.defaultsPinned;
+  const screens = screen.getAllDisplays().map((display) => display.workArea);
+  for (const saved of session.windows) {
+    const window = createWindow({ bounds: visibleBounds(saved.bounds, screens), maximized: saved.maximized, show });
+    for (const tab of saved.tabs) window.restore(tab);
+    window.activate(window.tabs.all[saved.active]!.id);
+  }
+  if (windows.size === 0) createWindow({ show }).open({ url: `${appUrl()}/` });
+}
+
+/** Run a shortcut or a menu item in a window. */
+function runCommand(command: ShellCommand, window: ShellWindow) {
+  const { tabs } = window;
+  switch (command) {
+    case 'new-tab':
+      window.openNewTab();
+      return;
+    case 'new-window':
+      openWindow({ near: window }).openNewTab();
+      return;
+    case 'close-tab':
+      // A pinned tab stays: Ctrl+W once too often shouldn't take Mail away.
+      if (window.activeTab && !window.activeTab.pinned) void window.close(window.activeTab.id);
+      return;
+    case 'close-window':
+      window.browserWindow.close();
+      return;
+    case 'reopen-tab':
+      window.reopenClosed();
+      return;
+    case 'next-tab':
+    case 'previous-tab': {
+      const next = tabs.step(command === 'next-tab' ? 1 : -1);
+      if (next) window.activate(next.id);
+      return;
+    }
+    case 'last-tab':
+      window.activate(tabs.all.at(-1)?.id ?? -1);
+      return;
+    case 'reload':
+    case 'hard-reload':
+      window.reload(window.activeTab, command === 'hard-reload');
+      return;
+    case 'full-screen':
+      window.browserWindow.setFullScreen(!window.browserWindow.isFullScreen());
+      return;
+    case 'zoom-in':
+      window.zoom(1);
+      return;
+    case 'zoom-out':
+      window.zoom(-1);
+      return;
+    case 'zoom-reset':
+      window.zoom(0);
+      return;
+    case 'back':
+      window.goBack();
+      return;
+    case 'forward':
+      window.goForward();
+      return;
+    default:
+      window.activate(tabs.all[Number(command.slice('tab-'.length)) - 1]?.id ?? -1);
+  }
+}
+
+/** The page's own command, when the shell knows it. */
+const PAGE_COMMANDS: ReadonlySet<ShellCommand> = new Set([
+  'reload',
+  'hard-reload',
+  'zoom-in',
+  'zoom-out',
+  'zoom-reset',
+  'back',
+  'forward',
+]);
 
 /**
- * Back/forward availability for the app view.
- *
- * Uses `webContents.navigationHistory` exclusively. The older
- * `webContents.canGoBack()` / `goBack()` / `canGoForward()` / `goForward()`
- * methods still exist as of Electron 39 but are deprecated and log a warning
- * on every call, so we don't fall back to them.
- */
-function readNavState(): { canGoBack: boolean; canGoForward: boolean } {
-  const history = appView?.webContents.navigationHistory;
-  if (!history) return { canGoBack: false, canGoForward: false };
-  return { canGoBack: history.canGoBack(), canGoForward: history.canGoForward() };
-}
-
-function resizeAppView() {
-  if (!mainWindow || !appView) return;
-  const bounds = mainWindow.getContentBounds();
-  // Guard against a (0,0) bounds return that can happen before the window
-  // is shown — positioning the child view with width/height 0 can leave stale
-  // layout even after bounds become valid.
-  if (bounds.width <= 0 || bounds.height <= 0) return;
-  appView.setBounds({
-    x: 0,
-    y: TITLEBAR_HEIGHT,
-    width: bounds.width,
-    height: Math.max(0, bounds.height - TITLEBAR_HEIGHT),
-  });
-}
-
-function loadAppUrl() {
-  appView?.webContents.loadURL(appUrl()).catch(() => undefined);
-}
-
-/** Reload what the app view shows; from the can't-reach page that means the server. */
-function reloadAppView() {
-  const wc = appWebContents();
-  if (!wc) return;
-  if (isOfflinePage(wc.getURL())) loadAppUrl();
-  else wc.reload();
-}
-
-/** The can't-reach page in the app view, naming the server and Chromium's error. */
-function showOfflinePage(error: string) {
-  appView?.webContents
-    .loadURL(shellPageUrl('offline', { host: serverHost(appUrl()), error }))
-    .catch(() => undefined);
-}
-
-/**
- * Load another server: the choice "Change server…" made. The sign-in and
- * screen-share requests waiting on the old page end with it.
+ * Load another server: the choice "Change server…" made. Every tab was on the
+ * old one, so the app starts over with a single tab; the sign-in and
+ * screen-share requests waiting on the old pages end with them.
  */
 function applyServer(next: ServerChoice) {
   const changed = next.url !== server.url;
   server = next;
   refreshMenus();
+  const window = currentWindow();
   if (!changed) {
     // Same server, perhaps after the can't-reach page: open it again.
-    if (isOfflinePage(appWebContents()?.getURL() ?? '')) loadAppUrl();
+    if (isOfflinePage(window?.activeContents?.getURL() ?? '')) window?.reload();
     return;
   }
   cancelBrowserSignIn();
-  resetSourcePicker();
-  loadAppUrl();
+  newTabUrl = null;
+  defaultsPinned = false;
+  closedTabs.clear();
+  for (const other of windows) {
+    if (other !== window) other.browserWindow.destroy();
+  }
+  window?.reset(`${appUrl()}/`);
 }
 
 /**
  * "Change server…": a small window of the shell's own (renderer/server), so
- * it works when the server doesn't. Over the main window, which comes forward
- * first: a modal over a hidden window wouldn't show.
+ * it works when the server doesn't. Over the current window, which comes
+ * forward first: a modal over a hidden window wouldn't show.
  */
 function openServerWindow() {
   if (serverWindow) {
     serverWindow.focus();
     return;
   }
-  if (mainWindow && !mainWindow.isVisible()) focusMainWindow();
-  const parent = mainWindow ?? undefined;
+  if (!currentWindow()?.browserWindow.isVisible()) focusMainWindow();
+  const parent = currentWindow()?.browserWindow;
   const win = new BrowserWindow({
     width: 480,
     height: 520,
@@ -577,7 +555,7 @@ function getTrayIcon() {
 function trayMenu(): Menu {
   return Menu.buildFromTemplate([
     { label: text('open'), click: () => focusMainWindow() },
-    { label: text('reload'), click: () => reloadAppView() },
+    { label: text('reload'), click: () => currentWindow()?.reload() },
     { type: 'separator' },
     { label: text('server', { host: serverHost(appUrl()) }), enabled: false },
     { label: text('changeServer'), click: () => openServerWindow() },
@@ -586,38 +564,47 @@ function trayMenu(): Menu {
     ...(STORE_BUILD
       ? []
       : [
-          { label: text('checkForUpdates'), click: () => autoUpdater.checkForUpdatesAndNotify().catch(() => undefined) },
+          { label: text('checkForUpdates'), click: checkForUpdates },
           { type: 'separator' as const },
         ]),
     { label: text('quit'), click: () => { isQuitting = true; app.quit(); } },
   ]);
 }
 
-/** macOS's menu bar: the app menu with "Change server…", then Edit and Window. */
+function checkForUpdates() {
+  autoUpdater.checkForUpdatesAndNotify().catch(() => undefined);
+}
+
+/** macOS's menu bar (menus.ts). It stays when every window is closed, so New Tab opens one. */
 function applicationMenu(): Menu | null {
   if (process.platform !== 'darwin') return null;
-  return Menu.buildFromTemplate([
-    {
-      label: app.name,
-      submenu: [
-        { role: 'about' },
-        { type: 'separator' },
-        { label: text('server', { host: serverHost(appUrl()) }), enabled: false },
-        { label: text('changeServer'), click: () => openServerWindow() },
-        { label: text('checkForUpdates'), click: () => autoUpdater.checkForUpdatesAndNotify().catch(() => undefined) },
-        { type: 'separator' },
-        { role: 'services' },
-        { type: 'separator' },
-        { role: 'hide' },
-        { role: 'hideOthers' },
-        { role: 'unhide' },
-        { type: 'separator' },
-        { role: 'quit' },
-      ],
-    },
-    { role: 'editMenu' },
-    { role: 'windowMenu' },
-  ]);
+  return Menu.buildFromTemplate(
+    menuBar(
+      app.name,
+      serverHost(appUrl()),
+      {
+        changeServer: openServerWindow,
+        checkForUpdates: STORE_BUILD ? null : checkForUpdates,
+        run: (command) => {
+          if (command === 'help') {
+            void shell.openExternal(HELP_URL);
+            return;
+          }
+          const window = currentWindow();
+          if (!window) {
+            if (command === 'new-tab' || command === 'new-window' || command === 'open-app') openSavedWindows(true);
+            return;
+          }
+          if (!window.browserWindow.isVisible()) window.focus();
+          if (command === 'home') window.goHome();
+          else if (command === 'open-app') window.openNewTab();
+          else if (command === 'print') window.activeContents?.print();
+          else runCommand(command, window);
+        },
+      },
+      text,
+    ),
+  );
 }
 
 /** The tray and the macOS menu name the server, so they follow a change. */
@@ -644,22 +631,21 @@ function registerIpc() {
   });
 
   // Screen-share picker handshake. Both are `on` (fire-and-forget) rather than
-  // `handle` because they flow renderer→main only. The sender check keeps any
-  // other webContents — the titlebar, a stray popup — from answering a pick or
-  // claiming a picker exists.
+  // `handle` because they flow renderer→main only. Each tab answers for its own
+  // picker; any other webContents (the title bar, a stray popup) for none.
   ipcMain.on('weldsuite:source-picker-ready', (event, ready: unknown) => {
-    if (event.sender !== appWebContents()) return;
-    rendererPickerReady = ready === true;
+    const tab = tabOf(event);
+    if (tab) tab.picker.ready = ready === true;
   });
 
   ipcMain.on('weldsuite:source-picker-result', (event, payload: { requestId?: unknown; sourceId?: unknown }) => {
-    if (event.sender !== appWebContents()) return;
+    const pending = tabOf(event)?.picker.pending;
     const requestId = payload?.requestId;
-    if (typeof requestId !== 'number') return;
-    const resolve = pendingSourcePicks.get(requestId);
+    if (!pending || typeof requestId !== 'number') return;
+    const resolve = pending.get(requestId);
     // Already resolved by the timeout, or a duplicate reply — ignore.
     if (!resolve) return;
-    pendingSourcePicks.delete(requestId);
+    pending.delete(requestId);
     resolve(typeof payload.sourceId === 'string' ? payload.sourceId : null);
   });
 
@@ -673,7 +659,7 @@ function registerIpc() {
     return true;
   });
 
-  ipcMain.handle('weldsuite:show-notification', (_event, opts: {
+  ipcMain.handle('weldsuite:show-notification', (event, opts: {
     title: string;
     body?: string;
     silent?: boolean;
@@ -681,26 +667,21 @@ function registerIpc() {
   }) => {
     if (!Notification.isSupported()) return false;
     if (!getSettings().notificationsEnabled) return false;
+    const from = tabOf(event);
     const n = new Notification({
       title: opts.title,
       body: opts.body ?? '',
       silent: opts.silent ?? false,
     });
     n.on('click', () => {
-      focusMainWindow();
-      const wc = appWebContents();
-      if (wc) {
-        wc.send('weldsuite:notification-click', {
-          actionUrl: typeof opts.actionUrl === 'string' ? opts.actionUrl : undefined,
-        });
-      }
+      openNotification(typeof opts.actionUrl === 'string' ? opts.actionUrl : undefined, from);
     });
     n.show();
     return true;
   });
 
-  ipcMain.handle('weldsuite:flash-frame', (_event, flag: boolean) => {
-    mainWindow?.flashFrame(flag);
+  ipcMain.handle('weldsuite:flash-frame', (event, flag: boolean) => {
+    (tabOf(event)?.window ?? currentWindow())?.browserWindow.flashFrame(flag);
   });
 
   ipcMain.handle('weldsuite:open-external', (_event, url: string) => {
@@ -723,7 +704,8 @@ function registerIpc() {
   // side opens a one-shot loopback listener and the system browser, and
   // hands back the callback URL once its `state` matches. No token passes here.
   ipcMain.handle('weldsuite:oidc-sign-in:start', async (event) => {
-    if (!fromAppPage(event)) throw new Error('weldsuite:oidc-sign-in answers the WeldSuite app only');
+    const tab = appTabOf(event);
+    if (!tab) throw new Error('weldsuite:oidc-sign-in answers the WeldSuite app only');
     cancelBrowserSignIn();
     // The browser is only ever sent to this issuer, whatever the page asks.
     const issuer = await readIssuerOrigin();
@@ -731,13 +713,15 @@ function registerIpc() {
     const flow = await LoopbackSignIn.open();
     browserSignIn = flow;
     browserSignInIssuer = issuer;
+    browserSignInTab = tab;
     return { id: flow.id, redirectUri: flow.redirectUri };
   });
 
   ipcMain.handle(
     'weldsuite:oidc-sign-in:authorize',
     async (event, opts: { id?: unknown; url?: unknown; page?: unknown } = {}): Promise<LoopbackOutcome> => {
-      if (!fromAppPage(event)) return { status: 'failed', reason: 'invalid_request' };
+      const tab = appTabOf(event);
+      if (!tab) return { status: 'failed', reason: 'invalid_request' };
       const flow = browserSignIn;
       const issuer = browserSignInIssuer;
       if (!flow || !issuer || opts?.id !== flow.id || flow.expecting) return { status: 'failed', reason: 'unknown_sign_in' };
@@ -769,46 +753,45 @@ function registerIpc() {
         flow.fail('browser');
       }
       const result = await outcome;
-      if (browserSignIn === flow) browserSignIn = null;
-      if (result.status === 'callback') focusMainWindow();
+      if (browserSignIn === flow) {
+        browserSignIn = null;
+        browserSignInTab = null;
+      }
+      if (result.status === 'callback') tab.window.focus();
       return result;
     },
   );
 
   ipcMain.handle('weldsuite:oidc-sign-in:cancel', (event, id: unknown) => {
-    if (!fromAppPage(event)) return false;
+    if (!appTabOf(event)) return false;
     if (browserSignIn && browserSignIn.id === id) cancelBrowserSignIn();
     return true;
   });
 
-  ipcMain.handle('weldsuite:reload-app', () => {
-    loadAppUrl();
+  ipcMain.handle('weldsuite:reload-app', (event) => {
+    const contents = tabOf(event)?.view?.webContents;
+    if (!contents) return false;
+    // From the can't-reach page: back to the page the tab was on.
+    if (isOfflinePage(contents.getURL())) tabOf(event)?.window.reload(tabOf(event));
+    else contents.loadURL(`${appUrl()}/`).catch(() => undefined);
     return true;
   });
 
-  ipcMain.handle('weldsuite:nav-back', () => {
-    const history = appView?.webContents.navigationHistory;
-    if (!history?.canGoBack()) return false;
-    history.goBack();
-    return true;
+  // What a page left of the keyboard: reload, zoom, back and forward (preload).
+  ipcMain.on('weldsuite:page-command', (event, command: unknown) => {
+    const tab = tabOf(event);
+    if (tab && tab.window.activeTab === tab && PAGE_COMMANDS.has(command as ShellCommand)) {
+      runCommand(command as ShellCommand, tab.window);
+    }
   });
 
-  ipcMain.handle('weldsuite:nav-forward', () => {
-    const history = appView?.webContents.navigationHistory;
-    if (!history?.canGoForward()) return false;
-    history.goForward();
-    return true;
-  });
-
-  ipcMain.handle('weldsuite:nav-reload', () => {
-    reloadAppView();
-    return true;
-  });
+  registerTabIpc();
+  registerTitlebarIpc();
 
   // "Change server…" from the app (Settings → Desktop) or the can't-reach
   // page. It only opens the shell's own window, where the person chooses.
   ipcMain.handle('weldsuite:open-server-settings', (event) => {
-    if (!fromAppView(event)) return false;
+    if (!tabOf(event)) return false;
     openServerWindow();
     return true;
   });
@@ -868,22 +851,127 @@ function registerIpc() {
     return true;
   });
 
-  ipcMain.handle('weldsuite:nav-state', () => readNavState());
+  // A page reports its colours whenever its theme changes.
+  ipcMain.on('weldsuite:page-theme', (event, payload: unknown) => {
+    const tab = tabOf(event);
+    const theme = readPageTheme(payload);
+    // Tabs in the background catch up with the one someone is looking at.
+    if (!theme || tab?.window.activeTab !== tab || !tab) return;
+    if (sameTheme(currentTheme(), theme)) return;
+    chromeTheme = theme;
+    for (const window of windows) window.applyTheme(theme);
+  });
+}
 
-  // The app view reports its page background whenever the theme changes; the
-  // titlebar asks for the current one when it loads.
-  ipcMain.on('weldsuite:page-theme', (event, payload: { background?: unknown; dark?: unknown; border?: unknown }) => {
-    if (event.sender !== appWebContents()) return;
-    const background = payload?.background;
-    if (typeof background !== 'string' || !HEX_COLOR.test(background)) return;
-    const border = typeof payload.border === 'string' && HEX_COLOR.test(payload.border) ? payload.border.toLowerCase() : null;
-    const theme: ChromeTheme = { background: background.toLowerCase(), dark: payload.dark === true, border };
-    const current = currentChromeTheme();
-    if (current.background === theme.background && current.dark === theme.dark && current.border === theme.border) return;
-    applyChromeTheme(theme);
+/**
+ * The tabs side of the bridge (`weldsuiteDesktop.tabs`): what a page tells
+ * the shell about itself, and the tabs it opens. Only the app's own pages are
+ * answered.
+ */
+function registerTabIpc() {
+  ipcMain.on('weldsuite:tabs:update', (event, info: unknown) => {
+    const tab = appTabOf(event);
+    if (!tab || typeof info !== 'object' || info === null) return;
+    const { app: appCode, icon, railWidth, unreadApps, newTabUrl: newTab } = info as Record<string, unknown>;
+    const app = readAppCode(appCode);
+    // No icon yet (it's still being drawn): the one the tab has stays, unless it's another app's.
+    if (icon !== undefined || app !== tab.app) tab.icon = readIcon(icon);
+    tab.app = app;
+    tab.page = { railWidth: typeof railWidth === 'number' && railWidth >= 0 && railWidth <= 400 ? railWidth : 0 };
+    if (typeof newTab === 'string' && isAppPage(newTab, appUrl())) newTabUrl = newTab;
+    // One page knows what's unread everywhere, so it speaks for the tabs that aren't loaded too.
+    if (Array.isArray(unreadApps)) {
+      const unread = new Set(unreadApps.map(readAppCode));
+      for (const other of allTabs()) other.badge = other.app !== null && unread.has(other.app);
+    }
+    for (const window of windows) window.refresh();
+    saveTabsSoon();
   });
 
-  ipcMain.handle('weldsuite:chrome-theme', () => currentChromeTheme());
+  ipcMain.handle('weldsuite:tabs:state', (event) => ({ pinned: appTabOf(event)?.pinned ?? false }));
+
+  ipcMain.handle('weldsuite:tabs:open', (event, url: unknown, opts: unknown) => {
+    const tab = appTabOf(event);
+    if (!tab || typeof url !== 'string' || !isAppPage(url, appUrl())) return false;
+    const background = (opts as { background?: unknown } | null)?.background === true;
+    tab.window.open({ url }, { beside: true, background });
+    return true;
+  });
+
+  ipcMain.handle('weldsuite:tabs:recently-closed', (event) =>
+    appTabOf(event) ? closedTabs.list().slice(0, 8).map(({ title, icon, url }) => ({ title, icon, url })) : [],
+  );
+
+  // From the "new tab" page, so the reopened tab takes its place.
+  ipcMain.handle('weldsuite:tabs:reopen', (event, index: unknown) => {
+    const tab = appTabOf(event);
+    if (!tab || typeof index !== 'number' || !closedTabs.list()[index]) return false;
+    tab.window.reopenClosed(index);
+    void tab.window.close(tab.id);
+    return true;
+  });
+
+  // The first time someone is signed in: Mail and Chat, pinned. Once per profile.
+  ipcMain.handle('weldsuite:tabs:pin-defaults', (event, wanted: unknown) => {
+    const tab = appTabOf(event);
+    if (!tab || defaultsPinned || !Array.isArray(wanted)) return false;
+    defaultsPinned = true;
+    for (const value of wanted.slice(0, 4)) {
+      const saved = readSavedTab(value, appUrl());
+      if (saved && !allTabs().some((other) => other.pinned && other.app === saved.app)) {
+        tab.window.restore({ ...saved, pinned: true });
+      }
+    }
+    saveTabsSoon();
+    return true;
+  });
+}
+
+/** What the title bar's page (renderer/titlebar) asks for. Main answers a window's own title bar only. */
+function registerTitlebarIpc() {
+  ipcMain.handle('weldsuite:titlebar:state', (event) => titlebarOf(event)?.state() ?? null);
+
+  const on = (channel: string, act: (window: ShellWindow, ...args: number[]) => void) => {
+    ipcMain.on(`weldsuite:titlebar:${channel}`, (event, ...args: unknown[]) => {
+      const window = titlebarOf(event);
+      if (window && args.every((arg): arg is number => typeof arg === 'number' && Number.isInteger(arg))) act(window, ...args);
+    });
+  };
+  on('activate', (window, id = -1) => window.activate(id));
+  on('close', (window, id = -1) => void window.close(id));
+  on('new-tab', (window) => window.openNewTab());
+  on('move', (window, id = -1, index = 0) => window.move(id, index));
+  on('detach', (window, id = -1) => window.detach(id));
+  on('tab-menu', (window, id = -1) => window.showTabMenu(id));
+  on('tab-list', (window, x = 0, y = 0) => window.showTabList({ x, y }));
+  on('back', (window) => window.goBack());
+  on('forward', (window) => window.goForward());
+  on('reload', (window) => window.reload());
+  on('home', (window) => window.goHome());
+}
+
+/**
+ * A notification was clicked: go to its link in the tab that is already in
+ * that app, else in a new one, so it never takes over the page someone is
+ * working in. Without a link, show the tab it came from.
+ */
+function openNotification(actionUrl: string | undefined, from: Tab | null) {
+  const origin = from && allTabs().includes(from) ? from : null;
+  const target = actionUrl ? tabForLink(actionUrl, allTabs(), appUrl()) : origin;
+  if (target) {
+    // Not loaded yet: the page can't hear about the link, so it opens there.
+    const loaded = target.view !== null;
+    if (!loaded && actionUrl) target.url = new URL(actionUrl, appUrl()).toString();
+    target.window.activate(target.id);
+    target.window.focus();
+    if (loaded && actionUrl) target.view?.webContents.send('weldsuite:notification-click', { actionUrl });
+    return;
+  }
+  const window = currentWindow();
+  if (!window) return;
+  window.focus();
+  if (!actionUrl?.startsWith('/') || actionUrl.startsWith('//')) return;
+  window.open({ url: new URL(actionUrl, appUrl()).toString() });
 }
 
 /**
@@ -904,7 +992,7 @@ function registerIpc() {
  * after the SDK swallows the rejection).
  */
 function registerDisplayMediaHandler() {
-  session.defaultSession.setDisplayMediaRequestHandler(async (_request, callback) => {
+  session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
     let sources: Electron.DesktopCapturerSource[];
     try {
       sources = await desktopCapturer.getSources({
@@ -924,7 +1012,7 @@ function registerDisplayMediaHandler() {
       return;
     }
 
-    const chosenId = await requestSourceFromRenderer(sources.map(serializeSource));
+    const chosenId = await requestSourceFromRenderer(request.frame, sources.map(serializeSource));
     if (!chosenId) {
       callback({});
       return;
@@ -962,42 +1050,45 @@ interface SerializedDesktopSource {
 }
 
 /**
- * Ask the app to show its source picker. Resolves to the chosen source id, or
- * null if the user cancelled, the request timed out, or no picker is mounted.
+ * Ask the tab that wants to share to show its source picker. Resolves to the
+ * chosen source id, or null if the user cancelled, the request timed out, or
+ * no picker is mounted.
  */
-function requestSourceFromRenderer(sources: SerializedDesktopSource[]): Promise<string | null> {
-  const wc = appWebContents();
-  if (!wc || !rendererPickerReady) {
+function requestSourceFromRenderer(frame: Electron.WebFrameMain | null, sources: SerializedDesktopSource[]): Promise<string | null> {
+  const contents = frame ? webContents.fromFrame(frame) : undefined;
+  const tab = allTabs().find((candidate) => candidate.view && candidate.view.webContents === contents);
+  if (!contents || !tab?.picker.ready) {
     console.warn('[weldsuite-desktop] app has no screen-share picker mounted — denying screen share');
     return Promise.resolve(null);
   }
 
+  const { pending } = tab.picker;
   const requestId = ++pickerRequestSeq;
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
-      pendingSourcePicks.delete(requestId);
+      pending.delete(requestId);
       console.warn(`[weldsuite-desktop] source pick #${requestId} timed out — denying screen share`);
       resolve(null);
     }, SOURCE_PICKER_TIMEOUT_MS);
 
-    pendingSourcePicks.set(requestId, (sourceId) => {
+    pending.set(requestId, (sourceId) => {
       clearTimeout(timer);
       resolve(sourceId);
     });
 
-    wc.send('weldsuite:select-desktop-source', { requestId, sources });
+    contents.send('weldsuite:select-desktop-source', { requestId, sources });
   });
 }
 
 /**
- * Drop picker state. Called when the app document is replaced or the window
- * goes away — the picker that would have answered no longer exists, so every
+ * Drop a tab's picker state. Called when its document is replaced or the tab
+ * closes: the picker that would have answered no longer exists, so every
  * in-flight request has to fail closed instead of waiting out its timeout.
  */
-function resetSourcePicker() {
-  rendererPickerReady = false;
-  const pending = [...pendingSourcePicks.values()];
-  pendingSourcePicks.clear();
+function resetSourcePicker({ picker }: Tab) {
+  picker.ready = false;
+  const pending = [...picker.pending.values()];
+  picker.pending.clear();
   for (const resolve of pending) resolve(null);
 }
 
@@ -1036,7 +1127,7 @@ void app.whenReady().then(async () => {
 
   registerIpc();
   registerDisplayMediaHandler();
-  createMainWindow();
+  openSavedWindows(!getSettings().startMinimized);
   createTray();
 
   if (process.env.NODE_ENV !== 'development' && !STORE_BUILD) {
@@ -1044,12 +1135,14 @@ void app.whenReady().then(async () => {
   }
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
+    if (windows.size === 0) openSavedWindows(true);
     else focusMainWindow();
   });
 });
 
 app.on('before-quit', () => {
+  // The windows are still as they were; from here on they only close.
+  if (!isQuitting || saveTimer) saveTabsNow();
   isQuitting = true;
 });
 

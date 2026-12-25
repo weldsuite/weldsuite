@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const { push, signOut, setTheme, openPanel } = vi.hoisted(() => ({
@@ -193,7 +193,7 @@ vi.mock('@/app/weldcrm/people/components/quick-add-person-dialog', () => ({
 }));
 
 import { setRuntimeConfig } from '@/lib/runtime-config';
-import { CommandPalette, CommandPaletteTrigger, setCommandPaletteOpen } from './command-palette';
+import { CommandPalette, CommandPaletteTrigger, openCommandPalette, setCommandPaletteOpen } from './command-palette';
 
 function openWithShortcut() {
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
@@ -349,6 +349,16 @@ describe('CommandPalette', () => {
       await user.click(screen.getByText('receipt.pdf'));
       expect(push).toHaveBeenCalledWith('/weldbooks/documents?document=doc_1');
     });
+  });
+
+  it('starts with what was typed to open it, once', async () => {
+    render(<CommandPalette />);
+    act(() => openCommandPalette('peo'));
+    expect(await screen.findByRole('combobox')).toHaveValue('peo');
+
+    act(() => setCommandPaletteOpen(false));
+    act(() => openCommandPalette());
+    expect(await screen.findByRole('combobox')).toHaveValue('');
   });
 
   it('toggles the theme from the actions group', async () => {

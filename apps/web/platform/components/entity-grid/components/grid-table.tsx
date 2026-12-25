@@ -1,6 +1,7 @@
 ﻿
 import React, { useRef, useState, useEffect } from 'react';
 import { Loader2, Plus } from 'lucide-react';
+import { gridRowHeight } from '../utils/row-height';
 import { useGridContext } from '../context';
 import { CellSelectionProvider } from '../cell-selection-context';
 import { GridHeader } from './grid-header';
@@ -122,7 +123,7 @@ export function GridTable({ onLoadMore, hasMore, isFetchingMore, listName, activ
   }, [onLoadMore, hasMore, isFetchingMore, filteredEntities.length]);
 
   const isSpreadsheet = config.fillViewport;
-  const ROW_HEIGHT = isSpreadsheet ? 21 : 40;
+  const ROW_HEIGHT = isSpreadsheet ? 21 : gridRowHeight();
   const HEADER_HEIGHT = isSpreadsheet ? 21 : 40;
 
   // Calculate filler rows to fill the viewport

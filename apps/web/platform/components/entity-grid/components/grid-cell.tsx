@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { preventShiftClickTextSelection, releaseMouseFocus } from '@/lib/range-selection';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { MemberSelect } from '@/components/team/member-select';
+import { gridRowHeight } from '../utils/row-height';
 import { useGridRowContext } from '../context';
 import { useIsCellEditing, setEditingCellValue } from '../editing-store';
 import { GridColumnDef, EditorProps, OpenPopover } from '../types';
@@ -100,7 +101,7 @@ const CellWrapper: React.FC<{
 }> = ({ children, onClick, isFirstColumn, compact, isEditing, label, hasControls, bleedRight, flush }) => {
   const padding = cellPadding(isFirstColumn, compact);
   const style: React.CSSProperties = {
-    height: compact ? '21px' : '40px',
+    height: compact ? '21px' : `${gridRowHeight()}px`,
     width: '100%',
     display: 'flex',
     alignItems: 'center',

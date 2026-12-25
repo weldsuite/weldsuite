@@ -7,6 +7,10 @@
 
 
 @custom-variant dark (&:is(.dark *));
+/* The desktop app's window (lib/desktop-chrome.ts). */
+@custom-variant desktop (&:is([data-desktop] *));
+@custom-variant desktop-windows (&:is([data-desktop='windows'] *));
+@custom-variant desktop-mac (&:is([data-desktop='mac'] *));
 
 :root {
   --background: oklch(1 0 0);
@@ -42,6 +46,31 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  /* The shell's surfaces (platform-shell.tsx). The chrome is the far-left
+     rail, and the desktop app's title bar, which reads it from here. */
+  --shell-chrome: color-mix(in oklch, var(--background) 96%, var(--foreground));
+  --shell-panel: var(--background);
+  --shell-sidebar: var(--shell-panel);
+}
+
+/* Inside the desktop app: the system's font at its usual size for interface
+   text (13px at the default 14px root) and a lower page header. */
+:root[data-desktop] {
+  --text-sm: 0.92857rem;
+  --text-sm--line-height: calc(1.25 / 0.92857);
+  --app-header-height: 48px;
+}
+
+:root[data-desktop='mac'] {
+  --shell-sidebar: var(--shell-chrome);
+}
+
+/* The Mac's tinted sidebar: the hovered and selected items and the dashed
+   buttons have to stand out from it, not from the page's background. */
+:root[data-desktop='mac'] [data-slot='sidebar-inner'] {
+  --accent: color-mix(in oklch, var(--shell-chrome) 97%, var(--foreground));
+  --sidebar-accent: color-mix(in oklch, var(--shell-chrome) 94%, var(--foreground));
+  --border: color-mix(in oklch, var(--shell-chrome) 92%, var(--foreground));
 }
 
 .dark {
@@ -60,6 +89,7 @@
      red-500   #ff5b59  destructive
      green-500 #0fc27b  success
      yellow-500 #f5b900 warning */
+  --shell-chrome: #282828;
   --background: #1c1d1f;
   --foreground: #ffffff;
   --card: #232529;
@@ -456,6 +486,12 @@
   body {
     @apply bg-background text-foreground;
     font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+  [data-desktop='windows'] body {
+    font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  }
+  [data-desktop='mac'] body {
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   }
   button:not([disabled]),
   [role="button"]:not([disabled]) {

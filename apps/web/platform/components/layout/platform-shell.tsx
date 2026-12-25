@@ -34,6 +34,20 @@ function SkipToContentLink() {
   );
 }
 
+/**
+ * Desktop app on Windows: the rounded corner where the title bar's line turns
+ * into the panel's left border (8px, like the tabs). Drawn over the panel,
+ * since the module sidebar is `fixed` and no ancestor could clip it.
+ */
+function DesktopPanelCorner() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed -top-px left-15 z-50 hidden size-[8px] desktop-windows:md:block bg-[radial-gradient(circle_at_100%_100%,transparent_7px,var(--border)_7.5px,var(--shell-chrome)_8.25px)]"
+    />
+  );
+}
+
 interface PlatformShellProps {
   children: React.ReactNode;
   /** Render inside a fixed-size frame (help doc screenshots) instead of full viewport. */
@@ -75,7 +89,8 @@ export function PlatformShell({ children, embedded }: Readonly<PlatformShellProp
       {/* Shell: the whole viewport is a soft gray "chrome" backdrop that the
           transparent far-left rail shows; the module sidebar and the page
           content sit flush against it and each other, separated only by
-          border lines. The two color-mix tones derive from the
+          border lines. The tones (`--shell-chrome`, `--shell-panel`, in
+          globals.css) derive from the
           theme tokens so this tracks light/dark automatically. The panel tone
           is the plain theme background (header, module sidebar, page content
           and object panels share the original surface colour — white in light
@@ -86,12 +101,10 @@ export function PlatformShell({ children, embedded }: Readonly<PlatformShellProp
         className={cn(
           embedded ? 'relative h-full' : 'relative h-screen',
           'overflow-hidden bg-[var(--shell-chrome)]',
-          '[--shell-panel:var(--background)]',
-          '[--shell-chrome:color-mix(in_oklch,var(--background)_96%,var(--foreground))]',
-          'dark:[--shell-chrome:#282828]',
         )}
       >
         <SkipToContentLink />
+        {!embedded && <DesktopPanelCorner />}
         {/* Global AppSidebar on the far left - fixed, hidden on mobile */}
         <div
           className={

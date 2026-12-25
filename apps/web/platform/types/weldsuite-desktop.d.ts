@@ -51,6 +51,48 @@ export interface OidcSignInApi {
   cancel(id: string): Promise<boolean>;
 }
 
+/** What a page tells the shell about itself, for its tab and the title bar. */
+export interface DesktopTabInfo {
+  /** The app the page belongs to (`weldcrm`); null on a page of no app. */
+  app: string | null;
+  /** The app's icon as a PNG data URL, about 32 px. Left out while it isn't known yet. */
+  icon?: string | null;
+  /** Width of the app rail at the left in CSS pixels; 0 when the page has none. */
+  railWidth: number;
+  /** Apps with something unread: their tabs get a dot. */
+  unreadApps: string[];
+  /** The page a new tab opens. */
+  newTabUrl: string;
+}
+
+export interface DesktopClosedTab {
+  title: string;
+  icon: string | null;
+  url: string;
+}
+
+/**
+ * The tabs in the title bar (0.6.0 and later). Each tab is a document of its
+ * own; a page calls `update` once it's up and whenever any of it changes.
+ * Until it does, the title bar shows back, forward and reload itself.
+ */
+export interface DesktopTabsApi {
+  update(info: DesktopTabInfo): void;
+  /** Open one of the platform's own pages in a new tab. */
+  open(url: string, opts?: { background?: boolean }): Promise<boolean>;
+  /** This page's own tab. */
+  getState(): Promise<{ pinned: boolean }>;
+  onState(listener: (state: { pinned: boolean }) => void): () => void;
+  /** Most recent first. */
+  recentlyClosed(): Promise<DesktopClosedTab[]>;
+  /** Reopen one of `recentlyClosed()` by its place in the list, in place of this tab. */
+  reopenClosed(index: number): Promise<boolean>;
+  /** The pinned tabs a new install starts with; the shell takes them once. */
+  pinDefaults(tabs: Array<{ url: string; title: string; icon: string | null; app: string }>): Promise<boolean>;
+  /** The shell asks the page to go to a path in the app ("Home"). */
+  onNavigate(listener: (path: string) => void): () => void;
+}
+
 /**
  * The bridge the desktop shell's preload exposes. The platform is served live
  * to every installed shell, including ones that predate newer methods, so any
@@ -87,6 +129,8 @@ export interface WeldsuiteDesktopApi {
   openServerSettings?(): Promise<boolean>;
   relaunch(): Promise<boolean>;
   settings: SettingsApi;
+  /** Not in shells older than 0.6.0; feature-detect (`desktopChrome` in `lib/desktop-chrome.ts`). */
+  tabs?: DesktopTabsApi;
   onDeepLink(listener: (url: string) => void): () => void;
   /** Not in shells older than 0.2.0; feature-detect. */
   onNotificationClick?(listener: (payload: { actionUrl?: string }) => void): () => void;

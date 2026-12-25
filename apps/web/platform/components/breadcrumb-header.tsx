@@ -2,6 +2,7 @@
 import { useEffect, useState, Fragment } from 'react';
 import { usePageTitle } from '@/hooks/use-page-title';
 import { Link } from '@/lib/router';
+import { DesktopHistoryButtons } from '@/components/desktop/desktop-history-buttons';
 import { SidebarTrigger } from '@weldsuite/ui/components/sidebar';
 import { Button } from '@weldsuite/ui/components/button';
 import { Bell } from 'lucide-react';
@@ -225,9 +226,10 @@ export function BreadcrumbHeader({
   }, [calendarOpen, setShowCalendar]);
 
   return (
-    <header data-slot="breadcrumb-header" className="@container hidden md:flex h-[60px] shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 bg-[var(--shell-panel)] border-b border-border relative">
+    <header data-slot="breadcrumb-header" className="@container hidden md:flex h-[var(--app-header-height,60px)] shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 bg-[var(--shell-panel)] border-b border-border relative">
         <div className="flex items-center gap-2 px-4 w-full relative z-10">
           <SidebarTrigger className="-ml-1 hidden md:flex" />
+          <DesktopHistoryButtons />
           <div className="ml-px mr-[8px] h-[19px] w-px bg-gray-200/70 dark:bg-secondary/70 hidden md:block shrink-0" />
           {/* Breadcrumb trail. With the search shown: capped on a wide header so it
               doesn't run into the centered search bar (448px wide), and on a

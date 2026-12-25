@@ -1,5 +1,6 @@
 import { log, flush, sendToLogtail } from '@/lib/logger';
 import { isStaleChunkError, keepRouterFromReloading, reloadForStaleChunk } from '@/lib/chunk-reload';
+import { applyDesktopChrome } from '@/lib/desktop-chrome';
 import { startApp } from './boot/runtime';
 import '@/lib/zod-config';
 
@@ -69,6 +70,9 @@ document.addEventListener('visibilitychange', () => {
     flush().catch(() => {});
   }
 });
+
+// In the desktop app: its look, before anything is drawn.
+applyDesktopChrome();
 
 // Boot: read /config.json, pick the identity provider, then render the app.
 void startApp();

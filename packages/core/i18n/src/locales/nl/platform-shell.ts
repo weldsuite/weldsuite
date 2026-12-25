@@ -3,6 +3,29 @@
  */
 export const platformShell = {
   agentButton: 'Agent',
+  desktop: {
+    back: 'Terug',
+    forward: 'Vooruit',
+    newTab: 'Nieuw tabblad',
+    openApp: 'Een app openen',
+    recentlyClosed: 'Onlangs gesloten',
+    reopen: '{title} heropenen',
+    status: {
+      items: {
+        one: '{count} item',
+        other: '{count} items',
+      },
+      people: {
+        one: '{count} persoon',
+        other: '{count} personen',
+      },
+      companies: {
+        one: '{count} bedrijf',
+        other: '{count} bedrijven',
+      },
+      withSelection: '{total}, {selected} geselecteerd',
+    },
+  },
   /** De licentie van de installatie (ADR OPS-028): de meldingen in de hele app en de alleen-lezen-foutmelding. */
   installLicence: {
     noticesLabel: 'Meldingen',

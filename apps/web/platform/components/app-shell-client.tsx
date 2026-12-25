@@ -43,6 +43,7 @@ import { WeldChatCallProvider } from '@/contexts/weldchat-call-context';
 import { WeldMeetCallProvider } from '@/contexts/weldmeet-call-context';
 import { EntitySheetHost } from '@/components/entity-sheet';
 import { DesktopNotificationBridge } from '@/components/desktop/desktop-notification-bridge';
+import { DesktopTabBridge } from '@/components/desktop/desktop-tab-bridge';
 import { isModuleOffered } from '@/lib/edition';
 import {
   clearPendingOrganization,
@@ -291,7 +292,14 @@ export function AppShellClient({ children }: Readonly<AppShellClientProps>) {
  */
 function WorkspaceShell({ pathname, children }: Readonly<AppShellClientProps & { pathname: string }>) {
   if (CHROMELESS_WORKSPACE_PATHS.has(stripWorkspacePrefix(pathname))) return <>{children}</>;
-  if (isFullScreenWorkspacePath(pathname)) return <WorkspaceLockGate>{children}</WorkspaceLockGate>;
+  if (isFullScreenWorkspacePath(pathname)) {
+    return (
+      <WorkspaceLockGate>
+        <DesktopTabBridge rail={false} />
+        {children}
+      </WorkspaceLockGate>
+    );
+  }
 
   return (
     <ComposeProvider>
@@ -319,6 +327,7 @@ function WorkspaceShell({ pathname, children }: Readonly<AppShellClientProps & {
                     <WorkspaceLockGate>
                       <CommandPalette />
                       <DesktopNotificationBridge />
+                      <DesktopTabBridge />
                       {/* Install licence, partner read-only / past-due and Mollie
                           payment-method notices, stacked so they never overlap. */}
                       <AppNoticeStack />

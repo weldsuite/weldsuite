@@ -226,7 +226,7 @@ export function AgentProfilePanel({ agentId, isOpen, onClose, skipAnimation }: R
         'fixed bg-background z-50 flex flex-col',
         'border-l border-border',
         'inset-0',
-        'md:inset-auto md:right-0 md:top-[60px] md:bottom-0',
+        'md:inset-auto md:right-0 md:top-[var(--app-header-height,60px)] md:bottom-0',
         !skipAnimation && 'animate-in slide-in-from-right fade-in-50 duration-300',
       )}
       style={{ width: PANEL_WIDTH }}

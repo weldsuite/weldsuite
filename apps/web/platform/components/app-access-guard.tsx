@@ -27,6 +27,7 @@ const ALWAYS_ALLOWED_PREFIXES = [
   '/onboarding',
   '/agents',
   '/new-chat',
+  '/new-tab',
   '/documents',
   '/apps',
   '/preview',

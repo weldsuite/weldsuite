@@ -280,7 +280,7 @@ export function TaskDetailPanel({
       className={cn(
         "fixed bg-background z-50 flex flex-col border-l border-border overflow-x-hidden",
         "inset-0",
-        "md:inset-auto md:right-0 md:top-[60px] md:bottom-0",
+        "md:inset-auto md:right-0 md:top-[var(--app-header-height,60px)] md:bottom-0",
         "transition-transform duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]",
         isOpen ? "translate-x-0" : "translate-x-full",
         !isOpen && "pointer-events-none",
