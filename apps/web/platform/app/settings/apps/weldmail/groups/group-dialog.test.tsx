@@ -6,6 +6,7 @@ import { en } from '@weldsuite/i18n/locales/en';
 
 const state = vi.hoisted(() => ({
   freeDomain: 'acme.weldmail.eu' as string | undefined,
+  ownDomains: true,
   mailDomains: [] as Array<{ domainName: string; dnsStatus: string; isActive: boolean }>,
   hostDomains: [] as Array<{ status: string; fullDomain: string }>,
   create: vi.fn(),
@@ -14,7 +15,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('@/hooks/queries/use-mail-queries', () => ({
-  useWeldMailDomain: () => ({ data: state.freeDomain ? { data: { domain: state.freeDomain } } : undefined }),
+  useWeldMailDomain: () => ({ data: state.freeDomain ? { data: { domain: state.freeDomain, ownDomains: state.ownDomains } } : undefined }),
   useMailDomains: () => ({ data: { data: state.mailDomains } }),
 }));
 vi.mock('@/hooks/queries/use-host-queries', () => ({
@@ -60,6 +61,7 @@ beforeAll(installPointerPolyfills);
 
 beforeEach(() => {
   state.freeDomain = 'acme.weldmail.eu';
+  state.ownDomains = true;
   state.mailDomains = [
     { domainName: 'acme.nl', dnsStatus: 'verified', isActive: true },
     { domainName: 'pending.nl', dnsStatus: 'pending', isActive: true },
@@ -73,6 +75,20 @@ beforeEach(() => {
 });
 
 describe('WeldMail group dialog', () => {
+  it('offers private people the WeldMail domain only', async () => {
+    state.ownDomains = false;
+    const user = userEvent.setup();
+    openDialog();
+    await user.type(screen.getByLabelText(td.address), 'home');
+    expect(screen.getByText('home@acme.weldmail.eu')).toBeInTheDocument();
+    const picker = screen.queryByRole('combobox', { name: td.domain });
+    if (picker) {
+      await user.click(picker);
+      const domains = await screen.findAllByRole('option');
+      expect(domains.map((o) => o.textContent)).toEqual(['@acme.weldmail.eu']);
+    }
+  });
+
   it('creates a group on a domain the workspace may use, with its members', async () => {
     const user = userEvent.setup();
     const onOpenChange = openDialog();

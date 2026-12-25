@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { ApiError } from '@weldsuite/api-client';
 import {
   hostKeys,
+  useDomainRenewalPrice,
   useRefreshZoneStatus,
   useRenewDomain,
   zoneStatusRefetchInterval,
@@ -13,12 +14,14 @@ import {
 
 const refreshZoneStatusMock = vi.fn();
 const renewMock = vi.fn();
+const renewalPriceMock = vi.fn();
 
 vi.mock('@/lib/api/use-app-api', () => ({
   useAppApi: () => ({
     domains: {
       refreshZoneStatus: (...args: unknown[]) => refreshZoneStatusMock(...args),
       renew: (...args: unknown[]) => renewMock(...args),
+      renewalPrice: (...args: unknown[]) => renewalPriceMock(...args),
     },
   }),
 }));
@@ -178,5 +181,21 @@ describe('useRenewDomain', () => {
       await expect(result.current.mutateAsync('dom_1')).rejects.toThrow('declined');
     });
     expect(invalidateSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('useDomainRenewalPrice', () => {
+  it('asks for the price of the domain in the dialog, and for nothing while it is closed', async () => {
+    const price = { price: 1815, currency: 'EUR', priceIncludesVat: true };
+    renewalPriceMock.mockResolvedValue({ data: price });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result, rerender } = renderHook(({ id }) => useDomainRenewalPrice(id), {
+      wrapper: createWrapper(client),
+      initialProps: { id: null as string | null },
+    });
+    expect(renewalPriceMock).not.toHaveBeenCalled();
+    rerender({ id: 'dom_1' });
+    await waitFor(() => expect(result.current.data).toEqual(price));
+    expect(renewalPriceMock).toHaveBeenCalledExactlyOnceWith('dom_1');
   });
 });

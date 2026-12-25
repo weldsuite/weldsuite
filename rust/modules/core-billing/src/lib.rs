@@ -102,7 +102,8 @@ pub use addons::{InboxBilling, InboxCharge, charge_inbox_added, inbox_billing, i
 pub use buyer::BillingDetails;
 pub use domains::{
     DomainChargeRequest, DomainCheckoutStarted, DomainLineInput, DomainPaymentKind,
-    DomainRenewalCharged, DomainReturn, charge_domain_renewal, domain_checkout, refresh_payment,
+    DomainRenewalCharged, DomainReturn, charge_domain_renewal, consumer_domain_prices,
+    domain_checkout, refresh_payment,
 };
 pub use lines::{Charge, Line, LineKind};
 pub use moved::MovedAccount;

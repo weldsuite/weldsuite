@@ -455,7 +455,7 @@ pub async fn checkout(
         .await;
     }
 
-    let vat = buyer::vat_for(Some(&http), &state.settings.seller_country, &details).await;
+    let vat = buyer::vat_for(Some(&http), &state.settings.seller, &details).await;
     let language = details.language();
     let charge = Charge::new(
         CURRENCY,
@@ -600,7 +600,7 @@ pub(crate) async fn change(
         .is_some_and(|p| p.terms().price_includes_vat);
     let mut old_total = current_unit * current_seats;
     if vat_was_in_price != includes_vat {
-        let vat = buyer::vat_for(Some(http), &state.settings.seller_country, details).await;
+        let vat = buyer::vat_for(Some(http), &state.settings.seller, details).await;
         old_total = if includes_vat {
             old_total + vat_of(old_total, vat.rate_bps)
         } else {
@@ -667,7 +667,7 @@ pub(crate) async fn change(
         });
     }
 
-    let vat = buyer::vat_for(Some(http), &state.settings.seller_country, details).await;
+    let vat = buyer::vat_for(Some(http), &state.settings.seller, details).await;
     let description = if plan.terms().flat_price {
         weldsuite_i18n::tf(
             language.locale(),
@@ -1067,6 +1067,7 @@ pub(crate) fn empty_charge(country: &str) -> Charge {
             treatment: Treatment::OutsideEu,
             rate_bps: 0,
             country: country.to_owned(),
+            rate_country: None,
         },
     )
 }

@@ -601,7 +601,7 @@ async fn vat(
             let workspace = workspace_of(&state, &caller).await?;
             let details = buyer::load(&caller.db, &workspace.name).await?;
             let http = caller.http(&state);
-            let seller = &state.settings.seller_country;
+            let seller = &state.settings.seller;
             let preview = if let Some(question) = question {
                 // The form's country and number, before they are saved.
                 let check = buyer::check_vat_number(

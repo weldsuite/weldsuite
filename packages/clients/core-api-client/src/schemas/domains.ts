@@ -143,6 +143,12 @@ export const checkoutInput = z
     years: z.coerce.number<number>().int().min(1).max(1).optional().default(1),
     /** Optional Stripe price override; price is resolved server-side from the pricing table by default. */
     stripePriceId: z.string().nullish(),
+    /**
+     * The total shown to private people, in cents including VAT. When it is no
+     * longer what they would pay, the checkout answers 409 `PRICE_CHANGED`
+     * instead of charging another amount. Ignored for workspaces for work.
+     */
+    expectedTotal: z.number().int().min(1).optional(),
   })
   .refine((value) => Boolean(value.domain?.trim()) || (value.domains && value.domains.length > 0), {
     message: 'Provide at least one domain',
@@ -200,8 +206,12 @@ export interface DomainSearchResult {
   /** 1 = available, 2 = unavailable */
   status: 1 | 2;
   premium: boolean;
-  /** Final price in cents (CF at-cost + markup) */
+  /** Final price in cents (CF at-cost + markup), before VAT unless `priceIncludesVat` */
   price: number | null;
+  /** Set for private people (a Free, Personal, Duo or Family plan): prices include VAT. */
+  priceIncludesVat?: true;
+  /** A year's renewal in cents, including VAT. Only with `priceIncludesVat`. */
+  renewalPrice?: number | null;
   currency: string | null;
   /** Same as domain_name — backwards compat alias */
   domain: string;
@@ -322,6 +332,15 @@ export interface CheckoutResponse {
  * renewal lands once the payment clears. `renewed`: done.
  */
 export type DomainRenewalOutcome = 'renewed' | 'pending' | 'checkout';
+
+/** `GET /domains/:id/renewal-price`: what renewing for a year costs, in cents. */
+export interface DomainRenewalPrice {
+  /** Null for a domain WeldHost doesn't renew. */
+  price: number | null;
+  currency: string;
+  /** True for private people, false for workspaces for work (before VAT). */
+  priceIncludesVat: boolean;
+}
 
 export type RenewDomainResponse = Domain & {
   renewal: DomainRenewalOutcome;
