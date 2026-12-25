@@ -45,8 +45,8 @@ const CLEANUP: &str = "
     delete from workspace_members where id like 'wm\\_sl\\_%';
 ";
 
-/// Ann runs the family. Kim has a photo, in an album shared with Sam, and two
-/// Drive files, one of them shared with Sam; and a task's file.
+/// Ann runs the family. Kim has a photo, in an album shared with Sam, and three
+/// Drive files, two of them shared with Sam; and a task's file.
 const SEED: &str = "
     insert into workspace_members (id, user_id, role, permissions, member_type, status) values
         ('wm_sl_ann', 'u_sl_ann', 'OWNER', '[]', 'INTERNAL', 'ACTIVE'),
@@ -60,6 +60,9 @@ const SEED: &str = "
          'u_sl_kim', 'restricted', 'photo', 'f_sl_photo'),
         ('f_sl_diary', 'diary.txt', 'text/plain', 5, 'document',
          'workspaces/org_sl/drive/general/1_a/diary.txt', null,
+         'u_sl_kim', 'restricted', null, null),
+        ('f_sl_doc', 'letter.docx', 'text/plain', 5, 'document',
+         'workspaces/org_sl/documents/drive/1_letter.docx', null,
          'u_sl_kim', 'restricted', null, null),
         ('f_sl_open', 'menu.txt', 'text/plain', 5, 'document',
          'workspaces/org_sl/drive/general/1_a/menu.txt', null,
@@ -77,12 +80,15 @@ const SEED: &str = "
     insert into photo_album_shares (id, album_id, user_id) values
         ('as_sl', 'al_sl', 'u_sl_sam');
     insert into drive_shares (id, file_id, user_id, role, shared_by) values
-        ('ds_sl', 'f_sl_diary', 'u_sl_sam', 'viewer', 'u_sl_kim');
+        ('ds_sl', 'f_sl_diary', 'u_sl_sam', 'viewer', 'u_sl_kim'),
+        ('ds_sl_doc', 'f_sl_doc', 'u_sl_sam', 'viewer', 'u_sl_kim');
 ";
 
 const PHOTO: &str = "photos/general/1_a/beach.jpg";
 const THUMB: &str = "photos/pictures/f_sl_photo/thumb-a.webp";
 const DIARY: &str = "drive/general/1_a/diary.txt";
+/// Made in Drive, not uploaded.
+const DOCUMENT: &str = "documents/drive/1_letter.docx";
 const OPEN: &str = "drive/general/1_a/menu.txt";
 const TASK: &str = "projects/general/1_a/plan.txt";
 /// In the public bucket only: no private link reads it from there.
@@ -193,7 +199,7 @@ async fn saved_links_stop_with_the_access_they_were_saved_under() {
     let ann = app.cookie("u_sl_ann").await;
 
     // Shared with Sam, not with Ann, who runs the family.
-    for path in [PHOTO, THUMB, DIARY] {
+    for path in [PHOTO, THUMB, DIARY, DOCUMENT] {
         assert_eq!(app.open(&kim, path).await, OK, "{path}");
         assert_eq!(app.open(&sam, path).await, OK, "{path}");
         assert_eq!(app.open(&ann, path).await, GONE, "{path}");
@@ -206,7 +212,7 @@ async fn saved_links_stop_with_the_access_they_were_saved_under() {
     }
     assert_eq!(app.open(&kim, MISPLACED).await, GONE);
     let mut links = Vec::new();
-    for path in [PHOTO, THUMB, DIARY] {
+    for path in [PHOTO, THUMB, DIARY, DOCUMENT] {
         let link = app.download_link("u_sl_sam", path).await.expect("a link");
         assert_eq!(app.download(&link).await, OK, "{link}");
         links.push(link);
@@ -216,10 +222,10 @@ async fn saved_links_stop_with_the_access_they_were_saved_under() {
     run(
         &db,
         "delete from photo_album_shares where album_id = 'al_sl';
-         delete from drive_shares where id = 'ds_sl'",
+         delete from drive_shares where shared_by = 'u_sl_kim'",
     )
     .await;
-    for path in [PHOTO, THUMB, DIARY] {
+    for path in [PHOTO, THUMB, DIARY, DOCUMENT] {
         assert_eq!(app.open(&sam, path).await, GONE, "{path}");
         assert_eq!(app.open(&kim, path).await, OK, "{path}");
         assert_eq!(app.download_link("u_sl_sam", path).await, None, "{path}");
@@ -289,7 +295,7 @@ async fn app(db: &PgPool) -> App {
             .ok_or_else(ApiError::internal)
     }));
     let private = Arc::new(MemoryFileStore::default());
-    for path in [PHOTO, THUMB, DIARY, OPEN, TASK, IMAGE] {
+    for path in [PHOTO, THUMB, DIARY, DOCUMENT, OPEN, TASK, IMAGE] {
         private
             .put(
                 &key(path),

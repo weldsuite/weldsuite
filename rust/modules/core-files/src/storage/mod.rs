@@ -1077,11 +1077,12 @@ async fn private_reader(
     })
 }
 
-/// Whether the object's photo or Drive file says who may open it. The other
-/// kinds are a module's own (mail, chat, `WeldBooks`' inbox), which no file
-/// in Drive is made of.
+/// Whether the object's photo or Drive file says who may open it. A document
+/// made in Drive is kept under `documents/`. The other member files are a
+/// module's own (mail, chat, `WeldBooks`' inbox), not Drive's.
 fn checked_by_file(key: &str) -> bool {
-    key_access(key) != KeyAccess::Members || key.split('/').nth(2) == Some("photos")
+    key_access(key) != KeyAccess::Members
+        || matches!(key.split('/').nth(2), Some("photos" | "documents"))
 }
 
 /// Whether `reader`, someone of the key's workspace, may open the object now:
