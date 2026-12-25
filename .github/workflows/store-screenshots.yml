@@ -1,0 +1,57 @@
+# App Store screenshots of the native iOS apps with made-up data
+# (scripts/mobile/store-screenshots). They are attached to the run; adding
+# them to a listing is done in App Store Connect.
+name: Store screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'App, or all'
+        type: choice
+        default: all
+        options: [all, WeldDrive, WeldFlow, WeldAgent, WeldCRM, WeldMeet]
+  push:
+    branches: [claude/project-thread-g9vt6m]
+    paths: [scripts/mobile/store-screenshots/**, .github/workflows/store-screenshots.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    name: ${{ matrix.scheme }}
+    runs-on: xcode-27
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        scheme: ${{ fromJSON((inputs.app || 'all') == 'all' && '["WeldDrive","WeldFlow","WeldAgent","WeldCRM","WeldMeet"]' || format('["{0}"]', inputs.app)) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+        with:
+          working_directory: apps/ios
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Maestro and PyYAML
+        run: |
+          curl -fsSL https://github.com/mobile-dev-inc/Maestro/releases/latest/download/maestro.zip -o "$RUNNER_TEMP/maestro.zip"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install -q pyyaml
+          echo "$RUNNER_TEMP/python/bin" >> "$GITHUB_PATH"
+      - name: Take the screenshots
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: '1'
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '240000'
+        run: bash scripts/mobile/store-screenshots/run.sh ${{ matrix.scheme }} "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.scheme }}-screenshots
+          path: ${{ runner.temp }}/out
+          retention-days: 14

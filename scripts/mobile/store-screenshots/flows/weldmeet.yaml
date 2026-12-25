@@ -1,0 +1,27 @@
+appId: com.weldsuite.weldmeet
+name: weldmeet screenshots
+---
+- runFlow:
+    file: sign-in.yaml
+    env: { APP_ID: com.weldsuite.weldmeet }
+- extendedWaitUntil:
+    visible: "Design review.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 01
+- runFlow:
+    file: open.yaml
+    env: { APP_ID: com.weldsuite.weldmeet, NAME: "02", LINK: "weldmeet://history" }
+- runFlow:
+    file: open.yaml
+    env: { APP_ID: com.weldsuite.weldmeet, NAME: "03", LINK: "weldmeet://meeting/mtg_h1" }
+- runFlow:
+    file: open.yaml
+    env: { APP_ID: com.weldsuite.weldmeet, NAME: "04", LINK: "weldmeet://meeting/mtg_live" }
+- openLink: weldmeet://
+- tapOn:
+    text: "People"
+    optional: true
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: "05"

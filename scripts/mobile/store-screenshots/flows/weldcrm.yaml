@@ -1,0 +1,30 @@
+appId: com.weldsuite.weldcrm
+name: weldcrm screenshots
+---
+- runFlow:
+    file: sign-in.yaml
+    env: { APP_ID: com.weldsuite.weldcrm }
+- extendedWaitUntil:
+    visible: "Call Mila.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 01
+- runFlow:
+    file: open.yaml
+    env: { APP_ID: com.weldsuite.weldcrm, NAME: "02", LINK: "weldcrm://companies" }
+- runFlow:
+    file: open.yaml
+    env: { APP_ID: com.weldsuite.weldcrm, NAME: "03", LINK: "weldcrm://company/cus_harbor" }
+- runFlow:
+    file: open.yaml
+    env: { APP_ID: com.weldsuite.weldcrm, NAME: "04", LINK: "weldcrm://deals" }
+- runFlow:
+    file: open.yaml
+    env: { APP_ID: com.weldsuite.weldcrm, NAME: "05", LINK: "weldcrm://deal/opp_harbor" }
+- runFlow:
+    file: open.yaml
+    env: { APP_ID: com.weldsuite.weldcrm, NAME: "06", LINK: "weldcrm://people" }
+- runFlow:
+    file: open.yaml
+    env: { APP_ID: com.weldsuite.weldcrm, NAME: "07", LINK: "weldcrm://sequences/seq_welcome" }
