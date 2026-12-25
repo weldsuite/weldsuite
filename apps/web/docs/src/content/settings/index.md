@@ -40,14 +40,13 @@ See [Your profile and preferences](/getting-started/your-profile).
 | **Brand kit** | Logos, colours and fonts for your presentations. | [Workspace details and branding](/settings/workspace-details#brand-kit) |
 | **Entities** | WeldBooks' accounting entities and WeldHR's payroll employers. Shown when one of those apps is installed. | [Legal entities](/settings/legal-entities#entities) |
 | **Legal entities** | Your companies, with their registrations and bank accounts. | [Legal entities](/settings/legal-entities) |
+| **API Keys** | Create keys for your own software to use the public API. | [API keys](/settings/api-keys) |
 | **Webhooks** | Send WeldSuite events to your own systems. | [Webhooks](/settings/webhooks) |
 | **Custom Fields** | Add your own fields to companies, people, deals and more. | [Custom fields and object templates](/settings/custom-fields) |
 | **Object Templates** | Choose which fields show when someone creates a company or person. | [Custom fields and object templates](/settings/custom-fields#object-templates) |
 | **Integrations** | Connect other apps such as Shopify, Moneybird and Slack. | [Integrations](/settings/integrations) |
 | **Phone Numbers** | Phone numbers for WeldCall. | [WeldCall](/weldcall) |
 | **Activity Log** | Everything that changed in the workspace, and streaming it to your own log system. | [Activity log](/settings/activity-log) |
-
-**API Keys** for the public API are not available on weldsuite.eu yet.
 
 ---
 
