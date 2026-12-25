@@ -550,7 +550,9 @@ async fn aggregate_all_files(
     let mut out = Vec::new();
     if wants("drive") {
         let drive = js_rows(
-            files::Entity::find().filter(files::Column::DeletedAt.is_null()),
+            files::Entity::find()
+                .filter(files::Column::DeletedAt.is_null())
+                .filter(files_db::not_a_photo()),
             conn,
         )
         .await?;
@@ -856,6 +858,7 @@ async fn drive_stat_rows(db: &DatabaseConnection) -> Result<Vec<Value>, DbErr> {
             Column::CreatedAt,
         ])
         .filter(Column::DeletedAt.is_null())
+        .filter(files_db::not_a_photo())
         .into_model::<DriveStatRow>()
         .all(db)
         .await?

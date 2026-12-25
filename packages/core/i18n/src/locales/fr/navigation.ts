@@ -239,6 +239,12 @@ export const navigation = {
       security: 'Sécurité',
       settings: 'Paramètres',
     },
+    weldphotos: {
+      photos: 'Photos',
+      albums: 'Albums',
+      favorites: 'Favoris',
+      trash: 'Corbeille',
+    },
     weldslides: {
       presentations: 'Présentations',
     },

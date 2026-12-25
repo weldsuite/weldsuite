@@ -48,6 +48,8 @@ export function MobileHeader({ className }: Readonly<MobileHeaderProps>) {
         // overlay's bg-black/50 dims the header the same as the rest of the page.
         'md:hidden fixed top-0 left-0 right-0 flex h-14 items-center gap-3 px-4',
         isOpen ? 'z-40' : 'z-[60]',
+        // A dialog over the whole screen (WeldPhotos' viewer) has a bar of its own there.
+        '[body:has([data-fullscreen-dialog])_&]:hidden',
         isGlass
           ? 'bg-white/10 backdrop-blur-xl border-b border-white/10'
           : 'border-b bg-background',

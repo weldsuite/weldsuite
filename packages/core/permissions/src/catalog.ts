@@ -426,6 +426,20 @@ export const PERMISSION_CATALOG_OBJECTS: ObjectDefinition[] = [
     ],
   },
 
+  // ── Photos (WeldPhotos) ───────────────────────────────────────────────
+  // These open the app. A photo is its owner's alone until they put it in an
+  // album they share; no role opens someone else's photos.
+  {
+    key: 'photos',
+    label: 'Photos (WeldPhotos)',
+    permissions: [
+      { key: 'photos:read', label: 'View photos', description: 'Their own photos and videos, and the albums shared with them.' },
+      { key: 'photos:create', label: 'Add photos' },
+      { key: 'photos:update', label: 'Edit photos and albums', description: 'Change their own photos, and make and share albums.' },
+      { key: 'photos:delete', label: 'Delete photos', description: 'Only their own.' },
+    ],
+  },
+
   // ── E-signatures (WeldSign) ───────────────────────────────────────────
   // Without `sign_envelopes:manage` a person sees the envelopes they sent and
   // the ones they are a recipient of; with it, every envelope in the
@@ -1064,6 +1078,8 @@ const LEGACY_ADMIN_PERMISSIONS: string[] = [
   // WeldSlides — admins also administer every deck's sharing and publications (presentations:manage)
   'presentations:read', 'presentations:create', 'presentations:update', 'presentations:comment',
   'presentations:delete', 'presentations:share', 'presentations:manage',
+  // WeldPhotos — their own photos and what others share; an admin sees no more
+  'photos:read', 'photos:create', 'photos:update', 'photos:delete',
   // WeldSign — admins also see every envelope and edit the settings (sign_envelopes:manage)
   'sign_envelopes:read', 'sign_envelopes:create', 'sign_envelopes:update', 'sign_envelopes:delete',
   'sign_envelopes:send', 'sign_envelopes:void', 'sign_envelopes:manage',
@@ -1227,6 +1243,8 @@ const LEGACY_MEMBER_PERMISSIONS: string[] = [
   // WeldSlides — a deck's WeldDrive sharing decides who edits it; these open the app.
   'presentations:read', 'presentations:create', 'presentations:update', 'presentations:comment',
   'presentations:delete', 'presentations:share',
+  // WeldPhotos — their own photos and the albums shared with them
+  'photos:read', 'photos:create', 'photos:update', 'photos:delete',
   // WeldSign — send and track their own signature requests; shared templates are read-only
   'sign_envelopes:read', 'sign_envelopes:create', 'sign_envelopes:update', 'sign_envelopes:delete',
   'sign_envelopes:send', 'sign_envelopes:void',
@@ -1294,6 +1312,8 @@ const LEGACY_VIEWER_PERMISSIONS: string[] = [
   'boards:read',
   // WeldSlides — read-only
   'presentations:read',
+  // WeldPhotos — read-only: albums shared with them
+  'photos:read',
   // WeldSign — read-only: only requests they are a recipient of, and templates
   'sign_envelopes:read', 'sign_templates:read',
   // WeldForms — read-only, results included

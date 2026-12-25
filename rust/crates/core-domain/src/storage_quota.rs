@@ -91,7 +91,7 @@ pub struct NewUpload<'a> {
 /// What a workspace keeps, in bytes.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct StoredBytes {
-    /// `WeldDrive` files, project files and chat attachments.
+    /// `WeldDrive` files, photos, project files and chat attachments.
     pub files: i64,
     /// Messages and their attachments.
     pub mail: i64,
@@ -195,10 +195,11 @@ async fn before_first_payment(master: &PgPool, workspace_id: &str) -> Result<boo
 /// Everything the workspace keeps, added up from its rows.
 ///
 /// A message counts what the database stores of it (compressed), without the
-/// raw copy `WeldMail` keeps for itself.
+/// raw copy `WeldMail` keeps for itself. A photo counts with its small
+/// pictures.
 #[allow(
     clippy::disallowed_methods,
-    reason = "a sum over the union of four tables, with a lateral over a JSON array"
+    reason = "a sum over the union of five tables, with a lateral over a JSON array"
 )]
 pub async fn stored_kinds(conn: &mut PgConnection) -> Result<StoredKinds, DbErr> {
     let (mail, photos, videos, other): (i64, i64, i64, i64) = sqlx::query_as(
@@ -215,6 +216,9 @@ pub async fn stored_kinds(conn: &mut PgConnection) -> Result<StoredKinds, DbErr>
                    file_size
               from project_files
              where not is_folder
+            union all
+            select false, 'photos:' || file_id, 'image/webp', preview_bytes
+              from photos
             union all
             select true,
                    coalesce(nullif(a.storage_path, ''), 'mail_attachments:' || a.id),

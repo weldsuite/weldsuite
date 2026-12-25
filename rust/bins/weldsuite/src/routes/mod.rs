@@ -139,6 +139,19 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
     } else {
         router
     };
+    let router = if mounts("photos") {
+        let photos = weldsuite_photos::PhotosState {
+            events: state.infra.events.clone(),
+            files: file_stores(state),
+            master: Some(state.workspaces.master().clone()),
+        };
+        router.nest(
+            "/photos",
+            with_file_links(state, weldsuite_photos::router(photos, &state.permissions)),
+        )
+    } else {
+        router
+    };
     let router = if mounts("know") {
         let know = weldsuite_know::KnowState {
             events: state.infra.events.clone(),

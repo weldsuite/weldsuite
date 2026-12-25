@@ -705,6 +705,7 @@ const RESERVED_SLUGS: &[&str] = &[
     "weldmerge",
     "weldpanel",
     "weldpass",
+    "weldphotos",
     "weldreach",
     "weldsheets",
     "weldsign",

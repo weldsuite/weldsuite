@@ -32,7 +32,9 @@ use weldsuite_core_domain::drive_access::{
     file_role, folder_role, is_module_file, load_drive_access_for_user, moved_item_access,
     new_item_access, visible_files, visible_folder_ids,
 };
-use weldsuite_core_domain::files::{capped_file_size, large_file_size, with_exact_size};
+use weldsuite_core_domain::files::{
+    capped_file_size, large_file_size, not_a_photo, with_exact_size,
+};
 use weldsuite_core_domain::folders::check_folder_parent;
 use weldsuite_db::orm;
 use weldsuite_kit::id::generate_id;
@@ -197,6 +199,7 @@ async fn visibility(caller: &Caller, index: &DriveAccessIndex) -> Result<Conditi
     let records = record_files(caller, index, None).await?;
     Ok(Condition::all()
         .add(drive_visibility(index))
+        .add(not_a_photo())
         .add(records.condition()))
 }
 

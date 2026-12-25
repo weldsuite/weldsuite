@@ -1123,10 +1123,14 @@ fn private_object_headers(info: &ObjectInfo, key: &str) -> HeaderMap {
     if let Some(etag) = &info.etag {
         headers.insert(ETAG, header_value(&format!("\"{etag}\"")));
     }
-    headers.insert(
-        CACHE_CONTROL,
-        HeaderValue::from_static("private, max-age=300"),
-    );
+    // A photo's small pictures have a new key when they change, and a timeline
+    // shows hundreds: the browser needn't ask for them again.
+    let cache = if key.contains("/photos/pictures/") {
+        "private, max-age=604800, immutable"
+    } else {
+        "private, max-age=300"
+    };
+    headers.insert(CACHE_CONTROL, HeaderValue::from_static(cache));
     insert_no_script_headers(&mut headers, &content_type);
     headers.insert(ACCEPT_RANGES, HeaderValue::from_static("bytes"));
     let disposition = if is_inline_safe(&content_type) {

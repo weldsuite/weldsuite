@@ -10102,6 +10102,7 @@ dependencies = [
  "weldsuite-panel",
  "weldsuite-pass",
  "weldsuite-permissions",
+ "weldsuite-photos",
  "weldsuite-pipeline",
  "weldsuite-ports",
  "weldsuite-reach",
@@ -12556,6 +12557,31 @@ dependencies = [
  "weldsuite-auth",
  "weldsuite-catalogs",
  "weldsuite-kit",
+]
+
+[[package]]
+name = "weldsuite-photos"
+version = "0.0.0"
+dependencies = [
+ "axum",
+ "http",
+ "http-body-util",
+ "sea-orm",
+ "serde_json",
+ "sqlx",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
+ "weldsuite-auth",
+ "weldsuite-catalogs",
+ "weldsuite-core-domain",
+ "weldsuite-db",
+ "weldsuite-events",
+ "weldsuite-kit",
+ "weldsuite-permissions",
+ "weldsuite-ports",
+ "weldsuite-schema",
 ]
 
 [[package]]

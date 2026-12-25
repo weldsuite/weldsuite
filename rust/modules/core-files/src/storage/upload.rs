@@ -13,11 +13,13 @@ use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 /// Hard cap on one brokered upload (`MAX_UPLOAD_BYTES`).
 pub(crate) const MAX_UPLOAD_BYTES: u64 = 100 * 1024 * 1024;
 
-/// The largest WeldDrive file: only the `drive` folder's uploads in pieces
-/// may pass [`MAX_UPLOAD_BYTES`], as other modules read their files whole.
+/// The largest WeldDrive file, photo or video: only the uploads in pieces of
+/// [`LARGE_FILE_FOLDERS`] may pass [`MAX_UPLOAD_BYTES`], as other modules read
+/// their files whole.
 pub(crate) const MAX_DRIVE_UPLOAD_BYTES: u64 = 10 * 1024 * 1024 * 1024;
 
-const DRIVE_FOLDER: &str = "drive";
+/// WeldDrive's uploads and WeldPhotos'.
+const LARGE_FILE_FOLDERS: [&str; 2] = ["drive", "photos"];
 
 /// How long a piece of a resumable upload is: small enough to arrive on a
 /// slow line within the 60 seconds the ingress waits for a request, and at
@@ -216,10 +218,13 @@ fn refine(
 
 /// `z.number().int().min(0).max(MAX_UPLOAD_BYTES, message)`. In pieces, at
 /// least one byte (a multipart upload has at least one part), and for a Drive
-/// file up to [`MAX_DRIVE_UPLOAD_BYTES`].
+/// file or a photo up to [`MAX_DRIVE_UPLOAD_BYTES`].
 fn file_size(issues: &mut Issues, body: &Map<String, Value>, resumable: bool) -> Option<u64> {
-    let drive = body.get("folder").and_then(Value::as_str) == Some(DRIVE_FOLDER);
-    let max = if resumable && drive {
+    let large = body
+        .get("folder")
+        .and_then(Value::as_str)
+        .is_some_and(|folder| LARGE_FILE_FOLDERS.contains(&folder));
+    let max = if resumable && large {
         MAX_DRIVE_UPLOAD_BYTES
     } else {
         MAX_UPLOAD_BYTES

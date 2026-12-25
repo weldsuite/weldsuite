@@ -44,6 +44,7 @@ import { Route as WeldmeetRouteRouteImport } from './routes/weldmeet/route'
 import { Route as WeldmergeRouteRouteImport } from './routes/weldmerge/route'
 import { Route as WeldpanelRouteRouteImport } from './routes/weldpanel/route'
 import { Route as WeldpassRouteRouteImport } from './routes/weldpass/route'
+import { Route as WeldphotosRouteRouteImport } from './routes/weldphotos/route'
 import { Route as WeldreachRouteRouteImport } from './routes/weldreach/route'
 import { Route as WeldsheetsRouteRouteImport } from './routes/weldsheets/route'
 import { Route as WeldsignRouteRouteImport } from './routes/weldsign/route'
@@ -136,6 +137,9 @@ import { Route as WeldmeetIndexRouteImport } from './routes/weldmeet/index'
 import { Route as WeldmergeIndexRouteImport } from './routes/weldmerge/index'
 import { Route as WeldpanelIndexRouteImport } from './routes/weldpanel/index'
 import { Route as WeldpassIndexRouteImport } from './routes/weldpass/index'
+import { Route as WeldphotosIndexRouteImport } from './routes/weldphotos/index'
+import { Route as WeldphotosFavoritesRouteImport } from './routes/weldphotos/favorites'
+import { Route as WeldphotosTrashRouteImport } from './routes/weldphotos/trash'
 import { Route as WeldreachIndexRouteImport } from './routes/weldreach/index'
 import { Route as WeldsheetsIndexRouteImport } from './routes/weldsheets/index'
 import { Route as WeldsignIndexRouteImport } from './routes/weldsign/index'
@@ -424,6 +428,8 @@ import { Route as WeldpassPasswordsIndexRouteImport } from './routes/weldpass/pa
 import { Route as WeldpassPasswordsSplatRouteImport } from './routes/weldpass/passwords/$'
 import { Route as WeldpassProjectsIndexRouteImport } from './routes/weldpass/projects/index'
 import { Route as WeldpassVaultsIndexRouteImport } from './routes/weldpass/vaults/index'
+import { Route as WeldphotosAlbumsIndexRouteImport } from './routes/weldphotos/albums/index'
+import { Route as WeldphotosAlbumsAlbumIdRouteImport } from './routes/weldphotos/albums/$albumId'
 import { Route as WeldreachCampaignsIndexRouteImport } from './routes/weldreach/campaigns/index'
 import { Route as WeldreachInboxIndexRouteImport } from './routes/weldreach/inbox/index'
 import { Route as WeldreachMailboxesIndexRouteImport } from './routes/weldreach/mailboxes/index'
@@ -976,6 +982,11 @@ const WeldpassRouteRoute = WeldpassRouteRouteImport.update({
   path: '/weldpass',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WeldphotosRouteRoute = WeldphotosRouteRouteImport.update({
+  id: '/weldphotos',
+  path: '/weldphotos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WeldreachRouteRoute = WeldreachRouteRouteImport.update({
   id: '/weldreach',
   path: '/weldreach',
@@ -1438,6 +1449,21 @@ const WeldpassIndexRoute = WeldpassIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => WeldpassRouteRoute,
+} as any)
+const WeldphotosIndexRoute = WeldphotosIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WeldphotosRouteRoute,
+} as any)
+const WeldphotosFavoritesRoute = WeldphotosFavoritesRouteImport.update({
+  id: '/favorites',
+  path: '/favorites',
+  getParentRoute: () => WeldphotosRouteRoute,
+} as any)
+const WeldphotosTrashRoute = WeldphotosTrashRouteImport.update({
+  id: '/trash',
+  path: '/trash',
+  getParentRoute: () => WeldphotosRouteRoute,
 } as any)
 const WeldreachIndexRoute = WeldreachIndexRouteImport.update({
   id: '/',
@@ -2943,6 +2969,16 @@ const WeldpassVaultsIndexRoute = WeldpassVaultsIndexRouteImport.update({
   id: '/vaults/',
   path: '/vaults/',
   getParentRoute: () => WeldpassRouteRoute,
+} as any)
+const WeldphotosAlbumsIndexRoute = WeldphotosAlbumsIndexRouteImport.update({
+  id: '/albums/',
+  path: '/albums/',
+  getParentRoute: () => WeldphotosRouteRoute,
+} as any)
+const WeldphotosAlbumsAlbumIdRoute = WeldphotosAlbumsAlbumIdRouteImport.update({
+  id: '/albums/$albumId',
+  path: '/albums/$albumId',
+  getParentRoute: () => WeldphotosRouteRoute,
 } as any)
 const WeldreachCampaignsIndexRoute = WeldreachCampaignsIndexRouteImport.update({
   id: '/campaigns/',
@@ -5190,6 +5226,7 @@ export interface FileRoutesByFullPath {
   '/weldmerge': typeof WeldmergeRouteRouteWithChildren
   '/weldpanel': typeof WeldpanelRouteRouteWithChildren
   '/weldpass': typeof WeldpassRouteRouteWithChildren
+  '/weldphotos': typeof WeldphotosRouteRouteWithChildren
   '/weldreach': typeof WeldreachRouteRouteWithChildren
   '/weldsheets': typeof WeldsheetsRouteRouteWithChildren
   '/weldsign': typeof WeldsignRouteRouteWithChildren
@@ -5254,6 +5291,8 @@ export interface FileRoutesByFullPath {
   '/weldforms/analytics': typeof WeldformsAnalyticsRoute
   '/weldmail/analytics': typeof WeldmailAnalyticsRoute
   '/weldmail/link': typeof WeldmailLinkRoute
+  '/weldphotos/favorites': typeof WeldphotosFavoritesRoute
+  '/weldphotos/trash': typeof WeldphotosTrashRoute
   '/weldsign/analytics': typeof WeldsignAnalyticsRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
   '/weldstash/analytics': typeof WeldstashAnalyticsRoute
@@ -5289,6 +5328,7 @@ export interface FileRoutesByFullPath {
   '/weldmerge/': typeof WeldmergeIndexRoute
   '/weldpanel/': typeof WeldpanelIndexRoute
   '/weldpass/': typeof WeldpassIndexRoute
+  '/weldphotos/': typeof WeldphotosIndexRoute
   '/weldreach/': typeof WeldreachIndexRoute
   '/weldsheets/': typeof WeldsheetsIndexRoute
   '/weldsign/': typeof WeldsignIndexRoute
@@ -5358,6 +5398,7 @@ export interface FileRoutesByFullPath {
   '/weldmerge/pull-requests/$pullRequestId': typeof WeldmergePullRequestsPullRequestIdRoute
   '/weldmerge/releases/$releaseId': typeof WeldmergeReleasesReleaseIdRoute
   '/weldpass/passwords/$': typeof WeldpassPasswordsSplatRoute
+  '/weldphotos/albums/$albumId': typeof WeldphotosAlbumsAlbumIdRoute
   '/weldslides/$presentationId/present': typeof WeldslidesPresentationIdPresentRoute
   '/weldslides/$presentationId/presenter': typeof WeldslidesPresentationIdPresenterRoute
   '/weldslides/view/$presentationId': typeof WeldslidesViewPresentationIdRoute
@@ -5577,6 +5618,7 @@ export interface FileRoutesByFullPath {
   '/weldpass/passwords/': typeof WeldpassPasswordsIndexRoute
   '/weldpass/projects/': typeof WeldpassProjectsIndexRoute
   '/weldpass/vaults/': typeof WeldpassVaultsIndexRoute
+  '/weldphotos/albums/': typeof WeldphotosAlbumsIndexRoute
   '/weldreach/campaigns/': typeof WeldreachCampaignsIndexRoute
   '/weldreach/inbox/': typeof WeldreachInboxIndexRoute
   '/weldreach/mailboxes/': typeof WeldreachMailboxesIndexRoute
@@ -5979,6 +6021,8 @@ export interface FileRoutesByTo {
   '/weldforms/analytics': typeof WeldformsAnalyticsRoute
   '/weldmail/analytics': typeof WeldmailAnalyticsRoute
   '/weldmail/link': typeof WeldmailLinkRoute
+  '/weldphotos/favorites': typeof WeldphotosFavoritesRoute
+  '/weldphotos/trash': typeof WeldphotosTrashRoute
   '/weldsign/analytics': typeof WeldsignAnalyticsRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
   '/weldstash/analytics': typeof WeldstashAnalyticsRoute
@@ -6014,6 +6058,7 @@ export interface FileRoutesByTo {
   '/weldmerge': typeof WeldmergeIndexRoute
   '/weldpanel': typeof WeldpanelIndexRoute
   '/weldpass': typeof WeldpassIndexRoute
+  '/weldphotos': typeof WeldphotosIndexRoute
   '/weldreach': typeof WeldreachIndexRoute
   '/weldsheets': typeof WeldsheetsIndexRoute
   '/weldsign': typeof WeldsignIndexRoute
@@ -6076,6 +6121,7 @@ export interface FileRoutesByTo {
   '/weldmerge/pull-requests/$pullRequestId': typeof WeldmergePullRequestsPullRequestIdRoute
   '/weldmerge/releases/$releaseId': typeof WeldmergeReleasesReleaseIdRoute
   '/weldpass/passwords/$': typeof WeldpassPasswordsSplatRoute
+  '/weldphotos/albums/$albumId': typeof WeldphotosAlbumsAlbumIdRoute
   '/weldslides/$presentationId/present': typeof WeldslidesPresentationIdPresentRoute
   '/weldslides/$presentationId/presenter': typeof WeldslidesPresentationIdPresenterRoute
   '/weldslides/view/$presentationId': typeof WeldslidesViewPresentationIdRoute
@@ -6295,6 +6341,7 @@ export interface FileRoutesByTo {
   '/weldpass/passwords': typeof WeldpassPasswordsIndexRoute
   '/weldpass/projects': typeof WeldpassProjectsIndexRoute
   '/weldpass/vaults': typeof WeldpassVaultsIndexRoute
+  '/weldphotos/albums': typeof WeldphotosAlbumsIndexRoute
   '/weldreach/campaigns': typeof WeldreachCampaignsIndexRoute
   '/weldreach/inbox': typeof WeldreachInboxIndexRoute
   '/weldreach/mailboxes': typeof WeldreachMailboxesIndexRoute
@@ -6694,6 +6741,7 @@ export interface FileRoutesById {
   '/weldmerge': typeof WeldmergeRouteRouteWithChildren
   '/weldpanel': typeof WeldpanelRouteRouteWithChildren
   '/weldpass': typeof WeldpassRouteRouteWithChildren
+  '/weldphotos': typeof WeldphotosRouteRouteWithChildren
   '/weldreach': typeof WeldreachRouteRouteWithChildren
   '/weldsheets': typeof WeldsheetsRouteRouteWithChildren
   '/weldsign': typeof WeldsignRouteRouteWithChildren
@@ -6758,6 +6806,8 @@ export interface FileRoutesById {
   '/weldforms/analytics': typeof WeldformsAnalyticsRoute
   '/weldmail/analytics': typeof WeldmailAnalyticsRoute
   '/weldmail_/link': typeof WeldmailLinkRoute
+  '/weldphotos/favorites': typeof WeldphotosFavoritesRoute
+  '/weldphotos/trash': typeof WeldphotosTrashRoute
   '/weldsign/analytics': typeof WeldsignAnalyticsRoute
   '/weldsocial/$': typeof WeldsocialSplatRoute
   '/weldstash/analytics': typeof WeldstashAnalyticsRoute
@@ -6793,6 +6843,7 @@ export interface FileRoutesById {
   '/weldmerge/': typeof WeldmergeIndexRoute
   '/weldpanel/': typeof WeldpanelIndexRoute
   '/weldpass/': typeof WeldpassIndexRoute
+  '/weldphotos/': typeof WeldphotosIndexRoute
   '/weldreach/': typeof WeldreachIndexRoute
   '/weldsheets/': typeof WeldsheetsIndexRoute
   '/weldsign/': typeof WeldsignIndexRoute
@@ -6862,6 +6913,7 @@ export interface FileRoutesById {
   '/weldmerge/pull-requests/$pullRequestId': typeof WeldmergePullRequestsPullRequestIdRoute
   '/weldmerge/releases/$releaseId': typeof WeldmergeReleasesReleaseIdRoute
   '/weldpass/passwords/$': typeof WeldpassPasswordsSplatRoute
+  '/weldphotos/albums/$albumId': typeof WeldphotosAlbumsAlbumIdRoute
   '/weldslides/$presentationId/present': typeof WeldslidesPresentationIdPresentRoute
   '/weldslides/$presentationId/presenter': typeof WeldslidesPresentationIdPresenterRoute
   '/weldslides/view/$presentationId': typeof WeldslidesViewPresentationIdRoute
@@ -7081,6 +7133,7 @@ export interface FileRoutesById {
   '/weldpass/passwords/': typeof WeldpassPasswordsIndexRoute
   '/weldpass/projects/': typeof WeldpassProjectsIndexRoute
   '/weldpass/vaults/': typeof WeldpassVaultsIndexRoute
+  '/weldphotos/albums/': typeof WeldphotosAlbumsIndexRoute
   '/weldreach/campaigns/': typeof WeldreachCampaignsIndexRoute
   '/weldreach/inbox/': typeof WeldreachInboxIndexRoute
   '/weldreach/mailboxes/': typeof WeldreachMailboxesIndexRoute
@@ -7489,6 +7542,7 @@ export interface FileRouteTypes {
     | '/weldmerge'
     | '/weldpanel'
     | '/weldpass'
+    | '/weldphotos'
     | '/weldreach'
     | '/weldsheets'
     | '/weldsign'
@@ -7553,6 +7607,8 @@ export interface FileRouteTypes {
     | '/weldforms/analytics'
     | '/weldmail/analytics'
     | '/weldmail/link'
+    | '/weldphotos/favorites'
+    | '/weldphotos/trash'
     | '/weldsign/analytics'
     | '/weldsocial/$'
     | '/weldstash/analytics'
@@ -7588,6 +7644,7 @@ export interface FileRouteTypes {
     | '/weldmerge/'
     | '/weldpanel/'
     | '/weldpass/'
+    | '/weldphotos/'
     | '/weldreach/'
     | '/weldsheets/'
     | '/weldsign/'
@@ -7657,6 +7714,7 @@ export interface FileRouteTypes {
     | '/weldmerge/pull-requests/$pullRequestId'
     | '/weldmerge/releases/$releaseId'
     | '/weldpass/passwords/$'
+    | '/weldphotos/albums/$albumId'
     | '/weldslides/$presentationId/present'
     | '/weldslides/$presentationId/presenter'
     | '/weldslides/view/$presentationId'
@@ -7876,6 +7934,7 @@ export interface FileRouteTypes {
     | '/weldpass/passwords/'
     | '/weldpass/projects/'
     | '/weldpass/vaults/'
+    | '/weldphotos/albums/'
     | '/weldreach/campaigns/'
     | '/weldreach/inbox/'
     | '/weldreach/mailboxes/'
@@ -8278,6 +8337,8 @@ export interface FileRouteTypes {
     | '/weldforms/analytics'
     | '/weldmail/analytics'
     | '/weldmail/link'
+    | '/weldphotos/favorites'
+    | '/weldphotos/trash'
     | '/weldsign/analytics'
     | '/weldsocial/$'
     | '/weldstash/analytics'
@@ -8313,6 +8374,7 @@ export interface FileRouteTypes {
     | '/weldmerge'
     | '/weldpanel'
     | '/weldpass'
+    | '/weldphotos'
     | '/weldreach'
     | '/weldsheets'
     | '/weldsign'
@@ -8375,6 +8437,7 @@ export interface FileRouteTypes {
     | '/weldmerge/pull-requests/$pullRequestId'
     | '/weldmerge/releases/$releaseId'
     | '/weldpass/passwords/$'
+    | '/weldphotos/albums/$albumId'
     | '/weldslides/$presentationId/present'
     | '/weldslides/$presentationId/presenter'
     | '/weldslides/view/$presentationId'
@@ -8594,6 +8657,7 @@ export interface FileRouteTypes {
     | '/weldpass/passwords'
     | '/weldpass/projects'
     | '/weldpass/vaults'
+    | '/weldphotos/albums'
     | '/weldreach/campaigns'
     | '/weldreach/inbox'
     | '/weldreach/mailboxes'
@@ -8992,6 +9056,7 @@ export interface FileRouteTypes {
     | '/weldmerge'
     | '/weldpanel'
     | '/weldpass'
+    | '/weldphotos'
     | '/weldreach'
     | '/weldsheets'
     | '/weldsign'
@@ -9056,6 +9121,8 @@ export interface FileRouteTypes {
     | '/weldforms/analytics'
     | '/weldmail/analytics'
     | '/weldmail_/link'
+    | '/weldphotos/favorites'
+    | '/weldphotos/trash'
     | '/weldsign/analytics'
     | '/weldsocial/$'
     | '/weldstash/analytics'
@@ -9091,6 +9158,7 @@ export interface FileRouteTypes {
     | '/weldmerge/'
     | '/weldpanel/'
     | '/weldpass/'
+    | '/weldphotos/'
     | '/weldreach/'
     | '/weldsheets/'
     | '/weldsign/'
@@ -9160,6 +9228,7 @@ export interface FileRouteTypes {
     | '/weldmerge/pull-requests/$pullRequestId'
     | '/weldmerge/releases/$releaseId'
     | '/weldpass/passwords/$'
+    | '/weldphotos/albums/$albumId'
     | '/weldslides/$presentationId/present'
     | '/weldslides/$presentationId/presenter'
     | '/weldslides/view/$presentationId'
@@ -9379,6 +9448,7 @@ export interface FileRouteTypes {
     | '/weldpass/passwords/'
     | '/weldpass/projects/'
     | '/weldpass/vaults/'
+    | '/weldphotos/albums/'
     | '/weldreach/campaigns/'
     | '/weldreach/inbox/'
     | '/weldreach/mailboxes/'
@@ -9786,6 +9856,7 @@ export interface RootRouteChildren {
   WeldmergeRouteRoute: typeof WeldmergeRouteRouteWithChildren
   WeldpanelRouteRoute: typeof WeldpanelRouteRouteWithChildren
   WeldpassRouteRoute: typeof WeldpassRouteRouteWithChildren
+  WeldphotosRouteRoute: typeof WeldphotosRouteRouteWithChildren
   WeldreachRouteRoute: typeof WeldreachRouteRouteWithChildren
   WeldsheetsRouteRoute: typeof WeldsheetsRouteRouteWithChildren
   WeldsignRouteRoute: typeof WeldsignRouteRouteWithChildren
@@ -10096,6 +10167,13 @@ declare module '@tanstack/react-router' {
       path: '/weldpass'
       fullPath: '/weldpass'
       preLoaderRoute: typeof WeldpassRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/weldphotos': {
+      id: '/weldphotos'
+      path: '/weldphotos'
+      fullPath: '/weldphotos'
+      preLoaderRoute: typeof WeldphotosRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/weldreach': {
@@ -10741,6 +10819,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/weldpass/'
       preLoaderRoute: typeof WeldpassIndexRouteImport
       parentRoute: typeof WeldpassRouteRoute
+    }
+    '/weldphotos/': {
+      id: '/weldphotos/'
+      path: '/'
+      fullPath: '/weldphotos/'
+      preLoaderRoute: typeof WeldphotosIndexRouteImport
+      parentRoute: typeof WeldphotosRouteRoute
+    }
+    '/weldphotos/favorites': {
+      id: '/weldphotos/favorites'
+      path: '/favorites'
+      fullPath: '/weldphotos/favorites'
+      preLoaderRoute: typeof WeldphotosFavoritesRouteImport
+      parentRoute: typeof WeldphotosRouteRoute
+    }
+    '/weldphotos/trash': {
+      id: '/weldphotos/trash'
+      path: '/trash'
+      fullPath: '/weldphotos/trash'
+      preLoaderRoute: typeof WeldphotosTrashRouteImport
+      parentRoute: typeof WeldphotosRouteRoute
     }
     '/weldreach/': {
       id: '/weldreach/'
@@ -12757,6 +12856,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/weldpass/vaults/'
       preLoaderRoute: typeof WeldpassVaultsIndexRouteImport
       parentRoute: typeof WeldpassRouteRoute
+    }
+    '/weldphotos/albums/': {
+      id: '/weldphotos/albums/'
+      path: '/albums'
+      fullPath: '/weldphotos/albums/'
+      preLoaderRoute: typeof WeldphotosAlbumsIndexRouteImport
+      parentRoute: typeof WeldphotosRouteRoute
+    }
+    '/weldphotos/albums/$albumId': {
+      id: '/weldphotos/albums/$albumId'
+      path: '/albums/$albumId'
+      fullPath: '/weldphotos/albums/$albumId'
+      preLoaderRoute: typeof WeldphotosAlbumsAlbumIdRouteImport
+      parentRoute: typeof WeldphotosRouteRoute
     }
     '/weldreach/campaigns/': {
       id: '/weldreach/campaigns/'
@@ -17091,6 +17204,26 @@ const WeldpassRouteRouteWithChildren = WeldpassRouteRoute._addFileChildren(
   WeldpassRouteRouteChildren,
 )
 
+interface WeldphotosRouteRouteChildren {
+  WeldphotosFavoritesRoute: typeof WeldphotosFavoritesRoute
+  WeldphotosTrashRoute: typeof WeldphotosTrashRoute
+  WeldphotosIndexRoute: typeof WeldphotosIndexRoute
+  WeldphotosAlbumsAlbumIdRoute: typeof WeldphotosAlbumsAlbumIdRoute
+  WeldphotosAlbumsIndexRoute: typeof WeldphotosAlbumsIndexRoute
+}
+
+const WeldphotosRouteRouteChildren: WeldphotosRouteRouteChildren = {
+  WeldphotosFavoritesRoute: WeldphotosFavoritesRoute,
+  WeldphotosTrashRoute: WeldphotosTrashRoute,
+  WeldphotosIndexRoute: WeldphotosIndexRoute,
+  WeldphotosAlbumsAlbumIdRoute: WeldphotosAlbumsAlbumIdRoute,
+  WeldphotosAlbumsIndexRoute: WeldphotosAlbumsIndexRoute,
+}
+
+const WeldphotosRouteRouteWithChildren = WeldphotosRouteRoute._addFileChildren(
+  WeldphotosRouteRouteChildren,
+)
+
 interface WeldreachRouteRouteChildren {
   WeldreachIndexRoute: typeof WeldreachIndexRoute
   WeldreachCampaignsIndexRoute: typeof WeldreachCampaignsIndexRoute
@@ -17966,6 +18099,7 @@ const rootRouteChildren: RootRouteChildren = {
   WeldmergeRouteRoute: WeldmergeRouteRouteWithChildren,
   WeldpanelRouteRoute: WeldpanelRouteRouteWithChildren,
   WeldpassRouteRoute: WeldpassRouteRouteWithChildren,
+  WeldphotosRouteRoute: WeldphotosRouteRouteWithChildren,
   WeldreachRouteRoute: WeldreachRouteRouteWithChildren,
   WeldsheetsRouteRoute: WeldsheetsRouteRouteWithChildren,
   WeldsignRouteRoute: WeldsignRouteRouteWithChildren,
