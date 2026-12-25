@@ -5,14 +5,21 @@
  * elsewhere the provider's own page.
  *
  * Reached from "Enter reset code" (`?email=…`) or from the link in the
- * provider's email (`?userId=…&code=…`), which fills the code in.
+ * provider's email (`?userId=…&code=…`), which fills the code in. For an
+ * account whose login is one of our own addresses (`&with=recovery-code`) it
+ * takes the recovery code from sign-up instead, and shows the next one.
  */
 
 import { useEffect, useState } from 'react';
 import { usesPlatformSignIn } from '@/lib/auth';
-import { confirmPasswordReset, loadPasswordPolicy } from '@/lib/auth/oidc/sign-in-api';
+import {
+  confirmPasswordReset,
+  loadPasswordPolicy,
+  requestPasswordReset,
+  resetPasswordWithRecoveryCode,
+} from '@/lib/auth/oidc/sign-in-api';
 import { getTranslations } from '@/lib/i18n';
-import { useSearchParams } from '@/lib/router';
+import { useRouter, useSearchParams } from '@/lib/router';
 import { HostedSignInRedirect } from '@/components/auth/identity-provider-screens';
 import {
   DEFAULT_PASSWORD_POLICY,
@@ -20,6 +27,7 @@ import {
   type PasswordPolicy,
 } from '../components/password-requirements';
 import { ResetPasswordFormView } from '../components/password-views';
+import { RecoveryCodeView } from '../components/recovery-code-view';
 import { signInErrorCode, signInErrorMessage } from '../components/provider-sign-in';
 
 /** The `/auth/reset-password` page. */
@@ -29,9 +37,12 @@ export function ProviderResetPasswordPage() {
 
 function PlatformResetPasswordPage() {
   const t = getTranslations('common');
+  const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get('email') ?? undefined;
   const userId = searchParams.get('userId') ?? undefined;
+  const recoveryEmail = searchParams.get('with') === 'recovery-code' ? email : undefined;
+  const [nextRecoveryCode, setNextRecoveryCode] = useState<string | null>(null);
   const [code, setCode] = useState(searchParams.get('code') ?? '');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -71,14 +82,51 @@ function PlatformResetPasswordPage() {
     setError(null);
     setIsLoading(true);
     try {
+      if (recoveryEmail) {
+        const { recoveryCode } = await resetPasswordWithRecoveryCode({ email: recoveryEmail, code: code.trim(), password });
+        if (recoveryCode) {
+          setNextRecoveryCode(recoveryCode);
+          return;
+        }
+        window.location.replace('/auth/login');
+        return;
+      }
       await confirmPasswordReset({ email, userId, code: code.trim(), password });
       // Sign in with the new password; stays busy while the browser leaves.
       window.location.replace('/auth/login');
     } catch (err) {
-      setError(signInErrorMessage(signInErrorCode(err), t.auth.resetPassword.invalidCode));
+      setError(signInErrorMessage(
+          signInErrorCode(err),
+          recoveryEmail ? t.auth.resetPassword.recovery.invalidCode : t.auth.resetPassword.invalidCode,
+        ));
       setIsLoading(false);
     }
   };
+
+  /** For whoever still reads the mailbox on another device. */
+  const emailInstead = async (address: string) => {
+    setError(null);
+    setIsLoading(true);
+    try {
+      await requestPasswordReset(address);
+      setCode('');
+      router.replace(`/auth/reset-password?email=${encodeURIComponent(address)}`);
+    } catch (err) {
+      setError(signInErrorMessage(signInErrorCode(err), t.auth.identityProvider.failed));
+    }
+    setIsLoading(false);
+  };
+
+  if (recoveryEmail && nextRecoveryCode) {
+    return (
+      <RecoveryCodeView
+        email={recoveryEmail}
+        code={nextRecoveryCode}
+        replaced
+        onContinue={() => window.location.replace('/auth/login')}
+      />
+    );
+  }
 
   return (
     <ResetPasswordFormView
@@ -90,6 +138,7 @@ function PlatformResetPasswordPage() {
       isLoaded={!anonymous}
       passwordPolicy={policy}
       numericCode={false}
+      recovery={recoveryEmail ? { email: recoveryEmail, onEmailInstead: () => void emailInstead(recoveryEmail) } : undefined}
       onCodeChange={setCode}
       onPasswordChange={setPassword}
       onConfirmPasswordChange={setConfirmPassword}

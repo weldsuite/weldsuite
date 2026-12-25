@@ -3,6 +3,9 @@
 //!
 //! - Only a new workspace that waits for its trial, of a private person,
 //!   and only while the plan is on sale (`plans.is_active`).
+//! - Not for somebody who signed up with one of our own addresses
+//!   (`personal_addresses`): those are for the paid plans. A paid plan that
+//!   ends still moves here, and the address stays theirs.
 //! - One per person: someone who is an admin of a workspace on that plan
 //!   can't start another. A paid plan that ends still moves to it
 //!   (`engine::end_subscription`), so nobody loses a workspace to this rule.
@@ -15,6 +18,7 @@ use sea_orm::{
     ColumnTrait, ConnectionTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect,
 };
 use time::OffsetDateTime;
+use weldsuite_core_domain::personal_addresses;
 use weldsuite_core_domain::plan_limits::PERSONAL_FREE_SLUG;
 use weldsuite_db::{OrmConn, PgPool, unused_free, utc_timestamp};
 use weldsuite_kit::ApiError;
@@ -45,6 +49,12 @@ pub async fn start(
     let Some(user_id) = actor.user_id.as_deref() else {
         return Err(ApiError::unauthorized().into());
     };
+    if personal_addresses::of_user(master, user_id)
+        .await?
+        .is_some()
+    {
+        return Err(unavailable().into());
+    }
     let Some(plan) = Plan::personal_free(master)
         .await?
         .filter(|plan| plan.starts_free(plan.terms().audience))

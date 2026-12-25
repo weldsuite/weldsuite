@@ -459,6 +459,15 @@ config:
     # README, "Mail"). weldmail.com and weldmail.org are Global's: the server
     # refuses to start with them.
     freeAddressDomain: ""
+    # People without an email address choose one at sign-up,
+    # `<name>@<this domain>`, which becomes their login and their mailbox.
+    # Offered while a paid plan for private people is on sale. Empty: nobody
+    # can. Needs inbound mail (mailInbound), and the domain itself registered
+    # with the MTA for the customer pool, with its MX, SPF, DKIM and DMARC
+    # published. With config.auth.oidc.signIn platform it also needs
+    # ALTCHA_HMAC_KEY in the Secret; with WeldID, its chart's `newAddresses`
+    # names this domain and <publicUrl>/api/weldid/new-addresses.
+    personalAddressDomain: ""
     # DMARC aggregate reports for customers' mail domains (ADR MAIL-015): the
     # one address every suggested DMARC record names (dmarc@reports.<domain>
     # on the EU edition). Its domain's MX points at Haraka, and the operator

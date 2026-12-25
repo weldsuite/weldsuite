@@ -139,6 +139,19 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
     } else {
         router
     };
+    let router = if mounts("photos") {
+        let photos = weldsuite_photos::PhotosState {
+            events: state.infra.events.clone(),
+            files: file_stores(state),
+            master: Some(state.workspaces.master().clone()),
+        };
+        router.nest(
+            "/photos",
+            with_file_links(state, weldsuite_photos::router(photos, &state.permissions)),
+        )
+    } else {
+        router
+    };
     let router = if mounts("know") {
         let know = weldsuite_know::KnowState {
             events: state.infra.events.clone(),
@@ -2412,6 +2425,7 @@ fn public_core(state: &AppState) -> Router<AppState> {
                 weldsuite_core_files::public_links_router(drive_links_state(state)),
             )
             .merge(sign_in_public(state))
+            .merge(address_book_public(state))
             .merge(mollie_public(state))
     } else {
         Router::new()
@@ -2443,6 +2457,18 @@ fn sign_in_public(state: &AppState) -> Router<AppState> {
         Some(sign_in) => Router::new().nest(
             "/api/sign-in",
             weldsuite_core_signin::router(sign_in.clone()),
+        ),
+        None => Router::new(),
+    }
+}
+
+/// `/api/weldid/new-addresses`: WeldID asks which addresses are free and
+/// whether a recovery code is right. Its signed token is the credential.
+fn address_book_public(state: &AppState) -> Router<AppState> {
+    match &state.address_book {
+        Some(book) => Router::new().nest(
+            "/api/weldid/new-addresses",
+            weldsuite_core_signin::address_book_router(book.clone()),
         ),
         None => Router::new(),
     }

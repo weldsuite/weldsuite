@@ -205,6 +205,8 @@ export interface ResetPasswordFormViewProps {
   passwordPolicy?: PasswordPolicy;
   /** The code field takes digits only (Clerk's six); off for a provider whose codes have letters. */
   numericCode?: boolean;
+  /** The account's recovery code instead of an emailed one, for this address. */
+  recovery?: { email: string; onEmailInstead: () => void };
   onCodeChange: (code: string) => void;
   onPasswordChange: (password: string) => void;
   onConfirmPasswordChange: (password: string) => void;
@@ -221,6 +223,7 @@ export function ResetPasswordFormView({
   isLoaded,
   passwordPolicy = DEFAULT_PASSWORD_POLICY,
   numericCode = true,
+  recovery,
   onCodeChange,
   onPasswordChange,
   onConfirmPasswordChange,
@@ -228,6 +231,7 @@ export function ResetPasswordFormView({
 }: Readonly<ResetPasswordFormViewProps>) {
   const t = getTranslations('common');
   const passwordOk = meetsPasswordPolicy(password, passwordPolicy);
+  const emailedPlaceholder = numericCode ? t.auth.resetPassword.resetCodePlaceholder : t.auth.resetPassword.resetCodePlaceholderAny;
   return (
     <div className="min-h-screen bg-white flex relative">
       <div className="flex-1 flex flex-col justify-center px-8 py-12 lg:px-16">
@@ -237,7 +241,9 @@ export function ResetPasswordFormView({
               {t.auth.resetPassword.title}
             </h1>
             <p className="text-gray-600">
-              {t.auth.resetPassword.subtitle}
+              {recovery
+                ? t.auth.resetPassword.recovery.subtitle.replace('{email}', recovery.email)
+                : t.auth.resetPassword.subtitle}
             </p>
           </div>
 
@@ -245,20 +251,23 @@ export function ResetPasswordFormView({
 
           <form onSubmit={onSubmit} className="space-y-[20px]">
             <div>
-              <Label htmlFor="code" className="mb-2 block text-gray-900">{t.auth.resetPassword.resetCodeLabel}</Label>
+              <Label htmlFor="code" className="mb-2 block text-gray-900">
+                {recovery ? t.auth.resetPassword.recovery.codeLabel : t.auth.resetPassword.resetCodeLabel}
+              </Label>
               <div className="relative">
                 <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 h-[17px] w-[17px] text-gray-400 pointer-events-none" />
                 <Input
                   id="code"
                   type="text"
                   inputMode={numericCode ? 'numeric' : 'text'}
-                  autoComplete="one-time-code"
-                  placeholder={numericCode ? t.auth.resetPassword.resetCodePlaceholder : t.auth.resetPassword.resetCodePlaceholderAny}
+                  autoComplete={recovery ? 'off' : 'one-time-code'}
+                  spellCheck={false}
+                  placeholder={recovery ? t.auth.resetPassword.recovery.codePlaceholder : emailedPlaceholder}
                   value={code}
                   onChange={(e) => onCodeChange(e.target.value)}
                   required
                   disabled={isLoading}
-                  className={`${FIELD_CLASS} tracking-widest`}
+                  className={recovery ? `${FIELD_CLASS} font-mono` : `${FIELD_CLASS} tracking-widest`}
                 />
               </div>
             </div>
@@ -321,12 +330,27 @@ export function ResetPasswordFormView({
           </form>
 
           <div className="mt-6 text-center">
-            <Link
-              href="/auth/forgot-password"
-              className="text-sm text-gray-600 hover:text-gray-900"
-            >
-              {t.auth.resetPassword.didNotReceiveCode} <span className="font-medium">{t.auth.resetPassword.tryAgain}</span>
-            </Link>
+            {recovery ? (
+              <p className="text-sm text-gray-600">
+                {t.auth.resetPassword.recovery.lostCode}{' '}
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={recovery.onEmailInstead}
+                  disabled={isLoading}
+                  className="h-auto p-0 text-sm font-medium text-gray-900"
+                >
+                  {t.auth.resetPassword.recovery.emailInstead}
+                </Button>
+              </p>
+            ) : (
+              <Link
+                href="/auth/forgot-password"
+                className="text-sm text-gray-600 hover:text-gray-900"
+              >
+                {t.auth.resetPassword.didNotReceiveCode} <span className="font-medium">{t.auth.resetPassword.tryAgain}</span>
+              </Link>
+            )}
           </div>
         </div>
       </div>

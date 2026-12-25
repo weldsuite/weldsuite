@@ -783,6 +783,14 @@ impl MemoryIdentity {
         self
     }
 
+    /// Number what is made from now on from `next`: tests that share a
+    /// database need organization ids of their own.
+    #[must_use]
+    pub fn numbering_from(self, next: u64) -> Self {
+        self.lock().next_id = next;
+        self
+    }
+
     /// Membership mode, as WeldID's adapter: invitations are found by id
     /// and accepted here. The invitee's address is the one `with_user` gave
     /// them; every address counts as verified.

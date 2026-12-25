@@ -54,6 +54,7 @@ export const API_MODULE_IDS = [
   'merge',
   'forms',
   'slides',
+  'photos',
   'bound',
 ] as const;
 

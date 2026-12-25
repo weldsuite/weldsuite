@@ -33,6 +33,9 @@ import {
   HardDrive,
   Clock,
   Hourglass,
+  Images,
+  BookImage,
+  Heart,
   Trash2,
   CloudUpload,
   Share2,
@@ -420,6 +423,22 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
       {
         group: t.navigation.moduleSidebar.groups.general,
         items: [{ title: t.navigation.moduleSidebar.weldslides.presentations, href: '/weldslides', icon: Presentation, permission: 'presentations:read' }],
+      },
+    ],
+  },
+  weldphotos: {
+    appName: 'WeldPhotos',
+    appIcon: Images,
+    appLogo: getAppLogoConfig('weldphotos'),
+    getMenuItems: (t) => [
+      {
+        group: t.navigation.moduleSidebar.groups.general,
+        items: [
+          { title: t.navigation.moduleSidebar.weldphotos.photos, href: '/weldphotos', icon: Images, permission: 'photos:read' },
+          { title: t.navigation.moduleSidebar.weldphotos.albums, href: '/weldphotos/albums', icon: BookImage, permission: 'photos:read' },
+          { title: t.navigation.moduleSidebar.weldphotos.favorites, href: '/weldphotos/favorites', icon: Heart, permission: 'photos:read' },
+          { title: t.navigation.moduleSidebar.weldphotos.trash, href: '/weldphotos/trash', icon: Trash2, permission: 'photos:delete' },
+        ],
       },
     ],
   },

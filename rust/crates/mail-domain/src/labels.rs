@@ -1321,6 +1321,51 @@ pub fn labels_value(labels: &[String]) -> Value {
     Value::Array(labels.iter().cloned().map(Value::String).collect())
 }
 
+/// The system labels a new mailbox starts with (`SYSTEM_LABEL_SEEDS`).
+const SYSTEM_LABEL_SEEDS: [(&str, &str); 11] = [
+    ("Inbox", "INBOX"),
+    ("Sent", "SENT"),
+    ("Drafts", "DRAFTS"),
+    ("Trash", "TRASH"),
+    ("Spam", "SPAM"),
+    ("Starred", "STARRED"),
+    ("Important", "IMPORTANT"),
+    ("Archive", "ARCHIVE"),
+    ("Snoozed", "SNOOZED"),
+    ("Scheduled", "SCHEDULED"),
+    ("Promotions", "PROMOTIONS"),
+];
+
+/// A new mailbox's system labels ([`SYSTEM_LABEL_SEEDS`]), in their order.
+///
+/// # Errors
+///
+/// When they can't be written.
+pub async fn seed_system_labels(
+    db: &impl ConnectionTrait,
+    account_id: &str,
+    at: PrimitiveDateTime,
+) -> Result<(), DbErr> {
+    let labels = SYSTEM_LABEL_SEEDS
+        .iter()
+        .map(|(name, slug)| mail_labels::ActiveModel {
+            id: Set(generate_id("label")),
+            account_id: Set(account_id.to_owned()),
+            name: Set((*name).to_owned()),
+            slug: Set(Some((*slug).to_owned())),
+            is_system: Set(Some(true)),
+            message_count: Set(0),
+            created_at: Set(at),
+            updated_at: Set(at),
+            ..Default::default()
+        });
+    // One statement, the rows in their order.
+    mail_labels::Entity::insert_many(labels)
+        .exec_without_returning(db)
+        .await?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

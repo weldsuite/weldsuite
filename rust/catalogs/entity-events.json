@@ -1232,6 +1232,18 @@
     "deleted",
     "completed"
   ],
+  "photo": [
+    "created",
+    "updated",
+    "deleted",
+    "restored",
+    "purged"
+  ],
+  "photo_album": [
+    "created",
+    "updated",
+    "deleted"
+  ],
   "picker": [
     "created",
     "updated",

@@ -43,6 +43,7 @@ const APP_NAMES: Record<string, string> = {
   welddocs: 'WeldDocs',
   weldboard: 'WeldBoard',
   weldslides: 'WeldSlides',
+  weldphotos: 'WeldPhotos',
   weldhr: 'WeldHR',
   weldcall: 'WeldCall',
 };

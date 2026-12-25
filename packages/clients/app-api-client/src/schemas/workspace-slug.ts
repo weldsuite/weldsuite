@@ -79,6 +79,7 @@ export const RESERVED_WORKSPACE_SLUGS: readonly string[] = [
   'weldmerge',
   'weldpanel',
   'weldpass',
+  'weldphotos',
   'weldreach',
   'weldsheets',
   'weldsign',

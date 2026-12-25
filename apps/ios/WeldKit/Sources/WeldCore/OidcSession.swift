@@ -117,8 +117,8 @@ public final class OidcSession {
         }
     }
 
-    /// Sign in (or create an account) on WeldID's page.
-    public func signIn(createAccount: Bool, locale: String) async -> SignInOutcome {
+    /// Sign in on WeldID's page.
+    public func signIn(locale: String) async -> SignInOutcome {
         let config: OIDServiceConfiguration
         do {
             config = try await serviceConfiguration()
@@ -126,9 +126,7 @@ public final class OidcSession {
             return .unreachable
         }
         var extra = ["ui_locales": locale]
-        if createAccount {
-            extra["prompt"] = "create"
-        } else if cache.string(for: promptLoginKey) == "1" {
+        if cache.string(for: promptLoginKey) == "1" {
             extra["prompt"] = "login"
         }
         let request = OIDAuthorizationRequest(

@@ -209,7 +209,8 @@ pub static TABLES: &[SnapshotTable] = &[
     }]),
     SnapshotTable::of::<tenant::doc_versions::Entity>("doc_version"),
     // welddrive
-    SnapshotTable::of::<tenant::files::Entity>("file"),
+    // Photos are `files` rows too, and private ([`Skip::Private`]).
+    SnapshotTable::of::<tenant::files::Entity>("file").only(&[Only::IsNot("entity_type", "photo")]),
     SnapshotTable::of::<tenant::drive_links::Entity>("file_link"),
     SnapshotTable::of::<tenant::folders::Entity>("folder"),
     // weldflow
@@ -575,6 +576,15 @@ pub static SKIPPED: &[(&str, Skip)] = &[
     (
         "panel_key",
         Skip::NotInTheTenant("the master panel_key_registry"),
+    ),
+    // weldphotos
+    (
+        "photo",
+        Skip::Private("photos, with their names, dates and places"),
+    ),
+    (
+        "photo_album",
+        Skip::Private("photo_albums, with their names"),
     ),
     // weldslides
     (

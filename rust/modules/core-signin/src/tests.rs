@@ -11,12 +11,12 @@ use serde_json::{Value, json};
 use tower::ServiceExt;
 use weldsuite_ports::{MemoryCache, MemorySignIn, Prompt, RecordingSystemMail, SignInSettings};
 
-use crate::{SignInState, router};
+use crate::{NewAddresses, SignInState, router};
 
 const PASSWORD: &str = "Secret123";
 
-struct Harness {
-    provider: Arc<MemorySignIn>,
+pub(crate) struct Harness {
+    pub(crate) provider: Arc<MemorySignIn>,
     app: Router,
     /// The system mail, when WeldSuite emails the codes.
     mail: Option<Arc<RecordingSystemMail>>,
@@ -24,27 +24,27 @@ struct Harness {
     language: Option<&'static str>,
 }
 
-struct Reply {
-    status: StatusCode,
-    body: Value,
+pub(crate) struct Reply {
+    pub(crate) status: StatusCode,
+    pub(crate) body: Value,
     /// `name=value` of the `Set-Cookie`, when the answer set one.
-    cookie: Option<String>,
+    pub(crate) cookie: Option<String>,
     /// The cookie was expired.
     cleared: bool,
 }
 
 impl Reply {
-    fn step(&self) -> &str {
+    pub(crate) fn step(&self) -> &str {
         self.body["data"]["status"].as_str().unwrap_or_default()
     }
 
-    fn error(&self) -> &str {
+    pub(crate) fn error(&self) -> &str {
         self.body["error"]["code"].as_str().unwrap_or_default()
     }
 }
 
-fn harness() -> Harness {
-    built(Some("https://app.test/"), None, None)
+pub(crate) fn harness() -> Harness {
+    built(Some("https://app.test/"), None, None, None)
 }
 
 /// With system mail: WeldSuite emails the codes in its own templates.
@@ -53,13 +53,20 @@ fn mailing_harness(language: Option<&'static str>) -> Harness {
         Some("https://app.test/"),
         Some(Arc::new(RecordingSystemMail::new())),
         language,
+        None,
     )
+}
+
+/// People can choose an address of ours.
+pub(crate) fn harness_with(addresses: NewAddresses) -> Harness {
+    built(Some("https://app.test/"), None, None, Some(addresses))
 }
 
 fn built(
     platform_url: Option<&str>,
     mail: Option<Arc<RecordingSystemMail>>,
     language: Option<&'static str>,
+    addresses: Option<NewAddresses>,
 ) -> Harness {
     let provider = Arc::new(MemorySignIn::new());
     provider.set_settings(SignInSettings {
@@ -72,7 +79,8 @@ fn built(
         platform_url,
         1,
     )
-    .with_mail(mail.clone().map(|mail| mail as _));
+    .with_mail(mail.clone().map(|mail| mail as _))
+    .with_new_addresses(addresses);
     Harness {
         provider,
         app: router(state),
@@ -158,15 +166,15 @@ impl Harness {
         }
     }
 
-    async fn post(&self, path: &str, cookie: Option<&str>, body: Value) -> Reply {
+    pub(crate) async fn post(&self, path: &str, cookie: Option<&str>, body: Value) -> Reply {
         self.send(Method::POST, path, cookie, Some(body)).await
     }
 
-    async fn get(&self, path: &str, cookie: Option<&str>) -> Reply {
+    pub(crate) async fn get(&self, path: &str, cookie: Option<&str>) -> Reply {
         self.send(Method::GET, path, cookie, None).await
     }
 
-    async fn sign_in(&self, request: &str, email: &str, password: &str) -> Reply {
+    pub(crate) async fn sign_in(&self, request: &str, email: &str, password: &str) -> Reply {
         self.post(
             "/password",
             None,
@@ -992,7 +1000,7 @@ async fn with_system_mail_the_second_factor_and_the_reset_come_from_weldsuite() 
 
 #[tokio::test]
 async fn without_the_platform_address_the_provider_sends_its_own_even_with_system_mail() {
-    let h = built(None, Some(Arc::new(RecordingSystemMail::new())), None);
+    let h = built(None, Some(Arc::new(RecordingSystemMail::new())), None, None);
     let user = h.provider.add_user("jane@acme.test", PASSWORD);
     let reset = h
         .post(

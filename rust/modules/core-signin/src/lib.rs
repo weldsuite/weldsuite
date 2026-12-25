@@ -27,8 +27,11 @@
 //! | `POST /email-verification` | verifies the address with the emailed code |
 //! | `POST /email-verification/resend`, `/link` | sends the code again; verifies from the email's link |
 //! | `POST /sign-up` | creates the account, emails the code |
+//! | `GET /new-address`, `POST /new-address/check` | whether somebody without an email address can choose one here; whether a name is free |
+//! | `POST /new-address` | creates the account with its new address; answers its recovery code |
 //! | `GET /password-policy` | the provider's rules for a new password |
 //! | `POST /password-reset`, `/confirm` | emails a reset code; sets the new password |
+//! | `POST /password-reset/recovery-code` | sets the new password with the recovery code |
 //! | `POST /invitation/accept` | checks an invitation's code, sets the first password, opens the session |
 //! | `POST /sign-out` | ends the provider session |
 //!
@@ -41,10 +44,12 @@
 //! system mail and the platform's address; otherwise the provider sends its
 //! own ([`mail`]).
 
+mod address_book;
 mod cookie;
 mod flow;
 mod limits;
 mod mail;
+mod new_address;
 mod routes;
 
 use std::sync::Arc;
@@ -53,7 +58,9 @@ use axum::Router;
 use axum::routing::{get, post};
 use weldsuite_ports::{DynCache, DynSystemMail, SignInProvider};
 
+pub use crate::address_book::{AddressBook, address_book_router};
 use crate::limits::Limits;
+pub use crate::new_address::NewAddresses;
 
 /// Where the links in the sign-in emails point: the platform's pages.
 /// `{user}` and `{code}` are the provider's to fill in, or ours when
@@ -136,6 +143,8 @@ pub struct SignInState {
     links: Arc<Links>,
     /// The system mail, when WeldSuite emails the codes itself.
     mail: Option<Arc<dyn DynSystemMail>>,
+    /// The addresses of ours a person without one can choose.
+    new_addresses: Option<Arc<NewAddresses>>,
 }
 
 impl SignInState {
@@ -155,6 +164,7 @@ impl SignInState {
             limits: Limits::new(cache, trusted_proxies),
             links: Arc::new(Links::new(platform_url)),
             mail: None,
+            new_addresses: None,
         }
     }
 
@@ -166,6 +176,13 @@ impl SignInState {
         self.mail = mail;
         self
     }
+
+    /// Let people without an email address choose one of ours.
+    #[must_use]
+    pub fn with_new_addresses(mut self, addresses: Option<NewAddresses>) -> Self {
+        self.new_addresses = addresses.map(Arc::new);
+        self
+    }
 }
 
 impl std::fmt::Debug for SignInState {
@@ -173,6 +190,7 @@ impl std::fmt::Debug for SignInState {
         f.debug_struct("SignInState")
             .field("links", &self.links)
             .field("mail", &self.mail.is_some())
+            .field("new_addresses", &self.new_addresses)
             .finish_non_exhaustive()
     }
 }
@@ -198,16 +216,24 @@ where
         )
         .route("/email-verification/link", post(routes::verify_email_link))
         .route("/sign-up", post(routes::sign_up))
+        .route(
+            "/new-address",
+            get(new_address::offer).post(new_address::sign_up),
+        )
+        .route("/new-address/check", post(new_address::check))
         .route("/password-policy", get(routes::password_policy))
         .route("/password-reset", post(routes::password_reset))
         .route(
             "/password-reset/confirm",
             post(routes::password_reset_confirm),
         )
+        .route("/password-reset/recovery-code", post(new_address::recover))
         .route("/invitation/accept", post(routes::accept_invitation))
         .route("/sign-out", post(routes::sign_out))
         .with_state(state)
 }
 
+#[cfg(test)]
+mod new_address_tests;
 #[cfg(test)]
 mod tests;

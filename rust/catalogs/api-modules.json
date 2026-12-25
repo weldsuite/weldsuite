@@ -784,5 +784,19 @@
     "rust": true,
     "rustOnly": true,
     "worker": "bound-api"
+  },
+  {
+    "apps": [
+      "weldphotos"
+    ],
+    "binding": "PHOTOS_API",
+    "devPort": 8831,
+    "id": "photos",
+    "prefixes": [
+      "/api/photos"
+    ],
+    "rust": true,
+    "rustOnly": true,
+    "worker": "photos-api"
   }
 ]

@@ -464,6 +464,11 @@ impl ZitadelSignIn {
             let given = given.trim();
             if given.is_empty() { local } else { given }.to_owned()
         };
+        let email = if user.email_verified {
+            json!({ "email": user.email, "isVerified": true })
+        } else {
+            with_code(json!({ "email": user.email }), delivery)
+        };
         let answer = self
             .call(
                 Method::POST,
@@ -476,7 +481,7 @@ impl ZitadelSignIn {
                         "givenName": name(&user.first_name),
                         "familyName": name(&user.last_name),
                     },
-                    "email": with_code(json!({ "email": user.email }), delivery),
+                    "email": email,
                     "password": { "password": user.password, "changeRequired": false },
                 })),
             )
@@ -485,6 +490,9 @@ impl ZitadelSignIn {
         let user_id = str_field(&answer, "userId")
             .map(str::to_owned)
             .ok_or_else(|| SignInError::Unavailable("no userId in zitadel's answer".to_owned()))?;
+        if user.email_verified {
+            return Ok((user_id, None));
+        }
         Ok((user_id, returned_code(&answer, &["emailCode"], delivery)?))
     }
 }

@@ -99,6 +99,9 @@ pub(crate) struct AppState {
     /// The sign-in screens' backend (`/api/sign-in`), with
     /// `OIDC_SIGN_IN=platform`.
     pub(crate) sign_in: Option<weldsuite_core_signin::SignInState>,
+    /// What WeldID asks about new addresses (`/api/weldid/new-addresses`),
+    /// with `WELDMAIL_PERSONAL_DOMAIN` on an install that signs in with it.
+    pub(crate) address_book: Option<weldsuite_core_signin::AddressBook>,
     /// Where `/config.json` sends the frontends for realtime.
     pub(crate) realtime: crate::realtime::PublicRealtime,
     /// The host this server serves WeldDesk's helpdesk widget on (the first
@@ -698,6 +701,7 @@ mod tests {
             storage_signing_key: None,
             public_auth: None,
             sign_in: None,
+            address_book: None,
             realtime: crate::realtime::PublicRealtime::default(),
             helpdesk_widget_host: None,
             ai: None,

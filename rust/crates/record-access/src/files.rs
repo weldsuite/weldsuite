@@ -6,7 +6,8 @@
 //! file to its module. A module's own routes check the record before they
 //! hand a file out; Drive's routes have no record to check, so they ask here:
 //!
-//! - a workspace OWNER or ADMIN opens every record file, as every Drive item;
+//! - a workspace OWNER or ADMIN opens every record file, as every Drive item,
+//!   except someone else's photo in `WeldPhotos`;
 //! - the uploader opens their own upload;
 //! - anyone else opens it when they may see the record, by the record type's
 //!   rule ([`crate::visible_records`]: the type's read permission, then the
@@ -24,6 +25,10 @@ use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::{files, project_documents, project_whiteboards};
 
 use crate::{Can, RecordType, in_ids, visible_records};
+
+/// `files.entity_type` of a photo in `WeldPhotos`: its owner's alone here, for
+/// admins too. `WeldPhotos` itself shows it to those it is shared with.
+const PHOTO: &str = "photo";
 
 /// The record a record file belongs to, by its `entity_type`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -87,7 +92,7 @@ pub struct FileReader<'a> {
 /// rules: [`Self::allows`] passes them.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ReadableRecordFiles {
-    /// An admin: every record file.
+    /// An admin: every record file but the photos of others ([`PHOTO`]).
     every: bool,
     /// Their own uploads.
     user_id: Option<String>,
@@ -110,6 +115,7 @@ impl ReadableRecordFiles {
         if reader.is_admin {
             return Ok(Self {
                 every: true,
+                user_id: reader.user_id.map(str::to_owned),
                 ..Self::default()
             });
         }
@@ -238,11 +244,11 @@ impl ReadableRecordFiles {
         let Some(entity_type) = entity_type.filter(|t| !t.is_empty()) else {
             return true;
         };
-        if self.every {
-            return true;
-        }
         if self.user_id.is_some() && uploaded_by_id == self.user_id.as_deref() {
             return true;
+        }
+        if self.every {
+            return entity_type != PHOTO;
         }
         entity_id.is_some_and(|id| {
             self.records
@@ -269,7 +275,14 @@ impl ReadableRecordFiles {
     /// reader may open.
     pub fn condition(&self) -> Condition {
         if self.every {
-            return Condition::all();
+            return Condition::any()
+                .add(files::Column::EntityType.is_null())
+                .add(files::Column::EntityType.ne(PHOTO))
+                .add_option(
+                    self.user_id
+                        .as_deref()
+                        .map(|user_id| files::Column::UploadedById.eq(user_id)),
+                );
         }
         let mut any = Condition::any()
             .add(files::Column::EntityType.is_null())
@@ -401,6 +414,14 @@ mod tests {
             ..ReadableRecordFiles::default()
         };
         assert!(admin.allows(Some("employee"), Some("emp_1"), None));
+        // But a photo is its owner's.
+        assert!(!admin.allows(Some(PHOTO), Some("file_1"), Some("user_ann")));
+        let bob = ReadableRecordFiles {
+            user_id: Some("user_bob".to_owned()),
+            ..admin.clone()
+        };
+        assert!(!bob.allows(Some(PHOTO), Some("file_1"), Some("user_ann")));
+        assert!(bob.allows(Some(PHOTO), Some("file_2"), Some("user_bob")));
         let key = ReadableRecordFiles::default();
         assert!(!key.allows(Some("company"), Some("cmp_1"), None));
         assert!(!key.allows(Some("company"), Some("cmp_1"), Some("")));

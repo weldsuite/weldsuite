@@ -32,6 +32,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_db::{PgPool, orm, utc_now};
+use weldsuite_mail_domain::personal_mailbox;
 use weldsuite_ports::{
     Cache, DynCache, DynJobs, Identity, JobRequest, Jobs, NewOrganization, OrganizationChanges,
 };
@@ -299,10 +300,20 @@ impl WorkspaceService {
 
     /// `WORKSPACE_WORKER.onboard(input)`.
     pub async fn onboard(&self, input: &Value) -> OnboardOutcome {
-        let Some(data) = OnboardInput::parse(input) else {
+        let Some(mut data) = OnboardInput::parse(input) else {
             tracing::error!("onboard: validation failed");
             return OnboardOutcome::failed("Validation failed");
         };
+        // Somebody whose login is one of our own addresses gets its mailbox
+        // with this workspace: it is their own, whatever was answered.
+        match personal_mailbox::waiting_address(&self.master, &data.clerk_user_id).await {
+            Ok(Some(_)) => data.audience = Some(Audience::Personal),
+            Ok(None) => {}
+            Err(error) => {
+                tracing::error!(%error, "onboard: could not read the caller's address");
+                return OnboardOutcome::failed(SOMETHING_WRONG);
+            }
+        }
         let lock_key = format!("onboard:inflight:{}", data.clerk_user_id);
         let held = self.acquire_lock(&lock_key).await;
         let outcome = match self.run(&data).await {

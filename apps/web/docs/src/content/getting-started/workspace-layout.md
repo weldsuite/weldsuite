@@ -82,7 +82,7 @@ If you belong to more than one workspace:
 
 WeldSuite opens the home page of that workspace. The workspace also shows in the address bar, so a link you copy opens in the right workspace for anyone who has access to it.
 
-To start a new workspace, choose **Create Workspace** in the same menu.
+To start a new workspace, choose **Create Workspace** in the same menu. You keep your login. WeldSuite asks whether the workspace is **For work** or **For myself**; you can't change this later. Each workspace has its own plan, payment method, invoices and files.
 
 ---
 

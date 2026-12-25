@@ -1,7 +1,7 @@
 
 import * as React from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { useOrganizationList, workspaceRefOf } from '@/lib/auth';
+import { useOrganizationList, useUser, workspaceRefOf } from '@/lib/auth';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -23,11 +23,18 @@ import { useI18n } from '@/lib/i18n/provider';
 import { territoryErrorDetails } from '@/lib/partner/api-errors';
 import { detectUserCountry, startingCountry } from '@/app/onboarding/types';
 import {
+  AudienceChoice,
+  personalApps,
+  personalStartingApps,
+  type OnboardingAudience,
+} from '@/app/onboarding/components/audience-choice';
+import {
   useDatabaseStatus,
   useCreateWorkspace,
   useFinalizeOnboarding,
   useAvailableApps,
   useRequestCountry,
+  useSignUpOptions,
 } from '@/hooks/use-onboarding';
 import { getAppIcon, getAppName, isHiddenFromOnboarding } from '@/lib/apps/app-registry';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
@@ -68,6 +75,15 @@ function ProvisioningStepRow({ step }: Readonly<{ step: ProvisioningStep }>) {
   );
 }
 
+/** What the server or the auth provider says went wrong, if it says anything. */
+function createErrorMessage(error: unknown): string | undefined {
+  const { errors, message } = (error ?? {}) as {
+    errors?: Array<{ longMessage?: string; message?: string }>;
+    message?: string;
+  };
+  return errors?.[0]?.longMessage || errors?.[0]?.message || message || undefined;
+}
+
 interface CreateWorkspaceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -90,8 +106,20 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
   const { data: requestCountry } = useRequestCountry(open);
   const country = chosenCountry ?? startingCountry(requestCountry, browserCountry);
   const [territory, setTerritory] = React.useState<PartnerTerritoryErrorDetails | null>(null);
-  const [selectedApps, setSelectedApps] = React.useState<string[]>([]);
-  const didInitApps = React.useRef(false);
+  // Asked once a plan for private people is on sale. A workspace can't change
+  // from one to the other later, so nothing is preselected.
+  const { data: signUpOptions, isLoading: isLoadingOptions } = useSignUpOptions(open);
+  const personalOffer = signUpOptions?.personal ?? null;
+  const [audience, setAudience] = React.useState<OnboardingAudience | null>(null);
+  const isPersonal = personalOffer !== null && audience === 'personal';
+  // Left out of the request where only work is offered.
+  const audienceInput = personalOffer && audience ? { audience } : {};
+  const { user } = useUser();
+  // A private person needn't name anything: the workspace gets their own name.
+  const ownName = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
+  const name = workspaceName.trim() || (isPersonal ? ownName : '');
+  // Until the person changes them, the default apps for the kind of workspace.
+  const [chosenApps, setSelectedApps] = React.useState<string[] | null>(null);
   const [isCreating, setIsCreating] = React.useState(false);
   const [isProvisioning, setIsProvisioning] = React.useState(false);
   const [provisioningPollCount, setProvisioningPollCount] = React.useState(0);
@@ -118,10 +146,23 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
   const { data: availableApps, isLoading: isLoadingApps } = useAvailableApps();
 
   // Apps the user can pick from (same filter as the onboarding wizard).
-  const visibleApps = React.useMemo(
-    () => (availableApps || []).filter((app) => !isHiddenFromOnboarding(app.code)),
-    [availableApps],
-  );
+  const visibleApps = React.useMemo(() => {
+    const apps = (availableApps || []).filter((app) => !isHiddenFromOnboarding(app.code));
+    // A private person picks from the apps their plans include.
+    return isPersonal && personalOffer ? personalApps(apps, personalOffer) : apps;
+  }, [availableApps, isPersonal, personalOffer]);
+  const selectedApps = React.useMemo(() => {
+    if (chosenApps) return chosenApps;
+    if (isPersonal && personalOffer) return personalStartingApps(visibleApps, personalOffer);
+    const availableCodes = new Set(visibleApps.map((app) => app.code));
+    return DEFAULT_SELECTED_APPS.filter((code) => availableCodes.has(code));
+  }, [chosenApps, isPersonal, personalOffer, visibleApps]);
+  const canCreate =
+    Boolean(name) &&
+    selectedApps.length > 0 &&
+    !isLoadingOptions &&
+    (personalOffer === null || audience !== null) &&
+    !isCreating;
 
   // Map available apps to multi-select options (icon + app name).
   const appOptions = React.useMemo<MultiSelectOption[]>(
@@ -140,14 +181,6 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
       }),
     [visibleApps],
   );
-
-  // Pre-select the default set once apps have loaded.
-  React.useEffect(() => {
-    if (didInitApps.current || visibleApps.length === 0) return;
-    didInitApps.current = true;
-    const availableCodes = new Set(visibleApps.map((app) => app.code));
-    setSelectedApps(DEFAULT_SELECTED_APPS.filter((code) => availableCodes.has(code)));
-  }, [visibleApps]);
 
   const [provisioningSteps, setProvisioningSteps] = React.useState<ProvisioningStep[]>([
     { id: 'database', label: t('sweep.shared.creatingYourDatabase'), status: 'in_progress' },
@@ -217,7 +250,7 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
   }, [dbStatus?.provisioned, dbStatus?.migrated]);
 
   const handleCreate = async () => {
-    if (!workspaceName.trim()) {
+    if (!name) {
       toast.error(t('sweep.shared.pleaseEnterAWorkspaceName'));
       return;
     }
@@ -234,9 +267,10 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
       // (workspace-worker /api/onboard). This installs the selected apps and skips
       // sample data — no client-side org creation, no racy webhook/retry triggers.
       const result = await createWorkspaceMutation.mutateAsync({
-        name: workspaceName.trim(),
+        name,
         selectedApps,
         ...(country ? { country } : {}),
+        ...audienceInput,
       });
 
       // The id the auth provider lists the workspace by: in membership mode
@@ -311,8 +345,7 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
         setIsCreating(false);
         return;
       }
-      const clerkError = error as { errors?: Array<{ longMessage?: string; message?: string }>; message?: string };
-      const errorMessage = clerkError?.errors?.[0]?.longMessage || clerkError?.errors?.[0]?.message || clerkError?.message || t('sweep.shared.failedToCreateWorkspace');
+      const errorMessage = createErrorMessage(error) ?? t('sweep.shared.failedToCreateWorkspace');
       console.error('Failed to create workspace:', error);
       toast.error(errorMessage);
       setIsCreating(false);
@@ -322,6 +355,8 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
   const handleClose = () => {
     if (!isCreating && !isProvisioning) {
       setWorkspaceName('');
+      setAudience(null);
+      setSelectedApps(null);
       setTerritory(null);
       onOpenChange(false);
     }
@@ -329,7 +364,7 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className={territory ? 'max-h-[92vh] overflow-y-auto sm:max-w-lg' : 'sm:max-w-[425px]'} showCloseButton={!isProvisioning} onInteractOutside={(e) => { if (isProvisioning) e.preventDefault(); }}>
+      <DialogContent className={territory ? 'max-h-[92vh] overflow-y-auto sm:max-w-lg' : 'max-h-[92vh] overflow-y-auto sm:max-w-[425px]'} showCloseButton={!isProvisioning} onInteractOutside={(e) => { if (isProvisioning) e.preventDefault(); }}>
         {territory && (
           <>
             <DialogHeader className="sr-only">
@@ -338,7 +373,7 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
             </DialogHeader>
             <TerritoryScreen
               details={territory}
-              defaultCompany={workspaceName.trim()}
+              defaultCompany={name}
               selectedApps={selectedApps}
               onBack={() => setTerritory(null)}
               onClose={handleClose}
@@ -382,21 +417,39 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
+              {personalOffer && (
+                <AudienceChoice
+                  legend={t('common.onboarding.audienceStep.newWorkspaceTitle')}
+                  audience={audience}
+                  onAudience={(chosen) => {
+                    setAudience(chosen);
+                    // The other kind of workspace offers other apps.
+                    if (chosen !== audience) setSelectedApps(null);
+                  }}
+                  disabled={isCreating}
+                />
+              )}
               <div className="grid gap-2">
                 <Label htmlFor="workspace-name">{t('sweep.shared.workspaceName')}</Label>
                 <Input
                   id="workspace-name"
-                  placeholder={t('sweep.shared.workspaceNamePlaceholderExample')}
+                  placeholder={isPersonal ? ownName : t('sweep.shared.workspaceNamePlaceholderExample')}
+                  aria-describedby={isPersonal && ownName ? 'workspace-name-hint' : undefined}
                   value={workspaceName}
                   onChange={(e) => setWorkspaceName(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && workspaceName.trim() && !isCreating) {
+                    if (e.key === 'Enter' && canCreate) {
                       void handleCreate();
                     }
                   }}
                   disabled={isCreating}
                   autoFocus
                 />
+                {isPersonal && ownName && (
+                  <p id="workspace-name-hint" className="text-xs text-muted-foreground">
+                    {t('common.onboarding.workspaceStep.personalNameHint')}
+                  </p>
+                )}
               </div>
 
               <div className="grid gap-2">
@@ -444,7 +497,7 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
               </Button>
               <Button
                 onClick={handleCreate}
-                disabled={!workspaceName.trim() || selectedApps.length === 0 || isCreating}
+                disabled={!canCreate}
               >
                 {isCreating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t('sweep.shared.createWorkspace')}

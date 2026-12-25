@@ -2768,6 +2768,23 @@ async fn a_private_person_starts_on_free_without_a_payment_method_once() {
     )
     .await;
 
+    // Nor somebody who signed up with one of our own addresses.
+    exec(
+        &master,
+        "insert into personal_addresses (email, same_as, user_id)
+         values ('billing.dbtest@own.test', 'billingdbtest@own.test', $1)",
+        &["user_billingdbf1"],
+    )
+    .await;
+    let refused = free::start(&state, &master, &actor(WS), now).await;
+    assert_eq!(api_error(refused).0, "FREE_UNAVAILABLE");
+    exec(
+        &master,
+        "delete from personal_addresses where user_id = $1",
+        &["user_billingdbf1"],
+    )
+    .await;
+
     let plan = free::start(&state, &master, &actor(WS), now)
         .await
         .expect("on Free");

@@ -190,7 +190,7 @@ struct ChatView: View {
                     if model.notice == .credits || model.outOfCredits {
                         Button { navigator.open(.credits) } label: {
                             VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
-                                Text(AgentStrings.chatCreditsEmpty)
+                                Text(AgentStrings.creditsExhausted)
                                     .font(.inter(.subheadline))
                                     .foregroundStyle(Tokens.Status.danger)
                                 Text(AgentStrings.chatTopUp)

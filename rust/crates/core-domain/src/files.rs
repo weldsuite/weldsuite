@@ -20,7 +20,7 @@ use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::tenant::{
     board_versions, doc_versions, docs, document_versions, files as files_table, pending_uploads,
-    presentation_publications, presentation_shows, presentation_versions, presentations,
+    photos, presentation_publications, presentation_shows, presentation_versions, presentations,
     sheet_versions, sheets, whiteboards,
 };
 
@@ -182,6 +182,8 @@ pub async fn list_files(db: &PgPool, params: &ListFiles<'_>) -> Result<Vec<Value
     }
     if let Some(entity_type) = some(params.entity_type) {
         condition = condition.add(files_table::Column::EntityType.eq(entity_type));
+    } else {
+        condition = condition.add(not_a_photo());
     }
     if let Some(entity_id) = some(params.entity_id) {
         condition = condition.add(files_table::Column::EntityId.eq(entity_id));
@@ -194,6 +196,17 @@ pub async fn list_files(db: &PgPool, params: &ListFiles<'_>) -> Result<Vec<Value
         .into_iter()
         .map(file_js)
         .collect()
+}
+
+/// `files.entity_type` of a photo or video in WeldPhotos. WeldPhotos shows
+/// these, with their trash; WeldDrive's lists leave them out ([`not_a_photo`]).
+pub const PHOTO_ENTITY_TYPE: &str = "photo";
+
+/// Every file but WeldPhotos'.
+pub fn not_a_photo() -> Condition {
+    Condition::any()
+        .add(files_table::Column::EntityType.is_null())
+        .add(files_table::Column::EntityType.ne(PHOTO_ENTITY_TYPE))
 }
 
 /// What `createFile` stores (`CreateFileParams`), already validated.
@@ -585,6 +598,7 @@ pub async fn move_file(
 pub async fn list_trashed_files(db: &PgPool) -> Result<Vec<Value>, DbErr> {
     files_table::Entity::find()
         .filter(files_table::Column::DeletedAt.is_not_null())
+        .filter(not_a_photo())
         .order_by_desc(files_table::Column::DeletedAt)
         .all(&orm(db))
         .await?
@@ -662,11 +676,30 @@ pub async fn list_document_snapshot_keys(
     keys.extend(presentation_version_keys(&db, file_ids).await?);
     keys.extend(presentation_publication_keys(&db, file_ids).await?);
     keys.extend(presentation_show_keys(&db, file_ids).await?);
+    keys.extend(photo_picture_keys(&db, file_ids).await?);
     let mut seen = std::collections::HashSet::new();
     Ok(keys
         .into_iter()
         .flatten()
         .filter(|key| !key.is_empty() && seen.insert(key.clone()))
+        .collect())
+}
+
+/// The small pictures of the photos.
+async fn photo_picture_keys(
+    db: &DatabaseConnection,
+    file_ids: &[String],
+) -> Result<Vec<Option<String>>, DbErr> {
+    let rows: Vec<(Option<String>, Option<String>)> = photos::Entity::find()
+        .select_only()
+        .columns([photos::Column::ThumbKey, photos::Column::PreviewKey])
+        .filter(photos::Column::FileId.is_in(file_ids))
+        .into_tuple()
+        .all(db)
+        .await?;
+    Ok(rows
+        .into_iter()
+        .flat_map(|(thumb, preview)| [thumb, preview])
         .collect())
 }
 

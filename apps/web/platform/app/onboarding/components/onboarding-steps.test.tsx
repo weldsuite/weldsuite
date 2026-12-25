@@ -214,6 +214,16 @@ describe("OnboardingSteps", () => {
       expect(screen.getByRole("radio", { name: copy.audienceStep.work })).toBeChecked();
     });
 
+    it("doesn't ask somebody whose new address needs a workspace of their own", async () => {
+      const user = userEvent.setup();
+      renderSteps({ personalOffer, onlyPersonal: true, initialUserInfo: alex, availableApps: catalogue });
+
+      expect(screen.queryByRole("radio", { name: copy.audienceStep.work })).not.toBeInTheDocument();
+      expect(screen.getByText("1/3")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: copy.profileStep.continue }));
+      expect(screen.queryByLabelText(copy.workspaceStep.organizationNameLabel)).not.toBeInTheDocument();
+    });
+
     it("asks a private person nothing about a company or a role, and offers the apps of their plans", async () => {
       const user = userEvent.setup();
       const { onSubmit } = renderSteps({ personalOffer, initialUserInfo: alex, availableApps: catalogue });

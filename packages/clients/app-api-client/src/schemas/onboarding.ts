@@ -72,6 +72,8 @@ export const onboardingUserInfoSchema = z.object({
 /**
  * GET /sign-up-options: `personal` is null until a plan for private people is
  * on sale; then sign-up asks "For work" or "For myself". A null list is every app.
+ * `onlyPersonal`: somebody who signed up with one of our own addresses isn't asked;
+ * the workspace with its mailbox is for themselves.
  */
 export const onboardingSignUpOptionsSchema = z.object({
   personal: z
@@ -82,6 +84,7 @@ export const onboardingSignUpOptionsSchema = z.object({
       defaultApps: z.array(z.string()).nullable(),
     })
     .nullable(),
+  onlyPersonal: z.boolean().optional(),
 });
 
 /** An item of the static catalog GET /available-apps falls back to. */

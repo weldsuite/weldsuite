@@ -182,9 +182,9 @@ struct ContentView: View {
         case .newAgent:
             AgentNewView(store: store)
         case .newChat:
-            ChatNewView(env: env, store: store)
+            ChatNewView(store: store)
         case .credits:
-            CreditsView(env: env, store: store)
+            CreditsView(store: store)
         case .settings:
             SettingsView(env: env, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
         case .home, .agents, .activity, .more:

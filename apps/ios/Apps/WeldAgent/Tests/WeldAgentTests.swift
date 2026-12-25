@@ -171,7 +171,6 @@ final class AgentLogicTests: XCTestCase {
         XCTAssertEqual(AgentLogic.recordPagePath(type: "invoice", id: "inv_1"), "/weldbooks/invoices/inv_1")
         XCTAssertEqual(AgentLogic.recordPagePath(type: "task", id: "a b"), "/weldflow/task/a%20b")
         XCTAssertNil(AgentLogic.recordPagePath(type: "lead", id: "lead_1"))
-        XCTAssertEqual(AgentLogic.topUpURL(serverOrigin: "https://app.weldsuite.eu/"), "https://app.weldsuite.eu/settings/billing")
     }
 }
 

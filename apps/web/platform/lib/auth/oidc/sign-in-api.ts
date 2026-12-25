@@ -14,6 +14,7 @@
  */
 
 import { getAppApiUrl } from '@/lib/api/public-env';
+import { solveChallenge, type ProofOfWorkChallenge } from './proof-of-work';
 
 /** How the provider writes a code it emails. */
 export interface CodeFormat {
@@ -53,6 +54,11 @@ export type SignInErrorCode =
   | 'SIGN_UP_DISABLED'
   | 'NO_SESSION'
   | 'INVITATION_ACCEPTED'
+  | 'ADDRESS_INVALID'
+  | 'ADDRESS_RESERVED'
+  | 'ADDRESS_TAKEN'
+  | 'BOT_CHECK_FAILED'
+  | 'NEW_ADDRESS_UNAVAILABLE'
   | 'VALIDATION_ERROR'
   | 'UNAVAILABLE';
 
@@ -66,6 +72,11 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<SignInErrorCode>([
   'SIGN_UP_DISABLED',
   'NO_SESSION',
   'INVITATION_ACCEPTED',
+  'ADDRESS_INVALID',
+  'ADDRESS_RESERVED',
+  'ADDRESS_TAKEN',
+  'BOT_CHECK_FAILED',
+  'NEW_ADDRESS_UNAVAILABLE',
   'VALIDATION_ERROR',
 ]);
 
@@ -158,6 +169,62 @@ export interface SignUpInput {
 
 export function signUp(authRequest: string, input: SignUpInput): Promise<SignInStep> {
   return call('POST', '/sign-up', { authRequest, ...input });
+}
+
+/** Signing up without an email address: whether a person can choose one of ours. */
+export interface NewAddressOffer {
+  available: boolean;
+  /** The domain of our addresses, also while no new ones are handed out; null where there are none. */
+  domain: string | null;
+  challenge: ProofOfWorkChallenge | null;
+}
+
+export function loadNewAddressOffer(): Promise<NewAddressOffer> {
+  return call('GET', '/new-address');
+}
+
+export type NewAddressRefusal = 'invalid' | 'reserved' | 'taken';
+
+export type NewAddressCheck =
+  | { available: true; email: string; reason: null }
+  | { available: false; email: null; reason: NewAddressRefusal };
+
+/** Whether `name` (without the domain) can be had. */
+export function checkNewAddress(name: string): Promise<NewAddressCheck> {
+  return call('POST', '/new-address/check', { name });
+}
+
+export interface NewAddressSignUpInput {
+  firstName: string;
+  lastName: string;
+  /** The part before our domain. */
+  name: string;
+  password: string;
+}
+
+/** What comes next, with the address and its recovery code: the only time the code is shown. */
+export type NewAddressSignUp = SignInStep & { email?: string; recoveryCode?: string };
+
+/** Create the account with a new address of ours. Takes a second or so: the browser first solves the bot check. */
+export async function signUpWithNewAddress(authRequest: string, input: NewAddressSignUpInput): Promise<NewAddressSignUp> {
+  const { challenge } = await loadNewAddressOffer();
+  if (!challenge) throw new SignInError('NEW_ADDRESS_UNAVAILABLE');
+  let botCheck: string;
+  try {
+    botCheck = await solveChallenge(challenge);
+  } catch {
+    throw new SignInError('BOT_CHECK_FAILED');
+  }
+  return call('POST', '/new-address', { authRequest, ...input, botCheck });
+}
+
+/** Set a new password with the recovery code. The code works once: the answer has the next one, or null when the old one still works. */
+export function resetPasswordWithRecoveryCode(input: {
+  email: string;
+  code: string;
+  password: string;
+}): Promise<{ recoveryCode: string | null }> {
+  return call('POST', '/password-reset/recovery-code', input);
 }
 
 /** Always resolves for a well-formed address, whether or not an account has it. */

@@ -117,6 +117,7 @@ export function OnboardingPageClient({ browserCountry }: Readonly<{ browserCount
       detectedCountry={detectedCountry}
       defaultRegion={defaultRegion}
       personalOffer={signUpOptions?.personal ?? null}
+      onlyPersonal={signUpOptions?.onlyPersonal ?? false}
     />
   );
 }

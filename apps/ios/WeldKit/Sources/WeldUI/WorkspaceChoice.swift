@@ -17,7 +17,7 @@ struct FilledPill: ViewModifier {
     }
 }
 
-/// The quieter of the sign-in pills: bordered, the full width.
+/// The quieter pill, to sign out: bordered, the full width.
 struct OutlinedPill: ViewModifier {
     func body(content: Content) -> some View {
         content
@@ -58,7 +58,8 @@ struct WorkspaceChoiceView: View {
         } else if workspaces.isEmpty {
             MessageView(
                 title: CoreStrings.workspaceNoneTitle,
-                message: CoreStrings.workspaceNoneDescription,
+                // Not to create one on the web, as on Android: App Store guideline 3.1.1.
+                message: CoreStrings.errorsForbidden,
                 primary: (CoreStrings.workspaceCheckAgain, { Task { await env.reloadWorkspaces() } }),
                 secondary: (CoreStrings.commonSignOut, { Task { await env.signOut() } })
             )

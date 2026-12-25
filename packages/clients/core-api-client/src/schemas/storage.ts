@@ -26,7 +26,7 @@ export const generateUploadUrlSchema = z.object({
   /** false (default): the private bucket, readable by workspace members only.
    *  true: the public bucket, for anything shown outside the workspace. */
   isPublic: z.boolean().optional().default(false),
-  /** Upload in pieces, so it can go on after an interruption (folder `drive`, at least 1 byte). */
+  /** Upload in pieces, so it can go on after an interruption (folders `drive` and `photos`, at least 1 byte). */
   resumable: z.boolean().optional(),
 });
 

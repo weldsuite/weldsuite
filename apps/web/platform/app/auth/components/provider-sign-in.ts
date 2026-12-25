@@ -60,6 +60,16 @@ export function signInErrorMessage(code: SignInErrorCode, fallback: string): str
       return t.register.passwordDoesNotMeetRequirements;
     case 'SIGN_UP_DISABLED':
       return t.identityProvider.signUpDisabled;
+    case 'ADDRESS_INVALID':
+      return t.register.newAddress.invalid;
+    case 'ADDRESS_RESERVED':
+      return t.register.newAddress.reserved;
+    case 'ADDRESS_TAKEN':
+      return t.register.newAddress.taken;
+    case 'BOT_CHECK_FAILED':
+      return t.register.newAddress.botCheckFailed;
+    case 'NEW_ADDRESS_UNAVAILABLE':
+      return t.register.newAddress.unavailable;
     default:
       return fallback;
   }

@@ -22,6 +22,7 @@ use weldsuite_core_domain::plan_limits::FREE_SLUGS;
 use weldsuite_db::{PgPool, orm, plan_stated_apps};
 use weldsuite_kit::validation::{Issues, Presence, Text, js_trim, json_body};
 use weldsuite_kit::{ApiError, Created, Data};
+use weldsuite_mail_domain::personal_mailbox;
 use weldsuite_ports::{
     Identity, IdentityError, IdentityResult, NewInvitation, UserChanges, UserProfile, with_identity,
 };
@@ -30,6 +31,7 @@ use weldsuite_schema::master::{plans, user_workspaces, workspaces};
 use weldsuite_schema::tenant::{user_app_assignments, workspace_installed_apps};
 
 use crate::caller::OnboardingCaller;
+use crate::onboard::PERSONAL_AUDIENCE;
 use crate::territory::{
     RequestError, RequestNotice, WorkspaceRequest, create_workspace_request, detected_country,
     is_country_code, normalize_country_code, partner_admin_emails, request_country,
@@ -186,6 +188,43 @@ struct CreateWorkspace {
     region: Option<String>,
     country: Option<String>,
     selected_apps: Option<Vec<String>>,
+    /// `work` or `personal`, as at sign-up; left out it is for work.
+    audience: Option<String>,
+}
+
+impl CreateWorkspace {
+    fn read(issues: &mut Issues, fields: &Map<String, Value>) -> Self {
+        Self {
+            name: issues
+                .text(fields, "name", Presence::Required, Some(1), Some(255))
+                .into_option()
+                .unwrap_or_default(),
+            region: issues
+                .text(fields, "region", Presence::Optional, None, None)
+                .into_option(),
+            country: issues
+                .text(fields, "country", Presence::Optional, None, Some(64))
+                .into_option(),
+            selected_apps: issues
+                .list(
+                    fields,
+                    "selectedApps",
+                    Presence::Optional,
+                    None,
+                    None,
+                    |issues, item| issues.item_text(item, Text::length(Some(1), None)),
+                )
+                .into_option(),
+            audience: issues
+                .choice(
+                    fields,
+                    "audience",
+                    Presence::Optional,
+                    &["work", PERSONAL_AUDIENCE],
+                )
+                .into_option(),
+        }
+    }
 }
 
 async fn create_workspace(
@@ -194,28 +233,7 @@ async fn create_workspace(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let input = match validate(&headers, &body, |issues, fields| CreateWorkspace {
-        name: issues
-            .text(fields, "name", Presence::Required, Some(1), Some(255))
-            .into_option()
-            .unwrap_or_default(),
-        region: issues
-            .text(fields, "region", Presence::Optional, None, None)
-            .into_option(),
-        country: issues
-            .text(fields, "country", Presence::Optional, None, Some(64))
-            .into_option(),
-        selected_apps: issues
-            .list(
-                fields,
-                "selectedApps",
-                Presence::Optional,
-                None,
-                None,
-                |issues, item| issues.item_text(item, Text::length(Some(1), None)),
-            )
-            .into_option(),
-    }) {
+    let input = match validate(&headers, &body, CreateWorkspace::read) {
         Ok(input) => input,
         Err(refusal) => return *refusal,
     };
@@ -245,6 +263,11 @@ async fn create_workspace(
     let Some(service) = state.workspace_service.clone() else {
         return no_workspace_service();
     };
+    if input.audience.as_deref() == Some(PERSONAL_AUDIENCE)
+        && let Some(refusal) = personal_refusal(&master, &service).await
+    {
+        return refusal;
+    }
     let identity = caller.identity(&state);
     let user = match user_basics(identity.as_ref(), &user_id).await {
         Ok(user) => user,
@@ -265,6 +288,9 @@ async fn create_workspace(
     });
     if let Some(region) = input.region {
         request["region"] = json!(region);
+    }
+    if let Some(audience) = input.audience {
+        request["audience"] = json!(audience);
     }
     if let Some(country) = normalize_country_code(input.country.as_deref()) {
         request["country"] = json!(country);
@@ -611,18 +637,39 @@ async fn load_personal_offer(
     Ok(personal_offer(&rows))
 }
 
-/// `{ personal }`: whether sign-up asks "For work" or "For myself", and the
-/// apps to offer then; `null` leaves the question out.
+/// The answer to a workspace for private use where no plan for it is on sale.
+async fn personal_refusal(master: &PgPool, service: &Arc<WorkspaceService>) -> Option<Response> {
+    match load_personal_offer(master, Some(service)).await {
+        Ok(Some(_)) => None,
+        Ok(None) => Some(
+            ApiError::bad_request("Plans for private use are not available yet.").into_response(),
+        ),
+        Err(error) => {
+            tracing::error!(%error, "onboarding: error reading the plans for private people");
+            Some(ApiError::internal().into_response())
+        }
+    }
+}
+
+/// `{ personal, onlyPersonal }`: whether sign-up asks "For work" or "For
+/// myself", and the apps to offer then; `null` leaves the question out. It is
+/// not asked either of somebody whose login is one of our own addresses and
+/// has no mailbox yet (`onlyPersonal`): that workspace is their own.
 async fn sign_up_options(
     State(state): State<OnboardingState>,
     caller: OnboardingCaller,
 ) -> Response {
-    if caller.user_id.is_none() {
+    let Some(user_id) = &caller.user_id else {
         return not_authenticated();
-    }
+    };
     let master = caller.master(&state);
-    match load_personal_offer(&master, state.workspace_service.as_ref()).await {
-        Ok(personal) => ok(json!({ "personal": personal })),
+    let options = async {
+        let personal = load_personal_offer(&master, state.workspace_service.as_ref()).await?;
+        let waiting = personal_mailbox::waiting_address(&master, user_id).await?;
+        Ok::<_, DbErr>(json!({ "personal": personal, "onlyPersonal": waiting.is_some() }))
+    };
+    match options.await {
+        Ok(options) => ok(options),
         Err(error) => {
             tracing::error!(%error, "onboarding: error reading the sign-up options");
             ApiError::internal().into_response()
@@ -1218,16 +1265,14 @@ async fn complete(
     let Some(service) = state.workspace_service.clone() else {
         return no_workspace_service();
     };
-    let personal = data.get("audience").and_then(Value::as_str) == Some("personal");
-    if personal {
-        match load_personal_offer(&caller.master(&state), Some(&service)).await {
-            Ok(Some(_)) => {}
-            Ok(None) => {
-                return ApiError::bad_request("Plans for private use are not available yet.")
-                    .into_response();
-            }
-            Err(error) => return failed(&error),
-        }
+    let waiting = match personal_mailbox::waiting_address(&caller.master(&state), &user_id).await {
+        Ok(address) => address.is_some(),
+        Err(error) => return failed(&error),
+    };
+    let personal =
+        waiting || data.get("audience").and_then(Value::as_str) == Some(PERSONAL_AUDIENCE);
+    if personal && let Some(refusal) = personal_refusal(&caller.master(&state), &service).await {
+        return refusal;
     }
     let user = match user_basics(identity.as_ref(), &user_id).await {
         Ok(user) => user,

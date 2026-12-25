@@ -160,10 +160,12 @@ public final class AppEnvironment {
         return tap
     }
 
-    public func signIn(createAccount: Bool) async -> SignInOutcome {
+    /// Sign in only: Apple doesn't allow registering a business in the app
+    /// (App Store guideline 3.1.1), so accounts are made on the web.
+    public func signIn() async -> SignInOutcome {
         guard let session else { return .unreachable }
         let locale = Locale.current.language.languageCode?.identifier ?? "en"
-        let outcome = await session.signIn(createAccount: createAccount, locale: locale)
+        let outcome = await session.signIn(locale: locale)
         if case .signedIn = outcome { panel?.signInCompleted() }
         return outcome
     }

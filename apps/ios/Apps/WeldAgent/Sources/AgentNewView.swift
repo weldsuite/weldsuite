@@ -57,18 +57,15 @@ struct NewChatData {
 
 /// Who should reply: the workspace's agents that aren't drafts. A chat
 /// without an agent isn't offered: the server can't answer one yet. Without
-/// credits nothing can be started, and the way to buy them is shown instead.
+/// credits nothing can be started.
 struct ChatNewView: View {
-    let env: AppEnvironment
     let store: AgentStore
     @State private var loader: Loader<NewChatData>
     @State private var starting = false
     @Environment(AgentNavigator.self) private var navigator
     @Environment(Toaster.self) private var toaster
-    @Environment(\.openURL) private var openURL
 
-    init(env: AppEnvironment, store: AgentStore) {
-        self.env = env
+    init(store: AgentStore) {
         self.store = store
         _loader = State(initialValue: Loader {
             async let credits = try? store.credits()
@@ -89,14 +86,8 @@ struct ChatNewView: View {
                 if blocked {
                     HStack(alignment: .top, spacing: Tokens.Spacing.m) {
                         IconTile("banknote")
-                        VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
-                            Text(AgentStrings.chatNeedsCredits).font(.inter(.subheadline))
-                            if env.isAvailable(AgentLogic.topUpFeature), let url = URL(string: AgentLogic.topUpURL(serverOrigin: env.serverURL.absoluteString)) {
-                                Button(AgentStrings.creditsTopUpWeb) { openURL(url) }
-                                    .buttonStyle(.soft)
-                                    .accessibilityIdentifier("chat-new-top-up")
-                            }
-                        }
+                        // Not where to buy more: App Store guideline 3.1.1.
+                        Text(AgentStrings.creditsExhausted).font(.inter(.subheadline))
                     }
                     .padding(.vertical, Tokens.Spacing.s)
                     .accessibilityIdentifier("chat-new-credits")

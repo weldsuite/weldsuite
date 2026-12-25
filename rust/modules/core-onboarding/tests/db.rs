@@ -15,13 +15,20 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use axum::Router;
+use axum::body::{Body, to_bytes};
+use http::{Request, StatusCode};
 use serde_json::{Value, json};
+use tokio_util::task::TaskTracker;
+use tower::ServiceExt as _;
+use weldsuite_auth::AuthContext;
 use weldsuite_core_onboarding::{
-    FEED_WATERMARK_KEY, IdentitySync, PROVISION_JOB, ProvisionJob, ProvisionPayload, SyncReport,
-    TenantDatabases, WATERMARK_KEY, WorkspaceService, sweep_scheduled_deletions,
-    sweep_unfinished_teardowns,
+    FEED_WATERMARK_KEY, IdentitySync, OnboardingState, PROVISION_JOB, ProvisionJob,
+    ProvisionPayload, SyncReport, TenantDatabases, WATERMARK_KEY, WorkspaceService,
+    sweep_scheduled_deletions, sweep_unfinished_teardowns,
 };
 use weldsuite_db::{PgPool, master_pool};
+use weldsuite_events::EntityEventPublisher;
 use weldsuite_ports::{
     BoxFuture, DatabaseProvisioner, DatabaseUrl, DynJobs, Identity, IdentityCall, IdentityChange,
     Job, JobContext, JobError, JobRequest, Jobs, MemberUser, Membership, MemoryIdentity,
@@ -324,6 +331,108 @@ async fn signup_creates_the_organization_the_workspace_and_starts_provisioning()
     assert_eq!(row["audience"], json!("personal"));
     assert_eq!(row["plan_id"], Value::Null);
     assert_eq!(row["paid_plan_required"], json!(true));
+
+    // The same person adds workspaces under one login ("Create Workspace").
+    additional_workspaces(&master, &identity, trial_service, &trial_user, &trial_ws).await;
+}
+
+/// `POST /create-workspace` by `user`, who has the workspace `first` for work.
+async fn additional_workspaces(
+    master: &PgPool,
+    identity: &Arc<MemoryIdentity>,
+    service: WorkspaceService,
+    user: &str,
+    first: &str,
+) {
+    let app: Router = weldsuite_core_onboarding::router(OnboardingState {
+        events: EntityEventPublisher::new(None, TaskTracker::new()),
+        master: master.clone(),
+        tenants: Arc::new(|_| Box::pin(async { Err("not used".to_owned()) })),
+        identity: Some(Arc::clone(identity) as Arc<dyn Identity>),
+        mail: None,
+        workspace_service: Some(Arc::new(service)),
+        board_offered: false,
+        slides_offered: false,
+        geoip: None,
+        trusted_proxies: 0,
+    })
+    .layer(axum::Extension(AuthContext {
+        user_id: user.to_owned(),
+        org_id: None,
+        session_id: String::new(),
+        factor_verification_age: None,
+    }));
+    let create = |name: &str, audience: Option<&str>| {
+        let mut body = json!({ "name": format!("{name} {}", std::process::id()) });
+        if let Some(audience) = audience {
+            body["audience"] = json!(audience);
+        }
+        let request = Request::post("/create-workspace")
+            .header("content-type", "application/json")
+            .body(Body::from(body.to_string()))
+            .expect("request");
+        let app = app.clone();
+        async move {
+            let response = app.oneshot(request).await.expect("response");
+            let status = response.status();
+            let bytes = to_bytes(response.into_body(), usize::MAX)
+                .await
+                .expect("body");
+            let body: Value = serde_json::from_slice(&bytes).expect("json");
+            (status, body)
+        }
+    };
+
+    sqlx::query("delete from plans where id = 'plan_onb_family'")
+        .execute(master)
+        .await
+        .expect("clean");
+    // The database is shared with other crates' tests, which leave plans for
+    // private people behind: off sale while this looks at having none.
+    let others: Vec<String> = sqlx::query_scalar(
+        "update plans set is_active = false
+          where is_active and features->>'audience' = 'personal' returning id",
+    )
+    .fetch_all(master)
+    .await
+    .expect("off sale");
+    let (status, _) = create("Acme Early", Some("personal")).await;
+    sqlx::query("update plans set is_active = true where id = any($1)")
+        .bind(&others)
+        .execute(master)
+        .await
+        .expect("back on sale");
+    assert_eq!(status, StatusCode::BAD_REQUEST, "no such plan on sale");
+    let (status, _) = create("Acme Odd", Some("family")).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "work or personal");
+
+    sqlx::query(
+        r#"insert into plans (id, name, slug, is_active, features)
+           values ('plan_onb_family', 'Family', 'onb-family', true, '{"audience": "personal"}')"#,
+    )
+    .execute(master)
+    .await
+    .expect("plan");
+    for (name, audience, stored) in [
+        ("Acme Home", Some("personal"), json!("personal")),
+        ("Acme Second", Some("work"), Value::Null),
+        ("Acme Third", None, Value::Null),
+    ] {
+        let (status, body) = create(name, audience).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let id = body["data"]["workspaceId"].as_str().expect("workspace");
+        assert_ne!(id, first, "a workspace of its own");
+        let row = workspace_row(master, id).await;
+        assert_eq!(row["audience"], stored, "{name}");
+        assert_eq!(row["plan_id"], Value::Null, "its own plan is still to pick");
+        assert_eq!(row["paid_plan_required"], json!(true));
+    }
+    let row = workspace_row(master, first).await;
+    assert_eq!(row["audience"], Value::Null, "the first one is untouched");
+    sqlx::query("delete from plans where id = 'plan_onb_family'")
+        .execute(master)
+        .await
+        .expect("clean");
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -964,4 +1073,151 @@ async fn deleted_workspaces_lose_their_objects() {
         .execute(&master)
         .await
         .expect("cleanup");
+}
+
+/// Somebody who signed up with one of our own addresses: their first
+/// workspace is for themselves and has its mailbox, once.
+#[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::too_many_lines)] // two workspaces of one person, in order
+async fn a_login_on_our_own_domain_gets_its_mailbox_with_the_first_workspace() {
+    let Some((master, tenant, url)) = databases() else {
+        eprintln!("WELDSUITE_TEST_MASTER_URL / _TENANT_URL not set; skipping");
+        return;
+    };
+    let user = format!("user_onbaddr_{}", std::process::id());
+    let name = format!("anna.onb{}", std::process::id());
+    let email = format!("{name}@onb-own.test");
+    sqlx::query("insert into personal_addresses (email, same_as, user_id) values ($1, $2, $3)")
+        .bind(&email)
+        .bind(email.replacen('.', "", 1))
+        .bind(&user)
+        .execute(&master)
+        .await
+        .expect("address");
+    let identity: Arc<dyn Identity> =
+        // Organization ids no test running beside this one has.
+        Arc::new(
+            MemoryIdentity::new()
+                .numbering_from(1_000_000)
+                .with_profile(profile(&user, &email, "Anna")),
+        );
+    let jobs = Arc::new(RecordedJobs::default());
+    let service = WorkspaceService::new(
+        master.clone(),
+        Arc::clone(&identity),
+        Arc::clone(&jobs) as Arc<dyn DynJobs>,
+        None,
+    )
+    .without_concurrency_pause()
+    .requiring_a_trial(true);
+    let provision = ProvisionJob::new(
+        master.clone(),
+        Arc::new(TestProvisioner {
+            master: master.clone(),
+            url,
+            fail: Mutex::new(None),
+        }),
+        tenants(&tenant),
+        Some(Arc::clone(&identity)),
+    );
+    // Onboards and provisions; the workspace's audience.
+    let start = async |label: &str| {
+        let started = service
+            .onboard(&json!({
+                "clerkUserId": user,
+                "workspaceName": format!("Onbaddr {label} {}", std::process::id()),
+                "initialMember": { "email": email, "name": "Anna de Vries" },
+                "createNewOrg": true,
+                "audience": "work",
+            }))
+            .await;
+        assert!(started.success, "{started:?}");
+        let payload = {
+            let jobs = jobs.0.lock().expect("lock");
+            jobs.last().expect("a job").payload.clone()
+        };
+        // A second run of the job changes nothing.
+        for _ in 0..2 {
+            provision
+                .run(&Once, payload.clone())
+                .await
+                .expect("provisioned");
+        }
+        let ws = started.workspace_id.expect("workspace");
+        let audience = workspace_row(&master, &ws).await["audience"].clone();
+        (ws, audience)
+    };
+    let delivered = async || -> (Option<String>, String, bool) {
+        sqlx::query_as(
+            "select workspace_id, account_id, is_active from mail_account_registry where email = $1",
+        )
+        .bind(&email)
+        .fetch_one(&master)
+        .await
+        .expect("one row")
+    };
+
+    let (first, audience) = start("first").await;
+    assert_eq!(audience, json!("personal"), "whatever was answered");
+    let (workspace, account, active) = delivered().await;
+    assert_eq!((workspace.as_deref(), active), (Some(first.as_str()), true));
+    let mailbox = sqlx::query_as::<_, (String, String, Value, Option<bool>, Option<bool>)>(
+        "select id, name, assigned_user_ids, is_default, is_shared from mail_accounts where email = $1",
+    )
+    .bind(&email)
+    .fetch_all(&tenant)
+    .await
+    .expect("mailbox");
+    assert_eq!(
+        mailbox,
+        [(
+            account.clone(),
+            "Anna de Vries".to_owned(),
+            json!([user]),
+            Some(true),
+            Some(false)
+        )]
+    );
+    let labels: i64 = sqlx::query_scalar("select count(*) from mail_labels where account_id = $1")
+        .bind(&account)
+        .fetch_one(&tenant)
+        .await
+        .expect("labels");
+    assert_eq!(labels, 11);
+
+    // With a mailbox, the next one is what they say it is.
+    let (_, audience) = start("second").await;
+    assert_eq!(audience, Value::Null);
+    assert_eq!(delivered().await.0.as_deref(), Some(first.as_str()));
+
+    // Their own workspace is gone: the address goes along to the next.
+    sqlx::query("update workspaces set deleted_at = now() where id = $1")
+        .bind(&first)
+        .execute(&master)
+        .await
+        .expect("deleted");
+    let (third, audience) = start("third").await;
+    assert_eq!(audience, json!("personal"));
+    assert_eq!(delivered().await.0.as_deref(), Some(third.as_str()));
+
+    for sql in [
+        "delete from mail_account_registry where email = $1",
+        "delete from personal_addresses where email = $1",
+    ] {
+        sqlx::query(sql)
+            .bind(&email)
+            .execute(&master)
+            .await
+            .expect("clean");
+    }
+    for sql in [
+        "delete from mail_labels where account_id in (select id from mail_accounts where email = $1)",
+        "delete from mail_accounts where email = $1",
+    ] {
+        sqlx::query(sql)
+            .bind(&email)
+            .execute(&tenant)
+            .await
+            .expect("clean");
+    }
 }

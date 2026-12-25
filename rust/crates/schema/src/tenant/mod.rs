@@ -349,6 +349,10 @@ pub mod payroll_imports;
 pub mod pending_uploads;
 pub mod people;
 pub mod person_companies;
+pub mod photo_album_items;
+pub mod photo_album_shares;
+pub mod photo_albums;
+pub mod photos;
 pub mod pick_list_items;
 pub mod pick_lists;
 pub mod pickups;
@@ -955,6 +959,10 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<pending_uploads::Entity>(&pending_uploads::DDL),
         crate::snapshot::table::<people::Entity>(&people::DDL),
         crate::snapshot::table::<person_companies::Entity>(&person_companies::DDL),
+        crate::snapshot::table::<photo_album_items::Entity>(&photo_album_items::DDL),
+        crate::snapshot::table::<photo_album_shares::Entity>(&photo_album_shares::DDL),
+        crate::snapshot::table::<photo_albums::Entity>(&photo_albums::DDL),
+        crate::snapshot::table::<photos::Entity>(&photos::DDL),
         crate::snapshot::table::<pick_list_items::Entity>(&pick_list_items::DDL),
         crate::snapshot::table::<pick_lists::Entity>(&pick_lists::DDL),
         crate::snapshot::table::<pickups::Entity>(&pickups::DDL),
@@ -1736,6 +1744,10 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "pending_uploads" => json(Box::pin(pending_uploads::Entity::find().all(db)).await?),
         "people" => json(Box::pin(people::Entity::find().all(db)).await?),
         "person_companies" => json(Box::pin(person_companies::Entity::find().all(db)).await?),
+        "photo_album_items" => json(Box::pin(photo_album_items::Entity::find().all(db)).await?),
+        "photo_album_shares" => json(Box::pin(photo_album_shares::Entity::find().all(db)).await?),
+        "photo_albums" => json(Box::pin(photo_albums::Entity::find().all(db)).await?),
+        "photos" => json(Box::pin(photos::Entity::find().all(db)).await?),
         "pick_list_items" => json(Box::pin(pick_list_items::Entity::find().all(db)).await?),
         "pick_lists" => json(Box::pin(pick_lists::Entity::find().all(db)).await?),
         "pickups" => json(Box::pin(pickups::Entity::find().all(db)).await?),

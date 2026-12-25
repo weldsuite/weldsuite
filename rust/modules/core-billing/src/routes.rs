@@ -290,6 +290,11 @@ async fn plans_page(State(state): State<BillingState>, caller: Caller) -> Respon
             let waiting = subscription
                 .as_ref()
                 .is_some_and(|subscription| subscription["trialAvailable"] == true);
+            // As `free::start` decides it.
+            let free_open = waiting
+                && weldsuite_core_domain::personal_addresses::of_user(&master, &caller.user_id)
+                    .await?
+                    .is_none();
             // Not the subscription's `audience`: that is only what the
             // workspace states itself, and its plan can say it too.
             let audience = audience_of(&state, &caller, &master)
@@ -300,7 +305,7 @@ async fn plans_page(State(state): State<BillingState>, caller: Caller) -> Respon
                     .iter()
                     .filter(|plan| {
                         plan.offered_to(audience, current)
-                            || (waiting && plan.starts_free(audience))
+                            || (free_open && plan.starts_free(audience))
                     })
                     .map(Plan::page_json)
                     .collect::<Vec<_>>(),
