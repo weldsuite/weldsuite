@@ -44,7 +44,7 @@ on:
         type: choice
         required: true
         default: weldpass
-        options: [weldpass, weldbooks, weldmail, weldcalendar, weldchat, welddesk, weldhr, weldcrm, weldflow, weldagent, weldmeet]
+        options: [weldpass, weldbooks, weldmail, weldcalendar, weldchat, welddesk, welddrive, weldhr, weldcrm, weldflow, weldagent, weldmeet]
       platform:
         description: 'Platforms'
         type: choice
@@ -173,11 +173,11 @@ jobs:
           releaseFiles: ${{ env.BUNDLE }}
           mappingFile: ${{ env.MAPPING }}
           track: internal
-          # WeldCRM, WeldAgent and WeldMeet are new in Play Console and stay
+          # WeldCRM, WeldAgent, WeldMeet and WeldDrive are new in Play Console and stay
           # draft apps until their first release is published by hand, and a
           # draft app takes only draft releases. Move an app to `completed`
           # here once it is published.
-          status: ${{ (inputs.app == 'weldcrm' || inputs.app == 'weldagent' || inputs.app == 'weldmeet') && 'draft' || 'completed' }}
+          status: ${{ (inputs.app == 'weldcrm' || inputs.app == 'weldagent' || inputs.app == 'weldmeet' || inputs.app == 'welddrive') && 'draft' || 'completed' }}
 
       - name: Summary
         env:
@@ -259,6 +259,7 @@ jobs:
             weldcalendar) scheme=WeldCalendar ;;
             weldchat) scheme=WeldChat ;;
             welddesk) scheme=WeldDesk ;;
+            welddrive) scheme=WeldDrive ;;
             weldhr) scheme=WeldHR ;;
             weldcrm) scheme=WeldCRM ;;
             weldflow) scheme=WeldFlow ;;

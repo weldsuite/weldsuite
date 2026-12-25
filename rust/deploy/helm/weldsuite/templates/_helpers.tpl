@@ -409,12 +409,24 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: BILLING_SELLER_COUNTRY
   value: {{ . | quote }}
 {{- end }}
+{{- with .ossRegistered }}
+- name: BILLING_OSS_REGISTERED
+  value: {{ . | quote }}
+{{- end }}
 {{- with .graceDays }}
 - name: BILLING_GRACE_DAYS
   value: {{ . | quote }}
 {{- end }}
 {{- with .renewalNoticeDays }}
 - name: BILLING_RENEWAL_NOTICE_DAYS
+  value: {{ . | quote }}
+{{- end }}
+{{- with .consumerContact }}
+- name: BILLING_CONSUMER_CONTACT
+  value: {{ . | quote }}
+{{- end }}
+{{- with .consumerTermsUrl }}
+- name: BILLING_CONSUMER_TERMS_URL
   value: {{ . | quote }}
 {{- end }}
 {{- with .returnUrl }}
@@ -435,6 +447,13 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- end }}
 - name: METERS_ENFORCE
   value: {{ . | toString | quote }}
+{{- end }}
+{{- if not (kindIs "bool" (.unusedFreeDeletion | default false)) }}
+{{- fail "config.billing.unusedFreeDeletion must be true or false" }}
+{{- end }}
+{{- if .unusedFreeDeletion }}
+- name: UNUSED_FREE_DELETION
+  value: "true"
 {{- end }}
 {{- with .storefrontFee }}
 {{- if not (has . (list "off" "shadow" "live")) }}

@@ -41,6 +41,8 @@ To link the person to a company, open their record, go to the **Companies** tab 
 3. Enter or correct any other details. At least the company name is required.
 4. Click **Save company**.
 
+To update a Dutch company later, open it and choose **Refresh from KvK** in its **⋯** menu. WeldCRM shows what differs from the KvK register; tick what to take over and click **Update company**. The option appears when the company has a KvK number of eight digits.
+
 A new company starts with the status Prospect. To add people to it, open the company, go to the **People** tab and click **Add person**.
 
 Each workspace can look up 100 Dutch companies a day. When that's used up, or a register can't be reached, fill in the details by hand.

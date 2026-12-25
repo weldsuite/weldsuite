@@ -21,7 +21,9 @@ use weldsuite_emails::meet::MeetInvitation;
 use weldsuite_emails::portal::PortalSignIn;
 use weldsuite_emails::reach::{AccessApproved, AccessRejected, ApprovedLimits};
 use weldsuite_emails::sign::{SignCompleted, SignRequest};
-use weldsuite_emails::workspace::{WorkspaceExport, WorkspaceInvitation};
+use weldsuite_emails::workspace::{
+    WorkspaceExport, WorkspaceInvitation, WorkspaceStorage, WorkspaceUnused,
+};
 use weldsuite_emails::{
     EmailBrand, EmailLocale, EndTime, RenderedEmail, ai, auth, billing, booking, calendar,
     commerce, desk, flow, forms, hr, meet, panel, panel_monitor, portal, reach, sign, workspace,
@@ -441,6 +443,40 @@ fn render(case: &Case) -> RenderedEmail {
                 trial: p["trial"].as_bool() == Some(true),
             },
         ),
+        "billing.order" => billing::order(
+            locale,
+            &brand,
+            &billing::Order {
+                kind: match p["kind"].as_str() {
+                    Some("subscribed") => billing::OrderKind::Subscribed,
+                    Some("withdrawn") => billing::OrderKind::Withdrawn,
+                    Some("stopped") => billing::OrderKind::Stopped,
+                    Some("renewal") => billing::OrderKind::Renewal,
+                    _ => billing::OrderKind::TrialStarted,
+                },
+                workspace_name: s(p, "workspaceName"),
+                plan_name: s(p, "planName"),
+                yearly: p["yearly"].as_bool() == Some(true),
+                amount: s(p, "amount"),
+                refund: p["refund"].as_bool() == Some(true),
+                ordered_on: s(p, "orderedOn"),
+                date: s(p, "date"),
+                withdraw_until: s(p, "withdrawUntil"),
+                url: s(p, "url"),
+                contact: s(p, "contact"),
+                terms_url: p["termsUrl"].as_str().map(str::to_owned),
+            },
+        ),
+        "workspace.guardian-consent" => workspace::guardian_consent(
+            locale,
+            &brand,
+            &workspace::GuardianConsent {
+                workspace_name: s(p, "workspaceName"),
+                child_name: s(p, "childName"),
+                child_email: s(p, "childEmail"),
+                team_url: s(p, "teamUrl"),
+            },
+        ),
         "billing.wallet" => billing::wallet(
             locale,
             &brand,
@@ -605,6 +641,33 @@ fn render(case: &Case) -> RenderedEmail {
                 workspace_name: s(p, "workspaceName"),
                 failed: p["failed"].as_bool().unwrap_or(false),
                 export_url: s(p, "exportUrl"),
+            },
+        ),
+        "workspace.unused" => workspace::unused(
+            locale,
+            &brand,
+            &WorkspaceUnused {
+                workspace_name: s(p, "workspaceName"),
+                date: s(p, "date"),
+                last: p["last"].as_bool().unwrap_or(false),
+                url: s(p, "url"),
+            },
+        ),
+        "workspace.storage" => workspace::storage(
+            locale,
+            &brand,
+            &WorkspaceStorage {
+                workspace_name: s(p, "workspaceName"),
+                almost_full: p["almostFull"].as_bool().unwrap_or(false),
+                used: s(p, "used"),
+                limit: s(p, "limit"),
+                kinds: p["kinds"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|row| (s(row, "kind"), s(row, "size")))
+                    .collect(),
+                url: s(p, "url"),
             },
         ),
         // WeldPanel: the props deserialize as the template's props type.

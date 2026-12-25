@@ -21,7 +21,7 @@ use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use http::HeaderMap;
+use http::{HeaderMap, StatusCode};
 use sea_orm::sea_query::{Expr, Func, Query};
 use sea_orm::{
     ActiveValue::Set, ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, QueryFilter,
@@ -29,6 +29,7 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use weldsuite_auth::{StepUp, StepUpGuard};
+use weldsuite_core_domain::plan_limits::load_workspace_plan;
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::validation::{Field, Format, Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
@@ -274,6 +275,52 @@ pub(crate) fn org_of(caller: &Caller) -> PlatformResult<String> {
         .ok_or_else(|| PlatformError::api(ApiError::org_required()))
 }
 
+/// Plans for private people come without API keys: 403 `PLAN_LIMIT_REACHED`
+/// before one is minted. Keys made on an earlier plan keep working. A plan
+/// for work isn't held to its `has_api_access` yet.
+pub(crate) async fn require_api_keys_in_plan(
+    master: &PgPool,
+    workspace_id: &str,
+    failed: &'static str,
+) -> PlatformResult<()> {
+    let plan = load_workspace_plan(master, workspace_id)
+        .await
+        .map_err(|e| PlatformError::internal(failed, e))?;
+    if !plan.is_private() {
+        return Ok(());
+    }
+    Err(PlatformError::api(
+        ApiError::new(
+            StatusCode::FORBIDDEN,
+            "PLAN_LIMIT_REACHED",
+            "API keys aren't included in your plan.",
+        )
+        .with_details(json!({ "count": "api_keys", "limit": 0 })),
+    ))
+}
+
+/// The same on an update that gives a key a scope it does not have: `weld
+/// login` still mints a key with the CLI's own scopes on such a plan, and it
+/// must not grow into a full one.
+pub(crate) async fn require_wider_scopes_in_plan(
+    master: &PgPool,
+    workspace_id: &str,
+    key: &Value,
+    scopes: Option<&[String]>,
+    failed: &'static str,
+) -> PlatformResult<()> {
+    let held = key["scopes"].as_array().map_or(&[][..], Vec::as_slice);
+    let wider = scopes.unwrap_or_default().iter().any(|scope| {
+        !held
+            .iter()
+            .any(|have| have.as_str() == Some(scope.as_str()))
+    });
+    if wider {
+        require_api_keys_in_plan(master, workspace_id, failed).await?;
+    }
+    Ok(())
+}
+
 // ── the personal keys ───────────────────────────────────────────────────────
 
 const RESOURCE: &str = "API key";
@@ -343,6 +390,8 @@ async fn create(
         async {
             let data = validate(&headers, &body, read_create)?;
             let org = org_of(&caller)?;
+            let master = caller.master(&state);
+            require_api_keys_in_plan(&master, &caller.workspace_id, CREATE_FAILED).await?;
             step_up.require(StepUp::Recent)?;
             let minted = generate_api_key()
                 .ok_or_else(|| PlatformError::internal(CREATE_FAILED, "no random"))?;
@@ -350,7 +399,7 @@ async fn create(
             insert_key(&caller, &id, &data, &minted)
                 .await
                 .map_err(|e| PlatformError::internal(CREATE_FAILED, e))?;
-            register_api_key(&caller.master(&state), &org, &minted.hash, "personal", &id).await;
+            register_api_key(&master, &org, &minted.hash, "personal", &id).await;
             Ok(created_key(&id, &data, &minted))
         }
         .await,
@@ -401,6 +450,7 @@ async fn insert_key(
 
 /// `PATCH /:id`: rename or re-scope; the key material never changes.
 async fn update(
+    State(state): State<CorePlatformState>,
     caller: Caller,
     step_up: StepUpGuard,
     Path(id): Path<String>,
@@ -412,9 +462,17 @@ async fn update(
             let data = validate(&headers, &body, read_update)?;
             org_of(&caller)?;
             let failed = |e: DbErr| PlatformError::internal(UPDATE_FAILED, e);
-            if own_key(&caller, &id).await.map_err(failed)?.is_none() {
+            let Some(key) = own_key(&caller, &id).await.map_err(failed)? else {
                 return Err(ApiError::not_found(RESOURCE, Some(&id)).into());
-            }
+            };
+            require_wider_scopes_in_plan(
+                &caller.master(&state),
+                &caller.workspace_id,
+                &key,
+                data.scopes.as_deref(),
+                UPDATE_FAILED,
+            )
+            .await?;
             step_up.require(StepUp::Recent)?;
             let db = orm(&caller.db);
             let mut update = api_keys::Entity::update_many().col_expr(

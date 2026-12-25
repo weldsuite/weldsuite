@@ -29,17 +29,18 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use futures_util::TryStreamExt;
 use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, Condition, EntityTrait, QueryFilter, QuerySelect};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use sha2::{Digest as _, Sha256};
 use sqlx::{PgConnection, PgPool};
 use time::OffsetDateTime;
 use weldsuite_db::{Keyring, OrmConn, resolve_database_url};
 use weldsuite_migrations::{Folder, Journal};
 use weldsuite_ports::{
-    DatabaseUrl, DynFileStore, Identity, NewInvitation, NewOrganization, PutOptions,
+    ByteStream, DatabaseUrl, DynFileStore, Identity, NewInvitation, NewOrganization, PutOptions,
+    put_streamed,
 };
 use weldsuite_schema::master::{plans, user_apps, workspaces};
 use weldsuite_schema::tenant::workspace_members as members;
@@ -53,7 +54,7 @@ use crate::manifest::{
 use crate::moves::{self, Start};
 use crate::rules::{MASTER, PLACEMENT_COLUMNS, Rule};
 use crate::sql;
-use crate::store::Store;
+use crate::store::{Measured, Store};
 use crate::{Actor, DumpError, DumpResult, LevelProvisioner};
 
 /// How long servers may keep a workspace cached (`WorkspaceConfig::cache_ttl`):
@@ -616,21 +617,22 @@ async fn export_files(
                 .map_err(|error| DumpError::failed(&format!("listing {bucket} {prefix}"), error))?;
             for listed in listed {
                 let path = format!("files/{bucket}/{}", listed.key);
-                let Some(object) = files.get_boxed(&listed.key).await.map_err(|error| {
+                let object = files.open_boxed(&listed.key, None).await;
+                let Some(object) = object.map_err(|error| {
                     DumpError::failed(&format!("reading {}", listed.key), error)
                 })?
                 else {
                     continue;
                 };
-                let sha256 = hex::encode(Sha256::digest(&object.bytes));
-                let size = object.bytes.len() as u64;
-                if let Err(error) = store.put(&path, object.bytes).await {
+                let (bytes, measured) = Measured::of(object.bytes);
+                if let Err(error) = store.put_stream(&path, object.info.size, bytes).await {
                     if matches!(error, DumpError::Refused(_)) {
                         warnings.push(format!("{bucket} {}: left out ({error})", listed.key));
                         continue;
                     }
                     return Err(error);
                 }
+                let (size, sha256) = measured.size_and_sha256();
                 objects.push(FileObject {
                     bucket: bucket.to_owned(),
                     key: listed.key,
@@ -1361,19 +1363,25 @@ async fn invite_members(
     Ok((invited, not_invited))
 }
 
-/// An object's bytes from the dump, checked against its size and checksum.
-async fn checked_file(store: &Store, object: &FileObject) -> DumpResult<Vec<u8>> {
+/// An object's bytes from the dump, as a stream.
+async fn dumped_file(store: &Store, object: &FileObject) -> DumpResult<(ByteStream, Measured)> {
     let path = format!("files/{}/{}", object.bucket, object.key);
     let bytes = store
-        .get(&path)
+        .open(&path)
         .await?
         .ok_or_else(|| DumpError::refused(format!("{path} is missing from the dump")))?;
-    if bytes.len() as u64 != object.size || hex::encode(Sha256::digest(&bytes)) != object.sha256 {
-        return Err(DumpError::refused(format!(
-            "{path} does not match its checksum: the dump is damaged"
-        )));
+    Ok(Measured::of(bytes))
+}
+
+/// What was read of an object is what was exported: its size and checksum.
+fn matches(object: &FileObject, read: &Measured) -> DumpResult<()> {
+    if read.size_and_sha256() == (object.size, object.sha256.clone()) {
+        return Ok(());
     }
-    Ok(bytes)
+    Err(DumpError::refused(format!(
+        "files/{}/{} does not match its checksum: the dump is damaged",
+        object.bucket, object.key
+    )))
 }
 
 /// The export's files back under their keys, every one checked before any
@@ -1397,12 +1405,19 @@ async fn import_files(
         return Ok(0);
     };
     for object in &files.objects {
-        checked_file(store, object).await?;
+        let (mut bytes, read) = dumped_file(store, object).await?;
+        while bytes
+            .try_next()
+            .await
+            .map_err(|error| DumpError::failed(&format!("reading {}", object.key), error))?
+            .is_some()
+        {}
+        matches(object, &read)?;
     }
     let mut put = 0;
     let mut public_in_private = 0;
     for object in &files.objects {
-        let bytes = checked_file(store, object).await?;
+        let (bytes, read) = dumped_file(store, object).await?;
         let target = match (object.bucket.as_str(), buckets.public.as_ref()) {
             ("public", Some(public)) => public,
             ("public", None) => {
@@ -1417,11 +1432,11 @@ async fn import_files(
             metadata: object.metadata.clone(),
             create_only: false,
         };
-        target
-            .put_boxed(&object.key, bytes, &options)
+        put_streamed(&**target, &object.key, object.size, bytes, &options)
             .await
             .map_err(|error| DumpError::failed(&format!("writing {}", object.key), error))?;
         written.push((Arc::clone(target), object.key.clone()));
+        matches(object, &read)?;
         put += 1;
     }
     if public_in_private > 0 {

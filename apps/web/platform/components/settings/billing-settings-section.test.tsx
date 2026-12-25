@@ -211,6 +211,25 @@ describe('BillingSettingsSection (Mollie)', () => {
     expect(screen.getByText(mollie.vatNumberNotConfirmed)).toBeInTheDocument();
   });
 
+  it.each([
+    ['none', 'VAT of Netherlands.'],
+    ['invalid', mollie.vatNumberNotConfirmed],
+  ] as const)('explains the seller country VAT to a customer abroad (VAT number: %s)', async (vatNumberStatus, hint) => {
+    mocks.vat.mockReturnValue(
+      vatAnswer({
+        missing: [],
+        country: 'HU',
+        vatNumber: null,
+        vatNumberStatus,
+        vat: { treatment: 'domestic', rateBps: 2100, country: 'HU', rateCountry: 'NL' },
+      }),
+    );
+    await openCheckout();
+
+    expect(screen.getByText('VAT 21%')).toBeInTheDocument();
+    expect(screen.getByText(hint)).toBeInTheDocument();
+  });
+
   it('asks for the billing details when they are missing, and asks the VAT again once saved', async () => {
     mocks.vat.mockReturnValue(
       vatAnswer({ missing: ['addressLine1'], country: null, vatNumber: null, vatNumberStatus: 'none', vat: null }),

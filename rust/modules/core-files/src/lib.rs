@@ -22,7 +22,9 @@
 //!   and the visitors' [`public_links_router`] at `/public/drive`): a file
 //!   anyone can open without signing in, behind an optional password;
 //! - the 30-day purge of trashed files, a job ([`TrashPurgeJob`]) that
-//!   `DELETE /api/files/:id` starts with a delay.
+//!   `DELETE /api/files/:id` starts with a delay;
+//! - the notices as a private person's storage fills up ([`StorageNotices`]),
+//!   an hourly job.
 
 mod drive;
 mod files;
@@ -33,16 +35,20 @@ mod notify;
 mod search;
 mod search_scope;
 mod storage;
+mod storage_notices;
 mod trash_purge;
 mod understanding;
 
 pub use links::{LinkWorkspace, LinkWorkspaces, PublicLinksState, public_links_router};
 pub use storage::{
-    FileLinkSigner, StorageState, sign_file_links, storage_public_router, storage_router,
+    FileLinkSigner, StorageState, UploadSweep, sign_file_links, storage_public_router,
+    storage_router, sweep_unfinished_uploads,
 };
+pub use storage_notices::{StorageNotices, StorageNoticesReport};
 pub use trash_purge::{
     TRASH_PURGE_JOB, TRASH_RETENTION, TenantDatabases, TrashPurge, TrashPurgeJob,
 };
+pub use weldsuite_core_domain::storage_notice::mail_deferred;
 
 use std::fmt::Write as _;
 use std::sync::Arc;
@@ -64,6 +70,7 @@ use weldsuite_catalogs::permission_keys::{
     FOLDERS_READ, FOLDERS_UPDATE, SETTINGS_MANAGE,
 };
 use weldsuite_core_domain::drive_access::{DriveAccessIndex, DriveCaller, load_drive_access};
+use weldsuite_core_domain::storage_quota::{NewUpload, StorageContext, StorageFull, reserve};
 use weldsuite_db::{PgPool, Tenant};
 use weldsuite_events::{
     EntityEvent, EntityEventPublisher, EventContext, iso_timestamp, publish_entity_event,
@@ -319,6 +326,35 @@ impl Caller {
         state: &CoreFilesState,
     ) -> Option<Arc<dyn weldsuite_ports::DynCache>> {
         self.storage.cache(state)
+    }
+
+    /// What the storage limit reads (`weldsuite_core_domain::storage_quota`).
+    pub(crate) fn storage_context<'a>(
+        &'a self,
+        master: &'a PgPool,
+        cache: Option<&'a Arc<dyn weldsuite_ports::DynCache>>,
+    ) -> StorageContext<'a> {
+        StorageContext {
+            master,
+            tenant: &self.db,
+            cache,
+            workspace_id: &self.workspace_id,
+        }
+    }
+
+    /// Room for an upload in the workspace's storage
+    /// ([`weldsuite_core_domain::storage_quota::reserve`]). An app without a
+    /// master database has no plans, so no limit.
+    pub(crate) async fn reserve_storage(
+        &self,
+        state: &CoreFilesState,
+        upload: NewUpload<'_>,
+    ) -> Result<Option<String>, StorageFull> {
+        let Some(master) = self.master(state) else {
+            return Ok(None);
+        };
+        let cache = self.cache(state);
+        reserve(self.storage_context(&master, cache.as_ref()), upload).await
     }
 
     /// `hasContextPermission(c, key)`.

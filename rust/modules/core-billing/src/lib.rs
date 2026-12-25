@@ -33,10 +33,15 @@
 //!   charge when it ends. Seven days before, the billing owners are told
 //!   what the card will be charged; a plan that ends where a paid plan is
 //!   required tells them the date the workspace will be deleted.
+//!   A private person can start on their free plan instead ([`free`]).
 //! - **No payment method yet** (`payment_method`): a paid plan without a
 //!   mandate (every workspace that moved from Global) is warned before its
 //!   renewal (`BILLING_RENEWAL_NOTICE_DAYS`, 14): one email to the billing
 //!   owners and a banner, through the grace period if the renewal is refused.
+//! - **Private people are consumers** ([`consumer`]): they can withdraw from
+//!   an order for 14 days, and their trial is charged only after that; a
+//!   yearly plan can be stopped on any day after its first year. Those are the
+//!   only plan refunds; a business plan never gets one for part of a period.
 //! - **Add-ons ride on the plan** ([`addons`]): WeldReach inboxes, €8.00
 //!   each per month, billed on every anchor; one added between anchors is
 //!   charged at once for the rest of the month.
@@ -59,9 +64,11 @@ mod access;
 mod account;
 pub mod addons;
 mod buyer;
+pub mod consumer;
 mod credits;
 pub mod domains;
 pub mod engine;
+pub mod free;
 pub mod lines;
 pub mod moved;
 mod notify;
@@ -100,13 +107,14 @@ pub use addons::{InboxBilling, InboxCharge, charge_inbox_added, inbox_billing, i
 pub use buyer::BillingDetails;
 pub use domains::{
     DomainChargeRequest, DomainCheckoutStarted, DomainLineInput, DomainPaymentKind,
-    DomainRenewalCharged, DomainReturn, charge_domain_renewal, domain_checkout, refresh_payment,
+    DomainRenewalCharged, DomainReturn, charge_domain_renewal, consumer_domain_prices,
+    domain_checkout, refresh_payment,
 };
 pub use lines::{Charge, Line, LineKind};
 pub use moved::MovedAccount;
 pub use notify::{
-    BillingMail, BillingMailKind, BillingMailer, InvoiceMail, TrialMail, TrialMailKind, UsageMail,
-    WalletMail, WalletMailKind,
+    BillingMail, BillingMailKind, BillingMailer, ConsumerMail, ConsumerMailKind, InvoiceMail,
+    TrialMail, TrialMailKind, UsageMail, WalletMail, WalletMailKind,
 };
 pub use numbers::{
     NumberAdded, NumberBilling, NumberCharge, NumberPayer, charge_number_added, number_billing,
@@ -139,6 +147,19 @@ impl Language {
     /// The catalog language the lines and emails are written in.
     pub fn locale(self) -> weldsuite_i18n::Locale {
         self.0
+    }
+}
+
+impl serde::Serialize for Language {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for Language {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        <String as serde::Deserialize>::deserialize(deserializer)
+            .map(|text| Self::parse(Some(&text)))
     }
 }
 

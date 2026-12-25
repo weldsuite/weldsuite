@@ -9,15 +9,17 @@ import { toast } from 'sonner';
 const env = vi.hoisted(() => ({
   renew: vi.fn(),
   redirect: vi.fn(),
+  price: { data: undefined as unknown, isLoading: false },
 }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en: locale } = await import('@weldsuite/i18n/locales/en');
-  return { useI18n: () => ({ t: locale }) };
+  return { useI18n: () => ({ t: locale, language: 'en' }) };
 });
 vi.mock('@/hooks/queries/use-host-queries', () => ({
   useRenewDomain: () => ({ mutateAsync: env.renew, isPending: false }),
+  useDomainRenewalPrice: () => env.price,
 }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({ useWorkspaceSettings: () => ({ data: undefined }) }));
 vi.mock('@/lib/host/domain-purchase-client', async (importOriginal) => ({
@@ -71,12 +73,37 @@ describe('RenewDomainDialog', () => {
     vi.clearAllMocks();
     // clearAllMocks keeps queued once-answers; a test that stops early must not leave one behind.
     env.renew.mockReset();
+    env.price = { data: undefined, isLoading: false };
   });
 
   it('asks before renewing, naming the domain', () => {
     renderDialog();
     expect(screen.getByText(td.renewTitle.replace('{domain}', 'getacme.com'))).toBeInTheDocument();
     expect(env.renew).not.toHaveBeenCalled();
+  });
+
+  it('tells private people what they will pay, VAT included', () => {
+    env.price.data = { price: 1815, currency: 'EUR', priceIncludesVat: true };
+    renderDialog();
+    expect(
+      screen.getByText(
+        td.renewDescriptionInclVat.replace('{domain}', 'getacme.com').replace('{price}', '€18.15'),
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the words of a workspace for work, which pays VAT on top', () => {
+    env.price.data = { price: 1500, currency: 'EUR', priceIncludesVat: false };
+    renderDialog();
+    expect(
+      screen.getByText(td.renewDescription.replace('{domain}', 'getacme.com')),
+    ).toBeInTheDocument();
+  });
+
+  it('waits for the price before it can be confirmed', () => {
+    env.price.isLoading = true;
+    renderDialog();
+    expect(screen.getByRole('button', { name: td.renewConfirm })).toBeDisabled();
   });
 
   it('is closed while no domain is set', () => {

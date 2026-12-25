@@ -6,6 +6,7 @@ import { useWorkspaceUrl } from '@/hooks/use-workspace-url';
 import type {
   BillingCheckoutResult,
   BillingCheckoutStatusResponse,
+  BillingFreeResult,
   BillingTrialRequest,
   BillingTrialResult,
   BillingPaymentMethodResponse,
@@ -285,6 +286,25 @@ export function useStartTrial() {
   });
 }
 
+/**
+ * `POST /billing/free`: puts a private person's new workspace on their free
+ * plan, without a payment method. 409 `FREE_UNAVAILABLE` and
+ * `FREE_ALREADY_USED` arrive as errors. It is done once the subscription is
+ * read again, which takes the trial screen away.
+ */
+export function useStartFreePlan() {
+  const { getClient } = useAppApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const client = await getClient();
+      const res = await client.post<{ data: BillingFreeResult }>('/billing/free', {});
+      return res.data;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: billingKeys.all }),
+  });
+}
+
 /** How the Mollie checkout a person returned to (`?checkout=<id>`) ended; polls while it is open. */
 export function useBillingCheckoutStatus(checkoutId: string | null) {
   const { getClient } = useAppApiClient();
@@ -349,6 +369,28 @@ export function useCancelSubscription() {
     },
   });
 }
+
+/** Leaves the plan now, and pays back: what a private person can do besides cancelling. Cents, VAT included. */
+function useLeavePlan(path: '/billing/withdraw' | '/billing/end-now') {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const client = await getClient();
+      const res = await client.post<{ data: { success: boolean; refund: number } }>(path, {});
+      return res.data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: billingKeys.all });
+    },
+  });
+}
+
+/** Withdraws from the contract, within its first 14 days. */
+export const useWithdrawFromPlan = () => useLeavePlan('/billing/withdraw');
+
+/** Stops a yearly plan today, after its first year. */
+export const useEndPlanNow = () => useLeavePlan('/billing/end-now');
 
 export function useReactivateSubscription() {
   const { getClient } = useAppApiClient();

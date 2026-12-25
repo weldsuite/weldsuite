@@ -7,6 +7,7 @@ import { useMailAccounts ,
   useCreateMailAccount,
   useCheckWeldMailAvailability,
   useReserveWeldMailAddress,
+  useOwnMailDomainsAllowed,
   useWeldMailDomain,
   useMailDomains,
 } from '@/hooks/queries/use-mail-queries';
@@ -48,6 +49,7 @@ import {
   useMailAccessSelection,
 } from '@/app/weldmail/components/mail-access-picker';
 import { toast } from 'sonner';
+import { planLimitMessage } from '@/lib/api/plan-limit';
 import { toPublicPath } from '@/lib/workspace-url-rewrite';
 import { isFeatureAvailable } from '@/lib/edition';
 import { EditionUnavailablePage } from '@/components/edition-unavailable-page';
@@ -81,6 +83,7 @@ function ChooseMethodContent({
 }>) {
   const { t } = useI18n();
   const methods = setupMethodsAvailable();
+  const ownDomainsAllowed = useOwnMailDomainsAllowed();
 
   return (
     <div className="space-y-6">
@@ -102,7 +105,7 @@ function ChooseMethodContent({
           </Button>
         )}
 
-        {methods.customDomain && (
+        {methods.customDomain && ownDomainsAllowed && (
           <Button
             variant="outline"
             className="w-full h-14 px-3 justify-start gap-3 text-left font-normal rounded-lg"
@@ -221,8 +224,8 @@ function WeldMailContent({ onSuccess }: Readonly<{ onSuccess: () => void }>) {
       toast.success(t.mail.setupPage.emailCreatedSuccessfully.replace('{email}', result.data.email || address));
       window.dispatchEvent(new CustomEvent('mail-accounts-changed'));
       onSuccess();
-    } catch {
-      toast.error(t.mail.setupPage.unexpectedError);
+    } catch (err) {
+      toast.error(planLimitMessage(err) ?? t.mail.setupPage.unexpectedError);
     } finally {
       setLoading(false);
     }
@@ -356,8 +359,8 @@ function CustomDomainContent({ onSuccess }: Readonly<{ onSuccess: () => void }>)
       toast.success(t.mail.setupPage.emailAccountCreatedSuccessfully);
       window.dispatchEvent(new CustomEvent('mail-accounts-changed'));
       onSuccess();
-    } catch {
-      toast.error(t.mail.setupPage.unexpectedError);
+    } catch (err) {
+      toast.error(planLimitMessage(err) ?? t.mail.setupPage.unexpectedError);
     } finally {
       setLoading(false);
     }

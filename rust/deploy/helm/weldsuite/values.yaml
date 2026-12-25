@@ -530,6 +530,11 @@ config:
     issuerEntityId: ""
     # The issuer's country, for VAT: domestic rate, reverse charge, OSS.
     sellerCountry: "NL"
+    # true once the issuer is registered for the One-Stop Shop: EU customers
+    # in another country without a valid VAT number then pay their own
+    # country's VAT. false: they pay the issuer country's, allowed while those
+    # sales stay under €10,000 a year.
+    ossRegistered: false
     # Days a past-due plan keeps working before it ends on Free (1 to 90).
     graceDays: 14
     # Days before its renewal that a paid plan without a payment method (a
@@ -538,6 +543,11 @@ config:
     renewalNoticeDays: 14
     # Where checkouts return (empty: <publicUrl>/settings/billing).
     returnUrl: ""
+    # Private people's plans: where a withdrawal can be emailed to (empty:
+    # support@weldsuite.eu), and the page of the terms their order emails
+    # link to (empty: no link).
+    consumerContact: ""
+    consumerTermsUrl: ""
     # WALLET_RULES (ADR BILL-018): shadow keeps a paid plan's flat monthly
     # credits and expires nothing, recording what the live rules would have
     # done; live grants included tokens per seat, expires the plan tokens
@@ -550,6 +560,11 @@ config:
     # comma-separated list of meter keys (emails,sign_requests). Load the
     # plans' meters (scripts/pricing/2026-12-eu-meters.sql) first.
     metersEnforce: ""
+    # UNUSED_FREE_DELETION: warn the members of a private person's Free
+    # workspace that nobody has used for ten months, twice, and delete it after
+    # a year, in the workspace-deletion job. It deletes customer data for good:
+    # false only counts the ones that are due.
+    unusedFreeDeletion: false
     # STOREFRONT_FEE (ADR COM-015): WeldSuite's transaction fee on storefront
     # payments, the plan's storefrontFeeBasisPoints of the order excluding
     # VAT. shadow records on each paid payment what the fee would have been
@@ -2342,6 +2357,21 @@ cron:
       enabled: true
       schedule: "35 * * * *"
       activeDeadlineSeconds: 840
+    # WeldDrive: deletes the pieces of large uploads nobody finished within the
+    # seven days they can be resumed. Reads and deletes in the file buckets
+    # only (s3:ListBucketMultipartUploads, s3:AbortMultipartUpload).
+    storage-upload-sweep:
+      enabled: true
+      schedule: "15 2 * * *"
+      activeDeadlineSeconds: 3000
+    # The storage of the workspaces on a plan for private people (features
+    # audience: personal): tells their members at 80% and 95%, and has new mail
+    # deferred (4xx) while one is over 110%, or full for 30 days, until there
+    # is space again. Does nothing without such a plan.
+    storage-notices:
+      enabled: true
+      schedule: "40 * * * *"
+      activeDeadlineSeconds: 3000
     # WeldAgent: the due cron routines of the workspaces the weldagent_routine
     # due index lists. Does nothing without AI (config.ai) or while the agent
     # module is not served.

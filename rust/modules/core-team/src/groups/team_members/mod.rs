@@ -2,6 +2,7 @@
 //! and the managing routes, merged into one router.
 
 mod directory;
+mod guardian;
 mod manage;
 
 use std::sync::Arc;

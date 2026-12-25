@@ -30,7 +30,7 @@ use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use weldsuite_auth::{StepUp, StepUpGuard};
 use weldsuite_catalogs::permissions;
-use weldsuite_db::{PgPool, install_licence, orm, utc_now};
+use weldsuite_db::{OrmConn, PgPool, install_licence, orm, orm_error, utc_now};
 use weldsuite_kit::validation::{Format, Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{
@@ -41,6 +41,7 @@ use weldsuite_ports::{Identity, IdentityError, ListPage, NewInvitation, NewMembe
 use weldsuite_schema::master::api_key_registry;
 use weldsuite_schema::tenant::{api_keys, roles, workspace_members as members};
 
+use super::guardian;
 use crate::groups::seats::{self, SeatLimit, align_cap_with_plan, make_room_for_guest};
 use crate::{Caller, CoreTeamState, TeamError, TeamResult, answer, install_seats};
 
@@ -110,6 +111,12 @@ fn provider_role(role: &str) -> &'static str {
 /// URL is `PUBLIC_APP_URL`, else per `ENVIRONMENT` (the request's values in
 /// conformance mode, the process's otherwise).
 fn invitation_redirect_url(caller: &Caller, org_id: &str) -> String {
+    let org: String = form_urlencoded(org_id);
+    format!("{}/invite?org_id={org}", platform_origin(caller))
+}
+
+/// The platform's origin, without a slash at the end.
+fn platform_origin(caller: &Caller) -> String {
     let setting = |name: &str| {
         caller
             .env(name)
@@ -128,16 +135,14 @@ fn invitation_redirect_url(caller: &Caller, org_id: &str) -> String {
         .to_owned()
     });
     // `new URL('/invite', base)`: the base's origin with the path replaced.
-    let origin = base
-        .find("://")
+    base.find("://")
         .and_then(|scheme| {
             base[scheme + 3..]
                 .find('/')
                 .map(|path| &base[..scheme + 3 + path])
         })
-        .unwrap_or(&base);
-    let org: String = form_urlencoded(org_id);
-    format!("{origin}/invite?org_id={org}")
+        .unwrap_or(&base)
+        .to_owned()
 }
 
 /// `URLSearchParams` encoding of one value.
@@ -406,6 +411,8 @@ struct InviteBody {
     name: String,
     role_id: Option<String>,
     member_type: String,
+    /// What they said about the invitee's age (private workspaces).
+    age: guardian::Statement,
 }
 
 fn read_invite(issues: &mut Issues, fields: &Map<String, Value>) -> Option<InviteBody> {
@@ -426,6 +433,7 @@ fn read_invite(issues: &mut Issues, fields: &Map<String, Value>) -> Option<Invit
         Presence::Optional,
         &["INTERNAL", "EXTERNAL_GUEST", "EMPLOYEE"],
     );
+    let age = guardian::read(issues, fields);
     Some(InviteBody {
         email: email.into_option()?,
         name: name.into_option()?,
@@ -433,6 +441,7 @@ fn read_invite(issues: &mut Issues, fields: &Map<String, Value>) -> Option<Invit
         member_type: member_type
             .into_option()
             .unwrap_or_else(|| "INTERNAL".to_owned()),
+        age,
     })
 }
 
@@ -621,12 +630,17 @@ async fn invite_member(
     } else if let Some(refusal) = check_seats(state, caller, &*idp, &org).await {
         return Err(forbidden(refusal));
     }
+    let agreed = guardian::check(state, caller, &org, body.age).await?;
     // Someone new into the workspace: a fresh confirmation (ADR SEC-022).
     step_up.require(StepUp::Recent)?;
 
     if is_guest
-        && let Some(response) = add_existing_guest(caller, &*idp, &org, &body, clerk_role).await?
+        && let Some(response) =
+            add_existing_guest(caller, &*idp, &org, &body, clerk_role, agreed).await?
     {
+        if agreed.is_some() {
+            mail_guardian(state, caller, &org, &body).await;
+        }
         return Ok(response);
     }
 
@@ -651,15 +665,21 @@ async fn invite_member(
         &role_name,
         role_id.as_deref(),
         &invitation.id,
+        agreed,
     )
     .await
     {
-        Ok(member_id) => Ok(Created(json!({
-            "memberId": member_id,
-            "memberType": body.member_type,
-            "activated": false,
-        }))
-        .into_response()),
+        Ok(member_id) => {
+            if agreed.is_some() {
+                mail_guardian(state, caller, &org, &body).await;
+            }
+            Ok(Created(json!({
+                "memberId": member_id,
+                "memberType": body.member_type,
+                "activated": false,
+            }))
+            .into_response())
+        }
         Err(error) => {
             tracing::error!(%error, "team members: pending member insert failed, revoking the invitation");
             if let Err(error) = idp.revoke_invitation(&org, &invitation.id).await
@@ -672,6 +692,33 @@ async fn invite_member(
     }
 }
 
+/// The parent's or guardian's copy of the permission they gave.
+async fn mail_guardian(state: &CoreTeamState, caller: &Caller, org: &str, body: &InviteBody) {
+    let team_url = format!("{}/settings/team", platform_origin(caller));
+    guardian::mail_proof(state, caller, org, (&body.name, &body.email), team_url).await;
+}
+
+/// Writes a new member's row, with the permission of a child's parent or
+/// guardian when there is one: both, or neither.
+async fn insert_member(
+    caller: &Caller,
+    row: members::ActiveModel,
+    member_id: &str,
+    child: Option<&str>,
+) -> Result<(), DbErr> {
+    let mut tx = caller.db.begin().await.map_err(orm_error)?;
+    {
+        let db = OrmConn::new(&mut tx);
+        members::Entity::insert(row)
+            .exec_without_returning(&db)
+            .await?;
+        if let Some(child) = child {
+            guardian::record(&db, caller, member_id, child).await?;
+        }
+    }
+    tx.commit().await.map_err(orm_error)
+}
+
 /// `addExistingClerkUserAsGuest`: a guest who already has an account joins
 /// the organization directly. `None` when they have none (or several).
 async fn add_existing_guest(
@@ -680,6 +727,7 @@ async fn add_existing_guest(
     org: &str,
     body: &InviteBody,
     clerk_role: &str,
+    agreed: Option<guardian::Agreed>,
 ) -> TeamResult<Option<Response>> {
     // `findClerkUserIdByEmail`: a refusal is "no user".
     let user_id = match idp.users_by_email(&body.email, 2).await {
@@ -726,9 +774,8 @@ async fn add_existing_guest(
         updated_at: Set(stamp),
         ..Default::default()
     };
-    members::Entity::insert(row)
-        .exec_without_returning(&orm(&caller.db))
-        .await?;
+    let child = agreed.map(|_| body.name.as_str());
+    insert_member(caller, row, &member_id, child).await?;
     Ok(Some(
         Created(
             json!({ "memberId": member_id, "memberType": "EXTERNAL_GUEST", "activated": true }),
@@ -744,6 +791,7 @@ async fn insert_pending_member(
     role_name: &str,
     role_id: Option<&str>,
     invitation_id: &str,
+    agreed: Option<guardian::Agreed>,
 ) -> Result<String, DbErr> {
     let member_id = generate_id("mbr");
     let user_id = format!("invited_{}", body.email);
@@ -778,9 +826,8 @@ async fn insert_pending_member(
         updated_at: Set(stamp),
         ..Default::default()
     };
-    members::Entity::insert(row)
-        .exec_without_returning(&orm(&caller.db))
-        .await?;
+    let child = agreed.map(|_| body.name.as_str());
+    insert_member(caller, row, &member_id, child).await?;
     Ok(member_id)
 }
 

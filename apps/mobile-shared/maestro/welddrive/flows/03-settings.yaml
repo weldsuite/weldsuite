@@ -1,0 +1,34 @@
+appId: ${APP_ID || "com.weldsuite.welddrive.dev"}
+name: Settings show the shared settings, and sign out
+tags: [smoke]
+---
+- runFlow: ../subflows/login.yaml
+# Settings: behind the avatar on Android, in its menu on iOS.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: open-settings
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: open-account
+      - tapOn:
+          id: open-settings
+- assertVisible:
+    id: appearance
+- scrollUntilVisible:
+    element:
+      id: sign-out
+    direction: DOWN
+- tapOn:
+    id: sign-out
+- tapOn:
+    id: confirm-sign-out
+- extendedWaitUntil:
+    visible:
+      id: sign-in
+    timeout: 30000

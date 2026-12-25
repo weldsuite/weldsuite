@@ -455,7 +455,7 @@ pub async fn checkout(
         .await;
     }
 
-    let vat = buyer::vat_for(Some(&http), &state.settings.seller_country, &details).await;
+    let vat = buyer::vat_for(Some(&http), &state.settings.seller, &details).await;
     let language = details.language();
     let charge = Charge::new(
         CURRENCY,
@@ -600,7 +600,7 @@ pub(crate) async fn change(
         .is_some_and(|p| p.terms().price_includes_vat);
     let mut old_total = current_unit * current_seats;
     if vat_was_in_price != includes_vat {
-        let vat = buyer::vat_for(Some(http), &state.settings.seller_country, details).await;
+        let vat = buyer::vat_for(Some(http), &state.settings.seller, details).await;
         old_total = if includes_vat {
             old_total + vat_of(old_total, vat.rate_bps)
         } else {
@@ -667,7 +667,7 @@ pub(crate) async fn change(
         });
     }
 
-    let vat = buyer::vat_for(Some(http), &state.settings.seller_country, details).await;
+    let vat = buyer::vat_for(Some(http), &state.settings.seller, details).await;
     let description = if plan.terms().flat_price {
         weldsuite_i18n::tf(
             language.locale(),
@@ -1067,6 +1067,7 @@ pub(crate) fn empty_charge(country: &str) -> Charge {
             treatment: Treatment::OutsideEu,
             rate_bps: 0,
             country: country.to_owned(),
+            rate_country: None,
         },
     )
 }
@@ -1311,7 +1312,7 @@ async fn start_deletion_window(
 
 /// A private person's workspace no longer needs a paid plan: it has Free to
 /// go to. Clears the trial paywall with it; a deletion someone asked for stays.
-async fn release_from_paid_plan(
+pub(crate) async fn release_from_paid_plan(
     tx: &impl ConnectionTrait,
     workspace_id: &str,
 ) -> Result<(), DbErr> {
@@ -1354,26 +1355,56 @@ pub async fn end_subscription(
     if workspace.is_partner() {
         return Ok(Ended::SkippedPartner);
     }
+    let ending = end_in(state, &OrmConn::new(&mut tx), &workspace, now).await?;
+    tx.commit().await?;
+    after_end(state, master, &workspace, &ending, now).await;
+    Ok(ending.ended)
+}
+
+/// What [`end_in`] wrote, for [`after_end`] once it is committed.
+pub(crate) struct Ending {
+    pub(crate) ended: Ended,
+    /// When the workspace is deleted ([`Ended::GracePeriod`]).
+    deletion: Option<OffsetDateTime>,
+    /// The free plan it moved to ([`Ended::DowngradedToFree`]).
+    free: Option<Plan>,
+}
+
+/// [`end_subscription`] inside `tx`, which holds the lock on `workspace`: so
+/// what ends it commits with it.
+pub(crate) async fn end_in(
+    state: &BillingState,
+    tx: &impl ConnectionTrait,
+    workspace: &Workspace,
+    now: OffsetDateTime,
+) -> BillingResult<Ending> {
+    let workspace_id = workspace.id.as_str();
     // Reads the charge the account is past due on, which its end forgets.
-    crate::numbers::stop(&OrmConn::new(&mut tx), &workspace, now).await?;
-    account::end(&OrmConn::new(&mut tx), workspace_id).await?;
+    crate::numbers::stop(tx, workspace, now).await?;
+    account::end(tx, workspace_id).await?;
     // Unbilled from here on: WeldReach's inboxes pause until a paid plan.
-    crate::addons::pause_inboxes(&OrmConn::new(&mut tx), workspace_id).await?;
+    crate::addons::pause_inboxes(tx, workspace_id).await?;
     if workspace.ends_in_deletion() {
-        if !workspace.is_active {
-            tx.commit().await?;
-            return Ok(Ended::SkippedInactive);
-        }
-        let deletion = start_deletion_window(&OrmConn::new(&mut tx), &workspace, now).await?;
-        tx.commit().await?;
-        crate::trial::mail_deletion(state, &workspace, deletion, workspace.is_trialing()).await;
-        return Ok(Ended::GracePeriod);
+        let deletion = if workspace.is_active {
+            Some(start_deletion_window(tx, workspace, now).await?)
+        } else {
+            None
+        };
+        return Ok(Ending {
+            ended: if deletion.is_some() {
+                Ended::GracePeriod
+            } else {
+                Ended::SkippedInactive
+            },
+            deletion,
+            free: None,
+        });
     }
     let free = if workspace.is_personal() {
-        release_from_paid_plan(&OrmConn::new(&mut tx), workspace_id).await?;
-        Plan::personal_free(master).await?
+        release_from_paid_plan(tx, workspace_id).await?;
+        Plan::personal_free(&state.master).await?
     } else {
-        Plan::free(master).await?
+        Plan::free(&state.master).await?
     };
     workspaces::Entity::update_many()
         .col_expr(
@@ -1400,18 +1431,40 @@ pub async fn end_subscription(
         )
         .col_expr(workspaces::Column::UpdatedAt, Expr::current_timestamp())
         .filter(workspaces::Column::Id.eq(workspace_id))
-        .exec(&OrmConn::new(&mut tx))
+        .exec(tx)
         .await?;
     credits::reset_allocation(
-        &OrmConn::new(&mut tx),
+        tx,
         workspace_id,
         free.as_ref()
             .and_then(|p| p.monthly_credits)
             .map_or(0, i64::from),
     )
     .await?;
-    tx.commit().await?;
-    if let Some(free) = &free {
+    Ok(Ending {
+        ended: Ended::DowngradedToFree,
+        deletion: None,
+        free,
+    })
+}
+
+/// What follows once [`end_in`] is committed: the deletion notice, or Free's
+/// seat cap at the identity provider.
+pub(crate) async fn after_end(
+    state: &BillingState,
+    master: &PgPool,
+    workspace: &Workspace,
+    ending: &Ending,
+    now: OffsetDateTime,
+) {
+    if let Some(deletion) = ending.deletion {
+        crate::trial::mail_deletion(state, workspace, deletion, workspace.is_trialing()).await;
+    }
+    if ending.deletion.is_none() && workspace.is_personal() {
+        // Its time without use starts now: unused for a year, it is cleaned up.
+        weldsuite_db::unused_free::track(master, &workspace.id, now).await;
+    }
+    if let Some(free) = &ending.free {
         seats::write_cap(
             state.identity.as_ref(),
             workspace.organization(),
@@ -1419,9 +1472,7 @@ pub async fn end_subscription(
         )
         .await;
     }
-    tracing::info!(
-        workspace = workspace_id,
-        "billing: subscription ended, now on Free"
-    );
-    Ok(Ended::DowngradedToFree)
+    if ending.ended == Ended::DowngradedToFree {
+        tracing::info!(workspace = %workspace.id, "billing: subscription ended, now on Free");
+    }
 }

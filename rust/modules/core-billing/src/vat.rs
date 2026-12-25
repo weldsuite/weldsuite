@@ -1,18 +1,24 @@
 //! Which VAT a plan invoice carries (ADR BILL-014, "Invoices and VAT").
 //!
 //! A WeldSuite plan is an electronically supplied service, sold by the
-//! issuer entity (WeldSuite B.V., the Netherlands) on the EU edition:
+//! issuer entity (WeldReach B.V., the Netherlands) on the EU edition:
 //!
 //! | Customer | Treatment | Rate |
 //! |---|---|---|
 //! | In the seller's country, business or consumer | domestic | the seller country's standard rate |
 //! | EU business elsewhere, VAT number valid in VIES | reverse charge | 0% |
-//! | EU customer elsewhere without a valid VAT number | OSS | the customer country's standard rate |
+//! | EU customer elsewhere without a valid VAT number, the seller registered for the One-Stop Shop | OSS | the customer country's standard rate |
+//! | The same, the seller not registered | domestic | the seller country's standard rate |
 //! | Outside the EU | outside the EU | 0% |
 //!
 //! Reverse charge needs a VAT number VIES accepts. A number VIES rejects, and
 //! one it can't check right now (VIES down), are charged VAT like a customer
 //! without one.
+//!
+//! A seller may charge its own country's VAT to customers elsewhere in the EU
+//! while those sales stay under €10,000 a year (Article 59c of the VAT
+//! Directive). `BILLING_OSS_REGISTERED` says that it has registered instead;
+//! nothing here counts the sales.
 //!
 //! The rates come from the versioned EU rate table in `books-domain`
 //! (`tax::eu_vat`, `data/eu_vat_rates.json`); a change is a new version there
@@ -53,7 +59,8 @@ pub fn vat_prefix(country: &str) -> &str {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Treatment {
-    /// The seller's own country: its standard rate.
+    /// The seller's own country, or a sale elsewhere in the EU by a seller
+    /// that isn't registered for the One-Stop Shop: the seller's standard rate.
     Domestic,
     /// An EU business in another member state: 0%, the customer accounts
     /// for the VAT (Article 196 of the VAT Directive).
@@ -98,37 +105,63 @@ pub struct VatDecision {
     pub rate_bps: u32,
     /// The customer's country (ISO alpha-2).
     pub country: String,
+    /// Whose VAT is charged, when it isn't the customer's country's: the
+    /// seller's, until it is registered for the One-Stop Shop.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rate_country: Option<String>,
+}
+
+/// Who sells: the entity that issues the invoices.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Seller {
+    /// ISO alpha-2, upper case.
+    pub country: String,
+    /// Registered for the One-Stop Shop: charges the customer country's VAT
+    /// to EU customers elsewhere without a valid VAT number.
+    pub oss_registered: bool,
+}
+
+impl Seller {
+    pub fn new(country: &str, oss_registered: bool) -> Self {
+        Self {
+            country: country.to_owned(),
+            oss_registered,
+        }
+    }
 }
 
 /// Decides the treatment for a customer in `buyer_country` (ISO alpha-2,
-/// upper case) of a seller in `seller_country`, at today's rates.
-pub fn decide(seller_country: &str, buyer_country: &str, vat: VatCheck) -> VatDecision {
-    decide_on(seller_country, buyer_country, vat, &eu_vat::today())
+/// upper case) of `seller`, at today's rates.
+pub fn decide(seller: &Seller, buyer_country: &str, vat: VatCheck) -> VatDecision {
+    decide_on(seller, buyer_country, vat, &eu_vat::today())
 }
 
 /// [`decide`] at the rates in force on `date` (`YYYY-MM-DD`).
-pub fn decide_on(
-    seller_country: &str,
-    buyer_country: &str,
-    vat: VatCheck,
-    date: &str,
-) -> VatDecision {
+pub fn decide_on(seller: &Seller, buyer_country: &str, vat: VatCheck, date: &str) -> VatDecision {
     let standard_rate = |country: &str| standard_rate_on(country, date);
     let decision = |treatment, rate_bps| VatDecision {
         treatment,
         rate_bps,
         country: buyer_country.to_owned(),
+        rate_country: None,
     };
-    if buyer_country == seller_country {
-        return decision(
+    let domestic = || {
+        decision(
             Treatment::Domestic,
-            standard_rate(seller_country).unwrap_or(0),
-        );
+            standard_rate(&seller.country).unwrap_or(0),
+        )
+    };
+    if buyer_country == seller.country {
+        return domestic();
     }
     match standard_rate(buyer_country) {
         None => decision(Treatment::OutsideEu, 0),
         Some(_) if vat == VatCheck::Valid => decision(Treatment::ReverseCharge, 0),
-        Some(rate) => decision(Treatment::Oss, rate),
+        Some(rate) if seller.oss_registered => decision(Treatment::Oss, rate),
+        Some(_) => VatDecision {
+            rate_country: Some(seller.country.clone()),
+            ..domestic()
+        },
     }
 }
 
@@ -178,29 +211,54 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_seller_without_the_one_stop_shop_charges_its_own_vat_in_the_eu() {
+        let seller = Seller::new("NL", false);
+        // Hungary's own rate is 27%.
+        for check in [VatCheck::None, VatCheck::Invalid] {
+            let consumer = decide(&seller, "HU", check);
+            assert_eq!(consumer.treatment, Treatment::Domestic);
+            assert_eq!(consumer.rate_bps, 2100);
+            assert_eq!(consumer.country, "HU", "the customer's country is kept");
+            assert_eq!(consumer.rate_country.as_deref(), Some("NL"));
+        }
+        assert_eq!(
+            decide(&seller, "HU", VatCheck::Valid).treatment,
+            Treatment::ReverseCharge
+        );
+        assert_eq!(
+            decide(&seller, "US", VatCheck::None).treatment,
+            Treatment::OutsideEu
+        );
+        assert_eq!(
+            decide(&seller, "NL", VatCheck::None),
+            decide(&Seller::new("NL", true), "NL", VatCheck::None)
+        );
+    }
+
+    #[test]
     fn every_row_of_the_vat_table() {
-        let nl_business = decide("NL", "NL", VatCheck::Valid);
+        let nl_business = decide(&Seller::new("NL", true), "NL", VatCheck::Valid);
         assert_eq!(nl_business.treatment, Treatment::Domestic);
         assert_eq!(nl_business.rate_bps, 2100);
-        let nl_consumer = decide("NL", "NL", VatCheck::None);
+        let nl_consumer = decide(&Seller::new("NL", true), "NL", VatCheck::None);
         assert_eq!(nl_consumer.treatment, Treatment::Domestic);
 
-        let be_business = decide("NL", "BE", VatCheck::Valid);
+        let be_business = decide(&Seller::new("NL", true), "BE", VatCheck::Valid);
         assert_eq!(be_business.treatment, Treatment::ReverseCharge);
         assert_eq!(be_business.rate_bps, 0);
         assert_eq!(be_business.treatment.tax_exempt(), "reverse");
 
-        let de_consumer = decide("NL", "DE", VatCheck::None);
+        let de_consumer = decide(&Seller::new("NL", true), "DE", VatCheck::None);
         assert_eq!(de_consumer.treatment, Treatment::Oss);
         assert_eq!(de_consumer.rate_bps, 1900);
-        let de_bad_number = decide("NL", "DE", VatCheck::Invalid);
+        let de_bad_number = decide(&Seller::new("NL", true), "DE", VatCheck::Invalid);
         assert_eq!(de_bad_number.treatment, Treatment::Oss);
 
-        let us = decide("NL", "US", VatCheck::Valid);
+        let us = decide(&Seller::new("NL", true), "US", VatCheck::Valid);
         assert_eq!(us.treatment, Treatment::OutsideEu);
         assert_eq!(us.rate_bps, 0);
         assert_eq!(us.treatment.tax_exempt(), "exempt");
-        let ch = decide("NL", "CH", VatCheck::None);
+        let ch = decide(&Seller::new("NL", true), "CH", VatCheck::None);
         assert_eq!(ch.treatment, Treatment::OutsideEu);
     }
 
@@ -238,7 +296,7 @@ mod tests {
         for (country, bps) in pinned {
             assert_eq!(standard_rate(country), Some(bps), "{country}");
             assert_eq!(
-                decide("NL", country, VatCheck::None).rate_bps,
+                decide(&Seller::new("NL", true), country, VatCheck::None).rate_bps,
                 if country == "NL" { 2100 } else { bps }
             );
         }
@@ -248,11 +306,11 @@ mod tests {
     #[test]
     fn rates_follow_the_date() {
         assert_eq!(
-            decide_on("NL", "EE", VatCheck::None, "2025-06-30").rate_bps,
+            decide_on(&Seller::new("NL", true), "EE", VatCheck::None, "2025-06-30").rate_bps,
             2200
         );
         assert_eq!(
-            decide_on("NL", "EE", VatCheck::None, "2025-07-01").rate_bps,
+            decide_on(&Seller::new("NL", true), "EE", VatCheck::None, "2025-07-01").rate_bps,
             2400
         );
         assert_eq!(standard_rate_on("SK", "2024-12-31"), Some(2000));

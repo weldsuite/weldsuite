@@ -121,13 +121,25 @@
 //!   `weldsuite_core_onboarding::IdentitySync`): Zitadel's event store by
 //!   time, or WeldID's outbox after its own watermark (`run_feed`).
 //! - `workspace-deletion` (daily): workspaces past their scheduled deletion
-//!   (`workspace-worker/src/services/deletion-sweep.ts`).
+//!   (`workspace-worker/src/services/deletion-sweep.ts`), then the unused
+//!   workspaces on the free plan of private people, warned by email and
+//!   deleted after a year (`weldsuite_core_onboarding::UnusedFreeSweep`, the
+//!   master's due index only). The second is off, and only counts them,
+//!   until `UNUSED_FREE_DELETION` is `true`.
 //! - `workspace-teardown` (hourly): deleted workspaces whose database
 //!   teardown never finished (`services/teardown-sweep.ts`), then the
 //!   objects of deleted workspaces in the file buckets, WeldMail's bucket
 //!   and WeldPanel's recordings, past the same 48-hour margin
 //!   (`weldsuite_core_onboarding::sweep_deleted_workspace_objects`, the
 //!   master's due index only; `panel-maintenance` drops their table rows).
+//! - `storage-upload-sweep` (daily, 02:15 UTC): the pieces of large uploads
+//!   nobody finished within the seven days they can be resumed
+//!   (`weldsuite_core_files::sweep_unfinished_uploads`). Lists the file
+//!   buckets' unfinished multipart uploads; opens no database.
+//! - `storage-notices` (hourly, at :40): the storage of the workspaces on a
+//!   plan for private people: tells their members at 80% and 95%, and has new
+//!   mail deferred while one is too full (`weldsuite_core_files::StorageNotices`;
+//!   the due index, kind `storage_look`).
 //! - `panel-usage` (every 5 minutes): settles what WeldPanel's collector
 //!   counted in Valkey into `panel_usage_monthly`, with the overage charged
 //!   where plans are billed, the quota state the collector reads and the
@@ -303,6 +315,8 @@ const JOBS: &[&str] = &[
     "forms-domains",
     "mail-attachment-scan",
     "mail-threat-feeds",
+    "storage-upload-sweep",
+    "storage-notices",
 ];
 
 /// `weldsuite cron <job>`.
@@ -381,6 +395,8 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "mail-attachment-scan" => mail_attachment_scan(config).await,
             "mail-threat-feeds" => mail_threat_feeds(config).await,
             "sign-lifecycle" => sign_lifecycle(config).await,
+            "storage-upload-sweep" => storage_upload_sweep(config).await,
+            "storage-notices" => storage_notices(config).await,
             // JOBS names a job no arm runs; the tests catch it first.
             other => Err(format!("cron job {other} has no handler").into()),
         }
@@ -1063,6 +1079,79 @@ async fn weldagent_routines(config: Config) -> Result<(), Box<dyn std::error::Er
             "result": { "due": result.due, "processed": result.processed, "failed": result.failed },
         })
     );
+    Ok(())
+}
+
+/// `weldsuite cron storage-upload-sweep`: deletes the pieces of `WeldDrive`
+/// uploads nobody finished. Asks only the file buckets.
+async fn storage_upload_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let (Some(private), public) = crate::infra::file_stores(&config.infra).await? else {
+        println!(
+            "{}",
+            serde_json::json!({ "job": "storage-upload-sweep", "result": { "skipped": "no file storage" } })
+        );
+        return Ok(());
+    };
+    let files = weldsuite_ports::FileStores { private, public };
+    let sweep = weldsuite_core_files::sweep_unfinished_uploads(&files).await?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "storage-upload-sweep",
+            "result": { "dropped": sweep.dropped, "kept": sweep.kept, "failed": sweep.failed },
+        })
+    );
+    if sweep.failed > 0 {
+        return Err(format!("{} unfinished uploads could not be deleted", sweep.failed).into());
+    }
+    Ok(())
+}
+
+/// `weldsuite cron storage-notices`: tells the members of private people's
+/// workspaces that their storage fills up.
+async fn storage_notices(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let report = weldsuite_core_files::StorageNotices {
+        master,
+        tenants: Arc::new(move |reference: String| {
+            let workspaces = Arc::clone(&workspaces);
+            Box::pin(async move {
+                workspaces
+                    .tenant(&reference)
+                    .await
+                    .map(|tenant| tenant.db)
+                    .map_err(|error| error.to_string())
+            })
+        }),
+        notifier: weldsuite_notifications::Notifier {
+            realtime: infra.realtime.clone(),
+            ..weldsuite_notifications::Notifier::default()
+        },
+        mail: infra.mail.clone(),
+        app_url: config.public_app_url.clone(),
+    }
+    .run(time::OffsetDateTime::now_utc())
+    .await?;
+    println!(
+        "{}",
+        serde_json::json!({ "job": "storage-notices", "result": report })
+    );
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with work still in flight");
+    }
     Ok(())
 }
 
@@ -2900,6 +2989,7 @@ async fn connectors(config: Config, job: &str) -> Result<(), Box<dyn std::error:
 /// The master pool and the identity provider and provisioner, for the
 /// workspace jobs.
 struct WorkspaceInfra {
+    mail: Option<Arc<dyn weldsuite_ports::DynSystemMail>>,
     master: weldsuite_db::PgPool,
     workspaces: Arc<Workspaces>,
     identity: Option<Arc<dyn weldsuite_ports::Identity>>,
@@ -2918,6 +3008,7 @@ fn workspace_infra(config: &Config) -> Result<WorkspaceInfra, Box<dyn std::error
     let identity = crate::infra::identity(&config.infra, &master, mail.as_ref())?.identity;
     let provisioner = crate::infra::provisioner(&config.infra, &master, &config.keyring)?;
     Ok(WorkspaceInfra {
+        mail,
         master,
         workspaces,
         identity,
@@ -2989,11 +3080,41 @@ async fn workspace_deletion(config: Config) -> Result<(), Box<dyn std::error::Er
     };
     let result =
         weldsuite_core_onboarding::sweep_scheduled_deletions(&infra.master, &identity).await?;
+    let unused_free = weldsuite_core_onboarding::UnusedFreeSweep {
+        tenants: tenant_databases(&infra.workspaces),
+        master: infra.master,
+        identity,
+        mail: infra.mail,
+        app_url: config.public_app_url.clone(),
+        enabled: unused_free_deletion(std::env::var("UNUSED_FREE_DELETION").ok().as_deref())?,
+    }
+    .run(time::OffsetDateTime::now_utc())
+    .await;
     println!(
         "{}",
-        serde_json::json!({ "job": "workspace-deletion", "result": result })
+        serde_json::json!({
+            "job": "workspace-deletion",
+            "result": result,
+            "unusedFree": match &unused_free {
+                Ok(report) => serde_json::json!(report),
+                Err(error) => serde_json::json!({ "failed": error.to_string() }),
+            },
+        })
     );
+    unused_free?;
     Ok(())
+}
+
+/// `UNUSED_FREE_DELETION`: whether unused workspaces on the free plan of
+/// private people are warned and deleted. Only `true` turns it on.
+fn unused_free_deletion(value: Option<&str>) -> Result<bool, String> {
+    match value.map(str::trim) {
+        None | Some("" | "false") => Ok(false),
+        Some("true") => Ok(true),
+        Some(other) => Err(format!(
+            "UNUSED_FREE_DELETION must be true or false, got {other:?}"
+        )),
+    }
 }
 
 /// The database teardown's retries, then the purge of deleted workspaces'
@@ -3121,6 +3242,15 @@ mod tests {
             .filter_map(|line| line.split_once("=>").map(|(pattern, _)| pattern))
             .flat_map(|pattern| pattern.split('"').skip(1).step_by(2))
             .collect()
+    }
+
+    #[test]
+    fn unused_free_workspaces_are_deleted_only_when_told_to() {
+        for off in [None, Some(""), Some("false")] {
+            assert_eq!(super::unused_free_deletion(off), Ok(false), "{off:?}");
+        }
+        assert_eq!(super::unused_free_deletion(Some("true")), Ok(true));
+        assert!(super::unused_free_deletion(Some("1")).is_err());
     }
 
     #[test]

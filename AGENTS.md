@@ -143,10 +143,10 @@ without a carrier. The rebuild goes into `rust/modules/commerce`.
 
 **`apps/ios/`** (Swift, SwiftUI, Tuist) and **`apps/android/`** (Kotlin,
 Compose, Gradle): the native mobile apps (WeldPass, WeldBooks, WeldMail,
-WeldCalendar, WeldChat, WeldDesk, WeldHR, WeldCRM, WeldFlow, WeldAgent and
+WeldCalendar, WeldChat, WeldDesk, WeldDrive, WeldHR, WeldCRM, WeldFlow, WeldAgent and
 WeldMeet), both built from **`apps/mobile-shared/`** (the OpenAPI contract,
-strings, design tokens and Maestro flows; `pnpm mobile:generate`). They
-replaced the Expo apps (plan
+strings, design tokens and Maestro flows; `pnpm mobile:generate`). All but
+WeldDrive replaced an Expo app (plan
 `weldsuite-documentation/plans/native-mobile-apps.md`); WeldStash and
 WeldSocial have no mobile app.
 **`apps/desktop/`**: Electron shell around the platform.

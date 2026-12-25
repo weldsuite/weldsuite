@@ -237,6 +237,15 @@ function dunningKind(flags: Set<string>): 'failed' | 'reminder' | 'ended' | 'upc
   return 'failed';
 }
 
+/** `billing.order`'s kind from its flags: none is a trial that started. */
+function orderKind(flags: Set<string>): 'trialStarted' | 'subscribed' | 'withdrawn' | 'stopped' | 'renewal' {
+  if (flags.has('subscribed')) return 'subscribed';
+  if (flags.has('withdrawn')) return 'withdrawn';
+  if (flags.has('stopped')) return 'stopped';
+  if (flags.has('renewal')) return 'renewal';
+  return 'trialStarted';
+}
+
 /** `billing.invoice`'s VAT line from its flags: none is VAT charged at a rate. */
 function invoiceVat(flags: Set<string>): 'charged' | 'reverse' | 'outside' {
   if (flags.has('outside')) return 'outside';
@@ -457,6 +466,44 @@ const SPECS: Spec[] = [
       exportUrl: S('export_url'),
     }),
   },
+  // A private person's storage at 80% (none) or 95% (`almost_full`), with what
+  // takes the space (`rows`, named by Rust from `workspaceStorage.kinds`).
+  {
+    id: 'workspace.storage',
+    flags: ['almost_full', 'rows'],
+    fields: ['workspace_name', 'used', 'limit', 'url'],
+    list: { flag: 'rows', flags: [], fields: ['kind', 'size'], row: (_f, i) => ({ kind: R(i, 'kind'), size: R(i, 'size') }) },
+    props: (f, rows) => ({
+      workspaceName: S('workspace_name'),
+      almostFull: f.has('almost_full'),
+      used: S('used'),
+      limit: S('limit'),
+      kinds: rows,
+      url: S('url'),
+    }),
+  },
+  {
+    id: 'workspace.guardian-consent',
+    flags: [],
+    fields: ['workspace_name', 'child_name', 'child_email', 'team_url'],
+    props: () => ({
+      workspaceName: S('workspace_name'),
+      childName: S('child_name'),
+      childEmail: S('child_email'),
+      teamUrl: S('team_url'),
+    }),
+  },
+  {
+    id: 'workspace.unused',
+    flags: ['last'],
+    fields: ['workspace_name', 'date', 'url'],
+    props: (f) => ({
+      workspaceName: S('workspace_name'),
+      date: S('date'),
+      last: f.has('last'),
+      url: S('url'),
+    }),
+  },
   {
     id: 'hr.payslip-ready',
     flags: ['name', 'url'],
@@ -605,6 +652,47 @@ const SPECS: Spec[] = [
       date: S('date'),
       url: S('url'),
       trial: f.has('trial'),
+    }),
+  },
+  // A private person's order of a plan, one kind at a time (none: its trial
+  // started); `refund`: money goes back; `terms`: the terms have a page.
+  {
+    id: 'billing.order',
+    flags: ['subscribed', 'withdrawn', 'stopped', 'renewal', 'yearly', 'refund', 'terms'],
+    fields: [
+      'workspace_name',
+      'plan_name',
+      'amount',
+      'ordered_on',
+      'date',
+      'withdraw_until',
+      'url',
+      'contact',
+      'terms_url',
+    ],
+    // `yearly` words what still runs, `refund` what ended, `terms` a new order.
+    exclude: (f) => {
+      const left = f.has('withdrawn') || f.has('stopped');
+      return (
+        ['subscribed', 'withdrawn', 'stopped', 'renewal'].filter((k) => f.has(k)).length > 1 ||
+        (f.has('yearly') && left) ||
+        (f.has('refund') && !left) ||
+        (f.has('terms') && (left || f.has('renewal')))
+      );
+    },
+    props: (f) => ({
+      kind: orderKind(f),
+      workspaceName: S('workspace_name'),
+      planName: S('plan_name'),
+      yearly: f.has('yearly'),
+      amount: S('amount'),
+      refund: f.has('refund'),
+      orderedOn: S('ordered_on'),
+      date: S('date'),
+      withdrawUntil: S('withdraw_until'),
+      url: S('url'),
+      contact: S('contact'),
+      termsUrl: f.has('terms') ? S('terms_url') : null,
     }),
   },
   // WeldFlow's published status report: the overall colour is two flags (none:

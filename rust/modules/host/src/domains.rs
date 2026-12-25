@@ -125,6 +125,10 @@ where
             post(renew).route_layer(need("domains:update")),
         )
         .route(
+            "/{id}/renewal-price",
+            get(renewal_price).route_layer(need("domains:read")),
+        )
+        .route(
             "/{id}/verify-nameservers",
             post(verify_nameservers).route_layer(need("domains:update")),
         )
@@ -600,6 +604,85 @@ fn transform(result: &CheckResult, map: &[(String, Pricing)]) -> Value {
     Value::Object(out)
 }
 
+/// The rows of [`transform`] as this workspace is shown them. Private people
+/// see what they pay: `price` including VAT, with `priceIncludesVat` and the
+/// yearly `renewalPrice`, also including VAT. A price they couldn't be charged
+/// (not in plan billing's euros) is no price. A workspace for work keeps the
+/// rows as they are, before VAT.
+async fn priced_for(
+    state: &HostState,
+    caller: &Caller,
+    master: &PgPool,
+    mut rows: Vec<Value>,
+) -> Result<Vec<Value>, Shown> {
+    let Some(billing) = &state.billing else {
+        return Ok(rows);
+    };
+    let renewals = purchase::renewal_prices(master).await?;
+    let mut nets = Vec::new();
+    for row in &rows {
+        nets.extend(shown_net(row));
+        nets.extend(purchase::renewal_of(
+            &renewals,
+            text(row, "suffix").unwrap_or_default(),
+        ));
+    }
+    let consumer = billing
+        .consumer_prices(caller.http.clone(), &caller.workspace_id, &nets)
+        .await
+        .map_err(Shown::Refusal)?;
+    let Some(consumer) = consumer else {
+        return Ok(rows);
+    };
+    // In the order they were asked in.
+    let mut consumer = consumer.into_iter();
+    for row in &mut rows {
+        let price = shown_net(row).and_then(|_| consumer.next());
+        let renewal = purchase::renewal_of(&renewals, text(row, "suffix").unwrap_or_default())
+            .and_then(|_| consumer.next());
+        row["price"] = json!(price);
+        row["renewalPrice"] = json!(renewal);
+        row["priceIncludesVat"] = json!(true);
+    }
+    Ok(rows)
+}
+
+/// The cents before VAT a checkout would charge for a [`transform`]ed row;
+/// `None` for one it would refuse to price.
+fn shown_net(row: &Value) -> Option<i64> {
+    let euros = text(row, "currency").is_some_and(|c| c.eq_ignore_ascii_case(purchase::CURRENCY));
+    let cents = row["price"]
+        .as_f64()
+        .filter(|cents| euros && *cents >= 1.0)?;
+    #[allow(clippy::cast_possible_truncation)]
+    Some(cents.round() as i64)
+}
+
+/// Why a search or check has no answer.
+enum Shown {
+    Failure(Failure),
+    /// Plan billing's own answer.
+    Refusal(crate::BillingRefusal),
+}
+
+impl From<Failure> for Shown {
+    fn from(failure: Failure) -> Self {
+        Self::Failure(failure)
+    }
+}
+
+impl From<DbErr> for Shown {
+    fn from(error: DbErr) -> Self {
+        Self::Failure(error.into())
+    }
+}
+
+impl From<RtrError> for Shown {
+    fn from(error: RtrError) -> Self {
+        Self::Failure(error.into())
+    }
+}
+
 /// `oteSearchTlds`: the priced TLDs, the registrar's defaults first.
 fn ote_search_tlds(map: &[(String, Pricing)]) -> Vec<String> {
     let mut out: Vec<String> = OTE_SEARCH_DEFAULT_TLDS
@@ -668,7 +751,7 @@ async fn search(
         Ok(rtr) => rtr,
         Err(response) => return *response,
     };
-    let result: Result<Vec<Value>, Failure> = async {
+    let result: Result<Vec<Value>, Shown> = async {
         let master = caller.master(&state).ok_or_else(no_master)?;
         let limit = limit.min(50.0);
         if rtr.is_ote() {
@@ -676,7 +759,8 @@ async fn search(
             let results = rtr
                 .search_domains(&q, &ote_search_tlds(&map), limit)
                 .await?;
-            return Ok(results.iter().map(|r| transform(r, &map)).collect());
+            let rows = results.iter().map(|r| transform(r, &map)).collect();
+            return priced_for(&state, &caller, &master, rows).await;
         }
         let results = rtr.search_domains(&q, &[], 50.0).await?;
         let map = pricing_map(&master).await?;
@@ -693,16 +777,20 @@ async fn search(
         } else {
             priced
         };
-        Ok(chosen
+        let rows = chosen
             .into_iter()
             .take(js_slice_end(limit))
             .map(|r| transform(r, &map))
-            .collect())
+            .collect();
+        priced_for(&state, &caller, &master, rows).await
     }
     .await;
     match result {
         Ok(rows) => Data(rows).into_response(),
-        Err(failure) => registrar_failure("search", &failure, "Domain search failed"),
+        Err(Shown::Refusal(refusal)) => *refusal,
+        Err(Shown::Failure(failure)) => {
+            registrar_failure("search", &failure, "Domain search failed")
+        }
     }
 }
 
@@ -732,16 +820,20 @@ async fn check(
         Ok(rtr) => rtr,
         Err(response) => return *response,
     };
-    let result: Result<Vec<Value>, Failure> = async {
+    let result: Result<Vec<Value>, Shown> = async {
         let master = caller.master(&state).ok_or_else(no_master)?;
         let results = rtr.check_domains(&domains).await;
         let map = pricing_map(&master).await?;
-        Ok(results.iter().map(|r| transform(r, &map)).collect())
+        let rows = results.iter().map(|r| transform(r, &map)).collect();
+        priced_for(&state, &caller, &master, rows).await
     }
     .await;
     match result {
         Ok(rows) => Data(rows).into_response(),
-        Err(failure) => registrar_failure("check", &failure, "Domain availability check failed"),
+        Err(Shown::Refusal(refusal)) => *refusal,
+        Err(Shown::Failure(failure)) => {
+            registrar_failure("check", &failure, "Domain availability check failed")
+        }
     }
 }
 
@@ -814,6 +906,17 @@ fn checkout_fields(issues: &mut Issues, body: &Map<String, Value>) {
         },
     );
     let _ = issues.text(body, "stripePriceId", Presence::Nullish, None, None);
+    let _ = issues.number(
+        body,
+        "expectedTotal",
+        Presence::Optional,
+        Number {
+            coerce: false,
+            int: true,
+            min: Some(1.0),
+            max: None,
+        },
+    );
     let aborted = issues.issues_since(before).iter().any(|issue| {
         matches!(
             issue.get("code").and_then(Value::as_str),
@@ -1966,6 +2069,14 @@ async fn renew(State(state): State<HostState>, caller: Caller, Path(id): Path<St
         return ApiError::org_required().into_response();
     }
     purchase::renew_now(&state, &caller, &id).await
+}
+
+async fn renewal_price(
+    State(state): State<HostState>,
+    caller: Caller,
+    Path(id): Path<String>,
+) -> Response {
+    purchase::renewal_quote(&state, &caller, &id).await
 }
 
 // ── Nameservers, ownership and the zone ─────────────────────────────────────

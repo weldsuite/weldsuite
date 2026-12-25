@@ -41,8 +41,9 @@ use sea_orm::{
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use weldsuite_catalogs::entity_events;
+use weldsuite_core_domain::audit_privacy::is_drive_entity;
 use weldsuite_db::due_index::{mark_due, run_sweep};
-use weldsuite_db::{PgPool, orm};
+use weldsuite_db::{PgPool, is_personal_workspace, orm};
 use weldsuite_ports::{BatchHandler, BoxFuture, Delivery, Disposition, HttpRequest, OutboundHttp};
 use weldsuite_schema::tenant::{external_webhooks, webhook_deliveries};
 
@@ -728,7 +729,13 @@ pub async fn dispatch_webhook_deliveries(
     if webhooks.is_empty() {
         return DispatchResult::default();
     }
-    let data_json = event.data_json_or_empty_object();
+    // The receiver is nobody in particular: from a workspace of private people
+    // it gets a file's ids, not the name.
+    let ids = (is_personal_workspace(db) && is_drive_entity(&event.entity_type))
+        .then(|| event.data_ids().to_string());
+    let data_json = ids
+        .as_deref()
+        .unwrap_or_else(|| event.data_json_or_empty_object());
     let outcomes = join_all(webhooks.iter().map(|webhook| {
         let delivered_as = subscribed_webhook_event_name(&webhook.events, &event_type)
             .unwrap_or_else(|| event_type.clone());

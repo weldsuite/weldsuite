@@ -120,7 +120,9 @@ pub async fn settle_payment(
             if meta.charge.gross > 0 =>
         {
             if let Some(row) = ChargeRow::load(master, &row.id).await? {
-                if meta.hold == Some(Hold::Refund) {
+                if meta.hold == Some(Hold::Refund) && crate::consumer::gives_back(&row) {
+                    // Paid after the customer withdrew: refunded below.
+                } else if meta.hold == Some(Hold::Refund) {
                     // Paid after its phone number's order was refused.
                     crate::numbers::refund_held(state, &row).await;
                 } else {
@@ -135,6 +137,12 @@ pub async fn settle_payment(
             crate::wallet::notify_auto_top_up_failed(state, &row.workspace_id, credits).await;
         }
         _ => {}
+    }
+    if payment.status == PaymentStatus::Paid && crate::consumer::gives_back(&row) {
+        crate::consumer::send_refund(state, &row.id).await;
+    }
+    if matches!(settled, Settled::TrialStarted | Settled::Activated) {
+        crate::consumer::mail_order(state, &row, now).await;
     }
     // The trial's first payment only confirmed the payment method.
     if meta.purpose == Purpose::Trial {
@@ -231,6 +239,7 @@ async fn settle_locked(
         if payment.charged_back()
             && meta.charged_back != Some(true)
             && meta.hold != Some(Hold::Refund)
+            && !crate::consumer::gives_back(&row)
             && reopens(meta.purpose)
         {
             billing_payments::Entity::update_many()
@@ -263,6 +272,8 @@ async fn settle_locked(
         .await?;
         let applied_on_acceptance = meta.applied == Some(true);
         match meta.purpose {
+            // The customer left the plan while it was being collected.
+            _ if crate::consumer::gives_back(&row) => Settled::Recorded("not paid"),
             Purpose::Renewal => {
                 go_past_due(tx, &row.workspace_id, &row.id, now).await?;
                 Settled::PastDue

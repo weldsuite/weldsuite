@@ -291,6 +291,7 @@ fn app_codes_for_category(category: &str) -> Vec<&'static str> {
         "weldagent" => "weldagent",
         "weldcalendar" => "weldcalendar",
         "weldhr" => "weldhr",
+        "welddrive" => "welddrive",
         _ => return vec!["weldsuite"],
     };
     vec![module, "weldsuite"]
@@ -307,6 +308,7 @@ fn android_delivery(category: &str, kind: &str) -> (Option<&'static str>, &'stat
         "weldflow" | "projects" | "task" => (Some("weldflow"), "default"),
         "weldagent" => (Some("weldagent"), "default"),
         "weldcalendar" => (Some("weldcalendar"), "default"),
+        "welddrive" => (Some("welddrive"), "default"),
         _ => (None, "default"),
     }
 }

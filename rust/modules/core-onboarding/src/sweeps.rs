@@ -112,7 +112,7 @@ pub async fn sweep_scheduled_deletions(
 
 /// `Ok(false)` when a database move defers it. A failure to delete the
 /// organization leaves the workspace for the next run.
-async fn delete_one(
+pub(crate) async fn delete_one(
     master: &PgPool,
     identity: &Arc<dyn Identity>,
     workspace_id: &str,

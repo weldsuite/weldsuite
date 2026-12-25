@@ -87,6 +87,7 @@ const APPS = [
   { code: 'weldcalendar', target: 'WeldCalendar', enumName: 'CalendarStrings', api: 'WeldCalendarAPI' },
   { code: 'weldchat', target: 'WeldChat', enumName: 'ChatStrings', api: 'WeldChatAPI' },
   { code: 'welddesk', target: 'WeldDesk', enumName: 'DeskStrings', api: 'WeldDeskAPI' },
+  { code: 'welddrive', target: 'WeldDrive', enumName: 'DriveStrings', api: 'WeldDriveAPI' },
   { code: 'weldhr', target: 'WeldHR', enumName: 'HRStrings', api: 'WeldHRAPI' },
   { code: 'weldagent', target: 'WeldAgent', enumName: 'AgentStrings', api: 'WeldAgentAPI' },
   { code: 'weldcrm', target: 'WeldCRM', enumName: 'CRMStrings', api: 'WeldCRMAPI' },

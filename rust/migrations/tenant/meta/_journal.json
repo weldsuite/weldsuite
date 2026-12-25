@@ -2052,6 +2052,13 @@
       "when": 1798044151393,
       "tag": "0292_workflow_feeds",
       "breakpoints": true
+    },
+    {
+      "idx": 293,
+      "version": "7",
+      "when": 1798137018176,
+      "tag": "0293_file_size_bytes",
+      "breakpoints": true
     }
   ]
 }

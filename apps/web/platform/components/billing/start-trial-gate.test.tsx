@@ -6,6 +6,7 @@ import { ApiError } from '@weldsuite/api-client';
 const mocks = vi.hoisted(() => ({
   plans: vi.fn(),
   startTrial: vi.fn(),
+  startFree: vi.fn(),
   toastError: vi.fn(),
   toastInfo: vi.fn(),
   saveSettings: vi.fn(),
@@ -21,6 +22,7 @@ vi.mock('@/lib/auth', () => ({
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useBillingPlans: () => mocks.plans(),
   useBillingVat: (enabled: boolean, question: unknown) => mocks.vat(enabled, question),
+  useStartFreePlan: () => ({ mutateAsync: mocks.startFree, isPending: false, isSuccess: false }),
   useStartTrial: () => ({ mutateAsync: mocks.startTrial, isPending: false, isSuccess: false }),
 }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
@@ -35,6 +37,7 @@ vi.mock('@/lib/i18n/provider', async () => {
 });
 
 import { en } from '@weldsuite/i18n/locales/en';
+import type { BillingSubscriptionResponse } from '@/lib/api/domains/billing';
 import { StartTrialGate } from './start-trial-gate';
 
 const plan = (slug: string, name: string, monthlyPrice: number, displayOrder: number) => ({
@@ -98,13 +101,14 @@ const vatAnswer = (data: unknown) => ({ data, isLoading: false, isFetching: fals
 function renderGate(
   view: 'choose' | 'ask-owner' | 'starting' | 'slow' | 'failed' = 'choose',
   audience: string | null = null,
+  more: Partial<BillingSubscriptionResponse> = {},
 ) {
   const onTryAgain = vi.fn();
   const onCheckAgain = vi.fn();
   render(
     <StartTrialGate
       view={view}
-      subscription={{ ...SUBSCRIPTION, audience }}
+      subscription={{ ...SUBSCRIPTION, audience, ...more }}
       onTryAgain={onTryAgain}
       onCheckAgain={onCheckAgain}
     />,
@@ -195,6 +199,22 @@ describe('StartTrialGate', () => {
     renderGate();
     expect(screen.getByText('VAT').nextElementSibling).toHaveTextContent('From your billing details');
     expect(screen.getByText('Per month, excl. VAT')).toBeInTheDocument();
+  });
+
+  it('names the country whose VAT a customer abroad pays', () => {
+    mocks.settings.mockReturnValue({ ...SAVED_DETAILS, country: 'HU', vatNumber: '' });
+    mocks.vat.mockReturnValue(
+      vatAnswer({
+        ...DUTCH_VAT,
+        country: 'HU',
+        vatNumber: null,
+        vatNumberStatus: 'none',
+        vat: { treatment: 'domestic', rateBps: 2100, country: 'HU', rateCountry: 'NL' },
+      }),
+    );
+    renderGate();
+    expect(screen.getByText('VAT 21%')).toBeInTheDocument();
+    expect(screen.getByText('VAT of Netherlands.')).toBeInTheDocument();
   });
 
   it('explains a reverse-charged VAT of 0%', () => {
@@ -421,6 +441,46 @@ describe('StartTrialGate', () => {
     expect(onTryAgain).toHaveBeenCalled();
   });
 
+  describe('starting on Free', () => {
+    const personalPlans = () =>
+      mocks.plans.mockReturnValue({
+        isLoading: false,
+        isError: false,
+        data: { plans: [plan('personal-free', 'Free', 0, 0), plan('personal-plus', 'Plus', 500, 1)] },
+      });
+
+    it('starts a private person on Free without billing details or a payment method', async () => {
+      personalPlans();
+      mocks.settings.mockReturnValue({});
+      mocks.startFree.mockResolvedValue({ planId: 'plan_personal-free' });
+      renderGate('choose', 'personal');
+      const button = screen.getByRole('button', { name: 'Continue with Free' });
+      expect(button).toHaveAccessibleDescription(/no payment method/);
+      expect(screen.getByText(/If you don't choose a plan, this workspace is deleted on/)).toBeInTheDocument();
+
+      await userEvent.click(button);
+      expect(mocks.startFree).toHaveBeenCalledOnce();
+      expect(mocks.startTrial).not.toHaveBeenCalled();
+      expect(mocks.saveSettings).not.toHaveBeenCalled();
+    });
+
+    it('says why when the person already has a Free workspace', async () => {
+      personalPlans();
+      const message = 'You already have a workspace on the Free plan. Choose another plan for this one.';
+      mocks.startFree.mockRejectedValue(new ApiError(message, 409, 'FREE_ALREADY_USED'));
+      renderGate('choose', 'personal');
+      await userEvent.click(screen.getByRole('button', { name: 'Continue with Free' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    });
+
+    it('is not offered to a company, nor while the plan is not listed', () => {
+      renderGate();
+      expect(screen.queryByRole('button', { name: 'Continue with Free' })).not.toBeInTheDocument();
+      renderGate('choose', 'personal');
+      expect(screen.queryByRole('button', { name: 'Continue with Free' })).not.toBeInTheDocument();
+    });
+  });
+
   describe('one price including VAT', () => {
     beforeEach(() => {
       const terms = { flatPrice: true, priceIncludesVat: true, isPerSeatPricing: false, audience: 'personal' };
@@ -450,6 +510,29 @@ describe('StartTrialGate', () => {
 
       await user.click(screen.getByRole('button', { name: 'Start 14-day free trial' }));
       await waitFor(() => expect(mocks.startTrial).toHaveBeenCalledWith({ planId: 'plan_family', seats: 1, cycle: 'monthly' }));
+    });
+
+    it('has a private person order with a button that mentions paying, from the first payment on', async () => {
+      const user = userEvent.setup();
+      renderGate('choose', 'personal', {
+        consumer: {
+          order: { withdrawUntil: '2027-01-07T11:00:00Z', trialEndsAt: '2027-01-08T07:00:00Z' },
+          withdraw: null,
+          endNow: null,
+        },
+      });
+
+      expect(screen.getByRole('heading', { name: 'Free until Jan 8' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Order and pay €9 a month from Jan 8' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /free trial/ })).not.toBeInTheDocument();
+      expect(screen.getByText(/We then charge €9 to your payment method/)).toBeInTheDocument();
+      expect(screen.getByText(/withdraw from the contract without giving a reason until the end of Jan 7, 2027/)).toBeInTheDocument();
+      expect(screen.queryByText(/14.day/i)).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('radio', { name: /Family/ }));
+      await user.click(screen.getByRole('radio', { name: /^Yearly/ }));
+      expect(screen.getByRole('button', { name: 'Order and pay €240 a year from Jan 8' })).toBeInTheDocument();
+      expect(screen.getByText(/after that you can stop on any day/)).toBeInTheDocument();
     });
 
     it('never says VAT comes on top, also before the country is known', () => {

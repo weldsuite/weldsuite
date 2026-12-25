@@ -58,6 +58,7 @@ import {
   replaceMentionQuery,
   type InlineFileView,
 } from '../lib/composer-content';
+import { storageFullMessage } from '@/lib/storage/storage-full';
 import { fitAttachments, isChatUploadTooLarge, MAX_CHAT_UPLOAD_BYTES, MAX_MESSAGE_ATTACHMENTS, uploadChatFile } from '../lib/chat-upload';
 import { messagePlainText } from '../lib/render-message-content';
 import { useI18n } from '@/lib/i18n/provider';
@@ -672,7 +673,7 @@ export function MessageInput({
       handleClipReady(clipAttachment);
     } catch (err) {
       console.error('Voice clip upload failed:', err);
-      toast.error(t.weldchat.messageInput.uploadFailed.replace('{fileName}', fileName));
+      toast.error(storageFullMessage(err) ?? t.weldchat.messageInput.uploadFailed.replace('{fileName}', fileName));
     } finally {
       voiceRecorder.reset();
       setIsVoiceRecording(false);
@@ -941,7 +942,7 @@ export function MessageInput({
           return null;
         } catch (err) {
           console.error('File upload failed:', err);
-          toast.error(t.weldchat.messageInput.uploadFailed.replace('{fileName}', file.name));
+          toast.error(storageFullMessage(err) ?? t.weldchat.messageInput.uploadFailed.replace('{fileName}', file.name));
           if (placeholder) {
             discardInlineImage(placeholder);
             settleInline();

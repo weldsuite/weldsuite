@@ -886,6 +886,7 @@ clients:
       - weldchat://sso-callback
       - weldcrm://sso-callback
       - welddesk://sso-callback
+      - welddrive://sso-callback
       - weldflow://sso-callback
       - weldhr://sso-callback
       - weldmail://sso-callback

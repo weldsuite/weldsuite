@@ -28,7 +28,8 @@
 //!   per meter and level.
 //! - **Shadow mode** ([`MeterMode`], `METERS_ENFORCE`). A meter that isn't
 //!   enforced counts and decides, logs what it would have done, and never
-//!   charges, refuses or warns. Every new meter starts there.
+//!   charges, refuses or warns. Every new meter starts there. The plans
+//!   for private people never run in it ([`MeterMode::on_plan`]).
 //! - **Failure.** When the master database can't be written or read, the use
 //!   is allowed and logged (fail open, like AI metering under BILL-006).
 //!   Nothing ever goes over the workspaces to catch up.
@@ -160,6 +161,14 @@ impl MeterMode {
         } else {
             Self::Shadow
         }
+    }
+
+    /// The mode on a plan for private people (`private`,
+    /// [`WorkspacePlan::is_private`]): always enforced. Those plans are new,
+    /// so no shadow period protects anyone on them.
+    #[must_use]
+    pub const fn on_plan(self, private: bool) -> Self {
+        if private { Self::Enforce } else { self }
     }
 
     pub const fn as_str(self) -> &'static str {
@@ -394,6 +403,9 @@ impl<'a> MeterContext<'a> {
 #[serde(rename_all = "camelCase")]
 pub struct MeterPlan {
     pub slug: Option<String>,
+    /// A plan for private people, whose allowances are always enforced.
+    /// Without a default: a plan cached before this field is read again.
+    pub private: bool,
     /// `true`: past an allowance blocks are prepaid; `false`: a stop.
     pub spends: bool,
     pub seats: i64,
@@ -441,13 +453,14 @@ impl MeterPlan {
     }
 
     fn of(
-        slug: Option<String>,
+        plan: WorkspacePlan,
         past: PastAllowance,
         seats: i64,
         limits: impl IntoIterator<Item = (Meter, MeterLimit)>,
     ) -> Self {
         Self {
-            slug,
+            private: plan.is_private(),
+            slug: plan.slug,
             spends: past == PastAllowance::Spend,
             seats,
             limits: limits
@@ -465,7 +478,7 @@ impl MeterPlan {
 
 /// The seats a workspace's per-seat allowances pool over, as
 /// `GET /api/billing/limits` counts them.
-async fn workspace_seats(
+pub(crate) async fn workspace_seats(
     master: &PgPool,
     workspace_id: &str,
     plan: &WorkspacePlan,
@@ -501,7 +514,7 @@ pub async fn meter_plan(ctx: MeterContext<'_>, workspace_id: &str) -> Result<Met
         .meters
         .iter()
         .filter_map(|(key, limit)| Meter::parse(key).map(|meter| (meter, *limit)));
-    let meter_plan = MeterPlan::of(plan.slug, allowances.past_allowance, seats, limits);
+    let meter_plan = MeterPlan::of(plan, allowances.past_allowance, seats, limits);
     if let (Some(cache), Ok(raw)) = (ctx.cache, serde_json::to_string(&meter_plan))
         && let Err(error) = cache
             .put_boxed(&cache_key, &raw, Some(PLAN_CACHE_TTL))
@@ -991,6 +1004,7 @@ async fn record(
     else {
         return MeterDecision::Included;
     };
+    let mode = mode.on_plan(plan.private);
     let before = after - quantity;
     let verdict = verdict(&limit, plan.spends, after, blocks_charged);
     if !mode.applies(plan.spends) {
@@ -1149,7 +1163,7 @@ pub async fn meter_status_as(
     let Some(limit) = limit else {
         return Ok(status);
     };
-    if !mode.applies(plan.spends) {
+    if !mode.on_plan(plan.private).applies(plan.spends) {
         return Ok(status);
     }
     let reason = match verdict(&limit, plan.spends, used + 1, blocks_charged) {
@@ -1260,6 +1274,20 @@ mod tests {
             block,
             tokens_per_block,
         }
+    }
+
+    #[test]
+    fn a_plan_for_private_people_is_always_enforced() {
+        for mode in [MeterMode::Shadow, MeterMode::Stop, MeterMode::Enforce] {
+            assert_eq!(mode.on_plan(true), MeterMode::Enforce);
+            assert_eq!(mode.on_plan(false), mode);
+        }
+    }
+
+    #[test]
+    fn a_plan_cached_without_its_audience_is_read_again() {
+        let cached = r#"{"slug":"family","spends":false,"seats":1,"limits":[]}"#;
+        assert!(serde_json::from_str::<MeterPlan>(cached).is_err());
     }
 
     #[test]
@@ -1382,7 +1410,10 @@ mod tests {
         use crate::plan_catalogue::MeterAllowance;
 
         let plan = MeterPlan::of(
-            Some("starter".to_owned()),
+            WorkspacePlan {
+                slug: Some("starter".to_owned()),
+                ..WorkspacePlan::none()
+            },
             PastAllowance::Spend,
             3,
             [

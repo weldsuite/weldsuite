@@ -395,7 +395,7 @@ async fn create(
 
 /// Who asked: their name and address for the email, and the language it is
 /// written in (theirs, else the workspace's).
-async fn requester(
+pub(crate) async fn requester(
     db: &PgPool,
     user_id: &str,
 ) -> Result<(Option<String>, Option<String>, Option<String>), DbErr> {

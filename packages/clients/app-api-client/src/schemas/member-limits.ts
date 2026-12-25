@@ -17,6 +17,8 @@ export const memberLimitsSchema = z.object({
   planName: z.string(),
   /** Set for a partner-managed workspace: the partner whose licence sets the limit. */
   managedBy: z.string().optional(),
+  /** A private workspace: an invitation must say whether the invitee is younger than 16. */
+  asksAge: z.boolean().optional(),
 });
 
 export type MemberLimits = z.infer<typeof memberLimitsSchema>;

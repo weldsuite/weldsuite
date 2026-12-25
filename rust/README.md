@@ -1245,7 +1245,13 @@ which the chart sets with `consume.enabled`, else sent by the job itself),
 `REACH_WARMUP_QUEUE=nats`, which the chart sets with `consume.enabled`, else
 sends and engages itself), `identity-sync` every minute (the identity provider's
 changes into the databases),
-`workspace-deletion` daily, `workspace-teardown` hourly,
+`workspace-deletion` daily (with `UNUSED_FREE_DELETION`, the unused Free
+workspaces of private people too), `workspace-teardown` hourly,
+`storage-upload-sweep` daily (the pieces of large uploads nobody finished within the
+seven days they can be resumed; the file buckets only),
+`storage-notices` hourly (the workspaces of private people whose storage fills up:
+their members are told at 80% and 95%, and new mail is deferred while one is over
+110%, or full for 30 days, until there is space again),
 `domain-auto-renew` daily (off: WeldHost's renewals charge through Stripe,
 which stays with Global), `workflow-schedules` every minute (WeldConnect's
 scheduled runs, started on Restate; skipped without `RESTATE_INGRESS_URL`) and
@@ -1824,9 +1830,9 @@ install leaves it off: its seats and modules come from its licence.
 - **VAT** per customer, from the issuer's country (`BILLING_SELLER_COUNTRY`,
   NL): the domestic rate; 0% reverse charge for an EU business whose VAT
   number VIES accepts (while VIES can't be reached, VAT is charged);
-  the customer country's rate through OSS for other EU customers; none
-  outside the EU. Rates: `modules/core-billing/src/vat.rs`. `GET
-  /api/billing/vat` (Rust only, `billing:read`) answers the same decision
+  for other EU customers the issuer country's rate, or their own country's
+  through OSS once `BILLING_OSS_REGISTERED=true`; none outside the EU.
+  Rates: `modules/core-billing/src/vat.rs`. `GET /api/billing/vat` (Rust only, `billing:read`) answers the same decision
   before a checkout: the billing country, the VAT number and what VIES said
   of it, the treatment and the rate, or the details still missing. The
   platform's checkout summary shows it with the VAT and the total including
@@ -1879,14 +1885,30 @@ install leaves it off: its seats and modules come from its licence.
   shows billing managers as a banner. A renewal refused for want of a
   mandate words its failure email and reminder as "add a payment method";
   the pay link creates the Mollie customer when there is none yet.
+- **Private people** (`modules/core-billing/src/consumer.rs`; workspaces with
+  `audience = personal` only, a draft under legal review): the first charge
+  waits until the 14 days of the right of withdrawal are over (the last day
+  moves past weekends and the holidays of the Netherlands and Belgium);
+  `POST /api/billing/withdraw` ends the contract and pays everything back,
+  `POST /api/billing/end-now` stops a yearly plan after its first year and
+  pays the unused days back; a yearly plan's owners are emailed 30 days before
+  each renewal. The order, a withdrawal, a stop and that reminder are one email
+  (`billing.order`). What a charge gives back is a mark on its
+  `billing_payments` row (`metadata.consumerRefund`), sent to Mollie at once
+  and retried by the hourly run; an unsent email is `metadata.consumerMail`.
+  `BILLING_CONSUMER_CONTACT` is where a withdrawal can be emailed to
+  (`support@weldsuite.eu`), `BILLING_CONSUMER_TERMS_URL` the page of the terms
+  the emails link to (none by default).
 - **Staff**: `weldsuite admin billing show|comp|uncomp|refund|retry-now`
   (see "Staff work").
 
 Settings: `BILLING_PROVIDER`, `MOLLIE_API_KEY` (and the top-up's
 `MOLLIE_WEBHOOK_URL`, `MOLLIE_API_URL`), `BILLING_ISSUER_WORKSPACE_ID`,
 `BILLING_ISSUER_ENTITY_ID`, `BILLING_PAY_LINK_KEY`, `BILLING_SELLER_COUNTRY`,
-`BILLING_GRACE_DAYS`, `BILLING_RENEWAL_NOTICE_DAYS`, `BILLING_RETURN_URL`, and
-`PUBLIC_URL` for the links. `WALLET_RULES` (`shadow`, the default, or
+`BILLING_OSS_REGISTERED`, `BILLING_GRACE_DAYS`,
+`BILLING_RENEWAL_NOTICE_DAYS`, `BILLING_RETURN_URL`,
+`BILLING_CONSUMER_CONTACT`, `BILLING_CONSUMER_TERMS_URL`, and `PUBLIC_URL` for
+the links. `WALLET_RULES` (`shadow`, the default, or
 `live`; chart `config.billing.walletRules`) runs the wallet rules of ADR
 BILL-018 (`crates/core-domain/src/wallet.rs`). The wallet holds plan tokens
 (`workspace_credits.plan_tokens`, spent first) and bought tokens (the rest of
@@ -1913,6 +1935,19 @@ that spends prepays each block of use from the wallet (plan tokens first),
 and one that stops refuses with 402 `USAGE_LIMIT_REACHED`. The renewal job
 emails the billing owners at 80% and 100% of an enforced allowance, once a
 month. A meter that can't read master or Valkey lets the use through.
+A plan for private people (`audience: personal`) doesn't wait for this switch:
+its meters are always enforced, and so are its `counts` of mail addresses and
+shared mailboxes (`modules/mail/src/routes/mail_limits.rs`, 403
+`PLAN_LIMIT_REACHED`).
+`UNUSED_FREE_DELETION` (chart `config.billing.unusedFreeDeletion`, default
+`false`) turns on the clean-up of unused workspaces on the free plan of
+private people (`personal-free`, `modules/core-onboarding/src/unused_free.rs`)
+in the daily `workspace-deletion` job: nobody used one for a year, and its
+members were emailed 60 and 14 days before, so it is deleted for good. One
+visit calls it off. When a workspace was last used is kept in master's
+`workspace_due_index` (kind `free_unused`), written whether the switch is on
+or not; off, the job reports how many are due (`unusedFree.due`) and does
+nothing else.
 `STOREFRONT_FEE` (`off`, `shadow`, the default, or `live`; chart
 `config.billing.storefrontFee`) is WeldCommerce's storefront transaction fee
 (ADR COM-015, `crates/core-domain/src/storefront_fee.rs`): the plan's

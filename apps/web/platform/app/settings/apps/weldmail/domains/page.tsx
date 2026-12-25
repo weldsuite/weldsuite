@@ -29,6 +29,7 @@ import { useMailAppSettings } from '@/hooks/queries/use-app-settings-queries';
 import {
   useCreateMailDomain,
   useDeleteMailDomain,
+  useOwnMailDomainsAllowed,
   usePublishMailDomainDns,
   useUpdateMailDomain,
   useVerifyMailDomain,
@@ -63,6 +64,7 @@ export default function MailDomainsSettingsPage() {
   const ts = getTranslations('settings');
   const td = ts.weldmail.domains;
   const updateDomain = useUpdateMailDomain();
+  const ownDomainsAllowed = useOwnMailDomainsAllowed();
   const [pendingId, setPendingId] = useState<string | null>(null);
 
   const accounts = data?.accounts ?? [];
@@ -94,8 +96,14 @@ export default function MailDomainsSettingsPage() {
   // there (ADR MAIL-019).
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">{td.selfServedDescription}</p>
-      <AddDomainForm labels={td} />
+      {ownDomainsAllowed ? (
+        <>
+          <p className="text-sm text-muted-foreground">{td.selfServedDescription}</p>
+          <AddDomainForm labels={td} />
+        </>
+      ) : (
+        <InfoBanner>{td.notInPlan}</InfoBanner>
+      )}
       {customDomains.length === 0 ? (
         <div className="overflow-clip rounded-lg border">
           <Table>

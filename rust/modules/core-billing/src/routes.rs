@@ -99,9 +99,12 @@ where
         .route("/validate-downgrade", post(validate_downgrade))
         .route("/checkout", post(checkout).route_layer(manage()))
         .route("/trial", post(trial).route_layer(manage()))
+        .route("/free", post(start_free).route_layer(manage()))
         .route("/checkout/{id}", get(checkout_status).route_layer(read()))
         .route("/seats", post(update_seats).route_layer(manage()))
         .route("/cancel", post(cancel).route_layer(manage()))
+        .route("/withdraw", post(withdraw).route_layer(manage()))
+        .route("/end-now", post(end_now).route_layer(manage()))
         .route("/reactivate", post(reactivate).route_layer(manage()))
         .route(
             "/payment-methods/setup-intent",
@@ -173,6 +176,7 @@ async fn subscription_value(state: &BillingState, caller: &Caller) -> BillingRes
     let mut body = workspace.subscription_json(plan.as_ref(), used);
     body["provider"] = json!("mollie");
     body["trialDays"] = json!(crate::trial::TRIAL_DAYS);
+    body["consumer"] = crate::consumer::subscription_json(&master, &workspace, now()).await?;
     body["scheduledChange"] = Value::Null;
     body["outstanding"] = Value::Null;
     body["paymentMethodRequired"] = Value::Null;
@@ -282,6 +286,10 @@ async fn plans_page(State(state): State<BillingState>, caller: Caller) -> Respon
             let current = subscription
                 .as_ref()
                 .and_then(|subscription| subscription["planId"].as_str());
+            // A new workspace that hasn't started a plan yet.
+            let waiting = subscription
+                .as_ref()
+                .is_some_and(|subscription| subscription["trialAvailable"] == true);
             // Not the subscription's `audience`: that is only what the
             // workspace states itself, and its plan can say it too.
             let audience = audience_of(&state, &caller, &master)
@@ -290,7 +298,10 @@ async fn plans_page(State(state): State<BillingState>, caller: Caller) -> Respon
             Ok(data(json!({
                 "plans": all
                     .iter()
-                    .filter(|plan| plan.offered_to(audience, current))
+                    .filter(|plan| {
+                        plan.offered_to(audience, current)
+                            || (waiting && plan.starts_free(audience))
+                    })
                     .map(Plan::page_json)
                     .collect::<Vec<_>>(),
                 "subscription": subscription,
@@ -421,7 +432,8 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
             );
             let at = now();
             let usage = meters::usage_this_month(&master, &workspace.id, at).await?;
-            let meter_rows = meter_usage_json(&allowances, seats, &usage);
+            let meter_rows =
+                meter_usage_json(catalogue_plan.is_private(), &allowances, seats, &usage);
             let (period_start, period_end) = utc_month_range(at);
             let db = orm(&master);
             let usage: Option<(i32, i32)> = workspace_usage::Entity::find()
@@ -478,6 +490,7 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
 /// allowance (`null`: unlimited), the blocks and tokens paid past it, and how
 /// this install runs the meter (`shadow`, `stop` or `enforce`).
 fn meter_usage_json(
+    private: bool,
     allowances: &plan_catalogue::PlanAllowances,
     seats: i64,
     usage: &[meters::MeterUsage],
@@ -489,7 +502,11 @@ fn meter_usage_json(
         .filter(|meter| meter.counted())
         .map(|meter| {
             let row = usage.iter().find(|row| row.meter == meter.key());
-            let mode = enforce.mode(meter).for_plan(spends).as_str();
+            let mode = enforce
+                .mode(meter)
+                .on_plan(private)
+                .for_plan(spends)
+                .as_str();
             json!({
                 "meter": meter.key(),
                 "used": row.map_or(0, |row| row.used),
@@ -591,7 +608,7 @@ async fn vat(
             let workspace = workspace_of(&state, &caller).await?;
             let details = buyer::load(&caller.db, &workspace.name).await?;
             let http = caller.http(&state);
-            let seller = &state.settings.seller_country;
+            let seller = &state.settings.seller;
             let preview = if let Some(question) = question {
                 // The form's country and number, before they are saved.
                 let check = buyer::check_vat_number(
@@ -1045,6 +1062,20 @@ async fn trial(
     )
 }
 
+/// `POST /free`: starts a private person's new workspace on their free plan,
+/// without a payment method; `{ planId }`. 409 `FREE_UNAVAILABLE` for any
+/// other workspace, 409 `FREE_ALREADY_USED` when they have one.
+async fn start_free(State(state): State<BillingState>, caller: Caller) -> Response {
+    answer(
+        async {
+            let master = caller.master(&state);
+            let plan_id = crate::free::start(&state, &master, &actor(&caller), now()).await?;
+            Ok(data(json!({ "planId": plan_id })))
+        }
+        .await,
+    )
+}
+
 async fn checkout(
     State(state): State<BillingState>,
     caller: Caller,
@@ -1176,6 +1207,42 @@ async fn cancel(State(state): State<BillingState>, caller: Caller) -> Response {
         async {
             engine::cancel(&caller.master(&state), &caller.workspace_id, now()).await?;
             Ok(data(json!({ "success": true })))
+        }
+        .await,
+    )
+}
+
+/// A private person withdraws from their order ([`crate::consumer`]).
+async fn withdraw(State(state): State<BillingState>, caller: Caller) -> Response {
+    answer(
+        async {
+            let left = crate::consumer::withdraw(
+                &state,
+                &caller.master(&state),
+                &caller.workspace_id,
+                Some(&caller.user_id),
+                now(),
+            )
+            .await?;
+            Ok(data(json!({ "success": true, "refund": left.refund })))
+        }
+        .await,
+    )
+}
+
+/// A private person stops a renewed yearly plan today.
+async fn end_now(State(state): State<BillingState>, caller: Caller) -> Response {
+    answer(
+        async {
+            let left = crate::consumer::end_now(
+                &state,
+                &caller.master(&state),
+                &caller.workspace_id,
+                Some(&caller.user_id),
+                now(),
+            )
+            .await?;
+            Ok(data(json!({ "success": true, "refund": left.refund })))
         }
         .await,
     )

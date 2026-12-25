@@ -24,7 +24,7 @@ import { ComposeSurface } from '@/app/weldmail/components/compose-surface';
 import type { ComposeAiOptions } from '@/app/weldmail/components/compose-ai-island';
 import {
   MAX_EMAIL_SIZE_BYTES,
-  MailAttachmentUploadError,
+  mailUploadFailureText,
   emailSizeExceedsLimit,
   uploadMailAttachments,
 } from '@/app/weldmail/lib/upload-attachments';
@@ -449,8 +449,7 @@ function FloatingComposeOpen({
       const client = await resolveClient();
       return await uploadMailAttachments(client, targetAccountId, attachedFiles);
     } catch (err) {
-      const filename = err instanceof MailAttachmentUploadError ? err.filename : 'file';
-      toast.error(t.mail.floatingCompose.failedToUpload.replace('{filename}', filename));
+      toast.error(mailUploadFailureText(err, t.mail.floatingCompose.failedToUpload));
       return null;
     }
   };

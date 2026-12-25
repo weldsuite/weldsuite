@@ -905,6 +905,15 @@ export function useWeldMailDomain() {
     enabled: isFeatureAvailable('mail-free-addresses'),
   });
 }
+
+/**
+ * Whether the workspace may have addresses on a domain of its own. Plans for
+ * private people don't; the server refuses it too, so an answer that hasn't
+ * arrived (or an install without WeldMail addresses) reads as yes.
+ */
+export function useOwnMailDomainsAllowed(): boolean {
+  return useWeldMailDomain().data?.data?.ownDomains !== false;
+}
 export function useCheckWeldMailAvailability() {
   const { mailWeldMail } = useAppApi();
   return useMutation({

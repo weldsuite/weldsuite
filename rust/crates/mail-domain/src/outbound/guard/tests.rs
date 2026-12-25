@@ -168,6 +168,7 @@ fn policy(mode: GuardMode) -> LedgerPolicy {
         state_set_at: None,
         allow_replies_when_suspended: false,
         limits: STANDARD_LIMITS,
+        plan_per_day: None,
     }
 }
 

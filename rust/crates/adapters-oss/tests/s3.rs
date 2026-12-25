@@ -227,3 +227,146 @@ async fn ensure_bucket_creates_a_missing_bucket_once() {
         .expect("put");
     store.delete(&key).await.expect("delete");
 }
+
+/// `length` bytes that differ from place to place, starting at `seed`.
+fn pattern(seed: usize, length: usize) -> Vec<u8> {
+    (seed..seed + length)
+        .map(|i| u8::try_from((i * 31 + i / 251) % 256).expect("a byte"))
+        .collect()
+}
+
+async fn read(object: weldsuite_ports::OpenedObject) -> Vec<u8> {
+    use futures_util::StreamExt as _;
+    let mut bytes = object.bytes;
+    let mut read = Vec::new();
+    while let Some(chunk) = bytes.next().await {
+        read.extend_from_slice(&chunk.expect("a chunk"));
+    }
+    read
+}
+
+#[tokio::test]
+async fn parts_are_streamed_listed_and_completed() {
+    use weldsuite_ports::{MultipartStore as _, PartUpload, byte_stream};
+    let Some(options) = options() else { return };
+    ensure_bucket(&options).await;
+    let store = S3FileStore::new(&options, reqwest::Client::new())
+        .expect("store")
+        .with_read_limit(1024);
+    let key = format!("{}/film.mp4", prefix());
+    let options = PutOptions::content_type("video/mp4").with_metadata("fileName", "film.mp4");
+    let id = store.create(&key, &options).await.expect("create");
+    let first = pattern(0, 5 * 1024 * 1024);
+    let last = pattern(7, 1000);
+    let part = |number, length: usize| PartUpload {
+        key: &key,
+        upload_id: &id,
+        number,
+        length: u64::try_from(length).expect("small"),
+    };
+    assert_eq!(store.parts(&key, &id).await.expect("parts"), Some(vec![]));
+
+    // A part that breaks off leaves nothing.
+    let broken: weldsuite_ports::ByteStream = Box::pin(futures_util::stream::iter(vec![
+        Ok(bytes::Bytes::from(first[..1000].to_vec())),
+        Err(weldsuite_ports::PortError::backend("the connection broke")),
+    ]));
+    assert!(store.put_part(part(1, first.len()), broken).await.is_err());
+    assert_eq!(store.parts(&key, &id).await.expect("parts"), Some(vec![]));
+
+    // The last part first.
+    for (number, bytes) in [(2, &last), (1, &first)] {
+        let sent = store
+            .put_part(part(number, bytes.len()), byte_stream(bytes.clone()))
+            .await;
+        assert!(sent.expect("part"), "part {number}");
+    }
+    let parts = store.parts(&key, &id).await.expect("parts").expect("known");
+    let sizes: Vec<(u16, u64)> = parts.iter().map(|p| (p.number, p.size)).collect();
+    assert_eq!(sizes, [(1, 5 * 1024 * 1024), (2, 1000)]);
+    assert_eq!(store.head(&key).await.expect("head"), None);
+    let mine = |uploads: Vec<weldsuite_ports::UnfinishedUpload>| {
+        uploads.into_iter().find(|upload| upload.key == key)
+    };
+    let listed = mine(store.unfinished("workspaces/").await.expect("list"));
+    let listed = listed.expect("listed while unfinished");
+    assert_eq!(listed.upload_id, id);
+    assert!(listed.initiated_ms.is_some_and(|ms| ms > 1_700_000_000_000));
+
+    assert!(store.complete(&key, &id, &parts).await.expect("complete"));
+    assert_eq!(
+        mine(store.unfinished("workspaces/").await.expect("list")),
+        None
+    );
+
+    let whole = store.open(&key, None).await.expect("open").expect("stored");
+    assert_eq!(whole.info.content_type.as_deref(), Some("video/mp4"));
+    assert_eq!(
+        whole.info.metadata.get("filename").map(String::as_str),
+        Some("film.mp4")
+    );
+    assert_eq!(whole.length(), 5 * 1024 * 1024 + 1000);
+    let same = read(whole).await == [first.clone(), last.clone()].concat();
+    assert!(same, "the stored bytes differ");
+    // Across the seam between the parts.
+    let range = ByteRange::parse("bytes=5242870-5242889").expect("range");
+    let seam = store.open(&key, Some(range)).await.expect("open");
+    let seam = seam.expect("stored");
+    assert_eq!(
+        seam.content_range().as_deref(),
+        Some("bytes 5242870-5242889/5243880")
+    );
+    assert_eq!(
+        read(seam).await,
+        [&first[first.len() - 10..], &last[..10]].concat()
+    );
+    let beyond = ByteRange::parse("bytes=9999999-").expect("range");
+    let beyond = store.open(&key, Some(beyond)).await.expect("open");
+    assert_eq!(beyond.expect("stored").range, None);
+
+    // Too large to read whole here; a small part of it isn't.
+    assert!(store.get(&key).await.is_err());
+    assert!(store.get_range(&key, range).await.is_ok());
+    store.delete(&key).await.expect("delete");
+    assert!(store.open(&key, None).await.expect("open").is_none());
+}
+
+#[tokio::test]
+async fn an_aborted_upload_is_gone() {
+    use weldsuite_ports::{MultipartStore as _, PartUpload, byte_stream};
+    let Some(options) = options() else { return };
+    ensure_bucket(&options).await;
+    let store = S3FileStore::new(&options, reqwest::Client::new()).expect("store");
+    let key = format!("{}/left.bin", prefix());
+    let id = store
+        .create(&key, &PutOptions::default())
+        .await
+        .expect("create");
+    let part = PartUpload {
+        key: &key,
+        upload_id: &id,
+        number: 1,
+        length: 4,
+    };
+    assert!(
+        store
+            .put_part(part, byte_stream("left"))
+            .await
+            .expect("part")
+    );
+    store.abort(&key, &id).await.expect("abort");
+    store.abort(&key, &id).await.expect("abort again");
+    assert_eq!(store.parts(&key, &id).await.expect("parts"), None);
+    assert!(
+        !store
+            .put_part(part, byte_stream("late"))
+            .await
+            .expect("part")
+    );
+    let gone = weldsuite_ports::UploadedPart {
+        number: 1,
+        size: 4,
+        etag: "\"8c7dd922ad47494fc02c388e12c00eac\"".to_owned(),
+    };
+    assert!(!store.complete(&key, &id, &[gone]).await.expect("complete"));
+}
