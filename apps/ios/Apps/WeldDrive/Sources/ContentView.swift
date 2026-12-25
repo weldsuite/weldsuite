@@ -58,16 +58,12 @@ struct ContentView: View {
 
     private func stack(_ tab: DriveTab, title: String, source: DriveSource, empty: EmptyText) -> some View {
         NavigationStack(path: Binding(get: { drive.paths[tab] ?? [] }, set: { drive.paths[tab] = $0 })) {
-            BrowserView(drive: drive, source: source, title: title, empty: empty) {
-                HeaderGap()
-                ToolbarItem(placement: .topBarTrailing) { SearchButton(drive: drive) }
-                HeaderGap()
-                ToolbarItem(placement: .topBarTrailing) { AccountMenu(drive: drive, workspaces: workspaces) }
-            }
-            .panelScreen(tab.rawValue)
-            .navigationDestination(for: DriveScreen.self) { screen in
-                destination(screen).pageSurface().panelScreen(screen.panelName)
-            }
+            BrowserView(drive: drive, source: source, title: title, empty: empty)
+                .driveHeader(drive: drive, workspaces: workspaces)
+                .panelScreen(tab.rawValue)
+                .navigationDestination(for: DriveScreen.self) { screen in
+                    destination(screen).pageSurface().panelScreen(screen.panelName)
+                }
         }
         .accessibilityIdentifier("tab-\(tab.rawValue)")
     }

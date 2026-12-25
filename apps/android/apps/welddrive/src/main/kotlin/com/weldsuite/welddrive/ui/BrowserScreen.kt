@@ -19,9 +19,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -32,19 +30,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -52,7 +47,6 @@ import com.weldsuite.welddrive.DriveFolder
 import com.weldsuite.welddrive.DriveItem
 import com.weldsuite.welddrive.DriveLogic
 import com.weldsuite.welddrive.DriveSource
-import com.weldsuite.welddrive.FileKind
 import com.weldsuite.welddrive.Listing
 import com.weldsuite.welddrive.R
 import com.weldsuite.welddrive.SortBy
@@ -61,11 +55,9 @@ import kotlinx.coroutines.CancellationException
 import org.weldsuite.ui.Avatar
 import org.weldsuite.ui.AvatarShape
 import org.weldsuite.ui.CenteredProgress
-import org.weldsuite.ui.DayNight
 import org.weldsuite.ui.DropdownMenuItem
 import org.weldsuite.ui.EmptyState
 import org.weldsuite.ui.FloatingActionButton
-import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.RealtimeRefresh
 import org.weldsuite.ui.Tokens
@@ -173,10 +165,7 @@ private fun DriveList(drive: Drive, model: DriveListModel, source: DriveSource, 
     val options by drive.view.value.collectAsStateWithLifecycle()
     RealtimeRefresh(drive.env, DRIVE_TOPICS) { model.load() }
     val sort = if (source == DriveSource.Recent) SortBy.MODIFIED else options.sort
-    // The kind of file shown; null for everything.
-    var kind by rememberSaveable { mutableStateOf<FileKind?>(null) }
-    val listing = remember(state.listing, sort, kind) { state.listing?.let { DriveLogic.sorted(DriveLogic.filtered(it, kind), sort) } }
-    val kinds = remember(state.listing, kind) { DriveLogic.filters(state.listing ?: Listing(), kind) }
+    val listing = remember(state.listing, sort) { state.listing?.let { DriveLogic.sorted(it, sort) } }
     when {
         listing == null && state.error != null -> LoadErrorState(state.error, onRetry = model::load)
         listing == null -> CenteredProgress(Modifier.tagged("list-loading"))
@@ -185,13 +174,8 @@ private fun DriveList(drive: Drive, model: DriveListModel, source: DriveSource, 
                 drive = drive,
                 listing = listing,
                 options = options,
-                empty = if (kind == null) empty else EmptyText(R.drawable.lucide_search, R.string.welddrive_browser_no_results),
-                header = {
-                    ListHeader(drive, options, title, trash = source == DriveSource.Folder(null)) {
-                        val sortable = source != DriveSource.Recent
-                        if (sortable || kinds.isNotEmpty()) FilterButton(drive, options, kinds, kind, { kind = it }, sortable)
-                    }
-                },
+                empty = empty,
+                header = { ListHeader(drive, options, title, sortable = source != DriveSource.Recent, trash = source == DriveSource.Folder(null)) },
             )
         }
     }
@@ -247,15 +231,15 @@ private fun SectionLabel(text: String, grid: Boolean) {
     )
 }
 
-/** The list's name (none in a folder), its filter, and how to show it. */
+/** The list's name (or its order, in a folder), and how to show it. */
 @Composable
-private fun ListHeader(drive: Drive, options: ViewOptions, title: String?, trash: Boolean, filter: @Composable () -> Unit) {
+private fun ListHeader(drive: Drive, options: ViewOptions, title: String?, sortable: Boolean, trash: Boolean) {
     Row(
         Modifier.fillMaxWidth().padding(start = if (options.grid) 0.dp else Tokens.Spacing.l, end = if (options.grid) 0.dp else Tokens.Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title.orEmpty(), style = MaterialTheme.typography.titleLarge, maxLines = 1, modifier = Modifier.weight(1f))
-        filter()
+        if (sortable) SortButton(drive, options)
         BarButton(
             if (options.grid) R.drawable.lucide_list else R.drawable.lucide_layout_grid,
             stringResource(if (options.grid) R.string.welddrive_browser_list_view else R.string.welddrive_browser_grid_view),
@@ -265,62 +249,34 @@ private fun ListHeader(drive: Drive, options: ViewOptions, title: String?, trash
     }
 }
 
-/** The list's filter, as the other apps have it: the kind of file, and the order. The icon is blue while a kind is chosen. */
 @Composable
-private fun FilterButton(drive: Drive, options: ViewOptions, kinds: List<FileKind>, kind: FileKind?, onKind: (FileKind?) -> Unit, sortable: Boolean) {
+private fun SortButton(drive: Drive, options: ViewOptions) {
     var open by remember { mutableStateOf(false) }
-    val chosen = stringResource(kind?.let(::kindName) ?: R.string.welddrive_browser_filter_all)
     Box {
-        IconButton({ open = true }, Modifier.tagged("list-filter").semantics { stateDescription = chosen }) {
-            Icon(
-                painterResource(R.drawable.lucide_list_filter),
-                stringResource(R.string.welddrive_browser_filter),
-                Modifier.size(22.dp),
-                tint = if (kind == null) LocalContentColor.current else FilterTint.current(),
-            )
-        }
+        BarButton(R.drawable.lucide_arrow_up_down, stringResource(R.string.welddrive_browser_sort_by), "sort") { open = true }
         DropdownMenu(open, onDismissRequest = { open = false }) {
-            if (kinds.isNotEmpty()) {
-                (listOf(null) + kinds).forEach { option ->
-                    FilterChoice(option?.let(::kindName) ?: R.string.welddrive_browser_filter_all, option == kind) {
-                        onKind(option)
-                        open = false
-                    }
+            SortBy.entries.forEach { sort ->
+                val label = when (sort) {
+                    SortBy.NAME -> R.string.welddrive_browser_sort_name
+                    SortBy.MODIFIED -> R.string.welddrive_browser_sort_modified
+                    SortBy.SIZE -> R.string.welddrive_browser_sort_size
                 }
-            }
-            if (kinds.isNotEmpty() && sortable) HorizontalDivider()
-            if (sortable) {
-                SortBy.entries.forEach { sort ->
-                    val label = when (sort) {
-                        SortBy.NAME -> R.string.welddrive_browser_sort_name
-                        SortBy.MODIFIED -> R.string.welddrive_browser_sort_modified
-                        SortBy.SIZE -> R.string.welddrive_browser_sort_size
-                    }
-                    FilterChoice(label, sort == options.sort) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    onClick = {
                         drive.view.set(options.copy(sort = sort))
                         open = false
-                    }
-                }
+                    },
+                    trailingIcon = if (sort == options.sort) {
+                        { Icon(painterResource(R.drawable.lucide_check), null, Modifier.size(18.dp)) }
+                    } else {
+                        null
+                    },
+                )
             }
         }
     }
 }
-
-@Composable
-private fun FilterChoice(@StringRes label: Int, chosen: Boolean, onClick: () -> Unit) {
-    DropdownMenuItem(
-        text = { Text(stringResource(label)) },
-        onClick = onClick,
-        trailingIcon = if (chosen) {
-            { Icon(painterResource(R.drawable.lucide_check), null, Modifier.size(18.dp)) }
-        } else {
-            null
-        },
-    )
-}
-
-/** The filter icon while a kind is chosen, as WeldChat's. */
-private val FilterTint = DayNight(Color(0xFF2563EB), Color(0xFF3B82F6))
 
 @Composable
 fun SearchScreen(drive: Drive) {

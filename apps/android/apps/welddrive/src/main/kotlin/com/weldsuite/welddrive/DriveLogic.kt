@@ -113,18 +113,6 @@ object DriveLogic {
         }
     }
 
-    // The filter
-
-    /** The kinds a list can be filtered by: the ones in it, and the chosen one. */
-    fun filters(listing: Listing, chosen: FileKind?): List<FileKind> {
-        val present = listing.files.mapTo(HashSet()) { it.kind.filter }
-        return FileKind.entries.filter { it != FileKind.OTHER && (it in present || it == chosen) }
-    }
-
-    /** The files of one kind, without the folders; everything without a kind. */
-    fun filtered(listing: Listing, by: FileKind?): Listing =
-        if (by == null) listing else Listing(files = listing.files.filter { it.kind.filter == by })
-
     // The folder tree
 
     /**
@@ -247,17 +235,6 @@ object DriveLogic {
         val inEditor = editors.any { path.startsWith(it) }
         val inProject = path.startsWith("/weldflow/project/") && ("/table/" in path || "/whiteboard/" in path || path.endsWith("/documents"))
         return path.takeIf { inEditor || inProject }
-    }
-
-    /** The app whose logo a file carries. Null for an upload, an Excel or Word file included. */
-    fun app(file: DriveFile): EditorApp? {
-        val path = webPath(file) ?: return null
-        return when {
-            path.startsWith("/weldsheets/") || "/table/" in path -> EditorApp.WELDSHEETS
-            path.startsWith("/weldboard/") || "/whiteboard/" in path -> EditorApp.WELDBOARD
-            path.startsWith("/weldslides/") -> EditorApp.WELDSLIDES
-            else -> EditorApp.WELDDOCS
-        }
     }
 
     /** The editor's page of a stored file, by its metadata (`weld_module_url`). */

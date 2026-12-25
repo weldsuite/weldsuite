@@ -44,8 +44,6 @@
     "sortSize": "Rozmiar",
     "listView": "Widok listy",
     "gridView": "Widok siatki",
-    "filter": "Filtruj",
-    "filterAll": "Wszystkie",
     "empty": "Brak plików",
     "emptyDescription": "Dotknij +, aby dodać pierwszy plik lub folder.",
     "folderEmpty": "Ten folder jest pusty",

@@ -44,8 +44,6 @@
     "sortSize": "Méid",
     "listView": "Amharc liosta",
     "gridView": "Radharc greille",
-    "filter": "Scag",
-    "filterAll": "Gach",
     "empty": "Gan aon chomhad go fóill",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Tá an fillteán seo folamh",

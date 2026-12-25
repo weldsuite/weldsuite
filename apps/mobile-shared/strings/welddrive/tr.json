@@ -44,8 +44,6 @@
     "sortSize": "Boyut",
     "listView": "Liste görünümü",
     "gridView": "Izgara görünümü",
-    "filter": "Filtrele",
-    "filterAll": "Tümü",
     "empty": "Henüz dosya yok",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Bu klasör boş",

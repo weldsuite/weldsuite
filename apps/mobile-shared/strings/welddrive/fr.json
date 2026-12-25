@@ -44,8 +44,6 @@
     "sortSize": "Taille",
     "listView": "Vue en liste",
     "gridView": "Vue en grille",
-    "filter": "Filtrer",
-    "filterAll": "Tout",
     "empty": "Aucun fichier pour l’instant",
     "emptyDescription": "Touchez + pour ajouter votre premier fichier ou dossier.",
     "folderEmpty": "Ce dossier est vide",

@@ -44,8 +44,6 @@
     "sortSize": "Размер",
     "listView": "Изглед списък",
     "gridView": "Мрежов изглед",
-    "filter": "Филтриране",
-    "filterAll": "Всички",
     "empty": "Все още няма файлове",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Тази папка е празна",

@@ -31,8 +31,6 @@
     <string name="welddrive_browser_empty">Још нема датотека</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Датотеке</string>
-    <string name="welddrive_browser_filter">Филтрирај</string>
-    <string name="welddrive_browser_filter_all">Све</string>
     <string name="welddrive_browser_folder_empty">Ова фасцикла је празна</string>
     <string name="welddrive_browser_folders">Фасцикле</string>
     <string name="welddrive_browser_grid_view">Приказ мреже</string>

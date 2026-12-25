@@ -44,8 +44,6 @@
     "sortSize": "Velikost",
     "listView": "Seznamski pogled",
     "gridView": "Mrežni pogled",
-    "filter": "Filtriraj",
-    "filterAll": "Vse",
     "empty": "Še ni datotek",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Ta mapa je prazna",

@@ -44,8 +44,6 @@
     "sortSize": "Méret",
     "listView": "Listanézet",
     "gridView": "Rácsnézet",
-    "filter": "Szűrés",
-    "filterAll": "Összes",
     "empty": "Még nincsenek fájlok",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Ez a mappa üres",

@@ -43,16 +43,10 @@ enum class FileKind(val value: String) {
     CODE("code"),
     OTHER("file");
 
-    /** What the filter calls it: a Weld document is a document like any other. */
-    val filter: FileKind get() = if (this == RICH_DOCUMENT) DOCUMENT else this
-
     companion object {
         fun of(value: String?): FileKind = entries.firstOrNull { it.value == value } ?: OTHER
     }
 }
-
-/** The WeldSuite app a file is written in, which gives it its logo. */
-enum class EditorApp { WELDSHEETS, WELDDOCS, WELDBOARD, WELDSLIDES }
 
 /** A file or a folder, as the lists show it. */
 sealed interface DriveItem {

@@ -44,8 +44,6 @@
     "sortSize": "Величина",
     "listView": "Приказ листе",
     "gridView": "Приказ мреже",
-    "filter": "Филтрирај",
-    "filterAll": "Све",
     "empty": "Још нема датотека",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Ова фасцикла је празна",

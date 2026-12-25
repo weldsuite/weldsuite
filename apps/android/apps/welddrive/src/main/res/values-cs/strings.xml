@@ -31,8 +31,6 @@
     <string name="welddrive_browser_empty">Zatím žádné soubory</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Soubory</string>
-    <string name="welddrive_browser_filter">Filtrovat</string>
-    <string name="welddrive_browser_filter_all">Vše</string>
     <string name="welddrive_browser_folder_empty">Tato složka je prázdná</string>
     <string name="welddrive_browser_folders">Složky</string>
     <string name="welddrive_browser_grid_view">Zobrazení mřížky</string>

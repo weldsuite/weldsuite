@@ -31,8 +31,6 @@
     <string name="welddrive_browser_empty">Henüz dosya yok</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Dosyalar</string>
-    <string name="welddrive_browser_filter">Filtrele</string>
-    <string name="welddrive_browser_filter_all">Tümü</string>
     <string name="welddrive_browser_folder_empty">Bu klasör boş</string>
     <string name="welddrive_browser_folders">Klasörler</string>
     <string name="welddrive_browser_grid_view">Izgara görünümü</string>

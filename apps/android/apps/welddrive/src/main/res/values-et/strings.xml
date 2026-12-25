@@ -31,8 +31,6 @@
     <string name="welddrive_browser_empty">Faile veel pole</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Failid</string>
-    <string name="welddrive_browser_filter">Filtreeri</string>
-    <string name="welddrive_browser_filter_all">Kõik</string>
     <string name="welddrive_browser_folder_empty">See kaust on tühi</string>
     <string name="welddrive_browser_folders">Kaustad</string>
     <string name="welddrive_browser_grid_view">Ruudustikuvaade</string>

@@ -44,8 +44,6 @@
     "sortSize": "Dimensiune",
     "listView": "Vizualizare listă",
     "gridView": "Vizualizare grilă",
-    "filter": "Filtrați",
-    "filterAll": "Toate",
     "empty": "Niciun fișier încă",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Acest dosar este gol",

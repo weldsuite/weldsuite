@@ -44,8 +44,6 @@
     "sortSize": "Μέγεθος",
     "listView": "Προβολή λίστας",
     "gridView": "Προβολή πλέγματος",
-    "filter": "Φίλτρο",
-    "filterAll": "Όλα",
     "empty": "Δεν υπάρχουν ακόμη αρχεία",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Αυτός ο φάκελος είναι κενός",

@@ -31,8 +31,6 @@
     <string name="welddrive_browser_empty">Все още няма файлове</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Файлове</string>
-    <string name="welddrive_browser_filter">Филтриране</string>
-    <string name="welddrive_browser_filter_all">Всички</string>
     <string name="welddrive_browser_folder_empty">Тази папка е празна</string>
     <string name="welddrive_browser_folders">Папки</string>
     <string name="welddrive_browser_grid_view">Мрежов изглед</string>

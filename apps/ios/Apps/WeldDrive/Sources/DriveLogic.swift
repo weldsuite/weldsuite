@@ -97,20 +97,6 @@ enum DriveLogic {
         }
     }
 
-    // MARK: The filter
-
-    /// The kinds a list can be filtered by: the ones in it, and the chosen one.
-    static func filters(_ listing: Listing, chosen: FileKind?) -> [FileKind] {
-        let present = Set(listing.files.map(\.kind.filter) + [chosen].compactMap { $0 })
-        return FileKind.allCases.filter { $0 != .other && present.contains($0) }
-    }
-
-    /// The files of one kind, without the folders; everything without a kind.
-    static func filtered(_ listing: Listing, by kind: FileKind?) -> Listing {
-        guard let kind else { return listing }
-        return Listing(files: listing.files.filter { $0.kind.filter == kind })
-    }
-
     // MARK: The folder tree
 
     /// The folders directly in `parentID` (nil: My Drive). A folder whose own
@@ -219,14 +205,6 @@ enum DriveLogic {
         let inProject = path.hasPrefix("/weldflow/project/")
             && (path.contains("/table/") || path.contains("/whiteboard/") || path.hasSuffix("/documents"))
         return inEditor || inProject ? path : nil
-    }
-
-    /// The app whose logo a file carries. Nil for an upload, an Excel or Word file included.
-    static func app(_ file: DriveFile) -> EditorApp? {
-        guard let path = webPath(file) else { return nil }
-        if path.hasPrefix("/weldsheets/") || path.contains("/table/") { return .weldsheets }
-        if path.hasPrefix("/weldboard/") || path.contains("/whiteboard/") { return .weldboard }
-        return path.hasPrefix("/weldslides/") ? .weldslides : .welddocs
     }
 
     /// The editor's page of a stored file, by its metadata (`weld_module_url`).

@@ -31,8 +31,6 @@
     <string name="welddrive_browser_empty">Nenhum arquivo ainda</string>
     <string name="welddrive_browser_empty_description">Toque em + para adicionar o primeiro ficheiro ou pasta.</string>
     <string name="welddrive_browser_files">Arquivos</string>
-    <string name="welddrive_browser_filter">Filtrar</string>
-    <string name="welddrive_browser_filter_all">Todos</string>
     <string name="welddrive_browser_folder_empty">Esta pasta está vazia</string>
     <string name="welddrive_browser_folders">Pastas</string>
     <string name="welddrive_browser_grid_view">Visualização em grade</string>

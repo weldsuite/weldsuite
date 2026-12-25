@@ -44,8 +44,6 @@
     "sortSize": "Mida",
     "listView": "Vista de llista",
     "gridView": "Vista de quadrícula",
-    "filter": "Filtra",
-    "filterAll": "Totes",
     "empty": "Encara no hi ha fitxers",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Aquesta carpeta és buida",

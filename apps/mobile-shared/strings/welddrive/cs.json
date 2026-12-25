@@ -44,8 +44,6 @@
     "sortSize": "Velikost",
     "listView": "Zobrazení seznamu",
     "gridView": "Zobrazení mřížky",
-    "filter": "Filtrovat",
-    "filterAll": "Vše",
     "empty": "Zatím žádné soubory",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Tato složka je prázdná",

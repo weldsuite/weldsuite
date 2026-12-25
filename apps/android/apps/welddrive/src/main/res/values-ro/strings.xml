@@ -31,8 +31,6 @@
     <string name="welddrive_browser_empty">Niciun fișier încă</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Fișiere</string>
-    <string name="welddrive_browser_filter">Filtrați</string>
-    <string name="welddrive_browser_filter_all">Toate</string>
     <string name="welddrive_browser_folder_empty">Acest dosar este gol</string>
     <string name="welddrive_browser_folders">Foldere</string>
     <string name="welddrive_browser_grid_view">Vizualizare grilă</string>

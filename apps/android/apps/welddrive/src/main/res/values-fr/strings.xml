@@ -31,8 +31,6 @@
     <string name="welddrive_browser_empty">Aucun fichier pour l’instant</string>
     <string name="welddrive_browser_empty_description">Touchez + pour ajouter votre premier fichier ou dossier.</string>
     <string name="welddrive_browser_files">Fichiers</string>
-    <string name="welddrive_browser_filter">Filtrer</string>
-    <string name="welddrive_browser_filter_all">Tout</string>
     <string name="welddrive_browser_folder_empty">Ce dossier est vide</string>
     <string name="welddrive_browser_folders">Dossiers</string>
     <string name="welddrive_browser_grid_view">Vue en grille</string>

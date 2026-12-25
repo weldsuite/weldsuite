@@ -44,8 +44,6 @@
     "sortSize": "Розмір",
     "listView": "Вигляд списку",
     "gridView": "Вигляд плиткою",
-    "filter": "Фільтр",
-    "filterAll": "Усі",
     "empty": "Файлів ще немає",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Ця папка порожня",

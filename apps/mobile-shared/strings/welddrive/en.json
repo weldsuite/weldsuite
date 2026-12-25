@@ -44,8 +44,6 @@
     "sortSize": "Size",
     "listView": "List view",
     "gridView": "Grid view",
-    "filter": "Filter",
-    "filterAll": "All",
     "empty": "No files yet",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "This folder is empty",

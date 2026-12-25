@@ -44,8 +44,6 @@
     "sortSize": "Tamanho",
     "listView": "Visualização em lista",
     "gridView": "Visualização em grade",
-    "filter": "Filtrar",
-    "filterAll": "Todos",
     "empty": "Nenhum arquivo ainda",
     "emptyDescription": "Toque em + para adicionar o primeiro ficheiro ou pasta.",
     "folderEmpty": "Esta pasta está vazia",

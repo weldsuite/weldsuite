@@ -31,8 +31,6 @@
     <string name="welddrive_browser_empty">Nulli fasciculi adhuc</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Fasciculi</string>
-    <string name="welddrive_browser_filter">Filtra</string>
-    <string name="welddrive_browser_filter_all">Omnes</string>
     <string name="welddrive_browser_folder_empty">Hoc directorium vacuum est</string>
     <string name="welddrive_browser_folders">Plicae</string>
     <string name="welddrive_browser_grid_view">Visio cratis</string>
