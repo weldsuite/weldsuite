@@ -1,9 +1,28 @@
+import SwiftUI
 import XCTest
 @testable import WeldCRM
 
 final class WeldCRMTests: XCTestCase {
     func testTheAppHasAName() {
         XCTAssertFalse(CRMStrings.appName.isEmpty)
+    }
+}
+
+/// The People and Companies grid.
+final class RecordTableTests: XCTestCase {
+    /// A record without a phone number keeps the phone's place: a column that
+    /// is empty for everyone would otherwise vanish, and the values after it
+    /// slide under the wrong column names.
+    @MainActor
+    func testAnEmptyCellKeepsItsColumnsWidthAndItsRowsHeight() {
+        for style in [RecordTableValueStyle.text, .link, .status] {
+            for value in [nil, "active"] as [String?] {
+                let cell = UIHostingController(rootView: RecordTableValueCell(value: value, style: style, width: 150))
+                let size = cell.sizeThatFits(in: CGSize(width: 1000, height: 1000))
+                XCTAssertEqual(size.width, 150, accuracy: 0.5, "\(style), \(value ?? "empty")")
+                XCTAssertEqual(size.height, 40, accuracy: 0.5, "\(style), \(value ?? "empty")")
+            }
+        }
     }
 }
 

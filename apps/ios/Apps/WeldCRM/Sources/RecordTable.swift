@@ -1,24 +1,25 @@
 import SwiftUI
 import WeldUI
 
+/// How a column draws its values.
+enum RecordTableValueStyle {
+    /// Plain text, the grid's text, email and phone cells.
+    case text
+    /// A blue underlined link, the grid's url cells (Domains).
+    case link
+    /// A coloured chip, the grid's single-select cells (Status).
+    case status
+}
+
 /// One column of a record table, as the platform's grid defines it
 /// (`company-grid-config.ts`, `person-grid-config.ts`): its name, its Lucide
 /// icon, its width in points and how its value is drawn.
 struct RecordTableColumn<Row>: Identifiable {
-    enum Style {
-        /// Plain text, the grid's text, email and phone cells.
-        case text
-        /// A blue underlined link, the grid's url cells (Domains).
-        case link
-        /// A coloured chip, the grid's single-select cells (Status).
-        case status
-    }
-
     let id: String
     let title: String
     let icon: String
     let width: CGFloat
-    var style: Style = .text
+    var style: RecordTableValueStyle = .text
     let value: (Row) -> String?
 }
 
@@ -137,9 +138,7 @@ struct RecordTable<Row: Identifiable>: View {
 
     private func dataCell(_ column: RecordTableColumn<Row>, _ row: Row) -> some View {
         rowButton(row) {
-            value(column, column.value(row))
-                .padding(.horizontal, RecordTableMetrics.cellPadding)
-                .modifier(Cell(width: column.width))
+            RecordTableValueCell(value: column.value(row), style: column.style, width: column.width)
         }
         .accessibilityHidden(true)
     }
@@ -184,11 +183,24 @@ struct RecordTable<Row: Identifiable>: View {
             .background(Tokens.Palette.background)
         }
     }
+}
+
+/// One value of the grid, in its column's width and the row's height.
+struct RecordTableValueCell: View {
+    let value: String?
+    let style: RecordTableValueStyle
+    let width: CGFloat
+
+    var body: some View {
+        content
+            .padding(.horizontal, RecordTableMetrics.cellPadding)
+            .modifier(Cell(width: width))
+    }
 
     @ViewBuilder
-    private func value(_ column: RecordTableColumn<Row>, _ value: String?) -> some View {
+    private var content: some View {
         if let value {
-            switch column.style {
+            switch style {
             case .text:
                 Text(value)
                     .font(.inter(size: 14))
