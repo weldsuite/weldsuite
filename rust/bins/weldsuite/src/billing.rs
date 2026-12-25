@@ -867,9 +867,8 @@ impl SystemMailer {
         }
     }
 
-    /// A trial's reminder before its first charge, or the notice that a
-    /// workspace without a paid plan will be deleted (ADR BILL-020): sent
-    /// when one billing owner took it.
+    /// An order email of a private person's plan: sent when one billing owner
+    /// took it.
     async fn send_consumer_mail(&self, message: &ConsumerMail) -> Result<(), String> {
         let props = OrderMail {
             kind: match message.kind {
@@ -909,6 +908,9 @@ impl SystemMailer {
         Ok(())
     }
 
+    /// A trial's reminder before its first charge, or the notice that a
+    /// workspace without a paid plan will be deleted (ADR BILL-020): sent
+    /// when one billing owner took it.
     async fn send_trial_mail(&self, message: &TrialMail) -> Result<(), String> {
         let props = Trial {
             kind: match message.kind {
