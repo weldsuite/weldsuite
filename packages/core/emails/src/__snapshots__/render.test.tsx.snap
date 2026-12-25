@@ -1832,6 +1832,966 @@ Of open deze link: https://app.weldsuite.eu/settings/billing
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'billing.order' / 'renewal' / 'en' > matches the text snapshot 1`] = `
+"Your Family plan renews on 8 januari 2028
+
+Your order
+
+Your plan renews on 8 januari 2028
+
+The yearly Family plan of Familie de Vries renews on 8 januari 2028. We then charge € 12,34 to your payment method for the next year. If you don't want that, cancel before 8 januari 2028 and nothing is charged.
+
+Workspace: Familie de Vries
+
+Plan: Family
+
+Price per year, incl. VAT: € 12,34
+
+Renews on: 8 januari 2028
+
+You can cancel at any time in Settings › Billing. In the first year the plan then ends at the end of the year you paid. After the first year you can also stop on any day, and you get the unused days back.
+
+Open billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+You get this email because you manage billing for this workspace. Keep it with your records.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'renewal' / 'es' > matches the text snapshot 1`] = `
+"Tu plan Family se renueva el 8 januari 2028
+
+Tu pedido
+
+Tu plan se renueva el 8 januari 2028
+
+El plan anual Family de Familie de Vries se renueva el 8 januari 2028. Entonces cobraremos € 12,34 con tu método de pago por el año siguiente. Si no lo quieres, cancela antes del 8 januari 2028 y no se cobrará nada.
+
+Espacio de trabajo: Familie de Vries
+
+Plan: Family
+
+Precio por año, con IVA: € 12,34
+
+Se renueva el: 8 januari 2028
+
+Puedes cancelar en cualquier momento en Configuración › Facturación. Durante el primer año, el plan termina entonces al final del año pagado. Después del primer año también puedes detenerlo cualquier día y te devolvemos los días no usados.
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+Recibes este correo porque gestionas la facturación de este espacio de trabajo. Guárdalo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'renewal' / 'fr' > matches the text snapshot 1`] = `
+"Votre offre Family est renouvelée le 8 januari 2028
+
+Votre commande
+
+Votre offre est renouvelée le 8 januari 2028
+
+L’offre annuelle Family de Familie de Vries est renouvelée le 8 januari 2028. Nous prélèverons alors € 12,34 via votre moyen de paiement pour l’année suivante. Si vous ne le souhaitez pas, résiliez avant le 8 januari 2028 et rien ne sera prélevé.
+
+Espace de travail: Familie de Vries
+
+Offre: Family
+
+Prix par an, TTC: € 12,34
+
+Renouvelée le: 8 januari 2028
+
+Vous pouvez résilier à tout moment dans Paramètres › Facturation. La première année, l’offre prend alors fin au terme de l’année payée. Après la première année, vous pouvez aussi arrêter n’importe quel jour, et les jours non utilisés vous sont remboursés.
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+Vous recevez cet e-mail parce que vous gérez la facturation de cet espace de travail. Conservez-le.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'renewal' / 'nl' > matches the text snapshot 1`] = `
+"Je abonnement Family wordt verlengd op 8 januari 2028
+
+Je bestelling
+
+Je abonnement wordt verlengd op 8 januari 2028
+
+Het jaarabonnement Family van Familie de Vries wordt verlengd op 8 januari 2028. We schrijven dan € 12,34 af via je betaalmethode voor het volgende jaar. Wil je dat niet, zeg dan op vóór 8 januari 2028. Er wordt dan niets afgeschreven.
+
+Werkruimte: Familie de Vries
+
+Abonnement: Family
+
+Prijs per jaar, incl. btw: € 12,34
+
+Verlengt op: 8 januari 2028
+
+Je kunt op elk moment opzeggen in Instellingen › Facturering. In het eerste jaar stopt het abonnement dan aan het einde van het betaalde jaar. Na het eerste jaar kun je ook op elke dag stoppen, en krijg je de ongebruikte dagen terug.
+
+Facturering openen https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+Je krijgt deze e-mail omdat je de facturering van deze werkruimte beheert. Bewaar hem goed.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'stopped' / 'en' > matches the text snapshot 1`] = `
+"Your Family plan has stopped
+
+Your order
+
+Your plan has stopped
+
+You stopped the yearly Family plan of Familie de Vries on 2 maart 2028. The workspace is now on Free. Your files and members are still there.
+
+You get € 12,34 back within 14 days, with the payment method you used. You don't have to do anything for it.
+
+Workspace: Familie de Vries
+
+Plan: Family
+
+Stopped on: 2 maart 2028
+
+Open billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+You get this email because you manage billing for this workspace. Keep it with your records.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'stopped' / 'es' > matches the text snapshot 1`] = `
+"Tu plan Family se ha detenido
+
+Tu pedido
+
+Tu plan se ha detenido
+
+Detuviste el plan anual Family de Familie de Vries el 2 maart 2028. El espacio de trabajo está ahora en Free. Tus archivos y miembros siguen ahí.
+
+Te devolvemos € 12,34 en un plazo de 14 días, con el método de pago que usaste. No tienes que hacer nada.
+
+Espacio de trabajo: Familie de Vries
+
+Plan: Family
+
+Detenido el: 2 maart 2028
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+Recibes este correo porque gestionas la facturación de este espacio de trabajo. Guárdalo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'stopped' / 'fr' > matches the text snapshot 1`] = `
+"Votre offre Family est arrêtée
+
+Votre commande
+
+Votre offre est arrêtée
+
+Vous avez arrêté l’offre annuelle Family de Familie de Vries le 2 maart 2028. L’espace de travail est maintenant sur Free. Vos fichiers et vos membres sont toujours là.
+
+Nous vous remboursons € 12,34 sous 14 jours, avec le moyen de paiement que vous avez utilisé. Vous n’avez rien à faire.
+
+Espace de travail: Familie de Vries
+
+Offre: Family
+
+Arrêtée le: 2 maart 2028
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+Vous recevez cet e-mail parce que vous gérez la facturation de cet espace de travail. Conservez-le.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'stopped' / 'nl' > matches the text snapshot 1`] = `
+"Je abonnement Family is gestopt
+
+Je bestelling
+
+Je abonnement is gestopt
+
+Je hebt het jaarabonnement Family van Familie de Vries gestopt op 2 maart 2028. De werkruimte gebruikt nu Free. Je bestanden en leden zijn er nog.
+
+Je krijgt € 12,34 binnen 14 dagen terug, via de betaalmethode die je hebt gebruikt. Je hoeft er niets voor te doen.
+
+Werkruimte: Familie de Vries
+
+Abonnement: Family
+
+Gestopt op: 2 maart 2028
+
+Facturering openen https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+Je krijgt deze e-mail omdat je de facturering van deze werkruimte beheert. Bewaar hem goed.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'subscribed' / 'en' > matches the text snapshot 1`] = `
+"Your order: Family on WeldSuite
+
+Your order
+
+Your plan has started
+
+You ordered Family for Familie de Vries and paid € 12,34. The plan renews on 24 januari 2027 at the same price, and keeps doing so until you cancel.
+
+Workspace: Familie de Vries
+
+Plan: Family
+
+Sold by: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Ordered on: 24 december 2026
+
+Price per month, incl. VAT: € 12,34
+
+Renews on: 24 januari 2027
+
+You can cancel at any time in Settings › Billing. The plan then ends at the end of the month you paid.
+
+Your right of withdrawal
+
+You can withdraw from this contract without giving a reason until the end of 7 januari 2027. Go to Settings › Billing and choose "Withdraw from the contract here", or send the form below to support@weldsuite.eu. Within 14 days you get back everything you paid for it, with the payment method you used.
+
+Withdrawal form, for WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+I withdraw from my contract for this service: Family on WeldSuite
+Ordered on: 24 december 2026
+Name:
+Address:
+Date:
+
+Open billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+You get this email because you manage billing for this workspace. Keep it with your records.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'subscribed' / 'es' > matches the text snapshot 1`] = `
+"Tu pedido: Family en WeldSuite
+
+Tu pedido
+
+Tu plan ha empezado
+
+Has pedido Family para Familie de Vries y has pagado € 12,34. El plan se renueva el 24 januari 2027 al mismo precio, y así sucesivamente hasta que canceles.
+
+Espacio de trabajo: Familie de Vries
+
+Plan: Family
+
+Vendido por: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Pedido el: 24 december 2026
+
+Precio por mes, con IVA: € 12,34
+
+Se renueva el: 24 januari 2027
+
+Puedes cancelar en cualquier momento en Configuración › Facturación. El plan termina entonces al final del mes pagado.
+
+Tu derecho de desistimiento
+
+Puedes desistir de este contrato sin dar ningún motivo hasta el final del 7 januari 2027. Ve a Configuración › Facturación y elige "Desistir del contrato aquí", o envía el formulario de abajo a support@weldsuite.eu. En un plazo de 14 días te devolvemos todo lo que pagaste, con el método de pago que usaste.
+
+Formulario de desistimiento, para WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+Desisto de mi contrato para este servicio: Family en WeldSuite
+Pedido el: 24 december 2026
+Nombre:
+Dirección:
+Fecha:
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+Recibes este correo porque gestionas la facturación de este espacio de trabajo. Guárdalo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'subscribed' / 'fr' > matches the text snapshot 1`] = `
+"Votre commande : Family sur WeldSuite
+
+Votre commande
+
+Votre offre a commencé
+
+Vous avez commandé Family pour Familie de Vries et payé € 12,34. L’offre est renouvelée le 24 januari 2027 au même prix, et ainsi de suite jusqu’à ce que vous résiliiez.
+
+Espace de travail: Familie de Vries
+
+Offre: Family
+
+Vendu par: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Commandé le: 24 december 2026
+
+Prix par mois, TTC: € 12,34
+
+Renouvelée le: 24 januari 2027
+
+Vous pouvez résilier à tout moment dans Paramètres › Facturation. L’offre prend alors fin au terme du mois payé.
+
+Votre droit de rétractation
+
+Vous pouvez vous rétracter de ce contrat sans donner de motif jusqu’à la fin du 7 januari 2027. Allez dans Paramètres › Facturation et choisissez « Se rétracter du contrat ici », ou envoyez le formulaire ci-dessous à support@weldsuite.eu. Sous 14 jours, nous vous remboursons tout ce que vous avez payé, avec le moyen de paiement que vous avez utilisé.
+
+Formulaire de rétractation, pour WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+Je me rétracte de mon contrat portant sur ce service : Family sur WeldSuite
+Commandé le : 24 december 2026
+Nom :
+Adresse :
+Date :
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+Vous recevez cet e-mail parce que vous gérez la facturation de cet espace de travail. Conservez-le.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'subscribed' / 'nl' > matches the text snapshot 1`] = `
+"Je bestelling: Family op WeldSuite
+
+Je bestelling
+
+Je abonnement is begonnen
+
+Je hebt Family besteld voor Familie de Vries en € 12,34 betaald. Het abonnement wordt op 24 januari 2027 voor dezelfde prijs verlengd, en daarna steeds opnieuw tot je opzegt.
+
+Werkruimte: Familie de Vries
+
+Abonnement: Family
+
+Verkocht door: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Besteld op: 24 december 2026
+
+Prijs per maand, incl. btw: € 12,34
+
+Verlengt op: 24 januari 2027
+
+Je kunt op elk moment opzeggen in Instellingen › Facturering. Het abonnement stopt dan aan het einde van de betaalde maand.
+
+Je herroepingsrecht
+
+Je kunt deze overeenkomst zonder opgave van redenen herroepen tot het einde van 7 januari 2027. Ga naar Instellingen › Facturering en kies "Overeenkomst hier herroepen", of stuur het formulier hieronder naar support@weldsuite.eu. Binnen 14 dagen krijg je alles terug wat je ervoor hebt betaald, via de betaalmethode die je hebt gebruikt.
+
+Herroepingsformulier, voor WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+Ik herroep mijn overeenkomst voor deze dienst: Family op WeldSuite
+Besteld op: 24 december 2026
+Naam:
+Adres:
+Datum:
+
+Facturering openen https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+Je krijgt deze e-mail omdat je de facturering van deze werkruimte beheert. Bewaar hem goed.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'trialStarted' / 'en' > matches the text snapshot 1`] = `
+"Your order: Family on WeldSuite
+
+Your order
+
+Your trial has started
+
+You ordered Family for Familie de Vries. The trial is free. On 8 januari 2027 we charge € 12,34 to your payment method, and the plan then renews at the same price until you cancel.
+
+Workspace: Familie de Vries
+
+Plan: Family
+
+Sold by: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Ordered on: 24 december 2026
+
+Price per month, incl. VAT: € 12,34
+
+First payment: 8 januari 2027
+
+You can cancel at any time in Settings › Billing. The plan then ends at the end of the month you paid.
+
+Your right of withdrawal
+
+You can withdraw from this contract without giving a reason until the end of 7 januari 2027. Go to Settings › Billing and choose "Withdraw from the contract here", or send the form below to support@weldsuite.eu. Within 14 days you get back everything you paid for it, with the payment method you used.
+
+Withdrawal form, for WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+I withdraw from my contract for this service: Family on WeldSuite
+Ordered on: 24 december 2026
+Name:
+Address:
+Date:
+
+Open billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+You get this email because you manage billing for this workspace. Keep it with your records.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'trialStarted' / 'es' > matches the text snapshot 1`] = `
+"Tu pedido: Family en WeldSuite
+
+Tu pedido
+
+Tu prueba ha empezado
+
+Has pedido Family para Familie de Vries. La prueba es gratuita. El 8 januari 2027 cobraremos € 12,34 con tu método de pago y, después, el plan se renueva al mismo precio hasta que canceles.
+
+Espacio de trabajo: Familie de Vries
+
+Plan: Family
+
+Vendido por: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Pedido el: 24 december 2026
+
+Precio por mes, con IVA: € 12,34
+
+Primer pago: 8 januari 2027
+
+Puedes cancelar en cualquier momento en Configuración › Facturación. El plan termina entonces al final del mes pagado.
+
+Tu derecho de desistimiento
+
+Puedes desistir de este contrato sin dar ningún motivo hasta el final del 7 januari 2027. Ve a Configuración › Facturación y elige "Desistir del contrato aquí", o envía el formulario de abajo a support@weldsuite.eu. En un plazo de 14 días te devolvemos todo lo que pagaste, con el método de pago que usaste.
+
+Formulario de desistimiento, para WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+Desisto de mi contrato para este servicio: Family en WeldSuite
+Pedido el: 24 december 2026
+Nombre:
+Dirección:
+Fecha:
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+Recibes este correo porque gestionas la facturación de este espacio de trabajo. Guárdalo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'trialStarted' / 'fr' > matches the text snapshot 1`] = `
+"Votre commande : Family sur WeldSuite
+
+Votre commande
+
+Votre essai a commencé
+
+Vous avez commandé Family pour Familie de Vries. L’essai est gratuit. Le 8 januari 2027, nous prélèverons € 12,34 via votre moyen de paiement, puis l’offre est renouvelée au même prix jusqu’à ce que vous résiliiez.
+
+Espace de travail: Familie de Vries
+
+Offre: Family
+
+Vendu par: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Commandé le: 24 december 2026
+
+Prix par mois, TTC: € 12,34
+
+Premier paiement: 8 januari 2027
+
+Vous pouvez résilier à tout moment dans Paramètres › Facturation. L’offre prend alors fin au terme du mois payé.
+
+Votre droit de rétractation
+
+Vous pouvez vous rétracter de ce contrat sans donner de motif jusqu’à la fin du 7 januari 2027. Allez dans Paramètres › Facturation et choisissez « Se rétracter du contrat ici », ou envoyez le formulaire ci-dessous à support@weldsuite.eu. Sous 14 jours, nous vous remboursons tout ce que vous avez payé, avec le moyen de paiement que vous avez utilisé.
+
+Formulaire de rétractation, pour WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+Je me rétracte de mon contrat portant sur ce service : Family sur WeldSuite
+Commandé le : 24 december 2026
+Nom :
+Adresse :
+Date :
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+Vous recevez cet e-mail parce que vous gérez la facturation de cet espace de travail. Conservez-le.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'trialStarted' / 'nl' > matches the text snapshot 1`] = `
+"Je bestelling: Family op WeldSuite
+
+Je bestelling
+
+Je proefperiode is begonnen
+
+Je hebt Family besteld voor Familie de Vries. De proefperiode is gratis. Op 8 januari 2027 schrijven we € 12,34 af via je betaalmethode. Daarna wordt het abonnement voor dezelfde prijs verlengd tot je opzegt.
+
+Werkruimte: Familie de Vries
+
+Abonnement: Family
+
+Verkocht door: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Besteld op: 24 december 2026
+
+Prijs per maand, incl. btw: € 12,34
+
+Eerste betaling: 8 januari 2027
+
+Je kunt op elk moment opzeggen in Instellingen › Facturering. Het abonnement stopt dan aan het einde van de betaalde maand.
+
+Je herroepingsrecht
+
+Je kunt deze overeenkomst zonder opgave van redenen herroepen tot het einde van 7 januari 2027. Ga naar Instellingen › Facturering en kies "Overeenkomst hier herroepen", of stuur het formulier hieronder naar support@weldsuite.eu. Binnen 14 dagen krijg je alles terug wat je ervoor hebt betaald, via de betaalmethode die je hebt gebruikt.
+
+Herroepingsformulier, voor WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+Ik herroep mijn overeenkomst voor deze dienst: Family op WeldSuite
+Besteld op: 24 december 2026
+Naam:
+Adres:
+Datum:
+
+Facturering openen https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+Je krijgt deze e-mail omdat je de facturering van deze werkruimte beheert. Bewaar hem goed.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'trialStartedYearly' / 'en' > matches the text snapshot 1`] = `
+"Your order: Family on WeldSuite
+
+Your order
+
+Your trial has started
+
+You ordered Family for Familie de Vries. The trial is free. On 8 januari 2027 we charge € 12,34 to your payment method, and the plan then renews at the same price until you cancel.
+
+Workspace: Familie de Vries
+
+Plan: Family
+
+Sold by: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Ordered on: 24 december 2026
+
+Price per year, incl. VAT: € 12,34
+
+First payment: 8 januari 2027
+
+You can cancel at any time in Settings › Billing. In the first year the plan then ends at the end of the year you paid. After the first year you can also stop on any day, and you get the unused days back.
+
+Your right of withdrawal
+
+You can withdraw from this contract without giving a reason until the end of 7 januari 2027. Go to Settings › Billing and choose "Withdraw from the contract here", or send the form below to support@weldsuite.eu. Within 14 days you get back everything you paid for it, with the payment method you used.
+
+Withdrawal form, for WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+I withdraw from my contract for this service: Family on WeldSuite
+Ordered on: 24 december 2026
+Name:
+Address:
+Date:
+
+Read the terms you ordered under https://weldsuite.eu/terms
+
+Open billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+You get this email because you manage billing for this workspace. Keep it with your records.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'trialStartedYearly' / 'es' > matches the text snapshot 1`] = `
+"Tu pedido: Family en WeldSuite
+
+Tu pedido
+
+Tu prueba ha empezado
+
+Has pedido Family para Familie de Vries. La prueba es gratuita. El 8 januari 2027 cobraremos € 12,34 con tu método de pago y, después, el plan se renueva al mismo precio hasta que canceles.
+
+Espacio de trabajo: Familie de Vries
+
+Plan: Family
+
+Vendido por: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Pedido el: 24 december 2026
+
+Precio por año, con IVA: € 12,34
+
+Primer pago: 8 januari 2027
+
+Puedes cancelar en cualquier momento en Configuración › Facturación. Durante el primer año, el plan termina entonces al final del año pagado. Después del primer año también puedes detenerlo cualquier día y te devolvemos los días no usados.
+
+Tu derecho de desistimiento
+
+Puedes desistir de este contrato sin dar ningún motivo hasta el final del 7 januari 2027. Ve a Configuración › Facturación y elige "Desistir del contrato aquí", o envía el formulario de abajo a support@weldsuite.eu. En un plazo de 14 días te devolvemos todo lo que pagaste, con el método de pago que usaste.
+
+Formulario de desistimiento, para WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+Desisto de mi contrato para este servicio: Family en WeldSuite
+Pedido el: 24 december 2026
+Nombre:
+Dirección:
+Fecha:
+
+Lee las condiciones de tu pedido https://weldsuite.eu/terms
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+Recibes este correo porque gestionas la facturación de este espacio de trabajo. Guárdalo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'trialStartedYearly' / 'fr' > matches the text snapshot 1`] = `
+"Votre commande : Family sur WeldSuite
+
+Votre commande
+
+Votre essai a commencé
+
+Vous avez commandé Family pour Familie de Vries. L’essai est gratuit. Le 8 januari 2027, nous prélèverons € 12,34 via votre moyen de paiement, puis l’offre est renouvelée au même prix jusqu’à ce que vous résiliiez.
+
+Espace de travail: Familie de Vries
+
+Offre: Family
+
+Vendu par: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Commandé le: 24 december 2026
+
+Prix par an, TTC: € 12,34
+
+Premier paiement: 8 januari 2027
+
+Vous pouvez résilier à tout moment dans Paramètres › Facturation. La première année, l’offre prend alors fin au terme de l’année payée. Après la première année, vous pouvez aussi arrêter n’importe quel jour, et les jours non utilisés vous sont remboursés.
+
+Votre droit de rétractation
+
+Vous pouvez vous rétracter de ce contrat sans donner de motif jusqu’à la fin du 7 januari 2027. Allez dans Paramètres › Facturation et choisissez « Se rétracter du contrat ici », ou envoyez le formulaire ci-dessous à support@weldsuite.eu. Sous 14 jours, nous vous remboursons tout ce que vous avez payé, avec le moyen de paiement que vous avez utilisé.
+
+Formulaire de rétractation, pour WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+Je me rétracte de mon contrat portant sur ce service : Family sur WeldSuite
+Commandé le : 24 december 2026
+Nom :
+Adresse :
+Date :
+
+Lire les conditions de votre commande https://weldsuite.eu/terms
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+Vous recevez cet e-mail parce que vous gérez la facturation de cet espace de travail. Conservez-le.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'trialStartedYearly' / 'nl' > matches the text snapshot 1`] = `
+"Je bestelling: Family op WeldSuite
+
+Je bestelling
+
+Je proefperiode is begonnen
+
+Je hebt Family besteld voor Familie de Vries. De proefperiode is gratis. Op 8 januari 2027 schrijven we € 12,34 af via je betaalmethode. Daarna wordt het abonnement voor dezelfde prijs verlengd tot je opzegt.
+
+Werkruimte: Familie de Vries
+
+Abonnement: Family
+
+Verkocht door: WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL
+
+Besteld op: 24 december 2026
+
+Prijs per jaar, incl. btw: € 12,34
+
+Eerste betaling: 8 januari 2027
+
+Je kunt op elk moment opzeggen in Instellingen › Facturering. In het eerste jaar stopt het abonnement dan aan het einde van het betaalde jaar. Na het eerste jaar kun je ook op elke dag stoppen, en krijg je de ongebruikte dagen terug.
+
+Je herroepingsrecht
+
+Je kunt deze overeenkomst zonder opgave van redenen herroepen tot het einde van 7 januari 2027. Ga naar Instellingen › Facturering en kies "Overeenkomst hier herroepen", of stuur het formulier hieronder naar support@weldsuite.eu. Binnen 14 dagen krijg je alles terug wat je ervoor hebt betaald, via de betaalmethode die je hebt gebruikt.
+
+Herroepingsformulier, voor WeldReach B.V., Hoofdweg 76, 6744 WN Ederveen, NL (support@weldsuite.eu)
+
+Ik herroep mijn overeenkomst voor deze dienst: Family op WeldSuite
+Besteld op: 24 december 2026
+Naam:
+Adres:
+Datum:
+
+Lees de voorwaarden van je bestelling https://weldsuite.eu/terms
+
+Facturering openen https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+Je krijgt deze e-mail omdat je de facturering van deze werkruimte beheert. Bewaar hem goed.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'withdrawn' / 'en' > matches the text snapshot 1`] = `
+"We received your withdrawal
+
+Your order
+
+You withdrew from your order
+
+We received your withdrawal on 2 januari 2027. Your contract for Family has ended, and Familie de Vries is now on Free. Your files and members are still there.
+
+You had not paid anything yet, so there is nothing to pay back.
+
+Workspace: Familie de Vries
+
+Plan: Family
+
+Received on: 2 januari 2027
+
+Open billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+You get this email because you manage billing for this workspace. Keep it with your records.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'withdrawn' / 'es' > matches the text snapshot 1`] = `
+"Hemos recibido tu desistimiento
+
+Tu pedido
+
+Has desistido de tu pedido
+
+Recibimos tu desistimiento el 2 januari 2027. Tu contrato de Family ha terminado y Familie de Vries está ahora en Free. Tus archivos y miembros siguen ahí.
+
+Todavía no habías pagado nada, así que no hay nada que devolver.
+
+Espacio de trabajo: Familie de Vries
+
+Plan: Family
+
+Recibido el: 2 januari 2027
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+Recibes este correo porque gestionas la facturación de este espacio de trabajo. Guárdalo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'withdrawn' / 'fr' > matches the text snapshot 1`] = `
+"Nous avons reçu votre rétractation
+
+Votre commande
+
+Vous vous êtes rétracté de votre commande
+
+Nous avons reçu votre rétractation le 2 januari 2027. Votre contrat pour Family a pris fin et Familie de Vries est maintenant sur Free. Vos fichiers et vos membres sont toujours là.
+
+Vous n’aviez encore rien payé, il n’y a donc rien à rembourser.
+
+Espace de travail: Familie de Vries
+
+Offre: Family
+
+Reçue le: 2 januari 2027
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+Vous recevez cet e-mail parce que vous gérez la facturation de cet espace de travail. Conservez-le.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'withdrawn' / 'nl' > matches the text snapshot 1`] = `
+"We hebben je herroeping ontvangen
+
+Je bestelling
+
+Je hebt je bestelling herroepen
+
+We hebben je herroeping ontvangen op 2 januari 2027. Je overeenkomst voor Family is beëindigd en Familie de Vries gebruikt nu Free. Je bestanden en leden zijn er nog.
+
+Je had nog niets betaald, dus er is niets terug te betalen.
+
+Werkruimte: Familie de Vries
+
+Abonnement: Family
+
+Ontvangen op: 2 januari 2027
+
+Facturering openen https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+Je krijgt deze e-mail omdat je de facturering van deze werkruimte beheert. Bewaar hem goed.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'withdrawnRefund' / 'en' > matches the text snapshot 1`] = `
+"We received your withdrawal
+
+Your order
+
+You withdrew from your order
+
+We received your withdrawal on 2 januari 2027. Your contract for Family has ended, and Familie de Vries is now on Free. Your files and members are still there.
+
+You get € 12,34 back within 14 days, with the payment method you used. You don't have to do anything for it.
+
+Workspace: Familie de Vries
+
+Plan: Family
+
+Received on: 2 januari 2027
+
+Open billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+You get this email because you manage billing for this workspace. Keep it with your records.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'withdrawnRefund' / 'es' > matches the text snapshot 1`] = `
+"Hemos recibido tu desistimiento
+
+Tu pedido
+
+Has desistido de tu pedido
+
+Recibimos tu desistimiento el 2 januari 2027. Tu contrato de Family ha terminado y Familie de Vries está ahora en Free. Tus archivos y miembros siguen ahí.
+
+Te devolvemos € 12,34 en un plazo de 14 días, con el método de pago que usaste. No tienes que hacer nada.
+
+Espacio de trabajo: Familie de Vries
+
+Plan: Family
+
+Recibido el: 2 januari 2027
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+Recibes este correo porque gestionas la facturación de este espacio de trabajo. Guárdalo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'withdrawnRefund' / 'fr' > matches the text snapshot 1`] = `
+"Nous avons reçu votre rétractation
+
+Votre commande
+
+Vous vous êtes rétracté de votre commande
+
+Nous avons reçu votre rétractation le 2 januari 2027. Votre contrat pour Family a pris fin et Familie de Vries est maintenant sur Free. Vos fichiers et vos membres sont toujours là.
+
+Nous vous remboursons € 12,34 sous 14 jours, avec le moyen de paiement que vous avez utilisé. Vous n’avez rien à faire.
+
+Espace de travail: Familie de Vries
+
+Offre: Family
+
+Reçue le: 2 januari 2027
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+Vous recevez cet e-mail parce que vous gérez la facturation de cet espace de travail. Conservez-le.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.order' / 'withdrawnRefund' / 'nl' > matches the text snapshot 1`] = `
+"We hebben je herroeping ontvangen
+
+Je bestelling
+
+Je hebt je bestelling herroepen
+
+We hebben je herroeping ontvangen op 2 januari 2027. Je overeenkomst voor Family is beëindigd en Familie de Vries gebruikt nu Free. Je bestanden en leden zijn er nog.
+
+Je krijgt € 12,34 binnen 14 dagen terug, via de betaalmethode die je hebt gebruikt. Je hoeft er niets voor te doen.
+
+Werkruimte: Familie de Vries
+
+Abonnement: Family
+
+Ontvangen op: 2 januari 2027
+
+Facturering openen https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+Je krijgt deze e-mail omdat je de facturering van deze werkruimte beheert. Bewaar hem goed.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'billing.trial' / 'deletion' / 'en' > matches the text snapshot 1`] = `
 ""Acme Studio" will be deleted on 23 januari 2027
 
@@ -11480,6 +12440,118 @@ Data-export openen https://app.weldsuite.eu/settings/export
 Of open deze link: https://app.weldsuite.eu/settings/export
 
 Je krijgt deze e-mail omdat je een export van de data van deze workspace hebt aangevraagd.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.guardian-consent' / 'default' / 'en' > matches the text snapshot 1`] = `
+"You agreed that Noor joins Familie de Vries
+
+Permission of a parent or guardian
+
+You agreed that Noor joins
+
+You invited Noor to Familie de Vries. You said that Noor is younger than 16, that you are their parent or guardian, and that you agree to them using WeldSuite in your workspace.
+
+Child: Noor
+
+Email address: noor@example.com
+
+Workspace: Familie de Vries
+
+What Noor keeps private stays private: you can't open their private files.
+
+You can take your permission back at any time: remove Noor under Settings › Team Members. They can then no longer use the workspace.
+
+Open team https://app.weldsuite.eu/settings/team
+
+Or open this link: https://app.weldsuite.eu/settings/team
+
+You get this email because you invited a child to your workspace. Not you? Remove the member and change your password.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.guardian-consent' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Has autorizado que Noor se una a Familie de Vries
+
+Permiso de un padre, madre o tutor
+
+Has autorizado que Noor se una
+
+Has invitado a Noor a Familie de Vries. Indicaste que Noor tiene menos de 16 años, que eres su padre, madre o tutor, y que aceptas que use WeldSuite en tu espacio de trabajo.
+
+Menor: Noor
+
+Correo electrónico: noor@example.com
+
+Espacio de trabajo: Familie de Vries
+
+Lo que Noor mantiene privado sigue siendo privado: no puedes abrir sus archivos privados.
+
+Puedes retirar tu permiso en cualquier momento: elimina a Noor en Configuración › Miembros del Equipo. Ya no podrá usar el espacio de trabajo.
+
+Abrir equipo https://app.weldsuite.eu/settings/team
+
+O abre este enlace: https://app.weldsuite.eu/settings/team
+
+Recibes este correo porque invitaste a un menor a tu espacio de trabajo. ¿No has sido tú? Elimina al miembro y cambia tu contraseña.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.guardian-consent' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Vous avez autorisé Noor à rejoindre Familie de Vries
+
+Autorisation d’un parent ou tuteur
+
+Vous avez autorisé Noor à rejoindre
+
+Vous avez invité Noor dans Familie de Vries. Vous avez indiqué que Noor a moins de 16 ans, que vous êtes son parent ou tuteur, et que vous acceptez que Noor utilise WeldSuite dans votre espace de travail.
+
+Enfant: Noor
+
+Adresse e-mail: noor@example.com
+
+Espace de travail: Familie de Vries
+
+Ce que Noor garde privé reste privé : vous ne pouvez pas ouvrir ses fichiers privés.
+
+Vous pouvez retirer votre autorisation à tout moment : retirez Noor dans Paramètres › Membres de l’équipe. Noor ne pourra alors plus utiliser l’espace de travail.
+
+Ouvrir l’équipe https://app.weldsuite.eu/settings/team
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/team
+
+Vous recevez cet e-mail parce que vous avez invité un enfant dans votre espace de travail. Ce n’était pas vous ? Retirez le membre et changez votre mot de passe.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.guardian-consent' / 'default' / 'nl' > matches the text snapshot 1`] = `
+"Je geeft toestemming dat Noor meedoet in Familie de Vries
+
+Toestemming van een ouder of voogd
+
+Je geeft toestemming dat Noor meedoet
+
+Je hebt Noor uitgenodigd voor Familie de Vries. Je hebt aangegeven dat Noor jonger is dan 16, dat je de ouder of voogd bent, en dat je het goed vindt dat Noor WeldSuite gebruikt in jouw werkruimte.
+
+Kind: Noor
+
+E-mailadres: noor@example.com
+
+Werkruimte: Familie de Vries
+
+Wat Noor privé houdt, blijft privé: je kunt de privébestanden niet openen.
+
+Je kunt je toestemming altijd intrekken: verwijder Noor bij Instellingen › Teamleden. Noor kan de werkruimte dan niet meer gebruiken.
+
+Team openen https://app.weldsuite.eu/settings/team
+
+Of open deze link: https://app.weldsuite.eu/settings/team
+
+Je krijgt deze e-mail omdat je een kind hebt uitgenodigd voor je werkruimte. Was jij dit niet? Verwijder het lid en wijzig je wachtwoord.
 
 WeldSuite https://www.weldsuite.eu"
 `;

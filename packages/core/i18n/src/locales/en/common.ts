@@ -216,6 +216,17 @@ export const common = {
       loadMore: 'Load more',
     },
     inviteMember: {
+      guardian: {
+        ageLabel: 'Age of {name}',
+        ageUnnamed: 'Age',
+        adult: '16 or older',
+        child: 'Younger than 16',
+        consent: 'I am the parent or guardian of {name}, and I agree to them using WeldSuite in my workspace.',
+        unnamed: 'this child',
+        note: 'We email you a copy of this permission. What they keep private stays private, also from you. To take your permission back, remove them from the workspace.',
+        ageMissing: 'Say of everyone you invite whether they are 16 or older.',
+        consentMissing: 'Only a parent or guardian can invite someone younger than 16. Tick the box to agree.',
+      },
       inviteMembers: 'Invite members',
       title: 'Invite Team Members',
       memberLimitReached: 'Member limit reached',

@@ -103,6 +103,8 @@ where
         .route("/checkout/{id}", get(checkout_status).route_layer(read()))
         .route("/seats", post(update_seats).route_layer(manage()))
         .route("/cancel", post(cancel).route_layer(manage()))
+        .route("/withdraw", post(withdraw).route_layer(manage()))
+        .route("/end-now", post(end_now).route_layer(manage()))
         .route("/reactivate", post(reactivate).route_layer(manage()))
         .route(
             "/payment-methods/setup-intent",
@@ -174,6 +176,7 @@ async fn subscription_value(state: &BillingState, caller: &Caller) -> BillingRes
     let mut body = workspace.subscription_json(plan.as_ref(), used);
     body["provider"] = json!("mollie");
     body["trialDays"] = json!(crate::trial::TRIAL_DAYS);
+    body["consumer"] = crate::consumer::subscription_json(&master, &workspace, now()).await?;
     body["scheduledChange"] = Value::Null;
     body["outstanding"] = Value::Null;
     body["paymentMethodRequired"] = Value::Null;
@@ -1204,6 +1207,42 @@ async fn cancel(State(state): State<BillingState>, caller: Caller) -> Response {
         async {
             engine::cancel(&caller.master(&state), &caller.workspace_id, now()).await?;
             Ok(data(json!({ "success": true })))
+        }
+        .await,
+    )
+}
+
+/// A private person withdraws from their order ([`crate::consumer`]).
+async fn withdraw(State(state): State<BillingState>, caller: Caller) -> Response {
+    answer(
+        async {
+            let left = crate::consumer::withdraw(
+                &state,
+                &caller.master(&state),
+                &caller.workspace_id,
+                Some(&caller.user_id),
+                now(),
+            )
+            .await?;
+            Ok(data(json!({ "success": true, "refund": left.refund })))
+        }
+        .await,
+    )
+}
+
+/// A private person stops a renewed yearly plan today.
+async fn end_now(State(state): State<BillingState>, caller: Caller) -> Response {
+    answer(
+        async {
+            let left = crate::consumer::end_now(
+                &state,
+                &caller.master(&state),
+                &caller.workspace_id,
+                Some(&caller.user_id),
+                now(),
+            )
+            .await?;
+            Ok(data(json!({ "success": true, "refund": left.refund })))
         }
         .await,
     )

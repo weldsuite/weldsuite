@@ -15,6 +15,7 @@
 use std::collections::BTreeSet;
 
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect};
+use serde::{Deserialize, Serialize};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_ports::BoxFuture;
 use weldsuite_schema::master::enums::MembershipStatus;
@@ -145,6 +146,66 @@ pub struct TrialMail {
     pub billing_url: String,
 }
 
+/// Which email to a private person about their order (`crate::consumer`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ConsumerMailKind {
+    /// They ordered a plan, and its trial started.
+    TrialStarted,
+    /// They ordered and paid a plan.
+    Subscribed,
+    /// Their withdrawal was received.
+    Withdrawn,
+    /// They stopped a renewed yearly plan.
+    Stopped,
+    /// Their yearly plan renews in a month.
+    Renewal,
+}
+
+impl ConsumerMailKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::TrialStarted => "billing.order.trial-started",
+            Self::Subscribed => "billing.order.subscribed",
+            Self::Withdrawn => "billing.order.withdrawn",
+            Self::Stopped => "billing.order.stopped",
+            Self::Renewal => "billing.order.renewal",
+        }
+    }
+}
+
+/// An email to a private person about their order. Kept as JSON on a charge
+/// until someone takes it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConsumerMail {
+    pub kind: ConsumerMailKind,
+    pub workspace_id: String,
+    pub workspace_name: String,
+    pub recipients: Vec<String>,
+    pub language: Language,
+    pub plan_name: String,
+    /// Billed yearly; otherwise monthly.
+    pub yearly: bool,
+    /// The price of a period, VAT included; for a withdrawal or a stopped
+    /// plan, what goes back (`None`: nothing was paid). Formatted.
+    pub amount: Option<String>,
+    /// When the plan was ordered, formatted.
+    pub ordered_on: String,
+    /// The first payment, the renewal, or the day the plan ended, formatted.
+    pub date: String,
+    /// The last day to withdraw from a new order, formatted.
+    pub withdraw_until: Option<String>,
+    /// The billing page.
+    pub billing_url: String,
+    /// Where a withdrawal can be emailed to.
+    pub contact: String,
+    /// The terms ordered under.
+    pub terms_url: Option<String>,
+    /// ISO: when it was written, which says when to give it up.
+    pub written_at: String,
+}
+
 /// Which credit wallet email (ADR BILL-018).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WalletMailKind {
@@ -243,6 +304,10 @@ pub trait BillingMailer: Send + Sync {
     /// Sends a trial email to each recipient. `Err` only when none of them
     /// took it.
     fn send_trial<'a>(&'a self, mail: &'a TrialMail) -> BoxFuture<'a, Result<(), String>>;
+
+    /// Sends a private person's order email to each recipient. `Err` only
+    /// when none of them took it.
+    fn send_consumer<'a>(&'a self, mail: &'a ConsumerMail) -> BoxFuture<'a, Result<(), String>>;
 }
 
 /// The billing owners' addresses.
@@ -395,6 +460,29 @@ pub(crate) async fn send_trial(
         return false;
     };
     match mailer.send_trial(mail).await {
+        Ok(()) => true,
+        Err(error) => {
+            tracing::error!(%error, workspace = %mail.workspace_id, kind = mail.kind.as_str(), "billing: email not sent");
+            false
+        }
+    }
+}
+
+/// Sends a private person's order email when a mailer is configured: `true`
+/// when someone took it; a failure is logged.
+pub(crate) async fn send_consumer(
+    mailer: Option<&std::sync::Arc<dyn BillingMailer>>,
+    mail: &ConsumerMail,
+) -> bool {
+    if mail.recipients.is_empty() {
+        tracing::warn!(workspace = %mail.workspace_id, kind = mail.kind.as_str(), "billing: no billing owner to email");
+        return false;
+    }
+    let Some(mailer) = mailer else {
+        tracing::warn!(workspace = %mail.workspace_id, kind = mail.kind.as_str(), "billing: no mailer, email waits");
+        return false;
+    };
+    match mailer.send_consumer(mail).await {
         Ok(()) => true,
         Err(error) => {
             tracing::error!(%error, workspace = %mail.workspace_id, kind = mail.kind.as_str(), "billing: email not sent");

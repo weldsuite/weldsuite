@@ -1876,6 +1876,20 @@ install leaves it off: its seats and modules come from its licence.
   shows billing managers as a banner. A renewal refused for want of a
   mandate words its failure email and reminder as "add a payment method";
   the pay link creates the Mollie customer when there is none yet.
+- **Private people** (`modules/core-billing/src/consumer.rs`; workspaces with
+  `audience = personal` only, a draft under legal review): the first charge
+  waits until the 14 days of the right of withdrawal are over (the last day
+  moves past weekends and the holidays of the Netherlands and Belgium);
+  `POST /api/billing/withdraw` ends the contract and pays everything back,
+  `POST /api/billing/end-now` stops a yearly plan after its first year and
+  pays the unused days back; a yearly plan's owners are emailed 30 days before
+  each renewal. The order, a withdrawal, a stop and that reminder are one email
+  (`billing.order`). What a charge gives back is a mark on its
+  `billing_payments` row (`metadata.consumerRefund`), sent to Mollie at once
+  and retried by the hourly run; an unsent email is `metadata.consumerMail`.
+  `BILLING_CONSUMER_CONTACT` is where a withdrawal can be emailed to
+  (`support@weldsuite.eu`), `BILLING_CONSUMER_TERMS_URL` the page of the terms
+  the emails link to (none by default).
 - **Staff**: `weldsuite admin billing show|comp|uncomp|refund|retry-now`
   (see "Staff work").
 
@@ -1883,7 +1897,9 @@ Settings: `BILLING_PROVIDER`, `MOLLIE_API_KEY` (and the top-up's
 `MOLLIE_WEBHOOK_URL`, `MOLLIE_API_URL`), `BILLING_ISSUER_WORKSPACE_ID`,
 `BILLING_ISSUER_ENTITY_ID`, `BILLING_PAY_LINK_KEY`, `BILLING_SELLER_COUNTRY`,
 `BILLING_OSS_REGISTERED`, `BILLING_GRACE_DAYS`,
-`BILLING_RENEWAL_NOTICE_DAYS`, `BILLING_RETURN_URL`, and `PUBLIC_URL` for the links. `WALLET_RULES` (`shadow`, the default, or
+`BILLING_RENEWAL_NOTICE_DAYS`, `BILLING_RETURN_URL`,
+`BILLING_CONSUMER_CONTACT`, `BILLING_CONSUMER_TERMS_URL`, and `PUBLIC_URL` for
+the links. `WALLET_RULES` (`shadow`, the default, or
 `live`; chart `config.billing.walletRules`) runs the wallet rules of ADR
 BILL-018 (`crates/core-domain/src/wallet.rs`). The wallet holds plan tokens
 (`workspace_credits.plan_tokens`, spent first) and bought tokens (the rest of

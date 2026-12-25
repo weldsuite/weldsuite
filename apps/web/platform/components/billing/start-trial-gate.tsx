@@ -72,6 +72,7 @@ import {
 } from '@/app/settings/billing/billing-details';
 import type { BillingSubscriptionResponse, BillingVatPreview, BillingVatQuestion } from '@/lib/api/domains/billing';
 import type { Billing } from '@/lib/api/types/apps/billing.types';
+import { ConsumerOrderTerms, useOrderButtonText } from './consumer-order';
 import {
   DEFAULT_TRIAL_DAYS,
   canStartFree,
@@ -330,28 +331,40 @@ function StartFree({
   );
 }
 
-function ChooseTrialScreen({
-  subscription,
-  trialDays,
-  headingRef,
-}: Readonly<{
-  subscription: BillingSubscriptionResponse;
-  trialDays: number;
-  headingRef: RefObject<HTMLHeadingElement | null>;
-}>) {
-  const { t, format } = useI18n();
-  const ts = t.settings.billing.trialGate;
-  const { data: plansData, isLoading: plansLoading, isError: plansError } = useBillingPlans(true);
-  const startTrial = useStartTrial();
+/** Starts the free plan of private people, from its button below the trial. */
+function useStartFree() {
+  const { t } = useI18n();
+  const failed = t.settings.billing.trialGate.startFreeFailed;
   const startFree = useStartFreePlan();
-  const saveDetails = useUpdateWorkspaceSettings();
+  const [error, setError] = useState<string | null>(null);
+  const start = async () => {
+    setError(null);
+    try {
+      await startFree.mutateAsync();
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : failed);
+    }
+  };
+  // Stays true once it worked, until the subscription read again takes this screen away.
+  return { start, starting: startFree.isPending || startFree.isSuccess, error };
+}
+
+/** Whom the invoice is for, until someone fills it in: a private person themselves, else the workspace. */
+function useBilledTo(isPersonal: boolean): { name: string; email: string } {
   const workspaceName = useOrganization().organization?.name ?? '';
   const { user } = useUser();
-  const userEmail = user?.primaryEmailAddress?.emailAddress ?? '';
-  // A private person's invoice is in their own name, whatever the workspace is called.
-  const isPersonal = subscription.audience === 'personal';
   const ownName = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
-  const billedName = (isPersonal && ownName) || workspaceName;
+  return {
+    name: (isPersonal && ownName) || workspaceName,
+    email: user?.primaryEmailAddress?.emailAddress ?? '',
+  };
+}
+
+/** The billing details form, filled from what is saved or known already. */
+function useDetailsForm(isPersonal: boolean) {
+  const { t, format } = useI18n();
+  const ts = t.settings.billing.trialGate;
+  const { name: billedName, email: userEmail } = useBilledTo(isPersonal);
   const { data: settingsData } = useWorkspaceSettings();
   // Keyed on the values, not the settings object: an equal copy must not reset the form below.
   const savedKey = JSON.stringify(
@@ -375,12 +388,67 @@ function ChooseTrialScreen({
   useEffect(() => {
     if (!detailsForm.formState.isDirty) detailsForm.reset(startingDetails);
   }, [startingDetails, detailsForm]);
+
+  /** The server still missed billing details: mark those fields. */
+  const markMissingDetails = (err: unknown) => {
+    const missing = apiErrorDetails<{ missing?: string[] }>(err)?.missing ?? [];
+    const v = t.settings.generalSettings.validation;
+    const fields: Partial<Record<string, [keyof BillingDetails, string]>> = {
+      legalName: ['company', isPersonal ? ts.nameRequired : v.companyNameRequired],
+      addressLine1: ['addressLine1', v.addressRequired],
+      postalCode: ['postalCode', v.postalCodeRequired],
+      city: ['city', v.cityRequired],
+      country: ['country', v.countryRequired],
+    };
+    let first = true;
+    for (const key of missing) {
+      const field = fields[key];
+      if (!field) continue;
+      detailsForm.setError(field[0], { message: field[1] }, { shouldFocus: first });
+      first = false;
+    }
+    toast.error(t.settings.billing.mollie.billingDetailsRequired);
+  };
+  return { detailsForm, savedDetails, markMissingDetails };
+}
+
+/** The seats the trial is for. Until the person edits them they follow the plan. */
+function seatsToBill(
+  plan: ReturnType<typeof defaultTrialPlan>,
+  edit: { value: number | undefined } | null,
+  usedSeats: number,
+) {
+  const maxSeats = plan?.maxMembers || undefined;
+  const flat = plan?.flatPrice === true;
+  // A flat price has no seats to choose: one is billed, whoever is in the workspace.
+  const chosenSeats = edit ? edit.value : defaultTrialSeats(usedSeats, plan);
+  const seats = flat ? 1 : chosenSeats;
+  const seatsValid = typeof seats === 'number' && seats >= 1 && (!maxSeats || seats <= maxSeats);
+  return { flat, maxSeats, seats, seatsValid };
+}
+
+function ChooseTrialScreen({
+  subscription,
+  trialDays,
+  headingRef,
+}: Readonly<{
+  subscription: BillingSubscriptionResponse;
+  trialDays: number;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+}>) {
+  const { t, format } = useI18n();
+  const ts = t.settings.billing.trialGate;
+  const { data: plansData, isLoading: plansLoading, isError: plansError } = useBillingPlans(true);
+  const startTrial = useStartTrial();
+  const free = useStartFree();
+  const saveDetails = useUpdateWorkspaceSettings();
+  const isPersonal = subscription.audience === 'personal';
+  const { detailsForm, savedDetails, markMissingDetails } = useDetailsForm(isPersonal);
   const [country, vatNumber] = detailsForm.watch(['country', 'vatNumber']);
   const { vat, loading: vatLoading } = useTypedVat(country, vatNumber);
 
   const options = useMemo(() => trialPlanOptions(plansData?.plans), [plansData]);
   const freeOffered = canStartFree(subscription, plansData?.plans);
-  const [freeError, setFreeError] = useState<string | null>(null);
   const [planId, setPlanId] = useState<string | null>(null);
   const [cycle, setCycle] = useState<TrialCycle>('monthly');
   // Until the person edits the seats they follow the plan: the members so far, within its maximum.
@@ -390,14 +458,12 @@ function ChooseTrialScreen({
   const [seatLimitOpen, setSeatLimitOpen] = useState(false);
 
   const plan = options.find((option) => option.id === planId) ?? defaultTrialPlan(options);
-  const maxSeats = plan?.maxMembers || undefined;
-  const flat = plan?.flatPrice === true;
-  // A flat price has no seats to choose: one is billed, whoever is in the workspace.
-  const chosenSeats = seatsEdit ? seatsEdit.value : defaultTrialSeats(subscription.usedSeats, plan);
-  const seats = flat ? 1 : chosenSeats;
-  const seatsValid = typeof seats === 'number' && seats >= 1 && (!maxSeats || seats <= maxSeats);
+  const { flat, maxSeats, seats, seatsValid } = seatsToBill(plan, seatsEdit, subscription.usedSeats);
   const saving = annualSavingSummary(options);
-  const chargeDate = trialChargeDate(new Date(), trialDays);
+  // A private person's order: the first payment waits until their right of withdrawal has ended.
+  const order = subscription.consumer?.order ?? null;
+  const orderButtonText = useOrderButtonText();
+  const chargeDate = order ? new Date(order.trialEndsAt) : trialChargeDate(new Date(), trialDays);
   const charge = plan ? trialFirstCharge(plan, seats ?? 0, cycle) : null;
   // What the first payment is, said the same in both columns: with VAT once it is known.
   const chargeAmount = firstPaymentText(plan, charge, vat?.vat?.rateBps, (amount) => format(ts.amountPlusVat, { amount }));
@@ -426,27 +492,6 @@ function ChooseTrialScreen({
     setSeatsEdit((current) =>
       current && next?.maxMembers && current.value && current.value > next.maxMembers ? { value: next.maxMembers } : current,
     );
-  };
-
-  /** The server still missed billing details: mark those fields. */
-  const markMissingDetails = (err: unknown) => {
-    const missing = apiErrorDetails<{ missing?: string[] }>(err)?.missing ?? [];
-    const v = t.settings.generalSettings.validation;
-    const fields: Partial<Record<string, [keyof BillingDetails, string]>> = {
-      legalName: ['company', isPersonal ? ts.nameRequired : v.companyNameRequired],
-      addressLine1: ['addressLine1', v.addressRequired],
-      postalCode: ['postalCode', v.postalCodeRequired],
-      city: ['city', v.cityRequired],
-      country: ['country', v.countryRequired],
-    };
-    let first = true;
-    for (const key of missing) {
-      const field = fields[key];
-      if (!field) continue;
-      detailsForm.setError(field[0], { message: field[1] }, { shouldFocus: first });
-      first = false;
-    }
-    toast.error(t.settings.billing.mollie.billingDetailsRequired);
   };
 
   const submit = detailsForm.handleSubmit(async (details) => {
@@ -483,17 +528,6 @@ function ChooseTrialScreen({
     }
   });
 
-  const handleStartFree = async () => {
-    setFreeError(null);
-    try {
-      await startFree.mutateAsync();
-    } catch (err) {
-      setFreeError(err instanceof Error && err.message ? err.message : ts.startFreeFailed);
-    }
-  };
-
-  // Stays true once it worked, until the subscription read again takes this screen away.
-  const startingFree = startFree.isPending || startFree.isSuccess;
   const redirecting = saveDetails.isPending || startTrial.isPending || startTrial.isSuccess;
 
   return (
@@ -506,6 +540,7 @@ function ChooseTrialScreen({
             chargeDate={chargeDate}
             cycle={cycle}
             chargeAmount={chargeAmount}
+            freeUntilCharge={order !== null}
           />
 
           <div className="p-6 @3xl:p-8">
@@ -600,6 +635,7 @@ function ChooseTrialScreen({
                     cycle={cycle}
                     charge={charge ?? 0}
                     trialDays={trialDays}
+                    freeUntil={order ? chargeDate : null}
                     vat={vat}
                     vatLoading={vatLoading}
                   />
@@ -607,22 +643,30 @@ function ChooseTrialScreen({
                   {unavailable && <InfoBanner variant="warning">{ts.unavailable}</InfoBanner>}
 
                   <div className="space-y-3">
-                    <Button type="submit" size="lg" className="w-full" disabled={!seatsValid || redirecting || startingFree}>
+                    {order && chargeAmount && (
+                      <ConsumerOrderTerms order={order} cycle={cycle} amount={chargeAmount} firstPayment="after-trial" />
+                    )}
+                    {/* A private person's button says that ordering means paying; long, so it may wrap. */}
+                    <Button type="submit" size="lg" className="h-auto min-h-10 w-full whitespace-normal" disabled={!seatsValid || redirecting || free.starting}>
                       {redirecting ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                           {ts.redirecting}
                         </>
                       ) : (
-                        format(ts.startTrial, { days: trialDays })
+                        <>
+                          {order && chargeAmount
+                            ? orderButtonText(order, cycle, chargeAmount, 'after-trial')
+                            : format(ts.startTrial, { days: trialDays })}
+                        </>
                       )}
                     </Button>
                     {freeOffered && (
                       <StartFree
-                        disabled={redirecting || startingFree}
-                        starting={startingFree}
-                        error={freeError}
-                        onStart={() => void handleStartFree()}
+                        disabled={redirecting || free.starting}
+                        starting={free.starting}
+                        error={free.error}
+                        onStart={() => void free.start()}
                       />
                     )}
                     <DeletionNote subscription={subscription} freeOffered={freeOffered} />
@@ -780,6 +824,7 @@ function TrialSummary({
   cycle,
   charge,
   trialDays,
+  freeUntil,
   vat,
   vatLoading,
 }: Readonly<{
@@ -789,6 +834,8 @@ function TrialSummary({
   /** In cents: before VAT, unless the plan's price includes it. */
   charge: number;
   trialDays: number;
+  /** The day of the first payment, when the trial is longer than its days (a private person's). */
+  freeUntil: Date | null;
   /** `GET /billing/vat` for the details in the form; null when it failed, has not answered or is out of date. */
   vat: BillingVatPreview | null;
   vatLoading: boolean;
@@ -844,7 +891,9 @@ function TrialSummary({
         <dt className="flex items-center gap-2 font-medium">
           {ts.dueToday}
           <Badge variant="outline" className="bg-card font-normal text-muted-foreground">
-            {format(ts.trialBadge, { days: trialDays })}
+            {freeUntil
+              ? format(t.settings.billing.consumer.freeUntil, { date: formatDayMonth(freeUntil) })
+              : format(ts.trialBadge, { days: trialDays })}
           </Badge>
         </dt>
         <dd className="text-lg leading-6 font-semibold tabular-nums">{money(0)}</dd>
@@ -864,6 +913,7 @@ function TrialPanel({
   chargeDate,
   cycle,
   chargeAmount,
+  freeUntilCharge,
 }: Readonly<{
   headingRef: RefObject<HTMLHeadingElement | null>;
   trialDays: number;
@@ -871,6 +921,8 @@ function TrialPanel({
   cycle: TrialCycle;
   /** The first payment, formatted; `null` while the plans load. */
   chargeAmount: string | null;
+  /** The trial runs until the first payment, not a number of days (a private person's). */
+  freeUntilCharge: boolean;
 }>) {
   const { t, format } = useI18n();
   const { organization } = useOrganization();
@@ -890,7 +942,9 @@ function TrialPanel({
           tabIndex={-1}
           className="mt-2 text-[28px] leading-8 font-semibold tracking-tight text-balance outline-none first:mt-0"
         >
-          {format(ts.panelTitle, { days: trialDays })}
+          {freeUntilCharge
+            ? format(t.settings.billing.consumer.freeUntil, { date: formatDayMonth(chargeDate) })
+            : format(ts.panelTitle, { days: trialDays })}
         </h1>
         {/* One sentence per line: the price, then until when it can be cancelled. */}
         <p className="mt-2 text-sm text-muted-foreground">

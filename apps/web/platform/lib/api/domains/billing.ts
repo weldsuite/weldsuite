@@ -56,6 +56,34 @@ export interface BillingMollieFields {
   paymentMethodRequired?: BillingPaymentMethodRequired | null;
 }
 
+/** What an order a private person places now comes with. ISO timestamps. */
+export interface BillingConsumerOrder {
+  /** The last day to withdraw from the contract. */
+  withdrawUntil: string;
+  /** When a trial started now ends and the first payment is taken. */
+  trialEndsAt: string;
+}
+
+/** What goes back, in cents, VAT included. */
+export interface BillingConsumerRefund {
+  refund: number;
+  currency: string;
+}
+
+export interface BillingConsumerWithdrawal extends BillingConsumerRefund {
+  /** The last day to withdraw, ISO. */
+  until: string;
+}
+
+/** A private person's rights around their plan (`rust/modules/core-billing/src/consumer.rs`). */
+export interface BillingConsumer {
+  order: BillingConsumerOrder;
+  /** While they can still withdraw from the running contract, else null. */
+  withdraw: BillingConsumerWithdrawal | null;
+  /** While a yearly plan past its first year can stop on any day, else null. */
+  endNow: BillingConsumerRefund | null;
+}
+
 export interface BillingSubscriptionResponse extends BillingMollieFields {
   id: string;
   planId: string | null;
@@ -95,6 +123,8 @@ export interface BillingSubscriptionResponse extends BillingMollieFields {
   trialAvailable?: boolean;
   /** `personal` for a private person's workspace, null for work. Absent from an older server. */
   audience?: string | null;
+  /** Null for work. Absent from an older server. */
+  consumer?: BillingConsumer | null;
   /** Length of the trial in days (14). Absent from an older server. */
   trialDays?: number;
   /** When the trial ends and the first charge happens while `status === 'trialing'`, else null. */

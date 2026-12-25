@@ -34,7 +34,7 @@ import { Slider } from '@weldsuite/ui/components/slider';
 import { cn } from '@/lib/utils';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Billing } from '@/lib/api/types/apps/billing.types';
-import { useChangePlan } from '@/hooks/queries/use-billing-queries';
+import { useChangePlan, useSubscription } from '@/hooks/queries/use-billing-queries';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { EnterpriseContactForm } from '@/components/billing/enterprise-contact-form';
 import { ManagedPricingDialog } from '@/components/partner/managed-pricing-dialog';
@@ -42,9 +42,10 @@ import { useManagedBilling } from '@/hooks/queries/use-partner-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { getLocale } from '@/lib/i18n';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { ConsumerOrderTerms, useOrderButtonText } from '@/components/billing/consumer-order';
 import { useLockedAppsConfirm } from '@/components/billing/use-locked-apps-confirm';
 import { offeredPlans, planCardFeatures } from '@/components/settings/plan-features';
-import { billedSeats, markInclVat, planPeopleText } from '@/components/settings/plan-pricing';
+import { billedSeats, hasRunningPlan, markInclVat, planPeopleText } from '@/components/settings/plan-pricing';
 
 // Monthly email options (values in emails)
 const EMAIL_CREDIT_OPTIONS = [
@@ -450,6 +451,12 @@ function CheckoutSummary({
   const { t, format, plural } = useI18n();
   const tp = t.common.pricingDialog;
   const planPrice = t.settings.billing.planPrice;
+  // A private person's order: a button that mentions paying, and its terms above it.
+  const { data: liveSubscription } = useSubscription();
+  const order = liveSubscription?.consumer?.order ?? null;
+  const orderButtonText = useOrderButtonText();
+  const orderCycle = prices.isAnnual ? 'yearly' : 'monthly';
+  const orderAmount = formatCurrency(prices.subtotal, prices.currency);
   let totalLabel = prices.isAnnual ? tp.subtotalPerYear : tp.subtotalPerMonth;
   if (plan.priceIncludesVat) totalLabel = t.settings.billing.mollie.totalInclVat;
   return (
@@ -516,9 +523,20 @@ function CheckoutSummary({
       </div>
 
 
+      {order && (
+        <ConsumerOrderTerms
+          className="mt-4"
+          order={order}
+          cycle={orderCycle}
+          amount={orderAmount}
+          firstPayment="now"
+          isChange={hasRunningPlan(liveSubscription)}
+        />
+      )}
+
       {/* Checkout button */}
       <Button
-        className="w-full mt-6"
+        className="w-full mt-6 h-auto min-h-10 whitespace-normal"
         size="lg"
         onClick={onCheckout}
         disabled={processing}
@@ -529,7 +547,7 @@ function CheckoutSummary({
             {tp.redirecting}
           </>
         ) : (
-          tp.continueToCheckout
+          <>{order ? orderButtonText(order, orderCycle, orderAmount, 'now') : tp.continueToCheckout}</>
         )}
       </Button>
     </div>

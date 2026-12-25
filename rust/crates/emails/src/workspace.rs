@@ -74,6 +74,34 @@ pub fn export(
     render("workspace.export", locale, brand, flags, values)
 }
 
+/// `WorkspaceGuardianConsentEmailProps`: a parent or guardian's own record of
+/// the permission they gave when they invited a child.
+#[derive(Debug, Clone, Default)]
+pub struct GuardianConsent {
+    pub workspace_name: String,
+    pub child_name: String,
+    pub child_email: String,
+    /// Settings › Team Members.
+    pub team_url: String,
+}
+
+pub fn guardian_consent(
+    locale: EmailLocale,
+    brand: &EmailBrand,
+    props: &GuardianConsent,
+) -> Result<RenderedEmail, EmailError> {
+    let mut values = BTreeMap::new();
+    for (key, value) in [
+        ("workspace_name", &props.workspace_name),
+        ("child_name", &props.child_name),
+        ("child_email", &props.child_email),
+        ("team_url", &props.team_url),
+    ] {
+        values.insert(key.to_owned(), Value::from(value.as_str()));
+    }
+    render("workspace.guardian-consent", locale, brand, &[], values)
+}
+
 /// `WorkspaceUnusedEmailProps`: nobody has used a workspace on the free plan
 /// of private people for months, and it is deleted on `date` unless somebody
 /// signs in.

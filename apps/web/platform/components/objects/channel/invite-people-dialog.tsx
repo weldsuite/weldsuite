@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Check, ChevronDown, UserPlus, Users, X } from 'lucide-react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import {
@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
+import { InviteeAge, NO_AGE_ANSWER, ageFields, missingAgeAnswer } from '@/components/invitee-age';
 import { MemberAvatar } from '@/components/member-avatar';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
@@ -304,12 +305,28 @@ function GuestTab({ channelId, onDone }: Readonly<{ channelId: string; onDone: (
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [emailTouched, setEmailTouched] = useState(false);
+  // A private workspace asks everyone's age, and a parent's or guardian's permission for a child.
+  const { data: asksAge = false } = useQuery({
+    queryKey: ['member-limits', 'asks-age'],
+    queryFn: async () => {
+      const client = await getClient();
+      const res = await client.get<{ data?: { asksAge?: boolean } }>('/member-limits');
+      return res.data?.asksAge === true;
+    },
+  });
+  const [age, setAge] = useState(NO_AGE_ANSWER);
   const emailValid = isValidEmail(email);
   const showEmailError = emailTouched && email.trim() !== '' && !emailValid;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailValid || !name.trim()) return;
+    const unanswered = asksAge ? missingAgeAnswer(age) : null;
+    if (unanswered) {
+      const { ageMissing, consentMissing } = t.common.inviteMember.guardian;
+      setError(unanswered === 'age' ? ageMissing : consentMissing);
+      return;
+    }
     setError(null);
     setSubmitting(true);
     try {
@@ -318,6 +335,7 @@ function GuestTab({ channelId, onDone }: Readonly<{ channelId: string; onDone: (
         email: email.trim(),
         name: name.trim(),
         memberType: 'EXTERNAL_GUEST',
+        ...(asksAge ? ageFields(age) : {}),
       });
       const data = res?.data;
       if (!data) throw new Error('Empty response');
@@ -332,6 +350,7 @@ function GuestTab({ channelId, onDone }: Readonly<{ channelId: string; onDone: (
       }
       setEmail('');
       setName('');
+      setAge(NO_AGE_ANSWER);
       onDone();
     } catch (err) {
       const msg = extractErrorMessage(err) || ts.genericError;
@@ -376,6 +395,7 @@ function GuestTab({ channelId, onDone }: Readonly<{ channelId: string; onDone: (
           </p>
         )}
       </div>
+      {asksAge && <InviteeAge name={name} value={age} onChange={setAge} disabled={submitting} />}
       {error && <p className="text-sm text-destructive">{error}</p>}
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone} disabled={submitting}>

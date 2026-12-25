@@ -156,6 +156,61 @@
     "vatReverse": "Verlegd",
     "workspace": "Werkruimte"
   },
+  "billingOrder": {
+    "button": "Facturering openen",
+    "cancelMonthly": "Je kunt op elk moment opzeggen in Instellingen › Facturering. Het abonnement stopt dan aan het einde van de betaalde maand.",
+    "cancelYearly": "Je kunt op elk moment opzeggen in Instellingen › Facturering. In het eerste jaar stopt het abonnement dan aan het einde van het betaalde jaar. Na het eerste jaar kun je ook op elke dag stoppen, en krijg je de ongebruikte dagen terug.",
+    "footer": "Je krijgt deze e-mail omdat je de facturering van deze werkruimte beheert. Bewaar hem goed.",
+    "form": "Ik herroep mijn overeenkomst voor deze dienst: {plan} op WeldSuite\nBesteld op: {ordered}\nNaam:\nAdres:\nDatum:",
+    "formLabel": "Herroepingsformulier, voor {seller} ({contact})",
+    "kicker": "Je bestelling",
+    "noRefund": "Je had nog niets betaald, dus er is niets terug te betalen.",
+    "orderedOn": "Besteld op",
+    "plan": "Abonnement",
+    "pricePerMonth": "Prijs per maand, incl. btw",
+    "pricePerYear": "Prijs per jaar, incl. btw",
+    "refund": "Je krijgt {amount} binnen 14 dagen terug, via de betaalmethode die je hebt gebruikt. Je hoeft er niets voor te doen.",
+    "renewal": {
+      "body": "Het jaarabonnement {plan} van {workspace} wordt verlengd op {date}. We schrijven dan {amount} af via je betaalmethode voor het volgende jaar. Wil je dat niet, zeg dan op vóór {date}. Er wordt dan niets afgeschreven.",
+      "dateLabel": "Verlengt op",
+      "heading": "Je abonnement wordt verlengd op {date}",
+      "preview": "Op {date} schrijven we {amount} af, tenzij je eerder opzegt.",
+      "subject": "Je abonnement {plan} wordt verlengd op {date}"
+    },
+    "seller": "Verkocht door",
+    "stopped": {
+      "body": "Je hebt het jaarabonnement {plan} van {workspace} gestopt op {date}. De werkruimte gebruikt nu Free. Je bestanden en leden zijn er nog.",
+      "dateLabel": "Gestopt op",
+      "heading": "Je abonnement is gestopt",
+      "preview": "Je abonnement is gestopt op {date}.",
+      "subject": "Je abonnement {plan} is gestopt"
+    },
+    "subscribed": {
+      "body": "Je hebt {plan} besteld voor {workspace} en {amount} betaald. Het abonnement wordt op {date} voor dezelfde prijs verlengd, en daarna steeds opnieuw tot je opzegt.",
+      "dateLabel": "Verlengt op",
+      "heading": "Je abonnement is begonnen",
+      "preview": "Je abonnement is begonnen en is betaald tot {date}.",
+      "subject": "Je bestelling: {plan} op WeldSuite"
+    },
+    "terms": "Lees de voorwaarden van je bestelling",
+    "trialStarted": {
+      "body": "Je hebt {plan} besteld voor {workspace}. De proefperiode is gratis. Op {date} schrijven we {amount} af via je betaalmethode. Daarna wordt het abonnement voor dezelfde prijs verlengd tot je opzegt.",
+      "dateLabel": "Eerste betaling",
+      "heading": "Je proefperiode is begonnen",
+      "preview": "Je proefperiode is begonnen. De eerste betaling is op {date}.",
+      "subject": "Je bestelling: {plan} op WeldSuite"
+    },
+    "withdrawBody": "Je kunt deze overeenkomst zonder opgave van redenen herroepen tot het einde van {until}. Ga naar Instellingen › Facturering en kies \"Overeenkomst hier herroepen\", of stuur het formulier hieronder naar {contact}. Binnen 14 dagen krijg je alles terug wat je ervoor hebt betaald, via de betaalmethode die je hebt gebruikt.",
+    "withdrawTitle": "Je herroepingsrecht",
+    "withdrawn": {
+      "body": "We hebben je herroeping ontvangen op {date}. Je overeenkomst voor {plan} is beëindigd en {workspace} gebruikt nu Free. Je bestanden en leden zijn er nog.",
+      "dateLabel": "Ontvangen op",
+      "heading": "Je hebt je bestelling herroepen",
+      "preview": "Je overeenkomst voor {plan} is beëindigd.",
+      "subject": "We hebben je herroeping ontvangen"
+    },
+    "workspace": "Werkruimte"
+  },
   "billingTrial": {
     "amount": "Bedrag incl. btw",
     "chargedOn": "Afgeschreven op",
@@ -565,6 +620,20 @@
       "preview": "Iemand heeft \"{title}\" ingevuld.",
       "subject": "Nieuwe reactie op \"{title}\""
     }
+  },
+  "guardianConsent": {
+    "body": "Je hebt {child} uitgenodigd voor {workspace}. Je hebt aangegeven dat {child} jonger is dan 16, dat je de ouder of voogd bent, en dat je het goed vindt dat {child} WeldSuite gebruikt in jouw werkruimte.",
+    "button": "Team openen",
+    "child": "Kind",
+    "email": "E-mailadres",
+    "footer": "Je krijgt deze e-mail omdat je een kind hebt uitgenodigd voor je werkruimte. Was jij dit niet? Verwijder het lid en wijzig je wachtwoord.",
+    "heading": "Je geeft toestemming dat {child} meedoet",
+    "kicker": "Toestemming van een ouder of voogd",
+    "preview": "Bewaar deze e-mail: hierin staat wat je hebt bevestigd.",
+    "privateFiles": "Wat {child} privé houdt, blijft privé: je kunt de privébestanden niet openen.",
+    "subject": "Je geeft toestemming dat {child} meedoet in {workspace}",
+    "takeBack": "Je kunt je toestemming altijd intrekken: verwijder {child} bij Instellingen › Teamleden. {child} kan de werkruimte dan niet meer gebruiken.",
+    "workspace": "Werkruimte"
   },
   "hrBank": {
     "byHr": "De bankgegevens waarop {employer} je salaris betaalt zijn door HR gewijzigd, op {when}.",

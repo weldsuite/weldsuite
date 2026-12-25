@@ -3127,6 +3127,7 @@ fn core_team_state(state: &AppState) -> weldsuite_core_team::CoreTeamState {
         workspaces: std::sync::Arc::clone(&state.workspaces),
         // Zitadel when configured.
         identity: state.infra.identity.clone(),
+        mail: state.infra.mail.clone(),
         // A plan's member limit only where plans can be bought (Mollie).
         plan_seat_limits: state.edition.plan_billing,
     }

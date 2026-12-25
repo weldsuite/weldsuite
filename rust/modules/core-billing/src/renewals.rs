@@ -7,7 +7,9 @@
 //!    those of a paid plan without a payment method that it renews within
 //!    `BILLING_RENEWAL_NOTICE_DAYS` (once per renewal; `crate::payment_method`),
 //!    and tells those of a trial ending within `trial::REMINDER_DAYS` what
-//!    the card will be charged then (once per trial; ADR BILL-020);
+//!    the card will be charged then (once per trial; ADR BILL-020), and
+//!    private people whose yearly plan renews within a month
+//!    (`crate::consumer`, which also retries their refunds and emails here);
 //! 3. charges every account whose anchor (`next_charge_at`) has come: the
 //!    plan when its period ends (after the change scheduled for then, or the
 //!    end of a cancelled plan), the monthly add-ons and phone numbers
@@ -53,8 +55,8 @@ use crate::settle::{self, go_past_due};
 use crate::store::{ChargeMeta, ChargeRow, Purpose, status_of};
 use crate::workspace::Workspace;
 use crate::{
-    BillingError, BillingResult, BillingState, Language, credits, numbers, seats, storefront_fees,
-    trial, usage, wallet,
+    BillingError, BillingResult, BillingState, Language, consumer, credits, numbers, seats,
+    storefront_fees, trial, usage, wallet,
 };
 
 /// At most this many anchors per run; the rest wait for the next hour.
@@ -76,6 +78,12 @@ pub struct RenewalReport {
     /// Billing owners told that their trial ends and the card is charged
     /// (ADR BILL-020).
     pub trial_reminders: usize,
+    /// Private people reminded that their yearly plan renews
+    /// (`crate::consumer`).
+    pub yearly_reminders: usize,
+    /// Their refunds and emails that an earlier try didn't get out.
+    pub consumer_refunds: usize,
+    pub consumer_mails: usize,
     pub comps_ended: usize,
     pub invoices_issued: usize,
     pub invoices_mailed: usize,
@@ -102,6 +110,9 @@ impl RenewalReport {
             "reminded": self.reminded,
             "methodNotices": self.method_notices,
             "trialReminders": self.trial_reminders,
+            "yearlyReminders": self.yearly_reminders,
+            "consumerRefunds": self.consumer_refunds,
+            "consumerMails": self.consumer_mails,
             "compsEnded": self.comps_ended,
             "invoicesIssued": self.invoices_issued,
             "invoicesMailed": self.invoices_mailed,
@@ -135,6 +146,18 @@ pub async fn run_renewals(state: &BillingState, now: OffsetDateTime) -> RenewalR
     }
     if let Err(error) = trial::remind_ending(state, now, &mut report).await {
         tracing::error!(?error, "billing-renewals: ending trials not reminded");
+        report.failed += 1;
+    }
+    // Before the reminders below write new ones.
+    if let Err(error) = consumer::retry(state, now, &mut report).await {
+        tracing::error!(
+            ?error,
+            "billing-renewals: private people's refunds and emails not retried"
+        );
+        report.failed += 1;
+    }
+    if let Err(error) = consumer::remind_yearly(state, now, &mut report).await {
+        tracing::error!(?error, "billing-renewals: yearly plans not reminded");
         report.failed += 1;
     }
     if let Err(error) = resend_unsent(state, now, &mut report).await {

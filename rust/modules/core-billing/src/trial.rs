@@ -54,7 +54,9 @@ use crate::renewals::{self, RenewalReport};
 use crate::settle::{self, Settled};
 use crate::store::{ChargeMeta, ChargeRow, Purpose};
 use crate::workspace::{self, Workspace};
-use crate::{BillingError, BillingResult, BillingState, Language, buyer, credits, numbers, seats};
+use crate::{
+    BillingError, BillingResult, BillingState, Language, buyer, consumer, credits, numbers, seats,
+};
 
 /// How long a trial runs before its first charge.
 pub const TRIAL_DAYS: i64 = 14;
@@ -81,9 +83,15 @@ pub const TRIAL_METHODS: [&str; 3] = ["creditcard", "ideal", "bancontact"];
 /// and it is never invoiced.
 pub const VERIFICATION_CENTS: i64 = 2;
 
-/// When a trial that starts at `start` ends: its first charge.
-pub fn trial_end(start: OffsetDateTime) -> OffsetDateTime {
-    start + time::Duration::days(TRIAL_DAYS)
+/// When a trial that starts at `start` ends: its first charge. A private
+/// person's (`personal`) runs until their right of withdrawal is over
+/// ([`consumer::withdrawal`]), a few hours to a few days longer.
+pub fn trial_end(start: OffsetDateTime, personal: bool) -> OffsetDateTime {
+    if personal {
+        consumer::withdrawal(start).first_charge
+    } else {
+        start + time::Duration::days(TRIAL_DAYS)
+    }
 }
 
 /// The trial's first payment: [`VERIFICATION_CENTS`], with no lines and no
@@ -275,7 +283,7 @@ pub(crate) async fn start(
     ) else {
         return Ok(Settled::Ignored("trial without a plan"));
     };
-    let end = trial_end(paid_at);
+    let end = trial_end(paid_at, workspace.is_personal());
     workspace::set_subscription(
         tx,
         workspace_id,
@@ -475,20 +483,20 @@ async fn ending_unreminded(
         .await
 }
 
-/// What the renewal job will charge when a trial ends.
-struct FirstCharge {
-    plan_name: String,
+/// What the renewal job will charge when a trial, or any period, ends.
+pub(crate) struct FirstCharge {
+    pub(crate) plan_name: String,
     /// The seats billed; on a flat price, how many people the plan is for.
     seats: i64,
-    cycle: Cycle,
-    charge: Charge,
+    pub(crate) cycle: Cycle,
+    pub(crate) charge: Charge,
 }
 
-/// The first charge of `workspace`'s trial as the renewal job will make it
-/// (`renewals::renew_next`): the plan, seats and cycle the trial has (after
+/// The next plan charge of `workspace` (the first, of a trial) as the renewal job will make it
+/// (`renewals::renew_next`): the plan, seats and cycle it has (after
 /// a change scheduled for its end, if any), the monthly add-ons and phone
 /// numbers, and VAT for `details`. `None` without a period or a plan.
-async fn first_charge(
+pub(crate) async fn first_charge(
     state: &BillingState,
     workspace: &Workspace,
     account: &Account,
@@ -633,13 +641,18 @@ mod tests {
     #[test]
     fn a_trial_ends_fourteen_days_after_it_starts() {
         assert_eq!(
-            trial_end(datetime!(2026-12-10 09:30:00 UTC)),
+            trial_end(datetime!(2026-12-10 09:30:00 UTC), false),
             datetime!(2026-12-24 09:30:00 UTC)
         );
         // Across a month end, at the same time of day.
         assert_eq!(
-            trial_end(datetime!(2026-12-25 23:00:00 UTC)),
+            trial_end(datetime!(2026-12-25 23:00:00 UTC), false),
             datetime!(2027-01-08 23:00:00 UTC)
+        );
+        // A private person's, once they can no longer withdraw.
+        assert_eq!(
+            trial_end(datetime!(2027-02-02 09:30:00 UTC), true),
+            datetime!(2027-02-17 07:00:00 UTC)
         );
     }
 }

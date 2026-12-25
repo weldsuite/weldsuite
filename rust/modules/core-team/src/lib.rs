@@ -44,7 +44,7 @@ use axum::Router;
 use weldsuite_db::{PgPool, Workspaces};
 use weldsuite_events::EntityEventPublisher;
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
-use weldsuite_ports::{DynCache, DynRealtimePublisher, FileStores, Identity};
+use weldsuite_ports::{DynCache, DynRealtimePublisher, DynSystemMail, FileStores, Identity};
 
 pub use access::{
     AccountCaller, Caller, TeamError, TeamResult, answer, now, validate, validate_query,
@@ -70,6 +70,8 @@ pub struct CoreTeamState {
     /// The identity provider; `None` answers as the workers do when Clerk
     /// cannot be reached.
     pub identity: Option<Arc<dyn Identity>>,
+    /// System mail (a parent's or guardian's copy of their permission).
+    pub mail: Option<Arc<dyn DynSystemMail>>,
     /// Whether a plan's member limit applies: only where plans can be
     /// bought (Global's Stripe, or Mollie with `BILLING_PROVIDER=mollie`).
     /// Without billing a workspace could never grow past its plan's limit,
