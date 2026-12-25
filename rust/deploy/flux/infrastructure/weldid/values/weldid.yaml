@@ -117,6 +117,11 @@ clients:
     firstParty: true
     refreshIdleDays: 90
     refreshAbsoluteDays: 365
+    # No "Create an account" on the sign-in page: Apple refuses an app that
+    # registers businesses (App Store guideline 3.1.1). Android's own button
+    # asks for prompt=create, which still works. WeldID 0.1.0-alpha.10; an
+    # older chart leaves it out.
+    signUpLink: false
 
   # The desktop app (apps/desktop): one public native client, PKCE, signing
   # in through the system browser with a loopback redirect (RFC 8252). The
