@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Ügynökök keresése</string>
     <string name="weldagent_agents_title">Ügynökök</string>
     <string name="weldagent_agents_untitled">Cím nélküli ügynök</string>
+    <string name="weldagent_ai_consent_agree">Elfogadom és tovább</string>
+    <string name="weldagent_ai_consent_message">Az ügynökei MI-modelleket használnak. Amit ír, és a munkaterület azon adatai, amelyekre egy ügynöknek a válaszhoz szüksége van, a munkaterülete MI-szolgáltatójához kerülnek: a franciaországi Mistral AI-hoz, illetve az Anthropichoz vagy az OpenAI-hoz, ha egy rendszergazda bekapcsolta őket.</string>
+    <string name="weldagent_ai_consent_title">Mielőtt elkezdi</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">MI-ügynökök a munkaterületéhez</string>
     <string name="weldagent_chat_ai_unavailable">Az MI jelenleg nem érhető el ezen a kiszolgálón.</string>

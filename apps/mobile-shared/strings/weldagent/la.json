@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "Agentes AI pro spatio operis tuo"
   },
+  "aiConsent": {
+    "title": "Antequam incipias",
+    "message": "Agentes tui exemplaribus intellegentiae artificialis utuntur. Quae scribis, et data spatii operis quibus agens ad respondendum eget, ad praebitorem intellegentiae artificialis spatii operis tui mittuntur: Mistral AI in Francia, aut Anthropic aut OpenAI si administrator ea activavit.",
+    "agree": "Assentire et perge"
+  },
   "tabs": {
     "home": "Domus",
     "agents": "Agentes",

@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "Çalışma alanınız için yapay zeka ajanları"
   },
+  "aiConsent": {
+    "title": "Başlamadan önce",
+    "message": "Temsilcileriniz yapay zekâ modelleriyle çalışır. Yazdıklarınız ve bir temsilcinin yanıt vermek için ihtiyaç duyduğu çalışma alanı verileri, çalışma alanınızın kullandığı yapay zekâ sağlayıcısına gönderilir: Fransa’daki Mistral AI ya da bir yönetici açtıysa Anthropic veya OpenAI.",
+    "agree": "Kabul et ve devam et"
+  },
   "tabs": {
     "home": "Ana sayfa",
     "agents": "Ajanlar",

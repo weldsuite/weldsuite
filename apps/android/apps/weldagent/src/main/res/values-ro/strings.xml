@@ -48,6 +48,9 @@
     <string name="weldagent_agents_search_placeholder">Căutați agenți</string>
     <string name="weldagent_agents_title">Agenți</string>
     <string name="weldagent_agents_untitled">Agent fără titlu</string>
+    <string name="weldagent_ai_consent_agree">Accept și continui</string>
+    <string name="weldagent_ai_consent_message">Agenții dvs. folosesc modele de IA. Ce scrieți și datele din spațiul de lucru de care un agent are nevoie pentru a răspunde sunt trimise furnizorului de IA al spațiului dvs. de lucru: Mistral AI din Franța sau Anthropic ori OpenAI, dacă un administrator le-a activat.</string>
+    <string name="weldagent_ai_consent_title">Înainte de a începe</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Agenți AI pentru spațiul dumneavoastră de lucru</string>
     <string name="weldagent_chat_ai_unavailable">AI nu este disponibil pe acest server momentan.</string>

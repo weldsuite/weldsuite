@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "AI-agents voor je workspace"
   },
+  "aiConsent": {
+    "title": "Voordat je begint",
+    "message": "Je agents draaien op AI-modellen. Wat je schrijft, en de gegevens uit je werkruimte die een agent nodig heeft om te antwoorden, gaan naar de AI-aanbieder die je werkruimte gebruikt: Mistral AI in Frankrijk, of Anthropic of OpenAI als een beheerder die heeft ingeschakeld.",
+    "agree": "Akkoord en doorgaan"
+  },
   "tabs": {
     "home": "Home",
     "agents": "Agents",

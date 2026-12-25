@@ -51,6 +51,10 @@ appId: ${APP_ID || "com.weldsuite.weldagent.dev"}
 - tapOn:
     text: "Allow"
     optional: true
+# iOS asks once to send what is written to an AI provider (App Store guideline 5.1.2(i)).
+- tapOn:
+    id: ai-consent-agree
+    optional: true
 - extendedWaitUntil:
     visible:
       id: tab-home

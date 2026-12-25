@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Agents zoeken</string>
     <string name="weldagent_agents_title">Agents</string>
     <string name="weldagent_agents_untitled">Naamloze agent</string>
+    <string name="weldagent_ai_consent_agree">Akkoord en doorgaan</string>
+    <string name="weldagent_ai_consent_message">Je agents draaien op AI-modellen. Wat je schrijft, en de gegevens uit je werkruimte die een agent nodig heeft om te antwoorden, gaan naar de AI-aanbieder die je werkruimte gebruikt: Mistral AI in Frankrijk, of Anthropic of OpenAI als een beheerder die heeft ingeschakeld.</string>
+    <string name="weldagent_ai_consent_title">Voordat je begint</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">AI-agents voor je workspace</string>
     <string name="weldagent_chat_ai_unavailable">AI is op deze server nu niet beschikbaar.</string>

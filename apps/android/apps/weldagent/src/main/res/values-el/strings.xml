@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Αναζήτηση πρακτόρων</string>
     <string name="weldagent_agents_title">Πράκτορες</string>
     <string name="weldagent_agents_untitled">Πράκτορας χωρίς τίτλο</string>
+    <string name="weldagent_ai_consent_agree">Αποδοχή και συνέχεια</string>
+    <string name="weldagent_ai_consent_message">Οι πράκτορές σας χρησιμοποιούν μοντέλα τεχνητής νοημοσύνης. Όσα γράφετε, και τα δεδομένα του χώρου εργασίας που χρειάζεται ένας πράκτορας για να απαντήσει, αποστέλλονται στον πάροχο τεχνητής νοημοσύνης του χώρου εργασίας σας: τη Mistral AI στη Γαλλία, ή την Anthropic ή την OpenAI αν τις έχει ενεργοποιήσει ένας διαχειριστής.</string>
+    <string name="weldagent_ai_consent_title">Πριν ξεκινήσετε</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Πράκτορες AI για τον χώρο εργασίας σας</string>
     <string name="weldagent_chat_ai_unavailable">Το AI δεν είναι διαθέσιμο σε αυτόν τον διακομιστή αυτή τη στιγμή.</string>

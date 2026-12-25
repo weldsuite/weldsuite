@@ -50,6 +50,9 @@
     <string name="weldagent_agents_search_placeholder">Fittex aġenti</string>
     <string name="weldagent_agents_title">Aġenti</string>
     <string name="weldagent_agents_untitled">Aġent mingħajr titlu</string>
+    <string name="weldagent_ai_consent_agree">Aqbel u kompli</string>
+    <string name="weldagent_ai_consent_message">L-aġenti tiegħek jaħdmu fuq mudelli tal-IA. Dak li tikteb, u d-data tal-ispazju tax-xogħol li aġent jeħtieġ biex iwieġeb, jintbagħtu lill-fornitur tal-IA li juża l-ispazju tax-xogħol tiegħek: Mistral AI fi Franza, jew Anthropic jew OpenAI jekk amministratur ikun xegħelhom.</string>
+    <string name="weldagent_ai_consent_title">Qabel tibda</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Aġenti AI għall-ispazju tax-xogħol tiegħek</string>
     <string name="weldagent_chat_ai_unavailable">L-AI mhijiex disponibbli fuq dan is-server bħalissa.</string>

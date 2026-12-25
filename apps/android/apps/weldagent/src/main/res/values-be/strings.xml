@@ -49,6 +49,9 @@
     <string name="weldagent_agents_search_placeholder">Пошук агентаў</string>
     <string name="weldagent_agents_title">Агенты</string>
     <string name="weldagent_agents_untitled">Агент без назвы</string>
+    <string name="weldagent_ai_consent_agree">Прыняць і працягнуць</string>
+    <string name="weldagent_ai_consent_message">Вашы агенты працуюць на мадэлях ШІ. Тое, што вы пішаце, і даныя працоўнай прасторы, патрэбныя агенту для адказу, адпраўляюцца пастаўшчыку ШІ вашай працоўнай прасторы: Mistral AI у Францыі або Anthropic ці OpenAI, калі іх уключыў адміністратар.</string>
+    <string name="weldagent_ai_consent_title">Перш чым пачаць</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">ШІ-агенты для вашай працоўнай прасторы</string>
     <string name="weldagent_chat_ai_unavailable">ШІ на гэтым серверы цяпер недаступны.</string>

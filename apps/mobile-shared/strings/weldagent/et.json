@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "Tehisintellekti agendid sinu tööruumi jaoks"
   },
+  "aiConsent": {
+    "title": "Enne alustamist",
+    "message": "Sinu agendid kasutavad tehisaru mudeleid. See, mida kirjutad, ja tööruumi andmed, mida agent vastamiseks vajab, saadetakse sinu tööruumi tehisaru pakkujale: Mistral AI Prantsusmaal või Anthropic või OpenAI, kui administraator on need sisse lülitanud.",
+    "agree": "Nõustu ja jätka"
+  },
   "tabs": {
     "home": "Avaleht",
     "agents": "Agendid",

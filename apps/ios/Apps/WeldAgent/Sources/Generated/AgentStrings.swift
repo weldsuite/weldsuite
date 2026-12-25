@@ -89,6 +89,12 @@ enum AgentStrings {
     static var agentsTitle: String { tr("agents.title") }
     /// Untitled agent
     static var agentsUntitled: String { tr("agents.untitled") }
+    /// Agree and continue
+    static var aiConsentAgree: String { tr("aiConsent.agree") }
+    /// Your agents run on AI models. What you write, and the workspace data an agent needs to answer, is sent to the AI provider your workspace uses: Mistral AI in France, or Anthropic or OpenAI if a workspace admin has switched them on.
+    static var aiConsentMessage: String { tr("aiConsent.message") }
+    /// Before you start
+    static var aiConsentTitle: String { tr("aiConsent.title") }
     /// WeldAgent
     static var appName: String { tr("appName") }
     /// AI agents for your workspace

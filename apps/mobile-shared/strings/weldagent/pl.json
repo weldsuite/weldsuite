@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "Agenci AI dla Twojej przestrzeni roboczej"
   },
+  "aiConsent": {
+    "title": "Zanim zaczniesz",
+    "message": "Twoi agenci korzystają z modeli AI. To, co piszesz, oraz dane z obszaru roboczego potrzebne agentowi do odpowiedzi są wysyłane do dostawcy AI używanego w Twoim obszarze roboczym: Mistral AI we Francji albo Anthropic lub OpenAI, jeśli włączył je administrator.",
+    "agree": "Zgadzam się, dalej"
+  },
   "tabs": {
     "home": "Start",
     "agents": "Agenci",

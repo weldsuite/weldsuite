@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "MI-ügynökök a munkaterületéhez"
   },
+  "aiConsent": {
+    "title": "Mielőtt elkezdi",
+    "message": "Az ügynökei MI-modelleket használnak. Amit ír, és a munkaterület azon adatai, amelyekre egy ügynöknek a válaszhoz szüksége van, a munkaterülete MI-szolgáltatójához kerülnek: a franciaországi Mistral AI-hoz, illetve az Anthropichoz vagy az OpenAI-hoz, ha egy rendszergazda bekapcsolta őket.",
+    "agree": "Elfogadom és tovább"
+  },
   "tabs": {
     "home": "Kezdőlap",
     "agents": "Ügynökök",

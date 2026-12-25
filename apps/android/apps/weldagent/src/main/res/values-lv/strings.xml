@@ -48,6 +48,9 @@
     <string name="weldagent_agents_search_placeholder">Meklēt aģentus</string>
     <string name="weldagent_agents_title">Aģenti</string>
     <string name="weldagent_agents_untitled">Aģents bez nosaukuma</string>
+    <string name="weldagent_ai_consent_agree">Piekrist un turpināt</string>
+    <string name="weldagent_ai_consent_message">Jūsu aģenti izmanto MI modeļus. Tas, ko rakstāt, un darbvietas dati, kas aģentam vajadzīgi atbildei, tiek nosūtīti jūsu darbvietas MI pakalpojumu sniedzējam: Mistral AI Francijā vai Anthropic vai OpenAI, ja administrators tos ir ieslēdzis.</string>
+    <string name="weldagent_ai_consent_title">Pirms sākat</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">AI aģenti jūsu darbvietai</string>
     <string name="weldagent_chat_ai_unavailable">AI šajā serverī šobrīd nav pieejams.</string>

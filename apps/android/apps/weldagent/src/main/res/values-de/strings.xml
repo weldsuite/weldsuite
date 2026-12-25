@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Agenten suchen</string>
     <string name="weldagent_agents_title">Agenten</string>
     <string name="weldagent_agents_untitled">Agent ohne Titel</string>
+    <string name="weldagent_ai_consent_agree">Zustimmen und weiter</string>
+    <string name="weldagent_ai_consent_message">Deine Agenten nutzen KI-Modelle. Was du schreibst und die Daten aus dem Arbeitsbereich, die ein Agent zum Antworten braucht, gehen an den KI-Anbieter deines Arbeitsbereichs: Mistral AI in Frankreich oder Anthropic oder OpenAI, falls ein Admin sie eingeschaltet hat.</string>
+    <string name="weldagent_ai_consent_title">Bevor du loslegst</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">KI-Agenten für deinen Arbeitsbereich</string>
     <string name="weldagent_chat_ai_unavailable">KI ist auf diesem Server gerade nicht verfügbar.</string>

@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Ajanlarda ara</string>
     <string name="weldagent_agents_title">Ajanlar</string>
     <string name="weldagent_agents_untitled">Adsız ajan</string>
+    <string name="weldagent_ai_consent_agree">Kabul et ve devam et</string>
+    <string name="weldagent_ai_consent_message">Temsilcileriniz yapay zekâ modelleriyle çalışır. Yazdıklarınız ve bir temsilcinin yanıt vermek için ihtiyaç duyduğu çalışma alanı verileri, çalışma alanınızın kullandığı yapay zekâ sağlayıcısına gönderilir: Fransa’daki Mistral AI ya da bir yönetici açtıysa Anthropic veya OpenAI.</string>
+    <string name="weldagent_ai_consent_title">Başlamadan önce</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Çalışma alanınız için yapay zeka ajanları</string>
     <string name="weldagent_chat_ai_unavailable">Yapay zeka şu anda bu sunucuda kullanılamıyor.</string>

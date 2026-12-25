@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "AI-ageanttat du bargosaddjái"
   },
+  "aiConsent": {
+    "title": "Ovdal go álggát",
+    "message": "Du ageanttat geavahit KI-málliid. Dat maid čálát, ja bargosaji dieđut maid ageanta dárbbaša vástidit, sáddejuvvojit dan KI-fálaldahkii maid du bargosadji geavaha: Mistral AI Frankriikkas, dahje Anthropic dahje OpenAI jus hálddašeaddji lea daid bidjan ala.",
+    "agree": "Dohkket ja joatkke"
+  },
   "tabs": {
     "home": "Ruoktu",
     "agents": "Ageanttat",

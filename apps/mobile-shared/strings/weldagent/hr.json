@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "AI agenti za vaš radni prostor"
   },
+  "aiConsent": {
+    "title": "Prije početka",
+    "message": "Vaši agenti koriste AI modele. Ono što napišete i podaci iz radnog prostora koji agentu trebaju za odgovor šalju se pružatelju AI usluga koji vaš radni prostor koristi: Mistral AI u Francuskoj, ili Anthropic ili OpenAI ako ih je administrator uključio.",
+    "agree": "Prihvati i nastavi"
+  },
   "tabs": {
     "home": "Početna",
     "agents": "Agenti",

@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "DI agentai jūsų darbo erdvei"
   },
+  "aiConsent": {
+    "title": "Prieš pradedant",
+    "message": "Jūsų agentai naudoja DI modelius. Tai, ką rašote, ir darbo srities duomenys, kurių agentui reikia atsakymui, siunčiami jūsų darbo srities DI teikėjui: „Mistral AI“ Prancūzijoje arba „Anthropic“ ar „OpenAI“, jei administratorius juos įjungė.",
+    "agree": "Sutikti ir tęsti"
+  },
   "tabs": {
     "home": "Pradžia",
     "agents": "Agentai",

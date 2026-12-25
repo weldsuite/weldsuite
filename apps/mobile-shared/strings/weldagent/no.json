@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "KI-agenter for arbeidsområdet ditt"
   },
+  "aiConsent": {
+    "title": "Før du begynner",
+    "message": "Agentene dine bruker KI-modeller. Det du skriver, og dataene fra arbeidsområdet som en agent trenger for å svare, sendes til KI-leverandøren arbeidsområdet ditt bruker: Mistral AI i Frankrike, eller Anthropic eller OpenAI hvis en administrator har slått dem på.",
+    "agree": "Godta og fortsett"
+  },
   "tabs": {
     "home": "Hjem",
     "agents": "Agenter",

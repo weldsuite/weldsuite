@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "Gníomhairí AI do do spás oibre"
   },
+  "aiConsent": {
+    "title": "Sula dtosaíonn tú",
+    "message": "Úsáideann do ghníomhairí samhlacha AI. Seoltar an méid a scríobhann tú, agus na sonraí ón spás oibre atá de dhíth ar ghníomhaire chun freagairt, chuig an soláthraí AI a úsáideann do spás oibre: Mistral AI sa Fhrainc, nó Anthropic nó OpenAI má chuir riarthóir ar siúl iad.",
+    "agree": "Aontaigh agus lean ar aghaidh"
+  },
   "tabs": {
     "home": "Baile",
     "agents": "Gníomhairí",

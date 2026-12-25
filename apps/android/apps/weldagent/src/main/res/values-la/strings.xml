@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Quaerere agentes</string>
     <string name="weldagent_agents_title">Agentes</string>
     <string name="weldagent_agents_untitled">Agens sine titulo</string>
+    <string name="weldagent_ai_consent_agree">Assentire et perge</string>
+    <string name="weldagent_ai_consent_message">Agentes tui exemplaribus intellegentiae artificialis utuntur. Quae scribis, et data spatii operis quibus agens ad respondendum eget, ad praebitorem intellegentiae artificialis spatii operis tui mittuntur: Mistral AI in Francia, aut Anthropic aut OpenAI si administrator ea activavit.</string>
+    <string name="weldagent_ai_consent_title">Antequam incipias</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Agentes AI pro spatio operis tuo</string>
     <string name="weldagent_chat_ai_unavailable">AI in hoc servitore nunc praesto non est.</string>

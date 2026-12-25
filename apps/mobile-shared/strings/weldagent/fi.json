@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "Tekoälyagentit työtilallesi"
   },
+  "aiConsent": {
+    "title": "Ennen kuin aloitat",
+    "message": "Agenttisi käyttävät tekoälymalleja. Se, mitä kirjoitat, ja työtilan tiedot, joita agentti tarvitsee vastaamiseen, lähetetään työtilasi käyttämälle tekoälypalvelulle: Mistral AI Ranskassa, tai Anthropic tai OpenAI, jos ylläpitäjä on ottanut ne käyttöön.",
+    "agree": "Hyväksy ja jatka"
+  },
   "tabs": {
     "home": "Etusivu",
     "agents": "Agentit",

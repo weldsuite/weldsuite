@@ -50,6 +50,9 @@
     <string name="weldagent_agents_search_placeholder">Cuardaigh gníomhairí</string>
     <string name="weldagent_agents_title">Gníomhairí</string>
     <string name="weldagent_agents_untitled">Gníomhaire gan teideal</string>
+    <string name="weldagent_ai_consent_agree">Aontaigh agus lean ar aghaidh</string>
+    <string name="weldagent_ai_consent_message">Úsáideann do ghníomhairí samhlacha AI. Seoltar an méid a scríobhann tú, agus na sonraí ón spás oibre atá de dhíth ar ghníomhaire chun freagairt, chuig an soláthraí AI a úsáideann do spás oibre: Mistral AI sa Fhrainc, nó Anthropic nó OpenAI má chuir riarthóir ar siúl iad.</string>
+    <string name="weldagent_ai_consent_title">Sula dtosaíonn tú</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Gníomhairí AI do do spás oibre</string>
     <string name="weldagent_chat_ai_unavailable">Níl AI ar fáil ar an bhfreastalaí seo faoi láthair.</string>

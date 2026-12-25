@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "Agentes de IA para tu espacio de trabajo"
   },
+  "aiConsent": {
+    "title": "Antes de empezar",
+    "message": "Tus agentes funcionan con modelos de IA. Lo que escribes, y los datos del espacio de trabajo que un agente necesita para responder, se envían al proveedor de IA de tu espacio de trabajo: Mistral AI en Francia, o Anthropic u OpenAI si un administrador los ha activado.",
+    "agree": "Aceptar y continuar"
+  },
   "tabs": {
     "home": "Inicio",
     "agents": "Agentes",

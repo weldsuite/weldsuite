@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "AI agents for your workspace"
   },
+  "aiConsent": {
+    "title": "Before you start",
+    "message": "Your agents run on AI models. What you write, and the workspace data an agent needs to answer, is sent to the AI provider your workspace uses: Mistral AI in France, or Anthropic or OpenAI if a workspace admin has switched them on.",
+    "agree": "Agree and continue"
+  },
   "tabs": {
     "home": "Home",
     "agents": "Agents",

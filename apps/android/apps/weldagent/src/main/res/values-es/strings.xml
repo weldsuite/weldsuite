@@ -48,6 +48,9 @@
     <string name="weldagent_agents_search_placeholder">Buscar agentes</string>
     <string name="weldagent_agents_title">Agentes</string>
     <string name="weldagent_agents_untitled">Agente sin título</string>
+    <string name="weldagent_ai_consent_agree">Aceptar y continuar</string>
+    <string name="weldagent_ai_consent_message">Tus agentes funcionan con modelos de IA. Lo que escribes, y los datos del espacio de trabajo que un agente necesita para responder, se envían al proveedor de IA de tu espacio de trabajo: Mistral AI en Francia, o Anthropic u OpenAI si un administrador los ha activado.</string>
+    <string name="weldagent_ai_consent_title">Antes de empezar</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Agentes de IA para tu espacio de trabajo</string>
     <string name="weldagent_chat_ai_unavailable">La IA no está disponible en este servidor ahora mismo.</string>

@@ -39,9 +39,11 @@ struct WeldAgentApp: App {
                 env: env,
                 branding: AppBranding(name: AgentStrings.appName, subtitle: AgentStrings.authSubtitle, logo: "Logo")
             ) { person, workspace, workspaces in
-                ContentView(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
-                    // Another workspace (or person) starts over: its own agents, chats and credits.
-                    .id("\(person.id):\(workspace.id)")
+                AIConsentGate(env: env, person: person) {
+                    ContentView(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces, appearance: $appearance)
+                }
+                // Another workspace (or person) starts over: its own agents, chats and credits.
+                .id("\(person.id):\(workspace.id)")
             }
             .preferredColorScheme(appearance.colorScheme)
             .toastOverlay(toaster)

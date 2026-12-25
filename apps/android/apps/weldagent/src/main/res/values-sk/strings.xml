@@ -49,6 +49,9 @@
     <string name="weldagent_agents_search_placeholder">Hľadať agentov</string>
     <string name="weldagent_agents_title">Agenti</string>
     <string name="weldagent_agents_untitled">Agent bez názvu</string>
+    <string name="weldagent_ai_consent_agree">Súhlasím a pokračovať</string>
+    <string name="weldagent_ai_consent_message">Vaši agenti používajú modely AI. To, čo napíšete, a dáta z pracovného priestoru, ktoré agent potrebuje na odpoveď, sa odosielajú poskytovateľovi AI, ktorého váš pracovný priestor používa: Mistral AI vo Francúzsku, alebo Anthropic či OpenAI, ak ich zapol správca.</string>
+    <string name="weldagent_ai_consent_title">Skôr než začnete</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Agenti AI pre váš pracovný priestor</string>
     <string name="weldagent_chat_ai_unavailable">AI momentálne nie je na tomto serveri dostupná.</string>
