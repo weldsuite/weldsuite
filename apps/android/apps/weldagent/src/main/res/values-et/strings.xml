@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Otsi agente</string>
     <string name="weldagent_agents_title">Agendid</string>
     <string name="weldagent_agents_untitled">Nimetu agent</string>
+    <string name="weldagent_ai_consent_agree">Nõustu ja jätka</string>
+    <string name="weldagent_ai_consent_message">Sinu agendid kasutavad tehisaru mudeleid. See, mida kirjutad, ja tööruumi andmed, mida agent vastamiseks vajab, saadetakse sinu tööruumi tehisaru pakkujale: Mistral AI Prantsusmaal või Anthropic või OpenAI, kui administraator on need sisse lülitanud.</string>
+    <string name="weldagent_ai_consent_title">Enne alustamist</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Tehisintellekti agendid sinu tööruumi jaoks</string>
     <string name="weldagent_chat_ai_unavailable">Tehisintellekt pole sellel serveril praegu saadaval.</string>

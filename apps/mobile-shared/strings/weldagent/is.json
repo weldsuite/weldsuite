@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "Gervigreindarfulltrúar fyrir vinnusvæðið þitt"
   },
+  "aiConsent": {
+    "title": "Áður en þú byrjar",
+    "message": "Agentarnir þínir nota gervigreindarlíkön. Það sem þú skrifar, og gögnin úr vinnusvæðinu sem agent þarf til að svara, eru send til gervigreindarveitunnar sem vinnusvæðið þitt notar: Mistral AI í Frakklandi, eða Anthropic eða OpenAI ef stjórnandi hefur kveikt á þeim.",
+    "agree": "Samþykkja og halda áfram"
+  },
   "tabs": {
     "home": "Heim",
     "agents": "Gervigreindarfulltrúar",

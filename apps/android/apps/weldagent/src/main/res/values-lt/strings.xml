@@ -49,6 +49,9 @@
     <string name="weldagent_agents_search_placeholder">Ieškoti agentų</string>
     <string name="weldagent_agents_title">Agentai</string>
     <string name="weldagent_agents_untitled">Agentas be pavadinimo</string>
+    <string name="weldagent_ai_consent_agree">Sutikti ir tęsti</string>
+    <string name="weldagent_ai_consent_message">Jūsų agentai naudoja DI modelius. Tai, ką rašote, ir darbo srities duomenys, kurių agentui reikia atsakymui, siunčiami jūsų darbo srities DI teikėjui: „Mistral AI“ Prancūzijoje arba „Anthropic“ ar „OpenAI“, jei administratorius juos įjungė.</string>
+    <string name="weldagent_ai_consent_title">Prieš pradedant</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">DI agentai jūsų darbo erdvei</string>
     <string name="weldagent_chat_ai_unavailable">DI šiame serveryje šiuo metu nepasiekiamas.</string>

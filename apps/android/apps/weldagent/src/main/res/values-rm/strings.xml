@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Tschertgar agents</string>
     <string name="weldagent_agents_title">Agents</string>
     <string name="weldagent_agents_untitled">Agent senza titel</string>
+    <string name="weldagent_ai_consent_agree">Acceptar e cuntinuar</string>
+    <string name="weldagent_ai_consent_message">Voss agents lavuran cun models d’IA. Quai che Vus scrivais, e las datas dal spazi da lavur ch’in agent dovra per respunder, vegnan tramess al purschider d’IA da Voss spazi da lavur: Mistral AI en Frantscha, u Anthropic u OpenAI sch’in administratur als ha activà.</string>
+    <string name="weldagent_ai_consent_title">Avant che cumenzar</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Agents AI per Voss spazi da lavur</string>
     <string name="weldagent_chat_ai_unavailable">L\'AI n\'è ussa betg disponibla sin quest server.</string>

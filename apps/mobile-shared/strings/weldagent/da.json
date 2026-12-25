@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "AI-agenter til dit arbejdsområde"
   },
+  "aiConsent": {
+    "title": "Før du går i gang",
+    "message": "Dine agenter bruger AI-modeller. Det, du skriver, og de data fra arbejdsområdet, som en agent skal bruge for at svare, sendes til den AI-udbyder, dit arbejdsområde bruger: Mistral AI i Frankrig, eller Anthropic eller OpenAI, hvis en administrator har slået dem til.",
+    "agree": "Acceptér og fortsæt"
+  },
   "tabs": {
     "home": "Start",
     "agents": "Agenter",

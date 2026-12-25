@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Sök agenter</string>
     <string name="weldagent_agents_title">Agenter</string>
     <string name="weldagent_agents_untitled">Namnlös agent</string>
+    <string name="weldagent_ai_consent_agree">Godkänn och fortsätt</string>
+    <string name="weldagent_ai_consent_message">Dina agenter använder AI-modeller. Det du skriver, och de data från arbetsytan som en agent behöver för att svara, skickas till den AI-leverantör som din arbetsyta använder: Mistral AI i Frankrike, eller Anthropic eller OpenAI om en administratör har slagit på dem.</string>
+    <string name="weldagent_ai_consent_title">Innan du börjar</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">AI-agenter för din arbetsyta</string>
     <string name="weldagent_chat_ai_unavailable">AI är inte tillgängligt på den här servern just nu.</string>

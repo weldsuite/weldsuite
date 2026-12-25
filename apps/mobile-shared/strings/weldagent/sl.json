@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "Agenti umetne inteligence za vaš delovni prostor"
   },
+  "aiConsent": {
+    "title": "Preden začnete",
+    "message": "Vaši agenti uporabljajo modele UI. Kar napišete, in podatki iz delovnega prostora, ki jih agent potrebuje za odgovor, se pošljejo ponudniku UI, ki ga uporablja vaš delovni prostor: Mistral AI v Franciji ali Anthropic oziroma OpenAI, če ju je vklopil skrbnik.",
+    "agree": "Strinjam se, nadaljuj"
+  },
   "tabs": {
     "home": "Domov",
     "agents": "Agenti",

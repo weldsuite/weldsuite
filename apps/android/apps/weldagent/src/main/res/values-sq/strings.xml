@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Kërko agjentë</string>
     <string name="weldagent_agents_title">Agjentët</string>
     <string name="weldagent_agents_untitled">Agjent pa titull</string>
+    <string name="weldagent_ai_consent_agree">Prano dhe vazhdo</string>
+    <string name="weldagent_ai_consent_message">Agjentët tuaj përdorin modele të IA-së. Ajo që shkruani, dhe të dhënat e hapësirës së punës që i duhen një agjenti për t’u përgjigjur, i dërgohen ofruesit të IA-së që përdor hapësira juaj e punës: Mistral AI në Francë, ose Anthropic ose OpenAI nëse një administrator i ka aktivizuar.</string>
+    <string name="weldagent_ai_consent_title">Para se të filloni</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Agjentë AI për hapësirën tuaj të punës</string>
     <string name="weldagent_chat_ai_unavailable">AI nuk është i disponueshëm në këtë server tani.</string>

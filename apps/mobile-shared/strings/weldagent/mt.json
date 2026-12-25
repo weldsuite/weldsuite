@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "Aġenti AI għall-ispazju tax-xogħol tiegħek"
   },
+  "aiConsent": {
+    "title": "Qabel tibda",
+    "message": "L-aġenti tiegħek jaħdmu fuq mudelli tal-IA. Dak li tikteb, u d-data tal-ispazju tax-xogħol li aġent jeħtieġ biex iwieġeb, jintbagħtu lill-fornitur tal-IA li juża l-ispazju tax-xogħol tiegħek: Mistral AI fi Franza, jew Anthropic jew OpenAI jekk amministratur ikun xegħelhom.",
+    "agree": "Aqbel u kompli"
+  },
   "tabs": {
     "home": "Dar",
     "agents": "Aġenti",

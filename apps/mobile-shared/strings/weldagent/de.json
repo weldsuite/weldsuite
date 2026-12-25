@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "KI-Agenten für deinen Arbeitsbereich"
   },
+  "aiConsent": {
+    "title": "Bevor du loslegst",
+    "message": "Deine Agenten nutzen KI-Modelle. Was du schreibst und die Daten aus dem Arbeitsbereich, die ein Agent zum Antworten braucht, gehen an den KI-Anbieter deines Arbeitsbereichs: Mistral AI in Frankreich oder Anthropic oder OpenAI, falls ein Admin sie eingeschaltet hat.",
+    "agree": "Zustimmen und weiter"
+  },
   "tabs": {
     "home": "Start",
     "agents": "Agenten",

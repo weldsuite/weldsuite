@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "AI-agenter för din arbetsyta"
   },
+  "aiConsent": {
+    "title": "Innan du börjar",
+    "message": "Dina agenter använder AI-modeller. Det du skriver, och de data från arbetsytan som en agent behöver för att svara, skickas till den AI-leverantör som din arbetsyta använder: Mistral AI i Frankrike, eller Anthropic eller OpenAI om en administratör har slagit på dem.",
+    "agree": "Godkänn och fortsätt"
+  },
   "tabs": {
     "home": "Hem",
     "agents": "Agenter",

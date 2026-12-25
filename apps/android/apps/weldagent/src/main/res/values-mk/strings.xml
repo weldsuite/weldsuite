@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Пребарај агенти</string>
     <string name="weldagent_agents_title">Агенти</string>
     <string name="weldagent_agents_untitled">Агент без име</string>
+    <string name="weldagent_ai_consent_agree">Прифати и продолжи</string>
+    <string name="weldagent_ai_consent_message">Вашите агенти користат модели на вештачка интелигенција. Она што го пишувате и податоците од работниот простор што му се потребни на агентот за да одговори се испраќаат до давателот на вештачка интелигенција што го користи вашиот работен простор: Mistral AI во Франција, или Anthropic или OpenAI ако администратор ги вклучил.</string>
+    <string name="weldagent_ai_consent_title">Пред да почнете</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">АИ-агенти за вашиот работен простор</string>
     <string name="weldagent_chat_ai_unavailable">АИ не е достапна на овој сервер во моментов.</string>

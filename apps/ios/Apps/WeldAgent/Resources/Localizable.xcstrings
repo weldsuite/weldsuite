@@ -10944,6 +10944,723 @@
         }
       }
     },
+    "aiConsent.agree": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agree and continue"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прыняць і працягнуць"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приемам и продължавам"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prihvati i nastavi"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accepta i continua"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Souhlasím a pokračovat"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceptér og fortsæt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zustimmen und weiter"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αποδοχή και συνέχεια"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar y continuar"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nõustu ja jätka"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hyväksy ja jatka"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accepter et continuer"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aontaigh agus lean ar aghaidh"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prihvati i nastavi"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elfogadom és tovább"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samþykkja og halda áfram"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accetta e continua"
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assentire et perge"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Averstanen a weider"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sutikti ir tęsti"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piekrist un turpināt"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прифати и продолжи"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aqbel u kompli"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akkoord en doorgaan"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Godta og fortsett"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zgadzam się, dalej"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceitar e continuar"
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceptar e cuntinuar"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accept și continui"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принять и продолжить"
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dohkket ja joatkke"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Súhlasím a pokračovať"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strinjam se, nadaljuj"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prano dhe vazhdo"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прихвати и настави"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Godkänn och fortsätt"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kabul et ve devam et"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Погодитися й продовжити"
+          }
+        }
+      }
+    },
+    "aiConsent.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your agents run on AI models. What you write, and the workspace data an agent needs to answer, is sent to the AI provider your workspace uses: Mistral AI in France, or Anthropic or OpenAI if a workspace admin has switched them on."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашы агенты працуюць на мадэлях ШІ. Тое, што вы пішаце, і даныя працоўнай прасторы, патрэбныя агенту для адказу, адпраўляюцца пастаўшчыку ШІ вашай працоўнай прасторы: Mistral AI у Францыі або Anthropic ці OpenAI, калі іх уключыў адміністратар."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашите агенти използват AI модели. Това, което пишете, и данните от работното пространство, нужни на агента за отговор, се изпращат до доставчика на AI на вашето работно пространство: Mistral AI във Франция или Anthropic или OpenAI, ако администратор ги е включил."
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši agenti koriste AI modele. Ono što napišete i podaci iz radnog prostora koji agentu trebaju za odgovor šalju se pružaocu AI usluga koji vaš radni prostor koristi: Mistral AI u Francuskoj, ili Anthropic ili OpenAI ako ih je administrator uključio."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Els teus agents funcionen amb models d’IA. El que escrius, i les dades de l’espai de treball que un agent necessita per respondre, s’envien al proveïdor d’IA del teu espai de treball: Mistral AI a França, o Anthropic o OpenAI si un administrador els ha activat."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši agenti používají modely AI. To, co napíšete, a data z pracovního prostoru, která agent potřebuje k odpovědi, se odesílají poskytovateli AI, kterého váš pracovní prostor používá: Mistral AI ve Francii, nebo Anthropic či OpenAI, pokud je zapnul správce."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dine agenter bruger AI-modeller. Det, du skriver, og de data fra arbejdsområdet, som en agent skal bruge for at svare, sendes til den AI-udbyder, dit arbejdsområde bruger: Mistral AI i Frankrig, eller Anthropic eller OpenAI, hvis en administrator har slået dem til."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Agenten nutzen KI-Modelle. Was du schreibst und die Daten aus dem Arbeitsbereich, die ein Agent zum Antworten braucht, gehen an den KI-Anbieter deines Arbeitsbereichs: Mistral AI in Frankreich oder Anthropic oder OpenAI, falls ein Admin sie eingeschaltet hat."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι πράκτορές σας χρησιμοποιούν μοντέλα τεχνητής νοημοσύνης. Όσα γράφετε, και τα δεδομένα του χώρου εργασίας που χρειάζεται ένας πράκτορας για να απαντήσει, αποστέλλονται στον πάροχο τεχνητής νοημοσύνης του χώρου εργασίας σας: τη Mistral AI στη Γαλλία, ή την Anthropic ή την OpenAI αν τις έχει ενεργοποιήσει ένας διαχειριστής."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus agentes funcionan con modelos de IA. Lo que escribes, y los datos del espacio de trabajo que un agente necesita para responder, se envían al proveedor de IA de tu espacio de trabajo: Mistral AI en Francia, o Anthropic u OpenAI si un administrador los ha activado."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu agendid kasutavad tehisaru mudeleid. See, mida kirjutad, ja tööruumi andmed, mida agent vastamiseks vajab, saadetakse sinu tööruumi tehisaru pakkujale: Mistral AI Prantsusmaal või Anthropic või OpenAI, kui administraator on need sisse lülitanud."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agenttisi käyttävät tekoälymalleja. Se, mitä kirjoitat, ja työtilan tiedot, joita agentti tarvitsee vastaamiseen, lähetetään työtilasi käyttämälle tekoälypalvelulle: Mistral AI Ranskassa, tai Anthropic tai OpenAI, jos ylläpitäjä on ottanut ne käyttöön."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos agents utilisent des modèles d’IA. Ce que vous écrivez, et les données de l’espace de travail dont un agent a besoin pour répondre, sont envoyés au fournisseur d’IA de votre espace de travail : Mistral AI en France, ou Anthropic ou OpenAI si un administrateur les a activés."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Úsáideann do ghníomhairí samhlacha AI. Seoltar an méid a scríobhann tú, agus na sonraí ón spás oibre atá de dhíth ar ghníomhaire chun freagairt, chuig an soláthraí AI a úsáideann do spás oibre: Mistral AI sa Fhrainc, nó Anthropic nó OpenAI má chuir riarthóir ar siúl iad."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši agenti koriste AI modele. Ono što napišete i podaci iz radnog prostora koji agentu trebaju za odgovor šalju se pružatelju AI usluga koji vaš radni prostor koristi: Mistral AI u Francuskoj, ili Anthropic ili OpenAI ako ih je administrator uključio."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az ügynökei MI-modelleket használnak. Amit ír, és a munkaterület azon adatai, amelyekre egy ügynöknek a válaszhoz szüksége van, a munkaterülete MI-szolgáltatójához kerülnek: a franciaországi Mistral AI-hoz, illetve az Anthropichoz vagy az OpenAI-hoz, ha egy rendszergazda bekapcsolta őket."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agentarnir þínir nota gervigreindarlíkön. Það sem þú skrifar, og gögnin úr vinnusvæðinu sem agent þarf til að svara, eru send til gervigreindarveitunnar sem vinnusvæðið þitt notar: Mistral AI í Frakklandi, eða Anthropic eða OpenAI ef stjórnandi hefur kveikt á þeim."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi agenti usano modelli di IA. Quello che scrivi, e i dati dell’area di lavoro che servono a un agente per rispondere, vengono inviati al fornitore di IA della tua area di lavoro: Mistral AI in Francia, oppure Anthropic o OpenAI se un amministratore li ha attivati."
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agentes tui exemplaribus intellegentiae artificialis utuntur. Quae scribis, et data spatii operis quibus agens ad respondendum eget, ad praebitorem intellegentiae artificialis spatii operis tui mittuntur: Mistral AI in Francia, aut Anthropic aut OpenAI si administrator ea activavit."
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deng Agente schaffe mat KI-Modeller. Wat s de schreifs, an d’Donnéeë vum Workspace, déi en Agent fir d’Äntwert brauch, ginn un den KI-Ubidder vun dengem Workspace geschéckt: Mistral AI a Frankräich, oder Anthropic oder OpenAI, wann en Admin se ageschalt huet."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų agentai naudoja DI modelius. Tai, ką rašote, ir darbo srities duomenys, kurių agentui reikia atsakymui, siunčiami jūsų darbo srities DI teikėjui: „Mistral AI“ Prancūzijoje arba „Anthropic“ ar „OpenAI“, jei administratorius juos įjungė."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsu aģenti izmanto MI modeļus. Tas, ko rakstāt, un darbvietas dati, kas aģentam vajadzīgi atbildei, tiek nosūtīti jūsu darbvietas MI pakalpojumu sniedzējam: Mistral AI Francijā vai Anthropic vai OpenAI, ja administrators tos ir ieslēdzis."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашите агенти користат модели на вештачка интелигенција. Она што го пишувате и податоците од работниот простор што му се потребни на агентот за да одговори се испраќаат до давателот на вештачка интелигенција што го користи вашиот работен простор: Mistral AI во Франција, или Anthropic или OpenAI ако администратор ги вклучил."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L-aġenti tiegħek jaħdmu fuq mudelli tal-IA. Dak li tikteb, u d-data tal-ispazju tax-xogħol li aġent jeħtieġ biex iwieġeb, jintbagħtu lill-fornitur tal-IA li juża l-ispazju tax-xogħol tiegħek: Mistral AI fi Franza, jew Anthropic jew OpenAI jekk amministratur ikun xegħelhom."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je agents draaien op AI-modellen. Wat je schrijft, en de gegevens uit je werkruimte die een agent nodig heeft om te antwoorden, gaan naar de AI-aanbieder die je werkruimte gebruikt: Mistral AI in Frankrijk, of Anthropic of OpenAI als een beheerder die heeft ingeschakeld."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agentene dine bruker KI-modeller. Det du skriver, og dataene fra arbeidsområdet som en agent trenger for å svare, sendes til KI-leverandøren arbeidsområdet ditt bruker: Mistral AI i Frankrike, eller Anthropic eller OpenAI hvis en administrator har slått dem på."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoi agenci korzystają z modeli AI. To, co piszesz, oraz dane z obszaru roboczego potrzebne agentowi do odpowiedzi są wysyłane do dostawcy AI używanego w Twoim obszarze roboczym: Mistral AI we Francji albo Anthropic lub OpenAI, jeśli włączył je administrator."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus agentes usam modelos de IA. O que escreve, e os dados do espaço de trabalho de que um agente precisa para responder, são enviados para o fornecedor de IA do seu espaço de trabalho: a Mistral AI em França, ou a Anthropic ou a OpenAI se um administrador as tiver ativado."
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voss agents lavuran cun models d’IA. Quai che Vus scrivais, e las datas dal spazi da lavur ch’in agent dovra per respunder, vegnan tramess al purschider d’IA da Voss spazi da lavur: Mistral AI en Frantscha, u Anthropic u OpenAI sch’in administratur als ha activà."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agenții dvs. folosesc modele de IA. Ce scrieți și datele din spațiul de lucru de care un agent are nevoie pentru a răspunde sunt trimise furnizorului de IA al spațiului dvs. de lucru: Mistral AI din Franța sau Anthropic ori OpenAI, dacă un administrator le-a activat."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваши агенты работают на моделях ИИ. То, что вы пишете, и данные рабочего пространства, которые нужны агенту для ответа, отправляются поставщику ИИ вашего рабочего пространства: Mistral AI во Франции либо Anthropic или OpenAI, если их включил администратор."
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du ageanttat geavahit KI-málliid. Dat maid čálát, ja bargosaji dieđut maid ageanta dárbbaša vástidit, sáddejuvvojit dan KI-fálaldahkii maid du bargosadji geavaha: Mistral AI Frankriikkas, dahje Anthropic dahje OpenAI jus hálddašeaddji lea daid bidjan ala."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši agenti používajú modely AI. To, čo napíšete, a dáta z pracovného priestoru, ktoré agent potrebuje na odpoveď, sa odosielajú poskytovateľovi AI, ktorého váš pracovný priestor používa: Mistral AI vo Francúzsku, alebo Anthropic či OpenAI, ak ich zapol správca."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši agenti uporabljajo modele UI. Kar napišete, in podatki iz delovnega prostora, ki jih agent potrebuje za odgovor, se pošljejo ponudniku UI, ki ga uporablja vaš delovni prostor: Mistral AI v Franciji ali Anthropic oziroma OpenAI, če ju je vklopil skrbnik."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agjentët tuaj përdorin modele të IA-së. Ajo që shkruani, dhe të dhënat e hapësirës së punës që i duhen një agjenti për t’u përgjigjur, i dërgohen ofruesit të IA-së që përdor hapësira juaj e punës: Mistral AI në Francë, ose Anthropic ose OpenAI nëse një administrator i ka aktivizuar."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваши агенти користе AI моделе. Оно што напишете и подаци из радног простора који агенту требају за одговор шаљу се пружаоцу AI услуга који ваш радни простор користи: Mistral AI у Француској, или Anthropic или OpenAI ако их је администратор укључио."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dina agenter använder AI-modeller. Det du skriver, och de data från arbetsytan som en agent behöver för att svara, skickas till den AI-leverantör som din arbetsyta använder: Mistral AI i Frankrike, eller Anthropic eller OpenAI om en administratör har slagit på dem."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temsilcileriniz yapay zekâ modelleriyle çalışır. Yazdıklarınız ve bir temsilcinin yanıt vermek için ihtiyaç duyduğu çalışma alanı verileri, çalışma alanınızın kullandığı yapay zekâ sağlayıcısına gönderilir: Fransa’daki Mistral AI ya da bir yönetici açtıysa Anthropic veya OpenAI."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваші агенти працюють на моделях ШІ. Те, що ви пишете, і дані робочого простору, потрібні агенту для відповіді, надсилаються постачальнику ШІ вашого робочого простору: Mistral AI у Франції або Anthropic чи OpenAI, якщо їх увімкнув адміністратор."
+          }
+        }
+      }
+    },
+    "aiConsent.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before you start"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перш чым пачаць"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Преди да започнете"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prije početka"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abans de començar"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Než začnete"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Før du går i gang"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bevor du loslegst"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πριν ξεκινήσετε"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de empezar"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enne alustamist"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ennen kuin aloitat"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant de commencer"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sula dtosaíonn tú"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prije početka"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mielőtt elkezdi"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áður en þú byrjar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima di iniziare"
+          }
+        },
+        "la": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antequam incipias"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ier s de ufänks"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prieš pradedant"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pirms sākat"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пред да почнете"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qabel tibda"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voordat je begint"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Før du begynner"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zanim zaczniesz"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de começar"
+          }
+        },
+        "rm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant che cumenzar"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Înainte de a începe"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прежде чем начать"
+          }
+        },
+        "se": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovdal go álggát"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skôr než začnete"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preden začnete"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para se të filloni"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пре почетка"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Innan du börjar"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlamadan önce"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перш ніж почати"
+          }
+        }
+      }
+    },
     "appName": {
       "extractionState": "manual",
       "localizations": {

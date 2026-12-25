@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Search agents</string>
     <string name="weldagent_agents_title">Agents</string>
     <string name="weldagent_agents_untitled">Untitled agent</string>
+    <string name="weldagent_ai_consent_agree">Agree and continue</string>
+    <string name="weldagent_ai_consent_message">Your agents run on AI models. What you write, and the workspace data an agent needs to answer, is sent to the AI provider your workspace uses: Mistral AI in France, or Anthropic or OpenAI if a workspace admin has switched them on.</string>
+    <string name="weldagent_ai_consent_title">Before you start</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">AI agents for your workspace</string>
     <string name="weldagent_chat_ai_unavailable">AI isn\'t available on this server right now.</string>

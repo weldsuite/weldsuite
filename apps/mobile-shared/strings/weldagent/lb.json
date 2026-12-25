@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "KI-Agente fir Ären Aarbechtsraum"
   },
+  "aiConsent": {
+    "title": "Ier s de ufänks",
+    "message": "Deng Agente schaffe mat KI-Modeller. Wat s de schreifs, an d’Donnéeë vum Workspace, déi en Agent fir d’Äntwert brauch, ginn un den KI-Ubidder vun dengem Workspace geschéckt: Mistral AI a Frankräich, oder Anthropic oder OpenAI, wann en Admin se ageschalt huet.",
+    "agree": "Averstanen a weider"
+  },
   "tabs": {
     "home": "Startsäit",
     "agents": "Agenten",

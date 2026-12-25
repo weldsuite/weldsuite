@@ -49,6 +49,9 @@
     <string name="weldagent_agents_search_placeholder">Szukaj agentów</string>
     <string name="weldagent_agents_title">Agenci</string>
     <string name="weldagent_agents_untitled">Agent bez nazwy</string>
+    <string name="weldagent_ai_consent_agree">Zgadzam się, dalej</string>
+    <string name="weldagent_ai_consent_message">Twoi agenci korzystają z modeli AI. To, co piszesz, oraz dane z obszaru roboczego potrzebne agentowi do odpowiedzi są wysyłane do dostawcy AI używanego w Twoim obszarze roboczym: Mistral AI we Francji albo Anthropic lub OpenAI, jeśli włączył je administrator.</string>
+    <string name="weldagent_ai_consent_title">Zanim zaczniesz</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Agenci AI dla Twojej przestrzeni roboczej</string>
     <string name="weldagent_chat_ai_unavailable">AI jest teraz niedostępne na tym serwerze.</string>

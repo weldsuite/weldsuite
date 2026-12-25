@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "Agents AI per Voss spazi da lavur"
   },
+  "aiConsent": {
+    "title": "Avant che cumenzar",
+    "message": "Voss agents lavuran cun models d’IA. Quai che Vus scrivais, e las datas dal spazi da lavur ch’in agent dovra per respunder, vegnan tramess al purschider d’IA da Voss spazi da lavur: Mistral AI en Frantscha, u Anthropic u OpenAI sch’in administratur als ha activà.",
+    "agree": "Acceptar e cuntinuar"
+  },
   "tabs": {
     "home": "Entschatta",
     "agents": "Agents",

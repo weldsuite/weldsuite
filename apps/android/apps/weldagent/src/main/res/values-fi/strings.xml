@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Hae agentteja</string>
     <string name="weldagent_agents_title">Agentit</string>
     <string name="weldagent_agents_untitled">Nimetön agentti</string>
+    <string name="weldagent_ai_consent_agree">Hyväksy ja jatka</string>
+    <string name="weldagent_ai_consent_message">Agenttisi käyttävät tekoälymalleja. Se, mitä kirjoitat, ja työtilan tiedot, joita agentti tarvitsee vastaamiseen, lähetetään työtilasi käyttämälle tekoälypalvelulle: Mistral AI Ranskassa, tai Anthropic tai OpenAI, jos ylläpitäjä on ottanut ne käyttöön.</string>
+    <string name="weldagent_ai_consent_title">Ennen kuin aloitat</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Tekoälyagentit työtilallesi</string>
     <string name="weldagent_chat_ai_unavailable">Tekoäly ei ole juuri nyt käytettävissä tällä palvelimella.</string>

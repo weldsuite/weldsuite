@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Leita að fulltrúum</string>
     <string name="weldagent_agents_title">Gervigreindarfulltrúar</string>
     <string name="weldagent_agents_untitled">Fulltrúi án heitis</string>
+    <string name="weldagent_ai_consent_agree">Samþykkja og halda áfram</string>
+    <string name="weldagent_ai_consent_message">Agentarnir þínir nota gervigreindarlíkön. Það sem þú skrifar, og gögnin úr vinnusvæðinu sem agent þarf til að svara, eru send til gervigreindarveitunnar sem vinnusvæðið þitt notar: Mistral AI í Frakklandi, eða Anthropic eða OpenAI ef stjórnandi hefur kveikt á þeim.</string>
+    <string name="weldagent_ai_consent_title">Áður en þú byrjar</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">Gervigreindarfulltrúar fyrir vinnusvæðið þitt</string>
     <string name="weldagent_chat_ai_unavailable">Gervigreind er ekki í boði á þessum netþjóni núna.</string>

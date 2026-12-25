@@ -48,6 +48,9 @@
     <string name="weldagent_agents_search_placeholder">Ohcat ageanttaid</string>
     <string name="weldagent_agents_title">Ageanttat</string>
     <string name="weldagent_agents_untitled">Namakeahtes ageanta</string>
+    <string name="weldagent_ai_consent_agree">Dohkket ja joatkke</string>
+    <string name="weldagent_ai_consent_message">Du ageanttat geavahit KI-málliid. Dat maid čálát, ja bargosaji dieđut maid ageanta dárbbaša vástidit, sáddejuvvojit dan KI-fálaldahkii maid du bargosadji geavaha: Mistral AI Frankriikkas, dahje Anthropic dahje OpenAI jus hálddašeaddji lea daid bidjan ala.</string>
+    <string name="weldagent_ai_consent_title">Ovdal go álggát</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">AI-ageanttat du bargosaddjái</string>
     <string name="weldagent_chat_ai_unavailable">AI ii leat olámuttos dán bálvalusas dál.</string>

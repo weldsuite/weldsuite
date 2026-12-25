@@ -3,6 +3,11 @@
   "auth": {
     "subtitle": "AI agenti pro váš pracovní prostor"
   },
+  "aiConsent": {
+    "title": "Než začnete",
+    "message": "Vaši agenti používají modely AI. To, co napíšete, a data z pracovního prostoru, která agent potřebuje k odpovědi, se odesílají poskytovateli AI, kterého váš pracovní prostor používá: Mistral AI ve Francii, nebo Anthropic či OpenAI, pokud je zapnul správce.",
+    "agree": "Souhlasím a pokračovat"
+  },
   "tabs": {
     "home": "Domů",
     "agents": "Agenti",

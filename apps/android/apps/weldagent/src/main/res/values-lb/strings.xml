@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Agente sichen</string>
     <string name="weldagent_agents_title">Agenten</string>
     <string name="weldagent_agents_untitled">Agent ouni Titel</string>
+    <string name="weldagent_ai_consent_agree">Averstanen a weider</string>
+    <string name="weldagent_ai_consent_message">Deng Agente schaffe mat KI-Modeller. Wat s de schreifs, an d’Donnéeë vum Workspace, déi en Agent fir d’Äntwert brauch, ginn un den KI-Ubidder vun dengem Workspace geschéckt: Mistral AI a Frankräich, oder Anthropic oder OpenAI, wann en Admin se ageschalt huet.</string>
+    <string name="weldagent_ai_consent_title">Ier s de ufänks</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">KI-Agente fir Ären Aarbechtsraum</string>
     <string name="weldagent_chat_ai_unavailable">KI ass op dësem Server de Moment net verfügbar.</string>

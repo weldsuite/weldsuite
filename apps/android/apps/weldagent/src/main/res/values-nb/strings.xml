@@ -47,6 +47,9 @@
     <string name="weldagent_agents_search_placeholder">Søk etter agenter</string>
     <string name="weldagent_agents_title">Agenter</string>
     <string name="weldagent_agents_untitled">Agent uten navn</string>
+    <string name="weldagent_ai_consent_agree">Godta og fortsett</string>
+    <string name="weldagent_ai_consent_message">Agentene dine bruker KI-modeller. Det du skriver, og dataene fra arbeidsområdet som en agent trenger for å svare, sendes til KI-leverandøren arbeidsområdet ditt bruker: Mistral AI i Frankrike, eller Anthropic eller OpenAI hvis en administrator har slått dem på.</string>
+    <string name="weldagent_ai_consent_title">Før du begynner</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">KI-agenter for arbeidsområdet ditt</string>
     <string name="weldagent_chat_ai_unavailable">KI er ikke tilgjengelig på denne serveren akkurat nå.</string>

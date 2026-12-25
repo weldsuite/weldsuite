@@ -48,6 +48,9 @@
     <string name="weldagent_agents_search_placeholder">Pretraži agente</string>
     <string name="weldagent_agents_title">Agenti</string>
     <string name="weldagent_agents_untitled">Agent bez naziva</string>
+    <string name="weldagent_ai_consent_agree">Prihvati i nastavi</string>
+    <string name="weldagent_ai_consent_message">Vaši agenti koriste AI modele. Ono što napišete i podaci iz radnog prostora koji agentu trebaju za odgovor šalju se pružatelju AI usluga koji vaš radni prostor koristi: Mistral AI u Francuskoj, ili Anthropic ili OpenAI ako ih je administrator uključio.</string>
+    <string name="weldagent_ai_consent_title">Prije početka</string>
     <string name="weldagent_app_name">WeldAgent</string>
     <string name="weldagent_auth_subtitle">AI agenti za vaš radni prostor</string>
     <string name="weldagent_chat_ai_unavailable">AI trenutačno nije dostupan na ovom poslužitelju.</string>
