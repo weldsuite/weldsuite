@@ -51,10 +51,16 @@ labels:
 # signing its own, so metrics-server and Prometheus can verify it. The
 # kubelet-serving-cert-approver in flux/infrastructure/controllers approves
 # the requests; until Flux has deployed it, `kubectl logs` and `exec` fail.
+#
+# Images no container has used for a week are removed. By default the kubelet
+# waits until the disk is 85% full, and a cluster that deploys continuously
+# leaves another copy of every image behind with each release. A running node
+# needs it once (../README.md, "Unused images").
 apiVersion: v1alpha1
 kind: KubeletConfig
 config:
   serverTLSBootstrap: true
+  imageMaximumGCAge: 168h
 ---
 apiVersion: v1alpha1
 kind: KubeNetworkConfig

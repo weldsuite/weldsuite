@@ -186,6 +186,23 @@ Later changes to a machine config: `talosctl apply-config` (OpenTofu ignores
 Kubernetes upgrades: `talosctl upgrade` / `talosctl upgrade-k8s`, one node at
 a time.
 
+### Unused images
+
+A node removes container images that nothing on it has used for a week
+(`imageMaximumGCAge` in `talos/common.yaml.tftpl`), so old releases don't
+fill its disk; without it the kubelet waits until the disk is 85% full. The
+kubelet counts from its own start, so the first ones go a week after that. A
+node made before the setting needs it once, one node at a time; no reboot:
+
+```bash
+printf 'apiVersion: v1alpha1\nkind: KubeletConfig\nconfig:\n  imageMaximumGCAge: 168h\n' > images.yaml
+talosctl -n <private ip> patch machineconfig --mode=no-reboot --patch @images.yaml
+```
+
+A node with a small disk that gets a release several times a day (a mail
+node, say) can fill up within the week; the 85% still applies there, or give
+it a shorter time.
+
 ### Dedicated servers on a vSwitch
 
 Dedicated (Robot) servers can join the private network through a vSwitch, for
