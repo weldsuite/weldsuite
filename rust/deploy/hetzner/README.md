@@ -2394,6 +2394,9 @@ compares it with the originals (`OffsiteVerifyStale`).
    `OFFSITE_KEEP_DAYS` plus as many days as the snapshots go back.
 2. Settings: `OFFSITE_SOURCE_*` as above, `OFFSITE_BUCKET` (a folder on the
    box), `OFFSITE_SFTP_HOST` and `OFFSITE_SFTP_USER`; not `OFFSITE_S3_*`.
+   Leave `OFFSITE_RCLONE_FLAGS` unset, or keep `--checksum` out of it: an
+   encrypted copy has no checksums, so rclone would then compare sizes alone
+   and miss a changed file of the same size.
 3. Two Secrets in the namespace `offsite-copy`: `offsite-copy-s3` with only the
    two `source-*` keys, and `offsite-copy-sftp` with `ssh-key` (a private
    key without a passphrase, let into the box), `known_hosts` (the box's
