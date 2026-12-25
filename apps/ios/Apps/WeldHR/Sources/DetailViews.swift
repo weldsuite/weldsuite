@@ -64,9 +64,9 @@ private struct ShiftDetail: View {
                         Text(shift.map { Fmt.timeRange($0.startsAt, $0.endsAt) } ?? Fmt.timeRange(loose?.clockIn, loose?.clockOut))
                             .font(.inter(.title3))
                         Spacer()
-                        Text(shift.map { Fmt.hm(Double(ShiftMath.plannedMinutes($0))) } ?? Fmt.hm(workedMinutes)).foregroundStyle(.secondary)
+                        Text(shift.map { Fmt.hm(Double(ShiftMath.plannedMinutes($0))) } ?? Fmt.hm(workedMinutes)).foregroundStyle(.quiet)
                     }
-                    Text(place).font(.inter(.subheadline)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(place).font(.inter(.subheadline)).foregroundStyle(.quiet).lineLimit(1)
                     ToneBadge(status.text, tone: status.tone)
                         .padding(.top, Tokens.Spacing.xs)
                         .accessibilityIdentifier("shift-status")
@@ -307,7 +307,7 @@ struct OpenShiftView: View {
                 } label: {
                     if busy { ProgressView() } else { Text(HRStrings.openShiftsSubmit).frame(maxWidth: .infinity) }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .disabled(busy)
                 .accessibilityIdentifier("open-shift-sign-up")
             } header: {
@@ -336,10 +336,10 @@ struct OpenShiftView: View {
             }
         }
         if standing == .declined && !canSignUp {
-            Section { Text(HRStrings.openShiftsDeclinedHint).foregroundStyle(.secondary) }
+            Section { Text(HRStrings.openShiftsDeclinedHint).foregroundStyle(.quiet) }
         }
         if standing == .full {
-            Section { Text(HRStrings.openShiftsFullHint).foregroundStyle(.secondary) }
+            Section { Text(HRStrings.openShiftsFullHint).foregroundStyle(.quiet) }
         }
         Section(HRStrings.shiftDetails) {
             Facts(rows: [
@@ -526,9 +526,9 @@ struct ExpenseView: View {
                     open(declaration)
                 } label: {
                     HRRow(title: HRStrings.expensesViewReceipt, subtitle: declaration.receiptFileName) {
-                        Image(systemName: "paperclip").foregroundStyle(.secondary)
+                        Image(systemName: "paperclip").foregroundStyle(.quiet)
                     } value: {
-                        if opening { ProgressView() } else { Image(systemName: "chevron.right").foregroundStyle(.tertiary) }
+                        if opening { ProgressView() } else { Image(systemName: "chevron.right").foregroundStyle(.faint) }
                     }
                 }
                 .buttonStyle(.plain)
@@ -585,12 +585,12 @@ struct AnnouncementView: View {
                     Section {
                         VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
                             if item.pinned {
-                                Label(HRStrings.announcementsPinned, systemImage: "pin").font(.inter(.footnote, weight: .medium)).foregroundStyle(.secondary)
+                                Label(HRStrings.announcementsPinned, systemImage: "pin").font(.inter(.footnote, weight: .medium)).foregroundStyle(.quiet)
                             }
                             Text(item.title).font(.inter(.title2, weight: .semibold)).accessibilityIdentifier("announcement-title")
                             Text([item.createdByName.map { HRStrings.announcementsBy(name: $0) }, "\(Fmt.date(item.publishedAt)), \(Fmt.time(item.publishedAt))"].compactMap { $0 }.joined(separator: " · "))
                                 .font(.inter(.subheadline))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.quiet)
                             Text(item.body).font(.inter(.body)).textSelection(.enabled).padding(.top, Tokens.Spacing.s)
                         }
                         .padding(.vertical, Tokens.Spacing.s)

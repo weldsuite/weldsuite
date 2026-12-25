@@ -107,7 +107,7 @@ struct SearchView: View {
                             query = term
                         } label: {
                             HStack(spacing: Tokens.Spacing.m) {
-                                Image(systemName: "clock").foregroundStyle(.secondary)
+                                Image(systemName: "clock").foregroundStyle(.quiet)
                                 Text(term).lineLimit(1)
                                 Spacer(minLength: 0)
                             }
@@ -118,7 +118,7 @@ struct SearchView: View {
                         Button {
                             setRecent(recent.filter { $0 != term })
                         } label: {
-                            Image(systemName: "xmark").font(.inter(.caption)).foregroundStyle(.secondary)
+                            Image(systemName: "xmark").font(.inter(.caption)).foregroundStyle(.quiet)
                         }
                         .buttonStyle(.borderless)
                         .accessibilityLabel(ChatStrings.searchRemoveRecent(term: term))
@@ -145,7 +145,7 @@ struct SearchView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(member.displayName).lineLimit(1)
                     if let email = member.email, !email.isEmpty, member.name != nil {
-                        Text(email).font(.inter(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                        Text(email).font(.inter(.caption)).foregroundStyle(.quiet).lineLimit(1)
                     }
                 }
                 Spacer(minLength: 0)
@@ -164,16 +164,16 @@ struct SearchView: View {
                 HStack(spacing: 4) {
                     Image(systemName: hit.channelType == "dm" ? "bubble.left" : "number")
                         .font(.inter(.caption2))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                     Text(hit.channelName.flatMap { $0.isEmpty ? nil : $0 } ?? ChatStrings.searchUnknownChannel)
                         .font(.inter(.caption))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .lineLimit(1)
                     Spacer(minLength: Tokens.Spacing.s)
                     if let date = WeldDate.parse(hit.createdAt) {
                         Text(date.formatted(.dateTime.day().month(.abbreviated)))
                             .font(.inter(.caption))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.quiet)
                     }
                 }
                 Text(hit.authorName).font(.inter(.subheadline, weight: .semibold)).lineLimit(1)
@@ -186,7 +186,7 @@ struct SearchView: View {
                         Image(systemName: "paperclip").font(.inter(.caption2))
                         Text(file).font(.inter(.caption)).lineLimit(1)
                     }
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
                 }
             }
             .padding(.vertical, 2)

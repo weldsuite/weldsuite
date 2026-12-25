@@ -42,7 +42,6 @@ struct WeldPassApp: App {
             ) { person, workspace, workspaces in
                 ContentView(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces)
             }
-            .tint(Tokens.Palette.primary)
             .preferredColorScheme(appearance.colorScheme)
             .environment(toast)
             .overlay(alignment: .bottom) { ToastView(center: toast) }

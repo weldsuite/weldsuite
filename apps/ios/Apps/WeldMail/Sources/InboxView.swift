@@ -29,50 +29,62 @@ struct InboxView: View {
         let labelColors = Dictionary(store.labels.custom.map { ($0.name, $0.color) }, uniquingKeysWith: { first, _ in first })
         let outgoing = MailLogic.isOutgoingFolder(store.label)
 
-        List {
-            if store.inbox.loading && store.inbox.messages.isEmpty {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-                    .padding(48)
-                    .listRowSeparator(.hidden)
-            } else if store.accountsLoaded && store.sendableAccounts.isEmpty && store.inbox.messages.isEmpty {
-                MailEmptyView(title: MailStrings.emptyNoMailboxTitle, description: MailStrings.emptyNoMailboxDescription, systemImage: "envelope")
-                    .listRowSeparator(.hidden)
-            } else if sections.isEmpty {
-                let empty = emptyText(system)
-                MailEmptyView(title: empty.title, description: empty.description, systemImage: system?.systemImage ?? "tray")
-                    .listRowSeparator(.hidden)
-            } else {
-                ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
-                    // As on the platform, today's mail at the top of the list has no header.
-                    if index > 0 || section.group.kind != .today {
-                        GroupHeader(title: groupTitle(section.group), count: section.messages.count)
-                            .listRowInsets(EdgeInsets())
-                            // The line under it is the list's own, as between the emails.
-                            .listRowSeparator(.hidden, edges: .top)
-                            .listRowSeparatorTint(MailColors.rowLine)
-                            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-                            .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
-                    }
-                    ForEach(section.messages) { message in
-                        row(message, outgoing: outgoing, labelColors: labelColors)
-                            // No line above the first email, under the filters.
-                            .listRowSeparator(index == 0 && message.id == section.messages.first?.id ? .hidden : .automatic, edges: .top)
-                            .onAppear { if tail.contains(message.id) { store.loadMore() } }
+        ScrollViewReader { scroller in
+            List {
+                if store.inbox.loading && store.inbox.messages.isEmpty {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(48)
+                        .listRowSeparator(.hidden)
+                } else if store.accountsLoaded && store.sendableAccounts.isEmpty && store.inbox.messages.isEmpty {
+                    MailEmptyView(title: MailStrings.emptyNoMailboxTitle, description: MailStrings.emptyNoMailboxDescription, systemImage: "envelope")
+                        .listRowSeparator(.hidden)
+                } else if sections.isEmpty {
+                    let empty = emptyText(system)
+                    MailEmptyView(title: empty.title, description: empty.description, systemImage: system?.systemImage ?? "tray")
+                        .listRowSeparator(.hidden)
+                } else {
+                    ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
+                        // As on the platform, today's mail at the top of the list has no header.
+                        if index > 0 || section.group.kind != .today {
+                            GroupHeader(title: groupTitle(section.group), count: section.messages.count)
+                                .id(section.id)
+                                .listRowInsets(EdgeInsets())
+                                // The line under it is the list's own, as between the emails.
+                                .listRowSeparator(.hidden, edges: .top)
+                                .listRowSeparatorTint(MailColors.rowLine)
+                                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                                .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
+                        }
+                        ForEach(section.messages) { message in
+                            row(message, outgoing: outgoing, labelColors: labelColors)
+                                // No line above the first email, under the filters.
+                                .listRowSeparator(index == 0 && message.id == section.messages.first?.id ? .hidden : .automatic, edges: .top)
+                                .onAppear { if tail.contains(message.id) { store.loadMore() } }
+                        }
                     }
                 }
+                if store.inbox.loadingMore {
+                    ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden)
+                }
+                Color.clear.frame(height: 72).listRowSeparator(.hidden)
             }
-            if store.inbox.loadingMore {
-                ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden)
+            .listStyle(.plain)
+            .pageSurface()
+            // Rows as short as their content: at the default 44pt the 32pt date
+            // headers leave a white strip above and below their band.
+            .environment(\.defaultMinListRowHeight, 0)
+            .accessibilityIdentifier("inbox-list")
+            .refreshable { await store.refresh() }
+            .onChange(of: nav.newestRequests) { _, _ in
+                guard let first = sections.first else { return }
+                if first.group.kind == .today, let newest = first.messages.first {
+                    scroller.scrollTo(newest.id, anchor: .top)
+                } else {
+                    scroller.scrollTo(first.id, anchor: .top)
+                }
             }
-            Color.clear.frame(height: 72).listRowSeparator(.hidden)
         }
-        .listStyle(.plain)
-        // Rows as short as their content: at the default 44pt the 32pt date
-        // headers leave a white strip above and below their band.
-        .environment(\.defaultMinListRowHeight, 0)
-        .accessibilityIdentifier("inbox-list")
-        .refreshable { await store.refresh() }
         // The quick filters float over the list, as the header's glass buttons do.
         .topBar {
             VStack(spacing: 0) {
@@ -257,12 +269,14 @@ struct InboxView: View {
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) {
+                Haptics.action()
                 store.delete(message.id)
             } label: {
                 Label(MailStrings.swipeDelete, systemImage: "trash")
             }
             .tint(Tokens.Status.danger)
             Button {
+                Haptics.action()
                 store.archive(message.id)
             } label: {
                 Label(MailStrings.swipeArchive, systemImage: "archivebox")

@@ -3,7 +3,6 @@ package com.weldsuite.welddesk.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,8 +44,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import org.weldsuite.ui.DayNight
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.avatarColor
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 
 // WeldDesk's pieces of the web platform's look that `:ui` doesn't have (yet):

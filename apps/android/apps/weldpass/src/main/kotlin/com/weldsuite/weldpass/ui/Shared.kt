@@ -9,7 +9,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,6 +21,7 @@ import com.weldsuite.weldpass.R
 import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.api.weldpass.models.Vault
 import org.weldsuite.core.api.ApiException
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.tagged
 
 /** What went wrong with a WeldPass request, in words the person can act on. */

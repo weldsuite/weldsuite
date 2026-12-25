@@ -13,6 +13,7 @@ struct SettingsView: View {
     @State private var confirmSignOut = false
     @State private var switching = false
     @AppStorage(Appearance.storageKey) private var appearance = Appearance.system
+    @AppStorage(Haptics.storageKey) private var haptics = true
 
     var body: some View {
         List {
@@ -52,6 +53,8 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("appearance")
+                Toggle(CoreStrings.settingsHaptics, isOn: $haptics)
+                    .accessibilityIdentifier("haptics")
                 // The app's language is iOS's per-app setting, in the app's page in Settings.
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -69,7 +72,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading) {
                     Text(person.name ?? person.email ?? "")
                     if person.name != nil, let email = person.email {
-                        Text(email).font(.inter(.subheadline)).foregroundStyle(.secondary)
+                        Text(email).font(.inter(.subheadline)).foregroundStyle(.quiet)
                     }
                 }
                 Button(PassStrings.settingsSignOut, role: .destructive) { confirmSignOut = true }
@@ -97,14 +100,14 @@ struct SettingsView: View {
                 let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
                 Text(PassStrings.settingsVersion(version: version))
                     .font(.inter(.footnote))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
                     .frame(maxWidth: .infinity)
             }
             .listRowBackground(Color.clear)
         }
         .sheet(isPresented: $switching) {
             NavigationStack {
-                WorkspacePicker(workspaces: workspaces) { id in
+                WorkspacePicker(workspaces: workspaces, current: workspace.id) { id in
                     switching = false
                     env.chooseWorkspace(id)
                 }

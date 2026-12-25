@@ -37,7 +37,7 @@ struct ContentView: View {
             }
             .sheet(isPresented: $switching) {
                 NavigationStack {
-                    WorkspacePicker(workspaces: workspaces) { id in
+                    WorkspacePicker(workspaces: workspaces, current: workspace.id) { id in
                         switching = false
                         env.chooseWorkspace(id)
                     }
@@ -89,7 +89,7 @@ struct BooksTabs: View {
 
     var body: some View {
         @Bindable var nav = navigator
-        TabView(selection: Binding(get: { navigator.tab }, set: { navigator.select($0) })) {
+        TabView(selection: Binding(get: { navigator.tab }, set: { navigator.select($0) }).ticking()) {
             NavigationStack(path: $nav.homePath) {
                 DashboardView()
                     .panelScreen("home")

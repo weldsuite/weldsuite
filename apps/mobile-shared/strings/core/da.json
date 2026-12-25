@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Vælg et arbejdsområde",
+    "signedInAs": "Logget ind som {email}",
     "loading": "Indlæser dine arbejdsområder…",
     "noneTitle": "Ingen arbejdsområde endnu",
     "noneDescription": "Din konto er ikke i et WeldSuite-arbejdsområde. Opret et på nettet, eller bed om en invitation, og tjek derefter igen.",
@@ -70,6 +71,7 @@
     "system": "System",
     "light": "Lys",
     "dark": "Mørk",
+    "haptics": "Vibrate on tap",
     "language": "Sprog",
     "notifications": "Notifikationer",
     "notificationsOn": "Til",

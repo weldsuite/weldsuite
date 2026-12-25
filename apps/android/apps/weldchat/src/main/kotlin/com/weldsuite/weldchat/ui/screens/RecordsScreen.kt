@@ -2,8 +2,6 @@ package com.weldsuite.weldchat.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,17 +24,12 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.PersonRemove
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -75,6 +68,7 @@ import com.weldsuite.weldchat.ui.LocalNotify
 import com.weldsuite.weldchat.ui.SwipeAction
 import com.weldsuite.weldchat.ui.SwipeActions
 import com.weldsuite.weldchat.ui.recordIcon
+import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -83,9 +77,15 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import org.weldsuite.core.AppEnvironment
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.DropdownMenuItem
+import org.weldsuite.ui.FilterChip
+import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.combinedClickable
 import org.weldsuite.ui.tagged
-import java.time.Instant
 import org.weldsuite.core.R as CoreR
 
 /**

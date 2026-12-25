@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Tria un espai de treball",
+    "signedInAs": "Sessió iniciada com a {email}",
     "loading": "S'estan carregant els teus espais de treball…",
     "noneTitle": "Encara no tens cap espai de treball",
     "noneDescription": "El teu compte no és en cap espai de treball de WeldSuite. Crea'n un al web o demana que et convidin i torna a comprovar-ho.",
@@ -70,6 +71,7 @@
     "system": "Sistema",
     "light": "Clar",
     "dark": "Fosc",
+    "haptics": "Vibrate on tap",
     "language": "Idioma",
     "notifications": "Notificacions",
     "notificationsOn": "Activat",

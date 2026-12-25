@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Elige un espacio de trabajo",
+    "signedInAs": "Signed in as {email}",
     "loading": "Cargando tus espacios de trabajo…",
     "noneTitle": "Aún no hay ningún espacio de trabajo",
     "noneDescription": "Tu cuenta no pertenece a ningún espacio de trabajo de WeldSuite. Crea uno en la web o pide que te inviten y vuelve a comprobarlo.",
@@ -70,6 +71,7 @@
     "system": "Sistema",
     "light": "Claro",
     "dark": "Oscuro",
+    "haptics": "Vibrate on tap",
     "language": "Idioma",
     "notifications": "Notificaciones",
     "notificationsOn": "Activadas",

@@ -57,7 +57,7 @@ struct RecordTabs: View {
         .overlay(alignment: .bottom) {
             Rectangle().fill(Tokens.Palette.border).frame(height: 1)
         }
-        .sensoryFeedback(.selection, trigger: active)
+        .haptic(.selection, trigger: active)
     }
 
     private func row(shown: Int) -> some View {

@@ -276,6 +276,7 @@ struct DateField: View {
                 selection: Binding(get: { value.date() }, set: { value = Day(date: $0) }),
                 displayedComponents: .date
             )
+            .tint(Tokens.Palette.primary)
             .labelsHidden()
             .environment(\.locale, books.locale)
             .tagged(tag)
@@ -846,7 +847,7 @@ struct PaymentSheet: View {
                     Button(action: submit) {
                         Text(BooksStrings.paymentsTitle).frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .disabled(busy)
                     .tagged("payment-submit")
                 }

@@ -1,5 +1,6 @@
 package com.weldsuite.weldpass.ui
 
+import org.weldsuite.ui.ink
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -23,7 +23,6 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
@@ -70,9 +69,11 @@ import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.api.ApiException
 import org.weldsuite.ui.Button
 import org.weldsuite.ui.CenteredProgress
+import org.weldsuite.ui.DropdownMenuItem
 import org.weldsuite.ui.OutlinedButton
 import org.weldsuite.ui.StatusBadge
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.selectable
 import org.weldsuite.ui.tagged
 
 private val ITEM_TYPES = listOf(Item.Type.LOGIN, Item.Type.NOTE, Item.Type.CARD)
@@ -462,7 +463,7 @@ private fun TypePicker(selected: Item.Type, onSelect: (Item.Type) -> Unit) {
     Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
         ITEM_TYPES.forEach { type ->
             val chosen = type == selected
-            val primary = MaterialTheme.colorScheme.primary
+            val primary = MaterialTheme.colorScheme.ink
             val shape = MaterialTheme.shapes.small
             Column(
                 Modifier

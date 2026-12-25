@@ -3,7 +3,6 @@ package com.weldsuite.weldhr.ui
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,15 +28,9 @@ import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.PersonSearch
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.StarOutline
-import org.weldsuite.ui.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.ModalBottomSheet
-import org.weldsuite.ui.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import org.weldsuite.ui.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -68,9 +62,15 @@ import com.weldsuite.weldhr.Tone
 import com.weldsuite.weldhr.groupTasks
 import kotlinx.coroutines.delay
 import org.weldsuite.ui.Avatar
-import androidx.compose.ui.graphics.Color
+import org.weldsuite.ui.Button
+import org.weldsuite.ui.Card
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.ModalBottomSheet
+import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.OutlinedTextField
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.WorkspacePicker
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.commonSettingsItems
 import org.weldsuite.ui.tagged
 import org.weldsuite.core.R as CoreR
@@ -101,7 +101,7 @@ fun ProfileScreen() {
         }
     }
     if (switching) {
-        WorkspacePicker(hr.session.workspaces, onChoose = {
+        WorkspacePicker(hr.session.workspaces, current = hr.session.workspace.id, onChoose = {
             hr.env.chooseWorkspace(it)
             switching = false
         })

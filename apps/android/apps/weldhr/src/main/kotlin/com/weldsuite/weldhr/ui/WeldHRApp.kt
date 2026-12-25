@@ -1,6 +1,5 @@
 package com.weldsuite.weldhr.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,14 +23,9 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import org.weldsuite.ui.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import org.weldsuite.ui.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
-import org.weldsuite.ui.ModalBottomSheet
-import org.weldsuite.ui.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,13 +65,19 @@ import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.SessionState
 import org.weldsuite.push.NotificationPermissionRequest
 import org.weldsuite.push.WeldPush
-import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.AppearancePreference
+import org.weldsuite.ui.Button
+import org.weldsuite.ui.FloatingActionButton
+import org.weldsuite.ui.ModalBottomSheet
+import org.weldsuite.ui.NavigationBar
+import org.weldsuite.ui.NavigationBarItem
 import org.weldsuite.ui.RealtimeRefresh
+import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.ToastHost
 import org.weldsuite.ui.Toaster
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.TrackScreens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 
 /** What every WeldHR screen reaches for. */

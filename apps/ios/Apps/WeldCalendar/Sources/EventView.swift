@@ -273,7 +273,7 @@ struct GuestRow: View {
         HStack(spacing: 12) {
             ZStack(alignment: .bottomTrailing) {
                 Circle()
-                    .fill(Color(uiColor: .systemGray3))
+                    .fill(Color(dark: Tokens.Palette.input, light: .systemGray3))
                     .frame(width: 30, height: 30)
                     .overlay {
                         Text(initials)

@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Agħżel spazju tax-xogħol",
+    "signedInAs": "Dħalt bħala {email}",
     "loading": "Qed jitgħabbew l-ispazji tax-xogħol tiegħek…",
     "noneTitle": "Għad m'hemm l-ebda spazju tax-xogħol",
     "noneDescription": "Il-kont tiegħek mhuwiex fi spazju tax-xogħol ta' WeldSuite. Oħloq wieħed fuq il-web, jew itlob stedina, imbagħad iċċekkja mill-ġdid.",
@@ -70,6 +71,7 @@
     "system": "Sistema",
     "light": "Ċar",
     "dark": "Skur",
+    "haptics": "Vibrate on tap",
     "language": "Lingwa",
     "notifications": "Notifiki",
     "notificationsOn": "Mixgħul",

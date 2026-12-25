@@ -10,7 +10,6 @@ import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -42,6 +41,7 @@ import org.weldsuite.push.NotificationPermissionRequest
 import org.weldsuite.push.WeldPush
 import org.weldsuite.ui.AppearancePreference
 import org.weldsuite.ui.NavigationBar
+import org.weldsuite.ui.NavigationBarItem
 import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.ToastHost
 import org.weldsuite.ui.Toaster
@@ -92,7 +92,7 @@ fun WeldAgentApp(env: AppEnvironment, repository: AgentRepository, session: Sess
     }
 
     if (switching) {
-        WorkspacePicker(session.workspaces, onChoose = {
+        WorkspacePicker(session.workspaces, current = session.workspace.id, onChoose = {
             env.chooseWorkspace(it)
             switching = false
         })

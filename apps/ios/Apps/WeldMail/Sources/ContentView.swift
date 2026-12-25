@@ -23,6 +23,10 @@ struct ContentView: View {
 
     @State private var nav = MailNavigator()
     @State private var notifier = MailNotifier()
+    /// When the app was last put away, and when it was opened again.
+    @State private var leftAt: Date?
+    @State private var returnedAt: Date?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack(path: $nav.path) {
@@ -52,11 +56,47 @@ struct ContentView: View {
         }
         .onChange(of: PushCenter.shared.pendingTap) { _, _ in takePushTap() }
         .onChange(of: MailLinks.shared.pending) { _, _ in takeLink() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { leftAt = .now }
+            if phase == .active { cameBack() }
+        }
+        .onChange(of: store.inbox.messages.first?.id) { _, _ in
+            // New mail that came in while the app was away.
+            guard let at = returnedAt, -at.timeIntervalSinceNow < 10 else { return }
+            returnedAt = nil
+            nav.showNewest()
+        }
     }
 
-    /// A tapped notification: the mailbox it arrived in, then the email.
+    /// The app is opened again: the inbox starts at its newest email, not
+    /// where it was left. Away for less than a minute it keeps its place,
+    /// until new mail turns out to have come in.
+    private func cameBack() {
+        guard let left = leftAt else { return }
+        leftAt = nil
+        guard nav.path.isEmpty else { return }
+        if -left.timeIntervalSinceNow < 60 { returnedAt = .now } else { nav.showNewest() }
+    }
+
+    /// A tapped notification: the workspace and the mailbox it arrived in, then the email.
     private func takePushTap() {
         guard let tap = env.takePushTap(), let target = MailLogic.notificationTarget(tap.values) else { return }
+        Task {
+            if let account = target.accountID,
+               let other = await store.otherWorkspace(ofAccount: account, active: workspace.id),
+               workspaces.contains(where: { $0.id == other }) {
+                // The app starts over in that workspace, and takes the tap again there.
+                store.preselect(workspace: other, accountID: account)
+                env.chooseWorkspace(other)
+                PushCenter.shared.pendingTap = tap
+                return
+            }
+            open(target)
+        }
+    }
+
+    private func open(_ target: NotificationTarget) {
+        nav.showNewest()
         store.follow(accountID: target.accountID)
         store.expect(target.emailID)
         guard let id = target.emailID else { return }

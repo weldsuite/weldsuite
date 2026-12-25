@@ -157,6 +157,14 @@ final class MailStore {
 
     // MARK: Mailboxes
 
+    /// The other workspace a mailbox is in. Nil for one in `active`, and for
+    /// one this phone doesn't know yet.
+    func otherWorkspace(ofAccount id: String, active: String) async -> String? {
+        var account = accounts.first { $0.id == id }
+        if account == nil { account = await cache.accounts(active)?.first { $0.id == id } }
+        return account?.workspaceID == active ? nil : account?.workspaceID
+    }
+
     func loadAccounts() async {
         guard let ws = workspace else { return }
         do {

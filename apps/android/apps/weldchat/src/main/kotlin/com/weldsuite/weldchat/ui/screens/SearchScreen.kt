@@ -2,7 +2,6 @@ package com.weldsuite.weldchat.ui.screens
 
 import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,12 +29,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tag
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,14 +66,18 @@ import com.weldsuite.weldchat.ui.BackButton
 import com.weldsuite.weldchat.ui.ChatAvatar
 import com.weldsuite.weldchat.ui.ChatListDivider
 import com.weldsuite.weldchat.ui.ChatNavigator
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
-import org.weldsuite.core.WeldDate
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import org.weldsuite.core.WeldDate
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.TextButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
 
 /**
  * Search: messages across the workspace (and people), laid out as WeldMail's

@@ -35,6 +35,8 @@ final class MailNavigator {
     var composing: ComposeRequest?
     /// What a notification said about a message, by its id.
     var previews: [String: MessagePreview] = [:]
+    /// Goes up each time the inbox has to scroll back to its newest email.
+    private(set) var newestRequests = 0
 
     /// Pushes a screen on the stack.
     func open(_ route: MailRoute) {
@@ -45,6 +47,11 @@ final class MailNavigator {
     func replaceTop(with route: MailRoute) {
         if !path.isEmpty { path.removeLast() }
         path.append(route)
+    }
+
+    /// Puts the inbox back at its newest email.
+    func showNewest() {
+        newestRequests += 1
     }
 
     func compose(_ prefill: ComposePrefill) {

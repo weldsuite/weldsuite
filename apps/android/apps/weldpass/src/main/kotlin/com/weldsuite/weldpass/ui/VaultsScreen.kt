@@ -1,6 +1,5 @@
 package com.weldsuite.weldpass.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +36,7 @@ import org.weldsuite.api.weldpass.models.Vault
 import org.weldsuite.ui.CenteredProgress
 import org.weldsuite.ui.StatusBadge
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 
 /** The vaults the person can see: their personal vault first, then shared ones by name. */

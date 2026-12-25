@@ -80,7 +80,7 @@ private struct MyExpenses: View {
             ])
         }
         if !canClaim {
-            Section { Text(HRStrings.expensesTurnedOff).font(.inter(.subheadline)).foregroundStyle(.secondary) }
+            Section { Text(HRStrings.expensesTurnedOff).font(.inter(.subheadline)).foregroundStyle(.quiet) }
         }
         if rows.isEmpty {
             HREmpty(title: HRStrings.expensesNoExpenses, description: HRStrings.expensesNoExpensesDescription, symbol: "wallet.bifold") {
@@ -88,7 +88,7 @@ private struct MyExpenses: View {
                     Button { nav.present(.expense(start: nil)) } label: {
                         Label(HRStrings.expensesNewExpense, systemImage: "plus")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .accessibilityIdentifier("expenses-new")
                 }
             }

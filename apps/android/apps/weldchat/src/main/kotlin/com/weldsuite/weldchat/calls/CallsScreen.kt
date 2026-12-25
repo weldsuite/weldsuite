@@ -1,7 +1,6 @@
 package com.weldsuite.weldchat.calls
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +24,6 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.PhoneInTalk
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,22 +62,24 @@ import com.weldsuite.weldchat.R
 import com.weldsuite.weldchat.ui.AvatarShape
 import com.weldsuite.weldchat.ui.ChatAvatar
 import com.weldsuite.weldchat.ui.ChatHeader
-import com.weldsuite.weldchat.ui.ChatNavigator
-import com.weldsuite.weldchat.ui.ListFilterMenu
 import com.weldsuite.weldchat.ui.ChatListDivider
+import com.weldsuite.weldchat.ui.ChatNavigator
 import com.weldsuite.weldchat.ui.EmptyIcon
+import com.weldsuite.weldchat.ui.ListFilterMenu
 import com.weldsuite.weldchat.ui.ListGroupHeader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.weldsuite.core.AppEnvironment
-import org.weldsuite.core.R as CoreR
 import org.weldsuite.core.SessionState
 import org.weldsuite.ui.Button
+import org.weldsuite.ui.CircularProgressIndicator
 import org.weldsuite.ui.DayNight
 import org.weldsuite.ui.EmptyState
 import org.weldsuite.ui.Inter
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
+import org.weldsuite.core.R as CoreR
 
 /**
  * The Calls tab (`app/(tabs)/calls.tsx`): ongoing calls with Join, then the
@@ -505,7 +505,7 @@ private object RecentsStyle {
     val timeTrailing = 8.dp
     val callButton = 44.dp
     val callIcon = 16.5.dp
-    val secondary = DayNight(Color(0xFF808080), Color(0xFF98989F))
+    val secondary = DayNight(Color(0xFF808080), Tokens.Palette.mutedForeground.dark)
     val missed = DayNight(Color(0xFFFF383C), Color(0xFFFF4245))
     val blue = DayNight(Color(0xFF0088FF), Color(0xFF0091FF))
 }

@@ -1,6 +1,6 @@
 package com.weldsuite.weldhr.ui
 
-import androidx.compose.foundation.clickable
+import org.weldsuite.ui.ink
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,6 +42,7 @@ import com.weldsuite.weldhr.Tone
 import org.weldsuite.core.WeldDate
 import org.weldsuite.ui.Avatar
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 
 /**
@@ -148,7 +149,7 @@ fun DatePickOnly(value: String, onPick: (String) -> Unit, onDismiss: () -> Unit)
             val iso = java.time.Instant.ofEpochMilli(picked).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString()
             if (iso != value) onPick(iso)
         }
-        androidx.compose.material3.DatePicker(state = state)
+        org.weldsuite.ui.DatePicker(state = state)
     }
 }
 
@@ -181,7 +182,7 @@ private fun LazyListScope.openShiftsSection(all: List<OpenShift>, workspace: Str
                 if (expanded) stringResource(R.string.weldhr_open_shifts_show_less) else stringResource(R.string.weldhr_open_shifts_show_all, shifts.size),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.ink,
                 modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(Tokens.Spacing.l).tagged("open-shifts-toggle"),
             )
         }

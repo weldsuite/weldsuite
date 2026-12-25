@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Roghnaigh spás oibre",
+    "signedInAs": "Sínithe isteach mar {email}",
     "loading": "Do spásanna oibre á lódáil…",
     "noneTitle": "Gan spás oibre fós",
     "noneDescription": "Níl do chuntas i spás oibre WeldSuite. Cruthaigh ceann ar an ngréasán, nó iarr cuireadh, ansin seiceáil arís.",
@@ -70,6 +71,7 @@
     "system": "Córas",
     "light": "Geal",
     "dark": "Dorcha",
+    "haptics": "Vibrate on tap",
     "language": "Teanga",
     "notifications": "Fógraí",
     "notificationsOn": "Ar siúl",

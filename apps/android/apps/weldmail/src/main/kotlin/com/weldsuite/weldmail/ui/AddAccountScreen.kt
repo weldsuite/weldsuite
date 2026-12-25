@@ -1,7 +1,7 @@
 package com.weldsuite.weldmail.ui
 
+import org.weldsuite.ui.ink
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,17 +19,11 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Mail
-import org.weldsuite.ui.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -51,11 +45,18 @@ import com.weldsuite.weldmail.MailStore
 import com.weldsuite.weldmail.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.weldsuite.core.R as CoreR
 import org.weldsuite.core.api.ApiException
+import org.weldsuite.ui.Button
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.DropdownMenuItem
 import org.weldsuite.ui.EmptyState
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.OutlinedCard
+import org.weldsuite.ui.OutlinedTextField
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
+import org.weldsuite.core.R as CoreR
 
 private enum class AddStep { CHOOSE, FREE, CUSTOM }
 
@@ -171,7 +172,7 @@ fun AddAccountScreen(store: MailStore, freeAddresses: Boolean, customDomains: Bo
                             ListItem(
                                 headlineContent = { Text(stringResource(R.string.weldmail_add_account_free_address)) },
                                 supportingContent = { Text(stringResource(R.string.weldmail_add_account_free_address_hint)) },
-                                leadingContent = { Icon(Icons.Outlined.Mail, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                leadingContent = { Icon(Icons.Outlined.Mail, contentDescription = null, tint = MaterialTheme.colorScheme.ink) },
                                 trailingContent = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null) },
                             )
                         }
@@ -181,7 +182,7 @@ fun AddAccountScreen(store: MailStore, freeAddresses: Boolean, customDomains: Bo
                             ListItem(
                                 headlineContent = { Text(stringResource(R.string.weldmail_add_account_custom_domain)) },
                                 supportingContent = { Text(stringResource(R.string.weldmail_add_account_custom_domain_hint)) },
-                                leadingContent = { Icon(Icons.Outlined.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                leadingContent = { Icon(Icons.Outlined.Language, contentDescription = null, tint = MaterialTheme.colorScheme.ink) },
                                 trailingContent = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null) },
                             )
                         }

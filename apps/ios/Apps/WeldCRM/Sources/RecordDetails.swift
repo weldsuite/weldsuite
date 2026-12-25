@@ -636,7 +636,7 @@ struct RecordPropertiesView: View {
         } else {
             Text(value)
                 .font(.inter(size: 14))
-                .foregroundStyle(link ? Tokens.Palette.primary : Tokens.Palette.foreground)
+                .foregroundStyle(link ? Tokens.Palette.inkLink : Tokens.Palette.foreground)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

@@ -235,7 +235,7 @@ struct MoveSheet: View {
             } label: {
                 Text(DriveStrings.moveMoveHere).frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.prominent)
             .controlSize(.large)
             .disabled(!DriveLogic.canMove(item, to: target, folders: all))
             .padding(Tokens.Spacing.l)

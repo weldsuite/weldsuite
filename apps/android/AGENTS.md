@@ -15,6 +15,14 @@ Kotlin and Jetpack Compose. Read the root `AGENTS.md` first, and
   `res/values` by hand. `en` and `nl` both. Run `pnpm mobile:generate`.
 - **The core has no UI; `:ui` has no app logic.** An app module only holds
   its own screens and the calls to its own API.
+- **What can be tapped comes from `org.weldsuite.ui`**, not from Material or
+  Foundation: `Button`, `TextButton`, `IconButton`, `Switch`, `Tab`,
+  `Modifier.clickable` and the rest (`HapticComponents.kt`,
+  `PlatformComponents.kt`). They take the same arguments, vibrate under a tap
+  (the person can turn that off in Settings) and take the platform's colours.
+- **Colours come from the theme.** `colorScheme.primary` fills a button, a
+  switch or a chosen date; an icon or word is `colorScheme.ink`. In dark mode
+  the primary is blue, the ink is white.
 - **Every request goes through `ApiClient`**, which adds the token,
   `X-Weld-App` and `X-Weld-Workspace`. Never build a Retrofit instance in an
   app module.

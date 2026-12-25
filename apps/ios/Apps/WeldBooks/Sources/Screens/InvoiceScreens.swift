@@ -284,7 +284,7 @@ private struct InvoiceBodyView: View {
         Button(action: onAddCompany) {
             Text(BooksStrings.invoiceDetailAddCompanyDetails)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.soft)
         .tint(Tokens.Palette.foreground)
         .tagged(tag)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -354,7 +354,7 @@ private struct InvoiceBodyView: View {
                     } label: {
                         Label(BooksStrings.invoiceDetailFinalise, systemImage: "lock")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .disabled(mutations.busy)
                     .tagged("finalise-invoice")
                 }
@@ -362,7 +362,7 @@ private struct InvoiceBodyView: View {
                     Button(action: onPay) {
                         Label(BooksStrings.invoiceDetailRecordPayment, systemImage: "banknote")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .disabled(mutations.busy)
                     .tagged("record-payment")
                 }
@@ -374,7 +374,7 @@ private struct InvoiceBodyView: View {
                     } label: {
                         Label(BooksStrings.invoiceDetailSend, systemImage: "paperplane")
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.soft)
                     .tint(Tokens.Palette.foreground)
                     .disabled(mutations.busy)
                     .tagged("send-invoice")
@@ -382,7 +382,7 @@ private struct InvoiceBodyView: View {
                 Button(action: onOpenDocument) {
                     Label(BooksStrings.invoiceDetailViewDocument, systemImage: "doc.text")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.soft)
                 .tint(Tokens.Palette.foreground)
             }
             .font(.inter(.subheadline, weight: .medium))
@@ -696,7 +696,7 @@ struct InvoiceFormView: View {
                     Text(BooksStrings.invoiceNewCreateDraft)
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .controlSize(.large)
                 .disabled(saving)
                 .tagged("create-invoice")

@@ -3,7 +3,6 @@ package com.weldsuite.weldchat.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -69,12 +68,13 @@ import com.weldsuite.weldchat.DmConversation
 import com.weldsuite.weldchat.MentionText
 import com.weldsuite.weldchat.R
 import com.weldsuite.weldchat.TextRun
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.weldsuite.ui.DayNight
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.avatarColor
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
-import kotlin.math.roundToInt
 
 /** Shows a short message at the bottom of the screen (a copy, a failure). */
 val LocalNotify = staticCompositionLocalOf<(String) -> Unit> { {} }

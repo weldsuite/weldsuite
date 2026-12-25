@@ -154,10 +154,10 @@ struct HRDot {
 struct HRRow<Leading: View, Value: View>: View {
     let title: String
     var subtitle: String?
-    var subtitleColor: Color = .secondary
+    var subtitleColor: Color = .quiet
     var subtitleLines = 1
     var detail: String?
-    var detailColor: Color = .secondary
+    var detailColor: Color = .quiet
     var muted = false
     var strike = false
     var unread = false
@@ -175,17 +175,17 @@ struct HRRow<Leading: View, Value: View>: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     if let dot { ColorDot(color: dot.color) }
-                    if let symbol { Image(systemName: symbol).font(.system(size: 12)).foregroundStyle(.secondary) }
+                    if let symbol { Image(systemName: symbol).font(.system(size: 12)).foregroundStyle(.quiet) }
                     Text(title)
                         .font(.inter(size: 15, weight: unread ? .semibold : .medium))
-                        .foregroundStyle(muted ? .secondary : .primary)
+                        .foregroundStyle(muted ? Color.quiet : Color.primary)
                         .strikethrough(strike)
                         .lineLimit(2)
                 }
                 if let subtitle, !subtitle.isEmpty {
                     HStack(spacing: 6) {
                         if let subtitleDot { ColorDot(color: subtitleDot.color) }
-                        if let subtitleSymbol { Image(systemName: subtitleSymbol).font(.system(size: 11)).foregroundStyle(.secondary) }
+                        if let subtitleSymbol { Image(systemName: subtitleSymbol).font(.system(size: 11)).foregroundStyle(.quiet) }
                         Text(subtitle).font(.inter(.footnote)).foregroundStyle(subtitleColor).lineLimit(subtitleLines)
                     }
                 }
@@ -205,11 +205,11 @@ extension HRRow where Value == Text? {
     init(
         title: String,
         subtitle: String? = nil,
-        subtitleColor: Color = .secondary,
+        subtitleColor: Color = .quiet,
         subtitleLines: Int = 1,
         value: String? = nil,
         detail: String? = nil,
-        detailColor: Color = .secondary,
+        detailColor: Color = .quiet,
         muted: Bool = false,
         strike: Bool = false,
         unread: Bool = false,
@@ -244,11 +244,11 @@ extension HRRow where Leading == EmptyView, Value == Text? {
     init(
         title: String,
         subtitle: String? = nil,
-        subtitleColor: Color = .secondary,
+        subtitleColor: Color = .quiet,
         subtitleLines: Int = 1,
         value: String? = nil,
         detail: String? = nil,
-        detailColor: Color = .secondary,
+        detailColor: Color = .quiet,
         muted: Bool = false,
         strike: Bool = false,
         unread: Bool = false,
@@ -273,7 +273,7 @@ struct FactRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.s) {
-            Text(label).font(.inter(.subheadline)).foregroundStyle(.secondary).frame(width: 128, alignment: .leading)
+            Text(label).font(.inter(.subheadline)).foregroundStyle(.quiet).frame(width: 128, alignment: .leading)
             Text(value).font(.inter(.subheadline)).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -340,7 +340,7 @@ struct PeriodNav: View {
     private var labels: some View {
         VStack(spacing: 0) {
             Text(label).font(.inter(.headline)).foregroundStyle(.primary)
-            if let sublabel { Text(sublabel).font(.inter(.caption)).foregroundStyle(.secondary) }
+            if let sublabel { Text(sublabel).font(.inter(.caption)).foregroundStyle(.quiet) }
         }
     }
 }
@@ -419,7 +419,7 @@ struct HREmpty<Actions: View>: View {
                 Text(title).font(.inter(size: 15, weight: .semibold))
             }
         } description: {
-            if let description { Text(description).font(.inter(.subheadline)) }
+            if let description { Text(description).font(.inter(.subheadline)).foregroundStyle(Color.quiet) }
         } actions: {
             actions()
         }
@@ -463,9 +463,9 @@ struct SelfGate<Content: View>: View {
         case .loading:
             ProgressView().frame(maxWidth: .infinity).padding(.vertical, 40)
         case .noAccess:
-            ContentUnavailableView(HRStrings.notLinkedNoAccessTitle, systemImage: "person.slash", description: Text(HRStrings.notLinkedNoAccessDescription))
+            ContentUnavailableView(HRStrings.notLinkedNoAccessTitle, systemImage: "person.slash", description: Text(HRStrings.notLinkedNoAccessDescription).foregroundStyle(Color.quiet))
         case .notLinked:
-            ContentUnavailableView(HRStrings.notLinkedTitle, systemImage: "person.crop.circle.badge.questionmark", description: Text(HRStrings.notLinkedDescription))
+            ContentUnavailableView(HRStrings.notLinkedTitle, systemImage: "person.crop.circle.badge.questionmark", description: Text(HRStrings.notLinkedDescription).foregroundStyle(Color.quiet))
         case let .failed(error):
             LoadErrorView(error: error, retry: retry)
         case let .ready(profile, features):
@@ -485,18 +485,18 @@ struct SearchBox: View {
     var body: some View {
         HStack {
             HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(.quiet)
                 TextField(placeholder, text: $text)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .accessibilityIdentifier("\(tag)-search")
                 if !text.isEmpty {
-                    Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                    Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.quiet) }
                         .accessibilityLabel(HRStrings.commonClearSearch)
                 }
             }
             .padding(Tokens.Spacing.s)
-            .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: Tokens.Radius.small))
+            .background(Color(dark: Tokens.Palette.accent, light: .secondarySystemFill), in: RoundedRectangle(cornerRadius: Tokens.Radius.small))
             if let onFilter {
                 Button(action: onFilter) {
                     Image(systemName: filtered ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
@@ -522,7 +522,7 @@ struct NoMatches: View {
         ContentUnavailableView {
             Label(title, systemImage: "magnifyingglass")
         } description: {
-            Text(description)
+            Text(description).foregroundStyle(Color.quiet)
         } actions: {
             if filtered { Button(HRStrings.commonClearFilters, action: clearFilters) }
             Button(HRStrings.commonClearSearch, action: clearSearch)

@@ -2,8 +2,6 @@ package com.weldsuite.weldcrm.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,8 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,17 +46,21 @@ import com.weldsuite.weldcrm.PipelineStage
 import com.weldsuite.weldcrm.R
 import com.weldsuite.weldcrm.RecordKind
 import com.weldsuite.weldcrm.RecordRef
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
-import org.weldsuite.core.api.ApiException
-import org.weldsuite.ui.OutlinedButton
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import org.weldsuite.core.api.ApiException
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.FilterChip
+import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.combinedClickable
+import org.weldsuite.ui.tagged
 
 // Pieces of the deal screen (the Expo app's `components/deal-parts.tsx`): the
 // form model and its save payload, the data it loads, and the summary,

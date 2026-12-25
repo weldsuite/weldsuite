@@ -47,6 +47,7 @@
     <string name="core_settings_delete_account_unavailable">Twój serwer nie oferuje tego w aplikacji. Poproś jego administratora o usunięcie Twojego konta.</string>
     <string name="core_settings_delete_account_warning">Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone.</string>
     <string name="core_settings_delete_account_workspaces">These workspaces have no other members, so they are deleted with your account, with all their data:</string>
+    <string name="core_settings_haptics">Vibrate on tap</string>
     <string name="core_settings_language">Język</string>
     <string name="core_settings_light">Jasny</string>
     <string name="core_settings_lock">Blokada: %1$s</string>
@@ -79,4 +80,5 @@
     <string name="core_workspace_loading">Wczytywanie Twoich przestrzeni roboczych…</string>
     <string name="core_workspace_none_description">Twoje konto nie należy do żadnej przestrzeni roboczej WeldSuite. Utwórz ją w przeglądarce lub poproś o zaproszenie, a potem sprawdź ponownie.</string>
     <string name="core_workspace_none_title">Brak przestrzeni roboczej</string>
+    <string name="core_workspace_signed_in_as">Zalogowano jako %1$s</string>
 </resources>

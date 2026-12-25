@@ -282,10 +282,10 @@ private struct AddPeopleSection: View {
                     .accessibilityIdentifier("share-message")
             }
             HStack {
-                Button(CoreStrings.commonCancel) { clear() }.buttonStyle(.bordered)
+                Button(CoreStrings.commonCancel) { clear() }.buttonStyle(.soft)
                 Spacer()
                 Button(DriveStrings.actionsShare) { share(with: person) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .disabled(busy)
                     .accessibilityIdentifier("share-send")
             }
@@ -420,13 +420,13 @@ private struct PublicLinkSections: View {
                     .textContentType(.newPassword)
                     .accessibilityIdentifier("password-field")
                 HStack {
-                    Button(CoreStrings.commonCancel) { editingPassword = false }.buttonStyle(.bordered)
+                    Button(CoreStrings.commonCancel) { editingPassword = false }.buttonStyle(.soft)
                     Spacer()
                     Button(CoreStrings.commonSave) {
                         editingPassword = false
                         save(PublicLinkChange(password: String(password.prefix(DriveLogic.passwordMax))))
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .disabled(password.count < DriveLogic.passwordMin)
                     .accessibilityIdentifier("dialog-confirm")
                 }
@@ -456,14 +456,15 @@ private struct PublicLinkSections: View {
             if pickingDay {
                 DatePicker(DriveStrings.publicLinkExpires, selection: $day, in: Date()..., displayedComponents: .date)
                     .datePickerStyle(.graphical)
+                    .tint(Tokens.Palette.primary)
                 HStack {
-                    Button(CoreStrings.commonCancel) { pickingDay = false }.buttonStyle(.bordered)
+                    Button(CoreStrings.commonCancel) { pickingDay = false }.buttonStyle(.soft)
                     Spacer()
                     Button(CoreStrings.commonSave) {
                         pickingDay = false
                         save(PublicLinkChange(expiresAt: DriveLogic.endOfDay(day)))
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                 }
             } else {
                 Button {

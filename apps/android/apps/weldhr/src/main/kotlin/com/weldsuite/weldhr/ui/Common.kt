@@ -2,7 +2,6 @@ package com.weldsuite.weldhr.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,25 +27,17 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import org.weldsuite.ui.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
@@ -74,13 +65,22 @@ import com.weldsuite.weldhr.R
 import com.weldsuite.weldhr.Swatches
 import com.weldsuite.weldhr.Tone
 import com.weldsuite.weldhr.Tones
-import org.weldsuite.core.R as CoreR
-import org.weldsuite.ui.EmptyState
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import org.weldsuite.ui.Button
+import org.weldsuite.ui.DatePicker
+import org.weldsuite.ui.EmptyState
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.ModalBottomSheet
+import org.weldsuite.ui.OutlinedTextField
+import org.weldsuite.ui.Switch
+import org.weldsuite.ui.Tab
+import org.weldsuite.ui.TextButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
+import org.weldsuite.core.R as CoreR
 
 private fun argb(value: Long) = Color(value.toInt())
 

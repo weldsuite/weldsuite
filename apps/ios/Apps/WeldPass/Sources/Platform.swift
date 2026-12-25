@@ -125,7 +125,7 @@ struct EmptyMessage: View {
             }
             if let action {
                 Button(action.label, action: action.run)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .padding(.top, Tokens.Spacing.l)
                     .accessibilityIdentifier(action.id)
             }

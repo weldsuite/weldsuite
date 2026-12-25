@@ -4,12 +4,10 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
@@ -22,9 +20,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.weldsuite.weldpass.Appearance
 import com.weldsuite.weldpass.AppearancePreference
 import com.weldsuite.weldpass.R
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.util.Locale
+import org.weldsuite.ui.SegmentedButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
 
 /** Light, dark or the phone's setting. */
 @OptIn(ExperimentalMaterial3Api::class)

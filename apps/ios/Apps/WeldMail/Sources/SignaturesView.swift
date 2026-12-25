@@ -27,7 +27,7 @@ struct SignaturesView: View {
                         } label: {
                             Label(MailStrings.signaturesManageOnWeb, systemImage: "arrow.up.right.square")
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.soft)
                         .accessibilityIdentifier("signatures-manage")
                     }
                 }
@@ -49,6 +49,7 @@ struct SignaturesView: View {
                 }
             }
         }
+        .pageSurface()
         .listStyle(.plain)
         .accessibilityIdentifier("signatures-list")
         .refreshable { await load() }

@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
-import org.weldsuite.ui.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,8 +33,8 @@ import com.weldsuite.weldchat.ChatStore
 import com.weldsuite.weldchat.DeepLink
 import com.weldsuite.weldchat.DeepLinks
 import com.weldsuite.weldchat.PushRoute
-import com.weldsuite.weldchat.calls.CallManager
 import com.weldsuite.weldchat.calls.CallBandFrame
+import com.weldsuite.weldchat.calls.CallManager
 import com.weldsuite.weldchat.calls.CallOverlay
 import com.weldsuite.weldchat.calls.CallsScreen
 import com.weldsuite.weldchat.calls.FullScreenCallPermission
@@ -58,8 +56,10 @@ import org.weldsuite.core.SessionState
 import org.weldsuite.core.push.PushPayload
 import org.weldsuite.push.NotificationPermissionRequest
 import org.weldsuite.push.WeldPush
-import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.AppearancePreference
+import org.weldsuite.ui.NavigationBar
+import org.weldsuite.ui.NavigationBarItem
+import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.ToastHost
 import org.weldsuite.ui.Toaster
 import org.weldsuite.ui.TrackScreens

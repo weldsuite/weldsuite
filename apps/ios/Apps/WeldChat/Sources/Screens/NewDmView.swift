@@ -31,7 +31,7 @@ struct NewDmView: View {
                     ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden)
                 } else if people.isEmpty {
                     Text(search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? ChatStrings.dmsNoOtherMembers : ChatStrings.invitePeopleNoMatch)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .frame(maxWidth: .infinity)
                         .listRowSeparator(.hidden)
                 } else {

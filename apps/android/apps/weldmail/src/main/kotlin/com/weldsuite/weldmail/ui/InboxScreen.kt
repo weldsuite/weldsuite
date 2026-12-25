@@ -2,7 +2,6 @@ package com.weldsuite.weldmail.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -39,12 +38,10 @@ import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Unsubscribe
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
@@ -104,8 +101,11 @@ import kotlinx.coroutines.launch
 import org.weldsuite.core.SessionState
 import org.weldsuite.core.apiErrorMessage
 import org.weldsuite.ui.Avatar
+import org.weldsuite.ui.CircularProgressIndicator
 import org.weldsuite.ui.ExtendedFloatingActionButton
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 
 /** The inbox: a folder of one mailbox or of all of them, with the mailbox menu in a drawer. */

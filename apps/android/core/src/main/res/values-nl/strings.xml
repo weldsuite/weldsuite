@@ -47,6 +47,7 @@
     <string name="core_settings_delete_account_unavailable">Je server biedt dit niet in de app. Vraag de beheerder om je account te verwijderen.</string>
     <string name="core_settings_delete_account_warning">Je WeldSuite-account wordt definitief verwijderd: je aanmelding, je profiel en je toegang tot alle werkruimtes, in elke WeldSuite-app. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="core_settings_delete_account_workspaces">Deze werkruimtes hebben geen andere leden en worden daarom met je account verwijderd, met al hun gegevens:</string>
+    <string name="core_settings_haptics">Trillen bij tikken</string>
     <string name="core_settings_language">Taal</string>
     <string name="core_settings_light">Licht</string>
     <string name="core_settings_lock">Vergrendelen met %1$s</string>
@@ -79,4 +80,5 @@
     <string name="core_workspace_loading">Je werkruimtes laden…</string>
     <string name="core_workspace_none_description">Je account zit nog niet in een WeldSuite-werkruimte. Maak er een aan op het web of vraag om een uitnodiging, en kijk dan opnieuw.</string>
     <string name="core_workspace_none_title">Nog geen werkruimte</string>
+    <string name="core_workspace_signed_in_as">Ingelogd als %1$s</string>
 </resources>

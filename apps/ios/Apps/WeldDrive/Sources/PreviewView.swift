@@ -74,7 +74,7 @@ struct PreviewView: View {
     private func onTheWeb(_ file: DriveFile, _ path: String) -> some View {
         message(file, title: file.name, description: DriveItem.file(file).kindLabel) {
             Button(DriveStrings.previewOpenOnWeb) { drive.openWeb(path) }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .accessibilityIdentifier("open-on-web")
         }
     }
@@ -82,10 +82,10 @@ struct PreviewView: View {
     private func unshowable(_ file: DriveFile) -> some View {
         message(file, title: DriveStrings.previewUnavailable, description: DriveStrings.previewUnavailableDescription) {
             Button(DriveStrings.previewOpenWith) { drive.send(file) }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .accessibilityIdentifier("open-with")
             Button(DriveStrings.actionsDownload) { drive.download(file) }
-                .buttonStyle(.bordered)
+                .buttonStyle(.soft)
                 .accessibilityIdentifier("preview-download")
         }
     }

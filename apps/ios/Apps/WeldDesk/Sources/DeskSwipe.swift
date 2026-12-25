@@ -141,7 +141,7 @@ private struct SwipeRow<Content: View>: View {
             .onChange(of: rows?.openID) { _, open in
                 if open != id, dragStart == nil, !committing, offset != 0 { settle(0) }
             }
-            .sensoryFeedback(trigger: full) { _, now in now ? .impact(weight: .medium) : nil }
+            .haptic(trigger: full) { _, now in now ? .impact(weight: .medium) : nil }
             .accessibilityActions {
                 ForEach(leading + trailing) { action in
                     Button(action.title, action: action.perform)
@@ -267,7 +267,7 @@ private struct SwipeLayer: ViewModifier, Animatable {
             .background {
                 // The row's rounded shape while it is aside, as iOS 26 draws it.
                 RoundedRectangle(cornerRadius: SwipeMetrics.radius, style: .continuous)
-                    .fill(Color(uiColor: .systemGray5))
+                    .fill(Color(dark: Tokens.Palette.accent, light: .systemGray5))
                     .opacity(min(abs(offset) / 30, 1))
             }
             // The buttons ride just outside the row's edges.

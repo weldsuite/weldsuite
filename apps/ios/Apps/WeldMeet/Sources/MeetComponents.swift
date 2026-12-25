@@ -255,7 +255,7 @@ struct Chip: View {
                 .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.medium))
         }
         .buttonStyle(.plain)
-        .sensoryFeedback(.selection, trigger: selected)
+        .haptic(.selection, trigger: selected)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier(identifier)
     }

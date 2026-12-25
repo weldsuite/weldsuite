@@ -110,7 +110,7 @@ struct MessageRow: View {
         .contentShape(Rectangle())
         .onLongPressGesture(minimumDuration: 0.45) {
             guard interactive, !message.pending else { return }
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.action()
             actions.openActions(message)
         }
         .simultaneousGesture(
@@ -119,12 +119,12 @@ struct MessageRow: View {
                     guard interactive, !message.pending, value.translation.width > 0,
                           abs(value.translation.width) > abs(value.translation.height) else { return }
                     let next = min(90, value.translation.width)
-                    if dragX < 60, next >= 60 { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+                    if dragX < 60, next >= 60 { Haptics.tap() }
                     dragX = next
                 }
                 .onEnded { _ in
                     if dragX >= 60 {
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        Haptics.action()
                         actions.reply(message)
                     }
                     withAnimation(.spring(response: 0.3)) { dragX = 0 }
@@ -396,7 +396,7 @@ private struct ThreadSummary: View {
                     .offset(y: -4)
                 Text(ChatStrings.channelReplyCount(message.threadReplyCount))
                     .font(.inter(size: 13, weight: .medium))
-                    .foregroundStyle(Tokens.Palette.primary)
+                    .foregroundStyle(Tokens.Palette.inkLink)
                 if let date = WeldDate.parse(message.threadLastReplyAt) {
                     Text("· \(ChatDates.lastReply(date))").font(.inter(.caption)).foregroundStyle(Tokens.Palette.mutedForeground)
                 }
@@ -559,7 +559,7 @@ struct ReactionsBar: View {
             ForEach(reactions, id: \.emoji) { reaction in
                 let mine = reaction.users.contains(selfID)
                 Button {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.tap()
                     onToggle(reaction.emoji)
                 } label: {
                     HStack(spacing: 4) {
@@ -691,7 +691,7 @@ struct CallNoticeRow: View {
             if ongoing, joinable {
                 Button(ChatStrings.channelJoinCallLink, action: onJoin)
                     .font(.inter(.subheadline, weight: .medium))
-                    .foregroundStyle(Tokens.Palette.primary)
+                    .foregroundStyle(Tokens.Palette.inkLink)
                     .buttonStyle(.plain)
                     .padding(.leading, CallNoticeStyle.namePadding)
                     .accessibilityIdentifier("call-notice-join")

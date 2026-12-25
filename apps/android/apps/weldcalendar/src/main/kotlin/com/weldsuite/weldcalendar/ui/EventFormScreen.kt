@@ -2,7 +2,6 @@ package com.weldsuite.weldcalendar.ui
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -27,22 +26,15 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
@@ -84,23 +76,31 @@ import com.weldsuite.weldcalendar.R
 import com.weldsuite.weldcalendar.RepeatPreset
 import com.weldsuite.weldcalendar.guestProblem
 import com.weldsuite.weldcalendar.problemsOf
-import kotlinx.coroutines.launch
-import org.weldsuite.core.LoadState
-import org.weldsuite.core.apiErrorMessage
-import org.weldsuite.core.R as CoreR
-import org.weldsuite.ui.Button
-import org.weldsuite.ui.CenteredProgress
-import org.weldsuite.ui.LoadErrorState
-import org.weldsuite.ui.MessageScreen
-import org.weldsuite.ui.OutlinedButton
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlinx.coroutines.launch
+import org.weldsuite.core.LoadState
+import org.weldsuite.core.apiErrorMessage
+import org.weldsuite.ui.Button
+import org.weldsuite.ui.CenteredProgress
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.DatePicker
+import org.weldsuite.ui.DropdownMenuItem
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.LoadErrorState
+import org.weldsuite.ui.MessageScreen
+import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.OutlinedTextField
+import org.weldsuite.ui.Switch
+import org.weldsuite.ui.TextButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
+import org.weldsuite.core.R as CoreR
 
 private enum class PickerKind { START_DATE, START_TIME, END_DATE, END_TIME }
 

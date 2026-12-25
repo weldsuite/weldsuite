@@ -1,7 +1,6 @@
 package com.weldsuite.weldmeet.ui
 
 import android.net.Uri
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,9 +17,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,12 +56,15 @@ import org.weldsuite.push.NotificationPermissionRequest
 import org.weldsuite.push.WeldPush
 import org.weldsuite.ui.AppearancePreference
 import org.weldsuite.ui.NavigationBar
+import org.weldsuite.ui.NavigationBarItem
+import org.weldsuite.ui.Surface
 import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.ToastHost
 import org.weldsuite.ui.Toaster
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.WorkspacePicker
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 
 private enum class Tab(val route: String, val label: Int, val icon: ImageVector, val tag: String) {
@@ -96,7 +96,7 @@ fun WeldMeetApp(
     var switching by remember { mutableStateOf(false) }
 
     if (switching) {
-        WorkspacePicker(session.workspaces, onChoose = { id ->
+        WorkspacePicker(session.workspaces, current = session.workspace.id, onChoose = { id ->
             // A meeting belongs to its workspace: out of it first.
             if (id != session.workspace.id) room.leave()
             env.chooseWorkspace(id)

@@ -1,6 +1,5 @@
 package com.weldsuite.welddrive.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,23 +12,17 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,20 +53,27 @@ import com.weldsuite.welddrive.PublicLinkState
 import com.weldsuite.welddrive.R
 import com.weldsuite.welddrive.ShareEntry
 import com.weldsuite.welddrive.SharingInfo
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlinx.coroutines.CancellationException
 import org.weldsuite.core.WeldDate
 import org.weldsuite.ui.Avatar
 import org.weldsuite.ui.Button
 import org.weldsuite.ui.CenteredProgress
+import org.weldsuite.ui.DatePicker
+import org.weldsuite.ui.DropdownMenuItem
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.OutlinedTextField
 import org.weldsuite.ui.SettingsHeader
+import org.weldsuite.ui.Switch
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
+import org.weldsuite.ui.toggleable
 
 /** What the screen shows; [sharing] is null for a file another module keeps. */
 private data class ShareState(val item: DriveItem, val sharing: SharingInfo?, val link: PublicLinkState?)
