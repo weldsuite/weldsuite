@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scheme: ${{ fromJSON((inputs.app || 'all') == 'all' && '["WeldFlow","WeldMeet"]' || format('["{0}"]', inputs.app)) }}
+        scheme: ${{ fromJSON((inputs.app || 'all') == 'all' && '["WeldCRM"]' || format('["{0}"]', inputs.app)) }}
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
