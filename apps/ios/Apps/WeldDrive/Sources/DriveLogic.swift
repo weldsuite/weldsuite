@@ -171,10 +171,10 @@ enum DriveLogic {
         return codeExtensions.contains(fileExtension(name)) ? .code : .other
     }
 
-    /// A small enough image to show in a list.
+    /// A small enough image to show in a list; one in the trash has no picture to load.
     static func hasThumbnail(_ file: DriveFile) -> Bool {
         let isImage = file.mimeType?.hasPrefix("image/") ?? (file.kind == .image)
-        guard file.source == "drive", isImage, file.mimeType != "image/svg+xml", let size = file.size else { return false }
+        guard file.deletedAt == nil, file.source == "drive", isImage, file.mimeType != "image/svg+xml", let size = file.size else { return false }
         return size > 0 && size <= maxThumbnailBytes
     }
 

@@ -203,9 +203,9 @@ object DriveLogic {
         return mime.startsWith("text/") || textTypes.containsMatchIn(mime) || extension(file.name) in textExtensions
     }
 
-    /** A small enough image to show in a list. */
+    /** A small enough image to show in a list; one in the trash has no picture to load. */
     fun hasThumbnail(file: DriveFile): Boolean =
-        file.source == "drive" && isImage(file) && file.mimeType != "image/svg+xml" && (file.size ?: 0) in 1..MAX_THUMBNAIL_BYTES
+        file.deletedAt == null && file.source == "drive" && isImage(file) && file.mimeType != "image/svg+xml" && (file.size ?: 0) in 1..MAX_THUMBNAIL_BYTES
 
     /** "2.4 MB", in the phone's number format. */
     fun formatSize(bytes: Long, locale: Locale = Locale.getDefault()): String {

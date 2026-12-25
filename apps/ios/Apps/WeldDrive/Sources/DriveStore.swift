@@ -457,7 +457,10 @@ final class DriveStore {
                 (file, response) = try await URLSession.shared.download(for: authorized(request, token: fresh))
             }
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            guard status == 200 else { throw APIError(status: status, code: nil) }
+            guard status == 200 else {
+                try? FileManager.default.removeItem(at: file)
+                throw APIError(status: status, code: nil)
+            }
             return file
         }
     }

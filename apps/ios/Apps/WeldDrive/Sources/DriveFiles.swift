@@ -43,24 +43,23 @@ final class FileCache {
         loading[target.path] = task
         defer { loading[target.path] = nil }
         let url = try await task.value
-        trim()
+        trim(keeping: url)
         return url
     }
 
-    /// A folder per version of the file, so a changed file is downloaded
-    /// again, under its own name. A name without an extension gets one, which
-    /// is what the preview goes by.
+    /// A folder per file, for its own name: an upload's bytes never change,
+    /// only what is said about it. A name without an extension gets one,
+    /// which is what the preview goes by.
     private func location(_ file: DriveFile) -> URL {
-        let version = Int((file.changedAt ?? .distantPast).timeIntervalSince1970)
         var name = DriveLogic.diskName(file.name)
         if DriveLogic.fileExtension(name).isEmpty, let mime = file.mimeType, let suffix = UTType(mimeType: mime)?.preferredFilenameExtension {
             name += ".\(suffix)"
         }
-        return root.appendingPathComponent("\(DriveLogic.encode(file.id))-\(version)", isDirectory: true).appendingPathComponent(name)
+        return root.appendingPathComponent(DriveLogic.encode(file.id), isDirectory: true).appendingPathComponent(name)
     }
 
-    /// Keeps the newest files up to `maxBytes`.
-    private func trim() {
+    /// Keeps the newest files up to `maxBytes`, and `kept` whatever its size: it is about to be opened.
+    private func trim(keeping kept: URL) {
         let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey]
         guard let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: Array(keys)) else { return }
         let files = walker.compactMap { $0 as? URL }.compactMap { url -> (url: URL, size: Int, date: Date)? in
@@ -70,7 +69,9 @@ final class FileCache {
         var total = 0
         for file in files.sorted(by: { $0.date > $1.date }) {
             total += file.size
-            if total > Self.maxBytes { try? FileManager.default.removeItem(at: file.url.deletingLastPathComponent()) }
+            // By name: the walker may spell the path another way (/private/var).
+            let isKept = Array(file.url.pathComponents.suffix(2)) == Array(kept.pathComponents.suffix(2))
+            if total > Self.maxBytes, !isKept { try? FileManager.default.removeItem(at: file.url) }
         }
     }
 
