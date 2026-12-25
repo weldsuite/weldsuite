@@ -1985,6 +1985,12 @@ export const crm = {
       lookupVatUnavailable: 'VIES is niet bereikbaar, dus het nummer is niet gecontroleerd',
       lookupFilled: 'Ingevuld vanuit {source}',
       lookupFailed: 'De gegevens konden niet worden opgehaald. Vul ze zelf in.',
+      refreshFromKvk: 'Vernieuwen vanuit KvK',
+      refreshDescription: 'Vink aan wat je wilt overnemen uit het Handelsregister.',
+      refreshUpToDate: 'Dit bedrijf komt al overeen met KvK',
+      refreshUpdated: 'Bijgewerkt vanuit KvK',
+      refreshApply: 'Bedrijf bijwerken',
+      refreshEmpty: 'Leeg',
     },
 
     bulkActions: {
