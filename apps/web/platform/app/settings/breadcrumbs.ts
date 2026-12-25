@@ -25,6 +25,7 @@ const BREADCRUMB_LABEL_OVERRIDES: Record<string, string> = {
   welddocs: 'WeldDocs',
   weldboard: 'WeldBoard',
   weldslides: 'WeldSlides',
+  weldphotos: 'WeldPhotos',
   weldsign: 'WeldSign',
   weldpanel: 'WeldPanel',
   weldmerge: 'WeldMerge',

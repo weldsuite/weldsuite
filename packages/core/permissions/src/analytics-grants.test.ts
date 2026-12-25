@@ -14,7 +14,7 @@ function analyticsApps(role: string): string[] {
 describe('app analytics grants (ADR EVT-023)', () => {
   it('registers analytics in exactly the apps with an overview', () => {
     expect([...getAppsForObject('analytics')].sort()).toEqual([...ANALYTICS_APPS].sort());
-    for (const app of ['welddrive', 'weldhost', 'weldpass', 'weldsheets', 'welddocs', 'weldboard', 'weldslides', 'weldpanel']) {
+    for (const app of ['welddrive', 'weldhost', 'weldpass', 'weldsheets', 'welddocs', 'weldboard', 'weldslides', 'weldphotos', 'weldpanel']) {
       expect(getAppsForObject('analytics')).not.toContain(app);
     }
   });

@@ -119,6 +119,9 @@ pub enum Skip {
     /// state no change ever follows; why. Map it once something does: a run
     /// snapshots a type it hasn't done before.
     Unpublished(&'static str),
+    /// The records are a person's own, and their events say no more than the
+    /// id: a snapshot would show the rest to everyone who reads analytics.
+    Private(&'static str),
 }
 
 impl Skip {
@@ -133,6 +136,7 @@ impl Skip {
             Self::NoRecords(what) => format!("no records of its own: {what}"),
             Self::OtherId(what) => format!("its events name records by another id: {what}"),
             Self::Unpublished(why) => format!("nothing publishes it today: {why}"),
+            Self::Private(what) => format!("private to a person: {what}"),
         }
     }
 }

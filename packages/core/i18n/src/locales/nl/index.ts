@@ -91,6 +91,7 @@ import { flowAgileSprints } from './flow-agile-sprints';
 import { flowPortfolio } from './flow-portfolio';
 import { projectPortal } from './project-portal';
 import { formsPortal } from './forms-portal';
+import { weldphotos } from './weldphotos';
 import { weldslides } from './weldslides';
 import { weldslidesPresent } from './weldslides-present';
 import { weldslidesFiles } from './weldslides-files';
@@ -198,6 +199,7 @@ export const nl = {
   flowPortfolio,
   projectPortal,
   formsPortal,
+  weldphotos,
   weldslides,
   weldslidesPresent,
   weldslidesFiles,

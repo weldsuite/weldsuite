@@ -614,6 +614,18 @@ export interface BoardVersionEventData {
   createdById: string | null;
 }
 
+/** No name or place: photos are private to their owner. */
+export interface PhotoEventData {
+  /** The drive file (files.id) of the original. */
+  id: string;
+  kind: 'photo' | 'video';
+}
+
+/** No name: an album may be private. */
+export interface PhotoAlbumEventData {
+  id: string;
+}
+
 /** What a connected table lists; never the records themselves. */
 export interface SheetDataSourceEventData {
   id: string;
@@ -1078,6 +1090,9 @@ export interface EntityEventData {
   presentation_poll_response: PresentationPollResponseEventData;
   brand_kit: BrandKitEventData;
 
+  // WeldPhotos
+  photo: PhotoEventData;
+  photo_album: PhotoAlbumEventData;
   // WeldBoard
   board: BoardEventData;
   board_version: BoardVersionEventData;

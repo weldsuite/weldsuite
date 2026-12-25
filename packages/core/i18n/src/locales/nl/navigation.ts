@@ -240,6 +240,12 @@ export const navigation = {
         security: 'Beveiliging',
         settings: 'Instellingen',
       },
+      weldphotos: {
+        photos: "Foto's",
+        albums: 'Albums',
+        favorites: 'Favorieten',
+        trash: 'Prullenbak',
+      },
       weldslides: {
         presentations: 'Presentaties',
       },

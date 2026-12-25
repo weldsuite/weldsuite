@@ -316,6 +316,13 @@
       ]
     },
     {
+      "code": "weldphotos",
+      "label": "WeldPhotos",
+      "objects": [
+        "photos"
+      ]
+    },
+    {
       "code": "weldsign",
       "label": "WeldSign",
       "objects": [
@@ -1723,6 +1730,31 @@
           "description": "See every presentation in the workspace, change who it is shared with and manage its publications.",
           "key": "presentations:manage",
           "label": "Administer presentations"
+        }
+      ]
+    },
+    {
+      "key": "photos",
+      "label": "Photos (WeldPhotos)",
+      "permissions": [
+        {
+          "description": "Their own photos and videos, and the albums shared with them.",
+          "key": "photos:read",
+          "label": "View photos"
+        },
+        {
+          "key": "photos:create",
+          "label": "Add photos"
+        },
+        {
+          "description": "Change their own photos, and make and share albums.",
+          "key": "photos:update",
+          "label": "Edit photos and albums"
+        },
+        {
+          "description": "Only their own.",
+          "key": "photos:delete",
+          "label": "Delete photos"
         }
       ]
     },
@@ -3891,6 +3923,10 @@
         "presentations:delete",
         "presentations:share",
         "presentations:manage",
+        "photos:read",
+        "photos:create",
+        "photos:update",
+        "photos:delete",
         "sign_envelopes:read",
         "sign_envelopes:create",
         "sign_envelopes:update",
@@ -4219,6 +4255,10 @@
         "presentations:comment",
         "presentations:delete",
         "presentations:share",
+        "photos:read",
+        "photos:create",
+        "photos:update",
+        "photos:delete",
         "sign_envelopes:read",
         "sign_envelopes:create",
         "sign_envelopes:update",
@@ -4402,6 +4442,7 @@
         "docs:read",
         "boards:read",
         "presentations:read",
+        "photos:read",
         "sign_envelopes:read",
         "sign_templates:read",
         "forms:read",

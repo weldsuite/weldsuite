@@ -1542,6 +1542,7 @@
     "Only the owner can send this scheduled report",
     "Only the owner can snooze this alert",
     "Only the owner can test this alert",
+    "Only the owner of this album can change it",
     "Only the report owner or a workspace admin can change this report",
     "Only the workspace owner can change the workspace slug.",
     "Only the workspace owner can delete the workspace.",
@@ -1638,6 +1639,7 @@
     "Self-managed GitLab links with a personal access token",
     "Send \"blockId\" and \"file\".",
     "Send a JSON object",
+    "Send a WebP or JPEG picture of at most 3 MB",
     "Send a destination",
     "Send a file, or the id of a WeldDrive file",
     "Send a workspaceId, or decision \"deny\".",
@@ -1828,6 +1830,7 @@
     "The orders could not be read",
     "The owner already has access to this file",
     "The owner already has access to this folder",
+    "The owner of this album doesn't let others add photos",
     "The path is not valid percent-encoding",
     "The payment could not be read",
     "The payment could not be started",
@@ -2243,6 +2246,7 @@
     "featureOverrides: expected an object",
     "fetch failed",
     "fileKey is not a file of this workspace",
+    "fileKey is not a photo that was uploaded",
     "filter must be a valid JSON string",
     "format must be json or dotenv",
     "grantedScopes must cover all scopes requested by the app",
@@ -2563,6 +2567,7 @@
     "Ad connection",
     "Address",
     "Agent",
+    "Album",
     "Alert",
     "Annotation",
     "App",
@@ -2702,6 +2707,8 @@
     "PersonCompany",
     "Phone number",
     "Phone system",
+    "Photo",
+    "Picture",
     "Pipeline",
     "Pipeline stage",
     "Plan",
@@ -2812,5 +2819,5 @@
     "Workspace selection",
     "vault"
   ],
-  "dynamic": 305
+  "dynamic": 306
 }

@@ -350,6 +350,8 @@
   "presentation_show",
   "presentation_poll_response",
   "presentation_settings",
+  "photo",
+  "photo_album",
   "bound_campaign",
   "bound_subscription",
   "bound_topic",

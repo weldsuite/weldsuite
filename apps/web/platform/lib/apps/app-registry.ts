@@ -32,6 +32,7 @@ import {
   GitPullRequest,
   ClipboardList,
   Newspaper,
+  Images,
   type LucideIcon,
 } from 'lucide-react';
 import { getPermissionApp, normalizeAppCode } from '@weldsuite/permissions';
@@ -243,6 +244,17 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
     logo: {
       iconLight: '/assets/images/weldslides/logo-light.svg?v=2',
       iconDark: '/assets/images/weldslides/logo-dark.svg?v=2',
+    },
+    sidebarIconClass: 'h-6 w-6 object-contain',
+  },
+  // WeldPhotos. Icon-only logo like WeldSlides: a filled rounded square with a
+  // sun and hills cut out.
+  weldphotos: {
+    lucideIcon: Images,
+    icon: '/assets/images/weldphotos/icon.svg',
+    logo: {
+      iconLight: '/assets/images/weldphotos/logo-light.svg',
+      iconDark: '/assets/images/weldphotos/logo-dark.svg',
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
   },

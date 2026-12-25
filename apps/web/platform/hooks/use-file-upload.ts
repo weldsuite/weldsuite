@@ -43,7 +43,8 @@ export interface UseFileUploadOptions {
   /**
    * Send large files in pieces that survive an interruption: choosing the
    * same file again within a week goes on where it stopped. Names whose
-   * uploads they are (workspace and person). Only for the folder `drive`.
+   * uploads they are (workspace and person). Only for the folders `drive` and
+   * `photos`.
    */
   resumeScope?: string;
 }

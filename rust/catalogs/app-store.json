@@ -1381,6 +1381,62 @@
   },
   {
     "category": "Productivity",
+    "code": "weldphotos",
+    "contactUrl": "mailto:support@weldsuite.eu",
+    "description": "Keep your photos and videos together by date, and share albums with the people in your workspace.",
+    "documentationUrl": null,
+    "features": [
+      "One timeline by the date each photo was taken",
+      "Photos and videos in their original quality, up to 10 GB per video",
+      "Albums for yourself, for chosen people or for the whole workspace",
+      "Shared albums others can add their own photos to",
+      "Recognises photos you already added and skips them",
+      "Favourites, descriptions, and a trash that keeps deleted photos for 30 days"
+    ],
+    "howItWorks": [
+      {
+        "description": "Choose photos and videos, or drop them on the page. They are sorted by date for you.",
+        "title": "Add your photos"
+      },
+      {
+        "description": "Select photos and put them in an album. One photo can be in several.",
+        "title": "Make an album"
+      },
+      {
+        "description": "Share the album with everyone or with the people you pick, and let them add their own photos.",
+        "title": "Share it"
+      }
+    ],
+    "icon": "Images",
+    "name": "WeldPhotos",
+    "overview": "WeldPhotos keeps your photos and videos in one timeline, sorted by the day they were taken. Add them from your phone or computer in their original quality, mark your favourites and put them in albums. A photo is yours alone until you add it to an album you share with everyone in your workspace or with the people you choose. Photos are stored in the EU and count towards the storage of your plan.",
+    "path": "/weldphotos",
+    "provider": "WeldSuite",
+    "releasedAt": "2026-12-25",
+    "screenshots": [
+      {
+        "alt": "The timeline with this month’s photos and a video, the favourites marked with a heart",
+        "url": "/app-store/weldphotos/1.webp"
+      },
+      {
+        "alt": "A Christmas album with nine photos and videos, shared with everyone",
+        "url": "/app-store/weldphotos/2.webp"
+      },
+      {
+        "alt": "A photo of a sunset, opened with its description, date, camera and place beside it",
+        "url": "/app-store/weldphotos/3.webp"
+      },
+      {
+        "alt": "Four albums side by side, two of them shared",
+        "url": "/app-store/weldphotos/4.webp"
+      }
+    ],
+    "verified": true,
+    "version": "0.1.0",
+    "websiteUrl": "https://weldsuite.eu"
+  },
+  {
+    "category": "Productivity",
     "code": "weldmerge",
     "contactUrl": "mailto:support@weldsuite.eu",
     "description": "Follow pull requests and issues from all your git providers in one inbox, next to your own tracker.",

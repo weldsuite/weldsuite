@@ -56,12 +56,12 @@ pub fn key_access(key: &str) -> KeyAccess {
         // public API, read when the message is sent; what a connector fetched
         // for an invoice or bill, which WeldBooks' own routes serve.
         ["hr" | "connectors", ..] | ["mail", "uploads", ..] => KeyAccess::Server,
-        ["mail", "attachments", ..] | ["accounting", "inbox", ..] | ["chat", _, "files", ..] => {
-            KeyAccess::Members
-        }
         // The block editor's images, which it uploads as public.
         ["documents", "content", ..] => KeyAccess::Public,
-        ["documents", ..] => KeyAccess::Members,
+        ["mail", "attachments", ..]
+        | ["accounting", "inbox", ..]
+        | ["chat", _, "files", ..]
+        | ["photos" | "documents", ..] => KeyAccess::Members,
         _ => KeyAccess::Public,
     }
 }
@@ -317,6 +317,7 @@ mod tests {
         for key in [
             "workspaces/ws_1/mail/attachments/msg_1/1_a.pdf",
             "workspaces/ws_1/chat/ch_1/files/x/photo.png",
+            "workspaces/ws_1/photos/x/beach.jpg",
             "workspaces/ws_1/accounting/inbox/em_1/invoice.pdf",
             "workspaces/ws_1/documents/root/1_Plan.docx",
         ] {

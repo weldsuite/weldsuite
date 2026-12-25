@@ -148,6 +148,7 @@ const APPS: &[(&str, &str)] = &[
     ("meeting*", "weldmeet"),
     ("merge_*", "weldmerge"),
     ("panel_*", "weldpanel"),
+    ("photo*", "weldphotos"),
     ("presentation*", "weldslides"),
     ("reach_*", "weldreach"),
     ("sheet*", "weldsheets"),
