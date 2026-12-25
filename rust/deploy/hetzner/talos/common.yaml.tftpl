@@ -54,13 +54,14 @@ labels:
 #
 # Images no container has used for a week are removed. By default the kubelet
 # waits until the disk is 85% full, and a cluster that deploys continuously
-# leaves another copy of every image behind with each release. A running node
-# needs it once (../README.md, "Unused images").
+# leaves another copy of every image behind with each release. Two days on
+# the mail nodes, whose disks are small. A running node needs it once
+# (../README.md, "Unused images").
 apiVersion: v1alpha1
 kind: KubeletConfig
 config:
   serverTLSBootstrap: true
-  imageMaximumGCAge: 168h
+  imageMaximumGCAge: ${mail_pool != "" ? "48h" : "168h"}
 ---
 apiVersion: v1alpha1
 kind: KubeNetworkConfig
