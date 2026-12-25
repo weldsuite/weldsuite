@@ -1,0 +1,33 @@
+appId: com.weldsuite.weldmeet
+name: weldmeet screenshots
+---
+- runFlow:
+    file: sign-in.yaml
+    env: { APP_ID: com.weldsuite.weldmeet }
+- extendedWaitUntil:
+    visible: "Design review.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: "01"
+- tapOn: "History"
+- extendedWaitUntil:
+    visible: "Harbor Coffee: first designs.*"
+    timeout: 30000
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: "02"
+- tapOn: "Harbor Coffee: first designs.*"
+- extendedWaitUntil:
+    visible: "Transcript"
+    timeout: 30000
+- tapOn: "Transcript"
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: "03"
+- openLink: weldmeet://
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd: { timeout: 8000 }
+- tapOn: "People"
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: "04"
