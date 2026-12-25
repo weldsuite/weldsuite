@@ -44,6 +44,8 @@
     "sortSize": "Größe",
     "listView": "Listenansicht",
     "gridView": "Rasteransicht",
+    "filter": "Filtern",
+    "filterAll": "Alle",
     "empty": "Noch keine Dateien",
     "emptyDescription": "Tippen Sie auf +, um Ihre erste Datei oder Ihren ersten Ordner hinzuzufügen.",
     "folderEmpty": "Dieser Ordner ist leer",

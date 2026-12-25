@@ -43,7 +43,7 @@ struct MessageView: View {
                 VStack(spacing: Tokens.Spacing.l) {
                     MailEmptyView(title: MailStrings.messageLoadFailed, systemImage: "exclamationmark.triangle")
                     Button(CoreStrings.commonTryAgain) { reload += 1 }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.prominent)
                         .accessibilityIdentifier("retry")
                     Button(CoreStrings.commonClose) { dismiss() }.accessibilityIdentifier("message-close")
                 }
@@ -51,6 +51,8 @@ struct MessageView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .pageSurface()
         .navigationBarTitleDisplayMode(.inline)
         .task(id: reload) { await load() }
         .onAppear { OpenEmail.id = messageID }
@@ -246,6 +248,7 @@ struct MessageView: View {
                 .accessibilityIdentifier("message-star")
 
                 Button {
+                    Haptics.action()
                     store.archive(current.id)
                     dismiss()
                 } label: {
@@ -255,6 +258,7 @@ struct MessageView: View {
                 .accessibilityIdentifier("message-archive")
 
                 Button {
+                    Haptics.action()
                     store.delete(current.id)
                     dismiss()
                 } label: {
@@ -269,6 +273,7 @@ struct MessageView: View {
                         dismiss()
                     } label: { Label(MailStrings.messageMarkUnread, systemImage: "envelope.badge") }
                     Button {
+                        Haptics.action()
                         store.archive(current.id)
                         leave(goNext: true, from: current)
                     } label: { Label(MailStrings.messageMarkDone, systemImage: "checkmark") }
@@ -292,6 +297,7 @@ struct MessageView: View {
                     Button { leave(goNext: true, from: current) } label: { Label(MailStrings.messageNext, systemImage: "chevron.down") }
                     Divider()
                     Button(role: .destructive) {
+                        Haptics.action()
                         store.markSpam(current.id)
                         dismiss()
                     } label: { Label(MailStrings.messageMarkSpam, systemImage: "exclamationmark.triangle") }
@@ -656,7 +662,10 @@ private struct UnsubscribeChip: View {
                 .padding(.leading, Tokens.Spacing.l + 40)
                 .padding(.top, Tokens.Spacing.xs)
                 .alert(MailStrings.unsubscribeConfirmTitle(sender: current.senderLabel), isPresented: $confirming) {
-                    Button(Unsubscribing.confirmLabel(current)) { unsubscribe(current) }
+                    Button(Unsubscribing.confirmLabel(current)) {
+                        Haptics.action()
+                        unsubscribe(current)
+                    }
                         .accessibilityIdentifier("confirm-unsubscribe")
                     Button(CoreStrings.commonCancel, role: .cancel) {}
                 } message: {
@@ -784,7 +793,10 @@ private struct ThreadMessageView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: Tokens.Spacing.m) {
                 MailAvatar(name: sender, url: message.from?.avatarURL)
-                    .onTapGesture { onContact(senderEmail.isEmpty ? sender : senderEmail) }
+                    .onTapGesture {
+                        Haptics.tap()
+                        onContact(senderEmail.isEmpty ? sender : senderEmail)
+                    }
                 VStack(alignment: .leading, spacing: expanded ? 1 : 2) {
                     Text(sender).font(.inter(.subheadline, weight: .semibold)).foregroundStyle(Tokens.Palette.foreground).lineLimit(1)
                     if expanded {
@@ -854,6 +866,7 @@ private struct ThreadMessageView: View {
             .padding(.vertical, Tokens.Spacing.m)
             .contentShape(Rectangle())
             .onTapGesture {
+                Haptics.tap()
                 expanded.toggle()
                 if !expanded { details = false }
             }

@@ -203,7 +203,7 @@ struct ScanView: View {
             } label: {
                 Text(BooksStrings.scanQuickExpense).frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.prominent)
             .controlSize(.large)
             .disabled(busy)
             .tagged("scan-quick-expense")
@@ -213,7 +213,7 @@ struct ScanView: View {
             } label: {
                 Text(BooksStrings.scanCreateBill).frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.soft)
             .controlSize(.large)
             .disabled(busy || status == .offline)
             .tagged("scan-create-bill")
@@ -645,7 +645,7 @@ struct QuickExpenseView: View {
                     Text(online ? BooksStrings.expenseQuickSave : BooksStrings.expenseQuickQueue)
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .controlSize(.large)
                 .disabled(saving)
                 .tagged("expense-save")

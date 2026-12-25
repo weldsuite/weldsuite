@@ -2,7 +2,6 @@ package com.weldsuite.weldmail.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Forward
+import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.automirrored.outlined.ReplyAll
@@ -42,7 +42,6 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.MarkEmailUnread
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Movie
@@ -54,17 +53,13 @@ import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -105,15 +100,20 @@ import com.weldsuite.weldmail.R
 import com.weldsuite.weldmail.UnsubscribeMethod
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.weldsuite.core.R as CoreR
 import org.weldsuite.core.WeldDate
 import org.weldsuite.core.api.ApiException
 import org.weldsuite.ui.Button
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.DropdownMenuItem
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.MessageAction
-import org.weldsuite.ui.MessageScreen as FullMessage
 import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
+import org.weldsuite.core.R as CoreR
+import org.weldsuite.ui.MessageScreen as FullMessage
 
 /** How opening a message went when there is nothing to show. */
 private enum class Outcome { GONE, FAILED }

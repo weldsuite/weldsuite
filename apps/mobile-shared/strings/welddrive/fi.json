@@ -44,6 +44,8 @@
     "sortSize": "Koko",
     "listView": "Luettelonäkymä",
     "gridView": "Ruudukkonäkymä",
+    "filter": "Suodata",
+    "filterAll": "Kaikki",
     "empty": "Ei vielä tiedostoja",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Tämä kansio on tyhjä",

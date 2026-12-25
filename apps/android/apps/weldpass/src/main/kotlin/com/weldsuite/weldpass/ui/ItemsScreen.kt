@@ -1,7 +1,6 @@
 package com.weldsuite.weldpass.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,7 +21,6 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -48,7 +46,9 @@ import com.weldsuite.weldpass.R
 import kotlinx.coroutines.launch
 import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.ui.CenteredProgress
+import org.weldsuite.ui.FilterChip
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 
 /** Every item the person can open, across vaults: the platform's Passwords page. */

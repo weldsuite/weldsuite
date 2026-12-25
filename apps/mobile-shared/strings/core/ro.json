@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Alegeți un spațiu de lucru",
+    "signedInAs": "Conectat ca {email}",
     "loading": "Se încarcă spațiile dumneavoastră de lucru…",
     "noneTitle": "Niciun spațiu de lucru încă",
     "noneDescription": "Contul dumneavoastră nu face parte dintr-un spațiu de lucru WeldSuite. Creați unul pe web sau solicitați o invitație, apoi verificați din nou.",
@@ -70,6 +71,7 @@
     "system": "Sistem",
     "light": "Luminos",
     "dark": "Întunecat",
+    "haptics": "Vibrate on tap",
     "language": "Limbă",
     "notifications": "Notificări",
     "notificationsOn": "Activat",

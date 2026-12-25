@@ -98,9 +98,11 @@ public struct LoadErrorView: View {
                     .frame(width: 40, height: 40)
             }
         } description: {
-            Text(apiErrorMessage(error))
+            Text(apiErrorMessage(error)).foregroundStyle(Color.quiet)
         } actions: {
-            Button(CoreStrings.commonTryAgain) { Task { await retry() } }
+            Button(CoreStrings.commonTryAgain) {
+                Task { await retry() }
+            }
                 .accessibilityIdentifier("retry")
         }
     }

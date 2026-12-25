@@ -190,13 +190,13 @@ public enum EmailHTML {
             + "margin:0;padding:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;"
             + "background:\(darkCanvas ? "transparent" : "#ffffff") !important;}"
             + "body{font-family:system-ui,-apple-system,sans-serif;font-size:\(fontSize)px;line-height:\(lineHeight);"
-            + "color:\(darkCanvas ? "#f5f5f5" : "#1a1a1a");word-wrap:break-word;overflow-wrap:anywhere;}"
+            + "color:\(darkCanvas ? "#ffffff" : "#1a1a1a");word-wrap:break-word;overflow-wrap:anywhere;}"
             + "table,td,th,div,center,section,article{max-width:100% !important;min-width:0 !important;}"
             + "table{border-collapse:collapse;}"
             + "td,th{word-wrap:break-word !important;overflow-wrap:anywhere !important;}"
             + "img,video{max-width:100% !important;height:auto !important;}"
             + "pre,code{white-space:pre-wrap !important;word-wrap:break-word !important;}"
-            + "a{color:\(darkCanvas ? "#60A5FA" : "#3B82F6");}"
+            + "a{color:\(darkCanvas ? "#709FF5" : "#3B82F6");}"
             + "img[width=\"1\"],img[height=\"1\"]{display:none !important;}"
             + quotes
     }

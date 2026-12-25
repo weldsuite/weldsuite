@@ -505,7 +505,7 @@ private struct BillBodyView: View {
                     } label: {
                         Label(BooksStrings.billDetailApprove, systemImage: "checkmark")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .disabled(mutations.busy)
                     .tagged("approve-bill")
                     Button(action: onReject) {
@@ -520,7 +520,7 @@ private struct BillBodyView: View {
                     Button(action: onPay) {
                         Label(BooksStrings.billDetailRecordPayment, systemImage: "banknote")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .disabled(mutations.busy)
                     .tagged("record-bill-payment")
                 }
@@ -636,7 +636,7 @@ struct BillFormView: View {
                     Text(BooksStrings.billNewCreate)
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .controlSize(.large)
                 .disabled(saving)
                 .tagged("create-bill")

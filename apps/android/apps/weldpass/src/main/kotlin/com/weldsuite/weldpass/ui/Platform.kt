@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,11 +46,12 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import com.weldsuite.weldpass.R
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.weldsuite.ui.Button
 import org.weldsuite.ui.DayNight
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.StatusBadge
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged

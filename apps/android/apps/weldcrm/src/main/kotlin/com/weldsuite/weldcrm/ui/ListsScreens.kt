@@ -17,10 +17,8 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,14 +43,16 @@ import com.weldsuite.weldcrm.CrmRoute
 import com.weldsuite.weldcrm.ListMember
 import com.weldsuite.weldcrm.R
 import com.weldsuite.weldcrm.RecordKind
+import java.time.Instant
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.weldsuite.ui.Button
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.OutlinedButton
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
-import java.time.Instant
 
 /** The list tile's colours, as the Expo app's (indigo). */
 private val LIST_TILE_BACKGROUND = Color(0xFFE0E7FF)

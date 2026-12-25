@@ -105,11 +105,11 @@ struct ProfileView: View {
             Label {
                 Text(title).foregroundStyle(.primary)
             } icon: {
-                Image(systemName: symbol).foregroundStyle(.secondary)
+                Image(systemName: symbol).foregroundStyle(.quiet)
             }
             Spacer()
             if count > 0 { CountChip(count: count) }
-            Image(systemName: "chevron.right").font(.inter(.footnote)).foregroundStyle(.tertiary)
+            Image(systemName: "chevron.right").font(.inter(.footnote)).foregroundStyle(.faint)
         }
     }
 }
@@ -255,20 +255,20 @@ private struct LatestPayslip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
             HStack {
-                Text(HRStrings.payLatest).font(.inter(.subheadline)).foregroundStyle(.secondary)
+                Text(HRStrings.payLatest).font(.inter(.subheadline)).foregroundStyle(.quiet)
                 Spacer()
                 if slip.viewedAt == nil { ToneBadge(HRStrings.payNew, tone: .outline) }
             }
             Text(Fmt.dateRange(slip.periodStart, slip.periodEnd)).font(.inter(.headline))
-            Text(HRStrings.payNetPay).font(.inter(.subheadline)).foregroundStyle(.secondary)
+            Text(HRStrings.payNetPay).font(.inter(.subheadline)).foregroundStyle(.quiet)
             Text(Fmt.money(slip.netPay, slip.currency)).font(.inter(.largeTitle, weight: .semibold)).monospacedDigit()
             HStack {
                 Text("\(HRStrings.payPaidOn(date: Fmt.date(slip.payDate))) · \(HRStrings.payGross(amount: Fmt.money(slip.grossPay, slip.currency)))")
                     .font(.inter(.footnote))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
                     .lineLimit(1)
                 Spacer()
-                if busy { ProgressView() } else { Image(systemName: "chevron.right").foregroundStyle(.tertiary) }
+                if busy { ProgressView() } else { Image(systemName: "chevron.right").foregroundStyle(.faint) }
             }
         }
         .padding(.vertical, Tokens.Spacing.s)
@@ -335,7 +335,7 @@ private struct TaskRow: View {
                     .compactMap { $0 }.joined(separator: "\n"),
                 subtitleLines: 3,
                 detail: task.dueDate.map(Fmt.day),
-                detailColor: overdue ? Tokens.Status.danger : .secondary,
+                detailColor: overdue ? Tokens.Status.danger : .quiet,
                 muted: done,
                 strike: done
             ) {
@@ -345,7 +345,7 @@ private struct TaskRow: View {
                     } else {
                         Image(systemName: done ? "checkmark.square.fill" : "square")
                             .font(.system(size: 20))
-                            .foregroundStyle(done ? Tokens.Palette.primary : .secondary)
+                            .foregroundStyle(done ? Tokens.Palette.primary : .quiet)
                             .opacity(task.canComplete || done ? 1 : 0.4)
                     }
                 }
@@ -451,10 +451,10 @@ private struct Acknowledged: View {
             if let comment, !comment.isEmpty { Text("\(HRStrings.reviewsYourComment): \(comment)") }
             Label(HRStrings.reviewsAcknowledged(date: Fmt.date(acknowledgedAt)), systemImage: "checkmark.circle.fill")
                 .font(.inter(.footnote))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.quiet)
         } else {
             Button(HRStrings.reviewsAcknowledge, action: onAcknowledge)
-                .buttonStyle(.bordered)
+                .buttonStyle(.soft)
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier(tag)
         }
@@ -471,20 +471,20 @@ private struct CoachingCard: View {
                 // The platform shows the category as a secondary badge.
                 ToneBadge(Labels.coachingCategory(log.category), tone: .secondary)
                 Spacer()
-                Text(Fmt.date(log.sessionDate)).font(.inter(.caption)).foregroundStyle(.secondary)
+                Text(Fmt.date(log.sessionDate)).font(.inter(.caption)).foregroundStyle(.quiet)
             }
             Text(log.topic).font(.inter(.headline))
-            if let coach = log.coachName { Text(HRStrings.reviewsBy(name: coach)).font(.inter(.subheadline)).foregroundStyle(.secondary) }
+            if let coach = log.coachName { Text(HRStrings.reviewsBy(name: coach)).font(.inter(.subheadline)).foregroundStyle(.quiet) }
             if let notes = log.notes { Text(notes) }
             if !log.actionItems.isEmpty {
-                Text(HRStrings.reviewsActionItems).font(.inter(.footnote, weight: .semibold)).foregroundStyle(.secondary)
+                Text(HRStrings.reviewsActionItems).font(.inter(.footnote, weight: .semibold)).foregroundStyle(.quiet)
                 ForEach(log.actionItems) { item in
                     Label(item.text, systemImage: item.done ? "checkmark.circle.fill" : "circle")
                         .foregroundStyle(item.done ? Tokens.Status.success : .primary)
                 }
             }
             if let followUp = log.followUpDate {
-                Text(HRStrings.reviewsFollowUp(date: Fmt.date(followUp))).font(.inter(.subheadline)).foregroundStyle(.secondary)
+                Text(HRStrings.reviewsFollowUp(date: Fmt.date(followUp))).font(.inter(.subheadline)).foregroundStyle(.quiet)
             }
             Acknowledged(acknowledgedAt: log.acknowledgedAt, comment: log.employeeComment, tag: "acknowledge-\(log.id)", onAcknowledge: onAcknowledge)
         }
@@ -507,7 +507,7 @@ private struct EvaluationCard: View {
             let period: String? = evaluation.periodStart.flatMap { start in evaluation.periodEnd.map { Fmt.dateRange(start, $0) } }
             Text([period, evaluation.evaluatorName.map { HRStrings.reviewsBy(name: $0) }].compactMap { $0 }.joined(separator: " • "))
                 .font(.inter(.subheadline))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.quiet)
             ForEach(evaluation.criteria) { criterion in
                 let score = evaluation.scores.first { $0.criterionId == criterion.id }?.score
                 HStack {
@@ -549,7 +549,7 @@ private struct AcknowledgeSheet: View {
                 } label: {
                     if busy { ProgressView() } else { Text(HRStrings.reviewsAcknowledge).frame(maxWidth: .infinity) }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .disabled(busy)
                 .accessibilityIdentifier("acknowledge-submit")
             }
@@ -616,7 +616,7 @@ struct EmployeeView: View {
                     VStack(spacing: Tokens.Spacing.s) {
                         PersonAvatar(name: data.displayName, url: data.avatarUrl, size: 72)
                         if let job = data.jobTitle { Text(job).font(.inter(size: 16, weight: .medium)).multilineTextAlignment(.center) }
-                        if let pronouns = data.pronouns { Text(pronouns).font(.inter(.caption)).foregroundStyle(.secondary) }
+                        if let pronouns = data.pronouns { Text(pronouns).font(.inter(.caption)).foregroundStyle(.quiet) }
                         // The employee status badge, as the platform's Employees list.
                         ToneBadge(Labels.employeeStatus(data.status), tone: .of(data.status))
                         HStack {
@@ -632,7 +632,7 @@ struct EmployeeView: View {
                             } label: { Label(HRStrings.directoryEmail, systemImage: "envelope") }
                                 .accessibilityIdentifier("employee-email")
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.soft)
                         .tint(Tokens.Palette.foreground)
                         .padding(.top, Tokens.Spacing.s)
                     }

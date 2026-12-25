@@ -163,7 +163,7 @@ struct FormScreen<Content: View>: View {
                     .font(.inter(.body, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 36)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .disabled(submitting)
                 .padding(Tokens.Spacing.l)
                 .tagged(submitTag)
@@ -1027,7 +1027,7 @@ struct OptionRow: View {
                 if isSelected {
                     LucideIcon("lucide-check")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Tokens.Palette.primary)
+                        .foregroundStyle(Tokens.Palette.ink)
                 }
             }
             .contentShape(Rectangle())

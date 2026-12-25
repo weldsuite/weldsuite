@@ -61,7 +61,7 @@ struct RecordsView: View {
             } else if rows.isEmpty {
                 VStack(spacing: Tokens.Spacing.m) {
                     Text(failed ? ChatStrings.recordChatsLoadFailed : RecordsRules.emptyText(filter: filter, search: search))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .multilineTextAlignment(.center)
                     if failed {
                         Button(CoreStrings.commonTryAgain) { Task { await loadFirst() } }
@@ -126,7 +126,7 @@ struct RecordsView: View {
         } label: {
             HStack(spacing: 4) {
                 Text(title).font(.inter(.headline)).foregroundStyle(.primary).lineLimit(1)
-                Image(systemName: "chevron.down").font(.inter(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                Image(systemName: "chevron.down").font(.inter(.caption, weight: .semibold)).foregroundStyle(.quiet)
             }
         }
         .accessibilityLabel("\(title), \(ChatStrings.recordChatsChooseType)")
@@ -295,22 +295,22 @@ struct RecordsRow: View {
                     Spacer(minLength: Tokens.Spacing.s)
                     let time = ChatDates.listTime(chat.lastMessageAt)
                     if !time.isEmpty {
-                        Text(time).font(.inter(.caption)).foregroundStyle(.secondary)
+                        Text(time).font(.inter(.caption)).foregroundStyle(.quiet)
                     }
                 }
                 HStack(spacing: Tokens.Spacing.s) {
                     Text(RecordsRules.subtitle(chat, showType: showType))
                         .font(.inter(.subheadline))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .lineLimit(1)
                     Spacer(minLength: 0)
                     if chat.isMuted {
-                        Image(systemName: "bell.slash").font(.inter(.caption)).foregroundStyle(.secondary)
+                        Image(systemName: "bell.slash").font(.inter(.caption)).foregroundStyle(.quiet)
                     }
                     if chat.unreadMentionCount > 0 { CountBadge(count: chat.unreadMentionCount) }
                     if !chat.isFollowing {
                         Button(ChatStrings.recordChatsFollow, action: onFollow)
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.soft)
                             .controlSize(.mini)
                             .accessibilityLabel("\(ChatStrings.recordChatsFollow) \(chat.displayName)")
                             .accessibilityIdentifier("records-follow-\(chat.id)")

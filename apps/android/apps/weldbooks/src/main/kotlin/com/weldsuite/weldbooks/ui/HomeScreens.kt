@@ -3,7 +3,6 @@ package com.weldsuite.weldbooks.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,14 +37,10 @@ import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -82,18 +77,23 @@ import com.weldsuite.weldbooks.logic.Invoice
 import com.weldsuite.weldbooks.logic.Page
 import com.weldsuite.weldbooks.logic.RecentPayment
 import com.weldsuite.weldbooks.logic.YearToDate
+import java.math.BigDecimal
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.weldsuite.core.LoadState
+import org.weldsuite.ui.CircularProgressIndicator
 import org.weldsuite.ui.DayNight
+import org.weldsuite.ui.DropdownMenuItem
+import org.weldsuite.ui.FilterChip
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.OutlinedButton
 import org.weldsuite.ui.RealtimeRefresh
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
-import java.math.BigDecimal
-import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 
 /** A searchable, filterable list that loads page by page. */
 class PagedList<T>(private val fetch: suspend (page: Int, search: String?, status: String?) -> Page<T>) {

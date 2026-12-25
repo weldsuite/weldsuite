@@ -234,7 +234,7 @@ struct AudioPlayerView: View {
 
             Text(ChatLogic.clock(playback.isPlaying || playback.position > 0 ? playback.position : playback.duration))
                 .font(.inter(.caption).monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.quiet)
 
             Button {
                 playback.cycleSpeed()
@@ -243,7 +243,7 @@ struct AudioPlayerView: View {
                     .font(.inter(.caption, weight: .semibold))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(.quaternary, in: Capsule())
+                    .background(Color(dark: Tokens.Palette.accent, light: .quaternaryLabel), in: Capsule())
             }
             .buttonStyle(.plain)
         }

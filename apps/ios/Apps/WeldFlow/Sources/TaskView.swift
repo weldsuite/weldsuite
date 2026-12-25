@@ -310,7 +310,7 @@ private struct TaskTimeCard: View {
                     } label: {
                         Label(FlowStrings.timeStop, systemImage: "stop.fill").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .disabled(model.busy)
                     .accessibilityIdentifier("timer-stop")
                     Button { confirmDiscard = true } label: {
@@ -330,14 +330,14 @@ private struct TaskTimeCard: View {
                     } label: {
                         Label(FlowStrings.timeStart, systemImage: "play.fill").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .disabled(model.busy || store.timer == .unknown)
                     .accessibilityIdentifier("timer-start")
                 }
                 Button { logging = true } label: {
                     Label(FlowStrings.timeLogTime, systemImage: "plus")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.soft)
                 .accessibilityIdentifier("log-time")
             }
             .font(.inter(.subheadline, weight: .medium))

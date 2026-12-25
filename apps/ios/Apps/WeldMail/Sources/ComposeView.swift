@@ -186,6 +186,7 @@ struct ComposeView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .pageSurface()
             .safeAreaInset(edge: .bottom) { formatBar }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { composeToolbar }
@@ -217,7 +218,7 @@ struct ComposeView: View {
             TimeChoiceSheet(
                 title: MailStrings.sendLaterScheduleTitle,
                 choices: TimeChoice.sendLater(),
-                tint: Tokens.Palette.primary,
+                tint: Tokens.Palette.ink,
                 onChoose: { at in
                     chosenTime = at
                     choosingTime = false
@@ -256,6 +257,7 @@ struct ComposeView: View {
         }
         .alert(MailStrings.composeSendWithoutBodyTitle, isPresented: Binding(get: { confirmEmpty != nil }, set: { if !$0 { confirmEmpty = nil } })) {
             Button(MailStrings.composeSendAnyway) {
+                Haptics.action()
                 let pending = confirmEmpty
                 confirmEmpty = nil
                 if let pending { perform(at: pending.at) }
@@ -312,6 +314,7 @@ struct ComposeView: View {
         // Send (or Schedule at the chosen time), as a glass button opposite the close button.
         ToolbarItem(placement: .confirmationAction) {
             Button {
+                Haptics.action()
                 submit(at: scheduledAt)
             } label: {
                 if sending {
@@ -319,6 +322,8 @@ struct ComposeView: View {
                 } else {
                     Text(scheduledAt.map { MailStrings.composeScheduleFor(time: momentText($0)) } ?? MailStrings.composeSend)
                         .font(.inter(.subheadline, weight: .semibold))
+                        // iOS would write it in black, on the blue as on the grey while it is off.
+                        .darkText(canSend ? Tokens.Palette.primaryForeground : Tokens.Palette.mutedForeground)
                         .lineLimit(1)
                 }
             }
@@ -1100,7 +1105,7 @@ private extension View {
         if #available(iOS 26.0, *) {
             buttonStyle(.glassProminent).tint(Tokens.Palette.primary)
         } else {
-            buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(Tokens.Palette.primary)
+            buttonStyle(.prominent).buttonBorderShape(.capsule)
         }
     }
 

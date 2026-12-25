@@ -1,12 +1,12 @@
 package com.weldsuite.weldhr.ui
 
+import org.weldsuite.ui.ink
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,17 +29,15 @@ import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Forum
-import androidx.compose.material.icons.filled.StarOutline
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.StarOutline
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -71,8 +69,11 @@ import com.weldsuite.weldhr.UpcomingShift
 import org.weldsuite.core.WeldDate
 import org.weldsuite.ui.Avatar
 import org.weldsuite.ui.Button
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.ModalBottomSheet
 import org.weldsuite.ui.OutlinedButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 import org.weldsuite.core.R as CoreR
 
@@ -476,7 +477,7 @@ private fun MyAbsences(canRequest: Boolean, leave: List<com.weldsuite.weldhr.Lea
                 title = stringResource(R.string.weldhr_home_no_absences),
                 muted = true,
                 valueContent = if (canRequest) {
-                    { Text(stringResource(R.string.weldhr_home_add_absence), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary) }
+                    { Text(stringResource(R.string.weldhr_home_add_absence), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.ink) }
                 } else {
                     null
                 },
@@ -534,7 +535,7 @@ private fun ToDo(data: Overview) {
                 Text(
                     stringResource(R.string.weldhr_home_milestones_value, milestones.achieved.toString(), (milestones.achieved + milestones.open).toString()),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.ink,
                 )
                 if (milestones.open > 0) {
                     Text(
@@ -575,7 +576,7 @@ private fun Fact(icon: ImageVector, label: String, value: String, tag: String, l
         Text(
             value,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (link) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (link) MaterialTheme.colorScheme.ink else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

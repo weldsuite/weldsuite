@@ -127,6 +127,35 @@ final class DriveLogicTests: XCTestCase {
         XCTAssertNil(path(nil))
     }
 
+    func testAListIsFilteredByTheKindsInIt() {
+        let listing = Listing(folders: [folder("d1")], files: [
+            DriveFile(id: "f1", name: "f1", kind: .richDocument),
+            DriveFile(id: "f2", name: "f2", kind: .document),
+            DriveFile(id: "f3", name: "f3", kind: .image),
+            DriveFile(id: "f4", name: "f4"),
+        ])
+        XCTAssertEqual(DriveLogic.filters(listing, chosen: nil), [.image, .document])
+        XCTAssertEqual(DriveLogic.filters(Listing(), chosen: .pdf), [.pdf])
+        XCTAssertEqual(DriveLogic.filtered(listing, by: nil), listing)
+        XCTAssertEqual(DriveLogic.filtered(listing, by: .document).files.map(\.id), ["f1", "f2"])
+        XCTAssertTrue(DriveLogic.filtered(listing, by: .document).folders.isEmpty)
+    }
+
+    func testAWeldDocumentCarriesItsAppsLogo() {
+        func app(_ to: String?, kind: FileKind = .other, doc: Bool = false) -> EditorApp? {
+            DriveLogic.app(DriveFile(id: "f1", name: "f1", kind: kind, navigateTo: to, isWeldDoc: doc))
+        }
+        XCTAssertEqual(app("/weldsheets/s1"), .weldsheets)
+        XCTAssertEqual(app("/weldflow/project/p/table/f1"), .weldsheets)
+        XCTAssertEqual(app("/weldboard/b1"), .weldboard)
+        XCTAssertEqual(app("/weldflow/project/p/whiteboard/b1"), .weldboard)
+        XCTAssertEqual(app("/weldslides/p1"), .weldslides)
+        XCTAssertEqual(app("/welddocs/d1"), .welddocs)
+        XCTAssertEqual(app("/weldflow/project/p/documents"), .welddocs)
+        XCTAssertEqual(app(nil, doc: true), .welddocs)
+        XCTAssertNil(app(nil, kind: .spreadsheet))
+    }
+
     func testALinkOpensTheItemInItsWorkspace() {
         XCTAssertEqual(DriveLogic.itemLink(origin: origin, workspace: "acme", item: .file(file("f1"))), "https://app.weldsuite.eu/w/acme/welddrive?file=f1")
         XCTAssertEqual(DriveLogic.itemLink(origin: origin, workspace: "acme", item: .folder(folder("d1"))), "https://app.weldsuite.eu/w/acme/welddrive?folderId=d1")

@@ -77,7 +77,7 @@ struct NewMessageView: View {
 
     private var toField: some View {
         HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.s) {
-            Text(ChatStrings.newMessageTo).foregroundStyle(.secondary)
+            Text(ChatStrings.newMessageTo).foregroundStyle(.quiet)
             FlowLayout(spacing: 6) {
                 ForEach(recipients) { recipient in
                     Button {
@@ -88,7 +88,7 @@ struct NewMessageView: View {
                             Image(systemName: "xmark").font(.inter(.caption2, weight: .bold))
                         }
                         .font(.inter(.subheadline, weight: .medium))
-                        .foregroundStyle(Tokens.Palette.primary)
+                        .foregroundStyle(Tokens.Palette.ink)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
                         .background(Tokens.Palette.primary.opacity(0.12), in: Capsule())
@@ -145,7 +145,7 @@ struct NewMessageView: View {
             }
             if !term.isEmpty, people.isEmpty, channels.isEmpty {
                 Text(ChatStrings.newMessageNoResults(query: query.trimmingCharacters(in: .whitespacesAndNewlines)))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
                     .listRowSeparator(.hidden)
             }
         }
@@ -161,7 +161,7 @@ struct NewMessageView: View {
                 switch recipient {
                 case let .channel(_, _, isPrivate):
                     Image(systemName: isPrivate ? "lock" : "number")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .frame(width: 32, height: 32)
                 case .dm:
                     GroupAvatar(size: 32)
@@ -172,7 +172,7 @@ struct NewMessageView: View {
                 Spacer(minLength: 0)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.inter(.title3))
-                    .foregroundStyle(selected ? Tokens.Palette.primary : Color.secondary)
+                    .foregroundStyle(selected ? Tokens.Palette.primary : Color.quiet)
             }
             .contentShape(Rectangle())
         }
@@ -297,7 +297,7 @@ struct NewMessageView: View {
         toFocused = false
         switch await recorder.start() {
         case .started:
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.action()
         case .denied:
             micDenied = true
         case .failed:
@@ -320,7 +320,7 @@ struct NewMessageView: View {
         }
         do {
             try await deliver(body: "", files: [file])
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.success()
         } catch {
             self.error = ChatStrings.composerVoiceSendFailed
             sendingVoiceDuration = nil

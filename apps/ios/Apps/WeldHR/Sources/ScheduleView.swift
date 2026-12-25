@@ -92,6 +92,7 @@ struct DayPicker: View {
     var body: some View {
         DatePicker("", selection: $date, displayedComponents: .date)
             .datePickerStyle(.graphical)
+            .tint(Tokens.Palette.primary)
             .labelsHidden()
             .padding()
             .presentationDetents([.medium])
@@ -133,7 +134,7 @@ private struct OpenShiftsSection: View {
                 if shifts.count > 3 {
                     Button(expanded ? HRStrings.openShiftsShowLess : HRStrings.openShiftsShowAll(count: shifts.count)) { expanded.toggle() }
                         .font(.inter(.subheadline, weight: .medium))
-                        .foregroundStyle(Tokens.Palette.primary)
+                        .foregroundStyle(Tokens.Palette.ink)
                         .accessibilityIdentifier("open-shifts-toggle")
                 }
             } header: {
@@ -327,7 +328,7 @@ private struct MyShiftRow: View {
             HRRow(
                 title: Fmt.timeRange(shift.startsAt, shift.endsAt),
                 subtitle: started ? HRStrings.scheduleNotClockedIn : [workspace, shift.companyName ?? shift.notes].compactMap { $0 }.joined(separator: " | "),
-                subtitleColor: started ? Tokens.Status.warning : .secondary
+                subtitleColor: started ? Tokens.Status.warning : .quiet
             ) { ShiftBar(client: shift.companyName) }
         }
     }
@@ -433,7 +434,7 @@ private struct TeamWeek: View {
         let detail: String? = openSince != nil ? HRStrings.timesheetClockedIn
             : (!worked.isEmpty ? (clocked.isEmpty ? nil : Fmt.timeRange(clocked.first?.clockIn, clocked.last?.clockOut))
                 : (started ? HRStrings.scheduleNotClockedIn : nil))
-        let detailColor: Color = openSince != nil ? Tokens.Status.success : (worked.isEmpty && started ? Tokens.Status.warning : .secondary)
+        let detailColor: Color = openSince != nil ? Tokens.Status.success : (worked.isEmpty && started ? Tokens.Status.warning : .quiet)
         HRRow(
             title: shift.employeeName ?? "",
             subtitle: [Fmt.timeRange(shift.startsAt, shift.endsAt), shift.workType ?? shift.companyName].compactMap { $0 }.joined(separator: " • "),
@@ -460,7 +461,7 @@ private struct TeamWeek: View {
             title: record.employeeName ?? "",
             subtitle: [record.clockIn != nil ? Fmt.timeRange(record.clockIn, record.clockOut) : Labels.attendanceStatus(record.status), HRStrings.scheduleWithoutShift].joined(separator: " • "),
             detail: since != nil ? HRStrings.timesheetClockedIn : nil,
-            detailColor: since != nil ? Tokens.Status.success : .secondary
+            detailColor: since != nil ? Tokens.Status.success : .quiet
         ) {
             PersonAvatar(name: record.employeeName, size: 32)
         } value: {

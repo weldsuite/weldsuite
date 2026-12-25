@@ -9,7 +9,6 @@ import android.provider.Settings
 import androidx.annotation.RequiresApi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,8 +23,9 @@ import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.weldsuite.weldchat.R
-import org.weldsuite.core.R as CoreR
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.tagged
+import org.weldsuite.core.R as CoreR
 
 private const val PREFS = "weldchat.calls"
 private const val PUT_OFF_AT = "fullScreenPutOffAt"

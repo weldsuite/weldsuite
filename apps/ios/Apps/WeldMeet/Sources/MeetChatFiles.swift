@@ -147,18 +147,18 @@ struct PendingFilesBar: View {
                     ForEach(files) { file in
                         HStack(spacing: Tokens.Spacing.xs) {
                             Image(systemName: file.isImage ? "photo" : "doc")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.quiet)
                             Text(file.name).font(.inter(.caption)).lineLimit(1).frame(maxWidth: 140)
                             Button {
                                 onRemove(file)
                             } label: {
-                                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(.quiet)
                             }
                             .accessibilityLabel(MeetStrings.chatRemoveAttachment)
                         }
                         .padding(.horizontal, Tokens.Spacing.s)
                         .padding(.vertical, Tokens.Spacing.xs)
-                        .background(.quaternary, in: Capsule())
+                        .background(Color(dark: Tokens.Palette.accent, light: .quaternaryLabel), in: Capsule())
                     }
                 }
                 .padding(.horizontal, Tokens.Spacing.m)

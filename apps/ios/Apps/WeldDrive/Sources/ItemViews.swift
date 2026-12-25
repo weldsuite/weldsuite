@@ -62,6 +62,20 @@ extension FileKind {
     }
 }
 
+extension EditorApp {
+    var logo: String { "app-\(rawValue)" }
+
+    /// The logo's own colours, by day and by night.
+    var color: Color {
+        switch self {
+        case .weldsheets: Color(light: 0x16A34A, dark: 0x4ADE80)
+        case .welddocs: Color(light: 0x2563EB, dark: 0x60A5FA)
+        case .weldboard: Color(light: 0xD97706, dark: 0xFBBF24)
+        case .weldslides: Color(light: 0xEA580C, dark: 0xFB923C)
+        }
+    }
+}
+
 extension DriveFolder {
     /// By the name the platform stores; blue without one.
     var tint: Color {
@@ -99,7 +113,7 @@ extension DriveItem {
     }
 }
 
-/// A Lucide icon from the asset catalog, in the text's colour.
+/// A one-colour icon from the asset catalog, Lucide's or an app's logo, in the text's colour.
 struct LucideIcon: View {
     let name: String
     var size: CGFloat = 20
@@ -124,7 +138,12 @@ struct ItemIcon: View {
     var body: some View {
         switch item {
         case let .folder(folder): LucideIcon(name: "lucide-folder-filled", size: size).foregroundStyle(folder.tint)
-        case let .file(file): LucideIcon(name: file.kind.icon, size: size).foregroundStyle(file.kind.color)
+        case let .file(file):
+            if let app = DriveLogic.app(file) {
+                LucideIcon(name: app.logo, size: size).foregroundStyle(app.color)
+            } else {
+                LucideIcon(name: file.kind.icon, size: size).foregroundStyle(file.kind.color)
+            }
         }
     }
 }

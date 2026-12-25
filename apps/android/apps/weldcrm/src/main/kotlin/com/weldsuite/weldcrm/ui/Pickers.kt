@@ -1,6 +1,5 @@
 package com.weldsuite.weldcrm.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,15 +12,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -42,17 +37,22 @@ import com.weldsuite.weldcrm.Member
 import com.weldsuite.weldcrm.R
 import com.weldsuite.weldcrm.RecordKind
 import com.weldsuite.weldcrm.RecordRef
-import kotlinx.coroutines.delay
-import org.weldsuite.core.LoadState
-import org.weldsuite.ui.Avatar
-import org.weldsuite.ui.EmptyState
-import org.weldsuite.ui.LoadErrorState
-import org.weldsuite.ui.ModalBottomSheet
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlinx.coroutines.delay
+import org.weldsuite.core.LoadState
+import org.weldsuite.ui.Avatar
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.DatePicker
+import org.weldsuite.ui.EmptyState
+import org.weldsuite.ui.FilterChip
+import org.weldsuite.ui.LoadErrorState
+import org.weldsuite.ui.ModalBottomSheet
+import org.weldsuite.ui.TextButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
 
 /** A company or person someone picked, with what the forms show of it. */
 data class PickedRecord(val ref: RecordRef, val email: String? = null, val subtitle: String? = null)

@@ -496,8 +496,8 @@ private struct ConversationActions: ViewModifier {
                     }
                 }
             }
-            .sensoryFeedback(.success, trigger: model.successes)
-            .sensoryFeedback(.error, trigger: model.failures)
+            .haptic(.success, trigger: model.successes)
+            .haptic(.error, trigger: model.failures)
     }
 }
 

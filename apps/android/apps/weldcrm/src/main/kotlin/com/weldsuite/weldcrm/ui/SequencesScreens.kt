@@ -17,9 +17,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +44,8 @@ import com.weldsuite.weldcrm.Sequence
 import com.weldsuite.weldcrm.SequenceEnrollment
 import kotlinx.coroutines.launch
 import org.weldsuite.ui.Button
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.OutlinedButton
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged

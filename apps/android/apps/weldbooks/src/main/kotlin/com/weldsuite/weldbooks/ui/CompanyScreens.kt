@@ -1,7 +1,7 @@
 package com.weldsuite.weldbooks.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,15 +23,11 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Apartment
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Sync
-import org.weldsuite.ui.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.ModalBottomSheet
-import org.weldsuite.ui.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.weldsuite.weldbooks.NewEntity
 import com.weldsuite.weldbooks.R
@@ -65,9 +62,12 @@ import kotlinx.coroutines.launch
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.SessionState
 import org.weldsuite.ui.AppearancePreference
-import androidx.compose.foundation.background
-import androidx.compose.ui.unit.sp
+import org.weldsuite.ui.Button
+import org.weldsuite.ui.ModalBottomSheet
+import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.commonSettingsItems
 import org.weldsuite.ui.tagged
 

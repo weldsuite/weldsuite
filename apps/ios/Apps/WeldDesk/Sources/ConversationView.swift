@@ -312,8 +312,8 @@ struct ConversationView: View {
                 Task { await model.assign(assignee) }
             }
         }
-        .sensoryFeedback(.success, trigger: model.successes)
-        .sensoryFeedback(.error, trigger: model.failures)
+        .haptic(.success, trigger: model.successes)
+        .haptic(.error, trigger: model.failures)
         .task { await model.start() }
         .task {
             // The hub, while the thread is on screen.
@@ -456,10 +456,10 @@ private struct StateButton: View {
         Group {
             if open {
                 Button(title) { Task { await model.toggleState() } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
             } else {
                 Button(title) { Task { await model.toggleState() } }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.soft)
                     .tint(Tokens.Palette.foreground)
             }
         }

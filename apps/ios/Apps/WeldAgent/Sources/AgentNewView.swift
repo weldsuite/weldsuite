@@ -93,7 +93,7 @@ struct ChatNewView: View {
                             Text(AgentStrings.chatNeedsCredits).font(.inter(.subheadline))
                             if env.isAvailable(AgentLogic.topUpFeature), let url = URL(string: AgentLogic.topUpURL(serverOrigin: env.serverURL.absoluteString)) {
                                 Button(AgentStrings.creditsTopUpWeb) { openURL(url) }
-                                    .buttonStyle(.bordered)
+                                    .buttonStyle(.soft)
                                     .accessibilityIdentifier("chat-new-top-up")
                             }
                         }
@@ -105,7 +105,7 @@ struct ChatNewView: View {
                 if data.agents.isEmpty {
                     EmptyRow(title: AgentStrings.agentsEmptyTitle, description: AgentStrings.agentsEmptySub, identifier: "empty")
                     Button(AgentStrings.homeNewAgent) { navigator.open(.newAgent) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.soft)
                         .frame(maxWidth: .infinity)
                         .listRowSeparator(.hidden)
                         .accessibilityIdentifier("chat-new-create-agent")

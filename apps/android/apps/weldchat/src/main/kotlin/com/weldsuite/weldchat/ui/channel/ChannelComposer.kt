@@ -1,5 +1,6 @@
 package com.weldsuite.weldchat.ui.channel
 
+import org.weldsuite.ui.silentClickable
 import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
@@ -18,7 +19,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,12 +47,10 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -113,15 +111,18 @@ import com.weldsuite.weldchat.ReplyReference
 import com.weldsuite.weldchat.TextFormat
 import com.weldsuite.weldchat.media.PendingFilesBar
 import com.weldsuite.weldchat.media.RecordingBar
-import com.weldsuite.weldchat.ui.ChatAvatar
 import com.weldsuite.weldchat.text
-import org.weldsuite.ui.Button
-import org.weldsuite.ui.DayNight
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
-import org.weldsuite.core.R as CoreR
+import com.weldsuite.weldchat.ui.ChatAvatar
 import kotlin.math.max
 import kotlin.math.roundToInt
+import org.weldsuite.ui.Button
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.DayNight
+import org.weldsuite.ui.TextButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
+import org.weldsuite.core.R as CoreR
 
 /**
  * The composer's colours. The field and its buttons copy ChatGPT's
@@ -144,7 +145,7 @@ internal object ComposerColors {
     val glyph = DayNight(Color(0xFF000000), Color(0xFFFFFFFF))
 
     /** The placeholder: #8D8D8D. */
-    val placeholder = DayNight(Color(0xFF8D8D8D), Color(0xFF9B9B9B))
+    val placeholder = DayNight(Color(0xFF8D8D8D), Tokens.Palette.mutedForeground.dark)
 }
 
 private object ComposerMotion {
@@ -476,7 +477,7 @@ fun GlassComposer(
                 Modifier
                     .layoutId(ComposerPart.Surface)
                     .composerSurface()
-                    .clickable(interactionSource = null, indication = null) { focus() },
+                    .silentClickable { focus() },
             )
             if (hasNotices) {
                 Box(Modifier.layoutId(ComposerPart.Notices)) { notices() }

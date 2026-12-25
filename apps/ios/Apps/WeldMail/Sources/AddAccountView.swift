@@ -37,6 +37,7 @@ struct AddAccountView: View {
                 form
             }
         }
+        .pageSurface()
         .navigationTitle(MailStrings.addAccountTitle)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(step != .choose)
@@ -114,13 +115,13 @@ struct AddAccountView: View {
 
     private func choiceLabel(_ title: String, hint: String, systemImage: String) -> some View {
         HStack(spacing: Tokens.Spacing.m) {
-            Image(systemName: systemImage).foregroundStyle(Color.accentColor).frame(width: 28)
+            Image(systemName: systemImage).foregroundStyle(MailColors.mark).frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).foregroundStyle(.primary)
-                Text(hint).font(.inter(.footnote)).foregroundStyle(.secondary)
+                Text(hint).font(.inter(.footnote)).foregroundStyle(.quiet)
             }
             Spacer()
-            Image(systemName: "chevron.forward").foregroundStyle(.tertiary)
+            Image(systemName: "chevron.forward").foregroundStyle(.faint)
         }
     }
 
@@ -137,7 +138,7 @@ struct AddAccountView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .accessibilityIdentifier("add-account-address")
-                Text("@\(suffix)").foregroundStyle(.secondary)
+                Text("@\(suffix)").foregroundStyle(.quiet)
             }
             if step == .free && !address.isEmpty {
                 availabilityLine
@@ -154,7 +155,7 @@ struct AddAccountView: View {
             Text(MailStrings.addAccountAddress)
         }
         if let error {
-            Text(error).foregroundStyle(.red)
+            Text(error).foregroundStyle(MailColors.problem)
         }
         Section {
             Button {
@@ -185,7 +186,7 @@ struct AddAccountView: View {
             case .available:
                 Label(MailStrings.addAccountAvailable, systemImage: "checkmark.circle").font(.inter(.footnote)).foregroundStyle(Tokens.Status.success)
             case let .unavailable(reason):
-                Label(unavailableText(reason), systemImage: "exclamationmark.circle").font(.inter(.footnote)).foregroundStyle(.red)
+                Label(unavailableText(reason), systemImage: "exclamationmark.circle").font(.inter(.footnote)).foregroundStyle(MailColors.problem)
             }
         }
     }

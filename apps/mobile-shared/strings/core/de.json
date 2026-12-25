@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Arbeitsbereich auswählen",
+    "signedInAs": "Angemeldet als {email}",
     "loading": "Ihre Arbeitsbereiche werden geladen…",
     "noneTitle": "Noch kein Arbeitsbereich",
     "noneDescription": "Dein Konto gehört zu keinem WeldSuite-Arbeitsbereich. Erstelle einen im Web oder bitte um eine Einladung und prüfe dann erneut.",
@@ -70,6 +71,7 @@
     "system": "System",
     "light": "Hell",
     "dark": "Dunkel",
+    "haptics": "Vibrate on tap",
     "language": "Sprache",
     "notifications": "Benachrichtigungen",
     "notificationsOn": "Aktiv",

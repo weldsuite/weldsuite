@@ -139,6 +139,33 @@ class DriveLogicTest {
     }
 
     @Test
+    fun aListIsFilteredByTheKindsInIt() {
+        val files = listOf(FileKind.RICH_DOCUMENT, FileKind.DOCUMENT, FileKind.IMAGE, FileKind.OTHER).mapIndexed { index, kind ->
+            DriveFile("f$index", "f$index", kind = kind)
+        }
+        val listing = Listing(listOf(folder("d")), files)
+        assertEquals(listOf(FileKind.IMAGE, FileKind.DOCUMENT), DriveLogic.filters(listing, null))
+        assertEquals(listOf(FileKind.PDF), DriveLogic.filters(Listing(), FileKind.PDF))
+        assertEquals(listing, DriveLogic.filtered(listing, null))
+        assertEquals(Listing(files = files.take(2)), DriveLogic.filtered(listing, FileKind.DOCUMENT))
+    }
+
+    @Test
+    fun aWeldDocumentCarriesItsAppsLogo() {
+        fun app(to: String?, kind: FileKind = FileKind.OTHER, doc: Boolean = false) =
+            DriveLogic.app(DriveFile("f1", "f1", kind = kind, navigateTo = to, isWeldDoc = doc))
+        assertEquals(EditorApp.WELDSHEETS, app("/weldsheets/s1"))
+        assertEquals(EditorApp.WELDSHEETS, app("/weldflow/project/p/table/f1"))
+        assertEquals(EditorApp.WELDBOARD, app("/weldboard/b1"))
+        assertEquals(EditorApp.WELDBOARD, app("/weldflow/project/p/whiteboard/b1"))
+        assertEquals(EditorApp.WELDSLIDES, app("/weldslides/p1"))
+        assertEquals(EditorApp.WELDDOCS, app("/welddocs/d1"))
+        assertEquals(EditorApp.WELDDOCS, app("/weldflow/project/p/documents"))
+        assertEquals(EditorApp.WELDDOCS, app(null, doc = true))
+        assertNull(app(null, kind = FileKind.SPREADSHEET))
+    }
+
+    @Test
     fun aLinkOpensTheItemInItsWorkspace() {
         val origin = "https://app.weldsuite.eu/"
         assertEquals("https://app.weldsuite.eu/w/acme/welddrive?file=f1", DriveLogic.itemLink(origin, "acme", DriveFile("f1", "a.pdf")))

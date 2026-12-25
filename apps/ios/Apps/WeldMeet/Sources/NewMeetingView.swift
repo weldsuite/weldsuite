@@ -48,7 +48,7 @@ struct NewMeetingView: View {
                         Label(MeetStrings.newMeetingStartNow, systemImage: "video")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .disabled(busy)
                     .padding(.top, Tokens.Spacing.xs)
                     .accessibilityIdentifier("new-start-now")
@@ -72,8 +72,10 @@ struct NewMeetingView: View {
                     displayedComponents: .date
                 )
                 .accessibilityIdentifier("new-date")
+                .tint(Tokens.Palette.primary)
                 DatePicker(MeetStrings.newMeetingStart, selection: $start, displayedComponents: .hourAndMinute)
                     .accessibilityIdentifier("new-time")
+                    .tint(Tokens.Palette.primary)
                 VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
                     Text(MeetStrings.newMeetingDuration)
                         .font(.inter(.caption))
@@ -99,7 +101,7 @@ struct NewMeetingView: View {
                 Button(action: create) {
                     Text(MeetStrings.newMeetingCreate).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .disabled(busy)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
@@ -194,7 +196,7 @@ struct JoinForm: View {
             Button(action: submit) {
                 Text(MeetStrings.newMeetingJoin).frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.soft)
             .disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .accessibilityIdentifier("new-join-button")
         }
@@ -249,7 +251,7 @@ struct JoinView: View {
                         .multilineTextAlignment(.center)
                     if !notFound {
                         Button(CoreStrings.commonTryAgain) { attempt += 1 }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.prominent)
                             .accessibilityIdentifier("join-retry")
                     }
                     Button(CoreStrings.commonClose, action: onClose)

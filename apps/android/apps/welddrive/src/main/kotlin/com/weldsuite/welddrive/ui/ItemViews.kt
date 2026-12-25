@@ -1,9 +1,9 @@
 package com.weldsuite.welddrive.ui
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,15 +36,19 @@ import com.weldsuite.welddrive.DriveFile
 import com.weldsuite.welddrive.DriveFolder
 import com.weldsuite.welddrive.DriveItem
 import com.weldsuite.welddrive.DriveLogic
+import com.weldsuite.welddrive.EditorApp
 import com.weldsuite.welddrive.FileCache
 import com.weldsuite.welddrive.FileKind
 import com.weldsuite.welddrive.GeneralAccess
 import com.weldsuite.welddrive.R
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import org.weldsuite.core.WeldDate
+import org.weldsuite.ui.DayNight
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.combinedClickable
 import org.weldsuite.ui.tagged
-import java.io.File
 
 /** A kind's icon and the platform's colour for it (`drive-file-card.tsx`). */
 @DrawableRes
@@ -78,6 +81,22 @@ fun kindColor(kind: FileKind): Color = when (kind) {
     FileKind.OTHER -> Color(0xFF6B7280)
 }
 
+/** An app's logo, and the logo's own colours by day and by night. */
+@DrawableRes
+fun appLogo(app: EditorApp): Int = when (app) {
+    EditorApp.WELDSHEETS -> R.drawable.app_weldsheets
+    EditorApp.WELDDOCS -> R.drawable.app_welddocs
+    EditorApp.WELDBOARD -> R.drawable.app_weldboard
+    EditorApp.WELDSLIDES -> R.drawable.app_weldslides
+}
+
+fun appColor(app: EditorApp): DayNight = when (app) {
+    EditorApp.WELDSHEETS -> DayNight(Color(0xFF16A34A), Color(0xFF4ADE80))
+    EditorApp.WELDDOCS -> DayNight(Color(0xFF2563EB), Color(0xFF60A5FA))
+    EditorApp.WELDBOARD -> DayNight(Color(0xFFD97706), Color(0xFFFBBF24))
+    EditorApp.WELDSLIDES -> DayNight(Color(0xFFEA580C), Color(0xFFFB923C))
+}
+
 /** A folder's colour, by the name the platform stores; blue without one. */
 fun folderColor(name: String?): Color = when (name) {
     "gray" -> Color(0xFF6B7280)
@@ -94,25 +113,29 @@ fun folderColor(name: String?): Color = when (name) {
     else -> Color(0xFF3B82F6)
 }
 
+/** A kind's name; null for a file of no known kind. */
+@StringRes
+fun kindName(kind: FileKind): Int? = when (kind) {
+    FileKind.IMAGE -> R.string.welddrive_types_image
+    FileKind.VIDEO -> R.string.welddrive_types_video
+    FileKind.AUDIO -> R.string.welddrive_types_audio
+    FileKind.PDF -> R.string.welddrive_types_pdf
+    FileKind.DOCUMENT -> R.string.welddrive_types_document
+    FileKind.RICH_DOCUMENT -> R.string.welddrive_types_rich_document
+    FileKind.SPREADSHEET -> R.string.welddrive_types_spreadsheet
+    FileKind.PRESENTATION -> R.string.welddrive_types_presentation
+    FileKind.RECORDING -> R.string.welddrive_types_recording
+    FileKind.WHITEBOARD -> R.string.welddrive_types_whiteboard
+    FileKind.ARCHIVE -> R.string.welddrive_types_archive
+    FileKind.CODE -> R.string.welddrive_types_code
+    FileKind.OTHER -> null
+}
+
 /** "PDF", "Image"; a file of no known kind by its extension ("TXT file"). */
 @Composable
 fun kindLabel(item: DriveItem): String {
     if (item !is DriveFile) return stringResource(R.string.welddrive_types_folder)
-    val label = when (item.kind) {
-        FileKind.IMAGE -> R.string.welddrive_types_image
-        FileKind.VIDEO -> R.string.welddrive_types_video
-        FileKind.AUDIO -> R.string.welddrive_types_audio
-        FileKind.PDF -> R.string.welddrive_types_pdf
-        FileKind.DOCUMENT -> R.string.welddrive_types_document
-        FileKind.RICH_DOCUMENT -> R.string.welddrive_types_rich_document
-        FileKind.SPREADSHEET -> R.string.welddrive_types_spreadsheet
-        FileKind.PRESENTATION -> R.string.welddrive_types_presentation
-        FileKind.RECORDING -> R.string.welddrive_types_recording
-        FileKind.WHITEBOARD -> R.string.welddrive_types_whiteboard
-        FileKind.ARCHIVE -> R.string.welddrive_types_archive
-        FileKind.CODE -> R.string.welddrive_types_code
-        FileKind.OTHER -> null
-    }
+    val label = kindName(item.kind)
     if (label != null) return stringResource(label)
     val extension = DriveLogic.extension(item.name)
     if (extension.isEmpty()) return stringResource(R.string.welddrive_types_file)
@@ -123,7 +146,15 @@ fun kindLabel(item: DriveItem): String {
 fun ItemIcon(item: DriveItem, size: Dp, modifier: Modifier = Modifier) {
     when (item) {
         is DriveFolder -> Icon(painterResource(R.drawable.lucide_folder_filled), null, modifier.size(size), tint = folderColor(item.color))
-        is DriveFile -> Icon(painterResource(kindIcon(item.kind)), null, modifier.size(size), tint = kindColor(item.kind))
+        is DriveFile -> {
+            val app = DriveLogic.app(item)
+            Icon(
+                painterResource(if (app == null) kindIcon(item.kind) else appLogo(app)),
+                null,
+                modifier.size(size),
+                tint = if (app == null) kindColor(item.kind) else appColor(app).current(),
+            )
+        }
     }
 }
 

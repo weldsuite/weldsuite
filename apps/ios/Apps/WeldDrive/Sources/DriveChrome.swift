@@ -3,39 +3,26 @@ import UIKit
 import WeldCore
 import WeldUI
 
-// The header WeldMail, WeldChat and WeldDesk have: round glass buttons in the
-// toolbar, the signed-in person's avatar among them, and the search field in
-// the header's glass.
+// The header WeldMail, WeldChat and WeldMeet have: adding on the left; the
+// list's filter, search and the signed-in person's avatar on the right, each
+// in a round glass button of its own. The search field is in the header's glass.
 
-extension View {
-    /// A tab's header: search, and the person's avatar with settings and the workspaces.
-    func driveHeader(drive: Drive, workspaces: [WorkspaceRef]) -> some View {
-        modifier(DriveHeader(drive: drive, workspaces: workspaces))
+/// Keeps the buttons in glass circles of their own on iOS 26 and later, rather than one capsule.
+struct HeaderGap: ToolbarContent {
+    var body: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
     }
 }
 
-private struct DriveHeader: ViewModifier {
+/// The signed-in person's avatar: settings, the trash and the workspaces.
+struct AccountMenu: View {
     let drive: Drive
     let workspaces: [WorkspaceRef]
 
     @Environment(\.displayScale) private var displayScale
     @Environment(\.colorScheme) private var colorScheme
-
-    func body(content: Content) -> some View {
-        content.toolbar {
-            ToolbarItem(placement: .topBarTrailing) { SearchButton(drive: drive) }
-            trailingGap
-            ToolbarItem(placement: .topBarTrailing) { avatarMenu }
-        }
-    }
-
-    /// Keeps search and the avatar in two glass circles on iOS 26 and later,
-    /// rather than one capsule.
-    @ToolbarContentBuilder private var trailingGap: some ToolbarContent {
-        if #available(iOS 26.0, *) {
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
-        }
-    }
 
     /// The avatar drawn as an image: the toolbar sets an image in a round glass
     /// button, as search's, where it gives a view a wider capsule.
@@ -50,7 +37,7 @@ private struct DriveHeader: ViewModifier {
         return Image(uiImage: image).renderingMode(.original)
     }
 
-    private var avatarMenu: some View {
+    var body: some View {
         Menu {
             Section(drive.person.email ?? drive.person.name ?? "") {
                 Button {
@@ -176,7 +163,7 @@ private struct FocusOnAppear: UIViewRepresentable {
     }
 }
 
-/// The round button over a list that adds to it: a folder, files, photos.
+/// The header's plus, which adds to a list: a folder, files, photos.
 struct AddButton: View {
     let drive: Drive
     /// Nil: My Drive.
@@ -196,16 +183,9 @@ struct AddButton: View {
             }
         } label: {
             Image("lucide-plus")
-                .renderingMode(.template)
-                .resizable()
-                .frame(width: 24, height: 24)
-                .foregroundStyle(Tokens.Palette.primaryForeground)
-                .frame(width: 56, height: 56)
-                .addGlass()
         }
         .accessibilityLabel(DriveStrings.addTitle)
         .accessibilityIdentifier("add")
-        .padding(Tokens.Spacing.l)
     }
 
     private func takePhoto() {
@@ -245,16 +225,6 @@ extension View {
             glassEffect(interactive ? .regular.interactive() : .regular, in: Capsule())
         } else {
             background(Tokens.Palette.muted, in: Capsule())
-        }
-    }
-
-    /// The add button's round glass, in the platform's primary colour.
-    @ViewBuilder
-    fileprivate func addGlass() -> some View {
-        if #available(iOS 26.0, *) {
-            glassEffect(.regular.tint(Tokens.Palette.primary).interactive(), in: Circle())
-        } else {
-            background(Tokens.Palette.primary, in: Circle()).shadow(color: .black.opacity(0.18), radius: 8, y: 3)
         }
     }
 }

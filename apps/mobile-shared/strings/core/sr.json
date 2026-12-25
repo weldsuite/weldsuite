@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Изаберите радни простор",
+    "signedInAs": "Пријављени као {email}",
     "loading": "Учитавање ваших радних простора…",
     "noneTitle": "Још нема радног простора",
     "noneDescription": "Ваш налог није у WeldSuite радном простору. Направите га на вебу или затражите позивницу, па поново проверите.",
@@ -70,6 +71,7 @@
     "system": "Системски",
     "light": "Светла",
     "dark": "Тамна",
+    "haptics": "Vibrate on tap",
     "language": "Језик",
     "notifications": "Обавештења",
     "notificationsOn": "Укључено",

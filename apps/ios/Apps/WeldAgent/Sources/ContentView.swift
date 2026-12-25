@@ -114,7 +114,7 @@ struct ContentView: View {
     @State private var navigator = AgentNavigator()
 
     var body: some View {
-        TabView(selection: navigator.selection) {
+        TabView(selection: navigator.selection.ticking()) {
             stack(.home) { HomeView(store: store) }
                 .tabItem { Label(AgentStrings.tabsHome, systemImage: "square.grid.2x2") }
                 .tag(AgentTab.home)
@@ -168,6 +168,7 @@ struct ContentView: View {
     private func destination(_ route: AgentRoute) -> some View {
         screen(route)
             .toolbar(.hidden, for: .tabBar)
+            .pageSurface()
             .panelScreen(route: route)
     }
 

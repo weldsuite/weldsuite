@@ -1,9 +1,9 @@
 package com.weldsuite.weldflow.ui
 
+import org.weldsuite.ui.ink
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,16 +34,11 @@ import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,6 +72,9 @@ import com.weldsuite.weldflow.ProjectMember
 import com.weldsuite.weldflow.R
 import com.weldsuite.weldflow.TaskDraft
 import com.weldsuite.weldflow.TaskLabel
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -85,13 +83,16 @@ import kotlinx.coroutines.launch
 import org.weldsuite.core.LoadState
 import org.weldsuite.core.apiErrorMessage
 import org.weldsuite.ui.Button
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.DatePicker
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.ModalBottomSheet
 import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.OutlinedTextField
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 /**
  * The task form, for a new task in [projectId] or an edit of [taskId]. The
@@ -582,7 +583,7 @@ private fun HoursSheet(current: String, onPick: (String) -> Unit, onInvalid: () 
                     custom = true
                     input = current
                 }) {
-                    Text(stringResource(R.string.weldflow_task_custom), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.weldflow_task_custom), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.ink, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -692,11 +693,11 @@ private fun LabelsSheet(
                 }
             } else if (list != null) {
                 SheetOption(selected = false, tag = "label-new", onClick = { adding = true }) {
-                    Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.ink, modifier = Modifier.size(18.dp))
                     Text(
                         stringResource(R.string.weldflow_task_create_label),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.ink,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }

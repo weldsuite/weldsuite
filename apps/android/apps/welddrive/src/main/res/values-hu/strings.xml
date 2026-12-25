@@ -31,6 +31,8 @@
     <string name="welddrive_browser_empty">Még nincsenek fájlok</string>
     <string name="welddrive_browser_empty_description">Tap + to add your first file or folder.</string>
     <string name="welddrive_browser_files">Fájlok</string>
+    <string name="welddrive_browser_filter">Szűrés</string>
+    <string name="welddrive_browser_filter_all">Összes</string>
     <string name="welddrive_browser_folder_empty">Ez a mappa üres</string>
     <string name="welddrive_browser_folders">Mappák</string>
     <string name="welddrive_browser_grid_view">Rácsnézet</string>

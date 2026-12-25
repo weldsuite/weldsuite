@@ -2,7 +2,6 @@ package com.weldsuite.weldagent.ui
 
 import android.content.Intent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,11 +19,8 @@ import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,11 +45,15 @@ import com.weldsuite.weldagent.ChatVisual
 import com.weldsuite.weldagent.CsvHeaders
 import com.weldsuite.weldagent.R
 import com.weldsuite.weldagent.Visuals
-import org.weldsuite.ui.Card
-import org.weldsuite.ui.StatusBadge
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.util.Locale
+import org.weldsuite.ui.Card
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.StatusBadge
+import org.weldsuite.ui.Surface
+import org.weldsuite.ui.TextButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
 
 /** The table rows a visual shows in the chat; the rest open with "Show all". */
 private const val INLINE_ROWS = 8

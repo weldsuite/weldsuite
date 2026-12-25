@@ -43,7 +43,7 @@ struct SubscriptionsView: View {
                             }
                         }
                         HStack {
-                            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                            Image(systemName: "magnifyingglass").foregroundStyle(.quiet)
                             TextField(MailStrings.subscriptionsSearchPlaceholder, text: $query)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
@@ -73,7 +73,7 @@ struct SubscriptionsView: View {
                             )
                             if hint {
                                 Button(scanning ? MailStrings.subscriptionsScanning : MailStrings.subscriptionsScan) { scan() }
-                                    .buttonStyle(.borderedProminent)
+                                    .buttonStyle(.prominent)
                                     .disabled(scanning)
                             }
                         }
@@ -85,11 +85,14 @@ struct SubscriptionsView: View {
                         }
                     }
                 }
+                .pageSurface()
                 .listStyle(.plain)
                 .accessibilityIdentifier("subscriptions-list")
                 .refreshable { await load() }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .pageSurface()
         .navigationTitle(MailStrings.subscriptionsTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -115,7 +118,10 @@ struct SubscriptionsView: View {
             isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
             presenting: pending
         ) { item in
-            Button(Unsubscribing.confirmLabel(item)) { unsubscribe(item) }
+            Button(Unsubscribing.confirmLabel(item)) {
+                Haptics.action()
+                unsubscribe(item)
+            }
                 .accessibilityIdentifier("confirm-unsubscribe")
             Button(CoreStrings.commonCancel, role: .cancel) { pending = nil }
         } message: { item in
@@ -194,16 +200,16 @@ private struct SubscriptionRow: View {
                 if let subject = item.lastSubject { Text(subject).font(.inter(.footnote)).lineLimit(1) }
                 Text("\(MailStrings.subscriptionsEmails(item.messageCount)) · \(MailStrings.subscriptionsLast(date: rowTime(item.lastReceivedAt)))")
                     .font(.inter(.caption))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
             }
             Spacer()
             if !item.active {
                 Text(MailLogic.stillSending(item) ? MailStrings.unsubscribeStillSending : MailStrings.unsubscribeUnsubscribed)
                     .font(.inter(.caption))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
             } else if MailLogic.canUnsubscribe(item) {
                 Button(MailStrings.unsubscribeButton, action: onUnsubscribe)
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.soft)
                     .accessibilityLabel(MailStrings.unsubscribeAccessibility(sender: item.senderLabel))
                     .accessibilityIdentifier("unsubscribe-\(item.senderEmail)")
             }

@@ -591,7 +591,7 @@ struct ContactFormView: View {
                 Button(action: save) {
                     Text(BooksStrings.contactNewCreate).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .disabled(submitting)
                 .tagged("create-contact")
             }

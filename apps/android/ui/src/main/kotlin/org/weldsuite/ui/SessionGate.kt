@@ -6,7 +6,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,19 +18,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,7 +52,6 @@ import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.R
 import org.weldsuite.core.SessionState
 import org.weldsuite.core.auth.SignInOutcome
-import org.weldsuite.core.auth.WorkspaceRef
 import org.weldsuite.core.server.ServerProblem
 
 /** How the app presents itself on the screens around it. */
@@ -253,37 +244,7 @@ private fun WorkspaceScreen(env: AppEnvironment, state: SessionState.ChoosingWor
                 scope.launch { env.signOut() }
             },
         )
-        else -> WorkspacePicker(state.workspaces, onChoose = env::chooseWorkspace)
-    }
-}
-
-/** The person's workspaces, to pick one. Also used from an app's settings to switch. */
-@Composable
-fun WorkspacePicker(workspaces: List<WorkspaceRef>, onChoose: (String) -> Unit, modifier: Modifier = Modifier) {
-    Scaffold(modifier = modifier) { padding ->
-        LazyColumn(Modifier.padding(padding).fillMaxSize()) {
-            item {
-                Text(
-                    stringResource(R.string.core_workspace_choose),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(Tokens.Spacing.l),
-                )
-            }
-            items(workspaces, key = { it.id }) { workspace ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onChoose(workspace.id) }
-                        .padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.l)
-                        .tagged("workspace-${workspace.name}"),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(workspace.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                }
-                HorizontalDivider()
-            }
-        }
+        else -> WorkspaceChoice(env, state.person, state.workspaces)
     }
 }
 
@@ -300,7 +261,7 @@ private fun LockScreen(env: AppEnvironment, branding: AppBranding) {
         description = null,
         primary = MessageAction(stringResource(R.string.core_lock_unlock), "unlock", unlock),
         header = {
-            Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.ink)
         },
     )
 }

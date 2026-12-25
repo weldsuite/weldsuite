@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +23,7 @@ import com.weldsuite.weldagent.R
 import kotlinx.coroutines.launch
 import org.weldsuite.core.apiErrorMessage
 import org.weldsuite.ui.Button
+import org.weldsuite.ui.OutlinedTextField
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
 

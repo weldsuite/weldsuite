@@ -47,22 +47,34 @@ final class DriveListModel {
     }
 }
 
-/// A tab's list, or a folder's.
-struct BrowserView: View {
+/// A tab's list, or a folder's: adding on the header's left, the filter on its
+/// right, and `actions` after it.
+struct BrowserView<Actions: ToolbarContent>: View {
     let drive: Drive
     let source: DriveSource
     let title: String
     let empty: EmptyText
-    /// Where the add button puts things; hidden when they can't be added.
-    var canAdd = true
+    /// Whether the person may add to the folder.
+    let canAdd: Bool
+    let actions: Actions
     @State private var model: DriveListModel
+    /// The kind of file shown; nil for everything.
+    @State private var kind: FileKind?
 
-    init(drive: Drive, source: DriveSource, title: String, empty: EmptyText, canAdd: Bool = true) {
+    init(
+        drive: Drive,
+        source: DriveSource,
+        title: String,
+        empty: EmptyText,
+        canAdd: Bool = true,
+        @ToolbarContentBuilder actions: () -> Actions
+    ) {
         self.drive = drive
         self.source = source
         self.title = title
         self.empty = empty
         self.canAdd = canAdd
+        self.actions = actions()
         _model = State(initialValue: DriveListModel(store: drive.store))
     }
 
@@ -70,8 +82,13 @@ struct BrowserView: View {
         let sort = source == .recent ? SortBy.modified : drive.view.sort
         Group {
             if let listing = model.listing {
-                ItemList(drive: drive, listing: DriveLogic.sorted(listing, by: sort), grid: drive.view.grid, empty: empty)
-                    .refreshable { await model.load(source) }
+                ItemList(
+                    drive: drive,
+                    listing: DriveLogic.sorted(DriveLogic.filtered(listing, by: kind), by: sort),
+                    grid: drive.view.grid,
+                    empty: kind == nil ? empty : EmptyText(icon: "lucide-search", title: DriveStrings.browserNoResults)
+                )
+                .refreshable { await model.load(source) }
             } else if model.error != nil {
                 LoadErrorView(error: model.error) { await model.load(source) }
             } else {
@@ -81,10 +98,18 @@ struct BrowserView: View {
         .background(Tokens.Palette.background)
         .navigationTitle(title)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { ViewMenu(view: drive.view, sortable: source != .recent) }
-        }
-        .overlay(alignment: .bottomTrailing) {
-            if case let .folder(id) = source, canAdd { AddButton(drive: drive, folderID: id) }
+            if case let .folder(id) = source, canAdd {
+                ToolbarItem(placement: .topBarLeading) { AddButton(drive: drive, folderID: id) }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                FilterMenu(
+                    kinds: DriveLogic.filters(model.listing ?? Listing(), chosen: kind),
+                    kind: $kind,
+                    view: drive.view,
+                    sortable: source != .recent
+                )
+            }
+            actions
         }
         .overlay(alignment: .bottom) {
             if let progress = drive.uploader.progress {
@@ -114,9 +139,7 @@ struct FolderView: View {
                 description: folder?.canChange == false ? DriveStrings.browserViewOnlyFolder : DriveStrings.browserEmptyDescription
             ),
             canAdd: folder?.canChange == true
-        )
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
+        ) {
             ToolbarItem(placement: .topBarTrailing) { SearchButton(drive: drive) }
             if let folder {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -130,6 +153,7 @@ struct FolderView: View {
                 }
             }
         }
+        .navigationBarTitleDisplayMode(.inline)
         // The list says what goes wrong; the title just stays as it was.
         .task(id: drive.store.changes) {
             if let loaded = try? await drive.store.folder(id) { folder = loaded }
@@ -137,19 +161,34 @@ struct FolderView: View {
     }
 }
 
-/// The order, and rows or cards.
-private struct ViewMenu: View {
+/// The list's filter, as the other apps have it: the kind of file, the order,
+/// and rows or cards. The icon is blue while a kind is chosen.
+private struct FilterMenu: View {
+    let kinds: [FileKind]
+    @Binding var kind: FileKind?
     @Bindable var view: ViewOptions
     let sortable: Bool
 
     var body: some View {
         Menu {
+            if !kinds.isEmpty {
+                Picker(selection: $kind) {
+                    Text(DriveStrings.browserFilterAll).tag(FileKind?.none)
+                    ForEach(kinds, id: \.self) { kind in
+                        Text(kind.label ?? "").tag(FileKind?.some(kind))
+                    }
+                } label: {
+                    EmptyView()
+                }
+                .pickerStyle(.inline)
+            }
             if sortable {
                 Picker(DriveStrings.browserSortBy, selection: $view.sort) {
                     Text(DriveStrings.browserSortName).tag(SortBy.name)
                     Text(DriveStrings.browserSortModified).tag(SortBy.modified)
                     Text(DriveStrings.browserSortSize).tag(SortBy.size)
                 }
+                .pickerStyle(.inline)
             }
             Button {
                 view.grid.toggle()
@@ -161,10 +200,13 @@ private struct ViewMenu: View {
             }
             .accessibilityIdentifier("toggle-view")
         } label: {
-            Image("lucide-arrow-up-down")
+            Image("lucide-list-filter")
+                .renderingMode(.template)
+                .foregroundStyle(kind == nil ? Tokens.Palette.foreground : Color(light: 0x2563EB, dark: 0x3B82F6))
         }
-        .accessibilityLabel(DriveStrings.browserSortBy)
-        .accessibilityIdentifier("sort")
+        .accessibilityLabel(DriveStrings.browserFilter)
+        .accessibilityValue(kind?.label ?? DriveStrings.browserFilterAll)
+        .accessibilityIdentifier("list-filter")
     }
 }
 
@@ -186,8 +228,7 @@ struct ItemList: View {
                     section(both ? DriveStrings.browserFiles : nil, listing.files.map(DriveItem.file))
                 }
                 .padding(.horizontal, Tokens.Spacing.l)
-                // Room for the add button over the last row.
-                .padding(.bottom, 88)
+                .padding(.bottom, Tokens.Spacing.xl)
             }
         }
         .scrollDismissesKeyboard(.immediately)

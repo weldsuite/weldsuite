@@ -47,6 +47,7 @@
     <string name="core_settings_delete_account_unavailable">El teu servidor no ofereix això a l\'aplicació. Demana al seu administrador que suprimeixi el teu compte.</string>
     <string name="core_settings_delete_account_warning">Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone.</string>
     <string name="core_settings_delete_account_workspaces">These workspaces have no other members, so they are deleted with your account, with all their data:</string>
+    <string name="core_settings_haptics">Vibrate on tap</string>
     <string name="core_settings_language">Idioma</string>
     <string name="core_settings_light">Clar</string>
     <string name="core_settings_lock">Bloqueja amb %1$s</string>
@@ -79,4 +80,5 @@
     <string name="core_workspace_loading">S\'estan carregant els teus espais de treball…</string>
     <string name="core_workspace_none_description">El teu compte no és en cap espai de treball de WeldSuite. Crea\'n un al web o demana que et convidin i torna a comprovar-ho.</string>
     <string name="core_workspace_none_title">Encara no tens cap espai de treball</string>
+    <string name="core_workspace_signed_in_as">Sessió iniciada com a %1$s</string>
 </resources>

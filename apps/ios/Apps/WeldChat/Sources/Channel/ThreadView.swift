@@ -62,7 +62,7 @@ struct ThreadView: View {
                                 VStack { Divider() }
                                 Text(ChatStrings.channelReplyCount(rows.count))
                                     .font(.inter(.caption, weight: .semibold))
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(.quiet)
                                 VStack { Divider() }
                             }
                             .padding(.horizontal, Tokens.Spacing.l)

@@ -1,7 +1,6 @@
 package com.weldsuite.weldcrm.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import com.weldsuite.weldcrm.CompanyRecord
 import com.weldsuite.weldcrm.CrmRepository
 import com.weldsuite.weldcrm.CrmRoute
-import com.weldsuite.weldcrm.Page as CrmPage
 import com.weldsuite.weldcrm.PersonRecord
 import com.weldsuite.weldcrm.R
 import com.weldsuite.weldcrm.RecordKind
@@ -43,7 +41,9 @@ import kotlinx.coroutines.launch
 import org.weldsuite.core.api.ApiException
 import org.weldsuite.ui.FloatingActionButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.combinedClickable
 import org.weldsuite.ui.tagged
+import com.weldsuite.weldcrm.Page as CrmPage
 
 /** The web's People/Companies `filter`: a lead or a supplier is a flag on the record. */
 private val CONTACT_FILTERS = listOf("all", "leads", "suppliers")

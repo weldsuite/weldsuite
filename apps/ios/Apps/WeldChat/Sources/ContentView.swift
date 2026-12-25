@@ -27,7 +27,7 @@ struct ContentView: View {
             CallStyle.band
                 .ignoresSafeArea()
                 .opacity(band ? 1 : 0)
-            TabView(selection: $nav.tab) {
+            TabView(selection: $nav.tab.ticking()) {
                 NavigationStack(path: $nav.homePath) {
                     HomeView(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces)
                         .panelScreen("home")

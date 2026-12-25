@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PersonOff
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.weldsuite.weldhr.R
 import com.weldsuite.weldhr.SelfState
 import org.weldsuite.core.LoadState
+import org.weldsuite.ui.CircularProgressIndicator
 import org.weldsuite.ui.EmptyState
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.Tokens

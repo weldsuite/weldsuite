@@ -44,6 +44,8 @@
     "sortSize": "Daqs",
     "listView": "Veduta ta' lista",
     "gridView": "Veduta bil-griglja",
+    "filter": "Iffiltra",
+    "filterAll": "Kollha",
     "empty": "Għad m'hemm ebda fajl",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Dan il-folder huwa vojt",

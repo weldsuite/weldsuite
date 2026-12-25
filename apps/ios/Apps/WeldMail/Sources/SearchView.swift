@@ -106,6 +106,7 @@ struct SearchView: View {
             }
         }
         .listStyle(.plain)
+        .pageSurface()
         .accessibilityIdentifier("search-results")
         .navigationTitle(MailStrings.tabsSearch)
         .navigationBarTitleDisplayMode(.inline)
@@ -296,10 +297,11 @@ struct SearchView: View {
                     HStack {
                         Text(option.title).foregroundStyle(.primary)
                         Spacer()
-                        if current == option.title { Image(systemName: "checkmark").foregroundStyle(Color.accentColor) }
+                        if current == option.title { Image(systemName: "checkmark").foregroundStyle(MailColors.mark) }
                     }
                 }
             }
+            .pageSurface()
             .navigationTitle(kind.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

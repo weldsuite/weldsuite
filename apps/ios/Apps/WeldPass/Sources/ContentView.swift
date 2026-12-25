@@ -12,9 +12,10 @@ struct ContentView: View {
 
     /// The item form in a sheet: a new item, or an edit.
     @State private var form: ItemFormMode?
+    @State private var tab = PassTab.items
 
     var body: some View {
-        TabView {
+        TabView(selection: $tab.ticking()) {
             NavigationStack {
                 ItemListView(
                     store: store,
@@ -32,6 +33,7 @@ struct ContentView: View {
             }
             // The platform sidebar's icons: LockKeyhole, Vault, Wand2, Settings.
             .tabItem { Label(PassStrings.tabsItems, systemImage: "lock") }
+            .tag(PassTab.items)
             .accessibilityIdentifier("tab-items")
 
             NavigationStack {
@@ -40,11 +42,13 @@ struct ContentView: View {
                     .panelScreen("vaults")
                     .navigationDestination(for: VaultRoute.self) { route in
                         VaultView(store: store, vaultID: route.vaultID) { form = .new(.login, vaultID: route.vaultID) }
+                            .pageSurface()
                             .panelScreen("vault")
                     }
                     .navigationDestination(for: ItemRoute.self, destination: itemView)
             }
             .tabItem { Label(PassStrings.tabsVaults, systemImage: "lock.rectangle.stack") }
+            .tag(PassTab.vaults)
             .accessibilityIdentifier("tab-vaults")
 
             NavigationStack {
@@ -53,16 +57,18 @@ struct ContentView: View {
                     .panelScreen("generator")
             }
             .tabItem { Label(PassStrings.tabsGenerator, systemImage: "wand.and.stars") }
+            .tag(PassTab.generator)
             .accessibilityIdentifier("tab-generator")
 
             NavigationStack {
                 SettingsView(env: env, store: store, person: person, workspace: workspace, workspaces: workspaces)
                     .navigationTitle(PassStrings.settingsTitle)
                     .panelScreen("settings")
-                    .navigationDestination(for: HealthRoute.self) { _ in HealthView(store: store).panelScreen("health") }
+                    .navigationDestination(for: HealthRoute.self) { _ in HealthView(store: store).pageSurface().panelScreen("health") }
                     .navigationDestination(for: ItemRoute.self, destination: itemView)
             }
             .tabItem { Label(PassStrings.tabsSettings, systemImage: "gearshape") }
+            .tag(PassTab.settings)
             .accessibilityIdentifier("tab-settings")
         }
         .sheet(item: $form) { mode in
@@ -91,8 +97,13 @@ struct ContentView: View {
         ItemView(env: env, store: store, route: route) {
             form = .edit(vaultID: route.vaultID, itemID: route.itemID)
         }
+        .pageSurface()
         .panelScreen("item")
     }
+}
+
+private enum PassTab {
+    case items, vaults, generator, settings
 }
 
 /// The password health screen, opened from Settings.

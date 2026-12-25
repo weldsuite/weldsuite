@@ -1,5 +1,6 @@
 import AVFoundation
 import UIKit
+import WeldUI
 
 /// WeldMeet's own short sounds (`Resources/Sounds`), as Google Meet's: you're
 /// in, you left, someone came or went, someone knocks, a chat message.
@@ -55,14 +56,14 @@ enum MeetSounds {
 @MainActor
 enum MeetFeel {
     /// A control switched: the microphone, the camera, a reaction.
-    static func toggle() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+    static func toggle() { Haptics.tap() }
     /// One of a few chosen: a filter, a pin, a size.
-    static func select() { UISelectionFeedbackGenerator().selectionChanged() }
+    static func select() { Haptics.change() }
     /// A step that weighs: joining, hanging up, someone at the door.
-    static func firm() { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
-    static func success() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
-    static func warning() { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
-    static func error() { UINotificationFeedbackGenerator().notificationOccurred(.error) }
+    static func firm() { Haptics.action() }
+    static func success() { Haptics.success() }
+    static func warning() { Haptics.warning() }
+    static func error() { Haptics.error() }
 
     /// iOS mutes haptics while the microphone records, unless the app asks it not to.
     static func allowWhileRecording() {

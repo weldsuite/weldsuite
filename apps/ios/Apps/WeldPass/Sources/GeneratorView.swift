@@ -38,7 +38,7 @@ struct GeneratorView: View {
                 } label: {
                     Text(PassStrings.generatorCopy).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .controlSize(.large)
                 .accessibilityIdentifier("copy-generated")
                 Text(PassStrings.generatorHint)
@@ -76,7 +76,7 @@ struct GeneratorPanel: View {
                     .buttonStyle(.borderless)
                     .foregroundStyle(Tokens.Palette.foreground)
                 Button(PassStrings.generatorUse) { onUse(generated) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .accessibilityIdentifier("use-generated")
             }
             .font(.inter(.subheadline, weight: .medium))

@@ -122,6 +122,7 @@ extension View {
                     ProfileView(env: env, store: store, person: person)
                 }
             }
+            .pageSurface()
             .panelScreen(route: route)
         }
     }

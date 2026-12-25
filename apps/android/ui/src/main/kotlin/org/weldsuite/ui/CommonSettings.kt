@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,10 +14,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,8 +78,8 @@ class AppearancePreference(context: Context, appCode: String) {
  * `LazyColumn`, below its own: the workspace (and switching it), the app
  * lock, notifications, appearance, language, and the account with sign-out,
  * account deletion and the version. Test tags: `switch-workspace`,
- * `app-lock`, `notifications`, `appearance`, `language`, `sign-out`,
- * `confirm-sign-out`, `delete-account`.
+ * `app-lock`, `notifications`, `appearance`, `haptics`, `language`,
+ * `sign-out`, `confirm-sign-out`, `delete-account`.
  */
 fun LazyListScope.commonSettingsItems(
     env: AppEnvironment,
@@ -118,7 +114,7 @@ fun SettingsHeader(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.headingInk,
         modifier = Modifier.padding(start = Tokens.Spacing.l, end = Tokens.Spacing.l, top = Tokens.Spacing.xl, bottom = Tokens.Spacing.xs),
     )
 }
@@ -172,6 +168,7 @@ private fun LookSettings(env: AppEnvironment, appName: String, appearance: Appea
         supportingContent = { Text(stringResource(current.label)) },
         modifier = Modifier.clickable { choosing = true }.tagged("appearance"),
     )
+    HapticsSetting()
     ListItem(
         headlineContent = { Text(stringResource(R.string.core_settings_language)) },
         supportingContent = { Text(java.util.Locale.getDefault().displayLanguage.replaceFirstChar { it.uppercase() }) },
@@ -204,6 +201,19 @@ private fun LookSettings(env: AppEnvironment, appName: String, appearance: Appea
             dismissButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.core_common_cancel)) } },
         )
     }
+}
+
+/** The switch for the vibration under a tap (`Haptics`). Test tag: `haptics`. */
+@Composable
+fun HapticsSetting() {
+    val context = LocalContext.current
+    val on = Haptics.isOn(context)
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.core_settings_haptics)) },
+        trailingContent = {
+            Switch(checked = on, onCheckedChange = { Haptics.set(context, it) }, modifier = Modifier.tagged("haptics"))
+        },
+    )
 }
 
 @Composable

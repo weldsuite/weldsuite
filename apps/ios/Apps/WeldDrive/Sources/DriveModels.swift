@@ -28,7 +28,7 @@ enum GeneralAccess: String, CaseIterable, Identifiable {
 }
 
 /// The kind of file, which gives it its icon, colour and name.
-enum FileKind: String {
+enum FileKind: String, CaseIterable {
     case image, video, audio, pdf, document
     case richDocument = "rich-document"
     case spreadsheet, presentation, recording, whiteboard, archive, code
@@ -37,6 +37,14 @@ enum FileKind: String {
     init(_ value: String?) {
         self = value.flatMap(FileKind.init(rawValue:)) ?? .other
     }
+
+    /// What the filter calls it: a Weld document is a document like any other.
+    var filter: FileKind { self == .richDocument ? .document : self }
+}
+
+/// The WeldSuite app a file is written in, which gives it its logo.
+enum EditorApp: String {
+    case weldsheets, welddocs, weldboard, weldslides
 }
 
 struct DriveFile: Hashable, Identifiable {

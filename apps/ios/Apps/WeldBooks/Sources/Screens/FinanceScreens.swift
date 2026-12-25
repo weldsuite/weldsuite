@@ -1039,7 +1039,7 @@ private struct FinanceVatReturnBody: View {
                         Label(BooksStrings.vatDetailFileReturn, systemImage: "paperplane")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .controlSize(.large)
                     .disabled(filing)
                     .tagged("file-vat-return")

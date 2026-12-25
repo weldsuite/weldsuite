@@ -11,13 +11,13 @@ struct ChatSearchField: View {
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.s) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            Image(systemName: "magnifyingglass").foregroundStyle(.quiet)
             field
             if !text.isEmpty {
                 Button {
                     text = ""
                 } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.quiet)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(CoreStrings.commonClose)
@@ -60,13 +60,13 @@ struct PickPersonRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(name).lineLimit(1).foregroundStyle(Color.primary)
                 if let email, !email.isEmpty, email != name {
-                    Text(email).font(.inter(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(email).font(.inter(.caption)).foregroundStyle(.quiet).lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
             Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                 .font(.inter(.title3))
-                .foregroundStyle(selected ? Tokens.Palette.primary : Color.secondary)
+                .foregroundStyle(selected ? Tokens.Palette.primary : Color.quiet)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

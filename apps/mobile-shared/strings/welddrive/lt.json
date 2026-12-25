@@ -44,6 +44,8 @@
     "sortSize": "Dydis",
     "listView": "Sąrašo rodinys",
     "gridView": "Tinklelio vaizdas",
+    "filter": "Filtruoti",
+    "filterAll": "Visos",
     "empty": "Failų dar nėra",
     "emptyDescription": "Tap + to add your first file or folder.",
     "folderEmpty": "Šis aplankas tuščias",

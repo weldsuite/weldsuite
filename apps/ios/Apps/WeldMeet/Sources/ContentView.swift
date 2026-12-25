@@ -120,11 +120,11 @@ struct ContentView: View {
 
     private var tabs: some View {
         @Bindable var nav = nav
-        return TabView(selection: $nav.tab) {
+        return TabView(selection: $nav.tab.ticking()) {
             NavigationStack(path: $nav.upcomingPath) {
                 UpcomingView(account: account, store: store, onJoin: openRoom)
                     .panelScreen("upcoming")
-                    .navigationDestination(for: MeetPath.self) { destination($0).panelScreen(route: $0) }
+                    .navigationDestination(for: MeetPath.self) { destination($0).pageSurface().panelScreen(route: $0) }
             }
             .tabItem { Label(MeetStrings.tabsUpcoming, image: "lucide-calendar") }
             .tag(MeetTab.upcoming)
@@ -133,7 +133,7 @@ struct ContentView: View {
             NavigationStack(path: $nav.historyPath) {
                 HistoryView(account: account, store: store)
                     .panelScreen("history")
-                    .navigationDestination(for: MeetPath.self) { destination($0).panelScreen(route: $0) }
+                    .navigationDestination(for: MeetPath.self) { destination($0).pageSurface().panelScreen(route: $0) }
             }
             .tabItem { Label(MeetStrings.tabsHistory, image: "lucide-history") }
             .tag(MeetTab.history)
@@ -142,7 +142,7 @@ struct ContentView: View {
             NavigationStack(path: $nav.peoplePath) {
                 PeopleView(account: account, store: store)
                     .panelScreen("people")
-                    .navigationDestination(for: MeetPath.self) { destination($0).panelScreen(route: $0) }
+                    .navigationDestination(for: MeetPath.self) { destination($0).pageSurface().panelScreen(route: $0) }
             }
             .tabItem { Label(MeetStrings.tabsPeople, image: "lucide-users") }
             .tag(MeetTab.people)

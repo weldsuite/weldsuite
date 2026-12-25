@@ -2,7 +2,6 @@ package com.weldsuite.weldbooks.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -33,21 +32,16 @@ import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -72,17 +66,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.weldsuite.weldbooks.R
 import com.weldsuite.weldbooks.logic.Statuses
-import org.weldsuite.ui.Button
-import org.weldsuite.ui.Card
-import org.weldsuite.ui.DayNight
-import org.weldsuite.ui.OutlinedButton
-import org.weldsuite.ui.StatusBadge
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.initialsOf
-import org.weldsuite.ui.tagged
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import org.weldsuite.ui.Button
+import org.weldsuite.ui.Card
+import org.weldsuite.ui.DatePicker
+import org.weldsuite.ui.DayNight
+import org.weldsuite.ui.DropdownMenuItem
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.StatusBadge
+import org.weldsuite.ui.Switch
+import org.weldsuite.ui.TextButton
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.initialsOf
+import org.weldsuite.ui.tagged
 
 // The pieces every WeldBooks screen is built from, drawn as the web platform's
 // WeldBooks draws them (`apps/web/platform/app/weldbooks`,

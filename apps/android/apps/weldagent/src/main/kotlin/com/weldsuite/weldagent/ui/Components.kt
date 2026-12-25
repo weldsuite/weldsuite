@@ -2,7 +2,6 @@ package com.weldsuite.weldagent.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,11 +19,9 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -40,19 +37,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.weldsuite.weldagent.Ago
 import com.weldsuite.weldagent.AgentBadge
 import com.weldsuite.weldagent.AgentItem
 import com.weldsuite.weldagent.AgentLogic
+import com.weldsuite.weldagent.Ago
 import com.weldsuite.weldagent.R
 import com.weldsuite.weldagent.RunItem
 import com.weldsuite.weldagent.RunTrigger
 import org.weldsuite.core.LoadState
 import org.weldsuite.ui.Card
+import org.weldsuite.ui.CircularProgressIndicator
 import org.weldsuite.ui.EmptyState
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.StatusBadge
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 
 /**

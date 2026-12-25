@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,6 +51,7 @@ import org.weldsuite.push.NotificationPermissionRequest
 import org.weldsuite.push.WeldPush
 import org.weldsuite.ui.CenteredProgress
 import org.weldsuite.ui.NavigationBar
+import org.weldsuite.ui.NavigationBarItem
 import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.ToastHost
 import org.weldsuite.ui.Toaster
@@ -114,7 +114,7 @@ fun WeldDriveApp(application: WeldDriveApplication, session: SessionState.Ready)
     var switching by remember { mutableStateOf(false) }
 
     if (switching) {
-        WorkspacePicker(session.workspaces, onChoose = {
+        WorkspacePicker(session.workspaces, current = session.workspace.id, onChoose = {
             application.env.chooseWorkspace(it)
             switching = false
         })

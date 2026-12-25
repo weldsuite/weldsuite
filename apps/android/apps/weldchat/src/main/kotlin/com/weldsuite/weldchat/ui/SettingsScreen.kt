@@ -3,7 +3,6 @@ package com.weldsuite.weldchat.ui
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +18,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -44,9 +42,11 @@ import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.SessionState
 import org.weldsuite.core.auth.Person
 import org.weldsuite.ui.AppearancePreference
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.SettingsHeader
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.WorkspacePicker
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.commonSettingsItems
 import org.weldsuite.ui.tagged
 import org.weldsuite.core.R as CoreR
@@ -68,7 +68,7 @@ fun BackButton(onClick: () -> Unit, tag: String = "back") {
 fun SettingsScreen(env: AppEnvironment, session: SessionState.Ready, appearance: AppearancePreference, nav: ChatNavigator) {
     var switching by remember { mutableStateOf(false) }
     if (switching) {
-        WorkspacePicker(session.workspaces, onChoose = {
+        WorkspacePicker(session.workspaces, current = session.workspace.id, onChoose = {
             switching = false
             if (it != session.workspace.id) env.chooseWorkspace(it)
         })

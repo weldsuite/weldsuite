@@ -1,5 +1,6 @@
 package com.weldsuite.welddesk.ui
 
+import org.weldsuite.ui.rememberHaptics
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -7,7 +8,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,13 +41,10 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -67,7 +64,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -94,6 +90,8 @@ import com.weldsuite.welddesk.MessageKind
 import com.weldsuite.welddesk.R
 import com.weldsuite.welddesk.ReadResult
 import com.weldsuite.welddesk.RoomState
+import java.time.ZoneId
+import java.util.UUID
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -105,12 +103,14 @@ import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.api.ApiException
 import org.weldsuite.core.realtime.RealtimeEvent
 import org.weldsuite.ui.Button
+import org.weldsuite.ui.CircularProgressIndicator
 import org.weldsuite.ui.DayNight
+import org.weldsuite.ui.DropdownMenuItem
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.OutlinedButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
-import java.time.ZoneId
-import java.util.UUID
 
 
 /** A file on the reply being written: uploading, or uploaded to the conversation. */
@@ -388,7 +388,7 @@ fun ConversationScreen(
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val room by model.room.collectAsStateWithLifecycle()
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
     var picking by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
@@ -410,7 +410,7 @@ fun ConversationScreen(
     LaunchedEffect(model) {
         model.notices.collect { notice ->
             when (notice) {
-                ConversationNotice.Sent, ConversationNotice.Changed -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                ConversationNotice.Sent, ConversationNotice.Changed -> Unit
                 ConversationNotice.SendFailed -> notify(sendError)
                 ConversationNotice.ManageFailed -> notify(manageError)
                 ConversationNotice.AssignFailed -> notify(assignError)

@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Kies een werkruimte",
+    "signedInAs": "Ingelogd als {email}",
     "loading": "Je werkruimtes laden…",
     "noneTitle": "Nog geen werkruimte",
     "noneDescription": "Je account zit nog niet in een WeldSuite-werkruimte. Maak er een aan op het web of vraag om een uitnodiging, en kijk dan opnieuw.",
@@ -70,6 +71,7 @@
     "system": "Systeem",
     "light": "Licht",
     "dark": "Donker",
+    "haptics": "Trillen bij tikken",
     "language": "Taal",
     "notifications": "Meldingen",
     "notificationsOn": "Aan",

@@ -95,6 +95,8 @@ public enum CoreStrings {
     public static var settingsDeleteAccountWarning: String { tr("settings.deleteAccountWarning") }
     /// These workspaces have no other members, so they are deleted with your account, with all their data:
     public static var settingsDeleteAccountWorkspaces: String { tr("settings.deleteAccountWorkspaces") }
+    /// Vibrate on tap
+    public static var settingsHaptics: String { tr("settings.haptics") }
     /// Language
     public static var settingsLanguage: String { tr("settings.language") }
     /// Light
@@ -159,6 +161,8 @@ public enum CoreStrings {
     public static var workspaceNoneDescription: String { tr("workspace.noneDescription") }
     /// No workspace yet
     public static var workspaceNoneTitle: String { tr("workspace.noneTitle") }
+    /// Signed in as {email}
+    public static func workspaceSignedInAs(email: String) -> String { tr("workspace.signedInAs", email) }
 
     private static func tr(_ key: String, _ args: CVarArg...) -> String {
         let format = NSLocalizedString(key, bundle: Bundle.module, comment: "")

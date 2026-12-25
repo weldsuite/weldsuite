@@ -43,7 +43,6 @@ struct WeldAgentApp: App {
                     // Another workspace (or person) starts over: its own agents, chats and credits.
                     .id("\(person.id):\(workspace.id)")
             }
-            .tint(Tokens.Palette.primary)
             .preferredColorScheme(appearance.colorScheme)
             .toastOverlay(toaster)
             // The Expo app's links: weldagent://chat/<id>, weldagent://agent/<id>, weldagent://credits, …

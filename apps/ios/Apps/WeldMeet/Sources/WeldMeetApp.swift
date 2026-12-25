@@ -55,7 +55,6 @@ struct WeldMeetApp: App {
                 // Another workspace (or person) starts over, on its own tabs.
                 .id("\(person.id):\(workspace.id)")
             }
-            .tint(Tokens.Palette.primary)
             .preferredColorScheme(appearance.colorScheme)
             .toastOverlay(toaster)
             // weldmeet://meeting/<id>, weldmeet://join/<code>, weldmeet://new, …

@@ -267,7 +267,7 @@ struct TaskFormView: View {
                     .font(.inter(.body, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 36)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .disabled(model.saving)
                 .accessibilityIdentifier("task-form-submit")
             }
@@ -536,7 +536,7 @@ private struct HoursSheet: View {
                             .onSubmit(confirm)
                             .accessibilityIdentifier("hours-custom-input")
                         Button(FlowStrings.commonSave, action: confirm)
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.prominent)
                             .accessibilityIdentifier("hours-custom-save")
                     }
                     .onAppear { focused = true }
@@ -555,7 +555,7 @@ private struct HoursSheet: View {
                     } label: {
                         Text(FlowStrings.taskCustom)
                             .font(.inter(.body, weight: .semibold))
-                            .foregroundStyle(Tokens.Palette.primary)
+                            .foregroundStyle(Tokens.Palette.ink)
                     }
                     .accessibilityIdentifier("hours-custom")
                 }
@@ -626,7 +626,7 @@ private struct LabelsSheet: View {
                     Button { adding = true } label: {
                         Label(FlowStrings.taskCreateLabel, systemImage: "plus")
                             .font(.inter(.body, weight: .semibold))
-                            .foregroundStyle(Tokens.Palette.primary)
+                            .foregroundStyle(Tokens.Palette.ink)
                     }
                     .accessibilityIdentifier("label-new")
                 }
@@ -680,7 +680,7 @@ private struct LabelsSheet: View {
                 } label: {
                     Text(FlowStrings.commonCancel).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.soft)
                 .accessibilityIdentifier("label-cancel")
                 Button { create(list) } label: {
                     Group {
@@ -692,7 +692,7 @@ private struct LabelsSheet: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .disabled(model.creatingLabel || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .accessibilityIdentifier("label-create")
             }
@@ -759,6 +759,7 @@ private struct DateSheet: View {
         NavigationStack {
             DatePicker("", selection: $date, displayedComponents: .date)
                 .datePickerStyle(.graphical)
+                .tint(Tokens.Palette.primary)
                 .labelsHidden()
                 .padding(.horizontal, Tokens.Spacing.l)
                 .accessibilityIdentifier("date-picker")
