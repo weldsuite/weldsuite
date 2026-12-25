@@ -151,8 +151,8 @@ public struct MessageView: View {
 
 /// Sign-in: the app's logo and name side by side with its line under them in
 /// the middle, and at the bottom,
-/// in thumb reach, a black pill to sign in and a bordered one to create an
-/// account.
+/// in thumb reach, a black pill to sign in. No button to create an account:
+/// App Store guideline 3.1.1 (see `AppEnvironment.signIn`).
 private struct SignInView: View {
     let env: AppEnvironment
     let branding: AppBranding
@@ -189,7 +189,7 @@ private struct SignInView: View {
             Spacer(minLength: Tokens.Spacing.xl)
             VStack(spacing: 10) {
                 Button {
-                    start(createAccount: false)
+                    start()
                 } label: {
                     ZStack {
                         Text(CoreStrings.signInButton).opacity(busy ? 0 : 1)
@@ -205,21 +205,6 @@ private struct SignInView: View {
                 .buttonStyle(PillPress())
                 .disabled(busy)
                 .accessibilityIdentifier("sign-in")
-                Button {
-                    start(createAccount: true)
-                } label: {
-                    Text(CoreStrings.signInCreateAccount)
-                        .font(.inter(.body, weight: .semibold))
-                        .foregroundStyle(Tokens.Palette.foreground)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 56)
-                        .background(Tokens.Palette.background, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Tokens.Palette.border, lineWidth: 1))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(PillPress())
-                .disabled(busy)
-                .accessibilityIdentifier("create-account")
             }
         }
         .padding(.horizontal, Tokens.Spacing.xl)
@@ -227,11 +212,11 @@ private struct SignInView: View {
         .frame(maxWidth: 420)
     }
 
-    private func start(createAccount: Bool) {
+    private func start() {
         busy = true
         error = nil
         Task {
-            switch await env.signIn(createAccount: createAccount) {
+            switch await env.signIn() {
             case .signedIn, .cancelled: error = nil
             case .unreachable: error = CoreStrings.signInUnreachable
             case .failed: error = CoreStrings.signInFailed
@@ -265,7 +250,8 @@ private struct WorkspaceChoiceView: View {
         } else if workspaces.isEmpty {
             MessageView(
                 title: CoreStrings.workspaceNoneTitle,
-                message: CoreStrings.workspaceNoneDescription,
+                // Not to create one on the web, as on Android: App Store guideline 3.1.1.
+                message: CoreStrings.errorsForbidden,
                 primary: (CoreStrings.workspaceCheckAgain, { Task { await env.reloadWorkspaces() } }),
                 secondary: (CoreStrings.commonSignOut, { Task { await env.signOut() } })
             )
