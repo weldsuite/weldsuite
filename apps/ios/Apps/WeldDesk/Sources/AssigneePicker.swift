@@ -138,7 +138,7 @@ private struct PickerRow<Leading: View>: View {
             if checked {
                 Image(systemName: "checkmark")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Tokens.Palette.primary)
+                    .foregroundStyle(Tokens.Palette.ink)
             }
         }
         .contentShape(Rectangle())

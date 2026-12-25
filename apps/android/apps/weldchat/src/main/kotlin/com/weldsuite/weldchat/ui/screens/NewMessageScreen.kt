@@ -1,5 +1,6 @@
 package com.weldsuite.weldchat.ui.screens
 
+import org.weldsuite.ui.ink
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -8,7 +9,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,17 +35,12 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -63,14 +58,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -94,7 +87,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.api.ApiException
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.Surface
+import org.weldsuite.ui.TextButton
+import org.weldsuite.ui.TextField
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 import org.weldsuite.core.R as CoreR
 
@@ -110,7 +109,6 @@ import org.weldsuite.core.R as CoreR
 fun NewMessageScreen(env: AppEnvironment, store: ChatStore, userId: String, nav: ChatNavigator) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val haptics = LocalHapticFeedback.current
     var query by rememberSaveable { mutableStateOf("") }
     var recipients by remember { mutableStateOf<List<MessageRecipient>>(emptyList()) }
     var message by rememberSaveable { mutableStateOf("") }
@@ -206,7 +204,7 @@ fun NewMessageScreen(env: AppEnvironment, store: ChatStore, userId: String, nav:
 
     fun startRecording() {
         when (recorder.start(scope)) {
-            VoiceRecorder.StartResult.STARTED -> haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            VoiceRecorder.StartResult.STARTED -> Unit
             VoiceRecorder.StartResult.DENIED -> micDenied = true
             VoiceRecorder.StartResult.FAILED -> error = R.string.weldchat_composer_record_failed
         }
@@ -343,7 +341,7 @@ private fun ToField(
                 Surface(
                     onClick = { onRemove(recipient) },
                     shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                    color = MaterialTheme.colorScheme.ink.copy(alpha = 0.12f),
                     modifier = Modifier.tagged("recipient-chip-${recipient.key}"),
                 ) {
                     Row(
@@ -353,14 +351,14 @@ private fun ToField(
                     ) {
                         Text(
                             recipient.label,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.ink,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.widthIn(max = 200.dp),
                         )
-                        Icon(Icons.Filled.Close, contentDescription = remove, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Filled.Close, contentDescription = remove, tint = MaterialTheme.colorScheme.ink, modifier = Modifier.size(14.dp))
                     }
                 }
             }
@@ -373,7 +371,7 @@ private fun ToField(
                     onValueChange = onQuery,
                     singleLine = true,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.ink),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
                     modifier = Modifier
                         .fillMaxWidth()

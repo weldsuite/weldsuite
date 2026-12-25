@@ -141,7 +141,7 @@ struct ContentView: View {
     }
 
     var body: some View {
-        TabView(selection: $navigator.tab) {
+        TabView(selection: $navigator.tab.ticking()) {
             stack(.tasks) {
                 TasksView(store: store, userId: person.id, requests: navigator.requests, nav: nav)
             }
@@ -206,7 +206,7 @@ struct ContentView: View {
             root()
                 .environment(\.crmAccount, CRMAccount(env: env, person: person, workspace: workspace, workspaces: workspaces))
                 .panelScreen(route: tab)
-                .navigationDestination(for: CRMRoute.self) { route in destination(route).panelScreen(route: route) }
+                .navigationDestination(for: CRMRoute.self) { route in destination(route).pageSurface().panelScreen(route: route) }
         }
     }
 

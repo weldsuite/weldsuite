@@ -469,13 +469,13 @@ private struct InRoomView: View {
         }
         .animation(.spring(duration: 0.3), value: reactionsOpen)
         .animation(.spring(duration: 0.35), value: room.chatNotice?.id)
-        .sensoryFeedback(trigger: room.chatNotice?.id) { _, _ in
+        .haptic(trigger: room.chatNotice?.id) { _, _ in
             room.chatNotice?.mention == true ? .impact(weight: .medium) : nil
         }
         // A sheet opening, the reactions, a pin: a light touch.
-        .sensoryFeedback(trigger: sheet) { _, next in next == nil ? nil : .impact(weight: .light) }
-        .sensoryFeedback(.selection, trigger: reactionsOpen)
-        .sensoryFeedback(.selection, trigger: pinned)
+        .haptic(trigger: sheet) { _, next in next == nil ? nil : .impact(weight: .light) }
+        .haptic(.selection, trigger: reactionsOpen)
+        .haptic(.selection, trigger: pinned)
     }
 
     /// What a pill in the ⋮ or the invitation sheet does.

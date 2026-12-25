@@ -47,6 +47,7 @@
     <string name="core_settings_delete_account_unavailable">Netþjónninn þinn býður ekki upp á þetta í forritinu. Biddu stjórnanda hans um að eyða reikningnum þínum.</string>
     <string name="core_settings_delete_account_warning">Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone.</string>
     <string name="core_settings_delete_account_workspaces">These workspaces have no other members, so they are deleted with your account, with all their data:</string>
+    <string name="core_settings_haptics">Vibrate on tap</string>
     <string name="core_settings_language">Tungumál</string>
     <string name="core_settings_light">Ljóst</string>
     <string name="core_settings_lock">Læsa með %1$s</string>
@@ -79,4 +80,5 @@
     <string name="core_workspace_loading">Hleð vinnusvæðum þínum…</string>
     <string name="core_workspace_none_description">Reikningurinn þinn er ekki á neinu WeldSuite-vinnusvæði. Stofnaðu vinnusvæði á vefnum eða biddu um boð og athugaðu svo aftur.</string>
     <string name="core_workspace_none_title">Ekkert vinnusvæði enn</string>
+    <string name="core_workspace_signed_in_as">Skráð(ur) inn sem %1$s</string>
 </resources>

@@ -29,7 +29,7 @@ struct UpcomingView: View {
         PagedList(paged: paged, identifier: "upcoming-list") {
             EmptyStateView(systemImage: "calendar", title: MeetStrings.upcomingEmpty, description: MeetStrings.upcomingEmptyDescription) {
                 Button(MeetStrings.newMeetingStartNow) { nav.startNow() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.prominent)
                     .accessibilityIdentifier("upcoming-empty-new")
             }
         } content: { meetings in
@@ -168,7 +168,7 @@ private struct OwnerChips: View {
             QuickFilter(title: MeetStrings.filterInvited, icon: "lucide-user-check", selected: owner == .invited) { owner = .invited }
                 .accessibilityIdentifier("\(identifier)-filter-invited")
         }
-        .sensoryFeedback(.selection, trigger: owner)
+        .haptic(.selection, trigger: owner)
     }
 }
 
@@ -180,7 +180,7 @@ struct FilteredEmptyView: View {
     var body: some View {
         EmptyStateView(systemImage: "line.3.horizontal.decrease", title: title, description: nil) {
             Button(MeetStrings.filterClear, action: clear)
-                .buttonStyle(.bordered)
+                .buttonStyle(.soft)
                 .accessibilityIdentifier("filter-clear")
         }
         .listRowSeparator(.hidden)

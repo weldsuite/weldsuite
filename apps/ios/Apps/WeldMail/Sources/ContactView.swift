@@ -53,6 +53,8 @@ struct ContactView: View {
                 MailEmptyView(title: MailStrings.contactNotFound, systemImage: "person.crop.circle.badge.questionmark")
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .pageSurface()
         .navigationTitle(person.map(ContactLogic.displayName) ?? MailStrings.contactTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -101,7 +103,7 @@ struct ContactView: View {
                     MailAvatar(name: ContactLogic.displayName(contact), size: 48)
                     VStack(alignment: .leading) {
                         Text(ContactLogic.displayName(contact)).font(.inter(.title3, weight: .semibold))
-                        if let email = contact.email { Text(email).font(.inter(.footnote)).foregroundStyle(.secondary) }
+                        if let email = contact.email { Text(email).font(.inter(.footnote)).foregroundStyle(.quiet) }
                     }
                 }
                 Picker("", selection: $tab) {
@@ -112,16 +114,19 @@ struct ContactView: View {
                 .accessibilityIdentifier("contact-tabs")
             }
             if tab == .details {
-                Section(MailStrings.contactRecordDetails) {
+                Section {
                     ForEach(Self.fields) { info in
                         fieldRow(info, contact: contact)
                     }
+                } header: {
+                    Text(MailStrings.contactRecordDetails)
                 }
             } else {
                 MailEmptyView(title: MailStrings.contactNoComments, description: MailStrings.contactNoCommentsHint, systemImage: "text.bubble")
                     .listRowSeparator(.hidden)
             }
         }
+        .pageSurface()
     }
 
     @ViewBuilder
@@ -129,7 +134,7 @@ struct ContactView: View {
         let shown = ContactLogic.value(contact, info.field)
         if editing == info.field {
             HStack {
-                Image(systemName: info.systemImage).foregroundStyle(.secondary).frame(width: 24)
+                Image(systemName: info.systemImage).foregroundStyle(.quiet).frame(width: 24)
                 TextField(info.label, text: $value, axis: info.field == .description ? .vertical : .horizontal)
                     .keyboardType(info.keyboard)
                     .textInputAutocapitalization(info.field == .email || info.field == .domains ? .never : .sentences)
@@ -150,11 +155,11 @@ struct ContactView: View {
                     tap(info, shown: shown)
                 } label: {
                     HStack(alignment: .top) {
-                        Image(systemName: info.systemImage).foregroundStyle(.secondary).frame(width: 24)
+                        Image(systemName: info.systemImage).foregroundStyle(.quiet).frame(width: 24)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(info.label).font(.inter(.caption)).foregroundStyle(.secondary)
+                            Text(info.label).font(.inter(.caption)).foregroundStyle(.quiet)
                             Text(shown ?? MailStrings.contactSetField(field: info.label))
-                                .foregroundStyle(shown == nil ? Color.secondary : (info.field == .email || info.field == .phone ? Color.accentColor : Color.primary))
+                                .foregroundStyle(shown == nil ? Color.quiet : (info.field == .email || info.field == .phone ? MailColors.link : Color.primary))
                                 .lineLimit(info.field == .description ? 3 : 1)
                         }
                         Spacer()

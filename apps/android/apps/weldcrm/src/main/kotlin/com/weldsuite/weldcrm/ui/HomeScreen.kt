@@ -1,7 +1,6 @@
 package com.weldsuite.weldcrm.ui
 
 import android.icu.text.DateFormat
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,14 +21,11 @@ import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material.icons.outlined.Videocam
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,17 +52,21 @@ import com.weldsuite.weldcrm.CrmTask
 import com.weldsuite.weldcrm.R
 import com.weldsuite.weldcrm.RecordKind
 import com.weldsuite.weldcrm.TaskInput
+import java.time.Instant
+import java.time.LocalTime
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.weldsuite.core.WeldDate
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.FilledIconButton
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
-import java.time.Instant
-import java.time.LocalTime
-import java.util.Date
-import java.util.Locale
 
 /** Home's day: the open tasks due today or earlier, the latest activity, and whether part of it failed. */
 private data class HomeDay(val tasks: List<CrmTask>, val activities: List<Activity>, val partlyFailed: Boolean)

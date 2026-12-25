@@ -262,7 +262,7 @@ private struct MemberRow: View {
                 if isSelected {
                     LucideIcon("lucide-check")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Tokens.Palette.primary)
+                        .foregroundStyle(Tokens.Palette.ink)
                 }
             }
             .contentShape(Rectangle())
@@ -384,6 +384,7 @@ struct DayPickerSheet: View {
         NavigationStack {
             DatePicker(title, selection: $date, displayedComponents: .date)
                 .datePickerStyle(.graphical)
+                .tint(Tokens.Palette.primary)
                 .labelsHidden()
                 .padding(.horizontal, Tokens.Spacing.l)
                 .frame(maxHeight: .infinity, alignment: .top)

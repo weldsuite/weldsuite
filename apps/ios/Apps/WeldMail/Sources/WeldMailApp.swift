@@ -43,7 +43,6 @@ struct WeldMailApp: App {
                     // Another workspace (or person) starts over: its own stacks and screens.
                     .id("\(person.id):\(workspace.id)")
             }
-            .tint(Tokens.Palette.primary)
             .preferredColorScheme(appearance.colorScheme)
             .toastOverlay(toaster)
             // weldmail://message/<id>, weldmail://compose?to=…, …/search, …/settings, …/subscriptions.

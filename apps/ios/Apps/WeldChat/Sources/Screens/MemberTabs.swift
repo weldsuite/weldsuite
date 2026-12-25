@@ -44,7 +44,7 @@ struct MemberOverviewTab: View {
                         HStack(alignment: .top) {
                             Text(MemberLogic.weekdayLabel(entry.day)).frame(width: 110, alignment: .leading)
                             Text(MemberScreenRules.dayHours(entry.hours))
-                                .foregroundStyle(entry.hours?.isOpen == true ? Color.primary : Color.secondary)
+                                .foregroundStyle(entry.hours?.isOpen == true ? Color.primary : Color.quiet)
                             Spacer(minLength: 0)
                         }
                         .font(.inter(.subheadline))
@@ -59,7 +59,7 @@ struct MemberOverviewTab: View {
                         Button {
                             if let url = URL(string: link.url) { openURL(url) }
                         } label: {
-                            Label(link.label, systemImage: "link").foregroundStyle(Tokens.Palette.primary)
+                            Label(link.label, systemImage: "link").foregroundStyle(Tokens.Palette.inkLink)
                         }
                         .buttonStyle(.plain)
                     }
@@ -97,7 +97,7 @@ struct MemberOverviewTab: View {
         Button {
             if let url = URL(string: "mailto:\(email)") { openURL(url) }
         } label: {
-            Text(email).foregroundStyle(Tokens.Palette.primary).lineLimit(1)
+            Text(email).foregroundStyle(Tokens.Palette.inkLink).lineLimit(1)
         }
         .buttonStyle(.plain)
         .contextMenu {
@@ -115,7 +115,7 @@ struct MemberOverviewTab: View {
             let digits = phone.filter { $0.isNumber || $0 == "+" }
             if let url = URL(string: "tel:\(digits)") { openURL(url) }
         } label: {
-            Text(phone).foregroundStyle(Tokens.Palette.primary)
+            Text(phone).foregroundStyle(Tokens.Palette.inkLink)
         }
         .buttonStyle(.plain)
     }
@@ -181,7 +181,7 @@ struct MemberPropertyRow: View {
         HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.m) {
             Label(label, systemImage: symbol)
                 .font(.inter(.subheadline))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.quiet)
                 .lineLimit(1)
                 .frame(width: 130, alignment: .leading)
             Group {
@@ -201,7 +201,7 @@ struct MemberPropertyRow: View {
                         Text(value).fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
-                    Text(ChatStrings.memberSetField(label: label)).foregroundStyle(.tertiary)
+                    Text(ChatStrings.memberSetField(label: label)).foregroundStyle(.faint)
                 }
             }
             .font(.inter(.subheadline))
@@ -209,6 +209,7 @@ struct MemberPropertyRow: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 guard editable, !editing else { return }
+                Haptics.tap()
                 draft = value ?? ""
                 editing = true
             }
@@ -248,7 +249,7 @@ struct MemberNoteView: View {
             Text(ChatStrings.memberPrivateNotes).font(.inter(.headline))
             if loadFailed {
                 HStack {
-                    Text(ChatStrings.memberNoteLoadFailed).font(.inter(.subheadline)).foregroundStyle(.secondary)
+                    Text(ChatStrings.memberNoteLoadFailed).font(.inter(.subheadline)).foregroundStyle(.quiet)
                     Spacer()
                     Button(CoreStrings.commonTryAgain) { Task { await load() } }
                         .font(.inter(.subheadline))
@@ -264,7 +265,7 @@ struct MemberNoteView: View {
                 if focused {
                     Text(ChatStrings.memberNoteLength(length: String(draft.count), max: String(MemberScreenRules.noteLimit)))
                         .font(.inter(.caption))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
@@ -419,7 +420,7 @@ struct MemberCommonTab: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(label).font(.inter(.subheadline)).lineLimit(1)
                 if let hint, !hint.isEmpty {
-                    Text(hint).font(.inter(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(hint).font(.inter(.caption)).foregroundStyle(.quiet).lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
@@ -472,7 +473,7 @@ struct MemberActivityTab: View {
                 VStack(alignment: .leading, spacing: Tokens.Spacing.m) {
                     Text(MemberScreenRules.dayLabel(day.date))
                         .font(.inter(.footnote, weight: .semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                     ForEach(day.events) { event in eventRow(event) }
                 }
             }
@@ -483,7 +484,7 @@ struct MemberActivityTab: View {
         HStack(alignment: .top, spacing: Tokens.Spacing.m) {
             Image(systemName: MemberScreenRules.entitySymbol(event.entityType))
                 .font(.inter(.caption2))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.quiet)
                 .frame(width: 24, height: 24)
                 .background(Tokens.Palette.muted, in: Circle())
             VStack(alignment: .leading, spacing: 4) {
@@ -491,21 +492,21 @@ struct MemberActivityTab: View {
                     Text(sentence(event)).font(.inter(.subheadline))
                     Spacer(minLength: Tokens.Spacing.s)
                     if let date = WeldDate.parse(event.latest.createdAt) {
-                        Text(MemberScreenRules.eventTime(date)).font(.inter(.caption)).foregroundStyle(.secondary)
+                        Text(MemberScreenRules.eventTime(date)).font(.inter(.caption)).foregroundStyle(.quiet)
                     }
                 }
                 ForEach(MemberScreenRules.cards(event)) { card in
                     HStack(spacing: Tokens.Spacing.s) {
                         Image(systemName: MemberScreenRules.entitySymbol(event.entityType))
                             .font(.inter(.caption))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.quiet)
                         Text(card.title).font(.inter(.subheadline)).lineLimit(1)
                         if let count = MemberScreenRules.cardCount(card) {
                             Text(verbatim: "×\(count)")
                                 .font(.inter(.caption2, weight: .semibold))
                                 .padding(.horizontal, 5)
                                 .padding(.vertical, 1)
-                                .background(Color(.tertiarySystemFill), in: Capsule())
+                                .background(Color(dark: Tokens.Palette.accent, light: .tertiarySystemFill), in: Capsule())
                         }
                         Spacer(minLength: 0)
                     }

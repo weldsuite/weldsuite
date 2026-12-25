@@ -1,11 +1,11 @@
 package com.weldsuite.weldchat.ui.screens
 
+import org.weldsuite.ui.ink
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Group
@@ -28,17 +29,13 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,10 +66,10 @@ import com.weldsuite.weldchat.calls.CallManager
 import com.weldsuite.weldchat.calls.CallPeer
 import com.weldsuite.weldchat.calls.CallType
 import com.weldsuite.weldchat.text
-import com.weldsuite.weldchat.ui.EmptyIcon
 import com.weldsuite.weldchat.ui.BackButton
 import com.weldsuite.weldchat.ui.ChatAvatar
 import com.weldsuite.weldchat.ui.ChatNavigator
+import com.weldsuite.weldchat.ui.EmptyIcon
 import com.weldsuite.weldchat.ui.LocalNotify
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -81,8 +78,12 @@ import kotlinx.coroutines.launch
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.api.ApiException
 import org.weldsuite.core.apiErrorMessage
+import org.weldsuite.ui.DropdownMenuItem
 import org.weldsuite.ui.EmptyState
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 import org.weldsuite.core.R as CoreR
 
@@ -324,7 +325,7 @@ private fun MemberTabBar(tabs: List<MemberTab>, selected: MemberTab, onSelect: (
                             textAlign = TextAlign.Center,
                         )
                     }
-                    Box(Modifier.fillMaxWidth().height(2.dp).background(if (chosen) MaterialTheme.colorScheme.primary else Color.Transparent))
+                    Box(Modifier.fillMaxWidth().height(2.dp).background(if (chosen) MaterialTheme.colorScheme.ink else Color.Transparent))
                 }
             }
         }

@@ -11,8 +11,6 @@ import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material3.Icon
-import org.weldsuite.ui.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,11 +46,13 @@ import org.weldsuite.core.api.ApiException
 import org.weldsuite.core.apiErrorMessage
 import org.weldsuite.push.NotificationPermissionRequest
 import org.weldsuite.push.WeldPush
-import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.AppearancePreference
 import org.weldsuite.ui.CenteredProgress
 import org.weldsuite.ui.MessageAction
 import org.weldsuite.ui.MessageScreen
+import org.weldsuite.ui.NavigationBar
+import org.weldsuite.ui.NavigationBarItem
+import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.WorkspacePicker
 import org.weldsuite.ui.tagged
@@ -123,7 +123,7 @@ fun WeldBooksApp(env: AppEnvironment, session: SessionState.Ready, appearance: A
     val entities by app.entities.snapshot.collectAsStateWithLifecycle()
 
     if (switching) {
-        WorkspacePicker(session.workspaces, onChoose = {
+        WorkspacePicker(session.workspaces, current = session.workspace.id, onChoose = {
             env.chooseWorkspace(it)
             switching = false
         })

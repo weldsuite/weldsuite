@@ -97,22 +97,33 @@ public final class PushCenter: NSObject {
     }
 }
 
+// The completion-handler forms, not the async ones: Swift finishes those on a
+// background thread, and iOS aborts the app when a tap is finished off the
+// main one.
 extension PushCenter: UNUserNotificationCenterDelegate {
     public nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
         let payload = PushPayload(userInfo: notification.request.content.userInfo)
-        let show = await MainActor.run { self.shouldPresent(payload) }
-        return show ? [.banner, .list, .sound, .badge] : []
+        nonisolated(unsafe) let finish = completionHandler
+        Task { @MainActor in
+            finish(self.shouldPresent(payload) ? [.banner, .list, .sound, .badge] : [])
+        }
     }
 
     public nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
         let payload = PushPayload(userInfo: response.notification.request.content.userInfo)
-        await MainActor.run { self.pendingTap = payload }
+        nonisolated(unsafe) let finish = completionHandler
+        Task { @MainActor in
+            self.pendingTap = payload
+            finish()
+        }
     }
 }
 

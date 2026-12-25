@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Valitse työtila",
+    "signedInAs": "Kirjautuneena: {email}",
     "loading": "Ladataan työtilojasi…",
     "noneTitle": "Ei vielä työtilaa",
     "noneDescription": "Tilisi ei kuulu mihinkään WeldSuite-työtilaan. Luo työtila verkossa tai pyydä kutsua ja tarkista sitten uudelleen.",
@@ -70,6 +71,7 @@
     "system": "Järjestelmä",
     "light": "Vaalea",
     "dark": "Tumma",
+    "haptics": "Vibrate on tap",
     "language": "Kieli",
     "notifications": "Ilmoitukset",
     "notificationsOn": "Käytössä",

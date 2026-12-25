@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Zgjidhni një hapësirë pune",
+    "signedInAs": "Identifikuar si {email}",
     "loading": "Po ngarkohen hapësirat tuaja të punës…",
     "noneTitle": "Ende pa hapësirë pune",
     "noneDescription": "Llogaria juaj nuk është në asnjë hapësirë pune WeldSuite. Krijoni një në web ose kërkoni të ftoheni, pastaj kontrolloni përsëri.",
@@ -70,6 +71,7 @@
     "system": "Sistemi",
     "light": "E çelët",
     "dark": "E errët",
+    "haptics": "Vibrate on tap",
     "language": "Gjuha",
     "notifications": "Njoftimet",
     "notificationsOn": "Aktiv",

@@ -1,9 +1,8 @@
 package com.weldsuite.weldcrm.ui
 
+import org.weldsuite.ui.DayNight
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,13 +67,15 @@ import org.weldsuite.ui.CenteredProgress
 import org.weldsuite.ui.FloatingActionButton
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.combinedClickable
 import org.weldsuite.ui.tagged
 
 /** Deals are read 100 at a time; this caps a board at 1,000 of them. */
 private const val MAX_DEAL_PAGES = 10
 
 /** The board's muted icon colour, as the Expo app's cards. */
-private val CARD_ICON = Color(0xFF9CA3AF)
+private val CARD_ICON = DayNight(Color(0xFF9CA3AF), Tokens.Palette.mutedForeground.dark)
 
 /** What the board shows: the pipelines, the one on display, its deals and the workspace currency. */
 private data class DealBoard(val pipelines: List<Pipeline>, val pipeline: Pipeline?, val deals: List<Deal>, val currency: String)
@@ -319,7 +320,7 @@ private fun DealCard(deal: Deal, currency: String, onClick: () -> Unit, onLongCl
         if (amount != 0.0) {
             CardLine(Icons.Outlined.AttachMoney, formatMoney(amount, deal.currency ?: currency), MaterialTheme.colorScheme.onSurface)
         } else {
-            CardLine(Icons.Outlined.AttachMoney, stringResource(R.string.weldcrm_deals_set_value), CARD_ICON)
+            CardLine(Icons.Outlined.AttachMoney, stringResource(R.string.weldcrm_deals_set_value), CARD_ICON.current())
         }
         CardLine(Icons.Outlined.CalendarToday, dealDay(deal.expectedCloseDate) ?: stringResource(R.string.weldcrm_deals_no_date), MaterialTheme.colorScheme.onSurface)
     }
@@ -328,7 +329,7 @@ private fun DealCard(deal: Deal, currency: String, onClick: () -> Unit, onLongCl
 @Composable
 private fun CardLine(icon: ImageVector, text: String, color: Color, weight: FontWeight? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
-        Icon(icon, contentDescription = null, tint = CARD_ICON, modifier = Modifier.size(16.dp))
+        Icon(icon, contentDescription = null, tint = CARD_ICON.current(), modifier = Modifier.size(16.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = weight, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

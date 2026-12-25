@@ -1051,7 +1051,7 @@ struct ChatPanel: View {
                     } else {
                         LucideIcon("lucide-send")
                             .font(.system(size: 18))
-                            .foregroundStyle(draft.trimmed.isEmpty ? Tokens.Palette.mutedForeground : Tokens.Palette.primary)
+                            .foregroundStyle(draft.trimmed.isEmpty ? Tokens.Palette.mutedForeground : Tokens.Palette.ink)
                     }
                 }
                 .frame(width: 44, height: 44)

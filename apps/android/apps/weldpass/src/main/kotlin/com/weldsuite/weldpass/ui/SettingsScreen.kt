@@ -1,6 +1,7 @@
 package com.weldsuite.weldpass.ui
 
-import androidx.compose.foundation.clickable
+import org.weldsuite.ui.HapticsSetting
+import org.weldsuite.ui.headingInk
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,10 +12,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,8 +31,11 @@ import com.weldsuite.weldpass.R
 import kotlinx.coroutines.launch
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.SessionState
+import org.weldsuite.ui.ModalBottomSheet
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.WorkspacePicker
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 
 /** The workspace, the server, the lock and the account. */
@@ -84,6 +86,7 @@ fun SettingsScreen(
 
             Section(stringResource(R.string.weldpass_settings_appearance))
             AppearanceSettings(appearance)
+            HapticsSetting()
             LanguageSettings()
 
             Section(stringResource(R.string.weldpass_settings_account))
@@ -136,7 +139,7 @@ fun SettingsScreen(
 
     if (switching) {
         ModalBottomSheet(onDismissRequest = { switching = false }) {
-            WorkspacePicker(session.workspaces, onChoose = { id ->
+            WorkspacePicker(session.workspaces, current = session.workspace.id, onChoose = { id ->
                 switching = false
                 env.chooseWorkspace(id)
             })
@@ -149,7 +152,7 @@ private fun Section(title: String) {
     Text(
         title,
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.headingInk,
         modifier = Modifier.padding(start = Tokens.Spacing.l, end = Tokens.Spacing.l, top = Tokens.Spacing.xl, bottom = Tokens.Spacing.xs),
     )
 }

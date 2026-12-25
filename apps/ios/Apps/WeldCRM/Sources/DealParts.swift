@@ -323,7 +323,7 @@ struct DealActivityList: View {
                     .font(.inter(.subheadline, weight: .medium))
                     .frame(maxWidth: .infinity, minHeight: 30)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.soft)
             .tagged("deal-log-activity")
             .padding(.bottom, Tokens.Spacing.s)
             if activities.isEmpty {

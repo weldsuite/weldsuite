@@ -495,11 +495,11 @@ private struct SequenceSummary: View {
         .disabled(busy)
         if action == .pause {
             button
-                .buttonStyle(.bordered)
+                .buttonStyle(.soft)
                 .tagged("sequence-action")
         } else {
             button
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.prominent)
                 .tagged("sequence-action")
         }
     }

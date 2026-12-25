@@ -2,7 +2,6 @@ package com.weldsuite.weldcrm.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
@@ -39,10 +37,12 @@ import androidx.compose.ui.unit.sp
 import com.weldsuite.weldcrm.CrmLogic
 import com.weldsuite.weldcrm.CrmTask
 import com.weldsuite.weldcrm.R
+import java.time.LocalDate
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.initialsOf
 import org.weldsuite.ui.tagged
-import java.time.LocalDate
+import org.weldsuite.ui.toggleable
 
 /**
  * One task row (the Expo app's `TaskItem`): the checkbox, the title, and a

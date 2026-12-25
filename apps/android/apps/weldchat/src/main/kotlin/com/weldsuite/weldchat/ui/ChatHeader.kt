@@ -11,11 +11,9 @@ import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -39,6 +37,8 @@ import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.SessionState
 import org.weldsuite.ui.Avatar
 import org.weldsuite.ui.DayNight
+import org.weldsuite.ui.DropdownMenuItem
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
 import org.weldsuite.core.R as CoreR

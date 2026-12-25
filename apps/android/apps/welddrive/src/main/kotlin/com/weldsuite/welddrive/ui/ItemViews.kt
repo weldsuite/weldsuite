@@ -3,7 +3,6 @@ package com.weldsuite.welddrive.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,11 +39,13 @@ import com.weldsuite.welddrive.FileCache
 import com.weldsuite.welddrive.FileKind
 import com.weldsuite.welddrive.GeneralAccess
 import com.weldsuite.welddrive.R
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import org.weldsuite.core.WeldDate
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.combinedClickable
 import org.weldsuite.ui.tagged
-import java.io.File
 
 /** A kind's icon and the platform's colour for it (`drive-file-card.tsx`). */
 @DrawableRes

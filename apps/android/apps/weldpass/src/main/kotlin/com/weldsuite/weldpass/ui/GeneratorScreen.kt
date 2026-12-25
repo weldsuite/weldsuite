@@ -13,19 +13,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -49,10 +46,13 @@ import com.weldsuite.weldpass.PassForms
 import com.weldsuite.weldpass.R
 import com.weldsuite.weldpass.SensitiveClipboard
 import com.weldsuite.weldpass.Strength
+import kotlin.math.roundToInt
 import org.weldsuite.ui.Button
+import org.weldsuite.ui.Checkbox
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
-import kotlin.math.roundToInt
+import org.weldsuite.ui.toggleable
 
 private const val MIN_LENGTH = 8
 private const val MAX_LENGTH = 64

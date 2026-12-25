@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Pasirinkite darbo erdvę",
+    "signedInAs": "Prisijungta kaip {email}",
     "loading": "Įkeliamos jūsų darbo erdvės…",
     "noneTitle": "Darbo erdvės dar nėra",
     "noneDescription": "Jūsų paskyra nėra jokioje WeldSuite darbo erdvėje. Sukurkite ją internete arba paprašykite kvietimo, tada patikrinkite dar kartą.",
@@ -70,6 +71,7 @@
     "system": "Sisteminė",
     "light": "Šviesi",
     "dark": "Tamsi",
+    "haptics": "Vibrate on tap",
     "language": "Kalba",
     "notifications": "Pranešimai",
     "notificationsOn": "Įjungta",

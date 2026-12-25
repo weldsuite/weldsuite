@@ -48,7 +48,7 @@ struct EventFormView: View {
                     ContentUnavailableView(
                         CalendarStrings.eventReadOnly,
                         systemImage: "lock",
-                        description: Text(CalendarStrings.eventReadOnlyHint)
+                        description: Text(CalendarStrings.eventReadOnlyHint).foregroundStyle(Color.quiet)
                     )
                 } else if let loadError {
                     LoadErrorView(error: loadError) { await prepare() }
@@ -187,7 +187,7 @@ struct CloseButton: View {
 
     var body: some View {
         if #available(iOS 26.0, *) {
-            Button(role: .close, action: action)
+            SwiftUI.Button(role: .close) { Haptics.tap(); action() }
                 .accessibilityIdentifier("close")
                 // Calendar's cross is black; only the check takes the red.
                 .tint(CalStyle.label)
@@ -208,7 +208,7 @@ struct ConfirmButton: View {
     var body: some View {
         Group {
             if #available(iOS 26.0, *) {
-                Button(role: .confirm, action: action)
+                SwiftUI.Button(role: .confirm) { Haptics.action(); action() }
             } else {
                 Button(action: action) { Image(systemName: "checkmark").fontWeight(.semibold) }
             }

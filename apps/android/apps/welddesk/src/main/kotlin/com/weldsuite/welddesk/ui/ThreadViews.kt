@@ -6,7 +6,6 @@ import android.content.res.Resources
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -57,14 +56,15 @@ import com.weldsuite.welddesk.Member
 import com.weldsuite.welddesk.Message
 import com.weldsuite.welddesk.MessageKind
 import com.weldsuite.welddesk.R
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.tagged
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.math.min
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.tagged
 
 /** The channel's name; one the app doesn't know shows as the server sends it. */
 @Composable

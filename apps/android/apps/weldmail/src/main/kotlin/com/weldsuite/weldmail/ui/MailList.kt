@@ -1,9 +1,9 @@
 package com.weldsuite.weldmail.ui
 
+import org.weldsuite.ui.ink
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,16 +64,17 @@ import com.weldsuite.weldmail.MailLogic
 import com.weldsuite.weldmail.MailMessage
 import com.weldsuite.weldmail.R
 import com.weldsuite.weldmail.SearchLogic
-import org.weldsuite.core.R as CoreR
-import org.weldsuite.core.WeldDate
-import org.weldsuite.ui.Tokens
-import org.weldsuite.ui.avatarColor
-import org.weldsuite.ui.labelColor
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import org.weldsuite.core.WeldDate
+import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.avatarColor
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.labelColor
+import org.weldsuite.core.R as CoreR
 
 // The platform's mail list (`components/shared/conversation-list`): its row,
 // its date-group headers, its badges and its empty state, shared by the
@@ -217,7 +218,7 @@ fun GroupHeader(title: String, count: Int, modifier: Modifier = Modifier, topBor
 /** A list filter, as the platform's `FilterButton`: outlined and muted, tinted with the primary while on. */
 @Composable
 fun FilterPill(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val primary = MaterialTheme.colorScheme.primary
+    val primary = MaterialTheme.colorScheme.ink
     val shape = MaterialTheme.shapes.small
     Box(
         modifier

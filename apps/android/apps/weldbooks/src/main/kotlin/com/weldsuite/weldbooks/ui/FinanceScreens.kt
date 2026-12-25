@@ -1,7 +1,6 @@
 package com.weldsuite.weldbooks.ui
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,24 +19,21 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.CallMade
 import androidx.compose.material.icons.automirrored.outlined.CallReceived
+import androidx.compose.material.icons.automirrored.outlined.CompareArrows
+import androidx.compose.material.icons.automirrored.outlined.FactCheck
+import androidx.compose.material.icons.automirrored.outlined.MergeType
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.Balance
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.Tag
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material.icons.outlined.Balance
-import androidx.compose.material.icons.automirrored.outlined.FactCheck
-import androidx.compose.material.icons.automirrored.outlined.MergeType
-import org.weldsuite.ui.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
@@ -71,16 +67,20 @@ import com.weldsuite.weldbooks.logic.ProfitLoss
 import com.weldsuite.weldbooks.logic.ReconciliationStats
 import com.weldsuite.weldbooks.logic.UnmatchedTransaction
 import com.weldsuite.weldbooks.logic.VatReturn
+import java.math.BigDecimal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.weldsuite.ui.Button
 import org.weldsuite.ui.CenteredProgress
 import org.weldsuite.ui.EmptyState
+import org.weldsuite.ui.FilterChip
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.RealtimeRefresh
+import org.weldsuite.ui.SegmentedButton
 import org.weldsuite.ui.StatusBadge
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
-import java.math.BigDecimal
 
 /** A screen's data: loaded once, refreshed by pull, realtime or after an action; a failed refresh keeps what was shown. */
 class Loaded<T>(private val scope: CoroutineScope, private val fetch: suspend () -> T) {

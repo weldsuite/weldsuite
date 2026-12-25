@@ -47,6 +47,7 @@
     <string name="core_settings_delete_account_unavailable">Vaš strežnik tega v aplikaciji ne ponuja. Prosite skrbnika, naj izbriše vaš račun.</string>
     <string name="core_settings_delete_account_warning">Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone.</string>
     <string name="core_settings_delete_account_workspaces">These workspaces have no other members, so they are deleted with your account, with all their data:</string>
+    <string name="core_settings_haptics">Vibrate on tap</string>
     <string name="core_settings_language">Jezik</string>
     <string name="core_settings_light">Svetla</string>
     <string name="core_settings_lock">Zakleni z %1$s</string>
@@ -79,4 +80,5 @@
     <string name="core_workspace_loading">Nalaganje vaših delovnih prostorov …</string>
     <string name="core_workspace_none_description">Vaš račun ni v nobenem delovnem prostoru WeldSuite. Ustvarite ga v spletu ali prosite za vabilo in nato znova preverite.</string>
     <string name="core_workspace_none_title">Še ni delovnega prostora</string>
+    <string name="core_workspace_signed_in_as">Prijavljeni kot %1$s</string>
 </resources>

@@ -562,7 +562,7 @@ private struct WeekRow: View {
                         )
                         .frame(width: column, height: geometry.size.height)
                         .contentShape(Rectangle())
-                        .onTapGesture { onTap(day) }
+                        .onTapGesture { Haptics.tap(); onTap(day) }
                     }
                 }
             }

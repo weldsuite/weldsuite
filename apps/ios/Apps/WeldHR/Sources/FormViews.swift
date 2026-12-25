@@ -22,6 +22,7 @@ struct DayField: View {
             in: lower ... upper,
             displayedComponents: .date
         )
+        .tint(Tokens.Palette.primary)
         .accessibilityIdentifier(tag ?? "")
     }
 }
@@ -76,7 +77,7 @@ private struct Hint: View {
         if let text, !text.isEmpty {
             Text(text)
                 .font(.inter(.footnote))
-                .foregroundStyle(error ? Tokens.Status.danger : .secondary)
+                .foregroundStyle(error ? Tokens.Status.danger : .quiet)
                 .accessibilityIdentifier(error ? "form-error" : "")
         }
     }
@@ -130,13 +131,13 @@ struct LeaveForm: View {
                                 Text(option.name).foregroundStyle(.primary)
                                 if let remaining = optionBalance?.remaining {
                                     Text("\(HRStrings.balanceLeft(days: Fmt.days(remaining))) · \(HRStrings.balanceOfAllowance(days: Fmt.days(optionBalance?.allowance ?? 0)))")
-                                        .font(.inter(.footnote)).foregroundStyle(.secondary)
+                                        .font(.inter(.footnote)).foregroundStyle(.quiet)
                                 } else if optionBalance != nil {
-                                    Text(HRStrings.balanceUnlimited).font(.inter(.footnote)).foregroundStyle(.secondary)
+                                    Text(HRStrings.balanceUnlimited).font(.inter(.footnote)).foregroundStyle(.quiet)
                                 }
                             }
                             Spacer()
-                            if option.id == typeId { Image(systemName: "checkmark").foregroundStyle(Tokens.Palette.primary) }
+                            if option.id == typeId { Image(systemName: "checkmark").foregroundStyle(Tokens.Palette.ink) }
                         }
                     }
                     .accessibilityIdentifier("leave-type-\(option.id)")
@@ -520,8 +521,10 @@ struct ShiftRequestForm: View {
                 DayField(label: HRStrings.shiftRequestDay, value: $day, min: HRDays.today(), tag: "shift-request-day")
                 DatePicker(HRStrings.shiftRequestFrom, selection: $from, displayedComponents: .hourAndMinute)
                     .accessibilityIdentifier("shift-request-from")
+                    .tint(Tokens.Palette.primary)
                 DatePicker(HRStrings.shiftRequestTo, selection: $until, displayedComponents: .hourAndMinute)
                     .accessibilityIdentifier("shift-request-until")
+                    .tint(Tokens.Palette.primary)
             } footer: {
                 Text([Fmt.hm(span.minutes), span.nextDay ? HRStrings.shiftRequestNextDay : nil].compactMap { $0 }.joined(separator: " · "))
             }
@@ -633,14 +636,14 @@ struct AnnouncementForm: View {
                 Toggle(isOn: $pinned) {
                     VStack(alignment: .leading) {
                         Text(HRStrings.announcementFormPinned)
-                        Text(HRStrings.announcementFormPinnedHint).font(.inter(.footnote)).foregroundStyle(.secondary)
+                        Text(HRStrings.announcementFormPinnedHint).font(.inter(.footnote)).foregroundStyle(.quiet)
                     }
                 }
                 .accessibilityIdentifier("announcement-pinned")
                 Toggle(isOn: $notify) {
                     VStack(alignment: .leading) {
                         Text(HRStrings.announcementFormNotify)
-                        Text(HRStrings.announcementFormNotifyHint).font(.inter(.footnote)).foregroundStyle(.secondary)
+                        Text(HRStrings.announcementFormNotifyHint).font(.inter(.footnote)).foregroundStyle(.quiet)
                     }
                 }
                 .accessibilityIdentifier("announcement-notify")

@@ -115,7 +115,7 @@ fun WeldMailApp(
     }
 
     if (switching) {
-        WorkspacePicker(session.workspaces, onChoose = {
+        WorkspacePicker(session.workspaces, current = session.workspace.id, onChoose = {
             env.chooseWorkspace(it)
             switching = false
         })

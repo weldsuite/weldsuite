@@ -35,7 +35,7 @@ struct ChannelInfoView: View {
                 ContentUnavailableView {
                     Label(CoreStrings.errorsLoadFailed, systemImage: "exclamationmark.triangle")
                 } description: {
-                    Text(ChatStrings.channelInfoLoadFailed)
+                    Text(ChatStrings.channelInfoLoadFailed).foregroundStyle(Color.quiet)
                 } actions: {
                     Button(CoreStrings.commonTryAgain) { Task { await load() } }
                         .accessibilityIdentifier("retry")
@@ -73,7 +73,7 @@ struct ChannelInfoView: View {
                     Image(systemName: channel.isPrivate ? "lock" : "number")
                         .font(.system(size: 28, weight: .semibold))
                         .frame(width: 64, height: 64)
-                        .background(Color(.tertiarySystemBackground), in: RoundedRectangle(cornerRadius: Tokens.Radius.large))
+                        .background(Color(dark: Tokens.Palette.accent, light: .tertiarySystemBackground), in: RoundedRectangle(cornerRadius: Tokens.Radius.large))
                     if renaming {
                         renameRow(channel)
                     } else {
@@ -84,7 +84,7 @@ struct ChannelInfoView: View {
                     }
                     Text(channel.isPrivate ? ChatStrings.channelInfoPrivateChannel : ChatStrings.channelInfoPublicChannel)
                         .font(.inter(.subheadline))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                 }
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
@@ -92,7 +92,7 @@ struct ChannelInfoView: View {
 
             Section(ChatStrings.channelInfoDescription) {
                 Text(description ?? ChatStrings.channelInfoNoDescription)
-                    .foregroundStyle(description == nil ? Color.secondary : Color.primary)
+                    .foregroundStyle(description == nil ? Color.quiet : Color.primary)
             }
 
             Section(ChatStrings.channelInfoMembers) {
@@ -158,7 +158,7 @@ struct ChannelInfoView: View {
     private func renameRow(_ channel: ChatChannel) -> some View {
         let canSave = !ChannelNames.trimDashes(draftName).isEmpty
         return HStack(spacing: Tokens.Spacing.s) {
-            Image(systemName: "number").foregroundStyle(.secondary)
+            Image(systemName: "number").foregroundStyle(.quiet)
             TextField(ChatStrings.channelInfoRenamePlaceholder, text: $draftName)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -177,7 +177,7 @@ struct ChannelInfoView: View {
                 Button {
                     Task { await submitRename(channel) }
                 } label: {
-                    Image(systemName: "checkmark").foregroundStyle(canSave ? Tokens.Palette.primary : Color.secondary)
+                    Image(systemName: "checkmark").foregroundStyle(canSave ? Tokens.Palette.ink : Color.quiet)
                 }
                 .buttonStyle(.plain)
                 .disabled(!canSave)
@@ -186,7 +186,7 @@ struct ChannelInfoView: View {
                 Button {
                     renaming = false
                 } label: {
-                    Image(systemName: "xmark").foregroundStyle(.secondary)
+                    Image(systemName: "xmark").foregroundStyle(.quiet)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(CoreStrings.commonCancel)

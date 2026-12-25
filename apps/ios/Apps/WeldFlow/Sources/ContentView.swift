@@ -80,7 +80,7 @@ struct ContentView: View {
     }
 
     var body: some View {
-        TabView(selection: $nav.tab) {
+        TabView(selection: $nav.tab.ticking()) {
             stack(.home) {
                 HomeView(env: env, store: store, model: home, workspaceName: workspace.name, open: open)
             }
@@ -139,7 +139,7 @@ struct ContentView: View {
                 // Only on the tab's first page, as on Android, where the tab bar is.
                 .safeAreaInset(edge: .bottom) { RunningTimerBar(store: store, open: open) }
                 .panelScreen(route: tab)
-                .navigationDestination(for: FlowRoute.self) { route in destination(route).panelScreen(route: route) }
+                .navigationDestination(for: FlowRoute.self) { route in destination(route).pageSurface().panelScreen(route: route) }
         }
     }
 

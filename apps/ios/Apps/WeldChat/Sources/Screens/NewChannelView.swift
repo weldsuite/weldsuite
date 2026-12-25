@@ -84,7 +84,7 @@ struct NewChannelView: View {
         Form {
             Section {
                 HStack(spacing: Tokens.Spacing.s) {
-                    Image(systemName: isPrivate ? "lock" : "number").foregroundStyle(.secondary)
+                    Image(systemName: isPrivate ? "lock" : "number").foregroundStyle(.quiet)
                     TextField(ChatStrings.newChannelNamePlaceholder, text: Binding(
                         get: { name },
                         set: { text in
@@ -100,7 +100,7 @@ struct NewChannelView: View {
                     .accessibilityIdentifier("new-channel-name")
                     Text(verbatim: "\(ChannelNames.maxLength - name.count)")
                         .font(.inter(.caption).monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .accessibilityLabel(ChatStrings.newChannelRemaining(count: ChannelNames.maxLength - name.count))
                 }
             } header: {
@@ -168,14 +168,14 @@ struct NewChannelView: View {
                     .listRowSeparator(.hidden)
                 Text(ChatStrings.newChannelPeopleHint(name: finalName.isEmpty ? ChatStrings.newChannelNamePlaceholder : finalName))
                     .font(.inter(.footnote))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
                     .listRowSeparator(.hidden)
                 if let error { InlineError(text: error).listRowSeparator(.hidden) }
             }
             if store.roster.isEmpty {
                 ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden)
             } else if people.isEmpty {
-                Text(ChatStrings.newChannelNoPeople).foregroundStyle(.secondary).frame(maxWidth: .infinity).listRowSeparator(.hidden)
+                Text(ChatStrings.newChannelNoPeople).foregroundStyle(.quiet).frame(maxWidth: .infinity).listRowSeparator(.hidden)
             } else {
                 ForEach(people) { member in
                     Button {
@@ -204,12 +204,12 @@ struct NewChannelView: View {
                 Image(systemName: symbol).frame(width: 24)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.inter(.body, weight: .semibold)).foregroundStyle(Color.primary)
-                    Text(hint).font(.inter(.footnote)).foregroundStyle(.secondary)
+                    Text(hint).font(.inter(.footnote)).foregroundStyle(.quiet)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.inter(.title3))
-                    .foregroundStyle(selected ? Tokens.Palette.primary : Color.secondary)
+                    .foregroundStyle(selected ? Tokens.Palette.primary : Color.quiet)
             }
             .contentShape(Rectangle())
         }

@@ -1153,7 +1153,7 @@ struct ChannelComposer: View {
                                 Button(action: onContinueInThread) {
                                     Text(ChatStrings.channelCreateThread).font(.inter(size: 12, weight: .medium))
                                 }
-                                .buttonStyle(.borderedProminent)
+                                .buttonStyle(.prominent)
                                 .controlSize(.mini)
                                 .accessibilityIdentifier("thread-suggestion-create")
                             }

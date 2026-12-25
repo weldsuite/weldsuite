@@ -101,7 +101,7 @@ struct EmptyRow: View {
         ContentUnavailableView {
             Text(title).font(.inter(.headline))
         } description: {
-            if let description { Text(description).font(.inter(.subheadline)) }
+            if let description { Text(description).font(.inter(.subheadline)).foregroundStyle(Color.quiet) }
         }
         .frame(maxWidth: .infinity)
         .listRowSeparator(.hidden)

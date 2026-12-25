@@ -14,7 +14,6 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -32,19 +31,20 @@ import com.weldsuite.weldflow.FlowRepository
 import com.weldsuite.weldflow.FlowRoute
 import com.weldsuite.weldflow.R
 import com.weldsuite.weldflow.TimeEntry
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.weldsuite.core.LoadState
 import org.weldsuite.core.AppEnvironment
+import org.weldsuite.core.LoadState
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.RealtimeRefresh
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 /** My time: the signed-in person's entries for one Monday-to-Sunday week. */
 class TimeViewModel(private val repository: FlowRepository) : ViewModel() {

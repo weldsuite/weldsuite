@@ -2,7 +2,6 @@ package com.weldsuite.weldflow.ui
 
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,9 +22,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -72,12 +69,15 @@ import org.weldsuite.push.NotificationPermissionRequest
 import org.weldsuite.push.WeldPush
 import org.weldsuite.ui.AppearancePreference
 import org.weldsuite.ui.NavigationBar
+import org.weldsuite.ui.NavigationBarItem
+import org.weldsuite.ui.Surface
 import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.ToastHost
 import org.weldsuite.ui.Toaster
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.TrackScreens
 import org.weldsuite.ui.WorkspacePicker
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 
 private enum class Tab(val route: String, val label: Int, val icon: ImageVector, val tag: String) {
@@ -122,7 +122,7 @@ fun WeldFlowApp(env: AppEnvironment, repository: FlowRepository, session: Sessio
     }
 
     if (switching) {
-        WorkspacePicker(session.workspaces, onChoose = {
+        WorkspacePicker(session.workspaces, current = session.workspace.id, onChoose = {
             env.chooseWorkspace(it)
             switching = false
         })

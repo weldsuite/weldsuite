@@ -411,7 +411,7 @@ struct ChannelView: View {
                 .frame(height: 20)
                 .accessibilityLabel(ChatStrings.channelPinPosition(position: "\(position + 1)", count: count))
             }
-            Image(systemName: "pin.fill").font(.system(size: 13)).foregroundStyle(Tokens.Palette.primary)
+            Image(systemName: "pin.fill").font(.system(size: 13)).foregroundStyle(Tokens.Palette.ink)
             Text(preview.isEmpty ? current.authorName : preview)
                 .font(.inter(.subheadline))
                 .lineLimit(1)
@@ -437,6 +437,7 @@ struct ChannelView: View {
         .overlay(alignment: .bottom) { Rectangle().fill(Tokens.Palette.border).frame(height: 1) }
         .contentShape(Rectangle())
         .onTapGesture {
+            Haptics.tap()
             if count > 1 { model.pinnedIndex += 1 }
             if rows.contains(where: { $0.id == current.id }) {
                 scrollTarget = ScrollTarget(id: current.id, anchor: .center, animated: true)
@@ -602,9 +603,10 @@ struct ChannelView: View {
                 } label: {
                     Text(following ? ChatStrings.recordChatsFollowing : ChatStrings.recordChatsFollow)
                         .font(.inter(.subheadline, weight: .semibold))
+                        .darkText(following ? Tokens.Palette.mutedForeground : Tokens.Palette.foreground)
                 }
-                .buttonStyle(.bordered)
-                .tint(following ? Color.secondary : Tokens.Palette.primary)
+                .buttonStyle(.soft)
+                .tint(following ? Color.quiet : Tokens.Palette.ink)
                 .controlSize(.small)
                 .accessibilityAddTraits(following ? .isSelected : [])
                 .accessibilityIdentifier("channel-follow")
@@ -619,9 +621,8 @@ struct ChannelView: View {
                             .labelStyle(.titleAndIcon)
                             .font(.inter(.subheadline, weight: .semibold))
                     }
-                    .buttonStyle(.borderedProminent)
                     // The platform's Join on a running call: `bg-green-600`.
-                    .tint(ChatColors.joinGreen)
+                    .buttonStyle(.prominent(ChatColors.joinGreen))
                     .controlSize(.small)
                     .accessibilityLabel("\(ChatStrings.channelJoinCall): \(join.callType == .video ? ChatStrings.inCallVideoCall : ChatStrings.inCallVoiceCall)")
                     .accessibilityIdentifier("channel-join-call")
@@ -674,7 +675,7 @@ struct ChannelView: View {
                 onCopy: {
                     sheet = nil
                     UIPasteboard.general.string = ChannelRules.copyText(message, names: names)
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    Haptics.success()
                     toaster.show(ChatStrings.channelCopied)
                 },
                 onPin: { pinTapped(message) },
@@ -775,7 +776,7 @@ struct ChannelView: View {
         Task {
             switch await model.recorder.start() {
             case .started:
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                Haptics.action()
             case .denied:
                 micDenied = true
             case .failed:
@@ -788,7 +789,7 @@ struct ChannelView: View {
         Task {
             switch await model.sendVoice() {
             case .sent:
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Haptics.success()
                 scrollToBottom(animated: true)
             case .tooShort:
                 toaster.show(ChatStrings.composerVoiceTooShort)
@@ -814,7 +815,7 @@ struct ChannelView: View {
     }
 
     private func react(_ message: ChatMessage, emoji: String) {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.tap()
         Task {
             if !(await model.toggleReaction(message, emoji: emoji)) {
                 toaster.show(ChatStrings.channelReactionFailed)

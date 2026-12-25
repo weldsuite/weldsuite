@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Elige spatium operis",
+    "signedInAs": "Ingressus ut {email}",
     "loading": "Spatia operis tua onerantur…",
     "noneTitle": "Nondum spatium operis",
     "noneDescription": "Ratio tua in nullo spatio operis WeldSuite est. Unum in interrete crea, vel invitationem pete, deinde iterum proba.",
@@ -70,6 +71,7 @@
     "system": "Systema",
     "light": "Lucidum",
     "dark": "Obscurum",
+    "haptics": "Vibrate on tap",
     "language": "Lingua",
     "notifications": "Notificationes",
     "notificationsOn": "Activum",

@@ -47,6 +47,7 @@
     <string name="core_settings_delete_account_unavailable">Is-server tiegħek ma joffrix dan fl-app. Staqsi lill-amministratur tiegħu biex iħassar il-kont tiegħek.</string>
     <string name="core_settings_delete_account_warning">Your WeldSuite account is deleted for good: your sign-in, your profile and your access to every workspace, in every WeldSuite app. This can’t be undone.</string>
     <string name="core_settings_delete_account_workspaces">These workspaces have no other members, so they are deleted with your account, with all their data:</string>
+    <string name="core_settings_haptics">Vibrate on tap</string>
     <string name="core_settings_language">Lingwa</string>
     <string name="core_settings_light">Ċar</string>
     <string name="core_settings_lock">Sakkar b\'%1$s</string>
@@ -79,4 +80,5 @@
     <string name="core_workspace_loading">Qed jitgħabbew l-ispazji tax-xogħol tiegħek…</string>
     <string name="core_workspace_none_description">Il-kont tiegħek mhuwiex fi spazju tax-xogħol ta\' WeldSuite. Oħloq wieħed fuq il-web, jew itlob stedina, imbagħad iċċekkja mill-ġdid.</string>
     <string name="core_workspace_none_title">Għad m\'hemm l-ebda spazju tax-xogħol</string>
+    <string name="core_workspace_signed_in_as">Dħalt bħala %1$s</string>
 </resources>

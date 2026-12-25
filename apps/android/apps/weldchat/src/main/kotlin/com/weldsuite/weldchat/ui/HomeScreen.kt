@@ -1,7 +1,6 @@
 package com.weldsuite.weldchat.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,6 +68,7 @@ import org.weldsuite.ui.CenteredProgress
 import org.weldsuite.ui.EmptyState
 import org.weldsuite.ui.LoadErrorState
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.combinedClickable
 import org.weldsuite.ui.tagged
 import org.weldsuite.core.R as CoreR
 

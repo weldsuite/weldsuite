@@ -1,12 +1,10 @@
 package com.weldsuite.weldcalendar.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
-import org.weldsuite.ui.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -22,8 +20,10 @@ import com.weldsuite.weldcalendar.R
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.SessionState
 import org.weldsuite.ui.AppearancePreference
+import org.weldsuite.ui.ModalBottomSheet
 import org.weldsuite.ui.SettingsHeader
 import org.weldsuite.ui.WorkspacePicker
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.commonSettingsItems
 import org.weldsuite.ui.tagged
 
@@ -76,7 +76,7 @@ fun SettingsScreen(env: AppEnvironment, session: SessionState.Ready, appearance:
 
     if (switching) {
         ModalBottomSheet(onDismissRequest = { switching = false }) {
-            WorkspacePicker(session.workspaces, onChoose = { id ->
+            WorkspacePicker(session.workspaces, current = session.workspace.id, onChoose = { id ->
                 switching = false
                 env.chooseWorkspace(id)
             })

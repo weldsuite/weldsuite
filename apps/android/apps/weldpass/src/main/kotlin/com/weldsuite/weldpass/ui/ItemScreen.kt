@@ -35,11 +35,9 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -85,7 +83,9 @@ import org.weldsuite.api.weldpass.models.TotpCode
 import org.weldsuite.api.weldpass.models.Vault
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.api.ApiException
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
 import org.weldsuite.ui.tagged
 

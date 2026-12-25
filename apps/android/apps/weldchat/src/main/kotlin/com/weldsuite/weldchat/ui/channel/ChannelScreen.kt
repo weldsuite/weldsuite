@@ -1,5 +1,6 @@
 package com.weldsuite.weldchat.ui.channel
 
+import org.weldsuite.ui.ink
 import android.Manifest
 import android.app.Application
 import android.content.ActivityNotFoundException
@@ -10,7 +11,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,23 +47,14 @@ import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.AlertDialog
-import org.weldsuite.ui.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import org.weldsuite.ui.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallFloatingActionButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -81,12 +72,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -132,7 +121,17 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.weldsuite.core.AppEnvironment
+import org.weldsuite.ui.Button
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.DropdownMenuItem
+import org.weldsuite.ui.FilledTonalButton
+import org.weldsuite.ui.IconButton
+import org.weldsuite.ui.OutlinedButton
+import org.weldsuite.ui.SmallFloatingActionButton
+import org.weldsuite.ui.Surface
+import org.weldsuite.ui.TextButton
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
 import org.weldsuite.core.R as CoreR
 
@@ -170,7 +169,6 @@ fun ChannelScreen(
     val context = LocalContext.current
     val notify = LocalNotify.current
     val scope = rememberCoroutineScope()
-    val haptics = LocalHapticFeedback.current
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val model: ChannelModel = viewModel(key = "channel-$channelId") {
@@ -288,7 +286,6 @@ fun ChannelScreen(
     }
 
     fun react(message: ChatMessage, emoji: String) {
-        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         env.scope.launch { if (!model.toggleReaction(message, emoji)) notify(texts.reactionFailed) }
     }
 
@@ -305,7 +302,7 @@ fun ChannelScreen(
 
     fun beginRecording() {
         when (model.startRecording()) {
-            VoiceRecorder.StartResult.STARTED -> haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            VoiceRecorder.StartResult.STARTED -> Unit
             VoiceRecorder.StartResult.DENIED -> micDenied = true
             VoiceRecorder.StartResult.FAILED -> notify(texts.recordFailed)
         }
@@ -324,7 +321,6 @@ fun ChannelScreen(
         env.scope.launch {
             when (model.sendVoice()) {
                 ChannelModel.VoiceOutcome.SENT -> {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     listState.animateScrollToItem(0)
                 }
                 ChannelModel.VoiceOutcome.TOO_SHORT -> notify(texts.voiceTooShort)
@@ -594,7 +590,6 @@ fun ChannelScreen(
                 onCopy = {
                     sheet = null
                     copyText(context, ChannelRules.copyText(message, names))
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     notify(texts.copied)
                 },
                 onPin = { pinTapped(message) },
@@ -830,7 +825,7 @@ private fun PinnedBar(
     onTap: () -> Unit,
     onUnpin: () -> Unit,
 ) {
-    val brand = MaterialTheme.colorScheme.primary
+    val brand = MaterialTheme.colorScheme.ink
     val positionLabel = stringResource(R.string.weldchat_channel_pin_position, (position + 1).toString(), count)
     // The platform's pinned bar: a faint muted band with a line under it, the
     // dots for which pin (with more than one), the pin and the message.

@@ -68,9 +68,9 @@ struct MemberView: View {
                     Circle()
                         .fill(Color(hex: MemberLogic.presenceHex(presence?.status ?? .offline)))
                         .frame(width: 14, height: 14)
-                        .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 2))
+                        .overlay(Circle().stroke(Color(dark: Tokens.Palette.background, light: .systemBackground), lineWidth: 2))
                 } else if state == .notFound {
-                    Image(systemName: "person.crop.circle.badge.xmark").font(.system(size: 44)).foregroundStyle(.secondary)
+                    Image(systemName: "person.crop.circle.badge.xmark").font(.system(size: 44)).foregroundStyle(.quiet)
                 } else if state == .failed {
                     Image(systemName: "exclamationmark.triangle").font(.system(size: 36)).foregroundStyle(Tokens.Status.danger)
                 }
@@ -79,7 +79,7 @@ struct MemberView: View {
                 if state != .loading {
                     Text(name).font(.inter(.title3, weight: .semibold)).lineLimit(1)
                     if let status = MemberScreenRules.customStatus(presence) {
-                        Text(status).font(.inter(.subheadline)).foregroundStyle(.secondary).lineLimit(1)
+                        Text(status).font(.inter(.subheadline)).foregroundStyle(.quiet).lineLimit(1)
                     }
                 }
             }
@@ -96,7 +96,7 @@ struct MemberView: View {
                     VStack(spacing: 6) {
                         Label(option.label, systemImage: option.symbol)
                             .font(.inter(.subheadline).weight(option == tab ? .semibold : .regular))
-                            .foregroundStyle(option == tab ? Color.primary : Color.secondary)
+                            .foregroundStyle(option == tab ? Color.primary : Color.quiet)
                         Rectangle()
                             .fill(option == tab ? Tokens.Palette.primary : Color.clear)
                             .frame(height: 2)
@@ -127,7 +127,7 @@ struct MemberView: View {
             ContentUnavailableView {
                 Label(ChatStrings.memberProfileLoadFailedTitle, systemImage: "exclamationmark.triangle")
             } description: {
-                Text(ChatStrings.memberProfileLoadFailedDescription)
+                Text(ChatStrings.memberProfileLoadFailedDescription).foregroundStyle(Color.quiet)
             } actions: {
                 Button(CoreStrings.commonTryAgain) { Task { await load() } }
                     .accessibilityIdentifier("retry")

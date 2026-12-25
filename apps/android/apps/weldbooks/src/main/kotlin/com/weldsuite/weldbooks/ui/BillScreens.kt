@@ -4,18 +4,17 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -24,17 +23,13 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Apartment
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.LocalShipping
-import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.PictureAsPdf
-import org.weldsuite.ui.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import org.weldsuite.ui.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -70,17 +65,22 @@ import com.weldsuite.weldbooks.logic.Statuses
 import com.weldsuite.weldbooks.logic.TaxBreakdown
 import com.weldsuite.weldbooks.logic.TaxMode
 import com.weldsuite.weldbooks.logic.UsAddressProblems
+import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.weldsuite.core.LoadState
+import org.weldsuite.ui.Button
 import org.weldsuite.ui.CenteredProgress
+import org.weldsuite.ui.CircularProgressIndicator
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.LoadErrorState
+import org.weldsuite.ui.OutlinedButton
 import org.weldsuite.ui.RealtimeRefresh
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
 import org.weldsuite.ui.tagged
-import java.io.File
-import java.time.LocalDate
 
 /** A receipt image, as a thumbnail that opens full screen. [loading] while it is fetched; [pdf] for a document that has no image. */
 @Composable

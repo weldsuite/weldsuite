@@ -6,7 +6,6 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -21,6 +20,7 @@ import com.weldsuite.weldagent.R
 import com.weldsuite.weldagent.RunItem
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import org.weldsuite.ui.IconButton
 import org.weldsuite.ui.tagged
 
 /** What Home shows. A wallet or agent list that doesn't load leaves its tile empty; the chats must load. */

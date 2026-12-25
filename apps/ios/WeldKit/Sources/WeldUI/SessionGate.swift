@@ -53,8 +53,8 @@ public struct SessionGate<Content: View>: View {
             case .signedOut:
                 SignInView(env: env, branding: branding)
                     .panelScreen("sign-in")
-            case let .choosingWorkspace(_, loading, workspaces):
-                WorkspaceChoiceView(env: env, loading: loading, workspaces: workspaces)
+            case let .choosingWorkspace(person, loading, workspaces):
+                WorkspaceChoiceView(env: env, person: person, loading: loading, workspaces: workspaces)
                     .panelScreen("workspaces")
             case let .ready(person, workspace, workspaces):
                 if env.lock.isRequired, !env.lock.hasScreenLock {
@@ -73,6 +73,8 @@ public struct SessionGate<Content: View>: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .pageSurface()
         .modifier(StartEnvironment(env: env))
         .modifier(PanelSession(env: env))
         .weldStyle()
@@ -132,16 +134,20 @@ public struct MessageView: View {
         VStack(spacing: Tokens.Spacing.m) {
             Text(title).font(.inter(.title2, weight: .bold)).multilineTextAlignment(.center)
             if let message {
-                Text(message).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(message).foregroundStyle(.quiet).multilineTextAlignment(.center)
             }
             if let primary {
-                Button(primary.0, action: primary.1)
-                    .buttonStyle(.borderedProminent)
+                Button(primary.0) {
+                    primary.1()
+                }
+                    .buttonStyle(.prominent)
                     .controlSize(.large)
                     .padding(.top, Tokens.Spacing.s)
             }
             if let secondary {
-                Button(secondary.0, action: secondary.1)
+                Button(secondary.0) {
+                    secondary.1()
+                }
             }
         }
         .padding(Tokens.Spacing.xl)
@@ -188,19 +194,14 @@ private struct SignInView: View {
             }
             Spacer(minLength: Tokens.Spacing.xl)
             VStack(spacing: 10) {
-                Button {
+                SwiftUI.Button {
                     start()
                 } label: {
                     ZStack {
                         Text(CoreStrings.signInButton).opacity(busy ? 0 : 1)
                         if busy { ProgressView().tint(Tokens.Palette.background) }
                     }
-                    .font(.inter(.body, weight: .semibold))
-                    .foregroundStyle(Tokens.Palette.background)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                    .background(Tokens.Palette.foreground, in: Capsule())
-                    .contentShape(Capsule())
+                    .modifier(FilledPill())
                 }
                 .buttonStyle(PillPress())
                 .disabled(busy)
@@ -223,73 +224,6 @@ private struct SignInView: View {
             }
             busy = false
         }
-    }
-}
-
-/// The sign-in pills' press: a little smaller and lighter while held.
-private struct PillPress: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
-    }
-}
-
-private struct WorkspaceChoiceView: View {
-    let env: AppEnvironment
-    let loading: Bool
-    let workspaces: [WorkspaceRef]
-
-    var body: some View {
-        if loading && workspaces.isEmpty {
-            VStack(spacing: Tokens.Spacing.m) {
-                ProgressView()
-                Text(CoreStrings.workspaceLoading).foregroundStyle(.secondary)
-            }
-        } else if workspaces.isEmpty {
-            MessageView(
-                title: CoreStrings.workspaceNoneTitle,
-                // Not to create one on the web, as on Android: App Store guideline 3.1.1.
-                message: CoreStrings.errorsForbidden,
-                primary: (CoreStrings.workspaceCheckAgain, { Task { await env.reloadWorkspaces() } }),
-                secondary: (CoreStrings.commonSignOut, { Task { await env.signOut() } })
-            )
-        } else {
-            NavigationStack {
-                WorkspacePicker(workspaces: workspaces) { env.chooseWorkspace($0) }
-            }
-        }
-    }
-}
-
-/// The person's workspaces, to pick one. Also used from an app's settings to switch.
-public struct WorkspacePicker: View {
-    let workspaces: [WorkspaceRef]
-    let onChoose: (String) -> Void
-
-    public init(workspaces: [WorkspaceRef], onChoose: @escaping (String) -> Void) {
-        self.workspaces = workspaces
-        self.onChoose = onChoose
-    }
-
-    public var body: some View {
-        List(workspaces) { workspace in
-            Button {
-                onChoose(workspace.id)
-            } label: {
-                HStack {
-                    Text(workspace.name).foregroundStyle(.primary)
-                    Spacer()
-                    Image(decorative: "lucide-chevron-right", bundle: .module)
-                        .resizable()
-                        .frame(width: 16, height: 16)
-                        .foregroundStyle(.tertiary)
-                }
-            }
-            .accessibilityIdentifier("workspace-\(workspace.name)")
-        }
-        .navigationTitle(CoreStrings.workspaceChoose)
     }
 }
 

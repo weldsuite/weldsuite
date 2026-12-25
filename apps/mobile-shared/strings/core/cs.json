@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "Vyberte pracovní prostor",
+    "signedInAs": "Přihlášen jako {email}",
     "loading": "Načítání vašich pracovních prostorů…",
     "noneTitle": "Zatím žádný pracovní prostor",
     "noneDescription": "Váš účet není v žádném pracovním prostoru WeldSuite. Vytvořte jej na webu nebo si vyžádejte pozvánku a poté zkontrolujte znovu.",
@@ -70,6 +71,7 @@
     "system": "Systémový",
     "light": "Světlý",
     "dark": "Tmavý",
+    "haptics": "Vibrate on tap",
     "language": "Jazyk",
     "notifications": "Oznámení",
     "notificationsOn": "Zapnuto",

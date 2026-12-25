@@ -21,10 +21,10 @@ struct HomeView: View {
                         PersonAvatar(name: state.profile?.displayName ?? workspace.name, url: state.profile?.avatarUrl, size: 32)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(state.profile?.displayName ?? workspace.name).font(.inter(size: 15, weight: .medium)).foregroundStyle(.primary).lineLimit(1)
-                            Text(state.profile?.jobTitle ?? HRStrings.homeProfileAndSettings).font(.inter(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                            Text(state.profile?.jobTitle ?? HRStrings.homeProfileAndSettings).font(.inter(.caption)).foregroundStyle(.quiet).lineLimit(1)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                        Image(systemName: "chevron.right").foregroundStyle(.faint)
                     }
                 }
                 .accessibilityIdentifier("home-workspace")
@@ -151,11 +151,11 @@ private struct ShiftHero: View {
                             .accessibilityIdentifier("home-hero-title")
                         Spacer()
                         if running {
-                            Label(HRStrings.homeSince(time: Fmt.time(overview.since)), systemImage: "clock").font(.inter(.subheadline)).foregroundStyle(.secondary)
+                            Label(HRStrings.homeSince(time: Fmt.time(overview.since)), systemImage: "clock").font(.inter(.subheadline)).foregroundStyle(.quiet)
                         }
                     }
                     ForEach(lines(running: running), id: \.self) { line in
-                        Text(line).font(.inter(.subheadline)).foregroundStyle(.secondary).lineLimit(1)
+                        Text(line).font(.inter(.subheadline)).foregroundStyle(.quiet).lineLimit(1)
                     }
                 }
             }
@@ -178,14 +178,13 @@ private struct ShiftHero: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(overview.clockedIn ? Tokens.Status.danger : Tokens.Palette.primary)
+                    .buttonStyle(.prominent(overview.clockedIn ? Tokens.Status.danger : Tokens.Palette.primary))
                     .controlSize(.large)
                     .disabled(working)
                     .accessibilityIdentifier("home-clock")
                     if overview.clockedIn && features.selfClockIn {
                         Button(HRStrings.homeSwitchShift) { switching = true }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.soft)
                             .tint(Tokens.Palette.foreground)
                             .controlSize(.large)
                             .disabled(working)
@@ -193,7 +192,7 @@ private struct ShiftHero: View {
                     }
                 }
                 if features.clockInRequiresLocation {
-                    Label(HRStrings.locationRequired, systemImage: "mappin").font(.inter(.footnote)).foregroundStyle(.secondary)
+                    Label(HRStrings.locationRequired, systemImage: "mappin").font(.inter(.footnote)).foregroundStyle(.quiet)
                 }
             }
         }
@@ -205,7 +204,7 @@ private struct ShiftHero: View {
             NavigationStack {
                 List {
                     Section {
-                        Text(HRStrings.homeSwitchHint).font(.inter(.subheadline)).foregroundStyle(.secondary)
+                        Text(HRStrings.homeSwitchHint).font(.inter(.subheadline)).foregroundStyle(.quiet)
                     }
                     Section {
                         if switchable.isEmpty {
@@ -364,7 +363,7 @@ private struct MyAbsencesSection: View {
                     HRRow(title: HRStrings.homeNoAbsences, muted: true) {
                         EmptyView()
                     } value: {
-                        if canRequest { Text(HRStrings.homeAddAbsence).font(.inter(.subheadline, weight: .medium)).foregroundStyle(Tokens.Palette.primary) }
+                        if canRequest { Text(HRStrings.homeAddAbsence).font(.inter(.subheadline, weight: .medium)).foregroundStyle(Tokens.Palette.inkLink) }
                     }
                 }
                 .disabled(!canRequest)
@@ -404,9 +403,9 @@ private struct ToDoSection: View {
                     if let evaluation = overview.latestEvaluation {
                         if let score = evaluation.overallScore { ScoreBadge(score: score) }
                         let about = [evaluation.formName, evaluation.submittedAt.map(Fmt.date)].compactMap { $0 }.joined(separator: " · ")
-                        if !about.isEmpty { Text(about).font(.inter(.subheadline)).foregroundStyle(.secondary).lineLimit(1) }
+                        if !about.isEmpty { Text(about).font(.inter(.subheadline)).foregroundStyle(.quiet).lineLimit(1) }
                     } else {
-                        Text(HRStrings.homeNoEvaluation).font(.inter(.subheadline)).foregroundStyle(.secondary)
+                        Text(HRStrings.homeNoEvaluation).font(.inter(.subheadline)).foregroundStyle(.quiet)
                     }
                 }
             }
@@ -416,9 +415,9 @@ private struct ToDoSection: View {
                     HomeFactRow(symbol: "flag", label: HRStrings.homeMilestones) {
                         Text(HRStrings.homeMilestonesValue(achieved: String(milestones.achieved), total: String(milestones.achieved + milestones.open)))
                             .font(.inter(.subheadline))
-                            .foregroundStyle(Tokens.Palette.primary)
+                            .foregroundStyle(Tokens.Palette.ink)
                         if milestones.open > 0 {
-                            Text(HRStrings.homeMilestonesOpen(open: String(milestones.open))).font(.inter(.subheadline)).foregroundStyle(.secondary).lineLimit(1)
+                            Text(HRStrings.homeMilestonesOpen(open: String(milestones.open))).font(.inter(.subheadline)).foregroundStyle(.quiet).lineLimit(1)
                         }
                     }
                 }
@@ -451,7 +450,7 @@ private struct HomeFact: View {
 
     var body: some View {
         HomeFactRow(symbol: symbol, label: label) {
-            Text(value).font(.inter(.subheadline)).foregroundStyle(link ? Tokens.Palette.primary : Tokens.Palette.mutedForeground)
+            Text(value).font(.inter(.subheadline)).foregroundStyle(link ? Tokens.Palette.inkLink : Tokens.Palette.mutedForeground)
         }
     }
 }
@@ -464,8 +463,8 @@ private struct HomeFactRow<Content: View>: View {
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.s) {
-            Image(systemName: symbol).font(.system(size: 14)).foregroundStyle(.secondary).frame(width: 18)
-            Text(label).font(.inter(.subheadline)).foregroundStyle(.secondary).frame(width: 128, alignment: .leading)
+            Image(systemName: symbol).font(.system(size: 14)).foregroundStyle(.quiet).frame(width: 18)
+            Text(label).font(.inter(.subheadline)).foregroundStyle(.quiet).frame(width: 128, alignment: .leading)
             content()
             Spacer(minLength: 0)
         }

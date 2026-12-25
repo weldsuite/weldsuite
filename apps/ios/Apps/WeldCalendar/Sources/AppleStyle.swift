@@ -1,29 +1,26 @@
 import SwiftUI
 import UIKit
+import WeldUI
 
 // The calendar's look, taken from Apple's Calendar app on iOS 26: the system
-// font and colours, red as the accent, and events drawn in their calendar's
+// font and colours (the web platform's in dark mode), red as the accent, and events drawn in their calendar's
 // colour over a light tint of it. Measured from the app's screenshots at 3x.
 
 enum CalStyle {
     static let red = Color(uiColor: .systemRed)
-    static let label = Color(uiColor: .label)
-    static let secondary = Color(uiColor: .secondaryLabel)
-    static let tertiary = Color(uiColor: .tertiaryLabel)
-    static let separator = Color(uiColor: .separator)
-    static let background = Color(uiColor: .systemBackground)
-    static let grouped = Color(uiColor: .systemGroupedBackground)
-    static let cell = Color(uiColor: .secondarySystemGroupedBackground)
-    static let fill = Color(uiColor: .tertiarySystemFill)
+    static let label = Color(dark: Tokens.Palette.foreground, light: .label)
+    static let secondary = Color(dark: Tokens.Palette.mutedForeground, light: .secondaryLabel)
+    static let tertiary = Color(dark: Tokens.Palette.mutedForeground.opacity(0.6), light: .tertiaryLabel)
+    static let separator = Color(dark: Tokens.Palette.border, light: .separator)
+    static let background = Color(dark: Tokens.Palette.background, light: .systemBackground)
+    static let grouped = Color(dark: Tokens.Palette.background, light: .systemGroupedBackground)
+    static let cell = Color(dark: Tokens.Palette.card, light: .secondarySystemGroupedBackground)
+    static let fill = Color(dark: Tokens.Palette.accent, light: .tertiarySystemFill)
 
     /// The day's hour lines and the month's week lines.
-    static let gridLine = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.16) : UIColor(white: 0.871, alpha: 1)
-    })
+    static let gridLine = Color(dark: Tokens.Palette.border, light: UIColor(white: 0.871, alpha: 1))
     /// The lighter lines between a list's rows.
-    static let listLine = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.12) : UIColor(white: 0.91, alpha: 1)
-    })
+    static let listLine = Color(dark: Tokens.Palette.border, light: UIColor(white: 0.91, alpha: 1))
 
     /// An event that's over fades to this in the lists.
     static let pastOpacity = 0.65
@@ -64,6 +61,10 @@ extension UIColor {
 /// 17% over white, the month's pills at 25%, the title the colour at 53% over
 /// black and the block's other lines at 80%.
 struct EventTint {
+    /// What a tint lies on in dark mode: the platform's page.
+    private static let night = UIColor(Tokens.Palette.background)
+        .resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+
     let base: UIColor
 
     init(hex: String?) {
@@ -79,10 +80,10 @@ struct EventTint {
     }
 
     /// The all-day pills.
-    var fill: Color { dynamic(light: base.over(.white, 0.17), dark: base.over(UIColor(white: 0.11, alpha: 1), 0.32)) }
+    var fill: Color { dynamic(light: base.over(.white, 0.17), dark: base.over(EventTint.night, 0.32)) }
 
     /// The month's pills.
-    var monthFill: Color { dynamic(light: base.over(.white, 0.25), dark: base.over(UIColor(white: 0.11, alpha: 1), 0.38)) }
+    var monthFill: Color { dynamic(light: base.over(.white, 0.25), dark: base.over(EventTint.night, 0.38)) }
 
     /// A title on the tint.
     var title: Color { dynamic(light: base.over(.black, 0.53), dark: base.over(.white, 0.62)) }

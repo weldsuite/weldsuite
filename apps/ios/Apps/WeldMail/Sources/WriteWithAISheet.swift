@@ -35,7 +35,7 @@ struct WriteWithAISheet: View {
                         .disabled(working)
                         .accessibilityIdentifier("ai-prompt")
                 }
-                Section(MailStrings.writeAiTone) {
+                Section {
                     FlowLayout(spacing: Tokens.Spacing.s) {
                         ForEach(MailAITone.choices(replying: replying)) { choice in
                             chip(toneLabel(choice), selected: tone == choice, id: "ai-tone-\(choice.rawValue)") {
@@ -44,9 +44,11 @@ struct WriteWithAISheet: View {
                         }
                     }
                     .padding(.vertical, Tokens.Spacing.xs)
+                } header: {
+                    Text(MailStrings.writeAiTone)
                 }
                 if !written.isEmpty {
-                    Section(MailStrings.writeAiRewrite) {
+                    Section {
                         FlowLayout(spacing: Tokens.Spacing.s) {
                             ForEach(MailAIRewrite.allCases) { how in
                                 chip(rewriteLabel(how), selected: false, id: "ai-rewrite-\(how.rawValue)") {
@@ -55,6 +57,8 @@ struct WriteWithAISheet: View {
                             }
                         }
                         .padding(.vertical, Tokens.Spacing.xs)
+                    } header: {
+                        Text(MailStrings.writeAiRewrite)
                     }
                 }
                 if let problem {
@@ -64,6 +68,7 @@ struct WriteWithAISheet: View {
                         .accessibilityIdentifier("ai-problem")
                 }
             }
+            .pageSurface()
             .navigationTitle(MailStrings.writeAiTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -1,9 +1,8 @@
 package com.weldsuite.weldchat.ui.screens
 
+import org.weldsuite.ui.linkInk
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,21 +37,17 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.SentimentSatisfied
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material.icons.filled.SentimentSatisfied
 import androidx.compose.material.icons.filled.Support
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Work
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -84,21 +79,27 @@ import com.weldsuite.weldchat.MemberProfileInfo
 import com.weldsuite.weldchat.ProfileField
 import com.weldsuite.weldchat.R
 import com.weldsuite.weldchat.text
-import com.weldsuite.weldchat.ui.EmptyIcon
 import com.weldsuite.weldchat.ui.ChatNavigator
+import com.weldsuite.weldchat.ui.EmptyIcon
 import com.weldsuite.weldchat.ui.LocalNotify
 import com.weldsuite.weldchat.ui.copyText
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.weldsuite.core.WeldDate
+import org.weldsuite.ui.CircularProgressIndicator
 import org.weldsuite.ui.EmptyState
+import org.weldsuite.ui.OutlinedTextField
+import org.weldsuite.ui.TextButton
+import org.weldsuite.ui.TextField
 import org.weldsuite.ui.Tokens
+import org.weldsuite.ui.clickable
+import org.weldsuite.ui.combinedClickable
 import org.weldsuite.ui.tagged
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import org.weldsuite.core.R as CoreR
 
 // MARK: Overview
@@ -209,8 +210,8 @@ fun MemberOverviewTab(store: ChatStore, profile: MemberProfileInfo, onProfile: (
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
                     ) {
-                        Icon(Icons.Filled.Link, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                        Text(link.label, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
+                        Icon(Icons.Filled.Link, contentDescription = null, tint = MaterialTheme.colorScheme.linkInk, modifier = Modifier.size(18.dp))
+                        Text(link.label, color = MaterialTheme.colorScheme.linkInk, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -231,7 +232,7 @@ private fun SectionTitle(text: String) {
 private fun LinkValue(text: String, onClick: () -> Unit, onLongClick: (() -> Unit)? = null) {
     Text(
         text,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.linkInk,
         style = MaterialTheme.typography.bodyMedium,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

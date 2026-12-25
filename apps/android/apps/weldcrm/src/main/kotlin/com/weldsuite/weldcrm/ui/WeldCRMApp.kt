@@ -11,7 +11,6 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +48,7 @@ import org.weldsuite.push.NotificationPermissionRequest
 import org.weldsuite.push.WeldPush
 import org.weldsuite.ui.AppearancePreference
 import org.weldsuite.ui.NavigationBar
+import org.weldsuite.ui.NavigationBarItem
 import org.weldsuite.ui.RealtimeRefresh
 import org.weldsuite.ui.TabLabel
 import org.weldsuite.ui.ToastHost
@@ -106,7 +106,7 @@ fun WeldCRMApp(env: AppEnvironment, repository: CrmRepository, session: SessionS
     var switching by remember { mutableStateOf(false) }
 
     if (switching) {
-        WorkspacePicker(session.workspaces, onChoose = {
+        WorkspacePicker(session.workspaces, current = session.workspace.id, onChoose = {
             env.chooseWorkspace(it)
             switching = false
         })

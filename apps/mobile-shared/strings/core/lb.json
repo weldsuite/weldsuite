@@ -32,6 +32,7 @@
   },
   "workspace": {
     "choose": "E Aarbechtsraum wielen",
+    "signedInAs": "Ageloggt als {email}",
     "loading": "Är Aarbechtsraim ginn gelueden…",
     "noneTitle": "Nach keen Aarbechtsraum",
     "noneDescription": "Äre Konto ass an engem keen WeldSuite-Aarbechtsraum. Erstellt een um Web, oder freet no enger Aladung, a kontrolléiert dann nach eng Kéier.",
@@ -70,6 +71,7 @@
     "system": "System",
     "light": "Hell",
     "dark": "Donkel",
+    "haptics": "Vibrate on tap",
     "language": "Sprooch",
     "notifications": "Notifikatiounen",
     "notificationsOn": "Un",

@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -68,8 +70,18 @@ fun WeldTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> 
             colorScheme = weldColors(dark),
             typography = WeldTypography,
             shapes = WeldShapes,
-            content = content,
-        )
+        ) {
+            if (dark) {
+                // Selection handles are Material's primary; blue is not for them (see `ink`).
+                val ink = MaterialTheme.colorScheme.onSurface
+                CompositionLocalProvider(
+                    LocalTextSelectionColors provides TextSelectionColors(handleColor = ink, backgroundColor = ink.copy(alpha = 0.3f)),
+                    content = content,
+                )
+            } else {
+                content()
+            }
+        }
     }
 }
 
