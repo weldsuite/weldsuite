@@ -966,5 +966,17 @@
     "mail": "El correo nuevo sigue llegando aunque el almacenamiento esté lleno. Solo si sigue lleno durante 30 días, o supera el límite en un 10 %, se rechaza el correo nuevo durante un tiempo. Los servidores de los remitentes lo siguen intentando y el correo vuelve a llegar en cuanto haya espacio.",
     "makeSpace": "Para liberar espacio, elimina el correo o los archivos que ya no necesites y vacía también la papelera.",
     "preview": "{used} de {limit} en uso."
+  },
+  "workspaceUnused": {
+    "body": "Nadie ha usado {workspace} desde hace meses. Un espacio de trabajo Free que pasa un año sin uso se elimina, con todo el correo, los archivos y los demás datos que contiene. Esto no se puede deshacer.",
+    "button": "Iniciar sesión y conservarlo",
+    "footer": "Recibes este correo porque eres miembro de {workspace}.",
+    "heading": "{workspace} se eliminará el {date}",
+    "keep": "¿Quieres conservarlo? Inicia sesión una vez antes del {date}. No tienes que hacer nada más.",
+    "kicker": "Espacio de trabajo sin uso",
+    "lastKicker": "Espacio de trabajo sin uso, último aviso",
+    "lastSubject": "Último aviso: {workspace} se eliminará el {date}",
+    "preview": "Inicia sesión antes del {date} para conservarlo.",
+    "subject": "{workspace} se eliminará el {date}"
   }
 }

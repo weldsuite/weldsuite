@@ -511,6 +511,7 @@ pub async fn authenticate(
             "This token is for another workspace than the one this address names. Connect to /mcp, or sign in again for this workspace.",
         );
     }
+    state.workspaces.note_use(&tenant.workspace_id);
     let queries = TenantPermissionQueries::new(tenant.db.clone());
     let resolved = match resolve_effective_permissions(&queries, &context.user_id).await {
         Ok(resolved) => resolved,

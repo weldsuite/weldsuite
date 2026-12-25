@@ -56,7 +56,7 @@ const SOMETHING_WRONG: &str =
     "Something went wrong while setting up your workspace. Please try again or contact support.";
 
 /// `workspaces.audience` of a workspace for private people.
-const PERSONAL_AUDIENCE: &str = "personal";
+pub(crate) const PERSONAL_AUDIENCE: &str = "personal";
 
 /// Who a new workspace is for: the answer to "For work" or "For myself".
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

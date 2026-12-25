@@ -23,6 +23,7 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
+use weldsuite_core_domain::audit_privacy::{hidden_entries, nameless_description};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::validation::{Field, Format, Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, Data, List, NoContent, Pagination, generate_id};
@@ -892,9 +893,15 @@ async fn activity_inner(
     if caller.user_id != subject && !holds(caller, "team:read") {
         return Err(ApiError::forbidden().into());
     }
-    let page = member_activity(&caller.db, subject, cursor.as_deref(), limit)
-        .await
-        .map_err(failed("Failed to fetch activity"))?;
+    let page = member_activity(
+        &caller.db,
+        &caller.user_id,
+        subject,
+        cursor.as_deref(),
+        limit,
+    )
+    .await
+    .map_err(failed("Failed to fetch activity"))?;
     Ok(List::new(page.0, page.1).into_response())
 }
 
@@ -915,10 +922,12 @@ struct ActivityRow {
 /// `listMemberActivity`, the keyset cursor and its count quirk included.
 async fn member_activity(
     db: &PgPool,
+    reader: &str,
     performed_by: &str,
     cursor: Option<&str>,
     limit: f64,
 ) -> Result<(Vec<Value>, Pagination), DbErr> {
+    let pool = db;
     let db = orm(db);
     let cursor = cursor.filter(|c| !c.is_empty());
     // The cursor row's `createdAt`, to the millisecond as the route's `Date`.
@@ -958,13 +967,20 @@ async fn member_activity(
                 ),
         );
     }
-    let found = select
+    let mut found = select
         .order_by_desc(audit_logs::Column::CreatedAt)
         .order_by_desc(audit_logs::Column::Id)
         .limit(fetch)
         .into_model::<ActivityRow>()
         .all(&db)
         .await?;
+    // Not the names of the member's private files (a workspace of private
+    // people).
+    let hidden = hidden_entries(pool, Some(reader), found.iter().map(|row| row.id.clone())).await?;
+    for row in found.iter_mut().filter(|row| hidden.contains(&row.id)) {
+        row.description = nameless_description(&row.entity_type, &row.action, None);
+        row.changes = None;
+    }
     // A cursor that matched nothing drops the only filter from the count.
     let mut count = audit_logs::Entity::find();
     if !(cursor.is_some() && keyset.is_none()) {
@@ -985,4 +1001,75 @@ async fn member_activity(
         None
     };
     Ok((data, Pagination::new(total, has_more, next)))
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(
+        clippy::disallowed_methods,
+        reason = "test fixtures are written in SQL"
+    )]
+
+    use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
+    use weldsuite_db::PERSONAL_APPLICATION_NAME;
+
+    use super::*;
+
+    const CLEANUP: &str = "
+        delete from audit_logs where id like 'al\\_mact\\_%';
+        delete from files where id like 'fil\\_mact\\_%';
+    ";
+
+    const SEED: &str = r#"
+        insert into files (id, file_name, mime_type, file_size, storage_path, uploaded_by_id, general_access) values
+            ('fil_mact_1', 'zebra.txt', 'text/plain', 1, 'x', 'u_mact_kim', 'restricted');
+        insert into audit_logs (id, entity_type, entity_id, action, description, changes, performed_by) values
+            ('al_mact_1', 'file', 'fil_mact_1', 'moved', '''zebra.txt'' was moved by Kim',
+             '{"fileName":{"to":"zebra.txt"}}', 'u_mact_kim');
+    "#;
+
+    /// In a workspace of private people a member's activity does not tell
+    /// the others the names of their private files.
+    #[tokio::test]
+    async fn activity_hides_private_file_names_in_a_family() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+            return;
+        };
+        let options: PgConnectOptions = url.parse().expect("tenant URL");
+        let pool = |options| {
+            PgPoolOptions::new()
+                .max_connections(2)
+                .connect_lazy_with(options)
+        };
+        let family = pool(options.clone().application_name(PERSONAL_APPLICATION_NAME));
+        let business = pool(options);
+        sqlx::raw_sql(CLEANUP)
+            .execute(&business)
+            .await
+            .expect("cleanup");
+        sqlx::raw_sql(SEED).execute(&business).await.expect("seed");
+
+        let kim = "u_mact_kim";
+        for (db, reader, description) in [
+            (&family, "u_mact_sam", "File was moved"),
+            (&family, kim, "'zebra.txt' was moved by Kim"),
+            (&business, "u_mact_sam", "'zebra.txt' was moved by Kim"),
+        ] {
+            let (rows, _) = member_activity(db, reader, kim, None, 25.0)
+                .await
+                .expect("activity");
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0]["description"], description, "{reader}");
+            assert_eq!(
+                rows[0]["changes"].is_null(),
+                description == "File was moved",
+                "{reader}"
+            );
+        }
+        sqlx::raw_sql(CLEANUP)
+            .execute(&business)
+            .await
+            .expect("cleanup");
+    }
 }

@@ -143,10 +143,18 @@ impl Plan {
 
     /// Whether the plan pages list this plan to a workspace of `audience` on
     /// `current_plan_id`. Free is no longer offered (ADR BILL-020): only a
-    /// workspace still on it sees it, as its current plan.
+    /// workspace still on it sees it, as its current plan, and a private
+    /// person's new workspace ([`Self::starts_free`]).
     pub(crate) fn offered_to(&self, audience: Audience, current_plan_id: Option<&str>) -> bool {
         current_plan_id == Some(self.id.as_str())
             || (!self.is_free() && self.terms().audience == audience)
+    }
+
+    /// Whether a new workspace of `audience` can start on this plan without a
+    /// payment method: private people on their free plan, once it is on
+    /// sale. A company starts with a trial (ADR BILL-020).
+    pub(crate) fn starts_free(&self, audience: Audience) -> bool {
+        audience == Audience::Personal && self.is_active && self.slug == PERSONAL_FREE_SLUG
     }
 
     /// Per seat per month (the workspace's on a flat price), cents.
@@ -363,6 +371,17 @@ mod tests {
         let business = plan("business", "25.00", "0", "EUR");
         assert!(business.offered_to(Audience::Business, Some("plan_free")));
         assert!(business.offered_to(Audience::Business, None));
+    }
+
+    #[test]
+    fn only_private_people_start_on_their_free_plan() {
+        let mut free = plan("personal-free", "0", "0", "EUR");
+        assert!(free.starts_free(Audience::Personal));
+        assert!(!free.starts_free(Audience::Business));
+        assert!(!plan("free", "0", "0", "EUR").starts_free(Audience::Personal));
+        assert!(!plan("personal", "9.00", "0", "EUR").starts_free(Audience::Personal));
+        free.is_active = false;
+        assert!(!free.starts_free(Audience::Personal), "not on sale yet");
     }
 
     #[test]

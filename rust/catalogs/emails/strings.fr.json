@@ -966,5 +966,17 @@
     "mail": "Les nouveaux e-mails continuent d’arriver quand votre stockage est plein. Ils ne sont refusés pour un temps que s’il reste plein pendant 30 jours ou dépasse la limite de 10 %. Les serveurs des expéditeurs réessaient alors, et les e-mails arrivent de nouveau dès qu’il y a de la place.",
     "makeSpace": "Pour libérer de la place, supprimez les e-mails ou les fichiers dont vous n’avez plus besoin, et videz aussi la corbeille.",
     "preview": "{used} sur {limit} utilisés."
+  },
+  "workspaceUnused": {
+    "body": "Personne n'a utilisé {workspace} depuis des mois. Un espace de travail Free resté inutilisé pendant un an est supprimé, avec tous les e-mails, fichiers et autres données qu'il contient. Cette suppression est définitive.",
+    "button": "Se connecter et le conserver",
+    "footer": "Vous recevez cet e-mail parce que vous êtes membre de {workspace}.",
+    "heading": "{workspace} sera supprimé le {date}",
+    "keep": "Vous voulez le conserver ? Connectez-vous une fois avant le {date}. Vous n'avez rien d'autre à faire.",
+    "kicker": "Espace de travail inutilisé",
+    "lastKicker": "Espace de travail inutilisé, dernier rappel",
+    "lastSubject": "Dernier rappel : {workspace} sera supprimé le {date}",
+    "preview": "Connectez-vous avant le {date} pour le conserver.",
+    "subject": "{workspace} sera supprimé le {date}"
   }
 }
