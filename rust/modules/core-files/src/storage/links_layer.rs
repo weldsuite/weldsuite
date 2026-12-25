@@ -7,6 +7,10 @@
 //! answers get each such link signed on the way out. Where stored links lead
 //! to the public bucket's own address, a browser gets them on the private
 //! route instead, unsigned. Rows are not changed.
+//!
+//! A link is signed for the caller, who gets no further with it than with
+//! their session: a link someone put in a message opens what the reader of
+//! the message may open.
 
 use std::sync::Arc;
 
@@ -16,6 +20,7 @@ use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use http::header::{CONTENT_LENGTH, CONTENT_TYPE};
 use http::{HeaderMap, StatusCode};
+use weldsuite_auth::AuthContext;
 use weldsuite_db::Tenant;
 use weldsuite_kit::ApiError;
 use weldsuite_permissions::APP_CONTEXT_HEADER;
@@ -61,10 +66,10 @@ impl FileLinkSigner {
 }
 
 /// `text` with the links to files of the workspace `ids` on the private
-/// route: signed with `secret`, or plain without one.
+/// route: signed with `secret` for the user, or plain without them.
 fn private_links(
     signer: &FileLinkSigner,
-    secret: Option<&str>,
+    secret: Option<(&str, Option<&str>)>,
     origin: &str,
     ids: &[&str],
     now: i64,
@@ -75,7 +80,9 @@ fn private_links(
         (key_access(&link.key) == KeyAccess::Members
             && workspace_of_key(&link.key).is_some_and(|id| ids.contains(&id)))
         .then(|| match secret {
-            Some(secret) => sign_private_object_url_until(secret, origin, &link.key, expires_at),
+            Some((secret, user_id)) => {
+                sign_private_object_url_until(secret, origin, &link.key, user_id, expires_at)
+            }
             None => private_object_url(origin, &link.key),
         })
     })
@@ -104,6 +111,10 @@ pub async fn sign_file_links(
     let secret = signer.signing_key.clone().filter(|key| !key.is_empty());
     let tenant = request.extensions().get::<Tenant>();
     let ids = tenant.map(|tenant| (tenant.workspace_id.clone(), tenant.clerk_org_id.clone()));
+    let user_id = request
+        .extensions()
+        .get::<AuthContext>()
+        .map(|auth| auth.user_id.clone());
     let add_signature = !signer.native_apps_only || is_native_app(request.headers());
     let wanted = add_signature || signer.stored_links_bypass_server();
     let (true, Some(secret), Some((workspace_id, org_id))) = (wanted, secret, ids) else {
@@ -126,7 +137,7 @@ pub async fn sign_file_links(
         .chain(org_id.as_deref())
         .collect();
     let rewritten = std::str::from_utf8(&bytes).ok().and_then(|text| {
-        let secret = add_signature.then_some(&*secret);
+        let secret = add_signature.then_some((&*secret, user_id.as_deref()));
         private_links(&signer, secret, &origin, &ids, now_seconds(), text)
     });
     let bytes = match rewritten {
@@ -171,7 +182,7 @@ mod tests {
         let sign = |now: i64, text: &str| {
             private_links(
                 &signer(),
-                Some("key"),
+                Some(("key", Some("u_1"))),
                 "https://app.example",
                 &ids,
                 now,
@@ -192,13 +203,11 @@ mod tests {
         let valid_for = exp.parse::<i64>().expect("a time") - NOW;
         assert!((12 * 3600..=24 * 3600).contains(&valid_for), "{valid_for}");
         for now in [NOW, NOW + 12 * 3600] {
-            assert!(verify_private_object_signature(
-                "key",
-                key,
-                Some(exp),
-                Some(sig),
-                now
-            ));
+            let reader = verify_private_object_signature("key", key, Some(exp), Some(sig), now);
+            assert_eq!(
+                reader.and_then(|reader| reader.user_id).as_deref(),
+                Some("u_1")
+            );
         }
         // Signing it again changes nothing within the period.
         assert_eq!(sign(NOW, &signed).as_deref(), Some(signed.as_str()));

@@ -4,13 +4,15 @@
 //! sheet's file, …), always for a batch of ids so lists and single checks
 //! cannot drift.
 //!
-//! Two places ask it:
+//! Three places ask it:
 //!
 //! - record chats (ADR CHAT-006): `weldsuite_chat_domain::entity`'s providers
 //!   read a record chat's access from here;
 //! - Drive's own routes, for the files a module keeps for one of its records
 //!   ([`files`], ADR EVT-021): such a file opens through Drive only to who may
-//!   see its record.
+//!   see its record;
+//! - the routes that open a stored object by its key ([`stored`]), for the
+//!   photos of `WeldPhotos` ([`photos`]) and the files of `WeldDrive`.
 //!
 //! A type without a rule here is closed: nobody passes [`visible_records`]
 //! for it.
@@ -20,7 +22,9 @@ mod books;
 mod can;
 pub mod files;
 mod flow;
+pub mod photos;
 mod record;
+pub mod stored;
 
 use std::collections::HashSet;
 

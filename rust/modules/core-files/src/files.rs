@@ -39,6 +39,7 @@ use weldsuite_events::iso_timestamp;
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, object_response, requested_range};
 use weldsuite_ports::{JobRequest, PutOptions};
+use weldsuite_record_access::stored::StoredObjects;
 
 use crate::notify::{Shared, notify_shared};
 use crate::trash_purge::{TRASH_PURGE_JOB, TRASH_RETENTION, TrashPurge};
@@ -359,6 +360,17 @@ pub(crate) async fn create(
                     "storagePath / fileKey is not a file of this workspace",
                 )
                 .into());
+            }
+            // Nor may they be another file's the caller can't open: a new row
+            // of their own would open it.
+            let mut objects = StoredObjects::new(&caller.db, Some(&user_id));
+            for key in keys.into_iter().flatten() {
+                if !objects.may_open(key).await? {
+                    return Err(ApiError::bad_request(
+                        "storagePath / fileKey is not a file of this workspace",
+                    )
+                    .into());
+                }
             }
             let access = caller.drive_access().await?;
             check_destination(&access, file.folder_id.as_deref())?;

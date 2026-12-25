@@ -37,8 +37,13 @@ fn app() -> App {
     }
 }
 
-/// The storage routes, for whoever `x-user` names.
+/// The storage routes, for whoever `x-user` names. Links to Drive files need
+/// the tenant database (`WELDSUITE_TEST_TENANT_URL`).
 fn router(private: Arc<dyn DynFileStore>, cache: Arc<dyn DynCache>) -> Router {
+    let url = std::env::var("WELDSUITE_TEST_TENANT_URL")
+        .unwrap_or_else(|_| "postgres://nobody@127.0.0.1:1/none".to_owned());
+    let db = weldsuite_db::master_pool(&url, 1).expect("a pool");
+    let tenant = db.clone();
     let state = CoreFilesState {
         events: weldsuite_events::EntityEventPublisher::new(
             None,
@@ -53,6 +58,16 @@ fn router(private: Arc<dyn DynFileStore>, cache: Arc<dyn DynCache>) -> Router {
             cache: Some(cache),
             signing_key: Some(Arc::from("key")),
             environment: Arc::from("production"),
+            workspaces: Some(Arc::new(move |_| {
+                let db = tenant.clone();
+                Box::pin(async move {
+                    Ok(Some(crate::LinkWorkspace {
+                        db,
+                        clerk_org_id: Some("org_1".to_owned()),
+                        suspended: false,
+                    }))
+                })
+            })),
             ..StorageState::default()
         },
         ai: None,
@@ -65,7 +80,6 @@ fn router(private: Arc<dyn DynFileStore>, cache: Arc<dyn DynCache>) -> Router {
             .map(|tenant| TenantPermissionQueries::new(tenant.db.clone()))
             .ok_or_else(ApiError::internal)
     }));
-    let db = weldsuite_db::master_pool("postgres://nobody@127.0.0.1:1/none", 1).expect("a pool");
     let signed_in = storage_router(state.clone(), &gate).layer(axum::middleware::from_fn(
         move |mut request: Request, next: Next| {
             let db = db.clone();
@@ -283,7 +297,7 @@ async fn cancelled_and_forgotten_uploads_leave_nothing() {
 #[tokio::test]
 async fn signed_downloads_resume() {
     let app = app();
-    let key = "workspaces/org_1/drive/general/1_a/film.mp4";
+    let key = "workspaces/org_1/chat/ch_1/files/1_a/film.mp4";
     app.private
         .put(
             key,

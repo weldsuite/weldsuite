@@ -26,12 +26,11 @@ use weldsuite_schema::tenant::{
     workspace_members,
 };
 
-use crate::records::{
-    PEOPLE, PRIVATE, WORKSPACE, album_visible, albums_json, may_add, own_photos, visible_album,
-};
+use crate::records::{albums_json, may_add, own_photos, visible_album};
 use crate::{
     Caller, Outcome, PhotosState, Refusal, changed, not_found, read_id, read_ids, validate,
 };
+use weldsuite_record_access::photos::{PEOPLE, PRIVATE, WORKSPACE, album_visible};
 
 const MAX_PEOPLE: usize = 200;
 

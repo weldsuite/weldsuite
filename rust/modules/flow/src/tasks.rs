@@ -45,6 +45,7 @@ use weldsuite_flow_domain::task_tree::{MAX_SUBTASK_DEPTH, soft_delete_task_tree}
 use weldsuite_kit::validation::{Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
+use weldsuite_record_access::stored::StoredObjects;
 use weldsuite_schema::tenant::tasks::{self, Column as Task};
 use weldsuite_schema::tenant::{files, project_pipeline_stages, projects, task_dependencies};
 
@@ -1122,6 +1123,19 @@ async fn add_attachment(
     }
     if !is_workspace_object_key(&file.file_key, caller.clerk_org_id.as_deref()) {
         return ApiError::bad_request("fileKey is not a file of this workspace").into_response();
+    }
+    // Nor may it be a photo or Drive file the caller can't open: the task
+    // would open it.
+    match StoredObjects::new(&caller.db, Some(&user))
+        .may_open(&file.file_key)
+        .await
+    {
+        Ok(true) => {}
+        Ok(false) => {
+            return ApiError::bad_request("fileKey is not a file of this workspace")
+                .into_response();
+        }
+        Err(error) => return reply(Err(error.into()), "Failed to add attachment"),
     }
     let result = async {
         let created = weldsuite_core_domain::files::create_file(
