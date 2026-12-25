@@ -644,47 +644,6 @@ fn read_account(issues: &mut Issues, body: &Map<String, Value>, partial: bool) -
     AccountInput { fields: out }
 }
 
-/// The system labels a new mailbox starts with (`SYSTEM_LABEL_SEEDS`).
-const SYSTEM_LABEL_SEEDS: [(&str, &str); 11] = [
-    ("Inbox", "INBOX"),
-    ("Sent", "SENT"),
-    ("Drafts", "DRAFTS"),
-    ("Trash", "TRASH"),
-    ("Spam", "SPAM"),
-    ("Starred", "STARRED"),
-    ("Important", "IMPORTANT"),
-    ("Archive", "ARCHIVE"),
-    ("Snoozed", "SNOOZED"),
-    ("Scheduled", "SCHEDULED"),
-    ("Promotions", "PROMOTIONS"),
-];
-
-/// A new mailbox's system labels ([`SYSTEM_LABEL_SEEDS`]), in their order.
-pub(crate) async fn seed_system_labels(
-    db: &PgPool,
-    account_id: &str,
-    at: PrimitiveDateTime,
-) -> Result<(), DbErr> {
-    let labels = SYSTEM_LABEL_SEEDS
-        .iter()
-        .map(|(name, slug)| mail_labels::ActiveModel {
-            id: Set(generate_id("label")),
-            account_id: Set(account_id.to_owned()),
-            name: Set((*name).to_owned()),
-            slug: Set(Some((*slug).to_owned())),
-            is_system: Set(Some(true)),
-            message_count: Set(0),
-            created_at: Set(at),
-            updated_at: Set(at),
-            ..Default::default()
-        });
-    // One statement, the rows in their order.
-    mail_labels::Entity::insert_many(labels)
-        .exec_without_returning(&orm(db))
-        .await?;
-    Ok(())
-}
-
 /// `MailAccountError` with its HTTP mapping (`mapMailAccountError`).
 fn bad_request(message: &str) -> MailError {
     MailError::bad_request(message)
@@ -937,7 +896,7 @@ async fn create(
         let at = utc_timestamp(at);
         insert_account(&caller, &data, &id, &name, &email, is_shared, assigned, at).await?;
 
-        seed_system_labels(&caller.db, &id, at).await?;
+        weldsuite_mail_domain::labels::seed_system_labels(&orm(&caller.db), &id, at).await?;
 
         register_in_master_registry(&state, &caller, &org, &id, &email).await;
         bump_mailbox_directory(&caller, &state).await;
@@ -1162,6 +1121,20 @@ async fn assert_address_free(caller: &Caller, email: &str) -> MailResult<()> {
     }
 }
 
+/// An address somebody signs in with keeps its mailbox: without it they get
+/// no mail at all, and it can't be made again.
+async fn refuse_login_address(state: &MailState, caller: &Caller, email: &str) -> MailResult<()> {
+    let Some(master) = caller.bindings.master(state) else {
+        return Ok(());
+    };
+    if weldsuite_core_domain::personal_addresses::is_login(&master, email).await? {
+        return Err(MailError::conflict(
+            "Somebody signs in to WeldSuite with this address. Its mailbox can't be deleted or given another address.",
+        ));
+    }
+    Ok(())
+}
+
 /// Checks changing the mailbox's address to `email`. On a mailbox the caller
 /// can't open it takes a second factor, as deleting it does (ADR SEC-022):
 /// the old address is free afterwards, and a new mailbox on it gets the mail.
@@ -1182,6 +1155,7 @@ async fn confirm_new_address(
     if current == email {
         return Ok(());
     }
+    refuse_login_address(state, caller, &current).await?;
     if let Some((_, domain)) = email.rsplit_once('@') {
         super::mail_domains::refuse_own_domain_on_private_plan(state, caller, domain).await?;
     }
@@ -1486,6 +1460,7 @@ async fn remove(
                 .require(StepUp::SecondFactor)
                 .map_err(MailError::api)?;
         }
+        refuse_login_address(&state, &caller, &email).await?;
         let at = utc_now();
         mail_accounts::Entity::update_many()
             .col_expr(mail_accounts::Column::DeletedAt, Expr::value(at))

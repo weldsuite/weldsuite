@@ -62,6 +62,7 @@ pub mod partner_workspace_requests;
 pub mod partners;
 pub mod payroll_usage_events;
 pub mod personal_accounts;
+pub mod personal_addresses;
 pub mod phone_number_registry;
 pub mod plans;
 pub mod postpeer_post_index;
@@ -174,6 +175,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<partners::Entity>(&partners::DDL),
         crate::snapshot::table::<payroll_usage_events::Entity>(&payroll_usage_events::DDL),
         crate::snapshot::table::<personal_accounts::Entity>(&personal_accounts::DDL),
+        crate::snapshot::table::<personal_addresses::Entity>(&personal_addresses::DDL),
         crate::snapshot::table::<phone_number_registry::Entity>(&phone_number_registry::DDL),
         crate::snapshot::table::<plans::Entity>(&plans::DDL),
         crate::snapshot::table::<postpeer_post_index::Entity>(&postpeer_post_index::DDL),
@@ -369,6 +371,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
             json(Box::pin(payroll_usage_events::Entity::find().all(db)).await?)
         }
         "personal_accounts" => json(Box::pin(personal_accounts::Entity::find().all(db)).await?),
+        "personal_addresses" => json(Box::pin(personal_addresses::Entity::find().all(db)).await?),
         "phone_number_registry" => {
             json(Box::pin(phone_number_registry::Entity::find().all(db)).await?)
         }

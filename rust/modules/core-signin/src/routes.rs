@@ -3,7 +3,8 @@
 //! step of the sign-in ([`Step`]), or an error the screen words itself
 //! (`INVALID_CREDENTIALS`, `INVALID_CODE`, `ACCOUNT_LOCKED`, `RATE_LIMITED`,
 //! `EMAIL_TAKEN`, `WEAK_PASSWORD`, `SIGN_UP_DISABLED`, `NO_SESSION`,
-//! `INVITATION_ACCEPTED`).
+//! `INVITATION_ACCEPTED`). Those for somebody without an email address are in
+//! [`crate::new_address`].
 
 use std::collections::HashMap;
 use std::time::Duration;
@@ -33,17 +34,17 @@ use crate::mail::{CodeMail, locale};
 
 /// A session lives this long where the provider's policy names no lifetime
 /// for a password check (the provider's own login uses the same fallback).
-const DEFAULT_SESSION_LIFETIME: Duration = Duration::from_hours(24);
+pub(crate) const DEFAULT_SESSION_LIFETIME: Duration = Duration::from_hours(24);
 /// How long the browser keeps the cookie. The provider ends the session
 /// itself; a cookie that outlives it names a session that is gone.
-const COOKIE_LIFETIME: Duration = Duration::from_hours(30 * 24);
+pub(crate) const COOKIE_LIFETIME: Duration = Duration::from_hours(30 * 24);
 
 type Answer = Result<(Step, Change), ApiError>;
 
 // ── answers ─────────────────────────────────────────────────────────────────
 
 /// Any answer, never cached, with what it does to the cookie.
-fn respond(headers: &HeaderMap, body: impl IntoResponse, change: &Change) -> Response {
+pub(crate) fn respond(headers: &HeaderMap, body: impl IntoResponse, change: &Change) -> Response {
     let mut response = body.into_response();
     response
         .headers_mut()
@@ -68,7 +69,7 @@ fn empty_response(headers: &HeaderMap, answer: Result<Change, ApiError>) -> Resp
     }
 }
 
-fn refused(status: StatusCode, code: &'static str, message: &'static str) -> ApiError {
+pub(crate) fn refused(status: StatusCode, code: &'static str, message: &'static str) -> ApiError {
     ApiError::new(status, code, message)
 }
 
@@ -80,7 +81,7 @@ fn invalid_credentials() -> ApiError {
     )
 }
 
-fn invalid_code() -> ApiError {
+pub(crate) fn invalid_code() -> ApiError {
     refused(
         StatusCode::BAD_REQUEST,
         "INVALID_CODE",
@@ -90,6 +91,14 @@ fn invalid_code() -> ApiError {
 
 fn no_session() -> ApiError {
     refused(StatusCode::UNAUTHORIZED, "NO_SESSION", "Sign in again")
+}
+
+pub(crate) fn sign_up_disabled() -> ApiError {
+    refused(
+        StatusCode::FORBIDDEN,
+        "SIGN_UP_DISABLED",
+        "Sign-up is not open",
+    )
 }
 
 fn email_taken() -> ApiError {
@@ -102,7 +111,7 @@ fn email_taken() -> ApiError {
 
 /// The provider's refusal, as the screens word it. What a person cannot do
 /// anything about is logged and answered as unavailable.
-fn refusal(error: SignInError) -> ApiError {
+pub(crate) fn refusal(error: SignInError) -> ApiError {
     match error {
         SignInError::InvalidCredentials | SignInError::NoPassword => invalid_credentials(),
         SignInError::InvalidCode => invalid_code(),
@@ -147,10 +156,10 @@ fn invalid(field: &str) -> ApiError {
 
 /// A JSON object body. Anything else (a form post from another site
 /// included) has no fields.
-struct Fields(Map<String, Value>);
+pub(crate) struct Fields(Map<String, Value>);
 
 impl Fields {
-    fn parse(headers: &HeaderMap, body: &Bytes) -> Result<Self, ApiError> {
+    pub(crate) fn parse(headers: &HeaderMap, body: &Bytes) -> Result<Self, ApiError> {
         let content_type = headers
             .get(CONTENT_TYPE)
             .and_then(|value| value.to_str().ok());
@@ -161,12 +170,12 @@ impl Fields {
     }
 
     /// A string of 1 to `max` characters, as sent.
-    fn text(&self, key: &str, max: usize) -> Result<&str, ApiError> {
+    pub(crate) fn text(&self, key: &str, max: usize) -> Result<&str, ApiError> {
         self.optional(key, max)?.ok_or_else(|| invalid(key))
     }
 
     /// As [`Fields::text`], or `None` when absent, null or empty.
-    fn optional(&self, key: &str, max: usize) -> Result<Option<&str>, ApiError> {
+    pub(crate) fn optional(&self, key: &str, max: usize) -> Result<Option<&str>, ApiError> {
         match self.0.get(key) {
             None | Some(Value::Null) => Ok(None),
             Some(Value::String(text)) if text.is_empty() => Ok(None),
@@ -176,7 +185,7 @@ impl Fields {
     }
 
     /// An address: trimmed, with an `@` inside it.
-    fn email(&self, key: &str) -> Result<&str, ApiError> {
+    pub(crate) fn email(&self, key: &str) -> Result<&str, ApiError> {
         let email = self.text(key, 320)?.trim();
         let plausible = email
             .split_once('@')
@@ -189,7 +198,7 @@ impl Fields {
         }
     }
 
-    fn password(&self) -> Result<&str, ApiError> {
+    pub(crate) fn password(&self) -> Result<&str, ApiError> {
         self.text("password", 1024)
     }
 
@@ -232,7 +241,7 @@ async fn load_request(state: &SignInState, id: &str) -> Result<Option<AuthReques
     }
 }
 
-async fn settings(
+pub(crate) async fn settings(
     state: &SignInState,
     organization: Option<&str>,
 ) -> Result<SignInSettings, ApiError> {
@@ -264,7 +273,10 @@ async fn refuse(state: &SignInState, request: &AuthRequest) -> Result<Step, ApiE
 
 /// Nobody is signed in: the form, the provider's page where it does not
 /// take passwords, or a refusal for `prompt=none`.
-async fn ask_credentials(state: &SignInState, request: &AuthRequest) -> Result<Step, ApiError> {
+pub(crate) async fn ask_credentials(
+    state: &SignInState,
+    request: &AuthRequest,
+) -> Result<Step, ApiError> {
     if request.asks(Prompt::None) {
         return refuse(state, request).await;
     }
@@ -286,7 +298,7 @@ async fn ask_credentials(state: &SignInState, request: &AuthRequest) -> Result<S
 /// written. `announce`: the step was reached by something the person did,
 /// so a code it asks for is emailed now, in that language (reading where a
 /// sign-in stands sends nothing: a reload must not send a new code).
-async fn settle(
+pub(crate) async fn settle(
     state: &SignInState,
     request: &AuthRequest,
     session: SessionRef,
@@ -498,7 +510,7 @@ pub(crate) async fn password(
     step_response(&headers, answer)
 }
 
-async fn load_request_of(
+pub(crate) async fn load_request_of(
     state: &SignInState,
     fields: &Fields,
 ) -> Result<Option<AuthRequest>, ApiError> {
@@ -734,7 +746,17 @@ pub(crate) async fn sign_up(
                 .optional("lastName", 200)?
                 .unwrap_or_default()
                 .to_owned(),
+            email_verified: false,
         };
+        // An address on our own domain is chosen, never typed as one the
+        // person has: there is no mailbox a code could prove it with.
+        if state
+            .new_addresses
+            .as_deref()
+            .is_some_and(|addresses| addresses.covers(email))
+        {
+            return Err(email_taken());
+        }
         state
             .limits
             .hit(SIGN_UPS_PER_CALLER, &state.limits.caller(&headers))
@@ -744,11 +766,7 @@ pub(crate) async fn sign_up(
         };
         let policy = settings(&state, None).await?;
         if !policy.allow_register {
-            return Err(refused(
-                StatusCode::FORBIDDEN,
-                "SIGN_UP_DISABLED",
-                "Sign-up is not open",
-            ));
+            return Err(sign_up_disabled());
         }
         let lifetime = policy.password_lifetime.unwrap_or(DEFAULT_SESSION_LIFETIME);
 
@@ -806,7 +824,7 @@ const NEW_ACCOUNT_WAITS: [Duration; 6] = [
 /// Asked again for a few seconds. An account that still isn't known exists
 /// all the same: the sign-in screen takes it from there (`NO_SESSION`),
 /// rather than the form saying the password is wrong.
-async fn first_session(
+pub(crate) async fn first_session(
     state: &SignInState,
     user_id: &str,
     password: &str,

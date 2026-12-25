@@ -15,6 +15,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use http::{HeaderMap, StatusCode};
 use sha2::{Digest, Sha256};
+use weldsuite_core_domain::altcha;
 use weldsuite_kit::ApiError;
 use weldsuite_ports::DynCache;
 
@@ -46,6 +47,10 @@ pub(crate) const SENDS_PER_CALLER: Rule = rule("send-caller", 20, 900);
 /// Per account (or, before one is known, per address).
 pub(crate) const SENDS_PER_TARGET: Rule = rule("send-target", 5, 900);
 pub(crate) const SIGN_UPS_PER_CALLER: Rule = rule("sign-up-caller", 10, 3600);
+/// Accounts with a new address of ours: a household's, not a spammer's.
+pub(crate) const NEW_ADDRESSES_PER_CALLER: Rule = rule("new-address-caller", 5, 86_400);
+/// Names looked up while typing.
+pub(crate) const ADDRESS_CHECKS_PER_CALLER: Rule = rule("address-check-caller", 90, 600);
 
 #[derive(Clone)]
 pub(crate) struct Limits {
@@ -84,6 +89,22 @@ impl Limits {
                         .all(|b| b.is_ascii_hexdigit() || matches!(b, b'.' | b':'))
             })
             .map_or_else(|| "unknown".to_owned(), |ip| (*ip).to_owned())
+    }
+
+    /// Whether `token` solves a proof of work signed with `key`; each
+    /// solution counts once.
+    pub(crate) async fn solved(
+        &self,
+        key: &str,
+        token: &str,
+        now_ms: i64,
+    ) -> Result<bool, ApiError> {
+        altcha::verify(self.cache.as_ref(), "signin", key, token, now_ms)
+            .await
+            .map_err(|error| {
+                tracing::error!(%error, "sign-in: used proofs of work unavailable");
+                ApiError::unavailable("Sign-in is temporarily unavailable. Try again in a moment.")
+            })
     }
 
     /// Count one hit for `subject`; the 429 once the window is full.

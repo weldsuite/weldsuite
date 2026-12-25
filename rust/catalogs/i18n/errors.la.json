@@ -2142,6 +2142,7 @@
   "This address is already on the suppression list": "Haec inscriptio iam in indice suppressionis est",
   "This address is already taken": "Haec inscriptio iam occupata est",
   "This address is in use by another shop": "Haec inscriptio ab alia taberna adhibetur",
+  "This address is not available": "Haec inscriptio non praesto est",
   "This address is on the suppression list and cannot be subscribed": "Haec inscriptio in indice suppressionis est et subscribi non potest",
   "This address is reserved": "Haec inscriptio reservata est",
   "This address is reserved; choose another": "Haec inscriptio reservata est; aliam elige",

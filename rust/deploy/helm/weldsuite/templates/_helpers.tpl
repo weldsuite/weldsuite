@@ -371,6 +371,10 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: WELDMAIL_DOMAIN
   value: {{ . | quote }}
 {{- end }}
+{{- with .Values.config.mail.personalAddressDomain }}
+- name: WELDMAIL_PERSONAL_DOMAIN
+  value: {{ . | quote }}
+{{- end }}
 {{- with .Values.config.mail.dmarcReportsAddress }}
 - name: MAIL_DMARC_REPORTS_ADDRESS
   value: {{ . | quote }}

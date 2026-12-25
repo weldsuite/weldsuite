@@ -11030,7 +11030,11 @@ dependencies = [
 name = "weldsuite-core-domain"
 version = "0.0.0"
 dependencies = [
+ "aws-lc-rs",
+ "base64 0.22.1",
+ "form_urlencoded",
  "futures-util",
+ "hex",
  "http",
  "sea-orm",
  "serde",
@@ -11169,6 +11173,7 @@ dependencies = [
  "weldsuite-emails",
  "weldsuite-events",
  "weldsuite-kit",
+ "weldsuite-mail-domain",
  "weldsuite-ports",
  "weldsuite-schema",
 ]
@@ -11210,16 +11215,23 @@ dependencies = [
 name = "weldsuite-core-signin"
 version = "0.0.0"
 dependencies = [
+ "aws-lc-rs",
  "axum",
  "base64 0.22.1",
  "hex",
  "http",
  "http-body-util",
+ "jsonwebtoken 11.1.0",
  "serde_json",
  "sha2 0.11.1",
+ "sqlx",
+ "time",
  "tokio",
  "tower",
  "tracing",
+ "weldsuite-auth",
+ "weldsuite-core-domain",
+ "weldsuite-db",
  "weldsuite-emails",
  "weldsuite-kit",
  "weldsuite-ports",

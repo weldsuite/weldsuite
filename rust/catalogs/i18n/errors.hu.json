@@ -2142,6 +2142,7 @@
   "This address is already on the suppression list": "Ez a cím már szerepel a letiltási listán",
   "This address is already taken": "Ez a cím már foglalt",
   "This address is in use by another shop": "Ezt a címet egy másik bolt használja",
+  "This address is not available": "Ez a cím nem elérhető",
   "This address is on the suppression list and cannot be subscribed": "Ez a cím szerepel a letiltási listán, ezért nem iratkoztatható fel",
   "This address is reserved": "Ez a cím le van foglalva",
   "This address is reserved; choose another": "Ez a cím le van foglalva; válasszon másikat",

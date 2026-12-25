@@ -2145,6 +2145,7 @@
   "This address is already on the suppression list": "Þetta heimilisfang er þegar á bannskrá",
   "This address is already taken": "Þetta heimilisfang er þegar tekið",
   "This address is in use by another shop": "Þetta heimilisfang er í notkun hjá annarri verslun",
+  "This address is not available": "Þetta netfang er ekki laust",
   "This address is on the suppression list and cannot be subscribed": "Þetta heimilisfang er á bannskrá og ekki er hægt að skrá það í áskrift",
   "This address is reserved": "Þetta heimilisfang er frátekið",
   "This address is reserved; choose another": "Þetta heimilisfang er frátekið; veldu annað",

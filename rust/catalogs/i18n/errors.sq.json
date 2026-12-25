@@ -2143,6 +2143,7 @@
   "This address is already on the suppression list": "Kjo adresë është tashmë në listën e heqjes",
   "This address is already taken": "Kjo adresë është tashmë e zënë",
   "This address is in use by another shop": "Kjo adresë është në përdorim nga një dyqan tjetër",
+  "This address is not available": "Kjo adresë nuk është e disponueshme",
   "This address is on the suppression list and cannot be subscribed": "Kjo adresë është në listën e heqjes dhe nuk mund të abonohet",
   "This address is reserved": "Kjo adresë është e rezervuar",
   "This address is reserved; choose another": "Kjo adresë është e rezervuar; zgjidhni një tjetër",

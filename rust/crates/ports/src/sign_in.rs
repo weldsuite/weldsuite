@@ -283,6 +283,8 @@ pub struct NewUser {
     pub password: String,
     pub first_name: String,
     pub last_name: String,
+    /// The address needs no code: it is known to be this person's.
+    pub email_verified: bool,
 }
 
 impl fmt::Debug for NewUser {
@@ -397,7 +399,8 @@ pub trait SignInProvider: Send + Sync {
     fn refuse<'a>(&'a self, auth_request: &'a str) -> BoxFuture<'a, SignInResult<String>>;
 
     /// Create the account and email the code that verifies its address (or
-    /// hand it back); the account's id.
+    /// hand it back); the account's id. No code for
+    /// [`NewUser::email_verified`].
     fn create_user<'a>(
         &'a self,
         user: &'a NewUser,
@@ -475,6 +478,7 @@ struct MemoryState {
     invited: HashSet<String>,
     next_id: u64,
     failure: Option<SignInError>,
+    create_failure: Option<SignInError>,
     /// How many sessions a new account refuses before it is known.
     new_account_lag: u32,
     /// Account id → refusals left.
@@ -614,6 +618,17 @@ impl MemorySignIn {
     /// Make every call fail with `error` (`None` to stop).
     pub fn fail_with(&self, error: Option<SignInError>) {
         self.lock().failure = error;
+    }
+
+    /// Number what is made from now on from `next`: tests that share a
+    /// database need account ids of their own.
+    pub fn number_from(&self, next: u64) {
+        self.lock().next_id = next;
+    }
+
+    /// Make creating an account fail with `error` (`None` to stop).
+    pub fn fail_create_user(&self, error: Option<SignInError>) {
+        self.lock().create_failure = error;
     }
 
     /// Accounts created from now on refuse their first `sessions` sessions
@@ -923,6 +938,9 @@ impl SignInProvider for MemorySignIn {
     ) -> BoxFuture<'a, SignInResult<(String, Option<String>)>> {
         Box::pin(async move {
             self.run(|state| {
+                if let Some(error) = &state.create_failure {
+                    return Err(error.clone());
+                }
                 if state.users.iter().any(|existing| {
                     existing
                         .user
@@ -939,6 +957,7 @@ impl SignInProvider for MemorySignIn {
                         id: id.clone(),
                         organization_id: Some("org_default".to_owned()),
                         email: Some(user.email.clone()),
+                        email_verified: user.email_verified,
                         ..SignInUser::default()
                     },
                     password: user.password.clone(),
@@ -947,7 +966,11 @@ impl SignInProvider for MemorySignIn {
                         ..AuthMethods::default()
                     },
                 });
-                let code = state.deliver(delivery, "verify", id.clone());
+                let code = if user.email_verified {
+                    None
+                } else {
+                    state.deliver(delivery, "verify", id.clone())
+                };
                 if state.new_account_lag > 0 {
                     state.unknown_yet.insert(id.clone(), state.new_account_lag);
                 }

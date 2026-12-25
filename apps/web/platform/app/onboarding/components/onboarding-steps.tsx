@@ -81,6 +81,8 @@ export interface OnboardingStepsProps
    * work" or "For myself"; without it, it is for work.
    */
   personalOffer?: PersonalOffer | null;
+  /** With `personalOffer`: it isn't asked, this workspace is for themselves. */
+  onlyPersonal?: boolean;
   /**
    * The step to open on: 0 profile, 1 workspace, 2 role, 3 apps; the design
    * previews show each one. Without it, the first step.
@@ -122,12 +124,16 @@ export function OnboardingSteps({
   initialStep,
   initialAnswers,
   personalOffer = null,
+  onlyPersonal = false,
 }: Readonly<OnboardingStepsProps>) {
   const t = getTranslations("common");
-  const [audience, setAudience] = useState<OnboardingAudience | null>(initialAnswers?.audience ?? null);
+  const [audience, setAudience] = useState<OnboardingAudience | null>(
+    initialAnswers?.audience ?? (onlyPersonal ? "personal" : null),
+  );
+  const asksAudience = personalOffer !== null && !onlyPersonal;
   const isPersonal = personalOffer !== null && audience === "personal";
   const flow = isPersonal ? PERSONAL_STEPS : WORK_STEPS;
-  const steps: StepId[] = personalOffer ? ["audience", ...flow] : flow;
+  const steps: StepId[] = asksAudience ? ["audience", ...flow] : flow;
   const [step, setStep] = useState<StepId>(() =>
     initialStep === undefined ? steps[0] : (WORK_STEPS[initialStep] ?? steps[0]),
   );
@@ -270,7 +276,7 @@ export function OnboardingSteps({
                     setHasCustomPicture(false);
                   }}
                   onNext={next}
-                  onBack={personalOffer ? back : undefined}
+                  onBack={asksAudience ? back : undefined}
                 />
               )}
               {step === "workspace" && (

@@ -235,6 +235,10 @@ pub const TABLES: &[Table] = &[
         "personal_accounts",
         "the consumer product is retired (OPS-025, decision 5)",
     ),
+    stays(
+        "personal_addresses",
+        "logins of accounts at the install's own identity provider",
+    ),
     moves("phone_number_registry", ORG),
     stays(
         "plans",

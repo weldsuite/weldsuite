@@ -13,6 +13,7 @@ import { REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } from 'input-otp';
 import { ChevronLeft, Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { getTranslations } from '@/lib/i18n';
+import { NewAddressField, type NewAddressStatus } from './new-address-field';
 import { GoogleIcon, type EmailCodeFormat, type ProviderButton } from './login-views';
 import {
   DEFAULT_PASSWORD_POLICY,
@@ -39,6 +40,17 @@ function ErrorBanner({ error }: Readonly<{ error: string | null }>) {
   );
 }
 
+/** Signing up without an email address: a new one is chosen on our own domain. */
+export interface NewAddressChoice {
+  /** The person has no address: the form asks for a new one instead of theirs. */
+  chosen: boolean;
+  domain: string;
+  name: string;
+  status: NewAddressStatus;
+  onChosenChange: (chosen: boolean) => void;
+  onNameChange: (name: string) => void;
+}
+
 export interface RegisterFormViewProps {
   /** Arrived with an invitation: the email is fixed, the names are not asked, no Google. */
   invited: boolean;
@@ -52,6 +64,8 @@ export interface RegisterFormViewProps {
   isLoaded: boolean;
   /** "Continue with Google"; left out, the button is not offered. */
   google?: ProviderButton;
+  /** "I don't have an email address"; left out, it is not offered. */
+  newAddress?: NewAddressChoice;
   passwordPolicy?: PasswordPolicy;
   signInHref: string;
   onFirstNameChange: (value: string) => void;
@@ -74,6 +88,7 @@ export function RegisterFormView({
   isLoading,
   isLoaded,
   google,
+  newAddress,
   passwordPolicy = DEFAULT_PASSWORD_POLICY,
   signInHref,
   onFirstNameChange,
@@ -172,28 +187,50 @@ export function RegisterFormView({
               </div>
             )}
 
-            <div>
-              <Label htmlFor="email" className="mb-2 block text-gray-900">{t.auth.register.emailLabel}</Label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-[17px] w-[17px] text-gray-400 pointer-events-none" />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder={t.auth.register.emailPlaceholder}
-                  value={email}
-                  onChange={(e) => onEmailChange(e.target.value)}
-                  required
-                  disabled={isLoading || invited}
-                  readOnly={invited}
-                  className={`pl-10 !h-[40px] !border-gray-300 text-gray-900 !text-[14px] selection:bg-blue-200 selection:text-gray-900 !ring-0 !ring-offset-0 focus:!ring-0 focus:!ring-offset-0 focus-visible:!ring-0 focus-visible:!ring-offset-0 focus:!border-gray-400 ${invited ? '!bg-gray-50 cursor-not-allowed' : '!bg-white'}`}
-                />
+            {newAddress?.chosen ? (
+              <NewAddressField
+                domain={newAddress.domain}
+                name={newAddress.name}
+                status={newAddress.status}
+                disabled={isLoading}
+                className={FIELD_CLASS}
+                onNameChange={newAddress.onNameChange}
+              />
+            ) : (
+              <div>
+                <Label htmlFor="email" className="mb-2 block text-gray-900">{t.auth.register.emailLabel}</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-[17px] w-[17px] text-gray-400 pointer-events-none" />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder={t.auth.register.emailPlaceholder}
+                    value={email}
+                    onChange={(e) => onEmailChange(e.target.value)}
+                    required
+                    disabled={isLoading || invited}
+                    readOnly={invited}
+                    className={`pl-10 !h-[40px] !border-gray-300 text-gray-900 !text-[14px] selection:bg-blue-200 selection:text-gray-900 !ring-0 !ring-offset-0 focus:!ring-0 focus:!ring-offset-0 focus-visible:!ring-0 focus-visible:!ring-offset-0 focus:!border-gray-400 ${invited ? '!bg-gray-50 cursor-not-allowed' : '!bg-white'}`}
+                  />
+                </div>
+                {invited && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    {t.auth.register.emailAssociatedWithInvitation}
+                  </p>
+                )}
               </div>
-              {invited && (
-                <p className="text-xs text-gray-500 mt-1">
-                  {t.auth.register.emailAssociatedWithInvitation}
-                </p>
-              )}
-            </div>
+            )}
+            {newAddress && (
+              <Button
+                type="button"
+                variant="link"
+                onClick={() => newAddress.onChosenChange(!newAddress.chosen)}
+                disabled={isLoading}
+                className="!mt-2 h-auto p-0 text-sm font-medium text-gray-900"
+              >
+                {newAddress.chosen ? t.auth.register.newAddress.haveEmail : t.auth.register.newAddress.noEmail}
+              </Button>
+            )}
 
             <div>
               <Label htmlFor="password" className="mb-2 block text-gray-900">{t.auth.register.passwordLabel}</Label>
@@ -202,6 +239,7 @@ export function RegisterFormView({
                 <Input
                   id="password"
                   type={passwordField.shown ? 'text' : 'password'}
+                  autoComplete="new-password"
                   placeholder={t.auth.register.passwordPlaceholder}
                   value={password}
                   onChange={(e) => onPasswordChange(e.target.value)}
@@ -229,6 +267,7 @@ export function RegisterFormView({
                 <Input
                   id="confirmPassword"
                   type={confirmField.shown ? 'text' : 'password'}
+                  autoComplete="new-password"
                   placeholder={t.auth.register.confirmPasswordPlaceholder}
                   value={confirmPassword}
                   onChange={(e) => onConfirmPasswordChange(e.target.value)}

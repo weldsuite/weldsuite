@@ -14,6 +14,7 @@
 //! ([`retention`]) and WeldDrive's timed purge ([`drive_trash`]). And what the
 //! audit log may say about private Drive items ([`audit_privacy`]).
 
+pub mod altcha;
 pub mod api_rate_limit;
 pub mod audit_privacy;
 pub mod credits;
@@ -26,6 +27,7 @@ pub mod files;
 pub mod folders;
 pub mod js;
 pub mod meters;
+pub mod personal_addresses;
 pub mod plan_catalogue;
 pub mod plan_limits;
 pub mod plan_terms;

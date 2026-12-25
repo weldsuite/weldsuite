@@ -29,6 +29,8 @@ const api = vi.hoisted(() => {
     loadPasswordPolicy: vi.fn(),
     requestPasswordReset: vi.fn(),
     confirmPasswordReset: vi.fn(),
+    loadNewAddressOffer: vi.fn(),
+    resetPasswordWithRecoveryCode: vi.fn(),
   };
 });
 vi.mock('@/lib/auth/oidc/sign-in-api', () => api);
@@ -56,6 +58,7 @@ beforeEach(() => {
   auth.platform = true;
   router.search = '';
   api.loadPasswordPolicy.mockResolvedValue({ minLength: 10, uppercase: true, lowercase: true, number: true, symbol: false });
+  api.loadNewAddressOffer.mockResolvedValue({ available: false, domain: null, challenge: null });
   replace = vi.fn();
   Object.defineProperty(window, 'location', {
     configurable: true,
@@ -148,5 +151,51 @@ describe('ProviderResetPasswordPage', () => {
     render(<ProviderResetPasswordPage />);
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/auth/forgot-password'));
+  });
+});
+
+describe('an account whose login is one of our own addresses', () => {
+  it('is asked for its recovery code instead of being emailed one', async () => {
+    api.loadNewAddressOffer.mockResolvedValue({ available: false, domain: 'weldmail.test', challenge: null });
+    const user = userEvent.setup();
+    render(<ProviderForgotPasswordPage />);
+    await user.type(screen.getByLabelText(t.forgotPassword.emailLabel), 'Jane@WeldMail.test');
+    await user.click(screen.getByRole('button', { name: t.forgotPassword.sendResetCode }));
+    expect(router.push).toHaveBeenCalledWith('/auth/reset-password?email=Jane%40WeldMail.test&with=recovery-code');
+    expect(api.requestPasswordReset).not.toHaveBeenCalled();
+  });
+
+  it('sets the password with it and shows the next code', async () => {
+    router.search = 'email=jane%40weldmail.test&with=recovery-code';
+    api.resetPasswordWithRecoveryCode
+      .mockRejectedValueOnce(new api.SignInError('INVALID_CODE'))
+      .mockResolvedValueOnce({ recoveryCode: 'NEXT1-NEXT2' });
+    const user = userEvent.setup();
+    render(<ProviderResetPasswordPage />);
+    await user.type(screen.getByLabelText(t.resetPassword.recovery.codeLabel), 'OLD11-OLD22');
+    await user.type(screen.getByLabelText(t.resetPassword.newPasswordLabel), 'Secret12345');
+    await user.type(screen.getByLabelText(t.resetPassword.confirmPasswordLabel), 'Secret12345');
+    await user.click(screen.getByRole('button', { name: t.resetPassword.resetPassword }));
+    expect(await screen.findByText(t.resetPassword.recovery.invalidCode)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: t.resetPassword.resetPassword }));
+
+    expect(await screen.findByText('NEXT1-NEXT2')).toBeInTheDocument();
+    expect(api.resetPasswordWithRecoveryCode).toHaveBeenLastCalledWith({
+      email: 'jane@weldmail.test',
+      code: 'OLD11-OLD22',
+      password: 'Secret12345',
+    });
+    await user.click(screen.getByRole('checkbox', { name: t.recoveryCode.saved }));
+    await user.click(screen.getByRole('button', { name: t.recoveryCode.continue }));
+    expect(replace).toHaveBeenCalledWith('/auth/login');
+  });
+
+  it('can still be emailed a code, for a mailbox open on another device', async () => {
+    router.search = 'email=jane%40weldmail.test&with=recovery-code';
+    api.requestPasswordReset.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    render(<ProviderResetPasswordPage />);
+    await user.click(screen.getByRole('button', { name: t.resetPassword.recovery.emailInstead }));
+    expect(api.requestPasswordReset).toHaveBeenCalledWith('jane@weldmail.test');
   });
 });

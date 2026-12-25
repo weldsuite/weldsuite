@@ -2143,6 +2143,7 @@
   "This address is already on the suppression list": "Tá an seoladh seo ar an liosta ceilte cheana",
   "This address is already taken": "Tá an seoladh seo tógtha cheana",
   "This address is in use by another shop": "Tá an seoladh seo in úsáid ag siopa eile",
+  "This address is not available": "Níl an seoladh seo ar fáil",
   "This address is on the suppression list and cannot be subscribed": "Tá an seoladh seo ar an liosta ceilte agus ní féidir é a shíntiús",
   "This address is reserved": "Tá an seoladh seo curtha in áirithe",
   "This address is reserved; choose another": "Tá an seoladh seo curtha in áirithe; roghnaigh ceann eile",

@@ -45,7 +45,6 @@ use weldsuite_schema::master::{plans, workspaces};
 use weldsuite_schema::tenant::enums::{MailAccountStatus, MailAuthType, MailProvider};
 use weldsuite_schema::tenant::mail_accounts;
 
-use super::mail_accounts::seed_system_labels;
 use super::mail_limits::MailLimits;
 use crate::util::{MailError, MailResult, answer, bump_mailbox_directory, validate};
 use crate::{Caller, MailState};
@@ -430,7 +429,7 @@ async fn reserve(
         if let Err(error) = inserted {
             return Err(unique_or(error));
         }
-        seed_system_labels(&caller.db, &id, at).await?;
+        weldsuite_mail_domain::labels::seed_system_labels(&orm(&caller.db), &id, at).await?;
         let registry = registry::Entity::insert(registry::ActiveModel {
             id: Set(generate_id("reg")),
             email: Set(email.clone()),
