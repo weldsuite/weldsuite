@@ -367,7 +367,7 @@ images=(
   "docker.io/livekit/egress:v1.15.0 flux/infrastructure/telephony/livekit-egress.yaml"
   "docker.io/livekit/sip:v1.25.0 flux/infrastructure/telephony/livekit-sip.yaml"
   "ghcr.io/alex1989hu/kubelet-serving-cert-approver:0.12.1 flux/infrastructure/controllers/kubelet-serving-cert-approver.yaml"
-  "ghcr.io/cloudnative-pg/postgresql:17.8-standard-trixie flux/infrastructure/configs/base/postgres.yaml flux/infrastructure/weldid/database.yaml"
+  "ghcr.io/cloudnative-pg/postgresql:17.8-standard-trixie flux/infrastructure/configs/base/postgres.yaml flux/infrastructure/weldid/database.yaml flux/infrastructure/weldid/metrics-grant.yaml"
 )
 # The image references a manifest names, one per line.
 image_refs() { tr -d '\r' <"$1" | sed -nE 's/^[ -]*(image|imageName): *"?([^" ]+)"?[[:space:]]*$/\2/p'; }

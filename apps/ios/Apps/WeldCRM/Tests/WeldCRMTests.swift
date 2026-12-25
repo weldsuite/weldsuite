@@ -1,9 +1,81 @@
+import SwiftUI
 import XCTest
 @testable import WeldCRM
 
 final class WeldCRMTests: XCTestCase {
     func testTheAppHasAName() {
         XCTAssertFalse(CRMStrings.appName.isEmpty)
+    }
+}
+
+/// The People and Companies grid.
+final class RecordTableTests: XCTestCase {
+    private struct Row: Identifiable {
+        let id: String
+        var phone: String?
+        var status: String?
+    }
+
+    /// A column nobody has a value for would otherwise vanish, and the values
+    /// after it slide under the wrong column names.
+    @MainActor
+    func testAColumnWithoutValuesKeepsItsWidth() async throws {
+        let size = try await columnsSize(
+            [
+                RecordTableColumn(id: "phone", title: "Phone", icon: "lucide-phone", width: 300) { $0.phone },
+                RecordTableColumn(id: "status", title: "Status", icon: "lucide-circle-check", width: 400, style: .status) { $0.status },
+            ],
+            rows: [Row(id: "1", status: "active"), Row(id: "2", status: "prospect")]
+        )
+        XCTAssertEqual(size.width, 700, accuracy: 1)
+        XCTAssertEqual(size.height, 80, accuracy: 1)
+    }
+
+    /// Values below an empty cell would otherwise move up, beside another record.
+    @MainActor
+    func testAnEmptyCellKeepsItsRowsHeight() async throws {
+        let size = try await columnsSize(
+            [RecordTableColumn(id: "phone", title: "Phone", icon: "lucide-phone", width: 700) { $0.phone }],
+            rows: [Row(id: "1"), Row(id: "2", phone: "+31 20 555 01 42")]
+        )
+        XCTAssertEqual(size.width, 700, accuracy: 1)
+        XCTAssertEqual(size.height, 80, accuracy: 1)
+    }
+
+    /// The size of the columns that slide sideways, in a table on a phone's screen.
+    @MainActor
+    private func columnsSize(_ columns: [RecordTableColumn<Row>], rows: [Row]) async throws -> CGSize {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        window.rootViewController = UIHostingController(rootView: RecordTable(
+            nameTitle: "Name", nameWidth: 260, name: { $0.id }, initials: { $0.id },
+            columns: columns, rows: rows, actions: { _ in [] }, onOpen: { _ in }, onLastRow: {}
+        ))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        for _ in 0..<50 {
+            window.layoutIfNeeded()
+            // The columns' scroll view is the one inside the page's.
+            if let columns = Self.scrollViews(in: window).first(where: { Self.isInsideScrollView($0) }), columns.contentSize.width > 0 {
+                return columns.contentSize
+            }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        return try XCTUnwrap(nil, "The table has no columns that slide sideways")
+    }
+
+    @MainActor
+    private static func scrollViews(in view: UIView) -> [UIScrollView] {
+        view.subviews.flatMap { [$0 as? UIScrollView].compactMap { $0 } + scrollViews(in: $0) }
+    }
+
+    @MainActor
+    private static func isInsideScrollView(_ view: UIView) -> Bool {
+        var parent = view.superview
+        while let current = parent {
+            if current is UIScrollView { return true }
+            parent = current.superview
+        }
+        return false
     }
 }
 

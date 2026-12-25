@@ -28,18 +28,31 @@ spec:
               1 - node_filesystem_avail_bytes{fstype!~"tmpfs|ramfs|squashfs|overlay|nsfs|rootfs"}
                 / node_filesystem_size_bytes{fstype!~"tmpfs|ramfs|squashfs|overlay|nsfs|rootfs"}
             ) > 0.90
-            or
-            max by (instance, device) (
-              (predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|ramfs|squashfs|overlay|nsfs|rootfs"}[6h], 24 * 3600) < 0)
-              and (node_filesystem_avail_bytes{fstype!~"tmpfs|ramfs|squashfs|overlay|nsfs|rootfs"}
-                / node_filesystem_size_bytes{fstype!~"tmpfs|ramfs|squashfs|overlay|nsfs|rootfs"} < 0.40)
-            )
           for: 15m
           labels:
             severity: critical
           annotations:
-            summary: "{{ $labels.instance }} {{ $labels.device }} is above 90% used or will be full within a day"
+            summary: "{{ $labels.instance }} {{ $labels.device }} is above 90% used"
             runbook_url: https://github.com/weldsuite/weldsuite/blob/main/rust/deploy/flux/infrastructure/monitoring-config/ALERTS.md#diskfillingup
+        # Before the disk is that full, at its present rate. The last hour has
+        # to show the growth as well as the last six, for longer than that
+        # hour: a release's new images are one step on a small disk (the mail
+        # nodes'), which six hours alone read as a disk full by tomorrow, and
+        # which the kubelet cleans up at 85%.
+        - alert: DiskFullWithinADay
+          expr: |
+            max by (instance, device) (
+              (predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|ramfs|squashfs|overlay|nsfs|rootfs"}[6h], 24 * 3600) < 0)
+              and (predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|ramfs|squashfs|overlay|nsfs|rootfs"}[1h], 24 * 3600) < 0)
+              and (node_filesystem_avail_bytes{fstype!~"tmpfs|ramfs|squashfs|overlay|nsfs|rootfs"}
+                / node_filesystem_size_bytes{fstype!~"tmpfs|ramfs|squashfs|overlay|nsfs|rootfs"} < 0.40)
+            )
+          for: 75m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.instance }} {{ $labels.device }} will be full within a day at its present rate"
+            runbook_url: https://github.com/weldsuite/weldsuite/blob/main/rust/deploy/flux/infrastructure/monitoring-config/ALERTS.md#diskfullwithinaday
         - alert: DiskUsageHigh
           expr: |
             max by (instance, device) (

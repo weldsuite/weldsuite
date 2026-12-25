@@ -10,6 +10,8 @@ const state = vi.hoisted(() => ({
   analytics: true,
   canCreate: true,
   projects: [] as unknown[],
+  pathname: '/weldpanel',
+  push: vi.fn(),
 }));
 
 vi.mock('@/lib/i18n/provider', async () => {
@@ -19,6 +21,7 @@ vi.mock('@/lib/i18n/provider', async () => {
 });
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => state.canCreate }));
 vi.mock('@/contexts/workspace-context', () => ({ useWorkspaceId: () => 'ws_1' }));
+vi.mock('@/lib/router', () => ({ usePathname: () => state.pathname, useRouter: () => ({ push: state.push }) }));
 vi.mock('@/lib/edition', () => ({ isFeatureAvailable: () => state.analytics }));
 vi.mock('@/hooks/queries/use-weldpanel-queries', () => ({
   useWeldPanelProjects: () => ({ data: state.projects, isLoading: false, isError: false, refetch: vi.fn() }),
@@ -47,6 +50,8 @@ describe('WeldPanelProjectSwitcher', () => {
       makeProject({ id: 'wpp_1', name: 'Marketing site' }),
       makeProject({ id: 'wpp_2', name: 'Docs', kind: 'app', status: 'paused' }),
     ];
+    state.pathname = '/weldpanel';
+    state.push.mockReset();
     window.localStorage.clear();
     resetCurrentProjectChoice();
   });
@@ -64,6 +69,37 @@ describe('WeldPanelProjectSwitcher', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: /Docs/ }));
     await waitFor(() => expect(screen.getByRole('button', { name: /Docs/ })).toBeTruthy());
     expect(window.localStorage.getItem('weldpanel:last-project:ws_1')).toBe('wpp_2');
+  });
+
+  it.each([
+    ['/weldpanel/projects/wpp_1', '/weldpanel/projects/wpp_2'],
+    ['/weldpanel/dashboards/pnd_1', '/weldpanel/dashboards'],
+    ['/weldpanel/metric-trees/pmt_1', '/weldpanel/metric-trees'],
+    ['/weldpanel/heatmaps/phm_1', '/weldpanel/heatmaps'],
+    ['/weldpanel/recordings/ses_1', '/weldpanel/recordings'],
+  ])('leaves %s for %s when another project is picked', async (from, to) => {
+    state.pathname = from;
+    renderSwitcher();
+    await userEvent.click(screen.getByRole('button', { name: /Marketing site/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Docs/ }));
+    expect(state.push).toHaveBeenCalledExactlyOnceWith(to);
+  });
+
+  it.each(['/weldpanel', '/weldpanel/projects', '/weldpanel/dashboards', '/weldpanel/users/u_1'])('stays on %s', async (path) => {
+    state.pathname = path;
+    renderSwitcher();
+    await userEvent.click(screen.getByRole('button', { name: /Marketing site/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Docs/ }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /Docs/ })).toBeTruthy());
+    expect(state.push).not.toHaveBeenCalled();
+  });
+
+  it('stays on the open record when the current project is picked again', async () => {
+    state.pathname = '/weldpanel/dashboards/pnd_1';
+    renderSwitcher();
+    await userEvent.click(screen.getByRole('button', { name: /Marketing site/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Marketing site/ }));
+    expect(state.push).not.toHaveBeenCalled();
   });
 
   it('opens the create dialog from New project', async () => {

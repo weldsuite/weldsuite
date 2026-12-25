@@ -90,7 +90,9 @@ Same checks as EndpointDown, for that site's namespace.
 ### ApiErrorRate
 
 More than 5% of a service's requests (Traefik's counts, per backend service)
-answered 5xx for 5 minutes, at more than 6 requests a minute.
+answered 5xx for 5 minutes, at more than 6 requests a minute. Services that
+answer 5xx on purpose are left out with `API_ERROR_RATE_IGNORE` in the
+cluster's settings, a regular expression over the `service` label.
 
 - Which service: the alert's `service` label (`<namespace>-<service>-<port>`).
 - Logs: Explore, `{namespace="weldsuite"} | json | level=~"ERROR|error"`.
@@ -262,11 +264,16 @@ dmesg` / `services` through the API load balancer, and the Hetzner console
 ### DiskFillingUp
 
 A node's disk (per device: Talos's `/var`, where Postgres, Prometheus, NATS
-and Valkey keep their data) is above 90% used, or at the current rate will be
-full within a day. Find what grows: `kubectl get pvc -A` and the volumes
+and Valkey keep their data) is above 90% used. Find what grows: `kubectl get pvc -A` and the volumes
 under `/var/mnt/local-storage` (`talosctl -n <node> usage
 /var/mnt/local-storage`), container logs, images. Postgres WAL that isn't
 archived (`PostgresWalArchivingFailing`) grows without bound.
+
+### DiskFullWithinADay
+
+A node's disk is over 60% used and has been growing for more than an hour at
+a rate that fills it within a day. Look for what grows as for
+`DiskFillingUp`, while there is still room.
 
 ### DiskUsageHigh
 
@@ -552,7 +559,10 @@ WeldID is up but `weldid-db` reports no signing-key metric, so
 `WeldIDKeyRotationOverdue` can't fire: the CloudNativePG custom query in
 `../weldid/database.yaml` fails (a renamed table or column after a WeldID
 upgrade, or the ConfigMap missing). The instance's log names the query's
-error; fix the query.
+error; fix the query. "permission denied for table signing_keys": the
+exporter's role lost its grant, or never got it. Look at the Job
+`weldid-db-metrics-grant` (`../weldid/metrics-grant.yaml`); deleted, Flux
+runs it again at the layer's next reconcile.
 
 ## From kube-prometheus-stack
 

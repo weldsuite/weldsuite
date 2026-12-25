@@ -44,10 +44,13 @@ spec:
       rules:
         # Traefik's counts per backend service: every service behind the
         # ingress, from the first day, before the server's own metrics.
+        # A cluster that serves 5xx on purpose somewhere (a "back later"
+        # page) names those services in API_ERROR_RATE_IGNORE, a regular
+        # expression over Traefik's service label, in its settings.
         - alert: ApiErrorRate
           expr: |
             (
-              sum by (service) (rate(traefik_service_requests_total{code=~"5.."}[5m]))
+              sum by (service) (rate(traefik_service_requests_total{code=~"5..", service!~"${API_ERROR_RATE_IGNORE:=none}"}[5m]))
                 / sum by (service) (rate(traefik_service_requests_total[5m]))
             ) > 0.05
             and sum by (service) (rate(traefik_service_requests_total[5m])) > 0.1
