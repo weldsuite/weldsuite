@@ -495,6 +495,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Legal entities', href: '/settings/legal-entities' },
           { title: 'Custom fields and object templates', href: '/settings/custom-fields' },
           { title: 'Integrations', href: '/settings/integrations' },
+          { title: 'API keys', href: '/settings/api-keys' },
           { title: 'Webhooks', href: '/settings/webhooks' },
           { title: 'Activity log', href: '/settings/activity-log' },
           { title: 'Connect an AI assistant (MCP)', href: '/settings/mcp-server' },
