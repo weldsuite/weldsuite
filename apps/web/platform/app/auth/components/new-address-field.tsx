@@ -26,12 +26,12 @@ export function useNewAddressStatus(name: string): NewAddressStatus {
     if (!typed) return;
     let current = true;
     const timer = setTimeout(() => {
+      const show = (status: NewAddressStatus) => {
+        if (current) setFound({ name: typed, status });
+      };
       checkNewAddress(typed)
-        .then((answer): NewAddressStatus => (answer.available ? { kind: 'available', email: answer.email } : { kind: answer.reason }))
-        .catch((): NewAddressStatus => ({ kind: 'idle' }))
-        .then((status) => {
-          if (current) setFound({ name: typed, status });
-        });
+        .then((answer) => show(answer.available ? { kind: 'available', email: answer.email } : { kind: answer.reason }))
+        .catch(() => show({ kind: 'idle' }));
     }, PAUSE_MS);
     return () => {
       current = false;
