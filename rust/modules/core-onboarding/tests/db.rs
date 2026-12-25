@@ -387,7 +387,21 @@ async fn additional_workspaces(
         .execute(master)
         .await
         .expect("clean");
+    // The database is shared with other crates' tests, which leave plans for
+    // private people behind: off sale while this looks at having none.
+    let others: Vec<String> = sqlx::query_scalar(
+        "update plans set is_active = false
+          where is_active and features->>'audience' = 'personal' returning id",
+    )
+    .fetch_all(master)
+    .await
+    .expect("off sale");
     let (status, _) = create("Acme Early", Some("personal")).await;
+    sqlx::query("update plans set is_active = true where id = any($1)")
+        .bind(&others)
+        .execute(master)
+        .await
+        .expect("back on sale");
     assert_eq!(status, StatusCode::BAD_REQUEST, "no such plan on sale");
     let (status, _) = create("Acme Odd", Some("family")).await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "work or personal");
