@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Photos the camera takes to upload; DeviceFiles.cameraFile. -->
+    <cache-path name="camera" path="camera/" />
+    <!-- Opened files, handed to another app to open or share; FileCache. -->
+    <cache-path name="files" path="files/" />
+</paths>
