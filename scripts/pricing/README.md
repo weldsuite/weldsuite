@@ -16,6 +16,21 @@ New workspaces on the hosted install no longer get Free. They start with a
 it. Self-hosted installs without plan billing still put new workspaces on
 Free.
 
+## Run order — Business at €40 (2026-12, EU)
+
+Business goes from €39 to €40 per user per month, and from €372 to €384 per
+user per year (€32 a month). Starter, Business+ and Enterprise don't change.
+
+1. **Run `2026-12-eu-business-price.sql`** against the EU master (commands in
+   its header; dry run first, and keep its output, which has the old prices).
+   Checkout uses the new price at once. Running subscriptions and trials keep
+   the seat price they started at, until their plan or billing cycle changes.
+2. **Merge the marketing site's change**: its fallback prices and the blog
+   posts that name the price. The pricing page itself reads the plan row.
+
+**Rollback.** Put `price_monthly` and `price_yearly` of Business back from the
+dry run's output.
+
 ## Run order — packages with their own apps (2026-12, EU)
 
 Starter, Business and Business+ each include a set of apps, as on the pricing
