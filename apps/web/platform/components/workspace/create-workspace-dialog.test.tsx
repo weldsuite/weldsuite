@@ -4,7 +4,7 @@
  * WeldSuite there instead of an error.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nProvider } from '@weldsuite/i18n/provider';
@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   submitRequest: vi.fn(),
   setActive: vi.fn(),
   requestCountry: null as string | null,
+  personal: null as { apps: string[] | null; defaultApps: string[] | null } | null,
 }));
 
 vi.mock('@/hooks/use-onboarding', () => ({
@@ -26,9 +27,13 @@ vi.mock('@/hooks/use-onboarding', () => ({
   useFinalizeOnboarding: () => ({ mutateAsync: mocks.finalize }),
   useAvailableApps: () => ({
     isLoading: false,
-    data: [{ code: 'crm', name: 'WeldCRM', description: '', icon: 'Users', category: 'sales', path: '/weldcrm' }],
+    data: [
+      { code: 'crm', name: 'WeldCRM', description: '', icon: 'Users', category: 'sales', path: '/weldcrm' },
+      { code: 'calendar', name: 'WeldCalendar', description: '', icon: 'Calendar', category: 'work', path: '/weldcalendar' },
+    ],
   }),
   useRequestCountry: () => ({ data: mocks.requestCountry }),
+  useSignUpOptions: () => ({ data: { personal: mocks.personal }, isLoading: false }),
 }));
 vi.mock('@/hooks/queries/use-partner-queries', () => ({
   useSubmitPartnerRequest: () => ({ mutateAsync: mocks.submitRequest, isPending: false }),
@@ -36,7 +41,7 @@ vi.mock('@/hooks/queries/use-partner-queries', () => ({
 vi.mock('@/lib/auth', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/auth')>()),
   useOrganizationList: () => ({ setActive: mocks.setActive, userMemberships: { revalidate: vi.fn() } }),
-  useUser: () => ({ user: { primaryEmailAddress: { emailAddress: 'jane@customer.example' } } }),
+  useUser: () => ({ user: { firstName: 'Jane', lastName: 'Doe', primaryEmailAddress: { emailAddress: 'jane@customer.example' } } }),
 }));
 
 const territoryError = new ApiError('WeldSuite in Brazil is provided by Acme Partner', 409, {
@@ -69,6 +74,52 @@ async function fillAndCreate() {
   await userEvent.type(await screen.findByLabelText(/workspace name/i), 'Acme Industries');
   await userEvent.click(screen.getByRole('button', { name: /^create workspace$/i }));
 }
+
+describe('CreateWorkspaceDialog for private use', () => {
+  const button = () => screen.getByRole('button', { name: /^create workspace$/i });
+  const sent = () => mocks.create.mock.calls[0]![0] as Record<string, unknown>;
+
+  beforeEach(() => {
+    mocks.create.mockReset().mockRejectedValue(new Error('stop here'));
+    mocks.requestCountry = 'NL';
+    mocks.personal = { apps: ['weldcalendar'], defaultApps: ['weldcalendar'] };
+  });
+  afterEach(() => {
+    mocks.personal = null;
+  });
+
+  it('asks who the workspace is for before it can be created', async () => {
+    renderDialog();
+    await userEvent.type(await screen.findByLabelText(/workspace name/i), 'Acme Industries');
+
+    expect(screen.getByRole('group', { name: 'What is this workspace for?' })).toBeInTheDocument();
+    expect(button()).toBeDisabled();
+    await userEvent.click(screen.getByRole('radio', { name: 'For work' }));
+    await userEvent.click(button());
+
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
+    expect(sent()).toMatchObject({ name: 'Acme Industries', audience: 'work', selectedApps: ['crm'] });
+  });
+
+  it("creates one for private use with the person's own name and the apps of those plans", async () => {
+    renderDialog();
+    await userEvent.click(await screen.findByRole('radio', { name: 'For myself' }));
+    await userEvent.click(button());
+
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
+    expect(sent()).toMatchObject({ name: 'Jane Doe', audience: 'personal', selectedApps: ['calendar'] });
+  });
+
+  it("doesn't ask while no plan for private people is on sale", async () => {
+    mocks.personal = null;
+    renderDialog();
+    await fillAndCreate();
+
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
+    expect(sent()).not.toHaveProperty('audience');
+  });
+});
 
 describe('CreateWorkspaceDialog and partner territories', () => {
   beforeEach(() => {

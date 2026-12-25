@@ -17,9 +17,17 @@ use weldsuite_ports::{Prompt, SignInError};
 
 use crate::NewAddresses;
 use crate::flow::now_ms;
-use crate::tests::{Harness, PASSWORD, Reply, harness, harness_with};
+use crate::tests::{Harness, Reply, harness, harness_with};
 
 const KEY: &str = "test-key";
+
+/// A password nobody used before, which every rule accepts.
+fn password() -> String {
+    format!(
+        "Aa1{}",
+        weldsuite_kit::random_string(12, "abcdefghijkmnpqr")
+    )
+}
 
 async fn setup(domain: &str) -> Option<(PgPool, Harness)> {
     let Ok(url) = std::env::var("WELDSUITE_TEST_MASTER_URL") else {
@@ -58,7 +66,7 @@ impl Harness {
             json!({
                 "authRequest": request,
                 "name": name,
-                "password": PASSWORD,
+                "password": password(),
                 "firstName": "Anna",
                 "botCheck": token,
             }),
@@ -139,23 +147,24 @@ async fn somebody_without_an_address_signs_up_and_recovers_their_password() {
     );
 
     // The code sets a new password once, and is replaced by another.
-    let wrong = h.recover(email, "AAAAA-BBBBB", "Another123").await;
+    let another = password();
+    let wrong = h.recover(email, "AAAAA-BBBBB", &another).await;
     assert_eq!(wrong.error(), "INVALID_CODE");
-    let reset = h.recover(email, &code.to_lowercase(), "Another123").await;
+    let reset = h.recover(email, &code.to_lowercase(), &another).await;
     assert_eq!(reset.status, StatusCode::OK, "{}", reset.body);
     let next = reset.body["data"]["recoveryCode"].as_str().expect("next");
     assert_ne!(next, code);
     assert_eq!(
-        h.recover(email, &code, "Third1234").await.error(),
+        h.recover(email, &code, &password()).await.error(),
         "INVALID_CODE"
     );
     let request = h.provider.add_auth_request(&[]);
     assert_eq!(
-        h.sign_in(&request, email, "Another123").await.step(),
+        h.sign_in(&request, email, &another).await.step(),
         "complete"
     );
     assert_eq!(
-        h.recover(email, next, "Third1234").await.status,
+        h.recover(email, next, &password()).await.status,
         StatusCode::OK
     );
 }
@@ -166,7 +175,8 @@ async fn a_name_is_refused_with_its_reason() {
         return;
     };
     // An account from before there was a list keeps its address.
-    h.provider.add_user("oldname@names.newaddr.test", PASSWORD);
+    h.provider
+        .add_user("oldname@names.newaddr.test", &password());
     // One nobody can have.
     sqlx::query(
         "insert into personal_addresses (email, same_as) values ('kept.name@names.newaddr.test', 'keptname@names.newaddr.test')",
@@ -192,7 +202,7 @@ async fn a_name_is_refused_with_its_reason() {
         .post(
             "/sign-up",
             None,
-            json!({ "authRequest": request, "email": "bobby@Names.newaddr.test", "password": PASSWORD }),
+            json!({ "authRequest": request, "email": "bobby@Names.newaddr.test", "password": password() }),
         )
         .await;
     assert_eq!(typed.error(), "EMAIL_TAKEN");
@@ -246,7 +256,7 @@ async fn a_claim_whose_sign_up_failed_is_free_again() {
     assert_eq!(h.choose("leftname", &solved()).await.step(), "complete");
     // A held address has no account to recover.
     let held = h
-        .recover("busy.name@claims.newaddr.test", "AAAAA", "Another123")
+        .recover("busy.name@claims.newaddr.test", "AAAAA", &password())
         .await;
     assert_eq!(held.error(), "INVALID_CODE");
 
@@ -285,7 +295,7 @@ async fn without_the_setting_there_are_no_new_addresses() {
         "NEW_ADDRESS_UNAVAILABLE"
     );
     assert_eq!(
-        h.recover("a@b.test", "AAAAA", PASSWORD).await.error(),
+        h.recover("a@b.test", "AAAAA", &password()).await.error(),
         "NEW_ADDRESS_UNAVAILABLE"
     );
 }

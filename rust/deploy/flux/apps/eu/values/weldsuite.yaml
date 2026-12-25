@@ -16,6 +16,9 @@ config:
   # left out. The chart lists the names the server accepts.
   publicEnv:
     VITE_MAPBOX_ACCESS_TOKEN: "${MAPBOX_PUBLIC_TOKEN}"
+    # The public API (/v1) on its own host (ingress below). Naming it turns on
+    # Settings → API Keys and WeldDesk's BI connector.
+    VITE_EXTERNAL_API_URL: https://api.${DOMAIN}
   # Sign-in through the in-cluster Zitadel (ADR SEC-012). The project and the
   # platform's application are made once in Zitadel's console (Hetzner
   # runbook, step 7); their ids go in the cluster settings.

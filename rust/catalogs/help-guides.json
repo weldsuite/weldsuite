@@ -181,7 +181,7 @@
         },
         {
           "id": "switch-workspaces",
-          "text": "If you belong to more than one workspace:\n\n1. Click your name at the bottom of the sidebar.\n2. Under **Workspace**, pick the workspace you want.\n\nWeldSuite opens the home page of that workspace. The workspace also shows in the address bar, so a link you copy opens in the right workspace for anyone who has access to it.\n\nTo start a new workspace, choose **Create Workspace** in the same menu.",
+          "text": "If you belong to more than one workspace:\n\n1. Click your name at the bottom of the sidebar.\n2. Under **Workspace**, pick the workspace you want.\n\nWeldSuite opens the home page of that workspace. The workspace also shows in the address bar, so a link you copy opens in the right workspace for anyone who has access to it.\n\nTo start a new workspace, choose **Create Workspace** in the same menu. You keep your login. WeldSuite asks whether the workspace is **For work** or **For myself**; you can't change this later. Each workspace has its own plan, payment method, invoices and files.",
           "title": "Switch workspaces"
         },
         {
@@ -498,6 +498,39 @@
     },
     {
       "app": "Settings",
+      "description": "Create an API key so your own software can read and change WeldSuite data through the public API.",
+      "path": "/settings/api-keys",
+      "sections": [
+        {
+          "id": null,
+          "text": "An API key lets your own software use the WeldSuite API. Each key belongs to the workspace and can only do what you allow when you create it.\n\nOwners and admins can create API keys. API keys aren't included in plans for private use.",
+          "title": null
+        },
+        {
+          "id": "create-an-api-key",
+          "text": "1. Open **Settings** → **API Keys** and click **Generate Key**.\n2. Enter a name that says what the key is for and, optionally, a description.\n3. Tick the permissions the key needs. Give it as few as possible. You need at least one.\n4. Click **Create Key**. WeldSuite may ask you to confirm it's you first.\n5. Copy the key and store it somewhere safe, for example in [WeldPass](/weldpass). WeldSuite shows it only once.\n\nPermissions that send messages, such as sending email, are never included in **All**. Tick them yourself if the key needs them.",
+          "title": "Create an API key"
+        },
+        {
+          "id": "use-the-key",
+          "text": "The base URL is `https://api.weldsuite.eu`. Send the key with every request, in one of these headers:\n\n```text\nAuthorization: Bearer wsk_your_api_key\nX-Api-Key: wsk_your_api_key\n```\n\nThe [API reference](https://docs.weldsuite.eu) lists every endpoint.",
+          "title": "Use the key"
+        },
+        {
+          "id": "delete-a-key",
+          "text": "Open the menu on the key and choose **Delete**. Software that still uses the key loses access. Delete a key straight away if someone else may have seen it.",
+          "title": "Delete a key"
+        },
+        {
+          "id": "next-steps",
+          "text": "| Guide | Learn how to |\n| --- | --- |\n| [Webhooks](/settings/webhooks) | Let WeldSuite tell your software when something changes |\n| [WeldDesk reports](/welddesk/analytics#bi-connector) | Read helpdesk data in Power BI or Excel |",
+          "title": "Next steps"
+        }
+      ],
+      "title": "API keys"
+    },
+    {
+      "app": "Settings",
       "description": "Choose a plan, add seats, buy credits for AI and other services, set up auto top-up, and manage payment methods and invoices.",
       "path": "/settings/billing-and-credits",
       "sections": [
@@ -733,7 +766,7 @@
         },
         {
           "id": "workspace-for-the-whole-team",
-          "text": "| Page | What you do there | Guide |\n| --- | --- | --- |\n| **Team Members** | Invite people, change their role, give them access to apps. | [Team and permissions](/settings/team-and-permissions) |\n| **Roles & Permissions** | Create roles and set what each role can do per app. | [Team and permissions](/settings/team-and-permissions#roles) |\n| **Single sign-on** | Let your team sign in with your own identity provider. | [Single sign-on](/settings/single-sign-on) |\n| **AI** | Choose AI providers and see what AI is used. | [AI and services outside the EU](/settings/ai) |\n| **Services outside the EU** | Allow services that process data outside the EU. | [AI and services outside the EU](/settings/ai#services-outside-the-eu) |\n| **Plans** | Choose or change your plan. | [Plans, billing and credits](/settings/billing-and-credits) |\n| **Billing** | Seats, credits, payment methods and invoices. | [Plans, billing and credits](/settings/billing-and-credits) |\n| **Business Settings** | Workspace name, identifier, logo, time zone and company details. | [Workspace details and branding](/settings/workspace-details) |\n| **Brand kit** | Logos, colours and fonts for your presentations. | [Workspace details and branding](/settings/workspace-details#brand-kit) |\n| **Entities** | WeldBooks' accounting entities and WeldHR's payroll employers. Shown when one of those apps is installed. | [Legal entities](/settings/legal-entities#entities) |\n| **Legal entities** | Your companies, with their registrations and bank accounts. | [Legal entities](/settings/legal-entities) |\n| **Webhooks** | Send WeldSuite events to your own systems. | [Webhooks](/settings/webhooks) |\n| **Custom Fields** | Add your own fields to companies, people, deals and more. | [Custom fields and object templates](/settings/custom-fields) |\n| **Object Templates** | Choose which fields show when someone creates a company or person. | [Custom fields and object templates](/settings/custom-fields#object-templates) |\n| **Integrations** | Connect other apps such as Shopify, Moneybird and Slack. | [Integrations](/settings/integrations) |\n| **Phone Numbers** | Phone numbers for WeldCall. | [WeldCall](/weldcall) |\n| **Activity Log** | Everything that changed in the workspace, and streaming it to your own log system. | [Activity log](/settings/activity-log) |\n\n**API Keys** for the public API are not available on weldsuite.eu yet.",
+          "text": "| Page | What you do there | Guide |\n| --- | --- | --- |\n| **Team Members** | Invite people, change their role, give them access to apps. | [Team and permissions](/settings/team-and-permissions) |\n| **Roles & Permissions** | Create roles and set what each role can do per app. | [Team and permissions](/settings/team-and-permissions#roles) |\n| **Single sign-on** | Let your team sign in with your own identity provider. | [Single sign-on](/settings/single-sign-on) |\n| **AI** | Choose AI providers and see what AI is used. | [AI and services outside the EU](/settings/ai) |\n| **Services outside the EU** | Allow services that process data outside the EU. | [AI and services outside the EU](/settings/ai#services-outside-the-eu) |\n| **Plans** | Choose or change your plan. | [Plans, billing and credits](/settings/billing-and-credits) |\n| **Billing** | Seats, credits, payment methods and invoices. | [Plans, billing and credits](/settings/billing-and-credits) |\n| **Business Settings** | Workspace name, identifier, logo, time zone and company details. | [Workspace details and branding](/settings/workspace-details) |\n| **Brand kit** | Logos, colours and fonts for your presentations. | [Workspace details and branding](/settings/workspace-details#brand-kit) |\n| **Entities** | WeldBooks' accounting entities and WeldHR's payroll employers. Shown when one of those apps is installed. | [Legal entities](/settings/legal-entities#entities) |\n| **Legal entities** | Your companies, with their registrations and bank accounts. | [Legal entities](/settings/legal-entities) |\n| **API Keys** | Create keys for your own software to use the public API. | [API keys](/settings/api-keys) |\n| **Webhooks** | Send WeldSuite events to your own systems. | [Webhooks](/settings/webhooks) |\n| **Custom Fields** | Add your own fields to companies, people, deals and more. | [Custom fields and object templates](/settings/custom-fields) |\n| **Object Templates** | Choose which fields show when someone creates a company or person. | [Custom fields and object templates](/settings/custom-fields#object-templates) |\n| **Integrations** | Connect other apps such as Shopify, Moneybird and Slack. | [Integrations](/settings/integrations) |\n| **Phone Numbers** | Phone numbers for WeldCall. | [WeldCall](/weldcall) |\n| **Activity Log** | Everything that changed in the workspace, and streaming it to your own log system. | [Activity log](/settings/activity-log) |",
           "title": "Workspace: for the whole team"
         },
         {

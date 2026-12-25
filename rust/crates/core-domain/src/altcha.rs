@@ -186,9 +186,11 @@ mod tests {
 
     #[test]
     fn salts_carry_their_expiry() {
-        assert_eq!(salt_expiry("abc?expires=1700000600"), Some(1_700_000_600.0));
-        assert_eq!(salt_expiry("abc"), Some(0.0));
-        assert_eq!(salt_expiry("abc?expires=soon"), None);
+        let salt = create("key", 50, NOW).salt;
+        assert_eq!(salt_expiry(&salt), Some(1_700_000_600.0));
+        let (bare, _) = salt.split_once('?').expect("an expiry");
+        assert_eq!(salt_expiry(bare), Some(0.0));
+        assert_eq!(salt_expiry(&salt.replace("=17", "=soon")), None);
     }
 
     #[test]

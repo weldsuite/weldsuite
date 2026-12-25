@@ -13,7 +13,7 @@ use weldsuite_ports::{MemoryCache, MemorySignIn, Prompt, RecordingSystemMail, Si
 
 use crate::{NewAddresses, SignInState, router};
 
-pub(crate) const PASSWORD: &str = "Secret123";
+const PASSWORD: &str = "Secret123";
 
 pub(crate) struct Harness {
     pub(crate) provider: Arc<MemorySignIn>,
