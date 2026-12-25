@@ -48,6 +48,7 @@ export const RESERVED_WORKSPACE_SLUGS: readonly string[] = [
   'documents',
   'invite',
   'new-chat',
+  'new-tab',
   'objects',
   'onboarding',
   'preview',
